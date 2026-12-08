@@ -1,5 +1,6 @@
 "use client";
 
+import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   type OnboardingAnswerInput,
@@ -14,7 +15,6 @@ import { useFormatDuration } from "../_utils/time-format";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
-import { type PlanActions } from "../plan/plan-context";
 import {
   type DayTooShort,
   type FlowState,
@@ -29,6 +29,7 @@ import {
   type OnboardingActions,
   type OnboardingNavigation,
   type OnboardingRoutes,
+  type RevealPlanActions,
   type RevealedPlan,
 } from "./onboarding-actions";
 import { OnboardingAnnouncer } from "./onboarding-announcer";
@@ -71,8 +72,9 @@ type StepsFlowProps = {
   isGuest: boolean;
   navigation: OnboardingNavigation;
   onboarding: OnboardingView;
-  planActions: Omit<PlanActions, "readPlanAgain">;
+  planActions: RevealPlanActions;
   routes: OnboardingRoutes;
+  summaryAudience?: GoalAudience | null;
 };
 
 function FirstLessonRead({
@@ -149,15 +151,10 @@ function StepsFlowFrame({
 }
 
 /** A refused time answer comes back with the minutes and days it sent; else what a date change kept. */
-function pickScheduleDraft({
-  kept,
-  state,
-}: {
-  kept: ScheduleDraft | null;
-  state: FlowState;
-}): ScheduleDraft | null {
-  const input = state.queue.refused?.input;
-
+function pickScheduleDraft(
+  kept: ScheduleDraft | null,
+  input: OnboardingAnswerInput | undefined,
+): ScheduleDraft | null {
   if (input?.question !== "schedule") {
     return kept;
   }
@@ -234,6 +231,7 @@ export function StepsFlow({
   onboarding,
   planActions,
   routes,
+  summaryAudience,
 }: StepsFlowProps) {
   const { setState, state, ...queue } = useAnswerQueue({ actions, navigation, onboarding });
   const [scheduleDraft, setScheduleDraft] = useState<ScheduleDraft | null>(null);
@@ -326,12 +324,12 @@ export function StepsFlow({
               onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
               onViewChange={(view) => setState((previous) => ({ ...previous, view }))}
               pending={pending}
-              plan={{ buddy, initialPlan: pagePlan, planActions }}
+              plan={{ audience: summaryAudience, buddy, initialPlan: pagePlan, planActions }}
               profile={{ ...profile, lessonOpening: queue.lessonOpening }}
               routes={routes}
               run={generation}
               schedule={{
-                draft: pickScheduleDraft({ kept: scheduleDraft, state }),
+                draft: pickScheduleDraft(scheduleDraft, state.queue.refused?.input),
                 onChangeDate: changeDate,
               }}
               step={state.current}

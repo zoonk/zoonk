@@ -4,6 +4,7 @@ import { getExamDocument } from "../../exams/exam-document";
 import { OWN_LEVEL_SOURCE } from "../own-level-contract";
 import { type PlanChangeView } from "../plan-view-contract";
 import { addDays } from "../planner/plan-calendar";
+import { AUDIENCE_SOURCE } from "./audience-change";
 import { latestLivingPlanChanges } from "./living-plan-change";
 import { waitingPlanProposal } from "./notice-graph-proposal";
 import { isUndoableChange, parsePlanChangePayload } from "./plan-change-payload";
@@ -18,6 +19,7 @@ const MAX_CHANGES = 10;
  * claim more than the change does.
  */
 const LEARNER_FACING_SOURCES = new Set([
+  AUDIENCE_SOURCE,
   "learner",
   "mock",
   OWN_LEVEL_SOURCE,

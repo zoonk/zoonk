@@ -258,7 +258,7 @@ describe("lesson question answer lifecycle", () => {
         questionId: question.id,
         revision: retry.claim.revision,
       }),
-    ).resolves.toStrictEqual({ status: "updated" });
+    ).resolves.toStrictEqual({ planChange: null, status: "updated" });
 
     const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } });
 

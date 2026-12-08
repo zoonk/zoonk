@@ -55,7 +55,7 @@ async function findSharedExam({
 
   const locale = getContentLocale(language);
 
-  if (!locale || !isSharedExamGraph({ inputs, scope }) || !examBlueprintId) {
+  if (scope.audience || !locale || !isSharedExamGraph({ inputs, scope }) || !examBlueprintId) {
     return null;
   }
 
@@ -186,6 +186,7 @@ function findLanguageGraphKey({
     normalizeString(prompt),
     inputs.sharedContext ?? null,
     ...(inputs.sourceCourse ? [inputs.sourceCourse.id, scope.country ?? null] : []),
+    ...(scope.audience ? [scope.audience] : []),
   ];
 
   return createHash("sha256").update(JSON.stringify(answers)).digest("hex");

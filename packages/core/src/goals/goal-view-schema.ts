@@ -2,6 +2,7 @@ import { GoalKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readerScriptFields } from "../language/reading-script/reading-script-contract";
+import { goalAudienceSchema } from "./audience-contract";
 import { goalCountryFieldsSchema } from "./country-contract";
 import { type GoalView, regionChoiceSchema } from "./goal-contract";
 
@@ -15,6 +16,12 @@ const isoDateSchema = z.iso.date();
 export const goalSchema = z
   .object({
     ...goalCountryFieldsSchema.shape,
+    audience: goalAudienceSchema
+      .nullable()
+      .meta({
+        description:
+          "Whom a learn goal's lessons are written for, and whether that's changing; null for other goals and for a subject that isn't a field someone works in, unless its lessons were written for one",
+      }),
     ...readerScriptFields,
     createdAt: z.iso.datetime(),
     dailyMinutes: z.int(),

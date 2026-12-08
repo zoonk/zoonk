@@ -55,7 +55,7 @@ internal data class PlanFact(
 internal fun planFacts(goal: Goal): List<PlanFact> {
     val locale = currentLocale()
     val details = goal.details
-    val dateLabel = stringResource(if (goal.kind == Goal.Kind.EXAM) R.string.onboarding_row_exam_date else R.string.onboarding_date_label)
+    val dateLabel = stringResource(if (goal.kind == Goal.Kind.EXAM) R.string.onboarding_row_exam_date else R.string.onboarding_row_deadline)
     val today = LocalDate.now(goalZone(goal.timezone))
     val date =
         goal.targetDate?.toJavaLocalDate()?.let { day ->
@@ -83,6 +83,7 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
         } +
         listOfNotNull(
             levelFact(goal),
+            audienceFact(goal),
             if (details.answered("schedule")) {
                 PlanFact(
                     stringResource(R.string.onboarding_time_a_day),
@@ -93,6 +94,14 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
             },
         )
 }
+
+@Composable
+private fun audienceFact(goal: Goal): PlanFact? =
+    if (goal.audience?.built?.value == "practitioner") {
+        PlanFact(stringResource(R.string.onboarding_row_lessons), stringResource(R.string.catalog_for_professionals))
+    } else {
+        null
+    }
 
 @Composable
 private fun levelFact(goal: Goal): PlanFact? {

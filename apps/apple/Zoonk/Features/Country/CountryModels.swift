@@ -84,15 +84,6 @@ extension CountryChoice {
   }
 }
 
-/// "Content country: Portugal", on a course's page.
-func contentCountryLine(_ name: String) -> String {
-  String(
-    localized: "Content country: \(name)", table: "Plan",
-    comment:
-      "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
-  )
-}
-
 /// Main's search: case and accents don't matter, and the text matches from the start of any word,
 /// so "uni" finds both Estados Unidos and Reino Unido.
 func countryMatches(_ name: String, query: String, locale: Locale = .current) -> Bool {

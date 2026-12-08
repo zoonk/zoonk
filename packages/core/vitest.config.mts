@@ -30,7 +30,7 @@ const OWN_MOCKS = globSync("src/**/*.test.ts", {
 /** These files change live-call admission and the shared free day, which every learner's call reads. */
 const LIVE_CALL_POLICY_TEST = "src/language/conversations/live-calls.test.ts";
 const MISSION_COMPLETION_TEST = "src/mistakes/mission-completion-paths.test.ts";
-/** Audits every public clip in the database, so it can't share one with a file that voices words. */
+/** The clip audit scans the whole Library and must run before other files add audio fixtures. */
 const CLIP_AUDIT_TEST = "src/staff/audit-clips.test.ts";
 /**
  * Table-wide locks and triggers on shared tables must run after parallel files and apart from one
@@ -56,7 +56,8 @@ const SERIAL_DATABASE_TESTS = [
 const ORDERED_TESTS = [LIVE_CALL_POLICY_TEST, ...SERIAL_DATABASE_TESTS];
 
 const ISOLATED_MOCK_TESTS = OWN_MOCKS.filter((file) => !ORDERED_TESTS.includes(file));
-const MISSION_TEST_GROUP = 1;
+const PARALLEL_TEST_GROUP = 1;
+const MISSION_TEST_GROUP = 2;
 
 /** Vitest runs a project's global setup only when the run selects one of its files. */
 const AI_PROVIDER = "../ai/setup-test-provider.ts";
@@ -67,7 +68,7 @@ const DATABASE = {
 };
 
 const UNIT_SETUP = [AI_PROVIDER, "./setup-unit-tests.ts"];
-const LIVE_CALL_POLICY_TEST_GROUP = 2;
+const LIVE_CALL_POLICY_TEST_GROUP = 3;
 
 export default defineConfig({
   plugins: [markdownAsText],
@@ -80,6 +81,15 @@ export default defineConfig({
     environment: "node",
     maxWorkers: DATABASE_TEST_WORKERS,
     projects: [
+      {
+        extends: true,
+        test: {
+          ...DATABASE,
+          include: [CLIP_AUDIT_TEST],
+          name: "clip-audit",
+          sequence: { groupOrder: 0 },
+        },
+      },
       { extends: true, test: { include: [UNIT_TESTS], name: "unit", setupFiles: UNIT_SETUP } },
       {
         extends: true,
@@ -111,6 +121,7 @@ export default defineConfig({
         },
       },
     ],
+    sequence: { groupOrder: PARALLEL_TEST_GROUP },
     testTimeout: DATABASE_TEST_TIMEOUT_MS,
   },
 });

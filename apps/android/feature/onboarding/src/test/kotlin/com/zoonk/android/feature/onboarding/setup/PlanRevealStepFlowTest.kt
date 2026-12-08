@@ -20,6 +20,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -60,6 +61,8 @@ import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.Goal
+import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.PlanRevealToday
 import com.zoonk.api.models.StudyBlock
 import kotlinx.coroutines.CompletableDeferred
@@ -103,6 +106,7 @@ class PlanRevealStepFlowTest {
         leaves: Boolean = false,
         buddy: () -> BuddyLook? = { null },
         onToday: Boolean = false,
+        goal: Goal = examGoal(),
     ) {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
@@ -144,7 +148,7 @@ class PlanRevealStepFlowTest {
                             rememberReveal(onboarding, doors, navigator),
                             isGuest = false,
                             navigator,
-                            examGoal(),
+                            goal,
                             BuddyLook(),
                             frame = { _, bar, _, content ->
                                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -158,7 +162,7 @@ class PlanRevealStepFlowTest {
                         CompositionLocalProvider(LocalSetupWarmUp provides warmUps, LocalSetupBuddy provides buddy()) {
                             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                                 PlanRevealStep(
-                                    examGoal(),
+                                    goal,
                                     isGuest = false,
                                     GenerationRun(status = GenerationRun.Status.Following, warmUpId = WARM_UP_ID),
                                     onRetryRun = null,
@@ -207,6 +211,30 @@ class PlanRevealStepFlowTest {
         show(reveal = revealTodayOf(), onToday = true)
 
         changeDailyTimeOnReveal(AppRoute.Today)
+    }
+
+    @Test
+    fun audienceChangeOpensTheEditorOverTheRevealAndReportsAFailedSave() {
+        val audience =
+            GoalAudience(
+                built = GoalAudience.Built.PRACTITIONER,
+                choice = null,
+                rebuild = GoalAudience.Rebuild.NONE,
+                switching = null,
+            )
+        planApi.goalFailure = ApiException(ApiError.NotFound)
+        show(reveal = revealTodayOf(), leaves = true, goal = examGoal().copy(kind = Goal.Kind.LEARN, audience = audience))
+        navigator.open(SETUP)
+
+        rule
+            .onNodeWithText(appString(R.string.catalog_for_professionals), substring = true)
+            .performScrollTo()
+            .performFirstLinkClick()
+        rule.onNodeWithText(appString(R.string.plan_audience_section)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.catalog_for_everyone)).performClick()
+        rule.onNodeWithText(appString(R.string.plan_apply)).performClick()
+        rule.onNodeWithText(appString(R.string.plan_save_failed)).assertIsDisplayed()
+        rule.runOnIdle { assertEquals(SETUP, navigator.currentRoute) }
     }
 
     private fun changeDailyTimeOnReveal(route: AppRoute) {

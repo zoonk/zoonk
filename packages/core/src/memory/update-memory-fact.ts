@@ -8,6 +8,8 @@ import { getAllowanceCacheTag, getMemoryCacheTag } from "../cache/tags";
 import { getEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { claimAssistInWrite } from "../entitlements/claim-usage";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
+import { hasNonSensitiveBackground } from "../goals/_utils/goal-audience-evidence";
+import { oweAudienceBackgroundReview } from "../goals/_utils/release-goal-audience-waits";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getSession } from "../users/get-session";
 import { forgetExampleLines } from "./_utils/forget-example-lines";
@@ -102,6 +104,10 @@ export async function updateMemoryFact({
         ],
         userId,
       });
+    }
+
+    if (hasNonSensitiveBackground([existing, updated])) {
+      await oweAudienceBackgroundReview({ tx, userId });
     }
 
     return { changed: true, checked, fact: updated, previous: existing };

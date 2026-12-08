@@ -9,6 +9,7 @@ import { trackServerEvent } from "../analytics/server";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { courseGoalFixture } from "../view-models/_test-utils/course-goal";
 import { continueGoalAtNextLevel } from "./continue-goal-at-next-level";
+import { startGoalAudienceBuild } from "./goal-audience-wait";
 import { startCourseGoal } from "./start-course-goal";
 
 async function setup(options: Omit<Parameters<typeof courseGoalFixture>[0], "userId"> = {}) {
@@ -106,6 +107,36 @@ describe(continueGoalAtNextLevel, () => {
 
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
   });
+
+  it.each(["practitioner", null] as const)(
+    "builds a practitioner's next level with their inherited audience and choice (%s)",
+    async (audienceChoice) => {
+      const { goal } = await setup({ statuses: [...FINISHED] });
+
+      await prisma.goal.update({
+        data: { audience: "practitioner", audienceChoice, subjectIsDiscipline: true },
+        where: { id: goal.id },
+      });
+
+      const result = await continueGoalAtNextLevel(goal.id);
+
+      if (result.status !== "created") {
+        throw new Error(`Expected a continuation, received ${result.status}`);
+      }
+
+      await expect(
+        startGoalAudienceBuild({ goalId: result.goal.id, timedOut: false }),
+      ).resolves.toBe("practitioner");
+
+      await expect(
+        prisma.goal.findUniqueOrThrow({ where: { id: result.goal.id } }),
+      ).resolves.toMatchObject({
+        audience: "practitioner",
+        audienceChoice,
+        subjectIsDiscipline: true,
+      });
+    },
+  );
 
   it("continues a bounded goal as the same ask one band deeper, under its own name", async () => {
     const { goal } = await setup({ details: { breadth: "bounded" }, statuses: [...FINISHED] });

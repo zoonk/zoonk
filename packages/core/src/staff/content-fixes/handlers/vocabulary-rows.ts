@@ -225,9 +225,8 @@ async function applySet(
     typeof text === "string"
       ? {
           audioFailures: 0,
-          ...(stored.clip
-            ? clipData({ after: stored.clip.after, context, model: stored.model, row, text })
-            : {}),
+          ...(stored.clip &&
+            clipData({ after: stored.clip.after, context, model: stored.model, row, text })),
         }
       : {};
 

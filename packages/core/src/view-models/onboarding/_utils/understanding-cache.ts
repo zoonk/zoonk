@@ -34,6 +34,7 @@ const understoodGoalFields = {
   reason: z.string().optional(),
   role: z.string().optional(),
   subject: z.string(),
+  subjectIsDiscipline: z.boolean(),
   targetCourse: z.string().optional(),
   targetDate: z.string().optional(),
   targetLanguage: z.string().optional(),
@@ -106,6 +107,7 @@ export async function saveUnderstanding({
   result: GoalUnderstanding;
 }) {
   const { model, promptVersion, runId } = provenance;
+
   const data = { generatedAt: new Date(), model, promptVersion, result, runId };
 
   await prisma.goalUnderstanding.upsert({

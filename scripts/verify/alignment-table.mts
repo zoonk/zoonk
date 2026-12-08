@@ -88,6 +88,9 @@ const PIECES: Piece[] = [
     web: {
       group:
         "[data-slot=radio-group]:has(> [data-slot=choice-row]), [data-slot=choice-list]:has(> [data-slot=choice-row])",
+      // What a choice holds under its row, such as a failed pick's retry: a band of controls
+      // between two rows, not a line of words.
+      groupParts: { band: "[data-slot=choice-attached]" },
       parts: LIST_PARTS,
       rows: ":scope > [data-slot=choice-row]",
     },

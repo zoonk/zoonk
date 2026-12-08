@@ -293,6 +293,38 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     expect(updateMemoryFromActivity).not.toHaveBeenCalled();
   });
 
+  it("reuses a go-deeper answer written with an earlier prompt without charging the learner", async () => {
+    const [shared, learner] = await Promise.all([sharedLesson(), userFixture()]);
+    const answer = "The pressure difference drives the flow against resistance.";
+
+    const saved = await prisma.tutorSharedAnswer.create({
+      data: {
+        answer,
+        model: MODEL,
+        promptVersion: "earlier-deeper-prompt",
+        question: WORDS.deeper,
+        runId: randomUUID(),
+        stepId: shared.step.id,
+        suggestion: "deeper",
+      },
+    });
+
+    const asked = await askOnScreen({
+      question: WORDS.deeper,
+      shared,
+      suggestion: "deeper",
+      userId: learner.id,
+    });
+
+    expect(asked).toMatchObject({ answer, status: "completed" });
+
+    await expect(
+      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: asked.id } }),
+    ).resolves.toMatchObject({ promptVersion: saved.promptVersion, sharedAnswerId: saved.id });
+
+    await expect(countTutorMessages(learner.id)).resolves.toBe(0);
+  });
+
   it("answers a guest's tapped suggestion from its shared answer, though guests have no allowance", async () => {
     const [shared, author, guest] = await Promise.all([
       sharedLesson(),
@@ -495,6 +527,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
 
     await expect(claimLessonQuestionAnswer({ questionId: waiting.id })).resolves.toStrictEqual({
       answer: "A simpler take.",
+      planChange: null,
       questionId: waiting.id,
       status: "shared",
     });

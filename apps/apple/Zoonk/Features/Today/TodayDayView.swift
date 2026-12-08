@@ -21,6 +21,7 @@ struct TodayDayView: View {
   @State private var shownNotice: TodayView.Notice?
   /// The Focus test's Not now; true once it saved.
   @State private var focusTestDismissal = VisitRequest<Bool>()
+  @State private var rebuildRetry = VisitRequest<Bool>()
   @State private var examChecklist: Set<ExamView.ChecklistItem> = []
   @State private var examChoice: PlanEditor?
   @State private var examChoiceDraft: [String] = []
@@ -59,7 +60,7 @@ struct TodayDayView: View {
       PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
         ZoonkList {
           UnfinishedGoalSection()
-          aside
+          aside(leadsNotice: false)
           TodayPracticeSection(goalID: view.goal.id, language: language)
         }
       } content: { isBeside in
@@ -67,7 +68,10 @@ struct TodayDayView: View {
           ForEach(TodayPart.order(isBeside: isBeside), id: \.self) { part in
             switch part {
             case .header: header
-            case .notice: notice
+            case .notice:
+              if isBeside || !noticeIsRow {
+                notice
+              }
             case .day: day
             case .rest: rest
             }
@@ -88,6 +92,7 @@ struct TodayDayView: View {
     .onChange(of: isCovered) {
       if isCovered {
         tapTask.leave()
+        rebuildRetry.leave()
       } else {
         startVisit()
       }
@@ -127,10 +132,21 @@ struct TodayDayView: View {
     .task(id: lessonsReturnAt) {
       await rereadWhenLessonsReturn()
     }
+    .task(id: view.rebuild) {
+      store.sawRebuild(in: view)
+
+      if view.rebuild == .preparing {
+        await store.followRebuild(goalID: view.goal.id)
+      }
+    }
+    .onChange(of: view.rebuild != .failed && rebuildRetry.outcome != nil) { _, acknowledged in
+      if acknowledged { rebuildRetry.outcome = nil }
+    }
     .onDisappear {
       tapTask.leave()
       examChoice?.cancel()
       focusTestDismissal.leave()
+      rebuildRetry.leave()
       insightAnswer.leave()
       suggestedGoalAnswer.leave()
       uploadDismissal.leave()
@@ -146,11 +162,11 @@ struct TodayDayView: View {
     // Main's tablet column: missions beside the week, preparation beside practice.
     if horizontalSizeClass == .regular {
       BlockGridSection {
-        aside
+        aside(leadsNotice: true)
         TodayPracticeSection(goalID: view.goal.id, language: language)
       }
     } else {
-      aside
+      aside(leadsNotice: true)
       TodayPracticeSection(goalID: view.goal.id, language: language)
     }
   }
@@ -318,12 +334,12 @@ struct TodayDayView: View {
   }
 
   @ViewBuilder
-  private var planChange: some View {
+  private func planChange(grouped: Bool = false) -> some View {
     if let shown = store.shownPlanChange(in: view) {
       TodayPlanChangeSection(
         view: view, shown: shown, next: store.nextPlanChange(in: view),
         isOpen: $disclosures.planChange, isSaving: busy == .planChange,
-        failed: failed == .planChange
+        failed: failed == .planChange, rebuildRetry: rebuildRetry
       ) { decision in
         holdShownNotice()
         perform(.planChange) { await store.answer(shown.change, with: decision, in: view) }
@@ -333,6 +349,7 @@ struct TodayDayView: View {
       } adjust: { section in
         adjusting = section
       }
+      .grouped(grouped)
     }
   }
 
@@ -348,7 +365,13 @@ struct TodayDayView: View {
   private var notice: some View {
     switch shownNotice ?? view.notice {
     case .planChange:
-      planChange
+      planChange()
+    case .rebuild:
+      if let rebuild = view.rebuild {
+        Section {
+          TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
+        }
+      }
     case .insight:
       if let insight = view.insight ?? answeredInsight {
         Section {
@@ -406,9 +429,41 @@ struct TodayDayView: View {
     }
   }
 
-  private var aside: some View {
+  /// Beside the day, the notice leads the day instead; under it, a notice that is a row leads these
+  /// rows, as main's `TodayStatusRows` does.
+  private func aside(leadsNotice: Bool) -> some View {
     TodayStatusSection(
-      view: view, disclosures: $disclosures, busy: busy, failed: failed, openMission: openMission)
+      view: view, disclosures: $disclosures, busy: busy, failed: failed, openMission: openMission
+    ) {
+      if leadsNotice, noticeIsRow {
+        noticeRow
+      }
+    }
+  }
+
+  private var noticeIsRow: Bool {
+    switch shownNotice ?? view.notice {
+    case .rebuild:
+      view.rebuild != nil
+    case .planChange:
+      store.shownPlanChange(in: view).map(TodayPlanChangeSection.isRow) ?? false
+    default:
+      false
+    }
+  }
+
+  @ViewBuilder
+  private var noticeRow: some View {
+    switch shownNotice ?? view.notice {
+    case .rebuild:
+      if let rebuild = view.rebuild {
+        TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
+      }
+    case .planChange:
+      planChange(grouped: true)
+    default:
+      EmptyView()
+    }
   }
 
   /// One line under the title at most, and only what changes today: a normal day has none. A

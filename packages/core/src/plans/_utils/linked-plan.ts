@@ -1,21 +1,29 @@
-import { prisma } from "@zoonk/db";
 import "server-only";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { SETUP_SKILL_KEY_PREFIX } from "@zoonk/utils/identity-key";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type PlanLinkOutline } from "../plan-link-contract";
 import { type PlanGraph } from "../planner/plan-state";
 
 /** Never the owner's own answers: a link shows only these fields. */
-export async function loadLinkedPlan(planId: string) {
-  return prisma.plan.findUnique({
+export async function loadLinkedPlan({
+  db = prisma,
+  planId,
+}: {
+  db?: TransactionClient;
+  planId: string;
+}) {
+  return db.plan.findUnique({
     select: {
       goal: {
         select: {
+          audience: true,
           examBlueprint: { select: { id: true, language: true, name: true, visibility: true } },
           id: true,
           kind: true,
           language: true,
           primaryCourse: { select: { description: true, id: true, title: true, visibility: true } },
+          subjectIsDiscipline: true,
           targetLanguage: true,
           userId: true,
         },

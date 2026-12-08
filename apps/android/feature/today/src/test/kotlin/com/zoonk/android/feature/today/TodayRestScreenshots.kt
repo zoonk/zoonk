@@ -261,6 +261,7 @@ class TodayRestScreenshots {
 
         val EXPLANATION =
             LearnerSummaryGoal(
+                audience = null,
                 courseChapterId = null,
                 courseId = null,
                 courseLevel = null,

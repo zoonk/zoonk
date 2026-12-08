@@ -1,7 +1,7 @@
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { organizationSummarySchema } from "./catalog-resources";
+import { courseAudienceSchema, organizationSummarySchema } from "./catalog-resources";
 
 export const courseListQuerySchema = z
   .object({
@@ -25,6 +25,13 @@ export const courseListQuerySchema = z
 
 export const courseResultSchema = z
   .object({
+    audience: courseAudienceSchema,
+    audienceTwin: z
+      .boolean()
+      .meta({
+        description:
+          "Another listed course shares this title, written for the other audience (`audience` tells them apart: `practitioner` is for professionals, null for everyone)",
+      }),
     description: z.string().nullable().meta({ description: "Course description" }),
     estimatedMinutes: z
       .int()

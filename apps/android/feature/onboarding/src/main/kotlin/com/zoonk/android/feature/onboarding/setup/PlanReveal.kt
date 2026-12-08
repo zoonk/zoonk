@@ -10,8 +10,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -37,9 +39,12 @@ import com.zoonk.android.feature.goalcontent.RevealStructure
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
+import com.zoonk.android.feature.plan.PlanAudienceLine
 import com.zoonk.android.feature.plan.PlanChoiceLines
 import com.zoonk.android.feature.plan.PlanSection
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.plan.rememberGoalPlanEditor
 import com.zoonk.android.feature.session.BlockMark
 import com.zoonk.android.feature.session.DayStep
@@ -63,9 +68,11 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.api.models.Goal
+import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.Syllabus
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
@@ -240,6 +247,7 @@ internal class RevealShown(
     val onStart: () -> Unit,
     val onAdjust: () -> Unit,
     val onChangeChoice: () -> Unit,
+    val onChangeAudience: () -> Unit,
     val onUseNoticeDay: (LocalDate) -> Unit,
     val onCreateAccount: () -> Unit,
 )
@@ -254,6 +262,7 @@ internal fun rememberRevealShown(
     isGuest: Boolean,
     navigator: AppNavigator,
 ): RevealShown {
+    val currentGoal = rememberRevealGoal(goal, store, plans)
     val todayState by store.revealToday[goal.id.toString()].collectShown()
     val day = todayState.value?.today?.toDayView()
     val step = day?.steps?.firstOrNull { it.position == day.nextPosition && it.canOpen }
@@ -261,7 +270,7 @@ internal fun rememberRevealShown(
     val edit =
         LocalRevealPlanEditing.current?.let {
             rememberGoalPlanEditor(
-                goal,
+                currentGoal,
                 plan,
                 plans,
                 it.writingWaits,
@@ -271,7 +280,7 @@ internal fun rememberRevealShown(
         }
     return RevealShown(
         plan = plan,
-        goal = goal,
+        goal = currentGoal,
         syllabus = syllabus.value,
         syllabusRead = syllabus != LoadState.Idle && syllabus != LoadState.Loading,
         day = day,
@@ -283,9 +292,41 @@ internal fun rememberRevealShown(
         onStart = { reveal.start(goal.id.toString(), day, step) },
         onAdjust = { edit?.invoke(PlanSection.Time) },
         onChangeChoice = { edit?.invoke(PlanSection.Choices) },
+        onChangeAudience = { edit?.invoke(PlanSection.Audience) },
         onUseNoticeDay = { reveal.useNoticeDay(goal.id.toString(), plans, it) },
         onCreateAccount = { navigator.open(AppRoute.Login) },
     )
+}
+
+@Composable
+private fun rememberRevealGoal(
+    goal: Goal,
+    store: OnboardingStore,
+    plans: PlanStore,
+): Goal {
+    val goalId = goal.id.toString()
+    val onboarding = store.onboardings[goalId]
+    val state by onboarding.collectShown()
+    val current = state.value?.goal ?: goal
+    val preparing = current.audience?.rebuild == GoalAudience.Rebuild.PREPARING
+    var followed by remember(goal.id) { mutableStateOf(false) }
+
+    WhileShown(preparing, goal.id) {
+        followed = true
+        while (true) {
+            delay(PLAN_REBUILD_REFRESH)
+            onboarding.refresh()
+        }
+    }
+    LaunchedEffect(preparing, goal.id) {
+        if (!preparing && followed) {
+            plans.plan[goal.id].refresh()
+            plans.syllabus[goal.id].refresh()
+            store.revealToday[goalId].refresh()
+            followed = false
+        }
+    }
+    return current
 }
 
 /**
@@ -297,6 +338,7 @@ internal fun RevealChoices(shown: RevealShown) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         RevealReadoutsButton(shown.plan, shown.goal, shown.onAdjust)
         PlanChoiceLines(shown.plan.examChoices, onChange = shown.onChangeChoice)
+        PlanAudienceLine(shown.goal.audience, onChange = shown.onChangeAudience)
         NoticeDayLine(shown.plan, enabled = !shown.starting, onUse = shown.onUseNoticeDay)
         if (shown.plan.notice == Plan.Notice.USUAL) {
             Text(

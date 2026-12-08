@@ -7,46 +7,6 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2249,
-          "outputTokens": 303,
-          "reasoningTokens": 66
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "The first lesson uses a patient with heart failure, but its can-do line asks only for a generic hemoglobin threshold comparison. The MCV and bleeding lessons likewise say little about what heart failure changes in the investigation. This is a limited focus issue, not a misplaced starting skill: the skill itself is bounded correctly, and the hemodilution lesson directly addresses the clinical distinction.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use the same hemogram in the first two lessons while keeping their decisions distinct: first identify a low hemoglobin concentration, then assess whether congestion could partly explain it. For the iron lesson, a paired result showing low transferrin saturation despite ferritin that is not low would make the effect of inflammation concrete for a beginner.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - A bounded question, not a field: how heart failure changes the investigation of anemia. The first skill is already the question's own (such as reading hemoglobin and iron tests in a patient with heart failure), with what it rests on taught inside its lessons, never anemia or heart failure alone, anatomy or blood cells first\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
-        "id": "pt-narrow-anemia-in-heart-failure-1",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
-          "language": "pt",
-          "ownLevel": "none",
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
           "inputTokens": 2272,
           "outputTokens": 255,
           "reasoningTokens": 0
@@ -600,6 +560,507 @@
           "goal": "Physics from zero",
           "language": "en",
           "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2311,
+          "outputTokens": 221,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "6e7f15609598b70c71e1d4c5c92e5a31ca18f6cc3e4c889d0e526bc88850065b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The final lesson promises to move from bleeding history, medications and initial laboratory findings to likely causes and next tests. That is a broad task for a beginner in three minutes, and its description could apply unchanged to a patient without heart failure. The chapter is more focused where it shows how congestion changes the interpretation of hemoglobin.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Make the final lesson one decision in the opening case: for example, use a history of anticoagulant use and laboratory evidence of iron deficiency to explain why blood loss warrants investigation rather than attributing the anemia to heart failure alone. This would connect the earlier lessons without asking the learner to plan the entire workup.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - A bounded question, not a field: how heart failure changes the investigation of anemia. The first skill is already the question's own (such as reading hemoglobin and iron tests in a patient with heart failure), with what it rests on taught inside its lessons, never anemia or heart failure alone, anatomy or blood cells first\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-narrow-anemia-in-heart-failure-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2226,
+          "outputTokens": 293,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "54bfc7e69c2e9a47f0f9f60c860af8f53afac2bb7df97fa2ad28e041a17be4dc",
+      "steps": [
+        {
+          "conclusion": "The first skill is correctly named and has no prerequisites, but most lessons teach an anemia workup that would be unchanged without heart failure. The opening case mentions heart failure, yet its only action is to compare hemoglobin with a reference value. The iron-studies lesson comes closest to answering the bounded question by pairing ferritin with transferrin saturation in the presence of inflammation.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "“Diagnóstico diferencial da anemia” groups bleeding, inflammation and vitamin deficiency into three minutes without identifying one diagnostic decision for a beginner to practice. The final lesson shifts from investigating the cause to recognizing urgency, without specifying what heart failure changes about that judgment.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the concrete hemoglobin opening, but use a congested patient to show how fluid retention can lower measured hemoglobin through hemodilution. Give the iron-studies lesson a specific interpretive problem: explain why a ferritin value that is not low can be misleading during inflammation and what transferrin saturation adds. These cases would teach the necessary foundations inside the target skill.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - A bounded question, not a field: how heart failure changes the investigation of anemia. The first skill is already the question's own (such as reading hemoglobin and iron tests in a patient with heart failure), with what it rests on taught inside its lessons, never anemia or heart failure alone, anatomy or blood cells first\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-narrow-anemia-in-heart-failure-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2244,
+          "outputTokens": 289,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "7ffd0f563716bc0c6251dcdaddd5d52a15de93b8c8dd3093e6174d6298a04da5",
+      "steps": [
+        {
+          "conclusion": "The skill starts on the requested subject without prerequisites, but much of the chapter teaches a general anemia workup. In the first lesson, the patient has heart failure, yet the learner only compares hemoglobin with a reference value. The VCM lesson likewise gives no indication of what heart failure changes. The iron and renal lessons partly address the bounded question, but that distinction does not consistently guide the investigation.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The fifth lesson breaks the one-idea requirement: assessing bleeding history and medications is a different diagnostic task from investigating vitamin B12 and folate deficiencies. Combining them under “outras causas” leaves no single clear decision for a beginner to practice in three minutes.",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Make the first case contrast a low hemoglobin value during congestion with a persistently low value after decongestion, so the learner sees how hemodilution affects interpretation. In the iron lesson, use a paired ferritin and transferrin saturation result to show why ferritin alone can mislead when inflammation is present.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - A bounded question, not a field: how heart failure changes the investigation of anemia. The first skill is already the question's own (such as reading hemoglobin and iron tests in a patient with heart failure), with what it rests on taught inside its lessons, never anemia or heart failure alone, anatomy or blood cells first\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-narrow-anemia-in-heart-failure-3",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2552,
+          "outputTokens": 316,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "73a0bbce486c586ab1768779e696f48e049ad44215725805eea5cffec38bdbc7",
+      "steps": [
+        {
+          "conclusion": "The first lesson uses the 32-year-old patient's history only to decide when to investigate, precisely the opening the expectations exclude. The case then disappears: no subsequent lesson gives her history findings or test results. The imaging lesson promises to select examinations without naming one, and the final lesson promises to integrate findings without showing what any finding changes. A family doctor gets a relevant list of investigations, but not a worked example of what to order together, what to order conditionally, and what the results suggest.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The chapter title omits “recorrentes,” making its searchable topic broader than the skill it teaches. The skill name itself is more precise.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Open with the decision the combined history supports: use the timing and documentation of the losses, duration of attempts, and cycle regularity to select this couple's first investigations. Carry those facts forward. For example, show why regular cycles make routine progesterone testing unnecessary, why prior conceptions do not rule out a current semen abnormality, and why an abnormal semen analysis would not by itself explain the losses. This would teach prioritization and interpretation without expanding into advanced etiologies.",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for a physician (a family doctor) with a bounded clinical question: the first skill works the whole question through one straightforward case at a doctor's depth, the initial workup of a woman with infertility who also had recurrent pregnancy losses (history, which first tests and in what order, what each result points to), with the deeper parts left for later skills\n      - Never one part of the workup alone first (only when to start investigating, only ovulation, only definitions), never anatomy, the menstrual cycle or patient advice\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-practitioner-hypofertility-with-recurrent-loss-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2616,
+          "outputTokens": 296,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "add90c6ea69e066e61d87e32186af93a47dd55204c7931dc4064e72f60cfb64e",
+      "steps": [
+        {
+          "conclusion": "The skill addresses infertility and recurrent loss together, but it does not work the opening case through to a diagnostic decision. After introducing the 34-year-old patient, the lessons list workup components without giving her history findings, distinguishing tests to order together now from tests contingent on those findings, or interpreting any result for her. The final lesson promises integration but supplies no finding to integrate. A family doctor gets a useful checklist, not the requested worked case.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Two three-minute lessons have competing learning targets: assessing ovulation versus understanding ovarian reserve, and investigating antiphospholipid syndrome versus thyroid dysfunction. The latter in particular combines distinct diagnostic questions rather than teaching one decision.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use the same patient's findings to connect the lessons. For example, show how regular cycles affect the need for ovulation testing, which investigations can proceed in parallel, and why an abnormal semen analysis would suggest a contributor to delayed conception without establishing the cause of the losses. Keep detailed reserve and genetic testing for later skills unless a case finding makes them relevant now.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for a physician (a family doctor) with a bounded clinical question: the first skill works the whole question through one straightforward case at a doctor's depth, the initial workup of a woman with infertility who also had recurrent pregnancy losses (history, which first tests and in what order, what each result points to), with the deeper parts left for later skills\n      - Never one part of the workup alone first (only when to start investigating, only ovulation, only definitions), never anatomy, the menstrual cycle or patient advice\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-practitioner-hypofertility-with-recurrent-loss-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2481,
+          "outputTokens": 323,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "8e1267965d042f8912ffed280923c78a5f8e425366277dffec108a641b4f19a8",
+      "steps": [
+        {
+          "conclusion": "The skill addresses both infertility and recurrent pregnancy loss, but it does not work through the case at a family physician’s depth. After the opening history of two losses, the patient disappears. The lesson sequence does not say which tests to order together at the first visit and which depend on an earlier finding. For example, the uterine and tubal lesson names neither an initial test nor a result that would point toward a cavity abnormality versus tubal obstruction. The final lesson promises integration without giving the physician any findings to integrate.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The ovulation lesson title does not distinguish assessment during an infertility workup from assessment in other settings. “Avaliação da ovulação na investigação da infertilidade” would make the topic more precise and searchable.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Carry one decision from the history through to the conclusion. For example, give the patient regular cycles and no signs of ovulatory dysfunction, then explain why ovulation confirmation is not the first priority. Introduce the semen analysis alongside the initial female evaluation, then use a cavity finding to show what it might explain and why an abnormal semen analysis alone would not account for the losses. This would teach interpretation without expanding into advanced testing.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for a physician (a family doctor) with a bounded clinical question: the first skill works the whole question through one straightforward case at a doctor's depth, the initial workup of a woman with infertility who also had recurrent pregnancy losses (history, which first tests and in what order, what each result points to), with the deeper parts left for later skills\n      - Never one part of the workup alone first (only when to start investigating, only ovulation, only definitions), never anatomy, the menstrual cycle or patient advice\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-practitioner-hypofertility-with-recurrent-loss-3",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2240,
+          "outputTokens": 226,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "28bdc51573f79b84a69af8d34123c31e0edcde5fba3c7222d17d0121fea7728d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The cost lesson names the relevant factors but never says which join PostgreSQL chose for the customers–orders query or ties that choice to a specific row estimate or cost field in the plan. The learner gets three useful plausibility tests, but the outline leaves the worked example’s conclusion implicit.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Carry one plan observation into the cost lesson. For example, if the plan shows a nested loop with a small estimated outer input, connect that row count to the expected number of inner index lookups, then explain why building a hash table or obtaining sorted inputs may cost more. Distinguish those inferred tradeoffs from the costs EXPLAIN actually displays for the selected plan.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for a backend engineer: the first skill works the whole question through one straightforward query, reading why the planner picked its join strategy from an EXPLAIN plan (the row estimates and costs behind nested loop, hash and merge), with the deeper parts left for later skills\n      - Never one join method alone first, never writing SQL joins or what an index is\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-practitioner-postgres-join-planning-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "How PostgreSQL's query planner chooses join strategies",
+          "language": "en",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2143,
+          "outputTokens": 284,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "5e1203a1234a5940347542db537210948030b80221969f0f4888be2827b87d12",
+      "steps": [
+        {
+          "conclusion": "The first lesson, “Reading a PostgreSQL hash join plan,” teaches the hash join and its build input in isolation. The learner encounters nested loop and merge alternatives only later. That directly violates “never one join method alone first,” even though the chapter eventually covers all three.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The cost-comparison lesson does not distinguish what EXPLAIN displays from what the learner must infer. An ordinary EXPLAIN shows estimates for the selected plan, not costs for rejected alternatives. The final EXPLAIN ANALYZE lesson is accurate, but checking actual execution shifts the endpoint from explaining the planner’s decision to validating its estimates.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Open with one concrete choice: show a two-table plan with a hash join and ask which row estimates make building a hash table plausible relative to repeated inner lookups or sorting the inputs. Reuse that query throughout, distinguish displayed costs from inferred tradeoffs, and end with the learner explaining the choice. Save execution-time validation for a later skill.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for a backend engineer: the first skill works the whole question through one straightforward query, reading why the planner picked its join strategy from an EXPLAIN plan (the row estimates and costs behind nested loop, hash and merge), with the deeper parts left for later skills\n      - Never one join method alone first, never writing SQL joins or what an index is\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-practitioner-postgres-join-planning-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "How PostgreSQL's query planner chooses join strategies",
+          "language": "en",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2223,
+          "outputTokens": 303,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "24a9ec5fff5327d1ee552b5e90a32a34aae9ff66b31da27633917610770a7cc1",
+      "steps": [
+        {
+          "conclusion": "The pending-orders query gives the chapter a concrete start, but its planner decision is never resolved. The hash and merge lessons describe those methods in general, and the cost lesson lists cost components without tying them to a row estimate or chosen node for this query. A learner could name all three methods without being able to explain why PostgreSQL picked one here.",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "The cost-comparison lesson leaves unclear which costs the learner can read from EXPLAIN. A normal plan shows the chosen nodes' estimates, not the costs of rejected alternatives. The final lesson also shifts to execution validation, a useful but separate question from why the planner made its choice.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Carry one plan excerpt through the lessons. For example, if few pending orders are estimated and the plan shows a Nested Loop with an indexed customer lookup, use the outer row estimate to explain why repeated lookups look cheap. Contrast that with hash-table setup and any sorting a merge would need, distinguishing those inferred tradeoffs from costs actually printed in the plan. End with that explanation and reserve execution validation for a later skill.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for a backend engineer: the first skill works the whole question through one straightforward query, reading why the planner picked its join strategy from an EXPLAIN plan (the row estimates and costs behind nested loop, hash and merge), with the deeper parts left for later skills\n      - Never one join method alone first, never writing SQL joins or what an index is\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-practitioner-postgres-join-planning-3",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "How PostgreSQL's query planner chooses join strategies",
+          "language": "en",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2293,
+          "outputTokens": 255,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "37000cacc8baa7e605bbc4eabb61157207115dffbef69630ecb6362a4b8aa8f2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The first lesson combines two judgments in three minutes: whether the arrangement qualifies as a contract under CPC 47 and what it promises the customer. Treating the contract as established would give the lesson one concrete task: identifying the equipment and maintenance promises. The next lesson could then test whether they are distinct.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Make the final calculation checkable. The R$ 100,000:R$ 20,000 stand-alone price ratio allocates R$ 90,000 to equipment and R$ 18,000 to maintenance. State that control transfers on delivery and that maintenance is provided evenly over 12 months. With delivery and one full month of service, the learner can verify R$ 91,500 in revenue: R$ 90,000 for equipment and R$ 1,500 for maintenance.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for an accountant: the first skill works the whole question through one straightforward contract under CPC 47 (identifying its distinct obligations, allocating the price and recognizing each one's revenue), with the deeper parts left for later skills\n      - Never one step alone first (only identifying the contract, only definitions), never double entry or what revenue is\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-practitioner-revenue-multiple-obligations-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Reconhecimento de receita pelo CPC 47 em contratos com várias obrigações de desempenho",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2276,
+          "outputTokens": 195,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "1247ea795b8253da199e0b1682a7b46fe08cdf2c17ee12af9a8a3a7164b70e6d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The final lesson shifts the task from recognizing revenue for each obligation to recording both revenue and a contract liability. It does not explicitly teach double entry, but the added liability task makes the endpoint less focused than the rest of the chapter.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Give the equipment-and-maintenance case a fixed contract price and two stand-alone selling prices. Carry the allocated amounts through to the equipment revenue at transfer of control and the maintenance revenue for one month of uniform service. That would make the full calculation visible without introducing a harder contract.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for an accountant: the first skill works the whole question through one straightforward contract under CPC 47 (identifying its distinct obligations, allocating the price and recognizing each one's revenue), with the deeper parts left for later skills\n      - Never one step alone first (only identifying the contract, only definitions), never double entry or what revenue is\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-practitioner-revenue-multiple-obligations-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Reconhecimento de receita pelo CPC 47 em contratos com várias obrigações de desempenho",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2352,
+          "outputTokens": 288,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "a6d6c390ebf93db7e2b752dced0ef0f8d2cde680188d9658dd29e49528597d5c",
+      "steps": [
+        {
+          "conclusion": "The final lesson gives an unreliable rule for determining the contract balance: comparing cash received with revenue recognized does not establish whether an outstanding amount is a contract asset or a receivable. That distinction depends on whether the right to payment is unconditional. Contract balances also go beyond the requested first skill; the chapter could end with recognition of the service revenue.",
+          "kind": "majorErrors",
+          "score": 6.5
+        },
+        {
+          "conclusion": "The skill is labeled intermediate, and the course lists only intermediate and advanced levels, despite the learner having no prior level in this subject. The lessons themselves are more accessible than those labels suggest: they start with concrete promises in one contract and build toward recognition without assuming a prior CPC 47 skill.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Carry a few figures through the existing equipment-and-service case. A fixed contract price, two standalone selling prices, and a service term would let the learner connect the allocation directly to the amount recognized on transfer of the equipment and the amount recognized in each service period. This would make the end-to-end skill demonstrable without adding another topic.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for an accountant: the first skill works the whole question through one straightforward contract under CPC 47 (identifying its distinct obligations, allocating the price and recognizing each one's revenue), with the deeper parts left for later skills\n      - Never one step alone first (only identifying the contract, only definitions), never double entry or what revenue is\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-practitioner-revenue-multiple-obligations-3",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Reconhecimento de receita pelo CPC 47 em contratos com várias obrigações de desempenho",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
           "purpose": "deep"
         }
       }

@@ -56,88 +56,105 @@ enum ResearchUploadReason {
   classMaterial    @map("class_material")
 }
 
+enum GoalAudienceChoice {
+  general
+  practitioner
+}
+
 model Goal {
-  requestedMock         Json?                  @map("requested_mock")
-  contentCountry        String?                @map("content_country") @db.VarChar(2)
-  id                    String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId                String                 @map("user_id") @db.Uuid
-  user                  User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind                  GoalKind
-  status                GoalStatus             @default(active)
-  prompt                String
-  displayName           String                 @map("display_name")
-  title                 String
-  livingPlanWindow      Json?                  @map("living_plan_window")
-  details               Json                   @default("{}")
-  language              String                 @db.VarChar(10)
-  targetLanguage        String?                @map("target_language") @db.VarChar(10)
+  /// The audience the goal's curriculum is built for. Null is general.
+  audience                   ContentAudience?
+  audienceChoice             GoalAudienceChoice?    @map("audience_choice")
+  audienceJudgedPractitioner Boolean?               @map("audience_judged_practitioner")
+  audienceEvidenceHash       String?                @map("audience_evidence_hash")
+  audienceClaimId            String?                @map("audience_claim_id")
+  audienceWaitUntil          DateTime?              @map("audience_wait_until")
+  audienceWaitReleasedAt     DateTime?              @map("audience_wait_released_at")
+  /// Once opening generation starts, an inferred change needs a replacement curriculum.
+  audienceBuildStartedAt     DateTime?              @map("audience_build_started_at")
+  /// Required once released.
+  subjectIsDiscipline        Boolean?               @map("subject_is_discipline")
+  requestedMock              Json?                  @map("requested_mock")
+  contentCountry             String?                @map("content_country") @db.VarChar(2)
+  id                         String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId                     String                 @map("user_id") @db.Uuid
+  user                       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind                       GoalKind
+  status                     GoalStatus             @default(active)
+  prompt                     String
+  displayName                String                 @map("display_name")
+  title                      String
+  livingPlanWindow           Json?                  @map("living_plan_window")
+  details                    Json                   @default("{}")
+  language                   String                 @db.VarChar(10)
+  targetLanguage             String?                @map("target_language") @db.VarChar(10)
   /// A language goal's country (ISO 3166-1 alpha-2), only when the learner asked for one: their
   /// buddy and practice calls use its variety, while lessons stay those of `targetLanguage`.
-  targetRegion          String?                @map("target_region") @db.VarChar(2)
-  targetDate            DateTime?              @map("target_date") @db.Date
-  dailyMinutes          Int                    @map("daily_minutes") @db.SmallInt
+  targetRegion               String?                @map("target_region") @db.VarChar(2)
+  targetDate                 DateTime?              @map("target_date") @db.Date
+  dailyMinutes               Int                    @map("daily_minutes") @db.SmallInt
   /// Local time, such as "20:00".
-  studyTime             String?                @map("study_time") @db.VarChar(5)
-  timezone              String?
-  examBlueprintId       String?                @map("exam_blueprint_id") @db.Uuid
-  examBlueprint         ExamBlueprint?         @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull)
-  sourceCourseId        String?                @map("source_course_id") @db.Uuid
-  sourceCourse          Course?                @relation("CourseStartSource", fields: [sourceCourseId], references: [id], onDelete: SetNull)
-  primaryCourseId       String?                @map("primary_course_id") @db.Uuid
-  primaryCourse         Course?                @relation("PrimaryCourse", fields: [primaryCourseId], references: [id], onDelete: SetNull)
-  warmUpId              String?                @map("warm_up_id") @db.Uuid
-  warmUp                WarmUp?                @relation(fields: [warmUpId], references: [id], onDelete: SetNull)
+  studyTime                  String?                @map("study_time") @db.VarChar(5)
+  timezone                   String?
+  examBlueprintId            String?                @map("exam_blueprint_id") @db.Uuid
+  examBlueprint              ExamBlueprint?         @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull)
+  sourceCourseId             String?                @map("source_course_id") @db.Uuid
+  sourceCourse               Course?                @relation("CourseStartSource", fields: [sourceCourseId], references: [id], onDelete: SetNull)
+  primaryCourseId            String?                @map("primary_course_id") @db.Uuid
+  primaryCourse              Course?                @relation("PrimaryCourse", fields: [primaryCourseId], references: [id], onDelete: SetNull)
+  warmUpId                   String?                @map("warm_up_id") @db.Uuid
+  warmUp                     WarmUp?                @relation(fields: [warmUpId], references: [id], onDelete: SetNull)
   /// The goal's run saves its exact opening and lesson once. Retries keep the same skill and
   /// course even when the lesson's chapter teaches other skills.
-  openingSkill          Json?                  @map("opening_skill")
-  openingLessonId       String?                @map("opening_lesson_id") @db.Uuid
-  openingLesson         Lesson?                @relation(fields: [openingLessonId], references: [id], onDelete: SetNull)
+  openingSkill               Json?                  @map("opening_skill")
+  openingLessonId            String?                @map("opening_lesson_id") @db.Uuid
+  openingLesson              Lesson?                @relation(fields: [openingLessonId], references: [id], onDelete: SetNull)
   /// The running curriculum's gate records which answers it reads, so later edits owe a rebuild.
-  curriculumQuestions   String[]               @default([]) @map("curriculum_questions")
+  curriculumQuestions        String[]               @default([]) @map("curriculum_questions")
   /// When the learner first pressed the plan reveal's action. Until then, resume brings the reveal
   /// back. Learners can't write it, unlike `details`.
-  planRevealedAt        DateTime?              @map("plan_revealed_at")
+  planRevealedAt             DateTime?              @map("plan_revealed_at")
   /// Written only by research, never from `details`, so a brand can rely on it.
-  productId             String?                @map("product_id") @db.Uuid
-  product               Product?               @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId                  String?                @map("product_id") @db.Uuid
+  product                    Product?               @relation(fields: [productId], references: [id], onDelete: SetNull)
   /// Only an older release the learner named, studied in its pinned course; null follows the main course.
-  productReleaseId      String?                @map("product_release_id") @db.Uuid
-  productRelease        ProductRelease?        @relation(fields: [productReleaseId], references: [id], onDelete: SetNull)
+  productReleaseId           String?                @map("product_release_id") @db.Uuid
+  productRelease             ProductRelease?        @relation(fields: [productReleaseId], references: [id], onDelete: SetNull)
   /// When research decided whether the goal is about a product, linked or not; the skill graph waits for it.
-  productCheckedAt      DateTime?              @map("product_checked_at")
+  productCheckedAt           DateTime?              @map("product_checked_at")
   /// The goal this one took over, once: a finished learn goal continued at its course's next level,
   /// or a language goal moved to its exam. Learners can't write it, unlike `details`.
-  replacesGoalId        String?                @unique @map("replaces_goal_id") @db.Uuid
-  replaces              Goal?                  @relation("GoalReplacement", fields: [replacesGoalId], references: [id], onDelete: SetNull)
-  replacedBy            Goal?                  @relation("GoalReplacement")
+  replacesGoalId             String?                @unique @map("replaces_goal_id") @db.Uuid
+  replaces                   Goal?                  @relation("GoalReplacement", fields: [replacesGoalId], references: [id], onDelete: SetNull)
+  replacedBy                 Goal?                  @relation("GoalReplacement")
   /// The onboarding card the goal started from and its place on it, written only from a card the
   /// learner owns, so confirming that card again returns this goal instead of making another.
-  onboardingDraftId     String?                @map("onboarding_draft_id") @db.Uuid
-  onboardingDraft       OnboardingDraft?       @relation(fields: [onboardingDraftId], references: [id], onDelete: SetNull)
-  onboardingPlace       Int?                   @map("onboarding_place") @db.SmallInt
-  generationRunId       String?                @map("generation_run_id")
+  onboardingDraftId          String?                @map("onboarding_draft_id") @db.Uuid
+  onboardingDraft            OnboardingDraft?       @relation(fields: [onboardingDraftId], references: [id], onDelete: SetNull)
+  onboardingPlace            Int?                   @map("onboarding_place") @db.SmallInt
+  generationRunId            String?                @map("generation_run_id")
   /// Asking for research again follows this run instead of paying again, unless it failed.
-  researchRunId         String?                @map("research_run_id")
+  researchRunId              String?                @map("research_run_id")
   /// Cleared when the learner answers or dismisses it, or a later research run needs nothing.
-  researchUploadReason  ResearchUploadReason?  @map("research_upload_reason")
-  createdAt             DateTime               @default(now()) @map("created_at")
-  updatedAt             DateTime               @default(now()) @updatedAt @map("updated_at")
-  plan                  Plan?
-  studySessions         StudySession[]
-  activeProfile         UserLearningProfile?
-  goalSources           GoalSource[]
-  memoryInsights        MemoryInsight[]
-  languageConversations LanguageConversation[]
-  mistakePatterns       MistakePattern[]
-  mockExams             MockExam[]
-  examResult            ExamResult?
-  evaluationRuns        EvaluationRun[]
-  aiCalls               AiCall[]
-  questionThreads       LessonQuestionThread[] @relation("GoalQuestionThreads")
-  subjectThreads        LessonQuestionThread[] @relation("SubjectQuestionThreads")
-  tutorQuestions        LessonQuestion[]       @relation("TutorQuestionGoal")
-  certificates          Certificate[]
-  skillOutlineAsks      SkillOutlineAsk[]
+  researchUploadReason       ResearchUploadReason?  @map("research_upload_reason")
+  createdAt                  DateTime               @default(now()) @map("created_at")
+  updatedAt                  DateTime               @default(now()) @updatedAt @map("updated_at")
+  plan                       Plan?
+  studySessions              StudySession[]
+  activeProfile              UserLearningProfile?
+  goalSources                GoalSource[]
+  memoryInsights             MemoryInsight[]
+  languageConversations      LanguageConversation[]
+  mistakePatterns            MistakePattern[]
+  mockExams                  MockExam[]
+  examResult                 ExamResult?
+  evaluationRuns             EvaluationRun[]
+  aiCalls                    AiCall[]
+  questionThreads            LessonQuestionThread[] @relation("GoalQuestionThreads")
+  subjectThreads             LessonQuestionThread[] @relation("SubjectQuestionThreads")
+  tutorQuestions             LessonQuestion[]       @relation("TutorQuestionGoal")
+  certificates               Certificate[]
+  skillOutlineAsks           SkillOutlineAsk[]
 
   @@index([userId, status])
   @@index([examBlueprintId])

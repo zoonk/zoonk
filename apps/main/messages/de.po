@@ -491,6 +491,12 @@ msgid "Chapter {number} of {total}"
 msgstr "Kapitel {number} von {total}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "vZu-i7"
+msgid "Your plan follows this course"
+msgstr "Dein Plan folgt diesem Kurs"
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
 msgctxt "Ethu_P"
 msgid "Keep going with {course}"
 msgstr "Weiterlernen mit {course}"
@@ -521,12 +527,6 @@ msgstr "Diese Lektion starten"
 msgctxt "kvjzxh"
 msgid "What you'll learn"
 msgstr "Was du lernst"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, one {# Lektion} other {# Lektionen}} · {duration}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
 msgctxt "DybWe7"
@@ -622,11 +622,6 @@ msgstr "{count, plural, other {# Kapitel}}"
 msgctxt "hAfKet"
 msgid "Once you build your plan, we prepare this course's lessons, starting from what you already know."
 msgstr "Sobald du deinen Plan zusammengestellt hast, erstellen wir die Lektionen für diesen Kurs. Dabei bauen sie auf dem auf, was du schon weißt."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "vZu-i7"
-msgid "Your plan follows this course"
-msgstr "Dein Plan folgt diesem Kurs"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "Sm_2tk"
@@ -6894,6 +6889,11 @@ msgctxt "JEU0mM"
 msgid "Brazilian company number (CNPJ):"
 msgstr "Brasilianische Unternehmensnummer (CNPJ):"
 
+#: src/components/public/lesson-count-duration.tsx
+msgctxt "nxKjXi"
+msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
+msgstr "{count, plural, one {# Lektion} other {# Lektionen}} · {duration}"
+
 #: src/components/public/not-found-message.tsx
 msgctxt "EdX_cR"
 msgid "The link may be old or mistyped."
@@ -7159,6 +7159,12 @@ msgstr "Verliehen für den Abschluss aller Lektionen und Herausforderungen eines
 msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "Fortgeschritten"
+
+#. Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong
+#: src/lib/public/public-labels.ts
+msgctxt "eXbuB9"
+msgid "Essentials"
+msgstr "Grundlagen"
 
 #: src/lib/public/public-labels.ts
 msgctxt "0H9Fkb"

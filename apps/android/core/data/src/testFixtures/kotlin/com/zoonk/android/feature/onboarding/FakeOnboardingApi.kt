@@ -88,7 +88,7 @@ fun goalsUnderstanding(
     contentCountry: String = "null",
 ) = """
     {"status":"goals","schedule":{"dailyMinutes":15,"studyDays":null,"studyTime":null,"studyTimeNote":null},
-     "goals":[{"cutoff":null,"examDates":$examDates,"contentCountry":$contentCountry,
+     "goals":[{"cutoff":null,"examDates":$examDates,"contentCountry":$contentCountry,"subjectIsDiscipline":false,
        "draft":{"kind":"exam","language":"en","prompt":"pass the bar exam","title":"$title","displayName":"$title","details":$details${targetDate?.let {
     ""","targetDate":"$it""""
 } ?: ""}}}]}

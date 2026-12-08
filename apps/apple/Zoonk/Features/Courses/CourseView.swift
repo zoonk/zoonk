@@ -147,7 +147,7 @@ private struct CourseHeroSection: View {
         CourseMark(detail.course)
 
         if let subject = detail.course.subject {
-          Chip(Text(subject.localizedTitle))
+          CourseSubjectLabel(subject: subject)
         }
 
         HeroTitle(detail.course.title)
@@ -162,20 +162,16 @@ private struct CourseHeroSection: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        if let country = detail.course.contentCountry {
-          Text(
-            "Content country: \(country.name)", tableName: "Courses",
-            comment:
-              "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
+        if detail.course.contentCountry != nil || detail.course.audience == "practitioner" {
+          ContentCountryFacts(
+            country: detail.course.contentCountry,
+            forProfessionals: detail.course.audience == "practitioner")
         }
 
-        PlanLine(start: detail.course.isExam ? .examCourse : .course)
+        PlanLine(start: exam == nil ? .course : .examCourse)
 
         CatalogStartActions(
-          courseID: detail.course.id, goal: goal, tryLessonID: detail.tryLessonID
+          courseID: detail.course.id, goal: goal, tryLessonID: detail.course.tryLessonID
         )
         .padding(.top, 4)
       }
@@ -187,6 +183,56 @@ private struct CourseHeroSection: View {
     catalogText(detail.course.landingPage?.valueProposition)
       ?? catalogText(detail.course.description)
   }
+}
+
+/// "For professionals · Content country: Portugal" after its mark, as the plan line under it is
+/// drawn: one mark size and one text edge. On one line when it fits, else one fact a line, so a
+/// value never wraps away from its label.
+private struct ContentCountryFacts: View {
+  let country: ContentCountry?
+  let forProfessionals: Bool
+
+  var body: some View {
+    CourseHeroLine(
+      symbol: forProfessionals ? AudienceWords.symbol(.practitioner) : "mappin"
+    ) {
+      FactSegments(facts: facts)
+    }
+  }
+
+  private var facts: [FactSegments.Fact] {
+    [
+      forProfessionals
+        ? FactSegments.Fact(text: AudienceWords.name(.practitioner), face: .sans) : nil,
+      country.map { FactSegments.Fact(text: contentCountryLine($0.name)) },
+    ].compactMap(\.self)
+  }
+}
+
+/// A fact under a course's lead, after its mark in the mark column.
+struct CourseHeroLine<Content: View>: View {
+  let symbol: String
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 12) {
+      Image(systemName: symbol)
+        .markColumn()
+        .accessibilityHidden(true)
+
+      content
+    }
+    .typeStyle(.note)
+    .foregroundStyle(.mutedForeground)
+  }
+}
+
+private func contentCountryLine(_ name: String) -> String {
+  String(
+    localized: "Content country: \(name)", table: "Courses",
+    comment:
+      "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
+  )
 }
 
 private struct CourseExamDates: View {
@@ -237,28 +283,22 @@ struct PlanLine: View {
   let start: Start
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Image(systemName: "map")
-        .markColumn()
-        .accessibilityHidden(true)
-
+    CourseHeroLine(symbol: "map") {
       switch start {
       case .chapter:
         Text(
-          "Zoonk builds you a study plan for each day. It fits your time and starts at this chapter.",
-          tableName: "Courses", comment: "On a chapter's page, what Zoonk does with it")
+          "We build you a study plan for each day. It fits your time and starts at this chapter.",
+          tableName: "Courses")
       case .course:
         Text(
-          "Zoonk builds you a study plan for each day. It fits your time and starts from what you already know.",
-          tableName: "Courses", comment: "On a course's page, what Zoonk does with it")
+          "We build you a study plan for each day. It fits your time and starts from what you already know.",
+          tableName: "Courses")
       case .examCourse:
         Text(
-          "Zoonk builds you a study plan for each day until your exam. It fits your time and starts from what you already know.",
-          tableName: "Courses", comment: "On an exam course's page, what Zoonk does with it")
+          "We build you a study plan for each day until your exam. It fits your time and starts from what you already know.",
+          tableName: "Courses")
       }
     }
-    .typeStyle(.note)
-    .foregroundStyle(.mutedForeground)
   }
 }
 

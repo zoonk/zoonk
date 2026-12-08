@@ -31,12 +31,10 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.CountrySheet
-import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -82,26 +80,18 @@ internal fun ContentCountryRow(
         )
     }
     drafts.countryAsked?.let { asked ->
-        AlertDialog(
-            onDismissRequest = { if (!pending) drafts.countryAsked = null },
-            title = { Text(stringResource(R.string.country_change_title)) },
-            text = {
-                Text(stringResource(R.string.country_change_body, asked.name), Modifier.verticalScroll(rememberScrollState()))
+        PlanChangeDialog(
+            title = stringResource(R.string.country_change_title),
+            confirmLabel = stringResource(R.string.country_change_confirm),
+            pending = pending,
+            onConfirm = {
+                drafts.countryAsked = asked.copy(sent = true)
+                onPick(asked.code)
             },
-            confirmButton = {
-                TextButton(
-                    busy = pending,
-                    enabled = !pending,
-                    onClick = {
-                        drafts.countryAsked = asked.copy(sent = true)
-                        onPick(asked.code)
-                    },
-                ) { Text(stringResource(R.string.country_change_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { drafts.countryAsked = null }, enabled = !pending) { Text(stringResource(R.string.plan_cancel)) }
-            },
-        )
+            onCancel = { drafts.countryAsked = null },
+        ) {
+            Text(stringResource(R.string.country_change_body, asked.name), Modifier.verticalScroll(rememberScrollState()))
+        }
     }
 }
 
@@ -124,7 +114,6 @@ internal fun CountryFacts(
     }
 }
 
-/** What the top of the Plan says while a new plan is prepared for a new country, once it's ready, or when it failed. */
 internal enum class CountryRebuild { Preparing, Ready, Failed }
 
 /**
@@ -136,13 +125,14 @@ internal fun rememberCountryRebuild(
     goal: LearnerSummaryGoal,
     app: AppContainer,
 ): CountryRebuild? {
-    val rebuild = goal.contentCountry?.rebuild
+    // A new country and a new audience share the goal's one rebuild.
+    val rebuild = goal.contentCountry?.rebuild ?: goal.audience?.rebuild?.let { GoalContentCountry.Rebuild.valueOf(it.name) }
     var waited by remember(goal.id) { mutableStateOf(false) }
     var ready by remember(goal.id) { mutableStateOf(false) }
 
     WhileShown(rebuild == GoalContentCountry.Rebuild.PREPARING) {
         while (true) {
-            delay(REBUILD_REFRESH)
+            delay(PLAN_REBUILD_REFRESH)
             app.learnerSummary.summary.refresh()
         }
     }
@@ -177,7 +167,7 @@ internal fun rememberCountryRebuild(
     }
 }
 
-private val REBUILD_REFRESH = 15.seconds
+val PLAN_REBUILD_REFRESH = 10.seconds
 
 /** Preparing and failed are cards above the roadmap; ready is one quiet line, as main's. */
 @Composable
@@ -224,7 +214,7 @@ internal fun CountryRebuildNotice(
                         leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
                         modifier = Modifier.padding(top = 8.dp),
                     ) {
-                        Text(stringResource(R.string.generation_try_again))
+                        Text(stringResource(R.string.plan_try_again))
                     }
                 }
             }

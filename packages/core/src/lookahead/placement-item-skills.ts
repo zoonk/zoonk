@@ -143,6 +143,7 @@ function toPick({
   }
 
   return {
+    audience: row.audience,
     country: row.country,
     description: row.description,
     exam,

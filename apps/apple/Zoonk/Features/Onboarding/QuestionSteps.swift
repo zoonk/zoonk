@@ -1309,8 +1309,7 @@ enum LevelChoices {
         value: OwnLevel.none.rawValue,
         label: String(localized: OwnLevel.none.label),
         detail: Text(
-          "From scratch, with everyday examples", tableName: "Onboarding",
-          comment: "Level choice detail")),
+          "Start at the beginning of the topic", tableName: "Onboarding")),
       .init(
         value: OwnLevel.basic.rawValue,
         label: String(localized: OwnLevel.basic.label),

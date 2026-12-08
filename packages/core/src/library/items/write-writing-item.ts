@@ -200,7 +200,7 @@ export async function writeWritingItem({
       : new Set(graph.skills.map(({ skillId }) => skillId));
 
   const skills = await prisma.skill.findMany({
-    select: { id: true, name: true },
+    select: { audience: true, id: true, name: true },
     where: {
       id: {
         in:
@@ -232,7 +232,7 @@ export async function writeWritingItem({
       targetLanguage: null,
     });
 
-    skills.push({ id: skill.id, name: skill.name });
+    skills.push({ audience: skill.audience, id: skill.id, name: skill.name });
   }
 
   if (skills.length === 0) {
@@ -256,12 +256,15 @@ export async function writeWritingItem({
       drillSkillId: input.skillId ?? null,
       exam: blueprint.name,
       language: goal.language,
-      skills,
+      skills: skills.map(({ id, name }) => ({ id, name })),
       subject: pool.subject,
       task: writtenTask,
       unit: input.unit,
       usedTitles: pool.usedTitles,
     },
+    practitioner: skills.some(
+      ({ audience, id }) => audience === "practitioner" && id === input.skillId,
+    ),
     shared: blueprint.visibility === "public",
     wait: input.wait ?? "learner",
   });

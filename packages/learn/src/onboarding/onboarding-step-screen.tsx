@@ -1,5 +1,6 @@
 "use client";
 
+import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   type OnboardingAnswerInput,
@@ -9,13 +10,13 @@ import {
 import { useAppLocale } from "../_utils/locale";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
-import { type PlanActions } from "../plan/plan-context";
 import { ClaimedDeckProvider, usePreloadedDeck } from "../wait/wait-deck";
 import { getExamTarget, readKnownSubjects } from "./_utils/onboarding-view-reads";
 import { getGoalSubject } from "./goal-subject";
 import {
   type OnboardingActions,
   type OnboardingRoutes,
+  type RevealPlanActions,
   type RevealedPlan,
 } from "./onboarding-actions";
 import { OnboardingScreenTop } from "./onboarding-frame";
@@ -178,9 +179,10 @@ function StepScreen({
   onViewChange: (view: OnboardingView) => void;
   pending: boolean;
   plan: {
+    audience?: GoalAudience | null;
     buddy?: LearnBuddy | null;
     initialPlan: RevealedPlan | null;
-    planActions: Omit<PlanActions, "readPlanAgain">;
+    planActions: RevealPlanActions;
   };
   profile: ProfileStepState & { lessonOpening: LessonOpening };
   routes: OnboardingRoutes;
@@ -277,13 +279,22 @@ function StepScreen({
           view={view}
         />
       );
-    case "plan":
+    case "plan": {
+      const audience = plan.audience === undefined ? view.goal.audience : plan.audience;
+
       return (
         <PlanReveal
           {...wait}
           actions={actions}
           buddy={plan.buddy}
-          goal={{ displayName: view.goal.displayName, kind: view.goal.kind }}
+          goal={{
+            audience:
+              audience && plan.planActions.audience
+                ? { ...audience, ...plan.planActions.audience }
+                : null,
+            displayName: view.goal.displayName,
+            kind: view.goal.kind,
+          }}
           goalId={view.goal.id}
           initialPlan={plan.initialPlan}
           isGuest={isGuest}
@@ -295,6 +306,7 @@ function StepScreen({
           toToday={toToday}
         />
       );
+    }
     default:
       return null;
   }

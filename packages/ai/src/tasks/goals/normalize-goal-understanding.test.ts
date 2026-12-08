@@ -34,6 +34,7 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
     reason: null,
     role: null,
     subject: "Quantum physics",
+    subjectIsDiscipline: false,
     targetCourse: null,
     targetDate: null,
     targetLanguage: null,
@@ -511,6 +512,28 @@ describe(normalizeGoalUnderstanding, () => {
     });
 
     expect(result).toMatchObject({ goals: [{ countryDependent: false }] });
+  });
+
+  it("keeps the discipline mark only on learn goals", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({ subjectIsDiscipline: true, title: "Hipofertilidade" }),
+          rawGoal({ subjectIsDiscipline: false, title: "Fazer pão" }),
+          rawGoal({ examName: "OAB", kind: "exam", subjectIsDiscipline: true, title: "OAB" }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(result).toMatchObject({
+      goals: [
+        { subjectIsDiscipline: true },
+        { subjectIsDiscipline: false },
+        { subjectIsDiscipline: false },
+      ],
+    });
   });
 
   it("drops the country named with an exam that is the same everywhere", () => {

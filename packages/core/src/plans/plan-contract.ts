@@ -289,6 +289,7 @@ const setExamChoiceOperationSchema = examChoicePickSchema.extend({
 
 export const anyPlanOperationSchema = z.union([
   savedPlanOperationSchema,
+  z.strictObject({ audience: z.enum(["general", "practitioner"]), kind: z.literal("setAudience") }),
   addSkillsOperationSchema,
   deepenTopicOperationSchema,
   setToolsOperationSchema,
@@ -307,23 +308,21 @@ export type AddedSkill = z.infer<typeof addSkillsOperationSchema>["skills"][numb
  * Only a request caps a part's name: stored plan changes share the operation schema, and a model's
  * name joining an area's parts runs as long as it needs.
  */
-function hasShortPartNames({ operations }: { operations: LearnerPlanOperation[] }): boolean {
-  return operations.every(
-    (operation) =>
-      operation.kind !== "focusAreas" ||
-      (operation.parts ?? []).every((part) => part.name.length <= MAX_PART_NAME_LENGTH),
-  );
-}
-
 export const planChangeInputSchema = z
   .object({
     operations: z.array(planOperationSchema).min(1).max(MAX_OPERATIONS),
     timeZone: answerTimeZoneSchema,
   })
   .strict()
-  .refine(hasShortPartNames, {
-    error: `A part's name is at most ${MAX_PART_NAME_LENGTH} characters`,
-  })
+  .refine(
+    ({ operations }) =>
+      operations.every(
+        (operation) =>
+          operation.kind !== "focusAreas" ||
+          (operation.parts ?? []).every((part) => part.name.length <= MAX_PART_NAME_LENGTH),
+      ),
+    { error: `A part's name is at most ${MAX_PART_NAME_LENGTH} characters` },
+  )
   .meta({ id: "PlanChangeInput" });
 
 export type PlanChangeInput = z.infer<typeof planChangeInputSchema>;

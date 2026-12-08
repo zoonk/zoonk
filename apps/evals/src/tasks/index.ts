@@ -3,6 +3,7 @@ import { alphabetLessonFixTask } from "./alphabet-lesson-fix/task";
 import { alphabetLessonTask } from "./alphabet-lesson/task";
 import { answerFromMaterialTask } from "./answer-from-material/task";
 import { assessPronunciationTask } from "./assess-pronunciation/task";
+import { backgroundPlacementTask } from "./background-placement/task";
 import { challengeCaseTask } from "./challenge-case/task";
 import { challengeFixTask } from "./challenge-fix/task";
 import { challengeReviewTask } from "./challenge-review/task";
@@ -96,6 +97,7 @@ import { pictureNeedTask } from "./picture-need/task";
 import { placementItemsTask } from "./placement-items/task";
 import { planEditIntentTask } from "./plan-edit-intent/task";
 import { planRoutineFitTask } from "./plan-routine-fit/task";
+import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
 import { readDataTableTask } from "./read-data-table/task";
@@ -265,6 +267,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       memoryInsightTask,
       memorySessionPatternsTask,
       suggestProfileToolsTask,
+      backgroundPlacementTask,
+      practitionerAudienceTask,
     ],
   },
   {

@@ -9,6 +9,7 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { isJsonObject } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
+import { useAudienceNames } from "../_components/audience-mark";
 import { useDaysLeftText } from "../_components/days-left";
 import { daysBetween, getTodayInZone, useFormatIsoDate } from "../_utils/iso-date";
 import { useLearnerClock } from "../_utils/learner-clock";
@@ -79,6 +80,23 @@ function useLevelFact(goal: GoalView, testRanges?: LevelTestRanges | null): Rece
       };
 }
 
+function useAudienceFact(goal: GoalView): ReceiptFact | null {
+  const t = useExtracted();
+  const names = useAudienceNames();
+
+  return goal.audience?.built === "practitioner"
+    ? {
+        id: "audience",
+        label: t({
+          description:
+            'Row with whom the learner\'s lessons are written for, such as "For professionals"',
+          message: "Lessons",
+        }),
+        value: names.practitioner,
+      }
+    : null;
+}
+
 function useDateFact() {
   const t = useExtracted();
   const { now } = useLearnerClock();
@@ -121,6 +139,7 @@ function useReceiptFacts(goal: GoalView, testRanges?: LevelTestRanges | null): R
   const detailRows = useDetailRows();
   const dateFact = useDateFact();
   const level = useLevelFact(goal, testRanges);
+  const audience = useAudienceFact(goal);
 
   const facts: (ReceiptFact | null | false)[] = [
     { id: "title", label: t("Goal"), value: goal.displayName },
@@ -134,6 +153,7 @@ function useReceiptFacts(goal: GoalView, testRanges?: LevelTestRanges | null): R
         : null,
     ),
     level,
+    audience,
     isAnswered({ goal, question: "schedule" }) && {
       id: "time",
       label: t("Time a day"),

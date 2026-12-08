@@ -5,6 +5,8 @@ import {
   type MemoryOrigin,
   type TransactionClient,
 } from "@zoonk/db";
+import { hasNonSensitiveBackground } from "../../goals/_utils/goal-audience-evidence";
+import { oweAudienceBackgroundReview } from "../../goals/_utils/release-goal-audience-waits";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type MemorySource } from "../memory-contract";
 import { forgetExampleLines } from "./forget-example-lines";
@@ -54,7 +56,13 @@ export async function addMemoryFact({
       return unchanged(null);
     }
 
-    return transaction.memoryFact.create({ data: toFactData({ fact, userId }) });
+    const created = await transaction.memoryFact.create({ data: toFactData({ fact, userId }) });
+
+    if (hasNonSensitiveBackground([created])) {
+      await oweAudienceBackgroundReview({ tx: transaction, userId });
+    }
+
+    return created;
   });
 }
 
@@ -111,6 +119,11 @@ export async function replaceMemoryFact({
     }
 
     await forgetExampleLines({ client: transaction, userId });
+
+    if (hasNonSensitiveBackground([created, previous])) {
+      await oweAudienceBackgroundReview({ tx: transaction, userId });
+    }
+
     return { fact: created, previous };
   });
 }
@@ -172,6 +185,10 @@ export async function removeMemoryFact({
       forgetExampleLines({ client: transaction, userId }),
     ]);
 
+    if (hasNonSensitiveBackground([removed])) {
+      await oweAudienceBackgroundReview({ tx: transaction, userId });
+    }
+
     return removed;
   });
 }
@@ -205,6 +222,10 @@ export async function restoreRemovedMemoryFact({
       where: { deletedAt: fact.deletedAt, id: { in: historyIds }, userId },
     }),
   ]);
+
+  if (hasNonSensitiveBackground([restored])) {
+    await oweAudienceBackgroundReview({ tx: transaction, userId });
+  }
 
   return restored;
 }

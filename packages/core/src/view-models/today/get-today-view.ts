@@ -7,6 +7,7 @@ import { type ExamChoiceView } from "../../exams/choices/exam-choice-contract";
 import { type ExamDocument, getExamDocument } from "../../exams/exam-document";
 import { type ExamMomentView } from "../../exams/view/exam-view-contract";
 import { loadExamMoment } from "../../exams/view/load-exam-moment";
+import { loadGoalRebuild } from "../../goals/_utils/goal-country-views";
 import { getCurrentSuggestedGoal } from "../../goals/suggestions/get-current-suggested-goal";
 import { type SuggestedGoalView } from "../../goals/suggestions/suggested-goal-contract";
 import {
@@ -28,7 +29,6 @@ import {
   loadTodayPlanChange,
 } from "../../plans/_utils/today-plan-change";
 import { type MockFundingView } from "../../plans/mock-funding-contract";
-import { daysBetween } from "../../plans/planner/plan-calendar";
 import { type PlanStatus } from "../../preparation/plan-status";
 import { withCappedNext } from "../../sessions/_utils/capped-next";
 import { type ReadStudyDay, readStudyDay } from "../../sessions/_utils/read-study-day";
@@ -38,6 +38,7 @@ import { getLessonShare } from "../syllabus/lesson-share";
 import { type TodayAdmission, admitToday } from "./_utils/admit-today";
 import { countLessonsLeftToday } from "./_utils/count-lessons-left-today";
 import { readDaySession } from "./_utils/day-session";
+import { getDaysLeft } from "./_utils/days-left";
 import { listEarlierWork } from "./_utils/earlier-work";
 import { loadAroundSession } from "./_utils/load-around-session";
 import { loadFocusTestSuggestion } from "./_utils/load-focus-test-suggestion";
@@ -92,6 +93,7 @@ export type TodayView = {
   /** Only actionable changes; proposals wait while the expired-trial notice owns the suggestion slot. */
   planChange: TodayPlanChangeView | null;
   progress: TodayProgress | null;
+  rebuild: Awaited<ReturnType<typeof loadGoalRebuild>>;
   session: DayView;
   /** Class-test day sequence; null for other plans. */
   shortPlan: ShortPlanToday | null;
@@ -120,11 +122,6 @@ export type TodayViewResult =
     }
   | { status: "ready"; today: TodayView }
   | { status: "unauthorized" };
-
-function getDaysLeft({ localDate, targetDate }: { localDate: Date; targetDate: Date | null }) {
-  const days = targetDate ? daysBetween(localDate, targetDate) : -1;
-  return days >= 0 ? days : null;
-}
 
 function toTodayProgress({
   lessons,
@@ -236,6 +233,7 @@ async function readAdmittedToday({
     focusTest,
     uploadRequest,
     allowance,
+    rebuild,
   ] = await Promise.all([
     loadSessionDay({ day, goal: owned.goal, userId }),
     loadAroundSession({ owned, selection: day.selection, session: day.session, timeZone }),
@@ -248,6 +246,7 @@ async function readAdmittedToday({
     loadFocusTestSuggestion({ goal: owned.goal, localDate: day.session.localDate, timeZone }),
     toGoalUploadRequest(owned.goal),
     getAllowance(),
+    loadGoalRebuild(owned.goal),
   ]);
 
   const { exam, lessonStates, shortPlan, studied } = sessionDay;
@@ -278,6 +277,7 @@ async function readAdmittedToday({
       focusTest,
       insight,
       planChange,
+      rebuild,
       session: studySession,
       studiedToday,
       suggestedGoal,
@@ -310,6 +310,7 @@ async function readAdmittedToday({
       notice,
       planChange,
       progress: toTodayProgress({ ...around, lessonsToday }),
+      rebuild,
       session: studySession,
       shortPlan,
       sourceChange,

@@ -5,6 +5,8 @@ import { courseResultSchema } from "./openapi/schemas/courses";
 describe(toCatalogCourse, () => {
   it("gives a catalog card the line its course page leads with", () => {
     const card = toCatalogCourse({
+      audience: "practitioner",
+      audienceTwin: true,
       categories: [],
       description: "Academic reading is the practice of reading scholarly texts.",
       estimatedMinutes: 30,
@@ -17,6 +19,11 @@ describe(toCatalogCourse, () => {
       slug: "academic-reading",
       targetLanguage: null,
       title: "Academic Reading",
+    });
+
+    expect(courseResultSchema.parse(card)).toMatchObject({
+      audience: "practitioner",
+      audienceTwin: true,
     });
 
     expect(courseResultSchema.parse(card).promise).toBe(

@@ -275,6 +275,7 @@ async function newGoal(attrs: Partial<Parameters<typeof goalFixture>[0]> = {}) {
     details: { answered: [], level: "basic", purpose: "overview" },
     planRevealedAt: null,
     prompt: "Understand how vaccines train the immune system",
+    subjectIsDiscipline: false,
     title: "How vaccines work",
     userId: user.id,
     ...attrs,

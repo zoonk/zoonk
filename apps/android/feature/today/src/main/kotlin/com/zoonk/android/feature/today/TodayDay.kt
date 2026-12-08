@@ -49,6 +49,7 @@ import com.zoonk.android.feature.mock.MockScheduleNotice
 import com.zoonk.android.feature.mock.MockScheduleSheet
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.ExamOverActions
+import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
 import com.zoonk.android.feature.session.BlockSkipSurface
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.MissionOpens
@@ -84,6 +85,7 @@ import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockLesson
 import com.zoonk.api.models.StudySession
+import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayGoal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -196,6 +198,13 @@ fun TodayDay(
             poll = refreshIfChanged,
         )
     FollowLessonsBeingWritten(read.day.lessonsBeingWritten, refreshIfLessonsMoved)
+    // New lessons the learner asked for are written in the background; Today reads itself again until they're in.
+    LaunchedEffect(read.today.goal.id, read.today.rebuild == Today.Rebuild.PREPARING) {
+        while (read.today.rebuild == Today.Rebuild.PREPARING) {
+            delay(PLAN_REBUILD_REFRESH)
+            today.refresh()
+        }
+    }
     val model = remember(read, poll.stalled) { TodayDayModel(read, poll.stalled) }
     ReadAgainWhenLessonsReturn(model.allowance?.limit, today)
     val fresh by today.freshState.collectAsStateWithLifecycle()

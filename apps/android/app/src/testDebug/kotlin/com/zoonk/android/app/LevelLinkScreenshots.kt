@@ -105,6 +105,7 @@ class LevelLinkScreenshots {
         val BELTS = listOf(LearnerSummaryLevel.Color.WHITE, LearnerSummaryLevel.Color.YELLOW, LearnerSummaryLevel.Color.BLACK)
         val GOAL =
             LearnerSummaryGoal(
+                audience = null,
                 courseChapterId = null,
                 courseId = null,
                 courseLevel = null,

@@ -43,6 +43,7 @@ type ItemSetSkill = {
 };
 
 export type WriteItemSetParams = {
+  practitioner?: boolean;
   /** Two to four skills of one subject. */
   skills: ItemSetSkill[];
   format: ItemSetFormat;
@@ -158,6 +159,7 @@ export async function writeItemSet(params: WriteItemSetParams) {
     variants: {
       data: Boolean(params.data?.length),
       noData: !params.data?.length,
+      practitioner: Boolean(params.practitioner),
       usedTitles: Boolean(params.usedTitles?.length),
     },
   });

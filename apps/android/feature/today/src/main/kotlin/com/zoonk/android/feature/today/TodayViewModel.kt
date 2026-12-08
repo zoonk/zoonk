@@ -270,6 +270,11 @@ class TodayViewModel(
                 is MutationResult.Done -> {
                     val saved = result.value
                     val proposed = saved.status == PlanChange.Status.PROPOSED
+                    if (status == PlanChangeDecisionInput.Status.APPLIED && saved.status == PlanChange.Status.APPLIED &&
+                        saved.effect?.audience != null
+                    ) {
+                        rebuildSeen.clear()
+                    }
                     planChangeAnswer = PlanChangeAnswer(on, status, saved).takeIf { !proposed }
                     repricedChange = RepricedChange(on, saved).takeIf { proposed && status == PlanChangeDecisionInput.Status.APPLIED }
                 }
@@ -279,6 +284,44 @@ class TodayViewModel(
                 }
 
                 MutationResult.Obsolete -> {}
+            }
+        }
+    }
+
+    private val rebuildRetry = visits.outcome<RebuildRetry>()
+    private val rebuildSeen = visits.outcome<NoticeVisit>()
+
+    internal fun rebuildRetry(read: TodayRead.Day): RebuildRetryPhase? = rebuildRetry.value?.takeIf { it.on == read.noticeVisit() }?.phase
+
+    internal fun hasSeenRebuild(read: TodayRead.Day): Boolean = rebuildSeen.value == read.noticeVisit()
+
+    fun rebuildRead(read: TodayRead.Day) {
+        if (read.today.rebuild != null) {
+            rebuildSeen.send(visit, read.noticeVisit())
+        }
+    }
+
+    /** Writes the new lessons again after that stopped: only from the learner's tap, since it runs models. */
+    fun retryRebuild(read: TodayRead.Day) {
+        if (rebuildRetry(read) == RebuildRetryPhase.Pending) return
+        val started = visit
+        val pending = RebuildRetry(read.noticeVisit(), RebuildRetryPhase.Pending)
+        rebuildRetry.send(started, pending)
+
+        viewModelScope.launch {
+            when (plans.retryCountryRebuild(pending.on.goalId)) {
+                is MutationResult.Done -> {
+                    store.today.refresh()
+                    rebuildRetry.acted(pending)
+                }
+
+                is MutationResult.Failed -> {
+                    rebuildRetry.send(started, pending.copy(phase = RebuildRetryPhase.Failed))
+                }
+
+                MutationResult.Obsolete -> {
+                    rebuildRetry.acted(pending)
+                }
             }
         }
     }
@@ -545,6 +588,13 @@ data class NoticeVisit(
 )
 
 fun TodayRead.Day.noticeVisit(): NoticeVisit = NoticeVisit(today.goal.id, day.localDate)
+
+internal enum class RebuildRetryPhase { Pending, Failed }
+
+private data class RebuildRetry(
+    val on: NoticeVisit,
+    val phase: RebuildRetryPhase,
+)
 
 data class PlanChangeAnswer(
     val visit: NoticeVisit,

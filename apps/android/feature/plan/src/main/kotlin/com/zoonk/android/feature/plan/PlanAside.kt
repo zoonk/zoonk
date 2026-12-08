@@ -105,7 +105,7 @@ private fun LinkRow(
     )
 }
 
-enum class PlanSection { Language, Country, Date, Time, Days, Choices, Practice }
+enum class PlanSection { Language, Country, Date, Time, Days, Choices, Practice, Audience }
 
 /**
  * The daily time in the "Daily study time" setting's words. Alone in that row the time is a value;

@@ -5,6 +5,7 @@ struct AdjustPlanSections<Language: View>: View {
   let editor: PlanEditor
   let goal: LearnerGoal
   let plan: GoalPlan
+  let audience: PlanAudienceVisit
   /// The goal's own settings, after the prerequisites as main's editor has them.
   @ViewBuilder let language: Language
 
@@ -18,17 +19,11 @@ struct AdjustPlanSections<Language: View>: View {
       .id(AdjustPlanSheet.Section.focus)
 
     if let bases = plan.bases, !bases.items.isEmpty {
-      Section {
-        NavigationLink {
-          PlanBasesView(editor: editor, goal: goal, plan: plan, bases: bases)
-        } label: {
-          ListRow(Text(planBasesSummary(bases)))
-        }
-      } header: {
-        SectionTitle(
-          Text("Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites"))
-      }
+      PlanBasesSection(editor: editor, goal: goal, plan: plan, bases: bases)
     }
+
+    PlanAudienceSection(goal: goal, visit: audience)
+      .id(AdjustPlanSheet.Section.audience)
 
     language
 
@@ -43,6 +38,48 @@ struct AdjustPlanSections<Language: View>: View {
 
     if !plan.tools.isEmpty {
       PlanToolsSection(editor: editor, goal: goal, tools: plan.tools)
+    }
+  }
+}
+
+private struct PlanBasesSection: View {
+  @State private var isChanging = false
+
+  let editor: PlanEditor
+  let goal: LearnerGoal
+  let plan: GoalPlan
+  let bases: GoalPlan.Bases
+
+  var body: some View {
+    let summary = Text(planBasesSummary(bases))
+
+    Section {
+      VStack(alignment: .leading, spacing: 8) {
+        summary
+          .layoutPart(.label, text: summary)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+
+        Button {
+          isChanging = true
+        } label: {
+          Text(
+            "Change", tableName: "Plan", comment: "Opens the plan's prerequisites to change them")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+      }
+      .layoutRow(.listGroup)
+    } header: {
+      SectionTitle(
+        Text("Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites"))
+    }
+    .sheet(isPresented: $isChanging) {
+      NavigationStack {
+        PlanBasesView(editor: editor, goal: goal, plan: plan, bases: bases)
+          .sheetClose { isChanging = false }
+      }
+      .zoonkSheet()
     }
   }
 }
@@ -502,12 +539,15 @@ private struct PlanToolRow: View {
         .layoutPart(.note)
     } value: {
       if tool.choice == nil {
-        chooseButton(Text("Choose", tableName: "Plan"))
-          .buttonStyle(.outline)
-          .layoutPart(.end, words: false)
+        chooseButton(
+          Text("Choose", tableName: "Plan", comment: "Opens how the learner will use a tool")
+        )
+        .buttonStyle(.outline)
+        .layoutPart(.end, words: false)
       } else {
         // A bare button's words end the row, so they're read by their capitals, as a value's are.
-        let change = Text("Change", tableName: "Plan")
+        let change = Text(
+          "Change", tableName: "Plan", comment: "Opens how the learner will use a tool")
         chooseButton(change.layoutPart(.value, text: change))
           .buttonStyle(.ghost.onEdge(.trailing))
       }
@@ -572,7 +612,7 @@ private struct PlanToolRow: View {
     } else if name.contains(/sheet|excel|planilha|hoja|tabell|tableur/.ignoresCase()) {
       "tablecells"
     } else if name.contains(/terminal|shell|comand|command|konsole/.ignoresCase()) {
-      "terminal"
+      "apple.terminal"
     } else if name.contains(/python|code|código|javascript|sql|editor|\bR\b/.ignoresCase()) {
       "chevron.left.forwardslash.chevron.right"
     } else {
@@ -584,13 +624,14 @@ private struct PlanToolRow: View {
 /// Main's `NoToolsPath`: one tap moves every tool to examples; once none is used, it says so.
 private struct PlanNoToolsPath: View {
   @State private var isChoosing = false
+  @AccessibilityFocusState private var isNoteFocused: Bool
 
   let editor: PlanEditor
   let goalId: String
   let tools: [GoalPlan.Tool]
 
   var body: some View {
-    if tools.allSatisfy({ $0.choice == "none" }) {
+    if tools.allSatisfy({ $0.choice == ToolChoice.none.rawValue }) {
       Text(
         "You won't practice on your own device. Lessons use examples and simulations instead.",
         tableName: "Plan"
@@ -598,6 +639,8 @@ private struct PlanNoToolsPath: View {
       .typeStyle(.body)
       .foregroundStyle(.mutedForeground)
       .layoutSectionText()
+      .accessibilityFocused($isNoteFocused)
+      .onAppear { isNoteFocused = true }
     } else {
       BusyButton(isBusy: isChoosing) {
         editor.run {
@@ -608,7 +651,8 @@ private struct PlanNoToolsPath: View {
       } label: {
         Text(
           "No tools? You can do it all with examples.", tableName: "Plan",
-          comment: "Says every tool is optional"
+          comment:
+            "A link that switches the plan to learning from examples, without installing tools."
         )
         .underline()
         .multilineTextAlignment(.leading)

@@ -100,7 +100,12 @@ The AI assistant gets no name and has no gender: the app shows its `role` wherev
 # Level
 
 - `overview`: plain words and a playful tone, no formulas, notation or jargon. The only technical word is the chapter's own key term, said in plain words the first time it comes up on every path.
+{{^practitioner}}
 - `beginner`: everyday words a 12-year-old can follow; a technical term only if a colleague explains it in the chat, in a reply.
+{{/practitioner}}
+{{#practitioner}}
+- `beginner`: the course is written for practitioners of its field, so colleagues talk shop: the field's standard terms are used as they use them at work, never explained; only a subspecialty term this chapter teaches is explained once, in a reply.
+{{/practitioner}}
 - `intermediate` and `advanced`: the terms and numbers a professional in this job uses, still in short sentences.
 
 # Rules

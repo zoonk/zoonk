@@ -71,7 +71,10 @@ struct PlanFact: Identifiable, Equatable {
       + (understood ?? []).map {
         PlanFact(id: $0.id, label: $0.label, value: $0.value, note: $0.note)
       }
-      + [level(details, of: goal), time(of: goal, answered: details?.answered ?? [])].compactMap {
+      + [
+        level(details, of: goal), audience(of: goal),
+        time(of: goal, answered: details?.answered ?? []),
+      ].compactMap {
         $0
       }
   }
@@ -180,6 +183,21 @@ struct PlanFact: Identifiable, Equatable {
         ),
         value: $0)
     }
+  }
+
+  private static func audience(of goal: Components.Schemas.Goal) -> PlanFact? {
+    guard GoalAudience(goal.audience)?.built == .practitioner else {
+      return nil
+    }
+
+    return PlanFact(
+      id: "audience",
+      label: LocalizedStringResource(
+        "Lessons", table: "Onboarding",
+        comment:
+          "Row with whom the learner's lessons are written for, such as \"For professionals\""
+      ),
+      value: AudienceWords.name(.practitioner))
   }
 
   private static func time(of goal: Components.Schemas.Goal, answered: [String]) -> PlanFact? {

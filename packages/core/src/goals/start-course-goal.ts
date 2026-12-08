@@ -32,6 +32,7 @@ export type CourseGoalStartResult =
 function findStartableCourse({ courseId, userId }: { courseId: string; userId: string }) {
   return prisma.course.findFirst({
     select: {
+      audience: true,
       country: true,
       familyId: true,
       format: true,
@@ -249,10 +250,13 @@ export async function startCourseGoal({
       timeZone: input.timeZone,
     },
     {
-      country: course.country,
-      courseId,
-      details: courseStart,
-      sourceCourseId: decision.kind === "learnerLanguage" ? courseId : undefined,
+      courseStart: {
+        audience: course.audience,
+        country: course.country,
+        courseId,
+        details: courseStart,
+        sourceCourseId: decision.kind === "learnerLanguage" ? courseId : undefined,
+      },
     },
   );
 

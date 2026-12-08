@@ -2,6 +2,8 @@ import SwiftUI
 import UIKit
 
 extension View {
+  /// In a sheet (`zoonkSheet()`) the bar is the sheet's footer: on a phone its buttons stack with
+  /// the main one on top (`BarLines`).
   func bottomBar<Actions: View>(
     note: BarNote? = nil, band: BarBand? = nil, @ViewBuilder _ actions: () -> Actions
   ) -> some View {
@@ -174,6 +176,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   let band: BarBand?
   let actions: Actions
 
+  @Environment(\.isInSheet) private var isInSheet
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.isTaskScreen) private var isTask
   @Environment(\.windowWidth) private var windowWidth
@@ -207,8 +210,9 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
         }
         .bandArrival(band)
       }
-      // A soft edge would fade the page above the bar's hairline, over the backing it ends at.
-      .scrollEdgeEffectStyle(.hard, for: .bottom)
+      // A soft edge would fade the page above the bar's hairline, over the backing it ends at. A
+      // sheet's bar has neither, so its edge shows only while something scrolls under it.
+      .scrollEdgeEffectStyle(isInSheet ? .soft : .hard, for: .bottom)
       .scrollEdgeEffectHidden(band != nil, for: .bottom)
   }
 
@@ -220,7 +224,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
           .padding(.top, 16)
       }
 
-      BarLines(spacing: 8, isWide: isWide) {
+      BarLines(spacing: 8, isWide: isWide, isFooter: isInSheet) {
         actions
       }
       .buttonSizing(.flexible)
@@ -279,15 +283,23 @@ extension View {
     padding(.top, 12)
       .padding(.bottom, overVerdict ? 12 : 4)
       .background {
-        Color(.background)
-          .overlay(alignment: .top) { Divider() }
+        BarFill(hairline: true)
       }
   }
 }
 
-extension View {
-  func barBackdrop(hairline: Bool = true, tone: VerdictTone? = nil) -> some View {
-    background {
+/// A bar's backing and its hairline. In a sheet the bar stands on the sheet's own surface, as
+/// main's sheet footer does, and the scroll edge marks content scrolling under it.
+private struct BarFill: View {
+  var hairline: Bool
+  var tone: VerdictTone?
+
+  @Environment(\.isInSheet) private var isInSheet
+
+  var body: some View {
+    if isInSheet, tone == nil {
+      Color.clear
+    } else {
       Color(.background)
         .overlay {
           if let tone { tone.tint }
@@ -299,6 +311,14 @@ extension View {
             Divider()
           }
         }
+    }
+  }
+}
+
+extension View {
+  func barBackdrop(hairline: Bool = true, tone: VerdictTone? = nil) -> some View {
+    background {
+      BarFill(hairline: hairline, tone: tone)
         .ignoresSafeArea(edges: .bottom)
     }
   }
@@ -499,6 +519,25 @@ extension View {
     frame(maxWidth: 680, alignment: alignment)
       .frame(maxWidth: .infinity)
       .scenePadding()
+  }
+}
+
+extension View {
+  /// Its sides on the margins a list lays its rows in, where a bar's buttons start and end: words
+  /// outside a list, such as a sheet's, line up with the bar under them.
+  func listMarginsPadding() -> some View {
+    modifier(ListMarginsPadding())
+  }
+}
+
+private struct ListMarginsPadding: ViewModifier {
+  @State private var margins: NSDirectionalEdgeInsets?
+
+  func body(content: Content) -> some View {
+    content
+      .padding(.leading, margins?.leading ?? 16)
+      .padding(.trailing, margins?.trailing ?? 16)
+      .background(ListMarginsReader { margins = $0 })
   }
 }
 

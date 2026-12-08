@@ -3,16 +3,20 @@ import SwiftUI
 /// Compact bars give the main action the row with the bar's icons. Secondary labels take their
 /// own lines above it when there are icons or more than two actions. Two labeled buttons can
 /// share the row while they fit. Wide bars wrap at the end, with the way back at the start.
+/// Compact sheet footers without a way back put the primary action on top.
 struct BarLines<Content: View>: View {
   var spacing: CGFloat
   var isWide = false
+  var isFooter = false
   @ViewBuilder let content: Content
 
   @Environment(\.displayScale) private var displayScale
   @Environment(\.stacksContent) private var isStacked
 
   var body: some View {
-    BarLinesLayout(spacing: spacing, isWide: isWide, stacks: isStacked, scale: displayScale) {
+    BarLinesLayout(
+      spacing: spacing, isWide: isWide, stacks: isStacked, isFooter: isFooter, scale: displayScale
+    ) {
       content
     }
     .layoutStacks(isStacked)
@@ -30,6 +34,7 @@ struct BarLinesLayout: Layout {
   var spacing: CGFloat
   var isWide = false
   var stacks = false
+  var isFooter = false
   var scale: CGFloat = 1
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -92,7 +97,8 @@ struct BarLinesLayout: Layout {
     }
 
     return Self.lines(
-      slots, width: width, gap: spacing, isWide: isWide, stacks: stacks, scale: scale)
+      slots, width: width, gap: spacing, isWide: isWide, stacks: stacks, isFooter: isFooter,
+      scale: scale)
   }
 
   private func isGlyph(_ subview: LayoutSubview) -> Bool {
@@ -112,7 +118,7 @@ struct BarLinesLayout: Layout {
   /// its one-line width to that wraps.
   static func lines(
     _ slots: [Slot], width: CGFloat, gap: CGFloat, isWide: Bool = false, stacks: Bool = false,
-    scale: CGFloat = 1
+    isFooter: Bool = false, scale: CGFloat = 1
   ) -> [[(Int, CGFloat)]] {
     let width = (width * scale).rounded(.down) / scale
     var slots = slots.map { slot in
@@ -127,7 +133,9 @@ struct BarLinesLayout: Layout {
 
     let glyphs = slots.filter(\.isGlyph)
     let keepsIcons = !isWide && !glyphs.isEmpty
-    let stacksEach = stacks && !keepsIcons && !slots.contains(where: \.isWayBack)
+    let hasWayBack = slots.contains(where: \.isWayBack)
+    let stacksFooter = isFooter && !isWide && !hasWayBack
+    let stacksEach = (stacks || stacksFooter) && !keepsIcons && !hasWayBack
     let splits = !isWide && (slots.count > 2 || keepsIcons)
 
     if keepsIcons, let main = slots.firstIndex(where: \.isMain) {
@@ -156,6 +164,10 @@ struct BarLinesLayout: Layout {
     }
 
     lines += row
+
+    if stacksFooter, let mainLine = lines.firstIndex(where: { $0.contains { slots[$0].isMain } }) {
+      lines.insert(lines.remove(at: mainLine), at: 0)
+    }
 
     return lines.map { line in
       let left = width - line.reduce(0) { $0 + slots[$1].oneLine } - gap * CGFloat(line.count - 1)

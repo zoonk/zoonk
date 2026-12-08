@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
+import { releaseGoalAudienceWaitsForMemoryOff } from "../goals/_utils/release-goal-audience-waits";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getSession } from "../users/get-session";
 import { forgetExampleLines } from "./_utils/forget-example-lines";
@@ -33,6 +34,7 @@ export async function updateMemorySettings(
 
     if (!input.enabled) {
       await forgetExampleLines({ client: tx, userId });
+      await releaseGoalAudienceWaitsForMemoryOff({ tx, userId });
     }
 
     return true;

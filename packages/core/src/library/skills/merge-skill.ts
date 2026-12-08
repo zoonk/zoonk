@@ -33,6 +33,7 @@ function canMerge({ duplicate, survivor }: SkillPair): boolean {
     duplicate.id !== survivor.id &&
     duplicate.mergedIntoId === null &&
     duplicate.language === survivor.language &&
+    duplicate.audience === survivor.audience &&
     duplicate.targetLanguage === survivor.targetLanguage &&
     duplicate.visibility === survivor.visibility &&
     duplicate.ownerId === survivor.ownerId

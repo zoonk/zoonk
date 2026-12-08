@@ -15,7 +15,7 @@ struct FlowLayout: Layout {
   var rowSpacing: CGFloat?
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let rows = arrange(subviews, width: proposal.width ?? .infinity)
+    let rows = arrange(subviews, for: proposal)
     let width = rows.map { $0.width }.max() ?? 0
     let height =
       rows.reduce(0) { $0 + $1.height } + (rowSpacing ?? spacing) * CGFloat(max(rows.count - 1, 0))
@@ -30,7 +30,7 @@ struct FlowLayout: Layout {
     }
     var y = bounds.minY
 
-    for row in arrange(subviews, width: bounds.width) {
+    for row in arrange(subviews, for: proposal) {
       let room = bounds.width - row.width
       var x =
         bounds.minX + (rowAlignment == .trailing ? room : rowAlignment == .center ? room / 2 : 0)
@@ -52,7 +52,7 @@ struct FlowLayout: Layout {
     guard guide == .firstTextBaseline || guide == .lastTextBaseline else { return nil }
     var baselines: [CGFloat] = []
     var y = bounds.minY
-    for row in arrange(subviews, width: bounds.width) {
+    for row in arrange(subviews, for: proposal) {
       for item in row.items where !subviews[item.index][Separator.self] {
         if let baseline = subviews[item.index].dimensions(in: item.proposal)[explicit: guide] {
           baselines.append(y + row.line - item.line + baseline)
@@ -99,6 +99,13 @@ struct FlowLayout: Layout {
     row.line = max(row.line, item.line)
     row.height = row.line + below
     row.items.append(item)
+  }
+
+  /// Rows for the proposal the parent measured, never for the placed bounds: the bounds are the
+  /// reported width, and a row arranged again in exactly its own width can miss it by a rounding
+  /// error and wrap to a line the reported height has no room for.
+  private func arrange(_ subviews: Subviews, for proposal: ProposedViewSize) -> [Row] {
+    arrange(subviews, width: proposal.width ?? .infinity)
   }
 
   private func arrange(_ subviews: Subviews, width: CGFloat) -> [Row] {

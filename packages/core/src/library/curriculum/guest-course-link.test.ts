@@ -97,6 +97,7 @@ function goalData(userId: string) {
     kind: "learn" as const,
     language: "en",
     prompt: "Learn internal approvals",
+    subjectIsDiscipline: false,
     title: "Approvals",
     userId,
   };

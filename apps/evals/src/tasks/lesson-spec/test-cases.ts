@@ -121,6 +121,98 @@ const UNANSWERABLE_GUESS = `
 export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpecParams>>[] = [
   {
     expectations: `
+      - Written for physicians: the hook is a patient case (a woman with recurrent pregnancy losses, or a result to act on), never a scene from daily life
+      - Uses standard medical terms (thrombosis, anticoagulation, IgG, titers) without giving their everyday meaning; only a subspecialty point such as the laboratory criteria or why testing is repeated after 12 weeks gets a short, precise explanation
+      - Depth is the criteria: which antibodies are tested, what counts as persistent positivity, the threshold for a moderate or high titer, and where guidance differs (low titers, isolated positivity)
+      - Checks are case decisions: whom to test, whether a result meets the criteria, what to do with a single positive result
+      - Screens stay as short as a tweet, one idea each
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-antiphospholipid-in-recurrent-loss",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterTitle: "Investigação das perdas gestacionais de repetição",
+      courseTitle: "Medicina reprodutiva",
+      language: "pt",
+      lessonDescription:
+        "Quando pesquisar síndrome antifosfolípide numa mulher com perdas gestacionais e como ler o resultado.",
+      lessonTitle: "Síndrome antifosfolípide nas perdas gestacionais de repetição",
+      level: "beginner",
+      practitioner: true,
+      skills: [
+        "Indicar a pesquisa de anticorpos antifosfolípides",
+        "Interpretar a persistência dos anticorpos antifosfolípides",
+      ],
+    },
+  },
+  {
+    expectations: `
+      - Written for someone with no medical training: the hook is a moment from everyday life or a situation a person can picture, ending on the lesson's question
+      - Each term (antibody, antiphospholipid, clotting) arrives right after the everyday meaning behind it, one per screen
+      - Still teaches the real criteria in plain words (tested twice, weeks apart), never generic advice on when to see a doctor
+      - Screens stay as short as a tweet, one idea each
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-general-antiphospholipid-in-recurrent-loss",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterTitle: "Investigação das perdas gestacionais de repetição",
+      courseTitle: "Medicina reprodutiva",
+      language: "pt",
+      lessonDescription:
+        "Quando pesquisar síndrome antifosfolípide numa mulher com perdas gestacionais e como ler o resultado.",
+      lessonTitle: "Síndrome antifosfolípide nas perdas gestacionais de repetição",
+      level: "beginner",
+      practitioner: false,
+      skills: [
+        "Indicar a pesquisa de anticorpos antifosfolípides",
+        "Interpretar a persistência dos anticorpos antifosfolípides",
+      ],
+    },
+  },
+  {
+    expectations: `
+      - Written for backend engineers: the hook is a case from production (a slow query, a plan that changed), never a scene from daily life or a library analogy
+      - Uses SQL, index, row and join without explaining them; explains only planner-specific ideas such as the build side of a hash or how row estimates feed the cost
+      - Depth is when each strategy wins: row counts, available indexes, work_mem, and what makes the planner switch
+      - Checks are decisions on a plan: predicting which join the planner picks, reading EXPLAIN output, what change would flip it
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-practitioner-hash-join-or-nested-loop",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterTitle: "How the planner picks a join",
+      courseTitle: "PostgreSQL",
+      language: "en",
+      lessonDescription: "Tell when PostgreSQL picks a hash join over a nested loop and why.",
+      lessonTitle: "Hash join or nested loop",
+      level: "beginner",
+      practitioner: true,
+      skills: ["Predict whether the planner picks a hash join or a nested loop"],
+    },
+  },
+  {
+    expectations: `
+      - Written for a curious adult with no database background: the hook is an everyday moment, and terms such as table, row and index arrive after their everyday meaning
+      - A comparison from daily life only where it matches the idea part for part
+      - Still teaches the real trade-off (a small list checked item by item versus building a lookup first)
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-general-hash-join-or-nested-loop",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterTitle: "How the planner picks a join",
+      courseTitle: "PostgreSQL",
+      language: "en",
+      lessonDescription: "Tell when PostgreSQL picks a hash join over a nested loop and why.",
+      lessonTitle: "Hash join or nested loop",
+      level: "beginner",
+      practitioner: false,
+      skills: ["Predict whether the planner picks a hash join or a nested loop"],
+    },
+  },
+  {
+    expectations: `
       - One follow-up lesson whose title names a concrete new application of stacks and queues and differs from "Stacks and queues"
       - Assumes the learner already knows FIFO and LIFO and advances to a new decision or edge case, such as implementing a queue with two stacks
       - Uses a fresh worked example and checks that practice the new application

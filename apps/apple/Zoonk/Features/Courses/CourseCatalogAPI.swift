@@ -187,6 +187,8 @@ private func makeCourseSummary(
   _ payload: Components.Schemas.CourseResult
 ) -> CourseSummary {
   CourseSummary(
+    audience: payload.audience?.rawValue,
+    audienceTwin: payload.audienceTwin,
     description: payload.description,
     estimatedMinutes: payload.estimatedMinutes,
     id: payload.id,
@@ -207,6 +209,7 @@ private func makeCourse(
 ) -> Course {
   Course(
     categories: payload.categories.compactMap { CourseCategory(rawValue: $0.rawValue) },
+    audience: payload.audience?.rawValue,
     contentCountry: ContentCountry(payload.contentCountry),
     description: payload.description,
     supportsEditions: payload.supportsEditions,
@@ -217,7 +220,6 @@ private func makeCourse(
     generationStatus: makeCatalogGenerationStatus(payload.generationStatus),
     id: payload.id,
     imageURL: payload.imageUrl.flatMap(URL.init(string:)),
-    isExam: payload.format == .exam,
     landingPage: payload.landingPage.map {
       CourseLandingPage(
         audience: $0.value1.audience, outcomes: $0.value1.outcomes,
@@ -230,7 +232,8 @@ private func makeCourse(
     quickTestMinutes: payload.quickTestMinutes,
     slug: payload.slug,
     targetLanguage: payload.targetLanguage,
-    title: payload.title)
+    title: payload.title,
+    tryLessonID: payload.tryLesson?.value1.lessonId)
 }
 
 /// Generation states share one set of values across resources. A value the app doesn't know yet
@@ -286,7 +289,8 @@ private func makeCourseChapter(
     objectives: payload.objectives,
     position: payload.position,
     slug: payload.slug,
-    title: payload.title)
+    title: payload.title,
+    tryLessonID: payload.tryLesson?.value1.lessonId)
 }
 
 private func makeCourseLesson(

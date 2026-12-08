@@ -3,12 +3,13 @@ import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../_utils/library-rows";
-import { getContentCountryScope } from "../content-country";
+import { contentIdentityKey, getContentCountryScope } from "../content-country";
 import { setSkillsPrerequisites } from "../skills/create-skill";
 import {
   type CurriculumAnalytics,
   type CurriculumScope,
-  getGraphCourseCountry,
+  type GraphCourseScope,
+  getGraphCourseScope,
 } from "./curriculum-scope";
 import { resolveScopeSkills } from "./resolve-lesson-skills";
 
@@ -32,6 +33,7 @@ async function findReusedIds({
   const rows = await prisma.skill.findMany({
     select: { id: true },
     where: {
+      audience: scope.audience ?? null,
       country: getContentCountryScope(scope),
       id: { in: libraryIds },
       language: scope.language,
@@ -84,20 +86,30 @@ export async function saveGoalSkills({
   courses,
   ...input
 }: Parameters<typeof saveGoalSkillsInScope>[0] & {
-  courses?: readonly { key: string; countrySpecific?: boolean }[];
+  courses?: readonly GraphCourseScope[];
 }): Promise<Record<string, string>> {
   if (!courses) {
     return saveGoalSkillsInScope(input);
   }
 
+  const scopes = new Map(
+    courses.map((course) => [course.key, getGraphCourseScope({ course, scope: input.scope })]),
+  );
+
+  const unscoped = getGraphCourseScope({ scope: input.scope });
+
   const groups = Map.groupBy(input.skills, (skill) => {
-    const course = courses.find((candidate) => candidate.key === skill.course);
-    return course ? getGraphCourseCountry({ course, scope: input.scope }) : null;
+    const { audience, country } = scopes.get(skill.course) ?? unscoped;
+    return contentIdentityKey({ audience, country: country ?? null, key: "" });
   });
 
   const saved = await Promise.all(
-    [...groups].map(([country, skills]) =>
-      saveGoalSkillsInScope({ ...input, scope: { ...input.scope, country }, skills }),
+    [...groups.values()].map((skills) =>
+      saveGoalSkillsInScope({
+        ...input,
+        scope: scopes.get(skills[0]?.course ?? "") ?? unscoped,
+        skills,
+      }),
     ),
   );
 

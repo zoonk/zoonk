@@ -41,6 +41,8 @@ internal fun planEdits(
         setRegion = viewModel::setRegion,
         setReadingScript = viewModel::setReadingScript,
         setContentCountry = viewModel::setContentCountry,
+        setAudience = viewModel::setAudience,
+        retryAudienceRebuild = viewModel::retryAudienceRebuild,
         retryCountryRebuild = viewModel::retryCountryRebuild,
         timeToCover = timeToCover,
         findTimeToCover = viewModel::findTimeToCover,

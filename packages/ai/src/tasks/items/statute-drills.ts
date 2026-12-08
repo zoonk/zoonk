@@ -33,6 +33,7 @@ type StatuteDrillStyle = "cebraspe" | "fgv" | "generic";
 export type StatuteArticle = { reference: string; text: string };
 
 export type StatuteDrillParams = {
+  practitioner?: boolean;
   /** For reasons and misconceptions; drills keep the law's own wording. */
   language: string;
   /** The exam's country, for the variety of `language` those are written in. */
@@ -130,7 +131,11 @@ export async function generateStatuteDrills(params: StatuteDrillParams) {
 
   const systemPrompt = selectPromptVariants({
     template: rulesTemplate,
-    variants: { choicesOnly: !fillInTheBlank, fillInTheBlank },
+    variants: {
+      choicesOnly: !fillInTheBlank,
+      fillInTheBlank,
+      practitioner: Boolean(params.practitioner),
+    },
   });
 
   const userPrompt = buildUserPrompt(params);

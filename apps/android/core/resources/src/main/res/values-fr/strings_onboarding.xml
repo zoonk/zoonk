@@ -122,7 +122,7 @@
   "onboarding_level_intermediate_description": "2bd1a20db3a4741f54031bf9c0fd3e889c4439e9b4c016893ed8aa37d7ce68cf",
   "onboarding_level_label": "d8bcf0c7bd89cd0c31784934a06782de87eecdc4c61afc295f3e2b1003b3edf0",
   "onboarding_level_none": "66a27bddce98e8f2aeb87bc396f4dfa64d7b3de73d8cab3afab2da257b9e1300",
-  "onboarding_level_none_description": "49edb2d6908158e8949113553050afb0809afd4db06368e8e4bae21f0d952885",
+  "onboarding_level_none_description": "01f56302dc3c506985bb258272c22bc05f23e90710c629c5c0115868ce3ccf3f",
   "onboarding_level_test": "11aec152e49be664ff0da3ac747f12ab62e088b82689609b1c8dbedb58663e8e",
   "onboarding_level_test_description": "c1ef707f0ee63365ddc265ff6d3cd23643fa461d946cb4d3034e6c88bb0545f9",
   "onboarding_level_title": "17c6cb37b6923d4fd3a1d69b7b43c46e2fdec6577d77ba50eec816e9bab34f2c",
@@ -257,6 +257,7 @@
   "onboarding_row_goal": "bec93abb72556f1f0d9b62f497681f0cc7250317eae55e65374ab9af18a97993",
   "onboarding_row_language": "3b7262f45257569ebb166d4a50c0c64544d1a6de8a1e9875bee8c58bd3696c90",
   "onboarding_row_last_cutoff": "bad8d1d54a7a372397adb24230f7c949b50d324bb06ba4483b96c8593cb3c3d0",
+  "onboarding_row_lessons": "146b5e557e7142fc2a16407b3aa70d62ef95812a40c5b8c527fda7321e7f228e",
   "onboarding_row_level": "2a4d8c8ec7a07cc77baada183108dffab0d4ba652062aa8e241faa093c1979c5",
   "onboarding_row_material": "425d2a66eb7c500fd8291251ff5a84fb1152c8f0fe30e05a3e6c94ddb38f1a43",
   "onboarding_row_material_all_missing_note": "8903dedc3373bac8c5e1b9620712ca2ea705cf840d960ae2911bba0c713ad7f4",
@@ -412,6 +413,8 @@
     <string name="onboarding_row_goal">Objectif</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Ce que tu sais</string>
+    <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
+    <string name="onboarding_row_lessons">Leçons</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">tu as dit</string>
     <!-- [language-label] Labels the language the learner is studying during goal setup. -->
@@ -651,7 +654,7 @@
     <string name="onboarding_course_failed">Nous n’avons pas pu démarrer ce cours.</string>
     <string name="onboarding_course_start_free">Commence gratuitement, sans compte.</string>
     <string name="onboarding_level_none">Rien, je débute</string>
-    <string name="onboarding_level_none_description">En partant de zéro, avec des exemples du quotidien</string>
+    <string name="onboarding_level_none_description">Commencer au début du sujet</string>
     <string name="onboarding_level_basic">Les bases</string>
     <string name="onboarding_level_basic_description">Je connais quelques notions</string>
     <string name="onboarding_level_intermediate">Je l’ai déjà étudié</string>

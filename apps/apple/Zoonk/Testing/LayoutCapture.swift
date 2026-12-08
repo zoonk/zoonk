@@ -953,6 +953,7 @@
     }
 
     let cells: [Cell]
+    let bars: [CGRect]
 
     init(window: UIWindow) {
       var lists: [(UICollectionView, CGFloat?)] = []
@@ -976,6 +977,7 @@
       }
 
       visit(window.topScreen)
+      self.bars = bars
       cells = lists.enumerated().flatMap { index, entry in
         let (list, margin) = entry
         let viewport = list.convert(list.bounds.inset(by: list.safeAreaInsets), to: window)
@@ -1006,12 +1008,13 @@
       }
     }
 
-    private init(cells: [Cell]) {
+    private init(cells: [Cell], bars: [CGRect]) {
       self.cells = cells
+      self.bars = bars
     }
 
     func filter(_ isIncluded: (Cell) -> Bool) -> ListCells {
-      ListCells(cells: cells.filter(isIncluded))
+      ListCells(cells: cells.filter(isIncluded), bars: bars)
     }
 
     func cell(containing rect: CGRect) -> Cell? {
@@ -1052,7 +1055,7 @@
       }
       let isCut = { (record: LayoutRegistry.Record) in
         guard let cell = cells.cell(holding: record.host) else {
-          return !picture.shows(record.frame, host: record.host)
+          return !picture.shows(record.frame, host: record.host, coveredBy: cells.bars)
         }
         if record.block != nil {
           return !picture.shows(record.frame, host: record.host, coveredBy: cell.covers)
@@ -1068,8 +1071,7 @@
         switch entry.record.kind {
         case .row: !cutRows.contains(entry.id)
         case .part:
-          entry.record.row.map { !cutRows.contains($0) }
-            ?? (cells.cell(holding: entry.record.host) == nil || !isCut(entry.record))
+          entry.record.row.map { !cutRows.contains($0) } ?? !isCut(entry.record)
         default: true
         }
       }
@@ -1599,7 +1601,7 @@
       if part == .mark || !record.words {
         guard picture.shows(record.frame, host: record.host) else { return clipped(element) }
         // A value can include the faint tracks that complete a week's rings.
-        let threshold = part == .value ? 12 : 24
+        let threshold = part == .value ? 8 : 24
         element["ink"] =
           picture.ink(in: record.frame, threshold: threshold).map(Self.bounds)
           ?? NSNull()

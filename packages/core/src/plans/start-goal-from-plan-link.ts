@@ -66,7 +66,17 @@ async function readLinkedGraph(source: NonNullable<Awaited<ReturnType<typeof loa
 }
 
 async function loadWordedLinkedPlan(planId: string, userId: string) {
-  const source = isUuid(planId) ? await loadLinkedPlan(planId) : null;
+  if (!isUuid(planId)) {
+    return null;
+  }
+
+  // A rebuild can publish a new graph and audience while the link is being opened.
+  const read = () =>
+    prisma.$transaction((db) => loadLinkedPlan({ db, planId }), {
+      isolationLevel: "RepeatableRead",
+    });
+
+  const source = await read();
   const exam = source?.goal.examBlueprint;
 
   if (!source || source.goal.userId === userId || exam?.visibility !== "public") {
@@ -74,7 +84,7 @@ async function loadWordedLinkedPlan(planId: string, userId: string) {
   }
 
   await ensureGoalExamWords({ examBlueprintId: exam.id, language: source.goal.language });
-  return loadLinkedPlan(planId);
+  return read();
 }
 
 /**
@@ -114,31 +124,34 @@ export async function startGoalFromPlanLink({
 
   const time = readStartTime(input.dailyMinutes);
 
-  const created = await createGoals({
-    dailyMinutes: time.dailyMinutes,
-    goals: [
-      {
-        details: time.details,
-        examBlueprintId:
-          source.goal.examBlueprint?.visibility === "public"
-            ? source.goal.examBlueprint.id
-            : undefined,
-        kind: source.goal.kind,
-        language: source.goal.language,
-        primaryCourseId:
-          source.goal.primaryCourse?.visibility === "public"
-            ? source.goal.primaryCourse.id
-            : undefined,
-        prompt: title,
-        targetDate: input.targetDate,
-        targetLanguage: source.goal.targetLanguage ?? undefined,
-        title,
-      },
-    ],
-    studyDays: input.studyDays,
-    studyTime: input.studyTime,
-    timeZone: input.timeZone,
-  });
+  const created = await createGoals(
+    {
+      dailyMinutes: time.dailyMinutes,
+      goals: [
+        {
+          details: time.details,
+          examBlueprintId:
+            source.goal.examBlueprint?.visibility === "public"
+              ? source.goal.examBlueprint.id
+              : undefined,
+          kind: source.goal.kind,
+          language: source.goal.language,
+          primaryCourseId:
+            source.goal.primaryCourse?.visibility === "public"
+              ? source.goal.primaryCourse.id
+              : undefined,
+          prompt: title,
+          targetDate: input.targetDate,
+          targetLanguage: source.goal.targetLanguage ?? undefined,
+          title,
+        },
+      ],
+      studyDays: input.studyDays,
+      studyTime: input.studyTime,
+      timeZone: input.timeZone,
+    },
+    { keptReading: { subjectIsDiscipline: source.goal.subjectIsDiscipline } },
+  );
 
   if (created.status === "refused") {
     return { refusals: created.refused, status: "refused" };
@@ -159,7 +172,7 @@ export async function startGoalFromPlanLink({
   await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
 
   await createGoalPlan({
-    fromPlanLink: true,
+    fromPlanLink: { audience: source.goal.audience },
     goalId: goal.id,
     graph: await readLinkedGraph(source),
   });

@@ -10,7 +10,14 @@ export async function loadCurriculumGoal(goalId: string) {
       examBlueprint: true,
       plan: { select: { graph: true } },
       primaryCourse: {
-        select: { country: true, id: true, title: true, userId: true, visibility: true },
+        select: {
+          audience: true,
+          country: true,
+          id: true,
+          title: true,
+          userId: true,
+          visibility: true,
+        },
       },
       sourceCourse: { select: { format: true, id: true, title: true, userId: true } },
       ...GOAL_PRODUCT_SELECT,

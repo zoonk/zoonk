@@ -41,6 +41,18 @@ msgctxt "1nJY2_"
 msgid "Your answer"
 msgstr "Tu respuesta"
 
+#. Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field.
+#: src/_components/audience-mark.tsx
+msgctxt "z_a-ig"
+msgid "For everyone"
+msgstr "Para cualquier persona"
+
+#. Marks lessons or a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.
+#: src/_components/audience-mark.tsx
+msgctxt "MgRkLo"
+msgid "For professionals"
+msgstr "Para profesionales"
+
 #: src/_components/brain-power-amount.tsx
 #: src/_components/moment-readouts.tsx
 msgctxt "XjzZDx"
@@ -368,7 +380,7 @@ msgstr "Descargar"
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
-#: src/plan/plan-country.tsx
+#: src/plan/plan-change-dialog.tsx
 #: src/plan/plan-tool-sheet.tsx
 #: src/plan/study-everything.tsx
 msgctxt "47FYwb"
@@ -600,8 +612,10 @@ msgctxt "L_oGIZ"
 msgid "Not in your plan"
 msgstr "No está en tu plan"
 
+#. Row with whom the learner's lessons are written for, such as "For professionals"
 #: src/_components/lesson-list.tsx
 #: src/journey/journey-path.tsx
+#: src/onboarding/plan-receipt.tsx
 #: src/plan-diff/use-change-rows.ts
 msgctxt "iqLF8D"
 msgid "Lessons"
@@ -3220,6 +3234,12 @@ msgid "Practice"
 msgstr "Practicar"
 
 #: src/conversation/tutor-plan-change.tsx
+#: src/plan/plan-rebuild-notice.tsx
+msgctxt "pTY-Gt"
+msgid "Getting your new plan ready"
+msgstr "Preparando tu nuevo plan"
+
+#: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
 #: src/today/today-insight.tsx
 #: src/today/today-plan-change.tsx
@@ -3236,6 +3256,13 @@ msgctxt "nzNqsl"
 msgid "Undone. Your plan is back as it was."
 msgstr "Se deshizo el cambio. Tu plan está como antes."
 
+#. After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn
+#: src/conversation/tutor-plan-change.tsx
+#: src/today/today-plan-change.tsx
+msgctxt "KoauMa"
+msgid "This suggestion no longer applies."
+msgstr "Esta sugerencia ya no aplica."
+
 #: src/conversation/tutor-plan-change.tsx
 msgctxt "k6RpkN"
 msgid "A newer suggestion replaced this one."
@@ -3249,6 +3276,7 @@ msgstr "Usar mi fecha"
 
 #: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/focus-test-proposal.tsx
+#: src/plan/plan-audience.tsx
 #: src/plan/plan-offer-preview.tsx
 #: src/today/today-plan-change.tsx
 msgctxt "ZPLfTK"
@@ -5233,6 +5261,15 @@ msgstr "Terminas"
 msgctxt "Q-aTo1"
 msgid "Exam day"
 msgstr "Día del examen"
+
+#: src/journey/plan-top.tsx
+#: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-date-row.ts
+#: src/plan-diff/use-change-rows.ts
+#: src/plan/plan-date.tsx
+msgctxt "Humfno"
+msgid "End date"
+msgstr "Fecha de fin"
 
 #. Over the plan's meter of phases: which phase the learner is in, of how many, and its name.
 #: src/journey/plan-top.tsx
@@ -9712,14 +9749,6 @@ msgstr "Fecha del examen"
 
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/understood-date-row.ts
-#: src/plan-diff/use-change-rows.ts
-#: src/plan/plan-date.tsx
-msgctxt "Humfno"
-msgid "End date"
-msgstr "Fecha de fin"
-
-#: src/onboarding/plan-receipt.tsx
-#: src/onboarding/understood/understood-date-row.ts
 #: src/plan/plan-date.tsx
 msgctxt "bpAaId"
 msgid "To be confirmed"
@@ -9921,9 +9950,9 @@ msgid "Nothing, I'm just starting"
 msgstr "Nada, apenas estoy empezando"
 
 #: src/onboarding/steps/level-choices.tsx
-msgctxt "HGiiLi"
-msgid "From scratch, with everyday examples"
-msgstr "Desde cero, con ejemplos cotidianos"
+msgctxt "5PIxsI"
+msgid "Start at the beginning of the topic"
+msgstr "Empezar desde el principio del tema"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "uzFoxW"
@@ -10690,6 +10719,42 @@ msgctxt "wFp-C7"
 msgid "The Trickster will be on {day}."
 msgstr "El Tramposo estará el {day}."
 
+#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "wEr1sG"
+msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Por lo que nos contaste sobre tu trabajo, tus próximas lecciones usarán los términos y situaciones propias del campo. Las lecciones que ya completaste seguirán completadas."
+
+#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "lHx69x"
+msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "Por lo que nos contaste sobre tu trabajo, tus próximas lecciones explicarán los términos del campo conforme aparezcan. Las lecciones que ya completaste seguirán completadas."
+
+#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "iuXLr1"
+msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Pediste profundizar varias veces, así que tus próximas lecciones usarán los términos y casos de este campo. Las lecciones que ya completaste seguirán completadas."
+
+#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "Jo3L0d"
+msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "Como tus primeras lecciones fueron difíciles, las siguientes explicarán los términos del campo conforme aparezcan. Las lecciones que ya completaste seguirán completadas."
+
+#. What switching to lessons for someone who works in the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "ftO1OT"
+msgid "Your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Tus próximas lecciones usarán los términos y casos del campo. Las lecciones que ya completaste no cambian."
+
+#. What switching to lessons for someone new to the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "b43RKp"
+msgid "Your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "Tus próximas lecciones explicarán los términos del campo a medida que aparezcan. Las lecciones que ya completaste no cambian."
+
 #: src/plan-diff/use-change-rows.ts
 #: src/plan/plan-fit-suggestion.tsx
 #: src/syllabus/subject-aside.tsx
@@ -10765,6 +10830,30 @@ msgctxt "LcFFqV"
 msgid "New lessons start"
 msgstr "Inicio de las nuevas lecciones"
 
+#. Asks whether the goal's next lessons should be written for people who work in its field, such as doctors
+#: src/plan/audience-words.ts
+msgctxt "ddvBu_"
+msgid "Lessons for professionals?"
+msgstr "¿Lecciones para profesionales?"
+
+#. Asks whether the goal's next lessons should be written for anyone, explaining the field's terms
+#: src/plan/audience-words.ts
+msgctxt "vZ_hDk"
+msgid "Lessons for everyone?"
+msgstr "¿Lecciones para cualquier persona?"
+
+#. Says the goal's lessons are now written for people who work in its field, such as doctors
+#: src/plan/audience-words.ts
+msgctxt "9f-Ndw"
+msgid "Lessons for professionals from now on."
+msgstr "A partir de ahora, las lecciones serán para profesionales."
+
+#. Says the goal's lessons are now written for anyone, explaining the field's terms
+#: src/plan/audience-words.ts
+msgctxt "i0qFNZ"
+msgid "Lessons for everyone from now on."
+msgstr "A partir de ahora, las lecciones serán para cualquier persona."
+
 #: src/plan/daily-time-value.tsx
 msgctxt "xqyYxG"
 msgid "{weekdays} · {weekend} weekends"
@@ -10815,6 +10904,24 @@ msgstr "Palabras nuevas"
 msgctxt "p2OROv"
 msgid "What you practice"
 msgstr "Lo que practicas"
+
+#. Title of a choice between lessons written for someone who works in the goal's field or for someone new to it
+#: src/plan/plan-audience.tsx
+msgctxt "tPfLGR"
+msgid "Who your lessons are for"
+msgstr "Público de tus lecciones"
+
+#. Under the choice of working in the goal's field
+#: src/plan/plan-audience.tsx
+msgctxt "Yl1z7m"
+msgid "Lessons use the field's terms and cases"
+msgstr "Las lecciones usan los términos y casos del campo"
+
+#. Under the choice of being new to the goal's field
+#: src/plan/plan-audience.tsx
+msgctxt "NW6zwH"
+msgid "Lessons explain the field's terms as they come up"
+msgstr "Las lecciones explican los términos del campo a medida que aparecen"
 
 #. Choice to study a prerequisite with all its lessons.
 #: src/plan/plan-bases-choices.tsx
@@ -11119,14 +11226,9 @@ msgid "Test what you know"
 msgstr "Comprobar lo que sabes"
 
 #: src/plan/plan-rebuild-notice.tsx
-msgctxt "pTY-Gt"
-msgid "Getting your new plan ready"
-msgstr "Preparando tu nuevo plan"
-
-#: src/plan/plan-rebuild-notice.tsx
-msgctxt "UyJ0-k"
-msgid "Keep studying this one until then."
-msgstr "Sigue estudiando con este plan mientras tanto."
+msgctxt "qeSUI3"
+msgid "Your plan is as it was."
+msgstr "Tu plan sigue igual."
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "w5tLGV"
@@ -11134,9 +11236,9 @@ msgid "Your new plan couldn't be made"
 msgstr "No pudimos preparar tu nuevo plan"
 
 #: src/plan/plan-rebuild-notice.tsx
-msgctxt "qeSUI3"
-msgid "Your plan is as it was."
-msgstr "Tu plan sigue igual."
+msgctxt "UyJ0-k"
+msgid "Keep studying this one until then."
+msgstr "Sigue estudiando con este plan mientras tanto."
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
@@ -11413,6 +11515,8 @@ msgid "Done. The change starts on your next study day."
 msgstr "Listo. El cambio empieza en tu próximo día de estudio."
 
 #: src/plan/use-change-sentence.ts
+#: src/today/today-insight.tsx
+#: src/today/today-plan-change.tsx
 msgctxt "r84WhO"
 msgid "Done."
 msgstr "Listo."

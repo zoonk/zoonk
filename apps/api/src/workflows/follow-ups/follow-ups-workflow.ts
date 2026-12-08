@@ -204,12 +204,15 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     // this ask. So each ask (a row at a revision) gets one run of its own, which waits its turn.
     case "checkDailyInsight":
     case "findMistakePattern":
+    case "judgeGoalAudience":
     case "prepareContentFixMedia":
     case "prepareGoalWarmUp":
     case "rememberOnboarding":
     case "suggestProfileTools":
     case "updateLessonsShowing": {
-      const ask = `${getBackgroundTaskToken(followUp)}:${followUp.id}:${followUp.revision}`;
+      const token = getBackgroundTaskToken(followUp);
+      const delayedOffer = followUp.kind === "judgeGoalAudience" && followUp.input.offerAt;
+      const ask = delayedOffer ? token : `${token}:${followUp.id}:${followUp.revision}`;
       await startOnce(backgroundTaskWorkflow, [followUp], ask);
       return;
     }

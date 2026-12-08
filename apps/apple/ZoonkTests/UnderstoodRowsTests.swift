@@ -107,7 +107,7 @@ final class UnderstoodRowsTests: XCTestCase {
     try decode([
       "contentCountry": contentCountry ?? NSNull(), "cutoff": NSNull(), "draft": draft,
       "examDates": examDates, "regionChoices": [], "scriptChoices": scriptChoices,
-      "suggested": [],
+      "subjectIsDiscipline": false, "suggested": [],
     ])
   }
 

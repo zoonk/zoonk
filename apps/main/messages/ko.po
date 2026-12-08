@@ -491,6 +491,12 @@ msgid "Chapter {number} of {total}"
 msgstr "챕터 {number} (총 {total}개)"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "vZu-i7"
+msgid "Your plan follows this course"
+msgstr "이 코스를 따라가는 내 계획"
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
 msgctxt "Ethu_P"
 msgid "Keep going with {course}"
 msgstr "{course} 학습 이어가기"
@@ -521,12 +527,6 @@ msgstr "이 레슨 시작하기"
 msgctxt "kvjzxh"
 msgid "What you'll learn"
 msgstr "배울 내용"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, other {레슨 #개}} · {duration}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
 msgctxt "DybWe7"
@@ -622,11 +622,6 @@ msgstr "{count, plural, other {챕터 #개}}"
 msgctxt "hAfKet"
 msgid "Once you build your plan, we prepare this course's lessons, starting from what you already know."
 msgstr "계획을 세우면 이미 아는 내용부터 이 코스의 레슨을 만들어요."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "vZu-i7"
-msgid "Your plan follows this course"
-msgstr "이 코스를 따라가는 내 계획"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "Sm_2tk"
@@ -6894,6 +6889,11 @@ msgctxt "JEU0mM"
 msgid "Brazilian company number (CNPJ):"
 msgstr "브라질 사업자등록번호(CNPJ):"
 
+#: src/components/public/lesson-count-duration.tsx
+msgctxt "nxKjXi"
+msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
+msgstr "{count, plural, other {레슨 #개}} · {duration}"
+
 #: src/components/public/not-found-message.tsx
 msgctxt "EdX_cR"
 msgid "The link may be old or mistyped."
@@ -7159,6 +7159,12 @@ msgstr "Zoonk에서 학습 계획의 모든 레슨과 챌린지를 마쳐 받은
 msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "고급"
+
+#. Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong
+#: src/lib/public/public-labels.ts
+msgctxt "eXbuB9"
+msgid "Essentials"
+msgstr "핵심"
 
 #: src/lib/public/public-labels.ts
 msgctxt "0H9Fkb"

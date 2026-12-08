@@ -7,6 +7,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate, useFormatWeekday } from "../_utils/iso-date";
 import { toLabelCase } from "../_utils/label-case";
 import { useFormatDuration } from "../_utils/time-format";
+import { useAudienceSwitchWords } from "./audience-words";
 import { type GoalDateKind } from "./goal-date-kind";
 import { useActivityNames, useAreaNames } from "./use-operation-names";
 import { useShortList } from "./use-short-list";
@@ -196,6 +197,7 @@ function useLessonsStatement() {
   const t = useExtracted();
   const activityNames = useActivityNames();
   const difficultySentence = useDifficultySentence();
+  const audienceWords = useAudienceSwitchWords();
 
   return function lessonsStatement(operation: PlanOperation): string | null {
     if (operation.kind === "skipActivities" || operation.kind === "restoreActivities") {
@@ -210,6 +212,10 @@ function useLessonsStatement() {
       return operation.bias === "morePractice"
         ? t("More practice from now on.")
         : t("More explanation from now on.");
+    }
+
+    if (operation.kind === "setAudience") {
+      return audienceWords.statement(operation.audience);
     }
 
     return operation.kind === "setDifficultyBias" ? difficultySentence(operation.bias) : null;

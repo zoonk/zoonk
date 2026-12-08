@@ -107,6 +107,7 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
       material: Boolean(params.material),
       noData: !params.data?.length,
       novice,
+      practitioner: Boolean(params.practitioner),
       setup: Boolean(params.setup),
       shortAnswers: Boolean(params.shortAnswers),
       sources: Boolean(params.sources),

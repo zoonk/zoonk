@@ -214,6 +214,7 @@ export async function writePlacementBatchStep({
     data: tables,
     examFormat: first.exam,
     language: first.language,
+    practitioner: first.audience === "practitioner",
     quickFormat,
     serviceTier: chooseServiceTier({ wait }),
     skills: skills.map((skill) => ({

@@ -1,7 +1,14 @@
 import { prisma } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AHEAD_START } from "./_test-utils/ahead-plan";
-import { declineProposals, pacedPlanFixture, studyEveryLesson } from "./_test-utils/estimate-plan";
+import {
+  declineProposals,
+  pacedPlanFixture,
+  readTodayChange,
+  studyEveryLesson,
+} from "./_test-utils/estimate-plan";
+import { writeAudienceProposal } from "./_utils/audience-change";
+import { toIsoDate } from "./planner/plan-calendar";
 import { type PlanEffect } from "./planner/plan-effect";
 import { refreshGoalPlan } from "./refresh-goal-plan";
 
@@ -75,6 +82,53 @@ describe("a closer estimate of how long lessons take", () => {
 
     expect(change.effect.lessonsRemoved).toBeGreaterThan(0);
     expect(change.effect.lessonsLeftOut).toHaveLength(change.effect.lessonsRemoved);
+  });
+
+  it("keeps the same unanswered audience offer on Today when the lesson estimate changes", async () => {
+    const { goal, plan, user } = await pacedPlanFixture({
+      dailyMinutes: 30,
+      days: 14,
+      lessons: 6,
+      skills: 8,
+    });
+
+    const offer = await prisma.$transaction((tx) =>
+      writeAudienceProposal({
+        audience: "practitioner",
+        day: toIsoDate(AHEAD_START),
+        evidence: "verdict:doctor",
+        goal,
+        planId: plan.id,
+        tx,
+      }),
+    );
+
+    const before = await readTodayChange(goal.id);
+
+    expect(before).toMatchObject({
+      canApply: true,
+      effect: { audience: { after: "practitioner", before: "general", cause: "background" } },
+      id: offer?.changeId,
+      status: "proposed",
+    });
+
+    const waiting = await prisma.planChange.findUniqueOrThrow({ where: { id: offer?.changeId } });
+
+    await studyEveryLesson({ planId: plan.id, seconds: SLOWER_SECONDS, userId: user.id });
+
+    await expect(refreshGoalPlan({ goalId: goal.id, pace: "sampled" })).resolves.toStrictEqual({
+      status: "refreshed",
+    });
+
+    const estimate = await findChange({ kind: "estimateUpdated", planId: plan.id });
+
+    expect(estimate.effect.lessonsRemoved).toBeGreaterThan(0);
+
+    await expect(readTodayChange(goal.id)).resolves.toStrictEqual(before);
+
+    const after = await prisma.planChange.findUniqueOrThrow({ where: { id: waiting.id } });
+
+    expect(after.payload).toStrictEqual(waiting.payload);
   });
 
   it("records nothing when every lesson still fits", async () => {

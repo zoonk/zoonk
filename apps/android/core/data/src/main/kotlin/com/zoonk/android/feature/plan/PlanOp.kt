@@ -149,6 +149,10 @@ sealed interface PlanOp {
         val aim: String,
     ) : PlanOp
 
+    data class Audience(
+        val audience: String,
+    ) : PlanOp
+
     /** `conversation` or `balanced`: what a language plan practices most. */
     data class LanguageFocus(
         val focus: String,
@@ -193,6 +197,10 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
     when (json.string("kind")) {
         "setAim" -> {
             PlanOp.Aim(json.string("aim").orEmpty())
+        }
+
+        "setAudience" -> {
+            PlanOp.Audience(json.string("audience").orEmpty())
         }
 
         "setLanguageFocus" -> {
@@ -454,7 +462,7 @@ fun PlanOp.toOperation(): PlanOperation? =
         }
 
         is PlanOp.AddSkills, is PlanOp.Tools, PlanOp.FollowNotice, is PlanOp.NoticeDate, PlanOp.FitPhaseDates, is PlanOp.ExamChoice,
-        PlanOp.Unknown,
+        is PlanOp.Audience, PlanOp.Unknown,
         -> {
             null
         }

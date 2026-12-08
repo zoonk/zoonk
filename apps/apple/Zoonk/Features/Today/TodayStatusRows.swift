@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Main's `TodayStatusRows`: where the learner stands, as rows. The day's summary once it's done,
 /// the limit that changes the day, the missions and the week.
-struct TodayStatusSection: View {
+struct TodayStatusSection<Lead: View>: View {
   @Environment(AppRouter.self) private var router
 
   let view: TodayView
@@ -10,9 +10,13 @@ struct TodayStatusSection: View {
   let busy: TodayDayView.Tap?
   let failed: TodayDayView.Tap?
   let openMission: (StudyBlock) -> Void
+  /// Main's `TodayStatusRows` notice: a notice that is a row leads the rows, under their hairlines.
+  @ViewBuilder let lead: Lead
 
   var body: some View {
     PageSection {
+      lead
+
       if view.session.state == .done, let sessionID = view.session.id {
         Button {
           router.open(.sessionSummary(sessionId: sessionID))

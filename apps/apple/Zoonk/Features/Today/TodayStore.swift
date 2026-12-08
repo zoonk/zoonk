@@ -382,6 +382,10 @@ final class TodayStore {
       }
     }
 
+    if let answered, answered.switchedAudience, answered.rebuildSeen, view.rebuild == nil {
+      return nil
+    }
+
     return answered ?? view.planChange.map { AnsweredPlanChange(change: $0) }
   }
 
@@ -394,6 +398,31 @@ final class TodayStore {
     }
 
     return next
+  }
+
+  /// A read that shows the new lessons of a switch answered here: from then on its row follows the
+  /// reads, and once one says they're no longer owed, the new plan is in.
+  func sawRebuild(in view: TodayView) {
+    guard view.rebuild != nil, answeredPlanChange(in: view)?.switchedAudience == true else {
+      return
+    }
+
+    answered?.value.rebuildSeen = true
+  }
+
+  func followRebuild(goalID: String) async {
+    do {
+      while day?.goal.id == goalID, day?.rebuild == .preparing {
+        try await Task.sleep(for: .seconds(10))
+        await today.refresh()
+      }
+    } catch {
+      return
+    }
+
+    if day?.goal.id == goalID {
+      cache.invalidate([.goals])
+    }
   }
 
   /// For the next suggestion, and for a new visit, which reads Today as it stands.
@@ -432,6 +461,11 @@ final class TodayStore {
         return decision == .applied
           ? (owner, day, AnsweredPlanChange(change: saved, repriced: true)) : nil
       }
+
+      if let shown = self.day {
+        sawRebuild(in: shown)
+      }
+
       return .done(())
     case .failed(let error):
       return .failed(error)
@@ -713,4 +747,12 @@ struct AnsweredPlanChange: Equatable {
   var decision: PlanChangeDecision?
   /// Accepted, and still waiting: its numbers moved, so it asks again with today's.
   var repriced = false
+
+  /// A read has shown the new lessons of this switch since it was accepted.
+  var rebuildSeen = false
+
+  /// Main's switch of whom the lessons are for: once accepted, its new lessons are on their way.
+  var switchedAudience: Bool {
+    decision == .applied && change.status == "applied" && change.effect?.audience != nil
+  }
 }

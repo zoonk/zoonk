@@ -2,6 +2,7 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -23,6 +23,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -70,10 +71,13 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FullScreenDialog
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.scaffold.pageFold
@@ -109,6 +113,8 @@ internal data class PlanEdits(
     val setRegion: (String?) -> Unit = {},
     val setReadingScript: (language: String, ReadingScript) -> Unit = { _, _ -> },
     val setContentCountry: (String) -> Unit = {},
+    val setAudience: (String) -> Unit = {},
+    val retryAudienceRebuild: () -> Unit = {},
     val retryCountryRebuild: () -> Unit = {},
     val timeToCover: TimeToCoverState = TimeToCoverState.Idle,
     val findTimeToCover: (Plan, TimeAsker?) -> Unit = { _, _ -> },
@@ -163,6 +169,7 @@ internal class EditorDrafts(
     tool: ToolDraft? = null,
     picking: PlanPicker? = null,
     countryAsked: CountryAsked? = null,
+    audienceAsked: AudienceAsked? = null,
 ) {
     var datePicking by mutableStateOf(datePicking)
 
@@ -171,6 +178,8 @@ internal class EditorDrafts(
 
     /** The new content country while the learner is asked to confirm it. */
     var countryAsked by mutableStateOf(countryAsked)
+
+    var audienceAsked by mutableStateOf(audienceAsked)
 
     /** Null follows the plan: on while its weekend has its own time. */
     var weekendOn by mutableStateOf(weekendOn)
@@ -184,7 +193,7 @@ internal class EditorDrafts(
     companion object {
         val Saver =
             listSaver<EditorDrafts, Any?>(
-                save = { listOf(it.datePicking, it.weekendOn, it.bases, it.tool, it.picking, it.countryAsked) },
+                save = { listOf(it.datePicking, it.weekendOn, it.bases, it.tool, it.picking, it.countryAsked, it.audienceAsked) },
                 restore = {
                     EditorDrafts(
                         it[0] as Boolean,
@@ -193,6 +202,7 @@ internal class EditorDrafts(
                         it[3] as ToolDraft?,
                         it[4] as PlanPicker?,
                         it[5] as CountryAsked?,
+                        it.getOrNull(6) as AudienceAsked?,
                     )
                 },
             )
@@ -205,6 +215,11 @@ internal enum class PlanPicker { Variety, Country }
 internal data class CountryAsked(
     val code: String,
     val name: String,
+    val sent: Boolean = false,
+) : Serializable
+
+internal data class AudienceAsked(
+    val audience: String,
     val sent: Boolean = false,
 ) : Serializable
 
@@ -247,6 +262,7 @@ internal fun PlanEditor(
         drafts.countryAsked = null
         drafts.picking = null
     }
+    ActOn(edits.outcomes.audienceSaved) { drafts.audienceAsked = null }
 
     if (wide) {
         SidePanel(onDismiss) { PlanEditorBody(page, edits, section, onClose = onDismiss, drafts = drafts) }
@@ -346,6 +362,7 @@ internal fun ColumnScope.PlanEditorBody(
             )
         }
         CountryFacts(page, Modifier.bleed(LIST_ITEM_INSET))
+        page.audience?.let { audience -> PlanAudienceChoice(audience, edits, drafts, Modifier.section(PlanSection.Audience)) }
         PlanActivities(page, edits, Modifier.section(PlanSection.Practice))
         PlanWrittenPractice(page, edits)
         PlanTools(page, edits, drafts)
@@ -465,6 +482,24 @@ internal fun SectionLabel(
     Text(text = text, modifier = modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
 }
 
+/**
+ * One choice's rows, as every choice list draws them (main's `ChoiceRows`): they reach the sheet's edges, a picked
+ * row takes the selected fill, and a divider between rows hides beside it.
+ */
+@Composable
+internal fun <T> ChoiceRows(
+    items: List<T>,
+    selected: (T) -> Boolean,
+    row: @Composable (T) -> Unit,
+) {
+    Column(Modifier.bleed(LIST_ITEM_INSET).selectableGroup()) {
+        items.forEachIndexed { index, item ->
+            if (index > 0) ListDivider(besideHighlight = selected(item) || selected(items[index - 1]))
+            row(item)
+        }
+    }
+}
+
 @Composable
 internal fun ChoiceRow(
     label: String,
@@ -475,18 +510,11 @@ internal fun ChoiceRow(
     markRoom: String? = null,
     marked: Boolean = false,
     trailing: String? = null,
+    supporting: (@Composable () -> Unit)? = listRowDescription(description),
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
-                .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    val interaction = remember { MutableInteractionSource() }
+    ListRow(
+        headline = {
             // A mark that can come after the first frame, such as a recommendation: every row lays out room for
             // it, beside the label where it fits and under it where it doesn't, so it moves nothing when it comes.
             FlowRow(
@@ -494,13 +522,24 @@ internal fun ChoiceRow(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(label, style = MaterialTheme.typography.bodyLarge)
+                Text(label)
                 markRoom?.let { room -> Eyebrow(room, if (marked) Modifier else Modifier.reservesRoom()) }
             }
-            description?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-        trailing?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        // The choice's mark at the row's end, as every choice list draws it.
-        RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk(), enabled = enabled)
-    }
+        },
+        modifier =
+            Modifier.selectable(
+                selected = selected,
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onSelect,
+            ),
+        highlighted = selected,
+        highlightColor = MaterialTheme.zoonk.selectedTint,
+        interactionSource = interaction,
+        supporting = supporting,
+        meta = trailing?.let { { Text(it) } },
+        trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk(), enabled = enabled) },
+    )
 }

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { getDailySpendBudgetMicros } from "@zoonk/core/entitlements/limits";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
@@ -135,17 +137,101 @@ test.describe("Content country", () => {
       await expect(page.getByText("Getting your new plan ready")).toBeVisible();
       await expect(page.locator('[data-slot="journey"]')).toBeVisible();
 
-      // E2E has no models, so the test saves the new graph's mark as the rebuild would; the Plan
-      // stays open and follows the rebuild itself, not the goal's last run.
+      const where = {
+        userKindKey: { key: goal.id, kind: "rebuildGoalCurriculum" as const, userId: goal.userId },
+      };
+
+      // The workflow admits the rebuild before a graph can save. Wait for that write before
+      // substituting for the model, so admission can't overwrite the simulated save.
+      await expect
+        .poll(async () => {
+          const rebuild = await prisma.followUp.findUnique({ select: { input: true }, where });
+          return rebuild?.input;
+        })
+        .toMatchObject({ admitted: true });
+
       await prisma.followUp.update({
         data: { input: { goalId: goal.id, graphSaved: true } },
-        where: {
-          userKindKey: { key: goal.id, kind: "rebuildGoalCurriculum", userId: goal.userId },
-        },
+        where,
       });
 
       await expect(page.getByText("Your new plan is ready.")).toBeVisible({ timeout: 15_000 });
       await expect(page.getByText("Getting your new plan ready")).toBeHidden();
     });
   });
+
+  for (const screen of [
+    { name: "Today", path: "/today" },
+    { name: "Plan", path: "/plan" },
+  ]) {
+    test(`${screen.name} can retry again when a rebuild fails before its first refresh`, async ({
+      browser,
+    }) => {
+      await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
+        await prisma.goal.update({
+          data: { subjectIsDiscipline: true },
+          where: { id: user.goalId },
+        });
+
+        const rebuild = await prisma.followUp.create({
+          data: {
+            failedAt: new Date(),
+            input: { audience: "practitioner", goalId: user.goalId },
+            key: user.goalId,
+            kind: "rebuildGoalCurriculum",
+            userId: user.id,
+          },
+        });
+
+        await usageRecordsFixture({
+          costMicros: getDailySpendBudgetMicros("free"),
+          count: 1,
+          kind: "upload",
+          userId: user.id,
+        });
+
+        // Deliver the retry's response after admission has failed, so the first refresh cannot see preparing.
+        let revision = rebuild.revision;
+
+        await page.route(
+          (url) => url.pathname.endsWith(screen.path),
+          async (route) => {
+            if (route.request().method() !== "POST") {
+              await route.continue();
+              return;
+            }
+
+            const response = await route.fetch();
+            revision += 1;
+
+            await expect
+              .poll(() => prisma.followUp.findUnique({ where: { id: rebuild.id } }))
+              .toMatchObject({ failedAt: expect.any(Date), revision });
+
+            await route.fulfill({ response });
+          },
+        );
+
+        await page.goto(screen.path);
+        const retry = page.getByRole("button", { name: "Try again" });
+
+        const retryAndWait = async (expectedRevision: number) => {
+          const finished = page.waitForResponse(
+            (response) =>
+              response.request().method() === "POST" &&
+              new URL(response.url()).pathname.endsWith(screen.path),
+          );
+
+          await retry.click();
+          await finished;
+
+          expect(revision).toBe(expectedRevision);
+          await expect(retry).toBeEnabled();
+        };
+
+        await retryAndWait(rebuild.revision + 1);
+        await retryAndWait(rebuild.revision + 2);
+      });
+    });
+  }
 });

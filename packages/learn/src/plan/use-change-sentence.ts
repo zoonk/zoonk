@@ -48,10 +48,21 @@ function useSourceReason() {
   };
 }
 
+/**
+ * What an applied change did to the learner's days. A switch of whom the lessons are for says
+ * nothing here: its new lessons are still being written, and the goal's rebuild says how that goes.
+ */
 export function useAppliedLine() {
   const t = useExtracted();
 
-  return (todaySession: PlanChangeView["todaySession"]): string => {
+  return function appliedLine(
+    todaySession: PlanChangeView["todaySession"],
+    effect?: PlanChangeView["effect"],
+  ): string | null {
+    if (effect?.audience) {
+      return null;
+    }
+
     if (todaySession === "changed") {
       return t("Done. Today's lessons changed too.");
     }

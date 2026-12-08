@@ -122,7 +122,7 @@
   "onboarding_level_intermediate_description": "940c5e69900a99f9291b551b504d4e0328d1700a831b521ccc9e530f17eff7b2",
   "onboarding_level_label": "2b597da54ea2b67ae34711d23917d74c47545c051c93cb48e5a51db373f14a4a",
   "onboarding_level_none": "ca6b67c95baeeeb0f2f2b8e8d1c2a7f81af29cb29b7e030cd1f633f042531a88",
-  "onboarding_level_none_description": "3947306f8221d19c9b8aa3c7a9b5b4b5167282a37b6d0c4bb2403dec596c22eb",
+  "onboarding_level_none_description": "3a3d34039bebb5913a78141641224354be0498896518a6d8f3f73a618f718751",
   "onboarding_level_test": "e86e7ab223a2f9876306d2e72c77dde28f485ff07da0a1ad69bd0045f7499873",
   "onboarding_level_test_description": "f4900a9a5440a80d1aa45c40314d55749d857d30a343eee971a2adb98c1a975b",
   "onboarding_level_title": "22c7c191c80f196f51cc40d4f0689103113bed6e9b551f59bb36bd9c0964ccf9",
@@ -257,6 +257,7 @@
   "onboarding_row_goal": "a59be5c00a84e8b7311ed10456ced582af37838d60690723a2ad6e6a0314ef41",
   "onboarding_row_language": "4d74cad54cfcceff2e929fd89f1db3c584d5883bc638ffbdb1ed1494acd07ef7",
   "onboarding_row_last_cutoff": "812b15ba491032adec8303dad2b5fb1451d8af8e3e04432e0ada3494ff2013cc",
+  "onboarding_row_lessons": "7a8b1370b2e7025920aab8022662d1fc6238584add94fbb68b49c60d61effce6",
   "onboarding_row_level": "6ae6c24be1eb08fe2c72b015d6aead347bc96ead90945707dd9a373140dbdc68",
   "onboarding_row_material": "5115e0ca3274d96cdc10937e4c24a50fedcd7abd7ea743c9902044484a491a17",
   "onboarding_row_material_all_missing_note": "766d8a84ebedc0afdcdb53c17ba074be3a0e10ddd859a0ddd56117e0ae8eaf30",
@@ -411,6 +412,8 @@
     <string name="onboarding_row_goal">Hedef</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Bildiklerin</string>
+    <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
+    <string name="onboarding_row_lessons">Dersler</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">söylediğine göre</string>
     <!-- [language-label] Labels the language the learner is studying during goal setup. -->
@@ -645,7 +648,7 @@
     <string name="onboarding_course_failed">Bu kursu başlatamadık.</string>
     <string name="onboarding_course_start_free">Ücretsiz başla, hesap gerekmez.</string>
     <string name="onboarding_level_none">Hiç bilmiyorum, yeni başlıyorum</string>
-    <string name="onboarding_level_none_description">Sıfırdan, günlük hayattan örneklerle</string>
+    <string name="onboarding_level_none_description">Konuya en başından başla</string>
     <string name="onboarding_level_basic">Temel bilgiler</string>
     <string name="onboarding_level_basic_description">Birkaç şey biliyorum</string>
     <string name="onboarding_level_intermediate">Daha önce çalıştım</string>

@@ -115,6 +115,7 @@ export {
   BuddyKind,
   ContentFixStatus,
   ContentFixUnit,
+  ContentAudience,
   CourseFormat,
   CourseLevel,
   FeedbackContentKind,

@@ -31,7 +31,6 @@ export function getSharedAnswerKey({
   return { stepId: question.libraryStepId, suggestion: question.suggestion };
 }
 
-/** First writer wins; racing questions link the already-saved shared answer. */
 export async function saveSharedAnswer({
   answer,
   key,

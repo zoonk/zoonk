@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -7,6 +8,110 @@ import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 
 export type GoalRebuildFollowUp = { id: string; revision: number };
+
+export function getAudienceRebuildTarget(input: unknown): GoalAudienceChoice | undefined {
+  const value = isJsonObject(input) ? input.audience : null;
+  return value === "general" || value === "practitioner" ? value : undefined;
+}
+
+function goalRebuildKey(goal: Pick<Goal, "id" | "userId">) {
+  return {
+    userKindKey: { key: goal.id, kind: "rebuildGoalCurriculum" as const, userId: goal.userId },
+  };
+}
+
+function includesOtherChanges(input: unknown): boolean {
+  return !getAudienceRebuildTarget(input) || (isJsonObject(input) && input.otherChanges === true);
+}
+
+export function goalRebuildGraphWasSaved(input: unknown): boolean {
+  return isJsonObject(input) && input.graphSaved === true;
+}
+
+export async function readGoalRebuildRequest({
+  db,
+  goal,
+}: {
+  db: TransactionClient;
+  goal: Pick<Goal, "id" | "userId">;
+}) {
+  const owed = await db.followUp.findUnique({
+    select: { failedAt: true, input: true },
+    where: goalRebuildKey(goal),
+  });
+
+  if (!owed || goalRebuildGraphWasSaved(owed.input)) {
+    return null;
+  }
+
+  return {
+    audience: getAudienceRebuildTarget(owed.input),
+    failed: owed.failedAt !== null,
+    otherChanges: includesOtherChanges(owed.input),
+  };
+}
+
+async function oweRebuild({
+  audience,
+  otherChanges,
+  db,
+  goal,
+}: {
+  audience?: GoalAudienceChoice;
+  otherChanges: boolean;
+  db: TransactionClient;
+  goal: Pick<Goal, "id" | "userId">;
+}): Promise<void> {
+  await oweFollowUps({
+    db,
+    followUps: [
+      {
+        input: {
+          ...(audience && { audience, ...(otherChanges && { otherChanges: true as const }) }),
+          goalId: goal.id,
+        },
+        kind: "rebuildGoalCurriculum",
+      },
+    ],
+    userId: goal.userId,
+  });
+}
+
+export async function oweGoalCurriculumRebuild({
+  db,
+  goal,
+}: {
+  db: TransactionClient;
+  goal: Pick<Goal, "id" | "userId">;
+}): Promise<void> {
+  const pending = await readGoalRebuildRequest({ db, goal });
+  await oweRebuild({ audience: pending?.audience, db, goal, otherChanges: true });
+}
+
+/** Runs under the learner lock. Clearing the audience keeps rebuilds owed for other changes. */
+export async function setGoalRebuildAudience({
+  audience,
+  db,
+  goal,
+}: {
+  audience?: GoalAudienceChoice;
+  db: TransactionClient;
+  goal: Pick<Goal, "id" | "userId">;
+}): Promise<boolean> {
+  const pending = await readGoalRebuildRequest({ db, goal });
+
+  if (audience === pending?.audience && !(audience && pending?.failed)) {
+    return false;
+  }
+
+  if (audience || pending?.otherChanges) {
+    await oweRebuild({ audience, db, goal, otherChanges: pending?.otherChanges ?? false });
+  } else {
+    await db.followUp.delete({ where: goalRebuildKey(goal) });
+  }
+
+  return audience !== undefined;
+}
 
 /** Internal: generation admission checked this goal's owner. Retries share one active ask. */
 export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowUp | null> {
@@ -17,20 +122,18 @@ export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowU
   const result = await writeLearnerChange<GoalRebuildFollowUp | null>(
     { userId: goal.userId },
     async (tx) => {
-      const where = {
-        userKindKey: { key: goal.id, kind: "rebuildGoalCurriculum" as const, userId: goal.userId },
-      };
-
+      const where = goalRebuildKey(goal);
       const owed = await tx.followUp.findUnique({ where });
 
       if (!owed || !owed.failedAt) {
         return unchanged(owed ? { id: owed.id, revision: owed.revision } : null);
       }
 
-      await oweFollowUps({
+      await oweRebuild({
+        audience: getAudienceRebuildTarget(owed.input),
         db: tx,
-        followUps: [{ input: { goalId: goal.id }, kind: "rebuildGoalCurriculum" }],
-        userId: goal.userId,
+        goal,
+        otherChanges: includesOtherChanges(owed.input),
       });
 
       const retried = await tx.followUp.findUniqueOrThrow({ where });
@@ -70,14 +173,18 @@ export async function isGoalRebuildOwed({
 
 /** A newer ask replaces the input, so only this revision can claim its own saved graph. */
 export async function recordGoalRebuildSaved({
+  audience,
+  db = prisma,
   followUp,
   goalId,
 }: {
+  audience?: GoalAudienceChoice;
+  db?: TransactionClient;
   followUp: GoalRebuildFollowUp;
   goalId: string;
 }): Promise<void> {
-  await prisma.followUp.updateMany({
-    data: { input: { goalId, graphSaved: true } },
+  await db.followUp.updateMany({
+    data: { input: { ...(audience && { audience }), goalId, graphSaved: true } },
     where: {
       id: followUp.id,
       key: goalId,
@@ -131,7 +238,7 @@ export async function finishGoalRebuild({
         await tx.plan.updateMany({ data: { buildFailedAt: failedAt }, where: { goalId } });
       }
 
-      const graphSaved = isJsonObject(current.input) && current.input.graphSaved === true;
+      const graphSaved = goalRebuildGraphWasSaved(current.input);
 
       if (ownFailure && !graphSaved) {
         await tx.followUp.update({ data: { failedAt }, where: { id: row.id } });

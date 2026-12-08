@@ -34,6 +34,7 @@ export type StatuteDrillTarget = {
   fillInTheBlank: boolean;
   language: string;
   law: { shortName: string; title: string; url: string | null };
+  practitioner: boolean;
   skillId: string;
   sourceHash: string;
   sourceId: string;
@@ -113,7 +114,7 @@ export async function loadStatuteDrillTargets(goalId: string): Promise<StatuteDr
 
   const fillInTheBlank = asksShortAnswers(structure);
 
-  return sources
+  const targets = sources
     .map(({ source }) => source)
     .filter((source) => isStatuteSource({ title: source.title, url: source.url }))
     .flatMap((source) => {
@@ -142,6 +143,20 @@ export async function loadStatuteDrillTargets(goalId: string): Promise<StatuteDr
         : [];
     })
     .slice(0, MAX_LAWS);
+
+  if (targets.length === 0) {
+    return [];
+  }
+
+  const practitionerSkills = await prisma.skill.findMany({
+    select: { id: true },
+    where: { audience: "practitioner", id: { in: targets.map((target) => target.skillId) } },
+  });
+
+  return targets.map((target) => ({
+    ...target,
+    practitioner: practitionerSkills.some((skill) => skill.id === target.skillId),
+  }));
 }
 
 /** Solves the drills against the articles they were written from; each keeps its reference. */

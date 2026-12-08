@@ -33,6 +33,7 @@ struct TodaySessionSection: View {
   }
 
   @Environment(AppRouter.self) private var router
+  @Environment(TodayStore.self) private var today
   @AccessibilityFocusState private var skipFocus: SkipFocus?
   @State private var pendingSkip: PendingSkip?
 
@@ -116,25 +117,33 @@ struct TodaySessionSection: View {
     }
 
     if let next {
+      let connection = nextConnection(for: next)
+      let line = NextBlockLine(block: next, view: view) { chapterID in
+        router.open(.testOut(chapterId: chapterID))
+      }
+
       // The next block grows: its title a size up, what it settles in a narrow goal's question,
       // then its subject and its test on a line of their own.
       UnderBlockTitle(spacing: 10) {
-        blockButton(next, isNext: true)
+        blockButton(next, isNext: true, markOnFirstLine: connection != nil && line.hasContent)
           .contentShape(.rect)
 
         // A tap on the sentence opens the lesson, as main's lets it through to the row's target;
         // VoiceOver still reads it as its own line after the row.
-        NextConnection(block: next, view: view)
-          .contentShape(.rect)
-          .onTapGesture {
-            if opens(next), busy == nil || busy == .block(next.position) {
-              open(next, false)
+        if let connection {
+          Text(connection)
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            .onTapGesture {
+              if opens(next), busy == nil || busy == .block(next.position) {
+                open(next, false)
+              }
             }
-          }
-
-        NextBlockLine(block: next, view: view) { chapterID in
-          router.open(.testOut(chapterId: chapterID))
         }
+
+        line
       }
       // A list row with a default-style button sends a tap anywhere in it to one of its buttons,
       // which opened the test from the lesson's title; borderless, each answers only its own area.
@@ -173,10 +182,13 @@ struct TodaySessionSection: View {
   /// A block still to do opens from its row, in whatever order the learner likes; one waiting for
   /// earlier work or mock supply stays closed.
   @ViewBuilder
-  private func blockButton(_ block: StudyBlock, isNext: Bool) -> some View {
+  private func blockButton(
+    _ block: StudyBlock, isNext: Bool, markOnFirstLine: Bool = false
+  ) -> some View {
     let row = BlockRow(
       block: block, view: view, isNext: isNext, tagsExtra: true,
-      isBusy: busy == .block(block.position), failed: failed == .block(block.position))
+      isBusy: busy == .block(block.position), failed: failed == .block(block.position),
+      markOnFirstLine: markOnFirstLine)
 
     rowWithOptions(block) {
       if opens(block) {
@@ -192,6 +204,13 @@ struct TodaySessionSection: View {
         row
       }
     }
+  }
+
+  private func nextConnection(for block: StudyBlock) -> String? {
+    guard block.kind == .learn, !block.reinforcement, !today.isGettingReady(block, in: view)
+    else { return nil }
+
+    return block.goalConnection
   }
 
   private func opens(_ block: StudyBlock) -> Bool {
@@ -565,19 +584,18 @@ struct BlockRow: View {
   var tagsExtra = false
   var isBusy = false
   var failed = false
+  var markOnFirstLine = false
 
   var body: some View {
     let title = BlockRowTitle(
       words: block.displayTitle, aside: block.unitCallSituation, marks: titleMarks)
     let titleStyle: TypeStyle = isNext ? .nextBlockTitle : .rowTitle
 
-    // The next row is a title, its sentence and its chip line, so its mark keeps to the title's
-    // first line when the title wraps, as main's does (craft E5).
     RowLayout(
-      alignment: failed || isNext ? .firstTextBaseline : .center,
+      alignment: failed || markOnFirstLine ? .firstTextBaseline : .center,
       valuePart: isLocked ? .glyphs : .text(Text(studyDuration(minutes: block.estimatedMinutes)))
     ) {
-      if isNext {
+      if markOnFirstLine || (isNext && failed) {
         let capHeight = titleStyle.uiFont(dynamicTypeSize, legibility: legibility).capHeight
         mark.alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
       } else {
@@ -762,27 +780,6 @@ private struct BlockRowTitle: View {
   }
 }
 
-/// Main's `NextConnection`: a narrow goal's next lesson says what it settles in the learner's
-/// question before they start it, since the lesson itself was written for everyone who needs that
-/// skill.
-private struct NextConnection: View {
-  @Environment(TodayStore.self) private var today
-
-  let block: StudyBlock
-  let view: TodayView
-
-  var body: some View {
-    if block.kind == .learn, !block.reinforcement, let goalConnection = block.goalConnection,
-      !today.isGettingReady(block, in: view)
-    {
-      Text(goalConnection)
-        .typeStyle(.meta)
-        .foregroundStyle(.mutedForeground)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-  }
-}
-
 /// Main's `NextLine`: the next block's second line, its subject where the day mixes subjects, why
 /// its writing can't start today, and its test.
 struct NextBlockLine: View {
@@ -792,8 +789,10 @@ struct NextBlockLine: View {
 
   @ScaledMetric(relativeTo: .footnote) private var testIcon: CGFloat = 14
 
+  var hasContent: Bool { subject != nil || refusal != nil || testChapter != nil }
+
   var body: some View {
-    if subject != nil || refusal != nil || testChapter != nil {
+    if hasContent {
       // Main's wrapping line: the test keeps to the end, on a line of its own when there's no room.
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 8) {

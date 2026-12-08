@@ -4,6 +4,8 @@ import SwiftUI
 /// away, this week included.
 struct AdjustPlanSheet: View {
   enum Section: Hashable, Identifiable {
+    /// Whom the lessons are written for.
+    case audience
     /// One of the exam's choices, by its group.
     case choice(String)
     case date
@@ -23,6 +25,7 @@ struct AdjustPlanSheet: View {
   @Environment(\.legibilityWeight) private var legibility
   @Environment(LearnerSummaryStore.self) private var learner
   @State private var editor: PlanEditor
+  @State private var audience = PlanAudienceVisit()
   @State private var picker: GoalPicker?
   @State private var scriptSave = VisitRequest<Bool>()
   /// The alphabet being saved; nil while none is.
@@ -79,19 +82,22 @@ struct AdjustPlanSheet: View {
           daysSection
             .id(Section.days)
 
-          PlanDateSection(
-            editor: editor, goal: goal, plan: plan, asksStudyEverything: section == .everything
-          )
-          .id(Section.date)
+          PlanDateSection(editor: editor, goal: goal, plan: plan)
+            .id(Section.date)
 
           weekendSection
+
+          if goal.kind != .exam, plan.schedule.targetDate != nil {
+            PlanRemoveDateSection(editor: editor, plan: plan, asks: section == .everything)
+              .id(Section.everything)
+          }
 
           if goal.kind == .exam, plan.feasibility?.deadline != nil {
             PlanFullCourseSection(editor: editor, plan: plan, asks: section == .everything)
               .id(Section.everything)
           }
 
-          AdjustPlanSections(editor: editor, goal: goal, plan: plan) {
+          AdjustPlanSections(editor: editor, goal: goal, plan: plan, audience: audience) {
             AdjustPlanLanguageSections(
               goal: goal, open: { picker = $0 }, savingScript: savingScript, pickScript: saveScript)
           }
@@ -104,10 +110,7 @@ struct AdjustPlanSheet: View {
           PlanEditorLatestSection.announcement(of: editor.latest, plan: plan, dateKind: dateKind)
         )
         .onAppear {
-          if section == .everything {
-            // An exam studies everything after it from its time; any other goal drops its date.
-            proxy.scrollTo(goal.kind == .exam ? Section.everything : Section.date, anchor: .top)
-          } else if section != .top {
+          if section != .top {
             proxy.scrollTo(section, anchor: .top)
           }
         }
@@ -141,16 +144,18 @@ struct AdjustPlanSheet: View {
     }
     .onDisappear {
       editor.cancel()
+      audience.leave()
       scriptSave.leave()
     }
   }
 
   private var failed: Binding<Bool> {
     Binding {
-      editor.failed || scriptSave.outcome == false
+      editor.failed || audience.save.outcome == false || scriptSave.outcome == false
     } set: { isShown in
       if !isShown {
         editor.failed = false
+        audience.save.outcome = nil
         scriptSave.outcome = nil
       }
     }
@@ -272,7 +277,9 @@ struct AdjustPlanSheet: View {
           title: Text(
             "Different time on weekends", tableName: "Plan",
             comment: "Setting: Saturday and Sunday get their own study time"),
-          systemImage: "sofa")
+          systemImage: "sofa"
+        )
+        .layoutCellControl("switch")
 
         if on {
           // A row title, as the switch's above it.
@@ -331,9 +338,14 @@ struct PlanEditorLatestSection: View {
               options: PlanChangeOptions(
                 byDate: plan.schedule.targetDate != nil, dateKind: dateKind))
 
-            Text(PlanChangeWords.appliedLine(todaySession: change.todaySession))
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
+            if let applied = PlanChangeWords.appliedLine(
+              todaySession: change.todaySession,
+              switchesAudience: change.effect?.audience != nil)
+            {
+              Text(applied)
+                .typeStyle(.note)
+                .foregroundStyle(.mutedForeground)
+            }
           }
 
           if change.canUndo {
@@ -363,7 +375,9 @@ struct PlanEditorLatestSection: View {
       today: plan.today)
 
     return [
-      sentence, consequence?.text, PlanChangeWords.appliedLine(todaySession: change.todaySession),
+      sentence, consequence?.text,
+      PlanChangeWords.appliedLine(
+        todaySession: change.todaySession, switchesAudience: change.effect?.audience != nil),
     ]
     .compactMap(\.self).joinedSentences()
   }

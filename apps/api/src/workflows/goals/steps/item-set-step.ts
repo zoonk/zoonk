@@ -59,6 +59,7 @@ async function writeItemSetStep({
     format,
     language: first.language,
     mockOnly: Boolean(goalId),
+    practitioner: first.audience === "practitioner",
     questionCount: count,
     serviceTier: chooseServiceTier({ wait }),
     skills: skills.map((skill) => ({

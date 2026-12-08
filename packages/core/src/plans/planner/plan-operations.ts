@@ -13,6 +13,7 @@ import { setTools } from "./plan-tools";
 import { applyStudyOperation, isStudyOperation } from "./study-operations";
 
 export type PlanOperationError =
+  | "audienceChangeUnavailable"
   | "badMove"
   | "baseChoiceClosed"
   | "extraUnavailable"
@@ -193,7 +194,7 @@ function applyOperation({
 }: {
   goalKind: GoalKind;
   maxDailyMinutes: number;
-  operation: Exclude<PlanOperation, { kind: "deepenTopic" }>;
+  operation: Exclude<PlanOperation, { kind: "deepenTopic" | "setAudience" }>;
   state: PlanState;
   today: string;
 }): OperationResult {
@@ -310,6 +311,10 @@ export function applyPlanOperations({
     (result, operation) => {
       if ("error" in result) {
         return result;
+      }
+
+      if (operation.kind === "setAudience") {
+        return { error: "audienceChangeUnavailable" };
       }
 
       return operation.kind === "deepenTopic"

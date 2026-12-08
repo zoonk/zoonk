@@ -43,6 +43,7 @@ describe("blueprint inputs while its writer waits", () => {
               kind: "exam",
               language: "en",
               prompt: "Test exam",
+              subjectIsDiscipline: false,
               title: "Test exam",
               userId: arrivingUser.id,
             },

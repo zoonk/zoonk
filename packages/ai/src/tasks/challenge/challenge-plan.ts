@@ -103,9 +103,12 @@ function buildUserPrompt(params: ChallengePlanParams): string {
 export function getChallengeSystemPrompt({
   data,
   field,
+  practitioner,
   template,
   variant,
-}: Pick<ChallengeCaseParams, "data" | "field" | "variant"> & { template: string }): string {
+}: Pick<ChallengeCaseParams, "data" | "field" | "practitioner" | "variant"> & {
+  template: string;
+}): string {
   const job = variant === "work";
 
   const prompt = selectPromptVariants({
@@ -115,6 +118,7 @@ export function getChallengeSystemPrompt({
       field: job && Boolean(field),
       job,
       noData: !data?.length,
+      practitioner: Boolean(practitioner),
       whatIf: !job,
       work: job && !field,
     },

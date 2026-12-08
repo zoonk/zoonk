@@ -246,11 +246,34 @@ struct TodayPlanChangeSection: View {
   @Binding var isOpen: Bool
   let isSaving: Bool
   let failed: Bool
+  let rebuildRetry: VisitRequest<Bool>
   let answer: (PlanChangeDecision) -> Void
   let showNext: () -> Void
   let adjust: (AdjustPlanSheet.Section) -> Void
+  /// Main's `TodayStatusRows`: a row leads the status rows, inside their section.
+  var grouped = false
+
+  func grouped(_ grouped: Bool) -> Self {
+    var section = self
+    section.grouped = grouped
+    return section
+  }
 
   private var change: TodayView.PlanChange { shown.change }
+
+  /// What shows as one row (a proposal's, or a switch's new lessons on their way) rather than a
+  /// card of its own.
+  static func isRow(_ shown: AnsweredPlanChange) -> Bool {
+    let change = shown.change
+
+    if shown.switchedAudience {
+      return true
+    }
+
+    return shown.decision == nil && change.kind != "noticeChanged"
+      && !(change.kind == "missedDays" && change.behind != nil)
+      && !(change.kind == "testedOut" && change.status == "applied" && change.canUndo)
+  }
 
   private var isBehind: Bool { change.kind == "missedDays" && change.behind != nil }
 
@@ -275,53 +298,68 @@ struct TodayPlanChangeSection: View {
     }
   }
 
+  @ViewBuilder
   private var standardChange: some View {
-    Section {
-      if let decision = shown.decision {
-        SuggestionLine {
-          StatusMark(status: .done)
-        } summary: {
-          SuggestionResult(text: result(decision))
-            .accessibilityFocused($isResultFocused)
-        } action: {
-          Group {
-            if next != nil {
-              Button(action: showNext) {
-                Text(
-                  "Next suggestion", tableName: "Today", comment: "Shows the next plan suggestion")
-              }
-            } else if decision == .applied, change.canUndo {
-              BusyButton(isBusy: isSaving, icon: .undo) {
-                answer(.undone)
-              } label: {
-                Text(
-                  "Undo", tableName: "Today", comment: "Undoes a plan change the learner applied")
-              }
-            }
-          }
-          .buttonStyle(.outline)
-          .controlSize(.small)
-        }
-        .listRowSeparator(.hidden)
-      } else if change.kind == "noticeChanged" {
-        followsGuide
-      } else if isBehind, let behind = change.behind {
-        missedDays(behind)
-      } else {
-        proposalRow
+    if grouped {
+      changeContent
+    } else {
+      Section {
+        changeContent
       }
-
-      if failed, !answersInSheet {
-        FailureLine(
-          message: LocalizedStringResource(
-            "That didn't save. Try again.", table: "Today", comment: "A change couldn't be saved")
-        )
-        .typeStyle(.note)
+      .onChange(of: shown.decision) {
+        // The buttons leave with the answer, so VoiceOver lands on what it did.
+        isResultFocused = shown.decision != nil
       }
     }
-    .onChange(of: shown.decision) {
-      // The buttons leave with the answer, so VoiceOver lands on what it did.
-      isResultFocused = shown.decision != nil
+  }
+
+  @ViewBuilder
+  private var changeContent: some View {
+    if shown.switchedAudience {
+      TodayRebuildRow(
+        goalID: view.goal.id, rebuild: view.rebuild ?? .preparing, retry: rebuildRetry)
+    } else if let decision = shown.decision {
+      // The suggestion keeps its own mark once answered, as main's does: an answer isn't progress,
+      // and a withdrawn one isn't done.
+      SuggestionLine {
+        SuggestionMark(kind: proposalMark)
+      } summary: {
+        SuggestionResult(text: result(decision))
+          .accessibilityFocused($isResultFocused)
+      } action: {
+        Group {
+          if next != nil {
+            Button(action: showNext) {
+              Text(
+                "Next suggestion", tableName: "Today", comment: "Shows the next plan suggestion")
+            }
+          } else if decision == .applied, change.canUndo {
+            BusyButton(isBusy: isSaving, icon: .undo) {
+              answer(.undone)
+            } label: {
+              Text(
+                "Undo", tableName: "Today", comment: "Undoes a plan change the learner applied")
+            }
+          }
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+      }
+      .listRowSeparator(.hidden)
+    } else if change.kind == "noticeChanged" {
+      followsGuide
+    } else if isBehind, let behind = change.behind {
+      missedDays(behind)
+    } else {
+      proposalRow
+    }
+
+    if failed, !answersInSheet {
+      FailureLine(
+        message: LocalizedStringResource(
+          "That didn't save. Try again.", table: "Today", comment: "A change couldn't be saved")
+      )
+      .typeStyle(.note)
     }
   }
 
@@ -332,21 +370,16 @@ struct TodayPlanChangeSection: View {
       dateKind: GoalDateKind(isExam: isExam), lessonsSkipped: change.lessonsSkipped)
   }
 
-  /// The question; a focus the Focus test proposes keeps the test's own words.
-  private var title: String {
-    if change.source == "focusTest", let areas = change.operations.first?.areas, !areas.isEmpty {
-      return String(
-        localized: "Your Focus test suggests more time for \(areas.formatted(.list(type: .and))).",
-        table: "Today", comment: "A focus the learner's Focus test answers propose; then subjects")
-    }
+  private var title: String { words.title }
 
-    return words.title
+  private var proposalMark: SuggestionMark.Kind {
+    change.source == "notice" ? .symbol("doc.badge.clock") : .sparkle
   }
 
   /// Main's row: the question, with its reason, what changes and the answers in its sheet.
   private var proposalRow: some View {
     SuggestionRow(
-      mark: change.source == "notice" ? .symbol("doc.badge.clock") : .sparkle, title: Text(title),
+      mark: proposalMark, title: Text(title),
       isOpen: $isOpen, note: failed ? BarNote(SuggestionSaveError.message) : nil
     ) {
       proposal
@@ -361,7 +394,7 @@ struct TodayPlanChangeSection: View {
 
     SuggestionHeader(Text(title))
 
-    if change.source != "focusTest", let why = words.why {
+    if let why = words.why {
       // Main's `keepHyphenatedWords`: a name like "An-Nahl" wraps whole, never half on a line.
       SuggestionDescription(Text(why.replacing(/(\p{L})-(?=\p{L})/) { "\($0.1)\u{2011}" }))
     }
@@ -603,9 +636,18 @@ struct TodayPlanChangeSection: View {
   }
 
   private func result(_ decision: PlanChangeDecision) -> String {
-    switch decision {
+    if change.status == "replaced" {
+      return String(
+        localized: "This suggestion no longer applies.", table: "Today",
+        comment:
+          "After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn"
+      )
+    }
+
+    return switch decision {
     case .applied:
       PlanChangeWords.appliedLine(todaySession: change.todaySession)
+        ?? String(localized: "Done.", table: "Plan", comment: "A plan change was applied")
     case .declined:
       String(
         localized: "Your plan stays as it was.", table: "Today",

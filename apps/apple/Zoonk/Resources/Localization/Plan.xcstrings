@@ -369,65 +369,6 @@
         }
       }
     },
-    "**~%lld** days left" : {
-      "comment" : "The days left to the exam's likely date on the Plan, the number drawn large",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**~%lld** Tage übrig"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quedan **~%lld** días"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**~%lld** jours restants"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**~%lld** giorni rimasti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "残り**約%lld**日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**약 %lld일 남음**"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**~%lld** dni do egzaminu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**~%lld** dias restantes"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**~%lld** gün kaldı"
-          }
-        }
-      }
-    },
     "%@ – %@" : {
       "comment" : "Study days as a run, from its first weekday to its last",
       "localizations" : {
@@ -14497,7 +14438,7 @@
       }
     },
     "Change" : {
-      "comment" : "Opens the plan's settings to change the option of an exam's choice it follows",
+      "comment" : "Opens how the learner will use a tool\nOpens the plan's prerequisites to change them\nOpens the plan's settings to change what the line before it says",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15356,7 +15297,7 @@
       }
     },
     "Choose" : {
-      "comment" : "An exam choice not made yet\nOpens an exam choice's options",
+      "comment" : "An exam choice not made yet\nOpens an exam choice's options\nOpens how the learner will use a tool",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15881,65 +15822,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamamlanan dersler"
-          }
-        }
-      }
-    },
-    "Content country: %@" : {
-      "comment" : "{country} is a country's name. It always follows the colon, so it never needs an article or a case.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Land für deine Inhalte: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "País del contenido: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pays du contenu : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paese di riferimento: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習内容の基準となる国：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "학습 기준 국가: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kraj, którego dotyczą lekcje: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "País do conteúdo: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İçerik ülkesi: %@"
           }
         }
       }
@@ -17966,7 +17848,7 @@
       }
     },
     "End date" : {
-      "comment" : "A row of a plan change's details: the goal's end date",
+      "comment" : "A row of a plan change's details: the goal's end date\nSpoken before the goal's end date over the plan's meter of phases, where a flag marks it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20523,6 +20405,64 @@
         }
       }
     },
+    "For your new level, these come first: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für dein neues Level stehen diese Fähigkeiten an erster Stelle: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para tu nuevo nivel, estas habilidades van primero: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour ton nouveau niveau, voici les priorités : %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per il tuo nuovo livello, la priorità va a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいレベルでは、%@を先に学びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 수준에 맞춰 %@부터 학습해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na nowym poziomie zaczniesz od tych umiejętności: %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para seu novo nível, estas vêm primeiro: %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni seviyen için öncelik bu becerilerde: %@."
+          }
+        }
+      }
+    },
     "Foundations" : {
       "comment" : "Name of an exam plan's first phase",
       "localizations" : {
@@ -20637,6 +20577,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuma günleri"
+          }
+        }
+      }
+    },
+    "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done." : {
+      "comment" : "Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgrund dessen, was du uns über deine Arbeit erzählt hast, erklären deine nächsten Lektionen Fachbegriffe aus deinem Fachgebiet, sobald sie vorkommen. Bereits abgeschlossene Lektionen bleiben abgeschlossen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por lo que nos contaste sobre tu trabajo, tus próximas lecciones explicarán los términos del campo conforme aparezcan. Las lecciones que ya completaste seguirán completadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après ce que tu nous as dit de ton travail, tes prochaines leçons expliqueront les termes du domaine au fur et à mesure. Les leçons terminées le restent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In base a quello che ci hai raccontato sul tuo lavoro, nelle prossime lezioni spiegheremo i termini del settore man mano che compaiono. Le lezioni già completate restano tali."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕事について教えてもらった内容をもとに、次のレッスンではその分野の用語を出てくるたびに説明します。完了したレッスンはそのまま完了です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업무에 관해 알려 주신 내용을 바탕으로, 다음 레슨에서는 해당 분야의 용어가 나올 때마다 설명해 드려요. 이미 완료한 레슨은 그대로 완료 상태예요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na podstawie tego, co opowiedziano nam o twojej pracy, kolejne lekcje będą wyjaśniać terminy z tej branży, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pelo que você contou sobre seu trabalho, suas próximas aulas vão explicar os termos da área conforme eles aparecerem. As aulas concluídas continuam concluídas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşin hakkında anlattıklarından yola çıkarak sonraki derslerinde alanın terimleri, karşına çıktıkça açıklanacak. Tamamladığın dersler tamamlanmış olarak kalacak."
+          }
+        }
+      }
+    },
+    "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done." : {
+      "comment" : "Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgrund dessen, was du uns über deine Arbeit erzählt hast, verwenden deine nächsten Lektionen Fachbegriffe und Fallbeispiele aus deinem Fachgebiet. Bereits abgeschlossene Lektionen bleiben abgeschlossen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por lo que nos contaste sobre tu trabajo, tus próximas lecciones usarán los términos y situaciones propias del campo. Las lecciones que ya completaste seguirán completadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après ce que tu nous as dit de ton travail, tes prochaines leçons utiliseront les termes et les cas du domaine. Les leçons terminées le restent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In base a quello che ci hai raccontato sul tuo lavoro, nelle prossime lezioni useremo i termini e i casi pratici del settore. Le lezioni già completate restano tali."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕事について教えてもらった内容をもとに、次のレッスンではその分野の用語や事例を使います。完了したレッスンはそのまま完了です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업무에 관해 알려 주신 내용을 바탕으로, 다음 레슨에서는 해당 분야의 용어와 사례를 다뤄요. 이미 완료한 레슨은 그대로 완료 상태예요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na podstawie tego, co opowiedziano nam o twojej pracy, kolejne lekcje będą używać terminów i przykładów z tej branży. Ukończone lekcje pozostaną ukończone."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pelo que você contou sobre seu trabalho, suas próximas aulas vão usar os termos e casos da área. As aulas concluídas continuam concluídas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşin hakkında anlattıklarından yola çıkarak sonraki derslerinde alanın terimleri ve örnekleri kullanılacak. Tamamladığın dersler tamamlanmış olarak kalacak."
           }
         }
       }
@@ -20995,7 +21053,6 @@
       }
     },
     "Getting your new plan ready" : {
-      "comment" : "Title of the notice while a goal's plan is made again for its new country",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22228,7 +22285,6 @@
       }
     },
     "Keep studying this one until then." : {
-      "comment" : "Under the notice while a goal's plan is made again for its new country",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -23125,6 +23181,301 @@
         }
       }
     },
+    "Lessons explain the field's terms as they come up" : {
+      "comment" : "Under the choice of being new to the goal's field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Lektionen erklären wir die Fachbegriffe, sobald sie auftauchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las lecciones explican los términos del campo a medida que aparecen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les leçons expliquent les termes du domaine au fil des leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lezioni spiegano i termini del settore man mano che compaiono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンでは分野の用語をその都度説明します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨에서 이 분야의 용어가 나오면 설명해 드려요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcje wyjaśniają terminy z tej dziedziny, gdy się pojawiają"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As aulas explicam os termos da área conforme eles aparecem"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alan terimleri derslerde geçtikçe açıklanır"
+          }
+        }
+      }
+    },
+    "Lessons for everyone from now on." : {
+      "comment" : "Says the goal's lessons are now written for anyone, explaining the field's terms",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab jetzt sind deine Lektionen für alle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, las lecciones serán para cualquier persona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désormais, des leçons pour tout le monde."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezioni per tutti da ora in poi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後は誰でも学べるレッスンです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로는 누구나 배울 수 있는 레슨으로 제공돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od teraz lekcje dla wszystkich."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aulas para todo mundo a partir de agora."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra dersler herkese yönelik."
+          }
+        }
+      }
+    },
+    "Lessons for everyone?" : {
+      "comment" : "Asks whether the goal's next lessons should be written for anyone, explaining the field's terms",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektionen für alle?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Lecciones para cualquier persona?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des leçons pour tout le monde ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezioni per tutti?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰でも学べるレッスン？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누구나 배울 수 있는 레슨으로 할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcje dla wszystkich?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aulas para todo mundo?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkese yönelik dersler?"
+          }
+        }
+      }
+    },
+    "Lessons for professionals from now on." : {
+      "comment" : "Says the goal's lessons are now written for people who work in its field, such as doctors",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab jetzt sind deine Lektionen für Fachleute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, las lecciones serán para profesionales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désormais, des leçons pour les professionnels."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezioni per professionisti da ora in poi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後は実務者向けのレッスンです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로는 전문가용 레슨으로 제공돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od teraz lekcje dla profesjonalistów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aulas para profissionais a partir de agora."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra dersler alanında çalışanlara yönelik."
+          }
+        }
+      }
+    },
+    "Lessons for professionals?" : {
+      "comment" : "Asks whether the goal's next lessons should be written for people who work in its field, such as doctors",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektionen für Fachleute?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Lecciones para profesionales?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des leçons pour les professionnels ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezioni per professionisti?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実務者向けのレッスン？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전문가용 레슨으로 할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcje dla profesjonalistów?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aulas para profissionais?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alanında çalışanlara yönelik dersler?"
+          }
+        }
+      }
+    },
     "Lessons to redo" : {
       "localizations" : {
         "de" : {
@@ -23179,6 +23530,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar edilecek dersler"
+          }
+        }
+      }
+    },
+    "Lessons use the field's terms and cases" : {
+      "comment" : "Under the choice of working in the goal's field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Lektionen verwenden wir Fachbegriffe und Fallbeispiele aus diesem Fachgebiet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las lecciones usan los términos y casos del campo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les leçons utilisent les termes et les cas du domaine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lezioni usano i termini e i casi del settore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンでは分野の用語や事例を使います"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨에서 이 분야의 용어와 사례를 다뤄요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcje wykorzystują terminy i przykłady z tej dziedziny"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As aulas usam os termos e casos da área"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerde alanın terimleri ve vaka örnekleri kullanılır"
           }
         }
       }
@@ -26701,7 +27111,7 @@
       }
     },
     "No tools? You can do it all with examples." : {
-      "comment" : "Says every tool is optional",
+      "comment" : "A link that switches the plan to learning from examples, without installing tools.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -38813,6 +39223,65 @@
         }
       }
     },
+    "Who your lessons are for" : {
+      "comment" : "Title of a choice between lessons written for someone who works in the goal's field or for someone new to it",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für wen deine Lektionen gedacht sind"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Público de tus lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À qui s’adressent tes leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chi sono rivolte le lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンの対象"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨 대상"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla kogo są lekcje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para quem são suas aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerin kimlere yönelik"
+          }
+        }
+      }
+    },
     "Windows" : {
       "comment" : "A device's system",
       "localizations" : {
@@ -39522,6 +39991,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buradasın"
+          }
+        }
+      }
+    },
+    "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done." : {
+      "comment" : "Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast ein paarmal darum gebeten, tiefer einzusteigen. Deshalb verwenden deine nächsten Lektionen Begriffe und Beispiele aus deinem Fachgebiet. Abgeschlossene Lektionen bleiben abgeschlossen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pediste profundizar varias veces, así que tus próximas lecciones usarán los términos y casos de este campo. Las lecciones que ya completaste seguirán completadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as demandé plusieurs fois à aller plus loin, alors tes prochaines séances utiliseront les termes et les cas de ton domaine. Les séances terminées restent terminées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai chiesto più volte di approfondire, quindi le prossime lezioni useranno i termini e i casi del settore del tuo obiettivo. Le lezioni completate restano completate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何度かもっと詳しく知りたいと伝えてくれたので、次のレッスンではこの分野の用語や事例を使います。完了したレッスンはそのまま完了です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 깊이 다뤄 달라고 몇 차례 요청하셔서, 다음 레슨부터 해당 분야의 용어와 사례를 다뤄요. 완료한 레슨은 계속 완료 상태로 남아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilka razy prosisz o dokładniejsze omówienie, więc w kolejnych lekcjach pojawią się pojęcia i przykłady z dziedziny związanej z twoim celem. Ukończone lekcje pozostają ukończone."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pediu para aprofundar algumas vezes, então suas próximas aulas vão usar os termos e casos da área. As aulas concluídas continuam concluídas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birkaç kez konuyu daha derinlemesine işlemesini istedin; bu yüzden sonraki derslerinde alanına özgü terimler ve örnek olaylar kullanılacak. Tamamladığın dersler tamamlanmış olarak kalır."
           }
         }
       }
@@ -42794,6 +43322,65 @@
         }
       }
     },
+    "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done." : {
+      "comment" : "Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine ersten Lektionen waren schwierig. Deshalb erklären deine nächsten Lektionen Fachbegriffe aus deinem Fachgebiet, sobald sie vorkommen. Bereits abgeschlossene Lektionen bleiben abgeschlossen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como tus primeras lecciones fueron difíciles, las siguientes explicarán los términos del campo conforme aparezcan. Las lecciones que ya completaste seguirán completadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes premières leçons étaient difficiles, alors les prochaines expliqueront les termes du domaine au fur et à mesure. Les leçons terminées le restent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le prime lezioni sono state difficili, quindi nelle prossime spiegheremo i termini del settore man mano che compaiono. Le lezioni già completate restano tali."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のレッスンが難しかったため、次のレッスンではその分野の用語を出てくるたびに説明します。完了したレッスンはそのまま完了です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 레슨이 어려웠던 만큼, 다음 레슨에서는 해당 분야의 용어가 나올 때마다 설명해 드려요. 이미 완료한 레슨은 그대로 완료 상태예요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwsze lekcje sprawiały trudność, więc kolejne będą wyjaśniać terminy z tej branży, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas primeiras aulas foram difíceis, então as próximas vão explicar os termos da área conforme eles aparecerem. As aulas concluídas continuam concluídas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk derslerin zor geldiği için sonraki derslerde alanın terimleri, karşına çıktıkça açıklanacak. Tamamladığın dersler tamamlanmış olarak kalacak."
+          }
+        }
+      }
+    },
     "Your focus: %@." : {
       "comment" : "Says the plan gives these subjects more time",
       "localizations" : {
@@ -43031,7 +43618,6 @@
       }
     },
     "Your new plan couldn't be made" : {
-      "comment" : "Title of the notice when making a goal's new plan failed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -43090,7 +43676,6 @@
       }
     },
     "Your new plan is ready." : {
-      "comment" : "Replaces the notice that a new plan was being prepared, once it's ready",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -43144,6 +43729,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni planın hazır."
+          }
+        }
+      }
+    },
+    "Your next lessons will explain the field's terms as they come up. Finished lessons stay done." : {
+      "comment" : "What switching to lessons for someone new to the goal's field does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen nächsten Lektionen erklären wir die Fachbegriffe, sobald sie auftauchen. Abgeschlossene Lektionen bleiben abgeschlossen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus próximas lecciones explicarán los términos del campo a medida que aparezcan. Las lecciones que ya completaste no cambian."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes prochaines leçons expliqueront les termes du domaine au fil des leçons. Les leçons terminées le resteront."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le prossime lezioni spiegheranno i termini del settore man mano che compaiono. Le lezioni completate restano tali."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これからのレッスンでは、分野の用語をその都度説明します。完了したレッスンはそのまま完了です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 레슨에서는 이 분야의 용어가 나오면 설명해 드려요. 완료한 레슨은 그대로 완료 상태로 남아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W kolejnych lekcjach będziemy wyjaśniać terminy z tej dziedziny, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas próximas aulas vão explicar os termos da área conforme eles aparecerem. As aulas concluídas continuam concluídas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonraki derslerde alanın terimleri geçtikçe açıklanacak. Tamamladığın dersler tamamlanmış kalacak."
+          }
+        }
+      }
+    },
+    "Your next lessons will use the field's terms and cases. Finished lessons stay done." : {
+      "comment" : "What switching to lessons for someone who works in the goal's field does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen nächsten Lektionen verwenden wir Fachbegriffe und Fallbeispiele aus diesem Fachgebiet. Abgeschlossene Lektionen bleiben abgeschlossen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus próximas lecciones usarán los términos y casos del campo. Las lecciones que ya completaste no cambian."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes prochaines leçons utiliseront les termes et les cas du domaine. Les leçons terminées le resteront."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le prossime lezioni useranno i termini e i casi del settore. Le lezioni completate restano tali."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これからのレッスンでは、分野の用語や事例を使います。完了したレッスンはそのまま完了です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 레슨에서는 이 분야의 용어와 사례를 다뤄요. 완료한 레슨은 그대로 완료 상태로 남아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W kolejnych lekcjach pojawią się terminy i przykłady z tej dziedziny. Ukończone lekcje pozostaną ukończone."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas próximas aulas vão usar os termos e casos da área. As aulas concluídas continuam concluídas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonraki derslerde alanın terimleri ve vaka örnekleri kullanılacak. Tamamladığın dersler tamamlanmış kalacak."
           }
         }
       }
@@ -44034,7 +44737,6 @@
       }
     },
     "Your plan is as it was." : {
-      "comment" : "Under the notice that a goal's new plan couldn't be made",
       "localizations" : {
         "de" : {
           "stringUnit" : {

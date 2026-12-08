@@ -204,6 +204,38 @@ final class LearnerSummaryStore {
     }
   }
 
+  func setAudience(_ audience: GoalAudience.Audience, goalID: String) async -> Bool {
+    let result = await saves.save { [api, cache] in
+      let result = await cache.mutate(invalidating: [.goals]) { identity in
+        try await api.setAudience(
+          token: identity.bearerToken, goalID: goalID, audience: audience.rawValue)
+      }
+
+      if case .done = result {
+        self.changeGoal(goalID) { goal in
+          guard let current = goal.audience, current.shown != audience else {
+            goal.audience?.choice = audience
+            return
+          }
+
+          goal.audience = GoalAudience(
+            built: current.built, choice: audience,
+            rebuild: current.built == audience ? .none : .preparing,
+            switching: current.built == audience ? nil : audience)
+        }
+      }
+
+      return result
+    }
+
+    switch result {
+    case .done, .obsolete:
+      return true
+    case .failed:
+      return false
+    }
+  }
+
   /// False when it didn't start.
   func retryRebuild(goalID: String) async -> Bool {
     let result = await saves.save { [api, cache] in
@@ -212,7 +244,10 @@ final class LearnerSummaryStore {
       }
 
       if case .done = result {
-        self.changeGoal(goalID) { $0.contentCountry?.rebuild = .preparing }
+        self.changeGoal(goalID) { goal in
+          goal.contentCountry?.rebuild = .preparing
+          goal.audience?.rebuild = .preparing
+        }
       }
 
       return result
@@ -231,9 +266,7 @@ final class LearnerSummaryStore {
   func followRebuild(goalID: String) async {
     var waited = false
 
-    while summary.value?.goals.first(where: { $0.id == goalID })?.contentCountry?.rebuild
-      == .preparing
-    {
+    while summary.value?.goals.first(where: { $0.id == goalID })?.planRebuild == .preparing {
       do {
         try await Task.sleep(for: .seconds(10))
       } catch {

@@ -56,7 +56,7 @@ async function replaceWithExamGoal({
     },
     id,
     input: { studyTime: goal.studyTime ?? undefined, timeZone: goal.timezone ?? undefined },
-    replacesGoalId: goal.id,
+    replacesGoal: goal,
     testedLanguage: null,
     userId: goal.userId,
   });

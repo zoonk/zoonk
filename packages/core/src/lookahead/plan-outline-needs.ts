@@ -1,14 +1,11 @@
-import { type Course, type Goal, type Skill, prisma } from "@zoonk/db";
+import { type Goal, type Skill, prisma } from "@zoonk/db";
 import "server-only";
 import { findUntaughtSkills } from "../library/curriculum/course-outline-state";
 import {
   type CourseBandNeed,
   type CourseOutlineNeed,
-  type CurriculumScope,
   toExamSkillAreas,
 } from "../library/curriculum/curriculum-scope";
-import { toSharedGoalName } from "../library/curriculum/shared-graph-prompt";
-import { toGoalCandidateExams } from "../library/exams/candidate-exams";
 import { type LearnerExamBlueprint, toLearnerExamGoal } from "../library/exams/words/learner-exam";
 import { goalUsesTools } from "../plans/_utils/plan-tools";
 import { joinOptionSkills } from "../plans/planner/option-skills";
@@ -16,15 +13,9 @@ import { isStandIn } from "../plans/planner/plan-item-rules";
 import { type ExistingPlanItem } from "../plans/planner/plan-items";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { type OutlineWindow, getOutlineWindow } from "./outline-window";
+import { PLAN_COURSE_SCOPE_SELECT, toPlanCourseScope } from "./plan-course-scope";
 
 type NeedSkill = Pick<Skill, "description" | "id" | "level" | "name">;
-
-type NeedCourse = Pick<Course, "id" | "language" | "targetLanguage" | "userId" | "visibility">;
-
-type PlanGoal = Pick<
-  Goal,
-  "details" | "examBlueprintId" | "kind" | "language" | "primaryCourseId" | "targetLanguage"
-> & { examBlueprint: LearnerExamBlueprint | null };
 
 const DEFAULT_LEVEL: CourseBandNeed["level"] = "beginner";
 
@@ -115,31 +106,6 @@ function toBands({
   }));
 }
 
-type ScopeGoal = Pick<PlanGoal, "details" | "examBlueprint" | "kind" | "targetLanguage">;
-
-/** Private courses preserve their owner; shared exam outlines use exam identity rather than learner wording. */
-export function toPlanCourseScope({
-  course,
-  goal,
-}: {
-  course: NeedCourse;
-  goal: ScopeGoal;
-}): CurriculumScope {
-  const ownerId = course.visibility === "private" ? course.userId : null;
-
-  const exams = ownerId
-    ? []
-    : toGoalCandidateExams({ blueprint: goal.examBlueprint, kind: goal.kind });
-
-  return {
-    exams,
-    generalGoal: ownerId ? null : toSharedGoalName({ exams, goal, language: course.language }),
-    language: course.language,
-    ownerId,
-    targetLanguage: course.targetLanguage ?? goal.targetLanguage,
-  };
-}
-
 /** Workflow bridge: authorize goalId first. Returns only wholly untaught skills; partially taught ones need extensions. */
 export async function listPlanOutlineNeeds(
   input: Parameters<typeof getOutlineWindow>[0],
@@ -172,10 +138,7 @@ async function toOutlineNeeds(standIns: StandIns): Promise<CourseOutlineNeed[]> 
       select: { description: true, id: true, level: true, name: true },
       where: { id: { in: standIns.skillIds } },
     }),
-    prisma.course.findMany({
-      select: { id: true, language: true, targetLanguage: true, userId: true, visibility: true },
-      where: { id: { in: courseIds } },
-    }),
+    prisma.course.findMany({ select: PLAN_COURSE_SCOPE_SELECT, where: { id: { in: courseIds } } }),
     goalUsesTools(standIns.goal),
   ]);
 

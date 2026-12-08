@@ -183,13 +183,44 @@ export function getOwnLevel({
   return parsed.success ? parsed.data : fromCefrLevel(stored);
 }
 
+/** `covers` is null while the check is claimed and unanswered, or after its call failed. */
+const backgroundVerdictSchema = z.object({ covers: z.boolean().nullable(), source: z.string() });
+
+export function readBackgroundVerdict(
+  details: unknown,
+): z.infer<typeof backgroundVerdictSchema> | null {
+  const parsed = backgroundVerdictSchema.safeParse(
+    isJsonObject(details) ? details.backgroundPlacement : null,
+  );
+
+  return parsed.success ? parsed.data : null;
+}
+
+/** "Nothing yet" skips placement unless the learner's background covers the goal's basics. */
 export function isPlacementSkipped(goal: { details: unknown }): boolean {
   const details = isJsonObject(goal.details) ? goal.details : {};
 
   return (
-    details.level === "none" ||
+    (details.level === "none" && readBackgroundVerdict(details)?.covers !== true) ||
     details.placementDeclined === true ||
     Boolean(readCourseStart(details)?.chapterId)
+  );
+}
+
+export function isLevelNoneOpen(
+  goal: Pick<Goal, "details" | "kind" | "planRevealedAt" | "replacesGoalId">,
+): boolean {
+  const details = isJsonObject(goal.details) ? goal.details : {};
+  const answered = Array.isArray(details.answered) ? details.answered : [];
+
+  return (
+    goal.kind === "exam" &&
+    details.level === "none" &&
+    goal.planRevealedAt === null &&
+    goal.replacesGoalId === null &&
+    details.placementDeclined !== true &&
+    !answered.includes("placement") &&
+    !readCourseStart(details)?.chapterId
   );
 }
 

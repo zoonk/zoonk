@@ -126,7 +126,7 @@ function JourneyBody({
       className={className}
       examHref={links.exam}
       logbookHref={links.logbook}
-      onAdjust={() => editor.open()}
+      onAdjust={editor.open}
       onOpenPath={structure ? () => setPhasesOpen(true) : null}
       standing={standing}
       suggestion={suggestion}

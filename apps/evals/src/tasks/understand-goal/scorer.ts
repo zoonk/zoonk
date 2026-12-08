@@ -43,6 +43,7 @@ type ExpectedGoal = {
   purpose?: string;
   /** Null when the words give no reason, such as a line the app wrote from the learner's choice. */
   reason?: null;
+  subjectIsDiscipline?: boolean;
   /** The exact day, for a relative date the words give. */
   targetDate?: string;
   targetLanguage?: string;
@@ -261,6 +262,11 @@ function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }
     ],
     [!expected.purpose || goal.purpose === expected.purpose, `purpose ${show(goal.purpose)}`],
     [!expected.breadth || goal.breadth === expected.breadth, `breadth ${show(goal.breadth)}`],
+    [
+      expected.subjectIsDiscipline === undefined ||
+        goal.subjectIsDiscipline === expected.subjectIsDiscipline,
+      `subject is discipline ${show(goal.subjectIsDiscipline)}`,
+    ],
     [
       !expected.languageFocus || goal.languageFocus === expected.languageFocus,
       `languageFocus ${show(goal.languageFocus)}`,

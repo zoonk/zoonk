@@ -30,13 +30,17 @@ function useStatusLine(change: PlanChangeView): string | null {
 
   switch (change.status) {
     case "applied":
-      return appliedLine(change.todaySession);
+      return change.effect?.audience
+        ? t("Getting your new plan ready")
+        : appliedLine(change.todaySession, change.effect);
     case "declined":
       return t("Your plan stays as it was.");
     case "undone":
       return t("Undone. Your plan is back as it was.");
     case "replaced":
-      return t("A newer suggestion replaced this one.");
+      return change.effect?.audience
+        ? t("This suggestion no longer applies.")
+        : t("A newer suggestion replaced this one.");
     case "proposed":
       return null;
     default:

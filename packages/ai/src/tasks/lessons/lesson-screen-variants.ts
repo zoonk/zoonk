@@ -27,15 +27,24 @@ function getCallVariants(call: ScreenVariantContext["call"]) {
   };
 }
 
-export function getLessonScreenVariants(context: ScreenVariantContext) {
+export function getLessonScreenVariants({
+  context,
+  practitioner = false,
+}: {
+  context: ScreenVariantContext;
+  practitioner?: boolean;
+}) {
   const onStep = context.scope.kind === "step";
   const guessScreen = onStep && isGuess(context.step);
   const teachingScreen = onStep && !guessScreen && context.step?.answerable === false;
 
   return {
+    general: !practitioner,
     guessScreen,
+    practitioner,
     questionScreen: !guessScreen && !teachingScreen,
     teachingScreen,
+    unansweredStep: onStep && !guessScreen && !teachingScreen,
     ...getCallVariants(context.call),
   };
 }

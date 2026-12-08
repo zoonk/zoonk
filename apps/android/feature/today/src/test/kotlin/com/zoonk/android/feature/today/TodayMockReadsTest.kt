@@ -101,6 +101,7 @@ class TodayMockReadsTest {
         const val MISTAKES = "/me/mistakes"
         val PAUSED_EXAM =
             LearnerSummaryGoal(
+                audience = null,
                 courseChapterId = null,
                 courseId = null,
                 courseLevel = null,

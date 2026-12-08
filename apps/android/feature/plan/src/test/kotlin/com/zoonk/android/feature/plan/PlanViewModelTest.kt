@@ -1364,6 +1364,23 @@ class PlanViewModelTest {
     }
 
     @Test
+    fun anAudienceRetryThatFailsAfterClosingTheEditorSaysNothing() =
+        runTest {
+            val held = CompletableDeferred<Unit>().also { api.goalGate = it }
+            api.goalFailure = ApiException(ApiError.Network)
+
+            viewModel.retryAudienceRebuild()
+            reopenEditor()
+            held.complete(Unit)
+
+            assertNull(viewModel.outcomes.saveFailed.value)
+            assertNull(viewModel.outcomes.failedParts.value)
+
+            viewModel.retryAudienceRebuild()
+            assertEquals(setOf(PlanPart.AudienceRebuild), viewModel.outcomes.failedParts.value)
+        }
+
+    @Test
     fun aFailureWhileThePlanIsRecreatedIsSaidOnce() =
         runTest {
             api.changeFailure = ApiException(ApiError.Network)

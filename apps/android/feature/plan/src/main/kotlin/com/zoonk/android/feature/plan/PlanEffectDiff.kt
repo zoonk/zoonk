@@ -208,9 +208,30 @@ private fun consequence(
     dateKind: GoalDateKind,
     goalDate: GoalDateMove?,
 ): Consequence? {
+    audienceConsequence(effect)?.let { return it }
     val lessons = lessonConsequence(effect, byDate, dateKind, goalDate?.after)
     if (lessons?.key == NOT_IN_PLAN) return lessons
     return endConsequence(effect, goalDate) ?: lessons ?: eventConsequence(effect)
+}
+
+/** A switch the app offered says what it came from in the same sentence as what it does (main's `useAudienceText`). */
+@Composable
+private fun audienceConsequence(effect: PlanEffect): Consequence? {
+    val audience = effect.audience ?: return null
+    val practitioner = audience.after.value == "practitioner"
+    val cause = audience.cause?.value
+    val text =
+        stringResource(
+            when {
+                cause == "background" && practitioner -> R.string.plan_effect_audience_practitioner_background
+                cause == "background" -> R.string.plan_effect_audience_general_background
+                cause == "goDeeper" && practitioner -> R.string.plan_effect_audience_practitioner_go_deeper
+                cause == "hardLessons" && !practitioner -> R.string.plan_effect_audience_general_hard_lessons
+                practitioner -> R.string.plan_effect_audience_practitioner
+                else -> R.string.plan_effect_audience_general
+            },
+        )
+    return Consequence("audience", text, whole = true)
 }
 
 @Composable

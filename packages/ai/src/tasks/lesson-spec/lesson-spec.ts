@@ -97,6 +97,7 @@ const secondTakeSchema = z.object({
 type ActivityTemplateOption = { id: string; description: string; explore: boolean };
 
 export type LessonSpecParams = {
+  practitioner?: boolean;
   language: string;
   /** The country the course is set in; null is the language's own. */
   country: string | null;
@@ -166,6 +167,7 @@ function selectSystemPrompt(params: LessonSpecParams): string {
       material: Boolean(params.material),
       noData: !params.data?.length,
       novice,
+      practitioner: Boolean(params.practitioner),
       private: Boolean(params.isPrivate || params.material),
       product: Boolean(params.product),
       setup: Boolean(params.setup),

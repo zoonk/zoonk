@@ -38,7 +38,7 @@ export async function getPlanLink(planId: string): Promise<PlanLinkResult> {
     return { status: "notFound" };
   }
 
-  const [plan, session] = await Promise.all([loadLinkedPlan(planId), getSession()]);
+  const [plan, session] = await Promise.all([loadLinkedPlan({ planId }), getSession()]);
 
   if (!plan) {
     return { status: "notFound" };

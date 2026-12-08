@@ -113,6 +113,8 @@ export const boundaries = {
   "@zoonk/ai/tasks/mind-maps/mind-map-structure": { generateMindMapStructure: vi.fn() },
   "@zoonk/ai/tasks/plans/plan-routine-fit": { fitPlanToRoutineFacts: vi.fn() },
   "@zoonk/ai/tasks/products/compare-release-lessons": { compareReleaseLessons: vi.fn() },
+  "@zoonk/ai/tasks/profile/background-placement": { judgeBackgroundPlacement: vi.fn() },
+  "@zoonk/ai/tasks/profile/practitioner-audience": { judgePractitionerAudience: vi.fn() },
   "@zoonk/ai/tasks/profile/suggest-profile-tools": { suggestProfileTools: vi.fn() },
   "@zoonk/ai/tasks/quality/challenge-quality-check": { checkChallengeQuality: vi.fn() },
   "@zoonk/ai/tasks/quality/lesson-quality-check": { checkLessonQuality: vi.fn() },

@@ -11,6 +11,7 @@ import {
   chooseServiceTier,
 } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type WrittenTask } from "../research/blueprint-written-schema";
 import taskPrompt from "./write-writing-prompt.prompt.md";
 
@@ -75,6 +76,7 @@ export async function writeWritingPrompt({
   appendedInstructions,
   input,
   model = defaultModel,
+  practitioner = false,
   reasoning,
   shared,
   useFallback = true,
@@ -85,6 +87,7 @@ export async function writeWritingPrompt({
   appendedInstructions?: string;
   input: WritingPromptInput;
   model?: string;
+  practitioner?: boolean;
   reasoning?: Reasoning;
   shared: boolean;
   useFallback?: boolean;
@@ -92,7 +95,10 @@ export async function writeWritingPrompt({
 }) {
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: input.language,
-    template: appendedInstructions ? `${taskPrompt}\n${appendedInstructions}` : taskPrompt,
+    template: selectPromptVariants({
+      template: appendedInstructions ? `${taskPrompt}\n${appendedInstructions}` : taskPrompt,
+      variants: { practitioner },
+    }),
   });
 
   const userPrompt = JSON.stringify(input);

@@ -809,6 +809,29 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(shown?.change.canUndo, true)
   }
 
+  func testAnAcceptedSwitchsRowLeavesOnceItsNewLessonsAreIn() async throws {
+    let switched =
+      #"{"lessonsAdded":0,"lessonsRemoved":0,"audience":{"after":"Nurses","before":"Anyone"}}"#
+    let proposed = try planChange(status: "proposed", effect: switched)
+    let view = try today(session: day(blocks: [], nextPosition: nil), planChange: proposed)
+    let api = StudyAPIStub(
+      today: .day(view), decided: try planChange(status: "applied", effect: switched))
+    let store = TodayStore(api: api, cache: signedInCache())
+    await store.today.load()
+
+    _ = await store.answer(proposed, with: .applied, in: view)
+    let asked = try XCTUnwrap(store.shownPlanChange(in: view), "preparing until a read says")
+
+    var preparing = try today(session: day(blocks: [], nextPosition: nil))
+    preparing.rebuild = .preparing
+    store.sawRebuild(in: preparing)
+    let inPlace = try today(session: day(blocks: [], nextPosition: nil))
+
+    XCTAssertTrue(asked.switchedAudience)
+    XCTAssertNotNil(store.shownPlanChange(in: preparing))
+    XCTAssertNil(store.shownPlanChange(in: inPlace), "the new plan is in")
+  }
+
   func testAnAcceptOrAnUndoOnTodayReadsTodayAgain() async throws {
     let proposed = try planChange(status: "proposed")
     let applied = try planChange(status: "applied", canUndo: true)
@@ -1125,11 +1148,11 @@ private func day(
 
 private func planChange(
   status: String, canUndo: Bool = false, id: String = "c1", quote: String = "q1",
-  kind: String = "edited"
+  kind: String = "edited", effect: String = "null"
 ) throws -> TodayView.PlanChange {
   try decode(
     """
-    {"behind":null,"canApply":true,"canUndo":\(canUndo),"effect":null,"examDocument":"notice","lessonsSkipped":0,"quote":"\(quote)",
+    {"behind":null,"canApply":true,"canUndo":\(canUndo),"effect":\(effect),"examDocument":"notice","lessonsSkipped":0,"quote":"\(quote)",
     "id":"\(id)","kind":"\(kind)","officialDate":null,"operations":[],
     "reason":"Rest on Saturdays?","source":"memory","status":"\(status)","todaySession":null}
     """)

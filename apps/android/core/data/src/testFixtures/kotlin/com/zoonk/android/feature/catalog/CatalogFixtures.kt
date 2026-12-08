@@ -30,7 +30,7 @@ private fun courseResult(
     title: String,
 ): CourseResult =
     ApiJson.decodeFromString(
-        """{"description":"A first sentence. A second one.","estimatedMinutes":90,"id":"$id","language":"en",
+        """{"audience":null,"audienceTwin":false,"description":"A first sentence. A second one.","estimatedMinutes":90,"id":"$id","language":"en",
             "lessonCount":6,"organization":{"id":"$ORG","name":"Zoonk","slug":"zoonk"},"promise":"A first sentence. A second one.","slug":"s","subject":"science",
             "title":"$title"}""",
     )
@@ -42,7 +42,7 @@ private fun counts(): CourseCategoryCounts =
 
 fun course(): CourseResource =
     ApiJson.decodeFromString(
-        """{"categories":["science"],"description":"Atoms, from the inside.","editions":[],"format":"core",
+        """{"audience":null,"categories":["science"],"description":"Atoms, from the inside.","editions":[],"format":"core",
             "generationStatus":"completed","id":"$COURSE","language":"en","levels":[{"level":"overview","written":true}],"quickTestMinutes":2,"slug":"atoms","title":"Atoms",
             "landingPage":{"audience":["Curious people"],"outcomes":["Explain what an atom is"],"valueProposition":"See what matter is made of."},
             "examplePlan":{"pace":{"minutes":15,"estimate":{"chapters":[{"chapterId":"$CHAPTER_ONE","week":1,"endWeek":1,"workKinds":[]}],

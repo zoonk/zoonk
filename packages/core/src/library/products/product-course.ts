@@ -1,5 +1,5 @@
 import "server-only";
-import { type Course, prisma } from "@zoonk/db";
+import { type ContentAudience, type Course, prisma } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../_utils/available-course-slug";
@@ -52,12 +52,14 @@ function toCourseKind({
  * whatever release it teaches now.
  */
 export async function findOrCreateProductCourse({
+  audience = null,
   language,
   now = new Date(),
   pinnedReleaseId,
   productId,
   provenance,
 }: {
+  audience?: ContentAudience | null;
   language: string;
   now?: Date;
   pinnedReleaseId: string | null;
@@ -73,7 +75,7 @@ export async function findOrCreateProductCourse({
 
     const existing = await tx.course.findFirst({
       orderBy: { createdAt: "asc" },
-      where: { ...key, language, organizationId, productId, userId: null },
+      where: { ...key, audience, language, organizationId, productId, userId: null },
     });
 
     if (existing) {
@@ -83,6 +85,7 @@ export async function findOrCreateProductCourse({
     const course = await tx.course.create({
       data: {
         ...toProvenanceData(provenance),
+        audience,
         format: "core",
         isPinned: key.isPinned,
         isPublished: false,

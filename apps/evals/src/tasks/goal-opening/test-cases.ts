@@ -1,4 +1,5 @@
 import { type TestCase } from "@/lib/types";
+import { HYPOFERTILITY_GOAL } from "@/tasks/_fixtures/hypofertility-goal";
 import { type GoalOpeningParams } from "@zoonk/ai/tasks/curriculum/goal-opening";
 
 const SHARED_EXPECTATIONS = `
@@ -134,6 +135,60 @@ export const TEST_CASES: TestCase<never, GoalOpeningParams>[] = [
       goal: "Learn Python",
       language: "en",
       ownLevel: "none",
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Written for a physician (a family doctor) with a bounded clinical question: the first skill works the whole question through one straightforward case at a doctor's depth, the initial workup of a woman with infertility who also had recurrent pregnancy losses (history, which first tests and in what order, what each result points to), with the deeper parts left for later skills
+      - Never one part of the workup alone first (only when to start investigating, only ovulation, only definitions), never anatomy, the menstrual cycle or patient advice
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-hypofertility-with-recurrent-loss",
+    userInput: {
+      breadth: "bounded",
+      goal: HYPOFERTILITY_GOAL,
+      language: "pt",
+      ownLevel: "none",
+      practitioner: true,
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Written for a backend engineer: the first skill works the whole question through one straightforward query, reading why the planner picked its join strategy from an EXPLAIN plan (the row estimates and costs behind nested loop, hash and merge), with the deeper parts left for later skills
+      - Never one join method alone first, never writing SQL joins or what an index is
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-practitioner-postgres-join-planning",
+    userInput: {
+      breadth: "bounded",
+      goal: "How PostgreSQL's query planner chooses join strategies",
+      language: "en",
+      ownLevel: "none",
+      practitioner: true,
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Written for an accountant: the first skill works the whole question through one straightforward contract under CPC 47 (identifying its distinct obligations, allocating the price and recognizing each one's revenue), with the deeper parts left for later skills
+      - Never one step alone first (only identifying the contract, only definitions), never double entry or what revenue is
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-revenue-multiple-obligations",
+    userInput: {
+      breadth: "bounded",
+      goal: "Reconhecimento de receita pelo CPC 47 em contratos com várias obrigações de desempenho",
+      language: "pt",
+      ownLevel: "none",
+      practitioner: true,
       purpose: "deep",
     },
   },

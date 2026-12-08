@@ -43,6 +43,9 @@ struct CourseOrganization: Codable, Equatable, Identifiable, Sendable {
 }
 
 struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
+  var audience: String? = nil
+  /// Another listed course shares its title, written for the other audience.
+  var audienceTwin = false
   let description: String?
   let estimatedMinutes: Int
   let id: String
@@ -64,6 +67,7 @@ struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
 struct Course: Codable, Equatable, Identifiable, Sendable {
   /// Oldest first: the first is the course's subject.
   let categories: [CourseCategory]
+  var audience: String? = nil
   /// Set only for a course written for a country other than its language's own.
   var contentCountry: ContentCountry? = nil
   let description: String?
@@ -75,7 +79,6 @@ struct Course: Codable, Equatable, Identifiable, Sendable {
   let generationStatus: CatalogGenerationStatus
   let id: String
   let imageURL: URL?
-  let isExam: Bool
   /// The page's copy; nil until the course's details are written.
   let landingPage: CourseLandingPage?
   let language: String
@@ -89,6 +92,9 @@ struct Course: Codable, Equatable, Identifiable, Sendable {
   let slug: String
   let targetLanguage: String?
   let title: String
+  /// The lesson its page offers to try: the first of its first lessons that opens with a question,
+  /// nil when none does.
+  var tryLessonID: String? = nil
 
   var subject: CourseCategory? { categories.first }
 }
@@ -122,6 +128,8 @@ struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
   let position: Int
   let slug: String
   let title: String
+  /// Read on its own, the lesson its page offers to try, as a course's `tryLessonID`.
+  var tryLessonID: String? = nil
 }
 
 struct CourseOutlineLesson: Codable, Equatable, Identifiable, Sendable {
@@ -224,7 +232,6 @@ struct CourseCatalogPage: Codable, Equatable, Sendable {
 struct CourseDetail: Codable, Equatable, Sendable {
   let course: Course
   let chapters: [CourseChapter]
-  var tryLessonID: String? = nil
 }
 
 struct ChapterDetail: Codable, Equatable, Sendable {
@@ -232,13 +239,8 @@ struct ChapterDetail: Codable, Equatable, Sendable {
   let lessons: [CourseLesson]
 
   var tryLessonID: String? {
-    firstWrittenLessonID(lessons)
+    chapter?.tryLessonID
   }
-}
-
-/// Trying a written lesson costs nothing and opens at once.
-func firstWrittenLessonID(_ lessons: [CourseLesson]) -> String? {
-  lessons.first(where: \.isWritten)?.id
 }
 
 struct CatalogCourseSearchResult: Codable, Equatable, Identifiable, Sendable {

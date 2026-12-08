@@ -42,6 +42,7 @@ export type RawUnderstoodGoal = {
   reason: string | null;
   role: string | null;
   subject: string;
+  subjectIsDiscipline: boolean;
   targetCourse: string | null;
   targetDate: string | null;
   targetLanguage: string | null;
@@ -110,6 +111,7 @@ export type UnderstoodGoal = {
   reason?: string;
   role?: string;
   subject: string;
+  subjectIsDiscipline: boolean;
   targetCourse?: string;
   targetDate?: string;
   targetLanguage?: string;

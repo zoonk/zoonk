@@ -2,7 +2,7 @@ import { z } from "zod";
 import { savedPlanOfferOperationsSchema } from "../plan-contract";
 import { measureDepth } from "../planner/coverage-measures";
 import { toIsoDate } from "../planner/plan-calendar";
-import { planEffectSchema } from "./plan-change-payload";
+import { storedPlanEffectSchema } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";
 import { readSavedCourseForecast } from "./saved-course-forecast";
 import {
@@ -30,7 +30,7 @@ export const planSummarySchema = z
     advice: z.object({
       extraOffer: z
         .object({
-          effect: planEffectSchema,
+          effect: storedPlanEffectSchema,
           fits: z.boolean(),
           lessons: z.int().positive(),
           operations: savedPlanOfferOperationsSchema,
@@ -48,7 +48,7 @@ export const planSummarySchema = z
       }),
       fitOffer: z
         .object({
-          effect: planEffectSchema,
+          effect: storedPlanEffectSchema,
           fits: z.boolean(),
           operations: savedPlanOfferOperationsSchema,
         })

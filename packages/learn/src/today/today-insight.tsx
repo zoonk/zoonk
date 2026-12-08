@@ -60,7 +60,9 @@ function useAnsweredText(insight: MemoryInsightView) {
 
   return (answer: InsightAnswer): string => {
     if (insight.kind === "planChange") {
-      return answer === "accepted" ? appliedLine(null) : t("Your plan stays as it was.");
+      return answer === "accepted"
+        ? (appliedLine(null) ?? t("Done."))
+        : t("Your plan stays as it was.");
     }
 
     return t("Noted.");

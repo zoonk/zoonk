@@ -8,6 +8,10 @@ import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { trackOnboardingProgress } from "../../analytics/track-onboarding-progress";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
+import {
+  changesAudienceAnswers,
+  releaseGoalAudienceWaits,
+} from "../../goals/_utils/release-goal-audience-waits";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSession } from "../../users/get-session";
 import { findOnboardingGoalIds } from "../../view-models/onboarding/_utils/onboarding-goals";
@@ -85,6 +89,10 @@ export async function skipProfileQuestions({
         })),
       });
 
+      if (changesAudienceAnswers(missing)) {
+        await releaseGoalAudienceWaits({ tx, userId });
+      }
+
       await oweProfileTools({ changedQuestions: missing, locale, memoryEnabled, tx, userId });
       return { changed: true, skipped, status: "saved" as const };
     }
@@ -117,6 +125,10 @@ export async function skipProfileQuestions({
 
     if (!changed.some(Boolean)) {
       return unchanged({ changed: false, skipped: [], status: "saved" as const });
+    }
+
+    if (changesAudienceAnswers(questions)) {
+      await releaseGoalAudienceWaits({ tx, userId });
     }
 
     await oweProfileTools({ changedQuestions: skipped, locale, memoryEnabled, tx, userId });

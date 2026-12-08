@@ -46,6 +46,7 @@ function lookupFor(
           countryDependent: false,
           kind: "exam",
           subject: goal.examName,
+          subjectIsDiscipline: false,
           title: goal.examName,
           ...goal,
         },
@@ -159,6 +160,7 @@ describe(listExamLookups, () => {
               examName: "Private pilot licence",
               kind: "exam",
               subject: "flying",
+              subjectIsDiscipline: false,
               title: "Fly",
             },
           ],
@@ -181,12 +183,19 @@ describe(listExamLookups, () => {
         understanding: {
           followUps: [],
           goals: [
-            { countryDependent: false, kind: "learn", subject: "Welding", title: "Weld" },
+            {
+              countryDependent: false,
+              kind: "learn",
+              subject: "Welding",
+              subjectIsDiscipline: true,
+              title: "Weld",
+            },
             {
               countryDependent: false,
               examName: "IELTS",
               kind: "exam",
               subject: "English",
+              subjectIsDiscipline: false,
               title: "Pass the IELTS",
             },
           ],

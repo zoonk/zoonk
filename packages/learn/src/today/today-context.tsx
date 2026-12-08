@@ -68,6 +68,8 @@ export type TodayActions = {
   mistakesHref: string;
   readLesson: (lessonId: string) => Promise<LessonReadiness | null>;
   reread: () => void;
+  /** Starts the goal's stopped rebuild again; resolves to whether it started. */
+  retryRebuild: () => Promise<boolean>;
   /** Reads the day again only when the plan changed since it was read. */
   refresh: () => unknown;
   /** Starts the Focus test and opens its first question; false when it didn't start. */

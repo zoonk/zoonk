@@ -144,7 +144,10 @@ class FakePlanApi : PlanApi {
     override suspend fun rebuild(
         session: AuthenticatedSession,
         goalId: UUID,
-    ) = "run"
+    ): String {
+        goalWrite()
+        return "run"
+    }
 
     override suspend fun setStatus(
         session: AuthenticatedSession,
@@ -169,6 +172,14 @@ class FakePlanApi : PlanApi {
     ): Goal {
         goalWrite()
         return examGoal().copy(targetLanguage = "es", targetRegion = region, languageFlag = region?.lowercase() ?: "es")
+    }
+
+    override suspend fun setAudience(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        audience: String,
+    ) {
+        goalWrite()
     }
 
     override suspend fun setContentCountry(

@@ -47,6 +47,7 @@ describe(toUnderstandingView, () => {
         countryDependent: false,
         kind: "language",
         subject: "Serbian",
+        subjectIsDiscipline: false,
         targetLanguage: "sr-Latn",
         title: "Learn Serbian",
       },
@@ -62,6 +63,7 @@ describe(toUnderstandingView, () => {
         countryDependent: false,
         kind: "language",
         subject: "Spanish",
+        subjectIsDiscipline: false,
         targetLanguage: "es",
         title: "Learn Spanish",
       },
@@ -76,6 +78,7 @@ describe(toUnderstandingView, () => {
       countryDependent: false,
       kind: "language" as const,
       subject: "Spanish",
+      subjectIsDiscipline: false,
       targetLanguage: "es",
       title: "Speak Spanish",
     };
@@ -104,6 +107,7 @@ describe(toUnderstandingView, () => {
         examName: `Knowledge Test ${randomUUID()}`,
         kind: "exam",
         subject: "the driving test",
+        subjectIsDiscipline: false,
         title: "Pass the driving test",
       },
     });
@@ -133,6 +137,7 @@ describe(toUnderstandingView, () => {
           examYear: 2099,
           kind: "exam",
           subject: "Test Exam",
+          subjectIsDiscipline: false,
           title: "Pass it",
         },
       });
@@ -159,6 +164,7 @@ describe(toUnderstandingView, () => {
         examYear: 2025,
         kind: "exam",
         subject: "Test Exam",
+        subjectIsDiscipline: false,
         title: "Pass it",
       },
     });

@@ -199,3 +199,25 @@ func firstSentence(_ text: String?) -> String? {
   }
   return sentence ?? text
 }
+
+/// A course for professionals says so; when another course for everyone shares its title, that one
+/// says so too, so neither reads as a copy.
+func courseCardFacts(_ course: CourseSummary) -> [FactSegments.Fact] {
+  let audience: GoalAudience.Audience? =
+    course.audience == "practitioner" ? .practitioner : course.audienceTwin ? .general : nil
+
+  let professionals = audience.map { [audienceFact($0)] } ?? []
+
+  let length =
+    courseLengthText(lessonCount: course.lessonCount, minutes: course.estimatedMinutes)
+    .map { [FactSegments.Fact(text: $0)] } ?? []
+
+  return professionals + length
+}
+
+/// Two public courses can share a title: this tells whom each is written for, in the catalog and on
+/// its page.
+func audienceFact(_ audience: GoalAudience.Audience) -> FactSegments.Fact {
+  FactSegments.Fact(
+    text: AudienceWords.name(audience), face: .sans, symbol: AudienceWords.symbol(audience))
+}

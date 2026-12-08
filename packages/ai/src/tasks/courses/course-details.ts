@@ -56,6 +56,7 @@ export type CourseDetails = {
 type DetailsChapter = { description: string; level: string; title: string };
 
 export type CourseDetailsParams = {
+  practitioner?: boolean;
   courseTitle: string;
   language: string;
   /** The country the course is set in; null is the language's own. */
@@ -76,14 +77,23 @@ function formatChapters(chapters: readonly DetailsChapter[]): string {
         .join("");
 }
 
-function buildSystemPrompt({ country, language, targetLanguage }: CourseDetailsParams): string {
+function buildSystemPrompt({
+  country,
+  language,
+  practitioner,
+  targetLanguage,
+}: CourseDetailsParams): string {
   return fillPromptLanguages({
     learnerLanguage: language,
     learnerRegion: country,
     targetLanguage: targetLanguage ?? undefined,
     template: selectPromptVariants({
       template,
-      variants: { generalCourse: !targetLanguage, languageCourse: Boolean(targetLanguage) },
+      variants: {
+        generalCourse: !targetLanguage,
+        languageCourse: Boolean(targetLanguage),
+        practitioner: Boolean(practitioner),
+      },
     }),
   });
 }

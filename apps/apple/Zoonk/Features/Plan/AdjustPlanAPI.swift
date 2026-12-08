@@ -175,6 +175,12 @@ struct PlanEffect: Decodable, Equatable, Sendable {
     let skill: String
   }
 
+  struct AudienceMove: Decodable, Equatable, Sendable {
+    let after: String
+    let before: String
+    var cause: String?
+  }
+
   struct WeeklyEvents: Decodable, Equatable, Sendable {
     let after: Int
     let before: Int
@@ -187,6 +193,7 @@ struct PlanEffect: Decodable, Equatable, Sendable {
   let areaEnds: [AreaEnd]?
   let areaLessons: [AreaMove<Int>]?
   var areaStarts: [AreaStart]?
+  var audience: AudienceMove?
   let endDateAfter: String?
   let endDateBefore: String?
   var endPrecisionAfter: PlanForecast.Precision?

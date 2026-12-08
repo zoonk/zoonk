@@ -85,7 +85,7 @@ export const todayResponseSchema = z
       .default(null)
       .meta({
         description:
-          "Today's one notice, the most pressing first: `exam` (its days and how it went), `planChange`, `insight`, `sourceChange`, `uploadRequest`, `examChoice`, `practice` (a language goal's words to say again, from its Today view), `focusTest` or `suggestedGoal`; null when none applies",
+          "Today's one notice, the most pressing first: `exam` (its days and how it went), `rebuild` (new lessons the learner asked for being written, or stopped: see `rebuild`), `planChange`, `insight`, `sourceChange`, `uploadRequest`, `examChoice`, `practice` (a language goal's words to say again, from its Today view), `focusTest` or `suggestedGoal`; null when none applies",
       }),
     planChange: planChangeSchema
       .nullable()
@@ -133,6 +133,14 @@ export const todayResponseSchema = z
       .meta({
         description:
           "Where the plan stands, in the goal's one measure: an exam's preparation with this week's gain, or any other goal's lessons (a language goal shows its level instead, from its Today view). Null for a quick explanation",
+      }),
+    rebuild: z
+      .enum(["preparing", "failed"])
+      .nullable()
+      .default(null)
+      .meta({
+        description:
+          "New lessons the learner asked for (another content country or audience) while they're written (`preparing`; the current ones stay playable), or `failed` when writing them stopped: retry with POST /v1/goals/{goalId}/generations. Null when none are owed",
       }),
     session: studyDayResponseSchema,
     shortPlan: todayShortPlanSchema,

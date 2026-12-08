@@ -138,6 +138,7 @@ export async function writeCourseDetails({
         country: course.country,
         courseTitle: course.title,
         language: course.language,
+        practitioner: course.audience === "practitioner",
         targetLanguage: course.targetLanguage,
       })
     : null;

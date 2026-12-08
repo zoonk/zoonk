@@ -44,6 +44,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
@@ -181,10 +182,10 @@ private fun lessonBlocks(
         }
 
         add(
-            CatalogBlock("plan-day", trailing = true) {
-                // Beside the chapter's aside, the day ends where the lesson's column above it does.
+            CatalogBlock("course-start", trailing = true) {
+                // Beside the chapter's aside, it ends where the lesson's column above it does.
                 Box(if (layout.beside) Modifier.padding(end = ASIDE_WIDTH + ASIDE_GAP) else Modifier) {
-                    LessonPlanDay(app, navigator, detail, place, lessonId)
+                    LessonCourseStart(app, navigator, detail, place)
                 }
             },
         )
@@ -320,58 +321,31 @@ private fun LessonChapterAside(
     }
 }
 
-/** The lesson among its neighbors as a day of a plan would hold them. */
+/** Main's `LessonCourseStart`: the way into a plan for the lesson's course, which starts at its chapter past the first. */
 @Composable
-private fun LessonPlanDay(
+private fun LessonCourseStart(
     app: AppContainer,
     navigator: AppNavigator,
     detail: CourseDetail,
     place: ChapterPlace,
-    lessonId: String,
 ) {
-    val locale = currentLocale()
-    val lessons = place.chapter.lessons
-    val index = lessons.indexOfFirst { it.id.toString() == lessonId }
-    val start = (index - 1).coerceAtMost(lessons.size - DAY_LESSONS).coerceAtLeast(0)
-    val steps =
-        lessons.drop(start).take(DAY_LESSONS).mapIndexed { offset, lesson ->
-            val position = start + offset
-            DayStep(
-                id = lesson.id.toString(),
-                title = lesson.title,
-                detail = place.chapter.title,
-                minutes = lesson.estimatedMinutes.toDouble(),
-                state =
-                    when {
-                        position < index -> DayStepState.Ahead
-                        position == index -> DayStepState.Current
-                        else -> DayStepState.Ahead
-                    },
-            )
-        }
+    val startsHere = place.number > 1
+    // A learner whose plan follows the course sees what its page says to them, never a new plan.
+    val follows = followsCourse(app, detail.course.id.toString())
 
-    Column(Modifier.widthIn(max = COLUMN_WIDTH).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Text(
-            stringResource(R.string.catalog_lesson_part_of, detail.course.title),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
+    Column(Modifier.widthIn(max = COLUMN_WIDTH).padding(bottom = 24.dp)) {
+        SectionHeader(
+            if (follows) {
+                stringResource(R.string.catalog_closing_follows)
+            } else {
+                stringResource(R.string.catalog_keep_going_with, detail.course.title)
+            },
         )
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FactsRow(
-                title = stringResource(R.string.catalog_lesson_example_plan),
-                facts =
-                    pluralStringResource(R.plurals.catalog_plan_lessons, steps.size, steps.size) + FACT_SEPARATOR +
-                        formatTotalDuration(steps.sumOf { it.minutes }, locale),
-            )
-            DayList(steps)
-            Text(
-                stringResource(R.string.catalog_plan_caption),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+        if (!follows) {
+            Spacer(Modifier.size(16.dp))
+            PlanLine(startsHere = startsHere)
         }
-
+        Spacer(Modifier.size(24.dp))
         StartActions(
             app = app,
             navigator = navigator,
@@ -379,12 +353,11 @@ private fun LessonPlanDay(
             chapterId =
                 place.chapter.id
                     .toString()
-                    .takeIf { place.number > 1 },
+                    .takeIf { startsHere },
             secondary = true,
         )
     }
 }
 
-private const val DAY_LESSONS = 3
 private val ASIDE_WIDTH = 360.dp
 private val ASIDE_GAP = 48.dp

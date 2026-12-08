@@ -95,6 +95,8 @@ internal class PlanOutcomes(
     /** The content country saved: its question and picker close. */
     val countrySaved = countryPicker.outcome<Unit>()
 
+    val audienceSaved = editor.outcome<Unit>()
+
     /** Move date saved the date: the keyboard goes to the time picked. */
     val dateMoved = editor.outcome<Unit>()
 

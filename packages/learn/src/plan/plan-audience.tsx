@@ -1,0 +1,270 @@
+import {
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@zoonk/ui/components/alert-dialog";
+import { Spinner } from "@zoonk/ui/components/spinner";
+import { safeAsync } from "@zoonk/utils/error";
+import { BriefcaseIcon, TriangleAlertIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId, useState, useTransition } from "react";
+import { type LessonAudience, useAudienceNames } from "../_components/audience-mark";
+import {
+  ListRowButton,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowTitle,
+} from "../_components/list-group";
+import { useChangeSaveFailed } from "../_components/save-error";
+import { usePageVisit } from "../_utils/use-page-visit";
+import { ChoiceList } from "../onboarding/choice-list";
+import { useAudienceText } from "../plan-diff/use-change-consequence";
+import { useAudienceSwitchWords } from "./audience-words";
+import { PlanChangeDialog } from "./plan-change-dialog";
+import { type PlanAudience, usePlanScreen } from "./plan-context";
+import { RebuildRetryButton, useRebuildWords } from "./plan-rebuild-notice";
+
+/** The section's title, which Plan's row also opens it by. */
+export function useAudienceSectionTitle(): string {
+  const t = useExtracted();
+
+  return t({
+    description:
+      "Title of a choice between lessons written for someone who works in the goal's field or for someone new to it",
+    message: "Who your lessons are for",
+  });
+}
+
+function ChangeAudienceDialog({
+  asking,
+  onCancel,
+  onConfirm,
+  saving,
+}: {
+  asking: { audience: LessonAudience; open: boolean } | null;
+  onCancel: () => void;
+  onConfirm: () => void;
+  saving: boolean;
+}) {
+  const t = useExtracted();
+  const words = useAudienceSwitchWords();
+  const audienceText = useAudienceText();
+  const after = asking?.audience ?? "practitioner";
+
+  return (
+    <PlanChangeDialog
+      confirmLabel={t("Change my plan")}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+      open={asking?.open ?? false}
+      saving={saving}
+    >
+      <AlertDialogHeader>
+        <AlertDialogTitle>{words.question(after)}</AlertDialogTitle>
+        <AlertDialogDescription>
+          {audienceText({ after, before: after === "practitioner" ? "general" : "practitioner" })}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+    </PlanChangeDialog>
+  );
+}
+
+/**
+ * Under the pick, what it promises; while its lessons are written, or after writing them stopped,
+ * how that's going instead, with Today's and Plan's mark for it, since the promise isn't true yet.
+ */
+function usePickedLine(audience: PlanAudience | null | undefined) {
+  const words = useRebuildWords();
+
+  if (audience?.switching && audience.rebuild === "preparing") {
+    return (
+      <span className="flex items-center gap-1.5">
+        <Spinner className="size-3" />
+        {words.preparing.title}
+      </span>
+    );
+  }
+
+  if (audience?.switching && audience.rebuild === "failed") {
+    return (
+      <span className="flex items-center gap-1.5">
+        <TriangleAlertIcon aria-hidden="true" className="text-warning size-3 shrink-0" />
+        {words.failed.title}
+      </span>
+    );
+  }
+
+  return null;
+}
+
+export function usePlanAudienceChoice(open: boolean) {
+  const { isCurrent, visit } = usePageVisit(open);
+  const audience = usePlanScreen().goal.audience;
+
+  const [request, setRequest] = useState<{
+    audience: LessonAudience;
+    open: boolean;
+    visit: number;
+  } | null>(null);
+
+  const [saving, startSaving] = useTransition();
+  const [retrying, startRetry] = useTransition();
+  const saveFailed = useChangeSaveFailed();
+  const asking = request?.visit === visit ? request : null;
+
+  const cancel = () => setRequest((current) => current && { ...current, open: false });
+
+  const confirm = () => {
+    if (!audience || !asking) {
+      return;
+    }
+
+    const picked = asking.audience;
+
+    startSaving(async () => {
+      const { data: saved } = await safeAsync(() => audience.onChange(picked));
+
+      if (isCurrent(visit)) {
+        startSaving(() => {
+          cancel();
+
+          if (!saved) {
+            saveFailed();
+          }
+        });
+      }
+    });
+  };
+
+  const retry = () => {
+    if (!audience) {
+      return;
+    }
+
+    startRetry(async () => {
+      const { data: started } = await safeAsync(audience.onRetry);
+
+      if (!started && isCurrent(visit)) {
+        saveFailed();
+      }
+    });
+  };
+
+  return {
+    asking: asking && { ...asking, open: open && asking.open },
+    cancel,
+    confirm,
+    pick: (picked: LessonAudience) => setRequest({ audience: picked, open: true, visit }),
+    retry,
+    retrying,
+    saving,
+  };
+}
+
+export function PlanAudienceChoice({
+  asking,
+  cancel,
+  confirm,
+  pick,
+  retry,
+  retrying,
+  saving,
+}: ReturnType<typeof usePlanAudienceChoice>) {
+  const t = useExtracted();
+  const labelId = useId();
+  const names = useAudienceNames();
+  const title = useAudienceSectionTitle();
+  const audience = usePlanScreen().goal.audience;
+  const pickedLine = usePickedLine(audience);
+
+  if (!audience) {
+    return null;
+  }
+
+  const shown = audience.switching ?? audience.built;
+
+  const describe = (value: LessonAudience, promise: string) =>
+    value === shown && pickedLine ? pickedLine : promise;
+
+  const retryButton =
+    audience.switching && audience.rebuild === "failed" ? (
+      <RebuildRetryButton onRetry={retry} retrying={retrying} />
+    ) : undefined;
+
+  return (
+    <section aria-labelledby={labelId} className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium" id={labelId}>
+        {title}
+      </h3>
+
+      <ChoiceList
+        choices={[
+          {
+            attached: shown === "practitioner" ? retryButton : undefined,
+            description: describe(
+              "practitioner",
+              t({
+                description: "Under the choice of working in the goal's field",
+                message: "Lessons use the field's terms and cases",
+              }),
+            ),
+            label: names.practitioner,
+            value: "practitioner",
+          },
+          {
+            attached: shown === "general" ? retryButton : undefined,
+            description: describe(
+              "general",
+              t({
+                description: "Under the choice of being new to the goal's field",
+                message: "Lessons explain the field's terms as they come up",
+              }),
+            ),
+            label: names.general,
+            value: "general",
+          },
+        ]}
+        label={title}
+        numberKeys={false}
+        onChange={(picked) => {
+          if (picked !== shown) {
+            pick(picked);
+          }
+        }}
+        readOnly={saving}
+        value={shown}
+      />
+
+      <ChangeAudienceDialog asking={asking} onCancel={cancel} onConfirm={confirm} saving={saving} />
+    </section>
+  );
+}
+
+/**
+ * Lessons written for professionals, as a row on the Plan that opens the choice: a wrong call costs
+ * the whole plan, so it's in sight where the plan is. Lessons for everyone are the default and say
+ * nothing.
+ */
+export function PlanAudienceRow({ onOpen }: { onOpen: () => void }) {
+  const names = useAudienceNames();
+  const audience = usePlanScreen().goal.audience;
+
+  if (audience?.built !== "practitioner") {
+    return null;
+  }
+
+  return (
+    <ListRowButton aria-haspopup="dialog" onClick={onOpen}>
+      <ListRowLeading>
+        {/* The briefcase's ink sits high in its box; a pixel down levels it with the label. */}
+        <ListRowIcon className="translate-y-px">
+          <BriefcaseIcon />
+        </ListRowIcon>
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle>{names.practitioner}</ListRowTitle>
+      </ListRowContent>
+    </ListRowButton>
+  );
+}

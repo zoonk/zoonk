@@ -35,7 +35,7 @@ export async function LibraryCourseOutline({
 }) {
   const t = await getExtracted();
   const stats = getLibraryOutlineStats(outline);
-  const levelLabels = await getLevelLabels();
+  const levelLabels = await getLevelLabels({ audience: outline.audience });
 
   const firstNumbers = outline.levels.map((_, index) =>
     outline.levels.slice(0, index).reduce((sum, band) => sum + band.chapters.length, 1),

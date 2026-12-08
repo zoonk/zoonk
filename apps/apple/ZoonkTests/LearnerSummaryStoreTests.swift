@@ -140,6 +140,7 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
   }
 
   func retryRebuild(token: String, goalID: String) async throws {}
+  func setAudience(token: String, goalID: String, audience: String) async throws {}
 
   private static func row(_ code: String, rebuild: ContentCountry.Rebuild) -> ContentCountry {
     ContentCountry(

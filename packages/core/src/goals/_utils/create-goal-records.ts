@@ -12,7 +12,7 @@ import { linkGoalSources } from "../../library/sources/link-goal-sources";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { fromIsoDate } from "../../plans/planner/plan-calendar";
 import { type CourseStart } from "../course-start-details";
-import { type GoalBreadth, resolveNewGoalBreadth } from "../goal-breadth";
+import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
 import { resolveNewGoalLanguageFocus } from "../goal-language-focus";
 import { getCourseGoalIds } from "./find-course-goal";
@@ -22,6 +22,7 @@ import { saveMetadataInTransaction } from "./goal-metadata";
 import { newPlanSettings } from "./new-plan-settings";
 
 export type CourseGoalOrigin = {
+  audience?: Goal["audience"];
   country: string | null;
   details: CourseStart;
   courseId: string;
@@ -42,14 +43,13 @@ function toCardColumns(card?: CardPlace) {
 }
 
 type GoalRecord = {
-  /** The reading a goal keeps from the goal it continues; otherwise the onboarding card's. */
-  breadth?: GoalBreadth;
   card?: CardPlace;
   courseStart?: CourseGoalOrigin;
   dailyMinutes: number;
   draft: GoalDraft;
   id: string;
   input: Pick<GoalCreateInput, "studyDays" | "studyTime" | "timeZone">;
+  keptReading?: GoalReading;
   testedLanguage: string | null;
   userId: string;
 };
@@ -65,25 +65,26 @@ type NewGoalRecord = GoalRecord & {
 export async function insertGoalWithPlan(
   tx: TransactionClient,
   {
-    breadth: keptBreadth,
     card,
     courseStart,
     dailyMinutes,
     draft,
     id,
     input,
+    keptReading,
     planShown = false,
-    replacesGoalId,
+    replacesGoal,
     testedLanguage,
     userId,
   }: GoalRecord & {
     /** The learner reaches this goal's plan without a reveal, so none is owed. */
     planShown?: boolean;
-    replacesGoalId?: string;
+    replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
   },
 ): Promise<void> {
   const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
   const { examSubjects, ...details } = draft.details ?? {};
+  const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
 
   const country = await resolveNewGoalCountry({
     courseCountry: courseStart?.country,
@@ -92,7 +93,13 @@ export async function insertGoalWithPlan(
     userId,
   });
 
-  const breadth = await resolveNewGoalBreadth({ courseStart, draft, keptBreadth, tx, userId });
+  const { breadth, subjectIsDiscipline } = await resolveNewGoalReading({
+    courseStart,
+    draft,
+    keptReading,
+    tx,
+    userId,
+  });
 
   const examBlueprintId = await findCountryExamId(tx, {
     contentCountry: country.contentCountry,
@@ -102,6 +109,8 @@ export async function insertGoalWithPlan(
 
   await tx.goal.create({
     data: {
+      audience: courseStart ? courseStart.audience : audience,
+      audienceChoice,
       contentCountry: country.contentCountry,
       dailyMinutes,
       details: {
@@ -120,9 +129,10 @@ export async function insertGoalWithPlan(
       planRevealedAt: planShown ? new Date() : null,
       primaryCourseId: draft.primaryCourseId ?? null,
       prompt: draft.prompt,
-      replacesGoalId: replacesGoalId ?? null,
+      replacesGoalId,
       sourceCourseId: courseStart?.sourceCourseId,
-      studyTime: input.studyTime ?? null,
+      studyTime: input.studyTime,
+      subjectIsDiscipline,
       targetDate: draft.targetDate ? fromIsoDate(draft.targetDate) : null,
       targetLanguage:
         (examBlueprintId ? testedLanguage : null) ??

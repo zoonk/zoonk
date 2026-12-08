@@ -162,6 +162,7 @@ describe(prepareGoalUnderstandingRun, () => {
             examName: "TOEFL",
             kind: "exam",
             subject: "English",
+            subjectIsDiscipline: false,
             title: "Pass the TOEFL",
           },
         ],

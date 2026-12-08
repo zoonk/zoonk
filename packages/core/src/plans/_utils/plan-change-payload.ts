@@ -3,6 +3,7 @@ import { z } from "zod";
 import { deepenCardSchema } from "../deepen-card-contract";
 import { finishPrecisionSchema } from "../finish-contract";
 import { anyPlanOperationSchema } from "../plan-contract";
+import { planEffectSchema } from "../plan-effect-contract";
 import { type PlanEffect } from "../planner/plan-effect";
 import { planPreviewBasisSchema } from "./plan-preview-basis";
 
@@ -40,7 +41,7 @@ export function isUndoableChange(change: {
 
 export type PlanChangeSource = string;
 
-export const planEffectSchema = z.object({
+export const storedPlanEffectSchema = z.object({
   addedTopicsBeforeBasics: z.literal(true).optional(),
   addedTopicsStart: z.string().optional(),
   areaEnds: z
@@ -66,6 +67,7 @@ export const planEffectSchema = z.object({
       }),
     )
     .optional(),
+  audience: planEffectSchema.shape.audience,
   endDateAfter: z.string().nullable(),
   endDateBefore: z.string().nullable(),
   endPrecisionAfter: finishPrecisionSchema.optional(),
@@ -100,6 +102,8 @@ export const planEffectSchema = z.object({
 });
 
 const planChangePayloadSchema = z.object({
+  audienceDay: z.iso.date().optional(),
+  audienceEvidence: z.string().optional(),
   behind: z
     .object({
       canFocus: z.boolean(),
@@ -113,7 +117,7 @@ const planChangePayloadSchema = z.object({
   carriedItemIds: z.array(z.string()).default([]),
   days: z.int().nullable().default(null),
   deepen: deepenCardSchema.optional(),
-  effect: planEffectSchema.nullable().default(null),
+  effect: storedPlanEffectSchema.nullable().default(null),
   fromProposal: z.boolean().default(false),
   lessonHoldKey: z.string().optional(),
   lessonsSkipped: z.int().min(0).nullable().default(null),

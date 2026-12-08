@@ -9,49 +9,40 @@ export type PlanInputRoots = {
   skillIds?: readonly string[];
 };
 
+type PlanInputSources = { lessonIds: string[]; skillIds: string[] };
+
 export async function loadPlanInputSources(
   tx: TransactionClient,
   { chapterIds = [], lessonIds = [], skillIds = [] }: PlanInputRoots,
-): Promise<{ lessonIds: string[]; skillIds: string[] }> {
-  const placed =
-    chapterIds.length > 0
-      ? await tx.chapterLesson.findMany({ where: { chapterId: { in: [...chapterIds] } } })
-      : [];
+): Promise<PlanInputSources> {
+  if (chapterIds.length === 0 && lessonIds.length === 0 && skillIds.length === 0) {
+    return { lessonIds: [], skillIds: [] };
+  }
 
-  const allLessonIds = [...new Set([...lessonIds, ...placed.map(({ lessonId }) => lessonId)])];
-  const hasLessons = allLessonIds.length > 0;
+  const [sources] = await tx.$queryRaw<[PlanInputSources]>`
+    WITH source_lessons(id) AS (
+      SELECT unnest(${[...lessonIds]}::uuid[])
+      UNION
+      SELECT lesson_id FROM chapter_lessons WHERE chapter_id = ANY(${[...chapterIds]}::uuid[])
+    ), source_chapters(id) AS (
+      SELECT unnest(${[...chapterIds]}::uuid[])
+      UNION
+      SELECT chapter_id FROM chapter_lessons WHERE lesson_id IN (SELECT id FROM source_lessons)
+    ), merged_skills AS (
+      SELECT id, merged_into_id FROM skills
+      WHERE id = ANY(${[...skillIds]}::uuid[]) OR merged_into_id = ANY(${[...skillIds]}::uuid[])
+    ), source_skills(id) AS (
+      SELECT unnest(${[...skillIds]}::uuid[])
+      UNION SELECT id FROM merged_skills
+      UNION SELECT merged_into_id FROM merged_skills WHERE merged_into_id IS NOT NULL
+      UNION SELECT skill_id FROM lesson_skills WHERE lesson_id IN (SELECT id FROM source_lessons)
+      UNION SELECT skill_id FROM chapter_skills WHERE chapter_id IN (SELECT id FROM source_chapters)
+    )
+    SELECT ARRAY(SELECT id FROM source_lessons) AS "lessonIds",
+           ARRAY(SELECT id FROM source_skills) AS "skillIds"
+  `;
 
-  const [skills, lessonSkills, tags] = await Promise.all([
-    tx.skill.findMany({
-      where: { OR: [{ id: { in: [...skillIds] } }, { mergedIntoId: { in: [...skillIds] } }] },
-    }),
-    hasLessons
-      ? tx.lessonSkill.findMany({ where: { lessonId: { in: allLessonIds } } })
-      : Promise.resolve([]),
-    hasLessons || chapterIds.length > 0
-      ? tx.chapterSkill.findMany({
-          where: {
-            chapter: {
-              OR: [
-                { id: { in: [...chapterIds] } },
-                { lessons: { some: { lessonId: { in: allLessonIds } } } },
-              ],
-            },
-          },
-        })
-      : Promise.resolve([]),
-  ]);
-
-  const allSkillIds = [
-    ...new Set([
-      ...skillIds,
-      ...skills.flatMap(({ id, mergedIntoId }) => [id, ...(mergedIntoId ? [mergedIntoId] : [])]),
-      ...lessonSkills.map(({ skillId }) => skillId),
-      ...tags.map(({ skillId }) => skillId),
-    ]),
-  ];
-
-  return { lessonIds: allLessonIds, skillIds: allSkillIds };
+  return sources;
 }
 
 /** Resolve references before a content writer deletes or reassigns them, inside its transaction. */

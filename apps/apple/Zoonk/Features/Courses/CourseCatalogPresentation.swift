@@ -93,6 +93,22 @@ extension CourseLevel {
   }
 }
 
+extension CourseLevel {
+  /// Main's `getLevelLabels`: a course for professionals starts from its field's essentials, never
+  /// as a beginner's.
+  func title(audience: String?) -> LocalizedStringResource {
+    guard self == .beginner, audience == "practitioner" else {
+      return localizedTitle
+    }
+
+    return LocalizedStringResource(
+      "Essentials", table: "Courses",
+      comment:
+        "Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong"
+    )
+  }
+}
+
 struct CourseLevelBand: Equatable, Identifiable {
   let chapters: [CourseChapter]
   let level: CourseLevel

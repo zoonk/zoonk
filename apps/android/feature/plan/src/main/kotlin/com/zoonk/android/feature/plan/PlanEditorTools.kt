@@ -305,16 +305,14 @@ internal fun ColumnScope.ToolChoiceForm(
         title = tool.name,
         description = stringResource(R.string.plan_tool_have_question),
         body = {
-            Column(Modifier.selectableGroup()) {
-                TOOL_CHOICES.forEach { option ->
-                    ChoiceRow(
-                        label = stringResource(option.label),
-                        description = stringResource(option.description),
-                        selected = option.choice == chosen,
-                        onSelect = { onDraft(draft.copy(choice = option.choice)) },
-                        enabled = !pending,
-                    )
-                }
+            ChoiceRows(TOOL_CHOICES, selected = { it.choice == chosen }) { option ->
+                ChoiceRow(
+                    label = stringResource(option.label),
+                    description = stringResource(option.description),
+                    selected = option.choice == chosen,
+                    onSelect = { onDraft(draft.copy(choice = option.choice)) },
+                    enabled = !pending,
+                )
             }
             if (chosen == PlanTool.Choice.SETUP) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

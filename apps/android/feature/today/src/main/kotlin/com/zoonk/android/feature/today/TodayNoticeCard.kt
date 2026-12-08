@@ -94,6 +94,10 @@ internal fun TodayNotice(
             PlanChangeNotice(state, modifier)
         }
 
+        Today.Notice.REBUILD -> {
+            TodayRebuildRow(state, asked = false, modifier)
+        }
+
         Today.Notice.INSIGHT -> {
             (read.today.insight ?: hold?.insight)?.let { InsightNotice(it, state, layout, modifier) }
         }
@@ -448,7 +452,7 @@ private fun insightResult(
         }
 
         MemoryInsight.Kind.PLAN_CHANGE -> {
-            if (accepted) planChangeAppliedLine(null) else stringResource(R.string.today_plan_stays)
+            if (accepted) planChangeAppliedLine(null).orEmpty() else stringResource(R.string.today_plan_stays)
         }
 
         MemoryInsight.Kind.TIP -> {

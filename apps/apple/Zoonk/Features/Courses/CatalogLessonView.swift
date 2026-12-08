@@ -183,8 +183,16 @@ private struct CatalogLessonList: View {
 
 /// Main's chapter fold and closing: the chapter's other lessons, then the way into a plan.
 private struct LessonPlanDay: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+
   let lesson: LessonReference
   let chapterLessons: [CourseLesson]
+
+  /// The learner's goal that follows this course: its lessons say what its page says, never a new
+  /// plan.
+  private var goal: LearnerGoal? {
+    learner.summary.value?.goals.first { $0.opens(for: lesson.chapter.courseID) }
+  }
 
   var body: some View {
     if !chapterLessons.isEmpty {
@@ -236,17 +244,27 @@ private struct LessonPlanDay: View {
 
     // Main's `StartPlanLink`, secondary beside the lesson's own start: past the first chapter
     // the plan starts from this one.
-    CatalogClosing(
-      title: Text(
-        "Keep going with \(lesson.chapter.courseTitle)", tableName: "Courses",
-        comment:
-          "Heads the way into a plan on a lesson's Library page; the argument is the course")
-    ) {
-      PlanLine(start: startsAtChapter ? .chapter : .course)
+    CatalogClosing(title: closingTitle) {
+      if goal == nil {
+        PlanLine(start: startsAtChapter ? .chapter : .course)
+      }
     } start: {
       CatalogStartActions(
         courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
-        tryLessonID: nil, isSecondary: true)
+        goal: goal, tryLessonID: nil, isSecondary: true)
+    }
+  }
+
+  private var closingTitle: Text {
+    if goal != nil {
+      Text(
+        "Your plan follows this course", tableName: "Courses",
+        comment: "A course page's last call for a learner whose goal follows the course")
+    } else {
+      Text(
+        "Keep going with \(lesson.chapter.courseTitle)", tableName: "Courses",
+        comment:
+          "Heads the way into a plan on a lesson's Library page; the argument is the course")
     }
   }
 

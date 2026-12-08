@@ -100,6 +100,16 @@ const WHOLE_GRAPH = {
   skills: writeSections("WRITE:\n- S1 Português").skills,
 };
 
+/** The fields the graph's answer schema asks of each course. */
+async function sentCourseFields(): Promise<string[]> {
+  const call = vi.mocked(streamText).mock.calls.at(-1)?.[0];
+  const format = await call?.output?.responseFormat;
+  const schema = format?.type === "json" ? format.schema : undefined;
+  const courses = (schema?.properties?.courses ?? {}) as { items?: { properties?: object } };
+
+  return Object.keys(courses.items?.properties ?? {});
+}
+
 function sentPrompts() {
   return vi
     .mocked(streamText)
@@ -250,6 +260,52 @@ describe(generateSkillGraph, () => {
 
     expect(streamText).toHaveBeenCalledOnce();
     expect(data.skills).toHaveLength(1);
+  });
+
+  it("writes a practitioner's courses for their field unless the graph marks one outside it", async () => {
+    vi.mocked(streamText).mockReset();
+
+    const courses = [
+      { countrySpecific: false, key: "reproducao", levels: ["intermediate"], title: "Reprodução" },
+      { countrySpecific: false, key: "estatistica", levels: ["beginner"], title: "Estatística" },
+    ];
+
+    vi.mocked(streamText).mockReturnValue(
+      answer({
+        ...WHOLE_GRAPH,
+        courses: courses.map((course, index) => ({ ...course, outsideField: index > 0 })),
+      }) as never,
+    );
+
+    const { data } = await generateSkillGraph({
+      goal: "Investigar hipofertilidade com perdas gestacionais recorrentes",
+      goalKind: "learn",
+      language: "pt",
+      practitioner: true,
+      purpose: "deep",
+    });
+
+    expect(data.courses.map((course) => [course.key, course.practitioner])).toStrictEqual([
+      ["reproducao", true],
+      ["estatistica", false],
+    ]);
+
+    await expect(sentCourseFields()).resolves.toContain("outsideField");
+  });
+
+  it("never marks a general graph's courses for practitioners", async () => {
+    vi.mocked(streamText).mockReset();
+    vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
+
+    const { data } = await generateSkillGraph({
+      goal: "Investigar hipofertilidade com perdas gestacionais recorrentes",
+      goalKind: "learn",
+      language: "pt",
+      purpose: "deep",
+    });
+
+    expect(data.courses.every((course) => !("practitioner" in course))).toBe(true);
+    await expect(sentCourseFields()).resolves.not.toContain("outsideField");
   });
 
   it("fails with the provider's own error when the stream fails", async () => {

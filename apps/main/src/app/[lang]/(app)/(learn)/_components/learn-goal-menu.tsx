@@ -1,67 +1,18 @@
 "use client";
 
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
-import { VisitorLook } from "@/components/learner/visitor-look";
-import { PublicHomeLink } from "@/components/public/public-top-bar";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { Suspense } from "react";
 import { createOnboardingGoalsAction } from "../../(onboarding)/start/onboarding-actions";
 import { useOnboardingNavigation } from "../../(onboarding)/start/use-onboarding-navigation";
+import { type GoalMenuProps, PendingGoalMenu, getVisitorStart } from "./pending-goal-menu";
 import { PrivateShellPlaceholder } from "./private-shell-placeholder";
 import { switchGoal } from "./switch-goal";
 import { toSwitcherGoals, toSwitcherWaitingGoals } from "./switcher-goals";
-
-type Placement = "bar" | "sidebar";
-
-/** In the sidebar the logo starts on the items' icon edge. */
-function SidebarHomeLink() {
-  return (
-    <span className="flex px-2">
-      <PublicHomeLink />
-    </span>
-  );
-}
-
-type GoalMenuProps = {
-  placement?: Placement;
-  /** What someone without a session gets in the menu's place; the logo when left out. */
-  visitor?: React.ReactNode;
-};
-
-function getVisitorStart({ placement, visitor }: GoalMenuProps): React.ReactNode {
-  if (visitor) {
-    return visitor;
-  }
-
-  return placement === "sidebar" ? <SidebarHomeLink /> : <PublicHomeLink />;
-}
-
-/** Holds the menu's room while the learner loads; a browser with no session shows `visitor` there. */
-export function PendingGoalMenu({
-  placement = "bar",
-  skeleton,
-  visitor,
-}: GoalMenuProps & { skeleton?: React.ReactNode }) {
-  return (
-    <>
-      <VisitorLook>{getVisitorStart({ placement, visitor })}</VisitorLook>
-      <div
-        aria-hidden="true"
-        className={cn(
-          "signed-in:block hidden",
-          placement === "sidebar" ? "h-8 w-full px-2" : "h-9",
-        )}
-      >
-        {skeleton}
-      </div>
-    </>
-  );
-}
 
 function PendingAppGoalMenu(props: GoalMenuProps) {
   return (

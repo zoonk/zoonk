@@ -147,6 +147,7 @@ describe(createOnboardingGoals, () => {
             breadth: "bounded",
             draft: { details: {}, kind: "learn", language: "en", prompt: title, title },
             examDates: [],
+            subjectIsDiscipline: false,
           },
         ],
         schedule: { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null },
@@ -163,12 +164,15 @@ describe(createOnboardingGoals, () => {
     ).resolves.toMatchObject({ status: "revised" });
 
     const [fromCard] = await confirm([
-      { ...cardGoal(card.id, title), details: { breadth: "field", onboardingId: card.id } },
+      {
+        ...cardGoal(card.id, title),
+        details: { breadth: "field", onboardingId: card.id, subjectIsDiscipline: true },
+      },
     ]);
 
     const [unread] = await confirm([
       {
-        ...learnGoal({ breadth: "bounded" }),
+        ...learnGoal({ breadth: "bounded", subjectIsDiscipline: true }),
         prompt: "Openings",
         targetDate: undefined,
         title: "Openings",
@@ -177,6 +181,18 @@ describe(createOnboardingGoals, () => {
 
     await expect(findDetails(fromCard)).resolves.toMatchObject({ breadth: "bounded" });
     await expect(findDetails(unread)).resolves.not.toHaveProperty("breadth");
+
+    if (!fromCard || !unread) {
+      throw new Error("The test requires both confirmed goals.");
+    }
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: fromCard } })).resolves.toMatchObject(
+      { subjectIsDiscipline: false },
+    );
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: unread } })).resolves.toMatchObject({
+      subjectIsDiscipline: false,
+    });
   });
 
   it("keeps the card's countries for a shared exam name through an edit, never ones a client sends", async () => {

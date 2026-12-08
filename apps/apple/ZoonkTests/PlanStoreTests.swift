@@ -804,7 +804,7 @@ extension AppliedPlanChange {
 }
 
 extension GoalPlan {
-  fileprivate static func stub(
+  static func stub(
     planId: String, targetDate: String? = nil, today: String = "2027-01-04"
   ) throws -> GoalPlan {
     let date = targetDate.map { "\"\($0)\"" } ?? "null"

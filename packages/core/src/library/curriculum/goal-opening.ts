@@ -2,8 +2,17 @@ import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { generateGoalOpening } from "@zoonk/ai/tasks/curriculum/goal-opening";
-import { type CurriculumAnalytics, type CurriculumScope, getScopeModel } from "./curriculum-scope";
+import { prisma } from "@zoonk/db";
+import { findBandStart } from "../../goals/goal-opening";
+import { findCourseByTitle } from "../identity/kinds/course-identity";
+import {
+  type CurriculumAnalytics,
+  type CurriculumScope,
+  getGraphCourseScope,
+  getScopeModel,
+} from "./curriculum-scope";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
+import { goalOpeningSkillSchema } from "./opening-graph";
 import { toScopedGraphPrompt } from "./shared-graph-prompt";
 
 /** A bounded ask, a product or the learner's own material opens on its own first step, not the subject's. */
@@ -13,9 +22,61 @@ function startsSubject(prompt: ReturnType<typeof toScopedGraphPrompt>): boolean 
   );
 }
 
+export async function findReusableGoalOpening({
+  inputs,
+  scope,
+}: {
+  inputs: GoalCurriculumInputs;
+  scope: CurriculumScope;
+}) {
+  const prompt = toScopedGraphPrompt({ inputs, scope });
+
+  if (!startsSubject(prompt)) {
+    return null;
+  }
+
+  const goal = await prisma.goal.findUnique({
+    select: {
+      openingSkill: true,
+      primaryCourse: { select: { country: true, format: true, id: true, title: true } },
+    },
+    where: { id: inputs.goal.id },
+  });
+
+  const source = goal?.primaryCourse;
+  const opening = goalOpeningSkillSchema.safeParse(goal?.openingSkill);
+
+  if (!source || !opening.success || opening.data.course.id !== source.id) {
+    return null;
+  }
+
+  const course = {
+    ...opening.data.course,
+    countrySpecific: Boolean(source.country) || opening.data.course.countrySpecific,
+    practitioner: scope.audience === "practitioner",
+    title: source.title,
+  };
+
+  const matching = await findCourseByTitle({
+    ...getGraphCourseScope({ course, scope }),
+    title: source.title,
+  });
+
+  return matching?.format === source.format
+    ? findBandStart({
+        opening: {
+          course: { ...course, id: matching.id },
+          skill: { ...opening.data.skill, level: prompt.courseLevel ?? opening.data.skill.level },
+        },
+        userId: inputs.goal.userId,
+      })
+    : null;
+}
+
 /**
  * Internal workflow bridge: the inputs and scope are the ones the goal's skill graph reads, so a
- * shared opening gets only the goal's general form, never the learner's words.
+ * shared opening gets only the goal's general form, never the learner's words. Its course teaches
+ * the goal's own subject, so it's written for the goal's audience.
  */
 export async function writeGoalOpening({
   analytics,
@@ -36,5 +97,13 @@ export async function writeGoalOpening({
     serviceTier: chooseServiceTier({ wait: "learner" }),
   });
 
-  return { ...data, provenance, startsSubject: startsSubject(prompt) };
+  const practitioner = scope.audience === "practitioner";
+  const courses = data.graph.courses.map((course) => ({ ...course, practitioner }));
+
+  return {
+    ...data,
+    graph: { ...data.graph, courses },
+    provenance,
+    startsSubject: startsSubject(prompt),
+  };
 }

@@ -7,6 +7,7 @@ import {
 } from "@zoonk/db/enums";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
+import { type GoalAudience } from "../../goals/audience-contract";
 import { type GoalCountryFields } from "../../goals/country-contract";
 import { type GoalCreateInput } from "../../goals/goal-contract";
 import { type ReaderScriptView } from "../../language/reading-script/reading-script-contract";
@@ -23,6 +24,7 @@ export type LearnerTier = "free" | "guest" | "plus";
 
 export type LearnerSummaryGoal = GoalCountryFields &
   ReaderScriptView & {
+    audience: GoalAudience | null;
     displayName: string;
     /** Set only while the goal follows its course, so that course's page offers to continue it. */
     courseId: string | null;

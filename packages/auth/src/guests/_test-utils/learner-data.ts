@@ -46,6 +46,7 @@ export function createGoal(userId: string) {
       kind: "learn",
       language: "en",
       prompt: "Learn photosynthesis",
+      subjectIsDiscipline: false,
       title: "Photosynthesis",
       userId,
     },

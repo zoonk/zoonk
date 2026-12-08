@@ -5,7 +5,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it } from "vitest";
-import { getGraphCourseCountry } from "../curriculum/curriculum-scope";
+import { getGraphCourseScope } from "../curriculum/curriculum-scope";
 import { getWarmUpKey } from "../warm-ups/warm-up-key";
 import { toTextSearch } from "./_utils/text-search-sql";
 import { findCourseByTitle } from "./kinds/course-identity";
@@ -123,14 +123,11 @@ describe("country-scoped reuse", () => {
 
     await Promise.all(
       ["PT", "BR"].map(async (country) => {
-        const countryScope = getGraphCourseCountry({
-          course: general,
-          scope: { ...scope, country },
-        });
+        const courseScope = getGraphCourseScope({ course: general, scope: { ...scope, country } });
 
-        await expect(
-          findCourseByTitle({ ...scope, country: countryScope, title }),
-        ).resolves.toMatchObject({ id: course.id });
+        await expect(findCourseByTitle({ ...courseScope, title })).resolves.toMatchObject({
+          id: course.id,
+        });
       }),
     );
   });

@@ -96,11 +96,35 @@ describe(listCourses, () => {
     expect(portugueseResult.map((course) => course.id)).toContain(portugueseCourse.id);
   });
 
+  it("marks two listed courses that share a title for different audiences as twins, even across pages", async () => {
+    const language = createTestLanguage();
+    const organization = await organizationFixture({ kind: "brand" });
+    const shared = { isPublished: true, language, organizationId: organization.id };
+
+    const [forProfessionals, forEveryone, alone] = await Promise.all([
+      courseFixture({ ...shared, audience: "practitioner", title: "Reproductive medicine" }),
+      courseFixture({ ...shared, title: "Reproductive medicine" }),
+      courseFixture({ ...shared, title: "Cardiology" }),
+    ]);
+
+    const listed = await listCourses({ language });
+    const twinOf = (id: string) => listed.find((course) => course.id === id)?.audienceTwin;
+
+    expect(twinOf(forProfessionals.id)).toBe(true);
+    expect(twinOf(forEveryone.id)).toBe(true);
+    expect(twinOf(alone.id)).toBe(false);
+
+    const firstOnly = await listCoursesPage({ language, limit: 1 });
+
+    expect(firstOnly.courses[0]?.audienceTwin).toBe(firstOnly.courses[0]?.id !== alone.id);
+  });
+
   it("returns only what a course card shows, keeping internal course and organization fields out", async () => {
     const language = createTestLanguage();
     const organization = await organizationFixture({ kind: "brand" });
 
     const course = await courseFixture({
+      audience: "practitioner",
       isPublished: true,
       language,
       organizationId: organization.id,
@@ -112,6 +136,8 @@ describe(listCourses, () => {
     ]);
 
     const cardKeys = [
+      "audience",
+      "audienceTwin",
       "categories",
       "description",
       "estimatedMinutes",
@@ -127,7 +153,7 @@ describe(listCourses, () => {
     ];
 
     for (const listed of [list[0], page.courses[0]]) {
-      expect(listed?.id).toBe(course.id);
+      expect(listed).toMatchObject({ audience: "practitioner", id: course.id });
       expect(Object.keys(listed ?? {}).toSorted()).toStrictEqual(cardKeys);
 
       expect(Object.keys(listed?.organization ?? {}).toSorted()).toStrictEqual([

@@ -33,6 +33,7 @@ import {
 import { useTodayScreen } from "./today-context";
 import { FallingBehindNotice } from "./today-falling-behind";
 import { NoticeFollowedNotice } from "./today-notice-followed";
+import { TodayRebuild } from "./today-rebuild";
 import { TodaySuggestionCard } from "./today-suggestion-card";
 import { useShownChange } from "./use-shown-change";
 
@@ -45,9 +46,17 @@ function useAnsweredText() {
   const appliedLine = useAppliedLine();
 
   return ({ answer, answered }: Answered): string => {
+    if (answered.status === "replaced") {
+      return t({
+        description:
+          "After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn",
+        message: "This suggestion no longer applies.",
+      });
+    }
+
     switch (answer) {
       case "applied":
-        return appliedLine(answered.todaySession);
+        return appliedLine(answered.todaySession, answered.effect) ?? t("Done.");
       case "declined":
         return t("Your plan stays as it was.");
       case "undone":
@@ -143,6 +152,11 @@ function useAnswer(opened: Change, onHold: (held: boolean) => void) {
       } else {
         setAnswered({ answer: status, answered: saved });
       }
+
+      // New lessons are on their way: Today reads itself again to follow them.
+      if (saved.status === "applied" && saved.effect?.audience) {
+        actions.reread();
+      }
     });
   };
 
@@ -212,6 +226,7 @@ function PlanChangeNotice({
   const byDate = useTodayCountsByDate()(change);
   const dateKind = useTodayDateKind();
   const result = answered ? answeredText(answered) : null;
+  const switched = answered?.answered.status === "applied" && Boolean(change.effect?.audience);
 
   const after = answered && (
     <AfterAnswer answer={answer} isPending={isPending} onNext={onNext} state={answered} />
@@ -225,15 +240,15 @@ function PlanChangeNotice({
       label={t("Plan suggestion")}
       mark={getChangeMark(change)}
     >
-      {result ? (
+      {switched && <TodayRebuild asked />}
+      {!switched && result && (
         <TodaySuggestionCard>
           <SuggestionResult>{result}</SuggestionResult>
           {after && <SuggestionActions>{after}</SuggestionActions>}
           {failed && <SuggestionSaveError />}
         </TodaySuggestionCard>
-      ) : (
-        <SuggestionRow>{words.title}</SuggestionRow>
       )}
+      {!result && <SuggestionRow>{words.title}</SuggestionRow>}
 
       <SuggestionSheet>
         <SuggestionHeader>{words.title}</SuggestionHeader>

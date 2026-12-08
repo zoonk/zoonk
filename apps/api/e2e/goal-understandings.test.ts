@@ -53,7 +53,13 @@ test.describe("Goal understandings API", () => {
       result: {
         followUps: [],
         goals: [
-          { countryDependent: false, kind: "learn", subject: "Welding", title: "Learn to weld" },
+          {
+            countryDependent: false,
+            kind: "learn",
+            subject: "Welding",
+            subjectIsDiscipline: true,
+            title: "Learn to weld",
+          },
         ],
         route: "goals",
       },

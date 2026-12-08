@@ -174,10 +174,10 @@ private struct CourseCell: View {
             .layoutPart(.note, text: Text(lead))
         }
 
-        if let length = courseLengthText(
-          lessonCount: course.lessonCount, minutes: course.estimatedMinutes)
-        {
-          Text(length)
+        let facts = courseCardFacts(course)
+
+        if !facts.isEmpty {
+          FactSegments(facts: facts)
             .typeStyle(.data)
             .foregroundStyle(.mutedForeground)
             .padding(.top, 2)

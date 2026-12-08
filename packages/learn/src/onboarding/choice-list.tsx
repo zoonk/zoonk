@@ -7,7 +7,7 @@ import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { MAX_PICK_KEYS, shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { CHOICE_MARK_LINE_CLASS } from "../_components/answer-pick-mark";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
@@ -22,6 +22,11 @@ import { useOnboardingAnnounce } from "./onboarding-announcer";
 export type Choice<Value extends string> = {
   /** What the choice asks for, such as a field. Shown under the list, so picking moves no row. */
   after?: React.ReactNode;
+  /**
+   * What acts on this choice alone, such as a retry for a pick that failed: drawn under its words,
+   * inside its highlight, so it reads as the choice's own. Not part of the choice's name.
+   */
+  attached?: React.ReactNode;
   description?: React.ReactNode;
   label: React.ReactNode;
   /** A short value at the row's end, such as what the choice comes to. */
@@ -30,6 +35,16 @@ export type Choice<Value extends string> = {
 };
 
 export const CHOICE_GROUP_CLASS = "divided-rows flex flex-col";
+
+/** A row with something attached under it: its fill runs on into the attached block's. */
+const CHOICE_ROW_WITH_ATTACHED_CLASS = "before:-bottom-px before:rounded-b-none";
+
+/** Starts where the row's words do, whether or not a number key's column comes first. */
+const CHOICE_ATTACHED_CLASS = cn(
+  CHOICE_PICKED_ROW_CLASS,
+  "relative isolate flex pb-3",
+  "before:-inset-s-bleed before:-inset-e-bleed before:pointer-events-none before:absolute before:top-0 before:bottom-0.5 before:-z-10 before:rounded-b-lg",
+);
 
 export const CHOICE_ROW_CLASS = cn(
   LIST_ROW_INTERACTIVE_CLASS,
@@ -167,27 +182,38 @@ export function ChoiceList<Value extends string>({
         value={value}
       >
         {choices.map((choice, index) => (
-          <RadioGroupOption
-            key={choice.value}
-            className={CHOICE_ROW_CLASS}
-            data-highlighted={choice.value === value || undefined}
-            data-slot="choice-row"
-            onClick={() => pickByPointer(choice)}
-            onPointerDown={() => {
-              pointerPick.current = choice.value;
-            }}
-          >
-            <ChoiceRowText description={choice.description} index={index} numberKeys={numberKeys}>
-              {choice.label}
-            </ChoiceRowText>
+          <Fragment key={choice.value}>
+            <RadioGroupOption
+              className={cn(CHOICE_ROW_CLASS, choice.attached && CHOICE_ROW_WITH_ATTACHED_CLASS)}
+              data-highlighted={choice.value === value || undefined}
+              data-slot="choice-row"
+              onClick={() => pickByPointer(choice)}
+              onPointerDown={() => {
+                pointerPick.current = choice.value;
+              }}
+            >
+              <ChoiceRowText description={choice.description} index={index} numberKeys={numberKeys}>
+                {choice.label}
+              </ChoiceRowText>
 
-            {choice.trailing}
-            <RadioGroupItem
-              aria-keyshortcuts={numberKeys ? shortcutKeys("pick", index) : undefined}
-              className={cn("self-center", CHOICE_MARK_LINE_CLASS)}
-              value={choice.value}
-            />
-          </RadioGroupOption>
+              {choice.trailing}
+              <RadioGroupItem
+                aria-keyshortcuts={numberKeys ? shortcutKeys("pick", index) : undefined}
+                className={cn("self-center", CHOICE_MARK_LINE_CLASS)}
+                value={choice.value}
+              />
+            </RadioGroupOption>
+
+            {choice.attached && (
+              <div
+                className={cn(CHOICE_ATTACHED_CLASS, numberKeys && "pointer-fine:ps-8")}
+                data-highlighted={choice.value === value || undefined}
+                data-slot="choice-attached"
+              >
+                {choice.attached}
+              </div>
+            )}
+          </Fragment>
         ))}
       </RadioGroup>
 

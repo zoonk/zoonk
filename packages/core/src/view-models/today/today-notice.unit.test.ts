@@ -17,6 +17,7 @@ function today(overrides: Partial<Today> = {}): Today {
     focusTest: null,
     insight: null,
     planChange: null,
+    rebuild: null,
     session: { blocks: [{ status: "pending" }], freshStart: null },
     studiedToday: false,
     suggestedGoal: null,
@@ -89,6 +90,14 @@ describe(pickTodayNotice, () => {
         },
       }),
     ).toBe("planChange");
+  });
+
+  it("keeps new lessons the learner asked for in the slot until they're written, before any other suggestion", () => {
+    expect(pick({ view: { planChange: planChange("proposed"), rebuild: "preparing" } })).toBe(
+      "rebuild",
+    );
+
+    expect(pick({ view: { rebuild: "failed" } })).toBe("rebuild");
   });
 
   it("puts a plan change waiting for an OK before a changed exam notice", () => {

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -165,24 +164,22 @@ private fun AllBasesChoice(
 
     Column(Modifier.padding(top = 8.dp)) {
         SectionLabel(stringResource(R.string.plan_all_prerequisites))
-        Column(Modifier.selectableGroup()) {
-            openChoices(items).forEach { choice ->
-                ChoiceRow(
-                    label = baseChoiceName(choice),
-                    description = null,
-                    selected = choice == value,
-                    onSelect = { onChoose(choice) },
-                    enabled = enabled,
-                    markRoom = stringResource(R.string.plan_recommended),
-                    marked = choice == recommended,
-                    trailing =
-                        if (choice == PlanBase.Choice.SKIP) {
-                            null
-                        } else {
-                            formatMinutes(minutesOf(items) { it.chooseFor(choice, it.choice) }.toInt(), locale)
-                        },
-                )
-            }
+        ChoiceRows(openChoices(items), selected = { it == value }) { choice ->
+            ChoiceRow(
+                label = baseChoiceName(choice),
+                description = null,
+                selected = choice == value,
+                onSelect = { onChoose(choice) },
+                enabled = enabled,
+                markRoom = stringResource(R.string.plan_recommended),
+                marked = choice == recommended,
+                trailing =
+                    if (choice == PlanBase.Choice.SKIP) {
+                        null
+                    } else {
+                        formatMinutes(minutesOf(items) { it.chooseFor(choice, it.choice) }.toInt(), locale)
+                    },
+            )
         }
     }
 }

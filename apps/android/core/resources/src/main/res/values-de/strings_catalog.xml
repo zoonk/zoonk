@@ -30,19 +30,21 @@
   "catalog_exam_on_today": "c6bc9372d40c7aa6d03d80b2e9ffd63863e3543a2de72469ae24c925ce239eef",
   "catalog_example_plan": "23c2cda755e0982b361f7415fa69cd791c9fef71209ae03ab7b298ec613e83a5",
   "catalog_expand": "9fae29107fb60ca2f5a091e344bd7bac2790aba9504645fc5b548eaa0f7cdb8f",
+  "catalog_for_everyone": "11d2942487d4fd55894adf219cdf6be8ac13c0e2d7156674996831941770719c",
+  "catalog_for_professionals": "f669eb74a6831f376f49a0e3202c8891312bbc1c8562d3fb39988d7bd5181653",
   "catalog_go_to_chapter": "f9294370e02bc5de97cfde1bd46935411d54cc6490a6ad45bed6cfa8c28af80e",
   "catalog_goal_example": "07ffa337b463096da04842be7716d6b6202b2aa5f1768dd8133caae3056e9aa7",
   "catalog_goal_example_enem": "6c320b69c48f21563e8610bb78a724e317b502bf6fd0fb5c96242f832322a916",
   "catalog_guess_chip": "11d80f5d5820812ab8498bdee67b9269c26c35366c1222f73222fc44021488f3",
   "catalog_guess_note": "094489b31cf63d8fd4d508affb30fb7611b120eaa32db47992f30d0dc0f582e8",
   "catalog_ideas": "06f008fa6ae9b9957df90c53ac17b44928212148ab5e9590d5ce7a8a67657980",
-  "catalog_lesson_example_plan": "6f106cd2c6d3e1c8581ac372d0399d811fd422244a7c2ab7a26169926699715b",
+  "catalog_keep_going_with": "6d1ac6440565a990767b5a0de8f449441ebbd791e8505813c09ed0a5a8be0b32",
   "catalog_lesson_minutes": "bb03192df8a6c620413d23a9248a3d355e9e3a2c7db542552a43094b2372720d",
-  "catalog_lesson_part_of": "e271605f75585e34d29326b2b3fd241c286d718525aeace800e45aea49555d51",
   "catalog_lesson_started": "57df629bd27ce6873d71716d952c4dd4a9581ce0a143738a6288058f698142dc",
   "catalog_lessons": "732d5abda6433336a1cf6bfe8c6cd6130f8e9e3e7d7dad440ae485bdf0322bbd",
   "catalog_level_advanced": "339ff572c0744eb93819ef077a2a48706a182e834ac3d80b68fbe9cc818e84ea",
   "catalog_level_beginner": "6486366063527541d6cf281ca3c653eb41066e05fef95ed84d833e3aead547c8",
+  "catalog_level_essentials": "c3e86b585f590b3399e9271f26871bb7e0f8be46ca74b23fcf60bebe9ea24805",
   "catalog_level_intermediate": "8ae9904cabe00a58e66e91c420481449b6c18e777c94e315a66da9235ffb7394",
   "catalog_level_overview": "c26df01b2f68accaa40ce66d2e1fb9b1470878cce6609389350c7aa7fdbc4858",
   "catalog_level_unwritten": "c55dde3315a1c1f17179c99f779a1dc4c7c0285ce4a8ceb45d40ea4819ac2b23",
@@ -52,10 +54,10 @@
   "catalog_outcomes": "aebd252fd684d84cc6b422503d941a4f57f5fcbd75367985fb4c881f3be89540",
   "catalog_outline": "4b48b0e918c4d2d95e0ca990bc7d8cda224cfa2812a8a904583c2fa438b7c266",
   "catalog_outline_unwritten": "f28a5a008e34045c44410335c9e48c10f0986c12372f8eba222788cf5d5f4028",
-  "catalog_plan_caption": "918fda5e2fa1a08eff30b625758728027e5fa4964e435c542fc96c01e0a8b242",
   "catalog_plan_lessons": "90d3cb05a424b299933a566a05fad8be31b5e8807be1dbc908f8f6a0a992256a",
-  "catalog_plan_line": "3e9a2b48dc7910492800a1f1ff14fc6bde95823b4ff2b52df31c12abd424c450",
-  "catalog_plan_line_chapter": "6b194c9e21b7b7f7123dd7d59c082a655b359081b547c171217516cbd7cf1572",
+  "catalog_plan_line": "c736fc5a77f2e87ec2288b8bd2e7d4bafb83501855e98fe0af48e137a9248aa8",
+  "catalog_plan_line_chapter": "cfeba06dbd6798f1fef2395797694b4f754d2daf0b7a9067c7406682086ccd2b",
+  "catalog_plan_line_exam": "6b85b9cb5b410ed866288cc3e2a3bc9b8a4d47feaad6ab2b290e5f051b16935e",
   "catalog_plan_more_lessons": "ea9974f4439da3080697cc2c150daedeb12ab19e806dc9aa2179d37e8df1ab39",
   "catalog_plan_today": "efaee6e94a1173514ed36d221b22f07b2a8eed2307fb59f6255a4620efb2598c",
   "catalog_plan_weeks": "1943b756c8e46a34499ad235dba1cff7074c6b217fbdda96adac7e5ad99e8712",
@@ -138,8 +140,9 @@
         <item quantity="one">Prüfung etwa am %1$s · noch etwa %2$d Tag</item>
         <item quantity="other">Prüfung etwa am %1$s · noch etwa %2$d Tage</item>
     </plurals>
-    <string name="catalog_plan_line">Mit Zoonk beginnt dein Plan auf deinem Level und passt zu deinem Alltag.</string>
-    <string name="catalog_plan_line_chapter">Mit Zoonk beginnt dein Plan bei diesem Kapitel und passt zu deinem Alltag.</string>
+    <string name="catalog_plan_line">Wir erstellen dir einen Lernplan für jeden Tag. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt.</string>
+    <string name="catalog_plan_line_chapter">Wir erstellen dir einen Lernplan für jeden Tag. Er passt zu deiner verfügbaren Zeit und beginnt mit diesem Kapitel.</string>
+    <string name="catalog_plan_line_exam">Wir erstellen dir einen Lernplan für jeden Tag bis zu deiner Prüfung. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt.</string>
     <string name="catalog_build_plan">Meinen Plan erstellen</string>
     <string name="catalog_continue_plan">Deinen Plan fortsetzen</string>
     <string name="catalog_try_lesson">Lektion ausprobieren</string>
@@ -151,8 +154,6 @@
     <string name="catalog_quick_question">Kurze Frage</string>
     <string name="catalog_guess_note">Mit deiner Antwort beginnt die %1$s-minütige Lektion.</string>
     <string name="catalog_example_plan">So lange dauert es</string>
-    <!-- Over a sample day of two or three lessons on a lesson's page. -->
-    <string name="catalog_lesson_example_plan">Beispielplan</string>
     <plurals name="catalog_plan_weeks">
         <item quantity="one">~%1$s Woche</item>
         <item quantity="other">~%1$s Wochen</item>
@@ -170,7 +171,6 @@
         <item quantity="one">+ %1$d weitere Lektion</item>
         <item quantity="other">+ %1$d weitere Lektionen</item>
     </plurals>
-    <string name="catalog_plan_caption">Ein Beispiel. Dein Plan richtet sich nach deinen Antworten und kann daher später beginnen und früher enden.</string>
     <string name="catalog_audience">Für wen der Kurs ist</string>
     <string name="catalog_outcomes">Was du danach kannst</string>
     <!-- Heading over the list of a course's chapters and lessons. Not the learner's study plan. -->
@@ -186,6 +186,8 @@
     <string name="catalog_outline_unwritten">Erstell deinen Plan und Zoonk bereitet die Lektionen dieses Kurses passend zu deinem Vorwissen vor.</string>
     <string name="catalog_level_overview">Überblick</string>
     <string name="catalog_level_beginner">Anfänger</string>
+    <!-- Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong -->
+    <string name="catalog_level_essentials">Grundlagen</string>
     <string name="catalog_level_intermediate">Mittelstufe</string>
     <string name="catalog_level_advanced">Fortgeschritten</string>
     <plurals name="catalog_show_more_chapters">
@@ -220,7 +222,11 @@
     </plurals>
     <string name="catalog_chapter_heading">Kapitel %1$s: %2$s</string>
     <string name="catalog_go_to_chapter">Zum Kapitel</string>
-    <string name="catalog_lesson_part_of">Diese Lektion ist Teil des Kurses %1$s.</string>
+    <string name="catalog_keep_going_with">Weiterlernen mit %1$s</string>
     <string name="catalog_continue_lesson">Lektion fortsetzen</string>
     <string name="catalog_lesson_started">Du hast diese Lektion schon begonnen. Du machst dort weiter, wo du aufgehört hast.</string>
+    <!-- Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone. -->
+    <string name="catalog_for_professionals">Für Fachleute</string>
+    <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
+    <string name="catalog_for_everyone">Für alle</string>
 </resources>

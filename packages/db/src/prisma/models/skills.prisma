@@ -28,6 +28,7 @@ enum SkillMainMode {
 /// A duplicate that slips through identity search is merged (`mergedIntoId`), never deleted, so
 /// learners' mastery follows the surviving skill. A private course's skills are never reused.
 model Skill {
+  audience       ContentAudience?
   country        String?             @db.VarChar(2)
   id             String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
   language       String              @db.VarChar(10)

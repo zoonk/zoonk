@@ -1,4 +1,4 @@
-import { CourseLevel } from "@zoonk/db/enums";
+import { ContentAudience, CourseLevel, type GoalAudienceChoice } from "@zoonk/db/enums";
 import { z } from "zod";
 import { type GoalSkillGraph } from "./save-goal-skills";
 
@@ -6,11 +6,13 @@ type GraphSkill = GoalSkillGraph["skills"][number];
 
 /** A goal's first skill and the course that teaches it, saved before its graph is written. */
 export const goalOpeningSkillSchema = z.object({
+  audience: z.enum(ContentAudience).nullable().optional(),
   course: z.object({
     // Older saved openings have no classification, so keep them in their original country scope.
     countrySpecific: z.boolean().default(true),
     id: z.string(),
     key: z.string(),
+    practitioner: z.boolean().optional(),
     title: z.string(),
   }),
   skill: z.object({
@@ -25,6 +27,11 @@ export const goalOpeningSkillSchema = z.object({
 });
 
 export type GoalOpeningSkill = z.infer<typeof goalOpeningSkillSchema>;
+export type AudienceOpening = {
+  audience: GoalAudienceChoice;
+  lessonId: string;
+  skill: GoalOpeningSkill;
+};
 
 /** The graph with the opening as its start, and the Library ids the opening already saved. */
 export type OpeningGraph = {
@@ -110,12 +117,17 @@ export function keepOpeningFirst({
   };
 
   const courses = graph.courses.some((item) => item.key === course.key)
-    ? graph.courses
+    ? graph.courses.map((item) =>
+        item.key === course.key && Boolean(item.practitioner) !== Boolean(course.practitioner)
+          ? { ...item, practitioner: Boolean(course.practitioner) }
+          : item,
+      )
     : [
         {
           countrySpecific: course.countrySpecific,
           key: course.key,
           levels: [skill.level],
+          ...(course.practitioner && { practitioner: true }),
           title: course.title,
         },
         ...graph.courses,

@@ -243,6 +243,7 @@ function normalizeGoal({
     reason: cleanText(goal.reason),
     role: cleanText(goal.role),
     subject: cleanText(goal.subject) ?? title,
+    subjectIsDiscipline: goal.kind === "learn" && goal.subjectIsDiscipline,
     targetCourse: cleanCourseName(goal.targetCourse),
     targetDate,
     targetLanguage,

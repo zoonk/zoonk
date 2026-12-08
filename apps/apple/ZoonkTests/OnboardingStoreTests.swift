@@ -7,6 +7,23 @@ import XCTest
 
 @MainActor
 final class OnboardingStoreTests: XCTestCase {
+  func testTheRevealShowsTheAudienceChangeBeforeTheNewPlanIsReady() throws {
+    var onboarding = try view(status: "ready")
+    onboarding.goal.audience = try PracticeJSON.recode(
+      GoalAudience(built: .practitioner, choice: nil, rebuild: .none, switching: nil),
+      as: Components.Schemas.Goal.AudiencePayload.self)
+    let plan = try GoalPlan.stub(planId: "plan")
+    var summaryGoal = onboarding.revealGoal(plan: plan, summaryGoal: nil)
+    XCTAssertEqual(summaryGoal.audience?.shown, .practitioner)
+
+    summaryGoal.audience = GoalAudience(
+      built: .practitioner, choice: .general, rebuild: .preparing, switching: .general)
+    let audience = onboarding.revealGoal(plan: plan, summaryGoal: summaryGoal).audience
+
+    XCTAssertEqual(audience?.shown, .general)
+    XCTAssertEqual(audience?.rebuild, .preparing)
+  }
+
   func testAnUploadKeepsOnlyTheFileExtensionSoItsPathIsASCII() {
     XCTAssertEqual(OnboardingStore.uploadExtension("한국사 프린트.PDF"), ".pdf")
     XCTAssertEqual(OnboardingStore.uploadExtension("  Résumé final.docx  "), ".docx")

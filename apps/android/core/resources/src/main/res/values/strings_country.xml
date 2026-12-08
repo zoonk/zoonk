@@ -29,14 +29,9 @@
     <string name="country_change_body">New country: %1$s. We\'ll make a new plan for it. Finished lessons stay done.</string>
     <!-- The dialog's button that saves the new country and rebuilds the plan for it. -->
     <string name="country_change_confirm">Change country</string>
-    <!-- A notice at the top of the plan while a new plan is prepared for the new content country. -->
-    <string name="country_rebuild_title">Preparing your new plan</string>
-    <!-- Under that notice's title. -->
-    <string name="country_rebuild_body">Keep studying: this plan stays until the new one is ready, and the lessons you\'ve finished stay done.</string>
-    <!-- Replaces that notice once the new plan is saved and shown. -->
+    <string name="country_rebuild_title">Getting your new plan ready</string>
+    <string name="country_rebuild_body">Keep studying this one until then.</string>
     <string name="country_rebuild_ready">Your new plan is ready.</string>
-    <!-- A notice at the top of the plan when the new plan for the new content country couldn't be prepared; a Try again button follows. -->
-    <string name="country_rebuild_failed_title">Your new plan couldn\'t be prepared</string>
-    <!-- Under that notice's title. -->
-    <string name="country_rebuild_failed_body">Your plan still has the lessons it had before.</string>
+    <string name="country_rebuild_failed_title">Your new plan couldn\'t be made</string>
+    <string name="country_rebuild_failed_body">Your plan is as it was.</string>
 </resources>

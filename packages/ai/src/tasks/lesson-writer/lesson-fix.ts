@@ -105,6 +105,7 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
       data: Boolean(params.data?.length),
       noData: !params.data?.length,
       novice,
+      practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),
       usedSituations: Boolean(params.usedSituations?.length),
     },

@@ -13,11 +13,13 @@ import {
 import { getEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { type RefusedUsage, isRefusedUsage } from "../entitlements/contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { settleExamBackgroundPlacement } from "../learner/placement/background-placement";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readTestedLanguage } from "../library/exams/blueprint-language";
 import { MIN_DAILY_MINUTES } from "../plans/daily-minutes";
 import { toIsoDate } from "../plans/planner/plan-calendar";
 import { assertTargetDates, withPlannableDate } from "../plans/target-date-range";
+import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
 import {
   type CardPlace,
   type CourseGoalOrigin,
@@ -26,6 +28,7 @@ import {
 } from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { splitDailyBudget } from "./daily-budget";
+import { type GoalReading } from "./goal-breadth";
 import { type GoalCreateInput, type GoalDraft, type GoalView } from "./goal-contract";
 
 export type GoalRefusal = { decision: RefusedUsage; index: number };
@@ -205,19 +208,23 @@ type CourseGoalCreateResult = GoalCreateResult | { goalId: string; status: "exis
 
 type CreatedGoals = {
   created: string[];
+  exams: string[];
   existingId?: string;
   ids: string[];
   refused: GoalRefusal[];
 };
 
-export function createGoals(requested: GoalCreateInput): Promise<GoalCreateResult>;
 export function createGoals(
   requested: GoalCreateInput,
-  courseStart: CourseGoalOrigin,
+  origin?: { courseStart?: never; keptReading: GoalReading },
+): Promise<GoalCreateResult>;
+export function createGoals(
+  requested: GoalCreateInput,
+  origin: { courseStart: CourseGoalOrigin; keptReading?: never },
 ): Promise<CourseGoalCreateResult>;
 export async function createGoals(
   requested: GoalCreateInput,
-  courseStart?: CourseGoalOrigin,
+  { courseStart, keptReading }: { courseStart?: CourseGoalOrigin; keptReading?: GoalReading } = {},
 ): Promise<CourseGoalCreateResult> {
   const viewer = await getEntitlementViewer();
 
@@ -257,6 +264,7 @@ export async function createGoals(
         draft,
         id,
         input,
+        keptReading,
         sentSourceIds: index === 0 ? input.sourceIds : undefined,
         testedLanguage:
           (draft.kind === "exam" && testedLanguages.get(draft.examBlueprintId ?? "")) || null,
@@ -267,18 +275,27 @@ export async function createGoals(
       if (decision.status === "existing") {
         return courseStart
           ? { ...state, existingId: decision.goalId }
-          : { ...state, ids: [...state.ids, decision.goalId] };
+          : {
+              ...state,
+              exams: draft.kind === "exam" ? [...state.exams, decision.goalId] : state.exams,
+              ids: [...state.ids, decision.goalId],
+            };
       }
 
       if (decision.status === "allowed") {
-        return { ...state, created: [...state.created, id], ids: [...state.ids, id] };
+        return {
+          ...state,
+          created: [...state.created, id],
+          exams: draft.kind === "exam" ? [...state.exams, id] : state.exams,
+          ids: [...state.ids, id],
+        };
       }
 
       return isRefusedUsage(decision)
         ? { ...state, refused: [...state.refused, { decision, index }] }
         : state;
     },
-    Promise.resolve({ created: [], ids: [], refused: [] }),
+    Promise.resolve({ created: [], exams: [], ids: [], refused: [] }),
   );
 
   if (results.existingId) {
@@ -296,6 +313,9 @@ export async function createGoals(
     results.created.length > 0
       ? await selectNewGoals({ input, mainId, userId })
       : ((await findActiveGoalId(userId)) ?? mainId);
+
+  await saveWorkAnswerFromGoals({ goalIds: results.ids, userId });
+  await Promise.all(results.exams.map((id) => settleExamBackgroundPlacement(id)));
 
   const rows = await prisma.goal.findMany({ where: { id: { in: results.ids } } });
   const goals = results.ids.flatMap((id) => rows.find((goal) => goal.id === id) ?? []);

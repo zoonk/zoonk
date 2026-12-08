@@ -12585,6 +12585,558 @@
         "expected": "goals",
         "predicted": "goals"
       },
+      "outputHash": "4ef0a57fead33c128c5801ac08284c92b653ded28d275a0bd43772039f5e30fd",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-1",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "f2325a3e00745525c5f68627f5c7d240e29e2e33dea36c7fc811b3495acd5c0f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-2",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "648f7a2012fd9cabfdba87b957c277b45dc71588998050f6ead3f3ed26e59fae",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-3",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "df71369d270b53bf938099b20cab257308024cc4084b46d77ea81e06bd7323e9",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-month-1",
+        "userInput": {
+          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "af6837e3752b49651f596ef2bca24ee3c29e9ac2cce9a282b8183152c20786aa",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-month-2",
+        "userInput": {
+          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "6c27d9c0fbc4aa68b766e28bfda83131ef195a205c205ad4f289dbccbdf3a054",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-month-3",
+        "userInput": {
+          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8fbbc18f90ad6ff92a13bb5d493707d8bb1d768377048ae52565615d7188ab7d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examDay": "official",
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-owner-1",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e77e740e4c98ad621bda305a6e2bb270565a0c846634e867b357a39a903cf4ea",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examDay": "official",
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-owner-2",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "ff8da1e40d9713bd8fe4ee303935736a3a9cd17880a4f05894b2a0d143335ab9",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examDay": "official",
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-owner-3",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "dce15e629067ffeb479fe42beff88006cafbf7ce62ded642707b6286e2ac3904",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "hasTarget": true,
+              "hasTargetDate": true,
+              "kind": "exam",
+              "month": "2027-01"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-day-1",
+        "userInput": {
+          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "ff768372eaac456a85195d85b20ab708ad2b8f0e7dfaf5bb72da0ff17137eb1a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "hasTarget": true,
+              "hasTargetDate": true,
+              "kind": "exam",
+              "month": "2027-01"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-day-2",
+        "userInput": {
+          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "761d2f37996ecc06509b3c69b45dc1751305605fc03dbdbfa1d434c785f847fd",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "hasTarget": true,
+              "hasTargetDate": true,
+              "kind": "exam",
+              "month": "2027-01"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-day-3",
+        "userInput": {
+          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
       "outputHash": "55f66517dba785d9f1c0e6deadc3abb8e6622e4e6d92471c5713cf88433b3d1d",
       "steps": [
         {
@@ -19317,559 +19869,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "4ef0a57fead33c128c5801ac08284c92b653ded28d275a0bd43772039f5e30fd",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-1",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "df71369d270b53bf938099b20cab257308024cc4084b46d77ea81e06bd7323e9",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-month-1",
-        "userInput": {
-          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "8fbbc18f90ad6ff92a13bb5d493707d8bb1d768377048ae52565615d7188ab7d",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examDay": "official",
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-owner-1",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "dce15e629067ffeb479fe42beff88006cafbf7ce62ded642707b6286e2ac3904",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examTarget": "position",
-              "hasTarget": true,
-              "hasTargetDate": true,
-              "kind": "exam",
-              "month": "2027-01"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-day-1",
-        "userInput": {
-          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "f2325a3e00745525c5f68627f5c7d240e29e2e33dea36c7fc811b3495acd5c0f",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-2",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "648f7a2012fd9cabfdba87b957c277b45dc71588998050f6ead3f3ed26e59fae",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-3",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "af6837e3752b49651f596ef2bca24ee3c29e9ac2cce9a282b8183152c20786aa",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-month-2",
-        "userInput": {
-          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "6c27d9c0fbc4aa68b766e28bfda83131ef195a205c205ad4f289dbccbdf3a054",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-month-3",
-        "userInput": {
-          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "e77e740e4c98ad621bda305a6e2bb270565a0c846634e867b357a39a903cf4ea",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examDay": "official",
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-owner-2",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "ff8da1e40d9713bd8fe4ee303935736a3a9cd17880a4f05894b2a0d143335ab9",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examDay": "official",
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-owner-3",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "ff768372eaac456a85195d85b20ab708ad2b8f0e7dfaf5bb72da0ff17137eb1a",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examTarget": "position",
-              "hasTarget": true,
-              "hasTargetDate": true,
-              "kind": "exam",
-              "month": "2027-01"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-day-2",
-        "userInput": {
-          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "761d2f37996ecc06509b3c69b45dc1751305605fc03dbdbfa1d434c785f847fd",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "asksCountry": false,
-              "examTarget": "position",
-              "hasTarget": true,
-              "hasTargetDate": true,
-              "kind": "exam",
-              "month": "2027-01"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-day-3",
-        "userInput": {
-          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "259077a029e0557cc646478528661bcc84fde5063a027c0dfef11b0480a93f37",
+      "outputHash": "ae50e2f551b61040878a995df680e083cf078af2484c1ea4843e96760ebdb4ab",
       "steps": [
         {
           "conclusion": "None",
@@ -19911,7 +19911,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "4ae1197d12b3712d09ccd92a57dc3770eb7089f862eee7dc12cc5c36844c94d7",
+      "outputHash": "38f7bd24b288fc6208217cd242344c26ca2651248d6df552ea6a147c3ae93357",
       "steps": [
         {
           "conclusion": "None",
@@ -19953,7 +19953,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "62374d3fc2826a3e2d67b290bceca823936fd574eb027528ff9a664a99ec84f6",
+      "outputHash": "596ac76c6d9db993b860fe377faa590ced2f10c4c033356a78f55fecfe4addec",
       "steps": [
         {
           "conclusion": "None",
@@ -19995,7 +19995,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "32055eb76e43464f93d0891fc7135cdb2fb015edbf5469622c084e03237dcc85",
+      "outputHash": "9a13559686484a886d659585decb79a7b5903671a2cb76aeb7980f19c65dc8ce",
       "steps": [
         {
           "conclusion": "None",
@@ -20037,7 +20037,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "bd359eb2e269bfe986df346e990737bc5d370b07449e112e5065fde93d8c2ea2",
+      "outputHash": "f6953e537126a3bf6f385747bc3d826d0796be3dd3b76dfe152d266170d053db",
       "steps": [
         {
           "conclusion": "None",
@@ -20079,7 +20079,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "26e3c8bef63b08d87ca6329e28f79d887248cdb87154de1cd1595ba37d3ce505",
+      "outputHash": "52b671b1488a55dd864049628f8b8bb8f564b9922325953809a137bad4b8aebf",
       "steps": [
         {
           "conclusion": "None",
@@ -20121,7 +20121,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "818d232f216d09bb4fe764379766fb9bfea3001a6a9462ee56c152fc9704a514",
+      "outputHash": "62c7cc857bb1d5c1dae374d4e6b9d863bf96f58eb427fa28e2183c054ecc941a",
       "steps": [
         {
           "conclusion": "None",
@@ -20163,7 +20163,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "74ae0e74006cf68a35136ab999e114c2930f534fec23f9fe939f146e7984ac02",
+      "outputHash": "52c9d08efd2b888f2a50b580d84fb3c53df9af82e0f104f3b6985202e647d02c",
       "steps": [
         {
           "conclusion": "None",
@@ -20205,7 +20205,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "8cf7470ffd3aca022a521c353ce1727bd47430a943be2394630a6997ea14cf37",
+      "outputHash": "d125ad218f63b84fb8306e8833cdcd1dbbf654d487a2f29525512d684c197a19",
       "steps": [
         {
           "conclusion": "None",
@@ -20247,7 +20247,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "d4db83699b66cf592e8d9e7256b05cfda8bf536192e1b82f2202eea72a2e46e2",
+      "outputHash": "8f4051260183a377bc7212af651ab538f9df83ecffc5355982d92cdec8fae76f",
       "steps": [
         {
           "conclusion": "None",
@@ -20289,7 +20289,7 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "47242ea2517d5dc086aee7bd5dcf39bd49724690103623076b3c250356a9ce99",
+      "outputHash": "e07d1993ae09b0cceb9285d90fd02f3bf4bc6f07f9f190bde92e8c6572aaef55",
       "steps": [
         {
           "conclusion": "None",
@@ -22581,6 +22581,1368 @@
         "userInput": {
           "goal": "learn Serbian and how to read Cyrillic",
           "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "546fed54a1cb6b67d7e435f129c047b45a054a3ecc4ee015913c3a323ec5181d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-practitioner-subject-narrow-clinical-question-1",
+        "userInput": {
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "2c5439dc1b41f80634c535c7ef3986f71b91487286298a586c07fba78696d1b6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-practitioner-subject-narrow-clinical-question-2",
+        "userInput": {
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "42f3cdfb62bdb8528a731fe7458175f71f334c6e59270490d53c49831199adef",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-practitioner-subject-narrow-clinical-question-3",
+        "userInput": {
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "89eb6f22e3b958fe3361e3ba0dc4fc61ad3dd360e9fe9bae674987558f17e124",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-practitioner-subject-one-database-internals-1",
+        "userInput": {
+          "goal": "Get good at reading PostgreSQL query plans and why the planner picks each join",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e72158bbe17696ffa9a819de26c9bc7a8804cf6ecd4e0195b5b132944fca33f3",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-practitioner-subject-one-database-internals-2",
+        "userInput": {
+          "goal": "Get good at reading PostgreSQL query plans and why the planner picks each join",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b52108f8399f96ac85392310c99efb424241189e0d0ec15ce8abc64407fae2ed",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-practitioner-subject-one-database-internals-3",
+        "userInput": {
+          "goal": "Get good at reading PostgreSQL query plans and why the planner picks each join",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d15924ea94459a13224047453d1894fe0566733a343e9abe4d73a3acd5108484",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-practitioner-subject-branch-of-law-1",
+        "userInput": {
+          "goal": "Despidos disciplinarios y sus indemnizaciones en el derecho laboral",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "39018d69d88bb465851204328a3b3b82138f29236bf63c1db856bbebda8c117c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-practitioner-subject-branch-of-law-2",
+        "userInput": {
+          "goal": "Despidos disciplinarios y sus indemnizaciones en el derecho laboral",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7998caae88119cd7dc1fd023ce2a449adff78389f9c5bdb62edde966cda5a972",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-practitioner-subject-branch-of-law-3",
+        "userInput": {
+          "goal": "Despidos disciplinarios y sus indemnizaciones en el derecho laboral",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "70e1479816b9e5256a4e8212771ab4d52ce0c16aff5d860cded72bca9606b350",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-practitioner-subject-tax-accounting-1",
+        "userInput": {
+          "goal": "Latente Steuern im Jahresabschluss nach HGB",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7533217253bb1e5e81ca8e762a780a3e0558c265f1d4495b6761e86dfa91954e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-practitioner-subject-tax-accounting-2",
+        "userInput": {
+          "goal": "Latente Steuern im Jahresabschluss nach HGB",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8e672831534545044d1cb60140385528d7c8fb07dd6552ddf8ea33129ff5e610",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-practitioner-subject-tax-accounting-3",
+        "userInput": {
+          "goal": "Latente Steuern im Jahresabschluss nach HGB",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d03c7b7be9189375c2ae3769594e27812842f30cf550d40efea7bf951dddf93d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-practitioner-subject-whoever-asks-1",
+        "userInput": {
+          "goal": "Aprender a interpretar meus exames de ferro e ferritina",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "093351c3f216b94531496526fde426a5d98400def09bf7d43585cab0f4e37565",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-practitioner-subject-whoever-asks-2",
+        "userInput": {
+          "goal": "Aprender a interpretar meus exames de ferro e ferritina",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "5568a634bb2facfab593fce4763eff81fc5143c2751a344484ca1844d60f6fd5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-practitioner-subject-whoever-asks-3",
+        "userInput": {
+          "goal": "Aprender a interpretar meus exames de ferro e ferritina",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "30436291bcc357e73a45b81a2d89dc44cb8467ac1fb52dba0df27dc78431073b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-no-practitioner-subject-home-baking-1",
+        "userInput": {
+          "goal": "Bake sourdough bread at home",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7410761b56b86cf410bd87e199873ef48084b54d3acca258faf1824dac214895",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-no-practitioner-subject-home-baking-2",
+        "userInput": {
+          "goal": "Bake sourdough bread at home",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "2ef535e3344fadf047f138b1311c45a3854870cf2bed71bb7c117c115e180e02",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-no-practitioner-subject-home-baking-3",
+        "userInput": {
+          "goal": "Bake sourdough bread at home",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "98e9151b818eb7095b1a65bbb42ed3a659d62076fa2c5e15b05edf4b606d65c1",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "fr-no-practitioner-subject-own-budget-1",
+        "userInput": {
+          "goal": "Apprendre à gérer mon budget du mois",
+          "language": "fr",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "c83c8637e4b67ae0af0bd67c1929ee2ae2be8235b5305201b2186dd866be0c93",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "fr-no-practitioner-subject-own-budget-2",
+        "userInput": {
+          "goal": "Apprendre à gérer mon budget du mois",
+          "language": "fr",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7b664cb5dbde77bb0401c5a2ff756e033eeac2365c5d92b4fb7e3b47f594be18",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "fr-no-practitioner-subject-own-budget-3",
+        "userInput": {
+          "goal": "Apprendre à gérer mon budget du mois",
+          "language": "fr",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8b2e4467f5294fc668ffbd168c0a1de6bb9700f315dd739db2e6ab709cd928d8",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "it-no-practitioner-subject-hobby-1",
+        "userInput": {
+          "goal": "Coltivare pomodori sul balcone",
+          "language": "it",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "56e3f2f441f01cc63f659ea30432281a717ee21e8caf813d7a408c38146b9900",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "it-no-practitioner-subject-hobby-2",
+        "userInput": {
+          "goal": "Coltivare pomodori sul balcone",
+          "language": "it",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e31463079fd9b7b9743e705e9400456090f20185ed38338b5a63952866da3062",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "it-no-practitioner-subject-hobby-3",
+        "userInput": {
+          "goal": "Coltivare pomodori sul balcone",
+          "language": "it",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "20de84e7ba70823efaa9b637df942f3f5923b0e4b2be6e81ca3f0a0b0f488393",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ko-no-practitioner-subject-game-1",
+        "userInput": {
+          "goal": "체스 오프닝을 제대로 배우고 싶어요",
+          "language": "ko",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7ad22666bab9d7918b0a884b798457d9401cfd489127cdd52939451402bd58a8",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ko-no-practitioner-subject-game-2",
+        "userInput": {
+          "goal": "체스 오프닝을 제대로 배우고 싶어요",
+          "language": "ko",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "57470b31c00fb3c1496f6181a27a7ee947f0bb47cc67b43884564d10a40d792c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ko-no-practitioner-subject-game-3",
+        "userInput": {
+          "goal": "체스 오프닝을 제대로 배우고 싶어요",
+          "language": "ko",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d6a327ea5be7e484d39de98ea0cffb129036269d53396b007bb58fcd43830883",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "examName": {},
+              "kind": "exam",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-no-practitioner-subject-exam-1",
+        "userInput": {
+          "goal": "Passar na primeira fase da OAB",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "09c4bb0902aa5e261657c3007d9895d158c8cceb7fc56e39c60406f3eabf6162",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "examName": {},
+              "kind": "exam",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-no-practitioner-subject-exam-2",
+        "userInput": {
+          "goal": "Passar na primeira fase da OAB",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "2c74de701cae4334bd55b79747c1a495bceaf06bcaabdd405b401f541e70aec8",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "examName": {},
+              "kind": "exam",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-no-practitioner-subject-exam-3",
+        "userInput": {
+          "goal": "Passar na primeira fase da OAB",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e28e1e46eb0bc0402f2cba2342c1cf56dfea38177cde7ca18d25f6217653d467",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-no-practitioner-subject-language-1",
+        "userInput": {
+          "goal": "スペイン語を話せるようになりたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "eae3e1e9ca4305f5d5bdce2fe68efddb597212f5e5e75d9e169b65b12867e670",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-no-practitioner-subject-language-2",
+        "userInput": {
+          "goal": "スペイン語を話せるようになりたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "9e900e261299d28005847812e50bf849de8eb9cd5149ef0f1698143d6c6e329a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-no-practitioner-subject-language-3",
+        "userInput": {
+          "goal": "スペイン語を話せるようになりたい",
+          "language": "ja",
           "today": "2026-09-26"
         }
       }

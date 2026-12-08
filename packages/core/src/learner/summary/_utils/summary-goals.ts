@@ -68,14 +68,15 @@ export async function toSummaryGoals({
 
   const byId = new Map(blueprints.map((blueprint) => [blueprint.id, blueprint]));
 
+  const phasesByGoal = new Map(phaseFacts.map((facts) => [facts.goalId, facts]));
+  const startsByGoal = Map.groupBy(courseStarts, ([, goalId]) => goalId);
+
   return Promise.all(
     countries
       .filter(({ goal }) => goal.status !== "archived")
       .toSorted((a, b) => Number(b.goal.id === activeGoalId) - Number(a.goal.id === activeGoalId))
-      .map(async ({ countries: countryView, goal }) => {
-        const next = followsCourse(goal)
-          ? phaseFacts.find((facts) => facts.goalId === goal.id)
-          : undefined;
+      .map(async ({ audience, countries: countryView, goal }) => {
+        const next = followsCourse(goal) ? phasesByGoal.get(goal.id) : undefined;
 
         const row = goal.examBlueprintId ? byId.get(goal.examBlueprintId) : null;
 
@@ -92,6 +93,7 @@ export async function toSummaryGoals({
         return {
           ...countryView,
           ...reader,
+          audience,
           courseChapterId: next?.nextChapterId ?? null,
           courseId: followsCourse(goal) ? goal.primaryCourseId : null,
           courseLevel: next?.nextLevel ?? null,
@@ -105,9 +107,7 @@ export async function toSummaryGoals({
           language: goal.language,
           languageFlag: getGoalLanguageFlag(goal),
           regionChoices: getGoalRegionChoices(goal),
-          startCourseIds: [...courseStarts]
-            .filter(([, goalId]) => goalId === goal.id)
-            .map(([id]) => id),
+          startCourseIds: (startsByGoal.get(goal.id) ?? []).map(([id]) => id),
           status: goal.status,
           targetDate,
           targetDateEstimated: dateKind.estimated,

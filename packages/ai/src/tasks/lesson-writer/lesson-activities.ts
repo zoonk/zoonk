@@ -52,6 +52,7 @@ function buildSystemPrompt(params: WriteLessonActivitiesParams): string {
     template: rulesTemplate,
     variants: {
       novice: readsNoviceRules(params),
+      practitioner: Boolean(params.practitioner),
       spotAiMistake: params.indexes.some(
         (index) => params.spec.screens[index]?.activityTemplate === FIND_ERROR_TEMPLATE,
       ),

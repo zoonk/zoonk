@@ -20,13 +20,13 @@ import {
   advanceCourseRelease,
   loadReleaseComparison,
   recordUncomparableRelease,
-  saveWhatsNewSkills,
 } from "@zoonk/core/library/products/release-advance";
 import {
   findWhatsNewChapter,
   loadWhatsNewOutline,
   offerWhatsNew,
   saveWhatsNewChapter,
+  saveWhatsNewSkills,
 } from "@zoonk/core/library/products/release-offers";
 
 type Behind = Extract<CourseReleaseState, { status: "behind" }>;
@@ -140,6 +140,7 @@ export async function outlineWhatsNewChapterStep({
     language: course.language,
     level: whatsNew.level,
     otherLevelChapters: course.chapterTitles,
+    practitioner: course.audience === "practitioner",
     requiredSkills: skills,
     serviceTier: SERVICE_TIER,
     whatsNew: whatsNew.title,

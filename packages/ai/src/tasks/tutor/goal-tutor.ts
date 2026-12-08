@@ -74,6 +74,7 @@ type GoalTutorInput = {
   learnerNeeds?: LearnerNeeds;
   /** Never sent to a web search, and never in the model's context. */
   learnerNames?: readonly string[];
+  practitioner?: boolean;
   /** The buddy links only what it's given, copied as it reads it. */
   links: GoalTutorLinks;
   /** Only the model sees what it finds. */
@@ -193,11 +194,16 @@ function getSystemPrompt({
   contextSnapshot,
   learnerNeeds,
   links,
-}: Pick<GoalTutorInput, "addressForm" | "contextSnapshot" | "learnerNeeds" | "links">): string {
+  practitioner,
+}: Pick<
+  GoalTutorInput,
+  "addressForm" | "contextSnapshot" | "learnerNeeds" | "links" | "practitioner"
+>): string {
   const template = contextSnapshot.goal.kind === "exam" ? examSystemPrompt : systemPrompt;
 
   const goalPrompt = selectTutorLanguage({
     language: contextSnapshot.language,
+    practitioner,
     targetLanguage: contextSnapshot.course?.targetLanguage,
     template,
     variety: contextSnapshot.goal.variety !== undefined,
@@ -212,7 +218,7 @@ function getSystemPrompt({
         ...getScreenPromptLanguages(screen),
         template: selectPromptVariants({
           template: SCREEN_PROMPTS[screen.scope.kind],
-          variants: getLessonScreenVariants(screen),
+          variants: getLessonScreenVariants({ context: screen, practitioner }),
         }),
       })
     : "";
@@ -228,12 +234,13 @@ function getSystemPrompt({
 }
 
 /** Every variant's rules, so editing any of them changes the prompt version. */
-function getPromptVersionText({
+function getGoalTutorPromptVersionText({
   contextSnapshot,
   links,
 }: Pick<GoalTutorInput, "contextSnapshot" | "links">): string {
   return [
     getSystemPrompt({ contextSnapshot, links }),
+    getSystemPrompt({ contextSnapshot, links, practitioner: true }),
     learnerNeedsPrompt,
     addressFormTemplate,
   ].join("\n");
@@ -312,7 +319,7 @@ export async function generateGoalTutorAnswer({
   const { provenance, result } = await runTaskGeneration({
     analytics: context,
     generate: () => generateText(options),
-    systemPrompt: getPromptVersionText(input),
+    systemPrompt: getGoalTutorPromptVersionText(input),
     task: GOAL_TUTOR_TASK,
   });
 
@@ -362,7 +369,7 @@ export function streamGoalTutorAnswer({ analytics, ...input }: GoalTutorInput) {
         }),
         ...answerStream.options,
       }),
-    systemPrompt: getPromptVersionText(input),
+    systemPrompt: getGoalTutorPromptVersionText(input),
     task: GOAL_TUTOR_TASK,
   });
 

@@ -10,7 +10,7 @@ import {
   type WriterActivityTemplate,
   describeActivityTemplates,
 } from "../../activities/writer-templates";
-import { getLessonCountry } from "../../content-country";
+import { getLessonAudience, getLessonCountry } from "../../content-country";
 import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
 import { loadUsedSituations } from "../../items/used-situations";
@@ -27,6 +27,7 @@ const MAX_LESSON_SITUATIONS = 32;
 
 export type LessonWritingInputs = {
   country: string | null;
+  practitioner?: boolean;
   activityTemplates: WriterActivityTemplate[];
   usedSituations?: string[];
   chapterLessons: ChapterLesson[];
@@ -116,6 +117,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
     ]);
 
   const course = lesson.homeChapter?.homeCourse;
+  const place = { course, skill: lesson.skills[0]?.skill };
 
   return {
     inputs: {
@@ -124,7 +126,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       ),
       chapterLessons,
       chapterTitle: lesson.homeChapter?.title ?? lesson.title,
-      country: getLessonCountry({ course, skill: lesson.skills[0]?.skill }),
+      country: getLessonCountry(place),
       courseTitle: course?.title ?? lesson.homeChapter?.title ?? lesson.title,
       data,
       exams: material.length > 0 ? [] : exams,
@@ -133,6 +135,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       level: lesson.level,
       material,
       ownerId: lesson.ownerId,
+      practitioner: getLessonAudience(place) === "practitioner",
       setup: lesson.skills.some(({ skill }) => isSetupSkillIdentityKey(skill.identityKey)),
       shortAnswers,
       skillIds: matchSpecSkills({
@@ -178,6 +181,7 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     language: inputs.language,
     level: inputs.level,
     material: inputs.material.length > 0 ? formatMaterialPages(inputs.material) : undefined,
+    practitioner: inputs.practitioner,
     setup: inputs.setup,
     shortAnswers: inputs.shortAnswers,
     sources: inputs.sources.length > 0 ? formatMaterialPages(inputs.sources) : undefined,

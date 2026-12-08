@@ -4,15 +4,20 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
+import { findAudienceGoal } from "../goals/_utils/goal-audience-evidence";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getOwnLevel } from "../learner/placement/placement-contract";
 import { type OwnLevel } from "../learner/placement/placement-steps";
 import { applyChangeNow } from "./_utils/apply-plan-change";
+import { toAudienceEffect, toAudienceMove, writeAudienceChoice } from "./_utils/audience-change";
 import { findFoundationOperations } from "./_utils/own-level-foundations";
 import { findLevelTestOuts } from "./_utils/own-level-test-outs";
 import { findOwnedPlan, loadPlanChangeView } from "./_utils/owned-plan";
+import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import { type PlanContext } from "./_utils/plan-context";
+import { replaceWaitingProposals } from "./_utils/replace-waiting-proposals";
+import { revalidatePlanTags } from "./_utils/replan";
 import {
   OWN_LEVEL_SOURCE,
   type OwnLevelChangeInput,
@@ -20,6 +25,7 @@ import {
 } from "./own-level-contract";
 import { withPlanRetry } from "./plan-conflict";
 import { type PlanChangeView } from "./plan-view-contract";
+import { type LessonAudience } from "./planner/plan-effect";
 import { refreshGoalPlan } from "./refresh-goal-plan";
 
 /** For logs and admin only; the apps word the foundations from the change's operations. */
@@ -104,6 +110,102 @@ async function addFoundations({
   return result.status === "applied" ? loadPlanChangeView(result.changeId) : null;
 }
 
+const OWN_AUDIENCE_NOTE = "The learner chose whom their lessons are written for.";
+
+/**
+ * Applied at once, as a change the plan's history shows, since the learner asked for it. It
+ * replaces a waiting offer to switch, whichever way it pointed.
+ */
+async function chooseAudience({
+  audience,
+  context,
+}: {
+  audience: LessonAudience;
+  context: PlanContext;
+}): Promise<PlanChangeView | null | "notFound"> {
+  const { goal, plan } = context;
+
+  const changeId = await writeLearnerChange(
+    { lockPlanIds: [plan.id], userId: goal.userId },
+    async (tx) => {
+      const current = await findAudienceGoal(tx, goal.id);
+
+      if (!current || current.userId !== goal.userId) {
+        return unchanged("notFound" as const);
+      }
+
+      const switched = await writeAudienceChoice({ audience, goal: current, tx });
+      const operations = [{ audience, kind: "setAudience" as const }];
+
+      await replaceWaitingProposals({
+        applied: true,
+        operations,
+        planId: plan.id,
+        source: OWN_LEVEL_SOURCE,
+        tx,
+      });
+
+      if (!switched) {
+        return current.audienceChoice === audience ? unchanged(null) : null;
+      }
+
+      const change = await tx.planChange.create({
+        data: {
+          kind: "edited",
+          payload: toPlanChangePayload({
+            effect: toAudienceEffect(toAudienceMove({ audience, goal: current })),
+            operations,
+            source: OWN_LEVEL_SOURCE,
+          }),
+          planId: plan.id,
+          reason: OWN_AUDIENCE_NOTE,
+          status: "applied",
+        },
+      });
+
+      return change.id;
+    },
+  );
+
+  if (changeId === "notFound") {
+    return changeId;
+  }
+
+  revalidatePlanTags(goal.userId);
+
+  return changeId ? loadPlanChangeView(changeId) : null;
+}
+
+async function changeLevel({
+  context,
+  goalId,
+  level,
+}: {
+  context: PlanContext;
+  goalId: string;
+  level: OwnLevel;
+}) {
+  const direction = getDirection({ from: getOwnLevel({ goal: context.goal }), to: level });
+
+  if (direction !== "lower") {
+    await saveLevel({ context, level });
+  }
+
+  const [change, testOuts] = await Promise.all([
+    direction === "lower" ? addFoundations({ context, level }) : null,
+    direction === "higher"
+      ? loadGoalPlan(goalId).then((plan) => findLevelTestOuts({ level, plan }))
+      : [],
+  ]);
+
+  await refreshGoalPlan({
+    extraWrites: (tx) => oweGoalLessons({ db: tx, goalId, userId: context.goal.userId }),
+    goalId,
+  });
+
+  return { change, direction, testOuts };
+}
+
 export async function changeOwnLevel({
   goalId,
   input,
@@ -111,15 +213,6 @@ export async function changeOwnLevel({
   goalId: string;
   input: OwnLevelChangeInput;
 }): Promise<OwnLevelChangeResult> {
-  const owned = await findOwnedPlan({ goalId, timeZone: input.timeZone });
-
-  if (owned.status !== "ready") {
-    return owned;
-  }
-
-  const { context } = owned;
-  const direction = getDirection({ from: getOwnLevel({ goal: context.goal }), to: input.level });
-
   return withPlanRetry(async () => {
     const current = await findOwnedPlan({ goalId, timeZone: input.timeZone });
 
@@ -127,24 +220,27 @@ export async function changeOwnLevel({
       return current;
     }
 
-    if (direction !== "lower") {
-      await saveLevel({ context: current.context, level: input.level });
+    const { context } = current;
+
+    const audienceChange = input.audience
+      ? await chooseAudience({ audience: input.audience, context })
+      : null;
+
+    if (audienceChange === "notFound") {
+      return { status: "notFound" };
     }
 
-    const [change, testOuts] = await Promise.all([
-      direction === "lower"
-        ? addFoundations({ context: current.context, level: input.level })
-        : null,
-      direction === "higher"
-        ? loadGoalPlan(goalId).then((plan) => findLevelTestOuts({ level: input.level, plan }))
-        : [],
-    ]);
+    const levelChange = input.level
+      ? await changeLevel({ context, goalId, level: input.level })
+      : { change: null, direction: "same" as const, testOuts: [] };
 
-    await refreshGoalPlan({
-      extraWrites: (tx) => oweGoalLessons({ db: tx, goalId, userId: current.context.goal.userId }),
-      goalId,
-    });
-
-    return { ownLevel: { change, direction, level: input.level, testOuts }, status: "ready" };
+    return {
+      ownLevel: {
+        ...levelChange,
+        audienceChange,
+        level: input.level ?? getOwnLevel({ goal: context.goal }),
+      },
+      status: "ready",
+    };
   });
 }

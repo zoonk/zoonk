@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.choices
 import com.zoonk.api.models.Goal
+import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.Plan
@@ -24,6 +25,7 @@ internal data class PlanEditorState(
     val targetLanguage: String?,
     val scriptChoices: List<ScriptChoice>,
     val readingScript: ReadingScript?,
+    val audience: GoalAudience?,
 ) {
     val isExam get() = kind == LearnerSummaryGoal.Kind.EXAM
     val dateKind get() = if (isExam) GoalDateKind.Exam else GoalDateKind.Goal
@@ -48,6 +50,7 @@ internal fun LearnerSummaryGoal.editorState(plan: Plan) =
         targetLanguage,
         scriptChoices,
         readingScript,
+        audience,
     )
 
 internal fun Goal.editorState(plan: Plan) =
@@ -63,6 +66,7 @@ internal fun Goal.editorState(plan: Plan) =
         targetLanguage,
         scriptChoices,
         readingScript,
+        audience,
     )
 
 private fun variety(

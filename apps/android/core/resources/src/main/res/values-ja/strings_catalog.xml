@@ -30,19 +30,21 @@
   "catalog_exam_on_today": "051e4f7b086726c4e9a292776d73a676400b59d7bfd594ec36949c41b6fb064a",
   "catalog_example_plan": "4791bdf80e969b170817ed8b837638ff477ceb3e9f227da2a06b3afbdbd2cab2",
   "catalog_expand": "3a755161ad2862062b181f3465b90d9ddafa282c58937d1880a72c521326034e",
+  "catalog_for_everyone": "9138fc7388e68334b1a0509d4177b001351d7838078f4f49f71235f9de944d09",
+  "catalog_for_professionals": "ea7b9c95f90401c96c463de361bd3970dde1fcd6b1086cbbf060bc49f9e65b42",
   "catalog_go_to_chapter": "5ad2d7d0e852cfb10f6a7af268e09a901aef4bbfcfa3c715cc1bc09cf8d57ce8",
   "catalog_goal_example": "cbcf819bc132d4cb77ab1b3dde2b05346092047bd7336acc83ce515f1e1cee04",
   "catalog_goal_example_enem": "939cc7ac84e91f9479b0e34d01cb1672af06e193945cdb4de58169e19b4031c5",
   "catalog_guess_chip": "c182ce7f65e81c439b2840045ff7d142aec1ce47980fb59c4e1c410c1c10d363",
   "catalog_guess_note": "3d45d281bbe96e7c2bd40d1ad3922a505dd9c6aea4906c9c254214fe49878960",
   "catalog_ideas": "6d80f34d2db3e3b5f3a6a79835f951e31a1882524796f161ec6efd01ac9b9a76",
-  "catalog_lesson_example_plan": "6dc09a6e2cccdae62d2a6a74a807ef79eb035a87fa1cc43f8ec6d0f2280fe1a9",
+  "catalog_keep_going_with": "cd52bcac2dcaebf9da0889b1f9209ed32137be502afda14c82661a92e0f13e14",
   "catalog_lesson_minutes": "319635709756648b610cba4ba72f42d5f6f96a7e8c7e342a4ca491b177e676e9",
-  "catalog_lesson_part_of": "704fd8d84670f75fc4049376a22644ee3b511a7c4eccb50abcd2066d212e0b9b",
   "catalog_lesson_started": "c18a8c5164f9343f729b353de9b28da9ac70b1f75a8d1e82989f955f9f3d60ea",
   "catalog_lessons": "2b0b6f5ead922a31e7a4e30126992af477c6df69ae697f05408fae7df468d9dc",
   "catalog_level_advanced": "f35726f9b6b63f641e37158149c5d46a7307f4f8dd709172d1729207af04f0a1",
   "catalog_level_beginner": "29a997025751a07c6dba3e283325e77805aeb15243e2f55f9900d3e7b0b4ead2",
+  "catalog_level_essentials": "d61f8b81f91431afa863a543d9d17642cf03ab8e64825973ec08e63f325f37cc",
   "catalog_level_intermediate": "532f1701e22126704180dd2256b718b0c661d091aed7eced4e8f87a56d5136bd",
   "catalog_level_overview": "797c532a8a06d2f84bade54bb214ce429da473135ba0dac5bebc3286f2595a94",
   "catalog_level_unwritten": "8395ab0597fd9b5fbda250766e71605b71cdd3c3e56bb0e591edb8373a28ebc5",
@@ -52,10 +54,10 @@
   "catalog_outcomes": "fe4bd796741243615fe432bcdf00c1d5170de3fb5d3c5908077656a2cd5ec607",
   "catalog_outline": "6e87665a9ff24b696456c0494893f6c251c3b482ca64646c6cd168a1bc833cdb",
   "catalog_outline_unwritten": "c0ec1469d24adc8aea85baee53375dad9d419a0dc4fec06be1156f9a37b2b665",
-  "catalog_plan_caption": "0197e3887bde55774d05bff1e8ec17842b8e8faa7ca9952ad06eaa6976573b0d",
   "catalog_plan_lessons": "3c01a05055d07c7223149edfbc00887e618a2ebeb783b97eab0f2880eb021e69",
-  "catalog_plan_line": "885fb0020d28599c38f4a852e04fd1ac4cf0cfb0ac0c4408504565d6612f7b57",
-  "catalog_plan_line_chapter": "cb60aebd8a160cb0e7b13afc0e141875dcbacc0e384a5f57b7b9f8325239f51e",
+  "catalog_plan_line": "ed0fcaeda5b5fc54990a17f972cf5e1c5d4f76e98611838f6065e5f374915475",
+  "catalog_plan_line_chapter": "d317de9650717ba3631a56bea447718a815c6728dabc93682744f64cc6b2bbef",
+  "catalog_plan_line_exam": "ee582e220c55c4a6ec809ab9041032ad112262031f763356d3dd4f8f2c91b356",
   "catalog_plan_more_lessons": "48b1a71df2f9374f6f6503501dc78466285edb02009a071c5e7857c61edb5177",
   "catalog_plan_today": "e77c52e96b71041d9d22efd156890564199719ee77cbccd1af255b25126bc274",
   "catalog_plan_weeks": "e84c6fe5924c2bcee7a95db127e16fbb0dbb032995d1677844d20772e7e051a6",
@@ -135,8 +137,9 @@
     <plurals name="catalog_exam_around">
         <item quantity="other">試験日：%1$sごろ · あと約%2$d日</item>
     </plurals>
-    <string name="catalog_plan_line">Zoonkでは、今のレベルから始める学習計画を、予定に合わせて立てます。</string>
-    <string name="catalog_plan_line_chapter">Zoonkでは、この章から始める学習計画を、予定に合わせて立てます。</string>
+    <string name="catalog_plan_line">毎日の学習計画を作成します。学習時間に合わせて、すでに知っていることから始められます。</string>
+    <string name="catalog_plan_line_chapter">毎日の学習計画を作成します。学習時間に合わせて、この章から始められます。</string>
+    <string name="catalog_plan_line_exam">試験の日までの毎日の学習計画を作成します。学習時間に合わせて、すでに知っていることから始められます。</string>
     <string name="catalog_build_plan">学習計画を作る</string>
     <string name="catalog_continue_plan">学習計画を続ける</string>
     <string name="catalog_try_lesson">レッスンを試す</string>
@@ -148,8 +151,6 @@
     <string name="catalog_quick_question">まずは1問</string>
     <string name="catalog_guess_note">答えると、%1$s分のレッスンが始まります。</string>
     <string name="catalog_example_plan">修了までの期間</string>
-    <!-- Over a sample day of two or three lessons on a lesson's page. -->
-    <string name="catalog_lesson_example_plan">学習計画の例</string>
     <plurals name="catalog_plan_weeks">
         <item quantity="other">約%1$s週間</item>
     </plurals>
@@ -163,7 +164,6 @@
     <plurals name="catalog_plan_more_lessons">
         <item quantity="other">+ %1$dレッスン</item>
     </plurals>
-    <string name="catalog_plan_caption">これは一例です。学習計画は回答に合わせて変わるので、途中から始めて早めに終えられることもあります。</string>
     <string name="catalog_audience">こんな方におすすめ</string>
     <string name="catalog_outcomes">できるようになること</string>
     <!-- Heading over the list of a course's chapters and lessons. Not the learner's study plan. -->
@@ -178,6 +178,8 @@
     <string name="catalog_outline_unwritten">学習計画を作ると、すでに知っていることをもとに、Zoonkがこのコースのレッスンを用意します。</string>
     <string name="catalog_level_overview">概要</string>
     <string name="catalog_level_beginner">初級</string>
+    <!-- Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong -->
+    <string name="catalog_level_essentials">基礎</string>
     <string name="catalog_level_intermediate">中級</string>
     <string name="catalog_level_advanced">上級</string>
     <plurals name="catalog_show_more_chapters">
@@ -209,7 +211,11 @@
     </plurals>
     <string name="catalog_chapter_heading">第%1$s章：%2$s</string>
     <string name="catalog_go_to_chapter">章を見る</string>
-    <string name="catalog_lesson_part_of">このレッスンは%1$sコースに含まれています。</string>
+    <string name="catalog_keep_going_with">%1$sの学習を続ける</string>
     <string name="catalog_continue_lesson">レッスンを続ける</string>
     <string name="catalog_lesson_started">このレッスンは学習中です。前回の続きから再開できます。</string>
+    <!-- Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone. -->
+    <string name="catalog_for_professionals">実務者向け</string>
+    <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
+    <string name="catalog_for_everyone">誰でも学べる</string>
 </resources>

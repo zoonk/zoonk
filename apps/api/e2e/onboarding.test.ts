@@ -61,6 +61,7 @@ test.describe("Onboarding API", () => {
             countryDependent: false,
             kind: "learn",
             subject: "Quantum physics",
+            subjectIsDiscipline: true,
             title: "Understand quantum physics",
           },
         ],
@@ -148,7 +149,15 @@ test.describe("Onboarding API", () => {
       goal,
       result: {
         followUps: [],
-        goals: [{ countryDependent: false, kind: "learn", subject: "Juggling", title: "Juggle" }],
+        goals: [
+          {
+            countryDependent: false,
+            kind: "learn",
+            subject: "Juggling",
+            subjectIsDiscipline: false,
+            title: "Juggle",
+          },
+        ],
         route: "goals",
       },
       userId,

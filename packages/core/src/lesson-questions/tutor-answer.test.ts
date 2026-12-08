@@ -70,6 +70,7 @@ describe("the tutor's answer", () => {
 
     await expect(finishTutorAnswer({ confirmation: null, run })).resolves.toStrictEqual({
       confirmation: null,
+      planChange: null,
       saved: "See your plan and [the source](https://example.com).",
     });
 
@@ -147,6 +148,7 @@ describe("the tutor's answer", () => {
 
     await expect(finishTutorAnswer({ confirmation, run })).resolves.toStrictEqual({
       confirmation,
+      planChange: null,
       saved: confirmation,
     });
 

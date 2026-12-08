@@ -48,6 +48,7 @@ async function writeLawDrillsStep(
     fillInTheBlank: target.fillInTheBlank,
     language: target.language,
     law: target.law,
+    practitioner: target.practitioner,
     style: target.style,
   });
 

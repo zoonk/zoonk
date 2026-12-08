@@ -9,7 +9,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { StepOpenFailed } from "../../_components/step-open-failed";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { PlanChoiceLines } from "../../plan/plan-choice-lines";
+import { PlanAudienceLine, PlanChoiceLines } from "../../plan/plan-choice-lines";
 import { usePlanScreen } from "../../plan/plan-context";
 import { PlanEditor } from "../../plan/plan-editor";
 import { type PlanEditorSection } from "../../plan/plan-editor-sections";
@@ -105,6 +105,7 @@ function RevealPlan({ onAdjust }: { onAdjust: (section: PlanEditorSection | null
     <div className="flex min-w-0 flex-col gap-5" data-slot="reveal-plan">
       <RevealReadouts onAdjust={() => onAdjust(null)} />
       <PlanChoiceLines choices={plan.examChoices} onChange={() => onAdjust("choices")} />
+      <PlanAudienceLine onChange={() => onAdjust("audience")} />
       <RevealNoticeDay />
       {plan.notice === "usual" && <UsualStructureNote />}
     </div>

@@ -14,6 +14,7 @@
     "./_components/answer-feel": "./src/_components/answer-feel.tsx",
     "./_components/answer-option": "./src/_components/answer-option.tsx",
     "./_components/answer-tone": "./src/_components/answer-tone.ts",
+    "./_components/audience-mark": "./src/_components/audience-mark.tsx",
     "./_components/belt-badge": "./src/_components/belt-badge.tsx",
     "./_components/check-note": "./src/_components/check-note.tsx",
     "./_components/chip": "./src/_components/chip.ts",

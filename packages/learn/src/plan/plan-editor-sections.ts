@@ -1,4 +1,5 @@
 export type PlanEditorSection =
+  | "audience"
   | "choices"
   | "country"
   | "date"

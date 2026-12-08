@@ -89,16 +89,38 @@ fun planChangeSentence(
     dateKind: GoalDateKind = GoalDateKind.Unknown,
 ): String = planChangeWords(change, dateKind).title
 
-/** Main's `useAppliedLine`: whether today's session took the change. */
+private const val PRACTITIONER = "practitioner"
+
+/**
+ * What an applied change did to the learner's days. A switch of whom the lessons are for has none:
+ * its new lessons are still being written, and the goal's rebuild says how that goes.
+ */
 @Composable
-fun planChangeAppliedLine(todaySession: PlanChange.TodaySession?): String =
-    stringResource(
-        when (todaySession) {
-            PlanChange.TodaySession.CHANGED -> R.string.plan_change_today_changed
-            PlanChange.TodaySession.UNCHANGED -> R.string.plan_change_today_unchanged
-            PlanChange.TodaySession.UNKNOWN_DEFAULT_OPEN_API, null -> R.string.plan_change_from_now_on
-        },
-    )
+fun planChangeAppliedLine(
+    todaySession: PlanChange.TodaySession?,
+    effect: PlanEffect? = null,
+): String? =
+    if (effect?.audience != null) {
+        null
+    } else {
+        stringResource(
+            when (todaySession) {
+                PlanChange.TodaySession.CHANGED -> R.string.plan_change_today_changed
+                PlanChange.TodaySession.UNCHANGED -> R.string.plan_change_today_unchanged
+                else -> R.string.plan_change_from_now_on
+            },
+        )
+    }
+
+/** Whom lessons are written for, as the catalog names it: one name everywhere. */
+@Composable
+fun audienceName(practitioner: Boolean): String =
+    stringResource(if (practitioner) R.string.catalog_for_professionals else R.string.catalog_for_everyone)
+
+/** The switch's one question, wherever it's asked (Today's offer, Adjust plan's confirm). */
+@Composable
+fun audienceQuestion(practitioner: Boolean): String =
+    stringResource(if (practitioner) R.string.plan_ask_lessons_professionals else R.string.plan_ask_lessons_everyone)
 
 /** For a waiting change that would set the exam's official date: what the notice or calendar says. */
 @Composable
@@ -369,6 +391,10 @@ private fun operationQuestion(
             stringResource(R.string.plan_ask_aim, op.aim)
         }
 
+        is PlanOp.Audience -> {
+            audienceQuestion(op.audience == PRACTITIONER)
+        }
+
         is PlanOp.LanguageFocus -> {
             stringResource(if (op.focus == CONVERSATION) R.string.plan_ask_conversation_focus else R.string.plan_ask_balanced_focus)
         }
@@ -421,6 +447,12 @@ private fun operationStatement(
     when (op) {
         is PlanOp.Aim -> {
             stringResource(R.string.plan_change_aim, op.aim)
+        }
+
+        is PlanOp.Audience -> {
+            stringResource(
+                if (op.audience == PRACTITIONER) R.string.plan_change_lessons_professionals else R.string.plan_change_lessons_everyone,
+            )
         }
 
         is PlanOp.LanguageFocus -> {

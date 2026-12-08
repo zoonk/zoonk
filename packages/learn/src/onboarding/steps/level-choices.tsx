@@ -57,7 +57,7 @@ export function LevelChoiceList({
   const labels = useOwnLevelLabels();
 
   const choices: Choice<LevelChoice>[] = [
-    { description: t("From scratch, with everyday examples"), label: labels.none, value: "none" },
+    { description: t("Start at the beginning of the topic"), label: labels.none, value: "none" },
     { description: t("I know a few things"), label: labels.basic, value: "basic" },
     {
       description: t("Skip what I already know"),

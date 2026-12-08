@@ -122,7 +122,7 @@
   "onboarding_level_intermediate_description": "7ad375799978819db85016122054740760b49ef5554ede744194d3cc69abdadf",
   "onboarding_level_label": "5708f9712bb8b5f4d83c157c876615be78d3f30cfeeff1a6953bef4a32ca3635",
   "onboarding_level_none": "e2b8aeaaf01085f3276bc068442f599de3fe4c77793e0168b783e352000d378e",
-  "onboarding_level_none_description": "1cfd137464737a1066d3ac441074fef69ce9e095234fb9dfe25332cbabb61ff6",
+  "onboarding_level_none_description": "80a9bb8b5477765bf193f9207f5c1bd44f3b1448e10a2ee1829422f1dca643f2",
   "onboarding_level_test": "cd7bfae2a157ff33ac2fbeded1fd508853da7f5caaad77af91bc728d3aaebaa1",
   "onboarding_level_test_description": "ba0952c84942d88e43bd8bb1cce9e66ccb5dbbd1c3dc3cf42697c239225da675",
   "onboarding_level_title": "9ee10dbbf17c45ec692ff1223d3c87cfc1ffbc5fdbf92611cadeb46dcfb2beb9",
@@ -257,6 +257,7 @@
   "onboarding_row_goal": "2474023990fdda11804f68b03017d0847fa467014ee9dde8d7e6337880ecc7bc",
   "onboarding_row_language": "512b5272e75610d8915068bfb61d0c5fef10b4a7aa25cb34fb8ecdfd6832c4d3",
   "onboarding_row_last_cutoff": "13f2a4cd34b515418f2462e3f0d570c124323d6a5ea4b5460b5b8dfaa8df93ee",
+  "onboarding_row_lessons": "9033a2dcec5f2e38605730d05264b29d36e6839644f911b1895ddb21eb4c8ad9",
   "onboarding_row_level": "1615c224767c8f4fb52438aea5cfadc421400a3b3d9741610d9bca42b7a40e42",
   "onboarding_row_material": "1646e8f11b3f1d150be03e0b2bcd177e6e2e5fb63a1fc82ac31235e3a72cdac6",
   "onboarding_row_material_all_missing_note": "085c9fb9b4d36fb3ca56af388ffaffb231203d6f999648525472fb47a7d6f48e",
@@ -410,6 +411,8 @@
     <string name="onboarding_row_goal">목표</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">이미 아는 것</string>
+    <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
+    <string name="onboarding_row_lessons">레슨</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">직접 알려 준 정보</string>
     <!-- [language-label] Labels the language the learner is studying during goal setup. -->
@@ -639,7 +642,7 @@
     <string name="onboarding_course_failed">이 코스를 시작하지 못했어요.</string>
     <string name="onboarding_course_start_free">계정 없이 무료로 시작해 보세요.</string>
     <string name="onboarding_level_none">이제 막 시작해서 아는 게 없어요</string>
-    <string name="onboarding_level_none_description">일상 속 예시로 기초부터</string>
+    <string name="onboarding_level_none_description">주제의 처음부터 시작하기</string>
     <string name="onboarding_level_basic">기초는 알아요</string>
     <string name="onboarding_level_basic_description">조금은 알아요</string>
     <string name="onboarding_level_intermediate">전에 공부한 적 있어요</string>

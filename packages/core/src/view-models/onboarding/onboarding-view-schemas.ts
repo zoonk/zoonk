@@ -103,6 +103,9 @@ const understoodGoalSchema = z
         description:
           "The scripts a language goal can be read in, named in the learner's language, for `draft.readingScript`; edit it with field readingScript. Empty for languages written one way",
       }),
+    subjectIsDiscipline: z
+      .boolean()
+      .meta({ description: "Whether the goal is about a professional or academic discipline." }),
     suggested: suggestedCountriesSchema.default([]),
   })
   .meta({ id: "UnderstoodGoal" }) satisfies z.ZodType<UnderstoodGoalView>;

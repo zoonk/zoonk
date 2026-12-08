@@ -216,6 +216,7 @@ async function toGoalView({
     ...getCardLanguageFocus({ details, goal }),
     regionChoices,
     scriptChoices,
+    subjectIsDiscipline: goal.subjectIsDiscipline,
   };
 }
 

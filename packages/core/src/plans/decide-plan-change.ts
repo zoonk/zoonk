@@ -6,6 +6,7 @@ import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { keepTestFocus } from "../learner/placement/_utils/focus-test-record";
 import { FOCUS_TEST_SOURCE } from "../learner/placement/focus-test-contract";
+import { acceptAudience, findAudienceOperation } from "./_utils/audience-change";
 import { commitPlan } from "./_utils/commit-plan";
 import { computeCheckedChange } from "./_utils/extra-offer";
 import { followPlanToday } from "./_utils/follow-plan-today";
@@ -247,9 +248,15 @@ async function decide({ decision, input }: { decision: Decision; input: PlanChan
       return { status: "conflict" as const };
     }
 
-    return input.status === "applied"
-      ? acceptProposal({ ...decision, quote: input.quote })
-      : decline(decision);
+    if (input.status !== "applied") {
+      return decline(decision);
+    }
+
+    const audience = findAudienceOperation(parsePlanChangePayload(change.payload).operations);
+
+    return audience
+      ? acceptAudience({ ...decision, audience: audience.audience })
+      : acceptProposal({ ...decision, quote: input.quote });
   }
 
   const planVersion = decision.context.plan.version;
@@ -295,7 +302,7 @@ export async function decidePlanChange({
 
     const refusal = await decide({ decision: { change, context: owned.context }, input });
 
-    if (refusal?.status === "repriced") {
+    if (refusal?.status === "repriced" || refusal?.status === "withdrawn") {
       return { change: await loadPlanChangeView(change.id), status: "updated" as const };
     }
 

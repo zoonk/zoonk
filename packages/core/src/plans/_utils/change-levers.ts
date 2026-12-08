@@ -8,6 +8,7 @@ const SINGLE_LEVERS = {
   fitPhaseDates: "phaseDates",
   followNotice: "notice",
   setAim: "aim",
+  setAudience: "audience",
   setLanguageFocus: "languageFocus",
 } as const;
 

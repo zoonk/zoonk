@@ -13,7 +13,10 @@ import {
   toGoalCourses,
 } from "@zoonk/core/library/curriculum/goal-course-bands";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
-import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
+import {
+  type AudienceOpening,
+  type GoalOpeningSkill,
+} from "@zoonk/core/library/curriculum/opening-graph";
 import { chunk } from "@zoonk/utils/chunk";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
@@ -92,6 +95,7 @@ async function createPlanAndOutlines({
   context,
   followUp,
   inputs,
+  replacementOpening,
   reused,
   saved,
   scope,
@@ -101,6 +105,7 @@ async function createPlanAndOutlines({
   context: GoalRunContext;
   followUp?: GoalRebuildFollowUp;
   inputs: GoalCurriculumInputs;
+  replacementOpening?: Promise<AudienceOpening>;
   reused: boolean;
   saved: Promise<SavedCurriculum>;
   scope: CurriculumScope;
@@ -108,7 +113,7 @@ async function createPlanAndOutlines({
 }): Promise<SavedCurriculum> {
   const { graph, provenance } = built;
   const goalId = inputs.goal.id;
-  const { courseIdsByKey, idsByKey } = await saved;
+  const [{ courseIdsByKey, idsByKey }, opening] = await Promise.all([saved, replacementOpening]);
   const initialCourseStart = Boolean(inputs.sourceCourse && !inputs.hasPlanGraph && !followUp);
 
   const setupTasks = await retryPlanConflicts(createGoalPlanStep, {
@@ -121,6 +126,7 @@ async function createPlanAndOutlines({
     membersChecked: built.membersChecked ?? !needsMemberCheck(inputs),
     platform: context.analytics.platform ?? null,
     provenance,
+    replacementOpening: opening,
     waitsForNotice,
   });
 
@@ -272,6 +278,7 @@ export async function buildCurriculum({
   inputs,
   opening,
   rebuild,
+  replacementOpening,
   researchId,
   scope,
 }: {
@@ -281,6 +288,7 @@ export async function buildCurriculum({
   /** The learner's first skill, which the graph reads and starts with. */
   opening?: Promise<GoalOpeningSkill | null>;
   rebuild: boolean;
+  replacementOpening?: Promise<AudienceOpening>;
   researchId?: string | null;
   scope: CurriculumScope;
 }): Promise<BuiltCurriculum> {
@@ -315,6 +323,7 @@ export async function buildCurriculum({
     context,
     followUp,
     inputs,
+    replacementOpening,
     reused,
     saved,
     scope,
@@ -325,16 +334,12 @@ export async function buildCurriculum({
 
   // A narrow goal's sentences on why it needs each skill; a failed start leaves them to the sweep.
   if (buildsBoundedPath({ ...inputs.graphPrompt, hasMaterial: inputs.hasMaterial })) {
+    const generalGoal = scope.ownerId ? null : scope.generalGoal;
+
     await Promise.allSettled([
       startOnce(
         goalConnectionsWorkflow,
-        [
-          {
-            analytics: context.analytics,
-            generalGoal: scope.ownerId ? null : scope.generalGoal,
-            goalId,
-          },
-        ],
+        [{ analytics: context.analytics, generalGoal, goalId }],
         getGoalConnectionsToken(goalId),
       ),
     ]);

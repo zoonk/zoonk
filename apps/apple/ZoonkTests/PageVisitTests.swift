@@ -18,14 +18,19 @@ struct PageVisit {
   /// fails at once.
   init<Page: View>(
     in test: XCTestCase, goal kind: LearnerGoal.Kind, holding: String? = nil,
+    accepting: String? = nil,
     @ViewBuilder page: @escaping () -> Page
   ) async throws {
-    let server = PageServer(holding: holding)
+    let server = PageServer(holding: holding, accepting: accepting)
     let tabs = VisitTabs()
+    let clients = APIClientFactory(
+      baseURL: URL(string: "https://api.zoonk.test")!, transport: server)
     let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
+      clients: clients,
       session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: kind))
+      subscriptionStore: .live(),
+      learnerSummaryAPI: OneGoalSummary(kind: kind, rebuildAPI: LearnerSummaryAPI(clients: clients))
+    )
     // The app's shell reads the summary before any page, which takes its goal from it.
     await dependencies.learnerSummaryStore.summary.load()
 
@@ -99,10 +104,12 @@ actor PageServer: ClientTransport {
   private(set) var writes: [String] = []
   private var completedWrites = 0
   private var holding: String?
+  private let accepting: String?
   private var held: TestContinuation<Void>?
 
-  init(holding: String?) {
+  init(holding: String?, accepting: String? = nil) {
     self.holding = holding
+    self.accepting = accepting
   }
 
   func send(
@@ -122,6 +129,14 @@ actor PageServer: ClientTransport {
       await withTestVoidContinuation { continuation in
         held = continuation
       }
+    }
+    if operationID == accepting {
+      return (
+        HTTPResponse(
+          status: .accepted,
+          headerFields: [.contentType: "application/json", .location: "/v1/generations/retry"]),
+        HTTPBody(#"{"generationId":"retry","goalId":"\#(Self.goalID)","kind":"curriculum"}"#)
+      )
     }
     throw APIError.network
   }
@@ -157,6 +172,7 @@ actor PageServer: ClientTransport {
 struct OneGoalSummary: LearnerSummaryAPIClient {
   let kind: LearnerGoal.Kind
   var level: LearnerLevel? = nil
+  var rebuildAPI: LearnerSummaryAPI? = nil
 
   func getSummary(token: String) async throws -> LearnerSummary {
     LearnerSummary(
@@ -193,5 +209,8 @@ struct OneGoalSummary: LearnerSummaryAPIClient {
   {
     .notOffered
   }
-  func retryRebuild(token: String, goalID: String) async throws {}
+  func retryRebuild(token: String, goalID: String) async throws {
+    try await rebuildAPI?.retryRebuild(token: token, goalID: goalID)
+  }
+  func setAudience(token: String, goalID: String, audience: String) async throws {}
 }

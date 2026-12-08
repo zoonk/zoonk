@@ -26,6 +26,7 @@ import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reve
 import { type FocusTestActions } from "../focus-test/focus-test-actions";
 import { type LanguagePlanTestActions } from "../language/level-test/use-language-plan-test";
 import { type PlacementTestActions } from "../placement-test/placement-test-actions";
+import { type PlanActions, type PlanAudience } from "../plan/plan-context";
 import { type ItemPictureData } from "../questions/item-picture";
 import { type OptionSelect } from "../questions/pick-rule";
 
@@ -244,4 +245,9 @@ export type OnboardingNavigation = {
   toStart: () => void;
   toSteps: (goalId: string) => void;
   toToday: () => void;
+};
+
+/** What the plan reveal changes beside the plan itself: whom the lessons are for, and a stopped rebuild. */
+export type RevealPlanActions = Omit<PlanActions, "readPlanAgain"> & {
+  audience?: Pick<PlanAudience, "onChange" | "onRetry">;
 };

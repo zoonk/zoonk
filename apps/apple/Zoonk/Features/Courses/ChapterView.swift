@@ -108,8 +108,7 @@ private struct ChapterLandingList: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        PlanLine(
-          start: startsHere ? .chapter : course?.course.isExam == true ? .examCourse : .course)
+        PlanLine(start: startsHere ? .chapter : .course)
 
         ChapterStart(
           chapter: chapter, hasLesson: hasLesson, startsHere: startsHere,
@@ -282,7 +281,7 @@ private struct ChapterStrip: View {
       return courseLevelBands(outline).map {
         StripGroup(
           chapters: $0.chapters, id: $0.level.rawValue,
-          label: String(localized: $0.level.localizedTitle))
+          label: String(localized: $0.level.title(audience: course.audience)))
       }
     }
 

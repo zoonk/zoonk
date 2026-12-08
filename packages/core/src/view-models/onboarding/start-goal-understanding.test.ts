@@ -40,7 +40,13 @@ async function uploadFixture({
 const CACHED_READING = {
   followUps: [],
   goals: [
-    { countryDependent: false, kind: "learn" as const, subject: "Biology", title: "Learn biology" },
+    {
+      countryDependent: false,
+      kind: "learn" as const,
+      subject: "Biology",
+      subjectIsDiscipline: true,
+      title: "Learn biology",
+    },
   ],
   route: "goals" as const,
 };
@@ -76,6 +82,7 @@ describe(startGoalUnderstanding, () => {
             ownLevel: "intermediate",
             purpose: "work",
             subject: "Quantum physics",
+            subjectIsDiscipline: true,
             title: "Understand quantum physics",
           },
         ],
@@ -179,6 +186,7 @@ describe(startGoalUnderstanding, () => {
                 ownLevel: "none",
                 purpose: "overview",
                 subject: "Quantum physics",
+                subjectIsDiscipline: true,
                 targetDate,
                 title: "Understand quantum physics",
               },
@@ -193,6 +201,8 @@ describe(startGoalUnderstanding, () => {
     const results = await Promise.all(
       words.map((goal) => startGoalUnderstanding({ goal, language: "en", timeZone: "UTC" })),
     );
+
+    expect(results.map(({ status }) => status)).toStrictEqual(["understood", "understood"]);
 
     const cards = results.map((result) => {
       const understanding = result.status === "understood" ? result.draft.understanding : null;
@@ -219,6 +229,7 @@ describe(startGoalUnderstanding, () => {
             examYear: 2099,
             kind: "exam",
             subject: examName,
+            subjectIsDiscipline: false,
             title: "Pass it",
           },
         ],
@@ -288,7 +299,15 @@ describe(startGoalUnderstanding, () => {
       goal: known,
       result: {
         followUps: [],
-        goals: [{ countryDependent: false, kind: "learn", subject: "Baking", title: "Bake bread" }],
+        goals: [
+          {
+            countryDependent: false,
+            kind: "learn",
+            subject: "Baking",
+            subjectIsDiscipline: false,
+            title: "Bake bread",
+          },
+        ],
         route: "goals",
       },
       userId: guest.id,
@@ -463,7 +482,15 @@ describe(startGoalUnderstanding, () => {
       goal: known,
       result: {
         followUps: [],
-        goals: [{ countryDependent: false, kind: "learn", subject: "Cooking", title: "Cook rice" }],
+        goals: [
+          {
+            countryDependent: false,
+            kind: "learn",
+            subject: "Cooking",
+            subjectIsDiscipline: false,
+            title: "Cook rice",
+          },
+        ],
         route: "goals",
       },
       userId: guest.id,
@@ -525,7 +552,15 @@ describe(startGoalUnderstanding, () => {
         goal,
         result: {
           followUps: [],
-          goals: [{ countryDependent: false, kind: "learn", subject: "Chess", title: "Chess" }],
+          goals: [
+            {
+              countryDependent: false,
+              kind: "learn",
+              subject: "Chess",
+              subjectIsDiscipline: false,
+              title: "Chess",
+            },
+          ],
           route: "goals",
         },
         userId: user.id,

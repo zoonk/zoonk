@@ -1,4 +1,8 @@
 import {
+  retryGoalRebuildAction,
+  setGoalAudienceAction,
+} from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
+import {
   changePlanAction,
   chooseExamOptionAction,
   choosePlanToolsAction,
@@ -131,6 +135,10 @@ async function StepsContent({ params }: Props) {
         {...toShownLearner(session)}
         onboarding={result.onboarding}
         planActions={{
+          audience: {
+            onChange: setGoalAudienceAction.bind(null, goalId),
+            onRetry: retryGoalRebuildAction.bind(null, goalId),
+          },
           change: changePlanAction.bind(null, goalId),
           chooseExamOption: chooseExamOptionAction.bind(null, goalId),
           chooseTools: choosePlanToolsAction.bind(null, goalId),

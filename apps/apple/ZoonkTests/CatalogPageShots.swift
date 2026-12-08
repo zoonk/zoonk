@@ -141,7 +141,7 @@ final class CatalogPageShots: XCTestCase {
             reach: .toEnd(weeks: 1, firstDay: lessons),
             chapters: [CoursePlanEstimate.ChapterPlace(area: nil, chapterID: chapter)]),
           minutes: 15)),
-      generationStatus: .completed, id: fixture.id, imageURL: nil, isExam: false,
+      generationStatus: .completed, id: fixture.id, imageURL: nil,
       landingPage: fixture.landingPage, language: "en", languageFlag: nil,
       levels: fixture.levels, organization: fixture.organization,
       quickTestMinutes: fixture.quickTestMinutes, slug: fixture.slug, targetLanguage: nil,
