@@ -100,7 +100,7 @@ internal fun ColumnScope.PlanRevealStep(
         plan != null && (reading || (read && !readingHold.over)) -> {
             NoticeReading(
                 plan.examDocument,
-                plan.schedule.targetDateEstimated,
+                plan.schedule.targetDateEarlierNotice,
                 run.warmUpId,
                 run.stoppedBy(pollFailed = poll.stopped),
                 onRetry = if (poll.stopped) poll::restart else onRetryRun,

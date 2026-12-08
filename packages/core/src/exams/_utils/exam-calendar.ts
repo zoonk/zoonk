@@ -1,23 +1,122 @@
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { examEditionSchema } from "../../library/exams/blueprint-contract";
+import {
+  type ExamDate,
+  type ExamEdition,
+  examEditionSchema,
+} from "../../library/exams/blueprint-contract";
 import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
+import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { type ExamDay } from "../view/exam-view-contract";
 import {
   getExamEditionDays,
   getNamedMonthStart,
+  projectBasis,
   readExamMonth,
   readExamYear,
 } from "./exam-edition-days";
-import { findLearnerSitting, moveSittingToDate } from "./exam-sittings";
+import { findLearnerSitting, findNearestSitting, moveSittingToDate } from "./exam-sittings";
 
 type ExamCalendar = {
   days: ExamDay[];
   estimated: boolean;
   namedMonth: boolean;
+  /** The confirmed days that can make it the exam's eve, day or aftermath; never an estimate. */
+  stageDays: ExamDay[];
   timeZone: string | null;
 };
+
+const YEAR_LENGTH = "YYYY".length;
+
+function toExamDay(day: ExamDay): ExamDay {
+  return { date: day.date, label: day.label, startTime: day.startTime };
+}
+
+/** Each basis a plan may have taken its date from: the current one, then each it replaced. */
+function listBases(edition: ExamEdition | null): ExamDate[][] {
+  const expectedFrom = edition?.expectedFrom;
+
+  if (!expectedFrom) {
+    return [];
+  }
+
+  const earlier = Map.groupBy(expectedFrom.earlier ?? [], (day) => day.date.slice(0, YEAR_LENGTH));
+
+  return [expectedFrom.dates, ...earlier.values()];
+}
+
+/**
+ * A date the plan took from a basis stays an estimate until the learner takes the official one,
+ * also after a later basis moved the estimate; a day of the learner's own, however near, stays theirs.
+ */
+function isExpectedDate({
+  details,
+  edition,
+  goalDate,
+}: {
+  details: unknown;
+  edition: ExamEdition | null;
+  goalDate: string;
+}) {
+  const examMonth = readExamYear(details) === null ? null : readExamMonth(details);
+  const examYear = Number(goalDate.slice(0, YEAR_LENGTH));
+
+  return listBases(edition).some((basis) =>
+    projectBasis({ basis, examMonth, examYear, from: goalDate }).some(
+      (day) => day.date === goalDate,
+    ),
+  );
+}
+
+function findOfficialSitting({
+  edition,
+  goalDate,
+}: {
+  edition: ExamEdition | null;
+  goalDate: string;
+}): ExamDay[] {
+  const year = goalDate.slice(0, YEAR_LENGTH);
+
+  const official = (edition?.dates ?? []).filter(
+    (day) => day.kind === "exam" && day.date.startsWith(year),
+  );
+
+  return (findNearestSitting({ date: goalDate, days: official }) ?? []).map((day) =>
+    toExamDay(day),
+  );
+}
+
+/**
+ * Whether the exam-day moments start on the sitting: a confirmed one, or a date the learner moved
+ * the estimated sitting to, which is theirs to sit while no basis projects it.
+ */
+function isSittingStaged({
+  details,
+  edition,
+  goalDate,
+  isEstimate,
+  isOnFound,
+}: {
+  details: unknown;
+  edition: ExamEdition | null;
+  goalDate: string | null;
+  isEstimate: boolean;
+  isOnFound: boolean;
+}): boolean {
+  if (!isEstimate) {
+    return true;
+  }
+
+  return goalDate !== null && !isOnFound && !isExpectedDate({ details, edition, goalDate });
+}
+
+/** A day the learner booked is theirs, whatever an older timetable projects for it. */
+function isBookedDay(goal: Pick<Goal, "details" | "targetDate">): boolean {
+  const details = isJsonObject(goal.details) ? goal.details : {};
+  return goal.targetDate !== null && isBookedExam({ details, kind: "exam" });
+}
 
 export function getExamCalendar({
   blueprint,
@@ -48,42 +147,115 @@ export function getExamCalendar({
   const isPlanned = goalDate === null || sitting.some((day) => day.date === goalDate);
   const isEstimatedClassTest = estimated && Boolean(blueprint?.ownerId);
 
+  const booked = isBookedDay(goal);
+
   if (sitting.length > 0 && isPlanned && !isEstimatedClassTest) {
+    const planned = sitting.map((day) => toExamDay(day));
+    const isEstimate = estimated && !booked;
+
+    const isStaged = isSittingStaged({
+      details: goal.details,
+      edition,
+      goalDate,
+      isEstimate,
+      isOnFound,
+    });
+
     return {
-      days: sitting.map((day) => ({ date: day.date, label: day.label, startTime: day.startTime })),
-      estimated,
+      days: planned,
+      estimated: isEstimate,
       namedMonth: false,
+      stageDays: isStaged ? planned : [],
       timeZone: edition?.timeZone ?? null,
     };
   }
 
-  const isNamedMonth =
-    goalDate !== null &&
-    goalDate === getNamedMonthStart({ details: goal.details, from: startedOn });
+  return getGoalDayCalendar({ booked, details: goal.details, edition, goalDate, startedOn });
+}
+
+/** The goal's own date, when no sitting of the notice or its estimate holds it. */
+function getGoalDayCalendar({
+  booked,
+  details,
+  edition,
+  goalDate,
+  startedOn,
+}: {
+  booked: boolean;
+  details: unknown;
+  edition: ExamEdition | null;
+  goalDate: string | null;
+  startedOn: string;
+}): ExamCalendar {
+  if (!goalDate) {
+    return { days: [], estimated: false, namedMonth: false, stageDays: [], timeZone: null };
+  }
+
+  const isNamedMonth = goalDate === getNamedMonthStart({ details, from: startedOn });
+  const isExpected = !isNamedMonth && !booked && isExpectedDate({ details, edition, goalDate });
 
   return {
-    days: goalDate ? [{ date: goalDate, label: null, startTime: null }] : [],
-    estimated: isNamedMonth,
+    days: [{ date: goalDate, label: null, startTime: null }],
+    estimated: isNamedMonth || isExpected,
     namedMonth: isNamedMonth,
+    stageDays: getGoalStageDays({ edition, goalDate, isExpected, isNamedMonth }),
     timeZone: null,
   };
 }
 
-/** `namedMonth` represents a whole month; display the month instead of its first day. */
-export type GoalDateKind = { estimated: boolean; namedMonth: boolean };
+function getGoalStageDays({
+  edition,
+  goalDate,
+  isExpected,
+  isNamedMonth,
+}: {
+  edition: ExamEdition | null;
+  goalDate: string;
+  isExpected: boolean;
+  isNamedMonth: boolean;
+}): ExamDay[] {
+  if (isNamedMonth) {
+    return [];
+  }
+
+  return isExpected
+    ? findOfficialSitting({ edition, goalDate })
+    : [{ date: goalDate, label: null, startTime: null }];
+}
+
+/**
+ * `namedMonth` represents a whole month; display the month instead of its first day.
+ * `earlierNotice`: the notice is an earlier edition's, since the learner's has none out yet.
+ */
+export type GoalDateKind = { earlierNotice: boolean; estimated: boolean; namedMonth: boolean };
+
+/** Neither the notice's year nor any of its exam days is the learner's year or later. */
+function isEarlierNotice({ edition, examYear }: { edition: ExamEdition | null; examYear: number }) {
+  const years = [
+    ...(edition?.year ? [edition.year] : []),
+    ...(edition?.dates ?? [])
+      .filter((day) => day.kind === "exam")
+      .map((day) => Number(day.date.slice(0, YEAR_LENGTH))),
+  ];
+
+  return years.length > 0 && years.every((year) => year < examYear);
+}
 
 export function getGoalDateKind(input: Parameters<typeof getExamCalendar>[0]): GoalDateKind {
-  const { goal } = input;
+  const { blueprint, goal } = input;
 
   if (!goal.targetDate) {
-    return { estimated: false, namedMonth: false };
+    return { earlierNotice: false, estimated: false, namedMonth: false };
   }
 
   const goalDate = toIsoDate(goal.targetDate);
   const calendar = getExamCalendar(input);
   const isPlanned = calendar.days.some((day) => day.date === goalDate);
+  const edition = examEditionSchema.safeParse(blueprint?.edition).data ?? null;
+  const examYear = readExamYear(goal.details) ?? Number(goalDate.slice(0, YEAR_LENGTH));
 
   return {
+    earlierNotice: isEarlierNotice({ edition, examYear }),
     estimated: calendar.estimated && isPlanned,
     namedMonth: calendar.namedMonth && isPlanned,
   };
@@ -92,6 +264,11 @@ export function getGoalDateKind(input: Parameters<typeof getExamCalendar>[0]): G
 /** The days as UTC-midnight labels, as learner-local dates are stored. */
 export function toExamDates(calendar: ExamCalendar): Date[] {
   return calendar.days.map((day) => fromIsoDate(day.date));
+}
+
+/** The confirmed days, as `toExamDates` writes them, for what only the exam's real day may start. */
+export function toStageDates(calendar: ExamCalendar): Date[] {
+  return calendar.stageDays.map((day) => fromIsoDate(day.date));
 }
 
 function getGoalStartDate(goal: Pick<Goal, "createdAt" | "timezone">): Date {

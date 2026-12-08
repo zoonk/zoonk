@@ -12,7 +12,10 @@ import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
 import { findNamedChoices } from "../../../exams/choices/named-exam-choices";
 import { isWrittenSubject } from "../../../exams/mocks/written-subject";
 import { readLearnerExamBlueprint } from "../../../library/exams/read-exam-blueprint";
-import { readLearnerExamStructure } from "../../../library/exams/words/learner-exam";
+import {
+  readLearnerExamContent,
+  readLearnerExamStructure,
+} from "../../../library/exams/words/learner-exam";
 import { type NoSitting } from "../../../plans/plan-view-contract";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type OnboardingView } from "../onboarding-contract";
@@ -33,6 +36,8 @@ export async function findExamNotice({
     choices: OnboardingView["examChoices"];
     examDate: string | null;
     examDays: OnboardingView["examDays"];
+    /** The exam's organizer was looked up and states no days, so only the learner knows theirs. */
+    daysUnknown: boolean;
     fromMaterial: boolean;
     noSitting: NoSitting | null;
     subjects: OnboardingView["examSubjects"];
@@ -41,6 +46,7 @@ export async function findExamNotice({
   if (!goal.examBlueprintId) {
     return {
       choices: [],
+      daysUnknown: false,
       examDate: null,
       examDays: null,
       fromMaterial: false,
@@ -76,14 +82,15 @@ export async function findExamNotice({
     : [];
 
   const views = stored ? listExamChoiceViews({ picks, structure: stored }) : [];
+  const isShared = Boolean(blueprint) && !blueprint?.ownerId;
+  const examDays = isShared ? getNextSittingDays({ edition: blueprint?.edition, today }) : null;
+  const edition = blueprint ? readLearnerExamContent(blueprint).edition : null;
 
   return {
     choices: views,
+    daysUnknown: isShared && examDays === null && Boolean(edition?.expectedFrom?.checkedAt),
     examDate: blueprint?.examDate ? toIsoDate(blueprint.examDate) : null,
-    examDays:
-      blueprint && !blueprint.ownerId
-        ? getNextSittingDays({ edition: blueprint.edition, today })
-        : null,
+    examDays,
     fromMaterial: Boolean(blueprint?.ownerId),
     ...findUnpickedChoices(views),
     noSitting: getNoSitting({ blueprint, details, goalDate, today }),

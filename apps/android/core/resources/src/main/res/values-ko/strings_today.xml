@@ -35,6 +35,7 @@
   "today_earlier_lessons": "42bbb650f1c09a768c5cddc783925cc094c6a2802379c1576a04cd75d1f88be7",
   "today_exam_choice_choose": "cd4d55901ba5d38ad2547b8701f91a0b26d5d56ba680dcb4aa152b20e02e3a87",
   "today_exam_in_days": "ec17fa6c010a336dc3dc6aa3c851207f510cb86f99fdf4a92038b32fb11b09b7",
+  "today_exam_in_days_estimate": "b7acb650fc0a1b1ed064aec54e140c9d6192b20ce63082049331f865f3ec483a",
   "today_finished_goal": "928616fa2be16f63ca901b38b08809ed7214ea8ebfdcedede92de05bd4aa62ec",
   "today_fit_time_left": "73e1969d2aa7146d8f64e88761278e7dab8062f8face217dad5028c6c42fedfb",
   "today_get_lessons": "2144bbd64c222e5fd77f534fa358287149c43a6b66d91a07410b3fa3b750f6f5",
@@ -162,6 +163,10 @@
     <string name="today_adjust_your_plan">계획 조정하기</string>
     <plurals name="today_exam_in_days">
         <item quantity="other">%1$s까지 %2$d일</item>
+    </plurals>
+    <!-- Under Today's title in an exam's last weeks: the exam's name and about how many days until its likely date. -->
+    <plurals name="today_exam_in_days_estimate">
+        <item quantity="other">%1$s까지 약 %2$d일</item>
     </plurals>
     <string name="today_shorter_day">오늘은 짧게</string>
     <string name="today_shorter_day_note">계획에 %1$s 모의고사를 볼 시간을 따로 남겨 두었어요.</string>

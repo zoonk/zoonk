@@ -133,6 +133,38 @@ describe(mergeBlueprintContent, () => {
     expect(merged.content.edition.questionCount).toBe(50);
   });
 
+  it("keeps the exam days and basis a lookup found when a reading of the same edition states none", () => {
+    const basis = { checkedAt: "2026-11-01T00:00:00.000Z", dates: [] };
+    const current = content({ edition: { ...content().edition, expectedFrom: basis } });
+
+    const registration = {
+      ...current.edition.dates[0]!,
+      date: "2026-05-20",
+      kind: "registrationEnd" as const,
+    };
+
+    const sameEdition = content({
+      edition: { ...current.edition, dates: [registration], expectedFrom: undefined },
+    });
+
+    const merged = mergeBlueprintContent({ current, next: sameEdition }).content.edition;
+
+    expect(merged.dates.map((date) => [date.date, date.kind])).toStrictEqual([
+      ["2026-05-20", "registrationEnd"],
+      ["2026-11-08", "exam"],
+    ]);
+
+    expect(merged.expectedFrom).toBe(basis);
+
+    const nextEdition = content({ edition: { ...sameEdition.edition, year: 2027 } });
+
+    expect(
+      mergeBlueprintContent({ current, next: nextEdition }).content.edition.dates.map(
+        (date) => date.kind,
+      ),
+    ).toStrictEqual(["registrationEnd"]);
+  });
+
   it("stores the language a new reading says the exam tests, and keeps it when a later one misses it", () => {
     const testedLanguage = { citation: NEW_CITATION, language: "en" };
     const unread = content();

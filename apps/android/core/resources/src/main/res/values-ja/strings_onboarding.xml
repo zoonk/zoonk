@@ -215,7 +215,7 @@
   "onboarding_reveal_go_to_today": "2042e910bb148e76e0c690d503a027dd3d7aadc76498b32b4e6fcdc76654dbe9",
   "onboarding_reveal_lesson_one": "8b1a83fd8d7ea2eb585d9c3eb74ef7cd8cdab76ba0b789295d471f7eb6a81bf9",
   "onboarding_reveal_no_sitting": "78685708d962d460ca04327910f20dad18acbdf6596e619e495c5d7a7e59bd8a",
-  "onboarding_reveal_notice_day_estimated": "23e61a99041cbea7248b537d2c20cb9f67058b405259fa6993c90ddd6d9e8c62",
+  "onboarding_reveal_notice_day_estimated": "0a1b2b00c7ba8af981e3f32d7127ea06675ef45481037fe4d053a4072530cfef",
   "onboarding_reveal_notice_day_notice": "c9f3bff30be3c4dd1a595eeae48b933ab9002f861991eb96447c3d6b8d89d4f6",
   "onboarding_reveal_phases": "b374427a7abad062fedca9933688f806feccb6d9f772cdcb402f37970ad269fa",
   "onboarding_reveal_reading_done_step": "85cce691b6b830f42e1627535124445eaba77ffeecd849b8480f4a95d5352e55",
@@ -591,7 +591,7 @@
     <string name="onboarding_reveal_phases">フェーズ</string>
     <string name="onboarding_reveal_usual_structure">公式資料の読み取りが終わるまでは、この試験の通常の構成に沿った学習計画です。資料の内容に応じて計画を変える必要があれば、「今日」画面で変更するかどうかを選べます。</string>
     <!-- %1$s is a date, such as "November 8". -->
-    <string name="onboarding_reveal_notice_day_estimated">試験日は現在、%1$sの見込みです。</string>
+    <string name="onboarding_reveal_notice_day_estimated">試験日は%1$sごろの見込みです。</string>
     <string name="onboarding_reveal_notice_day_notice">公式な試験日は%1$sです。この日付を使いますか？</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">%1$sに試験の予定はありません</string>

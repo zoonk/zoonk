@@ -40,7 +40,7 @@ async function examWithLearner({
   registrationEndsAt = null,
   targetDate = null,
 }: {
-  examDate: Date;
+  examDate: Date | null;
   registrationEndsAt?: Date | null;
   targetDate?: Date | null;
 }) {
@@ -121,6 +121,7 @@ describe(checkFreshness, () => {
 
     expect(check).toStrictEqual({
       blueprintUpdate: null,
+      examDays: null,
       nextCheckAt: daysFromNow(1).toISOString(),
       nextNotice: null,
       releasesUpdate: null,
@@ -131,6 +132,18 @@ describe(checkFreshness, () => {
     const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
 
     expect(stored.nextCheckAt).toStrictEqual(daysFromNow(1));
+  });
+
+  it("asks for the organizer's days every week while a shared exam has none", async () => {
+    const { blueprint } = await examWithLearner({ examDate: null });
+
+    await expect(
+      checkFreshness({ now: NOW, target: { examBlueprintId: blueprint.id, kind: "exam" } }),
+    ).resolves.toMatchObject({
+      examDays: { examBlueprintId: blueprint.id },
+      nextCheckAt: daysFromNow(7).toISOString(),
+      status: "scheduled",
+    });
   });
 
   it("asks for a blueprint update when the notice changed", async () => {
@@ -216,6 +229,7 @@ describe(checkFreshness, () => {
       checkFreshness({ now: NOW, target: { examBlueprintId: blueprint.id, kind: "exam" } }),
     ).resolves.toStrictEqual({
       blueprintUpdate: null,
+      examDays: null,
       nextCheckAt: daysFromNow(7).toISOString(),
       nextNotice: { examBlueprintId: blueprint.id },
       releasesUpdate: null,

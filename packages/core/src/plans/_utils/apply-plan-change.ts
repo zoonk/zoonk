@@ -2,9 +2,9 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { type PlanOperation } from "../plan-contract";
-import { needsApproval } from "../planner/plan-effect";
 import { type PlanChangeRefusal } from "../planner/plan-operations";
 import { type PlanState } from "../planner/plan-state";
+import { type ChangeApproval, appliesAtOnce } from "./change-approval";
 import { commitPlan } from "./commit-plan";
 import { computeCheckedChange } from "./extra-offer";
 import { explainUnchangedFocus } from "./focus-change";
@@ -267,7 +267,7 @@ export async function proposeChange({
   source,
 }: Omit<ChangeRequest, "writesWithSave"> & {
   answer?: ProposalAnswer;
-  approval?: "always" | "whenLarge";
+  approval?: ChangeApproval;
   noticeId?: string | null;
   payload?: Pick<PlanChangePayload, "releaseId">;
 }): Promise<AppliedChange | UnchangedPlan | { status: "notDue" | "saved" }> {
@@ -309,7 +309,7 @@ export async function proposeChange({
     return explainUnchangedFocus({ areas, computed: change.computed });
   }
 
-  if (approval === "whenLarge" && !deepening && !officialDate && !needsApproval(change.effect)) {
+  if (appliesAtOnce({ approval, deepening, effect: change.effect, officialDate })) {
     return commitEdit({ change, context, extraWrites, operations, provenance, reason, source });
   }
 

@@ -14,7 +14,7 @@ export async function loadGoalDateKind(
   knownBlueprint?: LearnerExamBlueprint | null,
 ): Promise<GoalDateKind> {
   if (goal.kind !== "exam" || !goal.targetDate) {
-    return { estimated: false, namedMonth: false };
+    return { earlierNotice: false, estimated: false, namedMonth: false };
   }
 
   const blueprint =

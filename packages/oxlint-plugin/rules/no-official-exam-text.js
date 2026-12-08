@@ -35,6 +35,7 @@ const OFFICIAL_FILES = [
   "library/exams/notice-reading.ts",
   "library/exams/official-exam-structure.ts",
   "library/exams/record-choice-options.ts",
+  "library/exams/record-exam-days.ts",
   "library/exams/record-subject-questions.ts",
   "library/exams/record-topic-frequency.ts",
   "library/exams/save-exam-blueprint.ts",

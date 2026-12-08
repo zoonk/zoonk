@@ -541,15 +541,7 @@ private func goalLine(_ goal: LearnerGoal) -> String {
       return perDay
     }
 
-    let left =
-      days == 0
-      ? String(
-        localized: "The day is here", table: "Navigation",
-        comment: "A goal whose target date is today")
-      : String(
-        localized: "\(days) days left", table: "Navigation",
-        locale: .appLanguage, comment: "Days until a goal's target date")
-
+    let left = daysLeftText(days, estimated: goal.targetDateEstimated).shown
     return "\(perDay)\u{00A0}· \(left)"
   }
 }

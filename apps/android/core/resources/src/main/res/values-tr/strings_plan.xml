@@ -29,7 +29,7 @@
   "plan_ask_end_at_exam": "9dd2282d9427799fb929e72fb4d5861207ead4cb5d4fe9ac82efb7cada92c8d8",
   "plan_ask_end_date": "f71a66d48abb156c7a1ec16b2dd3cc2a165a16a86249f5c5d8a9573da3c081b8",
   "plan_ask_exam_date": "7ea263508475d1c2a9e3b0ecaa5972326cebc5b3491d2e98f4a939773cc4286c",
-  "plan_ask_exam_date_around": "864a463dc9ad5fd49d80cbf3401da6bccbe3716f900e51617c77f48153e17897",
+  "plan_ask_exam_date_around": "a4a5dd7a5cc247823a8ceb0bd8e49aa3cec2eb3a2a31f43c2b124f0f8f7f4641",
   "plan_ask_fit_lessons": "6b247a4fc6be9bcaf07c7a5a20aab3590c58fca97de30ffa4edc6ce8156d1d29",
   "plan_ask_focus": "d5e7e6b68e34717fa8662ccd81d977c54508fcb51a95c137bdfacf23485cb110",
   "plan_ask_from_basics": "95572a6aef125f43b171a21cbd5ea7c7e0fc75db366b08d0cb0316bb29ff72d8",
@@ -124,7 +124,7 @@
   "plan_change_left_out_include": "8c2010d766e6629ac16385ead908fcf8dab1c59acf00d66f97e549b2280f11e8",
   "plan_change_less_time_for": "a3ae22f7d33b4b0b9ac8290467b425b1a1c7a55c94e9395eea72325850245265",
   "plan_change_light_week": "f0b609c6c5b1b53b28909ebfda4c4d0925cb5ab696c2039d6828e41e52c21f52",
-  "plan_change_likely_date": "23c5c7c540dcc49073324666c7f826b9d27370a44a597e410f55696a7a6c5c93",
+  "plan_change_likely_date": "d3d1bfee4c0b7f836eee0d8dfd67f2ae00360ebbb2d186f234a09c56f5d08aec",
   "plan_change_missed_days": "47d0268bdc5e6d977b0973bc39a20c88f8e45d58b70e59061d9d29ce2a4aa277",
   "plan_change_more_and_fewer": "c5e39b46198f2319b443ce1c968089315612943ee5989ba46f1a7e4dab7b7015",
   "plan_change_more_explanation": "e946c87572e6d04e60d95f07ad8b9cc717c7ac2c071969b886e2a7752145fd8d",
@@ -393,6 +393,7 @@
   "plan_reviews_of_every_topic": "73dbcdeae2c447738b00798c5d82c0c14c6b381dfd944ab4fdf17ceffea9f0e9",
   "plan_right_answers": "995ba18212bacb8027af0340c4b045594d55ec3a27e14b72ed2ccf3cb03024b9",
   "plan_roadmap_you_finish": "480af1d82569e6af6a057504a97eab513e308eb7ddf05ff42a1b6a63c16edead",
+  "plan_row_to_be_confirmed": "bf9a177e40c7b92583af1f4aa48b961aa163050737fcdba47e5f544fe6412c9f",
   "plan_save": "22325f6a3e515eed577e2199ee85be063ed8b6b7134cf0f21205c65d9de4c9ff",
   "plan_save_failed": "f1e5a42d6a44689dd16ef9af30c02b0fdf4958f5d0de2a4bbb740b84cf0fcc4c",
   "plan_score_band": "26af7161575ecc8d72e4b1c3e031b6e2984197b8d643cd947ac25a22b8a667ed",
@@ -554,6 +555,7 @@
         <item quantity="other">Yaklaşık %d gün kaldı</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
+    <string name="plan_row_to_be_confirmed">Henüz kesinleşmedi</string>
     <!-- [date-estimate] Read by TalkBack for an estimated day, such as about November 20. -->
     <string name="plan_date_estimate_spoken">%1$s civarı</string>
     <!-- [year-estimate] Read by TalkBack for an estimated year, such as about 2031. -->
@@ -870,7 +872,7 @@
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">Planından çıkarılanlar: %1$s</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
-    <string name="plan_change_likely_date">Sınavın tahmini tarihi artık %1$s.</string>
+    <string name="plan_change_likely_date">Sınavın olası tarihi %1$s.</string>
     <string name="plan_change_notice_says">Resmî sınav tarihi %1$s. Bu tarihi kullanalım mı?</string>
     <string name="plan_change_keep_official_date">Resmî tarihi koru</string>
     <string name="plan_change_daily_time_changed">Artık günde %1$s çalışıyorsun.</string>
@@ -1348,7 +1350,7 @@
     <string name="plan_ask_exam_date">Sınav tarihin %1$s olsun mu?</string>
     <string name="plan_ask_end_date">Bitiş tarihini %1$s olarak değiştirelim mi?</string>
     <string name="plan_ask_date">Hedef tarihin %1$s olsun mu?</string>
-    <string name="plan_ask_exam_date_around">Sınav tarihini %1$s civarına alalım mı?</string>
+    <string name="plan_ask_exam_date_around">Sınav tarihini %1$s civarı olarak ayarla?</string>
     <string name="plan_ask_no_end_date">Bitiş tarihi olmadan çalışalım mı?</string>
     <string name="plan_ask_keep_studying">Sınavdan sonra çalışmaya devam etmek ister misin?</string>
     <string name="plan_ask_end_at_exam">Planını sınav tarihinde bitirelim mi?</string>

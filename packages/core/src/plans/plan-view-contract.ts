@@ -305,6 +305,7 @@ export type PlanView = {
     noSitting: NoSitting | null;
     nextSitting: string | null;
     targetDate: string | null;
+    targetDateEarlierNotice: boolean;
     targetDateEstimated: boolean;
     targetDateNamedMonth: boolean;
     /** Sunday first; 0 for rest days. */

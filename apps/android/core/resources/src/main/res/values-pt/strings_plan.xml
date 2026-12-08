@@ -29,7 +29,7 @@
   "plan_ask_end_at_exam": "6fee87947fe16846907ee5937351514d3e98ae60b0234036299f0d76f152d931",
   "plan_ask_end_date": "9117d45a31616fb89b8b5cf7cc57accb54b96b427ebc59059909588f3eb113b6",
   "plan_ask_exam_date": "71e500ef8659d6d7a464b9c8aa21c2197521d45544bab6066f34986478562600",
-  "plan_ask_exam_date_around": "6b0549403fedc21b14618babde71e487fc6a17e5a73054b9d76abfb12cfa1b10",
+  "plan_ask_exam_date_around": "db1f8f6d5b467ee753f8982a30fa2e29c023167be71867a59145d0d020f04165",
   "plan_ask_fit_lessons": "3854c8b8a3d619b7e0af953d9fefd7a46d176e8b6655036c77974585f961e5ac",
   "plan_ask_focus": "b87fb5f515633f6b8d76766aab32c67262f174b245800eef6b43dd9f8aaa0bf3",
   "plan_ask_from_basics": "5fd63738a30064e77a4fe932b7f6bbe57b4ef329fec7dd804d9214adb2512d39",
@@ -124,7 +124,7 @@
   "plan_change_left_out_include": "1d0055eaa823539da9171f21bbcf647a957b123082702a00aec397e60950f23d",
   "plan_change_less_time_for": "beb53f5878b2ed9d7042af0530d24b2c78681e901d6a22e7e1ed94fe48eb8dd2",
   "plan_change_light_week": "dad859a9ea3321567985dff8e3eca8eb9d58a1517c01b0c87f65a7d452707794",
-  "plan_change_likely_date": "e18ae3fb887ba24ab2efbeb8ec05331b899e875134acda7f516e1729395cf991",
+  "plan_change_likely_date": "a386ee2d228d849e0076ad63b6996338a343c73b2dc777e42ab4b6e932b30b54",
   "plan_change_missed_days": "42b11b4a69f61ce2f5bbf44d31bb870f28d7d40d9089b5ddc15eae7a077a644f",
   "plan_change_more_and_fewer": "5d6393798a491b4a71862fed8d0a451542563d2c3be943c838e1a645e2d49ea1",
   "plan_change_more_explanation": "430a464b7861e58ff70a5aa0dd77448b172f726b756e17c27b05c5a90031aed1",
@@ -393,6 +393,7 @@
   "plan_reviews_of_every_topic": "edb25902827a35157073f3181327f6a745dc5b7088c38e79bb7132c4fe87da47",
   "plan_right_answers": "6e397011fbbf3f492f041b882d357616f5547ace845839a0fb6f70d80275940e",
   "plan_roadmap_you_finish": "ff5da06f85fa08608df2cdc438e8bc2b850a228db0f160b26e2d2940c6d1464f",
+  "plan_row_to_be_confirmed": "ba4810585348d8a911a44bc3e9a6a2d6163340dd7a397e34cc7e17254ea0544b",
   "plan_save": "b746fd3096b5f52a50a681d3a035872b698ea22fd5970dfed2a85dd8b31af6fa",
   "plan_save_failed": "04a50fdce48a4c17c16388a281b9e56ecb38cba3ef4c07a66c2a6f36b2afd8e2",
   "plan_score_band": "a63258dc1943b3f895c8cc072aaec45589e980b01bdef00433056da7a80b096e",
@@ -557,6 +558,7 @@
         <item quantity="other">Faltam cerca de %d dias</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
+    <string name="plan_row_to_be_confirmed">A confirmar</string>
     <!-- [date-estimate] Read by TalkBack for an estimated day, such as about November 20. -->
     <string name="plan_date_estimate_spoken">Por volta de %1$s</string>
     <!-- [year-estimate] Read by TalkBack for an estimated year, such as about 2031. -->
@@ -895,7 +897,7 @@
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">Fora do seu plano: %1$s</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
-    <string name="plan_change_likely_date">A data provável da prova agora é %1$s.</string>
+    <string name="plan_change_likely_date">A data provável da prova é %1$s.</string>
     <string name="plan_change_notice_says">A data oficial da prova é %1$s. Quer usar essa data?</string>
     <string name="plan_change_keep_official_date">Manter a data oficial</string>
     <string name="plan_change_daily_time_changed">Agora você estuda %1$s por dia.</string>
@@ -1412,7 +1414,7 @@
     <string name="plan_ask_exam_date">Mudar a data da prova para %1$s?</string>
     <string name="plan_ask_end_date">Mudar a data final para %1$s?</string>
     <string name="plan_ask_date">Mudar a data para %1$s?</string>
-    <string name="plan_ask_exam_date_around">Mudar a data da sua prova para perto de %1$s?</string>
+    <string name="plan_ask_exam_date_around">Definir a data da sua prova para aproximadamente %1$s?</string>
     <string name="plan_ask_no_end_date">Estudar sem data final?</string>
     <string name="plan_ask_keep_studying">Continuar estudando depois da prova?</string>
     <string name="plan_ask_end_at_exam">Encerrar seu plano na data da prova?</string>

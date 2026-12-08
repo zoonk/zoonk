@@ -55,7 +55,7 @@ function moveIntoMonth<Day extends ExamDate>({
 }): Day[] {
   const [first] = days;
 
-  if (!first) {
+  if (!first || days.some((day) => fromIsoDate(day.date).getUTCMonth() === month - 1)) {
     return days;
   }
 
@@ -123,6 +123,56 @@ function estimateNextEdition({
   return next ? { days: next, estimated: true } : NO_DAYS;
 }
 
+/** The days estimated from the looked-up basis alone, whatever the notice states. */
+function getExpectedDays({
+  basis,
+  examYear,
+  from,
+}: {
+  basis: readonly ExamDate[];
+  examYear: number | null;
+  from: string;
+}): EditionExamDays {
+  const days = basis
+    .filter((date) => date.kind === "exam")
+    .toSorted((first, second) => first.date.localeCompare(second.date));
+
+  const [first] = days;
+
+  if (!first) {
+    return NO_DAYS;
+  }
+
+  const basisYear = yearOf(first.date);
+
+  if (examYear !== null) {
+    return {
+      days: estimateEdition({ days, editionYear: basisYear, years: examYear - basisYear }),
+      estimated: true,
+    };
+  }
+
+  return days.some((day) => day.date >= from)
+    ? { days: estimateEdition({ days, editionYear: basisYear, years: 0 }), estimated: true }
+    : estimateNextEdition({ days, editionYear: basisYear, from });
+}
+
+/** The days a basis projects for the year and month a learner named, as their plan took them. */
+export function projectBasis({
+  basis,
+  examMonth,
+  examYear,
+  from,
+}: {
+  basis: readonly ExamDate[];
+  examMonth: number | null;
+  examYear: number;
+  from: string;
+}): ExamDate[] {
+  const { days } = getExpectedDays({ basis, examYear, from });
+  return examMonth === null ? days : moveIntoMonth({ days, month: examMonth });
+}
+
 export function getExamEditionDays({
   edition,
   examMonth = null,
@@ -159,7 +209,7 @@ function getEditionDays({
   const [first] = days;
 
   if (!first) {
-    return NO_DAYS;
+    return getExpectedDays({ basis: edition?.expectedFrom?.dates ?? [], examYear, from });
   }
 
   const editionYear = edition?.year ?? yearOf(first.date);

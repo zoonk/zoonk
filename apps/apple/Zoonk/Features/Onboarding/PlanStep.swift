@@ -29,7 +29,7 @@ struct PlanStep: View {
     } notice: { holding in
       if let read {
         NoticeReadingView(
-          document: read.examDocument, lastEdition: read.schedule.targetDateEstimated,
+          document: read.examDocument, lastEdition: read.schedule.targetDateEarlierNotice,
           deck: onboarding.waitDeck(for: view), goalID: view.goal.id, next: .reveal,
           holding: holding)
       }

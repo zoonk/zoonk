@@ -16,9 +16,10 @@ struct PlanDateSection: View {
     let schedule = plan.schedule
     let isExam = goal.kind == .exam
     let namedMonth = schedule.targetDateNamedMonth && schedule.targetDate != nil
+    let estimated = schedule.targetDateEstimated && !namedMonth && schedule.targetDate != nil
     let stored = schedule.targetDate.flatMap(PlanDate.date)
-    // A named month's first day isn't a day the learner chose.
-    let day = namedMonth ? nil : stored
+    // A named month's first day and an exam's likely day aren't days the learner chose.
+    let day = namedMonth || estimated ? nil : stored
     let bounds = Self.bounds(today: plan.today)
 
     Section {
@@ -116,14 +117,27 @@ struct PlanDateSection: View {
       )
   }
 
-  /// Main's `FinishValue`: the day the learner or the exam set, else the month the plan finishes.
+  /// Main's `FinishValue`: the day the learner or the exam set, "~" when it's the exam's likely day.
+  /// An exam without one never shows the month its plan finishes, which isn't the exam's date.
   private var finish: String? {
     let schedule = plan.schedule
 
-    if let target = schedule.targetDate, !schedule.targetDateEstimated {
-      return PlanDate.format(
-        target, schedule.targetDateNamedMonth ? .rowMonth : .row, today: plan.today,
-        year: .always)
+    if let target = schedule.targetDate, schedule.targetDateNamedMonth {
+      return PlanDate.format(target, .rowMonth, today: plan.today, year: .always)
+    }
+
+    if let target = schedule.targetDate {
+      let date = PlanDate.format(target, .row, today: plan.today, year: .always)
+
+      return schedule.targetDateEstimated
+        ? String(
+          localized: "~\(date)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'"
+        )
+        : date
+    }
+
+    if goal.kind == .exam {
+      return String(localized: "To be confirmed", table: "Plan")
     }
 
     guard goal.status != .paused, plan.end == nil, let endDate = plan.estimate.endDate,
@@ -177,11 +191,7 @@ func planNoticeDayText(_ noticeDay: GoalPlan.Schedule.NoticeDay, document: ExamD
   let date = PlanDate.format(noticeDay.date, .sentence, today: PlanDate.today())
 
   if noticeDay.estimated {
-    return Text(
-      "The exam's likely date is now \(date).", tableName: "Plan",
-      comment:
-        "The exam's likely day while its notice isn't out; the argument is a date like 'May 5, 2027'"
-    )
+    return Text("The exam's likely date is \(date).", tableName: "Plan")
   }
 
   return Text("The official exam date is \(date). Use it?", tableName: "Plan")

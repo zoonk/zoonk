@@ -34,6 +34,7 @@ function searchedPlan(planId: string) {
       },
       studyDays: 5,
       targetDate: "2026-11-30",
+      targetDateEarlierNotice: false,
       targetDateEstimated: false,
       targetDateNamedMonth: false,
       weekdayMinutes: [0, 30, 30, 30, 30, 30, 0],

@@ -14,7 +14,7 @@ import { proposeNoticeChange } from "../../plans/notice-plan-change";
 import { fromIsoDate } from "../../plans/planner/plan-calendar";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
-import { getExamCalendar, toExamDates } from "../_utils/exam-calendar";
+import { getExamCalendar, toStageDates } from "../_utils/exam-calendar";
 import { loadGoalScoreEstimate } from "../estimates/load-goal-estimate";
 import { getExamName } from "../exam-name";
 import { getExamStage } from "../final-stretch/final-stretch-rules";
@@ -124,7 +124,7 @@ export async function reportExamResult({
   const calendar = getExamCalendar({ blueprint, goal });
   const timeZone = getAnswerTimeZone({ goal, timeZone: requestTimeZone });
   const today = getDateInTimeZone({ date: new Date(), timeZone });
-  const stage = getExamStage({ examDays: toExamDates(calendar), today });
+  const stage = getExamStage({ examDays: toStageDates(calendar), today });
 
   if (stage !== "examDay" && stage !== "afterExam") {
     return { status: "tooEarly" };
@@ -135,7 +135,7 @@ export async function reportExamResult({
     prisma.mockExam.count({ where: { goalId, status: "finished" } }),
   ]);
 
-  const firstDay = calendar.days[0]?.date;
+  const firstDay = calendar.stageDays[0]?.date;
 
   const data = {
     estimateHigh: estimate?.high ?? null,
@@ -188,7 +188,7 @@ export async function reportExamResult({
     userId,
   });
 
-  if (isExamOver({ days: toExamDates(calendar), stage, today })) {
+  if (isExamOver({ days: toStageDates(calendar), stage, today })) {
     await offerNextSitting(goalId);
   }
 

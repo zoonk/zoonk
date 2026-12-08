@@ -369,61 +369,61 @@
         }
       }
     },
-    "**Today**" : {
-      "comment" : "The Plan's readout on the goal's own day",
+    "**~%lld** days left" : {
+      "comment" : "The days left to the exam's likely date on the Plan, the number drawn large",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Heute**"
+            "value" : "**~%lld** Tage übrig"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Hoy**"
+            "value" : "Quedan **~%lld** días"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Aujourd’hui**"
+            "value" : "**~%lld** jours restants"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Oggi**"
+            "value" : "**~%lld** giorni rimasti"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**今日**"
+            "value" : "残り**約%lld**日"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**오늘**"
+            "value" : "**약 %lld일 남음**"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Dziś**"
+            "value" : "**~%lld** dni do egzaminu"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Hoje**"
+            "value" : "**~%lld** dias restantes"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Bugün**"
+            "value" : "**~%lld** gün kaldı"
           }
         }
       }
@@ -17261,6 +17261,64 @@
         }
       }
     },
+    "Day not set yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag steht noch nicht fest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día aún sin definir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour pas encore fixé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno ancora da definire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日程未設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 미정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzień jeszcze nieustalony"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia ainda não definido"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün henüz belli değil"
+          }
+        }
+      }
+    },
     "Details" : {
       "localizations" : {
         "de" : {
@@ -31314,6 +31372,64 @@
         }
       }
     },
+    "Set your exam date to around %@?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deinen Prüfungstermin auf etwa %@ festlegen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Fijar tu fecha de examen alrededor del %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixer la date de ton examen aux alentours du %@ ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta la data dell’esame intorno al %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験日を%@ごろに設定しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험 날짜를 %@쯤으로 설정할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw orientacyjny termin egzaminu: %@?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir a data da sua prova para aproximadamente %@?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınav tarihini %@ civarı olarak ayarla?"
+          }
+        }
+      }
+    },
     "Setup lesson first" : {
       "comment" : "A setup lesson comes first",
       "localizations" : {
@@ -34731,61 +34847,119 @@
         }
       }
     },
-    "The exam's likely date is now %@." : {
-      "comment" : "The exam's likely day while its notice isn't out; the argument is a date like 'May 5, 2027'",
+    "The day is here" : {
+      "comment" : "A goal whose target date is today",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Prüfung findet jetzt voraussichtlich am %@ statt."
+            "value" : "Der Tag ist da"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fecha probable del examen ahora es el %@."
+            "value" : "Llegó el día"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La date probable de l’examen est désormais le %@."
+            "value" : "Le grand jour est arrivé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La data più probabile per l’esame è ora %@."
+            "value" : "Il giorno è arrivato"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "試験日は現在、%@の見込みです。"
+            "value" : "目標の日が来ました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "현재는 %@에 시험이 열릴 것으로 예상돼요."
+            "value" : "바로 오늘"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przewidywany termin egzaminu to teraz %@."
+            "value" : "To już dziś"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A data provável da prova agora é %@."
+            "value" : "O dia chegou"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sınavın tahmini tarihi artık %@."
+            "value" : "Beklenen gün geldi"
+          }
+        }
+      }
+    },
+    "The exam's likely date is %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der voraussichtliche Prüfungstermin ist %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fecha probable del examen es %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La date probable de ton examen est %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La data probabile dell’esame è %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験日は%@ごろの見込みです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험 예상일은 %@예요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawdopodobny termin egzaminu: %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A data provável da prova é %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınavın olası tarihi %@."
           }
         }
       }

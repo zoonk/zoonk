@@ -45,7 +45,6 @@ internal fun ExamHero(exam: ExamView) {
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Text(exam.examName, Modifier.pageTitle(), style = MaterialTheme.typography.headlineLarge)
         ExamDays(exam)
-        ExamDateTag(exam)
     }
 }
 
@@ -59,9 +58,10 @@ private fun ExamDays(exam: ExamView) {
                 exam.days.map { day ->
                     formatDate(day.date.toJavaLocalDate(), locale, DateStyle.Month).replaceFirstChar { it.titlecase(locale) }
                 }
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 if (months.isNotEmpty()) Facts(months)
                 Countdown(exam)
+                ExamDateTag(exam)
             }
         }
 
@@ -74,10 +74,13 @@ private fun ExamDays(exam: ExamView) {
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.Start),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
-                itemVerticalAlignment = Alignment.Bottom,
+                itemVerticalAlignment = Alignment.Top,
             ) {
                 Countdown(exam, Modifier.weight(1f))
-                DayLeaves(exam)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DayLeaves(exam)
+                    ExamDateTag(exam)
+                }
             }
         }
     }

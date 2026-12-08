@@ -198,6 +198,7 @@
     "./tasks/research/find-choice-options": "./src/tasks/research/find-choice-options.ts",
     "./tasks/research/find-course-weights": "./src/tasks/research/find-course-weights.ts",
     "./tasks/research/find-domain-shares": "./src/tasks/research/find-domain-shares.ts",
+    "./tasks/research/find-exam-days": "./src/tasks/research/find-exam-days.ts",
     "./tasks/research/find-official-sources": "./src/tasks/research/find-official-sources.ts",
     "./tasks/research/find-part-numbers": "./src/tasks/research/find-part-numbers.ts",
     "./tasks/research/find-product-pages": "./src/tasks/research/find-product-pages.ts",

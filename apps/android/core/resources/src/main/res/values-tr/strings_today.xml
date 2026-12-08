@@ -35,6 +35,7 @@
   "today_earlier_lessons": "7662b7a719376feadc615d671582759906098ab957e19f3930ad6ca4adf207ea",
   "today_exam_choice_choose": "f00f538ae0d0895906ce1c25d3e9f7b9ad6c60adb7d27788b440da2a1efbd5ea",
   "today_exam_in_days": "908cff2d5866f2b76e19c5bb503cace086df347b08a68e1168e6c63419cf2a2a",
+  "today_exam_in_days_estimate": "f7a503c168deddd42e925f0e42ca7cc9c3d722968552698af2d9575a69164339",
   "today_finished_goal": "e6f730d2cb179059c05a34be8d856a7c0e0ffcc18606be18dffaec4724efa385",
   "today_fit_time_left": "06526d92aad891f8a43905ae220d9b4619968da0c1ee85ff1100aca3442e6f0e",
   "today_get_lessons": "00e44abf3860f90de2b44777bb56997cf57ee1219a5d7ef9f4dd5ab47cac1b6c",
@@ -163,6 +164,11 @@
     <plurals name="today_exam_in_days">
         <item quantity="one">%1$s için %2$d gün kaldı</item>
         <item quantity="other">%1$s için %2$d gün kaldı</item>
+    </plurals>
+    <!-- Under Today's title in an exam's last weeks: the exam's name and about how many days until its likely date. -->
+    <plurals name="today_exam_in_days_estimate">
+        <item quantity="one">%1$s için yaklaşık %2$d gün kaldı</item>
+        <item quantity="other">%1$s için yaklaşık %2$d gün kaldı</item>
     </plurals>
     <string name="today_shorter_day">Daha kısa bir gün</string>
     <string name="today_shorter_day_note">Planın %1$s tarihindeki deneme sınavı için zaman ayırıyor.</string>

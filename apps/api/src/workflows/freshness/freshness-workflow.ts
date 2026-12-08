@@ -8,6 +8,7 @@ import {
 import { getWorkflowMetadata } from "workflow";
 import { readProductReleases } from "../products/product-releases";
 import { type ResearchAnalytics, toResearchAnalytics } from "../research/_utils/research-analytics";
+import { lookUpExamDays } from "../research/exam-days";
 import { readExamBlueprint } from "../research/read-exam-blueprint";
 import { findAndStoreSources } from "../research/research-sources";
 import { checkFreshnessStep } from "./steps/check-freshness-step";
@@ -114,6 +115,14 @@ async function applyChanges({
         }),
       ),
     );
+  }
+
+  if (check.examDays) {
+    await lookUpExamDays({
+      analytics,
+      examBlueprintId: check.examDays.examBlueprintId,
+      weekly: true,
+    });
   }
 }
 

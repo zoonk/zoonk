@@ -21,7 +21,7 @@ import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
 import { getExamPrepAccess } from "../../sessions/_utils/exam-access";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
-import { getExamCalendar, toExamDates } from "../_utils/exam-calendar";
+import { getExamCalendar, toExamDates, toStageDates } from "../_utils/exam-calendar";
 import { type NoticeDates, loadNoticeDates } from "../_utils/notice-day";
 import { readExamPicks, toChosenStructure } from "../choices/exam-choices";
 import { loadTargetCutoff } from "../cutoffs/load-target-cutoff";
@@ -306,7 +306,7 @@ export async function getExamView({
       speaking,
       speakingMock: getSpeakingMockExam(goal),
       speakingMockPaused: getSpeakingMockExam(goal) !== null && !isLiveCallAvailable(),
-      stage: getExamStage({ examDays: toExamDates(calendar), finalStretchStart, today }),
+      stage: getExamStage({ examDays: toStageDates(calendar), finalStretchStart, today }),
       targetScore: readTargetScore(goal.details),
       timeZone: calendar.timeZone,
       tools: listExamTools(structure),

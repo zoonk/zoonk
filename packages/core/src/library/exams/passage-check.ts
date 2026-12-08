@@ -23,7 +23,7 @@ function normalizeLines(text: string): string {
     .trim();
 }
 
-function normalizeText(text: string): string {
+export function normalizeText(text: string): string {
   return normalizeLines(text).replaceAll("\n", " ");
 }
 

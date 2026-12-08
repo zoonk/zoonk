@@ -69,6 +69,7 @@ import { tagTeachingChapters } from "./curriculum/teaching-chapters";
 import { examStructureSchema } from "./exams/blueprint-contract";
 import { getExamFormats } from "./exams/exam-choice-format";
 import { recordChoiceOptions } from "./exams/record-choice-options";
+import { recordExamDays } from "./exams/record-exam-days";
 import { recordSubjectQuestions } from "./exams/record-subject-questions";
 import { recordTopicFrequency } from "./exams/record-topic-frequency";
 import { holdBackLessonDraft } from "./generation/hold-back-lesson";
@@ -266,6 +267,19 @@ const REGISTRY: Record<string, Registration[]> = {
       fields: ["pastOptions"],
       verdict: "excluded",
       why: "past options feed only a mock's format mix (see the behavioral case below)",
+      writes: ["raw:exam_blueprints"],
+    },
+  ],
+  "library/exams/record-exam-days.ts": [
+    {
+      verdict: "marks",
+      why: "the exam's days and the basis its days are estimated from set a plan's date",
+      writes: ["examBlueprint.update"],
+    },
+    {
+      fields: ["claimedAt"],
+      verdict: "excluded",
+      why: "a lookup's claim stamp; the basis it keeps is written back as it was",
       writes: ["raw:exam_blueprints"],
     },
   ],
@@ -1838,6 +1852,52 @@ async function subjectQuestionsCase(): Promise<WriterCase> {
   };
 }
 
+const EXAM_DAYS_ORDER = "Расписание ЕГЭ в 2027 году\n3 июня 2027 года (четверг) – физика";
+
+async function examDaysCase(): Promise<WriterCase> {
+  const [blueprint, order] = await Promise.all([
+    examBlueprintFixture({
+      edition: {
+        check: null,
+        citations: [],
+        dates: [],
+        noticeUrl: null,
+        questionCount: null,
+        sourceHash: null,
+        timeZone: null,
+        year: 2027,
+      },
+      language: "ru",
+    }),
+    sourceFixture({
+      extractedText: EXAM_DAYS_ORDER,
+      url: `https://obrnadzor.gov.ru/orders/${randomUUID()}.pdf`,
+    }),
+  ]);
+
+  const plan = await examPlan(blueprint.id);
+  const passage = "ЕГЭ в 2027 году … 3 июня 2027 года (четверг) – физика";
+
+  return {
+    expectWritten: () =>
+      expect(
+        prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } }),
+      ).resolves.toMatchObject({ edition: { dates: [{ date: "2027-06-03", kind: "exam" }] } }),
+    plan,
+    root: blueprintRoot(blueprint.id),
+    write: () =>
+      recordExamDays({
+        examBlueprintId: blueprint.id,
+        finding: {
+          dates: [{ date: "2027-06-03", label: "Физика", passage }],
+          source: { title: "Расписание ЕГЭ", url: "https://obrnadzor.gov.ru/order.pdf" },
+          status: "official",
+        },
+        sourceId: order.id,
+      }),
+  };
+}
+
 const HANGUL = {
   canDo: "Read and say four Hangul vowels and consonants",
   description: "Read the letters every Korean syllable block is built from.",
@@ -2321,6 +2381,7 @@ const WRITER_CASES: Record<string, Record<string, () => Promise<WriterCase>>> = 
   "library/curriculum/save-lesson-specs.ts": { saveLessonSpecs: lessonSpecsCase },
   "library/curriculum/save-outline-chapter.ts": { saveOutlineChapter: outlineCase },
   "library/curriculum/teaching-chapters.ts": { tagTeachingChapters: teachingChaptersCase },
+  "library/exams/record-exam-days.ts": { recordExamDays: examDaysCase },
   "library/exams/record-subject-questions.ts": { recordSubjectQuestions: subjectQuestionsCase },
   "library/exams/record-topic-frequency.ts": { recordTopicFrequency: topicFrequencyCase },
   "library/generation/hold-back-lesson.ts": { holdBackLessonDraft: holdBackCase },

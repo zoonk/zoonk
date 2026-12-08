@@ -280,7 +280,8 @@ func goalPlanFixture(
       "schedule": {
         "dailyMinutes": 30, "dailyTimes": [15, 30, 45], "fullCourse": false,
         "studyDays": \(studyDays),
-        "targetDate": \(target), "targetDateEstimated": \(targetDateEstimated),
+        "targetDate": \(target), "targetDateEarlierNotice": false,
+        "targetDateEstimated": \(targetDateEstimated),
         "targetDateNamedMonth": false,
         "shape": {
           "canDiffer": true, "weekdayDays": [1, 2, 3, 4, 5], "weekdays": 30, "weekend": null,

@@ -6,11 +6,13 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { DaysLeft, useDaysLeftText } from "../_components/days-left";
 import { MonthYear } from "../_components/finish-readout";
 import { type PhasePart, PhasesMeter } from "../_components/phases-meter";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { getPhaseWeight } from "../plan/phase-weight";
 import { usePlanScreen } from "../plan/plan-context";
+import { PlanDateText } from "../plan/plan-date-text";
 import { usePhaseRowName } from "./path-phase-row";
 import { getPlanDaysLeft } from "./schedule-state";
 import { getLessonShare, useRoadmapFinish } from "./use-roadmap";
@@ -24,6 +26,7 @@ const END_READOUT_CLASS = "text-readout text-2xl leading-none";
 /** Until when: the days left to a date the learner or the exam set, else the month the plan finishes. */
 export function PlanEndReadout() {
   const t = useExtracted();
+  const daysLeftText = useDaysLeftText();
   const { goal, paused = false, plan, today } = usePlanScreen();
   const finish = useRoadmapFinish();
   const { targetDate, targetDateEstimated } = plan.schedule;
@@ -33,9 +36,12 @@ export function PlanEndReadout() {
   if (days !== null && (exam || !targetDateEstimated)) {
     return (
       <span className={cn(END_READOUT_CLASS, "shrink-0")} data-slot="plan-end-readout">
-        <BigQuantity>
-          {t("{days, plural, =0 {Today} one {# day left} other {# days left}}", { days })}
-        </BigQuantity>
+        <span aria-hidden="true">
+          <BigQuantity>{daysLeftText(days, { estimated: targetDateEstimated })}</BigQuantity>
+        </span>
+        <span className="sr-only">
+          <DaysLeft days={days} estimated={targetDateEstimated} />
+        </span>
       </span>
     );
   }
@@ -78,23 +84,36 @@ function usePhaseParts(): { current: PlanPhaseView | null; parts: PhasePart[] } 
 }
 
 /**
- * The exam's day under the meter's end, in full: it's a fixed day, not an estimate. The flag is the
- * path's own mark for the end, so the date isn't read as the current phase's.
+ * The exam's day under the meter's end, in full, with "~" while it's only the likely day. The flag
+ * is the path's own mark for the end, so the date isn't read as the current phase's.
  */
 function ExamDayLabel() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
   const finish = useRoadmapFinish();
 
-  return finish ? (
+  if (!finish) {
+    return null;
+  }
+
+  const date = formatDate(finish.isoDate, "row", { year: "always" });
+
+  return (
     <span className="flex items-center gap-1">
       <FlagIcon aria-hidden="true" className="size-3.5" />
       <span className="sr-only">{t("Exam day")}</span>
-      <span className="font-mono tabular-nums">
-        {formatDate(finish.isoDate, "row", { year: "always" })}
-      </span>
+      {finish.estimate ? (
+        <>
+          <span aria-hidden="true" className="font-mono tabular-nums">
+            {t("~{date}", { date })}
+          </span>
+          <PlanDateText className="sr-only" estimate isoDate={finish.isoDate} />
+        </>
+      ) : (
+        <span className="font-mono tabular-nums">{date}</span>
+      )}
     </span>
-  ) : null;
+  );
 }
 
 /**

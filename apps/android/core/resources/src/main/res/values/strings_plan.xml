@@ -15,6 +15,7 @@
         <item quantity="other">About %d days left</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
+    <string name="plan_row_to_be_confirmed">To be confirmed</string>
     <!-- [date-estimate] Read by TalkBack for an estimated day, such as about November 20. -->
     <string name="plan_date_estimate_spoken">About %1$s</string>
     <!-- [year-estimate] Read by TalkBack for an estimated year, such as about 2031. -->
@@ -341,7 +342,7 @@
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">Out of your plan: %1$s</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
-    <string name="plan_change_likely_date">The exam\'s likely date is now %1$s.</string>
+    <string name="plan_change_likely_date">The exam\'s likely date is %1$s.</string>
     <string name="plan_change_notice_says">The official exam date is %1$s. Use it?</string>
     <string name="plan_change_keep_official_date">Keep official date</string>
     <string name="plan_change_daily_time_changed">You now study %1$s a day.</string>
@@ -825,7 +826,7 @@
     <string name="plan_ask_exam_date">Move your exam date to %1$s?</string>
     <string name="plan_ask_end_date">Move your end date to %1$s?</string>
     <string name="plan_ask_date">Move your date to %1$s?</string>
-    <string name="plan_ask_exam_date_around">Move your exam date to around %1$s?</string>
+    <string name="plan_ask_exam_date_around">Set your exam date to around %1$s?</string>
     <string name="plan_ask_no_end_date">Study without an end date?</string>
     <string name="plan_ask_keep_studying">Keep studying after the exam?</string>
     <string name="plan_ask_end_at_exam">End your plan at the exam?</string>

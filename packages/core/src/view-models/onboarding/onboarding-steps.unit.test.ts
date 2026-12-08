@@ -466,17 +466,20 @@ describe(isGoalSetupLeft, () => {
 });
 
 function examQuestions({
+  daysUnknown,
   details,
   hasUnpickedChoice,
   hasUnpickedRequiredChoice,
   targetDate = null,
 }: {
+  daysUnknown?: boolean;
   details: Record<string, unknown>;
   hasUnpickedChoice?: boolean;
   hasUnpickedRequiredChoice?: boolean;
   targetDate?: string | null;
 }) {
   return getMissingQuestions({
+    daysUnknown,
     details: { level: "basic", ...details },
     hasUnpickedChoice,
     hasUnpickedRequiredChoice,
@@ -501,6 +504,13 @@ describe(getMissingQuestions, () => {
     ).toStrictEqual(["schedule"]);
 
     expect(examQuestions({ details: { examDay: "official" } })).toStrictEqual(["schedule"]);
+  });
+
+  it("asks an official exam for its date once its organizer was looked up and states none", () => {
+    expect(examQuestions({ daysUnknown: true, details: { examDay: "official" } })).toStrictEqual([
+      "targetDate",
+      "schedule",
+    ]);
   });
 
   it("asks a country-dependent exam whose country nobody gave for it, once", () => {

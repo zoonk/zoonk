@@ -150,7 +150,7 @@ export function PlanReveal({
         plan
           ? {
               document: plan.examDocument,
-              lastNotice: plan.schedule.targetDateEstimated,
+              lastNotice: plan.schedule.targetDateEarlierNotice,
               stopped: getNoticeStop({ poll, run }),
             }
           : undefined

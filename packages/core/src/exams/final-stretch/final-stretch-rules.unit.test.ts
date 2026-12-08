@@ -29,9 +29,11 @@ describe(getExamStage, () => {
     expect(getExamStage({ examDays: classTest, today: day("2026-09-30") })).toBe("dayBefore");
   });
 
-  it("is preparing without a date", () => {
+  it("never reaches the exam's eve, day or aftermath without a confirmed day", () => {
+    expect(getExamStage({ examDays: [], today: day("2026-11-16") })).toBe("preparing");
+
     expect(getExamStage({ examDays: [], finalStretchStart, today: day("2026-11-16") })).toBe(
-      "preparing",
+      "finalStretch",
     );
   });
 });

@@ -249,7 +249,6 @@ private struct ExamHero: View {
       VStack(alignment: .leading, spacing: 24) {
         PageHeader(exam.examName)
         ExamDays(exam: exam)
-        ExamDateTag(exam: exam)
       }
       .listRowSeparator(.hidden)
 
@@ -367,6 +366,7 @@ private struct ExamDays: View {
         }
 
         countdown
+        ExamDateTag(exam: exam)
       }
     } else if exam.stage == .dayBefore || exam.stage == .examDay, !exam.daysEstimated,
       let coming = comingDay(days)
@@ -374,16 +374,16 @@ private struct ExamDays: View {
       comingDayView(coming.day, index: coming.index, count: days.count)
     } else if !days.isEmpty {
       ViewThatFits(in: .horizontal) {
-        HStack(alignment: .bottom, spacing: 16) {
+        HStack(alignment: .top, spacing: 16) {
           countdown
             .fixedSize()
             .frame(maxWidth: .infinity, alignment: .leading)
-          leaves(days)
+          taggedLeaves(days)
         }
 
         VStack(alignment: .leading, spacing: 24) {
           countdown
-          leaves(days)
+          taggedLeaves(days)
         }
       }
     }
@@ -415,6 +415,14 @@ private struct ExamDays: View {
       }
     }
     .fixedSize()
+  }
+
+  /// Main's leaves column: the tag saying the days are estimated sits right under them.
+  private func taggedLeaves(_ days: [ExamView.Day]) -> some View {
+    VStack(alignment: .leading, spacing: 12) {
+      leaves(days)
+      ExamDateTag(exam: exam)
+    }
   }
 
   private func comingDay(_ days: [ExamView.Day]) -> (day: ExamView.Day, index: Int)? {
@@ -508,13 +516,15 @@ private struct ExamDateTag: View {
   }
 
   private var tag: (label: String, text: String)? {
+    if exam.noticeDay != nil || exam.noSitting != nil {
+      return nil
+    }
+
     if exam.namedMonth {
-      return exam.noticeDay != nil || exam.noSitting != nil
-        ? nil
-        : (
-          String(localized: "Day not set yet", table: "Exam"),
-          String(localized: "We'll tell you the day once it's set.", table: "Exam")
-        )
+      return (
+        String(localized: "Day not set yet", table: "Exam"),
+        String(localized: "We'll tell you the day once it's set.", table: "Exam")
+      )
     }
 
     return exam.daysEstimated
@@ -522,7 +532,7 @@ private struct ExamDateTag: View {
         String(
           localized: "Estimated dates", table: "Exam", comment: "Tag after estimated exam dates"),
         String(
-          localized: "From past editions. We'll tell you when the official dates are out.",
+          localized: "The official dates aren't out yet. We'll tell you when they are.",
           table: "Exam", comment: "Opened from the Estimated dates tag")
       )
       : nil
