@@ -4,9 +4,11 @@ import { moveWithKeyboard } from "../_test-utils/keyboard";
 import {
   type Actions,
   openPractice,
+  practiceEntries,
   practiceFeedback,
   bankQuestion as question,
 } from "../_test-utils/mistake-practice";
+import { teachingStep } from "../preview/preview-steps";
 
 function bankFeedback() {
   return { ...practiceFeedback(), lessonResult: null };
@@ -187,5 +189,50 @@ describe("exact standalone bank mistake practice", () => {
     expect(answer).toHaveBeenCalledWith(
       expect.objectContaining({ answer: { matches: [0, 1], misses: [{ left: 0, right: 1 }] } }),
     );
+  });
+
+  it("shows each question of a run on a screen of its own, the one before gone", async () => {
+    const [numeric] = practiceEntries(null, question("numeric"));
+    const [typed] = practiceEntries(null, { ...question("typed"), itemId: "second-bank-item" });
+    const [lesson] = practiceEntries(teachingStep("check"));
+
+    openPractice(
+      null,
+      { answer: vi.fn().mockResolvedValue(bankFeedback()) },
+      undefined,
+      undefined,
+      {
+        practice: [
+          { ...numeric!, mistakeId: "numeric-mistake" },
+          { ...typed!, mistakeId: "typed-mistake" },
+          { ...lesson!, mistakeId: "lesson-mistake" },
+        ],
+      },
+    );
+
+    const first = page.getByRole("heading", { name: "What is 20% of 40?" });
+    await page.getByRole("textbox").fill("8");
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect
+      .element(page.getByRole("heading", { name: "The original bank question" }))
+      .toBeVisible();
+
+    await expect.element(first).not.toBeInTheDocument();
+
+    await page.getByRole("textbox").fill("Chloroplast");
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect
+      .element(page.getByRole("radio", { name: "Where the electron is most likely to be found" }))
+      .toBeVisible();
+
+    await expect
+      .element(page.getByRole("heading", { name: "The original bank question" }))
+      .not.toBeInTheDocument();
+
+    await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
   });
 });

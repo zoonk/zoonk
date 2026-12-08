@@ -333,7 +333,6 @@ export function PracticeStepView({
           checked={{ answer: graded.answer, feedback: graded.feedback, question, trueFalseLabels }}
           end={getVerdictEnd(graded)}
           explainBar={<ExplainBar ask={ask} run={run} />}
-          key={question.itemId}
           notes={getNotes({ drill, graded })}
         />
       )}
