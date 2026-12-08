@@ -4,10 +4,7 @@ import { assertBrowserLaunchAllowed } from "@zoonk/testing/browser-preflight";
 import { getStopWithLauncherEnvironment } from "../../../scripts/dev/process.mts";
 import { DATABASE_TEST_WORKERS, getTestEnvironment } from "../../db/src/test-environment";
 
-const CHROMIUM_PROJECT = {
-  name: "chromium",
-  use: { ...devices["Desktop Chrome"], ...(process.env.CI ? { channel: "chrome" as const } : {}) },
-};
+const CHROMIUM_PROJECT = { name: "chromium", use: { ...devices["Desktop Chrome"] } };
 
 /** Fails a hung CI run with Playwright's summary before its E2E job's 15-minute limit kills it with none. */
 const CI_GLOBAL_TIMEOUT_MS = 420_000;
@@ -31,6 +28,7 @@ export function createBaseConfig(options: {
     projects: [CHROMIUM_PROJECT],
     reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
     retries: process.env.CI ? 2 : 0,
+    retryStrategy: process.env.CI ? "isolated" : "immediate",
     testDir: options.testDir,
     use: {
       screenshot: process.env.CI ? "off" : "only-on-failure",

@@ -1,24 +1,8 @@
-import { type ChildProcessWithoutNullStreams, execFile, spawn } from "node:child_process";
+import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
-import { promisify } from "node:util";
 import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { isJsonObject } from "@zoonk/utils/json";
-
-const execFileAsync = promisify(execFile);
-
-const MAX_OUTPUT_BYTES = 10 * 1024 * 1024;
-
-/** Core's planner is server code Playwright can't load, so the seed runs in its own process. */
-async function runSeed(args: readonly string[]): Promise<string> {
-  const { stdout } = await execFileAsync(
-    "pnpm",
-    ["--filter", "@zoonk/core", "--silent", "seed", ...args],
-    { maxBuffer: MAX_OUTPUT_BYTES },
-  );
-
-  return stdout;
-}
 
 type CopyAnswer = { copy?: unknown; error?: string; id: string };
 
@@ -85,10 +69,6 @@ async function requestCopy(request: Record<string, string | undefined>): Promise
   }
 
   return answer.copy;
-}
-
-export async function seed(): Promise<void> {
-  await runSeed([]);
 }
 
 /** `state` is one of core's `SCENARIO_STATES`, which core's seed command checks. */
