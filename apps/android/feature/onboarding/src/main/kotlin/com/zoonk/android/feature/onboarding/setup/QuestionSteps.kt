@@ -633,9 +633,8 @@ internal fun ColumnScope.DateStep(
         title = stringResource(if (booked) R.string.onboarding_date_title_booked else R.string.onboarding_date_title),
         description = passedNote,
         subject = subject,
-        canContinue = picked != null && picked > today,
         pending = pending,
-        onContinue = { answer(picked) },
+        onContinue = { answer(picked?.takeIf { it > today }) },
         onSkip = { answer(null) },
         skipLabel = if (booked) stringResource(R.string.onboarding_date_not_booked) else null,
     ) {

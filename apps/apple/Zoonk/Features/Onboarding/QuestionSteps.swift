@@ -842,8 +842,8 @@ private struct TextQuestion: View {
   }
 }
 
-/// A date is optional: Skip goes on without one. Like main, there's no date until the learner
-/// chooses one, and Continue needs one.
+/// A date is optional: like main, there's no date until the learner chooses one, and Continue
+/// without one goes on as Skip does.
 private struct DateQuestion: View {
   let subject: String
   /// An exam the learner books their own day for: not having booked it yet is the other answer.
@@ -934,13 +934,11 @@ private struct DateQuestion: View {
         .locksWhileSaving()
       } buttons: {
         StepButtons(
-          canContinue: date != nil,
           skipLabel: booked ? Text("Not booked yet", tableName: "Onboarding") : nil,
           skipIcon: .skip
         ) {
-          if let date {
-            onAnswer(["question": "targetDate", "targetDate": isoDay(date)])
-          }
+          let targetDate: Any = if let date { isoDay(date) } else { NSNull() }
+          onAnswer(["question": "targetDate", "targetDate": targetDate])
         } onSkip: {
           onAnswer(["question": "targetDate", "targetDate": NSNull()])
         }
