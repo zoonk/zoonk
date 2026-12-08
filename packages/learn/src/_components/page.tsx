@@ -18,6 +18,8 @@ export const TAB_ROW_GAP_CLASS = "flex min-w-0 flex-col gap-6";
  * main action takes no measure: its rows run to the bar's end.
  */
 const MEASURE_CLASS = {
+  /** One column of rows with their controls at the end: each control stays near its label. */
+  column: "lg:[--page-measure:var(--container-column)]",
   /**
    * A list on a computer: the list (20rem), the gap and the pane's inset (4rem), its hairline
    * (1px), then an entry at the column's measure.

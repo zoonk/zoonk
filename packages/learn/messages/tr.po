@@ -7408,9 +7408,14 @@ msgid "From a call"
 msgstr "Sesli sohbetten"
 
 #: src/memory/memory-screen.tsx
-msgctxt "KTQxC5"
-msgid "What Zoonk remembers to give you examples and plans that fit your life."
-msgstr "Hayatına uygun örnekler ve planlar sunmak için Zoonk’un seninle ilgili hatırladıkları."
+msgctxt "GGRflt"
+msgid "Fits examples, plans and calls to your life"
+msgstr "Örnekleri, planları ve sohbetleri hayatına uyarlar"
+
+#: src/memory/memory-screen.tsx
+msgctxt "VckAUZ"
+msgid "Remember what you share"
+msgstr "Paylaştıklarını hatırla"
 
 #: src/memory/memory-screen.tsx
 msgctxt "QQtAa-"
@@ -7430,19 +7435,9 @@ msgid "Couldn't undo. It changed since."
 msgstr "Geri alınamadı. Bu bilgi sonradan değişti."
 
 #: src/memory/memory-screen.tsx
-msgctxt "z7tQIR"
-msgid "Use memory"
-msgstr "Belleği kullan"
-
-#: src/memory/memory-screen.tsx
 msgctxt "PulZNg"
 msgid "Nothing yet. What you share shows up here as you study and chat."
 msgstr "Henüz bir şey yok. Çalışıp sohbet ettikçe paylaştıkların burada görünür."
-
-#: src/memory/memory-screen.tsx
-msgctxt "GUOjcs"
-msgid "Zoonk doesn't keep health, religion or other sensitive details unless you ask it to."
-msgstr "Sen istemedikçe Zoonk sağlık, din gibi hassas konulardaki bilgilerini saklamaz."
 
 #: src/memory/memory-updated.tsx
 msgctxt "0U54N2"
