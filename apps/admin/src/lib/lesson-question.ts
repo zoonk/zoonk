@@ -15,7 +15,7 @@ type QuestionThreadPlace = {
   goal: GoalRef | null;
   itemId: string | null;
   kind: TutorThreadKind;
-  languageConversation: { goal: GoalRef | null } | null;
+  languageConversation: { titleSnapshot: string } | null;
   libraryLesson: { homeChapter: ChapterRef | null; id: string; title: string } | null;
   mockExam: { goal: GoalRef | null } | null;
   subjectGoal: GoalRef | null;
@@ -24,15 +24,15 @@ type QuestionThreadPlace = {
 
 /**
  * Where a learner asked: a lesson or a practice question links to its page, and a goal's plan,
- * subject, mock exam or call to the learner's plan; a chapter names its course instead. `title` is
- * null once it was removed.
+ * subject or mock exam to the learner's plan; a chapter names its course, and a call its title,
+ * since a practice call can have no goal. `title` is null once it was removed.
  */
 export type AdminQuestionPlace = {
   chapterTitle: string | null;
   course: AdminCourseRef | null;
   goalKind: GoalKind | null;
   href: string | null;
-  label: "Chapter" | "Goal" | "Lesson" | "Practice question";
+  label: "Call" | "Chapter" | "Goal" | "Lesson" | "Practice question";
   title: string | null;
 };
 
@@ -73,10 +73,6 @@ function getThreadGoal(thread: QuestionThreadPlace): GoalRef | null {
 
   if (thread.kind === "mock") {
     return thread.mockExam?.goal ?? null;
-  }
-
-  if (thread.kind === "call") {
-    return thread.languageConversation?.goal ?? null;
   }
 
   return thread.goal;
@@ -129,6 +125,15 @@ export function getAdminQuestionPlace({
 
   if (thread.kind === "item") {
     return getItemPlace(thread.itemId);
+  }
+
+  if (thread.kind === "call") {
+    return {
+      ...NO_PLACE,
+      href: null,
+      label: "Call",
+      title: thread.languageConversation?.titleSnapshot ?? null,
+    };
   }
 
   const placeGoal = getThreadGoal(thread) ?? goal;

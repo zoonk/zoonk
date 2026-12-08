@@ -10,7 +10,7 @@ export const lessonQuestionReviewInclude = {
       goal: goalSelect,
       itemId: true,
       kind: true,
-      languageConversation: { select: { goal: goalSelect } },
+      languageConversation: { select: { titleSnapshot: true } },
       libraryLesson: {
         select: {
           homeChapter: { select: { homeCourse: courseSelect, title: true } },
