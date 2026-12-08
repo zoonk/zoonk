@@ -627,10 +627,28 @@ describe("a phase after the learner's with nothing left to do, as a lower start 
     });
   });
 
-  it("is done once the learner studied all of it", () => {
+  it("stays left out once the learner studied all of its lessons, since its rows can't tell what was cut", () => {
     const b1 = view([lesson(0, 0), inB1(chapterLesson(1, "ch-b1", "done"))]).at(2);
 
-    expect(b1).toMatchObject({ lessonsDone: 1, lessonsTotal: 1, state: "done" });
+    expect(b1).toMatchObject({ lessonsDone: 1, lessonsTotal: 1, state: "leftOut" });
+  });
+
+  it("stays left out, listing none of the lessons it set aside, once the learner finishes the plan", () => {
+    const [a1, , b1] = view([
+      { ...lesson(0, 0), status: "done" },
+      inB1(setAsideLesson(1, "ch-b1")),
+      inB1(setAsideLesson(2, "ch-b1")),
+    ]);
+
+    expect(a1?.state).toBe("done");
+
+    expect(b1).toStrictEqual({
+      chapters: [],
+      lessonsDone: 0,
+      lessonsTotal: 0,
+      notPlannedReason: "time",
+      state: "leftOut",
+    });
   });
 });
 

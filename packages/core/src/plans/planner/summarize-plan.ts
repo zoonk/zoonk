@@ -19,7 +19,7 @@ function sumMinutes(items: readonly PlannedItem[]): number {
   return items.reduce((total, item) => total + item.minutes, 0);
 }
 
-/** A set-aside lesson keeps the day it missed, a day the plan no longer holds for it. */
+/** A set-aside lesson keeps the day it missed, a day and time the plan no longer holds for it. */
 function getDates(items: readonly PlannedItem[]): Date[] {
   return items
     .flatMap((item) => (item.scheduledFor && item.status !== "skipped" ? [item.scheduledFor] : []))
@@ -91,7 +91,7 @@ function summarizeLearnPhases({
       endDate: toIsoOrNull(last),
       kind: "learn",
       milestone: phase.milestone,
-      minutes: Math.round(sumMinutes(inPhase)),
+      minutes: Math.round(sumMinutes(inPhase.filter((item) => item.status !== "skipped"))),
       name: phase.name,
       startDate: toIsoOrNull(first),
     });

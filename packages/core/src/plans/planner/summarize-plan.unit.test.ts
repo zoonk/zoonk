@@ -61,7 +61,7 @@ describe(summarizePlan, () => {
     ]);
   });
 
-  it("never dates a phase, or the plan's end, by the days of lessons it set aside", () => {
+  it("never dates a phase, the plan's end or a phase's time by lessons it set aside", () => {
     const graph = parsePlanGraph({
       phases: [
         { milestone: null, name: "A1" },
@@ -89,5 +89,6 @@ describe(summarizePlan, () => {
     ]);
 
     expect(estimate.endDate).toStrictEqual(fromIsoDate("2026-12-20"));
+    expect(phases.map(({ minutes }) => minutes)).toStrictEqual([20, 0, 0]);
   });
 });

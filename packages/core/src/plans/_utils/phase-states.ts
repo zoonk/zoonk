@@ -80,23 +80,46 @@ function getProgressState({
 type StateItem = Pick<ExistingPlanItem, "kind" | "phase" | "scheduledFor" | "status">;
 
 /**
- * A learning phase after the learner's with nothing left to do isn't ahead of them, such as one a
- * lower start left holding only lessons it set aside: it's done, or out of the plan's time.
+ * The last phase the plan reached: the learner's, or once the plan is over, the last one holding work
+ * it planned or the learner finished, since a phase holding only lessons it set aside never was.
  */
-function isSpentAhead({
+function getReachedPhase({
   current,
-  index,
-  phase,
-  required,
+  items,
 }: {
   current: number | null;
+  items: readonly StateItem[];
+}): number | null {
+  if (current !== null) {
+    return current;
+  }
+
+  const worked = items.flatMap((item) =>
+    isTodo(item) || isWorkFinished(item.status) ? [item.phase] : [],
+  );
+
+  return worked.length > 0 ? Math.max(...worked) : null;
+}
+
+/**
+ * A learning phase after the one the plan reached with nothing left to do is out of the plan's
+ * time, such as one a lower start left holding only the lessons it set aside. Its rows can't tell
+ * whether topics were cut from it, so studying all of them doesn't make it done.
+ */
+function isOutOfReach({
+  index,
+  phase,
+  reached,
+  required,
+}: {
   index: number;
   phase: Pick<PlanPhase, "kind">;
+  reached: number | null;
   required: readonly StateItem[];
 }): boolean {
   return (
-    current !== null &&
-    index > current &&
+    reached !== null &&
+    index > reached &&
     phase.kind === "learn" &&
     !required.some((item) => isTodo(item))
   );
@@ -135,6 +158,8 @@ export function getPhaseStates({
     ? null
     : currentPhase;
 
+  const reached = getReachedPhase({ current, items });
+
   return phases.map((phase, index) => {
     if (phase.later && index !== current) {
       return "upcoming";
@@ -152,13 +177,16 @@ export function getPhaseStates({
       ? inPhase
       : inPhase.filter((item) => item.kind !== "boss");
 
-    const leftOut = phaseChallengesRequired && phase.challengeLeftOut === true;
-    const finished = !phase.later && !leftOut && isPhaseFinished(required);
-
-    if (isSpentAhead({ current, index, phase, required })) {
-      return finished ? "done" : "leftOut";
+    if (isOutOfReach({ index, phase, reached, required })) {
+      return "leftOut";
     }
 
-    return getProgressState({ current, finished, index });
+    const leftOut = phaseChallengesRequired && phase.challengeLeftOut === true;
+
+    return getProgressState({
+      current,
+      finished: !phase.later && !leftOut && isPhaseFinished(required),
+      index,
+    });
   });
 }
