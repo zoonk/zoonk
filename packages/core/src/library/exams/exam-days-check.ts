@@ -194,26 +194,39 @@ export function quotesExamDay({
   );
 }
 
-/** Lines a quote may run across: a row that wraps, or a heading and its line. */
-const MAX_QUOTED_LINES = 3;
+function normalizeLines(lines: readonly string[]): string {
+  return normalizeText(withoutCellMarks(lines.join("\n")));
+}
+
+/** Where the fewest lines from `start` that hold the quote end, or null when none do. */
+function findSpanEnd({ lines, start, target }: { lines: string[]; start: number; target: string }) {
+  for (let end = start; end < lines.length; end += 1) {
+    if (normalizeLines(lines.slice(start, end + 1)).includes(target)) {
+      return end;
+    }
+
+    // Lines between a span's first and last sit inside the quote, so a longer middle can't hold it.
+    if (normalizeLines(lines.slice(start + 1, end + 1)).length > target.length) {
+      return null;
+    }
+  }
+
+  return null;
+}
 
 /**
  * The fewest stored lines that hold the quote's line, with their cell marks, as the document writes
- * them: never a row before it, whose date the quote could otherwise borrow.
+ * them, however a PDF wraps it: never a row before it, whose date the quote could otherwise borrow.
  */
 function findStoredRows({ passage, text }: { passage: string; text: string }): string[] {
   const target = normalizeText(toQuotedParts(passage).at(-1) ?? "");
   const lines = text.split("\n");
 
-  const holds = (start: number, end: number) =>
-    normalizeText(withoutCellMarks(lines.slice(start, end + 1).join("\n"))).includes(target);
-
   return lines.flatMap((_, start) => {
-    const end = Array.from({ length: MAX_QUOTED_LINES }, (__, size) => start + size).find(
-      (last) => last < lines.length && holds(start, last),
-    );
+    const end = findSpanEnd({ lines, start, target });
 
-    return end === undefined || (end > start && holds(start + 1, end))
+    return end === null ||
+      (end > start && normalizeLines(lines.slice(start + 1, end + 1)).includes(target))
       ? []
       : [lines.slice(start, end + 1).join("\n")];
   });

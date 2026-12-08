@@ -296,6 +296,24 @@ describe("what a looked-up day must prove", () => {
     expect(stated(day, text)).toMatchObject({ days: [{ date: "2027-06-10" }], status: "draft" });
   });
 
+  it("takes a quoted sentence however many lines a PDF wraps it across", () => {
+    const text = [
+      "Timetable 2027",
+      "The main examination in physics",
+      "will take place on June 10, 2027",
+      "at all examination centers",
+      "in the country.",
+    ].join("\n");
+
+    const wrapped = found("official", {
+      date: "2027-06-10",
+      passage:
+        "Timetable 2027 … The main examination in physics will take place on June 10, 2027 at all examination centers in the country.",
+    });
+
+    expect(stated(wrapped, text, "en")).toMatchObject({ days: [{ date: "2027-06-10" }] });
+  });
+
   it("never borrows the date of the row above the quoted one", () => {
     const table = "Timetable 2027\n| Chemistry | 19 March |\n| Physics | 6 March | 19 February |";
 
