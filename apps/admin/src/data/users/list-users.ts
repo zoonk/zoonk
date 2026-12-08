@@ -7,7 +7,7 @@ import { type Subscription, prisma } from "@zoonk/db";
 
 const cachedListUsers = cacheAdminData(
   async (limit: number, offset: number, sort: UserSort, search?: string) => {
-    const where = getUserSearchWhere({ search });
+    const where = getSignedUpUserWhere({ search });
 
     const [users, total] = await Promise.all([
       sort === "brain-power"
@@ -46,6 +46,10 @@ export async function listUsers(params: {
   return cachedListUsers(params.limit, params.offset, params.sort, params.search);
 }
 
+function getSignedUpUserWhere({ search }: { search?: string }) {
+  return { ...getUserSearchWhere({ search }), isAnonymous: false };
+}
+
 const NEWEST_FIRST = [{ createdAt: "desc" as const }, { id: "asc" as const }];
 
 /**
@@ -59,7 +63,7 @@ async function findUsersByBrainPower({
 }: {
   limit: number;
   offset: number;
-  where: ReturnType<typeof getUserSearchWhere>;
+  where: ReturnType<typeof getSignedUpUserWhere>;
 }) {
   const ranked = { ...where, progress: { isNot: null } };
 
