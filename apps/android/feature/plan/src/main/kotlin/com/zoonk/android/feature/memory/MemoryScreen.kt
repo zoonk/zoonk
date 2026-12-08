@@ -55,6 +55,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
@@ -202,12 +203,14 @@ private fun FactRow(
 ) {
     var isMenuOpen by rememberSaveable { mutableStateOf(false) }
 
+    val day = factDate(fact)
+    val source = sourceName(fact)
+
+    // Main's row: a mark for how Zoonk learned it, the note, and its source inside the menu.
     ListRow(
         headline = { Text(fact.statement) },
-        supporting = {
-            val day = factDate(fact)
-            val source = sourceName(fact)
-            Text(if (source == null) day else stringResource(R.string.memory_fact_source, source, day))
+        leading = {
+            PlaceMark(if (fact.origin == MemoryFact.Origin.NOTICED) R.drawable.ic_visibility else R.drawable.ic_chat_bubble)
         },
         trailing = {
             Box {
@@ -221,6 +224,12 @@ private fun FactRow(
                     )
                 }
                 DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
+                    Text(
+                        text = if (source == null) day else stringResource(R.string.memory_fact_source, source, day),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.memory_edit)) },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
