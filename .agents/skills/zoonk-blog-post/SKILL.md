@@ -49,7 +49,7 @@ Capture from the running app (`pnpm start`), using sample learners only (`pnpm d
 ## 4. Put it together
 
 - The post goes in `apps/blog/src/app/(post)/<year>/<slug>/page.mdx`, with `metadata` (`title` and `description`) and `PostMeta` (its `date` written `2026-11-12`). Add it to the top of `apps/blog/src/app/posts.json` with the same date.
-- A release post's title is "Zoonk <version>: <what the reader gets>". The intro is one or two sentences stating straight what's new for the reader, with no release-calendar recap.
+- A release post's title is "Zoonk <version>: <what the reader gets>". The intro is one or two sentences stating straight what's new for the reader.
 - End with `<StartCta />`, as the 2.0 post does.
 - The components are in `apps/blog/src/components`: `Cover`, `Screens` and `Screen`, `CardLinks` and `StartCta`.
-- Open the PR with [zoonk-pull-request](../zoonk-pull-request/SKILL.md). A release post goes live only once production has that version: its PR fails code quality, and the blog won't deploy, until that version's Production Release run succeeds. A failed release isn't the post's to work around: say it in the PR and the handoff, and rerun the check after a release of that version deploys.
+- Open the PR with [zoonk-pull-request](../zoonk-pull-request/SKILL.md), run `pnpm preview` and link the post on it in the PR body ([preview](../zoonk-pull-request/references/preview.md)). A release post fails code quality, and won't deploy, until that version's Production Release succeeds; never work around a failed release: note it in the PR and handoff, and rerun the check once it deploys.

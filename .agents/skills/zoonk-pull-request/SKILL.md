@@ -45,7 +45,7 @@ Each push starts CI and can start Codex again: watch and judge once more until `
 
 Work that can only run once the PR is released gets its trigger now: [work that waits for a release](references/after-release.md).
 
-A bigger UX change the user should try by hand gets a Vercel preview as the very last step; a small UI change needs only its screenshots ([preview](references/preview.md)).
+A blog post, or a bigger UX change the user should try by hand, gets a Vercel preview ([preview](references/preview.md)); a small UI change needs only its screenshots.
 
 Hand back with:
 
