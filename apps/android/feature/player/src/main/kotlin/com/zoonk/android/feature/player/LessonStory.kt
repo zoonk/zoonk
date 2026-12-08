@@ -135,6 +135,9 @@ private fun LessonEnd(
     note: (@Composable () -> Unit)? = null,
     mainAction: (@Composable (Modifier) -> Unit)? = null,
 ) {
+    val guestActions = ending.guest && reveal == null && mainAction == null
+    val back: (@Composable () -> Unit)? =
+        if (guestActions) null else ({ StepBackButton(onClick = { story.back?.invoke() }, enabled = story.back != null) })
     TaskScaffold(
         onClose = story.onClose,
         title = { StoryDots(story) },
@@ -142,7 +145,7 @@ private fun LessonEnd(
         note = note,
         bottomBar = {
             TaskActionBar {
-                TaskActions(back = { StepBackButton(onClick = { story.back?.invoke() }, enabled = story.back != null) }) { main ->
+                TaskActions(back = back) { main ->
                     when {
                         mainAction != null -> {
                             mainAction(main)
@@ -154,7 +157,7 @@ private fun LessonEnd(
                             }
                         }
 
-                        ending.guest -> {
+                        guestActions -> {
                             OutlinedButton(onClick = { exits.replace(AppRoute.Login) }) {
                                 Text(stringResource(R.string.player_create_account_to_save))
                             }

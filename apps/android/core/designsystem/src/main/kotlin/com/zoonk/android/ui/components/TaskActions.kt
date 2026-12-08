@@ -51,10 +51,9 @@ fun TaskActionBar(content: @Composable ColumnScope.() -> Unit) {
 
 /**
  * Main's `TaskActions` (`BottomBarActions`, `bar-actions`): [back] at the start and the main action after the others, followed
- * only by the buddy's ask. On a phone or a book's page the buttons share a line while their one-line labels fit, the main
- * action taking what the others leave, and once they don't, each takes a line of its own at the bar's full width, the main
- * one last, except for a [wrappingTaskAction]. A button drawn as a glyph alone (the way back, the buddy's ask) is
- * as wide as it is tall and keeps that size, as main's `icon` buttons do. Where the bar has room (a tablet, a tablet's page
+ * only by the buddy's ask. On a phone or a book's page, the main action shares its line with icon buttons. Other labeled
+ * buttons fill their own lines above it, in order. Two labeled buttons can share a line while their labels fit.
+ * Where the bar has room (a tablet, a tablet's page
  * in a spread, a wide window), each keeps its own width, [back] at the start and the rest at the end, the main action at
  * least [MAIN_ACTION_WIDTH]. The bar's measured width decides, never the window's. The buddy's [ask] is the bar's last item on
  * every bar, at its end, after the main action, and alone it still holds the end, so no screen places it.
@@ -79,9 +78,11 @@ fun TaskActions(
 }
 
 /** How [TaskActions] lays out one of its buttons; a button with none is one of the others. */
-private enum class BarRole { Start, Main, OwnLine, Ask, Wrap }
+private enum class BarRole { Start, Main, OwnLine, Ask, Icon }
 
 internal fun Modifier.isTaskMain(): Boolean = any { it is BarItemElement && it.role == BarRole.Main }
+
+internal fun Modifier.taskIcon(): Modifier = barItem(BarRole.Icon)
 
 /** Adds [role] to the ones a button already has, so the main action can also take a line of its own ([taskOption]). */
 private fun Modifier.barItem(role: BarRole): Modifier = this then BarItemElement(role)
@@ -123,21 +124,15 @@ private object BarActionsPolicy : MeasurePolicy {
                 val main = BarRole.Main in roles
                 val label = measurable.maxIntrinsicWidth(Constraints.Infinity)
                 val oneLine = (if (main) maxOf(label, mainMin) else label).coerceAtMost(width)
+                val start = BarRole.Start in roles
+                val ask = BarRole.Ask in roles
                 BarSlot(
                     oneLine = oneLine,
                     main = main,
-                    glyph = !main && oneLine <= measurable.minIntrinsicHeight(oneLine),
+                    glyph = ask || BarRole.Icon in roles || (start && oneLine <= measurable.minIntrinsicHeight(oneLine)),
                     ownLine = BarRole.OwnLine in roles,
-                    start = BarRole.Start in roles,
-                    ask = BarRole.Ask in roles,
-                    wrapWidth =
-                        if (!roomy &&
-                            BarRole.Wrap in roles
-                        ) {
-                            measurable.minIntrinsicWidth(Constraints.Infinity).coerceAtMost(oneLine)
-                        } else {
-                            null
-                        },
+                    start = start,
+                    ask = ask,
                 )
             }
         val lines = barLines(slots, width, gap, roomy)
@@ -146,17 +141,11 @@ private object BarActionsPolicy : MeasurePolicy {
                 fun measure(
                     index: Int,
                     size: Int,
-                    minHeight: Int = 0,
-                ) = shown[index].measure(Constraints(minWidth = size, maxWidth = size, minHeight = minHeight))
+                ) = shown[index].measure(Constraints(minWidth = size, maxWidth = size))
 
-                val wrapped =
-                    line
-                        .filter { (index, size) -> slots[index].wrapWidth != null && size < slots[index].oneLine }
-                        .associate { (index, size) -> index to measure(index, size) }
-                val minHeight = wrapped.values.maxOfOrNull { it.height } ?: 0
                 val labeled =
                     line.associate { (index, size) ->
-                        index to if (slots[index].glyph) null else wrapped[index] ?: measure(index, size, minHeight)
+                        index to if (slots[index].glyph) null else measure(index, size)
                     }
                 // Larger text grows the labeled buttons past a glyph's size, so the glyph takes their height.
                 val tallest = labeled.values.maxOfOrNull { it?.height ?: 0 } ?: 0
@@ -201,18 +190,10 @@ internal data class BarSlot(
     val ownLine: Boolean = false,
     val start: Boolean = false,
     val ask: Boolean = false,
-    val wrapWidth: Int? = null,
 )
 
 /**
- * The lines of a [TaskActions] row [width] wide, each its buttons' indexes in [slots] and widths. A button joins the line
- * before it while its label fits on one line [gap] after theirs, as main's flex wrap does; once on a line, a
- * [BarSlot.wrapWidth] button may take less than its full width on a phone, so a main action that joins after it fits.
- * Where the bar has room ([roomy]), each keeps its own width.
- * On a phone, the main action takes what the others on its line leave, and joins their line only while that leaves it
- * at least as wide as each labeled answer beside it with the glyphs after it (the buddy's ask) still beside it, so it's
- * never the smaller answer; otherwise it starts a line under them. On a line without it the labeled buttons share what's
- * left equally (main's `grow`), so one alone fills its line; a glyph keeps its size.
+ * Each line's buttons by index and width. On a narrow bar, the main action takes the room left by the icons.
  */
 internal fun barLines(
     slots: List<BarSlot>,
@@ -220,63 +201,51 @@ internal fun barLines(
     gap: Int,
     roomy: Boolean,
 ): List<List<Pair<Int, Int>>> {
-    val after = { index: Int -> slots.drop(index + 1).takeWhile { it.glyph }.sumOf { it.oneLine + gap } }
-    val needs = { line: List<Int>, index: Int ->
-        val slot = slots[index]
-        val beside = line.map { slots[it] }.filter { !it.glyph && it.wrapWidth == null }.maxOfOrNull { it.oneLine } ?: 0
-        if (slot.main && !roomy) maxOf(slot.oneLine, beside) + after(index) else slot.oneLine
-    }
-    val lines = mutableListOf<MutableList<Int>>()
-    slots.forEachIndexed { index, slot ->
-        val line = lines.lastOrNull()
-        val alone = !roomy && (slot.ownLine || line?.any { slots[it].ownLine } == true)
-        if (line != null && !alone &&
-            line.sumOf { (slots[it].wrapWidth ?: slots[it].oneLine) + gap } + needs(line, index) <= width
-        ) {
-            line.add(index)
-        } else {
-            lines.add(mutableListOf(index))
+    if (roomy) {
+        val lines = mutableListOf<MutableList<Pair<Int, Int>>>()
+        slots.forEachIndexed { index, slot ->
+            val line = lines.lastOrNull()
+            val item = index to slot.oneLine
+            if (line != null && line.sumOf { it.second + gap } + slot.oneLine <= width) {
+                line.add(item)
+            } else {
+                lines.add(mutableListOf(item))
+            }
         }
+        return lines
     }
-    return lines.map { line ->
-        val space = width - line.sumOf { slots[it].oneLine } - gap * (line.size - 1)
-        val left = space.coerceAtLeast(0)
-        var deficit = (-space).coerceAtLeast(0)
-        val main = line.firstOrNull { slots[it].main }
-        val growing = line.count { !slots[it].glyph }
-        var rest = if (growing > 0) left % growing else 0
-        line.map { index ->
-            val slot = slots[index]
-            val extra =
+
+    if (slots.size == 2 && slots.none { it.glyph || it.ownLine }) {
+        val (first, second) = slots
+        val free = width - first.oneLine - second.oneLine - gap
+        if (free >= 0) {
+            val firstShare =
                 when {
-                    roomy || slot.glyph -> 0
-                    main != null -> if (index == main) left else 0
-                    else -> left / growing + if (rest-- > 0) 1 else 0
+                    first.main -> free
+                    second.main -> 0
+                    else -> (free + 1) / 2
                 }
-            val shrink = minOf(deficit, slot.oneLine - (slot.wrapWidth ?: slot.oneLine))
-            deficit -= shrink
-            index to slot.oneLine + extra - shrink
+            return listOf(listOf(0 to first.oneLine + firstShare, 1 to second.oneLine + free - firstShare))
         }
     }
+
+    val main = slots.indexOfLast { it.main && !it.ownLine }
+    val (row, above) = slots.indices.partition { slots[it].glyph || it == main }
+    val lines = above.map { listOf(it to width) }
+    if (row.isEmpty()) return lines
+    val icons = row.filter { slots[it].glyph }.sumOf { slots[it].oneLine }
+    val free = width - icons - gap * (row.size - 1)
+    if (free <= 0) {
+        return lines + row.map { index -> listOf(index to if (slots[index].glyph) slots[index].oneLine else width) }
+    }
+    return lines + listOf(row.map { index -> index to if (slots[index].glyph) slots[index].oneLine else free })
 }
 
-fun Modifier.wrappingTaskAction(): Modifier = barItem(BarRole.Wrap)
-
-/** True inside a [TaskActions], which lays out a [taskOption] itself. */
+/** True inside a [TaskActions], whose icons match the height of the labeled action beside them. */
 internal val LocalInTaskActions = compositionLocalOf { false }
 
-/**
- * Main's `TASK_OPTION_CLASS` and `max-lg:basis-full`: a button on a line of its own at the bar's full width on a phone, whatever
- * its label, and at its own width where the bar has room. Outside a [TaskActions] it fills its line on a narrow layout
- * ([isWideLayout]).
- */
-@Composable
-fun Modifier.taskOption(): Modifier =
-    when {
-        LocalInTaskActions.current -> barItem(BarRole.OwnLine)
-        isWideLayout() -> this
-        else -> fillMaxWidth()
-    }
+/** An action that takes a full line in [TaskActions] even next to just one other labeled button. */
+fun Modifier.taskOption(): Modifier = barItem(BarRole.OwnLine)
 
 /**
  * Main's `lg` for a task: an expanded window, where its actions line up at its end and what a phone
