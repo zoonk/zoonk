@@ -29,14 +29,19 @@ function withoutCellMarks(text: string): string {
   return text.replaceAll("|", " ");
 }
 
+/** The quote's parts as the document must hold them: a part may end with a period where its sentence goes on. */
+function toQuotedParts(passage: string): string[] {
+  return withoutCellMarks(passage)
+    .split("…")
+    .map((part) => part.trim().replace(/[.,;:]+$/u, ""))
+    .filter((part) => part.length > 0);
+}
+
 /** A heading and the row under it, joined by "…", are the document's own words, in its order. */
 function isQuoted({ passage, text: stored }: { passage: string; text: string }): boolean {
   const text = withoutCellMarks(stored);
 
-  const parts = withoutCellMarks(passage)
-    .split("…")
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
+  const parts = toQuotedParts(passage);
 
   const document = normalizeText(text);
 
@@ -194,7 +199,7 @@ const MAX_QUOTED_LINES = 3;
 
 /** The stored lines that hold the quote's line, with their cell marks, as the document writes them. */
 function findStoredRows({ passage, text }: { passage: string; text: string }): string[] {
-  const target = normalizeText(withoutCellMarks(passage.split("…").at(-1) ?? ""));
+  const target = normalizeText(toQuotedParts(passage).at(-1) ?? "");
   const lines = text.split("\n");
 
   return lines.flatMap((_, start) =>

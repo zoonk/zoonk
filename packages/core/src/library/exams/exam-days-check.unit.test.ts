@@ -283,6 +283,19 @@ describe("what a looked-up day must prove", () => {
     expect(stated(real, table, "en")).toMatchObject({ days: [{ date: "2027-03-06" }] });
   });
 
+  it("takes a quote that ends with a period where the document's sentence goes on", () => {
+    const text =
+      "Опубликованы проекты расписания ЕГЭ, ОГЭ и ГВЭ на 2027 год\n10 июня участники ЕГЭ смогут сдать экзамены по обществознанию и физике, 15 июня – по химии.";
+
+    const day = found("draft", {
+      date: "2027-06-10",
+      passage:
+        "Опубликованы проекты расписания ЕГЭ, ОГЭ и ГВЭ на 2027 год … 10 июня участники ЕГЭ смогут сдать экзамены по обществознанию и физике.",
+    });
+
+    expect(stated(day, text)).toMatchObject({ days: [{ date: "2027-06-10" }], status: "draft" });
+  });
+
   it("refuses a heading the document doesn't hold, which could hide a draft", () => {
     const text = "Draft timetable for physics\nExam date: June 10, 2027";
 
