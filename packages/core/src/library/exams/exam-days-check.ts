@@ -21,9 +21,16 @@ function statesYear({ passage, year }: { passage: string; year: number | string 
   return new RegExp(`(?<!\\d)${year}(?!\\d)`, "u").test(passage);
 }
 
+/** A stored table writes a row as "| Aplicação | 8/11 e 15/11/2026 |", which a quote may write with spaces. */
+function withoutCellMarks(text: string): string {
+  return text.replaceAll("|", " ");
+}
+
 /** A heading and the row under it, joined by "…", are the document's own words, in its order. */
-function isQuoted({ passage, text }: { passage: string; text: string }): boolean {
-  const parts = passage
+function isQuoted({ passage, text: stored }: { passage: string; text: string }): boolean {
+  const text = withoutCellMarks(stored);
+
+  const parts = withoutCellMarks(passage)
     .split("…")
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
@@ -179,28 +186,39 @@ export function quotesExamDay({
   );
 }
 
-function isDayStated({
-  day,
-  edition,
-  language,
-  status,
-  text,
-}: {
+type DayCheck = {
   day: FoundDays["dates"][number];
-  edition: ExamEdition;
+  edition: Pick<ExamEdition, "year">;
   language: string;
   status: FoundDays["status"];
   text: string;
-}): boolean {
+};
+
+function isStatedBy({
+  day,
+  edition,
+  language,
+  passage,
+  status,
+  text,
+}: DayCheck & { passage: string }) {
   const isThisEdition = status !== "lastSitting";
 
   return (
-    isQuoted({ passage: day.passage, text }) &&
-    quotesExamDay({ date: day.date, language, passage: day.passage }) &&
-    (!isThisEdition ||
-      edition.year === null ||
-      statesYear({ passage: day.passage, year: edition.year }))
+    isQuoted({ passage, text }) &&
+    quotesExamDay({ date: day.date, language, passage }) &&
+    (!isThisEdition || edition.year === null || statesYear({ passage, year: edition.year }))
   );
+}
+
+/**
+ * The quote that states the day: the whole one, else its line alone when that line names the day's
+ * year itself, since a heading the document doesn't hold (a search result's page title) adds
+ * nothing such a line needs.
+ */
+function findStatingPassage(check: DayCheck): string | null {
+  const line = check.day.passage.split("…").at(-1)?.trim() ?? "";
+  return [check.day.passage, line].find((passage) => isStatedBy({ ...check, passage })) ?? null;
 }
 
 /** The days a finding of that kind can hold: an order's days still ahead, a past sitting's past. */
@@ -235,7 +253,7 @@ export function toStatedExamDays({
   sourceId,
   text,
 }: {
-  edition: ExamEdition;
+  edition: Pick<ExamEdition, "year">;
   finding: FoundDays;
   language: string;
   now: Date;
@@ -246,16 +264,21 @@ export function toStatedExamDays({
   const status = readStatus(finding);
   const dates = finding.dates.filter((day) => isInItsTime({ date: day.date, status, today }));
 
-  if (
-    !text ||
-    dates.length === 0 ||
-    !dates.every((day) => isDayStated({ day, edition, language, status, text }))
-  ) {
+  if (!text || dates.length === 0) {
     return null;
   }
 
-  const days = dates.map((day) => ({
-    citation: { passage: day.passage, sourceId },
+  const stated = dates.map((day) => ({
+    day,
+    passage: findStatingPassage({ day, edition, language, status, text }),
+  }));
+
+  if (stated.some(({ passage }) => passage === null)) {
+    return null;
+  }
+
+  const days = stated.map(({ day, passage }) => ({
+    citation: { passage: passage ?? day.passage, sourceId },
     date: day.date,
     kind: "exam" as const,
     label: day.label,

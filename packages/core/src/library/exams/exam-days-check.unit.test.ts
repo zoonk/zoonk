@@ -241,6 +241,52 @@ describe("what a looked-up day must prove", () => {
     expect(stated(real, row, "en")).toMatchObject({ days: [{ date: "2027-03-06" }] });
   });
 
+  it("takes a table row quoted with spaces between its cells, never a date made across them", () => {
+    const table = [
+      "| Etapa                | Data              |",
+      "| -------------------- | ----------------- |",
+      "| Aplicação            | 8/11 e 15/11/2026 |",
+    ].join("\n");
+
+    const row = found("lastSitting", {
+      date: "2026-11-15",
+      passage: "Aplicação 8/11 e 15/11/2026",
+    });
+
+    expect(stated(row, table, "pt")).toMatchObject({ days: [{ date: "2026-11-15" }] });
+
+    const madeUp = found("official", {
+      date: "2027-03-19",
+      passage: "March 6, 2027 February 19, 2027 February 23, 2027",
+    });
+
+    expect(
+      stated(madeUp, "| March 6, 2027 | February 19, 2027 | February 23, 2027 |", "en"),
+    ).toBeNull();
+  });
+
+  it("keeps a line that names its year when the heading quoted before it isn't the document's", () => {
+    const line = "3 июня 2027 года (четверг) – физика, литература";
+
+    const titled = found("official", {
+      date: "2027-06-03",
+      passage: `Расписание ЕГЭ | ФИПИ … ${line}`,
+    });
+
+    expect(stated(titled, ORDER_2027)).toMatchObject({
+      days: [{ citation: { passage: line }, date: "2027-06-03" }],
+    });
+
+    const yearless = "Основной период\n3 июня (четверг) – физика, литература";
+
+    const borrowed = found("draft", {
+      date: "2027-06-03",
+      passage: "ЕГЭ 2027 … 3 июня (четверг) – физика, литература",
+    });
+
+    expect(stated(borrowed, yearless)).toBeNull();
+  });
+
   it("never borrows a heading's year for a date that writes its own", () => {
     const text = "August 2026–June 2027 Test Dates\nAugust 22, 2026\nJune 5, 2027";
 
