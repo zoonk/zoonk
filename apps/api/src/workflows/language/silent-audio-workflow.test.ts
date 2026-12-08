@@ -5,6 +5,9 @@ import { prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { describe, expect, it, vi } from "vitest";
+import { sleep } from "workflow";
+import { getRun } from "workflow/api";
+import { mockHookConflict } from "../../../mocks/workflow";
 import { silentAudioWorkflow } from "./silent-audio-workflow";
 
 function voiced() {
@@ -82,6 +85,34 @@ describe(silentAudioWorkflow, () => {
     const items = silent.filter((row) => row.id === word.id);
 
     await expect(silentAudioWorkflow({ items })).resolves.toBe(0);
+
+    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
+      audioFailures: 0,
+      audioUrl: null,
+    });
+  });
+
+  it("leaves a word another run is voicing to that run, paying nothing for it", async () => {
+    const organization = await organizationFixture();
+    const word = await wordFixture({ organizationId: organization.id, targetLanguage: "fr" });
+    const silent = await listSilentAudio();
+    const item = silent.find((row) => row.id === word.id);
+
+    mockHookConflict(
+      { returnValue: Promise.resolve(null), runId: "other-run" },
+      { tokens: /^voice-silent-audio:/u },
+    );
+
+    vi.mocked(getRun).mockReturnValue({
+      cancel: vi.fn(),
+      exists: Promise.resolve(true),
+      status: Promise.resolve("running"),
+    } as unknown as ReturnType<typeof getRun>);
+
+    await expect(silentAudioWorkflow({ items: item ? [item] : [] })).resolves.toBe(0);
+
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
+    expect(sleep).not.toHaveBeenCalled();
 
     await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
       audioFailures: 0,

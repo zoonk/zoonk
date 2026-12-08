@@ -119,3 +119,17 @@ export const contentFixDecisionResponseSchema = z
       }),
   ])
   .meta({ id: "ContentFixDecision" });
+
+export const contentFixMediaRetryResponseSchema = z
+  .object({
+    retried: z
+      .number()
+      .int()
+      .nonnegative()
+      .meta({
+        description:
+          "How many failed media this request set making again; 0 when none failed, some are still being made, or another request already did",
+      }),
+    status: z.literal("retried"),
+  })
+  .meta({ id: "ContentFixMediaRetry" });

@@ -176,16 +176,20 @@ export async function produceFixIdeaIcon({
     return "failed";
   }
 
-  const [claim] = await claimLessonIcons({
-    needs: [need],
-    runId: iconRunId({ fixId, key: media.key }),
-  });
+  const runId = iconRunId({ fixId, key: media.key });
+  const [claim] = await claimLessonIcons({ needs: [need], runId });
 
   if (!claim) {
     return "failed";
   }
 
-  if (claim.claimed) {
+  // Lessons skip a name that failed to draw, but a fix asks for it on purpose, so it draws it again.
+  const reclaimed = await prisma.lessonIcon.updateMany({
+    data: { runId, status: "running" },
+    where: { id: claim.iconId, status: "failed" },
+  });
+
+  if (claim.claimed || reclaimed.count > 0) {
     await drawLessonIcon({ iconId: claim.iconId, need });
   }
 

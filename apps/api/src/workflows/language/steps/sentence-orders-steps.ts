@@ -1,5 +1,6 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { saveLessonTileWords } from "@zoonk/core/library/language/lesson-tile-words";
+import { type SilentRow } from "@zoonk/core/library/language/silent-audio";
 import {
   type OwedSentenceOrdersStatus,
   type SentenceOrderCandidates,
@@ -41,8 +42,12 @@ export async function writeSentenceOrdersStep({
   });
 }
 
-export async function saveLessonTileWordsStep({ lessonId }: { lessonId: string }): Promise<void> {
+export async function saveLessonTileWordsStep({
+  lessonId,
+}: {
+  lessonId: string;
+}): Promise<SilentRow[]> {
   "use step";
 
-  await saveLessonTileWords({ lessonId });
+  return saveLessonTileWords({ lessonId });
 }
