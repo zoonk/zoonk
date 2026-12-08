@@ -239,8 +239,8 @@ function findSpanEnd({
 }
 
 /**
- * The fewest stored lines that hold the quote's line, with their cell marks, as the document writes
- * them, however a PDF wraps it: never a row before it, whose date the quote could otherwise borrow.
+ * The fewest stored lines that hold the quote's line, however a PDF wraps or hyphenates it, with
+ * their cell marks kept: never a row before it, whose date the quote could otherwise borrow.
  */
 function findStoredRows({ passage, text }: { passage: string; text: string }): string[] {
   const target = normalizeText(toQuotedParts(passage).at(-1) ?? "");
@@ -257,7 +257,7 @@ function findStoredRows({ passage, text }: { passage: string; text: string }): s
 
     return end === null || (later !== null && later <= end)
       ? []
-      : [lines.slice(start, end + 1).join("\n")];
+      : [normalizeText(lines.slice(start, end + 1).join("\n"))];
   });
 }
 
