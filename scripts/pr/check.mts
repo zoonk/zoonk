@@ -17,12 +17,13 @@ import {
   deviceLine,
   isRecorded,
   isScanFault,
+  isSketch,
   readManifest,
   readOf,
 } from "./media.mts";
 import { commitIncludes, latestScreenChange, sha256File } from "./provenance.mts";
 import { type CheckResult, type Problem } from "./report.mts";
-import { type Sketches, scanProblems } from "./scan.mts";
+import { scanProblems } from "./scan.mts";
 import { sketchesIn } from "./sketches.mts";
 
 type Entry = { folder: string; inputs?: BuildInputs; item: ManifestItem };
@@ -139,13 +140,13 @@ async function itemProblems({
   inputs,
   item,
   picture,
-  sketches,
+  sketchedScreens,
 }: {
   git: Git;
   inputs?: BuildInputs;
   item: ManifestItem;
   picture: string;
-  sketches: Sketches;
+  sketchedScreens: ReadonlySet<string>;
 }): Promise<Problem[]> {
   if (item.side !== "after") {
     return [];
@@ -159,7 +160,7 @@ async function itemProblems({
 
   const findings: Problem[] = read
     ? [
-        ...(await scanProblems({ item, picture, read, sketches })),
+        ...(await scanProblems({ item, picture, read, sketchedScreens })),
         ...(await findingProblems({ findings: read.findings, git, item, picture })),
       ]
     : [{ kind: "unread", picture }];
@@ -176,13 +177,13 @@ async function pictureProblems({
   byPath,
   git,
   picture,
-  sketches,
+  sketchedScreens,
 }: {
   byHash: Map<string, Entry[]>;
   byPath: Map<string, Entry>;
   git: Git;
   picture: string;
-  sketches: Sketches;
+  sketchedScreens: ReadonlySet<string>;
 }): Promise<{ entries: Entry[]; problems: Problem[] }> {
   if (isRemote(picture)) {
     return { entries: [], problems: [{ kind: "remote", picture }] };
@@ -205,10 +206,16 @@ async function pictureProblems({
     return { entries, problems: [{ kind: "unrecorded", picture }] };
   }
 
+  if (entries.some(({ item }) => isSketch(item))) {
+    return { entries, problems: [{ kind: "sketch-in-body", picture }] };
+  }
+
   const afters = entries.filter(({ item }) => item.side === "after");
 
   const problems = await Promise.all(
-    afters.map(async ({ inputs, item }) => itemProblems({ git, inputs, item, picture, sketches })),
+    afters.map(async ({ inputs, item }) =>
+      itemProblems({ git, inputs, item, picture, sketchedScreens }),
+    ),
   );
 
   const unique = new Map(problems.flat().map((problem) => [JSON.stringify(problem), problem]));
@@ -235,7 +242,8 @@ function deviceItem(entries: Entry[]): CaptureItem | undefined {
  * Before pictures need only their capture record: an old before is expected. After pictures also
  * need a known, committed build that no later change to what draws them outdates (`cachedGit`), and
  * a read with no unresolved finding: on a phone picture one that answers the scan, with the sketch
- * of a screen it found new. A native picture without its platform's record is pending.
+ * of a screen it found new recorded for the read. A native picture without its platform's record
+ * is pending.
  * A device picture, which nothing measures, is held to the section the tool writes (`body`).
  */
 export async function checkPictures({
@@ -269,24 +277,14 @@ export async function checkPictures({
 
   const unique = [...new Set([...pictures, ...capturedAfters])];
 
-  const drawn = loaded.flatMap(({ folder, items }) => sketchesIn(folder, items));
-
-  // Known by its bytes, like a capture: a copy beside the body is shown too, wherever it lives.
-  const shown = await Promise.all(
-    pictures
-      .filter((picture) => !isRemote(picture) && existsSync(picture))
-      .map(async (picture) => sha256File(picture)),
+  const sketchedScreens = new Set(
+    loaded.flatMap(({ folder, items }) => sketchesIn(folder, items)).map(({ screen }) => screen),
   );
-
-  const sketches: Sketches = {
-    byScreen: Map.groupBy(drawn, ({ screen }) => screen),
-    shown: new Set(shown),
-  };
 
   const checked = await Promise.all(
     unique.map(async (picture) => ({
       picture,
-      ...(await pictureProblems({ byHash, byPath, git, picture, sketches })),
+      ...(await pictureProblems({ byHash, byPath, git, picture, sketchedScreens })),
     })),
   );
 
