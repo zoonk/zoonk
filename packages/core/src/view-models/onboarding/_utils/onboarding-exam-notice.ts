@@ -11,9 +11,11 @@ import { toChosenStructure } from "../../../exams/choices/exam-choices";
 import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
 import { findNamedChoices } from "../../../exams/choices/named-exam-choices";
 import { isWrittenSubject } from "../../../exams/mocks/written-subject";
-import { examEditionSchema } from "../../../library/exams/blueprint-contract";
 import { readLearnerExamBlueprint } from "../../../library/exams/read-exam-blueprint";
-import { readLearnerExamStructure } from "../../../library/exams/words/learner-exam";
+import {
+  readLearnerExamContent,
+  readLearnerExamStructure,
+} from "../../../library/exams/words/learner-exam";
 import { type NoSitting } from "../../../plans/plan-view-contract";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type OnboardingView } from "../onboarding-contract";
@@ -82,7 +84,7 @@ export async function findExamNotice({
   const views = stored ? listExamChoiceViews({ picks, structure: stored }) : [];
   const isShared = Boolean(blueprint) && !blueprint?.ownerId;
   const examDays = isShared ? getNextSittingDays({ edition: blueprint?.edition, today }) : null;
-  const edition = examEditionSchema.safeParse(blueprint?.edition).data;
+  const edition = blueprint ? readLearnerExamContent(blueprint).edition : null;
 
   return {
     choices: views,
