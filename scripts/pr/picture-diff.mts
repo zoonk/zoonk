@@ -188,7 +188,9 @@ async function pictureChange({
 
   const changed = sinceCapture && new Set(sinceCapture.map(({ file }) => file));
 
-  const candidates = changes.filter(({ file }) => !changed || changed.has(file));
+  const candidates = changes.filter(
+    ({ file, status }) => status === "D" || !changed || changed.has(file),
+  );
 
   if (candidates.length === 0) {
     return undefined;

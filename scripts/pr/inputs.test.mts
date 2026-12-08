@@ -252,6 +252,20 @@ describe("pr:media check, when main moves after a capture", () => {
     assert.deepEqual(kinds(result), ["stale"]);
     assert.match(result.problems[0]?.detail ?? "", /packages\/ui\/src\/renamed-row\.tsx/u);
   });
+
+  it("checks a later PR deletion of a compiled file that main renamed", async () => {
+    const { merge, picture, repository } = mergeFixture({ incoming: ROW_ON_MAIN, rename: true });
+
+    merge();
+    assert.deepEqual(kinds(await picture.check()), []);
+
+    git(repository, "rm", "-q", RENAMED_ROW);
+    git(repository, "commit", "-qm", "drop the renamed row");
+
+    const result = await picture.check();
+    assert.deepEqual(kinds(result), ["stale"]);
+    assert.match(result.problems[0]?.detail ?? "", /renamed-row\.tsx.*drop the renamed row/u);
+  });
 });
 
 function write(repository: string, path: string, text: string) {
