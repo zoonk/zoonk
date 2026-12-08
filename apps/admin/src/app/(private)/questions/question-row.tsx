@@ -5,7 +5,7 @@ import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { StateMark } from "@/components/state-mark";
 import { type ListedLessonQuestion } from "@/data/questions/list-lesson-questions";
 import { formatDate } from "@/lib/format";
-import { getAdminQuestionContextLabel, getAdminQuestionPlace } from "@/lib/lesson-question";
+import { getAdminQuestionPlace } from "@/lib/lesson-question";
 import { TableCell } from "@zoonk/ui/components/table";
 import { markdownToPlainText } from "@zoonk/utils/markdown-text";
 
@@ -18,7 +18,16 @@ function PlaceLines({ detail, title }: { detail: React.ReactNode; title: React.R
   );
 }
 
-/** What holds the place on top (a course or a goal), the place itself under it. */
+const GOAL_PLACE_LABELS: Partial<Record<ListedLessonQuestion["thread"]["kind"], string>> = {
+  mock: "Mock exam",
+  plan: "Plan",
+  subject: "Subject",
+};
+
+/**
+ * What holds the place on top (a course or a goal), the place under it: its kind, then its name
+ * when it has one.
+ */
 function QuestionPlaceCell({ question }: { question: ListedLessonQuestion }) {
   const place = getAdminQuestionPlace(question);
 
@@ -29,10 +38,7 @@ function QuestionPlaceCell({ question }: { question: ListedLessonQuestion }) {
   if (place.goalKind) {
     return (
       <PlaceLines
-        detail={getAdminQuestionContextLabel({
-          contextKind: question.contextKind,
-          stepNumber: null,
-        })}
+        detail={GOAL_PLACE_LABELS[question.thread.kind] ?? place.label}
         title={
           <>
             <GoalKindIcon className="me-1.5 inline-block align-[-0.15em]" kind={place.goalKind} />
@@ -43,19 +49,15 @@ function QuestionPlaceCell({ question }: { question: ListedLessonQuestion }) {
     );
   }
 
-  if (place.label === "Lesson" || place.label === "Chapter") {
-    return place.course ? (
-      <PlaceLines detail={place.title} title={place.course.title} />
-    ) : (
-      <PlaceLines detail={place.label} title={place.title} />
-    );
+  if (place.course) {
+    return <PlaceLines detail={`${place.label} · ${place.title}`} title={place.course.title} />;
   }
 
-  if (place.label === "Call") {
-    return <PlaceLines detail={place.label} title={place.title} />;
+  if (place.label === "Practice question") {
+    return <PlaceLines detail={null} title={place.label} />;
   }
 
-  return <PlaceLines detail={null} title={place.label} />;
+  return <PlaceLines detail={place.label} title={place.title} />;
 }
 
 /** An answered question shows only its date; one that failed or is still being written says so. */
