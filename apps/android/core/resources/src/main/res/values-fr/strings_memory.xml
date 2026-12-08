@@ -9,7 +9,6 @@
   "memory_category_routine": "14ed891af12b687b88ec55c6c82124860f93832ab04bbf60882ae7c6ffe0561f",
   "memory_change_undone": "d66ed43fc3a46b820272de8035ca799153209fb6a24bf42e24645b589ba08649",
   "memory_delete": "4d3f2d4440370d70220d42ead9c3ea540681d8a6902f28f872c6682a0c0346c0",
-  "memory_description": "ad1c8ef54ea80cf51963da892753eea3da9a3fa5fd3779761ccf58351a7f9c92",
   "memory_edit": "4767e50fb7ef8173297bf67246b4077b86e9cb5896baf5a8aed7e463f06acbbb",
   "memory_edit_description": "f8ac45ef2891481886525899acd6320630bd6d7d1cdefd6fb2625d49b0df1f3c",
   "memory_edit_label": "51a99fe576a009032b369633a9ee60ff3c7dda9142ddf94383607ed886ec26a3",
@@ -18,7 +17,6 @@
   "memory_fact_options": "afca0a0db6d8b985e7263c1cc577222ecabc29e2755967fb1b82de8a97741649",
   "memory_fact_source": "7f1c55ecc7fab0c8f9b53724d837496e5449e0a3e79a9094fdfe30308de7dad5",
   "memory_save_failed": "6d8cec92ee463727590f337eba1110cf3bfd84c14456e1574456a7b8b1910782",
-  "memory_sensitive_note": "f257597e1bbfb5a15848bfcc37398ebb7a782cb6238f7bdfc055fd3f8d76a022",
   "memory_source_call": "7061df26cb4eca7762d80ec32dba8ec57572799c09d6a5b4c5580c6e755e96a0",
   "memory_source_chat": "20fd37647da869519c0d4255b66021194c12095ad28e05cf620763451536f7de",
   "memory_source_noticed": "e50d77a59d290a49861e5ccada9811d43e53d54a9fc7c47bac95115eb5766ce9",
@@ -29,13 +27,12 @@
   "memory_undo_retry": "c3e020644496152820ddfec1c70f2c16f6e270dcf9b498da4d88833e315155bf",
   "memory_updated": "c10493b342954890cce0fd7eea07b0624614223df9258578fa37d74c4bec3fa8",
   "memory_updated_more": "213a9d2049cafcc0e33f219957b2a9e71a5b6170d76ca1a88ea7fbb9e385279f",
-  "memory_use": "e5b19a9d5cb2dbc6f7131e4d67fd95bde7555d36def25376ba9433c9817f8a41",
-  "memory_use_description": "b80da2477548975ed4d7a97f2a3981f940595953e1effcb645d90e4136aee11d"
+  "memory_use": "6f1442b2c9924a82459b7fa1fd7f2337e42038a65d88cc1aba3962cf0a2276e3",
+  "memory_use_description": "9f9062391304824952d428d090c91dde254ae4a0d970ae0ef6e93dc2feb2a196"
 }
 -->
 <resources>
-    <string name="memory_description">Ce que Zoonk retient pour te proposer des exemples et des plans adaptés à ta vie.</string>
-    <string name="memory_use">Utiliser la mémoire</string>
+    <string name="memory_use">Retenir ce que tu dis</string>
     <string name="memory_empty">Rien pour le moment. Ce que tu racontes apparaît ici pendant tes séances et tes conversations.</string>
     <string name="memory_save_failed">Ça n’a pas été enregistré. Réessaie.</string>
     <string name="memory_category_goals">Objectifs</string>
@@ -63,7 +60,6 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Reformule pour que ça corresponde à ta situation.</string>
     <string name="memory_edit_label">Ce que Zoonk retient</string>
-    <string name="memory_sensitive_note">Zoonk ne conserve pas d’informations sur ta santé, ta religion ou d’autres sujets sensibles, sauf si tu le lui demandes.</string>
     <string name="memory_updated">Mémoire mise à jour :</string>
     <plurals name="memory_updated_more">
         <item quantity="one">et %d autre modification</item>
@@ -74,6 +70,6 @@
     <string name="memory_change_undone">Modification annulée</string>
     <string name="memory_undo_failed">Impossible d’annuler. Cette information a changé depuis.</string>
     <string name="memory_undo_retry">Impossible d’annuler. Réessaie.</string>
-    <!-- What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it. -->
-    <string name="memory_use_description">Exemples personnalisés, plans adaptés à ta semaine et conversations avec %1$s qui gardent en mémoire ce que tu racontes</string>
+    <!-- What memory's switch gives the learner while it's on. -->
+    <string name="memory_use_description">Adapte les exemples, les plans et les échanges à ta vie</string>
 </resources>

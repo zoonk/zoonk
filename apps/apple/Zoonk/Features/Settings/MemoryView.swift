@@ -18,24 +18,14 @@ struct MemoryView: View {
 
       if let memory = settings.memory.value {
         Section {
-          // Main's `MemoryIntro`: the page's one line, with memory's switch at its end.
-          HStack(alignment: .top, spacing: 16) {
-            Text(
-              "What Zoonk remembers to give you examples and plans that fit your life.",
-              tableName: "Settings"
-            )
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Toggle(isOn: enabledBinding(memory.enabled)) {
-              Text(
-                "Use memory", tableName: "Settings", comment: "Switch that turns memory on or off")
-            }
-            .labelsHidden()
-            .tint(.success)
-          }
-          .listRowBackground(Color.clear)
+          SettingToggle(
+            isOn: enabledBinding(memory.enabled),
+            title: Text(
+              "Remember what you share", tableName: "Settings",
+              comment: "Switch that turns memory on or off"),
+            description: Text(
+              "Fits examples, plans and calls to your life", tableName: "Settings",
+              comment: "What memory's switch gives the learner while it's on"))
         } footer: {
           SectionFooter {
             if let deleted = changes.deletedFact {
@@ -54,17 +44,11 @@ struct MemoryView: View {
           SettingsSaveError()
         }
 
-        if memory.facts.isEmpty {
+        if memory.facts.isEmpty && memory.enabled {
           Section {
-            if memory.enabled {
-              Text(
-                "Nothing yet. As you study and chat, short notes that help Zoonk teach you show up here.",
-                tableName: "Settings", comment: "Memory page without facts while memory is on")
-            } else {
-              Text(
-                "Nothing here. Zoonk keeps no notes about you while memory is off.",
-                tableName: "Settings", comment: "Memory page without facts while memory is off")
-            }
+            Text(
+              "Nothing yet. What you share shows up here as you study and chat.",
+              tableName: "Settings", comment: "Memory page without facts while memory is on")
           }
           .foregroundStyle(.mutedForeground)
         }
@@ -81,17 +65,6 @@ struct MemoryView: View {
               }
             } header: {
               SectionTitle(category.name)
-            }
-          }
-        }
-
-        if !memory.facts.isEmpty {
-          Section {
-          } footer: {
-            SectionFooter {
-              Text(
-                "Zoonk doesn't keep health, religion or other sensitive details unless you ask it to.",
-                tableName: "Settings")
             }
           }
         }

@@ -9,7 +9,6 @@
   "memory_category_routine": "58307d5be0d1372e161ab9c03a50743aa890ff61b6de77750ed18dbbc28bf4e9",
   "memory_change_undone": "4d159bd2618ede6af759817aa35f95476c3c313c29a7b608b70c11da757c8d8d",
   "memory_delete": "067ed629de0e113d4d96df6bb7cb360145d158fb7d5bb4e13c6d4171ceaed233",
-  "memory_description": "798060fff142c80e27407827eb93c7a49ee422e1fb4fc2e3281ca84bc905014f",
   "memory_edit": "711182d54d665d69a8bba70c598566b0cd68b45bd0f733d2074d980ed530d4f0",
   "memory_edit_description": "cee7bd9a231a7d919ca0ed0409c2c2a2eacddcdf87135d6e3c284afd3a898b2a",
   "memory_edit_label": "ccf8d15d738496a95c1e289f19511be8e8c9d6c19f59221bfccae88df52b8de3",
@@ -18,7 +17,6 @@
   "memory_fact_options": "4b353083286056e1844199aa1f77e3c66bc03225736c7a58e9f5f06c80b4ed69",
   "memory_fact_source": "8b95152edecc6dbceeb44b558d941dddf6b2e375276a4eab1ef49281b68097c6",
   "memory_save_failed": "104eff9b2ca3a2aef3bdbf72ffc22bd5590692a960731f5acbfcdc0bad5b0929",
-  "memory_sensitive_note": "d5135cab5110a1737057251475590e076da0dd5912fbba9ed19093d2480f45ea",
   "memory_source_call": "678f758613da5ad649ad5f9ef9d0e9205ccac53f8ebc97a964aa8955013d7eba",
   "memory_source_chat": "107ca14e4138514c63245f0b65d48d2434ed9d5d1877f2dce40fc579ca795b60",
   "memory_source_noticed": "c8a86056ee6a939f2947b26ab9855a9cf37a53a13998b4fd17ce87708b89f487",
@@ -29,13 +27,12 @@
   "memory_undo_retry": "7109a9a582ecc8dedb96aad158ae985938fa551348401e697802890565a60ad7",
   "memory_updated": "e43d811b41b1c96275a8b20b96b47580069e0fa10bb49301f152cbb026687053",
   "memory_updated_more": "80d0da63e9f33e9646a7880960600015277717b141669a362fcde9637702687d",
-  "memory_use": "3ffead7c761f1704ad003c12bd057f7a0564ae47e18238e3764703bd1a215372",
-  "memory_use_description": "3f5cc03473c5970e933f90a09e031c0e596fa3642a17f0ea9ccfb2d4fd532537"
+  "memory_use": "ebfc1631e457ffa46fdfcdbd0b03a30805af32b7cc32efcc61fb387af2dddf0f",
+  "memory_use_description": "7d527e1d8fbc6cc30980db8f22f0e75fbf82179d73b1809322f31f6d10de52f0"
 }
 -->
 <resources>
-    <string name="memory_description">내 생활에 맞는 예시와 계획을 제공하기 위해 Zoonk가 기억하는 내용이에요.</string>
-    <string name="memory_use">메모리 사용</string>
+    <string name="memory_use">내가 알려 준 내용 기억하기</string>
     <string name="memory_empty">아직 아무것도 없어요. 공부하고 대화하면서 알려 주신 내용이 여기에 표시돼요.</string>
     <string name="memory_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <string name="memory_category_goals">목표</string>
@@ -63,7 +60,6 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">실제 상황에 맞게 고쳐 주세요.</string>
     <string name="memory_edit_label">Zoonk가 기억하는 내용</string>
-    <string name="memory_sensitive_note">따로 요청하지 않으면 Zoonk는 건강, 종교 같은 민감한 정보를 저장하지 않아요.</string>
     <string name="memory_updated">메모리 업데이트:</string>
     <plurals name="memory_updated_more">
         <item quantity="other">그리고 변경 사항 %d개 더</item>
@@ -72,6 +68,6 @@
     <string name="memory_change_undone">변경 사항을 되돌렸어요</string>
     <string name="memory_undo_failed">되돌리지 못했어요. 그사이에 내용이 바뀌었어요.</string>
     <string name="memory_undo_retry">되돌리지 못했어요. 다시 시도해 보세요.</string>
-    <!-- What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it. -->
-    <string name="memory_use_description">개인 맞춤 예시, 한 주에 맞는 계획, 공유한 내용을 기억하는 %1$s와의 대화</string>
+    <!-- What memory's switch gives the learner while it's on. -->
+    <string name="memory_use_description">내 생활에 맞춰 예시와 계획, 대화를 조정해요</string>
 </resources>

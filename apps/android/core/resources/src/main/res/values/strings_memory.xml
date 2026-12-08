@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="memory_description">What Zoonk remembers to give you examples and plans that fit your life.</string>
-    <string name="memory_use">Use memory</string>
+    <string name="memory_use">Remember what you share</string>
     <string name="memory_empty">Nothing yet. What you share shows up here as you study and chat.</string>
     <string name="memory_save_failed">That didn\'t save. Try again.</string>
     <string name="memory_category_goals">Goals</string>
@@ -29,7 +28,6 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Say it the way it\'s true for you.</string>
     <string name="memory_edit_label">What Zoonk remembers</string>
-    <string name="memory_sensitive_note">Zoonk doesn\'t keep health, religion or other sensitive details unless you ask it to.</string>
     <string name="memory_updated">Memory updated:</string>
     <plurals name="memory_updated_more">
         <item quantity="one">and %d more change</item>
@@ -39,6 +37,6 @@
     <string name="memory_change_undone">Change undone</string>
     <string name="memory_undo_failed">Couldn\'t undo. It changed since.</string>
     <string name="memory_undo_retry">Couldn\'t undo. Try again.</string>
-    <!-- What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it. -->
-    <string name="memory_use_description">Personal examples, plans that fit your week and calls with %1$s that remember what you share</string>
+    <!-- What memory's switch gives the learner while it's on. -->
+    <string name="memory_use_description">Fits examples, plans and calls to your life</string>
 </resources>

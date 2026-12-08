@@ -47,8 +47,6 @@ import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.characters.BuddyKind
-import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -56,7 +54,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.PageHeader
+import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
@@ -79,17 +77,6 @@ fun MemoryScreen(
     navigator: AppNavigator,
 ) {
     val memory by app.memory.memory.collectShown()
-    val learner by app.learnerSummary.summary.collectShown()
-    val name =
-        buddyName(
-            BuddyKind.of(
-                learner.value
-                    ?.buddy
-                    ?.kind
-                    ?.value ?: "zu",
-            ),
-            learner.value?.buddy?.name,
-        )
     val screen = viewModel { MemoryViewModel(app.memory, createSavedStateHandle()) }
     val scope = rememberCoroutineScope()
     VisitOf(screen.visit)
@@ -114,15 +101,11 @@ fun MemoryScreen(
                         .padding(top = pagePadding().calculateTopPadding(), bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
-                PageHeader(
-                    stringResource(R.string.settings_memory),
-                    stringResource(R.string.memory_description),
-                    Modifier.padding(horizontal = LIST_ITEM_INSET),
-                )
+                PageTitleRow(stringResource(R.string.settings_memory), Modifier.padding(horizontal = LIST_ITEM_INSET))
 
                 when (val state = memory) {
                     is LoadState.Loaded -> {
-                        Loaded(state.value, screen, navigator, name)
+                        Loaded(state.value, screen, navigator)
                     }
 
                     is LoadState.Failed -> {
@@ -146,7 +129,6 @@ private fun Loaded(
     memory: Memory,
     screen: MemoryViewModel,
     navigator: AppNavigator,
-    buddyName: String,
 ) {
     val groups =
         MemoryCategory.entries
@@ -157,7 +139,7 @@ private fun Loaded(
 
     ListRow(
         headline = { Text(stringResource(R.string.memory_use)) },
-        supporting = { Text(stringResource(R.string.memory_use_description, buddyName)) },
+        supporting = { Text(stringResource(R.string.memory_use_description)) },
         trailing = { Switch(checked = memory.enabled, onCheckedChange = null) },
         modifier = Modifier.toggleable(value = memory.enabled, role = Role.Switch, onValueChange = screen::setEnabled),
     )
@@ -209,13 +191,6 @@ private fun Loaded(
             key(edit.id) { EditFactDialog(fact, edit, onClose = screen::closeEdit, onSave = screen::saveEdit) }
         }
     }
-
-    Text(
-        text = stringResource(R.string.memory_sensitive_note),
-        modifier = Modifier.padding(horizontal = LIST_ITEM_INSET),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodySmall,
-    )
 }
 
 @Composable
