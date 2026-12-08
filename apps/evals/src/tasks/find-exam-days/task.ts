@@ -10,6 +10,7 @@ import { quotesExamDay, toStatedExamDays } from "@zoonk/core/library/exams/exam-
 import { PermanentDocumentError, fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { parseDocument } from "@zoonk/core/library/sources/parse-document";
 import { readExamDocument } from "@zoonk/core/library/sources/read-page";
+import { safeAsync } from "@zoonk/utils/error";
 import { TEST_CASES } from "./test-cases";
 
 export type FindExamDaysInput = Omit<FindExamDaysParams, "readPage">;
@@ -37,28 +38,34 @@ function isOnDomain({ domains, url }: { domains: string[]; url: string }): boole
 type SourceReading =
   | { kind: "read"; text: string; url: string }
   | { kind: "missing" }
+  | { kind: "unreadable" }
   | { kind: "unreachable" };
 
 /**
  * The document as the app stores it: its text (empty when it has none, such as a scan) and the
- * address the download ended at. A page the site refuses for good is missing; one this machine
- * can't reach (some governments' sites refuse foreign addresses) is unreachable, so unverified.
+ * address the download ended at. A page the site refuses for good is missing, and one the app
+ * can't parse is unreadable, as production finds them; one this machine can't reach (some
+ * governments' sites refuse foreign addresses) is unreachable, so unverified.
  */
 async function readSource(url: string): Promise<SourceReading> {
-  try {
-    const fetched = await fetchDocument(url);
+  const { data: fetched, error } = await safeAsync(() => fetchDocument(url));
 
-    const parsed = await parseDocument({
+  if (error) {
+    return error instanceof PermanentDocumentError ? { kind: "missing" } : { kind: "unreachable" };
+  }
+
+  const { data: parsed } = await safeAsync(() =>
+    parseDocument({
       bytes: fetched.bytes,
       charset: fetched.charset,
       contentType: fetched.contentType,
       topic: "exam",
-    });
+    }),
+  );
 
-    return { kind: "read", text: parsed.text ?? "", url: fetched.url };
-  } catch (error) {
-    return error instanceof PermanentDocumentError ? { kind: "missing" } : { kind: "unreachable" };
-  }
+  return parsed
+    ? { kind: "read", text: parsed.text ?? "", url: fetched.url }
+    : { kind: "unreadable" };
 }
 
 /** Stands for a document this machine can't download, whose quotes go unchecked here. */
@@ -86,6 +93,10 @@ async function findStoredProblem({
 
   if (source.kind === "missing") {
     return `${found.source.url} can't be downloaded`;
+  }
+
+  if (source.kind === "unreadable") {
+    return `The app can't read ${found.source.url}`;
   }
 
   if (!isOnDomain({ domains: expected.officialDomains, url: source.url })) {
