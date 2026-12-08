@@ -160,65 +160,78 @@ test.describe("Content country", () => {
     });
   });
 
-  test("Today can retry again when a rebuild fails before its first refresh", async ({
-    browser,
-  }) => {
-    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
-      const rebuild = await prisma.followUp.create({
-        data: {
-          failedAt: new Date(),
-          input: { goalId: user.goalId },
-          key: user.goalId,
-          kind: "rebuildGoalCurriculum",
+  for (const screen of [
+    { name: "Today", path: "/today" },
+    { name: "Plan", path: "/plan" },
+  ]) {
+    test(`${screen.name} can retry again when a rebuild fails before its first refresh`, async ({
+      browser,
+    }) => {
+      await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
+        await prisma.goal.update({
+          data: { subjectIsDiscipline: true },
+          where: { id: user.goalId },
+        });
+
+        const rebuild = await prisma.followUp.create({
+          data: {
+            failedAt: new Date(),
+            input: { audience: "practitioner", goalId: user.goalId },
+            key: user.goalId,
+            kind: "rebuildGoalCurriculum",
+            userId: user.id,
+          },
+        });
+
+        await usageRecordsFixture({
+          costMicros: getDailySpendBudgetMicros("free"),
+          count: 1,
+          kind: "upload",
           userId: user.id,
-        },
-      });
+        });
 
-      await usageRecordsFixture({
-        costMicros: getDailySpendBudgetMicros("free"),
-        count: 1,
-        kind: "upload",
-        userId: user.id,
-      });
+        // Deliver the retry's response after admission has failed, so the first refresh cannot see preparing.
+        let revision = rebuild.revision;
 
-      // Deliver the retry's response after admission has failed, so Today cannot see preparing.
-      let revision = rebuild.revision;
+        await page.route(
+          (url) => url.pathname.endsWith(screen.path),
+          async (route) => {
+            if (route.request().method() !== "POST") {
+              await route.continue();
+              return;
+            }
 
-      await page.route(/\/today(?:\?|$)/u, async (route) => {
-        if (route.request().method() !== "POST") {
-          await route.continue();
-          return;
-        }
+            const response = await route.fetch();
+            revision += 1;
 
-        const response = await route.fetch();
-        revision += 1;
+            await expect
+              .poll(() => prisma.followUp.findUnique({ where: { id: rebuild.id } }))
+              .toMatchObject({ failedAt: expect.any(Date), revision });
 
-        await expect
-          .poll(() => prisma.followUp.findUnique({ where: { id: rebuild.id } }))
-          .toMatchObject({ failedAt: expect.any(Date), revision });
-
-        await route.fulfill({ response });
-      });
-
-      await page.goto("/today");
-      const retry = page.getByRole("button", { name: "Try again" });
-
-      const retryAndWait = async (expectedRevision: number) => {
-        const finished = page.waitForResponse(
-          (response) =>
-            response.request().method() === "POST" &&
-            new URL(response.url()).pathname.endsWith("/today"),
+            await route.fulfill({ response });
+          },
         );
 
-        await retry.click();
-        await finished;
+        await page.goto(screen.path);
+        const retry = page.getByRole("button", { name: "Try again" });
 
-        expect(revision).toBe(expectedRevision);
-        await expect(retry).toBeEnabled();
-      };
+        const retryAndWait = async (expectedRevision: number) => {
+          const finished = page.waitForResponse(
+            (response) =>
+              response.request().method() === "POST" &&
+              new URL(response.url()).pathname.endsWith(screen.path),
+          );
 
-      await retryAndWait(rebuild.revision + 1);
-      await retryAndWait(rebuild.revision + 2);
+          await retry.click();
+          await finished;
+
+          expect(revision).toBe(expectedRevision);
+          await expect(retry).toBeEnabled();
+        };
+
+        await retryAndWait(rebuild.revision + 1);
+        await retryAndWait(rebuild.revision + 2);
+      });
     });
-  });
+  }
 });

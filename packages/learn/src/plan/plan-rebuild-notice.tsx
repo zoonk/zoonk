@@ -71,13 +71,7 @@ export function RebuildRetryButton({
   );
 }
 
-function FailedNotice({
-  onRetried,
-  onRetry,
-}: {
-  onRetried: () => void;
-  onRetry: () => Promise<boolean>;
-}) {
+function FailedNotice({ onRetry }: { onRetry: () => Promise<boolean> }) {
   const { failed } = useRebuildWords();
   const [retrying, startRetry] = useTransition();
   const saveFailed = useChangeSaveFailed();
@@ -86,15 +80,9 @@ function FailedNotice({
     startRetry(async () => {
       const { data: started } = await safeAsync(onRetry);
 
-      startRetry(() => {
-        if (!started) {
-          saveFailed();
-        }
-
-        if (started) {
-          onRetried();
-        }
-      });
+      if (!started) {
+        saveFailed();
+      }
     });
   };
 
@@ -123,15 +111,7 @@ export function PlanRebuildNotice({ className }: { className?: string }) {
   const { audience, contentCountry } = usePlanScreen().goal;
   // A new country and a new audience share the goal's one rebuild.
   const owner = contentCountry ?? audience;
-  const saved = contentCountry?.rebuild ?? audience?.rebuild ?? "none";
-  const [retried, setRetried] = useState(false);
-
-  // A retry shows as preparing at once, until the goal read again says how it's going.
-  if (retried && saved !== "failed") {
-    setRetried(false);
-  }
-
-  const rebuild = retried ? "preparing" : saved;
+  const rebuild = owner?.rebuild ?? "none";
   const [seen, setSeen] = useState(rebuild);
 
   if (rebuild !== "none" && seen !== rebuild) {
@@ -143,9 +123,7 @@ export function PlanRebuildNotice({ className }: { className?: string }) {
   return (
     <StatusRegion className={className}>
       {rebuild === "preparing" && <PreparingNotice />}
-      {rebuild === "failed" && owner && (
-        <FailedNotice onRetried={() => setRetried(true)} onRetry={owner.onRetry} />
-      )}
+      {rebuild === "failed" && owner && <FailedNotice onRetry={owner.onRetry} />}
       {ready && <p className="text-muted-foreground text-sm">{t("Your new plan is ready.")}</p>}
     </StatusRegion>
   );
