@@ -3,7 +3,7 @@ import { type PlanPhaseView } from "../plan-view-contract";
 import { PHASE_WORK_KINDS } from "../planner/plan-item-rules";
 import { type ExistingPlanItem } from "../planner/plan-items";
 import { type PlanPhase, type PlanSettings } from "../planner/plan-state";
-import { hasPlanDeadline, isPlanOver, withinLessonScope } from "./plan-end";
+import { hasPlanDeadline, isPlanOver, isTodo, withinLessonScope } from "./plan-end";
 import { findShortPlanPhase, getShortPlanShape } from "./short-plan-view";
 import { isWorkFinished } from "./work-progress";
 
@@ -79,6 +79,29 @@ function getProgressState({
 
 type StateItem = Pick<ExistingPlanItem, "kind" | "phase" | "scheduledFor" | "status">;
 
+/**
+ * A learning phase after the learner's with nothing left to do isn't ahead of them, such as one a
+ * lower start left holding only lessons it set aside: it's done, or out of the plan's time.
+ */
+function isSpentAhead({
+  current,
+  index,
+  phase,
+  required,
+}: {
+  current: number | null;
+  index: number;
+  phase: Pick<PlanPhase, "kind">;
+  required: readonly StateItem[];
+}): boolean {
+  return (
+    current !== null &&
+    index > current &&
+    phase.kind === "learn" &&
+    !required.some((item) => isTodo(item))
+  );
+}
+
 export function getPhaseStates({
   phaseChallengesRequired = true,
   currentPhase,
@@ -130,11 +153,12 @@ export function getPhaseStates({
       : inPhase.filter((item) => item.kind !== "boss");
 
     const leftOut = phaseChallengesRequired && phase.challengeLeftOut === true;
+    const finished = !phase.later && !leftOut && isPhaseFinished(required);
 
-    return getProgressState({
-      current,
-      finished: !phase.later && !leftOut && isPhaseFinished(required),
-      index,
-    });
+    if (isSpentAhead({ current, index, phase, required })) {
+      return finished ? "done" : "leftOut";
+    }
+
+    return getProgressState({ current, finished, index });
   });
 }

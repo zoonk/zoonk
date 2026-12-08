@@ -19,9 +19,10 @@ function sumMinutes(items: readonly PlannedItem[]): number {
   return items.reduce((total, item) => total + item.minutes, 0);
 }
 
+/** A set-aside lesson keeps the day it missed, a day the plan no longer holds for it. */
 function getDates(items: readonly PlannedItem[]): Date[] {
   return items
-    .flatMap((item) => (item.scheduledFor ? [item.scheduledFor] : []))
+    .flatMap((item) => (item.scheduledFor && item.status !== "skipped" ? [item.scheduledFor] : []))
     .toSorted((a, b) => a.getTime() - b.getTime());
 }
 
