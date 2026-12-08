@@ -118,8 +118,10 @@ private struct LessonPlayerContent: View {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.lessonAudio) private var audio
+  @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var session
   @Environment(LearnerSummaryStore.self) private var learnerSummary: LearnerSummaryStore?
+  @Environment(GoalContentStore.self) private var goalContent
   @Environment(SavedLessonsStore.self) private var savedLessons: SavedLessonsStore?
   @State private var store: LessonPlayerStore
   let ending: LessonEndSlot?
@@ -360,16 +362,22 @@ private struct LessonPlayerContent: View {
           }
           .lonePage()
         } else if state.phase == .completed, let completion = state.completion {
+          let chapter = completionChapter(completion)
+          let next = store.lesson.flatMap { chapter?.value?.nextPlannedLesson(after: $0.id) }
           LessonCompletionView(
             completion: completion, correct: state.correctCount, answered: state.answeredCount,
             soundsEnabled: store.soundsEnabled,
-            guestEnding: guestEnding, lesson: store.lesson,
+            guestEnding: guestEnding, chapterRoute: chapter?.value.map(chapterRoute),
+            nextLessonID: next?.lessonId,
+            isChapterLoading: chapter?.state == .idle || chapter?.state == .loading,
+            lesson: store.lesson,
             ending: ending, dismissPlacementOffer: store.dismissPlacementOffer
           ) {
             Task { await store.finish() }
           } close: {
             dismiss()
           }
+          .loads(chapter.map { [$0] } ?? [], refreshable: false)
         } else if state.phase == .map, let lesson = store.lesson, let summary = lesson.summary {
           LessonMapStage(store: store, state: state, title: lesson.title, summary: summary)
         } else {
@@ -380,12 +388,29 @@ private struct LessonPlayerContent: View {
     }
   }
 
+  private func completionChapter(_ completion: LessonPlayerState.Completion) -> Resource<
+    GoalChapter
+  >? {
+    guard ending == nil, !store.isGuest, store.studySessionId == nil,
+      completion.summary?.block == nil, completion.summary?.isFirstCompletion == true,
+      let goalID = store.goalID, let chapterID = store.lesson?.chapterID
+    else { return nil }
+
+    return goalContent.chapter(goalId: goalID, chapterId: chapterID)
+  }
+
+  private func chapterRoute(_ chapter: GoalChapter) -> AppRoute {
+    let id = chapter.chapter.chapterId
+    return learnerSummary?.summary.value?.shownGoal?.kind == .language
+      ? .languageUnit(chapterId: id) : .chapter(chapterId: id)
+  }
+
   private var closeButton: some View {
     Button {
       if hasUnsentAnswer {
         isLeaving = true
       } else {
-        dismiss()
+        closeLesson()
       }
     } label: {
       Label {
@@ -417,6 +442,16 @@ private struct LessonPlayerContent: View {
     } message: {
       Text(
         "Your answer hasn't been checked, so it won't be kept.", tableName: "Player")
+    }
+  }
+
+  private func closeLesson() {
+    if isInStory, store.state?.completion?.summary?.block != nil,
+      router.tasks.dropLast().last == .session
+    {
+      router.task(at: router.tasks.count - 2).wrappedValue = nil
+    } else {
+      dismiss()
     }
   }
 

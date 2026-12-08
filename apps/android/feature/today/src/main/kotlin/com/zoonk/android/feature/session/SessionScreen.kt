@@ -528,24 +528,24 @@ internal fun NextStop(
             viewModel.start(day, target, goal)
         }
         val retry: () -> Unit = { goalId?.let { start(step, it) } }
+        val skip =
+            if (skips != null && goalId != null && step.skip == StudyBlock.Skip.OFFER) {
+                { skips.change(goalId, day, step, BlockSkipSurface.NextStop) }
+            } else {
+                null
+            }
 
         TaskScaffold(
             onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else navigator.closeTask() },
             modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus }.then(guessing),
             title = { story?.let { StoryDots(it) } },
             actions = {
-                if (skips != null && goalId != null && step.skip == StudyBlock.Skip.OFFER) {
-                    TaskBlockMenu(
-                        StudyBlockSkipAction(busy, step.skipNoun) { skips.change(goalId, day, step, BlockSkipSurface.NextStop) },
-                        step = step,
-                    )
-                }
+                TaskBlockMenu(StudyBlockSkipAction(busy = busy, noun = step.skipNoun, stop = onStop, skip = skip), step = step)
             },
             bottomBar =
                 if ((waiting && !failed && quiz.hasQuiz && (quiz.showingProgress || quiz.hasNext)) || startsFor != null ||
                     instead != null ||
                     limit != null ||
-                    onStop != null ||
                     viewModel.failed != null ||
                     story?.back != null
                 ) {
@@ -558,14 +558,6 @@ internal fun NextStop(
                             }
                             OpeningWaitLine(opening)
                             TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
-                                onStop?.let {
-                                    StopForTodayButton(
-                                        busy = viewModel.busy == SessionAction.Stop,
-                                        onClick = it,
-                                        enabled = !busy,
-                                        hasBack = story?.back != null,
-                                    )
-                                }
                                 if (limit != null) HeldSubscribe(navigator, main)
                                 startsFor?.let { goal ->
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }

@@ -5,19 +5,14 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { type LessonLimit, LimitMainLink } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
-import {
-  QuestionActions,
-  QuestionBack,
-  QuestionMainAction,
-  QuestionSecondAction,
-} from "../_components/question-actions";
+import { QuestionActions, QuestionBack, QuestionMainAction } from "../_components/question-actions";
 import { ChangeSaveError } from "../_components/save-error";
 import { TaskActionBar } from "../_components/task-layout";
 import { isFocusLost } from "../_utils/is-focus-lost";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { WaitSlot, useWaitScreen } from "../wait/wait-screen";
 import { StopFailed } from "./action-failed";
-import { type NextStopActions, type NextStopTap } from "./next-stop";
+import { type NextStopTap } from "./next-stop";
 import { AlternativeButton } from "./next-stop-wait";
 import { type DayStep } from "./session-types";
 import { type StoryEnd } from "./story/story";
@@ -52,12 +47,14 @@ function useStartLabel({ failed, step }: { failed: boolean; step: DayStep }): st
 
 function StartButton({
   busy,
+  disabled,
   failed,
   focus,
   onStart,
   step,
 }: {
   busy: boolean;
+  disabled: boolean;
   failed: boolean;
   focus: boolean;
   onStart: () => void;
@@ -67,7 +64,14 @@ function StartButton({
   const ref = useTapFocus(focus);
 
   return (
-    <QuestionMainAction action="start" busy={busy} enter="host" onPress={onStart} ref={ref}>
+    <QuestionMainAction
+      action="start"
+      busy={busy}
+      disabled={disabled}
+      enter="host"
+      onPress={onStart}
+      ref={ref}
+    >
       {label}
     </QuestionMainAction>
   );
@@ -77,25 +81,30 @@ function ignore() {
   return false;
 }
 
-function useStartState({
-  actions,
+export function useNextStopStart({
+  alternative,
   block,
-  isReady,
+  limited,
+  start: openStep,
+  state,
   stopping,
   tap,
 }: {
-  actions: NextStopActions;
+  alternative: DayStep | null;
   block: DayStep;
-  isReady: boolean;
+  limited: boolean;
+  start: (step: DayStep) => Promise<boolean>;
+  state: "failed" | "ready" | "waiting";
   /** "Stop for today" is on its way, so Start no longer answers: the bar takes the learner one way. */
   stopping: boolean;
   tap: NextStopTap | null;
 }) {
   const opening = tap?.state === "opening";
+  const step = state === "waiting" ? (alternative ?? block) : block;
 
   const start = useSessionAction({
-    action: () => actions.start(block),
-    enterKey: isReady && !opening && !stopping,
+    action: () => openStep(step),
+    enterKey: !limited && !opening && !stopping && (state !== "waiting" || alternative !== null),
   });
 
   const busy = start.isPending || opening;
@@ -113,7 +122,7 @@ function useStartState({
 
   const wait = useSlowWait(busy, { since: opening ? tap.tappedAt : tappedAt });
 
-  return { busy, failed, run: stopping ? ignore : start.run, wait };
+  return { busy, failed, run: opening || stopping ? ignore : start.run, stopping, wait };
 }
 
 function BarNote({
@@ -140,26 +149,22 @@ function BarNote({
 
 /** What the bar's main place holds: the cap's way on, Start, or the wait's own step. */
 function MainPlace({
-  actions,
   alternative,
   block,
   focus,
   limit,
   start,
   state,
-  waitsForLesson,
+  quiz,
 }: {
-  actions: NextStopActions;
   alternative: DayStep | null;
   block: DayStep;
   focus: boolean;
   limit: LessonLimit | null;
-  start: ReturnType<typeof useStartState>;
+  start: ReturnType<typeof useNextStopStart>;
   state: "failed" | "ready" | "waiting";
-  waitsForLesson: boolean;
+  quiz: React.ReactNode;
 }) {
-  const { slotShown } = useWaitScreen();
-
   if (limit) {
     return <LimitMainLink limit={limit} />;
   }
@@ -168,6 +173,7 @@ function MainPlace({
     return (
       <StartButton
         busy={start.busy}
+        disabled={start.stopping}
         failed={state === "failed"}
         focus={focus}
         onStart={start.run}
@@ -176,75 +182,74 @@ function MainPlace({
     );
   }
 
-  return (
-    <>
-      {waitsForLesson && slotShown && <WaitSlot enterKey={!alternative} />}
-      {alternative && <AlternativeButton actions={actions} alternative={alternative} />}
-    </>
+  return alternative ? (
+    <AlternativeButton
+      alternative={alternative}
+      busy={start.busy}
+      disabled={start.stopping}
+      onStart={start.run}
+    />
+  ) : (
+    quiz
   );
 }
 
-/** Up next's bar: back into the story, "Stop for today" once the day has begun, and one way on. */
+/**
+ * Up next's bar: back into the story and one way on. "Stop for today" is the header menu's
+ * (`stopDay`), so the bar only says when it failed and holds Start while it runs.
+ */
 export function NextStopActionBar({
-  actions,
   alternative,
   block,
-  canStop,
   limit,
   notWritten,
+  start,
   state,
+  stopDay,
   story,
   tap,
   written,
 }: {
-  actions: NextStopActions;
   alternative: DayStep | null;
   block: DayStep;
-  canStop: boolean;
   limit: LessonLimit | null;
   notWritten: LessonNotWritten | null;
+  start: ReturnType<typeof useNextStopStart>;
   state: "failed" | "ready" | "waiting";
+  stopDay: { failed: boolean };
   story: StoryEnd | null;
   tap: NextStopTap | null;
   written: boolean;
 }) {
-  const t = useExtracted();
-  const stop = useSessionAction({ action: actions.stop });
+  const { slotShown } = useWaitScreen();
 
-  const start = useStartState({
-    actions,
-    block,
-    isReady: state !== "waiting",
-    stopping: stop.isPending,
-    tap,
-  });
+  const quiz = state === "waiting" && !limit && !notWritten && slotShown && (
+    <WaitSlot enterKey={!alternative} />
+  );
 
-  const hasNote = start.failed || stop.failed || start.wait !== "none";
+  const hasNote = start.failed || stopDay.failed || start.wait !== "none";
 
   return (
     <TaskActionBar
       note={
-        hasNote && <BarNote startFailed={start.failed} stopFailed={stop.failed} wait={start.wait} />
+        hasNote && (
+          <BarNote startFailed={start.failed} stopFailed={stopDay.failed} wait={start.wait} />
+        )
       }
     >
-      <QuestionActions>
-        {story?.back && <QuestionBack onClick={story.back} />}
-
-        {canStop && (
-          <QuestionSecondAction busy={stop.isPending} disabled={start.busy} onClick={stop.run}>
-            {t("Stop for today")}
-          </QuestionSecondAction>
-        )}
-
+      <QuestionActions
+        back={story?.back && <QuestionBack onClick={story.back} />}
+        secondary={alternative && quiz}
+        stackSecondary
+      >
         <MainPlace
-          actions={actions}
           alternative={alternative}
           block={block}
           focus={Boolean(tap?.focus) || written}
           limit={limit}
           start={start}
           state={state}
-          waitsForLesson={!notWritten}
+          quiz={quiz}
         />
       </QuestionActions>
     </TaskActionBar>

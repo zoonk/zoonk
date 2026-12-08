@@ -247,20 +247,23 @@ function WordActions({
     const decidingEnd = isLast && round.graded?.dispute?.status === "sending";
 
     return (
-      <TaskActions>
+      <TaskActions
+        secondary={
+          !graded.isCorrect && (
+            <Button
+              className={TASK_WRAPPING_ACTION_CLASS}
+              disabled={round.isPending}
+              onClick={round.tryAgain}
+              size="lg"
+              variant="outline"
+            >
+              <RotateCcwIcon aria-hidden="true" />
+              {t("Try again")}
+            </Button>
+          )
+        }
+      >
         {replay}
-        {!graded.isCorrect && (
-          <Button
-            className={TASK_WRAPPING_ACTION_CLASS}
-            disabled={round.isPending}
-            onClick={round.tryAgain}
-            size="lg"
-            variant="outline"
-          >
-            <RotateCcwIcon aria-hidden="true" />
-            {t("Try again")}
-          </Button>
-        )}
         {leaveHref ? (
           <TaskMainLink href={leaveHref} toApp>
             {t("Done")}

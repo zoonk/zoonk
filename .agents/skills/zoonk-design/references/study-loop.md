@@ -28,7 +28,7 @@ Every task (a lesson, a review, a practice, a call, a mock, a fight) ends as a s
 - **Once.** A screen plays its beat, sound and haptic when Continue first opens it. Back, a reload, a revisit and another device show it still and silent, opening on the last screen. Sound waits for the learner's Sounds setting and motion for Reduce Motion ([sound](../../zoonk-motion/references/sound.md)).
 - While the result saves, the last button is busy and the story waits; a failed save says so in the bar's note with "Try again".
 
-**Up next** is one piece (`NextStop`) with the same controls wherever it's drawn: the day as a line of stops, the next one large with its kind and minutes, its title and one sentence. Its bar holds Start with "Stop for today" as the second choice. A wait, a write that failed and a limit are that same screen, shown before any tap. Outside a session it draws the chapter's line in the day's place.
+**Up next** is one piece (`NextStop`) with the same controls wherever it's drawn: the day as a line of stops, the next one large with its kind and minutes, its title and one sentence. Its bar holds the way back and Start; "Stop for today" is in the header's ⋯ menu once the day has begun, as inside every task, and ✕ leaves without ending the day. A wait, a write that failed and a limit are that same screen, shown before any tap. Outside a session it draws the chapter's line in the day's place.
 
 **The day's end** follows the last task's story (`SessionSummary`): Done for today with the week's rings, the time studied and the day's Brain Power; the goal's number when today raised it; then Tomorrow, with the reminder as one row. A day stopped early is one screen, "Done for now", with Continue beside a quiet Finish.
 
@@ -44,6 +44,7 @@ A week has one challenge, the Trickster: a short fight each week and a bigger on
 
 - **The buddy's button is the bar's last item,** after the main action, on every screen with a bar: pass it as the bar's `ask` and the bar seats it. Where a task's aside shows, that seat is the aside's foot, level with the bar: the same corner of the window. A tab root keeps the buddy in the tab bar. No screen draws a second way to ask.
 - **A step's second choice is the bar's outline button** (`QuestionSecondAction`), before the main action. Never a text link under the bar.
+- **One button with words per row.** On a phone the bar's row holds the main action and icons (the way back, replay, the buddy). Any other button with words takes its own line above that row, so it never narrows the main action. Only a bar of exactly two buttons and no icon puts both words in one row. An action off the main path (such as "Stop for today") goes in the header's ⋯ menu instead.
 - **A control used over and over stays in the thumb's reach.** A listening or speaking step keeps replay in the bar on a phone, after Check too, beside the controls at the top. Before moving or removing a control, ask what a learner holding a phone in one hand loses.
 
 ## What holds these

@@ -7,6 +7,7 @@ struct PlayableLesson: Hashable, Sendable {
   let language: String
   let targetLanguage: String?
   let chapterTitle: String?
+  var chapterID: String?
   let steps: [LessonStep]
   let summary: LessonSummary?
   let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
@@ -154,7 +155,7 @@ struct LessonPlayerAPI: Sendable {
           PlayableLesson(
             id: lesson.id, title: lesson.title, language: lesson.language,
             targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
-            steps: lesson.steps,
+            chapterID: lesson.chapter?.id, steps: lesson.steps,
             summary: lesson.summary?.value1,
             tutorSuggestions: ready.tutorSuggestions,
             resume: (ready.resume ?? []).map(lessonRunAnswer), saved: ready.saved,

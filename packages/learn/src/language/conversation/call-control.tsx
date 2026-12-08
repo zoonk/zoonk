@@ -235,6 +235,31 @@ export function CallAnnouncer({
   );
 }
 
+function CallControl({
+  className,
+  label,
+  ...props
+}: Omit<React.ComponentProps<typeof Button>, "size"> & { label: string }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
+      <Button
+        aria-label={label}
+        className={cn("size-14 rounded-full [&_svg]:size-6", className)}
+        size="icon"
+        type="button"
+        variant="secondary"
+        {...props}
+      />
+      <span
+        aria-hidden="true"
+        className={cn("text-compact", props.disabled && "text-muted-foreground")}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
+
 export function CallControls({
   call,
   helpPopup,
@@ -252,39 +277,31 @@ export function CallControls({
   const canMute = call.phase === "live" && !call.micBlocked;
 
   return (
-    <div className="flex gap-2 *:min-w-0 *:flex-1">
-      <Button aria-haspopup={helpPopup} onClick={onHelp} size="lg" type="button" variant="outline">
-        <LifeBuoyIcon aria-hidden="true" />
-        {t({
+    <div className="flex gap-2">
+      <CallControl
+        aria-haspopup={helpPopup}
+        label={t({
           description:
             "[call-hints] The control that reveals suggested phrases during a practice call.",
           id: "callHintsHelp",
           message: "Help",
         })}
-      </Button>
-      <Button
+        onClick={onHelp}
+      >
+        <LifeBuoyIcon aria-hidden="true" />
+      </CallControl>
+      <CallControl
         aria-pressed={call.muted}
-        className={cn(call.muted && "bg-secondary")}
         disabled={!canMute}
+        label={t("Mute")}
         onClick={call.toggleMute}
-        size="lg"
-        type="button"
-        variant="outline"
+        variant={call.muted ? "default" : "secondary"}
       >
         {isOff ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
-        {t("Mute")}
-      </Button>
-      {/* Hovered, it tints red: on the outline's gray, the red label would lose its contrast. */}
-      <Button
-        className="text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
-        onClick={onEnd}
-        size="lg"
-        type="button"
-        variant="outline"
-      >
+      </CallControl>
+      <CallControl label={t("End")} onClick={onEnd} variant="destructive">
         <PhoneOffIcon aria-hidden="true" />
-        {t("End")}
-      </Button>
+      </CallControl>
     </div>
   );
 }

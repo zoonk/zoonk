@@ -20,7 +20,6 @@ import { type NextStopActions, type NextStopLesson, type NextStopTap } from "./n
 import { WritingSteps } from "./next-stop-steps";
 import { type DayStep } from "./session-types";
 import { useBlockTitle } from "./use-block-copy";
-import { useSessionAction } from "./use-session-action";
 
 /** A run is followed inside a render callback, so the report is a component of its own. */
 function ReportStopped(props: { onStopped: () => void; run: GenerationRun }) {
@@ -161,17 +160,20 @@ function useAlternativeLabel() {
 }
 
 export function AlternativeButton({
-  actions,
   alternative,
+  busy,
+  disabled,
+  onStart,
 }: {
-  actions: NextStopActions;
   alternative: DayStep;
+  busy: boolean;
+  disabled: boolean;
+  onStart: () => void;
 }) {
   const label = useAlternativeLabel();
-  const other = useSessionAction({ action: () => actions.start(alternative), enterKey: true });
 
   return (
-    <EnterButton busy={other.isPending} enter="host" onClick={other.run}>
+    <EnterButton busy={busy} disabled={disabled} enter="host" onClick={onStart}>
       {label(alternative)}
     </EnterButton>
   );

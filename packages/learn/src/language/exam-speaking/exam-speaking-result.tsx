@@ -271,7 +271,7 @@ export function ExamSpeakingResult({
           ask={ask}
           exitHref={exitHref}
           finalAction={page.next ?? wayOn}
-          finalOptions={
+          finalSecondAction={
             <>
               {onTryAgain && (
                 <TryCallAgain

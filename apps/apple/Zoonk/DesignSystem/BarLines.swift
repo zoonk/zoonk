@@ -1,19 +1,8 @@
 import SwiftUI
 
-/// A bar's buttons, as main's `bar-actions` and Android's `TaskActions`: a button joins the line
-/// before it while their one-line labels fit, so a label never wraps or ends in "…" beside another
-/// button. On a phone the main action (`barMainAction()`, or the last button), followed only by
-/// glyphs such as the buddy's ask, takes what the others on its line leave. Beside "I don't know
-/// yet" (`isBarAnswer`) it joins that line only while that leaves it at least as wide, with the
-/// glyphs after it still beside it, so it's never the smaller answer, as main's `QuestionActions`
-/// does; otherwise it starts a line under them. On a line without it the labeled buttons share
-/// what's left equally, so one alone fills its line; a glyph keeps its size. As main's
-/// `QuestionActions`, a bar with a way back (`StepBackButton`) has no room for a labeled button
-/// before the main action, such as "I don't know yet": each takes a line of its own above, and the
-/// way back starts the row under them. On a wide bar (`WideBar`) each button keeps its own width
-/// and the lines end at the bar's end, with a way back at its start, as main's wrap from `lg`. At
-/// accessibility text sizes each labeled button takes a line of its own, except beside a way back,
-/// which keeps its row.
+/// Compact bars give the main action the row with the bar's icons. Secondary labels take their
+/// own lines above it when there are icons or more than two actions. Two labeled buttons can
+/// share the row while they fit. Wide bars wrap at the end, with the way back at the start.
 struct BarLines<Content: View>: View {
   var spacing: CGFloat
   var isWide = false
@@ -36,8 +25,6 @@ struct BarLinesLayout: Layout {
     var isMain = false
     var isGlyph = false
     var isWayBack = false
-    var staysInRow = false
-    var isAnswer = false
   }
 
   var spacing: CGFloat
@@ -94,25 +81,23 @@ struct BarLinesLayout: Layout {
   private func lines(_ subviews: Subviews, width: CGFloat) -> [[(Int, CGFloat)]] {
     let main =
       subviews.firstIndex { $0[BarMainActionKey.self] }
-      ?? subviews.lastIndex { !$0[BarAskKey.self] }
+      ?? subviews.lastIndex { !isGlyph($0) }
 
     let slots = subviews.indices.map { index in
-      let ideal = subviews[index].sizeThatFits(.unspecified)
-      let isMain = index == main
-      // Only glyphs follow the main action; the ask's box grows wider than tall at large text.
-      let isGlyph =
-        !isMain
-        && (subviews[index][BarAskKey.self] || index > (main ?? index)
-          || ideal.width <= ideal.height)
+      let subview = subviews[index]
       return Slot(
-        oneLine: ideal.width, isMain: isMain, isGlyph: isGlyph,
-        isWayBack: subviews[index].containerValues.isBarWayBack,
-        staysInRow: subviews[index].containerValues.staysInBarRow,
-        isAnswer: subviews[index].containerValues.isBarAnswer)
+        oneLine: subview.sizeThatFits(.unspecified).width,
+        isMain: index == main, isGlyph: index != main && isGlyph(subview),
+        isWayBack: subview.containerValues.isBarWayBack)
     }
 
     return Self.lines(
       slots, width: width, gap: spacing, isWide: isWide, stacks: stacks, scale: scale)
+  }
+
+  private func isGlyph(_ subview: LayoutSubview) -> Bool {
+    let values = subview.containerValues
+    return values.isBarWayBack || values.isBarReplay || subview[BarAskKey.self]
   }
 
   private func lineHeights(_ lines: [[(Int, CGFloat)]], _ subviews: Subviews) -> [CGFloat] {
@@ -130,7 +115,7 @@ struct BarLinesLayout: Layout {
     scale: CGFloat = 1
   ) -> [[(Int, CGFloat)]] {
     let width = (width * scale).rounded(.down) / scale
-    let slots = slots.map { slot in
+    var slots = slots.map { slot in
       var slot = slot
       slot.oneLine = min((slot.oneLine * scale).rounded(.up) / scale, width)
       return slot
@@ -140,27 +125,29 @@ struct BarLinesLayout: Layout {
       slots[(index + 1)...].prefix { $0.isGlyph }.reduce(0) { $0 + $1.oneLine + gap }
     }
 
-    func needs(_ line: [Int], _ index: Int) -> CGFloat {
-      let slot = slots[index]
-      guard slot.isMain else { return slot.oneLine }
-      if isWide { return slot.oneLine + after(index) }
-      let beside = line.filter { slots[$0].isAnswer }.map { slots[$0].oneLine }.max() ?? 0
-      return max(slot.oneLine, beside) + after(index)
+    let glyphs = slots.filter(\.isGlyph)
+    let keepsIcons = !isWide && !glyphs.isEmpty
+    let stacksEach = stacks && !keepsIcons && !slots.contains(where: \.isWayBack)
+    let splits = !isWide && (slots.count > 2 || keepsIcons)
+
+    if keepsIcons, let main = slots.firstIndex(where: \.isMain) {
+      let available = width - glyphs.reduce(0) { $0 + $1.oneLine + gap }
+      if available >= 44 {
+        slots[main].oneLine = min(slots[main].oneLine, available)
+      }
     }
 
-    let mainAt = slots.firstIndex(where: \.isMain) ?? slots.endIndex
-    let stacksEach = stacks && !slots.contains(where: \.isWayBack)
     let above =
-      slots.contains(where: \.isWayBack) && !isWide
-      ? slots.indices.filter { $0 < mainAt && !slots[$0].isGlyph && !slots[$0].staysInRow } : []
+      splits ? slots.indices.filter { !slots[$0].isMain && !slots[$0].isGlyph } : []
     var lines = above.map { [$0] }
     var row: [[Int]] = []
 
     for index in slots.indices where !above.contains(index) {
+      let slot = slots[index]
+      let needed = slot.oneLine + (slot.isMain ? after(index) : 0)
       if let line = row.last,
-        stacksEach
-          ? slots[index].isGlyph
-          : line.reduce(0, { $0 + slots[$1].oneLine + gap }) + needs(line, index) <= width
+        !stacksEach || slot.isGlyph,
+        line.reduce(0, { $0 + slots[$1].oneLine + gap }) + needed <= width
       {
         row[row.count - 1].append(index)
       } else {
@@ -220,10 +207,6 @@ extension ContainerValues {
   /// above (`BarLines`).
   @Entry var isBarWayBack = false
 
-  /// A labeled button that stays in the way back's row instead of taking the line above, as Up
-  /// next's "Stop for today" does on the web.
-  @Entry var staysInBarRow = false
-
-  /// "I don't know yet", the answer the main action is never narrower than on a phone.
-  @Entry var isBarAnswer = false
+  /// A replay icon keeps its size in the same row as the main action.
+  @Entry var isBarReplay = false
 }

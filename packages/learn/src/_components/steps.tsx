@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 import { createContext, use, useEffect, useRef, useState } from "react";
 import { getStepMoves } from "../_utils/step-moves";
 import { TaskFrame, type TaskFrameAside, TaskMainButton } from "../shell/task-frame";
-import { BackWithSecondAction, QuestionBack } from "./question-actions";
+import { QuestionBack } from "./question-actions";
 import { STEP_TITLE_SLOT } from "./step-card";
 import { StepDots } from "./step-dots";
 import { useTaskAsideShown } from "./task-header";
@@ -109,9 +109,9 @@ export function Steps({
   ask,
   exitHref,
   finalAction,
-  finalOptions,
   finalSecondAction,
   headerEnd,
+  hideBack = false,
   items,
   startAtEnd = false,
   title,
@@ -122,10 +122,10 @@ export function Steps({
   ask?: React.ReactNode;
   exitHref: string;
   finalAction: React.ReactNode;
-  finalOptions?: React.ReactNode;
-  /** The bar's outlined second action on the last step (`BAR_SECOND_ACTION_CLASS`). */
+  /** Any quiet actions before the last step's main action. */
   finalSecondAction?: React.ReactNode;
   headerEnd?: React.ReactNode;
+  hideBack?: boolean;
   items: StepsItem[];
   /** Opens on the last step with nothing left to play, for a flow that came back to it. */
   startAtEnd?: boolean;
@@ -201,12 +201,16 @@ export function Steps({
       exitHref={exitHref}
       footer={
         <StepsShownContext value={(asideShown ? wide : phone).total}>
-          <TaskActions ask={ask}>
-            <BackWithSecondAction
-              back={<QuestionBack disabled={phone.back === -1} label={t("Back")} onClick={back} />}
-            >
-              {isLastWide && <WideOnly when={!isLastHere}>{final.second}</WideOnly>}
-            </BackWithSecondAction>
+          <TaskActions
+            ask={ask}
+            back={
+              !hideBack && (
+                <QuestionBack disabled={phone.back === -1} label={t("Back")} onClick={back} />
+              )
+            }
+            secondary={isLastWide && isLastHere && final.second}
+          >
+            {isLastWide && !isLastHere && <WideOnly when>{final.second}</WideOnly>}
             {item.action}
             {!isLastHere && (
               <TaskMainButton
@@ -219,7 +223,6 @@ export function Steps({
             {isLastWide && <WideOnly when={!isLastHere}>{final.main}</WideOnly>}
           </TaskActions>
           {item.option}
-          {isLastWide && <WideOnly when={!isLastHere}>{finalOptions}</WideOnly>}
         </StepsShownContext>
       }
       headerEnd={headerEnd}

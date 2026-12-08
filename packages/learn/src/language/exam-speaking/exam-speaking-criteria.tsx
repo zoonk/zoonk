@@ -28,7 +28,7 @@ export function CriteriaDetails({
   const standingText = useStandingText();
 
   return (
-    <DetailsDrawer label={t("See every criterion")} title={t("By criterion")}>
+    <DetailsDrawer label={t("See every criterion")} title={t("By criterion")} trigger="secondary">
       <ul className="flex flex-col gap-4">
         {graded.map(({ criterion, grade }) => (
           <li className="flex flex-col gap-1 text-sm" key={criterion.key}>

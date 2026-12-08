@@ -143,7 +143,6 @@ struct Story: View {
           returned: furthest > Self.opening))
     } else if index >= 0, index < beats.count {
       beatScreen(beats[index], index: index, arrives: position.arrives)
-        .preference(key: StoryShowsBeat.self, value: true)
     } else if let end {
       end(
         StoryEnd(
@@ -307,16 +306,6 @@ struct Story: View {
     default:
       break
     }
-  }
-}
-
-/// True while a story shows one of its earned screens, whose bar holds only the way out and the
-/// dots: a host's own menu waits for the story's last screen.
-struct StoryShowsBeat: PreferenceKey {
-  static let defaultValue = false
-
-  static func reduce(value: inout Bool, nextValue: () -> Bool) {
-    value = value || nextValue()
   }
 }
 

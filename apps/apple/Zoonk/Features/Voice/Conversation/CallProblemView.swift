@@ -178,23 +178,19 @@ struct DroppedCallView: View {
   private func actions(_ now: Date) -> some View {
     switch dropped.retryNow(limit: limit, at: now) {
     case .callAgain:
-      callAgainButton
-
       endButton
+
+      callAgainButton
     case .takeover:
+      endButton
+
       CallMainButton {
         onAction(.takeover)
       } label: {
         CallRefusal.takeover
       }
-
-      endButton
     case .microphone:
-      CallMainButton {
-        onAction(.type)
-      } label: {
-        Text("Type instead", tableName: "Voice")
-      }
+      endButton
 
       Button {
         if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -208,8 +204,14 @@ struct DroppedCallView: View {
       }
       .buttonStyle(.outline)
 
-      endButton
+      CallMainButton {
+        onAction(.type)
+      } label: {
+        Text("Type instead", tableName: "Voice")
+      }
     case nil where dropped.reason == .limit:
+      endButton
+
       // The limit's way on holds Call again's place until its day comes, then Call again takes it.
       if let limit, limit.needsAccount || limit.offersSubscription {
         LimitWayOn(limit: limit)
@@ -219,18 +221,16 @@ struct DroppedCallView: View {
         callAgainButton
           .disabled(true)
       }
-
-      endButton
     case nil:
+      if dropped.reason == .plusRequired {
+        SubscribeButton()
+          .buttonStyle(.outline)
+      }
+
       CallMainButton {
         onAction(.end)
       } label: {
         endLabel
-      }
-
-      if dropped.reason == .plusRequired {
-        SubscribeButton()
-          .buttonStyle(.outline)
       }
     }
   }

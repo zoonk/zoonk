@@ -336,7 +336,7 @@ fun OutlinedIconButton(
                 } else {
                     modifier
                 }
-            ).action(LayoutPart.Variant.Outline).busy(busy),
+            ).taskIcon().action(LayoutPart.Variant.Outline).busy(busy),
         enabled = enabled || busy,
         shape = shape,
         colors = colors.dimmedWhenDisabled(),
@@ -361,7 +361,7 @@ fun FilledIconButton(
     content: @Composable () -> Unit,
 ) = androidx.compose.material3.FilledIconButton(
     onClick = { if (!busy) onClick() },
-    modifier = modifier.action(LayoutPart.Variant.Filled).busy(busy),
+    modifier = modifier.taskIcon().action(LayoutPart.Variant.Filled).busy(busy),
     enabled = enabled || busy,
     shape = shape,
     colors = colors,

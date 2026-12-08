@@ -12863,12 +12863,6 @@ msgctxt "uPG65F"
 msgid "Saving your progress…"
 msgstr "진도를 저장하고 있어요…"
 
-#: src/session/next-stop-bar.tsx
-#: src/session/study-block-skip-menu.tsx
-msgctxt "E5P6Z8"
-msgid "Stop for today"
-msgstr "오늘 학습 마치기"
-
 #: src/session/next-stop-steps.tsx
 #: src/wait/lesson-wait-status.tsx
 msgctxt "KPgx8T"
@@ -13226,6 +13220,11 @@ msgstr "오늘 쓰기 건너뛰기"
 msgctxt "yqUuSv"
 msgid "Put back today"
 msgstr "오늘 다시 넣기"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "E5P6Z8"
+msgid "Stop for today"
+msgstr "오늘 학습 마치기"
 
 #. [readiness-summary] The learner’s readiness for the exam in the session summary.
 #: src/session/summary/day-screens.tsx

@@ -37,13 +37,7 @@ private struct QuestionOptions: ViewModifier {
         }
 
         if let stop {
-          Button(action: stop) {
-            Label {
-              Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
-            } icon: {
-              Image(systemName: "stop.circle")
-            }
-          }
+          StopForTodayButton(action: stop)
         }
       }
       .feedbackSheet(

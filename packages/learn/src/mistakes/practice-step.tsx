@@ -5,7 +5,11 @@ import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
 import { MainActionSlot, usePlacedSound } from "../_components/main-action-slot";
 import { checksEachPair } from "../_components/match-board-state";
-import { QuestionDontKnow, QuestionMainAction } from "../_components/question-actions";
+import {
+  QuestionActions,
+  QuestionDontKnow,
+  QuestionMainAction,
+} from "../_components/question-actions";
 import { VerdictBarSave } from "../_components/verdict-bar";
 import {
   VerdictExplain,
@@ -91,10 +95,12 @@ export type LessonPracticeRenderer = (props: {
 }) => React.ReactNode;
 
 export function PracticeStepActions({
+  ask,
   lessonHref,
   run,
   step,
 }: {
+  ask?: React.ReactNode;
   lessonHref: LessonHref | null;
   run: Run;
   step: Step;
@@ -108,21 +114,26 @@ export function PracticeStepActions({
 
   if (phase.kind === "idea") {
     return (
-      <>
-        <DrillLessonLink drill={step.entry.drill} lessonHref={lessonHref} />
+      <QuestionActions
+        ask={ask}
+        secondary={<DrillLessonLink drill={step.entry.drill} lessonHref={lessonHref} />}
+      >
         <DrillStartButton onStart={run.start} />
-      </>
+      </QuestionActions>
     );
   }
 
   return (
-    <>
-      {answering && (
-        <QuestionDontKnow busy={sender === "notSure"} disabled={checking} onPress={run.notSure}>
-          {step.entry.drill.kind === "noGuessing" && t("I'm not sure")}
-        </QuestionDontKnow>
-      )}
-
+    <QuestionActions
+      ask={ask}
+      secondary={
+        answering && (
+          <QuestionDontKnow busy={sender === "notSure"} disabled={checking} onPress={run.notSure}>
+            {step.entry.drill.kind === "noGuessing" && t("I'm not sure")}
+          </QuestionDontKnow>
+        )
+      }
+    >
       {sound}
 
       {(step.lesson?.step.kind !== "challenge" || phase.kind === "feedback") && (
@@ -130,7 +141,7 @@ export function PracticeStepActions({
           <QuestionMainAction {...getMainAction(run, step)} />
         </MainActionSlot>
       )}
-    </>
+    </QuestionActions>
   );
 }
 

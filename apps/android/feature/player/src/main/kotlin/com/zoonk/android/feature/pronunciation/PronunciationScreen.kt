@@ -133,7 +133,6 @@ import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.taskColumn
-import com.zoonk.android.ui.components.wrappingTaskAction
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.drawWordBox
@@ -750,7 +749,6 @@ private fun SentenceActions(
                 if (!grade.isCorrect) {
                     OutlinedButton(
                         onClick = round::tryAgain,
-                        modifier = Modifier.wrappingTaskAction(),
                         enabled = !round.pending,
                         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                     ) {

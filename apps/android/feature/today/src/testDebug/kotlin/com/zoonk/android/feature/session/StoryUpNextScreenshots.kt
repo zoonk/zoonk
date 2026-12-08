@@ -4,11 +4,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -24,6 +23,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -85,7 +85,7 @@ class StoryUpNextScreenshots {
 
     @Test
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
-    fun storyActionsShareARow() = capture("story-next-phone", verifyRow = true)
+    fun storyActionsShareARow() = capture("story-next-phone", verifyRow = true, showMenu = true)
 
     @Test
     @Config(qualifiers = "w390dp-h850dp-night-xxhdpi", fontScale = 2f)
@@ -119,6 +119,7 @@ class StoryUpNextScreenshots {
         verifyRow: Boolean = false,
         mistakes: Boolean = false,
         narrow: Boolean = false,
+        showMenu: Boolean = false,
     ) {
         val app = AppContainer.preview(compose.activity)
         val completion = completion(held, offer, mistakes, narrow)
@@ -156,14 +157,20 @@ class StoryUpNextScreenshots {
             compose.onNodeWithText(appString(R.string.session_next_continue)).tapForRender()
         }
         compose.waitForIdle()
-        val bitmap =
-            compose
-                .onAllNodes(isRoot())
-                .onLast()
-                .captureRender()
-                .asAndroidBitmap()
+        val bitmap = compose.onRoot().captureRender().asAndroidBitmap()
         writeRender(File(folder, "$name.png").apply { parentFile?.mkdirs() }, bitmap)
         if (verifyRow) compose.assertUpNextActionsInOneRow()
+        if (showMenu) {
+            val title =
+                requireNotNull(
+                    completion.queue.shownNext
+                        ?.block
+                        ?.title,
+                )
+            compose.onNodeWithContentDescription(appString(R.string.today_step_more_options, title)).tapForRender()
+            val menu = compose.captureScreenRender().asAndroidBitmap()
+            writeRender(File(folder, "$name-menu.png"), menu)
+        }
     }
 
     private fun completion(

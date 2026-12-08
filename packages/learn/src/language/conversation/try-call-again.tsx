@@ -1,10 +1,9 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import { RotateCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
-import { TASK_OPTION_CLASS } from "../../_components/task-layout";
+import { QuestionSecondAction } from "../../_components/question-actions";
 import { WritingWait } from "../../generation/writing-wait";
 import { CallStartNote } from "./call-limit-message";
 import { type CallStartOutcome, useCallStart } from "./use-call-start";
@@ -30,16 +29,13 @@ export function TryCallAgain({
 
   return (
     <>
-      <Button
+      <QuestionSecondAction
         busy={call.isStarting}
-        className={TASK_OPTION_CLASS}
         icon={<RotateCwIcon aria-hidden="true" />}
         onClick={call.start}
-        size="xl"
-        variant="ghost"
       >
         {children}
-      </Button>
+      </QuestionSecondAction>
       <CallStartNote call={call} failed={t("The call didn't start. Try again in a moment.")} />
     </>
   );

@@ -7,7 +7,6 @@ import { useExtracted } from "next-intl";
 import { AnswerFeelContext, useQuestionRunFeel } from "../_components/answer-feel";
 import { useCheckNote } from "../_components/check-note";
 import { MainActionSlotProvider, usePlacedMainActionNote } from "../_components/main-action-slot";
-import { QuestionActions } from "../_components/question-actions";
 import { AnswersSaveError } from "../_components/save-error";
 import { TaskClose } from "../_components/task-close";
 import {
@@ -140,9 +139,7 @@ function PracticeBar({
       {phase.kind === "answerFailed" && (
         <AnswersSaveError failures={run.state.failures} onRetry={run.retry} />
       )}
-      <QuestionActions ask={askButton}>
-        <PracticeStepActions lessonHref={lessonHref} run={run} step={step} />
-      </QuestionActions>
+      <PracticeStepActions ask={askButton} lessonHref={lessonHref} run={run} step={step} />
     </TaskActionBar>
   );
 }

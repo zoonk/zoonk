@@ -61,6 +61,7 @@ export function SessionStory({
   headerEnd,
   hosted = false,
   lastActions,
+  lastSecondAction,
   moment,
   offer,
   onContinue,
@@ -78,6 +79,7 @@ export function SessionStory({
   hosted?: boolean;
   /** The last screen's own way on, where the host leaves by a link instead of `onContinue`. */
   lastActions?: ReactNode;
+  lastSecondAction?: ReactNode;
   moment: StoryMoment;
   /** An offer to check the learner's level, after a run of easy lessons. */
   offer?: ReactNode;
@@ -123,6 +125,7 @@ export function SessionStory({
       headerEnd={headerEnd}
       hosted={hosted}
       lastActions={lastActions}
+      lastSecondAction={lastSecondAction}
       lastDetail={upNext ? null : extra}
       live
       onDone={onContinue}

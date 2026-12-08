@@ -15,22 +15,26 @@ import { StageKicker, StageTitle } from "../_components/stage";
 import { StatusRegion } from "../_components/status-region";
 import { useFormatDuration } from "../_utils/time-format";
 import { getBlockKind } from "./block-kind";
-import { type NextStopActions } from "./next-stop";
+import { type useNextStopStart } from "./next-stop-bar";
 import { ReviewIntro } from "./review-intro";
 import { type DayStep } from "./session-types";
 import { useBlockTitle } from "./use-block-copy";
 import { useKindName } from "./use-kind-name";
-import { useSessionAction } from "./use-session-action";
+
+type StartAction = Pick<ReturnType<typeof useNextStopStart>, "busy" | "run" | "stopping">;
 
 /** What stays free while a cap holds the next lesson: the step the wait would offer, as a row that opens it. */
-function FreeStep({ actions, step }: { actions: NextStopActions; step: DayStep }) {
+function FreeStep({ start, step }: { start: StartAction; step: DayStep }) {
   const title = useBlockTitle();
   const formatDuration = useFormatDuration();
-  const open = useSessionAction({ action: () => actions.start(step) });
 
   return (
     <ListGroup>
-      <ListRowButton aria-busy={open.isPending || undefined} onClick={open.run}>
+      <ListRowButton
+        aria-busy={start.busy || undefined}
+        disabled={start.stopping || start.busy}
+        onClick={start.run}
+      >
         <ListRowIcon>
           <KindIcon kind={getBlockKind(step)} />
         </ListRowIcon>
@@ -63,15 +67,15 @@ function StopKicker({ block }: { block: DayStep }) {
  * a lesson the screen doesn't offer.
  */
 export function LockedWords({
-  actions,
   alternative,
   block,
   limit,
+  start,
 }: {
-  actions: NextStopActions;
   alternative: DayStep | null;
   block: DayStep;
   limit: LessonLimit;
+  start: StartAction;
 }) {
   const words = useLessonLimitWords(limit);
 
@@ -81,7 +85,7 @@ export function LockedWords({
       <StageTitle>{words.title}</StageTitle>
       <div className="row-start-5 mt-3 flex flex-col gap-6 lg:mt-4" data-slot="next-stop-limit">
         {words.line && <p className="text-muted-foreground text-base leading-6">{words.line}</p>}
-        {alternative && <FreeStep actions={actions} step={alternative} />}
+        {alternative && <FreeStep start={start} step={alternative} />}
       </div>
     </>
   );

@@ -127,7 +127,7 @@ test.describe("Today's mistakes", () => {
     // The day's next stop follows in the story itself, as after its other blocks.
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^More options for/u })).toBeVisible();
     await expect(page).toHaveURL(/\/mistakes\/practice\?/u);
 
     const started = waitForLessonStart(page, lesson.id);
@@ -171,7 +171,7 @@ test.describe("Today's mistakes", () => {
     await page.getByRole("link", { name: /^Continue/u }).click();
 
     await expect(page).toHaveURL(/\/session$/u);
-    await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^More options for/u })).toBeVisible();
 
     await page.goto("/today");
     await page.getByRole("button", { name: "2 done" }).click();

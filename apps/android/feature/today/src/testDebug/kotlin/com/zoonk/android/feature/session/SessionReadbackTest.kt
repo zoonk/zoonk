@@ -122,12 +122,14 @@ class SessionReadbackTest {
 
         compose.onNodeWithText("Inside the nucleus").assertIsDisplayed()
         compose.onNodeWithText(appString(R.string.session_next_start)).assertIsDisplayed()
-        compose.onNodeWithText(appString(R.string.session_next_stop)).assertIsDisplayed()
         capture("readback-next-$size")
         compose.assertUpNextActionsInOneRow()
         compose.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
         compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
         capture("readback-lesson-$size")
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
+        compose.onNodeWithContentDescription(appString(R.string.today_step_more_options, "Inside the nucleus")).performClick()
+        compose.onNodeWithText(appString(R.string.session_next_stop)).assertHasClickAction().assertIsDisplayed()
         assertEquals(listOf(CompletedStudyBlock(session.id, completed)), api.storyReads)
         assertTrue(api.targets.isEmpty())
     }
@@ -142,9 +144,9 @@ class SessionReadbackTest {
 
 internal fun ComposeContentTestRule.assertUpNextActionsInOneRow() {
     val back = onNodeWithContentDescription(appString(R.string.navigation_back)).getUnclippedBoundsInRoot()
-    val stop = onNodeWithText(appString(R.string.session_next_stop)).assertHasClickAction().getUnclippedBoundsInRoot()
+    onNodeWithText(appString(R.string.session_next_stop)).assertDoesNotExist()
     val start = onNodeWithText(appString(R.string.session_next_start)).getUnclippedBoundsInRoot()
-    val centers = listOf(back, stop, start).map { (it.top.value + it.bottom.value) / 2 }
-    assertTrue("Back, Stop for today and Start should share a row: $centers", centers.max() - centers.min() <= 1f)
-    assertTrue("Back, Stop for today and Start should be in that order", back.right <= stop.left && stop.right <= start.left)
+    val centers = listOf(back, start).map { (it.top.value + it.bottom.value) / 2 }
+    assertTrue("Back and Start should share a row: $centers", centers.max() - centers.min() <= 1f)
+    assertTrue("Back should precede Start", back.right <= start.left)
 }

@@ -8,6 +8,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { pressAnswerKey } from "./answer-key";
 import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, confirmLessonWriter, followRun } from "./generation-run";
+import { holdActionAnswer } from "./held-action";
 import {
   answerRight,
   createStudyDay,
@@ -27,19 +28,19 @@ async function expectMoment(page: Page, title: string) {
 }
 
 /**
- * A finished task's story ends on Up next, which offers the day's next stop beside "Stop for today".
+ * A finished task's story ends on Up next, whose menu holds "Stop for today" once the day has begun.
  * Continue is clicked, since Enter there would press Up next's Start once it stands in its place.
  */
 async function continueToUpNext(page: Page) {
-  const stop = page.getByRole("button", { name: "Stop for today" });
+  const menu = page.getByRole("button", { name: /^More options for/u });
 
   await pressThrough(
     page,
     () => page.getByRole("button", { name: /^Continue/u }).click({ timeout: 1000 }),
-    stop,
+    menu,
   );
 
-  return stop;
+  return menu;
 }
 
 /** The day's end shows its screens one at a time, and the last one holds Finish. */
@@ -324,7 +325,24 @@ test.describe("Today's session", () => {
       page.getByText('What does the electron "cloud" show?'),
     );
 
-    await playLesson(page, started);
+    await finishLesson(page, started);
+    const menu = await continueToUpNext(page);
+    const next = page.getByRole("button", { exact: true, name: "Start" });
+    await expectHydrated(next);
+
+    await holdActionAnswer(page, "/learn/*", {
+      start: () => next.click(),
+      whileHeld: async () => {
+        await menu.click();
+
+        await expect(page.getByRole("menuitem", { name: "Stop for today" })).toBeDisabled();
+
+        await page.keyboard.press("Escape");
+      },
+    });
+
+    await expect(page.getByRole("heading", { name: /^Practice one/u })).toBeVisible();
+
     await playPractice(page);
 
     await continueToFinish(page);
@@ -347,10 +365,15 @@ test.describe("Today's session", () => {
     await startFromIntro(page);
     await playCapsules(page);
     await expectMoment(page, "Review complete");
-    const stop = await continueToUpNext(page);
+    const menu = await continueToUpNext(page);
+
+    await expect(page.getByRole("button", { name: "Stop for today" })).toHaveCount(0);
 
     await pressUntil(
-      () => stop.click({ timeout: 1000 }),
+      async () => {
+        await menu.click({ timeout: 1000 });
+        await page.getByRole("menuitem", { name: "Stop for today" }).click({ timeout: 1000 });
+      },
       page.getByRole("heading", { level: 1, name: "Done for now" }),
     );
 

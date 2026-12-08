@@ -131,7 +131,6 @@ extension View {
       if let ask {
         TutorAskButton(scope: ask)
           .tutorAskIcon()
-          .barAsk()
       }
     }
   }
@@ -199,6 +198,7 @@ extension View {
     labelStyle(.iconOnly)
       .buttonStyle(.outline.icon)
       .controlSize(.large)
+      .barAsk()
   }
 }
 

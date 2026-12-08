@@ -7,7 +7,6 @@ import {
   usePlacedSound,
 } from "@zoonk/learn/_components/main-action-slot";
 import {
-  BackWithSecondAction,
   QuestionActions,
   QuestionBack,
   QuestionDontKnow,
@@ -26,7 +25,6 @@ import { usePromptAudio } from "../player-audio-context";
 import { TutorAskButton } from "../questions/tutor-dock";
 import { useIsRequiredPictureDrawing } from "./_components/lesson-pictures";
 import {
-  LESSON_BACK_ID,
   LESSON_EXPLAIN_PRIMARY_ID,
   LESSON_PRIMARY_ID,
   focusLessonAfterTurn,
@@ -146,21 +144,19 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
   }
 
   return (
-    <QuestionActions ask={<TutorAskButton offer={screen.struggleOffer ? "simpler" : undefined} />}>
-      <BackWithSecondAction
-        back={
-          <QuestionBack
-            disabled={!explain.open && !screen.canGoBack}
-            id={sheet ? undefined : LESSON_BACK_ID}
-            onClick={(event) =>
-              explain.open ? explain.setOpen(false) : pressKeepingFocus(event, actions.goBack)
-            }
-          />
-        }
-      >
-        <DontKnow />
-      </BackWithSecondAction>
-
+    <QuestionActions
+      ask={<TutorAskButton offer={screen.struggleOffer ? "simpler" : undefined} />}
+      back={
+        <QuestionBack
+          disabled={!explain.open && !screen.canGoBack}
+          data-lesson-back={sheet ? undefined : true}
+          onClick={(event) =>
+            explain.open ? explain.setOpen(false) : pressKeepingFocus(event, actions.goBack)
+          }
+        />
+      }
+      secondary={<DontKnow />}
+    >
       <PromptAudio />
 
       <MainActionSlot>

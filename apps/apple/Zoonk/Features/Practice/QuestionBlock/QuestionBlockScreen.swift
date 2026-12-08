@@ -410,8 +410,8 @@ struct QuestionBlockView: View {
           retry: { Task { await run.retryAnswer() } })
       }
 
-      if run.drillStage == .idea {
-        DrillIdeaActions(ask: run.askTarget) { run.startDrill() }
+      if run.drillStage == .idea, let lesson = run.drill?.lesson {
+        DrillIdeaActions(lesson: lesson) { run.startDrill() }
       } else {
         answerButtons(phase: phase)
       }
@@ -433,16 +433,9 @@ struct QuestionBlockView: View {
           isDisabled: !accepts, action: notSure
         )
         .practiceFocus(.notSure)
-      } else if let question, run.detail.isNetScored(question), question.format != .trueFalse {
-        QuestionDontKnowButton(
-          title: LocalizedStringResource(
-            "Leave blank", table: "Practice"),
-          isBusy: phase.checking == .notSure,
-          isDisabled: !accepts, action: notSure
-        )
-        .practiceFocus(.notSure)
-      } else if question?.placement == true || question?.format == .typed
-        || question?.checksEachPair == true
+      } else if let question,
+        question.placement || question.format == .typed || question.checksEachPair
+          || (run.detail.isNetScored(question) && question.format != .trueFalse)
       {
         QuestionDontKnowButton(
           title: LocalizedStringResource(

@@ -129,28 +129,27 @@ export function PracticeDone({
       beats={beats}
       exitHref={backHref}
       facts={{ buddy: buddy ?? null, goalId: null, testedOut: false }}
+      lastSecondAction={
+        again && (
+          <QuestionSecondAction busy={again.loading} onClick={again.start}>
+            {t({
+              description:
+                "Beside Done at the end of a practice of mistakes: starts another round right away.",
+              message: "Practice again",
+            })}
+          </QuestionSecondAction>
+        )
+      }
       lastActions={
-        <>
-          {again && (
-            <QuestionSecondAction busy={again.loading} onClick={again.start}>
-              {t({
+        <TaskMainLink data-slot="question-main-action" href={doneHref}>
+          {dayBlock
+            ? t("Continue")
+            : t({
                 description:
-                  "Beside Done at the end of a practice of mistakes: starts another round right away.",
-                message: "Practice again",
+                  "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+                message: "Done",
               })}
-            </QuestionSecondAction>
-          )}
-
-          <TaskMainLink data-slot="question-main-action" href={doneHref}>
-            {dayBlock
-              ? t("Continue")
-              : t({
-                  description:
-                    "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
-                  message: "Done",
-                })}
-          </TaskMainLink>
-        </>
+        </TaskMainLink>
       }
       lastNote={again?.failed && <AnswersSaveError failures={1} />}
       live

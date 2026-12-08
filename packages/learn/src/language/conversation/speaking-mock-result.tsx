@@ -156,7 +156,7 @@ function CriteriaDetails({ feedback }: { feedback: SpeakingMockFeedback }) {
   const criterionName = useCriterionName();
 
   return (
-    <DetailsDrawer label={t("See every criterion")} title={t("By criterion")}>
+    <DetailsDrawer label={t("See every criterion")} title={t("By criterion")} trigger="secondary">
       <ul className="flex flex-col gap-4">
         {feedback.criteria.map((criterion) => (
           <li className="flex flex-col gap-1 text-sm" key={criterion.criterion}>
@@ -240,7 +240,7 @@ export function SpeakingMockResult({
           ask={ask}
           exitHref={exitHref}
           finalAction={page.next ?? wayOn}
-          finalOptions={
+          finalSecondAction={
             <>
               {onTryAgain && (
                 <TryCallAgain

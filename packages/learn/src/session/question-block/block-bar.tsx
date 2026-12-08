@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { QuestionActions, QuestionMainAction } from "../../_components/question-actions";
+import { QuestionMainAction } from "../../_components/question-actions";
 import { TaskActionBar } from "../../_components/task-layout";
 import { VerdictBarSave, VerdictBarStreak } from "../../_components/verdict-bar";
 import {
@@ -154,15 +154,14 @@ export function BlockBar({
         <FinishReadyActions onFinish={run.retryFinish} phase={phase} />
 
         {question && isQuestionPhase(phase) && (
-          <QuestionActions ask={phase.kind !== "alreadyAnswered" && ask}>
-            <BlockQuestionActions
-              blockDrill={blockDrill}
-              draft={draft}
-              lessonHref={lessonHref}
-              question={question}
-              run={run}
-            />
-          </QuestionActions>
+          <BlockQuestionActions
+            ask={phase.kind !== "alreadyAnswered" && ask}
+            blockDrill={blockDrill}
+            draft={draft}
+            lessonHref={lessonHref}
+            question={question}
+            run={run}
+          />
         )}
       </TaskActionBar>
 

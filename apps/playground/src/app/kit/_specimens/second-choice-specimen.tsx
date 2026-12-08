@@ -16,14 +16,8 @@ type Shot = { back?: boolean; buddy?: boolean; main: string; second: string; tit
 
 const SHOTS: Record<string, Shot> = {
   alone: { main: "Approve", second: "Deny", title: "Log in to the Zoonk CLI" },
-  back: {
-    back: true,
-    main: "Start",
-    second: "Stop for today",
-    title: "Writing very big and very small numbers",
-  },
+  back: { back: true, main: "Next lesson", second: "Back to chapter", title: "Lesson complete" },
   buddy: {
-    back: true,
     buddy: true,
     main: "Skip them",
     second: "Keep them",
@@ -50,9 +44,11 @@ export function SecondChoiceSpecimen({ state }: { state: string }) {
       <TaskFrame
         bar={
           <TaskActionBar>
-            <QuestionActions ask={shot.buddy && <AskBuddy />}>
-              {shot.back && <QuestionBack />}
-              <QuestionSecondAction>{shot.second}</QuestionSecondAction>
+            <QuestionActions
+              ask={shot.buddy && <AskBuddy />}
+              back={shot.back && <QuestionBack />}
+              secondary={<QuestionSecondAction>{shot.second}</QuestionSecondAction>}
+            >
               <QuestionMainAction action="continue">{shot.main}</QuestionMainAction>
             </QuestionActions>
           </TaskActionBar>

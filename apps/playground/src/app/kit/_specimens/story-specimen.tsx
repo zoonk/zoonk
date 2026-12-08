@@ -29,6 +29,31 @@ const succeed = () => Promise.resolve(true);
 
 type ReminderView = NonNullable<React.ComponentProps<typeof SessionSummary>["reminder"]>;
 
+const WAIT_QUIZ: NonNullable<React.ComponentProps<typeof NextStop>["warmUp"]> = {
+  cards: [
+    {
+      id: "light",
+      options: [
+        { correct: true, id: "a", text: "Violet" },
+        { correct: false, id: "b", text: "Red" },
+      ],
+      question: "Which color of visible light carries more energy per photon?",
+      reveal: "Violet light has a shorter wavelength, so each photon carries more energy.",
+    },
+    {
+      id: "atom",
+      options: [
+        { correct: false, id: "a", text: "Electron" },
+        { correct: true, id: "b", text: "Proton" },
+      ],
+      question: "Which particle has a positive charge?",
+      reveal: "Protons carry a positive charge.",
+    },
+  ],
+  id: "while-writing",
+  language: "en",
+};
+
 function UpNext({
   availability,
   lesson = "ready",
@@ -67,6 +92,7 @@ function UpNext({
       notWritten={null}
       sessionBar={{ completed: started ? next.position : 0, total: day.length }}
       story={story}
+      warmUp={lesson === "writing" ? WAIT_QUIZ : null}
     />
   );
 }
