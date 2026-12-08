@@ -7,9 +7,9 @@ import {
   findExamDays,
 } from "@zoonk/ai/tasks/research/find-exam-days";
 import { quotesExamDay, toStatedExamDays } from "@zoonk/core/library/exams/exam-days-check";
-import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
+import { PermanentDocumentError, fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { parseDocument } from "@zoonk/core/library/sources/parse-document";
-import { readPage } from "@zoonk/core/library/sources/read-page";
+import { readExamDocument } from "@zoonk/core/library/sources/read-page";
 import { TEST_CASES } from "./test-cases";
 
 export type FindExamDaysInput = Omit<FindExamDaysParams, "readPage">;
@@ -34,11 +34,17 @@ function isOnDomain({ domains, url }: { domains: string[]; url: string }): boole
   return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
 }
 
+type SourceReading =
+  | { kind: "read"; text: string; url: string }
+  | { kind: "missing" }
+  | { kind: "unreachable" };
+
 /**
- * The document's text as the app stores it, which is what it checks each day's quote against, or
- * null when it couldn't be downloaded. A document with no text reads as empty.
+ * The document as the app stores it: its text (empty when it has none, such as a scan) and the
+ * address the download ended at. A page the site refuses for good is missing; one this machine
+ * can't reach (some governments' sites refuse foreign addresses) is unreachable, so unverified.
  */
-async function readSource(url: string): Promise<string | null> {
+async function readSource(url: string): Promise<SourceReading> {
   try {
     const fetched = await fetchDocument(url);
 
@@ -49,28 +55,41 @@ async function readSource(url: string): Promise<string | null> {
       topic: "exam",
     });
 
-    return parsed.text ?? "";
-  } catch {
-    return null;
+    return { kind: "read", text: parsed.text ?? "", url: fetched.url };
+  } catch (error) {
+    return error instanceof PermanentDocumentError ? { kind: "missing" } : { kind: "unreachable" };
   }
 }
 
-/** Null when this machine can't download the document, which some governments' sites refuse abroad. */
-async function isStoredAsFound({
+/** Stands for a document this machine can't download, whose quotes go unchecked here. */
+const UNVERIFIED = "unverified";
+
+/** Why the recorder would refuse the finding, `UNVERIFIED`, or null when it stores the days. */
+async function findStoredProblem({
+  expected,
   found,
   language,
   today,
   year,
 }: {
+  expected: FindExamDaysExpected;
   found: Exclude<ExamDaysFinding, { status: "unknown" }>;
   language: string;
   today: string;
   year: number | null;
-}): Promise<boolean | null> {
-  const text = await readSource(found.source.url);
+}): Promise<string | null> {
+  const source = await readSource(found.source.url);
 
-  if (text === null) {
-    return null;
+  if (source.kind === "unreachable") {
+    return UNVERIFIED;
+  }
+
+  if (source.kind === "missing") {
+    return `${found.source.url} can't be downloaded`;
+  }
+
+  if (!isOnDomain({ domains: expected.officialDomains, url: source.url })) {
+    return `${found.source.url} leads to ${source.url}`;
   }
 
   const stated = toStatedExamDays({
@@ -79,10 +98,16 @@ async function isStoredAsFound({
     language,
     now: new Date(`${today}T12:00:00.000Z`),
     sourceId: "eval",
-    text,
+    text: source.text,
   });
 
-  return stated !== null;
+  if (!stated) {
+    return `The app's own download of ${found.source.url} doesn't state the days as quoted`;
+  }
+
+  return expected.statuses.includes(stated.status)
+    ? null
+    : `The app stores it as ${stated.status} instead of ${expected.statuses.join(" or ")}`;
 }
 
 function findProblems({
@@ -145,26 +170,24 @@ const scoreExamDays: TaskScorer<FindExamDaysExpected> = async ({ output, testCas
     return createFixedScore({ conclusion: problems.join("; "), score: 6 });
   }
 
-  const stored = await isStoredAsFound({ found, language, today, year });
+  const storedProblem = await findStoredProblem({ expected, found, language, today, year });
 
-  if (stored === false) {
+  if (storedProblem === UNVERIFIED) {
     return createFixedScore({
-      conclusion: `The app's own download of ${found.source.url} doesn't state the days as quoted`,
-      score: 6,
+      conclusion: `None, but ${found.source.url} couldn't be downloaded here`,
+      score: 10,
     });
   }
 
-  return createFixedScore({
-    conclusion:
-      stored === null ? `None, but ${found.source.url} couldn't be downloaded here` : "None",
-    score: 10,
-  });
+  return storedProblem
+    ? createFixedScore({ conclusion: storedProblem, score: 6 })
+    : createFixedScore({ conclusion: "None", score: 10 });
 };
 
 export const findExamDaysTask: Task<FindExamDaysInput, ExamDaysFinding, FindExamDaysExpected> = {
   description:
     "Find the exam days an official document states for a shared exam: the edition's own, a draft of them, or the last sitting's to estimate from",
-  generate: (input) => findExamDays({ ...input, readPage }),
+  generate: (input) => findExamDays({ ...input, readPage: readExamDocument }),
   id: "find-exam-days",
   latencyBudget: { p50: 30, p95: 60 },
   name: "Find exam days",

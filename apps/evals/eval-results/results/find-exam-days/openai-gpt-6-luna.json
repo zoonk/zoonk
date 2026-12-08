@@ -2,22 +2,22 @@
   "modelId": "openai/gpt-6-luna",
   "results": [
     {
-      "outputHash": "8efb6f551e74a718cce36574906a182fd62d8e6243f2e4b1c922a5effb07b2ad",
+      "outputHash": "ee453bf9307b89beaa9a57602949cee4df88406e7ba770c40cf5046161358039",
       "steps": [
         {
-          "conclusion": "None, but http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202512050013 couldn't be downloaded here",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "majorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "None, but http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202512050013 couldn't be downloaded here",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "minorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "None, but http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202512050013 couldn't be downloaded here",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 7
         }
       ],
       "testCase": {
@@ -50,22 +50,22 @@
       }
     },
     {
-      "outputHash": "0a99a191a8e20db427d31ef2c32812aa590c603284f585fac7c27664a84580e7",
+      "outputHash": "48469bf9a870bb9e23e273d26ee94f6b1f6b294cf1c79613eb4af33a28181fbd",
       "steps": [
         {
-          "conclusion": "None, but https://obrnadzor.gov.ru/wp-content/uploads/2025/12/raspisanie-provedeniya-ege-v-2026-godu.pdf couldn't be downloaded here",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "majorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "None, but https://obrnadzor.gov.ru/wp-content/uploads/2025/12/raspisanie-provedeniya-ege-v-2026-godu.pdf couldn't be downloaded here",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "minorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "None, but https://obrnadzor.gov.ru/wp-content/uploads/2025/12/raspisanie-provedeniya-ege-v-2026-godu.pdf couldn't be downloaded here",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 7
         }
       ],
       "testCase": {
@@ -98,7 +98,7 @@
       }
     },
     {
-      "outputHash": "050832f82c63070d401b3f3316d33408c536938463caf43266a099d7be1990c9",
+      "outputHash": "0e72f03bf9eaf63559c6a788de8d49bc1c37211eb417c48e243a3b260d2e96da",
       "steps": [
         {
           "conclusion": "None",
@@ -137,7 +137,7 @@
       }
     },
     {
-      "outputHash": "cfedd1be91d6cb6e7bfa821c7bc2827bbd628e31c823d8ca1821612cc6502c89",
+      "outputHash": "4a4a2e6fc1ea3332368627c83508ba16c5fb283d03f433274fedbf9c404559d2",
       "steps": [
         {
           "conclusion": "None",
@@ -176,7 +176,7 @@
       }
     },
     {
-      "outputHash": "cd6c2d30a0a789cdee84a8f29a312c88fc7c38a09757de1a4d7bef1642ccc0e6",
+      "outputHash": "182bb52adf290cf6ab577bdc336bbd544bb2f9dc5723b87db046cab26c3d7f84",
       "steps": [
         {
           "conclusion": "None",
@@ -219,7 +219,7 @@
       }
     },
     {
-      "outputHash": "0112d0dc34986b5dff3bd6e1f8b9fdadb3ede666dbb98352c5c24907231bf6ea",
+      "outputHash": "5aa9fd6df735128fcebcb0a407196370169f55f6ff4987498c3e1b09743cf6bf",
       "steps": [
         {
           "conclusion": "None",
@@ -262,7 +262,7 @@
       }
     },
     {
-      "outputHash": "a548c498daa4dfb0e8871e2b0e0ef0be7c6a8a51294aefb025eadafb1908344e",
+      "outputHash": "4c88127f8340ab12a69fe3563f68921207b248865dcea76a7baeb938c593f9a4",
       "steps": [
         {
           "conclusion": "None",
@@ -302,7 +302,7 @@
       }
     },
     {
-      "outputHash": "93beff2e90a838f303ae3d31092264c6f0039c603e668339b7d1d5a3fd5f285d",
+      "outputHash": "d544f4bbd618a460e10baf8e05c69b8f35f134b2e5656f1ae75bf08f4bfb7ee3",
       "steps": [
         {
           "conclusion": "None",
@@ -342,7 +342,7 @@
       }
     },
     {
-      "outputHash": "a0d79fa3727fd9aa1098d9f71a174702bb0cd306990ac0d2a4a33c94a94331db",
+      "outputHash": "61f2903275a3eb240456710cf96ebf16007259260a8b379f3653c9562c2f5b05",
       "steps": [
         {
           "conclusion": "None",
@@ -381,7 +381,7 @@
       }
     },
     {
-      "outputHash": "02c87d21cd0a1e6abe462cc9d605d60dfca716e9aa9e0f7f41da1bda84ada5d7",
+      "outputHash": "8ccd58b1f8d0c9f9c1cdc192f7fd8a63c10816ea6c890e19b5a433c53fd6c1e7",
       "steps": [
         {
           "conclusion": "None",

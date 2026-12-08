@@ -2,7 +2,7 @@
   "modelId": "anthropic/claude-haiku-5.5",
   "results": [
     {
-      "outputHash": "246b5763087629bff07eba2f28e8c32d0f26dc22e0d27c4262d10682ab92b76a",
+      "outputHash": "e1e9f9cbcccbc88d4c16f7e882f5075ed20b2d1032d47df7a7e92cce97de001a",
       "steps": [
         {
           "conclusion": "Said unknown instead of draft or lastSitting",
@@ -50,7 +50,7 @@
       }
     },
     {
-      "outputHash": "f0c31c6b0176aab2e27c32b3351483c3b9c06f13da60b137f33d7b4c8be4ce7d",
+      "outputHash": "8922b48bce477886bd049ae5b3785593cd608db9437fe3fcc460a33c207ad12c",
       "steps": [
         {
           "conclusion": "Said unknown instead of draft or lastSitting",
@@ -98,7 +98,7 @@
       }
     },
     {
-      "outputHash": "edaf595ce691df9e3296f2bbb747d1ac3b7baf9143fde4df321375dcbb1df2f0",
+      "outputHash": "e054529a89422927c68342750bd26bad3feef947730bfd77be7b4d58cb61cdbb",
       "steps": [
         {
           "conclusion": "None",
@@ -137,7 +137,7 @@
       }
     },
     {
-      "outputHash": "1760b7f1141633cd4c9965195c9124b0e0f55ada70255986f5019884fccb4d89",
+      "outputHash": "7fe3c0b81fee8c5ccc52669fee0cad15bc2c0bb7fd78d330202f6b4b7c93ce68",
       "steps": [
         {
           "conclusion": "None",
@@ -176,7 +176,7 @@
       }
     },
     {
-      "outputHash": "fa6473c2e7389ab4a6d2efb97a7b4cf4fe1435886503465424bfe18cff7024b1",
+      "outputHash": "c5a9a1a188e2276f7fdcd5c798df63ae569f5c4704e02d0a89731a31e1f02970",
       "steps": [
         {
           "conclusion": "None",
@@ -219,7 +219,7 @@
       }
     },
     {
-      "outputHash": "4d65cbbfa896d09494263ecdeee46a78a76c81f963d109ec58f0d715dbec0f7a",
+      "outputHash": "484c3d5d6d45acc41e4f20fd258db2f5cf37f22c8ba0e531f57a6b69621cff76",
       "steps": [
         {
           "conclusion": "None",
@@ -262,7 +262,7 @@
       }
     },
     {
-      "outputHash": "4381dc22d410fa6e885906a0f63af55425d686fd1d6353779150b2dbc5ac0498",
+      "outputHash": "c3fa5e6d76e45acfb38f409b4d15f9ed252ab3fc12a1a28e9be227a566991bae",
       "steps": [
         {
           "conclusion": "None",
@@ -302,7 +302,7 @@
       }
     },
     {
-      "outputHash": "27e8ec011eb6acfe9eeaa26a86f03ada9ca3553861438e3d77b46f668494ae45",
+      "outputHash": "bdbbbdff70f45c2238e119c5136db56c4eda979545510e7c8829ddc7f1eadfa8",
       "steps": [
         {
           "conclusion": "Said lastSitting instead of unknown",
@@ -342,7 +342,7 @@
       }
     },
     {
-      "outputHash": "0f3dd9ac3c69f074681287a35a9273f37cb5b10fa4b3e410d579933928d2f7a8",
+      "outputHash": "0e55f1ad8847b5f3b88ecb8761fdfd315607f897504115636499551b5bc3c8bd",
       "steps": [
         {
           "conclusion": "None",
@@ -381,7 +381,7 @@
       }
     },
     {
-      "outputHash": "8ba6089a80a796361b8e18c10caad3e5911a38509e199ec142347429cb804f59",
+      "outputHash": "f1878a266cecc739a8735894b0f89482a29d24bce7e909a6f0f3d47a195a6b72",
       "steps": [
         {
           "conclusion": "None",
