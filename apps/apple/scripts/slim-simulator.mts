@@ -1,27 +1,20 @@
 // Imported transitively by scripts/worktree/sweep.mts, so nothing here may come from node_modules.
 
-import { spawnSync } from "node:child_process";
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
+import {
+  type PlistEntries,
+  readDisabledPlistFile,
+  writeDisabledPlistFile,
+} from "./disabled-plist.mts";
 import { listSimulators } from "./simulators.mts";
 import { SLIM_DISABLED_LABELS } from "./slim-simulator-labels.mts";
 
 const DEFAULT_STORE_ROOT = "/private/var/tmp";
 const DEFAULT_BACKUP_ROOT = path.join(homedir(), ".cache", "zoonk", "simulators", "slim-backups");
-const PLIST_FILE_MODE = 0o644;
-const STORE_DIR_MODE = 0o700;
 
-type PlistEntries = Record<string, boolean>;
 type BackupSnapshot = Record<string, boolean | null>;
 
 export type SlimResult = { changed: boolean; skipped?: "unreadable" | "unreadable-backup" };
@@ -32,10 +25,6 @@ export function isSlimmingEnabled(
   return environment.ZOONK_SLIM_SIMULATOR !== "0";
 }
 
-function storeDirectory({ root, udid }: { root: string; udid: string }): string {
-  return path.join(root, `com.apple.CoreSimulator.SimDevice.${udid}`);
-}
-
 export function disabledPlistPath({
   root = DEFAULT_STORE_ROOT,
   udid,
@@ -43,54 +32,13 @@ export function disabledPlistPath({
   root?: string;
   udid: string;
 }): string {
-  return path.join(storeDirectory({ root, udid }), "disabled.plist");
+  return path.join(root, `com.apple.CoreSimulator.SimDevice.${udid}`, "disabled.plist");
 }
 
 function backupPath({ backupRoot, udid }: { backupRoot: string; udid: string }): string {
   return path.join(backupRoot, `${udid}.json`);
 }
 
-function escapeXml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
-
-export function encodeDisabledPlist(entries: PlistEntries): string {
-  const rows = Object.keys(entries)
-    .toSorted()
-    .map((label) => `\t<key>${escapeXml(label)}</key>\n\t<${entries[label] ? "true" : "false"}/>`)
-    .join("\n");
-
-  const body = rows ? `${rows}\n` : "";
-
-  return (
-    '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n' +
-    `<plist version="1.0">\n<dict>\n${body}</dict>\n</plist>\n`
-  );
-}
-
-function parseBooleanRecord(value: unknown): PlistEntries | undefined {
-  if (!isJsonObject(value)) {
-    return undefined;
-  }
-
-  const entries: PlistEntries = {};
-
-  for (const [key, entry] of Object.entries(value)) {
-    if (typeof entry === "boolean") {
-      entries[key] = entry;
-    }
-  }
-
-  return entries;
-}
-
-/** Reads launchd_sim's disabled.plist via plutil so both binary and XML plists are handled cleanly. */
 export function readDisabledPlist({
   root = DEFAULT_STORE_ROOT,
   udid,
@@ -98,49 +46,7 @@ export function readDisabledPlist({
   root?: string;
   udid: string;
 }): PlistEntries | undefined {
-  const plistPath = disabledPlistPath({ root, udid });
-
-  if (!existsSync(plistPath)) {
-    return {};
-  }
-
-  const result = spawnSync("plutil", ["-convert", "json", "-o", "-", plistPath], {
-    encoding: "utf8",
-  });
-
-  if (result.status !== 0) {
-    return undefined;
-  }
-
-  try {
-    return parseBooleanRecord(JSON.parse(result.stdout));
-  } catch {
-    return undefined;
-  }
-}
-
-function writeDisabledPlist({
-  entries,
-  root,
-  udid,
-}: {
-  entries: PlistEntries;
-  root: string;
-  udid: string;
-}): void {
-  const directory = storeDirectory({ root, udid });
-  mkdirSync(directory, { mode: STORE_DIR_MODE, recursive: true });
-  const target = disabledPlistPath({ root, udid });
-  const temp = `${target}.${process.pid}.tmp`;
-
-  try {
-    writeFileSync(temp, encodeDisabledPlist(entries), "utf8");
-    chmodSync(temp, PLIST_FILE_MODE);
-    renameSync(temp, target);
-  } catch (error) {
-    rmSync(temp, { force: true });
-    throw error;
-  }
+  return readDisabledPlistFile(disabledPlistPath({ root, udid }));
 }
 
 function saveBackupOnce({
@@ -246,7 +152,7 @@ export function slimSimulator({
     merged[label] = true;
   }
 
-  writeDisabledPlist({ entries: merged, root, udid });
+  writeDisabledPlistFile({ entries: merged, plistPath: disabledPlistPath({ root, udid }) });
   return { changed: true };
 }
 
@@ -295,7 +201,10 @@ export function restoreSimulator({
   }
 
   if (changed) {
-    writeDisabledPlist({ entries: Object.fromEntries(restored), root, udid });
+    writeDisabledPlistFile({
+      entries: Object.fromEntries(restored),
+      plistPath: disabledPlistPath({ root, udid }),
+    });
   }
 
   rmSync(backupPath({ backupRoot, udid }), { force: true });

@@ -47,11 +47,10 @@ export const SLIM_DISABLED_LABELS: readonly string[] = [
   "com.apple.spotlightknowledged",
   "com.apple.spotlightknowledged.updater",
   "com.apple.corespotlightservice",
-  // iCloud & Apple Account (ams* kept for StoreKit sheets)
+  // iCloud & Apple Account (akd kept for Sign in with Apple; ams* kept for StoreKit sheets)
   "com.apple.appleaccountd",
   "com.apple.appleaccounttransparencyd",
   "com.apple.appleidsetupd",
-  "com.apple.akd",
   "com.apple.cloudd",
   "com.apple.cloudphotod",
   "com.apple.ckdiscretionaryd",

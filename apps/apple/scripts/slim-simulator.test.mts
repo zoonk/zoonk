@@ -2,11 +2,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { encodeDisabledPlist } from "./disabled-plist.mts";
 import { SLIM_DISABLED_LABELS } from "./slim-simulator-labels.mts";
 import {
   countSlimmedLabels,
   disabledPlistPath,
-  encodeDisabledPlist,
   isSlimmingEnabled,
   readDisabledPlist,
   restoreSimulator,
@@ -30,6 +30,7 @@ describe("simulator daemon slimming", () => {
     const denylist = new Set(SLIM_DISABLED_LABELS);
 
     expect(denylist.has("com.apple.storekitd")).toBe(false);
+    expect(denylist.has("com.apple.akd")).toBe(false);
     expect(denylist.has("com.apple.apsd")).toBe(false);
     expect(denylist.has("com.apple.swcd")).toBe(false);
     expect(denylist.has("com.apple.amsaccountsd")).toBe(false);
