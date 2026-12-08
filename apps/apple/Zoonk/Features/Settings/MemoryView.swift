@@ -272,9 +272,11 @@ private struct MemoryFactRow: View {
         .typeStyle(.small)
         .foregroundStyle(.mutedForeground)
         .accessibilityHidden(true)
+        .layoutPart(.mark, words: false)
 
       Text(fact.statement)
         .typeStyle(.body)
+        .layoutPart(.label, text: Text(fact.statement))
         .frame(maxWidth: .infinity, alignment: .leading)
 
       Menu {
@@ -308,7 +310,9 @@ private struct MemoryFactRow: View {
       .buttonStyle(.ghost.icon.endsRow)
       .controlSize(.small)
       .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+      .layoutPart(.end, words: false)
     }
+    .layoutRow(.listGroup)
     .swipeActions {
       Button(role: .destructive, action: delete) {
         Label {
