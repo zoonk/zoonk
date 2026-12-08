@@ -131,7 +131,8 @@ struct PlanDateSection: View {
 
       return schedule.targetDateEstimated
         ? String(
-          localized: "~\(date)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'")
+          localized: "~\(date)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'"
+        )
         : date
     }
 
