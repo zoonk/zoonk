@@ -29,6 +29,7 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
+import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.player.engine.CheckIssue
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
@@ -41,6 +42,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.RunAnswer
 import com.zoonk.android.feature.player.engine.abandonEvent
+import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
 import com.zoonk.android.feature.player.engine.isServerGradedAnswer
@@ -77,6 +79,7 @@ import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonRunAnswer
 import com.zoonk.api.models.LibraryLessonStartInputOpening
+import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -253,6 +256,8 @@ class LessonPlayerViewModel(
     private val runStarting: (lessonId: String) -> (saved: Boolean) -> Boolean = { { it } },
     /** Where the lesson's "…" menu turns sounds on and off; none in a host that keeps the menu without it. */
     private val profile: LearningProfileStore? = null,
+    /** Where the lesson's "…" menu switches the script a language is read in; none in a host without it. */
+    private val readingScripts: ReadingScriptStore? = null,
     /** Where "I said it right" goes; none in a host whose screens take no recording. */
     private val takes: SpokenTakes? = null,
 ) : ViewModel() {
@@ -280,6 +285,16 @@ class LessonPlayerViewModel(
     val explanations: StateFlow<Map<String, AnswerExplanation>> = mutableExplanations.asStateFlow()
 
     private var lesson: PlayableLesson? = null
+        set(value) {
+            field = value
+            saved[SHOWN_SCRIPT] = value?.readingScript?.value
+        }
+
+    /**
+     * The letters the lesson on screen is in. What the learner entered on its screens was in them, so the screen's own work
+     * starts over when they change, as [forgetScreenWork] does here; kept with the screen, so a rotation keeps it.
+     */
+    val shownScript: StateFlow<String?> = saved.getStateFlow(SHOWN_SCRIPT, null)
     private var openedAt = 0L
     private var replay = false
     private var owner = sessions.current
@@ -352,6 +367,13 @@ class LessonPlayerViewModel(
         val session = sessions.current
 
         if (this.lesson?.id == lesson.id && owner == session && (mutableState.value != null || starting?.isActive == true)) {
+            if (lesson.readingScript == scriptAsked) scriptAsked = null
+            if (activated && !hosted && this.lesson?.readingScript != lesson.readingScript &&
+                mutableState.value?.phase != LessonPhase.Completed
+            ) {
+                showInScript(lesson)
+                return
+            }
             if (!activated && this.lesson != lesson) {
                 showLesson(lesson)
                 leaveOutUnanswerable(opening = true)
@@ -397,6 +419,61 @@ class LessonPlayerViewModel(
                 .initial(lesson.id, lesson.playedSteps, now = openedAt)
                 .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt)
                 .withFirstAnswer(openedAt)
+    }
+
+    /**
+     * The lesson came back in another script mid-run: its screens show in it, each checked one with its answer as the run
+     * saved it, which the server writes in that script too, and the learner stays on the screen they were on. What they
+     * entered there and hadn't checked was in the other script, so it goes. Until the run resumes, the lesson stays as it
+     * was: a refused resume keeps the learner's screen in the old letters, and the next read in the new script tries again.
+     */
+    private fun showInScript(lesson: PlayableLesson) {
+        val runId = admittedRunId
+        if (runId == null) {
+            forgetScreenWork()
+            showLesson(lesson)
+            return
+        }
+        val shown = mutableState.value?.shownPlace()
+        work.launch {
+            val restarted = start(runId.toString()) as? StartOutcome.Started ?: return@launch
+            if (sessions.current != owner || admittedRunId != runId) return@launch
+            val previous = mutableState.value
+            forgetScreenWork()
+            this@LessonPlayerViewModel.lesson = lesson
+            val fresh = LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = openedAt)
+            mutableState.value = previous?.run?.let { fresh.copy(run = it) } ?: fresh
+            runClock(restarted.run)
+            mutableState.value = playFrom(lesson, restarted.run).onScreen(shown)
+            leaveOutUnanswerable(opening = true)
+        }
+    }
+
+    /** What the learner entered on screens written in the other script, which the new letters start without. */
+    private fun forgetScreenWork() {
+        saved.remove<Any>(ROUNDS)
+        saved.remove<Any>(REVEALED)
+        saved.remove<Any>(ANSWERS)
+        acted = false
+        workedHere.clear()
+        unverdicted.clear()
+        encodedAnswers.clear()
+        mutableExplanations.value = emptyMap()
+        openedAt = now()
+    }
+
+    /** The screen in view and which time the queue shows it: a question's retry is its second. */
+    private fun LessonPlayerState.shownPlace(): Pair<String, Int>? {
+        val id = queue.getOrNull(position) ?: return null
+        return id to queue.take(position + 1).count { it == id }
+    }
+
+    /** Back on the learner's screen, answered or not, even where the run alone would have taken them to the lesson's end. */
+    private fun LessonPlayerState.onScreen(place: Pair<String, Int>?): LessonPlayerState {
+        val (stepId, time) = place ?: return this
+        val places = queue.indices.filter { queue[it] == stepId }
+        val index = places.getOrNull(time - 1) ?: places.lastOrNull() ?: return this
+        return copy(completion = null).enterPosition(index, openedAt)
     }
 
     fun resume() {
@@ -602,6 +679,28 @@ class LessonPlayerViewModel(
         viewModelScope.launch { store.setSoundsEnabled(enabled) }
     }
 
+    /** The script the menu's switch asked for, shown on it until the lesson comes back in it. */
+    var scriptAsked by mutableStateOf<ReadingScript?>(null)
+        private set
+
+    /** "Latin letters": every text of the language comes back in [script], this lesson too, which then shows in it. */
+    fun setReadingScript(script: ReadingScript) {
+        val scripts = readingScripts ?: return
+        val language = lesson?.targetLanguage ?: return
+        if (scriptAsked != null || script == lesson?.readingScript) return
+        scriptAsked = script
+        work.launch {
+            if (scripts.set(language, script) !is MutationResult.Done) {
+                scriptAsked = null
+                return@launch
+            }
+            val read = store.lesson(lessonId)
+            read.refresh()
+            val fresh = (read.state.value.value as? LessonLoad.Ready)?.lesson
+            if (fresh?.readingScript != script) scriptAsked = null
+        }
+    }
+
     /** "Can't write now", kept for the rest of the day on this device. */
     fun skipWriting() {
         owner?.let { session -> work.launch { choices.set(session, TodayChoice.CantWrite, true) } }
@@ -759,7 +858,8 @@ class LessonPlayerViewModel(
         val step = state.currentStep ?: return
         val answer = state.answers[step.id] ?: return
 
-        if (state.phase != LessonPhase.Playing) return
+        // A switch resumes from the server's answers, which a check still grading isn't among yet.
+        if (state.phase != LessonPhase.Playing || scriptAsked != null) return
         firstAnswer()
 
         writeExampleLines()
@@ -1370,6 +1470,7 @@ class LessonPlayerViewModel(
         const val ROUNDS = "rounds"
         const val REVEALED = "revealed"
         const val ANSWERS = "answers"
+        const val SHOWN_SCRIPT = "shownScript"
     }
 }
 

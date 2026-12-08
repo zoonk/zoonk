@@ -4,7 +4,10 @@ import { findActiveSubscriptionForUser } from "../../../auth/subscription";
 import { lockUsageForViewer } from "../../../entitlements/_utils/usage-lock";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../../library/exams/words/learner-exam";
 import { type BlockPayload, readBlockPayload } from "../../../sessions/block-payload";
 import { readExamPicks } from "../../choices/exam-choices";
 import { admitWriting } from "../../essays/writing-admission";
@@ -39,7 +42,10 @@ async function planScheduledPaper({
   userId,
 }: Omit<ScheduledStart, "block"> & { payload: BlockPayload }) {
   const blueprint = goal.examBlueprintId
-    ? await tx.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+    ? await loadLearnerBlueprint(
+        { examBlueprintId: goal.examBlueprintId, language: goal.language, wording: "store" },
+        tx,
+      )
     : null;
 
   const plan = await tx.plan.findUnique({
@@ -81,7 +87,7 @@ async function planScheduledPaper({
     availability: getMockWritingAvailability({
       picks,
       shape,
-      structure: blueprint ? readBlueprintContent(blueprint).structure : null,
+      structure: blueprint ? readLearnerExamContent(blueprint).structure : null,
     }),
     conditions,
     hasQuestions,

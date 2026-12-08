@@ -28,6 +28,7 @@ import {
   examNoticePlansWorkflow,
   getExamGraphFixPlansToken,
 } from "../research/exam-notice-plans-workflow";
+import { ensureExamWords } from "../research/exam-words";
 import { sourceVisibilityWorkflow } from "../research/source-visibility-workflow";
 import { startOrResumeResearch } from "../research/start-or-resume-research";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
@@ -40,6 +41,7 @@ import {
   requestLessonWritingStep,
   requestOwedMindMapStep,
 } from "./steps/follow-up-steps";
+import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
 import { refreshPlanSuggestionStep } from "./steps/refresh-plan-suggestion-step";
 import { refreshStudyDayStep } from "./steps/refresh-study-day-step";
 import { refreshTestedOutPlanStep } from "./steps/refresh-tested-out-plan-step";
@@ -76,12 +78,31 @@ async function startLessonContent(writing: LessonContentInput | null): Promise<v
   }
 }
 
+async function placeExamSkills({
+  input,
+  userId,
+}: Extract<OwedFollowUp, { kind: "placeExamSkills" }>) {
+  const { examBlueprintId, language } = input;
+
+  await ensureExamWords({
+    analytics: { distinctId: userId },
+    examBlueprintId,
+    language,
+    wait: "later",
+  });
+
+  await placeExamSkillsStep(input, userId);
+}
+
 /** `start()` in a workflow is a step, so a replay never starts the same run twice. */
 // oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind start its workflow.
 async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
   const { userId } = followUp;
 
   switch (followUp.kind) {
+    case "placeExamSkills":
+      await placeExamSkills(followUp);
+      return;
     case "refreshStudyDay":
       await retryPlanConflicts(refreshStudyDayStep, { ...followUp.input, userId });
       return;

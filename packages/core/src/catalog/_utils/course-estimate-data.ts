@@ -1,5 +1,5 @@
-import "server-only";
 import { type Course, prisma } from "@zoonk/db";
+import "server-only";
 import { cacheTag } from "next/cache";
 import {
   getCourseCacheTag,
@@ -14,6 +14,7 @@ import { getCourseGoalKind } from "../../goals/_utils/course-goal-kind";
 import { loadCourseOutline, plansFromCourseOutline } from "../../goals/_utils/course-outline";
 import { type CourseOutlineChapter, toCoursePlanGraph } from "../../goals/_utils/course-plan-graph";
 import { pinPlanGraphToCourse } from "../../library/curriculum/course-start-graph";
+import { readLearnerExamStructure } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { loadBossPlanFacts } from "../../plans/_utils/boss-plan-facts";
 import { chooseExamOptionSkills } from "../../plans/_utils/exam-option-skills";
@@ -55,7 +56,7 @@ async function loadEstimateSourceGraph({
     return toCoursePlanGraph({ chapters, course, examGraph: exam?.graph, startChapterId: null });
   }
 
-  if (!exam?.graph.skills.length || exam.blueprint.language !== course.language) {
+  if (!exam?.graph.skills.length || exam.language !== course.language) {
     return null;
   }
 
@@ -116,6 +117,7 @@ export async function loadCourseEstimateData(courseId: string, today: string) {
   const goal = {
     examBlueprintId: exam?.blueprint.id ?? null,
     kind,
+    language: course.language,
     primaryCourseId: courseId,
   } as const;
 
@@ -169,6 +171,7 @@ export async function loadCourseEstimateData(courseId: string, today: string) {
       exam: toListeningExam({
         examBlueprint: exam?.blueprint ?? null,
         kind,
+        language: course.language,
         targetLanguage: course.targetLanguage,
       }),
       graph,
@@ -180,7 +183,7 @@ export async function loadCourseEstimateData(courseId: string, today: string) {
     areaLabels: getCourseEstimateAreas({
       chapters,
       graph: sourceGraph,
-      structure: exam?.blueprint.structure,
+      structure: readLearnerExamStructure(exam?.blueprint),
     }),
     areaSkills,
     bands: kind === "exam" ? new Map() : bands,

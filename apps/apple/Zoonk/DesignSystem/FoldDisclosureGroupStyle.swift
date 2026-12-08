@@ -26,6 +26,9 @@ extension DisclosureGroupStyle where Self == FoldDisclosureGroupStyle {
   /// Main's path: a phase's chapters put their marks on the rail through the phase's node.
   static var foldOnRail: Self { Self(opensOnRail: true) }
 
+  /// For a row with a mark whose fold opens under its words, as the speaking paper's task rows do.
+  static var foldUnderLabel: Self { Self(opensUnderLabel: true) }
+
   /// For a row with a mark that holds rows with marks, as a list of its own under the rows above, as
   /// main's lessons outside the plan fold under the plan's: what it opens starts its marks where the
   /// row's words start.

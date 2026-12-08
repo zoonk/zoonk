@@ -152,7 +152,6 @@ filter:
     - getCurrentUserWeeklyRecap
     - getEssay
     - getExam
-    - getExamBlueprint
     - getExplanation
     - getFreePlan
     - getGeneration
@@ -277,6 +276,7 @@ filter:
     - updateCurrentUserMemorySettings
     - updateCurrentUserStudyReminder
     - updateGoal
+    - setCurrentUserReadingScript
     - updateGoalFocusTest
     - updateLibraryLessonClock
     - updateMemoryFact

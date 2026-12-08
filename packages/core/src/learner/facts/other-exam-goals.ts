@@ -1,8 +1,9 @@
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 import { getExamName } from "../../exams/exam-name";
+import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 
 export type OtherExamGoal = { goalId: string; name: string; lessonIds: string[] };
 
@@ -14,7 +15,7 @@ export async function readOtherExamGoals(userId: string, goalId: string): Promis
 
   const goals = await prisma.goal.findMany({
     include: {
-      examBlueprint: { select: { name: true, role: true } },
+      examBlueprint: { select: { id: true, language: true, name: true, role: true } },
       plan: {
         select: {
           items: {
@@ -28,15 +29,19 @@ export async function readOtherExamGoals(userId: string, goalId: string): Promis
     where: { id: { not: goalId }, kind: "exam", status: { in: ["active", "paused"] }, userId },
   });
 
-  return goals.flatMap((goal) =>
-    goal.plan
-      ? [
-          {
-            goalId: goal.id,
-            lessonIds: goal.plan.items.flatMap((item) => item.lessonId ?? []),
-            name: getExamName({ blueprint: goal.examBlueprint, goal }),
-          },
-        ]
-      : [],
+  return Promise.all(
+    goals
+      .flatMap((goal) => (goal.plan ? [{ goal, plan: goal.plan }] : []))
+      .map(async ({ goal, plan }) => {
+        const blueprint =
+          goal.examBlueprint &&
+          (await toLearnerBlueprint({ blueprint: goal.examBlueprint, language: goal.language }));
+
+        return {
+          goalId: goal.id,
+          lessonIds: plan.items.flatMap((item) => item.lessonId ?? []),
+          name: getExamName({ blueprint, goal }),
+        };
+      }),
   );
 }

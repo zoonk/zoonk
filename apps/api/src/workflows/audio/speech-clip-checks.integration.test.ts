@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { uploadAudio } from "@zoonk/core/audio/upload-audio";
 import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { STORED, serveStoredFiles } from "../_test-utils/stored-files";
 import { speechClipChecksWorkflow } from "./speech-clip-checks-workflow";
 
 vi.mock("@vercel/blob", async (importOriginal) => ({
@@ -19,9 +20,9 @@ vi.mock("@zoonk/ai/tasks/audio/check-clip-ending", async (importOriginal) => ({
   checkClipEnding: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/audio/generate-language-audio", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/audio/voice-clip-with-model", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  generateLanguageAudio: vi.fn(),
+  voiceClipWithModel: vi.fn(),
 }));
 
 vi.mock("@zoonk/core/audio/upload-audio", async (importOriginal) => ({
@@ -29,22 +30,9 @@ vi.mock("@zoonk/core/audio/upload-audio", async (importOriginal) => ({
   uploadAudio: vi.fn(),
 }));
 
-const STORED = "https://blob.test/";
 const FLASH = "google/gemini-3.8-flash-tts";
 const FLASH_LITE = "google/gemini-3.8-flash-lite-tts";
 const MAI_VOICE = "microsoft/mai-voice-2.1-flash";
-
-function serveStoredClips() {
-  const fetchOther = globalThis.fetch;
-
-  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = input instanceof Request ? input.url : input.toString();
-
-    return url.startsWith(STORED)
-      ? Promise.resolve(new Response(new TextEncoder().encode(url)))
-      : fetchOther(input, init);
-  });
-}
 
 /** Hears an addition in every file whose URL holds one of `added`. */
 function hearAdditionsIn(...added: string[]) {
@@ -57,32 +45,26 @@ function hearAdditionsIn(...added: string[]) {
   });
 }
 
-/** Each new voicing comes from the next model in `models`, stored under that model's name. */
-function voiceWith(...models: string[]) {
-  const queue = [...models];
-
-  vi.mocked(generateLanguageAudio).mockImplementation(async () => {
-    const model = queue.shift() ?? MAI_VOICE;
-
-    return {
-      data: {
-        audio: new TextEncoder().encode(model),
-        durationMs: 900,
-        format: "mp3",
-        provenance: {
-          generatedAt: new Date().toISOString(),
-          latencyMs: 1,
-          model,
-          promptVersion: "test",
-          provider: "test",
-          requestedModel: model,
-          runId: randomUUID(),
-          usage: {},
-        },
+/** Each voicing is stored under the name of the model that made it. */
+function voiceWithEachModel() {
+  vi.mocked(voiceClipWithModel).mockImplementation(async ({ model }) => ({
+    clip: {
+      audio: new TextEncoder().encode(model),
+      durationMs: 900,
+      format: "mp3",
+      provenance: {
+        generatedAt: new Date().toISOString(),
+        latencyMs: 1,
+        model,
+        promptVersion: "test",
+        provider: "test",
+        requestedModel: model,
+        runId: randomUUID(),
+        usage: {},
       },
-      error: null,
-    } as never;
-  });
+    },
+    status: "voiced",
+  }));
 
   vi.mocked(uploadAudio).mockImplementation(async ({ audio }) => ({
     data: `${STORED}${randomUUID()}-${new TextDecoder().decode(audio).replaceAll("/", "-")}.mp3`,
@@ -109,7 +91,7 @@ function storedClip(id: string) {
 describe("checking a clip a learner waited on", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    serveStoredClips();
+    serveStoredFiles();
   });
 
   afterEach(() => {
@@ -123,22 +105,22 @@ describe("checking a clip a learner waited on", () => {
     const run = await start(speechClipChecksWorkflow, [{ assetIds: [clip.id] }]);
 
     await expect(run.returnValue).resolves.toStrictEqual({ kept: 0, passed: 1, replaced: 0 });
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
     await expect(storedClip(clip.id)).resolves.toMatchObject({ checkOwedAt: null, url: clip.url });
   });
 
   it("shows a new voicing only once it passes its own check, deleting one that failed", async () => {
     const clip = await owedClip();
     hearAdditionsIn("original", FLASH_LITE.replaceAll("/", "-"));
-    voiceWith(FLASH_LITE, MAI_VOICE);
+    voiceWithEachModel();
 
     const run = await start(speechClipChecksWorkflow, [{ assetIds: [clip.id] }]);
 
     await expect(run.returnValue).resolves.toStrictEqual({ kept: 0, passed: 0, replaced: 1 });
 
-    expect(vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input)).toStrictEqual([
-      expect.objectContaining({ checkEnding: false, skipModels: [FLASH], text: "vivo in" }),
-      expect.objectContaining({ checkEnding: false, skipModels: [FLASH, FLASH_LITE] }),
+    expect(vi.mocked(voiceClipWithModel).mock.calls.map(([input]) => input)).toStrictEqual([
+      expect.objectContaining({ model: FLASH_LITE, text: "vivo in" }),
+      expect.objectContaining({ model: MAI_VOICE, text: "vivo in" }),
     ]);
 
     expect(del).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("flash-lite"));
@@ -153,7 +135,7 @@ describe("checking a clip a learner waited on", () => {
   it("keeps the clip it has when every new voicing adds to it too, and stops checking it", async () => {
     const clip = await owedClip();
     hearAdditionsIn("original", "flash-lite", "mai-voice");
-    voiceWith(FLASH_LITE, MAI_VOICE);
+    voiceWithEachModel();
 
     const run = await start(speechClipChecksWorkflow, [{ assetIds: [clip.id] }]);
 
@@ -165,7 +147,7 @@ describe("checking a clip a learner waited on", () => {
   it("deletes a new voicing whose clip was deleted while it was made", async () => {
     const clip = await owedClip();
     hearAdditionsIn("original");
-    voiceWith(MAI_VOICE);
+    voiceWithEachModel();
 
     vi.mocked(uploadAudio).mockImplementation(async () => {
       await prisma.mediaAsset.delete({ where: { id: clip.id } });
@@ -180,10 +162,10 @@ describe("checking a clip a learner waited on", () => {
 
   it("deletes a new voicing whose own check ran out of retries, and records the failed check", async () => {
     const clip = await owedClip();
-    voiceWith(MAI_VOICE);
+    voiceWithEachModel();
 
     vi.mocked(checkClipEnding).mockImplementation(async ({ audio }) => {
-      if (new TextDecoder().decode(audio).includes("mai-voice")) {
+      if (!new TextDecoder().decode(audio).includes("original")) {
         throw new Error("Gateway unavailable");
       }
 
@@ -193,7 +175,8 @@ describe("checking a clip a learner waited on", () => {
     const run = await start(speechClipChecksWorkflow, [{ assetIds: [clip.id] }]);
 
     await expect(run.returnValue).resolves.toStrictEqual({ kept: 0, passed: 0, replaced: 0 });
-    expect(del).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("mai-voice"));
+    expect(voiceClipWithModel).toHaveBeenCalledOnce();
+    expect(del).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("flash-lite"));
     await expect(storedClip(clip.id)).resolves.toMatchObject({ checkFailures: 1, url: clip.url });
   });
 

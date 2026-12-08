@@ -45,7 +45,8 @@ const OWNERS: Record<string, string> = {
     "The mind-map reader is its own task screen with no split; closing it is leaving the review.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
-  "Features/Onboarding/GoalSetupScreen.swift: startingOver": "Goal setup's steps have no split.",
+  "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":
+    "GoalSteps owns the pending dismissal and restart above the step screens that can relayout.",
   "Features/Onboarding/GoalStartScreen.swift: creation":
     "The draft's visit (DraftCreation): leaving it is the end its create waits for.",
   "Features/Onboarding/GoalStartScreen.swift: materialDraft, sending":
@@ -59,7 +60,7 @@ const OWNERS: Record<string, string> = {
     "The test taken from the plan has no split.",
   "Features/Plan/AdjustPlanSections.swift: saving":
     "A sheet of the Adjust plan sheet, presented above the Plan's split.",
-  "Features/Plan/AdjustPlanSheet.swift: editor":
+  "Features/Plan/AdjustPlanSheet.swift: editor, scriptSave":
     "The Adjust plan sheet, presented above the Plan's split.",
   "Features/Plan/GoalOptionsToolbar.swift: changes": "The Plan's options, applied above its split.",
   "Features/Plan/GoalOptionsToolbar.swift: saving": "The Plan's bar, outside its split.",
@@ -118,6 +119,8 @@ const OWNERS: Record<string, string> = {
   "Features/Today/TodayScreen.swift: materialDraft":
     "Today with no goal, which holds its PaneBeside, above the goal box's pane and rows.",
   "Features/Today/TodayScreen.swift: resuming": "A paused goal's Today has no split.",
+  "Features/Today/TodayScreen.swift: revealStart":
+    "Today itself, above its states: the reveal's start ends the reveal, which swaps Today's reveal for the day before the step opens.",
   "Features/Tutor/TutorThreadView.swift: pendingAsk":
     "An offer is its panel's: dropped when the panel leaves; a panel drawn in its place takes it over once the thread is read (TutorConversation.ask).",
   "Features/Tutor/TutorToolOfferCard.swift: start":

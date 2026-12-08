@@ -5,6 +5,7 @@ import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
 import { courseCategories } from "./course-categories";
 import { courseEditions, unlinkEdition } from "./course-editions";
 import { blueprintSet, cutoffSet, weightsSet } from "./exam-facts";
+import { examWordsSet } from "./exam-words";
 import { type FixHandler } from "./fix-handler";
 import { itemReplace, itemRestore, itemSet } from "./item-content";
 import { itemSetReplace, itemSetRestore } from "./item-set";
@@ -30,6 +31,7 @@ import { examGraph, languageGraph } from "./structure-graphs";
 import { chapterLessons, courseChapters } from "./structure-placements";
 import { chapterSkills, lessonSkills, skillPrerequisites } from "./structure-skills";
 import { chapterSet, courseSet, lessonSet } from "./text-rows";
+import { sentenceMerge, wordMerge } from "./vocabulary-merge";
 import {
   sentenceRestoreClip,
   sentenceRevoice,
@@ -49,6 +51,7 @@ export const FIX_HANDLERS = [
   tutorAnswerSet,
   mediaAltSet,
   blueprintSet,
+  examWordsSet,
   cutoffSet,
   weightsSet,
   sourceSet,
@@ -76,10 +79,12 @@ export const FIX_HANDLERS = [
   itemRestore,
   levelTestSet,
   wordSet,
+  wordMerge,
   wordRevoice,
   pronunciationSet,
   lessonWordSet,
   sentenceSet,
+  sentenceMerge,
   sentenceRevoice,
   lessonSentenceSet,
   stepSetOptions,

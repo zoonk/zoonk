@@ -151,6 +151,12 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
     readsFail = true
   }
 
+  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
+    -> Bool
+  {
+    true
+  }
+
   func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
     self.region = .some(region)
 

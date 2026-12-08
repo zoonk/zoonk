@@ -1,11 +1,15 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { findExamSpeakingSetup } from "../../../language/exam-speaking/_utils/exam-speaking-setup";
 import { loadGoalSkillIds } from "../../../learner/_utils/goal-skill-graph";
 import { type SavedPlan } from "../../../learner/facts/saved-plan";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../../library/exams/words/learner-exam";
 import { parsePlanGraph } from "../../../plans/planner/plan-state";
 import { readExamPicks } from "../../choices/exam-choices";
 import { loadExamPicks } from "../../choices/load-exam-choices";
@@ -28,7 +32,7 @@ import { hasStoredTimeRunOutAway } from "./owned-mock";
 import { readMockSizeSource, readMockStructure, readUnpickedChoices } from "./read-mock-structure";
 
 export type AnytimeMockSetup = {
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   /** The written prompts the learner has not seen yet. */
   essays: MockEssayCandidate[];
   examName: string;
@@ -50,16 +54,26 @@ type AnytimeMockPage = {
   typed: Promise<MockTypedPart[]>;
 };
 
-export async function loadAnytimeMockSetup(
-  goal: Goal,
-  knownBlueprint?: ExamBlueprint | null | Promise<ExamBlueprint | null>,
-  page?: AnytimeMockPage,
-): Promise<AnytimeMockSetup> {
+export async function loadAnytimeMockSetup({
+  blueprint: knownBlueprint,
+  goal,
+  page,
+  wording,
+}: {
+  blueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>;
+  goal: Goal;
+  page?: AnytimeMockPage;
+  wording?: "read" | "store";
+}): Promise<AnytimeMockSetup> {
   const plan = page ? await page.plan : undefined;
 
   const [blueprint, { areas, graph }, pace, essays, picks, typed, speaking] = await Promise.all([
     knownBlueprint === undefined && goal.examBlueprintId
-      ? prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+      ? loadLearnerBlueprint({
+          examBlueprintId: goal.examBlueprintId,
+          language: goal.language,
+          wording,
+        })
       : (knownBlueprint ?? null),
     loadExamPlanAreas(goal.id, plan ?? undefined),
     loadMockPace(goal.examBlueprintId),
@@ -71,7 +85,7 @@ export async function loadAnytimeMockSetup(
 
   const buildable = blueprint !== null || areas.size > 0;
 
-  const notice = blueprint ? readBlueprintContent(blueprint).structure : null;
+  const notice = blueprint ? readLearnerExamContent(blueprint).structure : null;
 
   const structure = blueprint
     ? readMockStructure({ blueprint, includePendingWriting: true, picks })

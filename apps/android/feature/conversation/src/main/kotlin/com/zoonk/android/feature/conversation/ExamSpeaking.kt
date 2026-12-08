@@ -103,6 +103,48 @@ private val CRITERION_GLOSSES =
         "vocabulary" to R.string.conversation_criterion_vocabulary,
     )
 
+/** Main's `useTaskActivity`: what the task asks, in the learner's words; its official name otherwise. */
+@Composable
+fun taskActivity(
+    activity: String,
+    name: String,
+): String = TASK_ACTIVITIES[activity]?.let { stringResource(it) } ?: name
+
+private val TASK_ACTIVITIES =
+    mapOf(
+        "argueView" to R.string.conversation_activity_argue_view,
+        "collaborative" to R.string.conversation_activity_collaborative,
+        "conversation" to R.string.conversation_activity_conversation,
+        "debate" to R.string.conversation_activity_debate,
+        "describePhoto" to R.string.conversation_activity_describe_photo,
+        "describePhotoAndTalk" to R.string.conversation_activity_describe_photo_and_talk,
+        "discussion" to R.string.conversation_activity_discussion,
+        "exchangeInformation" to R.string.conversation_activity_exchange_information,
+        "headlines" to R.string.conversation_activity_headlines,
+        "imaginePhoto" to R.string.conversation_activity_imagine_photo,
+        "interview" to R.string.conversation_activity_interview,
+        "interviewOnTalk" to R.string.conversation_activity_interview_on_talk,
+        "interviewOnTopic" to R.string.conversation_activity_interview_on_topic,
+        "introduceYourself" to R.string.conversation_activity_introduce_yourself,
+        "makeRequests" to R.string.conversation_activity_make_requests,
+        "monologue" to R.string.conversation_activity_monologue,
+        "monologueAndDiscussion" to R.string.conversation_activity_monologue_and_discussion,
+        "negotiate" to R.string.conversation_activity_negotiate,
+        "planTogether" to R.string.conversation_activity_plan_together,
+        "pointOfView" to R.string.conversation_activity_point_of_view,
+        "presentDocument" to R.string.conversation_activity_present_document,
+        "presentTopic" to R.string.conversation_activity_present_topic,
+        "questionsAboutYou" to R.string.conversation_activity_questions_about_you,
+        "rolePlay" to R.string.conversation_activity_role_play,
+        "shortPresentation" to R.string.conversation_activity_short_presentation,
+        "surveyOpinion" to R.string.conversation_activity_survey_opinion,
+        "talk" to R.string.conversation_activity_talk,
+        "talkAboutTopic" to R.string.conversation_activity_talk_about_topic,
+        "talkAboutYourself" to R.string.conversation_activity_talk_about_yourself,
+        "talkWithExaminer" to R.string.conversation_activity_talk_with_examiner,
+        "weighProposals" to R.string.conversation_activity_weigh_proposals,
+    )
+
 /** "A, B and C" in the reader's language. */
 fun spokenList(
     items: List<String>,
@@ -258,7 +300,7 @@ internal fun ExamTaskIntro(
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Eyebrow(taskMinutes(task.task.minutes.min, task.task.minutes.max))
                 Text(
-                    inLanguage(task.task.name, conversation.targetLanguage),
+                    taskActivity(task.task.activity, task.task.name),
                     Modifier.semantics {
                         heading()
                     },

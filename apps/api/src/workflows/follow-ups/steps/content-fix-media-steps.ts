@@ -4,10 +4,11 @@ import {
   failFixMedia,
   listPendingFixMedia,
   planFixPicture,
+  prepareFixClip,
   produceFixIdeaIcon,
   produceFixMarks,
-  recordFixClip,
   recordFixMedia,
+  saveFixClip,
   storeFixPicture,
 } from "@zoonk/core/staff/content-fixes/prepare-content-fix-media";
 
@@ -16,9 +17,14 @@ export async function listPendingFixMediaStep(fixId: string) {
   return listPendingFixMedia(fixId);
 }
 
-export async function recordFixClipStep(input: Parameters<typeof recordFixClip>[0]) {
+export async function prepareFixClipStep(input: Parameters<typeof prepareFixClip>[0]) {
   "use step";
-  await recordFixClip(input);
+  return prepareFixClip(input);
+}
+
+export async function saveFixClipStep(input: Parameters<typeof saveFixClip>[0]) {
+  "use step";
+  await saveFixClip(input);
 }
 
 export async function produceFixIdeaIconStep(input: Parameters<typeof produceFixIdeaIcon>[0]) {

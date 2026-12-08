@@ -48,7 +48,10 @@ export async function getPlanLink(planId: string): Promise<PlanLinkResult> {
 
   cacheTag(getGoalsCacheTag(plan.goal.userId));
 
-  const graph = await keepPublicGraph(parsePlanGraph(plan.graph));
+  const [graph, subject] = await Promise.all([
+    keepPublicGraph(parsePlanGraph(plan.graph)),
+    getLinkSubject(plan.goal),
+  ]);
 
   return {
     dailyTimes: DAILY_TIME_CHOICES,
@@ -62,7 +65,7 @@ export async function getPlanLink(planId: string): Promise<PlanLinkResult> {
         name: phase.name,
       })),
       skillCount: graph.skills.length,
-      subject: getLinkSubject(plan.goal),
+      subject,
       targetLanguage: plan.goal.targetLanguage,
     },
     owner: isOwner ? { goalId: plan.goal.id } : null,

@@ -2,7 +2,7 @@ import { loadSessionProduce } from "../../exams/essays/_utils/load-produce";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { loadScheduledAnswers } from "../../learner/facts/scheduled-answers";
 import { getWritingSkillIds } from "../../learner/writing-skills";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { getPlanCalendar, toIsoDate } from "../../plans/planner/plan-calendar";
 import { getScheduledWrittenTest } from "../../plans/planner/plan-days";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
@@ -98,7 +98,7 @@ export async function loadDayWriting({
         keepsTask,
         picks: settings,
         planStart: plan.planStart,
-        structure: blueprint ? readBlueprintContent(blueprint).structure : null,
+        structure: blueprint ? readLearnerExamContent(blueprint).structure : null,
         targetDate: goal.targetDate,
         today: localDate,
       });

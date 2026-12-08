@@ -100,7 +100,7 @@ internal fun goalCreated(): GoalCreateResponse =
         {"generations":[],"refused":[],"research":[],"goals":[{"createdAt":"2026-10-28T12:00:00Z","dailyMinutes":15,"details":{},
          "examBlueprintId":null,"id":"$GOAL_ID","isActive":true,"kind":"exam","language":"en","plan":null,"primaryCourseId":null,
          "prompt":"pass the bar exam","status":"active","studyDays":[],"studyTime":null,"targetDate":null,"targetLanguage":null,
-         "targetRegion":null,"regionChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"Pass the bar exam","displayName":"Bar exam"}]}
+         "targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"Pass the bar exam","displayName":"Bar exam"}]}
         """.trimIndent(),
     )
 
@@ -135,10 +135,15 @@ fun setupView(
     bookedExam: Boolean = false,
     languageAim: String = if (kind == "language") languageAimOf(targetLanguage = targetLanguage) else "null",
     placement: String = "null",
+    decidesWhatFollows: List<String> = emptyList(),
 ): Onboarding =
     ApiJson.decodeFromString(
         """
-        {"bookedExam":$bookedExam,"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
+        {"bookedExam":$bookedExam,"decidesWhatFollows":[${decidesWhatFollows.joinToString(
+            ",",
+        ) {
+            "\"$it\""
+        }}],"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
          "warmUp":$warmUp,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"libraryCourse":null,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"recommendedMinutes":30,"startsOnRecommended":$startsOnRecommended,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],
@@ -149,7 +154,7 @@ fun setupView(
             "\"$it\""
         } ?: "null"},"targetLanguage":${targetLanguage?.let {
             "\"$it\""
-        } ?: "null"},"targetRegion":null,"regionChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"Learn statistics","displayName":"Statistics"}}
+        } ?: "null"},"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"Learn statistics","displayName":"Statistics"}}
         """.trimIndent(),
     )
 
@@ -298,10 +303,12 @@ class FakeOnboardingApi : OnboardingApi {
     var generationId: (String) -> String? = { null }
     val generationReads = mutableListOf<String>()
 
+    var revealDay: (String) -> com.zoonk.api.models.PlanRevealToday = { throw ApiException(ApiError.NotFound) }
+
     override suspend fun revealToday(
         session: AuthenticatedSession,
         goalId: String,
-    ): com.zoonk.api.models.PlanRevealToday = throw ApiException(ApiError.NotFound)
+    ): com.zoonk.api.models.PlanRevealToday = revealDay(goalId)
 
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,
@@ -328,11 +335,17 @@ class FakeOnboardingApi : OnboardingApi {
 
     var advice: (PlanTimeAdviceInput) -> PlanTimeAdvice = { throw ApiException(ApiError.Unavailable) }
 
+    /** Holds every time advice until it completes. */
+    var adviceGate: CompletableDeferred<Unit>? = null
+
     override suspend fun timeAdvice(
         session: AuthenticatedSession,
         goalId: String,
         input: PlanTimeAdviceInput,
-    ) = advice(input)
+    ): PlanTimeAdvice {
+        adviceGate?.await()
+        return advice(input)
+    }
 
     var cover: (PlanTimeToCoverInput) -> PlanTimeToCover = { throw ApiException(ApiError.Unavailable) }
 

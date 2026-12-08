@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 
 export async function wordFixture(attrs: {
   organizationId: string;
+  audioFailures?: number;
   id?: string;
   createdAt?: Date;
   word?: string;
@@ -12,6 +13,7 @@ export async function wordFixture(attrs: {
 }) {
   return prisma.word.create({
     data: {
+      audioFailures: attrs.audioFailures,
       audioUrl: attrs.audioUrl ?? null,
       createdAt: attrs.createdAt,
       id: attrs.id,

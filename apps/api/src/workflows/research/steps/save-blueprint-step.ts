@@ -12,6 +12,7 @@ import {
   previewExamBlueprintChanges,
   saveExamBlueprint,
 } from "@zoonk/core/library/exams/save-exam-blueprint";
+import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { recordReusePolicy } from "@zoonk/core/library/sources/record-reuse-policy";
 import { logError, logInfo } from "@zoonk/utils/logger";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
@@ -21,7 +22,7 @@ function formatChanges(changes: { after: unknown; before: unknown; field: string
   return JSON.stringify(changes, null, 2);
 }
 
-async function writeNotice({
+export async function writeNoticeStep({
   analytics,
   identity,
   reading,
@@ -30,6 +31,8 @@ async function writeNotice({
   identity: ExamIdentity;
   reading: BlueprintReading;
 }): Promise<BlueprintNotice | null> {
+  "use step";
+
   if (isPastEdition({ content: reading.content })) {
     return null;
   }
@@ -72,66 +75,65 @@ function withCheck({
 }
 
 export async function saveBlueprintStep({
-  analytics,
+  deferred,
   board,
   check,
   identity,
   notDownloaded,
+  notice,
   reading: unchecked,
   reread,
   sourceId,
 }: {
-  analytics: ResearchAnalytics;
+  deferred?: string[];
   board: string | null;
   check: ReadingCheckInput | null;
   identity: ExamIdentity;
   notDownloaded: string[];
+  notice: BlueprintNotice | null;
   reading: BlueprintReading;
   reread?: boolean;
   sourceId: string;
-}): Promise<{
-  created: boolean;
-  examBlueprintId: string;
-  movesExamDays: boolean;
-  noticeId: string | null;
-}> {
+}) {
   "use step";
 
-  const reading = withCheck({ check, reading: unchecked });
-  const notice = await writeNotice({ analytics, identity, reading });
+  return checkedExamPublication(async () => {
+    const reading = withCheck({ check, reading: unchecked });
 
-  const saved = await saveExamBlueprint({
-    board,
-    content: reading.content,
-    identity,
-    notDownloaded,
-    notice,
-    provenance: reading.provenance,
-    reread,
-    sourceId,
+    const saved = await saveExamBlueprint({
+      board,
+      content: reading.content,
+      deferred,
+      identity,
+      notDownloaded,
+      notice,
+      provenance: reading.provenance,
+      reread,
+      sourceId,
+    });
+
+    if (reading.reusePolicy) {
+      await recordReusePolicy(reading.reusePolicy);
+    }
+
+    // A re-read of the same notice writes no notice, so this log is the only record of what it replaced.
+    if (reread && saved.changes.length > 0) {
+      logInfo(
+        JSON.stringify({
+          changes: saved.changes,
+          event: "blueprint.reread",
+          examBlueprintId: saved.blueprint.id,
+        }),
+      );
+    }
+
+    return {
+      created: saved.created,
+      examBlueprintId: saved.blueprint.id,
+      movesExamDays: saved.movesExamDays,
+      noticeId: saved.noticeId,
+    };
   });
-
-  if (reading.reusePolicy) {
-    await recordReusePolicy(reading.reusePolicy);
-  }
-
-  // A re-read of the same notice writes no notice, so this log is the only record of what it replaced.
-  if (reread && saved.changes.length > 0) {
-    logInfo(
-      JSON.stringify({
-        changes: saved.changes,
-        event: "blueprint.reread",
-        examBlueprintId: saved.blueprint.id,
-      }),
-    );
-  }
-
-  return {
-    created: saved.created,
-    examBlueprintId: saved.blueprint.id,
-    movesExamDays: saved.movesExamDays,
-    noticeId: saved.noticeId,
-  };
 }
 
 /** Staff fix a reading that kept contradicting itself; the blueprint keeps its last reading meanwhile. */

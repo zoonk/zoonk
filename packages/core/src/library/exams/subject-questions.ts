@@ -11,6 +11,7 @@ import {
   isWrittenTestInPart,
 } from "../../exams/mocks/written-subject";
 import { type ExamStructure, type ScoredPart } from "./blueprint-contract";
+import { type ExamQuestionsSource } from "./blueprint-past-contract";
 import { getPartQuestions } from "./part-questions";
 import { findSubjectPartNumbers, listSubjectParts } from "./subject-membership";
 
@@ -216,7 +217,7 @@ export function getPastQuestionsSource({
 }: {
   examName: string;
   structure: ExamStructure;
-}): { edition: string | null; title: string | null; url: string } | null {
+}): ExamQuestionsSource {
   const past = structure.pastQuestions;
 
   const counted =

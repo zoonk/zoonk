@@ -1581,12 +1581,7 @@ class OnboardingScreenshots {
             goal: com.zoonk.api.models.Goal = examGoal(),
             buddy: BuddyLook? = BuddyLook(),
         ) {
-            val preview =
-                remember {
-                    val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
-                    AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
-                        .resource<com.zoonk.api.models.PlanRevealToday>(com.zoonk.android.data.Audience.SignedIn) { revealTodayOf() }
-                }
+            val store = rememberStore(FakeOnboardingApi().apply { revealDay = { revealTodayOf() } })
             CompositionLocalProvider(LocalSetupBuddy provides buddy) {
                 SetupColumn {
                     PlanRevealStep(
@@ -1595,8 +1590,10 @@ class OnboardingScreenshots {
                         run,
                         onRetryRun = {},
                         rememberPlans(api),
+                        store,
                         rememberAppNavigator(),
-                        today = preview,
+                        com.zoonk.android.feature.onboarding.setup
+                            .RevealDoors(),
                     )
                 }
             }

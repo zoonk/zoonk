@@ -5,12 +5,11 @@ import {
   type ExamDescription,
   decideExamIdentity,
 } from "@zoonk/ai/tasks/research/exam-identity-decision";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
-import { type EditionExamDay, getExamEditionDays } from "../../../exams/_utils/exam-edition-days";
+import { prisma } from "@zoonk/db";
 import { getKeptMonthStart } from "../../../exams/kept-month";
-import { examEditionSchema } from "../../../library/exams/blueprint-contract";
 import { searchSameExam } from "../../../library/exams/find-same-exam";
 import { type OnboardingExamDate } from "../onboarding-contract";
+import { readStoredExam } from "./worded-exam";
 
 export type ExamFacts = {
   blueprintId: string | null;
@@ -41,6 +40,7 @@ export type ExamLookup = {
   /** False when the learner gave their own day or books the test: then only the stored notice is read. */
   lookUpDate: boolean;
   noticeLanguages: string[];
+  testedLanguage?: string | null;
   today: string;
 };
 
@@ -104,6 +104,7 @@ function toExamLookup({
     lookUpDate: !goal.targetDate && goal.examDay !== "booked",
     // Research may store a certificate's notice in the language it tests.
     noticeLanguages: tested && tested !== language ? [language, tested] : [language],
+    testedLanguage: tested,
     today,
   };
 }
@@ -130,91 +131,6 @@ export function listExamLookups({
   );
 }
 
-async function withSources(days: EditionExamDay[]): Promise<OnboardingExamDate[]> {
-  const sources = await prisma.source.findMany({
-    select: { id: true, title: true, url: true },
-    where: { id: { in: days.map((day) => day.citation.sourceId) }, visibility: "public" },
-  });
-
-  return days.map((day) => {
-    const source = sources.find((item) => item.id === day.citation.sourceId);
-
-    return {
-      date: day.date,
-      estimated: false,
-      label: day.label,
-      registrationClosed: day.registrationClosed,
-      source: source?.url ? { title: source.title, url: source.url } : null,
-    };
-  });
-}
-
-/** Reuses official dates only for the matching edition; otherwise estimates timing within the learner's requested month. */
-async function findEditionDates({
-  edition,
-  examMonth,
-  examYear,
-  today,
-}: {
-  edition: unknown;
-  examMonth: number | null;
-  examYear: number | null;
-  today: string;
-}): Promise<OnboardingExamDate[]> {
-  const { days, estimated } = getExamEditionDays({
-    edition: examEditionSchema.safeParse(edition).data ?? null,
-    examMonth,
-    examYear,
-    from: today,
-  });
-
-  const ahead = days.filter((day) => day.date >= today);
-
-  return estimated
-    ? ahead.map((day) => ({
-        date: day.date,
-        estimated: true,
-        label: day.label,
-        registrationClosed: false,
-        source: null,
-      }))
-    : withSources(ahead);
-}
-
-/** A year whose exam is already over can't be the one the learner sits, so the next sitting stands in. */
-async function findStoredDates(edition: {
-  edition: unknown;
-  examMonth: number | null;
-  examYear: number | null;
-  today: string;
-}): Promise<Pick<StoredExam, "dates" | "pastYear">> {
-  const dates = await findEditionDates(edition);
-
-  if (dates.length > 0 || edition.examYear === null) {
-    return { dates, pastYear: false };
-  }
-
-  const next = await findEditionDates({ ...edition, examMonth: null, examYear: null });
-  return { dates: next, pastYear: next.length > 0 };
-}
-
-async function readStoredExam({
-  blueprint,
-  lookup: { exam, today },
-}: {
-  blueprint: Pick<ExamBlueprint, "edition" | "id">;
-  lookup: ExamLookup;
-}): Promise<StoredExam> {
-  const found = await findStoredDates({
-    edition: blueprint.edition,
-    examMonth: exam.examMonth ?? null,
-    examYear: exam.examYear ?? null,
-    today,
-  });
-
-  return { blueprintId: blueprint.id, ...found };
-}
-
 /** The stored notice in one language when no model call is needed, or the candidates to decide on. */
 export async function searchStoredExam({
   language,
@@ -226,6 +142,7 @@ export async function searchStoredExam({
   const { exam } = lookup;
 
   const search = await searchSameExam({
+    acrossLanguages: !lookup.testedLanguage,
     request: {
       board: null,
       country: exam.country ?? null,
@@ -282,7 +199,7 @@ export async function readMatchedExam({
   const blueprint =
     best &&
     (await prisma.examBlueprint.findUnique({
-      select: { edition: true, id: true },
+      select: { edition: true, id: true, language: true },
       where: { id: best.id },
     }));
 

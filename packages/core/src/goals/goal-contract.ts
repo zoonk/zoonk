@@ -1,15 +1,16 @@
-import { GoalKind } from "@zoonk/db";
+import { GoalKind } from "@zoonk/db/enums";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import {
-  type RegionChoice,
-  isLanguageRegion,
-  splitTargetLanguage,
-} from "@zoonk/utils/language-regions";
+import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import {
+  type ReaderScriptView,
+  readingScriptSchema,
+} from "../language/reading-script/reading-script-contract";
 import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "../plans/daily-minutes";
+import { isDraftReadingScript, isDraftRegion, withTargetRegion } from "./_utils/draft-language";
 import { type GoalCountryFields, countryCodeSchema } from "./country-contract";
 import {
   MAX_GOAL_DETAILS_LENGTH,
@@ -108,32 +109,6 @@ const detailsSchema = z
     description: `What onboarding understood: exam, date, target score, course or position, level, reason, purpose, role. At most ${MAX_GOAL_DETAILS_LENGTH} characters as JSON`,
   });
 
-type DraftLanguage = { kind: GoalKind; targetLanguage?: string; targetRegion?: string };
-
-function isDraftRegion({ kind, targetLanguage, targetRegion }: DraftLanguage): boolean {
-  if (kind !== "language" || !targetLanguage || !targetRegion) {
-    return false;
-  }
-
-  const written = new Intl.Locale(targetLanguage).region;
-  const { targetLanguage: language } = splitTargetLanguage(targetLanguage);
-
-  return (
-    (!written || written === targetRegion) && isLanguageRegion({ language, region: targetRegion })
-  );
-}
-
-function withTargetRegion<Draft extends DraftLanguage>(goal: Draft): Draft {
-  if (!goal.targetLanguage) {
-    return goal;
-  }
-
-  const { targetLanguage, targetRegion } = splitTargetLanguage(goal.targetLanguage);
-  const region = goal.targetRegion ?? (goal.kind === "language" ? targetRegion : null);
-
-  return { ...goal, targetLanguage, ...(region && { targetRegion: region }) };
-}
-
 export const goalDraftSchema = z
   .object({
     contentCountry: countryCodeSchema
@@ -156,6 +131,12 @@ export const goalDraftSchema = z
       .min(1)
       .max(MAX_GOAL_PROMPT_LENGTH)
       .meta({ description: "What the learner typed" }),
+    readingScript: readingScriptSchema
+      .optional()
+      .meta({
+        description:
+          "The script a language goal's learner reads the language in, one of the language's `scriptChoices`. A tag naming one (`sr-Latn`) is stored as the language (`sr`) with that `readingScript`. Creating the goal saves it as the learner's script for the language (`PUT /me/reading-scripts/{language}`); left out, the learner's script stays as it was. A script the language isn't read in, or one that contradicts the tag, is refused as invalid",
+      }),
     targetDate: z.iso
       .date()
       .optional()
@@ -167,7 +148,7 @@ export const goalDraftSchema = z
       .optional()
       .meta({
         description:
-          "The language being learned. A tag with one of the language's countries (`es-AR`) is stored as the language (`es`) with that `targetRegion`",
+          "The language being learned. A tag with one of the language's countries (`es-AR`) is stored as the language (`es`) with that `targetRegion`, and one with a script the language is read in (`sr-Latn`) as the language (`sr`) with that `readingScript`",
       }),
     targetRegion: targetRegionSchema
       .optional()
@@ -185,6 +166,10 @@ export const goalDraftSchema = z
   .refine((goal) => !goal.targetRegion || isDraftRegion(goal), {
     error: "A country must be one of a language goal's countries and agree with its tag",
     path: ["targetRegion"],
+  })
+  .refine((goal) => !goal.readingScript || isDraftReadingScript(goal), {
+    error: "A script must be one a language goal's language is read in and agree with its tag",
+    path: ["readingScript"],
   })
   .overwrite((goal) => withTargetRegion(goal))
   .meta({ id: "GoalDraft" });
@@ -269,39 +254,40 @@ export const goalUpdateInputSchema = z
 
 export type GoalUpdateInput = z.infer<typeof goalUpdateInputSchema>;
 
-export type GoalView = GoalCountryFields & {
-  displayName: string;
-  createdAt: string;
-  dailyMinutes: number;
-  details: Record<string, unknown>;
-  examBlueprintId: string | null;
-  id: string;
-  isActive: boolean;
-  kind: GoalKind;
-  language: string;
-  /** A `flag-icons` code: the goal's country's flag, else its language's; null without one. */
-  languageFlag: string | null;
-  plan: {
-    /** False until the planner has written the plan's phases. */
-    ready: boolean;
-    currentPhase: number | null;
-    endDate: string | null;
-    lessonsDone: number;
-    /** Every lesson the plan teaches but those tested out. */
-    lessonsTotal: number;
-    phaseCount: number;
-  } | null;
-  primaryCourseId: string | null;
-  prompt: string;
-  /** The countries a language goal can pick, named in its language; empty for other goals. */
-  regionChoices: RegionChoice[];
-  status: "active" | "archived" | "completed" | "paused";
-  studyDays: number[];
-  studyTime: string | null;
-  targetDate: string | null;
-  targetLanguage: string | null;
-  /** Set only when the learner asked for a country. */
-  targetRegion: string | null;
-  timezone: string | null;
-  title: string;
-};
+export type GoalView = GoalCountryFields &
+  ReaderScriptView & {
+    displayName: string;
+    createdAt: string;
+    dailyMinutes: number;
+    details: Record<string, unknown>;
+    examBlueprintId: string | null;
+    id: string;
+    isActive: boolean;
+    kind: GoalKind;
+    language: string;
+    /** A `flag-icons` code: the goal's country's flag, else its language's; null without one. */
+    languageFlag: string | null;
+    plan: {
+      /** False until the planner has written the plan's phases. */
+      ready: boolean;
+      currentPhase: number | null;
+      endDate: string | null;
+      lessonsDone: number;
+      /** Every lesson the plan teaches but those tested out. */
+      lessonsTotal: number;
+      phaseCount: number;
+    } | null;
+    primaryCourseId: string | null;
+    prompt: string;
+    /** The countries a language goal can pick, named in its language; empty for other goals. */
+    regionChoices: RegionChoice[];
+    status: "active" | "archived" | "completed" | "paused";
+    studyDays: number[];
+    studyTime: string | null;
+    targetDate: string | null;
+    targetLanguage: string | null;
+    /** Set only when the learner asked for a country. */
+    targetRegion: string | null;
+    timezone: string | null;
+    title: string;
+  };

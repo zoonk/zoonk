@@ -3,13 +3,15 @@ import { type Mistake, type MistakeCause, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
 import { readExamPicks } from "../exams/choices/exam-choices";
+import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { readSavedPlan } from "../learner/facts/saved-plan";
 import { getOwnedGoal } from "../learner/get-owned-goal";
-import { readExamBlueprint } from "../library/exams/read-exam-blueprint";
+import { readLearnerExamBlueprint } from "../library/exams/read-exam-blueprint";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { getSession } from "../users/get-session";
 import { getScopeSkillIds } from "./_utils/mistake-scope";
+import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakeAvailability, type MistakeListInput } from "./contract";
 import { loadMistakePracticeAvailability } from "./mistake-availability";
@@ -96,7 +98,9 @@ export async function listCurrentUserMistakes(
 
   const [skillIds, blueprint, savedPlan] = await Promise.all([
     getScopeSkillIds(input),
-    goal?.examBlueprintId ? readExamBlueprint(goal.examBlueprintId) : null,
+    goal?.examBlueprintId
+      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+      : null,
     goal?.examBlueprintId ? readSavedPlan(userId, goal.id) : null,
   ]);
 
@@ -129,18 +133,29 @@ export async function listCurrentUserMistakes(
     availability: practiceAvailability.availability,
     counts,
     hasMore: rows.length > input.limit,
-    mistakes: page.map((row) => ({
-      cause: row.cause,
-      createdAt: row.createdAt,
-      fixedAt: row.fixedAt,
-      id: row.id,
-      itemId: row.itemId,
-      lesson: lessons.get(row.id) ?? null,
-      practiceAvailable: practiceAvailability.readyIds.has(row.id),
-      skill: row.skill,
-      snapshot: toMistakeSnapshotView(row.snapshot),
-      status: row.status,
-    })),
+    mistakes: await Promise.all(
+      page.map((row) =>
+        inLearnerScript(
+          {
+            cause: row.cause,
+            createdAt: row.createdAt,
+            fixedAt: row.fixedAt,
+            id: row.id,
+            itemId: row.itemId,
+            lesson: lessons.get(row.id) ?? null,
+            practiceAvailable: practiceAvailability.readyIds.has(row.id),
+            skill: row.skill,
+            snapshot: toMistakeSnapshotView(row.snapshot),
+            status: row.status,
+          },
+          {
+            language: getMistakeLanguage({ goal, snapshot: row.snapshot }),
+            learnerText: mistakeLearnerText,
+            userId,
+          },
+        ),
+      ),
+    ),
     status: "ready",
     trueFalseLabels: getTrueFalseLabels(structure),
   };

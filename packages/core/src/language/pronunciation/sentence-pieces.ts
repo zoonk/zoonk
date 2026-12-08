@@ -1,3 +1,4 @@
+import { getOtherScript, inReadingScript } from "@zoonk/utils/reading-script";
 import { splitEdgePunctuation } from "@zoonk/utils/string";
 import {
   type SpokenWordResult,
@@ -17,7 +18,15 @@ export type GradedSentencePiece = {
 type FocusInput = { language: string; word: string };
 
 function isFocus({ language, text, word }: FocusInput & { text: string }): boolean {
-  return normalizeWordKey({ language, word: text }) === normalizeWordKey({ language, word });
+  const script = getOtherScript(language);
+  const foldedText = inReadingScript({ language, script, text });
+  const foldedWord = inReadingScript({ language, script, text: word });
+  const bothInStoredScript = foldedText !== text && foldedWord !== word;
+
+  return (
+    normalizeWordKey({ language, word: bothInStoredScript ? text : foldedText }) ===
+    normalizeWordKey({ language, word: bothInStoredScript ? word : foldedWord })
+  );
 }
 
 function splitPart({ language, part, word }: FocusInput & { part: string }): SentencePiece[] {

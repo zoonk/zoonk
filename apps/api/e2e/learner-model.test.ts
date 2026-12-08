@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
+import { onboardingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -17,7 +18,6 @@ import {
   placementCompletionResponseSchema,
   placementResponseSchema,
 } from "../src/lib/openapi/schemas/learner";
-import { onboardingResponseSchema } from "../src/lib/openapi/schemas/onboarding";
 import {
   chapterTestOutRecordSchema,
   chapterTestOutResponseSchema,
@@ -256,7 +256,7 @@ test.describe("Learner model API", () => {
       result: { lessonsSkipped: 0 },
     });
 
-    await readBody({ response: await complete(), schema: onboardingResponseSchema });
+    await readBody({ response: await complete(), schema: onboardingViewSchema });
     const retake = await readBody({ response: await begin(), schema: placementResponseSchema });
 
     expect(retake.attempt).toMatchObject({ answered: 0, questions: 8 });

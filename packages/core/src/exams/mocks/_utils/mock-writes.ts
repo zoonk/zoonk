@@ -23,7 +23,7 @@ export async function loadMockWriteSkills({
   goalId: string;
   graph: PlanGraph;
 }): Promise<MockWritingSkill[]> {
-  const exam = await loadListeningExam(goalId);
+  const exam = await loadListeningExam(goalId, undefined, "store");
   const listening = getListeningSkillIds({ exam, graph });
 
   const asked = graph.skills.flatMap((skill) =>

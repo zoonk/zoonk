@@ -39,6 +39,7 @@ export function toSpeakingTaskView({
   task: SpeakingTaskFormat;
 }): SpeakingTaskView {
   return {
+    activity: task.activity,
     key: task.key,
     minutes: task.minutes,
     mode: task.mode,

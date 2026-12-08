@@ -1,5 +1,5 @@
+import { type Goal } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import { type findActiveSubscription } from "../../auth/subscription";
 import { isInFinalStretch } from "../../exams/final-stretch/final-stretch-rules";
 import { type GoalPlan, type GoalSkillNode } from "../../learner/_utils/goal-skill-graph";
@@ -18,13 +18,14 @@ import { isPlacementSkipped } from "../../learner/placement/placement-contract";
 import { getGoalDay } from "../../learner/placement/placement-day";
 import { getPlacementQuickFormat } from "../../learner/placement/placement-quick-format";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { getAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { type PlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
 import { type loadLivingPlanSignals } from "./living-plan-session";
 
 export type SessionDayContext = {
   /** The goal's exam blueprint when a GET already read it; without it, it's read fresh. */
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   goal: Goal;
   localDate: Date;
   now: Date;

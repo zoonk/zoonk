@@ -20,15 +20,25 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.focustest.unusedFocusTests
+import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingLeft
+import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.learnGoalOf
+import com.zoonk.android.feature.onboarding.learnPlanOf
+import com.zoonk.android.feature.onboarding.revealTodayOf
+import com.zoonk.android.feature.onboarding.setup.RevealDoors
+import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
+import com.zoonk.android.feature.onboarding.setup.rememberReveal
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.FakeStudyApi
 import com.zoonk.android.feature.session.StudyOpener
 import com.zoonk.android.feature.session.decodeFixture
+import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Limit
@@ -102,11 +112,34 @@ class TodayRestScreenshots {
             ) { main -> Button(onClick = {}, modifier = main) { Text(stringResource(R.string.gate_start_goal)) } }
         }
 
+    /** A plan ready but not seen yet: its reveal, in Today's frame. */
     @Test
-    fun planReady() =
-        render("today-plan-ready-phone") {
-            SetupLeft(OnboardingLeft.Reveal, questions = 0, BuddyLook(), PaddingValues()) {}
+    fun planReady() = planReadyReveal("today-plan-ready-phone")
+
+    /** Today has no side pane for the reveal's readouts, so they stay under its title on a wide window too. */
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun planReadyTablet() = planReadyReveal("today-plan-ready-tablet")
+
+    private fun planReadyReveal(name: String) {
+        val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
+        val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+        val plans = PlanStore(FakePlanApi().apply { shownPlan = learnPlanOf() }, cache)
+        val store = OnboardingStore(FakeOnboardingApi().apply { revealDay = { revealTodayOf() } }, cache, session) { SignInResult.SignedIn }
+        render(name) {
+            val navigator = rememberAppNavigator()
+            TodayPlanReveal(
+                plans,
+                store,
+                rememberReveal(store, RevealDoors(), navigator),
+                isGuest = false,
+                navigator,
+                learnGoalOf(),
+                BuddyLook(),
+                frame = todayRevealFrame(PaddingValues()),
+            ) { SetupLeft(OnboardingLeft.Reveal, questions = 0, BuddyLook(), PaddingValues()) {} }
         }
+    }
 
     @Test
     fun questionsLeft() =
@@ -239,7 +272,9 @@ class TodayRestScreenshots {
                 kind = LearnerSummaryGoal.Kind.EXPLAIN,
                 language = "en",
                 languageFlag = null,
+                readingScript = null,
                 regionChoices = emptyList(),
+                scriptChoices = emptyList(),
                 contentCountry = null,
                 countryDependent = false,
                 examCountry = null,

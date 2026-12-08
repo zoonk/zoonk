@@ -1,21 +1,25 @@
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { loadExamPicks } from "../../exams/choices/load-exam-choices";
 import { readMockStructure } from "../../exams/mocks/_utils/read-mock-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerBlueprint,
+} from "../../library/exams/words/learner-exam";
 
 /** Includes only chosen exam options; dayMinutes bounds a class test's short mock. */
 export async function loadExamStructure(
-  goal: Pick<Goal, "examBlueprintId" | "id">,
+  goal: Pick<Goal, "examBlueprintId" | "id" | "language">,
   {
     blueprint: knownBlueprint,
     dayMinutes,
     picks: knownPicks,
     tx = prisma,
   }: {
-    blueprint?: ExamBlueprint | null | Promise<ExamBlueprint | null>;
+    blueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>;
     dayMinutes?: number | null;
     picks?: ExamPicks;
     tx?: TransactionClient;
@@ -31,7 +35,7 @@ export async function loadExamStructure(
     tx,
     () =>
       knownBlueprint === undefined
-        ? tx.examBlueprint.findUnique({ where: { id: examBlueprintId } })
+        ? loadLearnerBlueprint({ examBlueprintId, language: goal.language }, tx)
         : knownBlueprint,
     () => knownPicks ?? loadExamPicks(goal.id, tx),
   );

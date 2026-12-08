@@ -12,9 +12,12 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.CountingApi
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationRun
+import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.settle
 import com.zoonk.android.data.waitFor
+import com.zoonk.android.feature.onboarding.FakeOnboardingApi
+import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.examGoal
 import com.zoonk.android.feature.onboarding.planOf
 import com.zoonk.android.feature.onboarding.syllabusOf
@@ -73,7 +76,9 @@ class PlanRevealReadsTest {
                             GenerationRun(status = GenerationRun.Status.Ready),
                             null,
                             plans,
+                            OnboardingStore(FakeOnboardingApi(), cache, session) { SignInResult.SignedIn },
                             rememberAppNavigator(),
+                            RevealDoors(),
                         )
                     }
                 }

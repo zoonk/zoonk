@@ -12,18 +12,38 @@ describe(splitTargetLanguage, () => {
     ["en-001", "en", null],
     ["spa", "es", null],
   ])("reads %s as %s with country %s", (tag, targetLanguage, targetRegion) => {
-    expect(splitTargetLanguage(tag)).toStrictEqual({ targetLanguage, targetRegion });
+    expect(splitTargetLanguage(tag)).toStrictEqual({
+      readingScript: null,
+      targetLanguage,
+      targetRegion,
+    });
   });
 
   it.each([
     ["zh-TW", "zh-TW"],
     ["zh-Hans-CN", "zh"],
-    ["sr-Latn", "sr-Latn"],
     ["pa-Arab", "pa-PK"],
     ["cmn", "zh"],
     ["ar-EG", "ar"],
   ])("keeps %s's variety as today, as %s, without a country", (tag, targetLanguage) => {
-    expect(splitTargetLanguage(tag)).toStrictEqual({ targetLanguage, targetRegion: null });
+    expect(splitTargetLanguage(tag)).toStrictEqual({
+      readingScript: null,
+      targetLanguage,
+      targetRegion: null,
+    });
+  });
+
+  it.each([
+    ["sr-Latn", "Latn"],
+    ["sr-Latn-RS", "Latn"],
+    ["sr-Cyrl", "Cyrl"],
+    ["sr", null],
+  ])("reads %s as Serbian's one course, read in %s", (tag, readingScript) => {
+    expect(splitTargetLanguage(tag)).toStrictEqual({
+      readingScript,
+      targetLanguage: "sr",
+      targetRegion: null,
+    });
   });
 });
 

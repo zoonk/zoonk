@@ -1,6 +1,7 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
+import { blogPreviewProblem } from "./blog-preview.mts";
 import { type PrFacts, gh, readPrFacts, repositoryOf } from "./pr-facts.mts";
 import { type ReviewGrowth, readReviewGrowth } from "./review-growth.mts";
 import { titleProblem } from "./title.mts";
@@ -104,6 +105,7 @@ export function prProgress(facts: PrFacts): PrProgress {
     .map((check) => check.name);
 
   const title = titleProblem(facts.title);
+  const blogPreview = blogPreviewProblem(facts);
 
   const problems = [
     ...(facts.open ? [] : ["it is not open"]),
@@ -122,6 +124,7 @@ export function prProgress(facts: PrFacts): PrProgress {
       : [
           'its body describes work that waits for a release but names no trigger for it: create the one-shot Production Release webhook task now and put its `scheduled-task:` id in an "## After release" section, or name the standing trigger that runs it (zoonk-pull-request, references/after-release.md). Never a task that polls on a timer, and never a step left for the owner to remember',
         ]),
+    ...(blogPreview === null ? [] : [blogPreview]),
     ...(facts.unresolvedThreads > 0
       ? [`${facts.unresolvedThreads} review thread(s) are unresolved`]
       : []),

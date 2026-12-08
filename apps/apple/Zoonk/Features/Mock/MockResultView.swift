@@ -612,7 +612,6 @@ private struct MockScoreSections: View {
       Section {
         ForEach(passMarks.texts, id: \.self) { text in
           Text(text)
-            .environment(\.locale, Locale(identifier: passMarks.language))
         }
       } header: {
         SectionTitle(Text("To pass", tableName: "Mock", comment: "Pass marks header"))
@@ -1158,7 +1157,7 @@ private struct MockSpeakingSection: View {
             Text("Not done", tableName: "Mock", comment: "A speaking task left undone")
           }
         } label: {
-          Text(task.name)
+          Text(speakingTaskActivity(task.activity ?? "", officialName: task.name))
         }
       }
     } header: {

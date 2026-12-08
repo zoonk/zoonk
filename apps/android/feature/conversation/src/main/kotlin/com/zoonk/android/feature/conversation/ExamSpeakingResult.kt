@@ -176,7 +176,11 @@ private fun CriteriaStep(
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Eyebrow(examTaskTitle(task))
-        Text(inLanguage(task.task.name, language), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+        Text(
+            taskActivity(task.task.activity, task.task.name),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
         if (numbered && levelBand != null && task.level != ExamSpeakingTask.Level.UNKNOWN_DEFAULT_OPEN_API) {
             Note(stringResource(R.string.conversation_level_line, levelBand.toString(), task.level.value))
         }

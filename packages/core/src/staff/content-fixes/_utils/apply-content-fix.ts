@@ -18,6 +18,7 @@ import {
 } from "../../../library/_utils/plan-input-write";
 import { getChapterCacheTags } from "../../../library/chapters/chapter-cache-tags";
 import { type StoredChange } from "../contract";
+import { lockExamWordCorrections } from "../handlers/exam-words";
 import { type FixContext } from "../handlers/fix-handler";
 import { findStoredHandler } from "../handlers/registry";
 import { oweExamGraphPlanRepair } from "./exam-graph-unit";
@@ -34,7 +35,7 @@ const UNIT_TABLES = {
   chapter: sql`library_chapters`,
   course: sql`courses`,
   examBlueprint: sql`exam_blueprints`,
-  examSkillGraph: sql`exam_skill_graphs`,
+  examSkillGraph: sql`localized_exam_skill_graphs`,
   item: sql`items`,
   itemSet: sql`item_sets`,
   languageSkillGraph: sql`language_skill_graphs`,
@@ -84,8 +85,15 @@ export async function lockFixRows(
       ...new Set(rows.filter((row) => row.table.sql === name).flatMap((row) => row.ids)),
     ];
 
+    const merge = changes.some(
+      (change) =>
+        change.op === "mergeInto" && findStoredHandler(change).lockRows(change).table.sql === name,
+    );
+
+    const lock = merge ? sql`FOR UPDATE` : sql`FOR NO KEY UPDATE`;
+
     // oxlint-disable-next-line no-await-in-loop -- Tables lock in a fixed order so concurrent fixes can't deadlock.
-    await tx.$queryRaw`SELECT id FROM ${table} WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR NO KEY UPDATE`;
+    await tx.$queryRaw`SELECT id FROM ${table} WHERE id = ANY(${ids}::uuid[]) ORDER BY id ${lock}`;
   }
 }
 
@@ -122,6 +130,11 @@ export async function lockFixPlans(
       : [];
 
   const [blueprintId] = blueprintIds;
+
+  if (blueprintId && changes.every((change) => change.model === "ExamBlueprintWords")) {
+    await lockExamWordCorrections(tx, blueprintId, changes);
+    return;
+  }
 
   if (blueprintId && changes.every((change) => change.model === "ExamSkillGraph")) {
     await lockPlanBlueprintWrite(tx, blueprintId);

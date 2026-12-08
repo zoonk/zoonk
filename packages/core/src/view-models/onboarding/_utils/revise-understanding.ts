@@ -1,6 +1,8 @@
 import "server-only";
 import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
+import { splitTargetLanguage } from "@zoonk/utils/language-regions";
+import { type ReadingScript, isReadingScriptOf } from "@zoonk/utils/reading-script";
 import { loadTargetCutoff } from "../../../exams/cutoffs/load-target-cutoff";
 import { toContentCountryView } from "../../../goals/_utils/content-country-view";
 import { isGoalRegion } from "../../../goals/_utils/goal-region";
@@ -68,6 +70,27 @@ function reviseTargetRegion({
     : null;
 }
 
+/** The script leaves the tag (`sr-Latn`) for its own field, so the tag never contradicts it. */
+function reviseReadingScript({
+  goal,
+  value,
+}: {
+  goal: UnderstoodGoalView;
+  value: ReadingScript;
+}): UnderstoodGoalView | null {
+  const { kind, targetLanguage: tag } = goal.draft;
+
+  if (kind !== "language" || !tag) {
+    return null;
+  }
+
+  const { targetLanguage } = splitTargetLanguage(tag);
+
+  return isReadingScriptOf(targetLanguage, value)
+    ? { ...goal, draft: { ...goal.draft, readingScript: value, targetLanguage } }
+    : null;
+}
+
 function reviseGoal({
   edit,
   goal,
@@ -99,6 +122,8 @@ function reviseGoal({
       return reviseTargetDate({ goal, value: edit.value });
     case "targetRegion":
       return reviseTargetRegion({ goal, value: edit.value });
+    case "readingScript":
+      return reviseReadingScript({ goal, value: edit.value });
     case "targetScore":
       return goal.draft.kind === "language" && !isLanguageAim(edit.value)
         ? null
@@ -191,6 +216,7 @@ export async function reviseUnderstanding({
   const cutoff = await loadTargetCutoff({
     details: revised.draft.details,
     examBlueprintId: revised.draft.examBlueprintId,
+    language: revised.draft.language,
   });
 
   return {

@@ -28,8 +28,12 @@ async function readMockedSubjectTopics({ subject }: { subject: number }) {
 
 export const boundaries = {
   "@vercel/blob": { del: vi.fn(), get: vi.fn(), head: vi.fn(), list: vi.fn(), put: vi.fn() },
-  "@zoonk/ai/tasks/audio/check-clip-ending": { checkClipEnding: vi.fn() },
+  // A clip ends where its text does, unless a test says otherwise.
+  "@zoonk/ai/tasks/audio/check-clip-ending": {
+    checkClipEnding: vi.fn(async () => ({ data: { added: "none" as const, heard: "" } })),
+  },
   "@zoonk/ai/tasks/audio/generate-language-audio": { generateLanguageAudio: vi.fn() },
+  "@zoonk/ai/tasks/audio/voice-clip-with-model": { voiceClipWithModel: vi.fn() },
   "@zoonk/ai/tasks/challenge/challenge-fix": { fixChallengeCase: vi.fn() },
   "@zoonk/ai/tasks/challenge/challenge-plan": { generateChallengePlan: vi.fn() },
   "@zoonk/ai/tasks/challenge/challenge-script": { generateChallengeScript: vi.fn() },
@@ -136,7 +140,11 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/research-plan": { generateExamResearchPlan: vi.fn() },
   "@zoonk/ai/tasks/research/source-change-notice": { generateSourceChangeNotice: vi.fn() },
   "@zoonk/ai/tasks/research/source-research-plan": { generateSourceResearchPlan: vi.fn() },
-  "@zoonk/ai/tasks/research/translate-pass-marks": { translatePassMarks: vi.fn() },
+  "@zoonk/ai/tasks/research/translate-exam-words": {
+    translateExamWords: vi.fn(async ({ lines }: { lines: readonly { text: string }[] }) => ({
+      data: { words: Object.fromEntries(lines.map(({ text }) => [text, `Translated ${text}`])) },
+    })),
+  },
   "@zoonk/ai/tasks/research/upload-visibility": { classifyUploadVisibility: vi.fn() },
   "@zoonk/ai/tasks/tutor/goal-tutor": { streamGoalTutorAnswer: vi.fn() },
   "@zoonk/ai/tasks/variants/example-lines": { generateExampleLines: vi.fn() },

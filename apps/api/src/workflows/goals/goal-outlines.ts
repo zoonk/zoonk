@@ -3,6 +3,7 @@ import { OUTLINE_SOON_DAYS } from "@zoonk/core/lookahead/outline-ahead";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
+import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { type GoalRunContext } from "./goal-run-context";
 import {
   endLessonsAskStep,
@@ -92,6 +93,7 @@ export async function outlinePlanAhead({
   goalId: string;
   started?: string[];
 }) {
+  await ensureGoalExamWordsStep(goalId);
   const lookahead = await readGoalLookaheadStep(goalId);
 
   const [needs, firstSkillId] = await Promise.all([
@@ -135,6 +137,8 @@ export async function listPlanOutlines({
   goalId: string;
   skillIds?: string[];
 }): Promise<PlanOutline[]> {
+  await ensureGoalExamWordsStep(goalId);
+
   const [extensions, needs, soon, firstSkillId] = await Promise.all([
     listSkillExtensionsStep({ days, goalId, skillIds }),
     listPlanOutlineNeedsStep({ days, goalId, skillIds }),

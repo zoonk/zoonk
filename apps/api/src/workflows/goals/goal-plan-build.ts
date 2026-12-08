@@ -101,5 +101,6 @@ export function buildPlan({
         )
         .catch(() => null);
 
-  return { plan: buildScopedPlan({ context, decided, initial, input }), warmUp };
+  const plan = buildScopedPlan({ context, decided, initial, input });
+  return { plan, warmUp };
 }

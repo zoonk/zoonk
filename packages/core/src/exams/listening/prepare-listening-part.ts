@@ -16,6 +16,7 @@ export type PartsToPrepare = { exam: ListeningExam; parts: ListeningPart[] };
 function getFilter({ exam, part, mockOnly }: PartInput) {
   return getPartSetsFilter({
     examBlueprintId: exam.blueprintId,
+    language: exam.language,
     mockOnly,
     scriptLanguage: exam.scriptLanguage,
     task: part.task,
@@ -44,7 +45,11 @@ export async function writePartSet({
 > {
   const [stored, skills] = await Promise.all([
     prisma.itemSet.count({ where: getFilter({ exam, mockOnly, part }) }),
-    loadListeningSkills({ examBlueprintId: exam.blueprintId, sectionName: part.sectionName }),
+    loadListeningSkills({
+      examBlueprintId: exam.blueprintId,
+      language: exam.language,
+      sectionName: part.sectionName,
+    }),
   ]);
 
   if (!mockOnly && stored >= MAX_SETS_PER_PART) {
@@ -86,7 +91,7 @@ export async function listListeningPartsToPrepare({
   goalId: string;
   userId?: string;
 }): Promise<PartsToPrepare | null> {
-  const exam = await loadListeningExam(goalId);
+  const exam = await loadListeningExam(goalId, undefined, "store");
 
   if (!exam) {
     return null;
@@ -98,6 +103,7 @@ export async function listListeningPartsToPrepare({
 
   const picks = await pickListeningSets({
     examBlueprintId: exam.blueprintId,
+    language: exam.language,
     parts: exam.parts,
     scriptLanguage: exam.scriptLanguage,
     userId,

@@ -1,15 +1,11 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
-import { voiceSpeechClip } from "../../audio/_utils/speech-clips";
+import { storeSpeechClip } from "../../audio/_utils/speech-clips";
 import { normalizeSpeechText } from "../../audio/speech-clip-contract";
 import { getSpeechClipKey } from "../../audio/speech-clip-key";
-import {
-  type LanguagePair,
-  type LevelTestBankAnalytics,
-  findBankRow,
-  readBank,
-} from "./_utils/level-test-bank";
+import { type ClipCandidate } from "../../audio/voice-clip";
+import { type LanguagePair, findBankRow, readBank } from "./_utils/level-test-bank";
 
 /** System workflow capability without a learner session; never call from a render or GET. */
 export async function listLevelTestPassagesToVoice(pair: LanguagePair): Promise<string[]> {
@@ -79,17 +75,24 @@ export async function findOwedLevelTestAudio(
 
 /**
  * Internal workflow bridge, after a run voiced the bank's passages: clears what the bank owes once
- * every passage has a clip, or counts the run as failed. It changes only the debt the run read, so a
- * retry counts the failure once and passages a later write added stay owed.
+ * every passage has a clip, or counts the run as failed when `countFailure`, since a run cut short
+ * by an outage says nothing about the passages. It changes only the debt the run read, so a retry
+ * counts the failure once and passages a later write added stay owed.
  */
 export async function settleLevelTestAudio({
+  countFailure = true,
   owed,
   pair,
 }: {
+  countFailure?: boolean;
   owed: OwedLevelTestAudio;
   pair: LanguagePair;
 }): Promise<void> {
   const silent = await listLevelTestPassagesToVoice(pair);
+
+  if (silent.length > 0 && !countFailure) {
+    return;
+  }
 
   await prisma.languageLevelTest.updateMany({
     data: silent.length === 0 ? { audioOwedAt: null } : { audioFailures: owed.audioFailures + 1 },
@@ -97,25 +100,21 @@ export async function settleLevelTestAudio({
   });
 }
 
-/** System workflow capability; throws when the clip couldn't be made, so its step retries it. */
-export async function voiceLevelTestPassage({
-  analytics = {},
+/** Internal workflow bridge: saves a passage's clip, or deletes it when one was saved first. */
+export async function storeLevelTestPassage({
+  candidate,
   language,
   text,
 }: {
-  analytics?: LevelTestBankAnalytics;
+  candidate: ClipCandidate;
   language: string;
   text: string;
 }): Promise<void> {
-  const clip = await voiceSpeechClip({
-    analytics,
+  await storeSpeechClip({
+    candidate,
     language,
     ownerId: null,
     reuseKey: getSpeechClipKey({ language, text }),
     text,
   });
-
-  if (!clip) {
-    throw new Error("Could not voice a placement passage");
-  }
 }

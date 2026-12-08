@@ -1,6 +1,4 @@
-import "server-only";
 import {
-  type ExamBlueprint,
   type Goal,
   type MockExam,
   type MockExamAnswer,
@@ -8,11 +6,16 @@ import {
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
+import "server-only";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
+import {
+  type LearnerExamBlueprint,
+  toLearnerBlueprint,
+} from "../../../library/exams/words/learner-exam";
 import {
   type BlockPayload,
   readBlockPayload,
@@ -44,7 +47,7 @@ export type MockSitting = Omit<MockExam, "conditions" | "status"> & {
 };
 
 export type OwnedMock = {
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   block: StudySessionBlock | null;
   goal: Goal | null;
   mock: MockSitting | null;
@@ -108,7 +111,14 @@ export async function findScheduledMock({
   }
 
   const { mockExam, session: studySession, ...row } = block;
-  const blueprint = studySession.goal?.examBlueprint ?? null;
+
+  const blueprint = studySession.goal?.examBlueprint
+    ? await toLearnerBlueprint({
+        blueprint: studySession.goal.examBlueprint,
+        language: studySession.goal.language,
+      })
+    : null;
+
   const picks = readExamPicks(studySession.goal?.plan?.settings);
 
   return {
@@ -157,20 +167,25 @@ async function findAnytimeMock({
     return null;
   }
 
+  const blueprint =
+    examBlueprint && goal
+      ? await toLearnerBlueprint({ blueprint: examBlueprint, language: goal.language })
+      : null;
+
   const itemIds = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
   const timeZone = getAnswerTimeZone({ goal });
   const picks = readExamPicks(goal?.plan?.settings);
 
   return {
     block: null,
-    blueprint: examBlueprint,
+    blueprint,
     goal,
     mock,
     payload: toBlockPayload({ itemIds }),
     picks,
     sessionDate: getDateInTimeZone({ date: mock.startedAt, timeZone }),
-    structure: examBlueprint ? readMockStructure({ blueprint: examBlueprint, picks }) : null,
-    unpicked: readUnpickedChoices({ blueprint: examBlueprint, picks }),
+    structure: blueprint ? readMockStructure({ blueprint, picks }) : null,
+    unpicked: readUnpickedChoices({ blueprint, picks }),
     userId,
   };
 }

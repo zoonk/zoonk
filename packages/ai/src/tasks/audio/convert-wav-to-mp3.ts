@@ -91,12 +91,3 @@ export async function encodeMp3(
     durationSeconds: decodedAudio.samplesDecoded / decodedAudio.sampleRate,
   };
 }
-
-export async function convertWavToMp3(input: {
-  audio: Uint8Array;
-  maxSeconds: number;
-  model: string;
-}): Promise<{ audio: Uint8Array; durationSeconds: number }> {
-  const decoded = decodeSpeechWav(input);
-  return encodeMp3(decoded);
-}

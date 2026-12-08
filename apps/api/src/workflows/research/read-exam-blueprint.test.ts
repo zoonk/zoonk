@@ -8,6 +8,7 @@ import {
 import { findDomainShares } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { findPartNumbers } from "@zoonk/ai/tasks/research/find-part-numbers";
 import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics";
+import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import {
   examEditionSchema,
@@ -16,11 +17,13 @@ import {
 import { listBlueprintFacts } from "@zoonk/core/library/exams/blueprint-facts";
 import { findNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
+import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-exam";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { prisma } from "@zoonk/db";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readNoticeAgainWorkflow } from "../freshness/read-notice-again-workflow";
+import { ensureExamWords } from "./exam-words";
 
 const PROVENANCE = {
   costUsd: 0,
@@ -368,7 +371,7 @@ describe("a reading whose subjects have headings", () => {
     expect(structure.subjects[0]?.topicGroups?.[0]?.citation?.passage).toBe("Algebra ≈35%");
   });
 
-  it("saves the topics and headings each subject's own read copied, since the reading lists subjects alone", async () => {
+  it("words topics and headings from the subject read before publishing them", async () => {
     const read = satReading();
     const [math] = read.subjects;
 
@@ -376,12 +379,24 @@ describe("a reading whose subjects have headings", () => {
       throw new Error("The SAT reading has no Math");
     }
 
-    const { blueprint } = await storedExam({ extraction: read, notice: SAT_NOTICE });
+    const draft = { ...read, subjects: [{ ...math, topicHeadings: [], topics: [] }] };
+    const { blueprint } = await storedExam({ extraction: draft, notice: SAT_NOTICE });
+    const key = { examBlueprintId: blueprint.id, language: "pt" };
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({
-      ...TASK,
-      data: { ...read, subjects: [{ ...math, topicHeadings: [], topics: [] }] },
+    await ensureExamWords({ ...key, analytics: { contentScope: "shared" }, wait: "later" });
+
+    vi.mocked(translateExamWords).mockImplementationOnce(async ({ lines }) => {
+      const { structure } = await readStored(blueprint.id);
+
+      expect(structure.subjects[0]?.topics).toStrictEqual([]);
+
+      return {
+        ...TASK,
+        data: { words: Object.fromEntries(lines.map(({ text }) => [text, `Traduzido: ${text}`])) },
+      };
     });
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK, data: draft });
 
     vi.mocked(findDomainShares).mockResolvedValue({ ...TASK, data: [] });
 
@@ -403,6 +418,17 @@ describe("a reading whose subjects have headings", () => {
     expect(structure.subjects[0]?.topicGroups?.map((group) => group.name)).toStrictEqual(
       SAT_DOMAINS.map((domain) => domain.heading),
     );
+
+    await expect(loadLearnerBlueprint({ ...key, wording: "store" })).resolves.toMatchObject({
+      structure: {
+        subjects: [
+          {
+            topicGroups: SAT_DOMAINS.map(({ heading }) => ({ name: `Traduzido: ${heading}` })),
+            topics: math.topics?.map((topic) => `Traduzido: ${topic}`),
+          },
+        ],
+      },
+    });
   });
 
   it("keeps the syllabus it has when a subject's topics read keeps failing, instead of saving none", async () => {

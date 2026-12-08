@@ -3,7 +3,7 @@ import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { type ApiRequest } from "./args.ts";
 import { CliError } from "./errors.ts";
 
-const POLL_MS = 5000;
+const STAFF_JOB_POLL_MS = 5000;
 const CHECKS_PER_RESUME = 12;
 
 export type StaffJobRequest = (request: ApiRequest) => Promise<Record<string, unknown>>;
@@ -49,7 +49,7 @@ export async function followStaffJob({
   firstLine = describe,
   log,
   path,
-  pollMs = POLL_MS,
+  pollMs = STAFF_JOB_POLL_MS,
   send,
   unit,
 }: {

@@ -1,5 +1,5 @@
+import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
 import { type ExamPicks, NO_EXAM_PICKS, toChosenStructure } from "../../exams/choices/exam-choices";
 import { getWeeklyMockMinutes, listMockClocks } from "../../exams/mocks/mock-plan";
 import { toMockStructure } from "../../exams/mocks/mock-structure";
@@ -7,11 +7,15 @@ import { getWritingSkillIds } from "../../learner/writing-skills";
 import {
   type ExamStructure,
   examEditionSchema,
-  examStructureSchema,
   topicFrequencySchema,
 } from "../../library/exams/blueprint-contract";
 import { listAnnouncedQuestions } from "../../library/exams/material-formats";
 import { type TopicLevel, listTopicLevels } from "../../library/exams/topic-frequency";
+import {
+  type LearnerBlueprint,
+  loadLearnerBlueprint,
+  readLearnerExamStructure,
+} from "../../library/exams/words/learner-exam";
 import { type ExamDomains, readExamDomains } from "../planner/exam-domain-size";
 import { type MockClock } from "../planner/mock-identity";
 import { type PlanGraph } from "../planner/plan-state";
@@ -33,14 +37,13 @@ type ExamFacts = {
   writingNotice?: { classTest: boolean; picks: ExamPicks; structure: ExamStructure };
 };
 
-type NoticeBlueprint = Pick<ExamBlueprint, "edition" | "ownerId" | "structure" | "topicFrequency">;
+type NoticeBlueprint = LearnerBlueprint<
+  Pick<ExamBlueprint, "edition" | "ownerId" | "structure" | "topicFrequency">
+>;
 
-function readNoticeBlueprint(goal: Pick<Goal, "examBlueprintId">) {
+function readNoticeBlueprint(goal: Pick<Goal, "examBlueprintId" | "language">) {
   return goal.examBlueprintId
-    ? prisma.examBlueprint.findUnique({
-        select: { edition: true, ownerId: true, structure: true, topicFrequency: true },
-        where: { id: goal.examBlueprintId },
-      })
+    ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
     : null;
 }
 
@@ -55,13 +58,13 @@ async function loadNoticeFacts({
   picks,
 }: {
   blueprint?: NoticeBlueprint | null;
-  goal: Pick<Goal, "examBlueprintId">;
+  goal: Pick<Goal, "examBlueprintId" | "language">;
   graph: PlanGraph;
   picks: ExamPicks;
 }): Promise<ExamFacts> {
   const blueprint = known === undefined ? await readNoticeBlueprint(goal) : known;
 
-  const stored = examStructureSchema.safeParse(blueprint?.structure).data ?? null;
+  const stored = readLearnerExamStructure(blueprint);
 
   const parsed = stored && toChosenStructure({ picks, structure: stored });
   const ownerId = blueprint?.ownerId ?? null;
@@ -94,7 +97,7 @@ export function loadExamFacts({
   picks = NO_EXAM_PICKS,
 }: {
   blueprint?: NoticeBlueprint | null;
-  goal: Pick<Goal, "examBlueprintId" | "kind">;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language">;
   graph: PlanGraph;
   picks?: ExamPicks;
 }): Promise<ExamFacts> | ExamFacts {

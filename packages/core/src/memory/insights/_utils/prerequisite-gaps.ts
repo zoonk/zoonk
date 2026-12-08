@@ -105,7 +105,7 @@ async function toChapterGaps({
 }: {
   footprint: PlanFootprint;
   gaps: PrerequisiteGap[];
-  goal: Pick<Goal, "examBlueprintId" | "kind" | "userId">;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language" | "userId">;
   lessons: readonly PlannerLesson[];
 }): Promise<PrerequisiteGap[]> {
   const chapterIds = new Map(
@@ -161,7 +161,7 @@ export async function loadPrerequisiteGaps({
   goalSkills,
   weakSkills,
 }: {
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "userId">;
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language" | "userId">;
   goalSkills: readonly ActivitySkill[];
   weakSkills: readonly ActivitySkill[];
 }): Promise<PrerequisiteGap[]> {

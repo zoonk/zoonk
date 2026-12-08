@@ -1,7 +1,12 @@
+import { type ExamBlueprint, type TransactionClient, prisma, sql } from "@zoonk/db";
 import "server-only";
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
-import { type ExamStructure, examStructureSchema } from "../library/exams/blueprint-contract";
+import { type ExamStructure } from "../library/exams/blueprint-contract";
+import {
+  readLearnerExamStructure,
+  toLearnerBlueprint,
+  toLearnerExamGoal,
+} from "../library/exams/words/learner-exam";
 import { getSkillArea, getWrittenTestAreas } from "../plans/planner/graph-areas";
 import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
 
@@ -75,23 +80,25 @@ async function readLegacySkills(planIds: string[], tx: TransactionClient) {
   }
 
   const plans = await tx.plan.findMany({
-    select: {
-      goal: { select: { examBlueprint: { select: { structure: true } } } },
-      graph: true,
-      id: true,
-    },
+    select: { goal: { select: { examBlueprint: true, language: true } }, graph: true, id: true },
     where: { id: { in: planIds } },
   });
 
-  return new Map(
-    plans.map(({ goal, graph, id }) => [
-      id,
-      getWritingSkillIds({
-        graph: parsePlanGraph(graph),
-        structure: examStructureSchema.safeParse(goal.examBlueprint?.structure).data ?? null,
-      }),
-    ]),
+  const entries = await Promise.all(
+    plans.map(async ({ goal, graph, id }) => {
+      const { examBlueprint } = await toLearnerExamGoal(goal, tx);
+
+      return [
+        id,
+        getWritingSkillIds({
+          graph: parsePlanGraph(graph),
+          structure: readLearnerExamStructure(examBlueprint),
+        }),
+      ] as const;
+    }),
   );
+
+  return new Map(entries);
 }
 
 async function resolveWritingSkills(facts: WritingFact[], tx: TransactionClient) {
@@ -155,20 +162,33 @@ export async function loadExamWritingSkillIdsForLearner({
 
 /** Runs with the dependent plans locked by the same blueprint write. */
 export async function refreshBlueprintWritingSkills({
-  blueprintId,
-  structure,
+  blueprint,
   tx,
 }: {
-  blueprintId: string;
-  structure: ExamStructure;
+  blueprint: ExamBlueprint;
   tx: TransactionClient;
 }) {
   const plans = await tx.plan.findMany({
-    select: { graph: true, id: true, settings: true },
-    where: { goal: { examBlueprintId: blueprintId, kind: "exam" } },
+    select: { goal: { select: { language: true } }, graph: true, id: true, settings: true },
+    where: { goal: { examBlueprintId: blueprint.id, kind: "exam" } },
   });
 
-  const changed = plans.flatMap(({ graph, id, settings }) => {
+  const languages = [...new Set(plans.map(({ goal }) => goal.language))];
+
+  const structures = new Map(
+    await Promise.all(
+      languages.map(
+        async (language) =>
+          [
+            language,
+            readLearnerExamStructure(await toLearnerBlueprint({ blueprint, language }, tx)),
+          ] as const,
+      ),
+    ),
+  );
+
+  const changed = plans.flatMap(({ goal, graph, id, settings }) => {
+    const structure = structures.get(goal.language) ?? null;
     const saved = parsePlanSettings(settings).writtenSkillIds;
     const next = [...getWritingSkillIds({ graph: parsePlanGraph(graph), structure })];
 

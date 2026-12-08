@@ -7,8 +7,6 @@ import {
 import { type TransactionClient } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isTTSSupportedLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
-import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { generateLanguageAudio } from "../../../audio/generate-language-audio";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
@@ -55,28 +53,6 @@ export function listAlphabetClips({
 
   const texts = new Set(letters.map((letter) => letter.audioText.trim()));
   return [...texts].filter((text) => text && !voiced.has(text));
-}
-
-/** Internal, for a workflow step: throws when the clip couldn't be made, so its step retries it. */
-export async function voiceAlphabetClip({
-  targetLanguage,
-  text,
-}: {
-  targetLanguage: string;
-  text: string;
-}): Promise<string> {
-  const { data, error } = await generateLanguageAudio({
-    language: targetLanguage,
-    orgSlug: AI_ORG_SLUG,
-    text,
-    usage: "alphabetSymbol",
-  });
-
-  if (error) {
-    throw error;
-  }
-
-  return data.url;
 }
 
 /** Plans read a lesson's title, so callers lock its plan sources first. */

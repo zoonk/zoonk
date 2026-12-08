@@ -131,7 +131,7 @@ class MakeRoomScreenshots {
              "targetDate":null,"targetDateEstimated":false,"targetLanguage":${flag?.let {
                 "\"es\""
             }},"targetRegion":${flag?.let { "\"$it\"" }},
-             "regionChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"title":"$name","displayName":"$name"}
+             "regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"title":"$name","displayName":"$name"}
             """.trimIndent(),
         )
 }

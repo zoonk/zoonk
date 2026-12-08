@@ -13,6 +13,7 @@ import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/la
 import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readLearningProfile } from "../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../learner/facts/profile-questions";
+import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { readWarmUpState } from "../../library/warm-ups/claim-warm-up";
@@ -43,6 +44,7 @@ import {
 import {
   getFollowUpQuestions,
   getOnboardingSteps,
+  getStepsThatDecideWhatFollows,
   isBookedExam,
   isClassTest,
   isCourseDateSkipped,
@@ -186,6 +188,7 @@ export async function getOnboarding({
       activeGoalId,
       goals: [goal],
       readRecentCountries,
+      readScripts: readReadingScripts,
       readSubscription: readActiveSubscription,
     }),
   ]);
@@ -261,6 +264,7 @@ export async function getOnboarding({
       bookedExam,
       contentCountry: getCountryQuestion({ kind: goal.kind, view }),
       dateProblem,
+      decidesWhatFollows: getStepsThatDecideWhatFollows(goal.kind),
       examChoices: notice.choices,
       examDays: bookedExam ? null : notice.examDays,
       examSubjects: notice.subjects,

@@ -1,10 +1,10 @@
+import { isUnusableOutput } from "@zoonk/ai/unusable-output";
 import { type CourseReleaseState } from "@zoonk/core/library/products/course-release";
 import { chunk } from "@zoonk/utils/chunk";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { start } from "workflow/api";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { repeatUntil } from "../_shared/repeat-until";
-import { isUnusableOutput } from "../_shared/unusable-output";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import {
   advanceCourseReleaseStep,

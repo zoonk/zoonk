@@ -22,6 +22,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   ConversationScenario: "Conversation scenario",
   Course: "Course",
   ExamBlueprint: "Exam blueprint",
+  ExamBlueprintWords: "Exam words",
   ExamCourseWeights: "Exam course weights",
   ExamSkillGraph: "Exam skill graph",
   Item: "Practice question",
@@ -67,6 +68,15 @@ function ChangeBody({
   compact: boolean;
   names: Names;
 }) {
+  if (change.op === "mergeInto") {
+    return (
+      <p className="text-sm">
+        Merges “{change.sourceText}” into “{change.targetText}” and deletes the Latin row. This
+        merge is permanent.
+      </p>
+    );
+  }
+
   return change.model === "ItemSet" ? (
     <ItemSetChange change={change} />
   ) : (
@@ -93,7 +103,7 @@ function OperationChange({
   compact,
   names,
 }: {
-  change: Exclude<FieldsChange, { model: "ItemSet" }>;
+  change: Exclude<FieldsChange, { model: "ItemSet" } | { op: "mergeInto" }>;
   compact: boolean;
   names: Names;
 }) {

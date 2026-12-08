@@ -20,6 +20,7 @@ import {
   startSeededMock,
   writeSeededMockPaper,
 } from "./start-seeded-mock";
+import { writeForeignExamPlan } from "./write-foreign-exam-plan";
 
 /** Seed tooling only: the persona scripts read them. @internal */
 export { SCENARIO_STATES, type ScenarioState } from "./scenario-states";
@@ -168,6 +169,11 @@ export async function seedPersonaCopy({
 
   if (state === "call-result") {
     return { ...copy, opening: { id: await findSeededCallResult(copy.goalId), kind: state } };
+  }
+
+  if (state === "foreign-exam") {
+    await writeForeignExamPlan(copy);
+    return copy;
   }
 
   if (state && state !== "day-done" && state !== "rest-day") {

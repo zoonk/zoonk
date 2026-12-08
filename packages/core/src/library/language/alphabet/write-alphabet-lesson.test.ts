@@ -1,13 +1,10 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { storeBlobUploads } from "../../../_test-utils/blob-uploads";
 import {
   type WriteAlphabetLessonResult,
   publishAlphabetLesson,
-  voiceAlphabetClip,
   writeAlphabetLesson,
 } from "./write-alphabet-lesson";
 
@@ -265,21 +262,6 @@ describe(writeAlphabetLesson, () => {
 
     await expect(writeAndPublish({ learnerLanguage, targetLanguage: "ja" })).resolves.toBe(
       lesson.id,
-    );
-  });
-});
-
-describe(voiceAlphabetClip, () => {
-  it("throws when the clip can't be voiced, so its step retries it", async () => {
-    storeBlobUploads();
-
-    vi.mocked(generateLanguageAudio).mockResolvedValueOnce({
-      data: null,
-      error: new Error("TTS failed"),
-    });
-
-    await expect(voiceAlphabetClip({ targetLanguage: "ko", text: "아" })).rejects.toThrow(
-      "TTS failed",
     );
   });
 });

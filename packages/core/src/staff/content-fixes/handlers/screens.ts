@@ -104,7 +104,14 @@ function resolveContent<Model extends ScreenModel>({
   tables: DataTables;
 }): Resolution<ContentStored<Model>> {
   const after = toJson(normalizeStepContentValue(sent));
-  const invalid = screenContentProblem({ before, content: after, kind: step.kind, tables });
+
+  const invalid = screenContentProblem({
+    before,
+    content: after,
+    kind: step.kind,
+    language: step.lesson.targetLanguage,
+    tables,
+  });
 
   if (invalid) {
     return refuse(invalid);

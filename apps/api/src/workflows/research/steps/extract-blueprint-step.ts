@@ -29,7 +29,6 @@ import {
   toCitedFacts,
 } from "@zoonk/core/library/exams/blueprint-facts";
 import { toMaterialContent } from "@zoonk/core/library/exams/material-topics";
-import { withPassMarkTranslations } from "@zoonk/core/library/exams/pass-marks";
 import {
   findReadingProblems,
   findWholeExamSubjects,
@@ -42,7 +41,6 @@ import { logError } from "@zoonk/utils/logger";
 import { FatalError } from "workflow";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { readBlueprintFormatsStep } from "./blueprint-formats-step";
-import { translateReadPassMarks } from "./pass-marks-step";
 import { readSubjectTopicsStep } from "./subject-topics-step";
 import { readWrittenGradingStep } from "./written-grading-step";
 import { readWrittenTaskSubjectsStep } from "./written-task-subjects-step";
@@ -244,12 +242,11 @@ export async function extractBlueprint({
     shared,
   });
 
-  const [checks, findings, passMarks] = await Promise.all([
+  const [checks, findings] = await Promise.all([
     Promise.all(
       batches.map((batch) => checkCitedFactsStep({ analytics, facts: batch, serviceTier })),
     ),
     shared ? checkReading({ analytics, exam, extraction, serviceTier, sourceIds }) : null,
-    translateReadPassMarks({ analytics, exam, extraction, serviceTier }),
   ]);
 
   return assembleBlueprintStep({
@@ -258,7 +255,6 @@ export async function extractBlueprint({
     extraction,
     facts,
     findings,
-    passMarks,
     provenance: draft.provenance,
     shared,
   });
@@ -270,7 +266,6 @@ async function assembleBlueprintStep({
   extraction,
   facts,
   findings,
-  passMarks,
   provenance,
   shared,
 }: {
@@ -279,7 +274,6 @@ async function assembleBlueprintStep({
   extraction: BlueprintExtraction;
   facts: ReturnType<typeof listBlueprintFacts>;
   findings: Awaited<ReturnType<typeof checkReading>>;
-  passMarks: Awaited<ReturnType<typeof translateReadPassMarks>>;
   provenance: Awaited<ReturnType<typeof extractExamBlueprint>>["provenance"];
   shared: boolean;
 }): Promise<BlueprintReading> {
@@ -307,14 +301,9 @@ async function assembleBlueprintStep({
     supportedIds,
   });
 
-  const read = {
-    ...checked,
-    structure: withPassMarkTranslations({ structure: checked.structure, ...passMarks }),
-  };
-
   const content = shared
-    ? read
-    : toMaterialContent({ content: read, documents: extractionDocuments });
+    ? checked
+    : toMaterialContent({ content: checked, documents: extractionDocuments });
 
   return {
     content,

@@ -1,7 +1,8 @@
-import "server-only";
 import { type Attempt, prisma } from "@zoonk/db";
+import "server-only";
 import { findSavedAttempt } from "../../learner/_utils/answer-once";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { getBlockElapsedMs } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
@@ -110,7 +111,20 @@ async function gradeAdmittedEssay({
   owned: Extract<Awaited<ReturnType<typeof findOwnedEssay>>, { status: "ready" }>["owned"];
   timeZone: string;
 }): Promise<SubmitEssayResult> {
-  const { block, content, item, sessionId, userId } = owned;
+  let current = owned;
+
+  if (owned.item.examBlueprintId) {
+    await ensureGoalExamWords(owned.item);
+    const latest = await findOwnedEssay(owned.block.id);
+
+    if (latest.status !== "ready") {
+      return latest;
+    }
+
+    current = latest.owned;
+  }
+
+  const { block, content, item, sessionId, userId } = current;
 
   const earlier = await prisma.attempt.findMany({
     orderBy: { answeredAt: "desc" },

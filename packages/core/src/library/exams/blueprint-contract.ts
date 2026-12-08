@@ -44,6 +44,8 @@ const blueprintFormatSchema = z.object({
   sections: z.array(z.string()).optional(),
   select: optionSelectSchema.nullable().optional(),
   share: z.number().min(0).max(1).nullable().optional(),
+  /** The key of the essay practiced from this format, read from its official words. */
+  taskKey: z.string().optional(),
 });
 
 const RULE_KINDS = ["passMark", "other"] as const;
@@ -52,7 +54,6 @@ const blueprintRuleSchema = z.object({
   citation: citationSchema,
   kind: z.enum(RULE_KINDS).optional(),
   text: z.string(),
-  translations: z.record(z.string(), z.string()).optional(),
 });
 
 export const sectionNavigationSchema = z.object({
@@ -73,6 +74,8 @@ const mockSectionSchema = z.object({
   navigation: sectionNavigationSchema.nullable().optional(),
   questions: z.number().int().nullable(),
   session: z.string().optional(),
+  /** A written section that lists no tasks is practiced as one, keyed by its official name. */
+  taskKey: z.string().optional(),
   tasks: z.array(sectionTaskSchema).optional(),
   tools: z.string().nullable().optional(),
 });

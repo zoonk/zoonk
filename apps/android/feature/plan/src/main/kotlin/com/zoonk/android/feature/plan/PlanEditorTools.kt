@@ -54,7 +54,7 @@ import java.util.UUID
 /** Main's `PlanTools`: tools only later phases use are listed under "More later" instead of asked now. */
 @Composable
 internal fun PlanTools(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     drafts: EditorDrafts,
 ) {

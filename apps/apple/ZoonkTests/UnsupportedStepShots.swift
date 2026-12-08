@@ -128,7 +128,8 @@ private struct UnsupportedStepServer: ClientTransport {
     {"status": "ready", "tutorSuggestions": [], "lesson": {
       "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Adding numbers in code",
       "description": "", "estimatedMinutes": 5, "language": "en", "canDo": null, "chapter": null,
-      "level": "beginner", "skills": [], "summary": null, "targetLanguage": null, "steps": [
+      "level": "beginner", "skills": [], "summary": null, "targetLanguage": null,
+      "readingScript": null, "scriptChoices": [], "steps": [
         {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0, \#(futureCanvas)},
         {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a52", "position": 1,
          "kind": "explanation", "content": {"title": null, "text": "Code runs top to bottom."}},

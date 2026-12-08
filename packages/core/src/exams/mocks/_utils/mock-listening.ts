@@ -39,6 +39,7 @@ export async function loadListeningCandidates({
     client,
     examBlueprintId: exam.blueprintId,
     exclude,
+    language: exam.language,
     mockOnly: true,
     now,
     parts: exam.parts,

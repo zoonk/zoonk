@@ -10,10 +10,12 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
  */
 export function selectTutorLanguage({
   language,
+  targetLanguage,
   template,
   variety,
 }: {
   language: string;
+  targetLanguage?: string | null;
   template: string;
   variety: boolean;
 }): string {
@@ -23,5 +25,10 @@ export function selectTutorLanguage({
 
   const selected = selectPromptVariants({ template, variants: { ...locales, variety } });
 
-  return fillPromptLanguages({ learnerLanguage: language, template: selected });
+  return fillPromptLanguages({
+    learnerLanguage: language,
+    letters: "onRequest",
+    targetLanguage: targetLanguage ?? undefined,
+    template: selected,
+  });
 }

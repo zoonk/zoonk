@@ -54,9 +54,15 @@ test.describe("Content country", () => {
 
     await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
 
-    const saved = await readGoal();
+    // The next question shows while the pick saves.
+    await expect
+      .poll(async () => {
+        const goalNow = await readGoal();
+        return goalNow.contentCountry;
+      })
+      .toBe("PT");
 
-    expect(saved.contentCountry).toBe("PT");
+    const saved = await readGoal();
 
     const answered = isJsonObject(saved.details) ? saved.details.answered : null;
 

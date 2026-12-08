@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { noticeSubjects } from "../library/curriculum/prune-notice-skills";
+import { examStructureSchema } from "../library/exams/blueprint-contract";
 import { listGoalChangeNotices } from "../library/sources/source-change-notices";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { readPlanScreen } from "./_test-utils/ahead-plan";
@@ -680,7 +681,7 @@ describe(proposeNoticeChange, () => {
       where: { id: blueprint.id },
     });
 
-    const subjects = noticeSubjects(structure);
+    const subjects = noticeSubjects(examStructureSchema.parse(structure));
 
     await expect(
       applyNoticeGraph({

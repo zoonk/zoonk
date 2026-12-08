@@ -8,7 +8,7 @@ import { readSavedPlan } from "../learner/facts/saved-plan";
 import { readActiveSubscription } from "../learner/facts/subscription";
 import { readTodayPlanSession } from "../learner/facts/today-plan-session";
 import { getOwnedGoal } from "../learner/get-owned-goal";
-import { readExamBlueprint } from "../library/exams/read-exam-blueprint";
+import { readLearnerExamBlueprint } from "../library/exams/read-exam-blueprint";
 import { getWeeklyActivity } from "../plans/_utils/selected-item-contract";
 import { getExamPrepAccess } from "../sessions/_utils/exam-access";
 import { readBlockPayload } from "../sessions/block-payload";
@@ -154,7 +154,9 @@ export async function getWeeklyChallenge({
 
   const [items, blueprint] = await Promise.all([
     readSavedPlan(owned.userId, goalId).then((plan) => plan?.items ?? []),
-    goal.examBlueprintId ? readExamBlueprint(goal.examBlueprintId) : null,
+    goal.examBlueprintId
+      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+      : null,
   ]);
 
   const timeZone = getAnswerTimeZone({ goal, timeZone: requestTimeZone });
