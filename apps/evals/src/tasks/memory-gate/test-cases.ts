@@ -118,11 +118,29 @@ export const TEST_CASES: GateCase[] = [
   gateCase({
     candidate: {
       category: "learning",
-      evidence: "9 answers on percentages this week, 5 wrong when fractions appeared",
-      statement: "Mixes up fractions and percentages",
+      evidence: "I always get ser and estar backwards",
+      statement: "Confuses ser and estar",
+    },
+    decision: "notLasting",
+    id: "en-transient-skill-gap",
+  }),
+  gateCase({
+    candidate: {
+      category: "learning",
+      evidence: "first third of sessions 58% right, last third 81% right, over 6 sessions",
+      statement: "Erra mais no início das sessões",
+    },
+    decision: "notLasting",
+    id: "pt-transient-session-pattern",
+  }),
+  gateCase({
+    candidate: {
+      category: "learning",
+      evidence: "it only clicks for me when I see one solved step by step first",
+      statement: "Needs to see a solved example before trying",
     },
     decision: "keep",
-    id: "en-keep-learning-noticed",
+    id: "en-keep-how-they-learn",
   }),
   gateCase({
     candidate: {

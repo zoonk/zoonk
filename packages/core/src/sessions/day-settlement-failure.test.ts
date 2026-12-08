@@ -157,7 +157,7 @@ describe("a finished block's day settles even when its request fails after the b
 
     await expect(
       prisma.followUp.findMany({ select: { key: true, kind: true }, where: { userId: user.id } }),
-    ).resolves.toContainEqual({ key: session.id, kind: "rememberSession" });
+    ).resolves.toContainEqual(expect.objectContaining({ kind: "checkDailyInsight" }));
   });
 
   it("ends a day recovered after it's over without settling its missions against a later day", async () => {

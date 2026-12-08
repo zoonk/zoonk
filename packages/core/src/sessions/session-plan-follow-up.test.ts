@@ -186,10 +186,10 @@ describe("the plan work a session end owes", () => {
     mockSession(user.id);
 
     await settleSessionDay({ sessionId: session.id, timeZone: "UTC", userId: user.id });
-    const memoryKinds = ["rememberSession", "checkDailyInsight"] as const;
+    const insightKinds = ["checkDailyInsight"] as const;
 
     await prisma.followUp.deleteMany({
-      where: { kind: { in: [...memoryKinds] }, userId: user.id },
+      where: { kind: { in: [...insightKinds] }, userId: user.id },
     });
 
     await prisma.studySession.update({ data: { status: "active" }, where: { id: session.id } });
@@ -199,17 +199,17 @@ describe("the plan work a session end owes", () => {
 
     const owed = await prisma.followUp.findMany({
       orderBy: { kind: "asc" },
-      where: { kind: { in: [...memoryKinds] }, userId: user.id },
+      where: { kind: { in: [...insightKinds] }, userId: user.id },
     });
 
-    expect(owed.map(({ kind }) => kind)).toStrictEqual(memoryKinds);
+    expect(owed.map(({ kind }) => kind)).toStrictEqual(insightKinds);
 
     await stopStudySession({ input: {}, sessionId: session.id });
 
     await expect(
       prisma.followUp.findMany({
         orderBy: { kind: "asc" },
-        where: { kind: { in: [...memoryKinds] }, userId: user.id },
+        where: { kind: { in: [...insightKinds] }, userId: user.id },
       }),
     ).resolves.toStrictEqual(owed);
   });

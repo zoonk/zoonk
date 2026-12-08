@@ -1,5 +1,4 @@
 import { type ExtractedMemoryFact } from "@zoonk/ai/tasks/memory/memory-extraction";
-import { type SessionPattern } from "@zoonk/ai/tasks/memory/memory-session-patterns";
 import { type MemoryCategory, type MemoryOrigin } from "@zoonk/db";
 import { MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
 import { normalizeString } from "@zoonk/utils/string";
@@ -42,17 +41,6 @@ function readExpiry({ expiresOn, today }: { expiresOn: string | null; today: Dat
   }
 
   return { expired: false, expiresAt: new Date(day.getTime() + MS_PER_DAY) };
-}
-
-export function toSessionFacts(patterns: readonly SessionPattern[]): ExtractedMemoryFact[] {
-  return patterns.map(({ evidence, statement }) => ({
-    category: "learning",
-    evidence,
-    expiresOn: null,
-    intent: "remember",
-    origin: "noticed",
-    statement,
-  }));
 }
 
 function toCandidate({

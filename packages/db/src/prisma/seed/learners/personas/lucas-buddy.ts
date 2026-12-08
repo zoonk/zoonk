@@ -123,17 +123,14 @@ export const lucasBuddy: SeedLearner = {
   memory: [
     {
       category: "preferences",
-      origin: "said",
       statement: t("Prefers explanations without the math", "Prefere explicações sem contas"),
     },
     {
       category: "preferences",
-      origin: "said",
       statement: t("Likes science fiction", "Gosta de ficção científica"),
     },
     {
       category: "routine",
-      origin: "said",
       statement: t("Studies at night before bed", "Estuda à noite, antes de dormir"),
     },
   ],

@@ -200,7 +200,6 @@ export const pedroStocks: SeedLearner = {
   memory: [
     {
       category: "goals",
-      origin: "said",
       statement: t(
         "Wants to learn how to invest his first paycheck",
         "Quer aprender a investir o primeiro salário",

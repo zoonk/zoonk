@@ -335,8 +335,7 @@ private fun sourceName(fact: MemoryFact): String? {
             fact.source == null || fact.source?.kind == MemorySource.Kind.ONBOARDING -> R.string.memory_source_you
             fact.source?.kind == MemorySource.Kind.CALL -> R.string.memory_source_call
             fact.source?.kind == MemorySource.Kind.CHAT -> R.string.memory_source_chat
-            fact.source?.kind == MemorySource.Kind.PROFILE -> R.string.profile_questions_you_told_us
-            else -> R.string.memory_source_session
+            else -> R.string.profile_questions_you_told_us
         },
     )
 }

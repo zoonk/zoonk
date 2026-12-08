@@ -5,10 +5,6 @@ import {
 import { generateMemoryInsight } from "@zoonk/ai/tasks/memory/memory-insight";
 import { type MemoryInsightOutput } from "@zoonk/ai/tasks/memory/memory-insight-rules";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import {
-  type SessionPattern,
-  findSessionPatterns,
-} from "@zoonk/ai/tasks/memory/memory-session-patterns";
 import { type LanguageConversationKind, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
@@ -21,13 +17,11 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { getSessionMemoryFollowUps } from "../sessions/_utils/owe-session-plan-settlement";
+import { getSessionInsightFollowUps } from "../sessions/_utils/owe-session-plan-settlement";
 import { runSessionFollowUps } from "./_test-utils/session-follow-ups";
 import { claimDailyInsight } from "./insights/daily-insight";
 import { proposeCallMemory, rememberMemoryCandidate } from "./memory-follow-ups";
 import { updateMemoryFact } from "./update-memory-fact";
-
-const NO_PATTERNS: SessionPattern[] = [];
 
 const PROVENANCE = {
   generatedAt: "2026-09-26T12:00:00.000Z",
@@ -96,15 +90,10 @@ function findInsights(userId: string) {
 
 describe("memory after a session", () => {
   beforeEach(() => {
-    vi.mocked(findSessionPatterns).mockResolvedValue({
-      data: { patterns: NO_PATTERNS },
-      provenance: PROVENANCE,
-    } as Awaited<ReturnType<typeof findSessionPatterns>>);
-
     mockInsight({});
   });
 
-  it("notices patterns and proposes one insight a day from the week's numbers", async () => {
+  it("proposes one insight a day from the week's numbers and keeps them out of memory", async () => {
     const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
 
     await endSessionFor({ goalId: goal.id, userId: user.id });
@@ -119,15 +108,18 @@ describe("memory after a session", () => {
       },
     ]);
 
-    expect(findSessionPatterns).toHaveBeenCalledWith(
+    expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        activity: expect.stringContaining("Answers in the last 7 days: 14 on 2 days, 50% right."),
+        goal: "ENEM 2026",
+        kinds: ["tip"],
+        language: "en",
+        signals: expect.stringContaining("Answers in the last 7 days: 14 on 2 days, 50% right."),
+        skills: [],
       }),
     );
 
-    expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ goal: "ENEM 2026", kinds: ["tip"], language: "en", skills: [] }),
-    );
+    expect(extractMemoryFacts).not.toHaveBeenCalled();
+    await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(0);
 
     vi.mocked(generateMemoryInsight).mockClear();
 
@@ -141,24 +133,14 @@ describe("memory after a session", () => {
     const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
 
-    const followUps = await getSessionMemoryFollowUps({
+    const followUps = await getSessionInsightFollowUps({
       endedAt: new Date("2026-09-26T23:30:00Z"),
       goalId: null,
-      sessionId: goal.id,
       timeZone: "America/Sao_Paulo",
       userId: user.id,
     });
 
     expect(followUps).toStrictEqual([
-      {
-        input: {
-          endedAt: "2026-09-26T23:30:00.000Z",
-          goalId: goal.id,
-          sessionId: goal.id,
-          timeZone: "America/Sao_Paulo",
-        },
-        kind: "rememberSession",
-      },
       {
         input: {
           date: "2026-09-26",
@@ -176,7 +158,6 @@ describe("memory after a session", () => {
 
     await endSessionFor({ goalId: goal.id, userId: user.id });
 
-    expect(findSessionPatterns).not.toHaveBeenCalled();
     expect(generateMemoryInsight).not.toHaveBeenCalled();
   });
 
@@ -242,7 +223,6 @@ describe("memory after a session", () => {
     await learningProfileFixture({ memoryEnabled: false, userId: user.id });
     await endSessionFor({ goalId: goal.id, userId: user.id });
 
-    expect(findSessionPatterns).not.toHaveBeenCalled();
     expect(generateMemoryInsight).not.toHaveBeenCalled();
 
     await expect(

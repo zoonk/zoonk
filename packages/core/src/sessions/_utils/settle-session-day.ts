@@ -15,7 +15,10 @@ import { type BlockMissionResult } from "../missions/block-mission-result";
 import { getDayMissions } from "../missions/get-day-missions";
 import { type MissionCompletionSource, settleMissions } from "../missions/settle-missions";
 import { measureSessionState } from "./capture-snapshot";
-import { getSessionMemoryFollowUps, oweSessionPlanSettlement } from "./owe-session-plan-settlement";
+import {
+  getSessionInsightFollowUps,
+  oweSessionPlanSettlement,
+} from "./owe-session-plan-settlement";
 import { refitSessionLessons } from "./refit-session-lessons";
 import { refreshPlanAroundSession } from "./refresh-plan";
 import { type SessionAnswer, loadSessionAnswers } from "./session-answers";
@@ -103,15 +106,9 @@ async function completeIfFinished({
   // A retry or an owed settlement can complete a session later; it still ended with its last block.
   const endedAt = lastBlockFinish(visibleBlocks) ?? new Date();
 
-  const [end, memoryFollowUps] = await Promise.all([
+  const [end, insightFollowUps] = await Promise.all([
     measureSessionState({ goalId: session.goalId, now: endedAt, timeZone, userId }),
-    getSessionMemoryFollowUps({
-      endedAt,
-      goalId: session.goalId,
-      sessionId: session.id,
-      timeZone,
-      userId,
-    }),
+    getSessionInsightFollowUps({ endedAt, goalId: session.goalId, timeZone, userId }),
   ]);
 
   const { data: completed, error } = await safeAsync(() =>
@@ -216,7 +213,7 @@ async function completeIfFinished({
       await oweSessionPlanSettlement(tx, {
         followUps: [
           { input: { sessionId: session.id }, kind: "prepareSession" },
-          ...(firstEnd ? memoryFollowUps : []),
+          ...(firstEnd ? insightFollowUps : []),
         ],
         goal: session.goal,
         owe,

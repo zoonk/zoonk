@@ -484,7 +484,7 @@ describe("exam eve mind map review", () => {
       const owed = await prisma.followUp.findMany({ where: { userId: user.id } });
 
       expect(owed.map((followUp) => followUp.kind)).toStrictEqual(
-        expect.arrayContaining(["checkDailyInsight", "prepareSession", "rememberSession"]),
+        expect.arrayContaining(["checkDailyInsight", "prepareSession"]),
       );
     },
   );

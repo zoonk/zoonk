@@ -22,7 +22,6 @@
   "memory_source_call": "7061df26cb4eca7762d80ec32dba8ec57572799c09d6a5b4c5580c6e755e96a0",
   "memory_source_chat": "20fd37647da869519c0d4255b66021194c12095ad28e05cf620763451536f7de",
   "memory_source_noticed": "e50d77a59d290a49861e5ccada9811d43e53d54a9fc7c47bac95115eb5766ce9",
-  "memory_source_session": "950a210f6afc3ae4a6dcb51571df0b0da852db0e7719dcc7654c490e43eee10b",
   "memory_source_you": "9c84655eda9cc5380ec303345851625191ca228b33a6d1b95324139574cc9ee7",
   "memory_undo": "ba0a54a1660b3be8b6a4ab9c9fa7f4c94ffb64e89b1d34496b71ef3509befbe3",
   "memory_undo_failed": "7c1668694f0a5f1d27c3b80251a7abf55f89b7146ef57368094b5dfdd4d0d037",
@@ -44,7 +43,7 @@
     <string name="memory_category_routine">Routine</string>
     <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">Préférences</string>
-    <!-- [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
+    <!-- [memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing. -->
     <string name="memory_category_learning">Apprentissage</string>
     <string name="memory_category_context">Contexte</string>
     <string name="memory_source_noticed">Observé dans ton activité</string>
@@ -52,7 +51,6 @@
     <!-- Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor. -->
     <string name="memory_source_call">Lors d’un appel</string>
     <string name="memory_source_chat">D’une discussion</string>
-    <string name="memory_source_session">D’après tes leçons</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
     <string name="memory_fact_source">%1$s · %2$s</string>
     <string name="memory_fact_options">Options pour « %1$s »</string>

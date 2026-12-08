@@ -1,10 +1,10 @@
 import {
-  type proposeSessionMemory,
+  type proposeOnboardingMemory,
   rememberMemoryCandidate,
 } from "@zoonk/core/memory/memory-follow-ups";
 import { type MemoryGate, gateMemoryCandidate } from "@zoonk/core/memory/remember-candidate";
 
-export type ProposedMemory = NonNullable<Awaited<ReturnType<typeof proposeSessionMemory>>>;
+export type ProposedMemory = NonNullable<Awaited<ReturnType<typeof proposeOnboardingMemory>>>;
 
 type Candidate = ProposedMemory["candidates"][number];
 

@@ -8,10 +8,7 @@ import {
   saveDailyInsight,
   writeDailyInsight,
 } from "@zoonk/core/memory/insights/daily-insight";
-import {
-  proposeOnboardingMemory,
-  proposeSessionMemory,
-} from "@zoonk/core/memory/memory-follow-ups";
+import { proposeOnboardingMemory } from "@zoonk/core/memory/memory-follow-ups";
 import { resolveMistakeCause } from "@zoonk/core/mistakes/resolve-mistake-cause";
 import { settleOwedSessionDay } from "@zoonk/core/sessions/settle-owed-session-day";
 import { updateLessonsShowing } from "@zoonk/core/staff/content-fixes/update-lessons-showing";
@@ -64,13 +61,6 @@ export async function proposeOnboardingMemoryStep(input: {
 }): Promise<ProposedMemory | null> {
   "use step";
   return proposeOnboardingMemory(input);
-}
-
-export async function proposeSessionMemoryStep(
-  input: Parameters<typeof proposeSessionMemory>[0],
-): Promise<ProposedMemory | null> {
-  "use step";
-  return proposeSessionMemory(input);
 }
 
 export async function claimDailyInsightStep(day: InsightDay): Promise<InsightClaim | null> {

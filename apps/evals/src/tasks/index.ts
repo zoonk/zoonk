@@ -87,7 +87,6 @@ import { memoryGateTask } from "./memory-gate/task";
 import { memoryInsightTask } from "./memory-insight/task";
 import { memoryReconcileTask } from "./memory-reconcile/task";
 import { memoryRelevanceTask } from "./memory-relevance/task";
-import { memorySessionPatternsTask } from "./memory-session-patterns/task";
 import { mindMapImageTask } from "./mind-map-image/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
@@ -265,7 +264,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       memoryReconcileTask,
       memoryRelevanceTask,
       memoryInsightTask,
-      memorySessionPatternsTask,
       suggestProfileToolsTask,
       backgroundPlacementTask,
       practitionerAudienceTask,

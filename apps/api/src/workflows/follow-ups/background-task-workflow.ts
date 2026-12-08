@@ -14,7 +14,6 @@ import {
   claimDailyInsightStep,
   endWebPlusBesideStoreStep,
   proposeOnboardingMemoryStep,
-  proposeSessionMemoryStep,
   resolveMistakeCauseStep,
   saveDailyInsightStep,
   settleSessionDayStep,
@@ -115,8 +114,6 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return rememberProposedMemory(await proposeOnboardingMemoryStep({ ...task.input, userId }));
     case "suggestProfileTools":
       return suggestProfileTools(task);
-    case "rememberSession":
-      return rememberProposedMemory(await proposeSessionMemoryStep({ ...task.input, userId }));
     case "checkDailyInsight":
       return checkDailyInsight(task);
     case "checkFactSensitivity":

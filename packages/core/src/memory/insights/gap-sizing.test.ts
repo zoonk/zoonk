@@ -1,8 +1,4 @@
 import { generateMemoryInsight } from "@zoonk/ai/tasks/memory/memory-insight";
-import {
-  type SessionPattern,
-  findSessionPatterns,
-} from "@zoonk/ai/tasks/memory/memory-session-patterns";
 import { type Skill, prisma } from "@zoonk/db";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -25,7 +21,6 @@ import { readInsightPayload } from "./_utils/insight-view";
 import { getCurrentMemoryInsight } from "./get-current-memory-insight";
 import { respondToMemoryInsight } from "./respond-to-memory-insight";
 
-const NO_PATTERNS: SessionPattern[] = [];
 const ANSWERS_PER_DAY = 7;
 
 const PROVENANCE = {
@@ -68,11 +63,6 @@ async function setup() {
       }),
     ),
   );
-
-  vi.mocked(findSessionPatterns).mockResolvedValue({
-    data: { patterns: NO_PATTERNS },
-    provenance: PROVENANCE,
-  } as Awaited<ReturnType<typeof findSessionPatterns>>);
 
   vi.mocked(generateMemoryInsight).mockResolvedValue({
     data: { kind: "planChange", lessonFocus: "Fractions", message: MESSAGE, skill: 1 },

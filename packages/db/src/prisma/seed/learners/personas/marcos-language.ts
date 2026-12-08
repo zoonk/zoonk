@@ -139,22 +139,15 @@ const marcos: SeedLearner = {
   memory: [
     {
       category: "goals",
-      origin: "said",
       statement: t(
         "Moving to Toronto in March with his wife",
         "Vai se mudar para Toronto em março com a esposa",
       ),
     },
-    { category: "background", origin: "said", statement: t("Works in IT", "Trabalha com TI") },
+    { category: "background", statement: t("Works in IT", "Trabalha com TI") },
     {
       category: "routine",
-      origin: "said",
       statement: t("Studies at 7 AM before work", "Estuda às 7h, antes do trabalho"),
-    },
-    {
-      category: "learning",
-      origin: "noticed",
-      statement: t("Reads better than he speaks", "Lê melhor do que fala"),
     },
   ],
   milestones: [],

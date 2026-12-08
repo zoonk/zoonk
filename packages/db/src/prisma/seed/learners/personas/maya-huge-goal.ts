@@ -187,7 +187,6 @@ export const mayaHugeGoal: SeedLearner = {
   memory: [
     {
       category: "goals",
-      origin: "said",
       statement: t(
         "Wants to read papers about quantum computers",
         "Quer conseguir ler artigos sobre computadores quânticos",
@@ -195,7 +194,6 @@ export const mayaHugeGoal: SeedLearner = {
     },
     {
       category: "background",
-      origin: "said",
       statement: t(
         "Works as a nurse, mostly on night shifts",
         "É enfermeira e trabalha mais no turno da noite",
@@ -203,7 +201,6 @@ export const mayaHugeGoal: SeedLearner = {
     },
     {
       category: "routine",
-      origin: "said",
       statement: t(
         "Studies at 7:30 AM, right after a night shift",
         "Estuda às 7h30, logo depois do plantão da noite",
@@ -211,7 +208,6 @@ export const mayaHugeGoal: SeedLearner = {
     },
     {
       category: "learning",
-      origin: "noticed",
       statement: t(
         "Does better with a worked example before trying alone",
         "Aprende melhor vendo um exemplo resolvido antes de tentar sozinha",

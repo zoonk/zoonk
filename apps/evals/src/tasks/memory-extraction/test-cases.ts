@@ -483,6 +483,24 @@ export const TEST_CASES: ExtractionCase[] = [
     language: "en",
   }),
   extractionCase({
+    expected: { facts: [], forbidden: ["median"], maxFacts: 0 },
+    id: "en-chat-skill-gap",
+    input:
+      "Learner: I keep mixing up the mean and the median, I got both wrong again. Can you explain the difference?",
+    language: "en",
+  }),
+  extractionCase({
+    expected: {
+      facts: [{ categories: ["learning", "preferences"], keywords: ["exemplo"] }],
+      forbidden: ["porcentagem"],
+      maxFacts: 1,
+    },
+    id: "pt-chat-how-they-learn",
+    input:
+      "Learner: errei de novo as de porcentagem. eu só entendo quando vejo um exemplo resolvido passo a passo antes de tentar",
+    language: "pt",
+  }),
+  extractionCase({
     expected: { facts: [], maxFacts: 0 },
     id: "en-chat-passing-state",
     input: "Learner: I'm so tired today, can you explain this again?",

@@ -1,10 +1,7 @@
 import { daysFrom } from "../_utils/dates";
 import { localizeText } from "../_utils/localize";
-import { SEED_PROVENANCE } from "../_utils/provenance";
 import { seedId } from "../_utils/seed-id";
 import { type LearnerScope, planItemId } from "./write-goal";
-
-const NOTICED_CONFIDENCE = 0.8;
 
 async function writeMemory({ learner, now, prisma, userId }: LearnerScope, goalId: string) {
   await Promise.all(
@@ -13,16 +10,11 @@ async function writeMemory({ learner, now, prisma, userId }: LearnerScope, goalI
 
       const data = {
         category: fact.category,
-        confidence: fact.origin === "noticed" ? NOTICED_CONFIDENCE : null,
         createdAt: daysFrom(now, -index - 1),
-        origin: fact.origin,
-        sourceRef:
-          fact.origin === "said"
-            ? { id: goalId, kind: "onboarding" }
-            : { id: null, kind: "session" },
+        origin: "said" as const,
+        sourceRef: { id: goalId, kind: "onboarding" },
         statement: localizeText(fact.statement, learner.wordsLanguage ?? learner.language),
         userId,
-        ...(fact.origin === "noticed" ? SEED_PROVENANCE : {}),
       };
 
       return prisma.memoryFact.upsert({ create: { id, ...data }, update: data, where: { id } });
