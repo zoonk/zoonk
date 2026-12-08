@@ -314,6 +314,18 @@ describe("what a looked-up day must prove", () => {
     expect(stated(wrapped, text, "en")).toMatchObject({ days: [{ date: "2027-06-10" }] });
   });
 
+  it("passes over a run of blank lines between a heading and its line", () => {
+    const blank = Array.from({ length: 50_000 }, () => "");
+    const text = ["Timetable 2027", ...blank, "June 10, 2027"].join("\n");
+
+    const day = found("official", {
+      date: "2027-06-10",
+      passage: "Timetable 2027 … June 10, 2027",
+    });
+
+    expect(stated(day, text, "en")).toMatchObject({ days: [{ date: "2027-06-10" }] });
+  });
+
   it("never borrows the date of the row above the quoted one", () => {
     const table = "Timetable 2027\n| Chemistry | 19 March |\n| Physics | 6 March | 19 February |";
 

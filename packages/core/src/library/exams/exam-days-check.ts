@@ -194,20 +194,44 @@ export function quotesExamDay({
   );
 }
 
-function normalizeLines(lines: readonly string[]): string {
-  return normalizeText(withoutCellMarks(lines.join("\n")));
+function normalizeLine(line: string): string {
+  return normalizeText(withoutCellMarks(line));
 }
 
-/** Where the fewest lines from `start` that hold the quote end, or null when none do. */
-function findSpanEnd({ lines, start, target }: { lines: string[]; start: number; target: string }) {
-  for (let end = start; end < lines.length; end += 1) {
-    if (normalizeLines(lines.slice(start, end + 1)).includes(target)) {
-      return end;
-    }
+/**
+ * Where the fewest lines from `start` that hold the quote end, or null when none do. Blank lines
+ * change nothing a quote matches, so they're passed over without a check.
+ */
+function findSpanEnd({
+  lines,
+  normalized,
+  start,
+  target,
+}: {
+  lines: readonly string[];
+  normalized: readonly string[];
+  start: number;
+  target: string;
+}): number | null {
+  const held: string[] = [];
+  let middleLength = 0;
 
-    // Lines between a span's first and last sit inside the quote, so a longer middle can't hold it.
-    if (normalizeLines(lines.slice(start + 1, end + 1)).length > target.length) {
-      return null;
+  for (let end = start; end < lines.length; end += 1) {
+    const line = normalized[end] ?? "";
+
+    if (line.length > 0) {
+      held.push(lines[end] ?? "");
+
+      if (normalizeLine(held.join("\n")).includes(target)) {
+        return end;
+      }
+
+      // Lines between a span's first and last sit inside the quote, so a longer middle can't hold it.
+      middleLength += end > start ? line.length + 1 : 0;
+
+      if (middleLength > target.length) {
+        return null;
+      }
     }
   }
 
@@ -221,12 +245,17 @@ function findSpanEnd({ lines, start, target }: { lines: string[]; start: number;
 function findStoredRows({ passage, text }: { passage: string; text: string }): string[] {
   const target = normalizeText(toQuotedParts(passage).at(-1) ?? "");
   const lines = text.split("\n");
+  const normalized = lines.map((line) => normalizeLine(line));
 
   return lines.flatMap((_, start) => {
-    const end = findSpanEnd({ lines, start, target });
+    const end = normalized[start] ? findSpanEnd({ lines, normalized, start, target }) : null;
 
-    return end === null ||
-      (end > start && normalizeLines(lines.slice(start + 1, end + 1)).includes(target))
+    const later =
+      end !== null && end > start
+        ? findSpanEnd({ lines, normalized, start: start + 1, target })
+        : null;
+
+    return end === null || (later !== null && later <= end)
       ? []
       : [lines.slice(start, end + 1).join("\n")];
   });
