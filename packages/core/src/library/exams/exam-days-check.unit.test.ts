@@ -1,7 +1,7 @@
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
 import { describe, expect, it } from "vitest";
 import { type ExamDate, type ExamEdition } from "./blueprint-contract";
-import { isNewerBasis, toStatedExamDays } from "./exam-days-check";
+import { isNewerBasis, quotesExamDay, toStatedExamDays } from "./exam-days-check";
 import { isOfficialHost } from "./exam-days-host";
 
 const NOW = new Date("2026-12-08T10:00:00.000Z");
@@ -350,6 +350,15 @@ describe("what a looked-up day must prove", () => {
     });
 
     expect(result?.days.map((day) => day.date)).toStrictEqual(["2027-03-06", "2027-05-01"]);
+  });
+});
+
+describe(quotesExamDay, () => {
+  it("refuses a day a timetable row doesn't state, though the row names its year", () => {
+    const passage = "March 6, 2027 | February 19, 2027 | February 23, 2027";
+
+    expect(quotesExamDay({ date: "2027-03-19", language: "en", passage })).toBe(false);
+    expect(quotesExamDay({ date: "2027-03-06", language: "en", passage })).toBe(true);
   });
 });
 

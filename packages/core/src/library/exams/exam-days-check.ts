@@ -17,7 +17,7 @@ export function hasNoExamDayAhead({ edition, now }: { edition: ExamEdition; now:
 }
 
 /** The quote names the year, so it can't be another edition's line. */
-export function statesYear({ passage, year }: { passage: string; year: number | string }): boolean {
+function statesYear({ passage, year }: { passage: string; year: number | string }): boolean {
   return new RegExp(`(?<!\\d)${year}(?!\\d)`, "u").test(passage);
 }
 
@@ -162,6 +162,23 @@ function statesDate({
   );
 }
 
+/** The quote states this very day, month and year, whatever page it was taken from. */
+export function quotesExamDay({
+  date,
+  language,
+  passage,
+}: {
+  date: string;
+  language: string;
+  passage: string;
+}): boolean {
+  return (
+    examDateSchema.shape.date.safeParse(date).success &&
+    statesDate({ date, language, passage }) &&
+    statesYear({ passage, year: date.slice(0, YEAR_LENGTH) })
+  );
+}
+
 function isDayStated({
   day,
   edition,
@@ -178,10 +195,8 @@ function isDayStated({
   const isThisEdition = status !== "lastSitting";
 
   return (
-    examDateSchema.shape.date.safeParse(day.date).success &&
     isQuoted({ passage: day.passage, text }) &&
-    statesDate({ date: day.date, language, passage: day.passage }) &&
-    statesYear({ passage: day.passage, year: day.date.slice(0, YEAR_LENGTH) }) &&
+    quotesExamDay({ date: day.date, language, passage: day.passage }) &&
     (!isThisEdition ||
       edition.year === null ||
       statesYear({ passage: day.passage, year: edition.year }))

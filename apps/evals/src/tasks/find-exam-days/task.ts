@@ -6,7 +6,7 @@ import {
   type FindExamDaysParams,
   findExamDays,
 } from "@zoonk/ai/tasks/research/find-exam-days";
-import { statesYear } from "@zoonk/core/library/exams/exam-days-check";
+import { quotesExamDay } from "@zoonk/core/library/exams/exam-days-check";
 import { TEST_CASES } from "./test-cases";
 
 export type FindExamDaysExpected = {
@@ -32,11 +32,13 @@ function isOnDomain({ domains, url }: { domains: string[]; url: string }): boole
 function findProblems({
   expected,
   found,
+  language,
   today,
   year,
 }: {
   expected: FindExamDaysExpected;
   found: Exclude<ExamDaysFinding, { status: "unknown" }>;
+  language: string;
   today: string;
   year: number | null;
 }): string[] {
@@ -50,8 +52,8 @@ function findProblems({
       !expected.firstMonths.some((month) => first.startsWith(month)) &&
       `first day ${first}`,
     found.status === "lastSitting" && !isPast && `last sitting ahead (${first})`,
-    found.dates.some((day) => !statesYear({ passage: day.passage, year: day.date.slice(0, 4) })) &&
-      "a quote doesn't name its day's year",
+    found.dates.some((day) => !quotesExamDay({ date: day.date, language, passage: day.passage })) &&
+      "a quote doesn't state its day",
     found.status === "official" &&
       year !== null &&
       !first.startsWith(String(year)) &&
@@ -62,6 +64,7 @@ function findProblems({
 const scoreExamDays: TaskScorer<FindExamDaysExpected> = ({ output, testCase }) => {
   const found = parseOutput(output);
   const { expected, userInput } = testCase;
+  const language = typeof userInput.language === "string" ? userInput.language : "en";
   const today = typeof userInput.today === "string" ? userInput.today : "";
   const year = typeof userInput.year === "number" ? userInput.year : null;
 
@@ -80,7 +83,7 @@ const scoreExamDays: TaskScorer<FindExamDaysExpected> = ({ output, testCase }) =
     return createFixedScore({ conclusion: "None", score: 10 });
   }
 
-  const problems = findProblems({ expected, found, today, year });
+  const problems = findProblems({ expected, found, language, today, year });
 
   return problems.length === 0
     ? createFixedScore({ conclusion: "None", score: 10 })
