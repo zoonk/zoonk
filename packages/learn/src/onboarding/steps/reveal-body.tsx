@@ -48,7 +48,10 @@ function useStartLabel({ started, step }: { started: boolean; step: DayStep | nu
 
   return step.kind === "learn"
     ? t("Start lesson 1")
-    : t({ description: "[start-button] Button that starts a learning activity.", message: "Start" });
+    : t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      });
 }
 
 function RevealActions({
