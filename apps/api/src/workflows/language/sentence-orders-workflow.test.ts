@@ -1,3 +1,4 @@
+import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
@@ -7,6 +8,7 @@ import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { taskResult } from "../_test-utils/recorded-outputs";
+import { STORED, serveStoredFiles } from "../_test-utils/stored-files";
 import { sentenceOrdersWorkflow } from "./sentence-orders-workflow";
 
 const MAX_ATTEMPTS = 8;
@@ -81,10 +83,44 @@ async function owedJapaneseLesson(sentence = "昨日ご飯を食べませんで�
   return owed;
 }
 
-function readTileWords() {
+function mockStoredClips() {
+  serveStoredFiles();
+
+  vi.mocked(put).mockImplementation(async (pathname) => ({
+    contentDisposition: "inline",
+    contentType: "audio/mpeg",
+    downloadUrl: `${STORED}${pathname}`,
+    etag: "",
+    pathname,
+    url: `${STORED}${pathname}`,
+  }));
+}
+
+function voicedClip() {
+  return {
+    clip: {
+      audio: new Uint8Array([1]),
+      durationMs: 900,
+      format: "mp3" as const,
+      provenance: {
+        generatedAt: new Date().toISOString(),
+        latencyMs: 1,
+        model: "google/gemini-3.8-flash-tts",
+        promptVersion: "test",
+        provider: "google",
+        requestedModel: "google/gemini-3.8-flash-tts",
+        runId: "speech-run",
+        usage: {},
+      },
+    },
+    status: "voiced" as const,
+  };
+}
+
+function readTileWords(words = ["食べませんでした", "ご飯"]) {
   return prisma.word.findMany({
-    select: { audioUrl: true, word: true },
-    where: { targetLanguage: "ja", word: { in: ["食べませんでした", "ご飯"] } },
+    select: { audioUrl: true, updatedAt: true, word: true },
+    where: { targetLanguage: "ja", word: { in: words } },
   });
 }
 
@@ -211,19 +247,52 @@ describe(sentenceOrdersWorkflow, () => {
     });
   });
 
-  it("saves a word for each tile its sentence now splits into, for the silent-audio sweep to voice", async () => {
+  it("saves and voices a word for each tile its sentence now splits into before the orders refresh the lesson", async () => {
     const owed = await owedJapaneseLesson();
     mockGenerated([{ otherOrders: [], otherTranslationOrders: [] }]);
+    mockStoredClips();
+    vi.mocked(voiceClipWithModel).mockResolvedValue(voicedClip());
 
     await expect(writeOrdersOf(owed.lessonId)).resolves.toBe("written");
 
-    await expect(readTileWords()).resolves.toStrictEqual(
+    const tiles = await readTileWords();
+
+    expect(tiles).toStrictEqual(
       expect.arrayContaining([
-        { audioUrl: null, word: "ご飯" },
-        { audioUrl: null, word: "食べませんでした" },
+        expect.objectContaining({ audioUrl: expect.stringContaining(STORED), word: "ご飯" }),
+        expect.objectContaining({
+          audioUrl: expect.stringContaining(STORED),
+          word: "食べませんでした",
+        }),
       ]),
     );
 
-    expect(voiceClipWithModel).not.toHaveBeenCalled();
+    const { updatedAt } = await prisma.lesson.findUniqueOrThrow({
+      select: { updatedAt: true },
+      where: { id: owed.lessonId },
+    });
+
+    const lastVoiced = Math.max(...tiles.map((tile) => tile.updatedAt.getTime()));
+
+    expect(updatedAt.getTime()).toBeGreaterThanOrEqual(lastVoiced);
+  });
+
+  it("leaves a tile no voice could be reached for silent and still writes the orders", async () => {
+    const owed = await owedJapaneseLesson("今日パンを食べました");
+    mockGenerated([{ otherOrders: [], otherTranslationOrders: [] }]);
+
+    vi.mocked(voiceClipWithModel).mockResolvedValue({
+      reason: "Gateway down",
+      status: "unavailable",
+    });
+
+    await expect(writeOrdersOf(owed.lessonId)).resolves.toBe("written");
+
+    await expect(readTileWords(["パン", "食べました"])).resolves.toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ audioUrl: null, word: "パン" }),
+        expect.objectContaining({ audioUrl: null, word: "食べました" }),
+      ]),
+    );
   });
 });

@@ -105,8 +105,8 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
         lessonId: lesson.id,
         ownerId: lesson.ownerId,
       }),
-      loadLessonExams(goalsOf),
-      loadLessonShortAnswers(goalsOf),
+      loadLessonExams({ ...goalsOf, language: lesson.language }),
+      loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
       loadUsedSituations({
         includeMockReserve: true,
         lessonId: lesson.id,

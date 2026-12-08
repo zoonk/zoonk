@@ -28,6 +28,7 @@ import { type WrittenItemSet, writeItemSet } from "@zoonk/ai/tasks/items/write-i
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/plan-routine-fit";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { checkWarmUpCards } from "@zoonk/ai/tasks/warm-up/check-warm-up-cards";
 import { toWarmUpCards } from "@zoonk/ai/tasks/warm-up/warm-up-cards";
 import { generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
@@ -2409,11 +2410,26 @@ describe(goalContentWorkflow, () => {
     expect(started).toStrictEqual([[{ courseId: main.id }]]);
   });
 
-  it("builds an exam's graph at once when onboarding already found its current blueprint, whatever instructions read it", async () => {
+  it("words an existing blueprint before building the exam's warm-up and graph without waiting on research", async () => {
     const blueprint = await examBlueprintFixture({
       examDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
-      name: "Immunology board exam",
+      language: "pt",
+      name: "Prova de Imunologia",
       promptVersion: "older-instructions",
+      structure: {
+        formats: [],
+        mock: null,
+        rules: [],
+        subjects: [
+          {
+            citation: { passage: "Imunologia", sourceId: "notice" },
+            name: "Imunologia",
+            questions: null,
+            topics: [],
+            weight: 1,
+          },
+        ],
+      },
     });
 
     const { goal } = await newGoal({ examBlueprintId: blueprint.id, kind: "exam" });
@@ -2423,12 +2439,29 @@ describe(goalContentWorkflow, () => {
       status: Promise.resolve("running"),
     } as never);
 
+    vi.mocked(translateExamWords).mockImplementation(async ({ lines }) =>
+      taskResult({
+        words: Object.fromEntries(
+          lines.map(({ text }) => [
+            text,
+            text === blueprint.name ? "Immunology exam" : "Immunology",
+          ]),
+        ),
+      }),
+    );
+
+    vi.mocked(generateWarmUpCards).mockResolvedValue(taskResult({ cards: warmUpCards }));
+
     await goalContentWorkflow({ goalId: goal.id, researchId: "research-run" });
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0]).toMatchObject({
-      examBlueprint: expect.objectContaining({ name: "Immunology board exam" }),
+      examBlueprint: expect.objectContaining({ name: "Immunology exam" }),
       serviceTier: "priority",
     });
+
+    expect(generateWarmUpCards).toHaveBeenCalledWith(
+      expect.objectContaining({ goal: "Immunology exam", subjects: ["Immunology"] }),
+    );
 
     expect(getStreamedEvents().some((event) => event.step === "readExamNotice")).toBe(false);
 
@@ -2773,7 +2806,7 @@ describe(goalContentWorkflow, () => {
 
     const [plan, shared, course] = await Promise.all([
       prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
-      prisma.examSkillGraph.findUniqueOrThrow({ where: { examBlueprintId: blueprint.id } }),
+      prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
       prisma.course.findFirstOrThrow({ where: { title } }),
     ]);
 
@@ -3791,7 +3824,7 @@ describe(goalContentWorkflow, () => {
 
     const readyEvents = getStreamedEvents().filter(({ step }) => step === "warmUpReady");
 
-    const blueprint = await examBlueprintFixture({ name: "Immunology board exam" });
+    const blueprint = await examBlueprintFixture({ language: "pt", name: "Prova de Imunologia" });
 
     await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
 
@@ -3801,6 +3834,10 @@ describe(goalContentWorkflow, () => {
     vi.mocked(generatePlacementItems).mockClear();
     getStartMock().mockClear();
 
+    vi.mocked(translateExamWords).mockImplementation(async ({ lines }) =>
+      taskResult({ words: Object.fromEntries(lines.map(({ text }) => [text, `EN: ${text}`])) }),
+    );
+
     await expect(goalContentWorkflow({ goalId: goal.id, rebuild: true })).resolves.toStrictEqual({
       goalId: goal.id,
       speculativeLessonIds: [],
@@ -3808,8 +3845,14 @@ describe(goalContentWorkflow, () => {
     });
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0]).toMatchObject({
-      examBlueprint: expect.objectContaining({ name: "Immunology board exam" }),
+      examBlueprint: expect.objectContaining({ name: "EN: Prova de Imunologia" }),
     });
+
+    await expect(
+      prisma.examBlueprintWords.findUnique({
+        where: { blueprintLanguage: { examBlueprintId: blueprint.id, language: goal.language } },
+      }),
+    ).resolves.toMatchObject({ words: { "Prova de Imunologia": "EN: Prova de Imunologia" } });
 
     expect(generateWarmUpCards).not.toHaveBeenCalled();
 

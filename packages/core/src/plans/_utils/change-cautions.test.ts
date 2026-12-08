@@ -7,6 +7,7 @@ const GOAL = {
   examBlueprintId: null,
   id: "goal",
   kind: "language" as const,
+  language: "en",
   targetDate: new Date("2027-01-06T00:00:00Z"),
   timezone: "UTC",
 };

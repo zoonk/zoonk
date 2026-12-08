@@ -1,6 +1,11 @@
-import "server-only";
 import { type ExamBlueprint, prisma } from "@zoonk/db";
-import { examStructureSchema } from "../../library/exams/blueprint-contract";
+import "server-only";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import {
+  type LearnerBlueprint,
+  loadLearnerExamCaptionReader,
+  readLearnerExamStructure,
+} from "../../library/exams/words/learner-exam";
 import { type CutoffTarget, getCutoffTarget } from "./cutoff-target";
 import { type TargetCutoff } from "./target-cutoff-contract";
 
@@ -28,10 +33,14 @@ export async function loadTargetCutoff({
   blueprint: knownBlueprint,
   details,
   examBlueprintId,
+  language,
 }: {
-  blueprint?: Pick<ExamBlueprint, "ownerId" | "role" | "structure"> | null;
+  blueprint?: LearnerBlueprint<
+    Pick<ExamBlueprint, "id" | "language" | "ownerId" | "role" | "structure">
+  > | null;
   details: unknown;
   examBlueprintId: string | null | undefined;
+  language: string;
 }): Promise<TargetCutoff | null> {
   if (!examBlueprintId) {
     return null;
@@ -39,23 +48,38 @@ export async function loadTargetCutoff({
 
   const blueprint =
     knownBlueprint === undefined
-      ? await prisma.examBlueprint.findUnique({
-          select: { ownerId: true, role: true, structure: true },
-          where: { id: examBlueprintId },
-        })
+      ? await readLearnerExamBlueprint({ blueprintId: examBlueprintId, language })
       : knownBlueprint;
 
   const target =
-    blueprint && !blueprint.ownerId ? getCutoffTarget({ details, role: blueprint.role }) : null;
+    blueprint && !blueprint.ownerId
+      ? getCutoffTarget({ details, role: blueprint.officialRole })
+      : null;
 
-  if (!target) {
+  if (!target || !blueprint) {
     return null;
   }
 
-  const noticeScale =
-    examStructureSchema.safeParse(blueprint?.structure).data?.mock?.scoring.scale ?? null;
+  const noticeScale = readLearnerExamStructure(blueprint)?.mock?.scoring.scale ?? null;
 
-  return findCutoff({ examBlueprintId, noticeScale, target });
+  const cutoff = await findCutoff({ examBlueprintId, noticeScale, target });
+
+  if (!cutoff) {
+    return null;
+  }
+
+  const say = await loadLearnerExamCaptionReader({ blueprint, language });
+
+  const caption = (value: string | null) =>
+    value ? say({ kind: "cutoffCaption", text: value }) : null;
+
+  return {
+    ...cutoff,
+    edition: caption(cutoff.edition),
+    position: cutoff.position && (blueprint.role ?? cutoff.position),
+    quota: caption(cutoff.quota),
+    source: { ...cutoff.source, title: caption(cutoff.source.title) },
+  };
 }
 
 async function findCutoff({

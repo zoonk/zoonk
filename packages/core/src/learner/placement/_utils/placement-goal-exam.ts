@@ -4,8 +4,11 @@ import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { toChosenStructure } from "../../../exams/choices/exam-choices";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { readNoticeFormats } from "../../../library/exams/notice-formats";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
 import { getTrueFalseLabels } from "../../../library/exams/true-false-labels";
+import {
+  readLearnerExamContent,
+  toLearnerExamGoal,
+} from "../../../library/exams/words/learner-exam";
 import { getAreaShares } from "../../../plans/_utils/exam-subject-shares";
 import {
   type PlanGraph,
@@ -34,7 +37,7 @@ function getChosenAreaShares({
 }
 
 export async function loadGoalExam(goalId: string, tx: TransactionClient) {
-  const [goal, plan] = await readDatabaseFacts(
+  const [storedGoal, plan] = await readDatabaseFacts(
     tx,
     () => tx.goal.findUnique({ include: { examBlueprint: true }, where: { id: goalId } }),
     () =>
@@ -44,8 +47,9 @@ export async function loadGoalExam(goalId: string, tx: TransactionClient) {
       }),
   );
 
+  const goal = storedGoal && (await toLearnerExamGoal(storedGoal, tx));
   const blueprint = goal?.examBlueprint ?? null;
-  const structure = blueprint ? readBlueprintContent(blueprint).structure : null;
+  const structure = blueprint ? readLearnerExamContent(blueprint).structure : null;
   const notice = readNoticeFormats(goal?.details);
   const graph = parsePlanGraph(plan?.graph);
   const settings = parsePlanSettings(plan?.settings);

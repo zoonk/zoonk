@@ -35,6 +35,7 @@ import {
 } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
+import { startOwedExamWords } from "./exam-wording-sweep-workflow";
 import {
   checkLevelTestAnswersStep,
   countOpenReviewFlagsStep,
@@ -270,6 +271,7 @@ async function sweep(): Promise<SweepCounts> {
     writeOwedGoalConnections(),
     startOwedMindMapRedraws(),
     startExamNoticeRepairs(),
+    startOwedExamWords(),
     listDueMockGoalsStep().then((goals) => Promise.all(goals.map((goal) => startMockSupply(goal)))),
   ]);
 

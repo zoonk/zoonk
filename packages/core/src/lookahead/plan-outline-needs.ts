@@ -1,39 +1,21 @@
+import { type Goal, type Skill, prisma } from "@zoonk/db";
 import "server-only";
-import { type Course, type ExamBlueprint, type Goal, type Skill, prisma } from "@zoonk/db";
 import { findUntaughtSkills } from "../library/curriculum/course-outline-state";
 import {
   type CourseBandNeed,
   type CourseOutlineNeed,
-  type CurriculumScope,
   toExamSkillAreas,
 } from "../library/curriculum/curriculum-scope";
-import { toSharedGoalName } from "../library/curriculum/shared-graph-prompt";
-import { toGoalCandidateExams } from "../library/exams/candidate-exams";
+import { type LearnerExamBlueprint, toLearnerExamGoal } from "../library/exams/words/learner-exam";
 import { goalUsesTools } from "../plans/_utils/plan-tools";
 import { joinOptionSkills } from "../plans/planner/option-skills";
 import { isStandIn } from "../plans/planner/plan-item-rules";
 import { type ExistingPlanItem } from "../plans/planner/plan-items";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { type OutlineWindow, getOutlineWindow } from "./outline-window";
+import { PLAN_COURSE_SCOPE_SELECT, toPlanCourseScope } from "./plan-course-scope";
 
 type NeedSkill = Pick<Skill, "description" | "id" | "level" | "name">;
-
-type NeedCourse = Pick<Course, "id" | "language" | "targetLanguage" | "userId" | "visibility"> &
-  Partial<Pick<Course, "audience">>;
-
-export const PLAN_COURSE_SCOPE_SELECT = {
-  audience: true,
-  id: true,
-  language: true,
-  targetLanguage: true,
-  userId: true,
-  visibility: true,
-} as const;
-
-type PlanGoal = Pick<
-  Goal,
-  "details" | "examBlueprintId" | "kind" | "primaryCourseId" | "targetLanguage"
-> & { examBlueprint: ExamBlueprint | null };
 
 const DEFAULT_LEVEL: CourseBandNeed["level"] = "beginner";
 
@@ -52,6 +34,7 @@ async function loadStandIns({
           examBlueprint: true,
           examBlueprintId: true,
           kind: true,
+          language: true,
           primaryCourseId: true,
           targetLanguage: true,
         },
@@ -74,7 +57,13 @@ async function loadStandIns({
 
   const skillIds = (plan?.items ?? []).flatMap((item) => (item.skillId ? [item.skillId] : []));
 
-  return plan ? { goal: plan.goal, graph: plan.graph, skillIds: [...new Set(skillIds)] } : null;
+  return plan
+    ? {
+        goal: await toLearnerExamGoal(plan.goal, prisma, "store"),
+        graph: plan.graph,
+        skillIds: [...new Set(skillIds)],
+      }
+    : null;
 }
 
 /** Falls back to the goal's course for graph skills without a course mapping. */
@@ -115,32 +104,6 @@ function toBands({
     })),
     withToolChapters,
   }));
-}
-
-type ScopeGoal = Pick<PlanGoal, "details" | "examBlueprint" | "kind" | "targetLanguage">;
-
-/** Private courses preserve their owner; shared exam outlines use exam identity rather than learner wording. */
-export function toPlanCourseScope({
-  course,
-  goal,
-}: {
-  course: NeedCourse;
-  goal: ScopeGoal;
-}): CurriculumScope {
-  const ownerId = course.visibility === "private" ? course.userId : null;
-
-  const exams = ownerId
-    ? []
-    : toGoalCandidateExams({ blueprint: goal.examBlueprint, kind: goal.kind });
-
-  return {
-    ...(course.audience && { audience: course.audience }),
-    exams,
-    generalGoal: ownerId ? null : toSharedGoalName({ exams, goal, language: course.language }),
-    language: course.language,
-    ownerId,
-    targetLanguage: course.targetLanguage ?? goal.targetLanguage,
-  };
 }
 
 /** Workflow bridge: authorize goalId first. Returns only wholly untaught skills; partially taught ones need extensions. */
@@ -223,8 +186,8 @@ export async function listTaughtStandInSkills({
   items,
 }: {
   /** The exam's blueprint a GET already read, so it isn't read again. */
-  blueprint?: Pick<ExamBlueprint, "structure"> | null;
-  goal: Pick<Goal, "examBlueprintId" | "kind" | "primaryCourseId">;
+  blueprint?: Pick<LearnerExamBlueprint, "officialName" | "officialRole" | "structure"> | null;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language" | "primaryCourseId">;
   graph: unknown;
   items: readonly Pick<
     ExistingPlanItem,

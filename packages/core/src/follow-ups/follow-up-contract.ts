@@ -35,6 +35,15 @@ export const researchUploadAnswerSchema = z.object({
 });
 
 export const followUpSchema = z.discriminatedUnion("kind", [
+  z.object({
+    input: z.object({
+      examBlueprintId: uuidSchema(),
+      id: uuidSchema(),
+      language: z.string(),
+      target: z.enum(["plan", "shared"]),
+    }),
+    kind: z.literal("placeExamSkills"),
+  }),
   z.object({ input: z.object({ fixId: uuidSchema() }), kind: z.literal("prepareContentFixMedia") }),
   z.object({ input: z.object({ fixId: uuidSchema() }), kind: z.literal("voiceContentFix") }),
   z.object({ input: z.object({ lessonId: uuidSchema() }), kind: z.literal("writeSentenceOrders") }),

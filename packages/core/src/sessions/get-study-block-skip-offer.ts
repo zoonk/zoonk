@@ -40,7 +40,14 @@ export async function getStudyBlockSkipOffer(blockId: string) {
           select: {
             endedAt: true,
             goal: {
-              select: { examBlueprintId: true, id: true, kind: true, status: true, timezone: true },
+              select: {
+                examBlueprintId: true,
+                id: true,
+                kind: true,
+                language: true,
+                status: true,
+                timezone: true,
+              },
             },
             localDate: true,
             status: true,

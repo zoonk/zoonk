@@ -1,9 +1,9 @@
-import "server-only";
 import { type generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
-import { type ExamBlueprint, type GoalKind, type WarmUp, prisma } from "@zoonk/db";
+import "server-only";
+import { type ExamBlueprint, type Goal, type WarmUp, prisma } from "@zoonk/db";
 import { getContentCountryScope } from "../content-country";
 import { type CurriculumScope } from "../curriculum/curriculum-scope";
-import { examStructureSchema } from "../exams/blueprint-contract";
+import { readLearnerExamStructure, toLearnerBlueprint } from "../exams/words/learner-exam";
 import { NO_FINISHED_LESSON } from "./_utils/no-finished-lesson-sql";
 import { type GoalWarmUp } from "./warm-up-contract";
 import { getWarmUpKey } from "./warm-up-key";
@@ -107,27 +107,31 @@ export async function claimWarmUp({
       kind: goal.kind,
       language: goal.language,
       practitioner: goal.audience === "practitioner",
-      subjects: readWarmUpSubjects(goal),
+      subjects: await readWarmUpSubjects(goal),
       ...(scope.targetLanguage && { targetLanguage: scope.targetLanguage }),
     },
     status: "claimed",
   };
 }
 
-function readWarmUpSubjects({
+async function readWarmUpSubjects({
   examBlueprint,
   kind,
-}: {
-  examBlueprint: ExamBlueprint | null;
-  kind: GoalKind;
-}): string[] | undefined {
+  language,
+}: Pick<Goal, "kind" | "language"> & { examBlueprint: ExamBlueprint | null }): Promise<
+  string[] | undefined
+> {
   if (kind !== "exam" || examBlueprint?.visibility !== "public" || examBlueprint.ownerId) {
     return undefined;
   }
 
-  return examStructureSchema
-    .safeParse(examBlueprint.structure)
-    .data?.subjects.map(({ name }) => name);
+  const blueprint = await toLearnerBlueprint({
+    blueprint: examBlueprint,
+    language,
+    wording: "store",
+  });
+
+  return readLearnerExamStructure(blueprint)?.subjects.map(({ name }) => name);
 }
 
 function shouldReplaceDeck({

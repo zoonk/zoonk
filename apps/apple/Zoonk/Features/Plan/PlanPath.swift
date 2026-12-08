@@ -953,7 +953,7 @@ struct PlanStudyPlaceRows: View {
               "Completed lessons", tableName: "Plan",
               comment: "Opens the page of the lessons the learner finished")
           ) {
-            Image(systemName: "clock.arrow.circlepath")
+            Image(systemName: AppTab.completedLessons.systemImage)
           }
         }
       }

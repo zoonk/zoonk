@@ -1,11 +1,11 @@
-import { type ExamBlueprint } from "@zoonk/db";
-import "server-only";
 import { readCatchUpItems } from "../../learner/facts/catch-up-items";
+import "server-only";
 import { readDayMissionProgress } from "../../learner/facts/day-mission-progress";
 import { readLessonStates } from "../../learner/facts/lesson-states";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { getAlternativeStudyBlockPosition } from "../alternative-study-block";
 import { readBlockPayload } from "../block-payload";
 import { toDayBlockRef } from "../day-block";
@@ -35,7 +35,7 @@ export async function readSavedDayView({
   userId,
   weekDate,
 }: {
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   session: StudySessionRow;
   showsMapReview?: boolean;
   timeZone: string;

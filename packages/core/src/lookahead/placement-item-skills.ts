@@ -1,6 +1,6 @@
 import "server-only";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { type ExamBlueprint, type Goal, type ItemFormat, prisma } from "@zoonk/db";
+import { type Goal, type ItemFormat, prisma } from "@zoonk/db";
 import { toListeningExam } from "../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../exams/listening/listening-skills";
 import {
@@ -21,7 +21,11 @@ import {
 } from "../learner/placement/placement-quick-format";
 import { getWritingSkillIds } from "../learner/writing-skills";
 import { fitsExamChoice, fitsExamOptions } from "../library/exams/exam-choice-format";
-import { readBlueprintContent } from "../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+  toLearnerExamGoal,
+} from "../library/exams/words/learner-exam";
 import { getItemAudienceFilter } from "../library/items/item-field";
 import {
   ITEM_WRITING_SKILL_SELECT,
@@ -39,7 +43,7 @@ export type PlacementItemSkill = ItemWritingSkill & {
 };
 
 type PickingGoal = Pick<Goal, "details"> & {
-  examBlueprint: ExamBlueprint | null;
+  examBlueprint: LearnerExamBlueprint | null;
   plan: { graph: unknown; settings: unknown } | null;
 };
 
@@ -160,7 +164,7 @@ function getNonObjectiveSkillIds(
   const graph = parsePlanGraph(goal?.plan?.graph);
 
   const blueprintStructure = goal?.examBlueprint
-    ? readBlueprintContent(goal.examBlueprint).structure
+    ? readLearnerExamContent(goal.examBlueprint).structure
     : null;
 
   return new Set([
@@ -194,13 +198,14 @@ async function loadPlacementPicks({
   goalId: string;
   skillIds?: string[];
 }) {
-  const goal = await prisma.goal.findUnique({
+  const stored = await prisma.goal.findUnique({
     select: {
       details: true,
       examBlueprint: true,
       examBlueprintId: true,
       id: true,
       kind: true,
+      language: true,
       plan: { select: { graph: true, settings: true } },
       targetLanguage: true,
       userId: true,
@@ -208,6 +213,7 @@ async function loadPlacementPicks({
     where: { id: goalId },
   });
 
+  const goal = stored && (await toLearnerExamGoal(stored, prisma, "store"));
   const nonObjectiveSkillIds = getNonObjectiveSkillIds(goal);
 
   const course = goal?.kind === "learn" && forPlacement;

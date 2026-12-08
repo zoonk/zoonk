@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { SETUP_SKILL_KEY_PREFIX } from "@zoonk/utils/identity-key";
+import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type PlanLinkOutline } from "../plan-link-contract";
 import { type PlanGraph } from "../planner/plan-state";
 
@@ -17,7 +18,7 @@ export async function loadLinkedPlan({
       goal: {
         select: {
           audience: true,
-          examBlueprint: { select: { id: true, name: true, visibility: true } },
+          examBlueprint: { select: { id: true, language: true, name: true, visibility: true } },
           id: true,
           kind: true,
           language: true,
@@ -35,9 +36,16 @@ export async function loadLinkedPlan({
 
 type LinkedPlan = NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>;
 
-export function getLinkSubject(goal: LinkedPlan["goal"]): PlanLinkOutline["subject"] {
+export async function getLinkSubject(
+  goal: LinkedPlan["goal"],
+): Promise<PlanLinkOutline["subject"]> {
   if (goal.examBlueprint?.visibility === "public") {
-    return { description: null, title: goal.examBlueprint.name };
+    const blueprint = await toLearnerBlueprint({
+      blueprint: goal.examBlueprint,
+      language: goal.language,
+    });
+
+    return { description: null, title: blueprint.name };
   }
 
   const course = goal.primaryCourse;

@@ -81,7 +81,7 @@ async function listCourseSkills({
       FROM taught GROUP BY skill_id, course_id
       UNION ALL
       SELECT entry->>'skillId', placed.course_id, COALESCE((entry->>'lessons')::int, 1), true
-      FROM exam_skill_graphs AS graph
+      FROM localized_exam_skill_graphs AS graph
       CROSS JOIN LATERAL jsonb_array_elements(graph.graph->'skills') AS entry
       CROSS JOIN LATERAL jsonb_array_elements_text(entry->'courseIds') AS placed(course_id)
       WHERE graph.exam_blueprint_id <> ${examBlueprintId}::uuid
@@ -256,7 +256,7 @@ export async function listExamCourses({
     ), placed AS (
       SELECT DISTINCT eligible.normalized_title, eligible.title, eligible.created_at,
         entry->>'skillId' AS skill_id
-      FROM exam_skill_graphs AS graph
+      FROM localized_exam_skill_graphs AS graph
       CROSS JOIN LATERAL jsonb_array_elements(graph.graph->'skills') AS entry
       CROSS JOIN LATERAL jsonb_array_elements_text(entry->'courseIds') AS placed(course_id)
       JOIN eligible ON eligible.course_id = placed.course_id

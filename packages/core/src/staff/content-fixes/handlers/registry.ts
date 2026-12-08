@@ -5,6 +5,7 @@ import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
 import { courseCategories } from "./course-categories";
 import { courseEditions, unlinkEdition } from "./course-editions";
 import { blueprintSet, cutoffSet, weightsSet } from "./exam-facts";
+import { examWordsSet } from "./exam-words";
 import { type FixHandler } from "./fix-handler";
 import { itemReplace, itemRestore, itemSet } from "./item-content";
 import { itemSetReplace, itemSetRestore } from "./item-set";
@@ -50,6 +51,7 @@ export const FIX_HANDLERS = [
   tutorAnswerSet,
   mediaAltSet,
   blueprintSet,
+  examWordsSet,
   cutoffSet,
   weightsSet,
   sourceSet,

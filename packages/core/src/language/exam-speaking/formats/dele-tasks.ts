@@ -5,6 +5,7 @@ const SILENT_EXAMINER = "The examiner gives the instruction, then listens withou
 
 const A1: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "introduceYourself",
     brief: `The candidate introduces themself from a sheet of seven points: name, age, nationality, where they live, job or studies, personality, and languages they speak. ${SILENT_EXAMINER}`,
     key: "t1",
     minutes: { max: 2, min: 1 },
@@ -15,6 +16,7 @@ const A1: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "presentTopic",
     brief: `The candidate talks about an everyday topic (such as "My week"), choosing three of the five areas the sheet lists, with optional guiding questions. ${SILENT_EXAMINER}`,
     key: "t2",
     minutes: { max: 3, min: 2 },
@@ -26,6 +28,7 @@ const A1: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "talkWithExaminer",
     brief:
       "The examiner asks simple questions about what the candidate said on the Task 2 topic; then the candidate asks the examiner two questions about that topic, which the examiner answers briefly.",
     continues: "t2",
@@ -46,6 +49,7 @@ const A1: SpeakingTaskFormat[] = [
 
 const A2: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "presentTopic",
     brief: `A short talk on a topic chosen from two (such as "A trip I took"), following the points on the sheet, which include something that happened and plans. ${SILENT_EXAMINER}`,
     key: "t1",
     minutes: { max: 3, min: 2 },
@@ -57,6 +61,7 @@ const A2: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "describePhoto",
     brief: `The candidate describes a photo, guided by about six questions: who the people are, the place, what they're doing, their relationship, how they feel, and what happened before or comes next. ${SILENT_EXAMINER}`,
     key: "t2",
     minutes: { max: 3, min: 2 },
@@ -68,6 +73,7 @@ const A2: SpeakingTaskFormat[] = [
     stimulus: "photos",
   }),
   speakingTask({
+    activity: "rolePlay",
     brief:
       "A role-play with the examiner in an everyday situation linked to the Task 2 photo (such as planning a surprise party with a sibling): the examiner plays the other person, follows a plan for the dialogue and improvises from the candidate's answers.",
     continues: "t2",
@@ -83,6 +89,7 @@ const A2: SpeakingTaskFormat[] = [
 
 const B1: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "shortPresentation",
     brief: `A short presentation on a topic chosen from two, from a sheet with the topic and guiding questions: an introduction, a development and a conclusion, with reasons for each opinion. ${SILENT_EXAMINER}`,
     key: "t1",
     minutes: { max: 3, min: 2 },
@@ -94,6 +101,7 @@ const B1: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "conversation",
     brief:
       "A conversation with the examiner on the Task 1 topic: the examiner asks for the candidate's opinions and personal experience.",
     continues: "t1",
@@ -105,6 +113,7 @@ const B1: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "describePhotoAndTalk",
     brief:
       "The candidate describes a photo for 1 to 2 minutes (the people, the place, objects, how the people are related, what they talk about), then the examiner asks questions linking the photo to the candidate's own life. Not prepared.",
     cues: [
@@ -122,6 +131,7 @@ const B1: SpeakingTaskFormat[] = [
     stimulus: "photos",
   }),
   speakingTask({
+    activity: "rolePlay",
     brief:
       "A role-play from the situation in the Task 3 photo (such as returning a broken laptop to a shop): the examiner plays the other person, and the candidate has four goals on a role card.",
     continues: "t3",
@@ -137,6 +147,7 @@ const B1: SpeakingTaskFormat[] = [
 /** DELE B2 shares 20 preparation minutes between Tasks 1 and 2: https://examenes.cervantes.es/sites/default/files/guia_examen_dele_b2_0.pdf. */
 const B2: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "weighProposals",
     brief:
       "The sheet describes a problem and five to seven proposals to solve it. The candidate weighs the pros and cons of at least four for 3 to 4 minutes without being interrupted, then talks with the examiner for 2 to 3 minutes: which proposal is best, the situation in their country, their opinions.",
     cues: [
@@ -155,6 +166,7 @@ const B2: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "imaginePhoto",
     brief:
       "From a photo, the candidate imagines the situation and describes it for 2 to 3 minutes, guided by about seven questions (there's no right answer); then the examiner asks about the candidate's own experiences and opinions on the theme.",
     cues: [
@@ -173,6 +185,7 @@ const B2: SpeakingTaskFormat[] = [
     stimulus: "photos",
   }),
   speakingTask({
+    activity: "surveyOpinion",
     brief:
       "An informal conversation from survey results or figures on a trend: the candidate says what they would have answered, compares it with the results (where they agree and differ) and gives opinions, as the examiner asks. Not prepared.",
     key: "t3",
@@ -187,6 +200,7 @@ const B2: SpeakingTaskFormat[] = [
 
 const C1: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "talk",
     brief: `From a newspaper article of 750 to 850 words read during preparation, the candidate summarizes its main points, assesses the text (clarity, the author's intention, how solid the arguments are) and gives their opinion on the topic. ${SILENT_EXAMINER}`,
     cues: [
       {
@@ -204,6 +218,7 @@ const C1: SpeakingTaskFormat[] = [
     stimulus: "text",
   }),
   speakingTask({
+    activity: "interviewOnTopic",
     brief:
       "The examiner interviews the candidate on the Task 1 topic: questions that widen the topic, ask what the candidate would do in a situation, and relate the topic to their own life.",
     continues: "t1",
@@ -215,6 +230,7 @@ const C1: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "negotiate",
     brief:
       "The candidate and the examiner must agree, in a given situation, on one of four options shown as short ads or slogans. The examiner takes part as a co-participant with their own preferences, argues actively, may interrupt, and negotiates toward an agreement. The candidate reads the sheet for a minute first.",
     key: "t3",
@@ -230,6 +246,7 @@ const C1: SpeakingTaskFormat[] = [
 
 const C2: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "talk",
     brief: `From two or three short texts (700 to 800 words in all) and one or two tables of figures on one topic, read during preparation, the candidate gives a talk following three given points and using every source. ${SILENT_EXAMINER}`,
     cues: [
       {
@@ -247,6 +264,7 @@ const C2: SpeakingTaskFormat[] = [
     stimulus: "text",
   }),
   speakingTask({
+    activity: "interviewOnTalk",
     brief:
       "The examiner asks for a justified opinion on the Task 1 topic and related questions, including about any source the candidate didn't mention.",
     continues: "t1",
@@ -258,6 +276,7 @@ const C2: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "headlines",
     brief:
       "Two news headlines, each with a subtitle. For about 2 minutes the candidate and the examiner agree, by the criteria given, which one to talk about; then for about 4 minutes they discuss that news. The examiner is a co-participant (such as a fellow organizer of a university debate club), never an interviewer. The candidate reads the sheet for a minute first.",
     cues: [

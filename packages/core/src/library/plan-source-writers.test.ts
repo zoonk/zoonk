@@ -114,7 +114,7 @@ const WRITE_OPERATIONS =
   "create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany";
 
 const PLANNER_TABLES =
-  "skills|skill_prerequisites|library_lessons|lesson_skills|library_chapters|chapter_lessons|chapter_skills|course_chapters|items|item_sets|exam_blueprints|exam_skill_graphs";
+  "skills|skill_prerequisites|library_lessons|lesson_skills|library_chapters|chapter_lessons|chapter_skills|course_chapters|items|item_sets|exam_blueprints|localized_exam_skill_graphs";
 
 const CLIENT_WRITE = new RegExp(
   String.raw`\b(?:prisma|tx|transaction)\.(${PLANNER_MODELS})\.(${WRITE_OPERATIONS})\b`,
@@ -217,7 +217,7 @@ const REGISTRY: Record<string, Registration[]> = {
     {
       verdict: "marks",
       why: "the exam's shared graph, unless it's unchanged or another run's",
-      writes: ["examSkillGraph.createMany", "examSkillGraph.updateMany"],
+      writes: ["examSkillGraph.create", "examSkillGraph.updateMany"],
     },
   ],
   "library/curriculum/save-lesson-specs.ts": [
@@ -284,6 +284,27 @@ const REGISTRY: Record<string, Registration[]> = {
       verdict: "covered",
       why: "a new blueprint has no plan yet; updates run the blueprint protocol",
       writes: ["examBlueprint.create", "examBlueprint.update"],
+    },
+  ],
+  "library/exams/words/place-stored-exam-skills.ts": [
+    {
+      verdict: "covered",
+      why: "the placement save locks the exam and marks its plans in this language before publishing",
+      writes: ["examSkillGraph.update"],
+    },
+  ],
+  "library/exams/words/rename-exam-names.ts": [
+    {
+      verdict: "covered",
+      why: "the exam word fix and release repair lock the exam and mark its plans",
+      writes: ["examSkillGraph.update", "item.update", "itemSet.update"],
+    },
+  ],
+  "library/exams/words/rename-learner-records.ts": [
+    {
+      verdict: "covered",
+      why: "the exam word fix and release repair lock the exam and mark its plans",
+      writes: ["courseChapter.updateMany"],
     },
   ],
   "library/explanations/save-explanation.ts": [
@@ -528,6 +549,13 @@ const REGISTRY: Record<string, Registration[]> = {
       verdict: "covered",
       why: "seed tooling: a persona copy's own mock questions, retired in the transaction that writes them, so no plan reads them",
       writes: ["item.createMany", "item.deleteMany", "item.updateMany"],
+    },
+  ],
+  "seed/write-foreign-exam-plan.ts": [
+    {
+      verdict: "covered",
+      why: "seed tooling: a persona copy's own exam blueprint, created before the copy's plan links to it, so no plan read it earlier",
+      writes: ["examBlueprint.create"],
     },
   ],
   "staff/content-fixes/_utils/apply-content-fix.ts": [
@@ -1135,7 +1163,7 @@ async function itemsCase(): Promise<WriterCase> {
 }
 
 async function writingPromptCase(): Promise<WriterCase> {
-  const blueprint = await examBlueprintFixture({ structure: CGU });
+  const blueprint = await examBlueprintFixture({ language: "pt", structure: CGU });
   const plan = await examPlan(blueprint.id);
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: plan.goalId } });
 
@@ -1665,7 +1693,7 @@ async function graphRepairCase(): Promise<WriterCase> {
 
   return {
     expectWritten: async () => {
-      const stored = await prisma.examSkillGraph.findUniqueOrThrow({
+      const stored = await prisma.examSkillGraph.findFirstOrThrow({
         where: { examBlueprintId: blueprint.id },
       });
 
@@ -1673,7 +1701,8 @@ async function graphRepairCase(): Promise<WriterCase> {
     },
     plan,
     root: blueprintRoot(blueprint.id),
-    write: () => addCoveredExamSkills(blueprint.id),
+    write: () =>
+      addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language }),
   };
 }
 
@@ -1706,7 +1735,7 @@ async function graphResetCase(): Promise<WriterCase> {
   return {
     expectWritten: () =>
       expect(
-        prisma.examSkillGraph.findUnique({ where: { examBlueprintId: blueprint.id } }),
+        prisma.examSkillGraph.findFirst({ where: { examBlueprintId: blueprint.id } }),
       ).resolves.toBeNull(),
     plan,
     root: blueprintRoot(blueprint.id),
@@ -1732,7 +1761,7 @@ async function sharedGraphCase(): Promise<WriterCase> {
   return {
     expectWritten: () =>
       expect(
-        prisma.examSkillGraph.findUnique({ where: { examBlueprintId: blueprint.id } }),
+        prisma.examSkillGraph.findFirst({ where: { examBlueprintId: blueprint.id } }),
       ).resolves.toMatchObject({ runId: provenance.runId }),
     plan,
     root: blueprintRoot(blueprint.id),

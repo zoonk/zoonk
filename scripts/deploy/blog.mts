@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { vercel } from "./api.mts";
-import { requiredEnv } from "./config.mts";
+import { BUILD_ENV, requiredEnv } from "./config.mts";
 import { assertPullRequestOpen, waitForDeployment } from "./deployment.mts";
 import { assertBlogReleasePostsLive } from "./release-posts.mts";
 
@@ -9,6 +9,7 @@ export async function deployBlog(target: "preview" | "production"): Promise<void
 
   const response = await vercel({
     body: {
+      build: { env: BUILD_ENV },
       gitSource: {
         ref: requiredEnv("DEPLOY_REF"),
         repoId: requiredEnv("GITHUB_REPOSITORY_ID"),

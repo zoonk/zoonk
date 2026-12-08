@@ -6928,24 +6928,6 @@
     },
     "%lld more tools later: %@" : {
       "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$lld weiteres Tool später: %2$@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$lld weitere Tools später: %2$@"
-                }
-              }
-            }
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -6964,19 +6946,37 @@
             }
           }
         },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Später noch %1$lld Hilfsmittel: %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Später noch %1$lld Hilfsmittel: %2$@"
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "variations" : {
             "plural" : {
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld herramienta adicional más adelante: %2$@"
+                  "value" : "Más adelante tendrás %1$lld herramienta más: %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld herramientas adicionales más adelante: %2$@"
+                  "value" : "Más adelante tendrás %1$lld herramientas más: %2$@"
                 }
               }
             }
@@ -6988,13 +6988,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld outil supplémentaire plus tard : %2$@"
+                  "value" : "%1$lld autre outil pour plus tard : %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld outils supplémentaires plus tard : %2$@"
+                  "value" : "%1$lld autres outils pour plus tard : %2$@"
                 }
               }
             }
@@ -7006,13 +7006,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld strumento in più più tardi: %2$@"
+                  "value" : "%1$lld altro strumento più avanti: %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld strumenti in più più tardi: %2$@"
+                  "value" : "%1$lld altri strumenti più avanti: %2$@"
                 }
               }
             }
@@ -7024,7 +7024,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "ツールを後でさらに%1$lld個追加：%2$@"
+                  "value" : "この先使えるツールがほかに%1$lld個：%2$@"
                 }
               }
             }
@@ -7036,7 +7036,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld개 도구가 나중에 더 추가돼요: %2$@"
+                  "value" : "나중에 쓸 도구 %1$lld개 더: %2$@"
                 }
               }
             }
@@ -7048,25 +7048,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld dodatkowe narzędzia później: %2$@"
+                  "value" : "Później jeszcze %1$lld narzędzia: %2$@"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld dodatkowych narzędzi później: %2$@"
+                  "value" : "Później jeszcze %1$lld narzędzi: %2$@"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld dodatkowe narzędzie później: %2$@"
+                  "value" : "Później jeszcze %1$lld narzędzie: %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld dodatkowego narzędzia później: %2$@"
+                  "value" : "Później jeszcze %1$lld narzędzia: %2$@"
                 }
               }
             }
@@ -7078,13 +7078,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld ferramenta a mais depois: %2$@"
+                  "value" : "Mais %1$lld ferramenta depois: %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld ferramentas a mais depois: %2$@"
+                  "value" : "Mais %1$lld ferramentas depois: %2$@"
                 }
               }
             }
@@ -7093,10 +7093,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "İleride %1$lld araç daha: %2$@"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Daha sonra %1$lld araç daha: %2$@"
+                  "value" : "İleride %1$lld araç daha: %2$@"
                 }
               }
             }

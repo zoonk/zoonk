@@ -1,8 +1,9 @@
-import "server-only";
 import { createHash } from "node:crypto";
+import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type LanguageSkillGraph, prisma } from "@zoonk/db";
+import { type LanguageSkillGraph, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { getContentLocale } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
@@ -10,12 +11,15 @@ import { loadMissingGraphBands } from "../../language/aims/stored-graph-bands";
 import { joinOptionSkills } from "../../plans/planner/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/planner/plan-state";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
+import { toLearnerBlueprint } from "../exams/words/learner-exam";
 import { pinPlanGraphToCourse } from "./course-start-graph";
 import { type CurriculumScope } from "./curriculum-scope";
 import { toExamOutline } from "./exam-curriculum-outline";
+import { findExamSkillGraph } from "./exam-skill-graph";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
 import { type PlanSkillGraph, buildPlanSkillGraph } from "./plan-skill-graph";
 import { prunePlanNoticeGraph } from "./prune-plan-notice-graph";
+import { hasUnplacedAreas } from "./settle-notice-areas";
 import { isSharedExamGraph } from "./shared-graph-prompt";
 
 export type ReusableCurriculum = PlanSkillGraph & { primaryCourseId: string | null };
@@ -24,6 +28,8 @@ type SharedInputs = Parameters<typeof isSharedExamGraph>[0]["inputs"] &
   Pick<GoalCurriculumInputs, "sourceCourse"> & {
     goal: Pick<GoalCurriculumInputs["goal"], "examBlueprintId" | "id" | "language">;
   };
+
+type GraphKey = { examBlueprintId: string; language: string };
 
 function countFollowUps(details: unknown): number {
   const values = isJsonObject(details) ? details : {};
@@ -44,23 +50,24 @@ async function findSharedExam({
 }: {
   inputs: SharedInputs;
   scope: CurriculumScope;
-}): Promise<string | null> {
+}): Promise<GraphKey | null> {
   const { examBlueprintId, id, language } = inputs.goal;
 
-  if (scope.audience || !isSharedExamGraph({ inputs, scope }) || !examBlueprintId) {
+  const locale = getContentLocale(language);
+
+  if (scope.audience || !locale || !isSharedExamGraph({ inputs, scope }) || !examBlueprintId) {
     return null;
   }
 
-  const [goal, blueprint] = await Promise.all([
-    prisma.goal.findUnique({ select: { details: true }, where: { id } }),
-    prisma.examBlueprint.findUnique({ select: { language: true }, where: { id: examBlueprintId } }),
-  ]);
+  const goal = await prisma.goal.findUnique({ select: { details: true }, where: { id } });
 
-  if (blueprint?.language !== language || countFollowUps(goal?.details) > 0) {
-    return null;
-  }
+  return countFollowUps(goal?.details) > 0 ? null : { examBlueprintId, language: locale };
+}
 
-  return examBlueprintId;
+/** A graph is kept in a language only once the exam's every text has a wording in it. */
+async function loadGraphNotice(key: GraphKey, tx: TransactionClient) {
+  const official = await tx.examBlueprint.findUniqueOrThrow({ where: { id: key.examBlueprintId } });
+  return toLearnerBlueprint({ blueprint: official, language: key.language, wording: "store" }, tx);
 }
 
 /** Internal workflow bridge: the goal must come from the learner's authorized run. */
@@ -77,11 +84,13 @@ export async function saveExamSkillGraph({
   provenance: { generatedAt: Date; model: string; promptVersion: string; runId: string };
   scope: CurriculumScope;
 }): Promise<void> {
-  const examBlueprintId = await findSharedExam({ inputs, scope });
+  const key = await findSharedExam({ inputs, scope });
 
-  if (!examBlueprintId || graph.skills.length === 0) {
+  if (!key || graph.skills.length === 0) {
     return;
   }
+
+  const { examBlueprintId } = key;
 
   const goal = await prisma.goal.findUnique({
     select: { primaryCourse: { select: { format: true, id: true } } },
@@ -90,42 +99,35 @@ export async function saveExamSkillGraph({
 
   const examCourse = goal?.primaryCourse?.format === "exam" ? goal.primaryCourse : null;
   const kept = { primaryCourseId: examCourse?.id ?? null, ...provenance };
-  const current = { examBlueprintId, runId: provenance.runId };
-
-  const stored = await prisma.examSkillGraph.findUnique({
-    select: { graph: true, runId: true },
-    where: { examBlueprintId },
-  });
+  const stored = await findExamSkillGraph(key);
 
   if (stored && stored.runId !== provenance.runId) {
     return;
   }
 
   if (stored && isDeepStrictEqual(parsePlanGraph(stored.graph), parsePlanGraph(graph))) {
-    await prisma.examSkillGraph.updateMany({ data: kept, where: current });
+    await prisma.examSkillGraph.updateMany({
+      data: kept,
+      where: { id: stored.id, runId: provenance.runId },
+    });
+
     return;
   }
 
   await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, examBlueprintId);
 
-    if (expectedGraph) {
-      const latest = await tx.examSkillGraph.findUnique({
-        select: { graph: true },
-        where: { examBlueprintId },
-      });
+    const latest = await findExamSkillGraph(key, tx);
 
-      if (
-        latest &&
-        !isDeepStrictEqual(parsePlanGraph(latest.graph), parsePlanGraph(expectedGraph))
-      ) {
-        return;
-      }
+    if (
+      expectedGraph &&
+      latest &&
+      !isDeepStrictEqual(parsePlanGraph(latest.graph), parsePlanGraph(expectedGraph))
+    ) {
+      return;
     }
 
-    const blueprint = await tx.examBlueprint.findUniqueOrThrow({ where: { id: examBlueprintId } });
-
-    const outline = toExamOutline(blueprint);
+    const outline = toExamOutline(await loadGraphNotice(key, tx));
     const expectedOutline = inputs.graphPrompt.examBlueprint;
 
     if (expectedGraph && expectedOutline && !isDeepStrictEqual(outline, expectedOutline)) {
@@ -134,17 +136,15 @@ export async function saveExamSkillGraph({
 
     const pruned = await prunePlanNoticeGraph({ db: tx, graph, subjects: outline.subjects });
 
-    const { count } = await tx.examSkillGraph.createMany({
-      data: [{ ...kept, examBlueprintId, graph: pruned.graph }],
-      skipDuplicates: true,
-    });
-
-    if (count === 0) {
-      await tx.examSkillGraph.updateMany({
-        data: { ...kept, graph: pruned.graph },
-        where: current,
-      });
+    if (!latest) {
+      await tx.examSkillGraph.create({ data: { ...kept, ...key, graph: pruned.graph } });
+      return;
     }
+
+    await tx.examSkillGraph.updateMany({
+      data: { ...kept, graph: pruned.graph },
+      where: { id: latest.id, runId: provenance.runId },
+    });
   });
 }
 
@@ -154,15 +154,11 @@ async function findReusableExam({
 }: {
   inputs: SharedInputs;
   scope: CurriculumScope;
-}): Promise<string | null> {
+}): Promise<GraphKey | null> {
   const { startedCourse } = inputs;
+  const key = await findSharedExam({ inputs: { ...inputs, startedCourse: null }, scope });
 
-  const examBlueprintId = await findSharedExam({
-    inputs: { ...inputs, startedCourse: null },
-    scope,
-  });
-
-  return startedCourse?.ownerId ? null : examBlueprintId;
+  return startedCourse?.ownerId ? null : key;
 }
 
 /** The same typed goal and shared answers share a language graph, whatever title the goal got. */
@@ -213,10 +209,10 @@ async function findStoredGraph({
   inputs: SharedInputs;
   scope: CurriculumScope;
 }): Promise<StoredGraph | null> {
-  const examBlueprintId = await findReusableExam({ inputs, scope });
+  const key = await findReusableExam({ inputs, scope });
 
-  if (examBlueprintId) {
-    return prisma.examSkillGraph.findUnique({ where: { examBlueprintId } });
+  if (key) {
+    return findExamSkillGraph(key);
   }
 
   const promptKey = findLanguageGraphKey({ inputs, scope });
@@ -238,9 +234,14 @@ async function toReusableCurriculum({
   const { startedCourse } = inputs;
   const graph = parsePlanGraph(stored.graph);
 
-  const courseIds = [...joinOptionSkills(graph).skills, ...(graph.extraSkills ?? [])].flatMap(
-    (skill) => skill.courseIds ?? [],
-  );
+  const skills = [...joinOptionSkills(graph).skills, ...(graph.extraSkills ?? [])];
+  const outline = inputs.graphPrompt.examBlueprint;
+
+  if (outline && hasUnplacedAreas(outline, skills)) {
+    return null;
+  }
+
+  const courseIds = skills.flatMap((skill) => skill.courseIds ?? []);
 
   const course = startedCourse && {
     ...startedCourse,

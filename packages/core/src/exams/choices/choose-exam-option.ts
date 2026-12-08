@@ -1,9 +1,14 @@
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import "server-only";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
+import "server-only";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../library/exams/words/learner-exam";
+import { loadSubmittedName } from "../../library/exams/words/submitted-names";
 import { applyChangeNow } from "../../plans/_utils/apply-plan-change";
 import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
 import { type PlanContext } from "../../plans/_utils/plan-context";
@@ -28,23 +33,47 @@ export async function findOfferedChoices({
   db = prisma,
 }: {
   choices: readonly ExamChoice[];
-  goal: Pick<Goal, "examBlueprintId">;
-  db?: Pick<TransactionClient, "examBlueprint">;
+  goal: Pick<Goal, "examBlueprintId" | "language">;
+  db?: TransactionClient;
 }): Promise<ExamChoice[] | null> {
   const blueprint = goal.examBlueprintId
-    ? await db.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+    ? await loadLearnerBlueprint(
+        { examBlueprintId: goal.examBlueprintId, language: goal.language, wording: "store" },
+        db,
+      )
     : null;
 
   if (!blueprint) {
     return null;
   }
 
-  const { structure } = readBlueprintContent(blueprint);
+  const { structure } = readLearnerExamContent(blueprint);
 
-  const offered = choices.flatMap((choice) => {
+  const offeredIn = (choice: ExamChoice) => {
     const options = findChosenOptions({ choice, structure });
-    return options ? [{ group: choice.group, subjects: options.map((option) => option.name) }] : [];
-  });
+    return options && { group: choice.group, subjects: options.map(({ name }) => name) };
+  };
+
+  const picked = choices.map((choice) => offeredIn(choice));
+
+  if (picked.every((choice) => choice !== null)) {
+    return picked;
+  }
+
+  const word = await loadSubmittedName(
+    { examBlueprintId: blueprint.id, language: goal.language },
+    db,
+  );
+
+  const offered = choices.flatMap(
+    (choice, index) =>
+      picked[index] ??
+      offeredIn({
+        group: word(choice.group),
+        subjects: choice.subjects.map((subject) => word(subject)),
+      }) ??
+      [],
+  );
 
   return offered.length === choices.length ? offered : null;
 }
@@ -95,6 +124,8 @@ export async function chooseExamOption({
   if (owned.status !== "ready") {
     return owned;
   }
+
+  await ensureGoalExamWords(owned.goal);
 
   return withPlanRetry(async () => {
     const context = await loadPlanAtToken(owned.goal.id, { timeZone: input.timeZone });

@@ -1,5 +1,5 @@
+import { type Goal } from "@zoonk/db";
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
 import { getWrittenTaskOptions } from "../../exams/_utils/written-tasks";
 import { listChoiceGroups } from "../../exams/choices/choice-groups";
 import {
@@ -7,8 +7,13 @@ import {
   findSubjectAreas,
   listUnchosenSubjects,
 } from "../../exams/choices/exam-choices";
+import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../../library/curriculum/prune-plan-notice-graph";
-import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamStructure,
+} from "../../library/exams/words/learner-exam";
 import { getSkillArea } from "../planner/graph-areas";
 import {
   addSharedOptionSkills,
@@ -117,13 +122,19 @@ function applySharedSizes(graph: PlanGraph, shared: PlanGraph): PlanGraph {
   };
 }
 
-export async function loadExamOptionSource(goal: Pick<Goal, "examBlueprintId" | "kind">) {
-  return goal.kind === "exam" && goal.examBlueprintId
-    ? prisma.examBlueprint.findUnique({
-        select: { skillGraph: { select: { graph: true } }, structure: true },
-        where: { id: goal.examBlueprintId },
-      })
-    : null;
+type OptionGoal = Pick<Goal, "examBlueprintId" | "kind" | "language">;
+
+export async function loadExamOptionSource({ examBlueprintId, kind, language }: OptionGoal) {
+  if (kind !== "exam" || !examBlueprintId) {
+    return null;
+  }
+
+  const [blueprint, skillGraph] = await Promise.all([
+    loadLearnerBlueprint({ examBlueprintId, language, wording: "store" }),
+    findExamSkillGraph({ examBlueprintId, language }),
+  ]);
+
+  return blueprint && { skillGraph, structure: readLearnerExamStructure(blueprint) };
 }
 
 /** Sets aside the skills of the subjects the learner doesn't take, and brings in the options they do. */
@@ -133,13 +144,13 @@ export async function chooseExamOptionSkills({
   picks,
   readSource = () => loadExamOptionSource(goal),
 }: {
-  goal: Pick<Goal, "examBlueprintId" | "kind">;
+  goal: OptionGoal;
   graph: PlanGraph;
   picks: ExamPicks;
   readSource?: () => ReturnType<typeof loadExamOptionSource>;
 }): Promise<PlanGraph> {
   const blueprint = await readSource();
-  const structure = examStructureSchema.safeParse(blueprint?.structure).data;
+  const structure = blueprint?.structure;
   const shared = joinOptionSkills(parsePlanGraph(blueprint?.skillGraph?.graph));
   const personal = joinOptionSkills(graph);
 

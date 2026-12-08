@@ -61,7 +61,6 @@
   "mock_result_partly_right": "08f5dabdbb784ad5eaa7622246a4ea20b33c86d0a8b4b16c325d5eebebc9c75e",
   "mock_result_pass_floor": "16f75d3d48bd7d9c92c2813b167d3392d9c86961ba2972e85751c4b9d3a4551d",
   "mock_result_pass_group": "7e9f98c4071fbb4f5b64c25e295d098efbf40ed9b3758097f6b462c92e30574b",
-  "mock_result_pass_marks_language": "62e8de9fec1f2679be28115726a71ba7a15601b4087626b9df9d4ff04115e43d",
   "mock_result_pass_paper": "83f72028248ece82a821bee6d5bebe69c5d232a59517a6aa0387459bf3126c28",
   "mock_result_pass_score": "2fc284bd64dc34e16dfbc0eb7cbb8dfafbfcdc1e330a52bddad2fb96c750a753",
   "mock_result_plan_moved": "1be1751d1028a380e965acd5ffc59b8c104166d3dae6fe5f02de601070658e72",
@@ -166,7 +165,6 @@
     <string name="mock_result_blank_wrong">Le risposte in bianco contano come errori.</string>
     <string name="mock_result_to_pass">Per superare l’esame</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
-    <string name="mock_result_pass_marks_language">In %1$s, come riportato nei documenti dell’esame.</string>
     <!-- %1$s is the scale's name, such as "ENEM"; %2$s and %3$s are its lowest and highest scores. -->
     <string name="mock_result_scale_named">L’esame ufficiale usa la scala %1$s, da %2$s a %3$s.</string>
     <string name="mock_result_scale">L’esame vero e proprio assegna un punteggio da %1$s a %2$s.</string>

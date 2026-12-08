@@ -254,7 +254,7 @@ export async function listMockPrepWrites({
   }
 
   const [setup, reuse] = await Promise.all([
-    loadAnytimeMockSetup(goal),
+    loadAnytimeMockSetup({ goal, wording: "store" }),
     canReuseMockItems(prisma, goal.userId),
   ]);
 

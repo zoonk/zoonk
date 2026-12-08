@@ -1547,11 +1547,6 @@ msgctxt "UAppyx"
 msgid "{count, plural, =0 {atoms} one {atom} other {atoms}}"
 msgstr "{count, plural, =0 {atomes} one {atome} other {atomes}}"
 
-#: src/_utils/use-pass-marks-note.ts
-msgctxt "Yc8HfI"
-msgid "In {language}, as the exam's documents say it."
-msgstr "En {language}, comme indiqué dans les documents de l’examen."
-
 #: src/_utils/use-score-range.ts
 msgctxt "4Z0cf0"
 msgid "{score}%"
@@ -6353,6 +6348,192 @@ msgstr "Richesse de la langue"
 msgctxt "0z-9Cc"
 msgid "Doing the task"
 msgstr "Réalisation de la tâche"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "oYmqpP"
+msgid "Argue a point of view"
+msgstr "Défends un point de vue"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "VPoY32"
+msgid "Work on a task together"
+msgstr "Travaillez ensemble sur une tâche"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "kRxkw6"
+msgid "Take part in a conversation"
+msgstr "Participe à une conversation"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "6GzaOk"
+msgid "Debate"
+msgstr "Débats"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "GRN0Ol"
+msgid "Describe a photo"
+msgstr "Décris une photo"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "lM8Hzn"
+msgid "Describe a photo and talk about it"
+msgstr "Décris une photo et parle-en"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "0yFjVv"
+msgid "Discuss a topic"
+msgstr "Discute d’un sujet"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "qwUuHa"
+msgid "Ask for and give information"
+msgstr "Demande et donne des informations"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "AoaykJ"
+msgid "Discuss news headlines"
+msgstr "Discute des titres de l’actualité"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "7vrLGT"
+msgid "Imagine the scene in a photo and talk about it"
+msgstr "Imagine la scène sur une photo et parle-en"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "cT2bBa"
+msgid "Answer questions about yourself"
+msgstr "Réponds à des questions sur toi"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "kcL6fu"
+msgid "Answer questions on your talk"
+msgstr "Réponds à des questions sur ton exposé"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "N8kIXp"
+msgid "Answer questions on a topic"
+msgstr "Réponds à des questions sur un sujet"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "of4q2G"
+msgid "Introduce yourself"
+msgstr "Présente-toi"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "8T3v74"
+msgid "Make requests and respond to them"
+msgstr "Fais des demandes et réponds-y"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "SkrPkm"
+msgid "Talk on your own"
+msgstr "Parle seul"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "Kei4vG"
+msgid "Talk on your own, then discuss"
+msgstr "Parle seul, puis discute"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "zvcV1F"
+msgid "Negotiate in a casual conversation"
+msgstr "Négocie dans une conversation informelle"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "Z_AvD-"
+msgid "Plan something together"
+msgstr "Planifiez quelque chose ensemble"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "KQ8Ntz"
+msgid "Give your point of view"
+msgstr "Donne ton point de vue"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "85SAoy"
+msgid "Present a document"
+msgstr "Présente un document"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "fl258Y"
+msgid "Present a topic"
+msgstr "Présente un sujet"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "he6Deu"
+msgid "Ask and answer questions about yourselves"
+msgstr "Posez-vous des questions sur vous-mêmes et répondez-y"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "CPE9Mg"
+msgid "Act out a situation"
+msgstr "Joue une scène"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "7AdarY"
+msgid "Give a short presentation"
+msgstr "Fais un bref exposé"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "l9h8Fr"
+msgid "Give your view on survey results"
+msgstr "Donne ton avis sur les résultats d’un sondage"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "UJ4G0D"
+msgid "Give a talk"
+msgstr "Fais un exposé"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "gN4GZq"
+msgid "Talk about a topic"
+msgstr "Parle d’un sujet"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "cYQ9-5"
+msgid "Talk about yourself"
+msgstr "Parle de toi"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "G276if"
+msgid "Talk with the examiner"
+msgstr "Parle avec l’examinateur"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "VydQ0E"
+msgid "Weigh up proposals and discuss them"
+msgstr "Évalue des propositions et discutes-en"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "_5gLPg"

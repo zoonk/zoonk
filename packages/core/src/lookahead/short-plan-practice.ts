@@ -1,9 +1,10 @@
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toListeningExam } from "../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../exams/listening/listening-skills";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { toLearnerExamGoal } from "../library/exams/words/learner-exam";
 import { addDays, daysBetween, fromIsoDate, getPlanCalendar } from "../plans/planner/plan-calendar";
 import { getExamDayRules, getPlannedMinutes } from "../plans/planner/plan-days";
 import { parsePlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
@@ -34,7 +35,10 @@ export async function getShortPlanPracticeNeed(
   const settings = parsePlanSettings(goal.plan.settings);
   const graph = parsePlanGraph(goal.plan.graph);
 
-  const listening = getListeningSkillIds({ exam: toListeningExam(goal), graph });
+  const listening = getListeningSkillIds({
+    exam: toListeningExam(await toLearnerExamGoal(goal)),
+    graph,
+  });
 
   const skillIds = graph.skills
     .map((skill) => skill.skillId)

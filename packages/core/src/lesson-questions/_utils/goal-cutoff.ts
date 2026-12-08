@@ -7,6 +7,7 @@ export async function loadGoalCutoff(goal: Goal): Promise<PlanScopeContext["goal
   const cutoff = await loadTargetCutoff({
     details: goal.details,
     examBlueprintId: goal.examBlueprintId,
+    language: goal.language,
   });
 
   if (!cutoff) {

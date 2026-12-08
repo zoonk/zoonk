@@ -5,7 +5,6 @@ import { waitForRunToken } from "../_shared/run-token";
 import { judgeGoalAudience } from "../goals/goal-audience";
 import { prepareGoalWarmUp } from "../goals/goal-warm-up";
 import { offerSavedGoalAudienceStep } from "../goals/steps/goal-audience-steps";
-import { findSilentAudioStep } from "../language/steps/silent-audio-steps";
 import { voiceSilentAudio } from "../language/voice-silent-audio";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
@@ -38,6 +37,7 @@ export type BackgroundTask = Exclude<
       | "makeChapterMindMap"
       | "prepareMockSupply"
       | "prepareGoalLessons"
+      | "placeExamSkills"
       | "preparePlacementItems"
       | "prepareLevelTestBank"
       | "prepareLevelTestOut"
@@ -90,11 +90,7 @@ async function suggestProfileTools(
 }
 
 async function voiceWord({ userId, wordId }: { userId: string; wordId: string }): Promise<void> {
-  const row = await findSilentAudioStep({ id: wordId, kind: "word" });
-
-  if (row) {
-    await voiceSilentAudio({ analytics: { distinctId: userId }, row });
-  }
+  await voiceSilentAudio({ analytics: { distinctId: userId }, item: { id: wordId, kind: "word" } });
 }
 
 async function runTask(task: BackgroundTask): Promise<void> {

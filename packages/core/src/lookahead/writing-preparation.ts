@@ -1,5 +1,5 @@
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readExamPicks } from "../exams/choices/exam-choices";
 import { listPracticeWritingTasks } from "../exams/essays/_utils/practice-writing-tasks";
@@ -7,6 +7,7 @@ import { type WritingRequest } from "../exams/essays/writing-supply";
 import { readMockStructure } from "../exams/mocks/_utils/read-mock-structure";
 import { listWrittenRequests } from "../exams/mocks/written-parts";
 import { loadScheduledAnswers } from "../learner/facts/scheduled-answers";
+import { toLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { type WritingSupplyInput } from "../library/items/writing-prompt-pool";
 import { toIsoDate } from "../plans/planner/plan-calendar";
 import { parsePlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
@@ -30,24 +31,32 @@ export async function listWritingPreparation({
       dailyMinutes: true,
       examBlueprint: true,
       kind: true,
+      language: true,
       plan: { select: { graph: true, settings: true } },
       targetDate: true,
     },
     where: { id: goalId, kind: "exam", userId },
   });
 
-  const blueprint = goal?.examBlueprint;
+  const official = goal?.examBlueprint;
 
   if (
-    !blueprint ||
+    !official ||
     !goal.plan ||
-    (blueprint.ownerId !== userId && blueprint.visibility !== "public")
+    (official.ownerId !== userId && official.visibility !== "public")
   ) {
     return [];
   }
 
   const today = getDateInTimeZone({ date: new Date(), timeZone });
   const settings = parsePlanSettings(goal.plan.settings);
+
+  const blueprint = await toLearnerBlueprint({
+    blueprint: official,
+    language: goal.language,
+    wording: "store",
+  });
+
   const structure = readMockStructure({ blueprint, picks: readExamPicks(settings) });
 
   const session = await prisma.studySession.findFirst({

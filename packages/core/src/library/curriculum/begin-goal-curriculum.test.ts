@@ -1,6 +1,10 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import {
+  examBlueprintFixture,
+  learnerSourceFixture,
+  sourceFixture,
+} from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { observeDatabaseQueries } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
@@ -12,9 +16,25 @@ import {
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
+import { EGE_ROW } from "../exams/words/_test-utils/ege-exam";
 import { beginGoalCurriculum } from "./begin-goal-curriculum";
 
 describe(beginGoalCurriculum, () => {
+  it("refuses graph inputs whose exam names have no wording", async () => {
+    const [user, exam] = await Promise.all([userFixture(), examBlueprintFixture(EGE_ROW)]);
+
+    const goal = await goalFixture({
+      examBlueprintId: exam.id,
+      kind: "exam",
+      language: "en",
+      userId: user.id,
+    });
+
+    await expect(
+      beginGoalCurriculum({ goalId: goal.id, scope: { ownerId: null } }),
+    ).rejects.toThrow("no en wording");
+  });
+
   it("coalesces changed answers into one owed rebuild and leaves a repeated answer alone", async () => {
     const user = await userFixture();
     mockSession(user.id);

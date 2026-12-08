@@ -1,0 +1,31 @@
+import { randomUUID } from "node:crypto";
+import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it } from "vitest";
+import { cliTokenFixture } from "../../../../../../../../packages/auth/src/_test-utils/cli-tokens";
+import { sendStaffAuthorization } from "../../../../staff/_test-utils/staff-authorization";
+import { POST as retry } from "./route";
+
+function retryRequest(fixId: string) {
+  return retry(
+    new Request(`http://localhost/v1/content-fixes/${fixId}/media-retries`, { method: "POST" }),
+    { params: Promise.resolve({ fixId }) },
+  );
+}
+
+describe("POST /v1/content-fixes/{fixId}/media-retries", () => {
+  it("refuses a CLI login, which can propose fixes but never spend on their review", async () => {
+    const admin = await userFixture({ role: "admin" });
+
+    const { accessToken } = await cliTokenFixture({
+      scopes: [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE],
+      user: admin,
+    });
+
+    sendStaffAuthorization(`Bearer ${accessToken}`);
+
+    const response = await retryRequest(randomUUID());
+
+    expect(response.status).toBe(401);
+  });
+});

@@ -187,7 +187,9 @@ describe(deploy, () => {
         NEXT_PUBLIC_APP_DOMAIN: "",
       });
 
-      expect(call.body.build).toStrictEqual({ env: call.body.env });
+      expect(call.body.build).toMatchObject({ env: call.body.env });
+      expect(call.body.build).toMatchObject({ env: { PNPM_CONFIG_RUNTIME: "false" } });
+
       expect(call.url.searchParams.has("withCache")).toBe(false);
       expect(call.body).not.toHaveProperty("buildMachine");
     }

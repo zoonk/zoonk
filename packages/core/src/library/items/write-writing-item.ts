@@ -14,6 +14,7 @@ import { getWritingSkillIds } from "../../learner/writing-skills";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { toProvenanceData } from "../_utils/library-rows";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
+import { findExamSkillGraph } from "../curriculum/exam-skill-graph";
 import { type WritingSheet } from "../exams/written-grading";
 import { createSkill } from "../skills/create-skill";
 import { requireWritingPromptSpend } from "./_utils/writing-prompt-spend";
@@ -185,10 +186,7 @@ export async function writeWritingItem({
 
   const saved = blueprint.ownerId
     ? null
-    : await prisma.examSkillGraph.findUnique({
-        select: { graph: true },
-        where: { examBlueprintId: blueprint.id },
-      });
+    : await findExamSkillGraph({ examBlueprintId: blueprint.id, language: goal.language });
 
   const graph = parsePlanGraph(
     input.unit === "answer" ? (saved?.graph ?? goal.plan?.graph) : goal.plan?.graph,

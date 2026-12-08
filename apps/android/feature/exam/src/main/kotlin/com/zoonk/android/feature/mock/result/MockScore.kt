@@ -38,7 +38,6 @@ import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockExam
@@ -349,20 +348,11 @@ private fun AnswerLegendItem(
 @Composable
 private fun PassMarks(view: MockExam) {
     val marks = view.passMarks ?: return
-    val locale = currentLocale()
 
     ResultSection(stringResource(R.string.mock_result_to_pass)) {
         marks.texts.forEach {
             Text(
                 AnnotatedString(it, SpanStyle(localeList = LocaleList(marks.language))),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        if (marks.language != locale.language) {
-            val language = languageName(marks.language, locale)
-            Text(
-                stringResource(R.string.mock_result_pass_marks_language, language),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )

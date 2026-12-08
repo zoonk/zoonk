@@ -1,16 +1,12 @@
 import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
-import { type ExamBlueprint } from "@zoonk/db";
 import { getWrittenTaskOptions } from "../../exams/_utils/written-tasks";
 import { listChoiceGroups } from "../../exams/choices/choice-groups";
 import { getExamDomainGroups } from "../../plans/planner/exam-domain-size";
-import {
-  type ExamStructure,
-  examStructureSchema,
-  topicFrequencySchema,
-} from "../exams/blueprint-contract";
+import { type ExamStructure, topicFrequencySchema } from "../exams/blueprint-contract";
 import { getGroupLabel } from "../exams/group-label";
 import { getSubjectQuestions } from "../exams/subject-questions";
 import { listTopicLevels } from "../exams/topic-frequency";
+import { type LearnerExamBlueprint, readLearnerExamStructure } from "../exams/words/learner-exam";
 
 function toExamNotes(structure: ExamStructure | undefined): string[] {
   if (!structure) {
@@ -27,9 +23,12 @@ function toExamNotes(structure: ExamStructure | undefined): string[] {
 }
 
 export function toExamOutline(
-  blueprint: Pick<ExamBlueprint, "name" | "structure" | "topicFrequency">,
+  blueprint: Pick<
+    LearnerExamBlueprint,
+    "name" | "officialName" | "officialRole" | "structure" | "topicFrequency"
+  >,
 ): ExamOutline {
-  const structure = examStructureSchema.safeParse(blueprint.structure).data;
+  const structure = readLearnerExamStructure(blueprint);
   const frequency = topicFrequencySchema.safeParse(blueprint.topicFrequency).data ?? [];
 
   const choices = structure ? listChoiceGroups(structure) : [];
@@ -65,7 +64,7 @@ export function toExamOutline(
 
   return {
     name: blueprint.name,
-    notes: toExamNotes(structure),
+    notes: toExamNotes(structure ?? undefined),
     subjects,
     topicFrequency: [...frequency, ...looked].map(({ level, subject, topic }) => ({
       level,

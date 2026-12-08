@@ -112,7 +112,7 @@ export const goalMapPaths = {
   "/goals/{goalId}/syllabus": {
     get: {
       description:
-        "The structure of a goal, in the learner's terms, so they can see all of it and trust it's complete. For an exam whose plan follows its notice: the notice's subjects in its order (grouped as the notice groups them, such as P1 and P2), each with its topics in the notice's own words, progress from the plan's lessons, when the plan studies it next and the chapters that teach it; areas the plan adds outside the notice come after. Topics get a status (studied, in progress, to study, not in the plan and why) only when the plan says which skills teach which topic. For other goals: the plan's modules in teaching order with their chapters. A goal without a plan yet isn't found.",
+        "The structure of a goal, in the learner's terms, so they can see all of it and trust it's complete. For an exam whose plan follows its notice: the notice's subjects in its order (grouped as the notice groups them, such as P1 and P2), each with its topics in the learner's language, progress from the plan's lessons, when the plan studies it next and the chapters that teach it; areas the plan adds outside the notice come after. Topics get a status (studied, in progress, to study, not in the plan and why) only when the plan says which skills teach which topic. For other goals: the plan's modules in teaching order with their chapters. A goal without a plan yet isn't found.",
       operationId: "getGoalSyllabus",
       requestParams: { path: goalPathParamsSchema },
       responses: {

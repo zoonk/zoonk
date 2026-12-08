@@ -1,5 +1,5 @@
-import "server-only";
 import { type CourseWeightsFinding } from "@zoonk/ai/tasks/research/find-course-weights";
+import "server-only";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
@@ -9,7 +9,10 @@ import { getCutoffTarget } from "../exams/cutoffs/cutoff-target";
 import { formatExamName } from "../exams/exam-name";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { replanWaitingGoal } from "../library/curriculum/replan-waiting-goals";
-import { examStructureSchema } from "../library/exams/blueprint-contract";
+import { readOfficialExamStructure } from "../library/exams/official-exam-structure";
+import { requireExamWording } from "../library/exams/words/exam-publication";
+import { readLearnerExamStructure, toLearnerBlueprint } from "../library/exams/words/learner-exam";
+import { lockSourceBlueprint } from "../plans/_utils/plan-source-publication";
 import { type CourseWeights, readCourseWeightSubjects } from "../plans/planner/course-weights";
 
 export type CourseWeightsLookup = {
@@ -60,7 +63,7 @@ export async function findCourseWeightsLookup({
   const blueprint = goal?.examBlueprint;
   const details = isJsonObject(goal?.details) ? goal.details : {};
   const target = blueprint ? getCutoffTarget({ details, role: blueprint.role }) : null;
-  const structure = examStructureSchema.safeParse(blueprint?.structure).data;
+  const structure = readOfficialExamStructure(blueprint?.structure);
 
   if (
     goal?.kind !== "exam" ||
@@ -100,20 +103,36 @@ async function copyToGoal({
     subjects: unknown;
   };
 }): Promise<void> {
+  const goal = await prisma.goal.findUnique({
+    select: { examBlueprint: true, language: true, userId: true },
+    where: { id: goalId },
+  });
+
+  if (!goal?.examBlueprint || goal.examBlueprint.id !== lookup.examBlueprintId) {
+    return;
+  }
+
+  const blueprint = await toLearnerBlueprint({
+    blueprint: goal.examBlueprint,
+    language: goal.language,
+    wording: "store",
+  });
+
+  const official = readOfficialExamStructure(goal.examBlueprint.structure)?.subjects ?? [];
+  const localized = readLearnerExamStructure(blueprint)?.subjects ?? [];
+  const byName = new Map(official.map(({ name }, index) => [name, localized[index]?.name]));
+
   const courseWeights: CourseWeights = {
     course: lookup.course,
     edition: stored.edition,
     institution: lookup.institution,
     source: stored.sourceUrl ? { title: stored.sourceTitle, url: stored.sourceUrl } : null,
     status: stored.status,
-    subjects: readCourseWeightSubjects(stored.subjects),
+    subjects: readCourseWeightSubjects(stored.subjects).flatMap(({ name, weight }) => {
+      const translated = byName.get(name);
+      return translated ? [{ name: translated, weight }] : [];
+    }),
   };
-
-  const goal = await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } });
-
-  if (!goal) {
-    return;
-  }
 
   const marker = { goalIds: [goalId], planInputs: true, userId: goal.userId };
 
@@ -178,11 +197,13 @@ export async function copyStoredCourseWeights({
  * first answer.
  */
 export async function recordCourseWeights({
+  deferred,
   finding,
   goalId,
   lookup,
   provenance,
 }: {
+  deferred?: string[];
   finding: CourseWeightsFinding;
   goalId: string;
   lookup: CourseWeightsLookup;
@@ -195,21 +216,34 @@ export async function recordCourseWeights({
 
   const found = finding.status === "found" && subjects.length === lookup.subjects.length;
 
-  await prisma.examCourseWeights.createMany({
-    data: {
-      edition: found ? finding.edition : null,
-      examBlueprintId: lookup.examBlueprintId,
-      model: provenance.model,
-      promptVersion: provenance.promptVersion,
-      runId: provenance.runId,
-      sourceTitle: found ? finding.source.title : null,
-      sourceUrl: found ? finding.source.url : null,
-      status: found ? "found" : "unknown",
-      subjects: found ? subjects : [],
-      targetKey: lookup.key,
-      year: lookup.year,
-    },
-    skipDuplicates: true,
+  await prisma.$transaction(async (tx) => {
+    await lockSourceBlueprint(tx, lookup.examBlueprintId);
+
+    if (found) {
+      await requireExamWording(tx, lookup.examBlueprintId, {
+        captions: [finding.edition, finding.source.title].flatMap((text) =>
+          text ? [{ kind: "cutoffCaption", text }] : [],
+        ),
+        deferred,
+      });
+    }
+
+    await tx.examCourseWeights.createMany({
+      data: {
+        edition: found ? finding.edition : null,
+        examBlueprintId: lookup.examBlueprintId,
+        model: provenance.model,
+        promptVersion: provenance.promptVersion,
+        runId: provenance.runId,
+        sourceTitle: found ? finding.source.title : null,
+        sourceUrl: found ? finding.source.url : null,
+        status: found ? "found" : "unknown",
+        subjects: found ? subjects : [],
+        targetKey: lookup.key,
+        year: lookup.year,
+      },
+      skipDuplicates: true,
+    });
   });
 
   await copyStoredCourseWeights({ goalId, lookup });

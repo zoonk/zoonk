@@ -168,7 +168,8 @@ export async function buildPlanView({
   });
 
   const { goal, items, phases, state } = context;
-  const shortPlan = getShortPlanShape({ goal, settings: state.settings });
+  const { graph, settings } = state;
+  const shortPlan = getShortPlanShape({ goal, settings });
 
   const phaseChallengesRequired = await readPhaseChallengeAccess(goal);
 
@@ -177,7 +178,7 @@ export async function buildPlanView({
     items,
     phaseChallengesRequired,
     phases,
-    settings: state.settings,
+    settings,
     today: context.today,
   });
 
@@ -206,17 +207,17 @@ export async function buildPlanView({
     loadChapterTitles(chapterIds),
     loadPlanCourse({ goal, items }),
     loadPlanTools({ currentPhase, goal, items }),
-    loadStudyWeek({ goal, localDate: context.today, planSettings: state.settings }),
+    loadStudyWeek({ goal, localDate: context.today, planSettings: settings }),
     loadGoalDateKind(goal),
     loadNoticeDates({
       goal,
       goalDate: state.goal.targetDate,
-      noticeDate: state.settings.noticeDate,
+      noticeDate: settings.noticeDate,
       today: toIsoDate(context.today),
     }),
-    loadExamChoiceViews({ examBlueprintId: goal.examBlueprintId, picks: state.settings }),
+    loadExamChoiceViews({ goal, picks: settings }),
     readPlanTodayWithRedos(context),
-    loadGraphPartAreas({ examBlueprintId: goal.examBlueprintId, graph: state.graph }),
+    loadGraphPartAreas({ goal, graph }),
     readTaughtStandInSkills(goal.userId, goal.id),
     readOpenChallengeResults(goal.userId, items),
     readSyllabusInput(goal.userId, goal.id),
@@ -227,11 +228,11 @@ export async function buildPlanView({
   const skillAreas = getSkillAreas({
     courseTitle: course?.title ?? null,
     goalKind: goal.kind,
-    skills: state.graph.skills,
+    skills: graph.skills,
   });
 
-  const calendar = getPlanCalendar({ dailyMinutes: goal.dailyMinutes, settings: state.settings });
-  const fullCourse = goal.kind === "exam" && state.settings.fullCourse;
+  const calendar = getPlanCalendar({ dailyMinutes: goal.dailyMinutes, settings });
+  const fullCourse = goal.kind === "exam" && settings.fullCourse;
 
   const status = readPlanStatus({
     catchUp: catchUp.length,
@@ -252,7 +253,7 @@ export async function buildPlanView({
   return {
     access,
     areas: buildAreas({ ...state, isExam: goal.kind === "exam", partAreas }),
-    bases: readSavedBases({ context, settings: state.settings, summary }),
+    bases: readSavedBases({ context, settings, summary }),
     changes: changes.map((change) => foldChangeAreas({ change, partAreas })),
     course,
     currentPhase,
@@ -307,12 +308,10 @@ export async function buildPlanView({
     schedule: buildScheduleView({ calendar, context, dateKind, fullCourse, noticeDates }),
     shortPlan: toShortPlanView({ items, shape: shortPlan }),
     status,
-    steering: buildSteeringView({ items, settings: state.settings }),
-    tools: toPlanToolViews({ settings: state.settings, tools }),
+    steering: buildSteeringView({ items, settings }),
+    tools: toPlanToolViews({ settings, tools }),
     ...buildPlanTimingView({ access, calendar, context, skillAreas, studyDays: studyWeek.days }),
     weekTime: studyWeek.time,
-    writtenPractice:
-      syllabus?.writtenPractice ??
-      getWrittenPracticeView({ goal, graph: state.graph, settings: state.settings }),
+    writtenPractice: syllabus?.writtenPractice ?? getWrittenPracticeView({ goal, graph, settings }),
   };
 }

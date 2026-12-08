@@ -394,7 +394,10 @@
         "packages/core/src/**",
         "packages/learn/src/**"
       ],
-      "rules": { "zoonk/no-current-prompt-version": "error" }
+      "rules": {
+        "zoonk/no-current-prompt-version": "error",
+        "zoonk/no-official-exam-text": "error"
+      }
     },
     {
       "files": [

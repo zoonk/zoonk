@@ -128,10 +128,7 @@ export async function loadTodayPlanChange({
     return null;
   }
 
-  const partAreas = await loadGraphPartAreas({
-    examBlueprintId: goal.examBlueprintId,
-    graph: parsePlanGraph(plan.graph),
-  });
+  const partAreas = await loadGraphPartAreas({ goal, graph: parsePlanGraph(plan.graph) });
 
   const view = toPlanChangeView({ change, goal, planVersion: change.planVersion });
 

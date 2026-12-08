@@ -1,6 +1,6 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
-import { examStructureSchema } from "../exams/blueprint-contract";
+import { type ExamStructure } from "../exams/blueprint-contract";
 
 type NoticeSkill = {
   area: string | null;
@@ -12,15 +12,13 @@ type NoticeSkill = {
 
 type NoticeSubject = { name: string; shortName?: string | null; topics: readonly string[] };
 
-export function noticeSubjects(structure: unknown): readonly NoticeSubject[] {
+export function noticeSubjects(structure: ExamStructure | null): readonly NoticeSubject[] {
   return (
-    examStructureSchema
-      .safeParse(structure)
-      .data?.subjects.map(({ name, shortName, topics }) => ({
-        name,
-        shortName: shortName ?? null,
-        topics,
-      })) ?? []
+    structure?.subjects.map(({ name, shortName, topics }) => ({
+      name,
+      shortName: shortName ?? null,
+      topics,
+    })) ?? []
   );
 }
 

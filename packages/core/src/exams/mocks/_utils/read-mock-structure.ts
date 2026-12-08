@@ -1,7 +1,10 @@
 import "server-only";
-import { type ExamBlueprint, type Goal } from "@zoonk/db";
+import { type Goal } from "@zoonk/db";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+} from "../../../library/exams/words/learner-exam";
 import { getGoalDayMinutes } from "../../../sessions/_utils/day-minutes";
 import { type ExamPicks, readExamPicks, toChosenStructure } from "../../choices/exam-choices";
 import { formatExamName } from "../../exam-name";
@@ -25,12 +28,12 @@ export function readMockStructure({
   includePendingWriting,
   picks,
 }: {
-  blueprint: ExamBlueprint;
+  blueprint: LearnerExamBlueprint;
   dayMinutes?: number | null;
   includePendingWriting?: boolean;
   picks: ExamPicks;
 }): ExamStructure {
-  const { edition, structure } = readBlueprintContent(blueprint);
+  const { edition, structure } = readLearnerExamContent(blueprint);
 
   return toMockStructure({
     dayMinutes,
@@ -46,7 +49,7 @@ export function readScheduledStructure({
   goal,
   settings,
 }: {
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   date: Date;
   goal: Pick<Goal, "dailyMinutes" | "kind" | "targetDate"> | null;
   settings: unknown;
@@ -63,20 +66,20 @@ export function readUnpickedChoices({
   blueprint,
   picks,
 }: {
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   picks: ExamPicks;
 }): UnpickedChoice[] {
   return blueprint
-    ? listUnpickedChoices({ picks, structure: readBlueprintContent(blueprint).structure })
+    ? listUnpickedChoices({ picks, structure: readLearnerExamContent(blueprint).structure })
     : [];
 }
 
-export function readMockSizeSource(blueprint: ExamBlueprint | null): MockSizeSource {
+export function readMockSizeSource(blueprint: LearnerExamBlueprint | null): MockSizeSource {
   if (!blueprint) {
     return UNSTATED_SIZE;
   }
 
-  const { edition, structure } = readBlueprintContent(blueprint);
+  const { edition, structure } = readLearnerExamContent(blueprint);
 
   return getMockSizeSource({
     examName: formatExamName(blueprint),

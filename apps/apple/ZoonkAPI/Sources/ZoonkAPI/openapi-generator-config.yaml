@@ -152,7 +152,6 @@ filter:
     - getCurrentUserWeeklyRecap
     - getEssay
     - getExam
-    - getExamBlueprint
     - getExplanation
     - getFreePlan
     - getGeneration

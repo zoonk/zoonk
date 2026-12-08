@@ -6,6 +6,7 @@ import {
   loadGoalCurriculumStep,
   toPrivateScope,
 } from "../goals/steps/goal-curriculum-steps";
+import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import {
   checkPlanMembersStep,
   claimMemberCheckStep,
@@ -30,6 +31,11 @@ export async function memberCheckWorkflow({ planId }: { planId: string }): Promi
 
   const { workflowRunId } = getWorkflowMetadata();
   const claimed = await claimMemberCheckStep(planId);
+
+  if (claimed) {
+    await ensureGoalExamWordsStep(claimed.goalId);
+  }
+
   const inputs = claimed ? await loadGoalCurriculumStep(claimed.goalId) : null;
 
   if (!claimed || !inputs || !needsMemberCheck(inputs)) {

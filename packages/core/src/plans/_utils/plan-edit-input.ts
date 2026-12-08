@@ -1,8 +1,10 @@
 import "server-only";
 import { type PlanEditInput } from "@zoonk/ai/tasks/plans/plan-edit-intent";
-import { prisma } from "@zoonk/db";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { examStructureSchema } from "../../library/exams/blueprint-contract";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamStructure,
+} from "../../library/exams/words/learner-exam";
 import { getSkillArea, getWrittenTestAreas } from "../planner/graph-areas";
 import { getWeekdayMinutes, toIsoDate } from "../planner/plan-calendar";
 import { keptWritingArea } from "../planner/plan-writing-scope";
@@ -17,19 +19,16 @@ function getAreas(context: PlanContext): string[] {
 
 /** So "more history" can name the skills of its heading in an area that also holds geography. */
 export async function loadSkillHeadings(context: PlanContext): Promise<Map<string, string>> {
-  const { examBlueprintId, kind } = context.goal;
+  const { examBlueprintId, kind, language } = context.goal;
 
   const blueprint =
     kind === "exam" && examBlueprintId
-      ? await prisma.examBlueprint.findUnique({
-          select: { structure: true },
-          where: { id: examBlueprintId },
-        })
+      ? await loadLearnerBlueprint({ examBlueprintId, language })
       : null;
 
   return listSkillHeadings({
     graph: context.state.graph,
-    structure: examStructureSchema.safeParse(blueprint?.structure).data ?? null,
+    structure: readLearnerExamStructure(blueprint),
   });
 }
 

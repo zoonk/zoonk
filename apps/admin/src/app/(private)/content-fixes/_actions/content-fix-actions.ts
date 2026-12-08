@@ -151,6 +151,37 @@ export async function rejectContentFixBatchAction(
   return { error: null, rejected: result.rejected, submissionId };
 }
 
+/**
+ * Makes the failed media again through the API, which starts the work at once: Admin holds no
+ * secret to start background work itself.
+ */
+export async function retryContentFixMediaAction(
+  previousState: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const session = await assertAdmin();
+  const submissionId = previousState.submissionId + 1;
+  const fixId = parseFormField(formData, "fixId") ?? "";
+
+  const response = isUuid(fixId)
+    ? await postAdminApi({
+        body: {},
+        path: `/v1/content-fixes/${fixId}/media-retries`,
+        sessionToken: session.session.token,
+      })
+    : null;
+
+  if (!response?.ok) {
+    return {
+      error: "Couldn't try again. Check that the API is running, then try again.",
+      submissionId,
+    };
+  }
+
+  showDecision();
+  return { error: null, submissionId };
+}
+
 export async function revertContentFixAction(
   previousState: AdminActionState,
   formData: FormData,

@@ -20,30 +20,31 @@ struct PlanDateSection: View {
 
     Section {
       if day != nil || isPicking {
-        DatePicker(
-          selection: Binding(
-            get: { picked ?? day ?? Self.clamp(stored ?? bounds.lowerBound, to: bounds) },
-            set: { picked = $0 }),
-          in: bounds, displayedComponents: .date
-        ) {
-          label
+        // The system draws the date's button, so the capture reads it by its ink.
+        ListRow(title, valuePart: .glyphs) {
+          Image(systemName: "flag")
+        } trailing: {
+          DatePicker(
+            selection: Binding(
+              get: { picked ?? day ?? Self.clamp(stored ?? bounds.lowerBound, to: bounds) },
+              set: { picked = $0 }),
+            in: bounds, displayedComponents: .date
+          ) {
+            title
+          }
+          .labelsHidden()
         }
-        .font(.body)
-        .layoutRow(.listGroup)
       } else {
         Button {
           isPicking = true
         } label: {
-          IconLabeledContent {
+          ListRow(title) {
+            Image(systemName: "flag")
+          } trailing: {
             if let finishValue {
-              Text(finishValue)
-                .typeStyle(.data)
+              Text(verbatim: finishValue)
                 .foregroundStyle(Color(.foreground))
             }
-          } title: {
-            title.foregroundStyle(.primary)
-          } icon: {
-            Image(systemName: "flag")
           }
           .disclosureChevron()
         }
@@ -60,6 +61,7 @@ struct PlanDateSection: View {
         } label: {
           Text("Save", tableName: "Plan", comment: "Saves the goal's date")
         }
+        .layoutCellControl("button")
       }
 
       if let noticeDay = schedule.noticeDay {
@@ -76,6 +78,7 @@ struct PlanDateSection: View {
           .buttonStyle(.outline)
           .controlSize(.small)
         }
+        .layoutSectionText(planNoticeDayText(noticeDay, document: plan.examDocument))
       }
     } footer: {
       SectionFooter {
@@ -95,16 +98,6 @@ struct PlanDateSection: View {
       isPicking = false
       picked = nil
       saved = nil
-    }
-  }
-
-  /// Main's date row: the goal's flag before its name.
-  private var label: some View {
-    Label {
-      title.layoutPart(.label, text: title)
-    } icon: {
-      Image(systemName: "flag")
-        .layoutPart(.mark)
     }
   }
 
@@ -178,6 +171,7 @@ struct PlanRemoveDateSection: View {
         }
         .buttonStyle(.outline)
         .controlSize(.small)
+        .layoutCellControl("button")
       }
     }
   }

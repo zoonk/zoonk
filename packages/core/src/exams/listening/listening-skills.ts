@@ -1,6 +1,12 @@
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
+import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerBlueprint,
+  toLearnerExamGoal,
+} from "../../library/exams/words/learner-exam";
 import { getSkillArea } from "../../plans/planner/graph-areas";
 import {
   type PlanGraph,
@@ -45,15 +51,20 @@ export function getListeningSkillIds({
   );
 }
 
-const LISTENING_GOAL_SELECT = { examBlueprint: true, kind: true, targetLanguage: true } as const;
+const LISTENING_GOAL_SELECT = {
+  examBlueprint: true,
+  kind: true,
+  language: true,
+  targetLanguage: true,
+} as const;
 
 export async function loadGoalListeningSkillIds({
   blueprint,
   goal,
   graph,
 }: {
-  blueprint?: ExamBlueprint | null;
-  goal: Pick<Goal, "examBlueprintId" | "kind" | "targetLanguage">;
+  blueprint?: LearnerExamBlueprint | null;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language" | "targetLanguage">;
   graph: unknown;
 }): Promise<Set<string>> {
   if (goal.kind !== "exam" || !goal.examBlueprintId) {
@@ -62,7 +73,10 @@ export async function loadGoalListeningSkillIds({
 
   const examBlueprint =
     blueprint === undefined
-      ? await prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+      ? await loadLearnerBlueprint({
+          examBlueprintId: goal.examBlueprintId,
+          language: goal.language,
+        })
       : blueprint;
 
   return getListeningSkillIds({
@@ -86,20 +100,22 @@ export async function loadListeningSkillIds(
     return new Set();
   }
 
-  return getListeningSkillIds({ exam: toListeningExam(goal), graph: parsePlanGraph(plan?.graph) });
+  return getListeningSkillIds({
+    exam: toListeningExam(await toLearnerExamGoal(goal, tx)),
+    graph: parsePlanGraph(plan?.graph),
+  });
 }
 
 export async function loadListeningSkills({
   examBlueprintId,
+  language,
   sectionName,
 }: {
   examBlueprintId: string;
+  language: string;
   sectionName: string;
 }): Promise<ListeningSkill[]> {
-  const stored = await prisma.examSkillGraph.findUnique({
-    select: { graph: true },
-    where: { examBlueprintId },
-  });
+  const stored = await findExamSkillGraph({ examBlueprintId, language });
 
   const graph = parsePlanGraph(stored?.graph);
 

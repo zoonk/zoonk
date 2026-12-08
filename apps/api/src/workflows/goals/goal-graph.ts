@@ -1,11 +1,12 @@
-import { needsCoverageCheck } from "@zoonk/core/library/curriculum/add-coverage-skills";
 import { needsMemberCheck } from "@zoonk/core/library/curriculum/add-member-skills";
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
+import { needsCoverageCheck } from "@zoonk/core/library/curriculum/needs-coverage-check";
 import {
   type GoalOpeningSkill,
   keepOpeningFirst,
 } from "@zoonk/core/library/curriculum/opening-graph";
+import { settleGraph } from "@zoonk/core/library/curriculum/settle-exam-graph";
 import { loadGoalReferences } from "./goal-content-inputs";
 import { type GoalRunContext } from "./goal-run-context";
 import { buildGoalSkillGraph } from "./goal-skill-graph";
@@ -59,7 +60,7 @@ export async function buildGraph({
   return {
     ...built,
     courseIdsByKey,
-    graph: kept.graph,
+    graph: outline ? settleGraph({ before: built.graph, graph: kept.graph, outline }) : kept.graph,
     membersChecked: listed.membersChecked,
     savedSkillIds: kept.idsByKey,
   };

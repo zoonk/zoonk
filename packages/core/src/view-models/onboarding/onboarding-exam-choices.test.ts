@@ -31,6 +31,7 @@ async function setup() {
     details: { answered: [] },
     examBlueprintId: blueprint.id,
     kind: "exam",
+    language: blueprint.language,
     userId: user.id,
   });
 

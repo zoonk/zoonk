@@ -3456,6 +3456,100 @@
         }
       }
     },
+    "/content-fixes/{fixId}/media-retries": {
+      "post": {
+        "description": "Makes a proposed fix's failed clips, pictures and icons again in the background, as proposing did, once nothing else of its media is still being made. It changes no content and needs no passkey. A repeat finds nothing left to retry. Staff sessions only; a CLI login can't retry.",
+        "operationId": "createContentFixMediaRetry",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Retry a content fix's failed media (staff)",
+        "tags": [
+          "Content fixes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fixId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Content fix ID"
+            },
+            "required": true,
+            "description": "Content fix ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How many failed media are being made again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentFixMediaRetry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/staff/lessons/{lessonId}": {
       "get": {
         "description": "Reads the lesson plan, map ideas, current screen version and vocabulary. Requires a staff CLI token with staff:read.",
@@ -18554,7 +18648,7 @@
     },
     "/goals/{goalId}/syllabus": {
       "get": {
-        "description": "The structure of a goal, in the learner's terms, so they can see all of it and trust it's complete. For an exam whose plan follows its notice: the notice's subjects in its order (grouped as the notice groups them, such as P1 and P2), each with its topics in the notice's own words, progress from the plan's lessons, when the plan studies it next and the chapters that teach it; areas the plan adds outside the notice come after. Topics get a status (studied, in progress, to study, not in the plan and why) only when the plan says which skills teach which topic. For other goals: the plan's modules in teaching order with their chapters. A goal without a plan yet isn't found.",
+        "description": "The structure of a goal, in the learner's terms, so they can see all of it and trust it's complete. For an exam whose plan follows its notice: the notice's subjects in its order (grouped as the notice groups them, such as P1 and P2), each with its topics in the learner's language, progress from the plan's lessons, when the plan studies it next and the chapters that teach it; areas the plan adds outside the notice come after. Topics get a status (studied, in progress, to study, not in the plan and why) only when the plan says which skills teach which topic. For other goals: the plan's modules in teaching order with their chapters. A goal without a plan yet isn't found.",
         "operationId": "getGoalSyllabus",
         "security": [
           {
@@ -24900,80 +24994,6 @@
           },
           "401": {
             "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/exam-blueprints/{blueprintId}": {
-      "get": {
-        "operationId": "getExamBlueprint",
-        "security": [
-          {},
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Get an exam blueprint",
-        "tags": [
-          "Sources"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "blueprintId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Exam blueprint ID"
-            },
-            "required": true,
-            "description": "Exam blueprint ID"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The exam's canonical blueprint and current edition",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExamBlueprint"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -36988,7 +37008,7 @@
                 },
                 "tools": {
                   "nullable": true,
-                  "description": "What may be used or is given in it, in the notice's words",
+                  "description": "What may be used or is given in it, in the learner's language",
                   "type": "string"
                 }
               },
@@ -37778,7 +37798,7 @@
             "items": {
               "type": "string"
             },
-            "description": "In the notice's own words"
+            "description": "Notice topics in the learner's language"
           }
         },
         "required": [
@@ -39167,6 +39187,10 @@
       "SpeakingTask": {
         "type": "object",
         "properties": {
+          "activity": {
+            "type": "string",
+            "description": "What the task asks the candidate to do, as a key shared across exams, such as `planTogether` (Goethe's \"Gemeinsam etwas planen\") or `monologue` (Cambridge's long turn). New keys can appear"
+          },
           "key": {
             "type": "string",
             "description": "The task's key in its paper: `t1`, `p2`"
@@ -39254,6 +39278,7 @@
           }
         },
         "required": [
+          "activity",
           "key",
           "minutes",
           "mode",
@@ -39979,6 +40004,28 @@
         "required": [
           "id",
           "staleReason",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ContentFixMediaRetry": {
+        "type": "object",
+        "properties": {
+          "retried": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "How many failed media this request set making again; 0 when none failed, some are still being made, or another request already did"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "retried"
+            ]
+          }
+        },
+        "required": [
+          "retried",
           "status"
         ],
         "additionalProperties": false
@@ -41073,7 +41120,7 @@
           },
           "passMarks": {
             "nullable": true,
-            "description": "What it takes to pass, as the notice says it, saying its language when it isn't the learner's; null when it doesn't, or when `scoring.noticeScale.passScore` says it",
+            "description": "What it takes to pass, in the learner's language; null when the notice gives no passing marks or `scoring.noticeScale.passScore` gives the passing score",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PassMarks"
@@ -41434,7 +41481,7 @@
           },
           "edition": {
             "nullable": true,
-            "description": "The selection or edition it's from, as the source names it (\"Sisu 2025\")",
+            "description": "The selection or edition in the learner's language (\"Sisu 2025\")",
             "type": "string"
           },
           "institution": {
@@ -41451,7 +41498,7 @@
           },
           "quota": {
             "nullable": true,
-            "description": "The list it's for, as the source names it, such as the general open list",
+            "description": "The candidate list in the learner's language, such as the general open list",
             "type": "string"
           },
           "score": {
@@ -41595,7 +41642,7 @@
               "properties": {
                 "name": {
                   "type": "string",
-                  "description": "In the notice's words"
+                  "description": "The part's name in the learner's language"
                 },
                 "questions": {
                   "nullable": true,
@@ -41907,7 +41954,7 @@
         "properties": {
           "language": {
             "type": "string",
-            "description": "The language the texts are in: the learner's when the notice's words were translated, the notice's otherwise"
+            "description": "The learner's language, used for the pass-mark texts"
           },
           "texts": {
             "minItems": 1,
@@ -42171,6 +42218,10 @@
       "SpeakingPaperTask": {
         "type": "object",
         "properties": {
+          "activity": {
+            "type": "string",
+            "description": "What the task asks the candidate to do, as a key shared across exams, such as `planTogether` (Goethe's \"Gemeinsam etwas planen\") or `monologue` (Cambridge's long turn). New keys can appear"
+          },
           "key": {
             "type": "string",
             "description": "The task's key in its paper: `t1`, `p2`"
@@ -42316,6 +42367,7 @@
           }
         },
         "required": [
+          "activity",
           "key",
           "minutes",
           "mode",
@@ -56429,7 +56481,7 @@
           },
           "passMarks": {
             "nullable": true,
-            "description": "What it takes to pass, as the notice says it; null when it doesn't",
+            "description": "What it takes to pass, in the learner's language; null when the notice gives no passing marks",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PassMarks"
@@ -56924,7 +56976,7 @@
           },
           "name": {
             "type": "string",
-            "description": "In the source's own words, as the notice lists it"
+            "description": "The subject's name in the learner's language"
           },
           "nextDate": {
             "nullable": true,
@@ -58265,7 +58317,7 @@
             "items": {
               "type": "string"
             },
-            "description": "What's built on it and worth more: an exam's notice topics, in the notice's own words, or a goal's outcome skills (its portfolio, its job search), the most valuable first"
+            "description": "What's built on it and worth more: an exam's notice topics, in the learner's language, or a goal's outcome skills (its portfolio, its job search), the most valuable first"
           },
           "skillId": {
             "type": "string",
@@ -63427,7 +63479,7 @@
           },
           "passMarks": {
             "nullable": true,
-            "description": "What it takes to pass, in the notice's own words, in their language (`language`), for a mock of the whole exam; null otherwise",
+            "description": "What it takes to pass, in the learner's language, for a mock of the whole exam; null otherwise",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PassMarks"
@@ -63773,7 +63825,7 @@
                 },
                 "tools": {
                   "nullable": true,
-                  "description": "What may be used or is given in it, in the notice's words",
+                  "description": "What may be used or is given in it, in the learner's language",
                   "type": "string"
                 }
               },
@@ -64691,6 +64743,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "activity": {
+                  "type": "string",
+                  "description": "What the task asks the candidate to do, as a key shared across exams, such as `planTogether` (Goethe's \"Gemeinsam etwas planen\") or `monologue` (Cambridge's long turn). New keys can appear"
+                },
                 "key": {
                   "type": "string",
                   "description": "The task's key in its paper: `t1`, `p2`"
@@ -64790,6 +64846,7 @@
                 }
               },
               "required": [
+                "activity",
                 "key",
                 "minutes",
                 "mode",
@@ -67342,2004 +67399,6 @@
         ],
         "additionalProperties": false
       },
-      "ExamBlueprint": {
-        "type": "object",
-        "properties": {
-          "board": {
-            "nullable": true,
-            "type": "string"
-          },
-          "country": {
-            "type": "string"
-          },
-          "edition": {
-            "$ref": "#/components/schemas/ExamEdition"
-          },
-          "examDate": {
-            "nullable": true,
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "language": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "registrationEndsAt": {
-            "nullable": true,
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "role": {
-            "nullable": true,
-            "type": "string"
-          },
-          "source": {
-            "nullable": true,
-            "description": "The notice the blueprint was read from",
-            "type": "object",
-            "properties": {
-              "fetchedAt": {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-              },
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "official",
-                  "secondary",
-                  "upload"
-                ]
-              },
-              "publisher": {
-                "nullable": true,
-                "type": "string"
-              },
-              "reusePolicy": {
-                "nullable": true,
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/SourceReusePolicy"
-                  }
-                ]
-              },
-              "title": {
-                "type": "string"
-              },
-              "url": {
-                "nullable": true,
-                "type": "string"
-              }
-            },
-            "required": [
-              "fetchedAt",
-              "id",
-              "kind",
-              "publisher",
-              "reusePolicy",
-              "title",
-              "url"
-            ],
-            "additionalProperties": false
-          },
-          "structure": {
-            "$ref": "#/components/schemas/ExamStructure"
-          },
-          "topicFrequency": {
-            "$ref": "#/components/schemas/ExamTopicFrequency"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          }
-        },
-        "required": [
-          "board",
-          "country",
-          "edition",
-          "examDate",
-          "id",
-          "language",
-          "name",
-          "registrationEndsAt",
-          "role",
-          "source",
-          "structure",
-          "topicFrequency",
-          "updatedAt"
-        ],
-        "additionalProperties": false,
-        "description": "An exam's canonical blueprint. Every fact cites the passage of the source it was read from."
-      },
-      "ExamEdition": {
-        "type": "object",
-        "properties": {
-          "citations": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "passage": {
-                  "type": "string"
-                },
-                "sourceId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "passage",
-                "sourceId"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "dates": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "citation": {
-                  "type": "object",
-                  "properties": {
-                    "passage": {
-                      "type": "string"
-                    },
-                    "sourceId": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "passage",
-                    "sourceId"
-                  ],
-                  "additionalProperties": false
-                },
-                "date": {
-                  "type": "string",
-                  "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "registrationStart",
-                    "registrationEnd",
-                    "exam",
-                    "results",
-                    "other"
-                  ]
-                },
-                "label": {
-                  "type": "string"
-                },
-                "startTime": {
-                  "nullable": true,
-                  "type": "string",
-                  "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
-                }
-              },
-              "required": [
-                "citation",
-                "date",
-                "kind",
-                "label",
-                "startTime"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "noticeUrl": {
-            "nullable": true,
-            "type": "string"
-          },
-          "questionCount": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "setAside": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "checkedAt": {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-              },
-              "problems": {
-                "type": "array",
-                "items": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ExamEditionSetAsideProblemsItemMissingSubject"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ExamEditionSetAsideProblemsItemMissingCount"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ExamEditionSetAsideProblemsItemCountsOffTotal"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ExamEditionSetAsideProblemsItemWholeExamSubjects"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ExamEditionSetAsideProblemsItemUnconfirmed"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ExamEditionSetAsideProblemsItemUnknown"
-                    }
-                  ],
-                  "type": "object"
-                }
-              },
-              "sourceHash": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "checkedAt",
-              "problems",
-              "sourceHash"
-            ],
-            "additionalProperties": false
-          },
-          "sourceHash": {
-            "nullable": true,
-            "type": "string"
-          },
-          "sourceIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "timeZone": {
-            "nullable": true,
-            "type": "string"
-          },
-          "year": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "citations",
-          "dates",
-          "noticeUrl",
-          "questionCount",
-          "sourceHash",
-          "timeZone",
-          "year"
-        ],
-        "additionalProperties": false
-      },
-      "SourceReusePolicy": {
-        "type": "object",
-        "properties": {
-          "basis": {
-            "type": "string"
-          },
-          "honorTakedowns": {
-            "type": "boolean"
-          },
-          "pastQuestions": {
-            "type": "string",
-            "enum": [
-              "allowedWithCitation",
-              "notAllowed",
-              "unknown"
-            ]
-          },
-          "termsUrl": {
-            "nullable": true,
-            "type": "string"
-          }
-        },
-        "required": [
-          "basis",
-          "honorTakedowns",
-          "pastQuestions",
-          "termsUrl"
-        ],
-        "additionalProperties": false,
-        "description": "Whether past exam questions from the source may be quoted, with the terms that say so"
-      },
-      "ExamStructure": {
-        "type": "object",
-        "properties": {
-          "choiceGroups": {
-            "description": "The choices whose candidates take several of the options, by a subject's `choiceGroup`; every other choice takes one",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "take": {
-                  "type": "integer",
-                  "minimum": 2,
-                  "maximum": 9007199254740991
-                }
-              },
-              "required": [
-                "name",
-                "take"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "formats": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "citation": {
-                  "type": "object",
-                  "properties": {
-                    "passage": {
-                      "type": "string"
-                    },
-                    "sourceId": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "passage",
-                    "sourceId"
-                  ],
-                  "additionalProperties": false
-                },
-                "description": {
-                  "type": "string"
-                },
-                "entry": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "number",
-                        "integer",
-                        "decimals",
-                        "fraction"
-                      ]
-                    },
-                    "places": {
-                      "nullable": true,
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 4
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "places"
-                  ],
-                  "additionalProperties": false
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "multipleChoice",
-                    "trueFalse",
-                    "essay",
-                    "shortAnswer",
-                    "numeric",
-                    "oral",
-                    "practical",
-                    "other"
-                  ]
-                },
-                "options": {
-                  "nullable": true,
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "partialCredit": {
-                  "type": "string",
-                  "enum": [
-                    "allOrNothing",
-                    "perRightPick",
-                    "perOption",
-                    "plusMinus"
-                  ]
-                },
-                "sections": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "select": {
-                  "nullable": true,
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 8
-                    },
-                    {
-                      "type": "string",
-                      "enum": [
-                        "all"
-                      ]
-                    }
-                  ]
-                },
-                "share": {
-                  "nullable": true,
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 1
-                }
-              },
-              "required": [
-                "citation",
-                "description",
-                "kind",
-                "options"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "mock": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "adaptive": {
-                "type": "boolean"
-              },
-              "citations": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "passage": {
-                      "type": "string"
-                    },
-                    "sourceId": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "passage",
-                    "sourceId"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "order": {
-                "nullable": true,
-                "type": "string"
-              },
-              "scoring": {
-                "type": "object",
-                "properties": {
-                  "description": {
-                    "type": "string"
-                  },
-                  "finalShares": {
-                    "description": "Each term of the notice's final-score formula, or each test's stated weight, in the notice's order; absent when the notice doesn't say how tests combine",
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "citation": {
-                          "type": "object",
-                          "properties": {
-                            "passage": {
-                              "type": "string"
-                            },
-                            "sourceId": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "passage",
-                            "sourceId"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "parts": {
-                          "minItems": 1,
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          },
-                          "description": "The tests or blocks it adds, as a subject's `group`, `otherGroups` or `name` writes them"
-                        },
-                        "share": {
-                          "type": "number",
-                          "minimum": 0,
-                          "exclusiveMinimum": true,
-                          "maximum": 1,
-                          "description": "The most it adds over the most the final score can reach"
-                        }
-                      },
-                      "required": [
-                        "citation",
-                        "parts",
-                        "share"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "marking": {
-                    "description": "How a right and a wrong answer score where it differs by test or format, in the notice's order; a question no row covers earns 1 point",
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "citation": {
-                          "type": "object",
-                          "properties": {
-                            "passage": {
-                              "type": "string"
-                            },
-                            "sourceId": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "passage",
-                            "sourceId"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "format": {
-                          "nullable": true,
-                          "description": "The question format it scores; null for every format",
-                          "type": "string",
-                          "enum": [
-                            "multipleChoice",
-                            "trueFalse",
-                            "essay",
-                            "shortAnswer",
-                            "numeric",
-                            "oral",
-                            "practical",
-                            "other"
-                          ]
-                        },
-                        "part": {
-                          "nullable": true,
-                          "description": "The test or block it scores, as a subject's `group`, `otherGroups` or `name` writes it; null for the whole exam",
-                          "type": "string"
-                        },
-                        "points": {
-                          "type": "number",
-                          "minimum": 0,
-                          "exclusiveMinimum": true,
-                          "description": "What a right answer earns"
-                        },
-                        "questions": {
-                          "nullable": true,
-                          "description": "How many questions it covers; null when the notice doesn't say",
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 9007199254740991
-                        },
-                        "select": {
-                          "description": "The number of options to select, or all for multiple selection; null when unstated",
-                          "nullable": true,
-                          "anyOf": [
-                            {
-                              "type": "integer",
-                              "minimum": 1,
-                              "maximum": 8
-                            },
-                            {
-                              "type": "string",
-                              "enum": [
-                                "all"
-                              ]
-                            }
-                          ]
-                        },
-                        "wrongPoints": {
-                          "nullable": true,
-                          "description": "Points lost per wrong answer; null when unstated, so the exam-wide penalty share applies",
-                          "type": "number",
-                          "minimum": 0
-                        }
-                      },
-                      "required": [
-                        "citation",
-                        "format",
-                        "part",
-                        "points",
-                        "questions",
-                        "wrongPoints"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "method": {
-                    "type": "string",
-                    "enum": [
-                      "raw",
-                      "wrongCancelsRight",
-                      "itemResponseTheory",
-                      "scaled",
-                      "other"
-                    ]
-                  },
-                  "parts": {
-                    "description": "Each test or block the notice gives questions, points or a minimum for",
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "citation": {
-                          "type": "object",
-                          "properties": {
-                            "passage": {
-                              "type": "string"
-                            },
-                            "sourceId": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "passage",
-                            "sourceId"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "maxPoints": {
-                          "nullable": true,
-                          "description": "The most points it gives; null when the notice doesn't say",
-                          "type": "number",
-                          "minimum": 0,
-                          "exclusiveMinimum": true
-                        },
-                        "minimum": {
-                          "nullable": true,
-                          "description": "The least every candidate must reach in it; null when none applies to all",
-                          "type": "object",
-                          "properties": {
-                            "unit": {
-                              "type": "string",
-                              "enum": [
-                                "points",
-                                "percent"
-                              ]
-                            },
-                            "value": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true
-                            }
-                          },
-                          "required": [
-                            "unit",
-                            "value"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "name": {
-                          "type": "string",
-                          "description": "The test or block, as a subject's `group`, `otherGroups` or `name` writes it"
-                        },
-                        "qualifying": {
-                          "type": "boolean",
-                          "description": "It only has to reach its minimum and doesn't count toward the result"
-                        },
-                        "questions": {
-                          "nullable": true,
-                          "description": "How many questions it has; null when the notice doesn't say",
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 9007199254740991
-                        }
-                      },
-                      "required": [
-                        "citation",
-                        "maxPoints",
-                        "minimum",
-                        "name",
-                        "qualifying",
-                        "questions"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "relative": {
-                    "type": "boolean"
-                  },
-                  "scale": {
-                    "nullable": true,
-                    "type": "object",
-                    "properties": {
-                      "fromPercent": {
-                        "nullable": true,
-                        "type": "object",
-                        "properties": {
-                          "base": {
-                            "type": "number"
-                          },
-                          "perPercent": {
-                            "type": "number"
-                          }
-                        },
-                        "required": [
-                          "base",
-                          "perPercent"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "max": {
-                        "type": "number"
-                      },
-                      "min": {
-                        "type": "number"
-                      },
-                      "name": {
-                        "nullable": true,
-                        "type": "string"
-                      },
-                      "passScore": {
-                        "nullable": true,
-                        "type": "number"
-                      },
-                      "step": {
-                        "nullable": true,
-                        "type": "number",
-                        "minimum": 0,
-                        "exclusiveMinimum": true
-                      }
-                    },
-                    "required": [
-                      "fromPercent",
-                      "max",
-                      "min",
-                      "name",
-                      "passScore",
-                      "step"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "totalMinimum": {
-                    "description": "The least every candidate must reach in the objective tests that count, added together; null when none",
-                    "nullable": true,
-                    "type": "object",
-                    "properties": {
-                      "unit": {
-                        "type": "string",
-                        "enum": [
-                          "points",
-                          "percent"
-                        ]
-                      },
-                      "value": {
-                        "type": "number",
-                        "minimum": 0,
-                        "exclusiveMinimum": true
-                      },
-                      "citation": {
-                        "type": "object",
-                        "properties": {
-                          "passage": {
-                            "type": "string"
-                          },
-                          "sourceId": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "passage",
-                          "sourceId"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "required": [
-                      "unit",
-                      "value",
-                      "citation"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "wrongPenalty": {
-                    "nullable": true,
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 1
-                  }
-                },
-                "required": [
-                  "description",
-                  "method"
-                ],
-                "additionalProperties": false
-              },
-              "sections": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "breakAfterMinutes": {
-                      "nullable": true,
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "day": {
-                      "nullable": true,
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "objective",
-                        "written",
-                        "listening",
-                        "speaking",
-                        "practical"
-                      ]
-                    },
-                    "minutes": {
-                      "nullable": true,
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "navigation": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "answerChanges": {
-                          "nullable": true,
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "forwardOnly": {
-                          "type": "boolean"
-                        },
-                        "itemSeconds": {
-                          "nullable": true,
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 9007199254740991
-                        },
-                        "mustAnswer": {
-                          "type": "boolean"
-                        }
-                      },
-                      "required": [
-                        "answerChanges",
-                        "forwardOnly",
-                        "itemSeconds",
-                        "mustAnswer"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "questions": {
-                      "nullable": true,
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    "session": {
-                      "type": "string"
-                    },
-                    "tasks": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "count": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 9007199254740991
-                          },
-                          "description": {
-                            "type": "string"
-                          },
-                          "grading": {
-                            "type": "object",
-                            "properties": {
-                              "combination": {
-                                "description": "How the criteria's marks become the answer's mark; a sum when absent",
-                                "nullable": true,
-                                "type": "object",
-                                "properties": {
-                                  "citation": {
-                                    "type": "object",
-                                    "properties": {
-                                      "passage": {
-                                        "type": "string"
-                                      },
-                                      "sourceId": {
-                                        "type": "string"
-                                      }
-                                    },
-                                    "required": [
-                                      "passage",
-                                      "sourceId"
-                                    ],
-                                    "additionalProperties": false
-                                  },
-                                  "text": {
-                                    "type": "string",
-                                    "minLength": 1
-                                  },
-                                  "method": {
-                                    "type": "string",
-                                    "enum": [
-                                      "sum",
-                                      "mean"
-                                    ]
-                                  },
-                                  "step": {
-                                    "nullable": true,
-                                    "description": "The unit the combined mark is reported in, such as half a band",
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true
-                                  }
-                                },
-                                "required": [
-                                  "citation",
-                                  "text",
-                                  "method",
-                                  "step"
-                                ],
-                                "additionalProperties": false
-                              },
-                              "conventions": {
-                                "description": "The board's own rules on what earns or loses credit, as it words them",
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "citation": {
-                                      "type": "object",
-                                      "properties": {
-                                        "passage": {
-                                          "type": "string"
-                                        },
-                                        "sourceId": {
-                                          "type": "string"
-                                        }
-                                      },
-                                      "required": [
-                                        "passage",
-                                        "sourceId"
-                                      ],
-                                      "additionalProperties": false
-                                    },
-                                    "text": {
-                                      "type": "string",
-                                      "minLength": 1
-                                    }
-                                  },
-                                  "required": [
-                                    "citation",
-                                    "text"
-                                  ],
-                                  "additionalProperties": false
-                                }
-                              },
-                              "criteria": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "citation": {
-                                      "type": "object",
-                                      "properties": {
-                                        "passage": {
-                                          "type": "string"
-                                        },
-                                        "sourceId": {
-                                          "type": "string"
-                                        }
-                                      },
-                                      "required": [
-                                        "passage",
-                                        "sourceId"
-                                      ],
-                                      "additionalProperties": false
-                                    },
-                                    "text": {
-                                      "type": "string",
-                                      "minLength": 1
-                                    },
-                                    "awards": {
-                                      "description": "The board's own scale for this criterion, lowest award first; only one applies to an answer. Absent when the board states a maximum and no scale.",
-                                      "minItems": 2,
-                                      "type": "array",
-                                      "items": {
-                                        "type": "object",
-                                        "properties": {
-                                          "citation": {
-                                            "type": "object",
-                                            "properties": {
-                                              "passage": {
-                                                "type": "string"
-                                              },
-                                              "sourceId": {
-                                                "type": "string"
-                                              }
-                                            },
-                                            "required": [
-                                              "passage",
-                                              "sourceId"
-                                            ],
-                                            "additionalProperties": false
-                                          },
-                                          "text": {
-                                            "type": "string",
-                                            "minLength": 1
-                                          },
-                                          "count": {
-                                            "description": "How many distinct counted parts an answer needs to earn this award",
-                                            "type": "integer",
-                                            "minimum": 0,
-                                            "exclusiveMinimum": true,
-                                            "maximum": 9007199254740991
-                                          },
-                                          "points": {
-                                            "nullable": true,
-                                            "type": "number",
-                                            "minimum": 0
-                                          },
-                                          "pointsHigh": {
-                                            "description": "The top of the award's span when the board states a band of several marks",
-                                            "type": "number",
-                                            "minimum": 0
-                                          }
-                                        },
-                                        "required": [
-                                          "citation",
-                                          "text",
-                                          "points"
-                                        ],
-                                        "additionalProperties": false
-                                      }
-                                    },
-                                    "id": {
-                                      "type": "string",
-                                      "minLength": 1
-                                    },
-                                    "parts": {
-                                      "description": "The named elements the board counts toward this criterion's awards",
-                                      "type": "array",
-                                      "items": {
-                                        "type": "object",
-                                        "properties": {
-                                          "citation": {
-                                            "type": "object",
-                                            "properties": {
-                                              "passage": {
-                                                "type": "string"
-                                              },
-                                              "sourceId": {
-                                                "type": "string"
-                                              }
-                                            },
-                                            "required": [
-                                              "passage",
-                                              "sourceId"
-                                            ],
-                                            "additionalProperties": false
-                                          },
-                                          "text": {
-                                            "type": "string",
-                                            "minLength": 1
-                                          },
-                                          "id": {
-                                            "type": "string",
-                                            "minLength": 1
-                                          }
-                                        },
-                                        "required": [
-                                          "citation",
-                                          "text",
-                                          "id"
-                                        ],
-                                        "additionalProperties": false
-                                      }
-                                    },
-                                    "points": {
-                                      "nullable": true,
-                                      "type": "number",
-                                      "minimum": 0,
-                                      "exclusiveMinimum": true
-                                    },
-                                    "weight": {
-                                      "description": "Its weight in a weighted mean; 1 when absent",
-                                      "type": "number",
-                                      "minimum": 0,
-                                      "exclusiveMinimum": true
-                                    }
-                                  },
-                                  "required": [
-                                    "citation",
-                                    "text",
-                                    "id",
-                                    "points"
-                                  ],
-                                  "additionalProperties": false
-                                }
-                              },
-                              "language": {
-                                "nullable": true,
-                                "type": "object",
-                                "properties": {
-                                  "citation": {
-                                    "type": "object",
-                                    "properties": {
-                                      "passage": {
-                                        "type": "string"
-                                      },
-                                      "sourceId": {
-                                        "type": "string"
-                                      }
-                                    },
-                                    "required": [
-                                      "passage",
-                                      "sourceId"
-                                    ],
-                                    "additionalProperties": false
-                                  },
-                                  "text": {
-                                    "type": "string",
-                                    "minLength": 1
-                                  },
-                                  "factor": {
-                                    "nullable": true,
-                                    "type": "number",
-                                    "minimum": 0
-                                  },
-                                  "formula": {
-                                    "nullable": true,
-                                    "type": "string"
-                                  },
-                                  "method": {
-                                    "type": "string",
-                                    "enum": [
-                                      "perError",
-                                      "errorsPerLine",
-                                      "other"
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "citation",
-                                  "text",
-                                  "factor",
-                                  "formula",
-                                  "method"
-                                ],
-                                "additionalProperties": false
-                              },
-                              "limits": {
-                                "description": "Cases in which the board caps the named criteria at fewer marks",
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "citation": {
-                                      "type": "object",
-                                      "properties": {
-                                        "passage": {
-                                          "type": "string"
-                                        },
-                                        "sourceId": {
-                                          "type": "string"
-                                        }
-                                      },
-                                      "required": [
-                                        "passage",
-                                        "sourceId"
-                                      ],
-                                      "additionalProperties": false
-                                    },
-                                    "text": {
-                                      "type": "string",
-                                      "minLength": 1
-                                    },
-                                    "criteria": {
-                                      "minItems": 1,
-                                      "type": "array",
-                                      "items": {
-                                        "type": "string",
-                                        "minLength": 1
-                                      }
-                                    },
-                                    "max": {
-                                      "type": "number",
-                                      "minimum": 0
-                                    }
-                                  },
-                                  "required": [
-                                    "citation",
-                                    "text",
-                                    "criteria",
-                                    "max"
-                                  ],
-                                  "additionalProperties": false
-                                }
-                              },
-                              "rounding": {
-                                "nullable": true,
-                                "type": "object",
-                                "properties": {
-                                  "citation": {
-                                    "type": "object",
-                                    "properties": {
-                                      "passage": {
-                                        "type": "string"
-                                      },
-                                      "sourceId": {
-                                        "type": "string"
-                                      }
-                                    },
-                                    "required": [
-                                      "passage",
-                                      "sourceId"
-                                    ],
-                                    "additionalProperties": false
-                                  },
-                                  "text": {
-                                    "type": "string",
-                                    "minLength": 1
-                                  },
-                                  "mode": {
-                                    "nullable": true,
-                                    "type": "string",
-                                    "enum": [
-                                      "nearest",
-                                      "down",
-                                      "up"
-                                    ]
-                                  },
-                                  "stage": {
-                                    "description": "Whether each criterion's mark is rounded or only the final mark",
-                                    "nullable": true,
-                                    "type": "string",
-                                    "enum": [
-                                      "criterion",
-                                      "total"
-                                    ]
-                                  },
-                                  "step": {
-                                    "description": "The unit marks are rounded to, such as 0.01",
-                                    "nullable": true,
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true
-                                  }
-                                },
-                                "required": [
-                                  "citation",
-                                  "text"
-                                ],
-                                "additionalProperties": false
-                              },
-                              "totalSuppressed": {
-                                "description": "True when a rule that changes the mark could not be read or verified, so no total is worked out",
-                                "type": "boolean"
-                              },
-                              "zeroing": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "citation": {
-                                      "type": "object",
-                                      "properties": {
-                                        "passage": {
-                                          "type": "string"
-                                        },
-                                        "sourceId": {
-                                          "type": "string"
-                                        }
-                                      },
-                                      "required": [
-                                        "passage",
-                                        "sourceId"
-                                      ],
-                                      "additionalProperties": false
-                                    },
-                                    "text": {
-                                      "type": "string",
-                                      "minLength": 1
-                                    },
-                                    "kinds": {
-                                      "type": "array",
-                                      "items": {
-                                        "$ref": "#/components/schemas/WritingZeroKind"
-                                      }
-                                    },
-                                    "maxLines": {
-                                      "nullable": true,
-                                      "type": "integer",
-                                      "minimum": 0,
-                                      "exclusiveMinimum": true,
-                                      "maximum": 9007199254740991
-                                    }
-                                  },
-                                  "required": [
-                                    "citation",
-                                    "text"
-                                  ],
-                                  "additionalProperties": false
-                                }
-                              }
-                            },
-                            "required": [
-                              "criteria",
-                              "language",
-                              "rounding",
-                              "zeroing"
-                            ],
-                            "additionalProperties": false
-                          },
-                          "handwritten": {
-                            "type": "boolean"
-                          },
-                          "key": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "lines": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "exclusiveMinimum": true,
-                            "maximum": 9007199254740991
-                          },
-                          "officialIdentifier": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "plays": {
-                            "nullable": true,
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 2
-                          },
-                          "points": {
-                            "type": "number",
-                            "minimum": 0,
-                            "exclusiveMinimum": true
-                          },
-                          "subjects": {
-                            "minItems": 1,
-                            "type": "array",
-                            "items": {
-                              "type": "string",
-                              "minLength": 1
-                            }
-                          }
-                        },
-                        "required": [
-                          "count",
-                          "description"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "tools": {
-                      "nullable": true,
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "day",
-                    "kind",
-                    "minutes",
-                    "name",
-                    "questions"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "timeLimitMinutes": {
-                "nullable": true,
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "totalQuestions": {
-                "nullable": true,
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              }
-            },
-            "required": [
-              "adaptive",
-              "citations",
-              "order",
-              "scoring",
-              "sections",
-              "timeLimitMinutes",
-              "totalQuestions"
-            ],
-            "additionalProperties": false
-          },
-          "pastOptions": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "board": {
-                "nullable": true,
-                "type": "string"
-              },
-              "checkedAt": {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-              },
-              "edition": {
-                "nullable": true,
-                "type": "string"
-              },
-              "options": {
-                "nullable": true,
-                "type": "integer",
-                "minimum": 2,
-                "maximum": 9007199254740991
-              },
-              "source": {
-                "nullable": true,
-                "type": "object",
-                "properties": {
-                  "title": {
-                    "nullable": true,
-                    "type": "string"
-                  },
-                  "url": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "title",
-                  "url"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "required": [
-              "checkedAt",
-              "edition",
-              "options",
-              "source"
-            ],
-            "additionalProperties": false
-          },
-          "pastQuestions": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "board": {
-                "nullable": true,
-                "type": "string"
-              },
-              "checkedAt": {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-              },
-              "edition": {
-                "nullable": true,
-                "type": "string"
-              },
-              "source": {
-                "nullable": true,
-                "type": "object",
-                "properties": {
-                  "title": {
-                    "nullable": true,
-                    "type": "string"
-                  },
-                  "url": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "title",
-                  "url"
-                ],
-                "additionalProperties": false
-              },
-              "subjects": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string"
-                    },
-                    "questions": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991
-                    }
-                  },
-                  "required": [
-                    "name",
-                    "questions"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            },
-            "required": [
-              "checkedAt",
-              "edition",
-              "source",
-              "subjects"
-            ],
-            "additionalProperties": false
-          },
-          "pastTopicFrequency": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "checkedAt": {
-                "nullable": true,
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-              },
-              "subjects": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "basis": {
-                      "type": "string"
-                    },
-                    "board": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "source": {
-                      "type": "object",
-                      "properties": {
-                        "title": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "url": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "title",
-                        "url"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "topics": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "appearances": {
-                            "nullable": true,
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 9007199254740991
-                          },
-                          "level": {
-                            "type": "string",
-                            "enum": [
-                              "high",
-                              "medium",
-                              "low"
-                            ]
-                          },
-                          "topic": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "appearances",
-                          "level",
-                          "topic"
-                        ],
-                        "additionalProperties": false
-                      }
-                    }
-                  },
-                  "required": [
-                    "basis",
-                    "name",
-                    "source",
-                    "topics"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            },
-            "required": [
-              "checkedAt",
-              "subjects"
-            ],
-            "additionalProperties": false
-          },
-          "rules": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "citation": {
-                  "type": "object",
-                  "properties": {
-                    "passage": {
-                      "type": "string"
-                    },
-                    "sourceId": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "passage",
-                    "sourceId"
-                  ],
-                  "additionalProperties": false
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "passMark",
-                    "other"
-                  ]
-                },
-                "text": {
-                  "type": "string"
-                },
-                "translations": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "string"
-                  }
-                }
-              },
-              "required": [
-                "citation",
-                "text"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "subjects": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "choiceGroup": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "citation": {
-                  "type": "object",
-                  "properties": {
-                    "passage": {
-                      "type": "string"
-                    },
-                    "sourceId": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "passage",
-                    "sourceId"
-                  ],
-                  "additionalProperties": false
-                },
-                "group": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "matrix": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "name": {
-                  "type": "string"
-                },
-                "otherGroups": {
-                  "minItems": 1,
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "partNumbers": {
-                  "description": "What the notice states for the subject in each counted part it sits in, one entry per part",
-                  "minItems": 1,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "citation": {
-                        "type": "object",
-                        "properties": {
-                          "passage": {
-                            "type": "string"
-                          },
-                          "sourceId": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "passage",
-                          "sourceId"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "maxPoints": {
-                        "nullable": true,
-                        "description": "The most the subject can earn in the part; null when the notice doesn't say",
-                        "type": "number",
-                        "minimum": 0,
-                        "exclusiveMinimum": true
-                      },
-                      "part": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "One of the subject's `group` or `otherGroups`"
-                      },
-                      "questions": {
-                        "nullable": true,
-                        "description": "The subject's questions in the part; null when the notice doesn't say",
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 9007199254740991
-                      }
-                    },
-                    "required": [
-                      "citation",
-                      "maxPoints",
-                      "part",
-                      "questions"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "partOf": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "questions": {
-                  "nullable": true,
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "shortName": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "topicGroups": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "basis": {
-                        "description": "Whether `share` counts the subject's marks or its questions",
-                        "type": "string",
-                        "enum": [
-                          "marks",
-                          "questions"
-                        ]
-                      },
-                      "citation": {
-                        "description": "The official passage that states this heading's share",
-                        "type": "object",
-                        "properties": {
-                          "passage": {
-                            "type": "string"
-                          },
-                          "sourceId": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "passage",
-                          "sourceId"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "questions": {
-                        "description": "The official range of the subject's questions on this heading",
-                        "type": "object",
-                        "properties": {
-                          "max": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 9007199254740991
-                          },
-                          "min": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 9007199254740991
-                          }
-                        },
-                        "required": [
-                          "max",
-                          "min"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "share": {
-                        "description": "Its official part of the subject; set on every heading of the subject or on none, adding up to 1",
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 1
-                      },
-                      "topics": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "topics"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "topics": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "weight": {
-                  "nullable": true,
-                  "type": "number"
-                }
-              },
-              "required": [
-                "citation",
-                "name",
-                "questions",
-                "topics",
-                "weight"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "testedLanguage": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "citation": {
-                "type": "object",
-                "properties": {
-                  "passage": {
-                    "type": "string"
-                  },
-                  "sourceId": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "passage",
-                  "sourceId"
-                ],
-                "additionalProperties": false
-              },
-              "language": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "citation",
-              "language"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "formats",
-          "mock",
-          "rules",
-          "subjects"
-        ],
-        "additionalProperties": false
-      },
-      "ExamTopicFrequency": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "appearances": {
-              "nullable": true,
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
-            "basis": {
-              "type": "string"
-            },
-            "citation": {
-              "type": "object",
-              "properties": {
-                "passage": {
-                  "type": "string"
-                },
-                "sourceId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "passage",
-                "sourceId"
-              ],
-              "additionalProperties": false
-            },
-            "level": {
-              "type": "string",
-              "enum": [
-                "high",
-                "medium",
-                "low"
-              ]
-            },
-            "subject": {
-              "type": "string"
-            },
-            "topic": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "appearances",
-            "basis",
-            "citation",
-            "level",
-            "subject",
-            "topic"
-          ],
-          "additionalProperties": false
-        }
-      },
       "FreshnessCommand": {
         "type": "object",
         "properties": {
@@ -69560,7 +67619,7 @@
                 },
                 "message": {
                   "type": "string",
-                  "description": "One line for Today, in the source's language"
+                  "description": "One line for Today, in the learner's language for exam notices"
                 },
                 "sourceId": {
                   "type": "string",
@@ -69715,6 +67774,37 @@
           "visibility"
         ],
         "additionalProperties": false
+      },
+      "SourceReusePolicy": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "honorTakedowns": {
+            "type": "boolean"
+          },
+          "pastQuestions": {
+            "type": "string",
+            "enum": [
+              "allowedWithCitation",
+              "notAllowed",
+              "unknown"
+            ]
+          },
+          "termsUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "honorTakedowns",
+          "pastQuestions",
+          "termsUrl"
+        ],
+        "additionalProperties": false,
+        "description": "Whether past exam questions from the source may be quoted, with the terms that say so"
       },
       "Upload": {
         "type": "object",
@@ -70242,7 +68332,7 @@
                 },
                 "tools": {
                   "nullable": true,
-                  "description": "What may be used or is given in it, in the notice's words",
+                  "description": "What may be used or is given in it, in the learner's language",
                   "type": "string"
                 }
               },
@@ -104058,193 +102148,6 @@
               "draft",
               "goal",
               "today",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string",
-            "x-zoonk-unknown-tag": true
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "type": "object"
-      },
-      "ExamEditionSetAsideProblemsItemMissingSubject": {
-        "type": "object",
-        "properties": {
-          "citation": {
-            "type": "object",
-            "properties": {
-              "passage": {
-                "type": "string"
-              },
-              "sourceId": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "passage",
-              "sourceId"
-            ],
-            "additionalProperties": false
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "missingSubject"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "citation",
-          "kind",
-          "name"
-        ],
-        "additionalProperties": false
-      },
-      "ExamEditionSetAsideProblemsItemMissingCount": {
-        "type": "object",
-        "properties": {
-          "citation": {
-            "type": "object",
-            "properties": {
-              "passage": {
-                "type": "string"
-              },
-              "sourceId": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "passage",
-              "sourceId"
-            ],
-            "additionalProperties": false
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "missingCount"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "questions": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "subject": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "citation",
-          "kind",
-          "questions",
-          "subject"
-        ],
-        "additionalProperties": false
-      },
-      "ExamEditionSetAsideProblemsItemCountsOffTotal": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "countsOffTotal"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "sum": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "total": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "kind",
-          "sum",
-          "total"
-        ],
-        "additionalProperties": false
-      },
-      "ExamEditionSetAsideProblemsItemWholeExamSubjects": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "wholeExamSubjects"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "subjects": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "kind",
-          "subjects",
-          "total"
-        ],
-        "additionalProperties": false
-      },
-      "ExamEditionSetAsideProblemsItemUnconfirmed": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "unconfirmed"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "part": {
-            "type": "string",
-            "enum": [
-              "examDate",
-              "scale",
-              "topics"
-            ]
-          },
-          "subject": {
-            "nullable": true,
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind",
-          "part",
-          "subject"
-        ],
-        "additionalProperties": false
-      },
-      "ExamEditionSetAsideProblemsItemUnknown": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "missingSubject",
-              "missingCount",
-              "countsOffTotal",
-              "wholeExamSubjects",
-              "unconfirmed",
               "__unknown_api_union_tag__"
             ],
             "type": "string",

@@ -1,6 +1,7 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { compareReleaseLessons } from "@zoonk/ai/tasks/products/compare-release-lessons";
+import { UnusableOutputError } from "@zoonk/ai/unusable-output";
 import {
   type CourseContentWrite,
   collectCourseContentTags,
@@ -27,7 +28,6 @@ import {
   saveWhatsNewChapter,
   saveWhatsNewSkills,
 } from "@zoonk/core/library/products/release-offers";
-import { UnusableOutputError } from "../../_shared/unusable-output";
 
 type Behind = Extract<CourseReleaseState, { status: "behind" }>;
 

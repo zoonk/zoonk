@@ -11,6 +11,7 @@ import {
 } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
+import { ensureExamWords } from "../research/exam-words";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import {
   classifyGoalIntentStep,
@@ -19,6 +20,7 @@ import {
   failUnderstandingStep,
   findKeptReadingStep,
   readMatchedExamStep,
+  readWordedExamStep,
   recordUnderstandingRunStep,
   saveGoalReadingStep,
   searchExamDatesStep,
@@ -95,6 +97,31 @@ async function findStoredExamIn({
   return stored ?? findStoredExamIn({ languages: others, lookup });
 }
 
+/**
+ * A stored exam is shown only in the learner's language. One whose words can't be written is left
+ * out, as if none were stored: research words it again once the goal exists.
+ */
+async function wordStoredExam({
+  found,
+  lookup,
+  userId,
+}: {
+  found: StoredExam;
+  lookup: ExamLookup;
+  userId: string;
+}): Promise<StoredExam | null> {
+  const { blueprintId } = found;
+
+  const needed = await ensureExamWords({
+    analytics: { contentScope: "shared", distinctId: userId },
+    examBlueprintId: blueprintId,
+    language: lookup.language,
+    wait: "learner",
+  });
+
+  return needed ? readWordedExamStep({ blueprintId, lookup }) : found;
+}
+
 /** A lookup step that gives up leaves the date to be confirmed instead of failing the card: full notice research still runs after the goal is created. */
 async function findExam({
   lookup,
@@ -103,7 +130,8 @@ async function findExam({
   lookup: ExamLookup;
   userId: string;
 }): Promise<FoundExam> {
-  const stored = await findStoredExamIn({ languages: lookup.noticeLanguages, lookup });
+  const found = await findStoredExamIn({ languages: lookup.noticeLanguages, lookup });
+  const stored = found && (await wordStoredExam({ found, lookup, userId }).catch(() => null));
   const searched = await searchExamDatesStep({ lookup, stored, userId }).catch(() => []);
 
   return { lookup, searched, stored };

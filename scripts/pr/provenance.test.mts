@@ -5,6 +5,7 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  rmSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -142,5 +143,31 @@ describe("the build a web picture shows", () => {
     const remarked = await readCheckoutBuild({ app: "main", repository });
 
     assert.match(remarked.changes ?? "", /^[0-9a-f]{64}$/u);
+  });
+
+  it("binds a page a command wrote to the code that wrote it, committed or not, until a source changes", async () => {
+    const { repository } = makeBuiltCheckout();
+    writeFileSync(join(repository, "apps/main/page.txt"), "edited page");
+    const { stamp: written } = await readCheckoutBuild({ app: "main", repository });
+    const html = "<!doctype html><title>Blind read</title>";
+
+    git(repository, "add", "apps/main/page.txt");
+    git(repository, "commit", "-qm", "edit");
+    const committed = await readCheckoutBuild({ app: "main", repository });
+
+    assert.equal(committed.stamp, written);
+    assert.equal(bindBuild({ checkout: committed, html, written }).id, written);
+    assert.equal(bindBuild({ checkout: committed, html, written: "another" }).id, "unknown");
+    assert.equal(bindBuild({ checkout: committed, html }).id, "unknown");
+
+    writeFileSync(join(repository, "packages/ui/new.txt"), "new row");
+    const changed = await readCheckoutBuild({ app: "main", repository });
+
+    assert.equal(bindBuild({ checkout: changed, html, written }).id, "unknown");
+    rmSync(join(repository, "packages/ui/new.txt"));
+    rmSync(join(repository, "packages/ui/row.txt"));
+    const removed = await readCheckoutBuild({ app: "main", repository });
+
+    assert.notEqual(removed.stamp, written);
   });
 });

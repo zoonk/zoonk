@@ -6,6 +6,7 @@ import { formatExamName } from "../../exams/exam-name";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type ExamStructure, examEditionSchema, examStructureSchema } from "./blueprint-contract";
 import { needsPastQuestions } from "./subject-questions";
+import { requireExamWording } from "./words/exam-publication";
 
 export type SubjectQuestionsLookup = {
   board: string | null;
@@ -45,6 +46,7 @@ export async function findSubjectQuestionsLookup({
 
 /** Internal workflow bridge: the blueprint must come from the research run that requested the lookup. */
 export async function recordSubjectQuestions({
+  deferred,
   board,
   edition,
   examBlueprintId,
@@ -52,6 +54,7 @@ export async function recordSubjectQuestions({
   source,
   subjects,
 }: {
+  deferred?: string[];
   board: string | null;
   edition: string | null;
   examBlueprintId: string;
@@ -90,6 +93,8 @@ export async function recordSubjectQuestions({
         updated_at = ${now}
       WHERE id = ${examBlueprintId}::uuid
     `;
+
+    await requireExamWording(tx, examBlueprintId, { deferred, published: true });
   });
 
   revalidateCacheTags([getExamBlueprintCacheTag(examBlueprintId)]);

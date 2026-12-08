@@ -54,6 +54,7 @@ async function setup({ built = true }: { built?: boolean } = {}) {
     dailyMinutes: 30,
     examBlueprintId: blueprint.id,
     kind: "exam",
+    language: blueprint.language,
     settings: { startDate: "2020-09-28" },
     userId: user.id,
   });
@@ -324,6 +325,7 @@ describe(chooseExamOption, () => {
         dailyMinutes: 30,
         examBlueprintId: blueprint.id,
         kind: "exam",
+        language: blueprint.language,
         primaryCourseId: course.id,
         settings: { startDate: TODAY },
         userId: user.id,

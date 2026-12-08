@@ -5,6 +5,7 @@ const INTERVIEW_BRIEF =
 
 function interview(minutes: SpeakingTaskFormat["minutes"]): SpeakingTaskFormat {
   return speakingTask({
+    activity: "interview",
     brief: INTERVIEW_BRIEF,
     key: "p1",
     minutes,
@@ -27,6 +28,7 @@ const DECIDE = {
 
 function collaborative(brief: string): SpeakingTaskFormat {
   return speakingTask({
+    activity: "collaborative",
     brief: `${brief} The two candidates may discuss the prompts in any order and needn't cover all of them; they aren't marked on reaching a decision.`,
     cues: [DECIDE],
     key: "p3",
@@ -46,6 +48,7 @@ function discussion({
   minutes: SpeakingTaskFormat["minutes"];
 }): SpeakingTaskFormat {
   return speakingTask({
+    activity: "discussion",
     brief,
     continues: "p3",
     key: "p4",
@@ -59,6 +62,7 @@ function discussion({
 
 const A2: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "interview",
     brief:
       'The examiner asks the candidate personal questions (name, where they live, work or study), then short questions on two everyday topics, each ending with one longer "Tell me something about…" question.',
     key: "p1",
@@ -69,6 +73,7 @@ const A2: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "discussion",
     brief:
       'The candidates talk together about five pictures on one topic, answering a question such as "Do you like these different places to eat? Say why or why not."; then each says which they like best and answers a couple of follow-up questions on the topic.',
     cues: [
@@ -89,6 +94,7 @@ const A2: SpeakingTaskFormat[] = [
 const B1: SpeakingTaskFormat[] = [
   interview({ max: 3, min: 2 }),
   speakingTask({
+    activity: "monologue",
     brief:
       "The candidate describes one colour photograph of an everyday situation for about a minute: the people, the place, other things in it. The examiner only listens.",
     key: "p2",
@@ -114,6 +120,7 @@ const B1: SpeakingTaskFormat[] = [
 const B2: SpeakingTaskFormat[] = [
   interview({ max: 2, min: 2 }),
   speakingTask({
+    activity: "monologue",
     brief:
       "The candidate compares two photographs and answers the question printed above them, speaking for a minute without interruption; then the examiner asks a short question about the photos.",
     cues: [LONG_TURN_OVER],
@@ -137,6 +144,7 @@ const B2: SpeakingTaskFormat[] = [
 const C1: SpeakingTaskFormat[] = [
   interview({ max: 2, min: 2 }),
   speakingTask({
+    activity: "monologue",
     brief:
       "The candidate picks two of three photographs and, for a minute without interruption, compares them and answers the two questions printed above them, speculating rather than just describing; then the examiner asks a short question about the photos.",
     cues: [LONG_TURN_OVER],
@@ -160,6 +168,7 @@ const C1: SpeakingTaskFormat[] = [
 const C2: SpeakingTaskFormat[] = [
   interview({ max: 2, min: 2 }),
   speakingTask({
+    activity: "collaborative",
     brief:
       "First the candidates react for a minute to a question about two of the pictures, speculating rather than describing; then they do a decision-making task with all the pictures.",
     cues: [
@@ -176,6 +185,7 @@ const C2: SpeakingTaskFormat[] = [
     stimulus: "photos",
   }),
   speakingTask({
+    activity: "monologueAndDiscussion",
     brief:
       "A long turn of two minutes without interruption on a card with a question and three optional ideas; then the examiner asks a related question and leads a wider discussion on the theme.",
     cues: [
