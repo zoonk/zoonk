@@ -137,14 +137,16 @@ describe(getExamCalendar, () => {
     const goal = { ...GOAL, details: { examName: "ENEM", examYear: 2028 } };
     const earlier = { ...goal, targetDate: new Date("2028-11-05T00:00:00Z") };
 
+    const moved = [
+      { date: "2028-11-05", label: "Day 1", startTime: "13:30" },
+      { date: "2028-11-12", label: "Day 2", startTime: "13:30" },
+    ];
+
     expect(getExamCalendar({ blueprint, goal: earlier })).toStrictEqual({
-      days: [
-        { date: "2028-11-05", label: "Day 1", startTime: "13:30" },
-        { date: "2028-11-12", label: "Day 2", startTime: "13:30" },
-      ],
+      days: moved,
       estimated: true,
       namedMonth: false,
-      stageDays: [],
+      stageDays: moved,
       timeZone: "America/Sao_Paulo",
     });
 
@@ -263,6 +265,22 @@ describe(getExamCalendar, () => {
       estimated: false,
       stageDays: [{ date: "2027-06-04" }],
     });
+  });
+
+  it("takes a day the learner typed near the expected one as the exam's, while the plan's own stays estimated", () => {
+    const ege = withBasis(examBlueprint({ days: [], year: 2027 }), ["2026-06-04"]);
+
+    expect(
+      getExamCalendar({ blueprint: ege, goal: goalOn("2027-06-05", { examYear: 2027 }) }),
+    ).toMatchObject({
+      days: [{ date: "2027-06-05" }],
+      estimated: true,
+      stageDays: [{ date: "2027-06-05" }],
+    });
+
+    expect(
+      getExamCalendar({ blueprint: ege, goal: goalOn("2027-06-03", { examYear: 2027 }) }),
+    ).toMatchObject({ days: [{ date: "2027-06-03" }], estimated: true, stageDays: [] });
   });
 
   it("keeps a day the plan took from a basis a later one replaced estimated, never the exam's", () => {

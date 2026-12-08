@@ -88,6 +88,30 @@ function findOfficialSitting({
   );
 }
 
+/**
+ * Whether the exam-day moments start on the sitting: a confirmed one, or a date the learner moved
+ * the estimated sitting to, which is theirs to sit while no basis projects it.
+ */
+function isSittingStaged({
+  details,
+  edition,
+  goalDate,
+  isEstimate,
+  isOnFound,
+}: {
+  details: unknown;
+  edition: ExamEdition | null;
+  goalDate: string | null;
+  isEstimate: boolean;
+  isOnFound: boolean;
+}): boolean {
+  if (!isEstimate) {
+    return true;
+  }
+
+  return goalDate !== null && !isOnFound && !isExpectedDate({ details, edition, goalDate });
+}
+
 /** A day the learner booked is theirs, whatever an older timetable projects for it. */
 function isBookedDay(goal: Pick<Goal, "details" | "targetDate">): boolean {
   const details = isJsonObject(goal.details) ? goal.details : {};
@@ -129,11 +153,19 @@ export function getExamCalendar({
     const planned = sitting.map((day) => toExamDay(day));
     const isEstimate = estimated && !booked;
 
+    const isStaged = isSittingStaged({
+      details: goal.details,
+      edition,
+      goalDate,
+      isEstimate,
+      isOnFound,
+    });
+
     return {
       days: planned,
       estimated: isEstimate,
       namedMonth: false,
-      stageDays: isEstimate ? [] : planned,
+      stageDays: isStaged ? planned : [],
       timeZone: edition?.timeZone ?? null,
     };
   }
