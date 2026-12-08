@@ -24,10 +24,6 @@ const GOAL_PLACE_LABELS: Partial<Record<ListedLessonQuestion["thread"]["kind"], 
   subject: "Subject",
 };
 
-/**
- * What holds the place on top (a course or a goal), the place under it: its kind, then its name
- * when it has one.
- */
 function QuestionPlaceCell({ question }: { question: ListedLessonQuestion }) {
   const place = getAdminQuestionPlace(question);
 

@@ -1,7 +1,6 @@
 const goalSelect = { select: { kind: true, title: true } } as const;
 const courseSelect = { select: { id: true, title: true } } as const;
 
-/** Each thread kind keeps what it was asked about in its own relation. */
 export const lessonQuestionReviewInclude = {
   goal: goalSelect,
   thread: {
