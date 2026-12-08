@@ -21,7 +21,7 @@ import { ContentFixChanges } from "../../_components/content-fix-changes";
 import { RejectForm, ReviewBar, ReviewBarSkeleton } from "../../_components/content-fix-decision";
 import { ContentFixEffects } from "../../_components/content-fix-effects";
 import { ContentFixTechnicalDetails, proposalFacts } from "../../_components/content-fix-facts";
-import { ContentFixMedia } from "../../_components/content-fix-media";
+import { ContentFixMedia, canRetryMedia } from "../../_components/content-fix-media";
 import { sharedPlace, sharedReason } from "../../content-fix-batch";
 import { ContentFixStatusMark, contentFixState, findAppliedRevert } from "../../content-fix-status";
 import { readContentFixViewer } from "../../content-fix-viewer";
@@ -113,14 +113,20 @@ function fixesDescription({
   mine: number;
 }): string | undefined {
   const { approvable, waiting } = waitingFixes(fixes);
-  const preparing = waiting.length - approvable.length;
+
+  const failed = waiting.filter((fix) => canRetryMedia(fix.media)).length;
+  const failedToFind = fixes.length > 1 ? failed : 0;
+  const preparing = waiting.length - approvable.length - failed;
 
   return (
     [
-      waiting.length > 0 &&
+      waiting.length > 1 &&
         "Each fix applies on its own. Reject the ones you don't want, then approve the rest.",
       preparing === 1 && "1 can be approved once its media is ready.",
       preparing > 1 && `${String(preparing)} can be approved once their media is ready.`,
+      failedToFind === 1 && "1 fix's media couldn't be made. Try again on it, or reject it.",
+      failedToFind > 1 &&
+        `${String(failedToFind)} fixes' media couldn't be made. Try again on each, or reject them.`,
       fixes.some((fix) => contentFixState(fix) === "applied") &&
         "To undo an applied fix, open it and propose undoing it.",
       mine > 0 &&

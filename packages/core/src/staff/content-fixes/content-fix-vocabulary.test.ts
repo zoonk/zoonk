@@ -23,6 +23,7 @@ import { recordFixClip } from "./_test-utils/mock-fix-voice";
 import { clipMediaKey, readContentFixMedia } from "./media-schema";
 import { listPendingFixMedia, recordFixMedia } from "./prepare-content-fix-media";
 import { proposeContentFix } from "./propose-content-fix";
+import { retryContentFixMedia } from "./retry-content-fix-media";
 import { updateLessonsShowing } from "./update-lessons-showing";
 
 const SERBIAN_LETTERS = "абвгдђежзијклљмнњопрстћуфхцчџш";
@@ -202,6 +203,53 @@ describe("word and sentence fixes", () => {
     await signInApprover();
 
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
+  });
+
+  it("records a clip that couldn't be voiced again when staff try again, once", async () => {
+    const { word } = await languageLessonFixture();
+    await signInProposer();
+
+    const fix = await proposeFix({
+      changes: [{ id: word.id, model: "Word", revoice: true }],
+      reason: "The clip says another word.",
+    });
+
+    const { user: staff } = await signInApprover();
+
+    await expect(retryContentFixMedia(fix.id)).resolves.toStrictEqual({
+      retried: 0,
+      status: "retried",
+    });
+
+    const need = await pendingClip(fix.id);
+    await recordFixMedia({ fixId: fix.id, key: need.key, result: "failed" });
+
+    const [first, repeat] = await Promise.all([
+      retryContentFixMedia(fix.id),
+      retryContentFixMedia(fix.id),
+    ]);
+
+    expect([first, repeat]).toStrictEqual(
+      expect.arrayContaining([
+        { retried: 0, status: "retried" },
+        { retried: 1, status: "retried" },
+      ]),
+    );
+
+    await expect(listPendingFixMedia(fix.id)).resolves.toStrictEqual([need]);
+
+    await expect(listOwed(staff.id)).resolves.toStrictEqual([
+      { input: { fixId: fix.id }, key: fix.id, kind: "prepareContentFixMedia" },
+    ]);
+
+    mockClipVoice();
+    await voiceContentFix({ fixId: fix.id });
+
+    const { key } = await signInApprover();
+
+    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
   });
 
   it("keeps approval gated until both clips are ready and leaves a completed clip alone on retry", async () => {

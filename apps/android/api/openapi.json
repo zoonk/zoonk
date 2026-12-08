@@ -3456,6 +3456,100 @@
         }
       }
     },
+    "/content-fixes/{fixId}/media-retries": {
+      "post": {
+        "description": "Makes a proposed fix's failed clips, pictures and icons again in the background, as proposing did, once nothing else of its media is still being made. It changes no content and needs no passkey. A repeat finds nothing left to retry. Staff sessions only; a CLI login can't retry.",
+        "operationId": "createContentFixMediaRetry",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Retry a content fix's failed media (staff)",
+        "tags": [
+          "Content fixes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fixId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Content fix ID"
+            },
+            "required": true,
+            "description": "Content fix ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How many failed media are being made again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentFixMediaRetry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/staff/lessons/{lessonId}": {
       "get": {
         "description": "Reads the lesson plan, map ideas, current screen version and vocabulary. Requires a staff CLI token with staff:read.",
@@ -39843,6 +39937,28 @@
         "required": [
           "id",
           "staleReason",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ContentFixMediaRetry": {
+        "type": "object",
+        "properties": {
+          "retried": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "How many failed media this request set making again; 0 when none failed, some are still being made, or another request already did"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "retried"
+            ]
+          }
+        },
+        "required": [
+          "retried",
           "status"
         ],
         "additionalProperties": false
