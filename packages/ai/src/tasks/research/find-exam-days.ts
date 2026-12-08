@@ -13,10 +13,10 @@ import { runSearchTask } from "./run-search-task";
 export type { ExamDaysFinding, ExamDaysStatus } from "./exam-days-finding";
 
 /**
- * At low reasoning on 5 cases run twice with `read_page` (8 Dec 2026), scored against the app's own
- * download of each document: Luna 10.00 at $17.03/1k (ЕГЭ from the official 2026 order both runs),
- * Haiku 5.5 9.10 at $17.25/1k (unknown for ЕГЭ both runs), Flash 8.00 at $79.63/1k (ЕГЭ from a
- * legal database's copy).
+ * At low reasoning on 5 cases run twice with `read_page` (8 Dec 2026), scored as the recorder
+ * checks each answer against the app's own download: Luna 9.40 at $13.20/1k, Haiku 5.5 9.10 at
+ * $17.06/1k, Flash 7.60 at $86.98/1k. Where Russian government sites resolve, ЕГЭ found its 2027
+ * draft day in 2 of 3 Luna runs and 1 of 3 Haiku runs, each from a host the recorder refuses.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
