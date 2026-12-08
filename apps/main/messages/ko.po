@@ -382,6 +382,7 @@ msgctxt "-vBFap"
 msgid "Reminders"
 msgstr "알림"
 
+#. [language-label] Label for choosing the app language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/components/public/footer-languages.tsx
 msgctxt "y1Z3or"
@@ -490,6 +491,12 @@ msgid "Chapter {number} of {total}"
 msgstr "챕터 {number} (총 {total}개)"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "vZu-i7"
+msgid "Your plan follows this course"
+msgstr "이 코스를 따라가는 내 계획"
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
 msgctxt "Ethu_P"
 msgid "Keep going with {course}"
 msgstr "{course} 학습 이어가기"
@@ -520,12 +527,6 @@ msgstr "이 레슨 시작하기"
 msgctxt "kvjzxh"
 msgid "What you'll learn"
 msgstr "배울 내용"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, other {레슨 #개}} · {duration}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
 msgctxt "DybWe7"
@@ -622,12 +623,6 @@ msgctxt "hAfKet"
 msgid "Once you build your plan, we prepare this course's lessons, starting from what you already know."
 msgstr "계획을 세우면 이미 아는 내용부터 이 코스의 레슨을 만들어요."
 
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "vZu-i7"
-msgid "Your plan follows this course"
-msgstr "이 코스를 따라가는 내 계획"
-
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "Sm_2tk"
 msgid "Course options"
@@ -671,6 +666,7 @@ msgctxt "_qSEiw"
 msgid "Learn {course}: online course"
 msgstr "{course} 배우기: 온라인 코스"
 
+#. [catalog-filter] Shows courses from every catalog category.
 #: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
 msgctxt "zQvVDJ"
 msgid "All"
@@ -952,7 +948,7 @@ msgctxt "PcSnMu"
 msgid "You finished your {goal} goal."
 msgstr "{goal} 목표를 완료했어요."
 
-#. Today's title while the learner's goal is paused.
+#. [status] Today's title while the learner's goal is paused.
 #: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
 msgctxt "C2iTEH"
 msgid "Paused"
@@ -963,7 +959,7 @@ msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "계획이 준비됐어요"
 
-#. Today's title while the learner still has questions to answer before their plan is made.
+#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Bk6B6r"
 msgid "Almost there"
@@ -1056,6 +1052,7 @@ msgctxt "1bImNc"
 msgid "Starting your plan…"
 msgstr "계획을 준비하고 있어요…"
 
+#. [course-heading] Page title for starting the named course as a learning goal.
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
 msgctxt "6e3fLf"
 msgid "Start {course}"
@@ -1114,7 +1111,7 @@ msgctxt "95pnlV"
 msgid "Your account"
 msgstr "내 계정"
 
-#. The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
+#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
 msgctxt "settingsPrivacy"
@@ -1151,6 +1148,7 @@ msgctxt "I4oZQq"
 msgid "Your name, username and account on Zoonk."
 msgstr "Zoonk에서 사용하는 이름, 사용자 이름, 계정 정보예요."
 
+#. [profile-or-buddy-name] Label for the learner’s profile name.
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "HAlOn1"
@@ -1668,6 +1666,7 @@ msgctxt "ZmlNQ3"
 msgid "Activity"
 msgstr "활동"
 
+#. [accuracy-rate] The share of answers that were correct.
 #: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
 #: src/app/[lang]/(app)/(stats)/score/page.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
@@ -1686,7 +1685,7 @@ msgctxt "eos-eP"
 msgid "No study"
 msgstr "학습 없음"
 
-#. The dark end of a heatmap's legend: more activity.
+#. [activity-legend] The dark end of a heatmap's legend: more activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 msgctxt "activityLegend.I5NMJ8"
 msgid "More"
@@ -1704,7 +1703,7 @@ msgctxt "activityLegend.mFYgAX"
 msgid "Less"
 msgstr "적음"
 
-#. Names the legend of a calendar of study days: a darker square means more minutes studied that day.
+#. [activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 msgctxt "activityLegendStudyTime"
 msgid "Study time"
@@ -1753,7 +1752,7 @@ msgctxt "0i1UHO"
 msgid "Energy by day"
 msgstr "일별 에너지"
 
-#. The buddy's Energy now, as a big number, such as “72% today”.
+#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
 #: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
 msgctxt "FTi3b8"
 msgid "{percentage} today"
@@ -1769,6 +1768,7 @@ msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {흰띠} yellow {노란띠} orange {주황띠} green {초록띠} blue {파란띠} purple {보라띠} brown {갈색띠} red {빨간띠} gray {회색띠} black {검은띠} other {띠}}"
 
+#. [belt-status] Indicates that the learner has earned the belt.
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "Ysr8td"
 msgid "Earned"
@@ -1790,7 +1790,7 @@ msgctxt "CBM6im"
 msgid "{points} BP to go"
 msgstr "다음 레벨까지 두뇌력 {points}"
 
-#. The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.
+#. [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "3q3PUS"
 msgid "{level} {belt}"
@@ -2004,6 +2004,7 @@ msgctxt "GENWbK"
 msgid "Continue, Check or Start"
 msgstr "계속하기, 정답 확인 또는 시작하기"
 
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
@@ -5506,6 +5507,7 @@ msgctxt "marketing.sGdfOh"
 msgid "{broken, plural, =0 {# of {count} to win} one {# of {count} to win} other {# of {count} to win}}"
 msgstr "{broken, plural, =0 {승리에 필요한 {count}개 중 #개 정답} other {승리에 필요한 {count}개 중 #개 정답}}"
 
+#. [assessment-count] Number of questions in an assessment or practice activity, including questions answered.
 #: src/components/marketing/scenes/challenge-scenes.tsx
 msgctxt "marketing.UIUcbm"
 msgid "{count, plural, one {# question} other {# questions}}"
@@ -5603,6 +5605,7 @@ msgctxt "marketing.12euM9"
 msgid "Missed yesterday"
 msgstr "어제 놓친 레슨"
 
+#. [noun] Title or type label for a review activity.
 #: src/components/marketing/scenes/day-scenes.tsx
 msgctxt "marketing.R-J5ox"
 msgid "Review"
@@ -5676,6 +5679,7 @@ msgctxt "marketing.g3GlDw"
 msgid "Mistakes notebook"
 msgstr "오답 노트"
 
+#. [wrong-answer] An incorrectly answered question in the mistakes notebook timeline.
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.3-2MvO"
 msgid "Missed"
@@ -5686,6 +5690,7 @@ msgctxt "marketing.sCWsHd"
 msgid "Comes back"
 msgstr "다시 나옴"
 
+#. [mistake-status] Status confirming that one mistake has been corrected.
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.jzcSPW"
 msgid "Fixed"
@@ -5738,6 +5743,7 @@ msgctxt "marketing.OelCmv"
 msgid "Phrases you can use"
 msgstr "쓸 수 있는 표현"
 
+#. [call-hints] The control that reveals suggested phrases during a practice call.
 #: src/components/marketing/scenes/language-scenes.tsx
 msgctxt "marketing.SENRqu"
 msgid "Help"
@@ -6058,12 +6064,13 @@ msgctxt "marketing.VglbHX"
 msgid "{count} mistakes saved"
 msgstr "오답 {count}개 저장"
 
+#. [accuracy-rate] The share of answers that were correct.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.yQlMuI"
 msgid "Right answers"
 msgstr "정답"
 
-#. Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.
+#. [exam-label] Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.mockTrendNext"
 msgid "Next"
@@ -6080,6 +6087,7 @@ msgctxt "marketing.n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {레슨 #개}}"
 
+#. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.djZCU5"
 msgid "Skipped"
@@ -6252,7 +6260,7 @@ msgctxt "marketing.--l7ni"
 msgid "Not quite"
 msgstr "정답은 아니에요"
 
-#. Says a missed question went into the mistakes notebook.
+#. [item-status] Says a missed question went into the mistakes notebook.
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.fsB_4p"
 msgid "Saved"
@@ -6832,6 +6840,7 @@ msgctxt "6qTSET"
 msgid "We couldn't start this course."
 msgstr "이 코스를 시작하지 못했어요."
 
+#. [session-progress] Number of completed steps out of the total for today’s study session.
 #: src/components/public/day-list.tsx
 msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
@@ -6863,6 +6872,11 @@ msgctxt "JEU0mM"
 msgid "Brazilian company number (CNPJ):"
 msgstr "브라질 사업자등록번호(CNPJ):"
 
+#: src/components/public/lesson-count-duration.tsx
+msgctxt "nxKjXi"
+msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
+msgstr "{count, plural, other {레슨 #개}} · {duration}"
+
 #: src/components/public/not-found-message.tsx
 msgctxt "EdX_cR"
 msgid "The link may be old or mistyped."
@@ -6883,6 +6897,7 @@ msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "하단 메뉴"
 
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/components/public/public-footer.tsx
 msgctxt "cXBJ7U"
 msgid "Privacy"
@@ -7057,7 +7072,7 @@ msgctxt "dx3nJs"
 msgid "Passed by test"
 msgstr "테스트로 통과한 레슨"
 
-#. A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.
+#. [certificate-workload] A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.
 #: src/lib/certificates/certificate-study-view.ts
 msgctxt "KHL8ap"
 msgid "Study time"
@@ -7128,6 +7143,12 @@ msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "고급"
 
+#. Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong
+#: src/lib/public/public-labels.ts
+msgctxt "eXbuB9"
+msgid "Essentials"
+msgstr "핵심"
+
 #: src/lib/public/public-labels.ts
 msgctxt "0H9Fkb"
 msgid "Beginner"
@@ -7137,9 +7158,3 @@ msgstr "초급"
 msgctxt "o5_DJA"
 msgid "Intermediate"
 msgstr "중급"
-
-#. Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong
-#: src/lib/public/public-labels.ts
-msgctxt "eXbuB9"
-msgid "Essentials"
-msgstr "핵심"
