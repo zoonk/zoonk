@@ -268,61 +268,55 @@ private struct CallReply: View {
   }
 }
 
-/// Hanging up is the one red control, as wide as its title needs. When the titles don't fit side
-/// by side, as at accessibility sizes, they show on a long press, as a tab bar's do.
 private struct CallControls: View {
   let call: LiveCall
   let onEnd: () -> Void
   let onHelp: () -> Void
 
   var body: some View {
-    ViewThatFits(in: .horizontal) {
-      buttons
-        .labelStyle(.titleAndIcon)
-      buttons
-        .labelStyle(.iconOnly)
+    HStack(alignment: .top, spacing: 8) {
+      control(
+        Text("Help", tableName: "Voice", comment: "[call-hints] Shows phrases to use in the call"),
+        icon: "lifepreserver", action: onHelp)
+
+      control(
+        Text("Mute", tableName: "Voice"),
+        icon: call.muted || call.micBlocked ? "mic.slash.fill" : "mic.fill",
+        isEnabled: call.phase == .live && !call.micBlocked,
+        isSelected: call.muted, action: call.toggleMute)
+
+      control(
+        Text("End", tableName: "Voice"),
+        icon: "phone.down.fill", role: .destructive, action: onEnd)
     }
-    .lineLimit(1)
-    .buttonStyle(.outline)
-    .controlSize(.large)
   }
 
-  private var buttons: some View {
-    HStack(spacing: 8) {
-      Button(action: onHelp) {
+  private func control(
+    _ title: Text, icon: String, role: ButtonRole? = nil, isEnabled: Bool = true,
+    isSelected: Bool = false, action: @escaping () -> Void
+  ) -> some View {
+    VStack(spacing: 4) {
+      Button(role: role, action: action) {
         Label {
-          Text("Help", tableName: "Voice", comment: "[call-hints] Shows phrases to use in the call")
+          title
         } icon: {
-          Image(systemName: "lifepreserver")
+          Image(systemName: icon)
         }
-        .frame(maxWidth: .infinity)
+        .labelStyle(.iconOnly)
       }
+      .buttonStyle(isSelected ? .mainAction.round : .outline.round)
+      .controlSize(.extraLarge)
+      .disabled(!isEnabled)
+      .accessibilityAddTraits(isSelected ? .isSelected : [])
       .accessibilityShowsLargeContentViewer()
 
-      Button {
-        call.toggleMute()
-      } label: {
-        Label {
-          Text("Mute", tableName: "Voice")
-        } icon: {
-          Image(systemName: call.muted || call.micBlocked ? "mic.slash.fill" : "mic.fill")
-        }
-        .frame(maxWidth: .infinity)
-      }
-      .disabled(call.phase != .live || call.micBlocked)
-      .accessibilityAddTraits(call.muted ? .isSelected : [])
-      .accessibilityShowsLargeContentViewer()
-
-      Button(role: .destructive, action: onEnd) {
-        Label {
-          Text("End", tableName: "Voice")
-        } icon: {
-          Image(systemName: "phone.down.fill")
-        }
-      }
-      .fixedSize()
-      .accessibilityShowsLargeContentViewer()
+      title
+        .typeStyle(.meta)
+        .foregroundStyle(isEnabled ? AnyShapeStyle(.foreground) : AnyShapeStyle(.mutedForeground))
+        .multilineTextAlignment(.center)
+        .accessibilityHidden(true)
     }
+    .frame(maxWidth: .infinity)
   }
 }
 
