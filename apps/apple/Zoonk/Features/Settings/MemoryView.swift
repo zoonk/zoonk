@@ -267,18 +267,14 @@ private struct MemoryFactRow: View {
   let delete: () -> Void
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Image(systemName: fact.source == .noticed ? "eye" : "bubble.left")
-        .typeStyle(.small)
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
-        .layoutPart(.mark, words: false)
-
+    // The list's shared row: its mark and its menu sit on the note's line, as main's do.
+    RowLayout(valuePart: .declared) {
+      RowSymbol(fact.source == .noticed ? "eye" : "bubble.left")
+    } words: {
       Text(fact.statement)
         .typeStyle(.body)
         .layoutPart(.label, text: Text(fact.statement))
-        .frame(maxWidth: .infinity, alignment: .leading)
-
+    } value: {
       Menu {
         Section {
           sourceLine
@@ -309,10 +305,8 @@ private struct MemoryFactRow: View {
       }
       .buttonStyle(.ghost.icon.endsRow)
       .controlSize(.small)
-      .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
       .layoutPart(.end, words: false)
     }
-    .layoutRow(.listGroup)
     .swipeActions {
       Button(role: .destructive, action: delete) {
         Label {
