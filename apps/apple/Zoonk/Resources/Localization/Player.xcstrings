@@ -14792,6 +14792,15 @@
           }
         }
       }
+    },
+    "Back to chapter" : {
+      "comment" : "Returns to the chapter from a completed lesson"
+    },
+    "Back to unit" : {
+      "comment" : "Returns to the unit from a completed language lesson"
+    },
+    "Next lesson" : {
+      "comment" : "Opens the next lesson in the chapter"
     }
   },
   "version" : "1.0"

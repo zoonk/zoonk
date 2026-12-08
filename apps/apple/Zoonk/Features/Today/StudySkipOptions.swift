@@ -87,22 +87,30 @@ struct StudySkipButton: View {
   }
 }
 
+struct StopForTodayButton: View {
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Label {
+        Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
+      } icon: {
+        Image(systemName: "stop.circle")
+      }
+    }
+  }
+}
+
 enum StudySkipSource {
   case task(StudySkipTarget, sessionID: String? = nil)
-  case next(StudySkipRequest, sessionID: String?, label: Text)
+  case next(StudySkipRequest, sessionID: String?)
 }
 
 extension View {
   func studySkipOptions(_ source: StudySkipSource?, beforeSkip: (() async -> Bool)? = nil)
     -> some View
   {
-    let label: Text =
-      if case .next(_, _, let name) = source {
-        name
-      } else {
-        Text("More options", tableName: "Today")
-      }
-    return studySkipOptions(source, beforeSkip: beforeSkip, showsOptions: false, label: label) {
+    studySkipOptions(source, beforeSkip: beforeSkip, showsOptions: false) {
       EmptyView()
     }
   }
@@ -151,12 +159,15 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
       .taskOptions(isShown: showsOptions || skip != nil, label: label) {
         if showsOptions {
           options
+            .disabled(action.isRunning)
         }
 
         if let skip {
           Section {
-            StudySkipButton(noun: skip.noun) { submit(skip, session: session) }
-              .disabled(action.isRunning)
+            StudySkipButton(noun: skip.noun, putBack: !skip.skipped) {
+              submit(skip, session: session)
+            }
+            .disabled(action.isRunning)
           }
         }
       }
@@ -177,7 +188,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
     let id: String? =
       switch source {
       case .task(_, let sessionID): sessionID
-      case .next(_, let sessionID, _): sessionID
+      case .next(_, let sessionID): sessionID
       case nil: nil
       }
 
@@ -208,7 +219,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
       else { return nil }
 
       return StudySkipRequest(block, on: day, goalID: goalID, timeZone: TimeZone.current.identifier)
-    case .next(let skip, _, _):
+    case .next(let skip, _):
       return skip
     case nil:
       return nil

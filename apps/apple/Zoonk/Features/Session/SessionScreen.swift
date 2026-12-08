@@ -9,8 +9,6 @@ struct SessionScreen: View {
 
   var summarySessionID: String?
 
-  @State private var showsStoryBeat = false
-
   /// An exam goal's session questions can skip the Focus test's for today.
   private var examGoalID: String? {
     guard case .day(let view)? = today.today.value, view.goal.kind == .exam else {
@@ -18,33 +16,6 @@ struct SessionScreen: View {
     }
 
     return view.goal.id
-  }
-
-  private var skipSource: StudySkipSource? {
-    let playback = router.playback
-    let sessionID = playback.readback?.sessionID ?? today.sessionID
-    let isStopped = sessionID.map { playback.stoppedSessionID == $0 } ?? false
-    guard summarySessionID == nil, !isStopped, !showsStoryBeat,
-      playback.moment?.sessionCompleted != true
-    else { return nil }
-
-    let stored = sessionID.map { store.session(id: $0) }
-    let held = today.freshDay
-    let day: StudyDay? =
-      switch stored?.state {
-      case .loaded: stored?.freshValue
-      case .idle, .loading, nil:
-        playback.moment == nil
-          ? held.flatMap { $0.session.id == sessionID ? $0.session : nil } : nil
-      default: nil
-      }
-    guard let day, let goalID = day.goalId ?? held?.goal.id,
-      let block = playback.nextBlock(in: day), block.skip == .offer,
-      let request = StudySkipRequest(
-        block, on: day, goalID: goalID, timeZone: TimeZone.current.identifier)
-    else { return nil }
-
-    return .next(request, sessionID: sessionID, label: studyBlockOptionsLabel(block))
   }
 
   var body: some View {
@@ -117,8 +88,6 @@ struct SessionScreen: View {
               .lonePage()
             }
           }
-          .onPreferenceChange(StoryShowsBeat.self) { showsStoryBeat = $0 }
-          .studySkipOptions(skipSource)
           .navigationTitle(
             Text("Today", tableName: "Session", comment: "Session's title: today's study")
           )
@@ -286,33 +255,31 @@ private struct SessionLoadFailure: View {
   }
 }
 
-private struct SessionStory: View {
+struct SessionStory: View {
   @Environment(AppRouter.self) private var router
   @Environment(TodayStore.self) private var today
 
   let moment: BlockMoment
   let session: Resource<StudyDay>
   let sessionID: String
+  var lesson: SessionPlayback.LessonStory?
+  var testedOut = false
+  var offer: (() -> AnyView)?
+  var onLeave: (() -> Void)?
 
   @State private var opening = VisitRequest<Bool>()
 
   var body: some View {
-    let continuation = SessionStoryContinuation(
-      moment: moment, next: session.value.flatMap(router.playback.nextBlock(in:)))
+    let next = session.value.map { router.playback.nextBlock(in: $0) } ?? moment.upNext
+    let continuation = SessionStoryContinuation(moment: moment, next: next)
+    let lesson = lesson ?? router.playback.lessonStory
 
     Story(
-      beats: router.playback.lessonStory?.beats ?? moment.storyBeats,
+      beats: lesson?.beats ?? moment.storyBeats,
       goalID: moment.goalId ?? moment.finishedChapter?.goalId,
-      live: true, soundsOverride: router.playback.lessonStory?.soundsEnabled,
+      testedOut: testedOut, live: true, soundsOverride: lesson?.soundsEnabled,
       end: continuation == .upNext ? { end in AnyView(upNext(end)) } : nil,
-      lastDetail: continuation.lastTestOutChapter(for: moment).map { chapterID in
-        {
-          AnyView(
-            TestOutLine {
-              router.open(.testOut(chapterId: chapterID))
-            })
-        }
-      },
+      lastDetail: continuation == .upNext ? nil : { AnyView(lastDetail(continuation)) },
       lastActions: continuation.task.map { next in { AnyView(openButton(next)) } },
       lastNote: opening.outcome == true
         ? BarNote(
@@ -320,7 +287,10 @@ private struct SessionStory: View {
             "We couldn't open the next step. Try again.", table: "Session",
             comment: "Opening the next step failed"))
         : nil,
-      onDone: { router.playback.closeStory() }
+      onDone: {
+        router.playback.closeStory()
+        onLeave?()
+      }
     )
     .onDisappear {
       opening.leave()
@@ -340,6 +310,7 @@ private struct SessionStory: View {
         switch result {
         case .done(let destination):
           router.playback.closeStory()
+          onLeave?()
           router.openStudy(destination)
           return false
         case .failed:
@@ -351,10 +322,23 @@ private struct SessionStory: View {
     }
   }
 
+  @ViewBuilder
+  private func lastDetail(_ continuation: SessionStoryContinuation) -> some View {
+    offer?()
+
+    if let chapterID = continuation.lastTestOutChapter(for: moment) {
+      TestOutLine {
+        onLeave?()
+        router.open(.testOut(chapterId: chapterID))
+      }
+    }
+  }
+
   private func upNext(_ end: StoryEnd) -> some View {
     SessionStoryUpNext(
       session: session, moment: moment, end: end,
-      testOut: moment.testChapterID.map { ($0, moment.testOutOffer == nil) })
+      testOut: moment.testChapterID.map { ($0, moment.testOutOffer == nil) },
+      offer: offer, onLeave: onLeave)
   }
 }
 
@@ -365,6 +349,7 @@ struct SessionStoryUpNext: View {
   let moment: BlockMoment
   let end: StoryEnd
   var testOut: (chapterID: String, isNextChapter: Bool)?
+  var offer: (() -> AnyView)?
   var onLeave: (() -> Void)?
 
   var body: some View {
@@ -372,7 +357,7 @@ struct SessionStoryUpNext: View {
     case .upNext(let day):
       NextStopView(
         day: day, sessionID: moment.sessionId, goalID: day.goalId ?? today.day?.goal.id,
-        story: end, testOut: testOut, onLeave: onLeave)
+        story: end, testOut: testOut, offer: offer, onLeave: onLeave)
     case .dayEnd:
       SessionSummaryView(sessionID: moment.sessionId, stopped: false)
         .id(moment.sessionId)
@@ -439,15 +424,17 @@ private struct NextStopView: View {
   /// The chapter whose test the story's task offers, and whether it's the one the next stop
   /// starts.
   let testOut: (chapterID: String, isNextChapter: Bool)?
+  let offer: (() -> AnyView)?
   let onLeave: (() -> Void)?
 
-  @State private var action = VisitRequest<(failed: Bool, stopFailed: Bool)>()
+  @State private var starting = VisitRequest<Bool>()
+  @State private var stopping = VisitRequest<Bool>()
   /// Taps that left a lesson waiting here, so a retry the same run answers follows it again.
   @State private var waits = 0
-  @State private var isOpening = false
-  @State private var isStopping = false
-  private var failed: Bool { action.outcome?.failed ?? false }
-  private var stopFailed: Bool { action.outcome?.stopFailed ?? false }
+  private var isOpening: Bool { starting.isRunning }
+  private var isStopping: Bool { stopping.isRunning }
+  private var failed: Bool { starting.outcome == true }
+  private var stopFailed: Bool { stopping.outcome == true }
   @State private var read: LessonRead?
   @State private var lessonKind = GenerationWait.Kind.lesson
   /// The block whose lesson this screen showed being written.
@@ -459,19 +446,44 @@ private struct NextStopView: View {
 
   init(
     day: StudyDay, sessionID: String?, goalID: String?, story: StoryEnd?,
-    testOut: (chapterID: String, isNextChapter: Bool)? = nil, onLeave: (() -> Void)? = nil
+    testOut: (chapterID: String, isNextChapter: Bool)? = nil,
+    offer: (() -> AnyView)? = nil, onLeave: (() -> Void)? = nil
   ) {
     self.day = day
     self.sessionID = sessionID
     self.goalID = goalID
     self.story = story
     self.testOut = testOut
+    self.offer = offer
     self.onLeave = onLeave
   }
 
   /// The step a tap on another screen asked for, until it's done; else the day's next.
   private var next: StudyBlock? {
     router.playback.nextBlock(in: day)
+  }
+
+  private var canStop: Bool {
+    sessionID != nil && day.sessionBar.completed > 0
+  }
+
+  private var skipSource: StudySkipSource? {
+    guard !isOpening, !isStopping, let goalID, let next else { return nil }
+
+    let session = sessionID.map { store.session(id: $0) }
+    let freshDay: StudyDay? =
+      switch session?.state {
+      case .loaded: session?.freshValue
+      case .idle, .loading, nil: today.freshDay?.session
+      case .empty, .failed: nil
+      }
+
+    guard freshDay == day,
+      let skip = StudySkipRequest(
+        next, on: day, goalID: goalID, timeZone: TimeZone.current.identifier)
+    else { return nil }
+
+    return .next(skip, sessionID: sessionID)
   }
 
   var body: some View {
@@ -501,10 +513,19 @@ private struct NextStopView: View {
       }
     }
     .announcesStatus(notWrittenLine)
+    .studySkipOptions(
+      skipSource, showsOptions: canStop,
+      label: next.map(studyBlockOptionsLabel)
+        ?? Text("More options", tableName: "Today")
+    ) {
+      if let sessionID, canStop {
+        StopForTodayButton { stop(sessionID: sessionID) }
+          .disabled(isOpening || isStopping)
+      }
+    }
     .onDisappear {
-      action.leave()
-      isOpening = false
-      isStopping = false
+      starting.leave()
+      stopping.leave()
     }
   }
 
@@ -591,6 +612,7 @@ private struct NextStopView: View {
             FreeStepRow(block: alternative, isOpening: isOpening) {
               open(alternative)
             }
+            .disabled(isStopping)
           }
         }
       } else {
@@ -611,11 +633,19 @@ private struct NextStopView: View {
 
           if let testOut, lesson.canStart, !isLessonWorkRunning {
             TestOutLine(isNextChapter: testOut.isNextChapter) {
+              onLeave?()
               router.open(.testOut(chapterId: testOut.chapterID))
             }
+            .disabled(isStopping)
           }
         }
         .listRowBackground(Color.clear)
+      }
+
+      if let offer {
+        Section {
+          offer()
+        }
       }
 
       if held != nil {
@@ -649,26 +679,12 @@ private struct NextStopView: View {
     }
   }
 
-  /// The bottom bar's buttons: "Stop for today", then the main action. A held wait pins its own way
-  /// to the lesson instead of the main button.
   @ViewBuilder
   private func actions(isHeld: Bool) -> some View {
     if let back = story?.back {
       StepBackButton(
         label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),
         action: back)
-    }
-
-    // Main's `canStop`: a day with nothing done has nothing to stop.
-    if let sessionID, day.sessionBar.completed > 0 {
-      BusyButton(isBusy: isStopping) {
-        stop(sessionID: sessionID)
-      } label: {
-        Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
-      }
-      .buttonStyle(.outline)
-      .disabled(isOpening)
-      .containerValue(\.staysInBarRow, true)
     }
 
     if held?.offersSubscription == true {
@@ -818,14 +834,12 @@ private struct NextStopView: View {
   }
 
   private func open(_ block: StudyBlock) {
+    guard !isOpening, !isStopping else { return }
     ReviewIntro.noteStart(of: block, goalID: goalID)
-    isOpening = true
-    action.run {
-      var outcome: (failed: Bool, stopFailed: Bool) = (failed: false, stopFailed: false)
 
+    starting.run {
       let result = await opening(block)
       guard !Task.isCancelled else { return nil }
-      isOpening = false
 
       switch result {
       case .done(.lessonWait):
@@ -843,12 +857,12 @@ private struct NextStopView: View {
       case .done:
         break
       case .failed:
-        outcome.failed = true
+        return true
       case .obsolete:
-        break
+        return nil
       }
 
-      return outcome
+      return false
     }
   }
 
@@ -879,20 +893,21 @@ private struct NextStopView: View {
   }
 
   private func stop(sessionID: String) {
-    isStopping = true
-    action.run {
-      var outcome: (failed: Bool, stopFailed: Bool) = (failed: false, stopFailed: false)
+    guard !isOpening, !isStopping else { return }
 
+    stopping.run {
       let result = await store.stop(sessionID: sessionID, in: router.playback)
       guard !Task.isCancelled else { return nil }
-      if case .failed = result {
-        outcome.stopFailed = true
+
+      switch result {
+      case .done:
+        onLeave?()
+        return false
+      case .failed:
+        return true
+      case .obsolete:
+        return nil
       }
-
-      isStopping = false
-      if case .done = result { onLeave?() }
-
-      return outcome
     }
   }
 

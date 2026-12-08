@@ -19,6 +19,8 @@ struct LessonCompletionView: View {
   let answered: Int
   let soundsEnabled: Bool
   var guestEnding: LessonGuestEnding?
+  var chapterRoute: AppRoute?
+  var nextLessonID: String?
   /// A spread shows the lesson's map under what was done; one column keeps it in the menu.
   var lesson: PlayableLesson?
   var ending: LessonEndSlot?
@@ -27,9 +29,6 @@ struct LessonCompletionView: View {
   let finish: () -> Void
   let close: () -> Void
 
-  private var isStopping: Bool { stopping.isRunning }
-  private var stopFailed: Bool { stopping.outcome ?? false }
-  @State private var stopping = VisitRequest<Bool>()
   /// Held above the split, which a resize draws again: true once "Not now" saved, false when it
   /// failed.
   @State private var offerDismissal = VisitRequest<Bool>()
@@ -41,7 +40,6 @@ struct LessonCompletionView: View {
         context: FeedbackContext(screen: "lesson-end", reportType: .saveFailure), isReport: true
       )
       .onDisappear {
-        stopping.leave()
         offerDismissal.leave()
       }
   }
@@ -76,10 +74,13 @@ struct LessonCompletionView: View {
           action: ending.done)
       }
     } else if completion.status == .saved, let summary = completion.summary {
-      if let moment = handsStory(summary) {
-        // The page the save showed stays until the session beneath takes the story over.
-        lessonEnd
-          .task { handOff(moment, beats: beats(summary)) }
+      if let moment = summary.block, planReveal == nil, guestEnding == nil {
+        if summary.placementOffer == nil, router.tasks.dropLast().last == .session {
+          // The page the save showed stays until the session beneath takes the story over.
+          lessonEnd.task { handOff(moment, beats: beats(summary)) }
+        } else {
+          sessionStory(summary, moment: moment)
+        }
       } else {
         story(summary)
       }
@@ -96,14 +97,22 @@ struct LessonCompletionView: View {
     .keyboardShortcut(.defaultAction)
   }
 
-  /// A day's lesson over the session, with nothing of its own to lead to, leaves its story to the
-  /// session, which ends it on Up next.
-  private func handsStory(_ summary: LessonCompletionSummary) -> BlockMoment? {
-    guard let moment = summary.block, summary.placementOffer == nil, planReveal == nil,
-      guestEnding == nil, router.tasks.dropLast().last == .session
-    else { return nil }
+  private func sessionStory(_ summary: LessonCompletionSummary, moment: BlockMoment) -> some View {
+    let day = sessions.session(id: moment.sessionId)
+    return SessionStory(
+      moment: moment, session: day, sessionID: moment.sessionId,
+      lesson: .init(beats: beats(summary), soundsEnabled: soundsEnabled),
+      testedOut: completion.testedOut,
+      offer: summary.placementOffer.map { _ in { AnyView(levelCheckOffer) } },
+      onLeave: showSession
+    )
+    .loads(day, refreshable: false)
+  }
 
-    return moment
+  private func showSession() {
+    router.playback.closeStory()
+    router.dismissTask()
+    router.open(.session)
   }
 
   private func handOff(_ moment: BlockMoment, beats: [StoryBeat]) {
@@ -123,8 +132,7 @@ struct LessonCompletionView: View {
       beats: beats(summary), goalID: summary.finishedChapter?.goalId ?? summary.block?.goalId,
       testedOut: completion.testedOut, live: true, soundsOverride: soundsEnabled,
       end: hasLeads ? { end in AnyView(leads(end)) } : nil,
-      lastActions: hasLeads ? nil : { AnyView(storyActions) },
-      lastNote: stopFailure)
+      lastActions: hasLeads ? nil : { AnyView(completionLinks) })
   }
 
   private func beats(_ summary: LessonCompletionSummary) -> [StoryBeat] {
@@ -158,8 +166,8 @@ struct LessonCompletionView: View {
       guestEndingView
     }
     .taskProgressBar(end.dots)
-    .bottomBar(note: stopFailure) {
-      if let back = end.back {
+    .bottomBar {
+      if guestEnding == nil, let back = end.back {
         StepBackButton(
           label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),
           action: back)
@@ -169,36 +177,37 @@ struct LessonCompletionView: View {
     }
   }
 
-  /// The way on in the story's bar: "Stop for today" inside a day, then Continue.
   @ViewBuilder
-  private var storyActions: some View {
-    if let moment = block, !moment.sessionCompleted {
-      PracticeSecondaryButton(
-        title: LocalizedStringResource(
-          "Stop for today", table: "Session", comment: "Ends the session for today"),
-        icon: nil, isBusy: isStopping
-      ) {
-        stopForToday(sessionID: moment.sessionId)
+  private var completionLinks: some View {
+    if let nextLessonID, let chapterRoute {
+      PracticeSecondaryButton(title: chapterBackTitle(chapterRoute), icon: nil) {
+        router.open(chapterRoute)
       }
-    }
 
-    PracticeMainButton(
-      title: LocalizedStringResource(
-        "Continue", table: "Player"),
-      isDisabled: isStopping, action: goOn)
+      PracticeMainButton(
+        title: LocalizedStringResource(
+          "Next lesson", table: "Player", comment: "Opens the next lesson in the chapter")
+      ) {
+        router.dismissTask()
+        router.open(.lesson(lessonId: nextLessonID))
+      }
+    } else {
+      PracticeMainButton(
+        title: LocalizedStringResource("Continue", table: "Player"),
+        action: close)
+    }
   }
 
-  /// The next lesson opens in the player when it's ready; anything else is the session's to open.
-  private func goOn() {
-    if let moment = block, let next = moment.next, !moment.sessionCompleted,
-      next.opensInPlayer, let lessonID = next.block.lessonId, let blockID = next.block.id
-    {
-      router.dismissTask()
-      router.openStudy(
-        .instantLesson(lessonID: lessonID, sessionID: moment.sessionId, opening: .block(blockID)))
-    } else {
-      close()
+  private func chapterBackTitle(_ route: AppRoute) -> LocalizedStringResource {
+    if case .languageUnit = route {
+      return LocalizedStringResource(
+        "Back to unit", table: "Player",
+        comment: "Returns to the unit from a completed language lesson")
     }
+
+    return LocalizedStringResource(
+      "Back to chapter", table: "Player",
+      comment: "Returns to the chapter from a completed lesson")
   }
 
   private var lessonEnd: some View {
@@ -217,7 +226,7 @@ struct LessonCompletionView: View {
         planRevealRow
         guestEndingView
       }
-      .bottomBar(note: stopFailure) { actionBar }
+      .bottomBar { actionBar }
     } single: {
       page {
         moment
@@ -226,7 +235,7 @@ struct LessonCompletionView: View {
         planRevealRow
         guestEndingView
       }
-      .bottomBar(note: stopFailure) { actionBar }
+      .bottomBar { actionBar }
     }
   }
 
@@ -430,23 +439,14 @@ struct LessonCompletionView: View {
               "See plan", tableName: "Player"
             )
           }
-        case .saving, .saved:
-          // Inside a day the learner can end it here; the day's last block only goes on.
-          if let moment = completion.summary?.block, !moment.sessionCompleted {
-            BusyButton(isBusy: isStopping) {
-              stopForToday(sessionID: moment.sessionId)
-            } label: {
-              Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
-            }
-            .buttonStyle(.outline)
-            // Enter stays Continue's.
-            .keyboardShortcut(nil)
-          }
-
-          Button(action: goOn) {
+        case .saving:
+          Button {
+          } label: {
             Text("Continue", tableName: "Player")
           }
-          .disabled(completion.status == .saving || isStopping)
+          .disabled(true)
+        case .saved:
+          completionLinks
         }
       }
       .buttonStyle(.mainAction)
@@ -478,35 +478,6 @@ struct LessonCompletionView: View {
     .keyboardShortcut(.defaultAction)
   }
 
-  private var stopFailure: BarNote? {
-    stopFailed
-      ? BarNote(
-        LocalizedStringResource(
-          "We couldn't stop for today. Try again.", table: "Session",
-          comment: "Stopping for today failed"))
-      : nil
-  }
-
-  /// The session's screen under the lesson then shows the day's summary.
-  private func stopForToday(sessionID: String) {
-
-    stopping.run {
-      var outcome: Bool = false
-
-      let result = await sessions.stop(sessionID: sessionID, in: router.playback)
-      guard !Task.isCancelled else { return nil }
-      switch result {
-      case .done:
-        close()
-      case .failed:
-        outcome = true
-      case .obsolete:
-        break
-      }
-
-      return outcome
-    }
-  }
 }
 
 /// Main's `MomentReadouts` at a lesson's end: how many answers were right and the Brain Power it
