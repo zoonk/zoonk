@@ -197,18 +197,26 @@ export function quotesExamDay({
 /** Lines a quote may run across: a row that wraps, or a heading and its line. */
 const MAX_QUOTED_LINES = 3;
 
-/** The stored lines that hold the quote's line, with their cell marks, as the document writes them. */
+/**
+ * The fewest stored lines that hold the quote's line, with their cell marks, as the document writes
+ * them: never a row before it, whose date the quote could otherwise borrow.
+ */
 function findStoredRows({ passage, text }: { passage: string; text: string }): string[] {
   const target = normalizeText(toQuotedParts(passage).at(-1) ?? "");
   const lines = text.split("\n");
 
-  return lines.flatMap((_, start) =>
-    Array.from({ length: MAX_QUOTED_LINES }, (__, size) =>
-      lines.slice(start, start + size + 1).join("\n"),
-    )
-      .filter((rows) => normalizeText(withoutCellMarks(rows)).includes(target))
-      .slice(0, 1),
-  );
+  const holds = (start: number, end: number) =>
+    normalizeText(withoutCellMarks(lines.slice(start, end + 1).join("\n"))).includes(target);
+
+  return lines.flatMap((_, start) => {
+    const end = Array.from({ length: MAX_QUOTED_LINES }, (__, size) => start + size).find(
+      (last) => last < lines.length && holds(start, last),
+    );
+
+    return end === undefined || (end > start && holds(start + 1, end))
+      ? []
+      : [lines.slice(start, end + 1).join("\n")];
+  });
 }
 
 function isDayStated({

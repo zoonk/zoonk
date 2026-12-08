@@ -296,6 +296,17 @@ describe("what a looked-up day must prove", () => {
     expect(stated(day, text)).toMatchObject({ days: [{ date: "2027-06-10" }], status: "draft" });
   });
 
+  it("never borrows the date of the row above the quoted one", () => {
+    const table = "Timetable 2027\n| Chemistry | 19 March |\n| Physics | 6 March | 19 February |";
+
+    const borrowed = found("official", {
+      date: "2027-03-19",
+      passage: "Timetable 2027 … Physics 6 March 19 February",
+    });
+
+    expect(stated(borrowed, table, "en")).toBeNull();
+  });
+
   it("refuses a heading the document doesn't hold, which could hide a draft", () => {
     const text = "Draft timetable for physics\nExam date: June 10, 2027";
 
