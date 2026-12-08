@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { findSimulatorAppCrashes } from "../../../scripts/dev/crash-reports.mts";
 import {
@@ -6,6 +8,7 @@ import {
   applyCommandExit,
   runForegroundCommand,
 } from "../../../scripts/dev/process.mts";
+import { waitForTurn } from "../../../scripts/dev/queue.mts";
 import { assertDeviceUnclaimed, deviceClaims } from "./device-claims.mts";
 import { type Lease, leaseSimulator, releaseLease } from "./leases.mts";
 import {
@@ -15,7 +18,7 @@ import {
   getTestSimulators,
   listSimulators,
 } from "./simulators.mts";
-import { swiftPackagesArguments } from "./swift-packages.mts";
+import { splitXcodebuildTestArgs, xcodebuildLocalArguments } from "./xcodebuild-args.mts";
 
 const CLOSE_CRASH_ALERTS_SCRIPT = path.resolve(
   import.meta.dirname,
@@ -23,6 +26,8 @@ const CLOSE_CRASH_ALERTS_SCRIPT = path.resolve(
 );
 
 const MAX_HOLD_SECONDS = 2_147_483;
+
+const SIMULATOR_HOST_ARCH = process.arch === "arm64" ? "arm64" : "x86_64";
 
 function getNewestIphones() {
   return getNewestSimulators({ catalog: listSimulators(), family: "iphone" }).devices;
@@ -32,11 +37,11 @@ function listNames(simulators: Simulator[]) {
   return simulators.map(({ name }) => name).join(", ");
 }
 
-function cleanUpAfterAppCrashes({ device, reportsBefore, temporary }: Lease) {
+function cleanUpAfterAppCrashes({ device, reportsBefore }: Lease) {
   const crashes = findSimulatorAppCrashes({ reportsBefore, udid: device.udid });
 
   // Damaged simulator data can crash one of its iOS apps on every boot, each crash opening an alert.
-  if (!temporary && crashes.some(({ isSystemApp }) => isSystemApp)) {
+  if (crashes.some(({ isSystemApp }) => isSystemApp)) {
     process.stdout.write(
       `One of iOS's own apps crashed on ${device.name}. Erasing it so the crash doesn't repeat on ` +
         `its next boot.\n`,
@@ -69,6 +74,47 @@ function reportFailedRunClaim({ device, result }: { device: Simulator; result: C
   }
 }
 
+async function buildForTesting({
+  buildArgs,
+  command,
+  configuration,
+  derivedDataPath,
+  testProductsPath,
+}: {
+  buildArgs: string[];
+  command: string;
+  configuration: string;
+  derivedDataPath: string;
+  testProductsPath: string;
+}): Promise<CommandResult> {
+  const turn = await waitForTurn();
+
+  try {
+    const localArgs = xcodebuildLocalArguments({ configuration, derivedDataPath });
+    mkdirSync(path.dirname(testProductsPath), { recursive: true });
+
+    return await runForegroundCommand({
+      args: [
+        ...buildArgs,
+        ...localArgs,
+        "-destination",
+        "generic/platform=iOS Simulator",
+        `ARCHS=${SIMULATOR_HOST_ARCH}`,
+        "ONLY_ACTIVE_ARCH=YES",
+        "-testProductsPath",
+        testProductsPath,
+        "build-for-testing",
+      ],
+      command,
+      currentDirectory: process.cwd(),
+      environment: { ...process.env, ...turn?.environment },
+      stdio: ["inherit", "inherit", "inherit"],
+    });
+  } finally {
+    turn?.release();
+  }
+}
+
 async function test({
   args,
   command,
@@ -82,45 +128,86 @@ async function test({
     throw new Error("Use TEST_DESTINATION to select a simulator through the lease.");
   }
 
-  const { lease, turn } = await leaseSimulator({
-    automatic: destination === undefined,
-    getCandidates: destination ? () => getTestDestination(destination) : getTestSimulators,
-    kind: "test",
-    label: destination ?? "an iPhone test simulator",
-  });
+  const { buildArgs, configuration, derivedDataPath, hasResultBundlePath, testArgs } =
+    splitXcodebuildTestArgs({ args });
 
-  process.stdout.write(`Testing on ${lease.device.name} (${lease.device.udid}).\n`);
+  const runId = `${process.pid}-${randomUUID()}`;
+
+  const testProductsPath = path.join(
+    derivedDataPath,
+    "Build",
+    "TestProducts",
+    `${runId}.xctestproducts`,
+  );
+
+  const defaultResultBundleArgs = hasResultBundlePath
+    ? []
+    : ["-resultBundlePath", path.join(derivedDataPath, "Logs", "Test", `${runId}.xcresult`)];
 
   try {
-    const packages = process.env.CI ? [] : swiftPackagesArguments();
-    assertDeviceUnclaimed(lease.device.udid);
-
-    const result = await runForegroundCommand({
-      args: [...args, ...packages, "-destination", `id=${lease.device.udid}`],
+    // Phase 1: compile against the generic simulator SDK without leasing or booting any simulator.
+    const buildResult = await buildForTesting({
+      buildArgs,
       command,
-      currentDirectory: process.cwd(),
-      environment: { ...process.env, ...turn?.environment },
-      // xcodebuild holds the lease too, so it stays taken while tests run even if this script dies.
-      stdio: ["inherit", "inherit", "inherit", lease.descriptor],
+      configuration,
+      derivedDataPath,
+      testProductsPath,
     });
 
-    applyCommandExit(result);
-    reportFailedRunClaim({ device: lease.device, result });
-  } finally {
-    try {
-      if (lease.shutDownAfter && !deviceClaims().has(lease.device.udid)) {
-        spawnSync("xcrun", ["simctl", "shutdown", lease.device.udid], { stdio: "inherit" });
-
-        if (lease.temporary) {
-          spawnSync("xcrun", ["simctl", "delete", lease.device.udid], { stdio: "inherit" });
-        }
-
-        cleanUpAfterAppCrashes(lease);
-      }
-    } finally {
-      releaseLease(lease);
-      turn?.release();
+    if (buildResult.code !== 0 || buildResult.signal) {
+      applyCommandExit(buildResult);
+      return;
     }
+
+    // Phase 2: lease a slimmed simulator and execute the prebuilt test products.
+    const { lease, turn } = await leaseSimulator({
+      automatic: destination === undefined,
+      getCandidates: destination ? () => getTestDestination(destination) : getTestSimulators,
+      kind: "test",
+      label: destination ?? "an iPhone test simulator",
+    });
+
+    process.stdout.write(`Testing on ${lease.device.name} (${lease.device.udid}).\n`);
+
+    try {
+      assertDeviceUnclaimed(lease.device.udid);
+
+      if (!hasResultBundlePath) {
+        mkdirSync(path.join(derivedDataPath, "Logs", "Test"), { recursive: true });
+      }
+
+      const result = await runForegroundCommand({
+        args: [
+          ...testArgs,
+          ...defaultResultBundleArgs,
+          "-testProductsPath",
+          testProductsPath,
+          "-destination",
+          `id=${lease.device.udid}`,
+          "test-without-building",
+        ],
+        command,
+        currentDirectory: process.cwd(),
+        environment: { ...process.env, ...turn?.environment },
+        // xcodebuild holds the lease too, so it stays taken while tests run even if this script dies.
+        stdio: ["inherit", "inherit", "inherit", lease.descriptor],
+      });
+
+      applyCommandExit(result);
+      reportFailedRunClaim({ device: lease.device, result });
+    } finally {
+      try {
+        if (lease.shutDownAfter && !deviceClaims().has(lease.device.udid)) {
+          spawnSync("xcrun", ["simctl", "shutdown", lease.device.udid], { stdio: "inherit" });
+          cleanUpAfterAppCrashes(lease);
+        }
+      } finally {
+        releaseLease(lease);
+        turn?.release();
+      }
+    }
+  } finally {
+    rmSync(testProductsPath, { force: true, recursive: true });
   }
 }
 
@@ -183,16 +270,18 @@ async function hold(named: string) {
   }
 }
 
-const args = process.argv.slice(2);
-const destination = args[0] === "--destination" ? args.splice(0, 2)[1] : undefined;
-const [command, ...commandArguments] = args;
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  const destination = args[0] === "--destination" ? args.splice(0, 2)[1] : undefined;
+  const [command, ...commandArguments] = args;
 
-if (command === "--hold" && commandArguments[0]) {
-  await hold(commandArguments[0]);
-} else if (command && command !== "--hold") {
-  await test({ args: commandArguments, command, ...(destination ? { destination } : {}) });
-} else {
-  throw new Error(
-    "Usage: with-simulator.mts <xcodebuild command> | --hold <simulator name or udid>",
-  );
+  if (command === "--hold" && commandArguments[0]) {
+    await hold(commandArguments[0]);
+  } else if (command && command !== "--hold") {
+    await test({ args: commandArguments, command, ...(destination ? { destination } : {}) });
+  } else {
+    throw new Error(
+      "Usage: with-simulator.mts <xcodebuild command> | --hold <simulator name or udid>",
+    );
+  }
 }

@@ -9,7 +9,7 @@ import Testing
 /// A run on our servers, against the stream every client reads (core's `code-run-events.json`).
 struct CodeRunAPITests {
   private static let fixture: String = {
-    let file = URL(fileURLWithPath: #filePath)
+    let file = testSourceURL()
       .deletingLastPathComponent()
       .appending(
         path: "../../../packages/core/src/library/activities/programs/code-run-events.json")
@@ -240,7 +240,7 @@ struct CodeRunAPITests {
   }
 
   @Test func theDeviceRunsTheLanguagesCoreRunsOnTheDeviceInCoresTime() throws {
-    let registry = URL(fileURLWithPath: #filePath)
+    let registry = testSourceURL()
       .deletingLastPathComponent()
       .appending(
         path: "../../../packages/core/src/library/activities/programs/program-languages.ts")

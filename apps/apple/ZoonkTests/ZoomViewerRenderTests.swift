@@ -11,7 +11,7 @@ final class ZoomViewerRenderTests: XCTestCase {
     }
     let folder = URL(fileURLWithPath: path)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    let root = testSourceURL().deletingLastPathComponent()
       .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     let geometry = try JSONDecoder().decode(
       BaseMapGeometry.self,

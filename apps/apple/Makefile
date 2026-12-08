@@ -10,7 +10,7 @@ XCODEBUILD_ARGUMENTS ?=
 # the Mac shares the Swift packages (with-simulator.mts adds them to local test runs); CI caches them
 # inside the build folder.
 XCODEBUILD_COMMAND := xcodebuild -quiet -skipPackagePluginValidation -packageAuthorizationProvider netrc -derivedDataPath DerivedData/Make $(XCODEBUILD_ARGUMENTS) -project "$(PROJECT)"
-XCODEBUILD := $(if $(CI),,node ../../scripts/dev/queue.mts node scripts/swift-packages.mts) $(XCODEBUILD_COMMAND)
+XCODEBUILD := $(if $(CI),,node ../../scripts/dev/queue.mts node scripts/xcodebuild-args.mts --derived-data DerivedData/Make --configuration "$(CONFIGURATION)") $(XCODEBUILD_COMMAND)
 BUILD_FLAGS := -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO
 # A lease boots its simulator before the build, to hold it on a Mac that agents share. CI's runner
 # is its own machine with 3 cores, where a booted simulator makes the compile about three times
