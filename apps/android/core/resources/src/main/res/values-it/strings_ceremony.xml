@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "ceremony_belt": "4294b5709f2e399f4a03469da64195ea7415b38ea43007e7b48f4d69720e508c",
-  "ceremony_belt_detail": "10a4d0571966f009e0a0a515e6e7720d584977b4ef0cba54579843be01a980fb",
+  "ceremony_belt_detail": "22dabe94a91a68abcab6c63d454d58cb9c67b3fe0ab72d90bac7f73ba6526595",
   "ceremony_belt_reached": "7985fed6477b91a5ab9a81ebbe7355fcd7c6e41ac339aaba4b4747f65688f8fc",
   "ceremony_glasses_aviator": "411b928324c9876c1b357db841ad45527e11efe8412784532e8e6f2dac5a7240",
   "ceremony_glasses_aviator_detail": "963873a78edb3a71d9cbb1799a7c33cd4097c6b611999d44907d01f39670925b",
@@ -12,7 +12,7 @@
   "ceremony_glasses_monocle_detail": "0c74b844c56a1f73b38fd1aab2d41e35456be47a73407e93306d56efea0ab37a",
   "ceremony_glasses_new": "a28e78a7331c8c114da15befb253a2b1b3bef33e11fedd13be703930c93527a4",
   "ceremony_glasses_new_detail": "15472ac9e08b741498cb2c6d12e410c7b6ad4caf3e557413423195bc9edeb09b",
-  "ceremony_glasses_retro": "84ee33fa0e9bd99ce684480562d63afd3a7a8bec883db37aec57a5fd4a0426c8",
+  "ceremony_glasses_retro": "3f2a5dd35f10519549c728a3132f346c0655911206348f4d69a1261c155b4bbf",
   "ceremony_glasses_retro_detail": "9ef40f216e2714c5c6d8e2148365601b69fd77831fd40613a85e9c1f6f1a0058",
   "ceremony_glasses_star": "fd2fa8607a25a74a5cb7dc7dacc7812fceefe83b8756a840d301218b124378d1",
   "ceremony_glasses_star_detail": "d5af5b1648f84eea5a4ed4e74df44466a0c319742a403bc5894e4f11a544ca21",
@@ -31,7 +31,7 @@
     <string name="ceremony_new_belt">Una nuova cintura!</string>
     <!-- %1$s is a formatted amount of Brain Power, such as 1,000. -->
     <string name="ceremony_belt_reached">Hai raggiunto %1$s punti di Potenza Mentale imparando.</string>
-    <string name="ceremony_belt_detail">L’hai ottenuta grazie alla tua Potenza Mentale.</string>
+    <string name="ceremony_belt_detail">È merito della tua Potenza Mentale.</string>
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_grew_up">%1$s ha raggiunto una nuova fase di crescita!</string>
     <!-- %1$s is the buddy's name. -->
@@ -44,7 +44,7 @@
     <string name="ceremony_glasses_aviator_detail">Per aver completato il tuo primo scontro settimanale con il Briccone.</string>
     <string name="ceremony_glasses_cat_eye">Occhiali a occhi di gatto!</string>
     <string name="ceremony_glasses_cat_eye_detail">Per aver completato tutte le missioni in 7 giorni diversi.</string>
-    <string name="ceremony_glasses_retro">Occhiali retrò!</string>
+    <string name="ceremony_glasses_retro">Occhiali rétro!</string>
     <string name="ceremony_glasses_retro_detail">Per aver completato 50 ripassi.</string>
     <string name="ceremony_glasses_monocle">Un monocolo!</string>
     <string name="ceremony_glasses_monocle_detail">Per aver vinto l’ultima sfida del tuo piano.</string>

@@ -37,7 +37,13 @@ fun planDate(
     year: Boolean = false,
 ): PlanDateWords {
     val formatted = formatPlanDate(date, today, currentLocale(), month, year = year)
-    val spoken = if (estimate) stringResource(R.string.plan_date_estimate_spoken, formatted) else formatted
+    val spoken =
+        when {
+            !estimate -> formatted
+            year -> stringResource(R.string.plan_year_estimate_spoken, formatted)
+            month -> stringResource(R.string.plan_month_estimate_spoken, formatted)
+            else -> stringResource(R.string.plan_date_estimate_spoken, formatted)
+        }
     return PlanDateWords(formatted, spoken, date = true)
 }
 

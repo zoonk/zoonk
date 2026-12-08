@@ -8,7 +8,13 @@ export function useStatsPages() {
     { label: t("Level"), menu: "level" },
     { label: t("Energy"), menu: "energy" },
     { label: t("Activity"), menu: "activity" },
-    { label: t("Right answers"), menu: "score" },
+    {
+      label: t({
+        description: "[accuracy-rate] The share of answers that were correct.",
+        message: "Right answers",
+      }),
+      menu: "score",
+    },
     { label: t("Patterns"), menu: "patterns" },
   ] as const;
 }

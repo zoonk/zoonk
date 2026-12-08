@@ -17,7 +17,7 @@
   "memory_empty": "dca7b86b8e8dfbe32e40f0c999d02024eb0936d1d908baaba84e4ba06875c693",
   "memory_fact_options": "4b353083286056e1844199aa1f77e3c66bc03225736c7a58e9f5f06c80b4ed69",
   "memory_fact_source": "8b95152edecc6dbceeb44b558d941dddf6b2e375276a4eab1ef49281b68097c6",
-  "memory_save_failed": "a23fdb675c53837e2774b36b148092a8fd09c3323777e78c44c87348bf29d1b0",
+  "memory_save_failed": "104eff9b2ca3a2aef3bdbf72ffc22bd5590692a960731f5acbfcdc0bad5b0929",
   "memory_sensitive_note": "d5135cab5110a1737057251475590e076da0dd5912fbba9ed19093d2480f45ea",
   "memory_source_call": "678f758613da5ad649ad5f9ef9d0e9205ccac53f8ebc97a964aa8955013d7eba",
   "memory_source_chat": "107ca14e4138514c63245f0b65d48d2434ed9d5d1877f2dce40fc579ca795b60",
@@ -25,7 +25,7 @@
   "memory_source_session": "3fc8ee1d2cbc7736fb1acca0b7aa56994848700928e4e1be0782439ddbaf0b0b",
   "memory_source_you": "627c4fbced9a6885774e81861a7b86c0549a36bff1d10ea056f0d837b10459f9",
   "memory_undo": "23bdc4e211dca854d156029f929e9e8a04f2a255217a461a8892710cc571b65a",
-  "memory_undo_failed": "e7db3f07c39f328713b9e6373d667e9b2caea304d4484255f9ee29067d3e4f5c",
+  "memory_undo_failed": "bc03323a8b3b496e40a8ab1a52c872d005fb60e154e65b71fd0091c3fb1a1db1",
   "memory_undo_retry": "7109a9a582ecc8dedb96aad158ae985938fa551348401e697802890565a60ad7",
   "memory_updated": "e43d811b41b1c96275a8b20b96b47580069e0fa10bb49301f152cbb026687053",
   "memory_updated_more": "80d0da63e9f33e9646a7880960600015277717b141669a362fcde9637702687d",
@@ -37,13 +37,14 @@
     <string name="memory_description">내 생활에 맞는 예시와 계획을 제공하기 위해 Zoonk가 기억하는 내용이에요.</string>
     <string name="memory_use">메모리 사용</string>
     <string name="memory_empty">아직 아무것도 없어요. 공부하고 대화하면서 알려 주신 내용이 여기에 표시돼요.</string>
-    <string name="memory_save_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
+    <string name="memory_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <string name="memory_category_goals">목표</string>
     <!-- A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">기본 정보</string>
     <string name="memory_category_routine">일상</string>
+    <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">선호 사항</string>
-    <!-- A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
+    <!-- [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
     <string name="memory_category_learning">학습</string>
     <string name="memory_category_context">상황</string>
     <string name="memory_source_noticed">활동을 보고 알게 됐어요</string>
@@ -69,7 +70,7 @@
     </plurals>
     <string name="memory_undo">실행 취소</string>
     <string name="memory_change_undone">변경 사항을 되돌렸어요</string>
-    <string name="memory_undo_failed">그사이 내용이 바뀌어서 되돌릴 수 없어요.</string>
+    <string name="memory_undo_failed">되돌리지 못했어요. 그사이에 내용이 바뀌었어요.</string>
     <string name="memory_undo_retry">되돌리지 못했어요. 다시 시도해 보세요.</string>
     <!-- What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it. -->
     <string name="memory_use_description">개인 맞춤 예시, 한 주에 맞는 계획, 공유한 내용을 기억하는 %1$s와의 대화</string>

@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "testout_already_skipped": "0d6235a2d079c3356c5bd833f654711ad7580f3b31a6c0c486b33e5c705d09b5",
+  "testout_already_skipped": "1ae1f6ff0c68ee3f6cb1645eefd5ff25b995bbcc6289db1e0ff29fdd19dfb4fa",
   "testout_aside_title": "6ba8a366fea648dfab604c286b65db738d4ac4d6422da7bd8b19599cfa970030",
   "testout_continue": "252ed225e3a947b8962c40f1c02d2098da9d89b2fea0421e72de8a4c18292a50",
-  "testout_intro_detail": "89a56f28fceb1406e1b0400f56efc827048bb755f731e8953a3da4d5c7563479",
+  "testout_intro_detail": "8b75f2d891ab5909813ce805ed69e3bbc58b94967f274c49a7e070673c7e2311",
   "testout_intro_title": "78d9bdb66c0305fe8a9f5e73367e20ed6df26c273319ccb85bbb4a0489281fad",
   "testout_lessons_back_one": "7ad8fdea496dd2f1187b6a3f45ca275adc5d2238f44d298abbd91c6845d3bc49",
   "testout_lessons_back_other": "a600b08b89c4666a5168f76e6accc3837c1ac13e9831451dad500aaa504a9c11",
-  "testout_lessons_left": "603b1ed8f7b18e079430f71ea1a06d4dd5289bb3aacd334be3b68e43d23dc441",
-  "testout_lessons_off": "7daf394f3bb7ae5afccaf1c39eb8252d6ad06a3f6387d168984f8ffd5c6b9465",
+  "testout_lessons_left": "ac190bc9d8fda2e5123f8e5ba9c0b6f30fae1e9c09fb2ca9bc01774012444327",
+  "testout_lessons_off": "d536f34f792506af4ea8ea8e0a9447fde4e449f715f9a1088ddf322cd191c77b",
   "testout_not_passed": "888134274886b6fad6f123a406927a7131ac2ced7a9300845829ba5554944022",
-  "testout_not_passed_detail": "316cefa36ef8bbcffe67be3dfe0a368f8c1fbb9a8a190b7abcdb53b82aa7dd81",
+  "testout_not_passed_detail": "09d708aae19c7180d2e9a39b575f04a238eede7cef6baface1e9ef498c9ce51d",
   "testout_passed": "98144267b93afd518dd71371439562f76e6ff42ed9cd538bfd9cbe02283796f9",
   "testout_rule": "7fa6e69b6ff5fe1f06ac68b267295570d3177ab6997956498660a69377e30d7a",
   "testout_start": "f8c1dd370fe68feeeda98111ed85f4e32f0201c55259e3d9b4d51137fe2f4dbb",
   "testout_title": "5eae2394f26bd475c445797edcbac0ed6b9d866d0bb8fa771d8f8272648ac9c1",
   "testout_writing": "d78fc65d4c0fd26a87d65f1f22bddb41e96d9d45f874ccb0ee6ed0e2f5161e9f",
-  "testout_writing_detail": "e1ace6643062e1930b3c076f540fe08e0c79b5f79aa5a468eeabef99acf610a7",
+  "testout_writing_detail": "62bcd044161de20c3b5353242387bf62e696a5544d6f4223532a17fa8136cc23",
   "testout_writing_line": "f7d0e38498e94c884cb9a36c041a08eab7b40502fd3bcd193befe452415fceac",
   "testout_writing_questions": "79b68a74f8f923add19d6a4e798b140bda64c52fbfb090e162f26803a9e978c9",
   "testout_writing_title": "205f6aecefebf2e23ec8c55977b7e408751011bcb4a8b4428da29374d4b239ab"
@@ -27,33 +27,33 @@
     <!-- A chapter test-out's title. %1$s is the chapter's name. -->
     <string name="testout_title">Test: %1$s</string>
     <string name="testout_intro_title">Już to znasz?</string>
-    <string name="testout_intro_detail">Kilka pytań z tego rozdziału. Jeśli dobrze ci pójdzie, plan nie uwzględni tego, co już znasz.</string>
+    <string name="testout_intro_detail">Kilka pytań z tego rozdziału. Jeśli dobrze ci pójdzie, plan pominie to, co już znasz.</string>
     <string name="testout_start">Rozpocznij test</string>
     <string name="testout_writing">Przygotowujemy dla ciebie pytania</string>
     <string name="testout_writing_questions">Przygotowujemy pytania do tego rozdziału</string>
     <string name="testout_writing_line">Wybieramy umiejętności do sprawdzenia…</string>
     <string name="testout_writing_title">Przygotowujemy twój test</string>
-    <string name="testout_writing_detail">Przygotowujemy kilka pytań z tego rozdziału. Gdy będą gotowe, test otworzy się tutaj.</string>
+    <string name="testout_writing_detail">Przygotowujemy kilka pytań z tego rozdziału. Test otworzy się tutaj, gdy będą gotowe.</string>
     <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
     <string name="testout_rule">%1$d%% poprawnych odpowiedzi wystarczy, by pominąć rozdział</string>
     <string name="testout_aside_title">Co pominiesz po zaliczeniu testu</string>
     <plurals name="testout_lessons_left">
-        <item quantity="one">Pozostała %d lekcja</item>
-        <item quantity="few">Pozostały %d lekcje</item>
-        <item quantity="many">Pozostało %d lekcji</item>
-        <item quantity="other">Pozostało %d lekcji</item>
+        <item quantity="one">Została %d lekcja</item>
+        <item quantity="few">Zostały %d lekcje</item>
+        <item quantity="many">Zostało %d lekcji</item>
+        <item quantity="other">Zostało %d lekcji</item>
     </plurals>
     <string name="testout_passed">Test zaliczony</string>
     <string name="testout_not_passed">Jeszcze nie, ale to w porządku</string>
-    <string name="testout_not_passed_detail">Rozdział zostaje w twoim planie, a twoje odpowiedzi pomogą dobrać odpowiedni poziom na początek.</string>
+    <string name="testout_not_passed_detail">Rozdział zostaje w twoim planie, a twoje odpowiedzi pomagają dobrać poziom, od którego zaczniesz.</string>
     <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
-    <string name="testout_already_skipped">Ten rozdział jest już pominięty w twoim planie.</string>
+    <string name="testout_already_skipped">Twój plan już pomija ten rozdział.</string>
     <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
     <plurals name="testout_lessons_off">
-        <item quantity="one">Twój plan pomija %d lekcję z materiałem, który już znasz.</item>
-        <item quantity="few">Twój plan pomija %d lekcje z materiałem, który już znasz.</item>
-        <item quantity="many">Twój plan pomija %d lekcji z materiałem, który już znasz.</item>
-        <item quantity="other">Twój plan pomija %d lekcji z materiałem, który już znasz.</item>
+        <item quantity="one">Twój plan pomija %d lekcję, którą już znasz.</item>
+        <item quantity="few">Twój plan pomija %d lekcje, które już znasz.</item>
+        <item quantity="many">Twój plan pomija %d lekcji, które już znasz.</item>
+        <item quantity="other">Twój plan pomija %d lekcji, które już znasz.</item>
     </plurals>
     <string name="testout_lessons_back_one">Lekcja wróciła do twojego planu.</string>
     <string name="testout_lessons_back_other">Lekcje wróciły do twojego planu.</string>

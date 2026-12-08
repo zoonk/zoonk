@@ -85,7 +85,18 @@ export function OutcomeHistogram({
             return format(value);
           }
 
-          return isHit(value) ? t("Yes") : t("No");
+          return isHit(value)
+            ? t({
+                description: "[chart-label] Chart label for trials in which the event occurred.",
+                id: "simulationYes",
+                message: "Yes",
+              })
+            : t({
+                description:
+                  "[chart-label] Chart label for trials in which the event did not occur.",
+                id: "simulationNo",
+                message: "No",
+              });
         }}
         ticks={binary ? [first, last] : ticks}
       />

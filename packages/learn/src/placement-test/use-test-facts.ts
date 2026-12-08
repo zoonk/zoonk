@@ -12,7 +12,13 @@ export function useTestFacts() {
     t("Question {number, number} of {total, number}", { number, total });
 
   return {
-    about: (minutes: number): string => t("About {time}", { time: formatDuration(minutes) }),
+    about: (minutes: number): string =>
+      t({
+        description:
+          "[duration] An approximate amount of time an activity takes, such as about two minutes.",
+        message: "About {time}",
+        values: { time: formatDuration(minutes) },
+      }),
     nextQuestion: (test: { answered: number; total: number }): string | null => {
       const number = toNextQuestion(test);
       return number === null ? null : question({ number, total: test.total });

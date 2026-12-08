@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "f5c92e1a603c0aa947be5881f4a05956c7ac6c5ce207ec5cbb00313652aada64",
+  "activities_reasoning_argument_ready": "e6daebc4d4fbd31e1857abb4efd4cc3dd296e5a50308387cb8c8439344c5b4e8",
   "activities_reasoning_badge_build_argument": "9185916ca3b5080b651243dfebb5c67d0b4912a4aa0966e4b1be9ad75deda497",
   "activities_reasoning_badge_compare_sources": "cfdf62cd13c2a6bd8a0425bae3a5eff1430a71db37db1eb7dd8a9002f4652297",
   "activities_reasoning_badge_explore_map": "099c90d31d0b36dd24424f8908ce9d798954e1480ff2a1e3356245616a372796",
@@ -10,7 +10,7 @@
   "activities_reasoning_evidence": "aef268b786502506af0e034f275352e1a50120acd60525bda7cbcdc6c2acd810",
   "activities_reasoning_evidence_chosen": "c11d1e45806aac253c10c43f8015a3e18bd7c460266f7823132e770b7aca31b5",
   "activities_reasoning_evidence_hint": "7e6ad02952a766abd25052945d3080b3960c08d5e82b7b26e71b92ab94aaae96",
-  "activities_reasoning_grid_all_filled": "4050115e61eaa456451c25cad10f0b2dd48b68dd766338ea4db6dbd34441781a",
+  "activities_reasoning_grid_all_filled": "23f34d24a794b94cfeaafbed6d1e68d195051a4ad4c042c51089343f6b50804f",
   "activities_reasoning_grid_counted": "05fa0c117ce50f3a2d175eacfa82268bef4e9c9a2dc88409d7c07883a1522bac",
   "activities_reasoning_grid_filled": "fecf590aba0cb05b406f6238789609ca8bda7c45825d4085ca5ebd33cec73b9f",
   "activities_reasoning_grid_products": "a992ca319602638bf8d9e7337e2fd5b0a170be43641d0c09844f8bea6ca94a0c",
@@ -57,7 +57,7 @@
   "activities_reasoning_map_note_london_1854": "0f3cd87503bab8a054034eda9c50ca9af3d6b445729bd967bd98788e1b0275a3",
   "activities_reasoning_map_place": "0feec3fe8fef96e48340a83f1a9c46c301e04610a96daf41f7ad131eac4c6e6f",
   "activities_reasoning_map_roman_empire_117": "3283ea3e193d5ba5b658dabd21b4b8a9798026d3a46fd5455879b4842dae2581",
-  "activities_reasoning_map_unavailable": "93ec5a35e060a9678d9e6ffb2600fa38d2b7fa127c592c0a06143265340d71cb",
+  "activities_reasoning_map_unavailable": "32e2adf89193a6086af9a00283c0eeaf830e09cfb61195e8c0e30b0aedd5fc6a",
   "activities_reasoning_map_usa_states": "35ad0fbeb12172fffef06c743e9b7da018118453a3b6692b38098b88f9157178",
   "activities_reasoning_map_world": "dd041342e15978c1c5f1b273156e51ba445bf5336284f5bf1a7be9a66aca38aa",
   "activities_reasoning_map_world_continents": "417ff1082646ed1d3d2070c2a99e0fada1350c0c3ba82295e421d36690da48a9",
@@ -66,7 +66,7 @@
   "activities_reasoning_reasoning": "e2a2f55751203fe387dd1a7ff4145318edcefad5d6d572d18a31b4896e5e1684",
   "activities_reasoning_reasoning_chosen": "b8a3d8a407418c3ed0ab21a1d058e51fa3a753b9ec4adfbf581842e534ef5667",
   "activities_reasoning_reasoning_hint": "193852860176de8955319ed33755b2bc2b148b5b84076c031a6b73158ec7aac6",
-  "activities_reasoning_reasoning_next": "96f84ecf78a544914d859174730f215c0798889e0b83f85ed952b54f5d22c7eb",
+  "activities_reasoning_reasoning_next": "97d653533ac136f7ec3f21c75aa647be7922a14866f8a97835178c32ca60a198",
   "activities_reasoning_source_mark": "254e4611757bdc3c27d37b5ea60eaf1f582e9920b9abcdf210f929058d8b7ad3",
   "activities_reasoning_source_missed": "98f021d68b133a35eb7a658bf4966d5cd325a206946bf56501627ecf3a95765f",
   "activities_reasoning_source_missed_passages": "fcc75bf3e72654114c9f1368bf197616950b783599f8243fda6e0b699aba3e04",
@@ -74,17 +74,17 @@
   "activities_reasoning_source_to_mark": "0405a9fc44d42e46941a454ecc2e9718d30a2d25236e9680cd902d37591586ef",
   "activities_reasoning_source_unmark": "32618839f82728de996748fa07f72dfc27958c9bac1081df8159114b02f2c2ec",
   "activities_reasoning_source_what_to_mark": "3a8bcfbfc0c9f82bd9fcfb4e7d9976b28b2dcbcb6a4c80f20813f0f4904f8cf9",
-  "activities_reasoning_source_wrong_mark": "442648486e83e4477f1347ea5bcdd0013423084132a27052b7129837b9358c25",
+  "activities_reasoning_source_wrong_mark": "21d8ccdd588190c82c3171876a9ceeffeab5565bd4e74a0c2a40aa667ebe0c7d",
   "activities_reasoning_source_wrong_passages": "95f8d52238d9bca66d038f76ba663f08219f5e0700000e1bcfb533cd68d4b30b",
   "activities_reasoning_source_you_marked": "606e0994a1da8615a3861aad7e77ceb9deafc743bde899ff4f12c4734c2967ac",
   "activities_reasoning_strong": "89cdc32ecdc14980211f851b2ba37952a40e9de2d6f780a51d70e163e3e8550b",
   "activities_reasoning_stronger_evidence": "8dc51c2fce3a312123c85a57b34972cab2471ff3b3effb328221b4191b2d5da6",
-  "activities_reasoning_stronger_reasoning": "58f3b7f024f567d3667c9c6889ef1b8f1c98f1bf269e54cf3a0efc460a6ceef5",
+  "activities_reasoning_stronger_reasoning": "f85b578164bb270c5124ffb5d2e6f5918c88d6052dd99f2a2c65ac7753759f68",
   "activities_reasoning_take_quote_out": "dcaa7acdfc3eeed539ca6eebaffee160d24fa3b1f403446b20afd9308d36bb65",
   "activities_reasoning_take_reasoning_out": "35ca9a5252bdde5bb1bf8e03e673d02b52e1eb6dc09b78333339d0cce806946b",
   "activities_reasoning_use_as_evidence": "b8a6f90e2aca1427036ad646980f886353b68cbcd50bff71b84e5e0be245eb05",
   "activities_reasoning_use_as_reasoning": "df149298082e599148fc567aed02f6e5b471962c7049705cf25c7b0d3dc06c99",
-  "activities_reasoning_weak": "ecd09eb9bd6b818216a9cb1bdb7fc7041e7d34c62f92e9b4975b6d1c40f18fd5"
+  "activities_reasoning_weak": "17b1e699dd7e6267b2763a36f8243e45de17e84849b9dafe7d397ce10a9d520e"
 }
 -->
 <resources>
@@ -114,7 +114,7 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s: %2$d de %5$d · %3$s: %4$d de %5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Todos os quadrados estão preenchidos. Toque em um para mudar.</string>
+    <string name="activities_reasoning_grid_all_filled">Todos os quadrados estão preenchidos. Toque em um deles para mudar o valor.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">Qual genótipo vai no quadrado %1$d?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -133,9 +133,10 @@
     <string name="activities_reasoning_source_wrong_passages">Marcados por engano: %1$s.</string>
     <string name="activities_reasoning_source_to_mark">O que marcar: %1$s.</string>
     <string name="activities_reasoning_source_what_to_mark">O que marcar</string>
+    <!-- [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked. -->
     <string name="activities_reasoning_source_missed">Faltou marcar</string>
     <!-- Legend entry: a passage the learner marked by mistake. -->
-    <string name="activities_reasoning_source_wrong_mark">Trecho marcado por engano</string>
+    <string name="activities_reasoning_source_wrong_mark">Marcado por engano</string>
     <!-- A map the learner explores by tapping its numbered places. -->
     <string name="activities_reasoning_badge_explore_map">Explore o mapa</string>
     <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
@@ -145,7 +146,7 @@
         <item quantity="other">%1$d de %2$d explorados</item>
     </plurals>
     <string name="activities_reasoning_map_hint">Toque em um lugar numerado para ver o que tem lá.</string>
-    <!-- A numbered place on the map, like "1. Broad Street pump". -->
+    <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->
     <plurals name="activities_reasoning_map_description">
@@ -153,7 +154,7 @@
         <item quantity="many">%1$s com %2$d lugares para explorar.</item>
         <item quantity="other">%1$s com %2$d lugares para explorar.</item>
     </plurals>
-    <string name="activities_reasoning_map_unavailable">Não foi possível mostrar este mapa. Continue para a próxima tela.</string>
+    <string name="activities_reasoning_map_unavailable">Não é possível mostrar este mapa. Continue para a próxima tela.</string>
     <string name="activities_reasoning_map_africa">Mapa da África</string>
     <string name="activities_reasoning_map_americas">Mapa das Américas</string>
     <string name="activities_reasoning_map_asia">Mapa da Ásia</string>
@@ -219,7 +220,7 @@
     <string name="activities_reasoning_reasoning_chosen">Raciocínio: %1$s</string>
     <string name="activities_reasoning_evidence_hint">Escolha ou arraste a citação que melhor sustenta a afirmação</string>
     <string name="activities_reasoning_reasoning_hint">Escolha ou arraste a explicação de como a citação comprova a afirmação</string>
-    <string name="activities_reasoning_reasoning_next">Agora: explique como a citação comprova a afirmação</string>
+    <string name="activities_reasoning_reasoning_next">A seguir: explique como a citação comprova a afirmação</string>
     <string name="activities_reasoning_take_quote_out">Remover a citação</string>
     <string name="activities_reasoning_take_reasoning_out">Remover o raciocínio</string>
     <string name="activities_reasoning_quotes">Citações</string>
@@ -227,11 +228,11 @@
     <string name="activities_reasoning_use_as_evidence">Usar como evidência</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">Usar como raciocínio</string>
-    <string name="activities_reasoning_argument_ready">Seu argumento está pronto. Confira ou remova uma parte para alterá-lo.</string>
+    <string name="activities_reasoning_argument_ready">Seu argumento está pronto. Confira ou retire uma parte para mudar.</string>
     <string name="activities_reasoning_strong">Forte</string>
-    <string name="activities_reasoning_weak">Fraco</string>
+    <string name="activities_reasoning_weak">Fraca</string>
     <string name="activities_reasoning_stronger_evidence">Evidência mais forte</string>
-    <string name="activities_reasoning_stronger_reasoning">Raciocínio mais forte</string>
+    <string name="activities_reasoning_stronger_reasoning">Raciocínio mais sólido</string>
     <!-- A quote from a source, in the language's quotation marks. -->
     <string name="activities_reasoning_quote">“%1$s”</string>
 </resources>

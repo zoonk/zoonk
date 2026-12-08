@@ -11,7 +11,7 @@
   "subscription_already_plus_apple": "b133804f77c7957c2c1d070114c5b7e4f6f4c659d4c4e4d2f062856ce380ddef",
   "subscription_already_plus_google": "1aee577a25d7ec62df2f1aabb42d703d5e398d3eb2e1b2ff6adb59e7354e5855",
   "subscription_already_plus_website": "3c00e8be11ea5ad143a167493dc7e4d31405b53fc45be30306cebd2f7a3b1a43",
-  "subscription_answer_cancel": "70c1ab43274608bf1efef20022bad075974ca2021dcb2854122c3cb298c694eb",
+  "subscription_answer_cancel": "a598a890d305537cf6631878f569188fcb78f6faf249419d58d9bd7c01a24dcb",
   "subscription_answer_fair_use": "13ae49f8d5d74a90547f787ae90bbd80faacd5af98ab6c407c049a0d8d08968b",
   "subscription_answer_free_calls": "74406928e3178f2758e22ef046e42fa3d51a7bda6c8511502181716aa455c02d",
   "subscription_answer_free_goals": "404e216b6f4f33b8644ccb939b679d93b209a40f141e0c5a045a1b884bbf4b57",
@@ -27,20 +27,20 @@
   "subscription_benefit_exam": "e8129354a3b08e7c7b7f1c11db826c955ad7f2c805be27e4aa3bc3e4455a7398",
   "subscription_benefit_mocks": "555fde75de93755e1cd84c0e1110a9f7f3e0758a0aa89f7be84fbbbd4d387c66",
   "subscription_benefits_summary": "d5033a0370823f8562629bddf498819793abd6115370d7ef833887bc54fcb6a7",
-  "subscription_billing_period": "e922481b89bfdc4ee50eefce439c78f2825fb121396726b4b16fd3acb35d4b3a",
-  "subscription_cancel_anytime": "01286831343c40949bbf7a456c5f87613dc7d964751f59b9dfec6c177a87dd59",
+  "subscription_billing_period": "e10c2ca5041f31382b2448d4bfdbe029bbf720014a9e8cc926977bb7defdeae4",
+  "subscription_cancel_anytime": "c317b045006d12f286052161e5a88153d35caa6ed8200f2b8ab49f7a960cec9e",
   "subscription_contact_support": "8064f05f931c772f3742264a14010577184faa0e6d2b2463b73ef442933f4e8d",
-  "subscription_current_plan": "88443b10dadd6a449d5632a55d43abb90aed882f672aa0c173fbab9ec993bea4",
+  "subscription_current_plan": "dcce293baccd0e324ed8b0cfb644fc9a9567452145a19c7cabba2daa3f01c127",
   "subscription_date_renews": "998348f93b6eb5643943f78543f783d0ef3a324bedad7f5381f9689e18b792fa",
   "subscription_date_until": "949e35191bc36ee06bdc8de22cec8a0ba664a8083b3968ac0073f6d9db7ed808",
   "subscription_days_left": "dd10373e92f0b60248117ec29740bb5cb520100d4b408b7c131cfbab5a2f993e",
-  "subscription_deletion_app_store": "aff40d48d948e9a9cd36466344580dbbcabbfc07f1f5ea473b3d11b3b0ed3ee9",
-  "subscription_deletion_google_play": "467fd3b734e52bc93b0292a89b7fbbec424f4c1138a0109cdfa0c470f0572f54",
+  "subscription_deletion_app_store": "19169a72978eecdc1e3fcbed9ab35e7a18f74e15e66ec930d4f06a9df2004480",
+  "subscription_deletion_google_play": "7acb516ac8faf9fd50701ea67934ff4bc157fad1570320cebe4740bc260b6a0b",
   "subscription_deletion_notice": "7d33a8958869c99d2201da4350e57bbf4f86bd59e8f4396ebf95521be81ae4d9",
-  "subscription_ending": "fc73a34ebf2fa01292f51f42d4bc8a10f2550971da534f84eb101709f1ca1625",
-  "subscription_ends_on": "aae6ae9dc74c62b9a69049e2d1fbd4e8ed99fed7bd6887c313ede2f24f6b2066",
+  "subscription_ending": "e2eec7c926668002e126c8e34f1084dd24ad11f3e58bf027b07a9ad9ac30d1e8",
+  "subscription_ends_on": "8848c1cc9f372168d46427abbd8746a9559cea6c0dff762882a06953df7dc11f",
   "subscription_free": "6430c9ff058610b9cc2e62334400b88550249fce68abe8ee9baacbc699b26227",
-  "subscription_free_buddy": "49dec0e5581fddfc390f5c9e2c2bf4f01d618fe98572cf018096c1e07028a724",
+  "subscription_free_buddy": "324cbf3a3bbb82ae31feadc5f01c7db88b781148fa65b4d801b7355b9a699663",
   "subscription_free_buddy_monthly": "99a86ca097326548ddefcb19f5dee2e2ecc28277d78edec836bbc60d5a1ef7c5",
   "subscription_free_calls": "33eec90b709df841c11419e58a834e54d3dfba1de4bf44e187c9addff79901bd",
   "subscription_free_goals": "ac42274fce93d94ac3026d18384afb0cbe09302103478cdccff87e96c1ad693a",
@@ -72,7 +72,7 @@
   "subscription_questions_unsure": "398e13714c928f43e5145a16f5692000f6a39d0617808a890b94e5d757c75a72",
   "subscription_renewal_failed": "28a85690dec902f3cfff8f61b41dac297319317c08639d452e10e720e264ed42",
   "subscription_renews_on": "ffde2c34ea489a41307fdfd526ee50e0792bacf327ad3e3a4cdf29138694348d",
-  "subscription_save": "b1f7d7d5259bcfc193c405ac873555f2d3069708b763f08b1200f913f17fc81d",
+  "subscription_save": "b3273344bb8d90da6a3609484d86a2858dd932b32e56b44862453e039bfca530",
   "subscription_show_answer": "c36735a5eda68ff750f3e54f11d11ba8f430f6e490c3742cd7ad894c2adbe58b",
   "subscription_start_free": "22ba21e1b5d3170ff65712d72726f5ca17f40772b9281b67a207b0958e278d49",
   "subscription_subscribe": "4b1cdc763f772d12701a001aa49ed1ee291e7537362e2453113426fb94331a27",
@@ -89,9 +89,9 @@
 <resources>
     <string name="subscription_plus">Plus</string>
     <string name="subscription_active">Aktif</string>
-    <string name="subscription_ending">Sona eriyor</string>
+    <string name="subscription_ending">Yenilenmeyecek</string>
     <!-- %1$s is a date. -->
-    <string name="subscription_ends_on">Plus %1$s tarihinde sona eriyor.</string>
+    <string name="subscription_ends_on">Plus %1$s tarihinde sona erer.</string>
     <!-- %1$s is a date. -->
     <string name="subscription_renews_on">%1$s tarihinde yenilenecek.</string>
     <!-- %1$s is a date. -->
@@ -102,23 +102,23 @@
     <string name="subscription_renewal_failed">Son yenileme ödemen alınamadı.</string>
     <string name="subscription_deletion_notice">Hesabını sildiğinde Plus hemen sona erer.</string>
     <!-- In the dialog that deletes the account, for Plus bought in the App Store. -->
-    <string name="subscription_deletion_app_store">Hesabını silmek, App Store üzerinden alınan Plus aboneliğini iptal etmez. İptal işlemini App Store’dan yap.</string>
+    <string name="subscription_deletion_app_store">Hesabını silmek App Store’daki Plus aboneliğini iptal etmez. Oradan iptal et.</string>
     <!-- The same, for Plus bought in Google Play. -->
-    <string name="subscription_deletion_google_play">Hesabını silmek, Google Play üzerinden alınan Plus aboneliğini iptal etmez. İptal işlemini Google Play’den yap.</string>
+    <string name="subscription_deletion_google_play">Hesabını silmek Google Play’deki Plus aboneliğini iptal etmez. Oradan iptal et.</string>
     <string name="subscription_free">Ücretsiz</string>
     <string name="subscription_monthly">Aylık</string>
     <string name="subscription_yearly">Yıllık</string>
     <!-- What TalkBack calls the Monthly / Yearly switch. -->
-    <string name="subscription_billing_period">Faturalandırma dönemi</string>
+    <string name="subscription_billing_period">Ödeme dönemi</string>
     <!-- Beside "Yearly" in the billing period switch, lowercase as a continuation. %1$s is the price, like $20. -->
-    <string name="subscription_save">%1$s tasarruf et</string>
+    <string name="subscription_save">%1$s tasarruf</string>
     <string name="subscription_per_month">aylık</string>
     <string name="subscription_per_year">yıllık</string>
     <!-- %1$s is a price, like "$5.00". -->
     <string name="subscription_yearly_per_month">Bu da ayda %1$s ediyor.</string>
     <string name="subscription_unavailable">Şu anda bu cihazdan Plus satın alınamıyor. Google Play’in yüklü olduğundan ve Google Play’de oturum açtığından emin ol.</string>
     <string name="subscription_subscribe">Abone ol</string>
-    <string name="subscription_cancel_anytime">İstediğin zaman iptal et.</string>
+    <string name="subscription_cancel_anytime">İstediğin zaman iptal edebilirsin.</string>
     <string name="subscription_purchase_pending">Ödemen beklemede. Google Play onayladığında Plus etkinleşecek.</string>
     <string name="subscription_purchase_confirming">Plus’ı etkinleştiriyoruz…</string>
     <string name="subscription_purchase_other_account">Bu Google Play aboneliği başka bir Zoonk hesabına ait. Kullanmak için o hesaba giriş yap.</string>
@@ -138,7 +138,7 @@
     <string name="subscription_start_free">Ücretsiz başla</string>
     <string name="subscription_no_card_needed">Kart gerekmez.</string>
     <!-- In the Free plan card, where the button would be, for a learner already on Free. -->
-    <string name="subscription_current_plan">Şu anki paketin</string>
+    <string name="subscription_current_plan">Şu an kullandığın</string>
     <!-- The free plan card's lead line. %1$s is a number of goals ("2 goals"), %2$s a number of lessons a month ("20 lessons a month"). -->
     <string name="subscription_free_summary">%1$s · %2$s</string>
     <!-- %d is the number as a digit, at the start: "1 goal". -->
@@ -152,8 +152,8 @@
     </plurals>
     <string name="subscription_free_plan">Hedefine ve belirlediğin tarihe uygun bir plan</string>
     <plurals name="subscription_free_buddy">
-        <item quantity="one">Yapay zekâ ders arkadaşı: günde %d mesaj</item>
-        <item quantity="other">Yapay zekâ ders arkadaşı: günde %d mesaj</item>
+        <item quantity="one">Yapay zekâ destekli bir ders arkadaşı: günde %d mesaj</item>
+        <item quantity="other">Yapay zekâ destekli bir ders arkadaşı: günde %d mesaj</item>
     </plurals>
     <!-- %1$d is the messages a day, %2$s the most over 30 days. -->
     <plurals name="subscription_free_buddy_monthly">
@@ -194,7 +194,7 @@
     <!-- Link to the policy on Plus's usage limits, which stop bots and automated tools. Not copyright fair use. -->
     <string name="subscription_answer_fair_use">Adil kullanım politikamızı oku</string>
     <string name="subscription_question_cancel">İptal edersem ne olur?</string>
-    <string name="subscription_answer_cancel">Ödemesini yaptığın dönem bitene kadar Plus’ı kullanmaya devam edersin. Ardından Ücretsiz pakete dönersin; hedeflerin ve ilerlemen korunur.</string>
+    <string name="subscription_answer_cancel">Ödemesini yaptığın dönem bitene kadar Plus’ı kullanmaya devam edersin. Ardından ücretsiz kullanıma dönersin; hedeflerin ve ilerlemen korunur.</string>
     <string name="subscription_question_refund">Ücret iadesi alabilir miyim?</string>
     <string name="subscription_answer_refund">Google Play’den alınan Plus aboneliklerinin iade işlemlerini Google Play yürütür: iade talebini Google Play üzerinden ilet. Web sitemizden abone olduysan hello@zoonk.com adresine yaz, durumu inceleyelim.</string>
     <!-- On the subscription page, labels Plus bought in Google Play, where it's managed. -->

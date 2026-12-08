@@ -48,8 +48,10 @@
     <string name="essay_from_notice">From the exam notice.</string>
     <string name="essay_from_notice_practice_key">From the exam notice. The answer key is ours, for practice.</string>
     <string name="essay_write">Write</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">About %1$s</string>
     <string name="essay_continue">Continue</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">Question</string>
     <string name="essay_rewrite_label">Rewrite what needs work</string>
     <string name="essay_grade_answer">Grade answer</string>

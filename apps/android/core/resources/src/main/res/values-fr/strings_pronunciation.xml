@@ -5,7 +5,7 @@
   "pronunciation_continue_studying": "1edecdf02d37f69aeebda63f4484717edba5bd1748eea8944027523d8330afa2",
   "pronunciation_done": "5e7563819b0feeda1bd9a67f1e0cf33a4c2ea3d3d032680e4880d1f76177dfc3",
   "pronunciation_hear_again": "22477e0295008dfb0f090e45b0e3339336fc006ea30fc72085aa082d2b49ea89",
-  "pronunciation_heard": "2ed001eafafbc0ad090b5695736404754fd72ec8cfc2cc308bccebfd0e13e843",
+  "pronunciation_heard": "8afede0cc76507a1a657aba35bb697925531ec0921b36b569cbb24ae95c97ecc",
   "pronunciation_listen": "f06d7cdce56dfdb0b09b82f165ae645ae5b3f941eb44aa01fc965d8c366a93c4",
   "pronunciation_microphone_off": "4eef58d1e85a4de9a25f270d3df80ca4dbd11a9a3c2ba07b00c0e4654b52033c",
   "pronunciation_microphone_unavailable": "2a5dfbdb9b8e704303b673c3dddc6b280ecfb3a53ffff27c0272c1e09e0459ec",
@@ -21,7 +21,7 @@
   "pronunciation_save_retry": "dab7eca99dd79905a5ae18979e04c9b029b119812aff1c8bda0b2dbb511f2c41",
   "pronunciation_say_the_sentence": "2bbae9c19aaf11c132540eeaf99314ce3f2235ad1c4e4b9a27b67cf1bc607912",
   "pronunciation_see_how": "b3ba257e4624bad10ef58b8a806dc8141d838883e0014dfce6aff8afa19f6004",
-  "pronunciation_skip": "fe0fd8d9ec055231f17bfa544fd403135105abbb425bc2f8a19c93d78e7803df",
+  "pronunciation_skip": "02e94710162bb995aa7bb48795dcfc4e6248089f739f06928bc36e72dfcaa76d",
   "pronunciation_title": "29724e5f09f1f771a9076b931e409efb5ea46dc906d73f4591701cab84553342",
   "pronunciation_try_again": "8ec1f2f1143179873fd4846c4c34b4ed7200785f2b60f31a71266af529dc0624"
 }
@@ -32,12 +32,12 @@
     <string name="pronunciation_listen">Écouter</string>
     <string name="pronunciation_hear_again">Réécouter la phrase</string>
     <string name="pronunciation_options">Options de l’écran</string>
-    <string name="pronunciation_skip">Passer</string>
+    <string name="pronunciation_skip">Sauter</string>
     <string name="pronunciation_microphone_off">Active le micro pour Zoonk dans Réglages pour dire la phrase. Tu peux la passer pour l’instant.</string>
     <string name="pronunciation_microphone_unavailable">On ne peut pas utiliser ton micro, alors saute cette phrase.</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Dis la phrase après « Parle maintenant »</string>
-    <string name="pronunciation_heard">Nous avons entendu « %1$s »</string>
+    <string name="pronunciation_heard">On a entendu « %1$s »</string>
     <string name="pronunciation_no_speech">On n’a pas entendu toute la phrase. Réessaie.</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">Réessayer</string>
@@ -57,5 +57,6 @@
     <string name="pronunciation_nothing_today">Rien à répéter aujourd’hui.</string>
     <string name="pronunciation_continue_studying">Continuer à étudier</string>
     <string name="pronunciation_practice_done">Entraînement terminé</string>
+    <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">Terminé</string>
 </resources>

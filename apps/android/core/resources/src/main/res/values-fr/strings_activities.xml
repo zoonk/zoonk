@@ -22,11 +22,11 @@
   "activities_dialogue_conversation": "a0a05e3b08ca988f7cd8e6776547496b6c90112dd88fc2558ad175e46081de13",
   "activities_dialogue_hear_best": "8f3fb5c594d945bb614f200b9845f650e1845321a41927b324cf942545f61af1",
   "activities_dialogue_hear_line": "f9ec2f131455bb3d5118d50e977175e773ca116db6538ebd04bbe27822a28ebe",
-  "activities_dialogue_they_say": "71ff68ac3d160cc1bf3ddecfe832bfdca59646741115c3e38eaff611cedbc29a",
+  "activities_dialogue_they_say": "5d1c3bc029cd175a67a1eb18191e88a96009fec0b803cf3f637193224c93aee2",
   "activities_dialogue_you_said": "cd62b3dee6b0cec802e4f6a58ade526e0f434ae1fac3d48732c6be60feb7ca0a",
   "activities_dialogue_your_reply": "2f8201e965cb0631a620101e88700934d4a46e008fd261f6a24fdbb8477f6667",
   "activities_find_error_ai_answer": "2d956a7f5715acc59dc164b7c1f7e36f2e66954182389a36af35ee5b78d4de07",
-  "activities_find_error_ai_asked": "93530249ae8eaa66101799f662ea5537d399cbaef636dbcb46f22fc5892a4fd8",
+  "activities_find_error_ai_asked": "360791565b0e13ecdc2a0fb92d9b0b0176831151b44d8d8c7e947adbd72bfded",
   "activities_find_error_ai_note": "0a69b12da1966e5ef4bddb91a76753b4eba7c98db388b224dd05a6fe07e5f575",
   "activities_find_error_problem": "d891354c83da08189c0518706166e9351624c813117583268f3b402593f7fea2",
   "activities_find_error_step": "2d77f5824f90f5d96813f59057d25e5469678ba0ba43343a6f7c9b57569001a8",
@@ -57,7 +57,7 @@
   "activities_sortable_move_down": "babb5b597c21321439250d875d08797a1b54047ae3ac42253c2f10a9f2ff41ba",
   "activities_sortable_move_up": "5a53d12a4013f6e46bf1bfb8e95ef076f537c7ae945a27c81604e5b95afefd18",
   "activities_sortable_over": "70f0ad2223a8d3dd3c94909f5f9e90c1701a7c43db45591e6e473bc939d49bf9",
-  "activities_sortable_picked_up": "fad2224fc5bf3de9c1af1fcc312fb1262f4fa46aeed4a82c404bbf6afaac04d2",
+  "activities_sortable_picked_up": "0f02f68549d7dddfa01b188bb8bf91c80cf18b98758a643cc4c07e09a05e1261",
   "activities_sortable_stopped": "a4621ea60e1f9fff7120f8e1d39670c03626a3eaa23c354b895e0b11af066d9c",
   "activities_your_answer": "2e9950b71df4a6e67d345bcc28ca5d43bc1143aef8b3806c6378fd36f0e02604"
 }
@@ -76,6 +76,7 @@
     <string name="activities_guess_real_value">Valeur réelle : %1$s</string>
     <string name="activities_guess_drag">Fais glisser pour estimer</string>
     <string name="activities_guess_yours">Ton estimation : %1$s</string>
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Ton estimation</string>
     <string name="activities_guess_none">Pas encore d’estimation</string>
     <string name="activities_guess_close">Ton estimation est proche de la valeur réelle.</string>
@@ -92,7 +93,8 @@
     <string name="activities_chart_tap_span">Choisis une partie du graphique pour la mesurer</string>
     <string name="activities_chart_spans">Parties du graphique à mesurer</string>
     <string name="activities_chart_rate">%1$s par %2$s</string>
-    <string name="activities_find_error_ai_asked">Une personne a posé une question à un assistant IA</string>
+    <string name="activities_find_error_ai_asked">Quelqu’un a posé une question à un assistant IA</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Problème</string>
     <string name="activities_find_error_ai_note">La réponse de l’IA. Une étape est incorrecte : repère l’erreur de l’IA.</string>
     <string name="activities_find_error_ai_answer">La réponse de l’assistant IA</string>
@@ -117,13 +119,13 @@
     <string name="activities_correct_answer">Bonne réponse :</string>
     <string name="activities_your_answer">Ta réponse :</string>
     <string name="activities_dialogue_conversation">La conversation jusqu’ici</string>
-    <string name="activities_dialogue_they_say">On te dit :</string>
+    <string name="activities_dialogue_they_say">L’autre personne dit :</string>
     <string name="activities_dialogue_you_said">Tu as dit :</string>
     <string name="activities_dialogue_hear_line">Écouter cette réplique</string>
     <string name="activities_dialogue_hear_best">Écouter la meilleure réponse</string>
     <string name="activities_dialogue_best_reply">Meilleure réponse :</string>
     <string name="activities_dialogue_your_reply">Ta réponse</string>
-    <string name="activities_sortable_picked_up">Sélection de %1$s à la position %2$d.</string>
+    <string name="activities_sortable_picked_up">%1$s saisi en position %2$d.</string>
     <string name="activities_sortable_over">%1$s : au-dessus de la position %2$d.</string>
     <string name="activities_sortable_dropped">%1$s : dépôt à la position %2$d.</string>
     <string name="activities_sortable_stopped">Déplacement de %1$s annulé. Sa position reste inchangée.</string>

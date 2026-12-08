@@ -136,7 +136,8 @@ struct AnswerOption: View {
 
     return LocalizedStringResource(
       "Your guess", table: "Practice",
-      comment: "Tags the learner's pick when it counts as neither right nor wrong.")
+      comment:
+        "[option-tag] Tags the learner's pick when it counts as neither right nor wrong.")
   }
 
   /// A missed right answer is told apart by its color alone, so VoiceOver hears it said.
@@ -147,7 +148,10 @@ struct AnswerOption: View {
 
     return Text(
       LocalizedStringResource(
-        "Correct", table: "Practice"))
+        "Correct", table: "Practice",
+        comment:
+          "[option-tag] VoiceOver: the right option the learner missed, once a question is graded.")
+    )
   }
 
   private func tagColor(_ result: AnswerOptionResult) -> Color {

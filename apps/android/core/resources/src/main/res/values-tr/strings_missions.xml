@@ -2,16 +2,16 @@
 <!-- eloqnt-fingerprints-v1
 {
   "missions_after_lessons": "216725e0704cf61e49ae0cb1b8540fe60a3927c258e4fcb78f2ced8cabe252ec",
-  "missions_ask_buddy": "14a4178818c63466a871f413e3cf9051d52abce683ee7521a3dbf847c79f874a",
+  "missions_ask_buddy": "3f39b9f2f8c633f0ec8ba3711cf9df91caa066ae0ff396eceee483dc9aecd77f",
   "missions_brain_power": "004a8dc5df946b0d4c6e1091c4e8a845e801b06a41204b5c3829580c8f5368e8",
   "missions_brain_power_short": "c717674d841f3bea2d6eed3ec628d721308e93c45b9b2349db58a3931d2129b5",
   "missions_call": "93dd78fd39fcbd203b93ed97f4d1abb3f3994f49f12f5c2a6de50d62ffdab09b",
   "missions_challenge": "d85836f8048ffd3e5c3e4cff33b292b0ecffe28a5b422c302e936a62b4c5faed",
   "missions_conversation": "c3dac19fd150b30fdfd828f45aae74ef2e0d18d94e165cae8a40ed32929efe38",
   "missions_done": "fd57e3a8c15426189e3deb233f06125d2852515180be61635011eb7fd56cb24e",
-  "missions_essay": "fea28609a8fe2a5b612ac86db9948aedb11fe41981d86ef626b4053eee1185f2",
+  "missions_essay": "fc27b4d32081c37b09cae3e16750d1f7d06197e4d1e29336446f373c4e3fabac",
   "missions_finish_chapter": "9f1aa4eb930014d22f454846985e47b81badf97bebe8d794ac11136bb46aecd6",
-  "missions_finish_chapter_named": "ac80adbe7c19fa1527419b2e0eab4612614f3836d6e11f1603d2ba15e0b96aa2",
+  "missions_finish_chapter_named": "0b21678041d6cdc876e492b67e4d0b40662b77f560c5a4e72e997532303a0ea9",
   "missions_mock": "6a54cd21c6b3a5a1bb07f430856a30cf1240f83d6261e601f27776ba205694e7",
   "missions_open_buddy": "fa43a530bc77733f8eb925a7729b960c1c6617b1df4a1909709d82d658b38d41",
   "missions_open_call": "08f57f6a64cb60bbe424f5f5aa0fda270cda26dc045ae44a93355b6f8a05c3c5",
@@ -26,9 +26,9 @@
   "missions_open_review": "1c8ff5f036ccb9772ba8528dae968e2413dcbccf76a3f6e20d72006df1ebf06c",
   "missions_points": "91d0bc23f458e824bc743432b18bf33b70a2bac231b70111f844ac73635b9a8b",
   "missions_practice": "ac94f179654e1c2606459e8e2c16528a5272d9eb8835bed727580c956b78dad5",
-  "missions_practice_area": "4d9d486acb4b3f5855becdb88d8687ea4398a0bd83159c8705669f48c666b01a",
+  "missions_practice_area": "78790b04cd672cec7dbea73d6757a1af99754ff5446731ed431e9ac0b99747b3",
   "missions_pronunciation": "cc7251d11c12a45742cffddc539bdf84bce8a3c473e3ac435d9ade2293b55b57",
-  "missions_rematch": "91fbcf0b365d7a06e22b7af92e55ce3f41b16891a3aabaec453eb562fe31ac23",
+  "missions_rematch": "3ac8eeca346d21c90ba43a88aaa5cf06a34a39f98e87fbbaf9eb28b1e4668da1",
   "missions_review": "8727dde1bd608bc01e615005fbef9c8fea7f678d57f9fdb8add29feec69831e3",
   "missions_something_new": "dd64c6376e9ab1c48622539974fb8800b46c036d31feed8dcf399183e069def5"
 }
@@ -40,24 +40,25 @@
     <string name="missions_brain_power_short">BG</string>
     <!-- %1$s is a formatted number of Brain Power points: "+50". -->
     <string name="missions_points">+%1$s</string>
+    <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">Tekrar yap</string>
     <string name="missions_something_new">Yeni bir ders bitir</string>
     <!-- %1$s is a chapter's title. -->
-    <string name="missions_finish_chapter_named">“%1$s” ünitesini tamamla</string>
+    <string name="missions_finish_chapter_named">“%1$s” ünitesini bitir</string>
     <string name="missions_finish_chapter">Üniteyi bitir</string>
-    <string name="missions_rematch">Hilebaz ile rövanş yap</string>
+    <string name="missions_rematch">Hilebaz’la rövanşa çık</string>
     <string name="missions_challenge">Hilebaz’ı yen</string>
     <string name="missions_conversation">Sohbet et</string>
     <string name="missions_mock">Deneme sınavına gir</string>
-    <string name="missions_essay">Yazma pratiği yap</string>
-    <!-- A verb: a mission to practice. -->
+    <string name="missions_essay">Yazma alıştırması yap</string>
+    <!-- [action] A verb: a mission to practice. -->
     <string name="missions_practice">Pratik yap</string>
     <string name="missions_pronunciation">Telaffuz alıştırması yap</string>
     <string name="missions_call">Sohbet et</string>
     <!-- %1$s is the learner's buddy's name. -->
-    <string name="missions_ask_buddy">%1$s ile bir şeyler konuş</string>
-    <!-- %1$s is a skill area's title. -->
-    <string name="missions_practice_area">%1$s pratiği yap</string>
+    <string name="missions_ask_buddy">%1$s ile konuşup bir şey sor</string>
+    <!-- [mission] %1$s is a skill area's title. -->
+    <string name="missions_practice_area">%1$s konusunda alıştırma yap</string>
     <string name="missions_after_lessons">Bugünkü derslerden sonra</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">Bugünkü tekrara git</string>

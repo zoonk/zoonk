@@ -44,7 +44,10 @@ function StartButton() {
     <TaskActions>
       <ScheduleButton />
       <TaskMainButton busy={start.busy} disabled={move.pending} onClick={() => void start.start()}>
-        {t("Start")}
+        {t({
+          description: "[start-button] Button that starts a learning activity.",
+          message: "Start",
+        })}
       </TaskMainButton>
     </TaskActions>
   );

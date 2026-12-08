@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_code_badge_step_through": "978fbbf08da81b0a39c9dd46dc80b3d9adf7b3ca00255be98a2db1f95c0055ca",
+  "activities_code_badge_step_through": "19a5ac7cbbe4e48358a5e62daafd06956faa8d5dd10dc1a609f6a1c822db8334",
   "activities_code_before_first_line": "c042562416ef4838a14e5f8bff7ee5c09b77a839c11f3df5176cfbf2f1f9fac7",
   "activities_code_changed_code": "1fed13d2cc23e3110c51b0ee160644f5557f5d9954d3f86e5b37d867df3442d6",
   "activities_code_changed_query": "bd6ed4cbf2c1c7706927638fe8c34f519667a846decbaf536628c3ae29144d7c",
   "activities_code_code": "dde546d97d5dc33e05494800826ec680206802e1f163faaa42abc3e8ae131756",
   "activities_code_current_line": "bded20a49f6deac9ff14a39019987fbfb1c87f6f502b0e20e54d19a0aade68ed",
-  "activities_code_edit_lines": "9c0ef1d464a67cba0cc0366fe3cf23fa0c986a46621e7ec5937992d5cb981613",
-  "activities_code_error_line": "847c1220eefe5957f7a908c7aa2ae033189feb1f697b233ee70e06231af98ec0",
+  "activities_code_edit_lines": "258e1408ab5d72cededfa6d77dc020af74e051c99a417efade81a74c0c9f1b95",
+  "activities_code_error_line": "373707c018cbd3e1feddb5748167571396b55f18daacafd2a5d9028cfce8032a",
   "activities_code_examples_pass": "1cdb2c4808666449354d01c8a6847fcd62bc822e998c5f36fa1f34e0fea1ea6d",
   "activities_code_expected": "2a831d2f6f4344442146bc0f43bfdb6a354b929185ff7fe041babbd915ba3b21",
   "activities_code_expected_result": "1a2e2e782b9e070f36d4b217b9d275cae50c5af6e6cab03a6dc559981df2d964",
@@ -23,7 +23,7 @@
   "activities_code_formula_unknown_name": "75cd9f33388dad7796e3686ee88a87660da4bf099febcb605f33e923e762097d",
   "activities_code_formula_unreadable": "05eb8b9a62f3e423b8485edd5f27371f435ba05939d554cd14cfa6abe1d09534",
   "activities_code_hint_mistake": "69523e8bde830b26fd2ed97bb85faa9c0ae4ceae8fbb9340a28e8bd0a4d013d5",
-  "activities_code_line_yours": "821413c5182e1dbbbe810f1727af875423c8858e2b3b729fcc751d42b7dfdfe4",
+  "activities_code_line_yours": "15f8410f6b2f461836c3c8e525ac5da7c54b2f4795f4ae11be30b0a58faab6d2",
   "activities_code_no_table": "3d83f8ee3f9c8ad88ef9b635d374033e13bf2396db85863af616185ca5c22083",
   "activities_code_not_set": "c311821efb191d4556a1082de17f7a7341e93583ecd21debde26590705ee3d20",
   "activities_code_nothing_printed": "f4a363a3d91a4cb510e3a851e5ee1ebc2873c99a59a791a145ea817006d40ffa",
@@ -37,14 +37,14 @@
   "activities_code_predict_first": "96e34173107a8dd1fc982aafc3576d4af9fed79aba97480cd6c061da9c4289f9",
   "activities_code_query": "eaa1772a51c28e1bd70cb9f95209f795f4512633f94d3705a3545b0d7d95c244",
   "activities_code_query_that_works": "3ad0747f7bfa1bcde676374f4c0018cc2b5f0b010d7fcec9ad16ad15926de21f",
-  "activities_code_query_timeout": "a14dfe5090881502bc1b83400f25b90dc7c2115316e576ca11d2989d689b6e50",
+  "activities_code_query_timeout": "6650d3f832830ad92fe9dedf8da90f08c879ec275d2b2e9aa11faf5421a01617",
   "activities_code_query_too_many_rows": "681a301d0028902a340b0d7a73957ac73ecb45b30c65807cca3950838c31bf3e",
   "activities_code_regex_alternative": "66198e133f8d6564acd1b78cb1f296f6930321d9735e6377f93730fc9bf18625",
   "activities_code_repeating_group": "3b7c4ed9539ded003e58c3a50b05c069513cfff288f046371e8dca6d958c105d",
   "activities_code_result_no_rows": "083756978f5112e86d675d91d01d7d67ee2052c602ddad2924f4ba180b0f64d7",
   "activities_code_results_as_you_type": "343a6eb706eeec7b0cfde78a32d3462a45ecda5ee8422157e821bee7be244939",
-  "activities_code_row_extra": "016ddf98e112a69f1aafa0bab4d9c73419543c5109c22227cad6a953d900153d",
-  "activities_code_row_missing": "5dccec5c3f8f5069605cc4f1fdfd21dd1a99b10c1b3ac30f93a760ada4eee5c1",
+  "activities_code_row_extra": "8e87e1b28e5ae0bbc59a7ff501b5ac2e288f251eb4d99debfa4821931c352d35",
+  "activities_code_row_missing": "e3ba317616d29109b0cef94a2fc1e5f6474eb018bb48ac91557f2503236ee5f7",
   "activities_code_run": "33abf3b3e92b5f8cd93dcea3a7f8ca22ac1d21f9373349788a04e924843c575b",
   "activities_code_run_again": "6a696c73d738fe4456ab473fe43f5bb1df6056721ae7f6c6eaa1c3f66aecdd7c",
   "activities_code_run_failed": "397419d8a2f36b1432e142d3e673f6c162b1be24afbf6a043d1da423aa7836ef",
@@ -52,7 +52,7 @@
   "activities_code_run_to_see": "16f6698162cef46a573bc7e515d0072495c1a23377398876b7c88bfe823c82b7",
   "activities_code_runner_explore_summary": "c692ac618c83c8067d7f006384fcb1379fe9f984ddc02947697c2854c2198830",
   "activities_code_runner_summary": "0f7749f1e1da6346c59e940515a668c986afda59b917e01c66af9729fd869894",
-  "activities_code_runtime_failed": "4c50a2afbe9998b3d6285d710aa59b72e1e6e16986256c7983d1fe878c357fe2",
+  "activities_code_runtime_failed": "bf31f0c439305d804c287234abfd667f4f83e7929d52fab2a4d2f195096f65b1",
   "activities_code_sample_doesnt_match": "ea26eb9dfa6e26f601bcd2bb7eb6bd4982329eb86724d32246ca95714ea91c1e",
   "activities_code_sample_matched": "b6435bcff06bb425f0f52ff3e0ce67403b31078277b5773006367a0801787ee3",
   "activities_code_sample_matches": "cc8453429dcaae391019ec9b5a6b5d52161b4ae8b5c07d1af92776db4c84bfa1",
@@ -64,8 +64,8 @@
   "activities_code_show_hint": "5bae9b3eef8e3a1cb6d22d5e9b2e21a5557371df16365aba21170c2bc9435de9",
   "activities_code_show_working": "f9181f4c3dbb741bf6f3d5e8a0c092e2844d255dd2ca0ef2a722c7a6b33a2607",
   "activities_code_show_yours": "48ed5991dc12736d4e41b11be09bfc68c8cfc7007b99790f7f6496aca94c9887",
-  "activities_code_snippet_any": "738b7d77b1bb19f1ae48180fde8d0c8f1e8fa61f3b4b3dd2f3e23b980947671f",
-  "activities_code_snippet_digit": "9b5a6b8b683ab388d76de61cc560dd1cdd8a8411e7619af4b71cf691e6268a7e",
+  "activities_code_snippet_any": "f6786f7de3a655e298abbc8cda30b00f93e76fee44b74a69d9f906c60462b23b",
+  "activities_code_snippet_digit": "f21fa167f353cd1cc70e3ce3f8b1cce212a3ab6e0ba6210dbecf370a376a5730",
   "activities_code_snippet_divided_by": "f118f9dbca3e5a428f60dbb67a44b9af33216e959c71f3dbb7333c439f771f10",
   "activities_code_snippet_end": "39c837dc24294996ffc166852ba8080308cd0a8d9fa0617f60ae9e05560c91da",
   "activities_code_snippet_group": "893462aa6b14d04567f4115f69e8d9f6deed75917e33b332e61f724974d42977",
@@ -78,25 +78,25 @@
   "activities_code_snippet_plus": "e8d0f52b1e8f1e7580733f45f15a436f0349ce339c4059cc1980057542e8482e",
   "activities_code_snippet_power": "3527b7385e7061cc223421106591288a6e6ecd2ce37fe80e7ba1d5fdbd0848ac",
   "activities_code_snippet_repeat": "331af216f37569f00ee02f5a0a1a9688e02101ddf293a1abf49b274c0b3956d3",
-  "activities_code_snippet_space": "0a78d9a3cff220ca836d89eee490ec07c817407d06617f1cb905b29187df5d26",
+  "activities_code_snippet_space": "f7c5b68791dfa41b6fc9d015685f4c1c70ba7d75d289f075e58516cad2ec991c",
   "activities_code_snippet_start": "3fd62e655e41109385c5f3969d1136fbfe5954dfe87aa8549ab627d9d004b009",
-  "activities_code_snippet_times": "bc05ad5f1748916714f264b3788ec51c882be7f10f01df56fcd76624c0520a6e",
-  "activities_code_snippet_word": "7e4824f9a741fc6d6dc9d87f04ab7997779dcd145dd7be7bc52ba70f41a0693e",
+  "activities_code_snippet_times": "11ae6d6b0d0fbcf888f99188bfdca3043d3b7e0627256c9c85eae8515f3e60d3",
+  "activities_code_snippet_word": "b13799baac0e6e443177ca234bc3787fdc19b376c5223a0bd3aad05ae36647ca",
   "activities_code_snippet_zero_or_more": "8b40424224348890c1555e2bf41a3fd5c53cd9c4346349f8071dcf1d6125efca",
   "activities_code_spreadsheet_alternative": "0c5097f1c2d2da05401f533349b19f7178a4bddc6d39669ced1286efdf8fa1fb",
-  "activities_code_sql_words": "5b99b7785659516fb4b17b9a23fbac97e5231b658731f2dd6ace0ec17d04eeb8",
+  "activities_code_sql_words": "8fc1eb7f1828028bdf88d4d5bfafb5d1ab4d49254a74b5d27bc44eb2d20e3604",
   "activities_code_start_over": "8c068c8fe943b6c8656e9d440dffa186ff17a5fd7a505308805cdcc61fcd1e3b",
   "activities_code_step_back": "df6e25c719c045d406142f7cfa2b58370c526c84c41bf2f193cf1f08b8c0e63a",
   "activities_code_step_forward": "c170f9ace01097e346718c4169b847a61ddca70448e86cd510bca79baedec861",
   "activities_code_step_of": "626691735a4cf4cd81961616f9664d394c189a9568d8fe236d10977d05b78bf2",
   "activities_code_step_to_see": "1fc8888a6c7aaa32e14070d7df01ec244e85ae1c3b92658aae0fc7b00fdc5604",
-  "activities_code_stopped_after": "b7379d6f844d67d728f153987298fe1652135d8366bc9e19344461c5c424396a",
+  "activities_code_stopped_after": "63776099ef3380e029ceaad08dc34cda12e62ffc8962668aca6bfa5995ca6ffb",
   "activities_code_symbols": "deb2060cb15ceefecbf724cf8cc0b8fdf45248abd83b5e8814c648f9a19d78c1",
   "activities_code_syntax_hint": "de237f602785266fb8513dd736eaac5a6aae6991048159337cf22d22797acdcd",
   "activities_code_table_named": "fcf4835b3290ae74c5a33be825acb6e7da18575f03c3f18dde132565054b6af0",
   "activities_code_table_rows": "988bd6b090696a888579cb9f3980b254f7b8171a9b36eca3fda05a37b10955ec",
   "activities_code_too_long": "191e61e03c3a7d7ae0eade700e92d7b2d929d46211efb777394e60cec70dd7c0",
-  "activities_code_too_much_output": "4dcd4119e5ee6155637db91db3312e8303341b538209963fc2ade205786e1284",
+  "activities_code_too_much_output": "0b7f380a8ac98f060b6e2371b2661a6043a5048a776a5788858da5127f46ff1a",
   "activities_code_took_too_long": "f5ec02d8c4259f57347225dfff76a1935b93643ab668c7709acf502999ed901a",
   "activities_code_value_was": "9c6accb3f917ab1ab9678e05f3217728455ddf21fbcaee39d94d0dfc26b1d33c",
   "activities_code_variables": "72c73fc78b157835f4fd3a9f73bc344b2ffba6339ec8e2c1a9f564fcb8be5583",
@@ -108,11 +108,11 @@
   "activities_code_your_pattern": "7a35d6144ef219f390cf8e18dfee0306e4aaf659f6e342013cd78b9daebe63be",
   "activities_code_your_predictions": "b41988c2e5bdc270e92633162024bc840328e8262c2846c556c4cc93272d27fb",
   "activities_code_your_result": "89e5439de8f4ab31a6cda0c4383eba0ffe6b9c3a9b45f99caaf2a35751b62cd3",
-  "activities_code_your_result_rows": "eb32d3a8547c288ded15a311cb478777113ac229c05ef3b5bfff7d2acad61a99"
+  "activities_code_your_result_rows": "0b91b8cb0952a7361012f968c090123269a3c8fc77f21c3d61fc9c77e580c08c"
 }
 -->
 <resources>
-    <string name="activities_code_runtime_failed">%1$s n’a pas pu se charger. Vérifie ta connexion et réessaie.</string>
+    <string name="activities_code_runtime_failed">Impossible de charger %1$s. Vérifie ta connexion et réessaie.</string>
     <string name="activities_code_run">Exécuter</string>
     <string name="activities_code_run_again">Relancer</string>
     <string name="activities_code_start_over">Recommencer</string>
@@ -128,48 +128,49 @@
     <string name="activities_code_code">Code</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
     <plurals name="activities_code_edit_lines">
-        <item quantity="one">Modifier la ligne %1$s</item>
-        <item quantity="many">Modifier les lignes %1$s</item>
-        <item quantity="other">Modifier les lignes %1$s</item>
+        <item quantity="one">Modifie la ligne %1$s</item>
+        <item quantity="many">Modifie les lignes %1$s</item>
+        <item quantity="other">Modifie les lignes %1$s</item>
     </plurals>
-    <string name="activities_code_line_yours">Ligne %1$d, à modifier</string>
+    <string name="activities_code_line_yours">Ligne %1$d, à toi de la modifier</string>
     <string name="activities_code_output">Résultat</string>
     <string name="activities_code_expected">Résultat attendu</string>
     <string name="activities_code_run_to_see">Exécute le code pour voir le résultat</string>
     <string name="activities_code_nothing_printed">Rien ne s’est affiché</string>
     <string name="activities_code_changed_code">Tu as modifié le code. Exécute-le à nouveau pour voir le nouveau résultat.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
-    <string name="activities_code_error_line">Ligne %1$d : %2$s</string>
+    <string name="activities_code_error_line">Ligne %1$d : %2$s</string>
     <string name="activities_code_syntax_hint">Ligne %1$d. Vérifie la ponctuation et que les guillemets vont par paire sur cette ligne. %2$s</string>
     <string name="activities_code_show_working">Afficher un code fonctionnel</string>
     <string name="activities_code_show_yours">Afficher ton code</string>
     <plurals name="activities_code_stopped_after">
-        <item quantity="one">Arrêt après %d seconde. Y a-t-il une boucle qui ne se termine jamais ?</item>
-        <item quantity="many">Arrêt après %d secondes. Y a-t-il une boucle qui ne se termine jamais ?</item>
-        <item quantity="other">Arrêt après %d secondes. Y a-t-il une boucle qui ne se termine jamais ?</item>
+        <item quantity="one">Arrêté après %d seconde. Y a-t-il une boucle qui ne se termine jamais ?</item>
+        <item quantity="many">Arrêté après %d secondes. Y a-t-il une boucle qui ne se termine jamais ?</item>
+        <item quantity="other">Arrêté après %d secondes. Y a-t-il une boucle qui ne se termine jamais ?</item>
     </plurals>
     <string name="activities_code_took_too_long">L’exécution s’est arrêtée, car elle a pris trop de temps. Y a-t-il une boucle sans fin ?</string>
-    <string name="activities_code_too_much_output">Exécution arrêtée car le programme a trop affiché de texte. Y a-t-il une boucle qui ne se termine jamais ?</string>
+    <string name="activities_code_too_much_output">Arrêté car trop de texte a été affiché. Y a-t-il une boucle qui ne se termine jamais ?</string>
     <string name="activities_code_your_pattern">Ton motif</string>
     <string name="activities_code_your_formula">Ta formule</string>
     <string name="activities_code_symbols">Symboles</string>
     <string name="activities_code_snippet_start">Début du texte</string>
     <string name="activities_code_snippet_end">Fin du texte</string>
-    <string name="activities_code_snippet_digit">Un chiffre quelconque</string>
-    <string name="activities_code_snippet_word">Une lettre, un chiffre ou un trait de soulignement</string>
-    <string name="activities_code_snippet_space">Un espace quelconque</string>
-    <string name="activities_code_snippet_any">Un caractère quelconque</string>
+    <string name="activities_code_snippet_digit">N’importe quel chiffre</string>
+    <string name="activities_code_snippet_word">N’importe quelle lettre, n’importe quel chiffre ou un tiret bas</string>
+    <string name="activities_code_snippet_space">N’importe quel espace blanc</string>
+    <string name="activities_code_snippet_any">N’importe quel caractère</string>
     <string name="activities_code_snippet_one_of">Un de ces caractères</string>
     <string name="activities_code_snippet_repeat">Répéter un certain nombre de fois</string>
-    <!-- A noun on a palette of pattern parts: a group of characters. -->
+    <!-- [noun] A noun on a palette of pattern parts: a group of characters. -->
     <string name="activities_code_snippet_group">Groupe</string>
+    <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">Facultatif</string>
     <string name="activities_code_snippet_one_or_more">Une fois ou plus</string>
     <string name="activities_code_snippet_zero_or_more">Zéro fois ou plus</string>
     <string name="activities_code_snippet_or">Ou</string>
     <string name="activities_code_snippet_plus">Signe plus</string>
     <string name="activities_code_snippet_minus">Moins</string>
-    <string name="activities_code_snippet_times">Multiplié par</string>
+    <string name="activities_code_snippet_times">Fois</string>
     <string name="activities_code_snippet_divided_by">Divisé par</string>
     <string name="activities_code_snippet_power">À la puissance</string>
     <string name="activities_code_snippet_parentheses">Parenthèses</string>
@@ -213,11 +214,11 @@
     <string name="activities_code_pattern_that_works">Un motif qui fonctionne</string>
     <string name="activities_code_formula_that_works">Une formule qui fonctionne</string>
     <string name="activities_code_query">Requête</string>
-    <string name="activities_code_sql_words">Mots SQL, tables et colonnes</string>
+    <string name="activities_code_sql_words">Mots-clés, tables et colonnes SQL</string>
     <plurals name="activities_code_query_timeout">
-        <item quantity="one">La requête a dépassé %d seconde et a été arrêtée.</item>
-        <item quantity="many">La requête a dépassé %d secondes et a été arrêtée.</item>
-        <item quantity="other">La requête a dépassé %d secondes et a été arrêtée.</item>
+        <item quantity="one">La requête a pris plus de %d seconde et a été arrêtée.</item>
+        <item quantity="many">La requête a pris plus de %d secondes et a été arrêtée.</item>
+        <item quantity="other">La requête a pris plus de %d secondes et a été arrêtée.</item>
     </plurals>
     <string name="activities_code_query_too_many_rows">La requête a renvoyé trop de lignes. Manque-t-il une condition de jointure ?</string>
     <plurals name="activities_code_table_rows">
@@ -226,20 +227,20 @@
         <item quantity="other">%d lignes</item>
     </plurals>
     <string name="activities_code_table_named">Table %1$s</string>
-    <string name="activities_code_row_extra">non attendu</string>
-    <string name="activities_code_row_missing">absent de ton résultat</string>
+    <string name="activities_code_row_extra">non attendue</string>
+    <string name="activities_code_row_missing">absente de ton résultat</string>
     <string name="activities_code_no_table">La requête a été exécutée, mais n’a pas renvoyé de table. Utilise SELECT pour obtenir des lignes.</string>
     <string name="activities_code_result_no_rows">Ton résultat ne contient aucune ligne</string>
     <plurals name="activities_code_your_result_rows">
-        <item quantity="one">Ton résultat : %d ligne</item>
-        <item quantity="many">Ton résultat : %d lignes</item>
-        <item quantity="other">Ton résultat : %d lignes</item>
+        <item quantity="one">Ton résultat : %d ligne</item>
+        <item quantity="many">Ton résultat : %d lignes</item>
+        <item quantity="other">Ton résultat : %d lignes</item>
     </plurals>
     <string name="activities_code_changed_query">Tu as modifié la requête. Exécute-la à nouveau pour voir le nouveau résultat.</string>
     <string name="activities_code_expected_result">Résultat attendu</string>
     <string name="activities_code_expected_result_in_order">Résultat attendu, dans cet ordre</string>
     <string name="activities_code_query_that_works">Une requête qui fonctionne</string>
-    <string name="activities_code_badge_step_through">Avance étape par étape</string>
+    <string name="activities_code_badge_step_through">Pas à pas</string>
     <string name="activities_code_step_back">Reculer d’une étape</string>
     <string name="activities_code_step_forward">Avancer d’une étape</string>
     <string name="activities_code_before_first_line">Avant la première ligne</string>

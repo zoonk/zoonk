@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "testout_already_skipped": "6df0bb86a5e2b2c6b702c32ef57a81bf1cb63559752816e9b2e785682cfc8ad2",
+  "testout_already_skipped": "621d13dd771ceb8158226979595f285bc482cf0c61205aadf09ee71fd103ea34",
   "testout_aside_title": "679ffc0424849f722bfd988aca814e7b94c004f8577986a38c9c2903660ad173",
   "testout_continue": "442e7f0243316ee148c7945767569e1e4c456911d8fc623f699aa94d8f29a1f9",
-  "testout_intro_detail": "97e168893e650a13a0dc77c103a5c8362ff28201a75c5ee1a731831daeae6e14",
+  "testout_intro_detail": "17309230fe001f8cceebb8c9bae6c6f174146fac962546acc3355316431dd274",
   "testout_intro_title": "70ad76e57738e45ae67b9be85ff890bb5cef1c7cd516927859d519c3b2a41cf7",
   "testout_lessons_back_one": "f8ab161ed697002ff71176bf897d4a818a3a9530be753ebc6acce623ca59853a",
   "testout_lessons_back_other": "fe8cfb234c939bce33ade33b5ea1431d88ea2944e679fde721c7f3bdb784ddbd",
   "testout_lessons_left": "153a3e035fd830fea9e767036d77aa004cb7adb19afe2657ab70e113ab744aa2",
   "testout_lessons_off": "5000c4131bc4d4b4b19ee0fc41dddaf029e8b650809732bb7b4db9660b011e6a",
-  "testout_not_passed": "b67016e380c803a3fc11faea2120edcb0568996c51d868f195ef918269d604ca",
-  "testout_not_passed_detail": "df79ac6bf48b03ada3f93a7d741cb70653bbf57b432acd9bd67394c0d6ba82d9",
+  "testout_not_passed": "cce217b46c4c84ea174b62d17579a137f7ae3bf7eb8701cf0448f8908293d432",
+  "testout_not_passed_detail": "97ae929cd9f6ed159bb3150446c26270cfb8b2018912b7c2f1efda6ef717642a",
   "testout_passed": "03b7105682dae75a93f571d8876f59a90fa01792eced8e763197f25c6c03398c",
   "testout_rule": "34946f08f7d166ac661bfc590ae2e33381eb4a91d654a5c9fedebaa8f9678e59",
-  "testout_start": "606ad6dcc30a02dbb61cdd7ae77246f573a745d05337936f7c912f500a8ef976",
+  "testout_start": "8598ce9c1cb3ec2cabf029de508796207cd54c1580f2cc8f99f0ffbf354f3ffc",
   "testout_title": "d71b50bed0ecadade31482370ef199029edb7fe06c638ffdf25229979d10d16d",
   "testout_writing": "17e1d9c3c89cbaa887313d91f71d89a6dda951f171f50486b225c233033aac9e",
   "testout_writing_detail": "93074cad75decdcdc023c22a79d023424466dded5a594b038c3807288e921ad5",
@@ -27,8 +27,8 @@
     <!-- A chapter test-out's title. %1$s is the chapter's name. -->
     <string name="testout_title">Test: %1$s</string>
     <string name="testout_intro_title">Bunu zaten biliyor musun?</string>
-    <string name="testout_intro_detail">Bu üniteyle ilgili birkaç soru. Soruları iyi yanıtlarsan planın zaten bildiğin konuları planından çıkarır.</string>
-    <string name="testout_start">Testi başlat</string>
+    <string name="testout_intro_detail">Bu üniteden birkaç soru. İyi yaparsan planın zaten bildiğin konuları atlar.</string>
+    <string name="testout_start">Teste başla</string>
     <string name="testout_writing">Sorularını hazırlıyoruz</string>
     <string name="testout_writing_questions">Bu üniteyle ilgili sorular hazırlıyoruz</string>
     <string name="testout_writing_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
@@ -42,10 +42,10 @@
         <item quantity="other">%d ders kaldı</item>
     </plurals>
     <string name="testout_passed">Testi geçtin</string>
-    <string name="testout_not_passed">Henüz değil, sorun yok</string>
-    <string name="testout_not_passed_detail">Ünite planında kalıyor ve cevapların doğru seviyeden başlamasına yardımcı oluyor.</string>
+    <string name="testout_not_passed">Henüz olmadı, sorun değil</string>
+    <string name="testout_not_passed_detail">Ünite planında kalıyor ve cevapların sana uygun seviyeden başlamasına yardımcı oluyor.</string>
     <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
-    <string name="testout_already_skipped">Bu ünite planında zaten atlandı.</string>
+    <string name="testout_already_skipped">Planın bu üniteyi zaten atlıyor.</string>
     <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="one">Planın zaten bildiğin %d dersi atlıyor.</item>

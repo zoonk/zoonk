@@ -7,9 +7,9 @@
     </plurals>
     <string name="questions_true">True</string>
     <string name="questions_false">False</string>
-    <!-- An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">Right</string>
-    <!-- An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Wrong</string>
     <string name="questions_leave_blank">Leave blank</string>
     <!-- The place a step was put in, read aloud. -->
@@ -22,7 +22,9 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">You first matched:</string>
     <string name="questions_your_answer">Your answer</string>
+    <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
     <string name="questions_mark_correct">Correct</string>
+    <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
     <string name="questions_mark_wrong">Wrong</string>
     <string name="questions_entry_round_to_whole">Round to the nearest whole number.</string>
     <plurals name="questions_entry_decimals">

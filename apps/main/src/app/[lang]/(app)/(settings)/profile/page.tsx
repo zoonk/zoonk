@@ -42,7 +42,13 @@ async function ProfileSkeleton() {
           <Skeleton className="aspect-297/210 w-full rounded-md" />
         </div>
         <div className="flex flex-col gap-6">
-          {[t("Name"), t("Username")].map((label) => (
+          {[
+            t({
+              description: "[profile-or-buddy-name] Label for the learner’s profile name.",
+              message: "Name",
+            }),
+            t("Username"),
+          ].map((label) => (
             <div className="flex flex-col gap-3" key={label}>
               <span className="text-sm leading-snug font-medium">{label}</span>
               <Skeleton className="h-11 w-full rounded-lg" />

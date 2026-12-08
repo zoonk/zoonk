@@ -336,7 +336,7 @@ private struct MockChooser: View {
   }
 
   private var startLabel: Text {
-    Text("Start", tableName: "Mock", comment: "Starts the picked mock")
+    Text("Start", tableName: "Mock", comment: "[start-button] Starts the picked mock")
   }
 
   /// A Start that failed, over the bar where Start was pressed; the bar's note reads it out.
@@ -525,13 +525,19 @@ struct MockSummaryRow: View {
   private var score: String {
     switch mock.scoring {
     case .net:
-      String(
+      return String(
         localized: "Net \(MockLabels.number(mock.measure)) of \(mock.total)", table: "Mock",
         locale: .appLanguage, comment: "A net score")
     // An IRT score is only an estimate, shown as a range on the Plan, so a past mock shows its
     // right answers.
     case .irt, .raw:
-      String(
+      if let correct = Int(exactly: (mock.correct * 100).rounded() / 100) {
+        return String(
+          localized: "\(correct) of \(mock.total) right", table: "Mock",
+          locale: .appLanguage, comment: "Right answers")
+      }
+
+      return String(
         localized: "\(MockLabels.number(mock.correct)) of \(mock.total) right", table: "Mock",
         locale: .appLanguage, comment: "Right answers")
     }

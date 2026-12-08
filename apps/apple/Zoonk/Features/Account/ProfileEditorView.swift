@@ -58,7 +58,9 @@ struct ProfileEditorView: View {
 
         Section {
           FormField(
-            title: Text("Name", tableName: "Account", comment: "Profile name field label"),
+            title: Text(
+              "Name", tableName: "Account",
+              comment: "[profile-or-buddy-name] Profile name field label"),
             isFocused: focusedField == .name, isInvalid: isNameTooLong
           ) {
             TextField(
@@ -70,7 +72,9 @@ struct ProfileEditorView: View {
                   "Shown on a certificate where the learner's name goes, until they add one to their profile."
               ).fieldPrompt()
             ) {
-              Text("Name", tableName: "Account", comment: "Profile name field label")
+              Text(
+                "Name", tableName: "Account",
+                comment: "[profile-or-buddy-name] Profile name field label")
             }
             .textContentType(.name)
             .focused($focusedField, equals: .name)

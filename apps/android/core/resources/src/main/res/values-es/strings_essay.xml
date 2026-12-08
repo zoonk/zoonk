@@ -94,7 +94,7 @@
   "essay_support_text": "53ed8851651a642f0823c3b3a4e99ff0c14b7b3576fd23a873aef11009d83e0d",
   "essay_task_depends_on_choice": "aa9d61aa9a0545007a83efe977b9022ded4fa8364a7dba63b0067dd3b17f592d",
   "essay_the_question": "0139b7566079ebbee1acd2435ad8e68f4481d4f91041797f69790547fbbeb786",
-  "essay_try_again": "85d584af32711272ecf2c9d717db6df8e60b9c3c03d9cd7db3766893ec2f7b29",
+  "essay_try_again": "0dfb97e1bd10e33a7c01432a4b6a065a5506738da3ab0643c62076f96ba1204f",
   "essay_unsaved_body": "512820a74b2b6e2c3f586768127df46630257b63c34fd4789b97a42d84c8a83f",
   "essay_unsaved_title": "35cb805ea60577ae690643bf3ca580bc1256aba13a5b513180de9a35bf0216cf",
   "essay_up_to_lines": "2c0c92a1bac63207b30e1d4a845137aa91b1896a9599d0dd95225b9ff1ba527b",
@@ -174,8 +174,10 @@
     <string name="essay_from_notice">Según el aviso del examen.</string>
     <string name="essay_from_notice_practice_key">Según el aviso del examen. La clave de respuestas es nuestra y sirve para practicar.</string>
     <string name="essay_write">Escribir</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">Aproximadamente %1$s</string>
     <string name="essay_continue">Continuar</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">Pregunta</string>
     <string name="essay_rewrite_label">Reescribe lo que necesite ajustes</string>
     <string name="essay_grade_answer">Calificar respuesta</string>
@@ -230,7 +232,7 @@
     <string name="essay_exercise_failed">No pudimos preparar tu ejercicio</string>
     <string name="essay_question_failed">No pudimos preparar tu pregunta</string>
     <string name="essay_nothing_lost">No se perdió nada. Inténtalo de nuevo en un momento.</string>
-    <string name="essay_try_again">Intentar de nuevo</string>
+    <string name="essay_try_again">Reintentar</string>
     <string name="essay_removed">Esta pregunta ya no está en tu examen</string>
     <string name="essay_removed_detail">El aviso de tu examen cambió, así que ya no está en tu plan. No se calificó nada.</string>
     <string name="essay_no_more_grading">Ya no puedes calificar más respuestas hoy</string>

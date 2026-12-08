@@ -65,7 +65,17 @@ function useFactRows(facts: CertificateFacts) {
     facts.lessonsTestedOut
       ? { label: t("Passed by test"), mono: true, value: format.number(facts.lessonsTestedOut) }
       : null,
-    facts.minutes ? { label: t("Study time"), mono: true, value: studyTime(facts.minutes) } : null,
+    facts.minutes
+      ? {
+          label: t({
+            description:
+              "[certificate-workload] Estimated study time for the lessons covered by the certificate.",
+            message: "Study time",
+          }),
+          mono: true,
+          value: studyTime(facts.minutes),
+        }
+      : null,
     { label: t("Certificate ID"), mono: true, value: formatCertificateCode(facts.code) },
   ];
 
@@ -83,7 +93,8 @@ function OwnerNameRow({ facts, owner }: { facts: CertificateFacts; owner: Certif
   return (
     <DetailRow
       label={t({
-        description: "Labels the learner's full name, as their certificates print it",
+        description:
+          "[recipient-full-name] Labels the learner's full name, as their certificates print it",
         id: "certificateRecipientName",
         message: "Name",
       })}

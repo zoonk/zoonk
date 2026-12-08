@@ -122,7 +122,9 @@ export function UserDropdownMenu({
       {status !== "visitor" && <MenuPageItem page="certificates">{t("Certificates")}</MenuPageItem>}
       <MenuPageItem page="settings">{t("Settings")}</MenuPageItem>
       <PlanItem isAccount={isAccount} plus={summary?.tier === "plus"} />
-      <MenuPageItem page="support">{t("Help")}</MenuPageItem>
+      <MenuPageItem page="support">
+        {t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
+      </MenuPageItem>
       {includeFeedback && <SendFeedbackItem screen="account-menu" />}
       <DropdownMenuSeparator />
       <AccountDropdownItem status={status} />

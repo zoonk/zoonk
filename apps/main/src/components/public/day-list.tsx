@@ -81,10 +81,13 @@ export async function DaySegments({
   return (
     <DayMeter
       className={className}
-      label={t(
-        "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}",
-        { done, total: steps.length },
-      )}
+      label={t({
+        description:
+          "[session-progress] Number of completed steps out of the total for today’s study session.",
+        message:
+          "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}",
+        values: { done, total: steps.length },
+      })}
       parts={steps.map((step) => ({ id: step.id, state: SEGMENT_STATE[step.state] }))}
     />
   );

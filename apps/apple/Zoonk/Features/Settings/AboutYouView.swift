@@ -400,7 +400,9 @@ private enum AboutYouCopy {
     if view.id == .addressForm, !saved.picks.isEmpty {
       return Text(
         "Saved", tableName: "AboutYou",
-        comment: "About you row value: how to address the learner is saved, without showing it")
+        comment:
+          "[item-status] About you row value: how to address the learner is saved, without showing it"
+      )
     }
 
     if view.id == .conditions, !saved.picks.isEmpty {

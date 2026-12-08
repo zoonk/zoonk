@@ -278,7 +278,7 @@ internal fun FinishedActions(
     onNext: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val practice = stringResource(R.string.goalcontent_practice)
+    val practice = stringResource(R.string.goalcontent_practice_action)
     if (onNext == null) {
         Button(onClick = onPractice, modifier = modifier, busy = practicing) { Text(practice) }
         return

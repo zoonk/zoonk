@@ -99,7 +99,18 @@ export async function ExamSubjects() {
       <SceneBody>
         <ExamCountdown />
         <div className="mt-7">
-          <SceneTitle trail={<Mono>{t("Studied")}</Mono>}>{t("By subject")}</SceneTitle>
+          <SceneTitle
+            trail={
+              <Mono>
+                {t({
+                  description: "[coverage-label] Label for material covered by studying.",
+                  message: "Studied",
+                })}
+              </Mono>
+            }
+          >
+            {t("By subject")}
+          </SceneTitle>
           <SceneRows>
             {exam.mock.scores.map((score, index) => (
               <SubjectRow
@@ -178,7 +189,11 @@ export async function MistakeNotebook({ rows }: { rows?: readonly string[] }) {
         <ol className="relative flex items-start">
           <span className="bg-border absolute inset-x-[16%] top-5.5 h-px" />
           <LifeStep
-            label={t("Missed")}
+            label={t({
+              description:
+                "[wrong-answer] An incorrectly answered question in the mistakes notebook timeline.",
+              message: "Missed",
+            })}
             mark={<WrongMark className="size-5" />}
             ring="ring-destructive/60"
             when={calendar.day(MONDAY)}
@@ -190,7 +205,11 @@ export async function MistakeNotebook({ rows }: { rows?: readonly string[] }) {
             when={calendar.day(THURSDAY)}
           />
           <LifeStep
-            label={t("Fixed")}
+            label={t({
+              description:
+                "[mistake-status] Status confirming that one mistake has been corrected.",
+              message: "Fixed",
+            })}
             mark={
               <span className="bg-success flex size-11 items-center justify-center rounded-full">
                 <DoneMark className="size-5 text-white" />

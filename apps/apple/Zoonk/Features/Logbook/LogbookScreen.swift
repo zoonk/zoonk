@@ -188,7 +188,9 @@ private struct WeeklySummary: View {
       Button {
         router.showRoot(of: .today)
       } label: {
-        Text("Start", tableName: "Session", comment: "Closes the weekly summary and opens Today")
+        Text(
+          "Start", tableName: "Session",
+          comment: "[start-button] Closes the weekly summary and opens Today")
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
@@ -223,7 +225,7 @@ private struct WeeklySummary: View {
               localized: "\(studyDuration(minutes: recap.comparison.minutes)) more",
               table: "Session",
               comment:
-                "Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”."
+                "[study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”."
             ))
         }
       }
@@ -232,7 +234,9 @@ private struct WeeklySummary: View {
         BigQuantity(
           String(
             localized: "\(recap.week.questions) questions", table: "Session",
-            comment: "The week's questions answered, as a big number, such as “106 questions”."))
+            comment:
+              "[assessment-count] The week's questions answered, as a big number, such as “106 questions”."
+          ))
 
         if recap.comparison.minutes <= 0, recap.comparison.questions > 0 {
           WeekGain(
@@ -340,7 +344,7 @@ private struct WeekRings: View {
         .accessibilityLabel(Text(PlanDate.weekdayName(day.date)))
         .accessibilityValue(
           day.studied
-            ? Text("Studied", tableName: "Session", comment: "A day studied this week")
+            ? Text("Studied", tableName: "Session", comment: "[day-status] A day studied this week")
             : Text("Not studied", tableName: "Session", comment: "A day not studied"))
       }
     }

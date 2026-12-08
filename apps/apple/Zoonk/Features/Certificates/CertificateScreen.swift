@@ -216,7 +216,9 @@ private struct CertificateDetail: View {
         CertificateDetailRow(
           label: Text(
             "Name", tableName: "Certificates",
-            comment: "Labels the learner's full name, as their certificates print it")
+            comment:
+              "[recipient-full-name] Labels the learner's full name, as their certificates print it"
+          )
         ) {
           // Stacked, the name keeps its lines together and Change goes under it.
           AccessibilityStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -463,7 +465,7 @@ private struct CertificateDetails<Name: View, Link: View, Footer: View>: View {
           label: Text(
             "Study time", tableName: "Certificates",
             comment:
-              "A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”."
+              "[certificate-workload] A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”."
           ),
           isData: true
         ) {

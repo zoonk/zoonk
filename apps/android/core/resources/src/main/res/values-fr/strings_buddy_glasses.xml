@@ -5,21 +5,21 @@
   "buddy_glasses_aviator": "94cac9dab5af6944734ccf5c5d2e946fc4ba914c4423e3511327d3aae67450dc",
   "buddy_glasses_cat_eye": "0673eeefdeea1ffd80cc785245e2c9acfbf235796e424562f93a78c85d5ea2ab",
   "buddy_glasses_earn_aviator": "27a5edf68bc4f17168e9e8b60be810471bd224f78e6ce28fc02103c709de695b",
-  "buddy_glasses_earn_cat_eye": "9f702004bd5f4c434ca5a7f41f77764214a9c9b1f6293f8c439a32df9498fcbe",
-  "buddy_glasses_earn_monocle": "55418e21104be3a247e5c9744d1e5ad9bc2a750202adbfb49a731e5b439f1834",
-  "buddy_glasses_earn_retro": "a942e433e4583f3d244160600455729fd9ad516fb52a77f3de90d3d02e6a853b",
+  "buddy_glasses_earn_cat_eye": "23eb4cb95e8069c545176f5df8d07f6f52713b645cce8a72e2f051d1751e0f00",
+  "buddy_glasses_earn_monocle": "2bf8f89645e9726e35e099b37ccdbee499edd3fee378b3e52857091242d7f5a9",
+  "buddy_glasses_earn_retro": "9ca9de799037ecdebaf92bbb850ecd5388e7d9b433866597f5136809218c89e8",
   "buddy_glasses_earn_round": "5ebc1626500c1b2dcd625087c6a9906589b11b4444839c1552eee1605d2020b1",
-  "buddy_glasses_earn_star": "c5cfa61f5e3f5bf96c3d9260938ff93fa225fafafcf7aa8be8514ed7549872a2",
+  "buddy_glasses_earn_star": "1386439ea3fa394012c2eb0e8158873a1ed1fdbdc3561d5a061bcee134b41ebf",
   "buddy_glasses_monocle": "d90508917e7f561106455fc1f6406a0734a07cbecf42b63754b238e21ffb65d2",
   "buddy_glasses_retro": "be40217964cca26506fe26c89d10b9807e51dece9348313ad58dfbc13da75ea0",
   "buddy_glasses_round": "afc8e9e1fcc7c52b82af59a295e4d5ba38a0034e547c899d9b7660cbbffd0eaf",
   "buddy_glasses_star": "a75003f23c78c3e416db34b7738fe7474bad6c8d2614beccaa6f0daa4191200d",
   "buddy_glasses_worn_aviator": "31d382d380e21e739c8a2e62047d44a75ba2330b8d20bb8795133415048e5d68",
-  "buddy_glasses_worn_cat_eye": "c05a538e904f1faee88d562b0864de2eeb327f531dca9117426b5e3ca01aa241",
+  "buddy_glasses_worn_cat_eye": "5ec456ce8cae96d744a83ce24cdeff660035a30a909eedb31300e6d882cf7719",
   "buddy_glasses_worn_monocle": "07650f7b301cba3ed3047284fab3ea88abd30993c27e1f0e998006baf04c8bf6",
   "buddy_glasses_worn_retro": "80a0654b1c109ed2233608cd6917b5a519218b847f65c47a9b50bb7d7f389edc",
   "buddy_glasses_worn_round": "7fb72142b15a6c70c2d8769ae2333872313daa2f2974a28d63515d43877d66f3",
-  "buddy_glasses_worn_star": "c291119010e4938c2e6defd10d3518232011484bcea5b6144695c006008ea549",
+  "buddy_glasses_worn_star": "a3f973f807ace4a73f9348240fc3215acfb1ed6cd6b12e85ce1481ba3362c535",
   "buddy_stage_adult": "4080d4165ba7901f5a9c2f1696edc0b325b1f2bc3d82bd81d61a3ad71a8ebe35",
   "buddy_stage_baby": "30b390ed714d03910aa40890e1a30dd1f474cec1258e9d7303dfeccb888af0b2",
   "buddy_stage_young": "68601b221d3b5ff07c8a7cea313188c951549bf55f15d68900190936cdc83395"
@@ -34,17 +34,17 @@
     <string name="buddy_glasses_retro">Rétro</string>
     <string name="buddy_glasses_monocle">Monocle</string>
     <string name="buddy_glasses_worn_round">Lunettes rondes</string>
-    <string name="buddy_glasses_worn_star">Lunettes étoilées</string>
+    <string name="buddy_glasses_worn_star">Lunettes en forme d’étoiles</string>
     <string name="buddy_glasses_worn_aviator">Lunettes d’aviateur</string>
-    <string name="buddy_glasses_worn_cat_eye">Lunettes œil-de-chat</string>
+    <string name="buddy_glasses_worn_cat_eye">Lunettes œil de chat</string>
     <string name="buddy_glasses_worn_retro">Lunettes rétro</string>
     <string name="buddy_glasses_worn_monocle">Un monocle</string>
     <string name="buddy_glasses_earn_round">Incluses avec ton binôme</string>
-    <string name="buddy_glasses_earn_star">Remporte ton premier défi</string>
+    <string name="buddy_glasses_earn_star">Gagner ton premier défi</string>
     <string name="buddy_glasses_earn_aviator">Terminer ton premier combat hebdomadaire contre le Farceur</string>
-    <string name="buddy_glasses_earn_cat_eye">Termine toutes les missions pendant 7 jours différents</string>
-    <string name="buddy_glasses_earn_retro">Termine 50 révisions</string>
-    <string name="buddy_glasses_earn_monocle">Remporte le dernier défi de ton plan</string>
+    <string name="buddy_glasses_earn_cat_eye">Terminer toutes les missions pendant 7 jours différents</string>
+    <string name="buddy_glasses_earn_retro">Terminer 50 révisions</string>
+    <string name="buddy_glasses_earn_monocle">Gagner le dernier défi de ton plan</string>
     <string name="buddy_stage_baby">Bébé</string>
     <string name="buddy_stage_young">Jeune</string>
     <string name="buddy_stage_adult">Adulte</string>

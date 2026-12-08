@@ -139,7 +139,6 @@ function PlanWaitBar({
 }) {
   const t = useExtracted();
   const { release, slotShown, view } = useWaitScreen();
-  const lessonReady = !holding && firstLesson?.status === "ready";
 
   if (holding) {
     return (
@@ -158,7 +157,7 @@ function PlanWaitBar({
     );
   }
 
-  if (lessonReady) {
+  if (firstLesson?.status === "ready") {
     return (
       <WaitBar note={t("Your plan will be waiting when you finish.")}>
         <WaitLinkAction href={lessonHref(firstLesson.id)}>{t("Start lesson 1")}</WaitLinkAction>

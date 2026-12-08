@@ -3,12 +3,12 @@
 {
   "speaking_eyebrow": "511991acae0c7e8a10320f67f609c962e8e5ddba433e9a53c9407231a7ca94d0",
   "speaking_facts": "a48c4d8bbcfa4c7d641599fdf7bd6a54590d0759fc17538297eee59854b26a80",
-  "speaking_gate": "9dfc6cec5b5b9fca7296ed066ca617dc66861d7b1ab3f3120201c6c97ce2f415",
+  "speaking_gate": "9344b74b30d4f07dee60d843ed656e09203d3f507c296c8567273ceeab2a2934",
   "speaking_last_at": "bea98a3688e0ed4cc244fc0d53abfbf011e69f9a527d26ada03eb6b300e787ed",
   "speaking_last_below": "a0ef7cd1db2f40104f96c3668ffbac0709d0a9e4ca4f256cf32acac795799d8c",
   "speaking_last_near": "2194dc72c6ec3a66e1b7f56d259924ad50e7367552c9e46e077f8153a7675ff0",
   "speaking_last_none": "62cb7fd3b3e63e1aa7586ec89136f099d5c67a72ce05fd7ff621a2cbd3516c04",
-  "speaking_last_result": "e54d91e13180053e6f2696dbe5e996005eb098b296e65c5923b2b30689e29843",
+  "speaking_last_result": "e61900671ed61fa07e1b9544bf01f4bddc544d992d5200f8badc4800b24e2544",
   "speaking_mock_failed": "e035c72ad876f19b49b5ce4fd7badf8603732e323d269d3ea6cd0138cd6fde0b",
   "speaking_mock_ielts": "eebfb10e0f431e9028167f1e6d5566aa2d87e8b51f8d2d62fea429f26bbcc4c5",
   "speaking_mock_opens": "df6de5e98cea9832f69ba9b09c21c2271f6c200a3bf34de1e5a70890e72b08ac",
@@ -43,12 +43,13 @@
     </plurals>
     <string name="speaking_tasks">Tareas</string>
     <string name="speaking_section">Expresión oral</string>
-    <string name="speaking_gate">La práctica de expresión oral requiere una suscripción</string>
+    <string name="speaking_gate">Necesitas una suscripción para practicar expresión oral</string>
     <string name="speaking_opens_when_ready">Tu tarea se abrirá en cuanto esté lista la tarjeta.</string>
     <string name="speaking_start_failed">La tarea no se inició. Vuelve a intentarlo en un momento.</string>
     <string name="speaking_official_format">Formato oficial</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Empezar</string>
-    <string name="speaking_last_result">Ver el último resultado</string>
+    <string name="speaking_last_result">Último resultado</string>
     <string name="speaking_last_none">Último intento: sin estimación</string>
     <string name="speaking_last_at">Último intento: nivel %3$s en %1$s de %2$s criterios</string>
     <string name="speaking_last_near">Último intento: cerca del nivel %3$s en %1$s de %2$s criterios</string>
@@ -60,6 +61,7 @@
     <string name="speaking_rated_on">Criterios de evaluación: %1$s.</string>
     <string name="speaking_mock_ielts">Una prueba breve de expresión oral con un examinador. Al terminar, recibirás una banda estimada para cada criterio.</string>
     <string name="speaking_mock_toefl">Repite oraciones y luego participa en una entrevista breve con un examinador. Al terminar, recibirás una banda estimada del 1 al 6 para cada criterio.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Empezar</string>
     <string name="speaking_mock_opens">Tu simulacro se abrirá en cuanto esté listo.</string>
     <string name="speaking_mock_failed">El simulacro no se inició. Inténtalo de nuevo en un momento.</string>

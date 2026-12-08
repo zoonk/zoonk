@@ -206,7 +206,7 @@ function StillNeeded({
       <SectionLabel id="still-needed-title">
         {t({
           description:
-            'A section heading over the next steps toward the learner\'s goal, such as "Take your first mock exam". Not a button.',
+            '[next-steps-heading] A section heading over the next steps toward the learner\'s goal, such as "Take your first mock exam". Not a button.',
           id: "preparationNextSteps",
           message: "Next",
         })}

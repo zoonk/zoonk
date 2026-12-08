@@ -13,7 +13,7 @@
   "generation_first_lesson": "119d4ee92cac1cbf6050653f86c7c9beee336c69cb76827eade0bc87ca9c5cb0",
   "generation_first_lesson_day": "5e02ad93fabb3332dd36a1d99018f0f9f587ac316d53793a4996fdae06a39d08",
   "generation_first_lesson_day_line_1": "78f6201241ebac860f06cbb0843b3fcee0cd0b06eb05ebb6321e89ece52c3f1b",
-  "generation_first_lesson_day_line_2": "e325dc63e9b1209a25563528fded4f43d050f74cbac53d1a31a3e39464528bfd",
+  "generation_first_lesson_day_line_2": "8d8a3ef0c15c592f3ef9a5ba7383cef6dbaba4f4a60008a9b590117b8c50667c",
   "generation_goal": "baf23fd930713d037d8c5ac511260c378265a8d86a98f1208df41cb7597deaf3",
   "generation_goal_line_1": "9895df9fe82d7b6fc7201fdd021bcefe95756a6fcf93424f28248be0f4f69f15",
   "generation_goal_line_2": "a27a09907d03defde3a08e8a09d5dfe00f2960bff94cca89337918eedfe01564",
@@ -21,30 +21,30 @@
   "generation_level_test_bank": "cc62818760965d4325a1722db2a6743ba7cb339ef93ec352cbbccb19654a4160",
   "generation_level_test_bank_line_1": "bac84e90de721c7c1091ead62d1d4344f8aad2827bd9774ed05e29bbc6bf8518",
   "generation_level_test_bank_line_2": "54c526d26ee8a68176d18db8cb526dfc038bbec10da7bb2e4a48f2e143303edf",
-  "generation_level_test_bank_line_3": "548c340ea1a56d709794766714533d9a520c69df6af4e0395325b5756e568067",
+  "generation_level_test_bank_line_3": "cab4c58ce096389a06ed060f5985e97eff42baf5c763dd07cc9f8e35146fbddc",
   "generation_level_test_bank_line_4": "562110310e69344a48f596395e502bce6090843123096551c5c91722ea79565b",
   "generation_notice": "87b7e7eb9d2aa5e96400ea8aead0813d0cd3da88b434fa523e9c2d9847fd8579",
   "generation_notice_line_1": "da6da11fc244ddb346648a055cfb9719b85622e925cdb616f4b33f078f6df760",
   "generation_notice_line_2": "e9d5398c96c0a67d2b504140f0ab11907de818effae582c508fd3ffee616ceb9",
-  "generation_phase_active": "6eedd060b300121fdd5d707e69ca20772d305df289e4975019cfa622b0769684",
-  "generation_phase_completed": "26f8ff4c9b00d23b538f21ab6c027a9e42398519634593013794160c365703e2",
+  "generation_phase_active": "4da61a3ca653f2ef89dc5c88b38f52ca0f103cd34e9c20818200562d725af7be",
+  "generation_phase_completed": "ee52c1754e2f14e71efae8d40b618b12f13e5cc065c1af477e25b491acfcf2d7",
   "generation_phase_failed": "adf9dc8f70794c2829a5057ccc25b27ecf6321f52840078939f6d30fc6ea8f8c",
   "generation_phase_pending": "821fce6d97c367426d3a0743622c6c87a8d8205dd1534a8596aa3d58ee470932",
   "generation_placement": "79c2726f0c8e419540b9f73cc0b8ea70f11e1d1b2de27f0eddacca8a7607adf4",
   "generation_placement_questions": "80ca936167f00ab5a69b9c81fdb60d64b79447a9b460dd46bb867396842aed85",
-  "generation_placement_questions_line": "6d17883ab441eda6bee42589430caaeb87e7fa8f8d866842cd2b758501b816f2",
+  "generation_placement_questions_line": "ee02de93ac692e9dc11763b8e2c31f076f784f2079f9c1ca1106bd618834488d",
   "generation_question_line": "07857610b609c5e425ec65ccde066832a7ec21f84fa033ec7d96f021da1282c3",
   "generation_question_review": "7aaaa71c468c6d637323f288fae57288074cb3036dda9962dfa79d8ac5c1d869",
   "generation_reconnect": "333b8623314506790efe22e9981b5d47eda00be4fe1a98fdf46ac274734bf091",
   "generation_skills": "c8be5cc972cd93ef3279f9b995020452ed1adcb4ab1feb663fe1e7b64493f0fe",
   "generation_skills_line_1": "f46fa83de2ae096df2190eb4e542380cd5d8f30eeb8793275a34b044eee1915e",
-  "generation_skills_line_2": "a4adffe3c85dd511d74f392ca7e3ceb9c922ca5934ce1ee954ccca7daa69282e",
+  "generation_skills_line_2": "b0d827c1e18bd9a94a30f4391c644fcd58e6b2a6a58f6c37451b4258c6522457",
   "generation_skills_line_3": "30e916f797b32a089090db27deb80dba469a9a18e8cf12e0ef0a76cb54e3ca64",
   "generation_try_again": "bc5fce83193424c9523939e76345035c100653e506b21aaea81428577e0bcb1b",
   "generation_understanding": "03f5da419c4027f382d827bf8bbff0226313858322634e007b2064ac8c7bdb4e",
   "generation_understanding_dates": "05a18a22750192def925ff7e894439577e2d51c7215d750fa657b4a199c14eaf",
   "generation_understanding_dates_line_1": "0f194def4ba50fc01cc7b528de1a96813ca07a690760de8ce7aa05d4ca7863ec",
-  "generation_understanding_dates_line_2": "38a53ce264be96c5ee5c5077dcb771aabac2c07455a4ace2b993675e0bb6ec66",
+  "generation_understanding_dates_line_2": "f48b008a5175360c376741e7af5b725285938e12af467c6ea6e4c5dc78dd1afa",
   "generation_understanding_read": "c7ab4d2e3eda5b65c10676e592dea54b1e2e1066ab7b6b55b0fa2729f1f4964a",
   "generation_understanding_read_line_1": "98a9493ca8a8b17a380b1e70eae8bd9172cd7c39870de8133c357fccd0d7cc9c",
   "generation_understanding_read_line_2": "f379e9f57084bcd73c057db7540eeb8260343ba1e913ced06b6783d67ca35c9e",
@@ -63,8 +63,8 @@
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Noch einmal versuchen</string>
     <string name="generation_phase_pending">Noch nicht begonnen</string>
-    <string name="generation_phase_active">in Bearbeitung</string>
-    <string name="generation_phase_completed">Erledigt</string>
+    <string name="generation_phase_active">läuft</string>
+    <string name="generation_phase_completed">geschafft</string>
     <string name="generation_phase_failed">Hier gestoppt</string>
     <string name="generation_question_line">Wir erstellen Frage %1$d…</string>
     <string name="generation_question_review">Wir prüfen die Antworten…</string>
@@ -76,7 +76,7 @@
     <string name="generation_notice_line_2">Wir ordnen die Themen so, wie sie im Material vorkommen…</string>
     <string name="generation_skills">Wir ermitteln die nötigen Fähigkeiten</string>
     <string name="generation_skills_line_1">Wir listen auf, was du für dein Ziel brauchst…</string>
-    <string name="generation_skills_line_2">Wir ordnen die Fähigkeiten…</string>
+    <string name="generation_skills_line_2">Wir bringen die Fähigkeiten in eine Reihenfolge…</string>
     <string name="generation_skills_line_3">Wir prüfen, ob etwas Wichtiges fehlt…</string>
     <string name="generation_writing_prompt">Wir erstellen deine Frage</string>
     <string name="generation_understanding">Wir lesen dein Ziel</string>
@@ -86,7 +86,7 @@
     <string name="generation_understanding_read_line_3">Wir prüfen, ob es um eine Prüfung, eine Sprache oder ein Fach geht…</string>
     <string name="generation_understanding_dates">Wir prüfen die Prüfungstermine</string>
     <string name="generation_understanding_dates_line_1">Wir sehen im Prüfungskalender nach…</string>
-    <string name="generation_understanding_dates_line_2">Wir suchen die Termine für dein Jahr…</string>
+    <string name="generation_understanding_dates_line_2">Wir suchen die Termine für dein Prüfungsjahr…</string>
     <string name="generation_curriculum">Wir erstellen deinen Plan</string>
     <string name="generation_curriculum_plan">Wir passen den Plan an deinen Alltag an</string>
     <string name="generation_curriculum_plan_line_1">Wir suchen Lektionen für dein Ziel…</string>
@@ -94,15 +94,15 @@
     <string name="generation_curriculum_plan_line_3">Wir speichern deinen Plan…</string>
     <string name="generation_placement">Wir bereiten deinen Test vor</string>
     <string name="generation_placement_questions">Wir erstellen deine Fragen</string>
-    <string name="generation_placement_questions_line">Wir wählen die Fähigkeiten für die Fragen aus…</string>
+    <string name="generation_placement_questions_line">Wir wählen die Fähigkeiten aus, zu denen wir Fragen stellen…</string>
     <string name="generation_first_lesson">Wir bereiten deinen ersten Tag vor</string>
     <string name="generation_first_lesson_day">Wir planen deinen ersten Tag</string>
     <string name="generation_first_lesson_day_line_1">Wir suchen Lektionen für dein Ziel…</string>
-    <string name="generation_first_lesson_day_line_2">Wir wählen aus, womit du beginnst…</string>
+    <string name="generation_first_lesson_day_line_2">Wir wählen aus, womit du anfängst…</string>
     <string name="generation_level_test">Wir bereiten deinen Einstufungstest vor</string>
     <string name="generation_level_test_bank">Wir bereiten die Fragen vor</string>
     <string name="generation_level_test_bank_line_1">Wir wählen Texte für Anfänger und Fortgeschrittene aus…</string>
     <string name="generation_level_test_bank_line_2">Wir erstellen die Fragen zum Leseverstehen…</string>
-    <string name="generation_level_test_bank_line_3">Wir erstellen die Fragen zum Hörverstehen…</string>
+    <string name="generation_level_test_bank_line_3">Wir erstellen die Fragen zum Hören…</string>
     <string name="generation_level_test_bank_line_4">Wir prüfen, ob jede Frage genau eine richtige Antwort hat…</string>
 </resources>

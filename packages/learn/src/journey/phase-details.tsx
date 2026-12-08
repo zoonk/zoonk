@@ -59,7 +59,12 @@ function usePhaseLessons() {
     }
 
     return phase.state === "done"
-      ? t("Done")
+      ? t({
+          description:
+            "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+          id: "studyItemDone",
+          message: "Done",
+        })
       : t(
           "{total, plural, =0 {{done, number} of # lessons} one {{done, number} of # lesson} other {{done, number} of # lessons}}",
           { done: phase.lessonsDone, total: phase.lessonsTotal },

@@ -50,6 +50,7 @@
     <string name="profile_questions_support_note_help">We\'ll remember this. You can delete it anytime in Settings.</string>
     <string name="profile_questions_support_note_help_settings">We\'ll remember this. You can delete it anytime.</string>
     <string name="profile_questions_lesson_ready">Lesson 1 is ready.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="profile_questions_start_lesson">Start</string>
     <string name="profile_questions_save_start_lesson">Save and start lesson 1</string>
     <string name="profile_questions_your_day">Your day</string>
@@ -75,7 +76,7 @@
     <string name="profile_questions_row_address">How we address you</string>
     <string name="profile_questions_not_answered">Not answered</string>
     <string name="profile_questions_not_shared">Not shared</string>
-    <!-- An answer the learner saved, without showing it. -->
+    <!-- [item-status] An answer the learner saved, without showing it. -->
     <string name="profile_questions_saved">Saved</string>
     <string name="profile_questions_add">Add</string>
     <!-- Removes a tool the learner typed. {tool} is its name, such as Photoshop. -->

@@ -173,7 +173,11 @@ export function TestOutResult({
   return (
     <TestOutcome
       busy={pressed === "main"}
-      continueLabel={t("Done")}
+      continueLabel={t({
+        description:
+          "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+        message: "Done",
+      })}
       disabled={pending}
       lead={
         <OnboardingDescription role="status">

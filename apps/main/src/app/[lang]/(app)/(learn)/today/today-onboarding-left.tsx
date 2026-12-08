@@ -116,7 +116,7 @@ export async function TodayOnboardingLeft({
             ? t("Your plan is ready")
             : t({
                 description:
-                  "Today's title while the learner still has questions to answer before their plan is made.",
+                  "[setup-heading] Today's title while the learner still has questions to answer before their plan is made.",
                 message: "Almost there",
               })
         }

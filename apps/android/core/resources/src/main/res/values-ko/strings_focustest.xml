@@ -11,7 +11,7 @@
   "focustest_chip_hand_picked": "54ca5956d5cdbfa9d4f12feea792ba75b0c71db1b13cee87b821c37adfb7dbb2",
   "focustest_continue": "f1c510b61ce95099d80789ca27e9d141ac99ac5ed1cd20deda1bf09154c47bdb",
   "focustest_done": "8a26606a547003eccd44f955ee77e5e86571376e16f059a7a476b518b7281c41",
-  "focustest_find_focus": "dd2d9de8ef447253d1dd4139d1772aa1a1757491b46e89fff74784a9363523fd",
+  "focustest_find_focus": "1b8decab7b6ddbad53f8bf37b939b51fac53ffc96d3ba1fdf0a8b5f407f4be45",
   "focustest_find_start": "f225b659917ca7eb038bcf2a1a12eb6f6cb4ce487dda886a989a0288016e93cd",
   "focustest_in_progress": "a4ef6f1343e20c5f636f41a5351b6b11790c69b72b206200e43624f3bf877343",
   "focustest_listening_not_checked": "87a49dc8d7fbbe05491d0c92032fd995d00099fbe6c669a0d63d5a120abf1b80",
@@ -21,7 +21,7 @@
   "focustest_not_known_yet": "1b6525239d4953d7b11bf8852c8bf920781a86b92ae847e84f8aadfe53d344eb",
   "focustest_not_now": "3afdfb59d213354fea1c2d983369693f807ce0cf6346fb05e7fef04bd7dd6528",
   "focustest_not_today": "89561209651687d9195eb5feeae19f7ce0c3b6d23024e491d2cbdd1784eb950c",
-  "focustest_not_today_failed": "2e7c713188e0a0b18237857d07ba0aeb74008a09e0b107f082838ecbe81273d5",
+  "focustest_not_today_failed": "c711dbf32a42e928261450ad1b61453b682088a8b3a62ceb9a43b377baeb7515",
   "focustest_offer_line": "ca491ceb27c46c5a9baab9c8dfbe023a89bb6e6bc6c11b7224c167db59830afe",
   "focustest_offer_sentence": "27fcd0620bfa31662f758a1a047753d4571d3f97f44e77e593c2dd6600293ca6",
   "focustest_other_subjects": "0c85381e5e4426f7d9f1e1ae77178e691c33a020b567eb5de12b49adc06ba0de",
@@ -34,8 +34,8 @@
   "focustest_proposal_undone": "e5c8103393cf54a9420b398dd3949e4bd5c2befe8ff7530028c33914ec529811",
   "focustest_result_current": "0e93091c7ecf0b18d31358f8fd00b3073758090917064d0878d10f2a9b59e253",
   "focustest_result_declined": "b5ff92515e93bad332534f6dffdf3b47b6f0340ff00e863bea56db1ff4b11bd6",
-  "focustest_result_hand_picked": "790166e7a7f54192cb035940732606977835a9885f1e196e0380586b201b7ef3",
-  "focustest_right_of": "224df3453512e4dabe41a73502810b2a8fecc5bb9fe54e5a76946e68f5eb27bc",
+  "focustest_result_hand_picked": "c96b7af6d24d19e88513d4d12d47d05b3cd36fdfb49e5b2fd0371755189befee",
+  "focustest_right_of": "f8f8ddcacea2703592164153e24ffeef5a1d2065624657abec454f382295bdba",
   "focustest_see_my_result": "250c9531634f14d4891d0fa7496ee60ef068dc54d00b3d24d38279882fb037e1",
   "focustest_see_your_result": "5dfb1926eea291f109f29d125d1f0ade32521c3ae3c74b6332e4f9a99119c71b",
   "focustest_session_questions": "824bdbf8b385165c47322e0004b02e6122625f47b750d49fe149cc28e54ac344",
@@ -43,14 +43,14 @@
   "focustest_skip_note": "78a74cbb501335879145dde71c4ef8106a97e0f9d68a5154e20d8e67c564e0d9",
   "focustest_speaking_not_checked": "fef00e3e9c47ecc8c8f82aa9bfb6b8d266d389e6f34b6934b67b679dccc84bdd",
   "focustest_start": "0308074ec88cd75391ee099fe3ebffb26aab0a219c9e6aeaef32d6b8e439dc7e",
-  "focustest_subject_right": "b3e6c3db597bf4645d0aa3c3ca593248bb713fdaf244c2c3bc9675065c4030c9",
+  "focustest_subject_right": "7a1264d64719ad530a74f4998cb3475e9a98c93f4d474b020a503f1a2935585e",
   "focustest_subjects": "070e03166d4f13df9930e82793b5616a350832412240de0b2d5f0332a008c9f2",
-  "focustest_suggestion_body": "2b67c4358554aba1c0fa66d4424d2c146d8c0fc787dba8b0b6e0ec84ff9f53e4",
+  "focustest_suggestion_body": "c9d6083b16b0d190825c96c90fce3e4e13b3992e94964855df68e4d538a18185",
   "focustest_suggestion_dismissed": "63beaeab7e497fefd7e68e3399dfcf6d565d0ff09ad0704594cad515bb60c1a4",
   "focustest_suggestion_line": "262380fcfe4ff72c6df2e980f96c122a294b7fe71b5455e3588a07ab282ec332",
   "focustest_take_test": "c43ec0cd1bdfe9c74b5b3e7e6c1c0dd205296d4b1c700bccedd2ae9d5a793ea3",
   "focustest_title": "d03784d9d4895f1ec12f7d101d08737ee23e551473ae55c6c2f6bc937d3ff68a",
-  "focustest_title_basics": "3a55d0ecac0656fe4a29ffa1ec16268fb1ed3bf85204a43a7d4aa17e91a742e2",
+  "focustest_title_basics": "be03caa3b2cdaddbaaafe7beb53e3f359fb0f830f3cea33019a7185c777b0b43",
   "focustest_title_focus": "d2bca1630b2ec66ee15480c6ca5461808bf705ba0916939993fcffd21e7a2d1c",
   "focustest_title_skips": "2da4f002aef20c57f0eb455a7eb943fdd661dcc81b605cf145cc307760e93225",
   "focustest_title_suggests": "27c15f7abd8533365438f536874dceb06c44d08df677e19815421bd2af0f9044",
@@ -61,7 +61,7 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">집중 진단</string>
-    <string name="focustest_find_focus">집중해서 공부할 내용 찾기</string>
+    <string name="focustest_find_focus">집중해서 공부할 과목 찾기</string>
     <string name="focustest_find_start">이미 아는 내용이 있나요?</string>
     <string name="focustest_offer_sentence">테스트를 보면 이미 아는 내용을 확인할 수 있어, 꼭 필요한 내용에 더 많은 시간을 쓸 수 있어요.</string>
     <string name="focustest_offer_line">이 진단으로 이미 아는 내용을 확인해서 계획에서 건너뛸 수 있어요.</string>
@@ -77,7 +77,7 @@
         <item quantity="other">계획에서 이미 아는 레슨 %d개도 건너뛰어요.</item>
     </plurals>
     <string name="focustest_result_current">계획에서 이 과목들에 시간을 더 배정해요.</string>
-    <string name="focustest_result_hand_picked">선택한 과목에 집중하는 계획을 유지해요.</string>
+    <string name="focustest_result_hand_picked">선택한 과목에 계속 집중하는 계획이에요.</string>
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">계획은 그대로 유지돼요.</string>
     <string name="focustest_change_focus">집중 과목 바꾸기</string>
@@ -85,6 +85,7 @@
     <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
     <string name="focustest_session_questions">공부하면서 문제를 몇 개 더 풀기</string>
     <string name="focustest_session_questions_when">첫 주 동안만</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">완료</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
     <string name="focustest_answer_more">문제 더 풀기</string>
@@ -101,7 +102,7 @@
     <string name="focustest_not_known_yet">아직 모름</string>
     <!-- %1$d answers right of %2$d asked on one subject. -->
     <plurals name="focustest_subject_right">
-        <item quantity="other">%1$d개 정답(총 %2$d개)</item>
+        <item quantity="other">정답 %1$d개 / 전체 %2$d개</item>
     </plurals>
     <!-- Parts of the exam the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_written_not_checked">서술형: 이 진단에 포함되지 않음</string>
@@ -114,27 +115,31 @@
     <string name="focustest_take_test">집중 진단 받기</string>
     <string name="focustest_suggestion_line">집중 진단으로 공부가 가장 필요한 과목을 알 수 있어요.</string>
     <!-- %1$s is a duration with its unit, such as "15 min". -->
-    <string name="focustest_suggestion_body">%1$s 동안 집중 진단을 하면 이미 아는 내용을 확인할 수 있어, 가장 필요한 부분에 더 많은 시간을 쓸 수 있어요. 과목이 빠지는 일은 없어요.</string>
+    <string name="focustest_suggestion_body">%1$s 진단으로 이미 아는 내용을 확인하고, 가장 필요한 내용에 시간을 더 쓸 수 있어요. 과목은 제외하지 않아요.</string>
     <!-- After "Not now" on Today's suggestion: it won't be suggested again. -->
     <string name="focustest_suggestion_dismissed">알겠어요. 계획에서 테스트를 볼 수 있어요.</string>
     <string name="focustest_not_today">오늘은 건너뛰기</string>
-    <string name="focustest_not_today_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
+    <string name="focustest_not_today_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="other">이 %d개 과목에 집중해 보세요</item>
+    </plurals>
+    <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
+        <item quantity="other">진단 결과 이 %d개 과목을 추천해요</item>
     </plurals>
     <!-- The Focus test's result headline when it found no subject to focus on but lessons the learner already knows. -->
     <plurals name="focustest_title_skips">
         <item quantity="other">계획에서 이미 아는 레슨 %d개를 건너뛰어요</item>
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
-    <string name="focustest_title_basics">계획은 기초부터 시작해요</string>
+    <string name="focustest_title_basics">기초부터 시작하는 계획이에요</string>
     <!-- Over the subjects outside the focus on the Focus test's result. -->
     <string name="focustest_other_subjects">다른 과목</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">이 테스트에 포함되지 않음</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
-    <string name="focustest_right_of">%1$d / %2$d</string>
+    <string name="focustest_right_of">%1$d/%2$d</string>
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">계획의 집중 과목</string>
     <string name="focustest_chip_current_single">이 과목</string>
@@ -147,8 +152,4 @@
     <string name="focustest_chip_declined">없음</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">추가 문제</string>
-    <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
-    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
-        <item quantity="other">진단 결과 이 %d개 과목을 추천해요</item>
-    </plurals>
 </resources>

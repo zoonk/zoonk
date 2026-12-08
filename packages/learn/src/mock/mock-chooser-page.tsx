@@ -136,7 +136,10 @@ function ChooserMainAction({
       onClick={onStart}
       size="lg"
     >
-      {t("Start")}
+      {t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      })}
     </EnterButton>
   );
 }

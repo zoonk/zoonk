@@ -197,7 +197,8 @@ private var everyLessonTitle: Text {
   Text(
     "All", tableName: "CompletedLessons",
     comment:
-      "The first choice of the filter on Completed lessons, before the subjects: every lesson.")
+      "[completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson."
+  )
 }
 
 /// The filter where there's no room beside the list: each group with its count.

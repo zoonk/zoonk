@@ -374,10 +374,10 @@ extension MemoryFact.Category {
     case .preferences:
       Text(
         "Preferences", tableName: "Settings",
-        comment:
-          "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”."
-      )
-    case .learning: Text("Learning", tableName: "Settings", comment: "Memory category: learning")
+        comment: "[memory-category] Memory category: the learner's likes and preferences.")
+    case .learning:
+      Text(
+        "Learning", tableName: "Settings", comment: "[memory-category] Memory category: learning")
     case .context: Text("Context", tableName: "Settings", comment: "Memory category: context")
     }
   }

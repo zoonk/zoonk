@@ -25,10 +25,10 @@
   "missions_open_pronunciation": "6a58030851d14e8bcad80f628a65b9279d333d266fe68b867c5b0bc2d92995c9",
   "missions_open_review": "b7fc73f1d531d907828233b3660d409102bc6e197f066c5a0af96532ac0fe987",
   "missions_points": "ce85417822edc4432d03262d0c56320b08950c2f8517ef8fda05031027566d1b",
-  "missions_practice": "a38e22e14658362147abe5f06bcb17e17c68394faa4e101ee49cc1176e56d40c",
+  "missions_practice": "94e80c2967442a5ab4d75b4286dd24e14282b354ee0568d14105121cdf102e30",
   "missions_practice_area": "2f6ffd5b6af525b027612b3b72851cd2ee68519d21b2783fdc09fb06fbc0d3e0",
   "missions_pronunciation": "a20ca7f12377ad519b648efa1cb6f3e943806188b3cc3110bdd6b247d4b5c58d",
-  "missions_rematch": "06e94dcbf0623e3af3559942b3fed9ff53c56bdf5db2e4abdbf12e5ae37a38b8",
+  "missions_rematch": "53a8960675a8bf6ab9de6843d2e2e2a04e3566fb597715ae13c72bb1323bda37",
   "missions_review": "4b0121e1b01d97f46310d65aa0ef5e42387d1efebcdfe57e373d5b9c73ddf7c8",
   "missions_something_new": "69e959455e4cdc9cbc5fd15bbcb766a23c2633850c38cc9efb04e9d3a5b1fb67"
 }
@@ -40,23 +40,24 @@
     <string name="missions_brain_power_short">PM</string>
     <!-- %1$s is a formatted number of Brain Power points: "+50". -->
     <string name="missions_points">+%1$s</string>
+    <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">Repasa</string>
     <string name="missions_something_new">Haz una lección nueva</string>
     <!-- %1$s is a chapter's title. -->
     <string name="missions_finish_chapter_named">Completa “%1$s”</string>
     <string name="missions_finish_chapter">Completa el capítulo</string>
-    <string name="missions_rematch">Vuelve a desafiar al Tramposo</string>
+    <string name="missions_rematch">Vuelve a enfrentarte al Tramposo</string>
     <string name="missions_challenge">Vence al Tramposo</string>
     <string name="missions_conversation">Ten la conversación</string>
     <string name="missions_mock">Haz el simulacro</string>
     <string name="missions_essay">Practica la redacción</string>
-    <!-- A verb: a mission to practice. -->
-    <string name="missions_practice">Practica</string>
+    <!-- [action] A verb: a mission to practice. -->
+    <string name="missions_practice">Practicar</string>
     <string name="missions_pronunciation">Practica la pronunciación</string>
     <string name="missions_call">Haz una llamada</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_ask_buddy">Pregúntale algo a %1$s</string>
-    <!-- %1$s is a skill area's title. -->
+    <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">Practica %1$s</string>
     <string name="missions_after_lessons">Después de las lecciones de hoy</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->

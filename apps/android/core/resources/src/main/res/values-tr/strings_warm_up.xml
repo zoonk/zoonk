@@ -6,33 +6,33 @@
   "warm_up_first_lesson_ready": "8f6fcfdfef9c89299f54f2c8c273da4ec7f5b823fa1ff7f7ea1338dd2d08040e",
   "warm_up_first_lesson_screens": "8e4ffd81fbca60e78fca3d88fec01fde0f32e69d9476ee05bb88a09413e4448c",
   "warm_up_first_lesson_writing": "e878c449ec50d1c2d16fd257732bdecea687a25356b9e33dfc6e3366202cea8c",
-  "warm_up_guess_hint": "0672dad56d7ba6722154e5d23cd3f9c7a9d6314318c163e6159345d671f7c24d",
-  "warm_up_next": "d0158be36da63d97113f14bc49b8113e74ada446d12eb642389105ea4004e575",
+  "warm_up_guess_hint": "412988f6fb46f057dfe78860b1c3b17555d8ede2eef4acfaa3fb84e3a5589acd",
+  "warm_up_next": "ed135936c809ea19b5c066f24cfbd4acc8a77b4a96473a3f69949de0362bba5a",
   "warm_up_one_last_question": "adb299e802aa169ce4c57461bb560951373045fcdb39dcbc7b4710a1e20102be",
   "warm_up_plan_ready": "2421219dd41f631bde1c1c28349cd70d23bfac2ec9d57e739c2648007f79d587",
-  "warm_up_plan_ready_one_question": "389cfece76a0c2ec43f232d6e72f1d6b875a163ea00f53e341fa2a3bc008bc8f",
+  "warm_up_plan_ready_one_question": "d93dc797d6503ceaa83483001653ea855e075ffddfcbc842c8aa7cbf7d58897f",
   "warm_up_plan_ready_whenever": "ff7f4907ecc4d89abcc91f11995f07fbefaa8fea83519e6e9e3adec05cce750e",
   "warm_up_plan_waiting": "aa80dfdd0d7d52c739886454261a3b025bddb00ddcb671a1adf12f7a0100799d",
   "warm_up_play_quiz": "8db098fbc4d7cecbfa0a638a52efd992704976601cd4559452f6aab2971c1035",
   "warm_up_ready_to_start": "4d143375a0a56066db3c6eeb701a611b02ed34c8dca03a981336e1637dca1ca1",
   "warm_up_then_see_plan": "055164c70a46bfb68d66f466874a5db6649b7039835e87f1b62e6be4d136f289",
-  "warm_up_title": "d38f89a062deeb279ecec4bb1c632d228c727bfcf358992e46ee6daf06880b81",
+  "warm_up_title": "1a27954c1c07e28985f1036fd889a79a6be86b533a16834285a45f65ce98365a",
   "warm_up_title_ready": "f1fefdb18569bd27d4319ecc9811c9bfdee39b7f297820992b107c82df023e7a"
 }
 -->
 <resources>
     <!-- Heading of a card of quick guessing questions about the learner's subject, shown while their plan or lesson is being written. -->
-    <string name="warm_up_title">Beklerken kendini dene</string>
+    <string name="warm_up_title">Beklerken bilgi yarışması</string>
     <!-- The same card's heading once the plan or lesson is ready and the learner is still reading their last guess. -->
     <string name="warm_up_title_ready">Test</string>
     <!-- Button under a guessed question's answer: shows the next question. -->
-    <string name="warm_up_next">Bir tahmin daha yap</string>
+    <string name="warm_up_next">Sıradaki tahmin</string>
     <!-- Under the last question's answer: there are no more questions to guess. -->
     <!-- Under a warm-up question: a guess never counts -->
-    <string name="warm_up_guess_hint">Sadece eğlence için. Cevapların hesaba katılmaz.</string>
+    <string name="warm_up_guess_hint">Sadece eğlenmek için. Cevapların hesaba katılmaz.</string>
     <string name="warm_up_plan_ready">Planın hazır</string>
     <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
-    <string name="warm_up_plan_ready_one_question">Son bir sorudan sonra planını göreceksin.</string>
+    <string name="warm_up_plan_ready_one_question">Son bir soru kaldı, sonra planını göreceksin.</string>
     <!-- Title once the plan is built but the daily study time question still comes before it shows. -->
     <string name="warm_up_one_last_question">Son bir soru</string>
     <!-- Under "One last question": the plan shows right after the time question. -->

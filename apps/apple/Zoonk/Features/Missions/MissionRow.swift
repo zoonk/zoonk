@@ -78,7 +78,9 @@ extension StudyMission {
   func name(buddy: String, weeklyCall: Bool = false) -> String {
     switch kind {
     case .review:
-      String(localized: "Review", table: "Today", comment: "Mission: do the day's review")
+      String(
+        localized: "reviewMission", defaultValue: "Review", table: "Today",
+        comment: "[mission] Mission: do the day's review")
     case .somethingNew:
       String(localized: "Do a new lesson", table: "Today", comment: "Mission: a new lesson")
     case .finishChapter:
@@ -104,7 +106,7 @@ extension StudyMission {
     case .essay:
       String(localized: "Practice writing", table: "Today", comment: "Mission: write an essay")
     case .practice:
-      String(localized: "Practice", table: "Today", comment: "Mission: practice")
+      String(localized: "Practice", table: "Today", comment: "[action] Mission: practice")
     case .pronunciation:
       String(
         localized: "Practice pronunciation", table: "Today", comment: "Mission: pronunciation")
@@ -115,8 +117,10 @@ extension StudyMission {
         localized: "Ask \(buddy) something", table: "Today", comment: "Mission: ask the buddy")
     case .weakSpot:
       detail?.areaTitle.map {
-        String(localized: "Practice \($0)", table: "Today", comment: "Mission: practice an area")
-      } ?? String(localized: "Practice", table: "Today", comment: "Mission: practice")
+        String(
+          localized: "Practice \($0)", table: "Today",
+          comment: "[mission] Mission: practice an area")
+      } ?? String(localized: "Practice", table: "Today", comment: "[action] Mission: practice")
     }
   }
 }
@@ -153,7 +157,8 @@ struct MissionRow: View {
     .accessibilityElement(children: .combine)
     .accessibilityValue(
       mission.isDone && justDone == nil
-        ? Text("Done", tableName: "Today", comment: "A mission that's done") : Text(""))
+        ? Text("Done", tableName: "Today", comment: "[completion-status] A mission that's done")
+        : Text(""))
 
     if let open, opensSomewhere {
       // Its caller ignores a second tap while it opens, so it keeps its look.

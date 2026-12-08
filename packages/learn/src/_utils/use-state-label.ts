@@ -9,7 +9,11 @@ export function useStateLabel() {
   return (card: Pick<MapSkill, "state">): string => {
     switch (card.state) {
       case "learning":
-        return t("Learning");
+        return t({
+          description:
+            "[skill-status] A status indicating that the learner is currently acquiring the skill.",
+          message: "Learning",
+        });
       case "solid":
         return t("Solid");
       case "mastered":

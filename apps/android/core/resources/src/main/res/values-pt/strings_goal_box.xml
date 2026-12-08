@@ -10,7 +10,7 @@
   "goal_box_examples": "fdaaf4f7bb08d030c8e664af4e01f8cb1836f8a141c25eed44519c53d06c669b",
   "goal_box_label": "c654353d563a003fa33ce6763f2edd31c2d2d15760e666b58019b7f63c93d5a5",
   "goal_box_placeholder": "b3c159be363bcae64d4705282f2f79f9b48ae4ab49c6cd34dd17541c8aee75de",
-  "goal_box_submit": "2b5ea793e9f91036760cf75f2be2b6ff538162c8fde2cf3b98fcb645112bdb26",
+  "goal_box_submit": "d4e4f5bf4b04d4b5ca92de68a4ea151cd62e005764c1f5431ff236c912ba569d",
   "goal_box_write_first": "d6687c390b196526124511ff3999d4ce1c95a199027f2c18b6e3b3f04fe16b55"
 }
 -->
@@ -18,12 +18,12 @@
     <string name="goal_box_label">Quero</string>
     <!-- Example in the empty goal box. Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. %1$s is a language name. -->
     <string name="goal_box_placeholder">passar no Enem, falar %1$s…</string>
-    <string name="goal_box_submit">Criar meu plano</string>
+    <string name="goal_box_submit">Montar meu plano</string>
     <string name="goal_box_write_first">Primeiro, escreva seu objetivo no campo com suas próprias palavras.</string>
     <string name="goal_box_examples">Exemplos</string>
     <!-- What TalkBack says a tap on an example does: it sends that example as the learner's goal. -->
     <string name="goal_box_example_pick">começar este objetivo</string>
-    <!-- Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. -->
+    <!-- [local-exam-goal] Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. -->
     <string name="goal_box_example_exam">Passar no Enem</string>
     <!-- %1$s is a language name. -->
     <string name="goal_box_example_language">Falar %1$s em uma entrevista de emprego</string>

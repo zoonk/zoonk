@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "generation_connection_lost": "35f1ad1f85376580bdd9d2f003b329c4f08a9b553758cfd378f83c16c4f38804",
-  "generation_connection_lost_description": "9f3277a949103684b4555b128c79f13ea750653e7f74a6e64b97380ea978bf86",
+  "generation_connection_lost_description": "a71922d21d6b800adac2585b098c2827a043335b85c21d73bd353187f3cfe6e7",
   "generation_curriculum": "09994e959b0a393427b82f88d73b120e6a05b8462d37f3071959f2b085f1e9ef",
   "generation_curriculum_plan": "350b27c9122cfd45fd962fe77ebb1f46671bf635fef76414a2dea510f1d047d9",
   "generation_curriculum_plan_line_1": "536ba64a90ffd324a85da5ce3975aad25b8d15a54c9ae38f4bef412bb8c44626",
@@ -27,7 +27,7 @@
   "generation_notice_line_1": "01c3e9ea71a5a20be4158abf2dce6a0674456fc0e5d867f71f0b5196281e58b4",
   "generation_notice_line_2": "dfb8d5f3875e2d99ea22569d1e27b91ddb4ace5e14e86f8411c4cef109bdd1e4",
   "generation_phase_active": "280ca091b16a4e36632e16a7593815bac8473f437d0c7a7ec2cbaad5857dce37",
-  "generation_phase_completed": "235dc791ed6b5067833a46b00d809b0e594a3160de1a7da858182f6fe46c93f5",
+  "generation_phase_completed": "b25a3a362db3e2171ed0c560492f16edd7228057293e69490c87396ffe664472",
   "generation_phase_failed": "e3f8103494144edd586def9ab445d9e556d3358a11420ae6ea66f4d126803ab2",
   "generation_phase_pending": "4d33f5b0eb179129e0c9b0c279bd793ab948942ba53863b2a1140f6d4a502e57",
   "generation_placement": "7e10c265aa4b1adbee6867cda6e316c12ff3eda90f6eac4c25c8d1addba56aad",
@@ -44,7 +44,7 @@
   "generation_understanding": "54a1a2bfebe944561ee73a4de708776df2bd68bbe4f34b81639e8025447d4999",
   "generation_understanding_dates": "684d34976fee1118b2b399435ed680fb09ca513efb3852f0e5aca3a9fe77c54c",
   "generation_understanding_dates_line_1": "8a6464e41a543ff3b24cb43f6009f68333e263b2e4096d367779e1900ef4f4e0",
-  "generation_understanding_dates_line_2": "170ab15c061455f5810077a68c7974d8718988887499cdec85d594944ac14782",
+  "generation_understanding_dates_line_2": "1ac81d7a886f178df0c2e49d0284c1b6b77871b97ac10625d5a9a5d410d0ea8e",
   "generation_understanding_read": "29f66e7f960ec36e794259fa61644e1d0decfc043fb600819b863dcdaa7a6f11",
   "generation_understanding_read_line_1": "99acddf4974e93eafed12be302b5619f2ed086edf1fb6acb732c21fbf7bee189",
   "generation_understanding_read_line_2": "f3ec0599e134bb1ac60b7cc0550d12533133677ccd1a0737aa63d34f88bbba25",
@@ -54,7 +54,7 @@
 -->
 <resources>
     <string name="generation_connection_lost">Utracono połączenie</string>
-    <string name="generation_connection_lost_description">Nie otrzymujemy już informacji o postępie. Przygotowywanie może nadal trwać.</string>
+    <string name="generation_connection_lost_description">Nie otrzymujemy już informacji o postępie. Praca może nadal trwać.</string>
     <string name="generation_reconnect">Połącz ponownie</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Coś poszło nie tak po naszej stronie</string>
@@ -64,7 +64,7 @@
     <string name="generation_try_again">Spróbuj ponownie</string>
     <string name="generation_phase_pending">jeszcze nie rozpoczęto</string>
     <string name="generation_phase_active">w trakcie</string>
-    <string name="generation_phase_completed">ukończono</string>
+    <string name="generation_phase_completed">gotowe</string>
     <string name="generation_phase_failed">tu przerwano</string>
     <string name="generation_question_line">Przygotowujemy pytanie %1$d…</string>
     <string name="generation_question_review">Sprawdzamy odpowiedzi…</string>
@@ -86,7 +86,7 @@
     <string name="generation_understanding_read_line_3">Sprawdzamy, czy chodzi o egzamin, język czy przedmiot…</string>
     <string name="generation_understanding_dates">Sprawdzamy terminy egzaminu</string>
     <string name="generation_understanding_dates_line_1">Szukamy harmonogramu egzaminu…</string>
-    <string name="generation_understanding_dates_line_2">Szukamy terminów na wybrany rok…</string>
+    <string name="generation_understanding_dates_line_2">Szukamy terminów na rok, w którym zdajesz egzamin…</string>
     <string name="generation_curriculum">Układamy twój plan</string>
     <string name="generation_curriculum_plan">Dopasowujemy plan do twoich dni nauki</string>
     <string name="generation_curriculum_plan_line_1">Dobieramy lekcje do twojego celu…</string>

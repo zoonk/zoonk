@@ -17,8 +17,8 @@
   "checkpoint_lost_right": "5990fe317b409e71516cac6d0cbb6e8e3bf317a181e2b6c9a837c9de50bf1267",
   "checkpoint_misses": "5349e80d695f76741aac8c13349d7b58f2693b6e73325cacc9ab46118b628eea",
   "checkpoint_misses_value": "bd3f0d9a70810029ec2ff2a6506225d3fa24c00c659b387c6eaf03dec0edb337",
-  "checkpoint_more_and_he_wins": "0ee18cf92ae82f2aa8ac326c49c1f2dd1eb0799fd93c15d3e883f6f941d512d3",
-  "checkpoint_more_to_win": "9cead016a2306f6c7e445890b15d79640cc592b0fa3fe5ba7293fbdff06dc52a",
+  "checkpoint_more_and_he_wins": "3a24caabc6a561ad32bb49b6f56991c81d76af32f432deb6ad70f545fc5af735",
+  "checkpoint_more_to_win": "e41dd0ef9aaaa1ded28ebfe5ed402703ddbb2ce264c97a2e9cd749cd231ceff7",
   "checkpoint_new_try_next": "543381998c9efa29b47eeb1a938a29425c0aa0b02dc96d818103860daf46d5f0",
   "checkpoint_new_try_tomorrow": "d1a27500982f2736d9258fd09b2308b36fdaab7961e2564f98ec4dd81f1dcd24",
   "checkpoint_next_phase": "243f2abb5c629a7e895c9613ad5fd29d8b424b8cb9e0ef4c646cde1582af73e1",
@@ -35,7 +35,7 @@
   "checkpoint_phase_plain": "a02a3e06dd00387b76b50b529dbbdb643bb815975592c08d6447d6f864f15bab",
   "checkpoint_prize": "53740803116064d644402a1595827a520cf2a60f7d7bf15a1f369bc60c6fd6d5",
   "checkpoint_prize_phase": "e1b24fb6e13169a719df3b13a954009be3a27f1c6101cc63a948611d61b31b13",
-  "checkpoint_questions_left": "39ddf8db7f59894028872d3a0c89f74fecab68e186dcd1c80dfe7d627516a54d",
+  "checkpoint_questions_left": "9ac4b553c92e2dd46729683d94dd2a8640731b1fa1bca18d0df35577c6e486f1",
   "checkpoint_rematch_next": "d6d8f20bfa51c7344e2e50d0b18d1e5ac51b04a37fea09574438dd5693b37a9e",
   "checkpoint_rematch_next_after": "9c80ac83fea3e872ced7f33e1b27bdddc268112b414bb495bcd8907938579d35",
   "checkpoint_rematch_tomorrow": "c318e6273e5d353ad0a3add8fd62cd1d0b7bd378dd5409b503a5e3cede1a21eb",
@@ -48,7 +48,7 @@
   "checkpoint_retry_after_lessons": "0c983131830a4caef9aad441c138e99f36be6b6d067df5ae79bb07cd99bc8071",
   "checkpoint_retry_tomorrow": "9a3736b4a6dd4c007ea439823521f940475a39210a307d185392d67b7c104749",
   "checkpoint_rewards": "3d8fdad80047dbc54b28e5fc7c6bcd1052df02fcf84b530452724022464822aa",
-  "checkpoint_right_of": "9e3d3d98b82f846e98e85d5be79c8ed9b0fca0dc9444431060b23d65fa8a92a4",
+  "checkpoint_right_of": "3fd257346b57fa31e3f30abe82ffbf78dafcb81482208e717d36193bf4ff3bd0",
   "checkpoint_right_to_win": "a9defa2ce0053b9a00f82771019cb150c969086684b14320f272d14226803a97",
   "checkpoint_shield": "3a56e50164fb8b973dafd1b88082c4bf2bd5354204ebafb7b1c44cb7a1bf72ee",
   "checkpoint_shield_broken": "36e19db7c0c892db75cc88cf687f3b466e359d868f1954e3912a056da1428a93",
@@ -58,7 +58,7 @@
   "checkpoint_weekly": "293a3ecad2122ccd51b6cf99d9f1e7f4eb925e68301a193e18994a549d877231",
   "checkpoint_weekly_done": "47dfeed6a2acd4b3895604c92fecc530825d54c30427236b4326bf9a4c7c4318",
   "checkpoint_whats_next": "6f46e785172638b1762c251db611ce5910dcde1923a64aed4e16e11a55898d88",
-  "checkpoint_winning": "58701f78ab3c832da192048ddbc9707eedc86d42b4666ad5aa8ef42d806d6766",
+  "checkpoint_winning": "9efee69396e88ae304b7e96956c559a906b26616016ca8278d6e44fedc8a4b66",
   "checkpoint_you_won": "4f6dce229de3c1ff2355a228e73b7425976fb1f1bef6a65f4fb08940ea297c70"
 }
 -->
@@ -85,9 +85,9 @@
     </plurals>
     <string name="checkpoint_no_questions_left">No quedan preguntas</string>
     <plurals name="checkpoint_questions_left">
-        <item quantity="one">Queda %d pregunta</item>
-        <item quantity="many">Quedan %d preguntas</item>
-        <item quantity="other">Quedan %d preguntas</item>
+        <item quantity="one">%d pregunta por responder</item>
+        <item quantity="many">%d preguntas por responder</item>
+        <item quantity="other">%d preguntas por responder</item>
     </plurals>
     <!-- %d is how many right answers it takes to win the challenge, not how many are still missing. -->
     <plurals name="checkpoint_right_to_win">
@@ -95,7 +95,7 @@
         <item quantity="many">%d aciertos para ganar</item>
         <item quantity="other">%d aciertos para ganar</item>
     </plurals>
-    <string name="checkpoint_winning">Para ganar</string>
+    <string name="checkpoint_winning">Al ganar</string>
     <string name="checkpoint_finishing">Al terminar</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="checkpoint_prize">+%1$s</string>
@@ -136,15 +136,15 @@
     <string name="checkpoint_blocked">Bloqueado</string>
     <!-- Right answers the learner still needs to beat the Trickster. -->
     <plurals name="checkpoint_more_to_win">
-        <item quantity="one">%d más para ganar</item>
-        <item quantity="many">%d más para ganar</item>
-        <item quantity="other">%d más para ganar</item>
+        <item quantity="one">%d acierto más para ganar</item>
+        <item quantity="many">%d aciertos más para ganar</item>
+        <item quantity="other">%d aciertos más para ganar</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Use the name the rest of the app gives the Trickster. The number is drawn large wherever your language puts it. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="one">%d más y gana el Tramposo</item>
-        <item quantity="many">%d más y gana el Tramposo</item>
-        <item quantity="other">%d más y gana el Tramposo</item>
+        <item quantity="one">Con %d error más, gana el Tramposo</item>
+        <item quantity="many">Con %d errores más, gana el Tramposo</item>
+        <item quantity="other">Con %d errores más, gana el Tramposo</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Escudo roto</string>
@@ -164,9 +164,9 @@
     <string name="checkpoint_he_won">Ganó el Tramposo</string>
     <!-- Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d). -->
     <plurals name="checkpoint_right_of">
-        <item quantity="one">%1$d de %2$d correctas</item>
-        <item quantity="many">%1$d de %2$d correctas</item>
-        <item quantity="other">%1$d de %2$d correctas</item>
+        <item quantity="one">%1$d acierto de %2$d</item>
+        <item quantity="many">%1$d aciertos de %2$d</item>
+        <item quantity="other">%1$d aciertos de %2$d</item>
     </plurals>
     <!-- The first part of checkpoint_lost_answers: how many answers were right in a lost quiz duel. -->
     <plurals name="checkpoint_lost_right">

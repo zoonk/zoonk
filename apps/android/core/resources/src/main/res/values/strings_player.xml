@@ -32,6 +32,7 @@
     <string name="player_action_next_step">Next step</string>
     <string name="player_action_see_answer">See answer</string>
     <string name="player_action_see_how_it_went">See result</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Start</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Try again</string>
@@ -47,7 +48,7 @@
     <string name="player_notice_speaking_skipped">Speaking is off for today.</string>
     <string name="player_turn_back_on">Turn back on</string>
 
-    <!-- Verdict on an answer that is almost right. -->
+    <!-- [answer-verdict] Verdict on an answer that is almost right. -->
     <string name="player_verdict_almost">Almost there</string>
     <string name="player_verdict_correct">Correct!</string>
     <string name="player_verdict_guess">Here\'s the answer</string>
@@ -110,11 +111,14 @@ Marks the learner's answer as wrong. -->
     <string name="player_getting_challenge_ready">Getting your challenge ready</string>
     <string name="player_lesson_ready">Your lesson is ready</string>
     <string name="player_wait_stopped">We couldn\'t get this lesson ready</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_lesson">Start</string>
     <string name="player_challenge_not_written_title">This challenge isn\'t ready yet</string>
     <string name="player_challenge_ready">Your challenge is ready</string>
     <string name="player_challenge_wait_stopped">We couldn\'t get this challenge ready</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_challenge">Start</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_the_lesson">Start</string>
     <string name="player_writing_lesson">Writing your lesson</string>
     <string name="player_phase_plan">Planning the lesson</string>
@@ -188,6 +192,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_challenge_you">You: %1$s</string>
     <!-- A message read out by screen readers as it arrives in a challenge's conversation: who says it, then what they say, like "Bia: The customer is upset." -->
     <string name="player_challenge_said">%1$s: %2$s</string>
+    <!-- [challenge-heading] Heading above the account of how the challenge path ended. -->
     <string name="player_challenge_what_happened">What happened</string>
     <string name="player_challenge_your_options">Your options</string>
     <string name="player_challenge_complete">Challenge complete</string>
@@ -196,7 +201,10 @@ Marks the learner's answer as wrong. -->
     <string name="player_challenge_improve">To improve</string>
     <string name="player_challenge_skills">What you practiced</string>
     <string name="player_challenge_practice">Try it yourself</string>
+    <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Done</string>
+    <!-- [completion-status] Indicates that a generation run has finished. -->
+    <string name="player_generation_done">Done</string>
     <string name="player_drawing_picture">Drawing the picture…</string>
     <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
     <string name="player_unsupported_title">This screen needs the latest Zoonk</string>
@@ -230,6 +238,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s chapter · about %2$s at your pace</item>
         <item quantity="other">%1$s chapters · about %2$s at your pace</item>
     </plurals>
+    <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">
         <item quantity="one">%1$s of %2$s lesson</item>
         <item quantity="other">%1$s of %2$s lessons</item>
@@ -239,6 +248,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_create_account_to_save">Create a free account</string>
     <string name="player_nothing_left_title">Nothing left to answer</string>
     <string name="player_nothing_left_description">Finish to see how it went.</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="player_finish">Finish</string>
     <string name="player_citation_from_material">From your material: %1$s</string>
     <string name="player_citation_not_in_material">Not in your material</string>

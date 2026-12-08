@@ -12,7 +12,10 @@ export function useShortFocusName() {
       case "mapAndGaps":
         return t("Exam map and gaps");
       case "practice":
-        return t("Practice");
+        return t({
+          description: "[noun] Name of a practice section, phase, block, or study step.",
+          message: "Practice",
+        });
       case "mockAndPractice":
         return mocksRequirePlus ? t("Full review and practice") : t("Mock and practice");
       case "mockAndReview":
@@ -20,7 +23,10 @@ export function useShortFocusName() {
       case "lightReview":
         return t("Light review");
       default:
-        return t("Practice");
+        return t({
+          description: "[noun] Name of a practice section, phase, block, or study step.",
+          message: "Practice",
+        });
     }
   };
 }

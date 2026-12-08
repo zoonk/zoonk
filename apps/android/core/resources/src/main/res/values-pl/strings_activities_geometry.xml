@@ -41,17 +41,17 @@
   "activities_geometry_line_axis_down": "bc642b69a6e9d2dc6ed741fc746878129ac7f43a2c691fc5a3a12ff7901d3c58",
   "activities_geometry_line_axis_same": "b7fdc9474bf244f368021be8359b0cb6a25ccd4d77646fa37c49f59b23cb9787",
   "activities_geometry_line_axis_up": "ebcccd1aefd0d086cf47f1e1bafb3f750ecf4e6a5ed74e3a5fadffae90c27117",
-  "activities_geometry_line_before": "7ff70430ae0870e71acf5fb1a920def4a9e789b9d2cdb7d5a8359439d845010a",
+  "activities_geometry_line_before": "5fce03df3e82528371b3da9b99d340941093b94617997f3442e9a502a44bb80d",
   "activities_geometry_line_description": "e1104dcec78df129194e53f48fc48aec00dc8e9f39b8f7335e262dcb89fc3943",
   "activities_geometry_line_hint_sideways": "dd1c5c0b1f710b1ee45f9e108259518a62d80d833d0f2e692d7b39914a9f463d",
   "activities_geometry_line_hint_up_down": "003dde0b1e8f8983ac47a97f971bd4fe5cd8f8c8b979bf0e85dd9724144ca856",
   "activities_geometry_line_move": "4be8a3b918167d64408234b66ed2b15249f48d59ee789a994f163e887dde14df",
-  "activities_geometry_line_moved_down": "c4fe0fb5e35430dfb2e40dbb414ffa68cd3fef742ddf519da29d7160db905f29",
-  "activities_geometry_line_moved_left": "bc9b78aba142d6bbac884a71941ad8ce44de770abb76de22c6168d5fa11f2ab8",
-  "activities_geometry_line_moved_right": "86d4f0789660dab8d0f3c5edd2fcbe02e455c18319ab47f7df597280b6d7c28a",
-  "activities_geometry_line_moved_up": "61ce4de2567b602bf2e85051f13e708c6928fefe0c0ed85ee5a69733241e43ac",
+  "activities_geometry_line_moved_down": "bd3d77e26a985056ef177c4b11d480da95f71ea3c1b7b65d84c568fdc5a2ddbc",
+  "activities_geometry_line_moved_left": "0deda0172fca630f89d08fa24bab41805053da4652e4cfb647ca2cd93fccbbf0",
+  "activities_geometry_line_moved_right": "7c64f95527d285f4e1f411dc0c7fa03b2d681f241c521ba13d7b2601ffc79cd3",
+  "activities_geometry_line_moved_up": "41b55e2d7718e7aaf42743ca8d5e8702118d86a6a57d05fa64895f39ea58db2e",
   "activities_geometry_line_new_crossing": "b5621525024e5be2588901e9f6dda6f9314d90e9f68b352c5a916239e16c0581",
-  "activities_geometry_line_unmoved": "0e284a531bf6abae0e63f65ca0ad80e965073dc51e5c20349a1ea88376aa80ec",
+  "activities_geometry_line_unmoved": "313342fc6bac964ac4a39e019bfee9755b8b023f64bf9a485484ebe0014ab65e",
   "activities_geometry_line_unmoved_line": "c62b6cbb64df67f8244916f35467ba60fa6072543d41133f5743b2398966ac14",
   "activities_geometry_line_what_happened": "66d6ac6875279128dc5788d53efb2c6d91e48896753b3eda39647126db9bff89",
   "activities_geometry_molecule_add": "8f2a8b9f4a3cc2ddbacebcffbe5855c1c2a810e7db15b7bc8b6ac8aa743b4e06",
@@ -65,14 +65,14 @@
   "activities_geometry_molecule_build": "6b78f5128f9147d2b128f2ab62764e1efdaaa46a2c34a959b63ff8f4d5776bb5",
   "activities_geometry_molecule_built": "42bda13734fd02cf994e9ac4590f7f55a31ae0388fd70fa527e0bf62a7826e7c",
   "activities_geometry_molecule_double_bond": "471d8145105100ccc20d257e781a10cb4e3726b08b30cac3e0f20a1e35afe876",
-  "activities_geometry_molecule_example": "1e1118585a56c84ed48608c2b518eee5be5e00cc3d15be30b5757e2d73a78e77",
+  "activities_geometry_molecule_example": "1fcb50fa2f4e80489e5b549b2d9fb39c6a2e5592b933fd5684b1ce1ff77c12b1",
   "activities_geometry_molecule_full": "89fd8054a795718448cc653c103976847521b529e5dadcc6c318532da01686b2",
   "activities_geometry_molecule_loose": "006423731c093d6a8fe2f3aad51b59dea146b9814d25569b4aded493823b162c",
   "activities_geometry_molecule_no_bond": "99fd0759b4aba05711290bf7379e998e85aafe22db68109e8ec39728630a3e98",
   "activities_geometry_molecule_none_selected": "30207a5b92e54a2fb76af091bca460af7c61db8f1a6c5e98ac788fc6d52a8ed5",
-  "activities_geometry_molecule_open": "6fe2a91a92993e88556f7feab757ab4cf45aa0858728f35da79685c7c32c953c",
+  "activities_geometry_molecule_open": "2de5887545fdfa7ab90a2c872733e10ceaf4912ccf745df2108ea5a1699a13e0",
   "activities_geometry_molecule_over": "f9c18e8894bade3639aa631554f6c6900af932535075a6235a3dc7542d12abe9",
-  "activities_geometry_molecule_remove": "dc3d6228dd490da6c2fe676bcf4fffef8dc7b54cbdfa90f33e3b95a6f45aaabb",
+  "activities_geometry_molecule_remove": "5b9be9b5ed31dab60f6804e26a71d01ddf61815aef89df43c098410b5ec4297f",
   "activities_geometry_molecule_remove_selected": "f574663318ae5ac1f4f00dc6d4a0f011bae95af26741780e1216a66174d4b173",
   "activities_geometry_molecule_removed": "d19880ec01edb0add67602d5bf8ae4f4ee58130610912451542a0de247188403",
   "activities_geometry_molecule_select_hint": "39ae95e4d0ee18984c531ee37431ac1ac5a41bd964f709c695abb4c5fa68e9c1",
@@ -87,7 +87,7 @@
   "activities_geometry_radians": "cbd7b641c5a5ac9198c8d19a32cfe7ee383e6b5edb60e751c72d53b48939b3e9",
   "activities_geometry_sin": "27e25005520d0458e5d134bbf8a4604a05f5226de0e26ce163560744e6b3c518",
   "activities_geometry_tan": "de1f52d9b1b942963697315842be2b6350cc0887b9504e8f76f8869fc686e637",
-  "activities_geometry_undefined": "873bd0ff78a18b0da1316fe3e406b3059250adc9cdde2b1d0fe329f8e7ee82f9",
+  "activities_geometry_undefined": "38a90a466c7812c00c5bc566ddd7d6abe357fa1c08065cdf785a85915e69e7c7",
   "activities_geometry_unit_circle_as_turns": "5d1cf29576d5307fda9fb376683496d208572b5b76eef12e0d3976732396cb51",
   "activities_geometry_unit_circle_asks": "b1a02b0caa705359a8b37a32b0c14a7d63a841e35b5ca4523e986b196a3790b8",
   "activities_geometry_unit_circle_description": "6ba15cee6301c37b476bf3d79d1544c395fc149eb384d4baa6911f694d4d571a",
@@ -98,7 +98,7 @@
 <resources>
     <string name="activities_geometry_badge_turn_it">Obróć</string>
     <string name="activities_geometry_unit_circle_point">Punkt na okręgu</string>
-    <!-- The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
+    <!-- [text-pair] The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_value">%1$s. %2$s</string>
     <string name="activities_geometry_unit_circle_description">Okrąg o promieniu 1 z punktem pod kątem %1$s. Wysokość punktu to sinus, a jego odległość od środka w poziomie to cosinus: %2$s.</string>
     <string name="activities_geometry_unit_circle_asks">Pytanie dotyczy kąta %1$s, dla którego %2$s = %3$s.</string>
@@ -106,7 +106,7 @@
     <string name="activities_geometry_sin">sin</string>
     <string name="activities_geometry_cos">cos</string>
     <string name="activities_geometry_tan">tg</string>
-    <string name="activities_geometry_undefined">nieokreślony</string>
+    <string name="activities_geometry_undefined">nie istnieje</string>
     <string name="activities_geometry_radians">%1$s rad</string>
     <string name="activities_geometry_badge_drag_corner">Przeciągnij narożnik</string>
     <string name="activities_geometry_board_corner">Wierzchołek %1$s</string>
@@ -145,7 +145,7 @@
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">Cel: %1$s</string>
     <string name="activities_geometry_molecule_built">Zbudowano: %1$s</string>
-    <!-- An atom: its element and its number, like "Oxygen 2". -->
+    <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>
     <!-- An atom and how many of its bonds are made, for TalkBack, like "Oxygen 1: 1 of 2 bonds". -->
     <plurals name="activities_geometry_molecule_atom_bonds">
@@ -176,7 +176,7 @@
         <item quantity="other">%1$d wiązania</item>
     </plurals>
     <string name="activities_geometry_molecule_undo">Cofnij</string>
-    <string name="activities_geometry_molecule_remove">Usuń atom: %1$s</string>
+    <string name="activities_geometry_molecule_remove">Usuń: %1$s</string>
     <string name="activities_geometry_molecule_remove_selected">Usuń wybrany atom</string>
     <string name="activities_geometry_molecule_start">Wybierz pierwiastek, aby rozpocząć budowanie cząsteczki.</string>
     <string name="activities_geometry_molecule_over">%1$s ma więcej wiązań, niż może utworzyć.</string>
@@ -184,7 +184,7 @@
         <item quantity="one">%1$d atom ma wolne wiązania oznaczone kropkami.</item>
         <item quantity="few">%1$d atomy mają wolne wiązania oznaczone kropkami.</item>
         <item quantity="many">%1$d atomów ma wolne wiązania oznaczone kropkami.</item>
-        <item quantity="other">%1$d atomu ma wolne wiązania oznaczone kropkami.</item>
+        <item quantity="other">%1$d atomów ma wolne wiązania oznaczone kropkami.</item>
     </plurals>
     <string name="activities_geometry_molecule_full">Każdy atom ma komplet wiązań.</string>
     <string name="activities_geometry_molecule_selected_hint">Wybrany atom: %1$s. Wybierz inny atom, aby połączyć je wiązaniem, lub pierwiastek, aby dodać atom połączony z wybranym.</string>
@@ -202,7 +202,7 @@
     <string name="activities_geometry_molecule_none_selected">Nic nie wybrano.</string>
     <string name="activities_geometry_molecule_build">Zbuduj %1$s.</string>
     <string name="activities_geometry_molecule_loose">%1$s nie ma wiązań.</string>
-    <string name="activities_geometry_molecule_example">Przykład poprawnej struktury</string>
+    <string name="activities_geometry_molecule_example">Przykład poprawnej cząsteczki</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
         <item quantity="one">Łącznie %1$d wiązanie, licząc wiązanie podwójne jako dwa.</item>
         <item quantity="few">Łącznie %1$d wiązania, licząc wiązanie podwójne jako dwa.</item>
@@ -212,10 +212,10 @@
     <string name="activities_geometry_badge_move_curve">Przesuń linię</string>
     <string name="activities_geometry_line_move">Przesuń linię: %1$s</string>
     <string name="activities_geometry_line_unmoved_line">%1$s pozostaje w tym samym miejscu.</string>
-    <string name="activities_geometry_line_moved_right">%1$s przesunięto w prawo.</string>
-    <string name="activities_geometry_line_moved_left">%1$s przesunięto w lewo.</string>
-    <string name="activities_geometry_line_moved_up">%1$s przesunięto w górę.</string>
-    <string name="activities_geometry_line_moved_down">%1$s przesunięto w dół.</string>
+    <string name="activities_geometry_line_moved_right">Linia „%1$s” przesunęła się w prawo.</string>
+    <string name="activities_geometry_line_moved_left">Linia „%1$s” przesunęła się w lewo.</string>
+    <string name="activities_geometry_line_moved_up">Linia „%1$s” przesunęła się w górę.</string>
+    <string name="activities_geometry_line_moved_down">Linia „%1$s” przesunęła się w dół.</string>
     <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move. -->
     <string name="activities_geometry_line_axis_up">%1$s: wzrost</string>
     <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move. -->
@@ -223,9 +223,10 @@
     <string name="activities_geometry_line_axis_same">%1$s: bez zmian</string>
     <string name="activities_geometry_line_hint_sideways">Przeciągnij uchwyt linii w lewo lub w prawo.</string>
     <string name="activities_geometry_line_hint_up_down">Przeciągnij uchwyt linii w górę lub w dół.</string>
-    <string name="activities_geometry_line_before">Przed zmianą</string>
+    <string name="activities_geometry_line_before">Wcześniej</string>
+    <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">Co się stało</string>
     <string name="activities_geometry_line_description">Wykres z dwiema liniami: %1$s i %2$s. Oś pionowa: %3$s, oś pozioma: %4$s.</string>
-    <string name="activities_geometry_line_unmoved">Żadna linia nie została jeszcze przesunięta.</string>
+    <string name="activities_geometry_line_unmoved">Nie przesunięto jeszcze żadnej z linii.</string>
     <string name="activities_geometry_line_new_crossing">Nowy punkt przecięcia: %1$s.</string>
 </resources>

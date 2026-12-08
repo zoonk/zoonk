@@ -455,7 +455,9 @@ struct ChallengeStepView: View {
     VStack(alignment: .leading, spacing: 8) {
       panelLabel(
         Text(
-          "What happened", tableName: "Player")
+          "What happened", tableName: "Player",
+          comment:
+            "[challenge-heading] Above how a challenge's path ended, before the learner checks it")
       )
       .accessibilityAddTraits(.isHeader)
       LessonRichText(named(ending.outcome))

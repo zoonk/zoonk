@@ -174,9 +174,30 @@ export function ExamResultSection() {
           >
             {(
               [
-                ["yes", t("Yes")],
-                ["no", t("No")],
-                ["unknown", t("Not yet")],
+                [
+                  "yes",
+                  t({
+                    description:
+                      "[pass-option] Affirmative answer to whether the learner passed the exam.",
+                    message: "Yes",
+                  }),
+                ],
+                [
+                  "no",
+                  t({
+                    description:
+                      "[pass-option] Negative answer to whether the learner passed the exam.",
+                    message: "No",
+                  }),
+                ],
+                [
+                  "unknown",
+                  t({
+                    description:
+                      "[pass-status] Option for a learner who does not know yet if they passed.",
+                    message: "Not yet",
+                  }),
+                ],
               ] as const
             ).map(([value, label]) => (
               <RadioGroupOption className={OPTION_CLASS} key={value}>

@@ -35,9 +35,10 @@ enum LearnKind {
   var name: String {
     switch self {
     case .lesson: String(localized: "Lesson", table: "Session", comment: "A kind of study step")
-    case .review: String(localized: "Review", table: "Session", comment: "A kind of study step")
+    case .review:
+      String(localized: "Review", table: "Session", comment: "[noun] A kind of study step")
     case .practice:
-      String(localized: "Practice", table: "Session", comment: "A kind of study step")
+      String(localized: "Practice", table: "Session", comment: "[noun] A kind of study step")
     case .mistakes:
       String(localized: "Mistakes", table: "Session", comment: "A kind of study step")
     case .mock: String(localized: "Mock exam", table: "Session", comment: "A kind of study step")

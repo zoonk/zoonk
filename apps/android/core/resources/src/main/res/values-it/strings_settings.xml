@@ -16,17 +16,17 @@
   "settings_delete_failed": "24d5b46bc75211266aae92eb47b2d6322a88f7fdcb6d9a4b6abc6b7bc04f6234",
   "settings_delete_my_account": "97b7f7a1a257e129834a3d1b61bdba53fd98c75a2880e776909635389bc14df3",
   "settings_delete_verify": "cc999caefd788a109f1bd58514a29b7344489d316bec32587d9c86da0edbdf8e",
-  "settings_done": "db41107a8ead81e2340b1745bf859a45dd39493170eacb18714f2439899ac37d",
+  "settings_done": "8af186753dfbab69db5108e0d126af5b46e95bc1153f26857d70481d9a17d56e",
   "settings_download": "5ecdcf3013108cbab53a99662faf0f53cec015bfda42833e84960e27a3281d7a",
   "settings_download_data": "847240b9ec980b820ce38b5a93ce4a2cbe3c2f9136155f4994498ad22c0a7fe7",
   "settings_download_failed": "204b2b1e7d529f0823305cd46da3ec582847fcb8f9215e60f8ead2c4f1133a88",
   "settings_download_your_data": "d3d60913e500df3712f01030ca34a9c8afc0796f44059e1262c0003e930739b2",
   "settings_home_country": "63a05ca231d1b5a2e6018b536a8216976838998a475cdb3c72ea2e4cf473057a",
-  "settings_home_country_none": "446132534bfaa3188743caae95d56523d1992040c49a2c9abdf59417aa9f0ef2",
+  "settings_home_country_none": "d8a33121c0f86d821f80a48745304eeade8e4bc2ce7d9445b6ff2c1b8da2baaa",
   "settings_licenses": "cedd52248048326a844540e4cf722f482ab4273bd907b44c5dcde42507fb19f1",
   "settings_licenses_read": "abc1b7cd3e115eec6791918d6e3aa5704dc9a9ccbf9540fa980e42266fb208fb",
   "settings_licenses_website": "2b6c26de7f1e1c2f2bd470d16d0e713c7f87fdfaaac12616de2f838b0a1d3ed3",
-  "settings_manage_apple": "a7c0217a7b318d4a51df9d321bcba5ecd1701092f5446907419b5fc406ce747e",
+  "settings_manage_apple": "9c9b1ea6c477b4d6951b4e92a0dd05398ec4cf43b329513d872a7dddf512161e",
   "settings_memory": "c42e4ecb1e69b6c1c0a6aa9870bd7d90e2999703615ce098f72267c2ad6ac27a",
   "settings_preferences": "381235baa885150a5fd9efba317270d4ac17187cb8841ea1d78e1fd18743f032",
   "settings_preferences_app_language": "e1cad3448e52be3dc6e91f3fe047cdcb39b6ec42369082eff51c2a2785d14e7e",
@@ -49,10 +49,10 @@
 }
 -->
 <resources>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Preferenze</string>
     <string name="settings_memory">Memoria</string>
-    <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
+    <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Privacy</string>
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Disattivati</string>
@@ -82,8 +82,9 @@
     <string name="settings_account_deleted">Il tuo account è stato eliminato.</string>
     <string name="settings_account_deleted_title">Account eliminato</string>
     <string name="settings_apple_not_revoked">I tuoi dati su Zoonk sono stati eliminati, ma Apple non ha potuto confermare la rimozione di Zoonk dal tuo Apple ID. Rimuovi Zoonk da Accedi con Apple per completare l’operazione.</string>
-    <string name="settings_manage_apple">Gestisci Accedi con Apple</string>
-    <string name="settings_done">Termina</string>
+    <string name="settings_manage_apple">Gestisci l’accesso con Apple</string>
+    <!-- [button] Closes the confirmation after the learner has deleted their account. -->
+    <string name="settings_done">Fine</string>
     <string name="settings_preferences_buddy">Il tuo socio</string>
     <string name="settings_preferences_change">Cambia</string>
     <string name="settings_preferences_choose_buddy">Scegli il tuo socio</string>
@@ -101,7 +102,7 @@
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">Abiti qui</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
-    <string name="settings_home_country_none">Non impostato</string>
+    <string name="settings_home_country_none">Non specificato</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s su %2$s</string>
 </resources>

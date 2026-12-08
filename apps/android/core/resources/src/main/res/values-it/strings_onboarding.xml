@@ -6,8 +6,8 @@
   "onboarding_adding_material": "a6fd55327c4ddb602a48a06a857bd4f83ad2c7258e3804bcf77f1509a65e7a56",
   "onboarding_admission_placeholder": "fbbcc74badfb8facd2ee36e81e69b51bc756361378e5f1f4db04fbd7009484b5",
   "onboarding_admission_title": "0851f27a7f6a160fed6803b7bcd559ba4c63f2b46320305157476516ef51eafb",
-  "onboarding_aim_around_month": "00d9b9a3c7681ed1f5070891f6b091e84fc7b7f0ee07617d45b4eefe56c529c6",
-  "onboarding_aim_around_year": "dbbd44d9deaabe79f85c6e25f5cfcd0ebfe073e59e360dd8d11350260557957b",
+  "onboarding_aim_around_month": "55c8914a9ca4bac0ec43e8624ae39d136975fc7d32088b01264d4fd70cd64a6d",
+  "onboarding_aim_around_year": "66d99c2418581b76a1310252aacdec426c3764caaa51730672f2120d5dbdb9c3",
   "onboarding_aim_beyond": "5cd031a65fff04da50b81afae8766d2600139183a63e47e2008f6b1cb9a72823",
   "onboarding_aim_by_month": "339e7414f6fbba3bb46c59f1b9805ef877375089b8a6469c3a917e40d5ad6d31",
   "onboarding_aim_change": "017171f4ac850cb07bd9d501baf305f9c3c4b9fad4dfb82889792f63b3128028",
@@ -23,10 +23,10 @@
   "onboarding_aim_travel": "452d27d2bbd3c68816b04cf5b66dc0d7d8035696e4610ddca7192402f199d43b",
   "onboarding_aim_work": "335f95f4cea2611d53fa97b0ea16e58509445e3fa0001ae534c401966bad388b",
   "onboarding_another_date": "a45d37671ce0eeb0b359a72b663cd17f33a07a8ca7d1eba75b78dca9810f2496",
-  "onboarding_answers_saved": "c2231bd9148391dc51e2e5d59aed1e5a35c419c3a061ade28dc77f850a84cd8f",
+  "onboarding_answers_saved": "367c7ece2a50a9e8b1a64fd9e7bb85f323fce577450463ce61e3329923bea8c2",
   "onboarding_ask": "43705d3276d50b5265004e1845ebe7491c60126fe1e1f4342ab1c704e14c1b78",
   "onboarding_attach_already_read": "52b40f4e941c063085c902c2fe98598360ac18510cbbd6b4d3b38c749fea033a",
-  "onboarding_attach_failed": "841cdf0f06ef2436877971c8b8081e88f21cf0c647e4e5f6625d95ae1b971e1a",
+  "onboarding_attach_failed": "f50fb97b92676b464677800787da58042185618988de5b6d99c37af10e6a8058",
   "onboarding_attach_sign_in": "a24299bc60e8545c0843d48c43c6e2be178bb82c52054670a76a071741e1d1dc",
   "onboarding_attach_slow_down": "7fcc78b1e6e02e6620dd48b7b011590f9fdd2d29416c8d3d3508a04c441d2a4f",
   "onboarding_attach_unsupported": "10a4d367b3030e7a21840c6697d2cf6ba32b9ea91c31b4f97146626abaa661b6",
@@ -43,14 +43,14 @@
   "onboarding_country_title": "919c9b3e3961f9979bf23c1def97dee2f3c94b1529dfa5138c7f73670b55ab93",
   "onboarding_country_title_exam": "ae4d2e1838f82c3af0b8f039d432cc7cfe560fea26e422177d170bb344bf08fe",
   "onboarding_course_build": "a771d8bcf0479148630cd30f5c0c515b11b14bd4cc60785399fe7c4170563e84",
-  "onboarding_course_chapter_description": "4393acf3b3527d157877c5361d938efa90be263465a3bc0ee47cc5a37b583982",
+  "onboarding_course_chapter_description": "00c65ee5ac16a8a7740f0ebda79f950f4a68575e36041e7286fd73d6bb6c7d69",
   "onboarding_course_chapters": "50375ff7c64bcb7200debca8f3f533d3e66ce4ab6ed30b3dcfe0ee48b3ecb2e8",
   "onboarding_course_daily_minutes": "febcbf23bf425a174a41de41f1bba60cd4071eb3938c100fce02467fbf973ab6",
   "onboarding_course_failed": "f8d085b1a4ee163c8b92669a044f9c32de155c5da0ac94bc920c2d39c42d0b1e",
   "onboarding_course_language_note": "fbcecb8f2c2390ec3cce42ed113d4ce1ae7b5ffaf1626ecb349f2cc5ca100e22",
   "onboarding_course_lessons": "bc07bb1273bf764818018281f42fe4b411be0e61104baf9cba00b6d19955e877",
   "onboarding_course_more_chapters": "b0f635d736499d92ba643a8b2bdc69efe9a3d966888a001ef9e8fb17c08b85c4",
-  "onboarding_course_start_free": "d4aa5b9fc12cea0c22f4728a275ed4bc9a4c592dbca53b2a2cf1c7e113378c11",
+  "onboarding_course_start_free": "d4de21b1f10eb96299019cf4cc1f4d2f0fd27157e37b00d4cc9f4070e5552e6c",
   "onboarding_course_starting": "f244ac82bbe254d0f42736765f9c2024e82374264d155dc93fb7ced1e4054da2",
   "onboarding_create_account": "e78850413e636c4f82cc1c42ecaae14e893f2bbb2864494cd98d54eae9022fa8",
   "onboarding_date_is_today": "4d33e0c70777a4b962ee483d57e91c2d08acd26605e21dc593a8e582ef749b59",
@@ -60,29 +60,29 @@
   "onboarding_date_remove": "aa717792b4b8398eb92921c93a18db37cc67007c51ad508f3f59b1b1d5838be0",
   "onboarding_date_title": "2201fad5e322c745adc658488d769b41f6ad7f3410724d582acf7ed3b9e88ab3",
   "onboarding_date_title_booked": "8e336bbc1739f923efcd783da3683751210a7a96004c856bc9875d565affdb96",
-  "onboarding_day_too_short": "51aa184a9fc1312fd1fe67b0f800932f5d6c68415f7006669bbc86cbd93fc52b",
+  "onboarding_day_too_short": "ca0ed89b5a9af3014138281035a657c5f24698fb6fff2db72ce6c58d8ab4e1be",
   "onboarding_days": "614e85c7b7367c89745cf0a3505dacf696fc9d77493215cbfda6a26002ddc3c9",
   "onboarding_decide_later": "0d90a369cb4e0565ea1a0583c8a08cba2c90a312699c99bd8e2ac72ecadd4bbd",
-  "onboarding_declined_description": "87f60301034e40768fcfcbbad60f6f157111592348d9a8e1e207cea0fdaec7a3",
+  "onboarding_declined_description": "03686a6a18937442cf30ae05d788ff5081311b1736861b8b8410d491228cf495",
   "onboarding_declined_title": "e90ac14dc8c43da46543916f54b28128fe148cc6392005ed1e30ab45f6362974",
   "onboarding_edit_fact": "28455a54c3621e506a8e926b125b52a41eb499dfd336830a5ddb64bf4ea028bc",
-  "onboarding_error_could_not_read": "0f6938b9b7719b0555ef257b270fe6c1183d83ba46ccba858039ef4ea16ecf6d",
+  "onboarding_error_could_not_read": "81c265fbf4f1db78f31f6c595f29a75d696dbfa3741a5dbbe63f6c7746773fa7",
   "onboarding_error_could_not_save": "cf00a5cf766d3c2b4ab6da8a420812dcd9afebd113d5098bf4f88a8a9f6d26e8",
   "onboarding_error_one_moment": "f3e3ce6aac804da89c8da6581f43dd05449cd59e5d97b4e3fc2ac2272bdc14ee",
-  "onboarding_exam_choice_title_one": "103a908c9a1e11dedc09c4d4ee036d56565f53f4924f80ff98cc08b877634442",
-  "onboarding_exam_choice_title_other": "dacb3427cb7553128709c8558abc2a996740285e31df9d76d31f021508b04ade",
-  "onboarding_exam_expected": "4372654a9c62cdd63a9d1ff23d0fb0959dee02a45088939092521050dfd23786",
+  "onboarding_exam_choice_title_one": "45795b227cfd09be23ebb1bc087c90d1f1213758c100dfac8d191483f2b05ed9",
+  "onboarding_exam_choice_title_other": "8dfab74dd6b6980270da40567a2978a3982a217287e860cea3e895480df9885c",
+  "onboarding_exam_expected": "b4bb267dc914f8abd1eb3b18c78342cd846021855c9670fee161479693048e81",
   "onboarding_exam_on": "3e041950fc096e8e4f7cd8497566a14af7bfcbfdc78bb6ccd55ac57c2aa5db85",
   "onboarding_exam_on_two": "3b07954134450c84c9940f1bd6c646e440d37325cc3fddb2c8bd979b7d834f6e",
   "onboarding_explain_description": "9b0cc73ffb0fa4e0f009437b50fd81f4ffd0b3b9284c56cc9adde8ef635c7905",
-  "onboarding_explain_it": "8c85c5c9846190272c9390189f145c423a556a4aab439ac62961bee894570a07",
+  "onboarding_explain_it": "60abee18ed056f10f7851191f9c0a5eb936d8a736ed65da8d73cc7b888e34ecf",
   "onboarding_finish_later": "49032c272a76f69bc3bd3b0dfa0bbb62b44ed081310602d7eec2844a96674035",
   "onboarding_finish_later_description": "c9faa6cb361145e842601faf9e4ecc27b825149492edf52d991d9ada8d4072e8",
   "onboarding_fix_something": "4ee1b9defccd8a7dcef2a85ecaf9f54a577f6eee85122a9e5aec53c71a732ab9",
   "onboarding_follow_ups_description": "4dad9c19841bd4b0311efbb10d3084e39d6fdd3cb70fdfc2eb79e818f26993b9",
   "onboarding_follow_ups_title": "06dff8c0ef96b207d81392c765e7586254378c4bb1b86fa6cbe87f78c9b723f3",
   "onboarding_go_to_plan": "2acd0fbbddc94f268634aa6d52e1a2e1b0e5b1a81da9db7f6a2418318b93b861",
-  "onboarding_goals_at_once_line": "fa0a35f9cb9139cbb21abf436b891e8544f617d90d6b6c589f96e816ba51b38c",
+  "onboarding_goals_at_once_line": "a2bdcca99cc245c1dd9f597611251c079a0c032598066d343bba8b5ca58d7120",
   "onboarding_goals_at_once_title": "fb0606b96f0b19f225997362a6bee867e8ba37b83f2e4cb98c41d95212e636b9",
   "onboarding_guest_gate_description": "654d7d8aceff962a5f9b345bbba859a70bbefc1aa69d7e442482090f406d0b4f",
   "onboarding_guest_gate_title": "a7e7935706d526d98e006ef330550031a569ec7eb215a7e8135fc0ca7e958cbe",
@@ -121,13 +121,13 @@
   "onboarding_level_intermediate": "1aaa14e968936025ab158706d375583037b03720f1108b71fe46845873bece9e",
   "onboarding_level_intermediate_description": "c17c3385accf0338edd07320f486c6ee17801b175268c7bb5c6512367d4fc7ca",
   "onboarding_level_label": "b8eb25d8b96446c583a253c523ee867b666a6fa8c481f78cc462e0930ec9f456",
-  "onboarding_level_none": "fc99d6f843c00b2bad1dab4cfe9b8b9bae88cc6703efe315ef472361af2aba1f",
+  "onboarding_level_none": "834ad8ff660e6e83d1b925806c3ab8428e1c4f4ad07d25847508a0b75d278fea",
   "onboarding_level_none_description": "329a2eb6118f1c5476a0cc57f0631b12de2b1263222c40909d350b29793c0797",
   "onboarding_level_test": "7690713014f6506666cdad16e762b62a01e063f92860e93279156f6632fd4c3c",
   "onboarding_level_test_description": "fe46c37d09cffcee99f37ccedfb3c7ecd22578d1862f93f5ac3ee4b00224c9d9",
   "onboarding_level_title": "95e0433285b082536b7e2fe8ba6cf77e05360425286aae12cb03f11866988dcc",
   "onboarding_library_course_fits": "7ff7c0338fd4eb612ca445eaf856b4d03fd7ac190eff0274df7e373822d8a3f4",
-  "onboarding_limit_daily_explanations": "f2f5c01dc6c57f97a6f6846390754126614bc88409d0964d73d677357ca24fbc",
+  "onboarding_limit_daily_explanations": "57881ee37fd27c9e39daf633556925812c5c1c013e4c38c52d67cd74048376a5",
   "onboarding_limit_daily_goals": "9393f11b9c7dacc189cff9ab62ace1590aa6d871bd3cc8b5d8e973d0d136f128",
   "onboarding_limit_guest": "fb6d074dac1248ad841778ece9bef3f66b977643549479a384f906dd9eae169d",
   "onboarding_limit_sign_up_required": "be0df5e7346178026bffb1d87c76721b216019abae5935bda72487dd8990b2ea",
@@ -140,13 +140,13 @@
   "onboarding_material_gone_state": "0a5e561a0b7f401d9393c3441b8a1821a31f7179070d3d540b1ba142a9c6c4fe",
   "onboarding_material_limit": "7e4e48385e93c27832de8f77df305ea2a67ea9aaf6e3459618b6333afbe99130",
   "onboarding_material_reading_state": "77c56514eb92707b7b59454625a53aad1dfff2f604f28b22719c9b2259982819",
-  "onboarding_material_sign_up": "f631f36a10b4b05acc1820cbdd0a61829a793afc49ad957e83b0461ab38f5e50",
+  "onboarding_material_sign_up": "2fcadf3d86025c7df19348ac369981c58cd5ea7cfb23efeff0a475861952065e",
   "onboarding_material_unread_one": "e6ac9dda76796f568a36e27b2038627576c2835117e89aa8ad89b3ffb7e1dc17",
   "onboarding_material_unread_some": "f5338a61f32f59ea66b69c07aa0885d516bc3855f1ffeb13a1432e1f4baba555",
   "onboarding_material_unreadable_one": "1044dedb18b4f5fe3ec6576f8ffe55b6fe001fbf757ef9ad5d2baebbe33090a6",
   "onboarding_material_unreadable_some": "e1f9a877e241bff26f788e0e25f98af120bc9ee1ecd285a140f79e70273851b3",
   "onboarding_material_unreadable_state": "10e1c86ffd553409f32f127fd853770d71de17c640402efc006d96b1115e1077",
-  "onboarding_more": "fadd96961cdd24446108c2fdf0760eaf6296202c6c654cbabea7feb78a5766bf",
+  "onboarding_more": "ea6d5ec76ef0cba86e306b27c1e09636e1838b1004d1d7f9a400abffc34c85eb",
   "onboarding_musicianship_card": "278e503ac0de02fa9e9f7d830d891a3910b553a9cacc850cb325b0fb40147985",
   "onboarding_musicianship_subject": "4b952a0174e7d580779592f9fa3c7958baa48e80ea5dd3f4c7c81924d07e7fae",
   "onboarding_musicianship_title": "cde891126a2492b479e739a9108855c3691c6b9c38fccdcb635d2f0bff239b74",
@@ -167,8 +167,8 @@
   "onboarding_plan_not_started": "d793cb8f05f781891dacef9e273bbe2271d68bf884fa23d0d4fb7e67aac23cdd",
   "onboarding_plan_so_far": "697c53626850e34dd673c2f668b0f2e5fc5269f63925479d3e9c0bf85d0809c8",
   "onboarding_plan_stopped": "bfc04468066be5002f95ea236a9a3224d85cad31e96d38e2bf829b9ad250f27d",
-  "onboarding_position_label": "fb4b716625a54c5335607107a2f76432b6f4b264f26b082299dd89eef145fe25",
-  "onboarding_position_title": "3065a4d936ba11a3d64e2a7deeeee97b0f9047c6b23765f5605311e084116c54",
+  "onboarding_position_label": "c917021eaf6fb87baf3c3ab6163f33885fcaa775a4dc41e482a2b1fd39b5e958",
+  "onboarding_position_title": "e5b210359ee59f69901531d8193ea03c6c7f94a16e45cf5ec03a330f220b674a",
   "onboarding_purpose_career_change": "0abb6d55033d2fbb10990d51aeb89dff15477aa50834c869aeec409cfe9c42a9",
   "onboarding_purpose_career_change_description": "a4efb434a57c44ae34dfe0310e0bc1056ccd443e6181ffa19078d53ef77c35c3",
   "onboarding_purpose_deep": "af61920ccd4c2e45b7841576f7beb41abf7596eafdaf26340596b4e5d14335b1",
@@ -180,16 +180,16 @@
   "onboarding_purpose_refresh": "b4f32c7e03e9a1b96ede125907dc7907af55dee57022a4b63575b2d3a22965e5",
   "onboarding_purpose_refresh_description": "3dd65657c681bb8ff21fb7887eefc9ecf822250af10c3ea9c1c13bd3374cfdff",
   "onboarding_purpose_title": "3293a61d95cd646865336676f11dfefb96106a736c6557348ed58c7e20bc843e",
-  "onboarding_purpose_work": "04f0e221150924dac0ac4e2c3a86a41e7dbac578db0188663648b92e233bf5db",
-  "onboarding_question_failed": "11886bad6ea8ca97c0eaab3d5bcc60683da3328c772393a4f7f8bb2f1d10683b",
-  "onboarding_question_placeholder": "f5c7a0837a73226dc76f7a5dc4bc9c4f6f992462ba8fe9c89394c1595744c68b",
+  "onboarding_purpose_work": "856c5e2178657811415b5bf045388b0ef3f121e41044b38922fd01b0b7145a4f",
+  "onboarding_question_failed": "d73d28e614e46c7b107fa42e98fb319dc39d804e020be68d6468c54f08616f5c",
+  "onboarding_question_placeholder": "2e3e2e400d9064a747efb7e6fffdef76e45964831040146374a1fd3a46726719",
   "onboarding_question_sign_in": "e860c382ec5014835c558a772af002dd717d7dbb74035cd95153846f2862f6b3",
   "onboarding_question_slow_down": "d3322e8ef53a81dbca20297f8a4976f9b82da339b8aedd7247e9fdbec4f8d65a",
   "onboarding_questions_description": "b1a26ed82a666a2af4dcfb33c38837d9f6d1b73364534442a3c8cfe9afcb3046",
   "onboarding_questions_reading": "40238decb872a8a3662805518a243822e9cf463a5a1da52bd5c1644ac9e4101a",
   "onboarding_questions_title": "c0bb277bcfcc5e7c1b8b6d79c96d1326729dbf861dc9604aa4bda2a3b23192a3",
   "onboarding_read_again": "4afff3c45f2166fa96dfbcf5231140ab4ddfc9e6dfc72ba0b117f633b938d31a",
-  "onboarding_read_limit_free_day": "ec63b02a2eab615d0f26670f496ea521ee88df6010c4a90d22413dcbe165b1fe",
+  "onboarding_read_limit_free_day": "52f1f3ea9faa4786c241ad8bbdb7d0375068a52e7b2499f17aac5e703006674c",
   "onboarding_read_limit_guest": "8a2530445ba57f4a07f3a790f9ade21041720b6aae373b1e99780a8ff684d0e2",
   "onboarding_read_limit_plus": "7c39b9f2b9c5f46701552d8e76a9bd5ab59fa6f25f3e3be761636dc8905ebbbe",
   "onboarding_reason_certificate": "a0a660697253f9865a4c05d55b00792c1ef9dd32bdcf376a6cfb07d5e396dc24",
@@ -201,7 +201,7 @@
   "onboarding_reason_other_description": "c9bbd6cf21dc5f606054b3f3347f165de85fde99f893ab77fc2144408efd91c1",
   "onboarding_reason_talk": "1a8e47f5fbb58e28f7e4f9d5a7fb02b45c7cccd4e2c88675020c51f3102c869b",
   "onboarding_reason_talk_description": "f6b194aaf7ff5960071fb80c738717beeea4b52b68d0cded4e5a10fdb92897d9",
-  "onboarding_reason_title": "94e7e99e9b2b7cf77729ef0641cc7b47309b310f41b3b883551795da53b6544f",
+  "onboarding_reason_title": "3cdb67cd4ade9163e9034aa5d6a1d2369787f4abfad30ca5d4b48b12742ea711",
   "onboarding_reason_travel": "38a0e7e317295012d1645ea6795326cd146959d73345189ca8d1a21b626dba44",
   "onboarding_reason_travel_description": "2ad502969de9fd0d56634d2794a49cca51c7c044f309bc35fcfc690d6f89cf95",
   "onboarding_reason_which_exam": "06ab0b9dbc710ec268e96621f783d5e30ab9b9f0984d0dc910f00a7db35ad2d3",
@@ -210,7 +210,7 @@
   "onboarding_reason_your_words": "20f6fc8c24f95d17a3d924a1fd527f0f7195494501ad43d65907585b603bc29b",
   "onboarding_remove_material": "e6b59ad57bc5398c1d34ca63da3c138676f8b9aca35edcf2203eaae95f7565e6",
   "onboarding_reveal_building_description": "8b29b840bb683c4a48b13bf3c9d7ccc376b8a9c813488623e286abc2124d9c95",
-  "onboarding_reveal_building_title": "9adf62968f616d69060844638bdd80e6cf4cd356a289a1b3c46751f5f37408f8",
+  "onboarding_reveal_building_title": "ae00701660c0c9ffd8b9f7cf3480a1f9968734a65374752447b4a6dca3ef1eae",
   "onboarding_reveal_estimated_finish": "0070a19cb04159db9c2f1e8a7f9632892985fa86da004832c4f818c23f165436",
   "onboarding_reveal_go_to_today": "ea87b2a5d98a29ebeceacf98f48402004ced5838fda60a2352c61886b11aef74",
   "onboarding_reveal_lesson_one": "851396d77c0a5f40806fb9dd2320e40630d0ba6d12e6ac017803deac813621cd",
@@ -219,8 +219,8 @@
   "onboarding_reveal_notice_day_notice": "2011767391109f106c3452ac153bea94fcb94549d7801e4f46c687d765c1a119",
   "onboarding_reveal_phases": "6c1f856a441e699453ed56f49b42a0fa8c0d2db0e86e2963ebc81afbb95d9ebc",
   "onboarding_reveal_reading_done_step": "f9a49e511588578f2afa2b4a2ddd7446a8fdeb285bc5271da965a2e8fbc813e4",
-  "onboarding_reveal_reading_guide": "34d6dce8460e75def676ca5f148068c30e7e40920885c4ff3ee69ea7350ea593",
-  "onboarding_reveal_reading_last": "c5fd994efb245a5ec5a39b6701316c11a5ddc56cd3f76653b467aeabba78856c",
+  "onboarding_reveal_reading_guide": "c1c142eeff231c31a8a238dfc843da9cd2a3df0ce6799eeefe963ef3d10048e1",
+  "onboarding_reveal_reading_last": "f991aaf900f568fbacb6321aaa59fb15350c9c699aaf12e7da7854c39f12181b",
   "onboarding_reveal_reading_last_title": "b4d55731ebe7745661e645025dd32d045b75d6cc08877db7bdcc90c9005be065",
   "onboarding_reveal_reading_line_dates": "734d6af28980fdca407701ceb4843b5d41bfecc07fc9c24f953ef0ba8260d9e2",
   "onboarding_reveal_reading_line_fit": "a39a95a71c1c398bea6dffbfcab51260205d4a62a300cdba7122cdac2cf727af",
@@ -231,7 +231,7 @@
   "onboarding_reveal_reading_title": "f4ce6331e127f2443a3392d1fe45fb646c216bf51ad82a40f438396e84a9ce8e",
   "onboarding_reveal_save_note": "cabb81b5d4bfbc2f5dc697609c10cc683042513e943993a2436c2c63eccc9ed9",
   "onboarding_reveal_start": "f6064c5cbe81c2b4e676400aaa951d91fadda0681b9cadb6d276e65c93fc39b0",
-  "onboarding_reveal_usual_structure": "ebf63374d9f62f3da18dbf7788cb248b157f448af21d3807f72a57365ecee7bd",
+  "onboarding_reveal_usual_structure": "bfe3187d821f2c0eea5a647ae814f36c1f4bbc5362aad6483e4bf3ecf83230d1",
   "onboarding_reveal_weekends": "4359bb3cef7924c8bd879c04357124880aa8c2ec029222cdaba86a32e2fca53d",
   "onboarding_rewrite_hint": "412196c550389ee2a8576deac493f988c73cd6279f247dab0e2e2c2e05bfc40b",
   "onboarding_role_career_description": "97d76b2bef4cd44523a66fda39dea4c9687ff99549eff6e63b29a5f5ebe0bf15",
@@ -249,11 +249,11 @@
   "onboarding_row_date_not_out_notice": "7aba8cd86eacfdc6f0322b8aca4f0f7be5abd2ba926fb12a8c50b96a683bf9bc",
   "onboarding_row_date_to_be_confirmed": "166f9579a403c936fb688a417ce6113ada5b50b154a1b28f1739cf66fe6407c3",
   "onboarding_row_date_unknown": "df893e6a3d396169333cf6706c0b10f4703d04b6c1d49f32e705d9a9f34437aa",
-  "onboarding_row_dates_estimated": "177e49bc4b30a070db491e5d7a2c9805c930b17b66b54fbbb550e29ccc38c3c3",
-  "onboarding_row_days_left": "31847eaf2b7eaa9be27006062d07f22e99d2a4adf1f5c862d5f1004bd358d6e5",
+  "onboarding_row_dates_estimated": "47286a89ec8e4682c89777a3cea85f2a0bb5f5ab6bca72cfdf832850a6b2ec70",
+  "onboarding_row_days_left": "fb140fb7c771243cce1f89088f3c087cf04984b8966d47146c21b68f5cf66083",
   "onboarding_row_deadline": "b7b24e7a349450a72806acb4df7a1faf123d50e18cbd8923ab144fb5c590a30f",
   "onboarding_row_exam_date": "6eb1447bf7c0e201f284d728c8e03dbd4ba904fdb81644d4724423b79fb54d00",
-  "onboarding_row_exam_dates": "b997d73171528570739cd15465cf6fae401de2ee632ff0814065ef64416f15a8",
+  "onboarding_row_exam_dates": "3c247e90bf5c1f3d12c37da641a28fe016625ed25c36b5c333df0357557540dd",
   "onboarding_row_goal": "396a46ebd175af56dc58cefa24b65269ad87d028c17b23c583eab1afc9c8cb00",
   "onboarding_row_language": "6839f54d5bdb5125142f77475dcd3f0ba107d854ffd3d9a9ce8b73c7255d7092",
   "onboarding_row_last_cutoff": "a79725dc42cb1234ab5d2b40ce50ba1852e3259ccb22e9e5f4cf712993ca879e",
@@ -268,11 +268,11 @@
   "onboarding_row_material_unread_some_note": "f5377a2eeacbafaee3d7e10753d8c4ce5e1d7d6bfdbe47bb30215e3416c03c95",
   "onboarding_row_minutes_a_day": "6d7c2f47e282a8ad86d22e067c1dd28b05bf06a32ee94cd45c8c049ec524941b",
   "onboarding_row_notice_says": "74d8d8135f119c8e62065acf90dba55f65f3c36a861da8a9460a971c8ffc509b",
-  "onboarding_row_pick_date": "cbbc9efb035aded22fe5fc9746f0cc6f585755e38ebe2a3cf7c3e0ec9b70a424",
-  "onboarding_row_position": "d11d47651a59650d477510061fb8ad039349878fa2d2978d955aa05fc8d74b48",
+  "onboarding_row_pick_date": "b5fc5056551464d7113f155feadac8cb78e15471c4c3bac4662e94d7bfaf29a0",
+  "onboarding_row_position": "16216d5e4675d0ff35794dc1aa771544965caf8d30f94919fcf210420020f4ec",
   "onboarding_row_reason": "dfd1944e673d751534e9a1680796c2f806cae6bf3b8c2a432ac881039741a8c1",
   "onboarding_row_role_you_want": "88477d57a83500dc8d5387c18a5f5d8d1539e0de569d8d26e3b6bc729fa94343",
-  "onboarding_row_several_sittings": "9a649e11e4fd2f9b79e9a2ee5b497b879ebee96d7a3ac4234e29782d7f1d95c7",
+  "onboarding_row_several_sittings": "5e0c105ffaf04d17e75c9252551778b42a6d0c2bb03946163ce40eae76381fb6",
   "onboarding_row_target_score": "bbc5b7b04b2590a868915f57cc3ff701e2e7ef3e1f35c8ba2680fde2cda1df15",
   "onboarding_row_to_be_confirmed": "eccdf9e06d93bf497933904926c3268af3901508bf77963a1b937a82edeee2aa",
   "onboarding_row_what_you_do": "a04b79376c40d200d3d2e6b85db92b54235f3ac814cf23bed3855e5eba8558b5",
@@ -280,7 +280,7 @@
   "onboarding_row_where": "30d1de8844c219a495c72f97aee7d74adc08a3ce65087ab0812ff2d7521c025c",
   "onboarding_row_where_note": "ed715eae9ca947f5ec9f917eed1d27ffe50d23a635130706ce790d106990d58b",
   "onboarding_row_year_to_be_confirmed": "5ddfa7dc4ac8ad3b8cd627f8c7772c75feb58025440f182be3c5c725027fa6a8",
-  "onboarding_row_you_said": "48f785d6d4275c004b65cff8329827447037d13ad047ff757f6387d42ae42cdc",
+  "onboarding_row_you_said": "ab59788300125e8f84fcc364ed186c54100b044e250a23a66e82782c3953615f",
   "onboarding_row_you_speak": "c294da31effa3beb7785164295040300b6d2b178ea1dbcf3506188670ca6fa8a",
   "onboarding_row_your_role": "c0096475197e70927562909ea1f9dff81d86c9891280e4a7d09927b2269e3259",
   "onboarding_save": "ec248f19242086e2bd75bf711328d443cb131388166a5236b1cc25439c57bdcd",
@@ -288,17 +288,17 @@
   "onboarding_schedule_time_label": "5c1d173759897f41a3ebf795d616b86958e1a376abb7ae3addf47b4eb842c79f",
   "onboarding_schedule_title": "8f669a40c400c71152c847da9f5efcb34b6531f2fc262569df18b3e853527b4e",
   "onboarding_score_placeholder": "7397598125cc05886997b97767298ff17091ece5132c171dceaa49abfd56f362",
-  "onboarding_score_title": "2aefab64b1154d530f08363269c87b6a1b70f10d54fea76341b0b49cc809474c",
+  "onboarding_score_title": "44a308af3740cd8111d9f8678720822ae5d810dc10853a49a281e75689f13368",
   "onboarding_see_plan": "de318352feb7286fa3d3f2551dd72b67a02ced89998b2f636b400a313a84c370",
   "onboarding_set_end_date": "2a674af53c6aad84016dd432614aba79378094aad7427369b96ce3a81b700acb",
   "onboarding_skip": "2592ff5d43c66e6d666e022e96f24024d0da324a9010a0e6da405325fec9fc2a",
   "onboarding_source": "318cfa6c1cf8434d85e41cb963bf9ff6a153660e4d8a0baf70251313cd56eda4",
   "onboarding_start_description_shared": "02205fedc48b1f1ada1863d7dd3b3c02691d2e306ccd406d26eb4d11df170727",
-  "onboarding_start_free": "0cbdd01a611b9cb97cdc6ac9784dabf841035b85d4723e7640c2dee16d33298d",
+  "onboarding_start_free": "a33354e9a52c45edb398fd4e088c66b35c5ef85b19387c12d0bd86135c9f5b9d",
   "onboarding_start_lesson_one": "2c0c715a66561533914c1b6fb8e8eb19dd34c55cdd19c1e35d520d9e6036b222",
   "onboarding_start_musicianship": "8369ae646ada6601276477d204f832ce0277d55f6ea7074f8f07b457e1ccb525",
   "onboarding_start_over": "13a7c00cd0e79fe3dca7ebe1876262340069843daf3d59ab7eae8215c5b939d7",
-  "onboarding_start_over_confirm": "f53d8026d153af3f620b37b8f3f35852ca3591372e1f447b382ebe272f7e1def",
+  "onboarding_start_over_confirm": "3bd48980f1a85dcb8027c45031cda245d16e2a951ee2708787a2067bd9215c49",
   "onboarding_start_over_description": "abc00cadaf726a95d4b4d45956a58847a9161e5e76df3afe30c468370aa7997d",
   "onboarding_start_over_title": "7a233734031527cfe4d624647d936f934105a7f629da3a120e67eed8a2170584",
   "onboarding_start_title": "77f34ca2a9e835243f1fc01c92ba7548c7ec8658db480f6df801c6c006f46414",
@@ -308,30 +308,30 @@
   "onboarding_subjects_label": "53d6b52bec3c2a9b15ccc8df9c57fa02a998bb647bcecf40dc19e3ec6e4793f4",
   "onboarding_subjects_title": "386c8efad9d330e2124d3117beebde4ed01f8d9d76eaa740dadc7631bb577a5c",
   "onboarding_target_label": "48ca6936ffac4ad3042e9cb3806b34dba8b050f9e0020dfd052947ebcd1ccba5",
-  "onboarding_test_question_progress": "c875c1e8f48911f82c3d775fa6bc5d05ad378c105583abc73bec05f5c72e8efc",
+  "onboarding_test_question_progress": "8c5838e09a8cd4e21c111ca0027b4e8df999725762f856b87cefb7f103e031ea",
   "onboarding_time_a_day": "5355cedcfe040fd927178b148ec373bcf095177b46a35a29e55ae99117666cd0",
   "onboarding_try_another_goal": "1bf7b402477dc78ad993ecfb843724139e2f471568c595ea66b5344d52c610ec",
   "onboarding_unclear_description": "e8ab1c009cfbba4bbf186fea980acf25686b00b8307536db1af2068e83b0eaee",
   "onboarding_unclear_title": "5d826d5a7ce6c7d481c698858ca2448e6d2d9439a8c1c3a604ca36c85123af2a",
   "onboarding_understanding_description": "c43665319e78b2559d41854003beb048124f6854e8597cd9a66239952aef981e",
-  "onboarding_understanding_title": "ce1d2690976957cce630129f5677c00d2e59b312e2f6b7e50479372110a7930a",
+  "onboarding_understanding_title": "db1d7432a048c518a6e9347327f496e8d04a8907a4c226a17e3b2a75b3cfb232",
   "onboarding_understood_description_shared": "fd773262375c1413236ba8107b4ca25d12e6cb21cbeb2f6bf842b378f4ecc113",
   "onboarding_understood_free_account_title": "c9c1f239aa68b555605d56c601ec0da3c1a4fec17b43df9611e9267b45883a59",
-  "onboarding_understood_locked_line_more": "b9d19f1ec8a2df25ab9c74d2488b20fff2c76391b59ecef799ca23d429878734",
-  "onboarding_understood_locked_line_one": "213fad31c6b2a705b86cf1a3812abd5b7cf3dcb9f57162fdcd10a4d6e195f0ce",
+  "onboarding_understood_locked_line_more": "a061de8a177ba2f031bd0aa8eb7ce0cb3209e293a909e2a7c6a2231ef516fc44",
+  "onboarding_understood_locked_line_one": "78ce7653bd456b2e21ce74898ba738381b67f0a42e09d3c959411e4f9593856f",
   "onboarding_understood_locked_title": "82cb73d039a42389b74313725942ff630a65d23c777a98ea887b338137e146f9",
   "onboarding_understood_title": "b6849c6dde4eeb3d1bf316d2038808e43feda24c4b288b129fcad9d598364e59",
   "onboarding_upload_file": "e068e3496598ab5c1ce0d8e683092ddd4180c395f8f4ed8f2d54096bda36877d",
   "onboarding_uploads_left": "abb3566d1a5ca6f5dabf425b8a689b015d3cb67f4c065253eb3ab0191f728a46",
   "onboarding_use_this_date": "b7cc38e16304727cf744909838e23f37738be2757500be77b96b379249e72011",
-  "onboarding_variety_description": "4e005240376731ed20c03113a4b0186cfdb9f1275491b9b558cf76859fb2ba62",
+  "onboarding_variety_description": "9f2fd2701e311ab51581925b75d40539a0bf6958530880df68b986d8adcb9398",
   "onboarding_variety_none": "b5245a60a09b0dd538d832cdb50020616788fee32649c350b12163bfa11d371f",
   "onboarding_variety_note": "3249b61a993dd6816f3df9f9d3695e147896c44ce26da051acfd7b35dd3fed64",
   "onboarding_variety_title": "a885af511d9c6a40845ca91d9ffec9d86496d2dace622f9ca23162410fd22903",
-  "onboarding_waitlist_joined": "2d14f696b4000dcfbc3da420daa3ddea100442e6764c5617998dcbbc1d7bf258",
+  "onboarding_waitlist_joined": "bbc75547f12d618832a4a515d3c566c3812fa7b29ebfe3cbf0887c76ad525300",
   "onboarding_waitlist_sign_in": "fc50c8130ce1dd1fef4870b7369da2105bd3b5748ac24da4b29831380189bbe6",
   "onboarding_what_you_wrote": "75992763a32fe3eff863cca1162f93a9e1a7809ada19773b87d86963c6c11a80",
-  "onboarding_whats_next": "64d805e93be4a70e66753488123d1613e86efe049c83d3dfa201979879dbb022",
+  "onboarding_whats_next": "97b632e7e58671d2e2aa50f1b8e7e3ed172aaf178d5daa8f4a6adc7ddbd0b6f8",
   "onboarding_write_again": "cfba15fc9aa4faadb16ccec104628aec05951151c6179078c17a8a9ae69e3fd1",
   "onboarding_you_picked": "81a583264315cbb1536e2f796725cdde01c4fdbb76a4b93090c271e795ab4d0f",
   "onboarding_your_answer": "f7f5a5c0c46a869b0299ee9cf233cedab885856c576f59f52cf883703354f97d",
@@ -351,7 +351,7 @@
     <string name="onboarding_how_it_works_plan">Ricevi un piano con le date e la tua prima lezione</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">passaggio attuale</string>
-    <string name="onboarding_start_free">Inizia gratis, senza account.</string>
+    <string name="onboarding_start_free">Inizia gratis, non serve un account.</string>
     <!-- The goal written for material the learner attached without typing anything. %1$s lists the material's titles. -->
     <string name="onboarding_material_goal_exam">Studiare il mio materiale per un esame: %1$s</string>
     <string name="onboarding_material_goal_understand">Capire il mio materiale: %1$s</string>
@@ -359,34 +359,34 @@
     <string name="onboarding_my_notes">i miei appunti</string>
     <!-- Stands for pasted text without a title. -->
     <string name="onboarding_your_text">Il tuo testo</string>
-    <string name="onboarding_limit_daily_explanations">Hai esaurito le spiegazioni rapide di oggi. Ne avrai altre domani, oppure abbonati per continuare.</string>
+    <string name="onboarding_limit_daily_explanations">Non puoi chiedere altre spiegazioni rapide oggi. Riprova domani o abbonati per continuare.</string>
     <string name="onboarding_limit_daily_goals">Hai raggiunto il limite di nuovi obiettivi che puoi iniziare oggi con la tua formula. Riprova domani.</string>
     <string name="onboarding_limit_guest">Senza un account puoi seguire un solo obiettivo. Crea un account gratuito per continuare.</string>
     <string name="onboarding_limit_sign_up_required">Crea il tuo account gratuito per continuare.</string>
     <string name="onboarding_limit_slow_down">Stai iniziando molti obiettivi in poco tempo. Riprova tra qualche minuto.</string>
     <string name="onboarding_read_limit_guest">Senza un account puoi inviare pochi nuovi obiettivi al giorno. Crea un account gratuito per continuare.</string>
     <string name="onboarding_read_limit_plus">Hai raggiunto il limite di nuovi obiettivi che puoi inviare oggi con la tua formula. Riprova domani.</string>
-    <string name="onboarding_read_limit_free_day">Oggi non puoi iniziare altri obiettivi. Potrai farlo domani, oppure abbonati per continuare.</string>
+    <string name="onboarding_read_limit_free_day">Non puoi iniziare altri obiettivi oggi. Riprova domani o abbonati per continuare.</string>
     <string name="onboarding_error_one_moment">Un momento. Riprova tra qualche secondo.</string>
-    <string name="onboarding_error_could_not_read">Non siamo riusciti a leggere il tuo obiettivo. Riprova tra un momento.</string>
+    <string name="onboarding_error_could_not_read">Non siamo riusciti a leggere il tuo obiettivo. Riprova tra poco.</string>
     <string name="onboarding_error_could_not_save">Non siamo riusciti a salvare il tuo obiettivo. Riprova tra poco.</string>
     <string name="onboarding_save_failed">Non siamo riusciti a salvare. Riprova.</string>
     <!-- When the time a day is too short for every goal typed together. %1$s is a time, such as "20 min"; %2$d is how many goals. -->
     <plurals name="onboarding_day_too_short">
-        <item quantity="one">Scegli almeno %1$s al giorno per %2$d obiettivo.</item>
-        <item quantity="many">Scegli almeno %1$s al giorno per %2$d obiettivi.</item>
-        <item quantity="other">Scegli almeno %1$s al giorno per %2$d obiettivi.</item>
+        <item quantity="one">Scegli almeno %1$s al giorno per il tuo %2$d obiettivo.</item>
+        <item quantity="many">Scegli almeno %1$s al giorno per i tuoi %2$d obiettivi.</item>
+        <item quantity="other">Scegli almeno %1$s al giorno per i tuoi %2$d obiettivi.</item>
     </plurals>
     <string name="onboarding_go_to_plan">Vedi il piano</string>
     <!-- The new-goal page for a learner already studying as many goals at once as they can. -->
     <string name="onboarding_goals_at_once_title">Hai raggiunto il limite di obiettivi da seguire insieme</string>
-    <string name="onboarding_goals_at_once_line">Mettine uno in pausa nel tuo Piano, oppure abbonati per seguirne di più insieme.</string>
+    <string name="onboarding_goals_at_once_line">Metti in pausa un obiettivo nel tuo Piano o abbonati per seguirne di più insieme.</string>
     <string name="onboarding_create_account">Crea un account gratuito</string>
     <string name="onboarding_guest_gate_title">Crea un account gratuito per iniziare un altro obiettivo</string>
     <string name="onboarding_guest_gate_description">Senza un account puoi seguire un solo obiettivo. Creandone uno, mantieni il tuo piano e i tuoi progressi.</string>
     <string name="onboarding_back_to_today">Oggi</string>
     <!-- The wait while a typed goal is read. -->
-    <string name="onboarding_understanding_title">Stiamo cercando di capire il tuo obiettivo</string>
+    <string name="onboarding_understanding_title">Stiamo analizzando il tuo obiettivo</string>
     <string name="onboarding_understanding_description">Poi ti mostreremo cosa abbiamo capito.</string>
     <string name="onboarding_understood_title">Ecco cosa abbiamo capito</string>
     <!-- When the learner's words became more than one goal. -->
@@ -395,9 +395,9 @@
     <string name="onboarding_understood_free_account_title">Con un account gratuito puoi seguire più obiettivi insieme</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
     <string name="onboarding_understood_locked_title">Per seguire più obiettivi insieme serve un abbonamento</string>
-    <string name="onboarding_understood_locked_line_one">Per iniziare questo obiettivo, mettine in pausa un altro.</string>
+    <string name="onboarding_understood_locked_line_one">Metti in pausa un altro obiettivo per iniziare questo.</string>
     <!-- More than one goal is locked. -->
-    <string name="onboarding_understood_locked_line_more">Per iniziare questi obiettivi, mettine in pausa un altro.</string>
+    <string name="onboarding_understood_locked_line_more">Metti in pausa un altro obiettivo per iniziare questi.</string>
     <string name="onboarding_looks_right">Conferma</string>
     <string name="onboarding_fix_something">Correggi qualcosa</string>
     <string name="onboarding_what_you_wrote">Quello che hai scritto</string>
@@ -416,7 +416,8 @@
     <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
     <string name="onboarding_row_lessons">Lezioni</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
-    <string name="onboarding_row_you_said">l’hai detto tu</string>
+    <string name="onboarding_row_you_said">parole tue</string>
+    <!-- [language-label] Labels the language the learner is studying during goal setup. -->
     <string name="onboarding_row_language">Lingua</string>
     <string name="onboarding_row_you_speak">Parli</string>
     <string name="onboarding_row_course">Corso</string>
@@ -425,7 +426,7 @@
     <string name="onboarding_row_where">Dove</string>
     <!-- For someone changing careers. -->
     <string name="onboarding_row_role_you_want">Il ruolo che vuoi</string>
-    <string name="onboarding_row_position">Posizione</string>
+    <string name="onboarding_row_position">Ruolo</string>
     <string name="onboarding_row_target_score">Punteggio da raggiungere</string>
     <string name="onboarding_row_last_cutoff">Ultimo punteggio minimo</string>
     <!-- A score on an exam's scale, like "712 out of 1,000". -->
@@ -450,32 +451,32 @@
     <string name="onboarding_row_material_all_unread_note">Non siamo riusciti a leggere questi file, quindi il tuo piano non si baserà su di essi.</string>
     <string name="onboarding_row_exam_date">Data dell’esame</string>
     <!-- An exam's dates when it takes several days. -->
-    <string name="onboarding_row_exam_dates">Date dell’esame</string>
+    <string name="onboarding_row_exam_dates">Date d’esame</string>
     <string name="onboarding_row_deadline">Data di fine</string>
     <plurals name="onboarding_row_days_left">
-        <item quantity="one">%d giorno rimasto</item>
-        <item quantity="many">%d giorni rimasti</item>
-        <item quantity="other">%d giorni rimasti</item>
+        <item quantity="one">%d giorno rimanente</item>
+        <item quantity="many">%d giorni rimanenti</item>
+        <item quantity="other">%d giorni rimanenti</item>
     </plurals>
     <string name="onboarding_row_to_be_confirmed">Da confermare</string>
-    <!-- %1$s is a year. -->
+    <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s, da confermare</string>
-    <!-- %1$s is a month and year, like "November 2027". -->
+    <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s, da confermare</string>
     <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
     <string name="onboarding_row_date_unknown">Sai la data? Impostala qui.</string>
     <string name="onboarding_row_date_not_out_notice">La data ufficiale sarà pubblicata nel bando d’esame. La conosci già? Impostala qui.</string>
     <string name="onboarding_row_date_not_out_guide">La data sarà pubblicata sul calendario ufficiale dell’esame. La conosci già? Impostala qui.</string>
-    <string name="onboarding_row_dates_estimated">Stima basata sulle date abituali. Ti avviseremo quando usciranno quelle ufficiali.</string>
-    <string name="onboarding_row_pick_date">Scegli la tua data</string>
-    <string name="onboarding_row_several_sittings">Questo esame si svolge più volte all’anno. Finché non scegli una data, il tuo piano si basa sulla prima.</string>
+    <string name="onboarding_row_dates_estimated">Stimate in base alle date abituali. Ti avviseremo quando usciranno quelle ufficiali.</string>
+    <string name="onboarding_row_pick_date">Scegli la data</string>
+    <string name="onboarding_row_several_sittings">Questo esame si svolge più volte all’anno. Finché non scegli una sessione, il tuo piano si basa sulla prima.</string>
     <string name="onboarding_row_notice_says">La data ufficiale dell’esame è %1$s. Vuoi usarla?</string>
     <!-- After a goal the learner typed turned out to be a question. %1$s is how long it takes to read, such as "5 min". -->
     <!-- Offers a quick explanation of the learner's question, written once they tap Explain it -->
     <string name="onboarding_explain_description">Ti prepareremo una breve spiegazione da leggere in circa 5 minuti.</string>
-    <string name="onboarding_explain_it">Spiegarlo</string>
+    <string name="onboarding_explain_it">Spiegalo</string>
     <string name="onboarding_declined_title">Non possiamo aiutarti con questo obiettivo</string>
-    <string name="onboarding_declined_description">Zoonk non insegna cose che potrebbero fare del male a te o ad altre persone, né a giocare d’azzardo o a imbrogliare. C’è qualcos’altro che vorresti imparare?</string>
+    <string name="onboarding_declined_description">Zoonk non insegna nulla che possa fare del male a te o agli altri, né a giocare d’azzardo o a imbrogliare. C’è qualcos’altro che vorresti imparare?</string>
     <string name="onboarding_try_another_goal">Nuovo obiettivo</string>
     <string name="onboarding_unclear_title">Raccontaci qualcosa in più</string>
     <string name="onboarding_unclear_description">Cosa vuoi imparare o saper fare? Per esempio: “superare l’esame della patente”, “capire la statistica per lavoro” o “parlare francese in viaggio”.</string>
@@ -484,9 +485,10 @@
     <string name="onboarding_instrument_title">Non possiamo ancora insegnarti %1$s</string>
     <string name="onboarding_instrument_description">Puoi iniziare oggi dalle basi della musica: leggere le note, capire il ritmo e allenare l’orecchio.</string>
     <string name="onboarding_musicianship_card">Formazione musicale per %1$s: riconosci gli accordi, leggi brevi melodie e tieni il tempo. Non serve un microfono.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Inizia</string>
     <string name="onboarding_join_waitlist">Iscriviti alla lista d’attesa</string>
-    <string name="onboarding_waitlist_joined">Sei nella lista. Ti avviseremo quando saranno pronte le lezioni per suonare o cantare.</string>
+    <string name="onboarding_waitlist_joined">Sei in lista. Ti avviseremo quando saranno pronte le lezioni per imparare a suonare.</string>
     <string name="onboarding_waitlist_sign_in">Crea un account così potremo avvisarti.</string>
     <!-- Title of the goal that teaches musicianship for an instrument. %1$s is the instrument. -->
     <string name="onboarding_musicianship_title">Formazione musicale per %1$s</string>
@@ -495,7 +497,7 @@
     <!-- The paperclip beside the goal box. -->
     <string name="onboarding_study_material">Studia il tuo materiale</string>
     <string name="onboarding_material_description">Lo useremo per il tuo piano e le tue lezioni.</string>
-    <string name="onboarding_material_sign_up">Crea un account gratuito per aggiungere un PDF, una foto dei tuoi appunti o del testo al tuo obiettivo.</string>
+    <string name="onboarding_material_sign_up">Crea un account gratuito per aggiungere al tuo obiettivo un PDF, una foto dei tuoi appunti o qualsiasi testo.</string>
     <string name="onboarding_upload_file">Carica un file</string>
     <string name="onboarding_paste_text">Incolla testo</string>
     <string name="onboarding_paste_link">Incolla un link</string>
@@ -512,7 +514,7 @@
     <string name="onboarding_attach_sign_in">Crea un account per aggiungere il tuo materiale.</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">Abbiamo già letto questo documento. Caricane un altro.</string>
-    <string name="onboarding_attach_failed">Non siamo riusciti ad aggiungerlo. Riprova tra un momento.</string>
+    <string name="onboarding_attach_failed">Non siamo riusciti ad aggiungere il materiale. Riprova tra poco.</string>
     <!-- Under the learner's attached material when one item sent with their goal can't be read anymore. %1$s is its name, like "Cell cycle.pdf". -->
     <string name="onboarding_material_unreadable_one">Non riusciamo più a leggere “%1$s”. Rimuovilo e aggiungilo di nuovo.</string>
     <!-- Under the learner's attached material when several items sent with their goal can't be read anymore. -->
@@ -541,9 +543,9 @@
     <string name="onboarding_questions_description">Le risposte si basano sulle tue pagine e indicano la fonte.</string>
     <string name="onboarding_questions_reading">Stiamo leggendo il tuo materiale…</string>
     <string name="onboarding_your_question">La tua domanda</string>
-    <string name="onboarding_question_placeholder">Ad esempio, perché la glicolisi ha una resa netta di soli 2 ATP?</string>
+    <string name="onboarding_question_placeholder">Es. perché la glicolisi produce solo 2 ATP netti?</string>
     <string name="onboarding_ask">Chiedi</string>
-    <string name="onboarding_question_failed">Non siamo riusciti a rispondere. Riprova tra poco.</string>
+    <string name="onboarding_question_failed">Non siamo riusciti a rispondere alla domanda. Riprova tra poco.</string>
     <string name="onboarding_question_sign_in">Crea un account per fare domande sul tuo materiale.</string>
     <string name="onboarding_question_slow_down">Stai facendo molte domande in poco tempo. Riprova tra qualche minuto.</string>
     <string name="onboarding_placement_waiting_material">Ci serve qualche minuto per leggere il tuo materiale.</string>
@@ -569,22 +571,22 @@
     <string name="onboarding_language_test_speaking">Parlato</string>
     <string name="onboarding_language_test_writing">Scrittura</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
-    <string name="onboarding_reveal_building_title">Stiamo preparando il tuo piano</string>
+    <string name="onboarding_reveal_building_title">Stiamo creando il tuo piano</string>
     <string name="onboarding_reveal_building_description">Stiamo scegliendo da cosa iniziare e distribuendo lo studio nelle tue giornate. Per una nuova materia può volerci un minuto o due.</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->
     <string name="onboarding_library_course_fits">Un corso della Biblioteca è adatto al tuo obiettivo. Inizialo ora</string>
     <string name="onboarding_reveal_reading_title">Stiamo leggendo i documenti ufficiali dell’esame</string>
     <string name="onboarding_reveal_reading_last_title">Stiamo leggendo i documenti ufficiali dell’ultima edizione</string>
     <string name="onboarding_reveal_reading_notice">Il tuo piano seguirà le materie, gli argomenti e le date dell’esame.</string>
-    <string name="onboarding_reveal_reading_guide">Il tuo piano seguirà le parti, gli argomenti e le date della guida ufficiale. Di solito bastano pochi minuti.</string>
-    <string name="onboarding_reveal_reading_last">I documenti della prossima edizione non sono ancora usciti, quindi il tuo piano segue le materie e gli argomenti dell’ultima edizione. Ti avviseremo quando usciranno quelli nuovi. Di solito ci vogliono pochi minuti.</string>
+    <string name="onboarding_reveal_reading_guide">Il tuo piano seguirà le sezioni, gli argomenti e le date della guida ufficiale. Di solito ci mettiamo pochi minuti.</string>
+    <string name="onboarding_reveal_reading_last">I documenti della prossima edizione non sono ancora disponibili, quindi il tuo piano segue le materie e gli argomenti dell’ultima edizione. Ti avviseremo quando usciranno quelli nuovi. La lettura di solito richiede pochi minuti.</string>
     <string name="onboarding_reveal_reading_done_step">Il tuo piano, in base a quello che ci hai detto</string>
     <string name="onboarding_reveal_reading_step">Stiamo leggendo i documenti ufficiali</string>
     <!-- When a plan without a date ends at the learner's pace. %1$s is a day, such as "Nov 8". -->
     <!-- When a plan without a date ends at the learner's pace. %1$s is a month and year, such as "March 2027". -->
     <!-- %1$s is a duration, such as "30 min". -->
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
-    <!-- The study time a plan adds up to. %1$s is a duration, such as "12 hr". -->
+    <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Inizia</string>
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">Inizia la lezione 1</string>
@@ -594,7 +596,7 @@
     <string name="onboarding_reveal_go_to_today">Vai a Oggi</string>
     <string name="onboarding_reveal_save_note">Salva il tuo piano per ritrovarlo qui la prossima volta.</string>
     <string name="onboarding_reveal_phases">Fasi</string>
-    <string name="onboarding_reveal_usual_structure">Questo piano segue la struttura abituale dell’esame mentre finiamo di leggere i documenti ufficiali. Se richiedono modifiche al tuo piano, deciderai tu nella schermata Oggi.</string>
+    <string name="onboarding_reveal_usual_structure">Questo piano segue la struttura abituale dell’esame mentre finiamo di leggere i documenti ufficiali. Se serviranno modifiche al piano, deciderai tu nella sezione Oggi.</string>
     <!-- %1$s is a date, such as "November 8". -->
     <string name="onboarding_reveal_notice_day_estimated">La data più probabile per l’esame è ora %1$s.</string>
     <string name="onboarding_reveal_notice_day_notice">La data ufficiale dell’esame è %1$s. Vuoi usarla?</string>
@@ -609,7 +611,7 @@
     <string name="onboarding_purpose_overview_description">Voglio una rapida panoramica dei concetti principali</string>
     <string name="onboarding_purpose_deep">Capire a fondo</string>
     <string name="onboarding_purpose_deep_description">Voglio approfondire, un livello alla volta</string>
-    <string name="onboarding_purpose_work">Usare ciò che imparo al lavoro</string>
+    <string name="onboarding_purpose_work">Usare al lavoro ciò che imparo</string>
     <string name="onboarding_purpose_career_change">Cambiare carriera</string>
     <string name="onboarding_purpose_career_change_description">Voglio imparare quello che mi serve per un nuovo ruolo e creare un portfolio</string>
     <string name="onboarding_purpose_refresh">Ripassare quello che ho studiato</string>
@@ -620,7 +622,7 @@
     <string name="onboarding_level_label">Il tuo livello</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
     <string name="onboarding_you_picked">Hai scelto %1$s</string>
-    <string name="onboarding_course_chapter_description">Il tuo piano parte da questo capitolo e segue il corso, adattandosi al tempo che hai ogni giorno.</string>
+    <string name="onboarding_course_chapter_description">Il tuo piano parte da questo capitolo e segue l’ordine del corso, in base al tempo che hai ogni giorno.</string>
     <!-- Before the lessons' count, like "3 chapters · 12 lessons". -->
     <plurals name="onboarding_course_chapters">
         <item quantity="one">%d capitolo</item>
@@ -650,8 +652,8 @@
     <!-- Read out while Build my plan starts the course. -->
     <string name="onboarding_course_starting">Stiamo avviando il tuo piano…</string>
     <string name="onboarding_course_failed">Non siamo riusciti ad avviare questo corso.</string>
-    <string name="onboarding_course_start_free">Inizia gratis, senza account.</string>
-    <string name="onboarding_level_none">Niente, sono all’inizio</string>
+    <string name="onboarding_course_start_free">Inizia gratis, non serve un account.</string>
+    <string name="onboarding_level_none">Niente, parto da zero</string>
     <string name="onboarding_level_none_description">Parti dall’inizio dell’argomento</string>
     <string name="onboarding_level_basic">Le basi</string>
     <string name="onboarding_level_basic_description">So già qualcosa</string>
@@ -660,7 +662,7 @@
     <string name="onboarding_level_advanced">Conosco bene l’argomento</string>
     <string name="onboarding_level_advanced_description">Solo quello che è nuovo o difficile</string>
     <string name="onboarding_level_test">Non so, vorrei fare un breve test</string>
-    <!-- %1$s is a duration, like "2 min". -->
+    <!-- [duration] %1$s is a duration, like "2 min". -->
     <string name="onboarding_level_test_description">Circa %1$s</string>
     <string name="onboarding_subjects_title">Quali materie conosci già bene?</string>
     <string name="onboarding_subjects_description">Il tuo piano salta le basi di queste materie. Un breve test stabilisce da dove iniziare nelle altre.</string>
@@ -668,11 +670,11 @@
     <string name="onboarding_admission_title">A quale corso vuoi accedere e con quale punteggio?</string>
     <string name="onboarding_target_label">Il tuo obiettivo</string>
     <string name="onboarding_admission_placeholder">Es. medicina, 80 punti</string>
-    <string name="onboarding_position_title">Per quale posizione ti candidi?</string>
-    <string name="onboarding_position_label">Posizione</string>
-    <string name="onboarding_reason_title">Perché vuoi imparare questa lingua?</string>
+    <string name="onboarding_position_title">Per quale posto ti candidi?</string>
+    <string name="onboarding_position_label">Ruolo</string>
+    <string name="onboarding_reason_title">Perché stai imparando questa lingua?</string>
     <string name="onboarding_reason_description">La tua risposta determina fino a che livello arriva il corso.</string>
-    <string name="onboarding_score_title">Quale punteggio ti serve?</string>
+    <string name="onboarding_score_title">Che punteggio ti serve?</string>
     <string name="onboarding_score_placeholder">Es. punteggio 7, 100 punti</string>
     <string name="onboarding_follow_ups_title">Raccontaci qualcosa in più</string>
     <string name="onboarding_follow_ups_description">Un paio di dettagli rendono il piano più adatto a te.</string>
@@ -690,7 +692,7 @@
     <string name="onboarding_exam_on">Il tuo esame è il %1$s</string>
     <!-- %1$s is an exam's first day, %2$s its second. -->
     <string name="onboarding_exam_on_two">Il tuo esame è il %1$s (e il %2$s)</string>
-    <string name="onboarding_exam_expected">Questa è la data prevista, in attesa della conferma nel bando.</string>
+    <string name="onboarding_exam_expected">Questa è la data prevista, in attesa di conferma nel bando.</string>
     <string name="onboarding_another_date">Un’altra data</string>
     <string name="onboarding_date_title">Hai una data in mente?</string>
     <string name="onboarding_date_title_booked">Quando hai l’esame?</string>
@@ -701,18 +703,19 @@
     <string name="onboarding_date_passed">La data che hai scelto, %1$s, è passata.</string>
     <!-- Leads the date question asked again because the goal's date is today. -->
     <string name="onboarding_date_is_today">La data che hai scelto è oggi, quindi non restano giorni da pianificare.</string>
-    <string name="onboarding_exam_choice_title_one">Quale sosterrai?</string>
-    <string name="onboarding_exam_choice_title_other">Quali sosterrai?</string>
+    <string name="onboarding_exam_choice_title_one">Quale esame farai?</string>
+    <string name="onboarding_exam_choice_title_other">Quali esami farai?</string>
     <string name="onboarding_decide_later">Decidi più tardi</string>
     <string name="onboarding_buddy_title">Scegli il tuo socio</string>
     <string name="onboarding_buddy_description">Il tuo socio cresce mentre impari.</string>
-    <string name="onboarding_more">Più</string>
+    <!-- [other-options] Read by TalkBack for the button that opens additional goal setup options. -->
+    <string name="onboarding_more">Altro</string>
     <string name="onboarding_finish_later">Completa più tardi</string>
     <string name="onboarding_finish_later_description">Le tue risposte restano salvate</string>
     <string name="onboarding_start_over">Ricomincia</string>
     <string name="onboarding_start_over_description">Cancella le tue risposte</string>
     <string name="onboarding_start_over_title">Vuoi ricominciare?</string>
-    <string name="onboarding_start_over_confirm">Le tue risposte per questo obiettivo verranno cancellate e dovrai inserire di nuovo un obiettivo.</string>
+    <string name="onboarding_start_over_confirm">Le tue risposte per questo obiettivo vengono cancellate e torni a scrivere un obiettivo.</string>
     <string name="onboarding_plan_so_far">Il tuo piano fin qui</string>
     <string name="onboarding_time_a_day">Tempo giornaliero</string>
     <plurals name="onboarding_days">
@@ -726,7 +729,7 @@
     <string name="onboarding_change_end_date">Cambia la data di fine</string>
     <string name="onboarding_set_end_date">Imposta la data di fine</string>
     <string name="onboarding_study_days">Giorni di studio</string>
-    <string name="onboarding_answers_saved">Abbiamo salvato le tue risposte.</string>
+    <string name="onboarding_answers_saved">Le tue risposte sono state salvate.</string>
     <!-- On a setup question when the plan's run never started. -->
     <string name="onboarding_plan_not_started">Non abbiamo potuto avviare la creazione del tuo piano</string>
     <!-- On a setup question when the plan's run failed. -->
@@ -740,7 +743,7 @@
     <string name="onboarding_see_plan">Vedi il piano</string>
     <string name="onboarding_reveal_weekends">%1$s nel fine settimana</string>
     <string name="onboarding_reveal_estimated_finish">fine prevista</string>
-    <string name="onboarding_whats_next">E adesso</string>
+    <string name="onboarding_whats_next">Prossimi passi</string>
     <string name="onboarding_your_plan_ready">Il tuo piano è pronto</string>
     <string name="onboarding_aim_travel">Cavarmela in viaggio</string>
     <string name="onboarding_aim_talk">Conversare nella vita quotidiana</string>
@@ -753,8 +756,8 @@
     <!-- Under a language level to aim for, when reaching it takes more than ten years at the learner's time. -->
     <string name="onboarding_aim_beyond">Tra più di 10 anni</string>
     <!-- When a language level is reached. {year} is a year, like "2031". -->
-    <string name="onboarding_aim_around_year">Intorno al %1$s</string>
-    <string name="onboarding_aim_around_month">Verso %1$s</string>
+    <string name="onboarding_aim_around_year">Circa %1$s</string>
+    <string name="onboarding_aim_around_month">Circa %1$s</string>
     <string name="onboarding_aim_by_month">entro %1$s</string>
     <string name="onboarding_reason_travel">Viaggiare</string>
     <string name="onboarding_reason_travel_description">Cavartela in viaggio: ordinare, chiedere indicazioni, fare due chiacchiere</string>
@@ -778,7 +781,7 @@
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->
     <string name="onboarding_variety_title">Paese</string>
     <!-- Under the title of the sheet choosing the country whose way of speaking a language goal follows; %1$s is the language as lessons teach it, such as "Spanish (Mexico)", lowercase mid-sentence where the language needs it. -->
-    <string name="onboarding_variety_description">Le conversazioni di allenamento e le nostre risposte alle tue domande seguono il paese che scegli. Le lezioni e il loro audio usano %1$s.</string>
+    <string name="onboarding_variety_description">Nelle conversazioni di allenamento e nelle risposte alle tue domande usiamo la variante del paese che scegli. Le lezioni e i relativi audio sono in %1$s.</string>
     <!-- The first choice in that sheet: no country, so the buddy and calls use the language as lessons teach it. -->
     <string name="onboarding_variety_none">Nessuna preferenza</string>
     <!-- %1$s is the language as the chosen country speaks it, such as "Spanish (Argentina)"; %2$s as the lessons teach it, such as "Spanish (Mexico)". -->
@@ -791,7 +794,7 @@
     <string name="onboarding_country_other">Un altro paese</string>
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">dove vivi</string>
-    <string name="onboarding_test_question_progress">Domanda %1$d di %2$d</string>
+    <string name="onboarding_test_question_progress">Domanda %1$d su %2$d</string>
     <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
     <plurals name="onboarding_uploads_left">
         <item quantity="one">%1$s caricamento rimasto</item>

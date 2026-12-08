@@ -55,7 +55,10 @@ export function usePreparationParts({
       : [
           {
             key: "mastery" as const,
-            label: t("Right answers"),
+            label: t({
+              description: "[accuracy-rate] The share of answers that were correct.",
+              message: "Right answers",
+            }),
             value: t("{done, number} of {total, number}", {
               done: mastery.correct,
               total: mastery.answered,
@@ -85,7 +88,7 @@ export function usePreparationParts({
               mocks.kind === "fullReviews"
                 ? t({
                     description:
-                      'How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.',
+                      '[review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.',
                     message: "{reviews, plural, one {# done} other {# done}}",
                     values: { reviews: mocks.taken },
                   })

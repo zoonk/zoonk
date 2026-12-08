@@ -77,7 +77,13 @@ export function ComingLessonsRow() {
           </span>
 
           <span className="text-muted-foreground truncate text-xs leading-4">
-            {asks ? t("Not ready yet") : t("Getting ready…")}
+            {asks
+              ? t({
+                  description:
+                    "[upcoming-lessons] Status while upcoming lessons are still being prepared.",
+                  message: "Not ready yet",
+                })
+              : t("Getting ready…")}
           </span>
         </div>
 

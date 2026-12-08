@@ -41,7 +41,7 @@ export function useNotPlannedReason({ isModule }: { isModule: boolean }) {
         });
       case "missing":
         return t({
-          description: "On a topic's row in the plan: its lessons aren't ready yet.",
+          description: "[topic-status] On a topic's row in the plan: its lessons aren't ready yet.",
           id: "topicNotReady",
           message: "Not ready yet",
         });

@@ -19,9 +19,9 @@
   "ceremony_grew_up": "657c8aa83857e34a9fff645383ad4f3d26275f1b4577aa8d6c9b99373ebef5e0",
   "ceremony_new_belt": "ddf4f51ac70e2cf97c58f587d02b3d8643dedbf88c0872e99687687dda9f927a",
   "ceremony_not_now": "41c1c303ad2f2ea604e3a98455ef85f1eb2cea9644ad052764a05939c9c84451",
-  "ceremony_stage_adult": "2a8dd9d7f61f4db25ad18e9371a0253010ae64fd3dcf654d48cbd3e762ef0e07",
+  "ceremony_stage_adult": "14bde69912a3c231c44dc0e2971b82157c896277ab3b747b1c027fcdbf83ebe4",
   "ceremony_stage_young": "067d953c13acf8328784f086c4eeea59adeaac62fac0fb0bb8eb6cc02edc57bb",
-  "ceremony_wear": "32584307dbc96bebe6062ef1f18c9d9e798a5f44791ed3d1213ca37c6b66c4c5",
+  "ceremony_wear": "a86ae4af7663ea5351bf7195c966219f8ec72583169047c294a917a577198cf0",
   "ceremony_wearing": "34e0416f70b75b28566a974778fffc0c10d05aa5df49c71c9f1ef2157f0d22b8"
 }
 -->
@@ -37,7 +37,7 @@
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_stage_young">Tu Poder Mental ayudó a %1$s a crecer.</string>
     <!-- %1$s is the buddy's name. -->
-    <string name="ceremony_stage_adult">Tu Poder Mental ayudó a %1$s a terminar de crecer.</string>
+    <string name="ceremony_stage_adult">%1$s terminó de crecer gracias a tu Poder Mental.</string>
     <string name="ceremony_glasses_star">¡Lentes de estrella!</string>
     <string name="ceremony_glasses_star_detail">Por ganar tu primer desafío.</string>
     <string name="ceremony_glasses_aviator">¡Lentes de aviador!</string>
@@ -51,7 +51,7 @@
     <string name="ceremony_glasses_new">¡Lentes nuevos!</string>
     <string name="ceremony_glasses_new_detail">Vienen con tu compa.</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
-    <string name="ceremony_wear">Ponérselos</string>
+    <string name="ceremony_wear">Ponerle los lentes</string>
     <string name="ceremony_not_now">Ahora no</string>
     <!-- Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark. -->
     <string name="ceremony_wearing">Los lleva puestos</string>

@@ -27,7 +27,7 @@ private struct EnergyToday: View {
       BigQuantity(
         String(
           localized: "\(wholePercent(currentEnergy)) today", table: "Progress",
-          comment: "The buddy's Energy now, as a big number, such as “72% today”."))
+          comment: "[energy-level] The buddy's Energy now, as a big number, such as “72% today”."))
     }
     .accessibilityElement(children: .combine)
   }

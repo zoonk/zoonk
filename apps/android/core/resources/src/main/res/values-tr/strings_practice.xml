@@ -12,12 +12,12 @@
   "practice_finish_ready_detail": "6b52f3f89ce6a8e08449143523d496d83cc653ecc727286fe19add988f039886",
   "practice_finish_ready_title": "26fd11375173637c0a4b8aa22008bbd8f12170f78568f382f3ef51244a77ca36",
   "practice_leave_saved": "7a1385b0981fe4d4fed9aaa2aa53653e2831f94d6aa0a4a3078e30bf02a4eea5",
-  "practice_net": "d67a2f1eea561b8b34447743eeb4c828115aedea1c60e1d629c562c836605541",
-  "practice_net_hint": "a65bb8d2567e4af2622be4ac9ee013135dee4a53a131a8bbfd7776fc38e19c05",
+  "practice_net": "50596108b62f0c77a52f711d979ab6e623c81e7629158a4096576379348cf5a2",
+  "practice_net_hint": "d7e89ccf5228f637d942e10014b92242e5430cdde307957adceb760077d86446",
   "practice_net_right": "7e2d3adf9f56b7868716d384d60eccea48c067249e5de90cfe903d7185b0ed12",
   "practice_net_tally": "cc48555a4ea30254a0690e79bf3336b16a6503f5d378b95619ecdf8581bc196c",
   "practice_net_wrong": "d6eefebd01c5d198165333dd5111d1f0e56d7875308b5beba29469dafcbd8f55",
-  "practice_next": "79cdc4115e24f3059a621da07c01a883341355129ba0b82d5b1390cf9a165abe",
+  "practice_next": "130ebfce95da969e67b8ed89e1ab0b26632b6318099459007860350473c0f2bc",
   "practice_progress": "6dbecbbb71faf7a4cb1df8ece3e80fd032c625232c03917c0b716a1ae2e36182",
   "practice_save_error": "449a54577347c8d41236fa4f3fda5f76c2af89d965bca9e220b2870f0e839966",
   "practice_save_error_repeat": "20a8b32f347de67190603b3a00ac0fcaefa447f9862345431995bffaa09e2375",
@@ -30,9 +30,11 @@
     <string name="practice_progress">Soru %1$d / %2$d</string>
     <string name="practice_check">Kontrol et</string>
     <string name="practice_continue">Devam et</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Bitir</string>
     <string name="practice_leave_saved">Çık. Cevapların kaydedildi.</string>
-    <string name="practice_next">Devam et</string>
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
+    <string name="practice_next">Sonraki</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Bu cevaplarla bitir</string>
     <string name="practice_undo">Geri al</string>
@@ -52,10 +54,10 @@
         <item quantity="one">%d yanlış</item>
         <item quantity="other">%d yanlış</item>
     </plurals>
-    <string name="practice_net">net %1$d</string>
+    <string name="practice_net">%1$d net</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
-    <string name="practice_net_hint">Bir yanlış cevap bir doğru cevabı götürür. Emin değil misin? Boş bırak.</string>
+    <string name="practice_net_hint">Bir yanlış bir doğruyu götürür. Emin değil misin? Boş bırak.</string>
     <string name="practice_done_title">Alıştırma tamamlandı</string>
     <string name="practice_done_review">Tekrar tamamlandı</string>
 </resources>

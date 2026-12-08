@@ -4,10 +4,10 @@
   "country_all": "5783dd2a4353aca7636495135f95dc47f1968cad8a4ddcbce6485bfc57f84b2a",
   "country_change_body": "129807d2ec3340d16d6b212f108b503640af645b85df7a8ce5f6d7160cfbea39",
   "country_change_confirm": "ef55c234a4a963721023ba5ccc4bbced32930e24b2c0feb0a43faa14e4796834",
-  "country_change_title": "72385c95f3cc3c23e76e0fdbc558b0ada152a464d82f2d3de1d4b5931d9d724c",
+  "country_change_title": "2495c28b5744977df395c6b9f08cb78b454b098cd30d6c8962fba6327604010d",
   "country_content_value": "3967fd1bfc6dd23af2eb6b78dae2232263db261ad54fcdcce3995ed1976a8f90",
   "country_exam_label": "41ab6efe29ae5072c526479298734ffd349c24aba4231cf38003e7cdfcda2b26",
-  "country_home_label": "e04db7af10b5357802de10addbf70d730abc76c6a657f5a9fdfc77dda48c7d1c",
+  "country_home_label": "4d0bf8f682bc4b3db4646e5ebd5dd93c2eff832b07af723f0c29bb0c2db2c765",
   "country_label": "f2f477d65cd5932ef68cd16374052271dd440b28e63ce2247ca10cab01f26a03",
   "country_load_failed": "1cb76e8b887c15a49a3258ee0d142211623a6d29fa58c0dfea055fe8e52efa0f",
   "country_no_match": "b7e4098825971758a4fdf6e49eed10195d25fe67b0bc9803fcd48339d8f5959e",
@@ -40,7 +40,7 @@
     <!-- Shown in the country picker when the full list of countries didn't load; a Try again button follows. -->
     <string name="country_load_failed">Nie udało się wczytać listy.</string>
     <!-- Read by TalkBack for the country the learner said they live in; %1$s is the country's name. -->
-    <string name="country_home_label">%1$s, kraj, w którym mieszkasz</string>
+    <string name="country_home_label">%1$s, tu mieszkasz</string>
     <!-- A label in the plan: the country a course's content is about, such as its laws or taxes, or whose examples it uses. The country's name follows it as a value. -->
     <string name="country_label">Kraj</string>
     <!-- %1$s is a country's name in the reader's language; it always follows the colon, so it never needs an article or a case. -->
@@ -48,7 +48,7 @@
     <!-- A label in the plan: the country of an exam from another country. The country's name follows it as a value. -->
     <string name="country_exam_label">Kraj egzaminu</string>
     <!-- The title of a dialog confirming a new content country for a started plan. -->
-    <string name="country_change_title">Zmiana kraju?</string>
+    <string name="country_change_title">Zmienić kraj?</string>
     <!-- The body of that dialog; %1$s is the new country's name in the reader's language, after the colon so it needs no article or case. -->
     <string name="country_change_body">Nowy kraj: %1$s. Przygotujemy dla niego nowy plan. Ukończone lekcje pozostaną zaliczone.</string>
     <!-- The dialog's button that saves the new country and rebuilds the plan for it. -->

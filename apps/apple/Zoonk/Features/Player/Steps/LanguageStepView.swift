@@ -334,7 +334,10 @@ private struct AlphabetView: View {
   private var content: LanguageExercise.Content { exercise.content }
 
   var body: some View {
-    Chip(Text("Alphabet", tableName: "Player"))
+    Chip(
+      Text(
+        "Alphabet", tableName: "Player",
+        comment: "[alphabet-step] A lesson step that teaches one letter of an alphabet."))
 
     HStack(alignment: .center, spacing: 16) {
       Text(content.symbol ?? "")
@@ -898,7 +901,8 @@ private struct CheckedWord: View {
   static func verdict(isRight: Bool) -> Text {
     isRight
       ? Text(
-        "Correct", tableName: "Player")
+        "Correct", tableName: "Player",
+        comment: "[word-status] VoiceOver: a checked word in its right place")
       : Text(
         "Incorrect", tableName: "Player")
   }

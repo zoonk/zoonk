@@ -26,7 +26,13 @@ export function FinishReadyActions({
 
   return (
     <TaskActions>
-      <TaskMainButton onClick={onFinish}>{t("Finish")}</TaskMainButton>
+      <TaskMainButton onClick={onFinish}>
+        {t({
+          description:
+            "[finish-button] Completes an activity, submits answers, or closes the summary.",
+          message: "Finish",
+        })}
+      </TaskMainButton>
     </TaskActions>
   );
 }

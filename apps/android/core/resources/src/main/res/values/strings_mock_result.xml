@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mock_result_net_score">Score out of %1$d</string>
+    <!-- [raw-count] Labels the raw count of correct answers on the mock exam result. -->
     <string name="mock_result_right_answers">Right answers</string>
     <!-- %1$s can be a decimal, since some questions give partial credit: "41.5 of 60". -->
     <string name="mock_result_of">%1$s of %2$d</string>
@@ -25,7 +26,9 @@
     <!-- A section in the result's details: how many answers were right, wrong and blank. -->
     <string name="mock_result_answers">Answers</string>
     <string name="mock_result_about_title">About this mock exam</string>
+    <!-- [answer-status] Feedback that the learner answered one mock exam question correctly. -->
     <string name="mock_result_right">Right</string>
+    <!-- [answer-status] Feedback that the learner answered one question incorrectly, on a review row or through an accessible feedback icon. -->
     <string name="mock_result_wrong">Wrong</string>
     <string name="mock_result_partly_right">Partly right</string>
     <string name="mock_result_blank">Blank</string>

@@ -50,10 +50,13 @@ export async function FooterLine({
           {t("Blog")}
         </a>
         <Link className={FOOTER_LINK_CLASS} href="/support">
-          {t("Help")}
+          {t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
         </Link>
         <Link className={FOOTER_LINK_CLASS} href="/privacy">
-          {t("Privacy")}
+          {t({
+            description: "[policy-link] A public footer link to Zoonk’s privacy policy.",
+            message: "Privacy",
+          })}
         </Link>
         <Link className={FOOTER_LINK_CLASS} href="/terms">
           {t("Terms")}

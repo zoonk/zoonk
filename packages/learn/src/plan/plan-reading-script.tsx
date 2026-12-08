@@ -48,7 +48,7 @@ export function PlanReadingScript() {
       <h3 className="text-sm font-medium" id={titleId}>
         {t({
           description:
-            "Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin",
+            "[script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin",
           message: "Alphabet",
         })}
       </h3>

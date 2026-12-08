@@ -171,7 +171,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "마인드맵 없는 챕터 %lld개"
+                  "value" : "마인드맵이 없는 챕터 %lld개"
                 }
               }
             }
@@ -475,13 +475,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lección con mapa"
+                  "value" : "%lld mapa de lección"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lecciones con mapa"
+                  "value" : "%lld mapas de lecciones"
                 }
               }
             }
@@ -493,13 +493,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld carte de leçon"
+                  "value" : "%lld carte mentale de leçon"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld cartes de leçons"
+                  "value" : "%lld cartes mentales de leçons"
                 }
               }
             }
@@ -511,13 +511,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lezione con mappa"
+                  "value" : "%lld mappa della lezione"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lezioni con mappa"
+                  "value" : "%lld mappe delle lezioni"
                 }
               }
             }
@@ -1203,13 +1203,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mappa"
+                  "value" : "%lld mappa mentale"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mappe"
+                  "value" : "%lld mappe mentali"
                 }
               }
             }
@@ -1221,7 +1221,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld件のマップ"
+                  "value" : "%lld個のマインドマップ"
                 }
               }
             }
@@ -1233,7 +1233,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld개 마인드맵"
+                  "value" : "마인드맵 %lld개"
                 }
               }
             }
@@ -1275,13 +1275,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mapa mental"
+                  "value" : "%lld mapa"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mapas mentais"
+                  "value" : "%lld mapas"
                 }
               }
             }
@@ -1290,10 +1290,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld harita"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zihin haritası"
+                  "value" : "%lld harita"
                 }
               }
             }
@@ -1479,7 +1485,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Mindmap mit den wichtigsten Gedanken"
+            "value" : "Eine Mindmap mit den wichtigsten Inhalten"
           }
         },
         "es" : {
@@ -1527,7 +1533,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ana kavramları gösteren bir zihin haritası"
+            "value" : "Ana kavramlarını gösteren bir zihin haritası"
           }
         }
       }
@@ -1601,7 +1607,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver como texto"
+            "value" : "En texto"
           }
         },
         "fr" : {
@@ -1613,25 +1619,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leggi il testo"
+            "value" : "In formato testo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テキストで見る"
+            "value" : "テキスト表示"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "글로 보기"
+            "value" : "텍스트로"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyświetl jako tekst"
+            "value" : "Jako tekst"
           }
         },
         "pt" : {
@@ -1643,7 +1649,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metin olarak gör"
+            "value" : "Metin olarak"
           }
         }
       }
@@ -1702,7 +1708,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ünite %lld"
+            "value" : "%lld. ünite"
           }
         }
       }
@@ -2179,7 +2185,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Erstellen von Mindmaps zählt zu deinen kostenlosen Lektionen."
+            "value" : "Wenn du Mindmaps erstellst, bleiben dir weniger kostenlose Lektionen."
           }
         },
         "es" : {
@@ -2191,25 +2197,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créer des cartes mentales compte dans tes leçons gratuites."
+            "value" : "Créer des cartes mentales est décompté de tes leçons gratuites."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creare mappe conta tra le tue lezioni gratuite."
+            "value" : "Creare mappe rientra nel limite delle lezioni gratuite."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マップの作成には無料レッスンが使われます。"
+            "value" : "マップの作成も無料レッスンの上限に含まれます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "맵을 만들면 무료 레슨 횟수에 포함돼요."
+            "value" : "맵을 만들면 무료 레슨 이용 횟수에 포함돼요."
           }
         },
         "pl" : {
@@ -2233,6 +2239,7 @@
       }
     },
     "Done" : {
+      "comment" : "[button] Closes the reader after the last map",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2255,7 +2262,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fatto"
+            "value" : "Fine"
           }
         },
         "ja" : {
@@ -2279,13 +2286,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concluído"
+            "value" : "Concluir"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamamlandı"
+            "value" : "Tamam"
           }
         }
       }
@@ -2442,7 +2449,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "복습 끝내기"
+            "value" : "복습 마치기"
           }
         },
         "pl" : {
@@ -2641,11 +2648,12 @@
       }
     },
     "Map" : {
+      "comment" : "[display-mode] Shows a map as a diagram",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karte"
+            "value" : "Mindmap"
           }
         },
         "es" : {
@@ -2734,7 +2742,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전체 %2$lld개 중 %1$lld번째 마인드맵"
+            "value" : "전체 %2$lld개 맵 중 %1$lld번째"
           }
         },
         "pl" : {
@@ -2752,7 +2760,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$lld zihin haritası arasından %1$lld. harita"
+            "value" : "Harita %1$lld / %2$lld"
           }
         }
       }
@@ -2933,7 +2941,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zihin haritası: %@"
+            "value" : "%@ için zihin haritası"
           }
         }
       }
@@ -3057,6 +3065,7 @@
       }
     },
     "Next" : {
+      "comment" : "[navigation-action] Goes to the deck's next map",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3067,7 +3076,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avanzar"
+            "value" : "Siguiente"
           }
         },
         "fr" : {
@@ -3109,7 +3118,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devam et"
+            "value" : "Sonraki"
           }
         }
       }
@@ -3184,19 +3193,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya no está disponible"
+            "value" : "Ya no están disponibles"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus disponible"
+            "value" : "Plus disponibles"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non più disponibile"
+            "value" : "Non più disponibili"
           }
         },
         "ja" : {
@@ -3208,19 +3217,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "더 이상 볼 수 없음"
+            "value" : "더 이상 이용할 수 없음"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Już niedostępna"
+            "value" : "Już niedostępne"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não está mais disponível"
+            "value" : "Não estão mais disponíveis"
           }
         },
         "tr" : {
@@ -3718,13 +3727,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Précédente"
+            "value" : "Précédent"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vai indietro"
+            "value" : "Indietro"
           }
         },
         "ja" : {
@@ -3742,7 +3751,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wróć"
+            "value" : "Poprzednia"
           }
         },
         "pt" : {
@@ -3760,6 +3769,7 @@
       }
     },
     "Remove" : {
+      "comment" : "[unsave] Removes a saved map",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3882,7 +3892,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus gespeicherten Mindmaps entfernen"
+            "value" : "Aus gespeicherten Inhalten entfernen"
           }
         },
         "es" : {
@@ -3894,13 +3904,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer des cartes enregistrées"
+            "value" : "Retirer des éléments enregistrés"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rimuovi dalle mappe salvate"
+            "value" : "Rimuovi dai salvati"
           }
         },
         "ja" : {
@@ -3912,7 +3922,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장 취소하기"
+            "value" : "저장 해제"
           }
         },
         "pl" : {
@@ -3980,13 +3990,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revisar %lld mapa mental"
+                  "value" : "Repasar %lld mapa mental"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revisar %lld mapas mentales"
+                  "value" : "Repasar %lld mapas mentales"
                 }
               }
             }
@@ -4034,7 +4044,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld件のマインドマップを復習"
+                  "value" : "マインドマップを%lld個復習する"
                 }
               }
             }
@@ -4103,10 +4113,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zihin haritasını tekrar et"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zihin haritasını gözden geçir"
+                  "value" : "%lld zihin haritasını tekrar et"
                 }
               }
             }
@@ -4143,7 +4159,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存する"
+            "value" : "保存"
           }
         },
         "ko" : {
@@ -4231,7 +4247,7 @@
       }
     },
     "Saved" : {
-      "comment" : "A mind map the learner saved: the Save button's state, and a mark on its row.",
+      "comment" : "[map-status] A mind map the learner saved: the Save button's state, and a mark on its row.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4272,7 +4288,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisano"
+            "value" : "Zapisana"
           }
         },
         "pt" : {
@@ -4290,7 +4306,7 @@
       }
     },
     "Saved %@" : {
-      "comment" : "Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.",
+      "comment" : "[map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4349,7 +4365,7 @@
       }
     },
     "Saved %lld" : {
-      "comment" : "Tab of the learner's saved maps, with how many open",
+      "comment" : "[saved-maps-tab] Tab of the learner's saved maps, with how many open",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4413,7 +4429,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ansichtsoptionen"
+            "value" : "Seitenoptionen"
           }
         },
         "es" : {
@@ -4425,31 +4441,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Options d’affichage"
+            "value" : "Options de l’écran"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opzioni di visualizzazione"
+            "value" : "Opzioni della schermata"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "表示設定"
+            "value" : "画面のオプション"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화면 설정"
+            "value" : "화면 옵션"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcje widoku"
+            "value" : "Opcje ekranu"
           }
         },
         "pt" : {
@@ -4484,7 +4500,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher les %lld cartes"
+            "value" : "Tout afficher (%lld)"
           }
         },
         "it" : {
@@ -4496,7 +4512,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全%lld枚を表示"
+            "value" : "全%lld件を表示する"
           }
         },
         "ko" : {
@@ -4520,7 +4536,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm %lld haritayı göster"
+            "value" : "Tümünü göster (%lld)"
           }
         }
       }
@@ -4647,7 +4663,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karten lernen"
+            "value" : "Mindmaps lernen"
           }
         },
         "es" : {
@@ -4764,7 +4780,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf die Karte, um sie zu vergrößern"
+            "value" : "Tippe auf die Mindmap, um sie zu vergrößern"
           }
         },
         "es" : {
@@ -4818,6 +4834,7 @@
       }
     },
     "Text" : {
+      "comment" : "[display-mode] Shows a map as text",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4963,7 +4980,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このマップはもう利用できません。"
+            "value" : "このマップは利用できなくなりました。"
           }
         },
         "ko" : {
@@ -4981,7 +4998,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este mapa não está mais disponível."
+            "value" : "Esse mapa não está mais disponível."
           }
         },
         "tr" : {
@@ -5062,7 +5079,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volver a intentar"
+            "value" : "Reintentar"
           }
         },
         "fr" : {
@@ -5238,7 +5255,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pudimos conectarnos con el servidor. Revisa tu conexión."
+            "value" : "No pudimos conectarnos al servidor. Revisa tu conexión."
           }
         },
         "fr" : {
@@ -5274,7 +5291,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível conectar ao servidor. Confira sua conexão."
+            "value" : "Não conseguimos acessar o servidor. Confira sua conexão."
           }
         },
         "tr" : {

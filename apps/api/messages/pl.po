@@ -160,13 +160,14 @@ msgstr "Utwórz profil"
 #: src/app/auth/[locale]/setup/page.tsx
 msgctxt "SmuYUd"
 msgid "What should we call you?"
-msgstr "Jak mamy cię nazywać?"
+msgstr "Jak mamy się do ciebie zwracać?"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "bz5AYp"
 msgid "We couldn't save your profile. Try again."
 msgstr "Nie udało się zapisać profilu. Spróbuj ponownie."
 
+#. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "HAlOn1"
 msgid "Name"

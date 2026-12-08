@@ -4,7 +4,7 @@
   "catalog_after_this_chapter": "eef22f42b039a4a952dc0490fcded5f9f7bd4e4eda792d7c9c8d3114cd0c9388",
   "catalog_all": "df89c2338c37525ca361de9af2c695e3c0a2f28c83660ec93216e9ab9653d613",
   "catalog_audience": "3742c2a59385e9f9983635bf41250465a128f808a7cfc470785425ffdee98c5d",
-  "catalog_build_plan": "00e34a69836905089c7aba63302804b63ad988f3fe531f225b45fda5b8e7c13d",
+  "catalog_build_plan": "dfb89f03bfb7b159165ee231cb99f342722d7320cc49f5c6dbfe75ed47b0ba19",
   "catalog_categories": "9841f18e1d7d701819ca76c62a4674c67ec6262a0467a55c631c6412a1dbc18f",
   "catalog_category_title": "b49c5178646549551801f25f6f1c11e2d40e55b6b7c6736774baae143ecc9c81",
   "catalog_chapter_closing": "006b7d8cfec0a743d61bb9352844e2cc5bcfaf0aad5855c35a522b48773353b1",
@@ -16,10 +16,10 @@
   "catalog_chapters": "235e5b1b20a51369aa0df78c767208e289703f1d195f9d8a1aee7f550be68897",
   "catalog_closing_follows": "c984a5f67abfb6785729024ed155ca9c6600ab5377fcc98b4e3262cb4725f2cd",
   "catalog_closing_start": "4c25293d19d3afc781bb79c52dacec7ad677f45455701921898169a0d4b145ad",
-  "catalog_closing_steps": "23698550a930abcf090246e9037832e603681b632a15e7a1058741cc71c0c806",
+  "catalog_closing_steps": "6d3ec6dd6278e38b96e38226f36b22367d501140b51369fc4e4e951c0873cfd6",
   "catalog_collapse": "af702be481a8fdd77d80dff5a0fcccfe990a0f99809e81859b74d873ac0c7eea",
   "catalog_continue_lesson": "9f62ea911e903fddf5774a3df9fa0272250c25cb5c250019a972e8f1199cf41f",
-  "catalog_continue_plan": "23e3e8adb9592aa8b6d00c6df258036a8ccd357c8c9900de52ebb97749ca2f28",
+  "catalog_continue_plan": "2c7e5296087b1f5ce8db5c043bd31b2e68590fcf14b6687cf521535831e2f438",
   "catalog_course_meta": "a8f4e2ff7ec50f8501018d28a802a088cb34832fc26c98036d442fd47069d7ed",
   "catalog_edition_notice": "ba2b57c042de523e607fed6eb0dea3e190f2397044c1a67c1183abe3508a03b9",
   "catalog_empty_description": "e07339f0b692b33e1220d5856e31be77c2c0212930acffc0f61220b616fc5200",
@@ -65,7 +65,7 @@
   "catalog_quick_question": "162155b798c7c98922bc8dde9fb69f11de24e28409438a3e4ef5f26496af0742",
   "catalog_show_fewer_chapters": "bd13e83a0e505e8b1b2b4c51ac04c8cd7c08754d6ba9e07c45d4e5353abc9875",
   "catalog_show_more_chapters": "8f5aa7192d3a5dd5329977539933753668329c8a3a93a458f51de2ba3c79ea91",
-  "catalog_start_free": "9c3fd5b337b5240f8fcc5b00fa840739f11ea66f8d25c4b92285eab96399a5bb",
+  "catalog_start_free": "387c55a1a0b8b260b666811df77f901b84d531dd887c87793cbed9d78280f02f",
   "catalog_start_lesson": "3a421cb31d6690f6122924abf1033431a495a2361e3c4bca3175e61094a96f58",
   "catalog_start_this_lesson": "1052015bcd2fb943a8550ac87ef106d06422e7c5eaece0a06bca11441b1c77a2",
   "catalog_subject_arts": "b9d9c1dcd69b606957163af235b11f938a766fe13a9e0b67fae692681a16b3ea",
@@ -87,7 +87,7 @@
   "catalog_subtitle": "4e650424ce79fec6c18c9279d139526677ca5c2530636b863cb987f2b025be30",
   "catalog_this_chapter": "d5b40bef141baa0611d2c7a00ae76dbebeec9583d9e22f157fa063d81a49af30",
   "catalog_title": "646c3cddebb4767b2bb817e9329ca457db7918016854a0de3aef8c792439eeab",
-  "catalog_try_lesson": "382812db1e147e1aab041b882c4bfc90f2bf9de055c84c2b1ac801731184b082",
+  "catalog_try_lesson": "dc1d3c4302091c11f36def2e26fe67d36987b147a542b90b39f8d5193c55359b",
   "catalog_try_place": "3fe547c89190359a0631cfbdbe2483917c655ab93009fc2b13926c9b77b35c74",
   "catalog_try_title": "d9600aff22afb379ca89588e2cf7739444346bc9c0a80c4293f90a2776b8766e",
   "catalog_what_you_learn": "4b8ff49ed74f391c4753c3daa4d549d0f85e08b501cfe68e1100e38472cd1a41",
@@ -117,6 +117,7 @@
     <string name="catalog_goal_example">virar analista de dados até junho</string>
     <string name="catalog_goal_example_enem">me preparar para o Enem em novembro</string>
     <string name="catalog_subtitle">Comece por um curso ou conte ao Zoonk para o que você está se preparando.</string>
+    <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Todos</string>
     <string name="catalog_categories">Categorias de cursos</string>
     <plurals name="catalog_course_meta">
@@ -145,10 +146,10 @@
     <string name="catalog_plan_line">A gente cria um plano de estudos para cada dia. Ele se adapta ao seu tempo e parte do que você já sabe.</string>
     <string name="catalog_plan_line_chapter">A gente cria um plano de estudos para cada dia. Ele se adapta ao seu tempo e começa neste capítulo.</string>
     <string name="catalog_plan_line_exam">A gente cria um plano de estudos para cada dia até a sua prova. Ele se adapta ao seu tempo e parte do que você já sabe.</string>
-    <string name="catalog_build_plan">Criar meu plano</string>
-    <string name="catalog_continue_plan">Continuar meu plano</string>
-    <string name="catalog_try_lesson">Experimente uma aula</string>
-    <string name="catalog_start_free">Comece grátis, sem precisar de uma conta.</string>
+    <string name="catalog_build_plan">Montar meu plano</string>
+    <string name="catalog_continue_plan">Continuar seu plano</string>
+    <string name="catalog_try_lesson">Experimentar uma aula</string>
+    <string name="catalog_start_free">Comece grátis, sem precisar de conta.</string>
     <string name="catalog_try_title">Experimente uma aula · grátis · %1$s</string>
     <string name="catalog_try_place">%1$s · aula %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
@@ -207,7 +208,7 @@
     <string name="catalog_collapse">Recolher</string>
     <string name="catalog_closing_start">Comece hoje, no seu nível</string>
     <string name="catalog_closing_follows">Seu plano segue este curso</string>
-    <string name="catalog_closing_steps">Responda a algumas perguntas rápidas e receba seu plano e sua primeira aula.</string>
+    <string name="catalog_closing_steps">Algumas perguntas rápidas, depois seu plano e sua primeira aula.</string>
     <string name="catalog_chapter_writes_lessons">Comece por aqui e o Zoonk cria as aulas deste capítulo para o seu nível.</string>
     <string name="catalog_what_you_learn">O que você vai aprender</string>
     <string name="catalog_chapter_closing">Seu plano a partir deste capítulo</string>

@@ -18,7 +18,7 @@
   "audio_not_counted": "edc8d69297d1788167083773f2ea19ffae5e74592eb2c179db89f7139afa140c",
   "audio_open_settings": "eea75fb9dbe49ddac9b9946d4e166e152c92eba47c6cccb7f2af796986284eb4",
   "audio_record": "214eb82843e16b3b63e71183c9bff02c1f74065e254ded9bf87eed3f187df17f",
-  "audio_record_stop": "efc0ddcbb14e1301f15acf5957f1510ca00513920407c79480dcf9df84e1c89e",
+  "audio_record_stop": "f62e45a4277704223232f8534da91f63bf24b494898a7857b189a5fe58657c4c",
   "audio_recording_ask": "a62e1aeee872209e49ad084a63890651d63134ae75c36b5c4449e05f715961c5",
   "audio_recording_sent": "1d33e0124c41a3059ea507e9838f79d78cf59eedc2e9f145a9453eda41626086",
   "audio_said_it_right": "e15e93afa297e31590f8191e53af9cb9df2f4d8511b56906f5a7cd0b5e4405d4",
@@ -42,7 +42,7 @@
     <!-- Starts a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record">녹음</string>
     <!-- Stops a recording. Hints tell the learner to press it by this name. -->
-    <string name="audio_record_stop">중지</string>
+    <string name="audio_record_stop">정지</string>
     <string name="audio_checking_slow">아직 확인하고 있어요. 평소보다 시간이 더 걸리고 있어요.</string>
     <string name="audio_no_speech">말소리가 들리지 않았어요. 다시 시도해 보세요.</string>
     <string name="audio_check_failed">이번에는 답을 확인하지 못했어요. 다시 시도해 보세요.</string>
@@ -59,6 +59,7 @@
     <string name="audio_microphone_blocked">설정에서 마이크를 허용한 다음 녹음을 누르세요.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">마이크를 사용할 수 없어요. 마이크를 확인한 다음 녹음 버튼을 눌러 보세요.</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">설정 열기</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">맞게 말했어요</string>

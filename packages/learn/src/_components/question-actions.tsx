@@ -33,12 +33,21 @@ function useActionLabel(action: QuestionAction): string {
     check: t("Check"),
     confirm: t("Confirm"),
     continue: t("Continue"),
-    finish: t("Finish"),
-    next: t("Next"),
+    finish: t({
+      description: "[finish-button] Completes an activity, submits answers, or closes the summary.",
+      message: "Finish",
+    }),
+    next: t({
+      description: "[navigation-action] Advance to the next question, screen, map, or suggestion.",
+      message: "Next",
+    }),
     nextStep: t("Next step"),
     seeAnswer: t("See answer"),
     seeResult: t("See result"),
-    start: t("Start"),
+    start: t({
+      description: "[start-button] Button that starts a learning activity.",
+      message: "Start",
+    }),
     tryAgain: t({
       description:
         "Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.",

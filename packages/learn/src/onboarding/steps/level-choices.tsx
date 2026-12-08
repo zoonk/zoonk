@@ -66,7 +66,12 @@ export function LevelChoiceList({
     },
     { description: t("Only what's new or hard"), label: labels.advanced, value: "advanced" },
     {
-      description: t("About {time}", { time: formatDuration(testMinutes) }),
+      description: t({
+        description:
+          "[duration] An approximate amount of time an activity takes, such as about two minutes.",
+        message: "About {time}",
+        values: { time: formatDuration(testMinutes) },
+      }),
       label: t("Not sure, give me a short test"),
       value: QUICK_TEST,
     },

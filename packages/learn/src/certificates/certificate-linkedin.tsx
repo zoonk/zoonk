@@ -97,7 +97,7 @@ export function CertificateLinkedInDialog({
               copy={t("Copy the name")}
               label={t({
                 description:
-                  "LinkedIn's field for the certificate's name, labeled as in LinkedIn's \"Add license or certification\" form",
+                  "[item-name] LinkedIn's field for the certificate's name, labeled as in LinkedIn's \"Add license or certification\" form",
                 id: "linkedInCertificationName",
                 message: "Name",
               })}

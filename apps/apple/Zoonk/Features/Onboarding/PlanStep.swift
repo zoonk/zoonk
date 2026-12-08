@@ -426,7 +426,7 @@ private struct RevealNoticeDay: View {
                 Text(
                   "Use \(PlanDate.format(closest, .sentence, today: PlanDate.today()))",
                   tableName: "Exam",
-                  comment: "Moves the plan to one of the closest sittings")
+                  comment: "[date-button] Moves the plan to one of the closest sittings")
               }
             }
           }
@@ -537,7 +537,9 @@ struct NoticeReadingView: View {
       .fontWeight(.semibold)
       .foregroundStyle(.success)
       .accessibilityLabel(
-        Text("Done", tableName: "Onboarding", comment: "A finished step of a wait"))
+        Text(
+          "Done", tableName: "Onboarding", comment: "[completion-status] A finished step of a wait")
+      )
   }
 
   private var title: Text {

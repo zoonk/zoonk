@@ -989,7 +989,7 @@ private struct DateQuestion: View {
             Text(
               "Use \(PlanDate.format(sitting, .sentence, today: PlanDate.today()))",
               tableName: "Exam",
-              comment: "Moves the plan to one of the closest sittings")
+              comment: "[date-button] Moves the plan to one of the closest sittings")
           }
         }
       }
@@ -1333,7 +1333,8 @@ enum LevelChoices {
           comment: "Level choice"),
         detail: testMinutes.map { minutes in
           Text(
-            "About \(studyDuration(minutes: minutes))", tableName: "Onboarding")
+            "About \(studyDuration(minutes: minutes))", tableName: "Onboarding",
+            comment: "[duration] How long the onboarding test is expected to take.")
         }),
     ]
   }

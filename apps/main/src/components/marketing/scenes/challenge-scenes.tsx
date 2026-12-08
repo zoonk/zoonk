@@ -51,7 +51,13 @@ async function FightScore({
         })}
       </BigQuantity>
       <p className="text-muted-foreground mt-1 text-sm">
-        {note ?? t("{count, plural, one {# question} other {# questions}}", { count: questions })}
+        {note ??
+          t({
+            description:
+              "[assessment-count] Number of questions in an assessment or practice activity, including questions answered.",
+            message: "{count, plural, one {# question} other {# questions}}",
+            values: { count: questions },
+          })}
       </p>
     </div>
   );

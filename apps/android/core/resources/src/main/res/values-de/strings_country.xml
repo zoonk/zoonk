@@ -15,7 +15,7 @@
   "country_rebuild_failed_body": "6257e6b44a68fe2233ca83b3ebf2029b05a922621f53aae663e91ab720abe722",
   "country_rebuild_failed_title": "70f41c24d7cb76efe217b87c963430a4dc43e73c4310e4361da23ac3fddd8bd2",
   "country_rebuild_ready": "ee9ce2de5db6d0a545bb58c04fd312da6a6b25298098560b246880c7899905c7",
-  "country_rebuild_title": "26fac20913a6810df2a75c9956cb67cda52122d6ced63423e5f164585b6e4615",
+  "country_rebuild_title": "db2cc856944239937cf8df6b8a30e0c8eebfccccff1140e873ea73eee778ad62",
   "country_result_count": "80f54192ad6edf5a9980eaeb1b8ce0e3d8ff25a6e552d241daa646958a340fe8",
   "country_search": "1414d5df9e62dfb6543e18e3901a3c71d4ffd4b2be42e485640e0e83325603f7",
   "country_suggested": "bedf9ce7a5aa9d932823e91eae79405204280d8d39a69a2e6f158ae2a54c992c"
@@ -51,7 +51,7 @@
     <string name="country_change_body">Neues Land: %1$s. Wir erstellen dafür einen neuen Plan. Abgeschlossene Lektionen bleiben abgeschlossen.</string>
     <!-- The dialog's button that saves the new country and rebuilds the plan for it. -->
     <string name="country_change_confirm">Land ändern</string>
-    <string name="country_rebuild_title">Wir bereiten deinen neuen Plan vor</string>
+    <string name="country_rebuild_title">Wir erstellen deinen neuen Plan</string>
     <string name="country_rebuild_body">Lern bis dahin mit diesem Plan weiter.</string>
     <string name="country_rebuild_ready">Dein neuer Plan ist fertig.</string>
     <string name="country_rebuild_failed_title">Wir konnten deinen neuen Plan nicht erstellen</string>

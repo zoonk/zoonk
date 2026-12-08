@@ -7,8 +7,16 @@ type Catalog = {
   strings: Record<string, { localizations?: Record<string, Localization> }>;
 };
 
+type Messages = ReturnType<ReturnType<typeof createAppleCodec>["decodeAll"]>;
+type ArgumentFormats = Map<string, Map<string, Map<string, string>>>;
+
 const POSITIONAL_SUBSTITUTION = /%%|%\d+\$#@(?<name>[^@]+)@/gu;
 const SUBSTITUTION = /%%|%#@(?<name>[^@]+)@/gu;
+
+const POSITIONAL_ARGUMENT =
+  /%%|%(?<index>\d+)\$[-#+ 0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|L|z|t|j)?[@dDiuUxXoOfeEgGcCsSpF]/gu;
+
+const ICU_ARGUMENT = /''|'(?=[{}#])(?:[^']|'')*'|\{(?<name>arg\d+)\}/gu;
 
 function readCatalog(content: string): Catalog {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The upstream codec validates the catalog.
@@ -60,21 +68,95 @@ function normalizePositions(catalog: Catalog) {
   return positions;
 }
 
+function decodeSubstitutionArguments(messages: Messages, sourceLocale: string): ArgumentFormats {
+  const ids = new Set(
+    messages[sourceLocale]
+      ?.filter(({ substitutions }) => Boolean(substitutions))
+      .map(({ id }) => id),
+  );
+
+  const formats: ArgumentFormats = new Map();
+
+  for (const [locale, entries] of Object.entries(messages)) {
+    const byId = new Map<string, Map<string, string>>();
+
+    for (const entry of entries.filter(({ id }) => ids.has(id))) {
+      const byName = new Map<string, string>();
+
+      entry.message = entry.message.replaceAll(
+        POSITIONAL_ARGUMENT,
+        (token: string, index?: string) => {
+          if (!index) {
+            return token;
+          }
+
+          const name = `arg${index}`;
+          byName.set(name, token);
+          return `{${name}}`;
+        },
+      );
+
+      if (byName.size > 0) {
+        byId.set(entry.id, byName);
+      }
+    }
+
+    formats.set(locale, byId);
+  }
+
+  return formats;
+}
+
+function encodeSubstitutionArguments({
+  formats,
+  messages,
+  sourceLocale,
+}: {
+  formats: ArgumentFormats;
+  messages: Messages;
+  sourceLocale: string;
+}): Messages {
+  return Object.fromEntries(
+    Object.entries(messages).map(([locale, entries]) => [
+      locale,
+      entries.map((entry) => {
+        const names =
+          formats.get(locale)?.get(entry.id) ?? formats.get(sourceLocale)?.get(entry.id);
+
+        return names
+          ? {
+              ...entry,
+              message: entry.message.replaceAll(ICU_ARGUMENT, (token: string, name?: string) =>
+                name ? (names.get(name) ?? token) : token,
+              ),
+            }
+          : entry;
+      }),
+    ]),
+  );
+}
+
 // Eloqnt 0.0.10 decodes only bare substitution tokens. Give it those tokens for ICU conversion,
-// then restore the original positions by substitution name even if a translation moves the clause.
+// then restore the positions and the ordinary printf arguments alongside the substitutions.
 /** @internal */
 export default function createXcstringsCodec(): ReturnType<typeof createAppleCodec> {
   const codec = createAppleCodec();
   let positions: ReturnType<typeof normalizePositions>;
+  let formats: ArgumentFormats = new Map();
 
   return {
     decodeAll(content) {
       const catalog = readCatalog(content);
       positions = normalizePositions(catalog);
-      return codec.decodeAll(positions.size > 0 ? JSON.stringify(catalog) : content);
+      const decoded = codec.decodeAll(positions.size > 0 ? JSON.stringify(catalog) : content);
+      formats = decodeSubstitutionArguments(decoded, catalog.sourceLanguage);
+      return decoded;
     },
     encodeAll(messages, context) {
-      const content = codec.encodeAll(messages, context);
+      const content = codec.encodeAll(
+        encodeSubstitutionArguments({ formats, messages, sourceLocale: context.sourceLocale }),
+        context,
+      );
 
       if (!positions?.size) {
         return content;

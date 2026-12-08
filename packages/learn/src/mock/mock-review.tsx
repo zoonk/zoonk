@@ -89,13 +89,13 @@ function useEntryFacts(section: MockSectionView | undefined) {
       }),
       right: t({
         description:
-          "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
+          "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
         id: "mockReviewRight",
         message: "Right",
       }),
       wrong: t({
         description:
-          "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
+          "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
         id: "mockReviewWrong",
         message: "Wrong",
       }),

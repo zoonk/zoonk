@@ -192,7 +192,15 @@ function useAnnouncement({
   }
 
   if (progress.progress === 100) {
-    return doneLabel ?? t("Done");
+    return (
+      doneLabel ??
+      t({
+        description:
+          "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+        id: "studyItemDone",
+        message: "Done",
+      })
+    );
   }
 
   return getActiveStepLabel({ copy, progress, run }) ?? "";

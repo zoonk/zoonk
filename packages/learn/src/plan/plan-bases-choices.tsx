@@ -145,7 +145,13 @@ function SubjectChoice({
   const shown = value && !options.includes(value) ? [value, ...options] : options;
 
   const label = (choice: BaseChoice) =>
-    studied && choice === "essential" ? t("Studied") : choiceName(choice);
+    studied && choice === "essential"
+      ? t({
+          description: "[prerequisite-status] A prerequisite the learner has already studied.",
+          id: "studiedPrerequisite",
+          message: "Studied",
+        })
+      : choiceName(choice);
 
   return (
     <SelectRow

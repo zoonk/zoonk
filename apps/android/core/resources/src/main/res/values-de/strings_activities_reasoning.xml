@@ -11,25 +11,25 @@
   "activities_reasoning_evidence_chosen": "2e4f45a8d7055a937a275bc7d2b83870d06870bc45732fd920b12c1b44045fda",
   "activities_reasoning_evidence_hint": "e06d2c58f9776c4140cc72fbe4b6bcac268a0892ae2fc9a919ae000577459da7",
   "activities_reasoning_grid_all_filled": "f139ccc823bc37dcf2a6e4e55a484971f7370761a689845ce61ea1b54aee2104",
-  "activities_reasoning_grid_counted": "5e4f395e5da021abd3a0809af23b26e58d9d3b2371c8f42e0d7b20d72bf6c10f",
+  "activities_reasoning_grid_counted": "e5a93efec39706df4c6e55958562ff155956bade1fafe64a1aac71056b43f9af",
   "activities_reasoning_grid_filled": "0cca0c086b5dbcb30246e1dc26740f375ed08de7fe3bcb0abd3d8271af23e8d0",
-  "activities_reasoning_grid_products": "6d7d93746f262099041346cdf46fd06b3c93bf4243420f5ee58e2f8d4ed72834",
-  "activities_reasoning_grid_punnett": "aa41a94721d9e43b7628313e50f984fe859a7dde0243e59400e176cf6cff9255",
+  "activities_reasoning_grid_products": "c793c2d736a0d88bd0c27dbf0f4f2955a6ca856a7547c3818dafa1ebdad3606e",
+  "activities_reasoning_grid_punnett": "7b565fcd9cb3ff9e08073a15f2e62227ed10d987a3803f5f010d4ed37b357426",
   "activities_reasoning_grid_right": "2cd5c8165201079c63d53528275f5377e9f2b7abb8934de20ec09da87508a991",
-  "activities_reasoning_grid_square": "442ff6e88a2b9a91378009c6e15edc35cd619f802f18e416cada2cdd1f06197c",
+  "activities_reasoning_grid_square": "59aa4efc4d5c77ec2795595c5b7cdc531639587fbe87271d2baf913100279370",
   "activities_reasoning_grid_square_empty": "a223d5b0434020259c1df17ef32f70e825cf9c4724a3fe8c556a1d1fd831986f",
-  "activities_reasoning_grid_sums": "33ac2123b8bd65e60d99ae32009b7fcb9b361de12265fb282f3dfbb9e269312a",
+  "activities_reasoning_grid_sums": "b63484ea1c4ea1229a38b5f509f38583ce1144cdb13f6ba5431c3fbc44650a04",
   "activities_reasoning_grid_traits": "4b6ddaed83c2ba7c24898be80af8689f886a6053f5b061132a31094b7877d598",
   "activities_reasoning_grid_value_trait": "939628a35ac29f1f21787401db8d9db12234902a608d606ef8d42251b6ef7f40",
-  "activities_reasoning_grid_what_goes": "578474d494318d34433bfd6c48260e583b5f70e6cd0ce08a4ce6bbb863949fb6",
-  "activities_reasoning_grid_which_genotype": "197f4365870b9a3c1395d22782bfd063cd655df9bcf2c09f16576d407e6a69bd",
+  "activities_reasoning_grid_what_goes": "73a1e7cd88f7a7435c58282dfd69c070d9b35149ee0554aa99a46e4c93f5e890",
+  "activities_reasoning_grid_which_genotype": "0a6192947d200dc1325d90c7a0361cfddcfdd31af169b5dc0f17d67f94626b6f",
   "activities_reasoning_map_africa": "feaf89c233089824bb45fdcd35efa19d54314dafaf475efa7894e2f9430b5eac",
   "activities_reasoning_map_americas": "4da26470480b606190a879a3cd399b4a276f89b6f4149c69f8227d82e0496303",
   "activities_reasoning_map_asia": "a14acfb71ef52b668cbdf88362eec06d8deab3ecb20f1ee0675f25ebf47b16b2",
-  "activities_reasoning_map_brazil_states": "bd48b5f12784a7690b02c31ffa5d9d4f4fa23803a61faac7a5c3d73aa7eebaea",
+  "activities_reasoning_map_brazil_states": "6b753b3578f855894ee882a3f3885ec45600f1c3c591b8513eca81ad293fb526",
   "activities_reasoning_map_description": "bacdf57e37c873a7abe8ff4f012f0a59f23ef5c606ee9ad348675f47c5e72d5b",
   "activities_reasoning_map_europe": "0e83e706095c29c74d1b91ef168dd41d245d729b0b0ac4adc972225c62911246",
-  "activities_reasoning_map_europe_1914": "e8e230ac21370b9706df97aeb72fa8d7fc7869f432c6a6eb7a1f947221f18a6d",
+  "activities_reasoning_map_europe_1914": "fe23761fd446180dd3043c30dc1b52df06049ff7d7f6135938844b609f8f2e8e",
   "activities_reasoning_map_explored": "a1056b7f9dbdb723b0c6657e008e5a4e44768d43eddf9184d89c09fbf20735c4",
   "activities_reasoning_map_hint": "2eaa29441fe2cdf48baddfa527af42c3129c0e1f6c2412593945ac1e63bca7a7",
   "activities_reasoning_map_label_africa": "8e224fed91b6d5dd0b930bef5d322558c1b2d67110b895911f153549300ff0f0",
@@ -38,7 +38,7 @@
   "activities_reasoning_map_label_austria_hungary": "ad523ad20d9a591ad31459d08160fb24ce24963e6163e3aacf92da0512294353",
   "activities_reasoning_map_label_europe": "87fc8654a11d34d22d71610a82f1f5a3ad8c28d98d74ac5bb2aa33904ac8f479",
   "activities_reasoning_map_label_france": "a39c9842e853e1a50c3718b275d95b8fcdc02569f55dfae7bed48c1188b47611",
-  "activities_reasoning_map_label_german_empire": "aeef834993017af88cc9b0b892b119139cfe1c021eeea8e08ab1189eb8443194",
+  "activities_reasoning_map_label_german_empire": "896cb17b7622d76063e79cdd00632772e97247d289edbfa43208c3cc2d30f654",
   "activities_reasoning_map_label_italy": "ae338ee0d2b775ce898c9179aee4983d96dd95dff94932c3112ea92ff46bf658",
   "activities_reasoning_map_label_north_america": "a3afa02f906514bab75b0e32a03c0c10a24c38f3966759886ec07205f26a29bc",
   "activities_reasoning_map_label_oceania": "b73afeb88e90bb3c8fbab06d449d760ef93fc9764d3e14ea8616e0e341af403b",
@@ -52,13 +52,13 @@
   "activities_reasoning_map_label_triple_alliance": "8d0575954c002a9b1477ba099f259103fcbc846c648bc44a4f2c2c54a1cb4b04",
   "activities_reasoning_map_label_triple_entente": "421fc583a01b54ff8454adced0c993e030effb045020eb0e2df1c6367fba107b",
   "activities_reasoning_map_label_united_kingdom": "f1e648315b88cfec541138bc9c56b0a321b7f0def470475fe03eb08e79820f50",
-  "activities_reasoning_map_london_1854": "364f9c350e4a07b4bcc5fcd9c96d0d520a91ebf0e92385285f7b64e8ceb80733",
+  "activities_reasoning_map_london_1854": "1c4a7dfdb8fc445315862a2ae8fd5ab025457a8c8aee232f7e2296c99e189a35",
   "activities_reasoning_map_note_borders": "c3df8179cb0129ea47153e82be7cc00d6936ac78a9a8cbdaa52d6be972762562",
   "activities_reasoning_map_note_london_1854": "34bb2236ee8ffdb902fdc2f411a7aab0ac1f289739edd8071606bdbcacca190b",
   "activities_reasoning_map_place": "3c6ce1934ec0338208967113267d2968c2474b9dee55c9c407c5096387c186a9",
   "activities_reasoning_map_roman_empire_117": "50aa68dcf60db20f261163e4411988b8917aa33cbc750d57b659e48467b9fe93",
-  "activities_reasoning_map_unavailable": "e133ec5216da19739377d4aaaf3f064fc3e30d052cdc1e675b18aa70a74523ec",
-  "activities_reasoning_map_usa_states": "cd9615a7c3a542e70266803d63050a0a5b056c4873cd855dc692f6790114c480",
+  "activities_reasoning_map_unavailable": "acbe1e2fd79da822ddb75f47ee5ec3939615a99c82ecf8052292574b9c434ecb",
+  "activities_reasoning_map_usa_states": "4274befef3791592c7e00683931d404ee8c7cdd970deabed1769717a6ad82d81",
   "activities_reasoning_map_world": "8e931da7dd7e2c47feb883b052368e727978bf54248ec9f19241c7d7ce6a4c58",
   "activities_reasoning_map_world_continents": "28171d57bf3d9af059a21f3fd55a5a74125bbefe9542c980072bd3316c446ae2",
   "activities_reasoning_quote": "98f131034cbf3514855147e74f79a59b5c4b55b7b1891391601e98c27941e16d",
@@ -71,10 +71,10 @@
   "activities_reasoning_source_missed": "ff762db7825589dd57f7d486e8e0461875dce89db73d1ddd653ae9ebb5e098b6",
   "activities_reasoning_source_missed_passages": "933f9ed8281c7600e3e8954525a51f3e28709b11f32267ac180d976b7eb54ef5",
   "activities_reasoning_source_nothing_marked": "19a55849c6702c5f946c2fd5e02065dfec569620d188fb8f8cc079903ef41007",
-  "activities_reasoning_source_to_mark": "762cdf404359b0107b282b811e4159248ced9814d0c3febd0b7d922482e490b6",
+  "activities_reasoning_source_to_mark": "b85c433fbaf0cffede73d998b9b0d605431bd84c7d0b877593fba073292994b4",
   "activities_reasoning_source_unmark": "8a68508f04c37fcda114ab93424d88c32b0a78b3e5c7df976aa53e7eb26c8f6d",
   "activities_reasoning_source_what_to_mark": "ef8b9f1ae9018f63e66fc1f08dfeebf30182392dc4a12c005a21e5434901e16f",
-  "activities_reasoning_source_wrong_mark": "8df2b2884d002101f421b5e42f1a8c350d13bad73e75db4da5ec7ef00340973a",
+  "activities_reasoning_source_wrong_mark": "a01ef5be2c676d0f5990f18a89564e8ebc496603fd27057051b77f6a554b735c",
   "activities_reasoning_source_wrong_passages": "2a5789d93744ba93b4ffa9a639f5464e6ba4d15e70221a7003939f8db7741167",
   "activities_reasoning_source_you_marked": "0c7a1f45d7e559b03a2ba7069201dd9f0a770ac63782c889dd99fcb8c394047f",
   "activities_reasoning_strong": "08f04f83b6d3fa885ac597516ea1021bf35ad9245ae842895584ed1acd96347e",
@@ -90,16 +90,16 @@
 <resources>
     <!-- A grid like a Punnett square, where the learner fills each square. -->
     <string name="activities_reasoning_badge_fill_square">Fülle das Quadrat aus</string>
-    <string name="activities_reasoning_grid_punnett">Ein Kreuzungsschema für %1$s: %2$s (%3$s) steht seitlich, %4$s (%5$s) oben.</string>
-    <string name="activities_reasoning_grid_sums">%1$s: %2$s (%3$s) steht seitlich, %4$s (%5$s) oben. Jedes Feld enthält die Summe der beiden Werte.</string>
-    <string name="activities_reasoning_grid_products">%1$s: %2$s (%3$s) steht seitlich, %4$s (%5$s) oben. Jedes Feld enthält das Produkt der beiden Werte.</string>
+    <string name="activities_reasoning_grid_punnett">Ein Kreuzungsschema für %1$s: %2$s (%3$s) an der Seite, %4$s (%5$s) oben.</string>
+    <string name="activities_reasoning_grid_sums">%1$s: %2$s (%3$s) an der Seite, %4$s (%5$s) oben, jedes Feld zeigt die Summe.</string>
+    <string name="activities_reasoning_grid_products">%1$s: %2$s (%3$s) an der Seite, %4$s (%5$s) oben, jedes Feld zeigt das Produkt.</string>
     <string name="activities_reasoning_grid_square_empty">Feld %1$d, %2$s und %3$s: leer</string>
     <!-- A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple". -->
-    <string name="activities_reasoning_grid_square">Quadrat %1$d, %2$s und %3$s: %4$s</string>
+    <string name="activities_reasoning_grid_square">Feld %1$d, %2$s und %3$s: %4$s</string>
     <!-- A genotype and the trait it shows, for TalkBack, like "Pp, Purple". -->
     <string name="activities_reasoning_grid_value_trait">%1$s, %2$s</string>
     <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result. -->
-    <string name="activities_reasoning_grid_counted">Kästchen mit %3$s: %1$d von %2$d</string>
+    <string name="activities_reasoning_grid_counted">Felder mit %3$s: %1$d von %2$d</string>
     <!-- After the check, like "3 of 4 squares right". -->
     <plurals name="activities_reasoning_grid_right">
         <item quantity="one">%1$d von %2$d Quadrat richtig</item>
@@ -114,9 +114,9 @@
     <string name="activities_reasoning_grid_traits">%1$s: %2$d von %5$d · %3$s: %4$d von %5$d</string>
     <string name="activities_reasoning_grid_all_filled">Alle Felder sind ausgefüllt. Tippe auf ein Feld, um es zu ändern.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
-    <string name="activities_reasoning_grid_which_genotype">Welcher Genotyp gehört in Quadrat %1$d?</string>
+    <string name="activities_reasoning_grid_which_genotype">Welcher Genotyp gehört in Feld %1$d?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
-    <string name="activities_reasoning_grid_what_goes">Was gehört in Quadrat %1$d?</string>
+    <string name="activities_reasoning_grid_what_goes">Was gehört in Feld %1$d?</string>
     <!-- Two sources the learner reads side by side to mark passages in each. -->
     <string name="activities_reasoning_badge_compare_sources">Quellen vergleichen</string>
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
@@ -129,11 +129,12 @@
     <string name="activities_reasoning_source_missed_passages">Nicht markiert: %1$s.</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons. -->
     <string name="activities_reasoning_source_wrong_passages">Fälschlich markiert: %1$s.</string>
-    <string name="activities_reasoning_source_to_mark">Was du markieren sollst: %1$s.</string>
+    <string name="activities_reasoning_source_to_mark">Zu markieren: %1$s.</string>
     <string name="activities_reasoning_source_what_to_mark">Zu markieren</string>
+    <!-- [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked. -->
     <string name="activities_reasoning_source_missed">Übersehen</string>
     <!-- Legend entry: a passage the learner marked by mistake. -->
-    <string name="activities_reasoning_source_wrong_mark">Falsche Markierung</string>
+    <string name="activities_reasoning_source_wrong_mark">Falsch markiert</string>
     <!-- A map the learner explores by tapping its numbered places. -->
     <string name="activities_reasoning_badge_explore_map">Karte erkunden</string>
     <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
@@ -142,24 +143,24 @@
         <item quantity="other">%1$d von %2$d erkundet</item>
     </plurals>
     <string name="activities_reasoning_map_hint">Tippe auf einen nummerierten Ort, um zu sehen, was es dort gibt.</string>
-    <!-- A numbered place on the map, like "1. Broad Street pump". -->
+    <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->
     <plurals name="activities_reasoning_map_description">
         <item quantity="one">%1$s mit %2$d Ort zum Erkunden.</item>
         <item quantity="other">%1$s mit %2$d Orten zum Erkunden.</item>
     </plurals>
-    <string name="activities_reasoning_map_unavailable">Diese Karte kann nicht angezeigt werden. Geh weiter zur nächsten Seite.</string>
+    <string name="activities_reasoning_map_unavailable">Diese Karte kann nicht angezeigt werden. Geh zur nächsten Seite.</string>
     <string name="activities_reasoning_map_africa">Karte von Afrika</string>
     <string name="activities_reasoning_map_americas">Karte von Nord- und Südamerika</string>
     <string name="activities_reasoning_map_asia">Karte von Asien</string>
-    <string name="activities_reasoning_map_brazil_states">Karte von Brasilien nach Bundesstaaten</string>
+    <string name="activities_reasoning_map_brazil_states">Karte der brasilianischen Bundesstaaten</string>
     <string name="activities_reasoning_map_europe">Karte von Europa</string>
-    <string name="activities_reasoning_map_europe_1914">Karte von Europa im Jahr 1914</string>
-    <string name="activities_reasoning_map_london_1854">Karte von Soho, London, im Jahr 1854</string>
+    <string name="activities_reasoning_map_europe_1914">Karte Europas im Jahr 1914</string>
+    <string name="activities_reasoning_map_london_1854">Karte von Soho in London im Jahr 1854</string>
     <!-- A map's name: the Roman Empire in the year 117 AD. -->
     <string name="activities_reasoning_map_roman_empire_117">Karte des Römischen Reiches (117 n. Chr.)</string>
-    <string name="activities_reasoning_map_usa_states">Karte der Vereinigten Staaten nach Bundesstaaten</string>
+    <string name="activities_reasoning_map_usa_states">Karte der US-Bundesstaaten</string>
     <string name="activities_reasoning_map_world">Weltkarte</string>
     <string name="activities_reasoning_map_world_continents">Weltkarte der Kontinente</string>
     <string name="activities_reasoning_map_note_borders">Die Grenzen sind vereinfacht dargestellt.</string>
@@ -177,7 +178,7 @@
     <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_france">Frankreich</string>
     <!-- A place labeled on a map: use its usual name in your language. -->
-    <string name="activities_reasoning_map_label_german_empire">Deutsches Reich</string>
+    <string name="activities_reasoning_map_label_german_empire">Deutsches Kaiserreich</string>
     <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_italy">Italien</string>
     <!-- A place labeled on a map: use its usual name in your language. -->

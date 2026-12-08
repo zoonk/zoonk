@@ -25,7 +25,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "% di risposte corrette · 90 giorni"
+            "value" : "% di risposte corrette · 90 giorni"
           }
         },
         "ja" : {
@@ -206,7 +206,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正答率%1$@、%#@answers@"
+            "value" : "%1$@（%#@answers@）"
           },
           "substitutions" : {
             "answers" : {
@@ -217,7 +217,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg問の回答"
+                      "value" : "%arg問に回答"
                     }
                   }
                 }
@@ -228,7 +228,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %#@answers@"
+            "value" : "%1$@ (%#@answers@)"
           },
           "substitutions" : {
             "answers" : {
@@ -239,7 +239,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "답변 %arg개 기준"
+                      "value" : "응답 %arg개 기준"
                     }
                   }
                 }
@@ -300,7 +300,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %#@answers@"
+            "value" : "%1$@ (%#@answers@)"
           },
           "substitutions" : {
             "answers" : {
@@ -339,7 +339,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ con %2$@ PM"
+            "value" : "%1$@ al llegar a %2$@ PM"
           }
         },
         "fr" : {
@@ -363,7 +363,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ 두뇌력부터"
+            "value" : "두뇌력 %2$@부터 %1$@"
           }
         },
         "pl" : {
@@ -375,7 +375,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ com %2$@ PM"
+            "value" : "%1$@ a partir de %2$@ PM"
           }
         },
         "tr" : {
@@ -569,7 +569,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ an jedem Tag"
+            "value" : "%@ jeden Tag"
           }
         },
         "es" : {
@@ -681,7 +681,7 @@
       }
     },
     "%@ today" : {
-      "comment" : "The buddy's Energy now, as a big number, such as “72% today”.",
+      "comment" : "[energy-level] The buddy's Energy now, as a big number, such as “72% today”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -799,13 +799,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, Seviye %2$@"
+            "value" : "%1$@, %2$@. seviye"
           }
         }
       }
     },
     "%lld %@" : {
-      "comment" : "The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.",
+      "comment" : "[belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -840,7 +840,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$@ %1$lld"
+            "value" : "%1$lld %2$@"
           }
         },
         "ko" : {
@@ -968,7 +968,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld問の回答"
+                  "value" : "%lld問に回答"
                 }
               }
             }
@@ -980,7 +980,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "답변 %lld개"
+                  "value" : "응답 %lld개"
                 }
               }
             }
@@ -1348,13 +1348,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld día estudiado"
+                  "value" : "%lld día de estudio"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld días estudiados"
+                  "value" : "%lld días de estudio"
                 }
               }
             }
@@ -1366,13 +1366,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld jour étudié"
+                  "value" : "%lld jour d’étude"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld jours étudiés"
+                  "value" : "%lld jours d’étude"
                 }
               }
             }
@@ -1423,28 +1423,16 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nauka przez %lld dni"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nauka przez %lld dni"
-                }
-              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nauka przez %lld dzień"
+                  "value" : "%lld dzień nauki"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nauka przez %lld dnia"
+                  "value" : "%lld dni nauki"
                 }
               }
             }
@@ -1456,13 +1444,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dia estudado"
+                  "value" : "%lld dia de estudo"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dias estudados"
+                  "value" : "%lld dias de estudo"
                 }
               }
             }
@@ -1754,13 +1742,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習状況"
+            "value" : "学習量"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "학습 활동"
+            "value" : "활동"
           }
         },
         "pl" : {
@@ -1977,13 +1965,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réponds à plus de questions pour savoir quand tu réussis le mieux."
+            "value" : "Réponds à plus de questions pour voir quand tu réussis le mieux."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rispondi ad altre domande per scoprire quando rendi meglio."
+            "value" : "Rispondi ad altre domande per vedere quando vai meglio."
           }
         },
         "ja" : {
@@ -2007,7 +1995,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Responda mais perguntas para ver quando você se sai melhor."
+            "value" : "Responda a mais perguntas para ver quando você se sai melhor."
           }
         },
         "tr" : {
@@ -2166,7 +2154,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最も正答率が高い曜日"
+            "value" : "正答率が最も高い曜日"
           }
         },
         "ko" : {
@@ -2284,13 +2272,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黒"
+            "value" : "黒帯"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "검정"
+            "value" : "검은띠"
           }
         },
         "pl" : {
@@ -2402,13 +2390,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "青"
+            "value" : "青帯"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "파랑"
+            "value" : "파란띠"
           }
         },
         "pl" : {
@@ -2520,13 +2508,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "茶"
+            "value" : "茶帯"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "갈색"
+            "value" : "갈색띠"
           }
         },
         "pl" : {
@@ -2902,6 +2890,7 @@
       }
     },
     "Earned" : {
+      "comment" : "[belt-status] VoiceOver: the learner has earned this belt.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3158,7 +3147,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai conquistato tutte le cinture"
+            "value" : "Tutte le cinture ottenute"
           }
         },
         "ja" : {
@@ -3170,7 +3159,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 띠를 획득했어요"
+            "value" : "모든 띠 획득"
           }
         },
         "pl" : {
@@ -3188,7 +3177,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm kuşakları kazandın"
+            "value" : "Tüm kuşaklar kazanıldı"
           }
         }
       }
@@ -3408,13 +3397,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グレー"
+            "value" : "グレー帯"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "회색"
+            "value" : "회색띠"
           }
         },
         "pl" : {
@@ -3526,13 +3515,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "緑"
+            "value" : "緑帯"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "초록색"
+            "value" : "초록띠"
           }
         },
         "pl" : {
@@ -3851,7 +3840,7 @@
       }
     },
     "More" : {
-      "comment" : "The dark end of a heatmap's legend: more activity.",
+      "comment" : "[activity-legend] The dark end of a heatmap's legend: more activity.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3951,7 +3940,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poranek"
+            "value" : "Rano"
           }
         },
         "pt" : {
@@ -3980,13 +3969,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nunca llegó al 100%%"
+            "value" : "Nunca llegó al 100%"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jamais à 100 %%"
+            "value" : "Jamais à 100 %"
           }
         },
         "it" : {
@@ -4116,7 +4105,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "深夜"
+            "value" : "深夜・早朝"
           }
         },
         "ko" : {
@@ -4193,7 +4182,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem respostas"
+            "value" : "Nenhuma resposta"
           }
         },
         "tr" : {
@@ -4292,7 +4281,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "統計はまだありません"
+            "value" : "まだ統計データがありません"
           }
         },
         "ko" : {
@@ -4339,7 +4328,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune étude"
+            "value" : "Aucune activité"
           }
         },
         "it" : {
@@ -4375,7 +4364,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çalışma yok"
+            "value" : "Çalışılmadı"
           }
         }
       }
@@ -4498,7 +4487,7 @@
       }
     },
     "Not yet" : {
-      "comment" : "A stat without a value yet",
+      "comment" : "[stat-placeholder] A stat without a value yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4586,13 +4575,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オレンジ"
+            "value" : "オレンジ帯"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "주황색"
+            "value" : "주황띠"
           }
         },
         "pl" : {
@@ -4997,13 +4986,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "紫"
+            "value" : "紫帯"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "보라색"
+            "value" : "보라띠"
           }
         },
         "pl" : {
@@ -5115,13 +5104,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "赤"
+            "value" : "赤帯"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "빨간색"
+            "value" : "빨간띠"
           }
         },
         "pl" : {
@@ -5204,7 +5193,7 @@
       }
     },
     "Right answers" : {
-      "comment" : "Statistics row: the share of answers right",
+      "comment" : "[accuracy-rate] Statistics row: the share of answers right",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5381,7 +5370,7 @@
       }
     },
     "Study time" : {
-      "comment" : "Names the legend of a calendar of study days: a darker square means more minutes studied that day.",
+      "comment" : "[activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5456,7 +5445,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elles apparaîtront après ta première leçon."
+            "value" : "Elles s’affichent après ta première leçon."
           }
         },
         "it" : {
@@ -5474,7 +5463,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "첫 레슨을 마치면 통계가 표시돼요."
+            "value" : "첫 레슨을 마치면 볼 수 있어요."
           }
         },
         "pl" : {
@@ -5637,7 +5626,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da conquistare"
+            "value" : "In arrivo"
           }
         },
         "ja" : {
@@ -5819,13 +5808,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "白"
+            "value" : "白帯"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "흰색"
+            "value" : "흰띠"
           }
         },
         "pl" : {
@@ -5937,13 +5926,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黄"
+            "value" : "黄帯"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "노란색"
+            "value" : "노란띠"
           }
         },
         "pl" : {

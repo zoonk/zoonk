@@ -242,14 +242,14 @@ export function useBlockTitle() {
     if (block.practiceNumber) {
       return t({
         description:
-          'One of the day\'s practice blocks, numbered in the order the day lists them, like "Practice 2".',
+          '[block-label] One of the day\'s practice blocks, numbered in the order the day lists them, like "Practice 2".',
         message: "Practice {number, number}",
         values: { number: block.practiceNumber },
       });
     }
 
     return tBlock({
-      description: "A block of the day's practice questions, when it's the day's only one",
+      description: "[noun] A block of the day's practice questions, when it's the day's only one",
       message: "Practice",
     });
   };
@@ -341,7 +341,12 @@ export function useBlockDetail() {
       });
     }
 
-    return t("{count, plural, one {# question} other {# questions}}", { count: block.questions });
+    return t({
+      description:
+        "[assessment-count] Number of questions in an assessment or practice activity, including questions answered.",
+      message: "{count, plural, one {# question} other {# questions}}",
+      values: { count: block.questions },
+    });
   }
 
   return describe;

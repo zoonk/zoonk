@@ -10,7 +10,8 @@ struct SavedMark: View {
         Text(
           "Saved", tableName: "MindMaps",
           comment:
-            "A mind map the learner saved: the Save button's state, and a mark on its row."))
+            "[map-status] A mind map the learner saved: the Save button's state, and a mark on its row."
+        ))
   }
 }
 
@@ -42,7 +43,8 @@ enum MindMapSaveWords {
     Text(
       "Saved", tableName: "MindMaps",
       comment:
-        "A mind map the learner saved: the Save button's state, and a mark on its row.")
+        "[map-status] A mind map the learner saved: the Save button's state, and a mark on its row."
+    )
   }
 }
 

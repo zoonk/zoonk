@@ -16,12 +16,12 @@
   "session_block_practice_subject": "65eed1e62f12e7a6a37082f50a315b74dc14295a37b6e69121b955bc7b981955",
   "session_block_questions": "fb864b360560886c0cc384e58bb75d6bb0e2718adb3506160cf2727427dc3bb7",
   "session_block_rematch": "5fc0576ee22a445630120ea2b63033062502932a737735e7f323ec5ce6aa6236",
-  "session_block_rematch_lesson": "37fec8515171e0d34ecd25a0ea867cc8254c3d10f8d6ff71de84a09c4254bf56",
+  "session_block_rematch_lesson": "d8605867cea6f91c7f85068de320f45ecb5a488cfe81a25c7c20ad6d96b6d0e7",
   "session_block_returning_again": "883f442a181a0de5b806f908344145b584632c636cf510dfb4edc9a18f88e073",
   "session_block_returning_another_way": "baf2295b7aa73081013add55c708fcf4d0d160323fc04ca803c0fc3b6ae06130",
-  "session_block_returning_asked": "de0414ab3f80f0cd83dedfe2a32185e326b11ac17c9ec602cad8afd0e3a9733a",
+  "session_block_returning_asked": "439baf5632b5d85495f22afff4de3e487073a3c094f83bade9f7e4b915ea4677",
   "session_block_returning_missed": "bdfc14daf9c4320f9c469ca9b74b472a35bad2f4727cbfffceca97dfc3a8e09f",
-  "session_block_review": "326b163974592612974c530ac098d60abfbb060cd4050ba8c93ebf25317ec6e2",
+  "session_block_review": "c2705b7cac22c9e8c4aa845119260ec0f90399251aeea69c3b9ea406d84135a0",
   "session_block_review_topics": "008569ddaa0b555e60fc2b8af145bb7c55bde65939a50789e7a500d0e2aa2053",
   "session_block_weakest": "07bb9fb1c155f04e04b7ac664059226fff7f37d43a6b41d685900f7140bb5c80",
   "session_block_weekly_call": "b653beeeda99fbfeec164ea8d88317c0eafad16291177f38888cadf52d8b019f",
@@ -32,7 +32,7 @@
   "session_day_done": "56f74aafedfa4675db1bdc6d7f7b9782d529bd90b9250024a09e9849487f40e1",
   "session_day_done_caption": "57d46b3c58e753fd8d6db5f5366eac3ebafa6b07b216948d99b73fd4fe81d64a",
   "session_day_done_today": "0c3fe580243a09c0172ee3cf2d43b7249c9c05b7f610d988cf092531f533ef25",
-  "session_day_left": "bce9f7f0c51aedec31e4431987840fc1585a6d5787264dfa33a55bd2cff63009",
+  "session_day_left": "5df4d1b31cb75dfdc8579abae1ca33c5b436adf43163c348662306cd279260e3",
   "session_day_more_coming": "a2b60a473dc3ad6c474c15969c45d1961e3556c0cd8c84e69aba7ed96ef8822a",
   "session_day_open": "724e6ed57cf82fc4fd3e4926f724377b0cdeefcc44929393a02ccb654667961a",
   "session_day_points_today": "08c05baec9fb0e02b259f6c209aa59b6666d602d674841b454009c2350c4196f",
@@ -43,15 +43,15 @@
   "session_next_practice_now": "d3a34312133d4a46f5dc3b1c79d3f1136e2c52fe70bb44257a8451bf1d1288c9",
   "session_next_review_now": "d1a06c1a827627ef71278af77db11f8b6ca0eff7be9f892d8cd0e287f69f8384",
   "session_next_start": "3f280bf14e2b4c501ae76d10fcb78c66a294c88572e588ce77b46c1069eeb7ae",
-  "session_next_start_title": "671b77a00c494f21b1b243edb32b72e706f843a79e5d448ec8c419da337107ad",
+  "session_next_start_title": "dfbd4c0def0fd1902a435533bbbe82c134be58da10ba9f69ec261954527cc259",
   "session_next_stop": "fb866918fed036f4cb7e7b115333c93ba090ea981e2964581896d342e7fd5d95",
   "session_next_stop_failed": "215f669d94b4de038a638f60daa2a72ee7699d05071e96380aa62954c93db622",
   "session_next_writing_note": "d170425a73e412cbbaaceae866f4ec84a869ba0b79bd57e4e8341644e2d06330",
   "session_no_catch_up_left": "51394b3fbf9f8feb98b45fbb4c8d6d5335b84888b48314b6341cc4d8327fba46",
   "session_opening_slow": "f9c63825fe3afdc0bf79b4929071f4b66028789e744f0b3fd5ea67fd0375f611",
-  "session_opening_very_slow": "a52bf4df1ddcbedfed4fa631454db6595d4e078816d2f5fe6b49eb00e38d3871",
+  "session_opening_very_slow": "8a3f1a04b3ab16443a65d3ee5610351cb33677dfccae8ee07ecf3979b1b07fd4",
   "session_review_intro_early": "3c7023588090de610380f634fba84a11bf1a5043fbf1f4df3f5f8c66027f3b94",
-  "session_review_intro_first_week": "18490338f977f17bc3e60d0111820de55776b0b30d69e4143b76282cebd3d785",
+  "session_review_intro_first_week": "35aa786baa13222c1f064c41aab740af0607a85a6eff4894659c23509d6ec30c",
   "session_review_intro_forget": "0182efdb85ad55b1ed7576dac2a89102ac3d9f99feb6425273ae1524e2f02ad3",
   "session_review_intro_forget_title": "8a5a900009f4c377a2873bb2984b8daa96ae719fe95c97469369001a246098e8",
   "session_review_intro_short": "1fab07d319ea8b038e35613314ac221e5a16812a64323fd1d39f16d916759aa1",
@@ -66,7 +66,7 @@
   "session_summary_finish": "03b813e485e10d95e021743317046068f58bfe7d5e68327b00f5d3b5e39706fc",
   "session_summary_preparation": "5d397b69cf2d8f4cf3259b0346f1c2c5d9434bbfd7cea1b079d6d7c6f6945f1b",
   "session_summary_progress": "b269c1f4203d4c5a70ccfcde7b0126483b04b1c3d1aaca16dab0d425fffc9e0a",
-  "session_summary_save_note": "c76264e6744e493d3213a5c14eaffa8c1a8c02bce0b54b49dafffb8c921288e7",
+  "session_summary_save_note": "86b1c561be06cd951bfb5994f81c1b010ed0fd2b370404c76a37e2b71743bb1b",
   "session_summary_see_mistakes": "9e9e1ae530a5d4a14f2d92cef1e88f7440f1474fbaa055f0e07089b758b7be1e",
   "session_summary_tomorrow": "67921c418043a5f69db98df90ebfa27694e1c0ccd0fd05650d14ef5377143c4e",
   "session_test_out_next_chapter": "bfcf98182e007a7c13e55377b719936dbb655a651d055a08b13ab445ab5d81fe",
@@ -76,7 +76,8 @@
 }
 -->
 <resources>
-    <string name="session_block_review">Wiederholen</string>
+    <!-- [noun] Title or type label for a review activity. -->
+    <string name="session_block_review">Wiederholung</string>
     <!-- A second go at the Trickster after losing. -->
     <string name="session_block_rematch">Noch einmal</string>
     <!-- A language plan's live call with the Trickster. -->
@@ -91,13 +92,13 @@
     <string name="session_block_new_lesson">Neue Lektion</string>
     <string name="session_block_writing_draft_saved">Dein Entwurf ist gespeichert</string>
     <string name="session_block_practice_mistakes">Fehler üben</string>
-    <!-- A block of the day's practice questions, when it's the day's only one -->
+    <!-- [noun] A block of the day's practice questions, when it's the day's only one -->
     <string name="session_block_practice">Übung</string>
-    <!-- One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2". -->
+    <!-- [block-label] One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2". -->
     <string name="session_block_practice_number">Übung %1$d</string>
     <!-- A block practising one subject the learner chose. {subject} names it, like "Percentages". -->
     <string name="session_block_practice_subject">Übung: %1$s</string>
-    <string name="session_block_rematch_lesson">Kurze Lektion vor dem zweiten Versuch</string>
+    <string name="session_block_rematch_lesson">Kurze Lektion, bevor du noch einmal antrittst</string>
     <plurals name="session_block_fix_mistakes">
         <item quantity="one">%d Fehler korrigieren</item>
         <item quantity="other">%d Fehler korrigieren</item>
@@ -112,8 +113,9 @@
     <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
     <string name="session_block_returning_another_way">Anders erklärt</string>
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
-    <string name="session_block_returning_asked">Du wolltest diese Lektion noch einmal machen</string>
+    <string name="session_block_returning_asked">Du hast darum gebeten, diese Lektion noch einmal zu machen</string>
     <string name="session_block_returning_missed">Das war bisher knifflig</string>
+    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="session_block_questions">
         <item quantity="one">%d Frage</item>
         <item quantity="other">%d Fragen</item>
@@ -143,23 +145,26 @@
         <item quantity="other">%1$s und %2$d weitere Themen</item>
     </plurals>
     <string name="session_opening_slow">Wir öffnen deinen nächsten Schritt…</string>
-    <string name="session_opening_very_slow">Das dauert länger als sonst. Es öffnet sich von selbst, du musst nicht noch einmal tippen.</string>
+    <string name="session_opening_very_slow">Das dauert länger als üblich. Es öffnet sich von selbst, du musst nicht noch einmal tippen.</string>
     <string name="session_summary_done_for_now">Fürs Erste geschafft</string>
+    <!-- [readiness-summary] The learner’s readiness for the exam in the session summary. -->
     <string name="session_summary_preparation">Vorbereitung</string>
     <string name="session_summary_progress">Fortschritt</string>
     <string name="session_summary_tomorrow">Morgen</string>
     <string name="session_summary_see_mistakes">Fehler ansehen</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="session_summary_finish">Abschließen</string>
     <!-- The day's end: the title once the day's list is done. -->
     <string name="session_day_done_today">Für heute fertig</string>
-    <!-- Under a duration such as "14 min": how long the learner studied today. -->
+    <!-- [duration-caption] Under a duration such as "14 min": how long the learner studied today. -->
     <string name="session_day_studied">Gelernt</string>
-    <!-- After an up arrow, under the goal's progress: how many percentage points today added. %1$s is a number. -->
+    <!-- [progress-gain] After an up arrow, under the goal's progress: how many percentage points today added. %1$s is a number. -->
     <string name="session_day_points_today">%1$s heute</string>
     <!-- Over "Done for now": how much of the day's study time is left, such as "11 min left". -->
     <string name="session_day_time_left">Noch %1$s</string>
-    <string name="session_summary_save_note">Speichere deinen Plan, damit er beim nächsten Mal für dich bereitsteht.</string>
+    <string name="session_summary_save_note">Speicher deinen Plan, damit er beim nächsten Mal wieder da ist.</string>
     <string name="session_summary_create_account">Kostenloses Konto erstellen</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Starten</string>
     <string name="session_next_continue">Weiter</string>
     <string name="session_review_intro_title">So funktionieren Wiederholungen</string>
@@ -171,7 +176,7 @@
     <string name="session_review_intro_short">Wiederholungen stehen am Anfang deiner Lerneinheit und nehmen nur einen kleinen Teil davon ein, auch nach mehreren Tagen Pause.</string>
     <string name="session_review_intro_weakest_title">Deine schwierigsten Themen heute</string>
     <string name="session_review_intro_weakest">Du hast noch alles gut im Gedächtnis. Deshalb übst du, was dir bisher am schwersten gefallen ist.</string>
-    <string name="session_review_intro_first_week">Ein kurzer Test, damit dein Plan das überspringt, was du schon weißt.</string>
+    <string name="session_review_intro_first_week">Ein kurzer Test, damit dein Plan überspringt, was du schon weißt.</string>
     <string name="session_review_intro_early">Fragen zu dem, was du schon gelernt hast, damit du es behältst.</string>
     <string name="session_next_writing_note">Deine Lektion ist meist in wenigen Minuten fertig.</string>
     <string name="session_next_lesson_ready">Deine Lektion ist bereit.</string>
@@ -185,8 +190,8 @@
     <string name="session_next_review_now">Jetzt wiederholen</string>
     <!-- A button on the session's next step that starts the day's practice instead, while its lesson is written or when it can't be. -->
     <string name="session_next_practice_now">Jetzt üben</string>
-    <!-- A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "The Trickster". -->
-    <string name="session_next_start_title">Starte %1$s</string>
+    <!-- [challenge-button] A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "The Trickster". -->
+    <string name="session_next_start_title">%1$s starten</string>
     <!-- A finished block's line about today's session. %1$s is how many of the day's blocks are done, shown larger; %2$s is how many the session has. A block can be a lesson, a review or practice, so no noun. -->
     <plurals name="session_day_done">
         <item quantity="one">%1$s von %2$s heute geschafft</item>
@@ -194,10 +199,10 @@
     </plurals>
     <!-- A finished block's line about today's session, past its midpoint. %1$s is how many of the day's blocks are left, shown larger. -->
     <plurals name="session_day_left">
-        <item quantity="one">%1$s heute noch offen</item>
-        <item quantity="other">%1$s heute noch offen</item>
+        <item quantity="one">%1$s heute übrig</item>
+        <item quantity="other">%1$s heute übrig</item>
     </plurals>
-    <!-- Under "3 left today": %1$s of the session's %2$s blocks are done. -->
+    <!-- [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done. -->
     <plurals name="session_day_done_caption">
         <item quantity="one">%1$s von %2$s geschafft</item>
         <item quantity="other">%1$s von %2$s geschafft</item>

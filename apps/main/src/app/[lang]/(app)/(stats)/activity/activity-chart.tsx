@@ -70,7 +70,7 @@ async function getActivityDays(days: LearningActivityDay[]) {
   const legendText: StatsCalendarLegend = {
     classes: INTENSITY_CLASSES,
     high: legend({
-      description: "The dark end of a heatmap's legend: more activity.",
+      description: "[activity-legend] The dark end of a heatmap's legend: more activity.",
       message: "More",
     }),
     label: legend({
@@ -83,7 +83,7 @@ async function getActivityDays(days: LearningActivityDay[]) {
     }),
     title: t({
       description:
-        "Names the legend of a calendar of study days: a darker square means more minutes studied that day.",
+        "[activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day.",
       id: "activityLegendStudyTime",
       message: "Study time",
     }),

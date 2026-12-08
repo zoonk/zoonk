@@ -164,7 +164,7 @@ enum RevealAction: Equatable {
     case .lessonOne:
       Text("Start lesson 1", tableName: "Onboarding")
     case .step:
-      Text("Start", tableName: "Onboarding", comment: "Opens the plan's first step")
+      Text("Start", tableName: "Onboarding", comment: "[start-button] Opens the plan's first step")
     case .today:
       Text("Go to Today", tableName: "Onboarding")
     }

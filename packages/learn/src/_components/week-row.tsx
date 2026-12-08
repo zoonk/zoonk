@@ -80,7 +80,12 @@ export function useWeekDayStatus({ examGoal, localDate }: { examGoal: boolean; l
     }
 
     if (day.studied) {
-      return t("studied");
+      return t({
+        description:
+          "[day-status] Screen reader status for a calendar day on which the learner studied.",
+        id: "weekDayStudied",
+        message: "studied",
+      });
     }
 
     if (day.kind === "exam") {

@@ -36,7 +36,7 @@
   "essay_graded_earlier_version": "9a6c32cc3f778f85a8242a14e5ec1b45d2dbb10db77ef94246c4832d76b7ae2c",
   "essay_grading": "8f508b2435c60fdf31516cbfe4bf06ef611fe62392452239d1a5b86929de9c37",
   "essay_grading_criteria": "7015b66392cb3ca677dda9dd6a568b429cbdc78f445c48e6303e09e362f8ec69",
-  "essay_grading_slow": "eaa91895f8bdb7277a9b79d8c69d00ac0faa9137190b0a0c3b0d4f5c087bc857",
+  "essay_grading_slow": "e4ea722f4c280b8f7dc5758e0d04c92a4cb81c0d329f2f9d2ea6b4481320435f",
   "essay_judged_on": "c982e3bd78300f320bfc88f7d05695084bca3d4a07503ee9d0e45b45e28b68cc",
   "essay_keep_writing": "953b5cb6bfc3e012a6f18b7ba9684d42d3d56ab4761ec65b372e4670ab917d96",
   "essay_language_errors": "b361abbe88eb23631a4d04ded538f8c96e8335eecfa077b977fafe1bb11dd690",
@@ -57,7 +57,7 @@
   "essay_minus": "689cf8e60ffbb92537f64ca18a72ba1e885c8c0983564573161ad47e57f99a13",
   "essay_minus_range": "43eb8409bbe35cad07b17b7e1e896308fb1758b57c4e5bcc7f1d278d6ed1d671",
   "essay_more_tomorrow": "a7dd232cdece0728957aa2705f87dce0ae6ce9d46311634086b1d3e9d5c14e6a",
-  "essay_next_step": "0d284a16552c74d4a4506a3c5716dca4add9b29efde6134ed2ba2c9226be70c9",
+  "essay_next_step": "18068718a297baa71dd8ef8f341cfa9a53f0891b1bf433fad3a7f847bf7fe958",
   "essay_no_more_grading": "cb3775cce85ca157e4362fd8244fe3629aed316f5f61ee8f841d45d3ebe34152",
   "essay_no_points_in_notice": "29081a919bb1e8d98ec0357672885da5ee327f2df2d4f4ee5eb3b7f9ea37b3da",
   "essay_not_measured": "a3fc548af279f3b1ac93d75ddcf6d3d187f981ef3e894a4e179bafcd770f435e",
@@ -79,15 +79,15 @@
   "essay_removed": "6de8ee2278315a45c58eaa138d09da1d9f36464ed774bf944c077433e67a7125",
   "essay_removed_detail": "9120c3bce7438e778547f8dcc09a6c8a86fe2c637e28aa5ff51a2505cd07dc3d",
   "essay_rewrite": "9510c2e9da7fbf0e284917e96284885a096dd44533e8e169d830d526a82926f7",
-  "essay_rewrite_label": "8b5a92e6dd1b8f89124448d3b6c430d8a61dfdefc3dc6283527b4f51f837908b",
+  "essay_rewrite_label": "ba237c0d2ddaf68f07151d650ea9dcaa66684001fe5bd26800b88da318d0a25b",
   "essay_score_of": "e4156d1900252460f71b09f32281c895a79949e1f817fb3a6515c609b520476e",
   "essay_see_comments": "a17f59bf7cb016bca40ceeb03b9a896d7649630c605a4b6baccf92559d830ec4",
-  "essay_send_failed": "25428ac012886ad2b188b5ed728f16ee255590e2702c6422b93e0f6e9decf85b",
+  "essay_send_failed": "6331e721240d919d73991445e3638b963bfd63ad6d9f589262629d43276e0ab0",
   "essay_short_exercise": "29b698727cfb8e8e0a6a2e02218c2e2868db017cb6d286d2ac6be0a1f60f60f5",
   "essay_short_exercise_detail": "b0448852f1902f7cb5e2b4456d687eec485718111ff35f162c9e5fe49d7a8642",
   "essay_short_text": "5ca8038e87ac38b47bfaee8aa3193fdaf6bc598ad85212ed0ec5eabf833f4e50",
   "essay_short_title": "553b9e72721acc962e11114800a71c35bd53651edeaf15e3c2ee4daec7de69c1",
-  "essay_skip_rewrite": "a0851dd84c9afc36db3324944b46c3007e7a354644e698a9b2f6acd56e7238b2",
+  "essay_skip_rewrite": "82c9e29d6f2cecd05c54c4dd834355e530536f22007a600e483cb8594dc89b54",
   "essay_skipped": "f200a93fb0003a3bec0067f5defadfb1655f24491481a33049d4f35d3f3f3e1d",
   "essay_start_about_time": "ae75af6c8d7d09428c6f8d27333497f256b0f354e1e622c493336e2e1cc426ae",
   "essay_still_to_work_on": "a55feed5c66dcd26b2b32cde580d10597275e89dee557a5a604e1c63f19ec2e7",
@@ -107,7 +107,7 @@
   "essay_write_the_question": "0ca10de576e3fee88d6fa825e22829a1c3103fe1e16f129cc87628259c759d88",
   "essay_writing_exercise": "949338e6087fadede7b3781b5436157b15de4626c400df6d0f9a2685caa4433b",
   "essay_writing_exercise_detail": "bd364549907c937c6284f368c1221531c20a35045590f6a17ad6cd01d62aedaa",
-  "essay_writing_practice": "f52c2ce566370bcf8b4ff60519c7aa315fbab25b11ac9ef7d5264649ad5b1b3a",
+  "essay_writing_practice": "39a5206ee4328f47249ddb99c6029323075d2caadadbdc4d1397b5b15d4463f0",
   "essay_writing_question": "0d6a8462f203cc44650404a9d90511dbead6a18d09125bf02a76de72bbda318a",
   "essay_writing_question_detail": "5f2894b5a78972f07afa10ecc36985cab535f543f4b9e823e055b723e5172650",
   "essay_written_answer": "696f6e507272fc8d60b1c45dc440d3f14928ab2117ac146abf00817e4e385051",
@@ -125,7 +125,7 @@
 }
 -->
 <resources>
-    <string name="essay_writing_practice">Entraînement à l’écriture</string>
+    <string name="essay_writing_practice">Entraînement à la rédaction</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">Petit exercice d’écriture</string>
     <!-- Under a short writing exercise after a lesson: what it's for. -->
@@ -174,10 +174,12 @@
     <string name="essay_from_notice">D’après l’avis d’examen.</string>
     <string name="essay_from_notice_practice_key">D’après l’avis d’examen. Nous avons préparé le corrigé pour t’entraîner.</string>
     <string name="essay_write">Écrire</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">Environ %1$s</string>
     <string name="essay_continue">Continuer</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">Question</string>
-    <string name="essay_rewrite_label">Réécris ce qui peut être amélioré</string>
+    <string name="essay_rewrite_label">Réécris ce qui doit être amélioré</string>
     <string name="essay_grade_answer">Évaluer la réponse</string>
     <string name="essay_grade_rewrite">Évaluer la réécriture</string>
     <plurals name="essay_words">
@@ -220,9 +222,9 @@
     <string name="essay_unsaved_title">Ta réponse n’est pas encore enregistrée</string>
     <string name="essay_unsaved_body">Ta réponse est conservée sur cet appareil et sera enregistrée dès que tu seras de nouveau en ligne.</string>
     <string name="essay_keep_writing">Continuer à écrire</string>
-    <string name="essay_send_failed">L’envoi n’a pas fonctionné. Ton texte est toujours là. Réessaie dans un instant.</string>
+    <string name="essay_send_failed">Ça n’a pas marché. Ton texte est toujours là. Réessaie dans un instant.</string>
     <string name="essay_grading">Ta réponse est évaluée selon chaque critère. Ça peut prendre jusqu’à 30 secondes.</string>
-    <string name="essay_grading_slow">Évaluation toujours en cours. Ça prend plus de temps que d’habitude.</string>
+    <string name="essay_grading_slow">La correction est toujours en cours. Elle prend plus de temps que d’habitude.</string>
     <string name="essay_writing_question">Préparation de ta question…</string>
     <string name="essay_writing_question_detail">Une nouvelle question du même type que celles de ton examen. Elle s’affichera ici quand elle sera prête.</string>
     <string name="essay_writing_exercise">Préparation de ton exercice…</string>
@@ -259,7 +261,7 @@
     <string name="essay_zero_to_minus">%1$s à −%2$s</string>
     <string name="essay_fixed">Corrigé : %1$s</string>
     <string name="essay_still_to_work_on">À travailler encore : %1$s</string>
-    <string name="essay_next_step">Prochaine étape</string>
+    <string name="essay_next_step">Étape suivante</string>
     <string name="essay_what_to_rewrite">À réécrire</string>
     <string name="essay_for_example">Par exemple : %1$s</string>
     <string name="essay_nothing_left">Plus rien à améliorer</string>
@@ -314,7 +316,7 @@
     <!-- On a written task the learner skipped, opened again from a link. -->
     <string name="essay_skipped">Tu as sauté cette tâche.</string>
     <string name="essay_back_to_today">Aujourd’hui</string>
-    <string name="essay_skip_rewrite">Passer</string>
+    <string name="essay_skip_rewrite">Sauter</string>
     <string name="essay_rewrite">Réécrire</string>
     <string name="essay_finish_failed">Ça n’a pas marché. Réessaie dans un instant.</string>
 </resources>

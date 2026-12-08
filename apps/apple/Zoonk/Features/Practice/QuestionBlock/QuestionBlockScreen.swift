@@ -530,7 +530,8 @@ struct QuestionBlockView: View {
 
   private var finishTitle: LocalizedStringResource {
     LocalizedStringResource(
-      "Finish", table: "Practice")
+      "Finish", table: "Practice",
+      comment: "[finish-button] Finishes a block opened with every answer in.")
   }
 
   private func stop() async -> Bool? {

@@ -130,7 +130,12 @@ export function useMockOptionQuestions() {
       });
     }
 
-    return t("{count, plural, one {# question} other {# questions}}", { count: questions });
+    return t({
+      description:
+        "[assessment-count] Number of questions in an assessment or practice activity, including questions answered.",
+      message: "{count, plural, one {# question} other {# questions}}",
+      values: { count: questions },
+    });
   };
 }
 

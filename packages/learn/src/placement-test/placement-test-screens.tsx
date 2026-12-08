@@ -106,7 +106,14 @@ export function useResultAction({
 
   return nextLesson
     ? { label: t("Start lesson"), lessonId: nextLesson.id }
-    : { label: t("Done"), lessonId: null };
+    : {
+        label: t({
+          description:
+            "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+          message: "Done",
+        }),
+        lessonId: null,
+      };
 }
 
 /** What the result says under its title, only in the two states its picture can't show. */

@@ -342,7 +342,9 @@ struct MindMapReader: View {
         Button {
           move(to: cards[index + 1])
         } label: {
-          Text("Next", tableName: "MindMaps")
+          Text(
+            "Next", tableName: "MindMaps",
+            comment: "[navigation-action] Goes to the deck's next map")
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -358,7 +360,7 @@ struct MindMapReader: View {
         close()
       }
     } label: {
-      Text("Done", tableName: "MindMaps")
+      Text("Done", tableName: "MindMaps", comment: "[button] Closes the reader after the last map")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
@@ -515,9 +517,9 @@ private struct ChapterMapPage: View {
       .id(shown)
       .safeAreaBar(edge: .top) {
         Picker(selection: $shown) {
-          Text("Map", tableName: "MindMaps")
+          Text("Map", tableName: "MindMaps", comment: "[display-mode] Shows a map as a diagram")
             .tag(Shown.map)
-          Text("Text", tableName: "MindMaps")
+          Text("Text", tableName: "MindMaps", comment: "[display-mode] Shows a map as text")
             .tag(Shown.text)
         } label: {
           Text(

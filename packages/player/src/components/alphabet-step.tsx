@@ -78,7 +78,11 @@ export function AlphabetStep({ step }: { step: SerializedStep }) {
   return (
     <PlayerReadScene className="w-full">
       <div
-        aria-label={`${t("Alphabet")}: ${content.symbol}`}
+        aria-label={`${t({
+          description: "[alphabet-step] A lesson step that teaches one letter of an alphabet.",
+          id: "alphabetStep",
+          message: "Alphabet",
+        })}: ${content.symbol}`}
         className="flex w-full flex-col gap-6"
         role="region"
       >

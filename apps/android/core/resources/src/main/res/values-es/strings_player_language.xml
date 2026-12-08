@@ -8,7 +8,7 @@
   "player_language_checked_word": "fe759c1c82e7936e2b63363367f5873f6f6739e260c38882d9a7c022ecee51b7",
   "player_language_correct": "d16f2b520d8dda6edd69e6d317f10c6e44ca1760984ce0e459c65a6d60f38b60",
   "player_language_incorrect": "46df0629f29b4fd351e4d9b69ecf5a22d4a1f5a6e9d858d9974df1646aba0914",
-  "player_language_match_the_pairs": "92d0b32bffa50c416c82219d6949b35045a02e4a4f8deff671c5cbcd1d384d0f",
+  "player_language_match_the_pairs": "47a8b8efcc7d1bd2d9c52c990c777b83fb3f89f9598d3a9480112afb0409f89e",
   "player_language_move_earlier": "86f183d881c646186a9673391418a66c466f2c5ce038e1f7f4ff8f9d00b34279",
   "player_language_move_later": "32f683a5948c3f5e441bef3a3117e7cc9e73461e337a5944f3721e56b229ef2a",
   "player_language_pick_words": "21b45987a50a15d20175117932726f08ca2169dce71742f806bdf09ccbfdf343",
@@ -48,6 +48,7 @@
     <string name="player_language_position">Posición %1$d: %2$s</string>
     <!-- Screen reader name of a checked word; %1$s is the word, %2$s says whether it's correct. -->
     <string name="player_language_checked_word">%1$s. %2$s.</string>
+    <!-- [word-status] Indicates that a word was entered or placed correctly. -->
     <string name="player_language_correct">Correcta</string>
     <string name="player_language_incorrect">Incorrecto</string>
     <!-- Screen reader action that moves a placed word one place earlier in the answer. -->
@@ -59,9 +60,9 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. -->
     <string name="player_language_blank">Espacio %1$d</string>
     <string name="player_language_blank_filled">Espacio %1$d: %2$s</string>
-    <!-- Screen reader action that takes a placed word back to the word bank. -->
+    <!-- [activity-remove] Screen reader action that takes a placed word back to the word bank. -->
     <string name="player_language_remove">Quitar</string>
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Espacio %1$d: %2$s. %3$s.</string>
-    <string name="player_language_match_the_pairs">Relaciona los pares.</string>
+    <string name="player_language_match_the_pairs">Une los pares.</string>
 </resources>

@@ -114,7 +114,7 @@ function PlanStanding({ onOpen, status }: { onOpen: () => void; status: PlanStat
       >
         {showsPaused
           ? t({
-              description: "The plan's schedule while the learner has paused the goal.",
+              description: "[status] The plan's schedule while the learner has paused the goal.",
               message: "Paused",
             })
           : statusText(status)}

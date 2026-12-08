@@ -53,7 +53,8 @@ private struct FindErrorCanvas: View {
               "Someone asked an AI assistant", tableName: "Activities")
           } else {
             Text(
-              "Problem", tableName: "Activities")
+              "Problem", tableName: "Activities",
+              comment: "[exercise-heading] Above the problem of a worked answer")
           }
         }
         .typeStyle(.meta.weight(.medium))

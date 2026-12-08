@@ -49,7 +49,7 @@
   "stats_level_readout": "86a0b78743c9c9d422b1ed04a4b8a7fce2cf7777f628f1d1d77a9aab55001432",
   "stats_more": "23ecbf92aa1de7aad0753189c98795b014d0060ddae1f82d204810ad1fcfc8fb",
   "stats_morning": "a3685b4db779c1da4961594f702dba81bfc8167cb2bcfd54fb2d5c0899b9b9ee",
-  "stats_never_full": "bb957b68f5a9caf088319abfe7c479650f85db21b633c581065fddd244717a7a",
+  "stats_never_full": "bd2636543e043a673b1f8c01da2e087ab8a0da0e86f60255e67507daf79e8246",
   "stats_night": "9b13170f5f3acb86bc32919fb149163859e9ad23d25a66198e13ce058b4dce08",
   "stats_no_answers": "7c971bc25a174b4c1835009cbb18cad632a8304280e440f078136f32c46f4ea2",
   "stats_no_energy": "951de6f094e99e7f9c8ddf28a579a3eea5904db53c06d53ab5ee761626d93e91",
@@ -62,7 +62,7 @@
   "stats_past_6_months": "0838d6339adcc1595ae136c13bae24283d683d8dd7436fcbcf8af96c584258af",
   "stats_past_year": "1e1eae063d7dfee1df5496a319a6871c456321190ad84c46549b5139527a922a",
   "stats_patterns": "e0fcbac24043a202ec33679937e6ccc9573c95ae9e11ac7a6cff66679547de71",
-  "stats_percent_right_90_days": "bd9d33a9faecf2298d13f7b269a83efbb7966947d5afeeedc4457df64cbb5f42",
+  "stats_percent_right_90_days": "5ce2d0b9799f443aa91dc2a9bc2cc260b7afeab6fb6b02477b0c246d992fff87",
   "stats_right_in_last_days": "eb24861b8240e80f10f891472f32e9aee74588e33659a5c1ffc8a3a8567ed835",
   "stats_score": "52b59852010fbfc42fa66d2adb9d8621b5fbd75fc4deead81fb156f8e87a53fe",
   "stats_score_across": "89a8de4f684d13afde0b70a8fd6b887fd0e1059a0d228267c332a691bd108361",
@@ -79,11 +79,13 @@
     <string name="stats_level">Niveau</string>
     <string name="stats_energy">Énergie</string>
     <string name="stats_activity">Activité</string>
+    <!-- [accuracy-rate] The share of answers that were correct. -->
     <string name="stats_score">Bonnes réponses</string>
     <string name="stats_patterns">Tendances</string>
     <string name="stats_empty_title">Pas encore de statistiques</string>
     <string name="stats_empty_line">Elles s’affichent après ta première leçon.</string>
     <string name="stats_go_to_today">Aujourd’hui</string>
+    <!-- [stat-placeholder] The statistic has no value yet. -->
     <string name="stats_not_yet">Pas encore</string>
     <string name="stats_part_failed">Impossible de charger cette partie.</string>
     <string name="stats_days_studied">Jours d’étude</string>
@@ -99,13 +101,15 @@
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
     <string name="stats_by_time_of_day">Selon l’heure de la journée</string>
     <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
-    <string name="stats_percent_right_90_days">% de bonnes réponses · 90 jours</string>
+    <string name="stats_percent_right_90_days">% de bonnes réponses · 90 jours</string>
     <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->
     <string name="stats_not_enough_answers">Pas encore assez de réponses</string>
     <string name="stats_best_time">Meilleur moment</string>
     <!-- Shown instead of the next belt once the learner has earned every belt. -->
     <string name="stats_every_belt">Toutes les ceintures obtenues</string>
+    <!-- [belt-status] Indicates that the learner has earned the belt. -->
     <string name="stats_belt_earned">Obtenue</string>
+    <!-- [belt-status] Label identifying the learner’s current belt. -->
     <string name="stats_belt_current">Actuelle</string>
     <!-- In place of the weekly score chart while it has fewer than two weeks to draw. -->
     <string name="stats_trend_after_two_weeks">L’évolution de ton Score s’affiche après deux semaines d’étude</string>
@@ -127,9 +131,10 @@
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">6 derniers mois</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
-    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <!-- [activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
     <string name="stats_study_time">Temps d’étude</string>
     <string name="stats_less">Moins</string>
+    <!-- [activity-legend] The end of the calendar legend with more study activity. -->
     <string name="stats_more">Plus</string>
     <plurals name="stats_calendar_activity_summary">
         <item quantity="one">%1$s jour d’étude au cours des %2$d derniers mois</item>
@@ -195,7 +200,7 @@
     </plurals>
     <!-- The bar's button on Statistics before the learner has studied. -->
     <string name="stats_start_lesson">Commencer une leçon</string>
-    <!-- The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
+    <!-- [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
     <string name="stats_level_readout">%1$s %2$s</string>
     <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
     <string name="stats_bp">%1$s PM</string>
@@ -205,12 +210,12 @@
     <string name="stats_belts">Ceintures</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
     <string name="stats_belt_at">%1$s à %2$s PM</string>
-    <!-- The buddy's Energy now, as a big number, such as “72% today”. -->
+    <!-- [energy-level] The buddy's Energy now, as a big number, such as “72% today”. -->
     <string name="stats_energy_today">%1$s aujourd’hui</string>
     <!-- Title of the Energy page's chart of the last 30 days. -->
     <string name="stats_past_30_days">30 derniers jours</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery, when the buddy's Energy never reached 100% in those 30 days. -->
-    <string name="stats_never_full">Jamais pleine</string>
+    <string name="stats_never_full">Jamais à 100 %</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”. -->
     <plurals name="stats_full_on_days">
         <item quantity="one">Pleine pendant %1$s jour</item>

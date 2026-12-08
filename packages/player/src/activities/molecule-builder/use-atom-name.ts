@@ -9,8 +9,9 @@ export function useAtomName(): (atom: BuildAtom) => string {
   const nameOf = useElementName();
 
   return (atom) =>
-    t("{element} {number}", {
-      element: nameOf(atom.element),
-      number: atom.id.replace(/^\D+/u, ""),
+    t({
+      description: "[joined-parts] Joins an element name and the atom’s number for screen readers.",
+      message: "{element} {number}",
+      values: { element: nameOf(atom.element), number: atom.id.replace(/^\D+/u, "") },
     });
 }

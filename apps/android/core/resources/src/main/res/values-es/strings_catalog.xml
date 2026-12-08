@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "catalog_after_this_chapter": "e2553bec7f7d6f352e99d85a407e967eb29fbb697f3b39f30f76859251c88cb2",
-  "catalog_all": "48656609868d36689736471b4a4ac9a848d7a6bb17da65f33dacb9a5437646cd",
+  "catalog_all": "453793fdabb70463160f1497592240258ccd24dc0dd072ec2512d8e2e346b93a",
   "catalog_audience": "2965f6cb82bcb3df9708677bb16a0ae9b44f75000d28e3569115e8648ea46f0b",
   "catalog_build_plan": "84466fcbf3ac8912cc9eb3dba9682c64069ba927c48167dbcdaee0019368b3b7",
   "catalog_categories": "f7da35f5ffd0e59f4eb4eb8eaeee0846851f8342659e6401a2c7f153efdfa0cc",
@@ -28,7 +28,7 @@
   "catalog_exam_around_today": "b6cac68b5cadee746ab35a7112f3146639076501fe581197fc1ad76bea01672e",
   "catalog_exam_on": "67c0e44ba424d462e4d89590b169e328af91067b4d2cb7443f16d1febdaed481",
   "catalog_exam_on_today": "22e70a8b86c5ca335d066aa05eb101214afa4bfb63fdd7201524bc93f91c182b",
-  "catalog_example_plan": "62ce5ee712931d9c97d6849ed940ec28ee733600704579321f28346a6c81556e",
+  "catalog_example_plan": "bfa745ffc58c3b2fbd0e47778779a1e75eacaf9b544b19fa9cafb4e18314db34",
   "catalog_expand": "1c84c872240a1f1fceb062fb190a2a230a6262b24203bf1ed7141eb25e05724c",
   "catalog_for_everyone": "aa9be5b4f4a70d40ed416f63d3694e5d69d33a30e198c10bc3e65f069254e187",
   "catalog_for_professionals": "bc1dfe81a6a9ecb9bbdc1f4cda994eae551c0215279e59422ea310d4cd06b5ce",
@@ -61,7 +61,7 @@
   "catalog_plan_more_lessons": "10bd73930185523c6eda1910b463b35590bb9d16b0ad0d79cbf18005366942e4",
   "catalog_plan_today": "afa30934803f9b5c1429adad9619f34b029361ce45a5f76b24c891c1f2003ff8",
   "catalog_plan_weeks": "039feedf6282fe7a2f21907632771076a1cdfd8c0c53999a8963a35ad8a19759",
-  "catalog_plan_whole_course": "f55a3acd95a34c7d0ae98648a2166908c5fc20124dd721a599ad417190c0ea81",
+  "catalog_plan_whole_course": "204dab75dcc09156379fc10516a7f0a851f9fbe95298464e7257d40d91205c98",
   "catalog_quick_question": "07cd4b665a08cc110daab18ae9e62c39c1a7f1e30a9b4b8f3b8bc35d702b313a",
   "catalog_show_fewer_chapters": "fa8a485bd19c7ce75defa12655e70f3548d76556238ec652e1dfe94b86c6efe0",
   "catalog_show_more_chapters": "e63c46970d71efba80a94901357aedb01f8b1e7df8604f7dbd867e9692082ed6",
@@ -81,7 +81,7 @@
   "catalog_subject_languages": "cce62157b186efcc6f2013dff6cb0bf91562994fa63c611c27e7bd6034c1893e",
   "catalog_subject_law": "92074e8593cefd387b83c2e99bccfc5ab5a02862e0c33a2a91c187ee0c746d57",
   "catalog_subject_math": "9f1aa4ae843e4864c2726057f7c1e67102e3b5a04a062627432e18f8f398c021",
-  "catalog_subject_science": "10ba71aa9aaab68f7a962c79e40150a3069ff93b88f0fd194ec7749f0d62534d",
+  "catalog_subject_science": "b3fa4ddabd879d8cfec11dbe654a5f9ab536e93b62d741c3d71cbe1f20ff629f",
   "catalog_subject_society": "880d1ebaa6bcf112eeb585cd467679e226f6b914f545b14fb9101398bdef57cd",
   "catalog_subject_tech": "c25fe13d377fe5dae99d9be87e60ab27c0ed7338dd38da88f5170032d154180e",
   "catalog_subtitle": "a73cb0ef3e2e267a9c2dfadcc0c2de817e35589deb64773a09c6c5691596e031",
@@ -108,7 +108,7 @@
     <string name="catalog_subject_languages">Idiomas</string>
     <string name="catalog_subject_law">Derecho</string>
     <string name="catalog_subject_math">Matemáticas</string>
-    <string name="catalog_subject_science">Ciencia</string>
+    <string name="catalog_subject_science">Ciencias</string>
     <string name="catalog_subject_society">Sociedad</string>
     <string name="catalog_subject_tech">Tecnología</string>
     <string name="catalog_title">Explorar cursos</string>
@@ -117,7 +117,8 @@
     <string name="catalog_goal_example">ser analista de datos para junio</string>
     <string name="catalog_goal_example_enem">prepararme para el EXANI-II de noviembre</string>
     <string name="catalog_subtitle">Empieza con un curso o cuéntale a Zoonk para qué te estás preparando.</string>
-    <string name="catalog_all">Todos</string>
+    <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
+    <string name="catalog_all">Todas</string>
     <string name="catalog_categories">Categorías de cursos</string>
     <plurals name="catalog_course_meta">
         <item quantity="one">%1$d lección · %2$s</item>
@@ -155,16 +156,16 @@
     <string name="catalog_guess_chip">Solo una suposición, no cuenta</string>
     <string name="catalog_quick_question">Pregunta rápida</string>
     <string name="catalog_guess_note">Tu respuesta inicia la lección de %1$s min.</string>
-    <string name="catalog_example_plan">Cuánto tiempo toma</string>
+    <string name="catalog_example_plan">Cuánto dura el curso</string>
     <plurals name="catalog_plan_weeks">
         <item quantity="one">~%1$s semana</item>
         <item quantity="many">~%1$s semanas</item>
         <item quantity="other">~%1$s semanas</item>
     </plurals>
     <plurals name="catalog_plan_whole_course">
-        <item quantity="one">Estudiando %1$d minuto al día. Tu plan se salta lo que ya sabes, así que puede tomarte menos tiempo.</item>
-        <item quantity="many">Estudiando %1$d minutos al día. Tu plan se salta lo que ya sabes, así que puede tomarte menos tiempo.</item>
-        <item quantity="other">Estudiando %1$d minutos al día. Tu plan se salta lo que ya sabes, así que puede tomarte menos tiempo.</item>
+        <item quantity="one">Estudiando %1$d minuto al día. Tu plan se salta lo que ya sabes, así que puedes terminar antes.</item>
+        <item quantity="many">Estudiando %1$d minutos al día. Tu plan se salta lo que ya sabes, así que puedes terminar antes.</item>
+        <item quantity="other">Estudiando %1$d minutos al día. Tu plan se salta lo que ya sabes, así que puedes terminar antes.</item>
     </plurals>
     <string name="catalog_plan_today">Tu primer día</string>
     <plurals name="catalog_plan_lessons">

@@ -8,21 +8,21 @@
   "warm_up_first_lesson_writing": "10cf9616f54a5b80ff8194f533c9a2e7cb5389b2bfb208ae055d1aa1b2e82458",
   "warm_up_guess_hint": "f231f5d5e22e3f70f28b8a83b933d1da195d48d5c9c4c7c8c20b987fc3959f99",
   "warm_up_next": "a8158c16fe45199cf6502b2834801d1af33f59c4c99b74bc062cf568949cd823",
-  "warm_up_one_last_question": "210f82047857c6b66a85d42bc8c3086b86f0af8b8ee8dd00631196bc2a202a04",
+  "warm_up_one_last_question": "ec9f9ce86a518c5bb92fec5e6c2e143806f452e37686cf94b1bc8db09d87246c",
   "warm_up_plan_ready": "5000d72fa6e9e56767fc52a505c3fe893885382a899845b27a58be0ba03ef112",
-  "warm_up_plan_ready_one_question": "f8df1b577133af37ac7f2b6341d2d5ec8ad985073cb3fca48aa55acf41475301",
+  "warm_up_plan_ready_one_question": "dbfdeb153a1a97fce87b013630cf1a0e99c8d5dd6d9ef44ef927db43c286e8a1",
   "warm_up_plan_ready_whenever": "e949bb569d065acd9b88efb8f2b1db28eacaf68bd22a487cb2c0bad204dc318c",
   "warm_up_plan_waiting": "acd88368221a7117186b7172754631f0afdba8d7f41dba26746e32426963e88c",
   "warm_up_play_quiz": "8b1640da7cf1a61939472c3900bb7d06fa0266c57e0f612d764fccf4eea2915e",
   "warm_up_ready_to_start": "72a71cec110d6c8374a60e617c5646e39becdedc793d3d9fecef11e303828e83",
   "warm_up_then_see_plan": "d51d090bbf7dfa7ae79464528a76491d63f8b51d2a2b08a15859604c5bcb1e96",
-  "warm_up_title": "6e76dcaa0eb65a192dc030caa346bdc05d84da8b825aaef34d6d937e8988af29",
+  "warm_up_title": "9295d2bb7e9805edac86a24a0819ac4b95dd0a467651ef498b7b8a0892a27e5e",
   "warm_up_title_ready": "55de92f19b173efba0133ca9f6e9ae474cfb28bc5f2d646e442bbe950a361825"
 }
 -->
 <resources>
     <!-- Heading of a card of quick guessing questions about the learner's subject, shown while their plan or lesson is being written. -->
-    <string name="warm_up_title">Perguntas enquanto você espera</string>
+    <string name="warm_up_title">Jogo de perguntas enquanto você espera</string>
     <!-- The same card's heading once the plan or lesson is ready and the learner is still reading their last guess. -->
     <string name="warm_up_title_ready">Quiz</string>
     <!-- Button under a guessed question's answer: shows the next question. -->
@@ -32,9 +32,9 @@
     <string name="warm_up_guess_hint">Só por diversão. Suas respostas não contam.</string>
     <string name="warm_up_plan_ready">Seu plano está pronto</string>
     <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
-    <string name="warm_up_plan_ready_one_question">Só mais uma pergunta, e você já pode ver seu plano.</string>
+    <string name="warm_up_plan_ready_one_question">Só mais uma pergunta e você vai ver seu plano.</string>
     <!-- Title once the plan is built but the daily study time question still comes before it shows. -->
-    <string name="warm_up_one_last_question">Só mais uma pergunta</string>
+    <string name="warm_up_one_last_question">Uma última pergunta</string>
     <!-- Under "One last question": the plan shows right after the time question. -->
     <string name="warm_up_then_see_plan">Depois, você vai ver seu plano.</string>
     <!-- Under "Your plan is ready" on the step that shows the plan. -->

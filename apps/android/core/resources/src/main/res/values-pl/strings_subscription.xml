@@ -11,13 +11,13 @@
   "subscription_already_plus_apple": "1867ec29e0f713715394051755b348b3414637857e01d8bf040fab63f3932988",
   "subscription_already_plus_google": "406944b393621715faa3380a6db5421c37ce15c93a9edb43270c9d981f99ddf6",
   "subscription_already_plus_website": "45719405f6d2b983720fa4e04508f922c61e7c2e0846adf07034afe93dbcf507",
-  "subscription_answer_cancel": "5f6cdc15899685c25d8df5437e634bcbacc9ebe121ff7540f74dab3c5118f30f",
-  "subscription_answer_fair_use": "5ec5e8ede4bed3eaa7c114f774b099840148be2368f04fc4d2706f04503d04fa",
+  "subscription_answer_cancel": "13c3980eb00c514f21f72592071f84077c82bcbcfdb844b717775feeea4efde8",
+  "subscription_answer_fair_use": "358e6171d1e6d9e4fb9b85f2490d5ead21f9c4e444a551c74b9aa6c9a813d990",
   "subscription_answer_free_calls": "bc8d38c3c985577f85a0ca85fdf2fc634bf93cd5c935512fb36500f39cafa5c5",
-  "subscription_answer_free_goals": "34e38b1558d1e3caa540d7ea098621dbe87d100b4b32f4614fd371f9c8057582",
+  "subscription_answer_free_goals": "1a1eca5ba0288928b698d5062406a06f1466885a7a69ba90846b1bc07dd25839",
   "subscription_answer_free_guest_lead": "35eb1e79ef279fc5b189781e94c1d804b02578c1af2bbc8b885f281b8755efed",
   "subscription_answer_free_lead": "b40ab342c342f0724db135c2da5d361ac06e437e9d847123e46eb7bce7fdffbf",
-  "subscription_answer_free_lessons": "2dcdd155368d80e2beccc92b8cbcdad11165088e9535f92805cf7b6bb5470779",
+  "subscription_answer_free_lessons": "f254371574e76d9d5374c98b2acd9da5e776d2791a45a06d35b2d59ed8585f06",
   "subscription_answer_free_material": "1f0b4a48b43fa0378932ef5cdc151392ad3c5861fe2f2aee90e50ca9a4e8e436",
   "subscription_answer_refund": "68db17f81c2f8fb78e5dcad495c7bb0b97e588065be73fc6769e804b04243b6f",
   "subscription_answer_unlimited": "82c6994666ad2d41711c78f4252644a694d09623235296d861d535ade0092d90",
@@ -30,17 +30,17 @@
   "subscription_billing_period": "82cab75dac37e9405e3a756570669c448dbb97d884f738342431cb782ada7d52",
   "subscription_cancel_anytime": "247be9e394b8940f5ebb206de45d7a42c58c44a8e955e07703e4333518abe519",
   "subscription_contact_support": "e3411ea11e26cc584c06427e1ebe2310d4e2dc6f53ee91114c087f3da55453ca",
-  "subscription_current_plan": "c458235141588794983d2afee254ab322c42c23341094556bec377d371dc7477",
+  "subscription_current_plan": "722e1f135f42b218071c9ce610daaf7b18e79645afe8dad5c185a68bb8a4bbbb",
   "subscription_date_renews": "a8f8fef4fb471059b1db1e323da50fd5a1f21d334a40d0c74ba05c14e3c8ac63",
   "subscription_date_until": "41d2b022f0dd7ac5123ef1da061c5f97815a11c2421df91391c401012f090e15",
-  "subscription_days_left": "a986784dcbf67a7239bf9ce9f8dd2eb642b16e1024174cfba4505c693874807d",
-  "subscription_deletion_app_store": "6448d21ccdd2b21d2edd3c19f3d4c1061d845417fc8818ff118a2b64b29c4a12",
-  "subscription_deletion_google_play": "005f5556cbf2076f5a8e2ee8194f492c85a327d64ebaeb7f4369e689f8630aaa",
+  "subscription_days_left": "3cc0a49ab167f16228633eb51c82ba21f47a4e1784e4f98e6a9e87472472b4fd",
+  "subscription_deletion_app_store": "fb8982b6f5dc7e0eb439447f0997031e0d38eceda213aad63570f1f7d747f57f",
+  "subscription_deletion_google_play": "95dd88cee189db120e5c792c7095fab233ed16be2a991681a4a855dba3264c32",
   "subscription_deletion_notice": "e35c2bf090fa66afd9d4b0292679ee6e7f25683250f63ed3b0e6249d5b821609",
   "subscription_ending": "6e923193b32ec4b716a214542a952b80634ae4b8fada3e16ec09685f1c754411",
-  "subscription_ends_on": "725bb759a3090794ca18dd729c35b71b8ccc9514f693d626da2ec32cf8f76251",
+  "subscription_ends_on": "63e5a93b4e4a60dd7373d754e52d1d4d30f31bf2f55493499ba8a5e757337ee0",
   "subscription_free": "ef9f35d283bc847c3cc86acaec29477ff8f2296a435f5b596bac9e5314591d50",
-  "subscription_free_buddy": "b4992c83b30e36ffd5f44d18327a6fb7247f6c4e53008c4b09ad7bd01cc3a5d7",
+  "subscription_free_buddy": "a499591d41e68d9862d9c149b5e7ee9ce6760b57eadc9bcf81abfdbb6ed35cfa",
   "subscription_free_buddy_monthly": "475d7186b14ce6191ecd74454cd588f270f682675770861138d8b26224c71ce1",
   "subscription_free_calls": "ecc0676919d70c8c3412e2b440abf21d660612a3f8f203e652a86266c782ff0c",
   "subscription_free_goals": "df91b6ce42ade0df312a14f376870c754a6563add840b075e9826d2d78acc51b",
@@ -64,7 +64,7 @@
   "subscription_purchase_pending": "cf1f319fcfc5f623f74ab368b60d56e19e1084f0bd154c184bd43fe31e58e959",
   "subscription_purchase_play_failed": "30a02a5b29ce0bb0c14390c7d7d27c8f9f735fddbf369fc28c76ce056603a624",
   "subscription_question_cancel": "568afc609d6cffbe16f48615d7dfe75af3eed805350459557b9ccf1afd42401c",
-  "subscription_question_free": "d63eb28147fa3791dc1d9408acf3cf061a258a11118254a08a4f9edc2fd50448",
+  "subscription_question_free": "d8900d7068d23163fe0f89bde1bf073aa95e73bc93fe7be4e5c4b19fe08a70d0",
   "subscription_question_refund": "01445e92a1e14cce668f9878aa162da32800d9b84f049a777a022ca500ba3345",
   "subscription_question_unlimited": "67de483d343ef582ee1a7c6c54f392be6f97b14fb265c8c5b2100d619aff025c",
   "subscription_questions_email": "503d51d516c447894cea9129d5a86072ba5ac0f5b176c306862735a342625a54",
@@ -91,7 +91,7 @@
     <string name="subscription_active">Aktywna</string>
     <string name="subscription_ending">Wygasa</string>
     <!-- %1$s is a date. -->
-    <string name="subscription_ends_on">Plus wygasa %1$s.</string>
+    <string name="subscription_ends_on">Plus wygaśnie %1$s.</string>
     <!-- %1$s is a date. -->
     <string name="subscription_renews_on">Odnowi się %1$s.</string>
     <!-- %1$s is a date. -->
@@ -102,9 +102,9 @@
     <string name="subscription_renewal_failed">Nie udało się pobrać ostatniej opłaty za odnowienie.</string>
     <string name="subscription_deletion_notice">Usunięcie konta od razu kończy subskrypcję Plus.</string>
     <!-- In the dialog that deletes the account, for Plus bought in the App Store. -->
-    <string name="subscription_deletion_app_store">Usunięcie konta nie anuluje Plus w App Store. Anuluj subskrypcję w App Store.</string>
+    <string name="subscription_deletion_app_store">Usunięcie konta nie anuluje subskrypcji Plus w App Store. Anuluj ją w App Store.</string>
     <!-- The same, for Plus bought in Google Play. -->
-    <string name="subscription_deletion_google_play">Usunięcie konta nie anuluje Plus w Google Play. Anuluj subskrypcję w Google Play.</string>
+    <string name="subscription_deletion_google_play">Usunięcie konta nie anuluje subskrypcji Plus w Google Play. Anuluj ją w Google Play.</string>
     <string name="subscription_free">Free</string>
     <string name="subscription_monthly">Miesięcznie</string>
     <string name="subscription_yearly">Rocznie</string>
@@ -138,7 +138,7 @@
     <string name="subscription_start_free">Zacznij za darmo</string>
     <string name="subscription_no_card_needed">Nie potrzebujesz karty.</string>
     <!-- In the Free plan card, where the button would be, for a learner already on Free. -->
-    <string name="subscription_current_plan">Twój obecny pakiet</string>
+    <string name="subscription_current_plan">Z tego teraz korzystasz</string>
     <!-- The free plan card's lead line. %1$s is a number of goals ("2 goals"), %2$s a number of lessons a month ("20 lessons a month"). -->
     <string name="subscription_free_summary">%1$s · %2$s</string>
     <!-- %d is the number as a digit, at the start: "1 goal". -->
@@ -156,10 +156,10 @@
     </plurals>
     <string name="subscription_free_plan">Plan dopasowany do twojego celu i terminu</string>
     <plurals name="subscription_free_buddy">
-        <item quantity="one">Kumpel do nauki oparty na AI: %d wiadomość dziennie</item>
-        <item quantity="few">Kumpel do nauki oparty na AI: %d wiadomości dziennie</item>
-        <item quantity="many">Kumpel do nauki oparty na AI: %d wiadomości dziennie</item>
-        <item quantity="other">Kumpel do nauki oparty na AI: %d wiadomości dziennie</item>
+        <item quantity="one">Kumpel do nauki z AI: %d wiadomość dziennie</item>
+        <item quantity="few">Kumpel do nauki z AI: %d wiadomości dziennie</item>
+        <item quantity="many">Kumpel do nauki z AI: %d wiadomości dziennie</item>
+        <item quantity="other">Kumpel do nauki z AI: %d wiadomości dziennie</item>
     </plurals>
     <!-- %1$d is the messages a day, %2$s the most over 30 days. -->
     <plurals name="subscription_free_buddy_monthly">
@@ -176,7 +176,7 @@
     <string name="subscription_questions_email">hello@zoonk.com</string>
     <string name="subscription_show_answer">pokaż odpowiedź</string>
     <string name="subscription_hide_answer">ukryj odpowiedź</string>
-    <string name="subscription_question_free">Co jest za darmo?</string>
+    <string name="subscription_question_free">Z czego mogę korzystać za darmo?</string>
     <plurals name="subscription_answer_free_guest_lead">
         <item quantity="one">Zacznij za darmo od %d lekcji bez zakładania konta. Bezpłatne konto daje ci:</item>
         <item quantity="few">Zacznij za darmo od %d lekcji bez zakładania konta. Bezpłatne konto daje ci:</item>
@@ -189,13 +189,13 @@
         <item quantity="one">%d cel naraz</item>
         <item quantity="few">%d cele naraz</item>
         <item quantity="many">%d celów naraz</item>
-        <item quantity="other">%d celu naraz</item>
+        <item quantity="other">%d celów naraz</item>
     </plurals>
     <plurals name="subscription_answer_free_lessons">
-        <item quantity="one">%d lekcję miesięcznie łącznie na wszystkie twoje cele, w tym egzaminy</item>
-        <item quantity="few">%d lekcje miesięcznie łącznie na wszystkie twoje cele, w tym egzaminy</item>
-        <item quantity="many">%d lekcji miesięcznie łącznie na wszystkie twoje cele, w tym egzaminy</item>
-        <item quantity="other">%d lekcji miesięcznie łącznie na wszystkie twoje cele, w tym egzaminy</item>
+        <item quantity="one">%d lekcja miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
+        <item quantity="few">%d lekcje miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
+        <item quantity="many">%d lekcji miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
+        <item quantity="other">%d lekcji miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
     </plurals>
     <!-- What a learner without Plus gets: they can add files of their own (notes, a syllabus) for a goal to study from. %d is how many a day. -->
     <plurals name="subscription_answer_free_material">
@@ -208,9 +208,9 @@
     <string name="subscription_question_unlimited">Czy Plus naprawdę nie ma limitów?</string>
     <string name="subscription_answer_unlimited">Do zwykłej nauki — tak. Lekcje, cele i kumpel do nauki z AI mają limity, które powstrzymują boty i automatyczne narzędzia. Rozmowy ćwiczące mówienie mają dzienne i miesięczne limity, wyższe niż w pakiecie Free.</string>
     <!-- Link to the policy on Plus's usage limits, which stop bots and automated tools. Not copyright fair use. -->
-    <string name="subscription_answer_fair_use">Przeczytaj zasady uczciwego korzystania</string>
+    <string name="subscription_answer_fair_use">Przeczytaj nasze zasady uczciwego korzystania</string>
     <string name="subscription_question_cancel">Co się stanie, jeśli zrezygnuję?</string>
-    <string name="subscription_answer_cancel">Zachowasz Plus do końca opłaconego okresu. Potem wrócisz do pakietu Free, a twoje cele i postępy pozostaną bez zmian.</string>
+    <string name="subscription_answer_cancel">Zachowasz Plus do końca opłaconego okresu. Potem znów będziesz korzystać z Zoonka bezpłatnie, a twoje cele i postępy zostaną z tobą.</string>
     <string name="subscription_question_refund">Czy mogę otrzymać zwrot pieniędzy?</string>
     <string name="subscription_answer_refund">Google Play zajmuje się zwrotami za kupiony tam pakiet Plus: poproś o zwrot w Google Play. Jeśli subskrypcja została wykupiona na naszej stronie, napisz do nas na hello@zoonk.com, a przyjrzymy się sprawie.</string>
     <!-- On the subscription page, labels Plus bought in Google Play, where it's managed. -->
@@ -235,10 +235,10 @@
     <string name="subscription_date_until">Do</string>
     <!-- On the Plus card of the subscription page, beside the big date: how many days are left until it. -->
     <plurals name="subscription_days_left">
-        <item quantity="one">Pozostał %d dzień</item>
-        <item quantity="few">Pozostały %d dni</item>
-        <item quantity="many">Pozostało %d dni</item>
-        <item quantity="other">Pozostało %d dnia</item>
+        <item quantity="one">Jeszcze %d dzień</item>
+        <item quantity="few">Jeszcze %d dni</item>
+        <item quantity="many">Jeszcze %d dni</item>
+        <item quantity="other">Jeszcze %d dnia</item>
     </plurals>
     <!-- Beside Plus on the subscription page when the last renewal payment didn't go through. -->
     <string name="subscription_payment_failed">Płatność się nie powiodła</string>

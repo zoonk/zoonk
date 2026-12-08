@@ -110,7 +110,11 @@ export async function CallScene() {
               {t("Phrases you can use")}
             </span>
             <span className="border-input inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium">
-              {t("Help")}
+              {t({
+                description:
+                  "[call-hints] The control that reveals suggested phrases during a practice call.",
+                message: "Help",
+              })}
             </span>
             <span className="bg-primary text-primary-foreground ms-auto flex size-11 items-center justify-center rounded-full">
               <MicIcon aria-hidden="true" className="size-5" />

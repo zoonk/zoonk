@@ -25,7 +25,9 @@ struct AdjustPlanLanguageSections: View {
         pickerRow(Text(variety.name)) { open(.language) }
       } header: {
         SectionTitle(
-          Text("Language", tableName: "Plan", comment: "Setting: the language a goal learns"))
+          Text(
+            "Language", tableName: "Plan",
+            comment: "[language-label] Setting: the language a goal learns"))
       }
     }
 

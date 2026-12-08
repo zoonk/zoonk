@@ -660,10 +660,11 @@ enum PlanChangeWords {
     count == 1
       ? String(
         localized: "\(names) added to your plan.", table: "Plan",
-        comment: "Says one topic or subject joined the plan")
+        comment: "[single-topic] Says one topic or subject joined the plan")
       : String(
         localized: "planChangeSeveralAdded", defaultValue: "\(names) added to your plan.",
-        table: "Plan", comment: "Says several topics or subjects joined the plan, named as a list")
+        table: "Plan",
+        comment: "[topic-list] Says several topics or subjects joined the plan, named as a list")
   }
 
   static func dateStatement(_ target: String?, dateKind: GoalDateKind) -> String {

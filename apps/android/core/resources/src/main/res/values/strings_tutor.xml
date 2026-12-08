@@ -107,6 +107,7 @@
 
     <string name="tutor_offer_open">Open</string>
     <string name="tutor_offer_choose">Choose</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
     <string name="tutor_offer_practice">Practice</string>
     <string name="tutor_offer_call_paused">Calls are paused for everyone right now. Try again later.</string>
     <string name="tutor_offer_start_goal">Start a new goal</string>

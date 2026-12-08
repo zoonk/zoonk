@@ -208,12 +208,12 @@ enum PlanChangeEffect {
         text: topicsOut.count == 1
           ? String(
             localized: "\(topics) won't be in your plan.", table: "Plan",
-            comment: "A plan change's consequence: one topic leaves the plan")
+            comment: "[single-topic] A plan change's consequence: one topic leaves the plan")
           : String(
             localized: "planChangeTopicsLeave", defaultValue: "\(topics) won't be in your plan.",
             table: "Plan",
             comment:
-              "A plan change's consequence: several topics leave the plan, named as a list such as \"Statistics, Geometry and 3 more topics\""
+              "[topic-list] A plan change's consequence: several topics leave the plan, named as a list such as \"Statistics, Geometry and 3 more topics\""
           ),
         whole: topicsOut.count <= namedInSentence && removed == 0)
     }
@@ -234,12 +234,12 @@ enum PlanChangeEffect {
         text: topicsIn.count == 1
           ? String(
             localized: "\(topics) will be added to your plan.", table: "Plan",
-            comment: "A plan change's consequence: one topic joins the plan")
+            comment: "[single-topic] A plan change's consequence: one topic joins the plan")
           : String(
             localized: "planChangeTopicsJoin",
             defaultValue: "\(topics) will be added to your plan.", table: "Plan",
             comment:
-              "A plan change's consequence: several topics join the plan, named as a list such as \"Statistics, Geometry and 3 more topics\""
+              "[topic-list] A plan change's consequence: several topics join the plan, named as a list such as \"Statistics, Geometry and 3 more topics\""
           ),
         whole: topicsIn.count <= namedInSentence && added == 0 && removed == 0)
     }

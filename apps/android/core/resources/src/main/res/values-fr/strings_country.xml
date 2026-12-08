@@ -11,7 +11,7 @@
   "country_label": "04dbf602c886ae0a5278e2a866f63e71dcf57f4ea5e292b29039302682734f92",
   "country_load_failed": "d553dc92db4dfe363691cd35d0140615a034f66c1da4da427a69464f0f9089a7",
   "country_no_match": "b938864ab8dd34ac4b027664df9927fc550615c5e3a687e02b5ad9085b888112",
-  "country_rebuild_body": "8e03de8b325ea26ead914c8d0c8ac73f72aaea854d33f78fb95b0dcc5ffac00d",
+  "country_rebuild_body": "de4283b70d591ec3b8ddeabd410fa96d47c64377a85efa6568617225c95bc81e",
   "country_rebuild_failed_body": "e5828dcbb33e631921eb33cdda27389b3566ac9218d83bd8d7a9f06fa6c9fb5f",
   "country_rebuild_failed_title": "6d4f6d4b8a9f8d0631eeaa52a7f3ad266dea51ed8091b11df25d57392d907df4",
   "country_rebuild_ready": "c5ef1732dd45eb75340ab0ef814e8faae62be8ea5e80222e0a99c800fde5fd84",
@@ -53,7 +53,7 @@
     <!-- The dialog's button that saves the new country and rebuilds the plan for it. -->
     <string name="country_change_confirm">Changer de pays</string>
     <string name="country_rebuild_title">Préparation de ton nouveau plan</string>
-    <string name="country_rebuild_body">Continue à étudier avec ce plan en attendant.</string>
+    <string name="country_rebuild_body">En attendant, continue à étudier avec ce plan.</string>
     <string name="country_rebuild_ready">Ton nouveau plan est prêt.</string>
     <string name="country_rebuild_failed_title">Ton nouveau plan n’a pas pu être préparé</string>
     <string name="country_rebuild_failed_body">Ton plan n’a pas changé.</string>
