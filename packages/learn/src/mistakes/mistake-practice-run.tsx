@@ -236,8 +236,10 @@ function PracticeBody({
       <BottomBarBandSlot>
         {/* A lesson's step keeps the lesson's room above the actions, so its word bank sits where it does there. */}
         <TaskBody className={cn(run.step.lesson && "pb-6")}>
+          {/* Each step starts fresh: two entries can replay one item with different numbers. */}
           <PracticeStepView
             ask={askButton}
+            key={run.state.index}
             lessonHref={lessonHref}
             renderLesson={renderLesson}
             run={run}

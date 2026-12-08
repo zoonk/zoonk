@@ -235,4 +235,33 @@ describe("exact standalone bank mistake practice", () => {
 
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
   });
+
+  it("opens a second original of the same bank item with an empty answer", async () => {
+    const [first] = practiceEntries(null, question("numeric"));
+
+    const [second] = practiceEntries(null, {
+      ...question("numeric"),
+      question: "What is 10% of 200?",
+    });
+
+    openPractice(
+      null,
+      { answer: vi.fn().mockResolvedValue(bankFeedback()) },
+      undefined,
+      undefined,
+      {
+        practice: [
+          { ...first!, mistakeId: "first-mistake" },
+          { ...second!, mistakeId: "second-mistake" },
+        ],
+      },
+    );
+
+    await page.getByRole("textbox").fill("8");
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByRole("heading", { name: "What is 10% of 200?" })).toBeVisible();
+    await expect.element(page.getByRole("textbox")).toHaveValue("");
+  });
 });
