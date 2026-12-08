@@ -57508,9 +57508,13 @@
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
               },
+              "targetDateEarlierNotice": {
+                "type": "boolean",
+                "description": "The exam's notice is an earlier edition's, since the edition of the learner's exam has none out yet, so the plan follows the earlier edition's subjects"
+              },
               "targetDateEstimated": {
                 "type": "boolean",
-                "description": "The date is the likely day of an exam whose notice isn't out yet"
+                "description": "The date is the likely day of an exam whose official days aren't out yet, estimated from its latest official days"
               },
               "targetDateNamedMonth": {
                 "type": "boolean",
@@ -57538,6 +57542,7 @@
               "shape",
               "studyDays",
               "targetDate",
+              "targetDateEarlierNotice",
               "targetDateEstimated",
               "targetDateNamedMonth",
               "weekdayMinutes"

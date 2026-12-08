@@ -234,17 +234,17 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      # Playwright deals each shard the same number of tests; enough shards keep the slowest
-      # one's tests near two minutes as the suite grows.
+      # Duration-balanced sharding (`scripts/e2e/shard-tests.mts`) keeps every chromium shard near
+      # the same wall-clock time instead of grouping heavy A-F specs into shard 1/6.
       matrix:
         include:
-          - { suite: chromium 1/6, args: --project=chromium --shard=1/6 }
-          - { suite: chromium 2/6, args: --project=chromium --shard=2/6 }
-          - { suite: chromium 3/6, args: --project=chromium --shard=3/6 }
-          - { suite: chromium 4/6, args: --project=chromium --shard=4/6 }
-          - { suite: chromium 5/6, args: --project=chromium --shard=5/6 }
-          - { suite: chromium 6/6, args: --project=chromium --shard=6/6 }
-          - { suite: live-call-states, args: --project=live-call-states }
+          - { suite: chromium 1/6, project: chromium, shard: 1/6 }
+          - { suite: chromium 2/6, project: chromium, shard: 2/6 }
+          - { suite: chromium 3/6, project: chromium, shard: 3/6 }
+          - { suite: chromium 4/6, project: chromium, shard: 4/6 }
+          - { suite: chromium 5/6, project: chromium, shard: 5/6 }
+          - { suite: chromium 6/6, project: chromium, shard: 6/6 }
+          - { suite: live-call-states, project: live-call-states, shard: "" }
 
     steps:
       - name: Start Postgres
@@ -276,6 +276,9 @@ jobs:
           cache: true
           save-cache: false
 
+      - name: Setup Playwright headless shell
+        uses: ./.github/actions/setup-playwright-browser
+
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
 
@@ -290,9 +293,39 @@ jobs:
       # Through turbo's cache: a shard whose inputs passed before replays that run. Streamed, since
       # turbo's CI default holds a task's output until it ends, and a hung task's never does.
       - name: Run E2E tests
+        run: |
+          if [ -n "${{ matrix.shard }}" ]; then
+            selected=$(
+              node scripts/e2e/shard-tests.mts --root apps/main --dir e2e --suite main \
+                --shard "${{ matrix.shard }}" --exclude e2e/live-call-states.test.ts \
+                --format playwright-regex
+            )
+            if [ -z "$selected" ]; then
+              echo "No tests assigned to shard ${{ matrix.shard }}."
+              exit 0
+            fi
+            mapfile -t files <<< "$selected"
+            pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
+              --log-prefix=none -- --project=${{ matrix.project }} --workers=2 "${files[@]}"
+          else
+            pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
+              --log-prefix=none -- --project=${{ matrix.project }} --workers=2
+          fi
+
+      - name: Summarize failure contexts
+        if: failure()
         run: >-
-          pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream
-          --log-prefix=none -- ${{ matrix.args }} --workers=2
+          node scripts/e2e/summarize-failures.mts apps/main/test-results
+          "Main E2E (${{ matrix.suite }})"
+
+      - name: Upload failure contexts
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-main-error-contexts-${{ strategy.job-index }}
+          path: apps/main/test-results/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 14
 
   # The one check branch protection requires: it passes only when every part passed, or when the
   # pull request changes nothing the suite reads.

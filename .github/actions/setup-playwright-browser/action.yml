@@ -1,0 +1,26 @@
+name: Setup Playwright headless shell
+description: >-
+  Restores or installs Playwright's pinned `chromium-headless-shell` binary so CI runs the same
+  faster, lower-memory headless browser that local runs use.
+
+runs:
+  using: composite
+  steps:
+    - name: Read Playwright version
+      id: playwright
+      shell: bash
+      run: |
+        version=$(node -p "require('./node_modules/@playwright/test/package.json').version")
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Playwright headless shell
+      id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-headless-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+    - name: Install Playwright headless shell
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm exec playwright install chromium-headless-shell

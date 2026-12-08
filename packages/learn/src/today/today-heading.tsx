@@ -66,13 +66,18 @@ function TodayLine() {
     );
   }
 
-  if (exam?.stage === "finalStretch" && goal.daysLeft !== null) {
+  if (exam?.stage === "finalStretch" && goal.daysLeft !== null && goal.daysLeft > 0) {
     return (
       <PageSubtitle>
-        {t("{exam} in {days, plural, one {# day} other {# days}}", {
-          days: goal.daysLeft,
-          exam: exam.examName,
-        })}
+        {goal.dateEstimated
+          ? t("{exam} in {days, plural, one {~# day} other {~# days}}", {
+              days: goal.daysLeft,
+              exam: exam.examName,
+            })
+          : t("{exam} in {days, plural, one {# day} other {# days}}", {
+              days: goal.daysLeft,
+              exam: exam.examName,
+            })}
       </PageSubtitle>
     );
   }

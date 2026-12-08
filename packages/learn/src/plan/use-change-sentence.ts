@@ -29,7 +29,7 @@ function useEstimatedDateQuestion() {
     const day = operations.find((operation) => operation.kind === "setNoticeDate");
 
     return day?.kind === "setNoticeDate" && day.estimated
-      ? t("Move your exam date to around {date}?", { date: formatDate(day.targetDate, "sentence") })
+      ? t("Set your exam date to around {date}?", { date: formatDate(day.targetDate, "sentence") })
       : null;
   };
 }

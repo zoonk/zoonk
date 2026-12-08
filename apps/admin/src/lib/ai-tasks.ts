@@ -43,6 +43,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "find-choice-options": "Looks up how many options an exam's questions have",
   "find-course-weights": "Looks up how a course weighs each part of an exam",
   "find-exam-date": "Looks up an exam's official date",
+  "find-exam-days": "Looks up an exam's official days, or the latest ones to estimate them from",
   "find-official-sources": "Finds an exam's current official notice",
   "find-product-pages": "Finds a product's official pages",
   "find-subject-questions": "Looks up how many questions each subject gets",

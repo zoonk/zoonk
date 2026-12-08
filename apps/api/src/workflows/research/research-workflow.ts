@@ -6,6 +6,7 @@ import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { getGoalContentToken, goalContentWorkflow } from "../goals/goal-content-workflow";
 import { type ResearchAnalytics, toResearchAnalytics } from "./_utils/research-analytics";
+import { lookUpExamDays } from "./exam-days";
 import { ensureExamWords } from "./exam-words";
 import {
   type SavedBlueprint,
@@ -106,6 +107,7 @@ async function finishExam({
     await Promise.all([
       Promise.allSettled([
         lookUpChoiceOptionsStep({ analytics, examBlueprintId }),
+        lookUpExamDays({ analytics, examBlueprintId, exceptGoalId: goal.id, weekly: false }),
         lookUpSubjectQuestionsStep({ analytics, examBlueprintId }),
         lookUpTopicFrequencyStep({ analytics, examBlueprintId }),
         lookUpCourseWeightsStep({ analytics, goalId: goal.id }),

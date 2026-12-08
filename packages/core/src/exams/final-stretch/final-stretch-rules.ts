@@ -62,6 +62,19 @@ export function isInFinalStretch({
   );
 }
 
+function getPreparationStage({
+  finalStretchStart,
+  now,
+}: {
+  finalStretchStart: Date | null;
+  now: number;
+}): ExamStage {
+  return finalStretchStart !== null && finalStretchStart.getTime() <= now
+    ? "finalStretch"
+    : "preparing";
+}
+
+/** Only confirmed days make it the exam's eve, day or aftermath; with none, preparation goes on. */
 export function getExamStage({
   examDays,
   finalStretchStart = null,
@@ -74,12 +87,11 @@ export function getExamStage({
   const days = examDays.map((day) => day.getTime()).toSorted((a, b) => a - b);
   const first = days[0];
   const last = days.at(-1);
+  const now = today.getTime();
 
   if (first === undefined || last === undefined) {
-    return "preparing";
+    return getPreparationStage({ finalStretchStart, now });
   }
-
-  const now = today.getTime();
 
   if (now > last) {
     return "afterExam";
@@ -95,7 +107,5 @@ export function getExamStage({
     return "dayBefore";
   }
 
-  return finalStretchStart !== null && finalStretchStart.getTime() <= now
-    ? "finalStretch"
-    : "preparing";
+  return getPreparationStage({ finalStretchStart, now });
 }

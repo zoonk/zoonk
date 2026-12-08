@@ -65,11 +65,13 @@ jobs:
           - part: player 1 of 2
             task: test
             filter: "--filter=@zoonk/player"
-            args: "-- --shard=1/2"
+            args: ""
+            player_shard: "1/2"
           - part: player 2 of 2
             task: test
             filter: "--filter=@zoonk/player"
-            args: "-- --shard=2/2"
+            args: ""
+            player_shard: "2/2"
           - part: the rest
             task: test
             filter: "--filter=!@zoonk/core --filter=!api --filter=!@zoonk/player"
@@ -121,12 +123,30 @@ jobs:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
 
+      - name: Setup Playwright headless shell
+        if: contains(matrix.part, 'player')
+        uses: ./.github/actions/setup-playwright-browser
+
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
 
       - name: Run Vitest
         if: ${{ !matrix.clock }}
-        run: pnpm turbo run ${{ matrix.task }} ${{ matrix.filter }} --concurrency=2 ${{ matrix.args }}
+        run: |
+          if [ -n "${{ matrix.player_shard }}" ]; then
+            selected=$(
+              node scripts/e2e/shard-tests.mts --root packages/player --dir src --suite player \
+                --shard "${{ matrix.player_shard }}"
+            )
+            if [ -z "$selected" ]; then
+              echo "No tests assigned to player shard ${{ matrix.player_shard }}."
+              exit 0
+            fi
+            mapfile -t files <<< "$selected"
+            pnpm turbo run ${{ matrix.task }} ${{ matrix.filter }} --concurrency=2 -- "${files[@]}"
+          else
+            pnpm turbo run ${{ matrix.task }} ${{ matrix.filter }} --concurrency=2 ${{ matrix.args }}
+          fi
 
       # The first parent is the main commit the runner actually merged into, even if main has advanced.
       - name: Run affected tests at ${{ matrix.clock }} UTC

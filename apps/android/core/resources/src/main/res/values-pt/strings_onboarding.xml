@@ -215,7 +215,7 @@
   "onboarding_reveal_go_to_today": "698c2a6a2e05c8d7d24b997f6c3d3278263deee1198b61a800daa2e820c8b1cd",
   "onboarding_reveal_lesson_one": "6fa330c144f9f7a7466ce91afe7ddc67117afaddd24752d12554b0106664058e",
   "onboarding_reveal_no_sitting": "45e5248cfbc0ae56f2699a15bd9907ce4f44e2ee716d165dc46e98612a5309f6",
-  "onboarding_reveal_notice_day_estimated": "c396253a217040150e1899bbe83076930f8ec4614c5b39694e275e40692c270a",
+  "onboarding_reveal_notice_day_estimated": "f50367567e2d6d80c8c18baa8154ae084503ccb9d46054ad19745b3352145134",
   "onboarding_reveal_notice_day_notice": "80a2a22cd0bc0e2e58ff5718bfae9380fb7f76426ec7ce62f868ae710706e59e",
   "onboarding_reveal_phases": "73d8843c1f1a2dbe0455bbc83100ff72f71070d0f3a49ea3777112b510709661",
   "onboarding_reveal_reading_done_step": "8d1769d0a265e7b21cbab0f8530b8785596f1deb5ecd80b953c13b585bae5c3c",
@@ -598,7 +598,7 @@
     <string name="onboarding_reveal_phases">Fases</string>
     <string name="onboarding_reveal_usual_structure">Este plano segue a estrutura habitual da prova enquanto a gente termina de ler os documentos oficiais. Se eles mudarem seu plano, você decide na tela Hoje.</string>
     <!-- %1$s is a date, such as "November 8". -->
-    <string name="onboarding_reveal_notice_day_estimated">A data provável da prova agora é %1$s.</string>
+    <string name="onboarding_reveal_notice_day_estimated">A data provável da prova é %1$s.</string>
     <string name="onboarding_reveal_notice_day_notice">A data oficial da prova é %1$s. Quer usar essa data?</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">Nenhuma data de prova em %1$s</string>

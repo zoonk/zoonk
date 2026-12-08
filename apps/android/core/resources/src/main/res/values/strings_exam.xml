@@ -40,7 +40,7 @@
     <string name="exam_add_result">Add your result</string>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
     <string name="exam_date_tag_estimated">Estimated dates</string>
-    <string name="exam_date_tag_estimated_detail">From past editions. We\'ll tell you when the official dates are out.</string>
+    <string name="exam_date_tag_estimated_detail">The official dates aren\'t out yet. We\'ll tell you when they are.</string>
     <!-- A tappable label under the exam's month; tapping it shows exam_date_tag_day_not_set_detail. -->
     <string name="exam_date_tag_day_not_set">Day not set yet</string>
     <string name="exam_date_tag_day_not_set_detail">We\'ll tell you the day once it\'s set.</string>

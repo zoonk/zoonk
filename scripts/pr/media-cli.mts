@@ -253,7 +253,7 @@ async function sketch({ positionals: [picture, ...pictures], values }: Arguments
   const { path, screens } = await recordSketch({ pictures, sketch: drawn, to }).catch(failWith);
 
   console.log(
-    `${displayPath(path)} is the sketch of ${screens.join(", ")}: READ.md shows it to the reader, and the PR body shows it beside the screen.`,
+    `${displayPath(path)} is the sketch of ${screens.join(", ")}: READ.md shows it to the reader; leave it out of the PR body.`,
   );
 
   return refreshSection(dirname(to));

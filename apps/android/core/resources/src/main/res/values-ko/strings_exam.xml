@@ -28,7 +28,7 @@
   "exam_date_tag_day_not_set": "b2f30c6a4792cf24cb940bac9e24cb8d8d4caff373735902519286974920870d",
   "exam_date_tag_day_not_set_detail": "81606df37e2b0ce1a06fc25f2f101e08fb6f70765ebe965a259b251d1e47bee2",
   "exam_date_tag_estimated": "f6b04f3817b6755080e97622adb3e52ff3235a8d3de45945fd78e06232c41a93",
-  "exam_date_tag_estimated_detail": "d0cc01350c395576c083257fb1556eb3ea50a3c9f252bf80ffdcc4eb59e9e722",
+  "exam_date_tag_estimated_detail": "35eb00841c26a03efeacecb4409e27f2d5cec7e18fe7f39d92ba577d6d7913c9",
   "exam_day_time": "23a2aeb28391966196e81bbd289b8d8bdd9f42ddb4785fc9e2118242d19f80a7",
   "exam_days": "e520e6e8f47dce5b00f2a390a068ce0c0e621416b2dbd388f5f3d72c0fd5e843",
   "exam_did_you_pass": "b08c0b74f17fa2f714140d4779cc875a303d95f76b7e604df5632ac52e6fd15f",
@@ -128,7 +128,7 @@
     <string name="exam_add_result">결과 입력하기</string>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
     <string name="exam_date_tag_estimated">예상 날짜</string>
-    <string name="exam_date_tag_estimated_detail">지난 시험 일정을 바탕으로 예상했어요. 공식 일정이 나오면 알려 드릴게요.</string>
+    <string name="exam_date_tag_estimated_detail">공식 일정이 아직 발표되지 않았어요. 발표되면 알려 드릴게요.</string>
     <!-- A tappable label under the exam's month; tapping it shows exam_date_tag_day_not_set_detail. -->
     <string name="exam_date_tag_day_not_set">날짜 미정</string>
     <string name="exam_date_tag_day_not_set_detail">날짜가 정해지면 알려 드릴게요.</string>

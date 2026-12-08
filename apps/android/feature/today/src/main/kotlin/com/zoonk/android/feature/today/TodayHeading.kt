@@ -124,8 +124,9 @@ private fun TodayLine(
             NotEnoughTime(onAdjustPlan)
         }
 
-        exam?.stage == ExamMoment.Stage.FINAL_STRETCH && daysLeft != null -> {
-            Supporting(pluralStringResource(R.plurals.today_exam_in_days, daysLeft, exam.examName, daysLeft))
+        exam?.stage == ExamMoment.Stage.FINAL_STRETCH && daysLeft != null && daysLeft > 0 -> {
+            val words = if (today.goal.dateEstimated) R.plurals.today_exam_in_days_estimate else R.plurals.today_exam_in_days
+            Supporting(pluralStringResource(words, daysLeft, exam.examName, daysLeft))
         }
     }
 }

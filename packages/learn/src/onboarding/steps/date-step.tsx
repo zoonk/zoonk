@@ -139,24 +139,25 @@ function DateFieldStep({
   const noteId = useId();
   const [date, setDate] = useState(initialDate ?? "");
 
-  // The browser explains a day past the bounds on Continue.
-  const bounds = getTargetDateBounds(today);
+  // The browser explains a day past the latest on Continue. Today stays in range: a phone's picker
+  // fills it in on a tap, and it means no date.
+  const { max } = getTargetDateBounds(today);
 
   // Typing a year passes through 0002, 0020 and 0202, so the note waits for the whole year.
-  const tooEarly = date !== "" && date <= today && !date.startsWith("0");
+  const passed = date !== "" && date < today && !date.startsWith("0");
 
   const noSittingShown =
     noSitting && date.slice(0, MONTH_LENGTH) === noSitting.month.slice(0, MONTH_LENGTH)
       ? noSitting
       : null;
 
-  const dated = date !== "";
-
   return (
     <StepForm
-      canContinue={dated && date > today}
+      canContinue={!passed}
       description={passedNote ?? undefined}
-      onContinue={() => onAnswer({ question: "targetDate", targetDate: date })}
+      onContinue={() =>
+        onAnswer({ question: "targetDate", targetDate: date > today ? date : null })
+      }
       onSkip={() => onAnswer({ question: "targetDate", targetDate: null })}
       pending={pending}
       skipLabel={booked ? t("Not booked yet") : undefined}
@@ -169,14 +170,14 @@ function DateFieldStep({
         <Input
           aria-describedby={noteId}
           id={inputId}
-          max={bounds.max}
-          min={bounds.min}
+          max={max}
+          min={today}
           onChange={(event) => setDate(event.target.value)}
           type="date"
           value={date}
         />
         <InputError aria-live="polite" className="min-h-5" id={noteId}>
-          {tooEarly && t("Pick a date after today.")}
+          {passed && t("Pick a date after today.")}
         </InputError>
 
         {noSittingShown && (

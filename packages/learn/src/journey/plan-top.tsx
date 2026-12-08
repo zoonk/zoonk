@@ -6,11 +6,13 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { DaysLeft, useDaysLeftText } from "../_components/days-left";
 import { MonthYear } from "../_components/finish-readout";
 import { type PhasePart, PhasesMeter } from "../_components/phases-meter";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { getPhaseWeight } from "../plan/phase-weight";
 import { usePlanScreen } from "../plan/plan-context";
+import { PlanDateText } from "../plan/plan-date-text";
 import { usePhaseRowName } from "./path-phase-row";
 import { getPlanDaysLeft } from "./schedule-state";
 import { getLessonShare, useRoadmapFinish } from "./use-roadmap";
@@ -34,15 +36,21 @@ function useDaysLeft(): number | null {
 /** Until when: the days left to a date the learner or the exam set, else the month the plan finishes. */
 export function PlanEndReadout() {
   const t = useExtracted();
+  const daysLeftText = useDaysLeftText();
+  const { plan } = usePlanScreen();
+  const { targetDateEstimated } = plan.schedule;
   const finish = useRoadmapFinish();
   const days = useDaysLeft();
 
   if (days !== null) {
     return (
       <span className={cn(END_READOUT_CLASS, "shrink-0")} data-slot="plan-end-readout">
-        <BigQuantity>
-          {t("{days, plural, =0 {Today} one {# day left} other {# days left}}", { days })}
-        </BigQuantity>
+        <span aria-hidden="true">
+          <BigQuantity>{daysLeftText(days, { estimated: targetDateEstimated })}</BigQuantity>
+        </span>
+        <span className="sr-only">
+          <DaysLeft days={days} estimated={targetDateEstimated} />
+        </span>
       </span>
     );
   }
@@ -100,15 +108,29 @@ function EndDayLabel() {
     return null;
   }
 
+  const date = formatDate(finish.isoDate, finish.precision === "month" ? "rowMonth" : "row", {
+    year: "always",
+  });
+
   return (
     <span className="flex items-center gap-1">
       <FlagIcon aria-hidden="true" className="size-3.5" />
       <span className="sr-only">{goal.kind === "exam" ? t("Exam day") : t("End date")}</span>
-      <span className="font-mono tabular-nums">
-        {formatDate(finish.isoDate, finish.precision === "month" ? "rowMonth" : "row", {
-          year: "always",
-        })}
-      </span>
+      {finish.estimate ? (
+        <>
+          <span aria-hidden="true" className="font-mono tabular-nums">
+            {t("~{date}", { date })}
+          </span>
+          <PlanDateText
+            className="sr-only"
+            estimate
+            isoDate={finish.isoDate}
+            precision={finish.precision}
+          />
+        </>
+      ) : (
+        <span className="font-mono tabular-nums">{date}</span>
+      )}
     </span>
   );
 }

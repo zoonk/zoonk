@@ -25,10 +25,10 @@
   "exam_cutoff_score": "2eafd31f8e76d60d874ec08c55ba37c2f93b253d7668fc4e70f373aa9bf845fd",
   "exam_cutoff_source": "4e0c77e8cbd1b359c0b476a6d1b1845464b6369bd860d7d145e8fcc930297f54",
   "exam_cutoff_title": "9f060311cd892d0f422d56b4c473f307ba126690fa0cf7b82b77f9365ceb97b6",
-  "exam_date_tag_day_not_set": "e8e73a6c2586f9ee469c24643f8c55ec2ea1663abfd0f4c1fcc89f05f09ea3ca",
+  "exam_date_tag_day_not_set": "e6658bc9ade6f0ebffd4409033e957090095560aa4d5a9a680337df350a640b1",
   "exam_date_tag_day_not_set_detail": "82332e1f3b3a43ad81941a322f61c73b8263b8990c1aa676f761a71873006267",
   "exam_date_tag_estimated": "16446ddc95a1977c505a6b0c3ec7a047411e5c476e5a2fec91cd4d0ad4946d31",
-  "exam_date_tag_estimated_detail": "91f314bb3728285ee18fd33d85148e549f25dba8a7b3725d8b57191ff737eb66",
+  "exam_date_tag_estimated_detail": "54bd34dc3def81bcf21f45c47aec392f3eb7f606f2f189d54adea04e62a9a79a",
   "exam_day_time": "77bbabd8e840288d13e3e1c5a060bb997a5d5975ddf67a5dd67fca43a2ca6caf",
   "exam_days": "c8d186a3f4f5b66304bd919072dc848d5601bd361c05e08e1e4aee450599ae18",
   "exam_did_you_pass": "87f9c7fcc2b418481dd1cd20021637db3bf96f7ddb228554f1cd8e0cad18ac37",
@@ -128,9 +128,9 @@
     <string name="exam_add_result">結果を入力する</string>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
     <string name="exam_date_tag_estimated">予想日程</string>
-    <string name="exam_date_tag_estimated_detail">過去の試験日程をもとにしています。正式な日程が発表されたらお知らせします。</string>
+    <string name="exam_date_tag_estimated_detail">正式な日程はまだ発表されていません。発表されたらお知らせします。</string>
     <!-- A tappable label under the exam's month; tapping it shows exam_date_tag_day_not_set_detail. -->
-    <string name="exam_date_tag_day_not_set">日にちは未定</string>
+    <string name="exam_date_tag_day_not_set">日程未設定</string>
     <string name="exam_date_tag_day_not_set_detail">日にちが決まったらお知らせします。</string>
     <string name="exam_use_this_date">この日付にする</string>
     <!-- %1$s is a month and year, such as "November 2027". -->

@@ -1,7 +1,6 @@
 import sharp from "sharp";
 import { type CaptureItem, type ManifestItem, type Read, isRecorded } from "./media.mts";
 import { type Problem } from "./report.mts";
-import { type DrawnSketch } from "./sketches.mts";
 
 /** A phone's width in points: narrower is a crop, wider a tablet or an unfolded screen. */
 const PHONE_WIDTH = { max: 480, min: 320 };
@@ -40,23 +39,16 @@ export async function takesScan(item: ManifestItem, path: string): Promise<boole
   );
 }
 
-/**
- * Each screen's recorded sketches, and in `shown` the bytes of every picture a PR body shows: a
- * sketch is known by its bytes, so one drawn for several platforms serves each of them.
- */
-export type Sketches = { byScreen: Map<string, DrawnSketch[]>; shown: Set<string> };
-
-/** A body that shows a new screen shows its sketch too; a check of no body asks only that one is recorded. */
 export async function scanProblems({
   item,
   picture,
   read,
-  sketches,
+  sketchedScreens,
 }: {
   item: CaptureItem;
   picture: string;
   read: Read;
-  sketches: Sketches;
+  sketchedScreens: ReadonlySet<string>;
 }): Promise<Problem[]> {
   if (!read.scan) {
     return (await takesScan(item, picture)) ? [{ kind: "unscanned", picture }] : [];
@@ -66,15 +58,5 @@ export async function scanProblems({
     return [];
   }
 
-  const [sketch, ...more] = sketches.byScreen.get(item.name) ?? [];
-
-  if (!sketch) {
-    return [{ kind: "no-sketch", picture }];
-  }
-
-  const { shown } = sketches;
-
-  return shown.has(item.sha256) && ![sketch, ...more].some(({ sha256 }) => shown.has(sha256))
-    ? [{ detail: sketch.path, kind: "sketch-not-shown", picture }]
-    : [];
+  return sketchedScreens.has(item.name) ? [] : [{ kind: "no-sketch", picture }];
 }

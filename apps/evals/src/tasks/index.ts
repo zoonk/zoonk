@@ -38,6 +38,7 @@ import { findCourseWeightsTask } from "./find-course-weights/task";
 import { findDataTableTask } from "./find-data-table/task";
 import { findDomainSharesTask } from "./find-domain-shares/task";
 import { findExamDateTask } from "./find-exam-date/task";
+import { findExamDaysTask } from "./find-exam-days/task";
 import { findOfficialSourcesTask } from "./find-official-sources/task";
 import { findPartNumbersTask } from "./find-part-numbers/task";
 import { findProductPagesTask } from "./find-product-pages/task";
@@ -163,6 +164,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       readProductPagesTask,
       compareReleaseLessonsTask,
       findExamDateTask,
+      findExamDaysTask,
       findDataTableTask,
       findCourseWeightsTask,
       findSubjectQuestionsTask,

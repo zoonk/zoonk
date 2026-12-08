@@ -29,6 +29,8 @@ export type FreshnessCheck =
   | { reason: FreshnessStopReason; status: "stopped" }
   | {
       blueprintUpdate: { examBlueprintId: string } | null;
+      /** A shared exam with learners and no exam day ahead, whose days the organizer may have set. */
+      examDays: { examBlueprintId: string } | null;
       nextCheckAt: string;
       nextNotice: { examBlueprintId: string } | null;
       /** Products whose releases page's text isn't the one their releases were read from. */
@@ -120,6 +122,7 @@ async function searchNextNotice({
 
   return {
     blueprintUpdate: null,
+    examDays: null,
     nextCheckAt: nextCheckAt.toISOString(),
     nextNotice: { examBlueprintId },
     releasesUpdate: null,
@@ -184,6 +187,8 @@ async function checkExam({
 
   return {
     blueprintUpdate: isBehind ? { examBlueprintId: blueprint.id } : null,
+    examDays:
+      blueprint.ownerId === null && !blueprint.examDate ? { examBlueprintId: blueprint.id } : null,
     nextCheckAt: nextCheckAt.toISOString(),
     nextNotice: null,
     releasesUpdate: null,
@@ -259,6 +264,7 @@ async function checkSource({
 
   return {
     blueprintUpdate: null,
+    examDays: null,
     nextCheckAt: nextCheckAt.toISOString(),
     nextNotice: null,
     releasesUpdate: unread.length > 0 ? { productIds: unread.map((product) => product.id) } : null,

@@ -242,7 +242,7 @@ export const examStructureSchema = z.object({
 
 const clockTimeSchema = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u);
 
-const examDateSchema = z.object({
+export const examDateSchema = z.object({
   citation: citationSchema,
   date: z.iso.date(),
   kind: z.enum(EXAM_DATE_KINDS),
@@ -254,6 +254,18 @@ export const examEditionSchema = z.object({
   check: readingCheckSchema.nullable(),
   citations: z.array(citationSchema),
   dates: z.array(examDateSchema),
+  /** A draft or an earlier sitting's official days: only ever a basis for an estimate. */
+  expectedFrom: z
+    .object({
+      /** When a lookup last finished; a claim alone doesn't say what's known. */
+      checkedAt: z.iso.datetime().optional(),
+      claimedAt: z.iso.datetime().optional(),
+      dates: z.array(examDateSchema),
+      /** The exam days of each basis a later one replaced: a plan may still sit on one's estimate. */
+      earlier: z.array(examDateSchema).optional(),
+    })
+    .nullable()
+    .optional(),
   noticeUrl: z.string().nullable(),
   questionCount: z.number().int().nullable(),
   setAside: setAsideReadingSchema.nullable().optional(),

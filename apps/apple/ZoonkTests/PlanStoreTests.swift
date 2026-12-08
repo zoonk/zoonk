@@ -826,7 +826,8 @@ extension GoalPlan {
         "schedule": {
           "dailyMinutes": 30, "dailyTimes": [15, 30, 45], "fullCourse": false, "studyDays": 7,
           "targetDate": \(date),
-          "targetDateEstimated": false, "targetDateNamedMonth": false,
+          "targetDateEarlierNotice": false, "targetDateEstimated": false,
+          "targetDateNamedMonth": false,
           "shape": {
             "canDiffer": true, "weekdayDays": [1, 2, 3, 4, 5], "weekdays": 30, "weekend": null,
             "weekendDays": [0, 6]

@@ -74,8 +74,7 @@ import kotlin.math.floor
 internal fun ExamDateTag(exam: ExamView) {
     val (label, text) =
         when {
-            exam.days.isEmpty() -> return
-            exam.namedMonth && (exam.noticeDay != null || exam.noSitting != null) -> return
+            exam.days.isEmpty() || exam.noticeDay != null || exam.noSitting != null -> return
             exam.namedMonth -> R.string.exam_date_tag_day_not_set to R.string.exam_date_tag_day_not_set_detail
             exam.daysEstimated -> R.string.exam_date_tag_estimated to R.string.exam_date_tag_estimated_detail
             else -> return

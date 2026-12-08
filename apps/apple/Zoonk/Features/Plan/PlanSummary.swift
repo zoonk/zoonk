@@ -183,7 +183,7 @@ struct PlanSummary: View {
             phases.firstIndex { $0.state == .current }.map { String(localized: phaseCaption($0)) },
             finishDay.map { _ in
               String(localized: context.goal.kind == .exam ? Self.examDay : Self.endDate)
-            }, finishDay,
+            }, finishDay?.spoken,
           ].compactMap(\.self).joinedFacts()))
     } else {
       PhasesMeter(phases: phases)
@@ -220,7 +220,7 @@ struct PlanSummary: View {
   /// The flag is the path's own mark for its end, so the date isn't read as the current phase's.
   @ViewBuilder private func finishDayText(part: LayoutPart) -> some View {
     if let day = finishDay {
-      let text = Text(verbatim: day)
+      let text = Text(verbatim: day.shown)
 
       HStack(spacing: 4) {
         Image(systemName: "flag")
@@ -235,7 +235,7 @@ struct PlanSummary: View {
 
   /// The day the readout counts down to: the readout gives the days, this the date. A finish the
   /// readout already shows as its month isn't said twice.
-  private var finishDay: String? {
+  private var finishDay: (shown: String, spoken: String)? {
     let isExam = context.goal.kind == .exam
 
     guard context.plan.readoutDaysLeft(isExam: isExam, isPaused: context.isPaused) != nil,
@@ -244,9 +244,22 @@ struct PlanSummary: View {
       return nil
     }
 
-    return PlanDate.format(
+    let day = PlanDate.format(
       finish.isoDate, finish.grain == .day ? .row : .rowMonth, today: context.plan.today,
       year: .always)
+
+    guard finish.estimate else {
+      return (day, day)
+    }
+
+    return (
+      String(
+        localized: "~\(day)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'"),
+      String(
+        localized: "About \(day)", table: "Plan",
+        comment:
+          "[date-estimate] An estimated day, read aloud; the argument is a day like 'Nov 20'")
+    )
   }
 }
 
@@ -261,15 +274,13 @@ struct PlanEndReadout: View {
     let isExam = context.goal.kind == .exam
 
     if let days = plan.readoutDaysLeft(isExam: isExam, isPaused: context.isPaused) {
+      let estimated = plan.schedule.targetDateEstimated
+      let countdown = daysLeftText(days, estimated: estimated)
+
       FigureLine(
-        days == 0
-          ? AttributedString(
-            localized: "**Today**", table: "Plan",
-            comment: "The Plan's readout on the goal's own day")
-          : AttributedString(
-            localized: "**\(days)** days left", table: "Plan",
-            comment: "The days left to the goal's date on the Plan, the number drawn large"),
-        figure: .readout)
+        readout(days: days, estimated: estimated, shown: countdown.shown), figure: .readout
+      )
+      .accessibilityLabel(Text(verbatim: countdown.spoken))
     } else if let finish = plan.roadmapFinish(isExam: isExam) {
       HStack(alignment: .firstTextBaseline, spacing: 6) {
         Image(systemName: "flag")
@@ -286,6 +297,21 @@ struct PlanEndReadout: View {
           comment: "Spoken for the flag and month on the Plan's top, like \"You finish March 2027\""
         ))
     }
+  }
+
+  private func readout(days: Int, estimated: Bool, shown: String) -> AttributedString {
+    if days > 0 && !estimated {
+      return AttributedString(
+        localized: "**\(days)** days left", table: "Plan",
+        comment: "The days left to the goal's date on the Plan, the number drawn large")
+    }
+
+    var line = AttributedString(shown)
+    let number = String(format: "%lld", locale: Locale.appLanguage, Int64(days))
+    if let count = line.range(of: "~\(number)") ?? line.range(of: number) {
+      line[count].inlinePresentationIntent = .stronglyEmphasized
+    }
+    return line
   }
 }
 

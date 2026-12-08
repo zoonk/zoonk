@@ -29,7 +29,7 @@
   "plan_ask_end_at_exam": "edbf6c4e8ae425c743c4f908561f8c360ef54b3a1bc53000ac864403877935de",
   "plan_ask_end_date": "872eb6bb67d32d4bc2124d6879fe6f08512f156dee478dc297dd055d6672aac0",
   "plan_ask_exam_date": "097c42b3369dba0ec386f5003d9fe3bdd6e5a251a4686ab83196b11d2549c4df",
-  "plan_ask_exam_date_around": "6403201a4c486bd11904361bfe36ae4ff8e910d8f4623db5bab94525e87ca955",
+  "plan_ask_exam_date_around": "113bf773540a9f9fab6ae4e29d9cf42d8215b8ea4b8c32dc62bd3e979d6bc35c",
   "plan_ask_fit_lessons": "a5a54e13224bf31942758529cb52470195a2424c20449b6009e3825802678f08",
   "plan_ask_focus": "50116dd9fe23632901159d068dd37fe5e32c34f878f87e83743b45d22ad27dfb",
   "plan_ask_from_basics": "f5399eb87de4b60ba8e66b5c9766548ef88fddb4ea3414e7e9c260e66c5fd309",
@@ -131,7 +131,7 @@
   "plan_change_lessons_everyone": "08e17b54b772f1522b537ed26bb619226ed2a420de5c5b2bf91e8366eb577210",
   "plan_change_lessons_professionals": "209717a13b12e053cd95297e25e5ccffc8956320e472691d5977c413d58110fe",
   "plan_change_light_week": "b82e91870f447582b42d754be4f85464bdf666b2910c38651b549fdf50c561a7",
-  "plan_change_likely_date": "b8bce5bb0116307a9b479408182a1972b332d46efb980d63f647137cc0991185",
+  "plan_change_likely_date": "60d56f145adca24825591fbd099067733738d335da167c8192295d113983da56",
   "plan_change_missed_days": "06ad51e46d2694da3248532c0dce2d2022f96e99dc478529eefb4578f2419b37",
   "plan_change_more_and_fewer": "c4b3e7b3847e024bc164f132f4c4e387a6280b27e22adecb269e7a549e8466b2",
   "plan_change_more_explanation": "8bf98dedfd76c68f84bc2b117662176d564297837e0930f59c3c7cd96f1eb35e",
@@ -405,6 +405,7 @@
   "plan_reviews_of_every_topic": "87be429796eea7f9b9712cf5ccbde49e2cd640d7ff8a88274d35d369cc2d81e4",
   "plan_right_answers": "85602fc3f72225a49f78ef3de7f4b4c8b40eac33a6b367c5a9ae021707b25456",
   "plan_roadmap_you_finish": "f71ae81fc3a0514f87669d73921265cf18c8f424bd14429fa28f0d490ae16b1b",
+  "plan_row_to_be_confirmed": "ad9924e9e1ebe807bceb792cd18f9450c7dadf71b947d9b2e875aab3a35c6e9f",
   "plan_save": "7909f950b5d1fbf8b94cb3f8743393a2d71edfdeadf2f53847828fe6068ef6bc",
   "plan_save_failed": "502191f2fc8a3574319acef17a6324d5520bba294a53d96da558eee9c85f9da4",
   "plan_score_band": "891c2e4b650e74bb0cb0d734b78a5bc239d97ddd03b821216d633b9751637411",
@@ -564,6 +565,7 @@
         <item quantity="other">약 %d일 남았어요</item>
     </plurals>
     <string name="plan_date_estimate">%1$s쯤</string>
+    <string name="plan_row_to_be_confirmed">추후 확정</string>
     <!-- [date-estimate] Read by TalkBack for an estimated day, such as about November 20. -->
     <string name="plan_date_estimate_spoken">%1$s쯤</string>
     <!-- [year-estimate] Read by TalkBack for an estimated year, such as about 2031. -->
@@ -858,7 +860,7 @@
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">계획에서 제외: %1$s</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
-    <string name="plan_change_likely_date">현재는 %1$s에 시험이 열릴 것으로 예상돼요.</string>
+    <string name="plan_change_likely_date">시험 예상일은 %1$s예요.</string>
     <string name="plan_change_notice_says">공식 시험일은 %1$s예요. 이 날짜를 사용할까요?</string>
     <string name="plan_change_keep_official_date">공식 시험일 유지하기</string>
     <string name="plan_change_daily_time_changed">이제 하루에 %1$s씩 공부해요.</string>
@@ -1312,7 +1314,7 @@
     <string name="plan_ask_exam_date">시험 날짜를 %1$s로 옮길까요?</string>
     <string name="plan_ask_end_date">종료일을 %1$s로 바꿀까요?</string>
     <string name="plan_ask_date">목표 날짜를 %1$s로 옮길까요?</string>
-    <string name="plan_ask_exam_date_around">시험일을 %1$s쯤으로 바꿀까요?</string>
+    <string name="plan_ask_exam_date_around">시험 날짜를 %1$s쯤으로 설정할까요?</string>
     <string name="plan_ask_no_end_date">종료일 없이 공부할까요?</string>
     <string name="plan_ask_keep_studying">시험 후에도 계속 공부할까요?</string>
     <string name="plan_ask_end_at_exam">시험일에 계획을 끝낼까요?</string>

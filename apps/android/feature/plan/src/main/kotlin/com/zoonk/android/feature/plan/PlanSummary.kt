@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -224,9 +223,12 @@ private fun PlanEndReadout(
     val style = MaterialTheme.typography.headlineSmall
     val days = readoutDaysLeft(plan, isExam, isPaused)
 
-    if (days != null) {
+    val countdown = goalCountdown(days, plan.schedule.targetDateEstimated)
+
+    if (countdown != null) {
         Readout(
-            if (days == 0) stringResource(R.string.plan_today) else pluralStringResource(R.plurals.plan_days_left, days, days),
+            countdown.text,
+            modifier = Modifier.clearAndSetSemantics { contentDescription = countdown.spoken },
             style = style,
         )
         return
@@ -313,9 +315,11 @@ private fun PlanMeter(
                 fontWeight = FontWeight.Medium,
             )
             page.finish?.takeIf { readoutDaysLeft(page.plan, page.isExam, page.isPaused) != null }?.let {
-                val date = formatDate(it.date, locale, if (it.month) DateStyle.MonthShort else DateStyle.Short)
+                val day = formatDate(it.date, locale, if (it.month) DateStyle.MonthShort else DateStyle.Short)
+                val date = if (it.estimate) stringResource(R.string.plan_date_estimate, day) else day
+                val said = if (it.estimate) stringResource(R.string.plan_date_estimate_spoken, day) else day
                 val label = if (page.isExam) R.string.plan_exam_day else R.string.plan_effect_row_end_date
-                val spoken = "${stringResource(label)} $date"
+                val spoken = "${stringResource(label)} $said"
                 Row(
                     Modifier.clearAndSetSemantics { contentDescription = spoken },
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

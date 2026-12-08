@@ -16,6 +16,8 @@ type GoalKind = "exam" | "explain" | "language" | "learn";
 
 type StepGoal = {
   dateProblem?: OnboardingDateProblem["kind"] | null;
+  /** An exam whose organizer states no days, so the learner's own is asked. */
+  daysUnknown?: boolean;
   details: Record<string, unknown>;
   /** Omit unless the caller loaded notice/plan choices; omission never asks an exam-choice question. */
   hasUnpickedChoice?: boolean;
@@ -191,7 +193,7 @@ export function isBookedExam(goal: Pick<StepGoal, "details" | "kind">): boolean 
 
 /** A course's notice date is a default: only a learner answer removes its date question. */
 function isDateMissing(goal: StepGoal): boolean {
-  const undatedExam = isClassTest(goal.details) || isBookedExam(goal);
+  const undatedExam = isClassTest(goal.details) || isBookedExam(goal) || goal.daysUnknown === true;
 
   return (
     Boolean(goal.dateProblem) ||

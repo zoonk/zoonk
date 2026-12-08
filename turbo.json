@@ -68,10 +68,12 @@
       ]
     },
     "build:e2e": {
-      "dependsOn": ["db:generate", "^build:e2e"],
+      "dependsOn": ["@zoonk/db#db:generate", "^build:e2e"],
       "env": ["DATABASE_*"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "!e2e/**/*.test.ts",
+        "!e2e/**/*.spec.ts",
         "$TURBO_ROOT$/packages/db/.env.e2e.local",
         "$TURBO_ROOT$/scripts/dev/process.mts",
         "$TURBO_ROOT$/scripts/dev/queue.mts",

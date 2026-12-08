@@ -134,7 +134,11 @@ internal fun MockColumnsChart(
                     }
                 },
                 { if (stubs > 0) PlannedStubs(stubs) },
-                { exam.days.firstOrNull()?.let { first -> ExamFlag(first.date.toJavaLocalDate().takeUnless { exam.namedMonth }) } },
+                {
+                    exam.days.firstOrNull()?.let { first ->
+                        ExamFlag(first.date.toJavaLocalDate().takeUnless { exam.namedMonth }, exam.daysEstimated)
+                    }
+                },
             ),
         modifier = Modifier.fillMaxWidth().semantics { stubsLabel?.let { stateDescription = it } },
         measurePolicy = mockRow(stubs),
@@ -342,14 +346,19 @@ private fun stubGap(count: Int) = if (count > ROOMY_STUBS) 2.dp else 6.dp
 private fun stubsMinWidth(count: Int) = STUB_MIN_WIDTH * count + stubGap(count) * (count - 1)
 
 @Composable
-private fun ExamFlag(date: LocalDate?) {
+private fun ExamFlag(
+    date: LocalDate?,
+    estimated: Boolean,
+) {
     val locale = currentLocale()
     val today = LocalDate.now()
-    val day = date?.let { formatDate(it, locale, DateStyle.Day, today).replace('\u00A0', ' ') }
+    val shown = date?.let { formatDate(it, locale, DateStyle.Day, today).replace('\u00A0', ' ') }
+    val day = shown?.let { if (estimated) stringResource(R.string.plan_date_estimate, it) else it }
+    val spoken = shown?.let { if (estimated) stringResource(R.string.plan_date_estimate_spoken, it) else it }
     val maxWidth = if (date != null && isInAnotherYear(date, today)) 96.dp else 64.dp
 
     Column(
-        Modifier.widthIn(max = maxWidth).clearAndSetSemantics { if (day != null) contentDescription = day },
+        Modifier.widthIn(max = maxWidth).clearAndSetSemantics { if (spoken != null) contentDescription = spoken },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

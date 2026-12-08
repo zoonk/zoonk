@@ -275,14 +275,19 @@ msgid "Source: {source}"
 msgstr "出典：{source}"
 
 #: src/_components/days-left.tsx
+msgctxt "daysLeft.8PP61v"
+msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
+msgstr "{days, plural, =0 {目標の日が来ました} other {あと#日}}"
+
+#: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
 msgid "{days, plural, one {~# day left} other {~# days left}}"
 msgstr "{days, plural, other {あと約#日}}"
 
 #: src/_components/days-left.tsx
-msgctxt "daysLeft.8PP61v"
-msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
-msgstr "{days, plural, =0 {目標の日が来ました} other {あと#日}}"
+msgctxt "daysLeft.1L3MIn"
+msgid "Day not set yet"
+msgstr "日程未設定"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.qYeHQe"
@@ -1442,6 +1447,9 @@ msgstr "{done, number}/{total, number}"
 
 #: src/_utils/iso-date.ts
 #: src/exam/exam-labels.tsx
+#: src/exam/mock-columns.tsx
+#: src/journey/plan-top.tsx
+#: src/plan/plan-date.tsx
 msgctxt "7KwTGn"
 msgid "~{date}"
 msgstr "{date}ごろ"
@@ -3514,7 +3522,7 @@ msgstr "日程未定"
 #: src/exam/exam-hero.tsx
 msgctxt "1L3MIn"
 msgid "Day not set yet"
-msgstr "日にちは未定"
+msgstr "日程未設定"
 
 #: src/exam/exam-hero.tsx
 msgctxt "pV2uIU"
@@ -3526,10 +3534,11 @@ msgctxt "sUmQE0"
 msgid "Estimated dates"
 msgstr "予想日程"
 
+#. Opened from the Estimated dates tag
 #: src/exam/exam-hero.tsx
-msgctxt "TEnkdT"
-msgid "From past editions. We'll tell you when the official dates are out."
-msgstr "過去の試験日程をもとにしています。正式な日程が発表されたらお知らせします。"
+msgctxt "MUf1_y"
+msgid "The official dates aren't out yet. We'll tell you when they are."
+msgstr "正式な日程はまだ発表されていません。発表されたらお知らせします。"
 
 #: src/exam/exam-hero.tsx
 #: src/mock/mock-intro.tsx
@@ -5242,11 +5251,6 @@ msgstr "一時停止中"
 msgctxt "53oGbg"
 msgid "Your schedule"
 msgstr "学習スケジュール"
-
-#: src/journey/plan-top.tsx
-msgctxt "khrHGq"
-msgid "{days, plural, =0 {Today} one {# day left} other {# days left}}"
-msgstr "{days, plural, =0 {今日} =1 {残り1日} other {残り#日}}"
 
 #: src/journey/plan-top.tsx
 msgctxt "VnP0TP"
@@ -9745,6 +9749,7 @@ msgstr "試験日"
 
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/understood-date-row.ts
+#: src/plan/plan-date.tsx
 msgctxt "bpAaId"
 msgid "To be confirmed"
 msgstr "未確定"
@@ -10870,9 +10875,9 @@ msgid "{group}: which one will you take?"
 msgstr "{group}はどの科目を受験しますか？"
 
 #: src/plan/notice-day.tsx
-msgctxt "tI8qvu"
-msgid "The exam's likely date is now {date}."
-msgstr "試験日は現在、{date}の見込みです。"
+msgctxt "ji11z3"
+msgid "The exam's likely date is {date}."
+msgstr "試験日は{date}ごろの見込みです。"
 
 #: src/plan/notice-day.tsx
 msgctxt "ukTc8H"
@@ -11489,9 +11494,9 @@ msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · first le
 msgstr "{count, plural, other {前提知識#項目・最初の数レッスンのみ・{time}}}"
 
 #: src/plan/use-change-sentence.ts
-msgctxt "m8Su88"
-msgid "Move your exam date to around {date}?"
-msgstr "試験日を{date}ごろに変更しますか？"
+msgctxt "vTRlTp"
+msgid "Set your exam date to around {date}?"
+msgstr "試験日を{date}ごろに設定しますか？"
 
 #. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
 #: src/plan/use-change-sentence.ts
@@ -14337,6 +14342,11 @@ msgstr "残り時間に合わせて学習計画を調整しましょう。"
 msgctxt "v5e5kt"
 msgid "Adjust your plan"
 msgstr "学習計画を調整する"
+
+#: src/today/today-heading.tsx
+msgctxt "jgcSVI"
+msgid "{exam} in {days, plural, one {~# day} other {~# days}}"
+msgstr "{days, plural, other {{exam}まであと約#日}}"
 
 #: src/today/today-heading.tsx
 msgctxt "Viq1rs"

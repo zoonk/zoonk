@@ -39,20 +39,21 @@ function useDateTag(): { label: string; text: string } | null {
   const t = useExtracted();
   const { exam } = useExamScreen();
 
-  if (exam.days.length === 0) {
+  if (exam.days.length === 0 || exam.noticeDay || exam.noSitting) {
     return null;
   }
 
   if (exam.namedMonth) {
-    return exam.noticeDay || exam.noSitting
-      ? null
-      : { label: t("Day not set yet"), text: t("We'll tell you the day once it's set.") };
+    return { label: t("Day not set yet"), text: t("We'll tell you the day once it's set.") };
   }
 
   return exam.daysEstimated
     ? {
         label: t("Estimated dates"),
-        text: t("From past editions. We'll tell you when the official dates are out."),
+        text: t({
+          description: "Opened from the Estimated dates tag",
+          message: "The official dates aren't out yet. We'll tell you when they are.",
+        }),
       }
     : null;
 }
@@ -172,6 +173,7 @@ function Days() {
       <>
         <MonthFacts />
         <Countdown />
+        <DateTag />
       </>
     );
   }
@@ -185,9 +187,12 @@ function Days() {
   }
 
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-6">
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-6">
       <Countdown />
-      <DayLeaves />
+      <div className="flex flex-col items-start gap-3">
+        <DayLeaves />
+        <DateTag />
+      </div>
     </div>
   );
 }
@@ -203,7 +208,6 @@ export function ExamHero({ titleEnd }: { titleEnd: React.ReactNode }) {
           {titleEnd}
         </div>
         <Days />
-        <DateTag />
       </DetailHeroText>
     </DetailHero>
   );

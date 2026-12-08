@@ -258,7 +258,7 @@ class PhaseDatesTest {
             "end":$end,
             "estimate":{"remainingHours":10,"totalHours":12,"endDate":${planEnd.json()},"precision":${precision.json()}},
             "schedule":{"dailyMinutes":20,"dailyTimes":[15,30,45],"fullCourse":false,"lightWeeks":[],"studyDays":5,"targetDate":${target.json()},
-              "targetDateEstimated":$targetEstimated,"targetDateNamedMonth":false,"shape":{"canDiffer":false,"weekdayDays":[1,2,3,4,5],"weekdays":20,"weekend":null,"weekendDays":[]},"weekdayMinutes":[0,20,20,20,20,20,0]},
+              "targetDateEarlierNotice":false,"targetDateEstimated":$targetEstimated,"targetDateNamedMonth":false,"shape":{"canDiffer":false,"weekdayDays":[1,2,3,4,5],"weekdays":20,"weekend":null,"weekendDays":[]},"weekdayMinutes":[0,20,20,20,20,20,0]},
             "shortPlan":${if (shortPlan) """{"days":5,"mockDate":null}""" else "null"},
             "week":{"days":[],"endDate":"2026-11-21","startDate":"$TODAY"}
             """.trimIndent(),

@@ -1,10 +1,11 @@
-import { createErrorResponse, httpStatus } from "@/lib/api-errors";
+import { httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startOnce } from "@/workflows/_shared/run-token";
 import { examWordingSweepWorkflow } from "@/workflows/sweeps/exam-wording-sweep-workflow";
 import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { getStaffActor } from "@zoonk/core/staff/get-staff-actor";
 import { NextResponse } from "next/server";
+import { repairScopeRequired } from "../_utils/response";
 import { loginRefusal } from "../content-fixes/_utils/response";
 
 export const POST = withApiErrorBoundary(async () => {
@@ -16,11 +17,7 @@ export const POST = withApiErrorBoundary(async () => {
   }
 
   if (result.status === "missingScope") {
-    return createErrorResponse({
-      code: "REPAIR_SCOPE_REQUIRED",
-      message: "Log in with pnpm zoonk login --repair to word existing exams.",
-      status: httpStatus.forbidden,
-    });
+    return repairScopeRequired();
   }
 
   return loginRefusal(result.status);

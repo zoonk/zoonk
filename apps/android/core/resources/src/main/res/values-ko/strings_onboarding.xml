@@ -215,7 +215,7 @@
   "onboarding_reveal_go_to_today": "cad9689b00200bf9ee08a1f2cd32bd284ac0aa142d0ce478e592f088b91b2dbb",
   "onboarding_reveal_lesson_one": "e777e9e1785743128bd8393bc34c662bc5c0bedc05120d35b7614443c7b2848b",
   "onboarding_reveal_no_sitting": "ad4bbd500f5419e0ddbe235976cf0e9483d1b2583c656f0c9381c7b2e790d4cf",
-  "onboarding_reveal_notice_day_estimated": "bf2f419f6e76dc95952994bac5b458eefd3001ecbf1ea872404b6fbea54788a6",
+  "onboarding_reveal_notice_day_estimated": "4e6acd6b322ffb995dd420282ba323b2cf25e04a94f8aa6ed4bcf6a0f71523a9",
   "onboarding_reveal_notice_day_notice": "a91516be110415bab2522604720d4abc62fc194a7c135dfc5c376d29340ed683",
   "onboarding_reveal_phases": "3edb323c5238710f117fb065c8aca45ab276c841d715b17994b88b34f2dc257e",
   "onboarding_reveal_reading_done_step": "71a6d17b1541f4c3f6285053743dd248847a8ae09ff1bf39801d4f5f805d62a0",
@@ -594,7 +594,7 @@
     <string name="onboarding_reveal_phases">단계</string>
     <string name="onboarding_reveal_usual_structure">공식 문서를 다 읽기 전까지는 시험의 일반적인 구성에 맞춘 계획이에요. 문서 내용에 따라 계획을 바꿀 필요가 생기면 오늘 화면에서 변경 여부를 결정할 수 있어요.</string>
     <!-- %1$s is a date, such as "November 8". -->
-    <string name="onboarding_reveal_notice_day_estimated">현재는 %1$s에 시험이 열릴 것으로 예상돼요.</string>
+    <string name="onboarding_reveal_notice_day_estimated">시험 예상일은 %1$s예요.</string>
     <string name="onboarding_reveal_notice_day_notice">공식 시험일은 %1$s예요. 이 날짜를 사용할까요?</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">%1$s에는 예정된 시험이 없어요</string>

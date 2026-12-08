@@ -9,7 +9,12 @@ import { addDays, fromIsoDate, toIsoDate } from "../../plans/planner/plan-calend
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { readOfferedNoticeDay } from "../kept-month";
 import { getExamEditionDays, readExamMonth, readExamYear } from "./exam-edition-days";
-import { findClosestSittings, findLearnerSitting, groupSittings } from "./exam-sittings";
+import {
+  findClosestSittings,
+  findLearnerSitting,
+  findNearestSitting,
+  groupSittings,
+} from "./exam-sittings";
 
 type NoticeDayBlueprint = Pick<ExamBlueprint, "edition" | "ownerId">;
 
@@ -42,6 +47,23 @@ function readNoticeDays({
   });
 }
 
+/** A day the notice set moves to its nearest sitting when that sitting moved out of its month. */
+function findMovedSitting<Day extends { date: string }>({
+  days,
+  goalDate,
+  isNoticeDated,
+  tomorrow,
+}: {
+  days: readonly Day[];
+  goalDate: string | null;
+  isNoticeDated: boolean;
+  tomorrow: string;
+}): Day[] | null {
+  return goalDate && isNoticeDated
+    ? findNearestSitting({ date: goalDate, days: days.filter((day) => day.date >= tomorrow) })
+    : null;
+}
+
 function getNoticeDay({
   blueprint,
   details,
@@ -67,11 +89,9 @@ function getNoticeDay({
   const isNoticeDated = goalDate === null || goalDate === noticeDate || isPassed;
   const tomorrow = getTomorrow(today);
 
-  const sitting = findLearnerSitting({
-    days,
-    from: tomorrow,
-    goalDate: isPassed ? null : goalDate,
-  });
+  const sitting =
+    findLearnerSitting({ days, from: tomorrow, goalDate: isPassed ? null : goalDate }) ??
+    findMovedSitting({ days, goalDate, isNoticeDated: isNoticeDated && !isPassed, tomorrow });
 
   const next = sitting?.find((day) => day.date >= tomorrow)?.date ?? null;
   const isKept = next !== null && (kept.includes(next) || next === readOfferedNoticeDay(details));

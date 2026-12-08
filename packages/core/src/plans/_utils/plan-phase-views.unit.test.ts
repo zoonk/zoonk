@@ -563,6 +563,95 @@ describe("a phase the plan moved past before the learner finished it", () => {
   });
 });
 
+function inB1(item: ExistingPlanItem): ExistingPlanItem {
+  return { ...item, phase: 2 };
+}
+
+describe("a phase after the learner's with nothing left to do, as a lower start leaves one", () => {
+  const targetDate = new Date("2027-01-20T00:00:00.000Z");
+
+  const view = (items: ExistingPlanItem[]) =>
+    buildPhaseViews({
+      chapterTitles: new Map([["ch-b1", "Ordering food"]]),
+      currentPhase: findCurrentPhase({ items, phaseCount: 3 }),
+      goalKind: "language",
+      items,
+      phases: [
+        phase({ endDate: "2027-01-20", name: "A1", startDate: "2026-12-07" }),
+        phase({ name: "A2" }),
+        phase({ endDate: "2026-12-05", name: "B1", startDate: "2026-12-05" }),
+      ],
+      skillAreas: new Map(),
+      targetDate,
+      today: new Date("2026-12-07T00:00:00.000Z"),
+      upNextItemId: "item-0",
+    }).map(({ chapters, lessonsDone, lessonsTotal, notPlannedReason, state }) => ({
+      chapters: chapters.map((chapter) => chapter.title),
+      lessonsDone,
+      lessonsTotal,
+      notPlannedReason,
+      state,
+    }));
+
+  it("is left out for time like the phases the plan holds nothing in, listing none of the lessons it set aside", () => {
+    const [, a2, b1] = view([
+      lesson(0, 0),
+      inB1(setAsideLesson(1, "ch-b1")),
+      inB1(setAsideLesson(2, "ch-b1")),
+    ]);
+
+    expect(b1).toStrictEqual(a2);
+
+    expect(b1).toStrictEqual({
+      chapters: [],
+      lessonsDone: 0,
+      lessonsTotal: 0,
+      notPlannedReason: "time",
+      state: "leftOut",
+    });
+  });
+
+  it("keeps the lessons studied in it on the path", () => {
+    const b1 = view([
+      lesson(0, 0),
+      inB1(chapterLesson(1, "ch-b1", "done")),
+      inB1(setAsideLesson(2, "ch-b1")),
+    ]).at(2);
+
+    expect(b1).toStrictEqual({
+      chapters: ["Ordering food"],
+      lessonsDone: 1,
+      lessonsTotal: 1,
+      notPlannedReason: "time",
+      state: "leftOut",
+    });
+  });
+
+  it("stays left out once the learner studied all of its lessons, since its rows can't tell what was cut", () => {
+    const b1 = view([lesson(0, 0), inB1(chapterLesson(1, "ch-b1", "done"))]).at(2);
+
+    expect(b1).toMatchObject({ lessonsDone: 1, lessonsTotal: 1, state: "leftOut" });
+  });
+
+  it("stays left out, listing none of the lessons it set aside, once the learner finishes the plan", () => {
+    const [a1, , b1] = view([
+      { ...lesson(0, 0), status: "done" },
+      inB1(setAsideLesson(1, "ch-b1")),
+      inB1(setAsideLesson(2, "ch-b1")),
+    ]);
+
+    expect(a1?.state).toBe("done");
+
+    expect(b1).toStrictEqual({
+      chapters: [],
+      lessonsDone: 0,
+      lessonsTotal: 0,
+      notPlannedReason: "time",
+      state: "leftOut",
+    });
+  });
+});
+
 describe("a phase's topics not written yet", () => {
   it("say the lessons the plan teaches them, when they start and the topic to ask for them by", () => {
     const [view] = buildPhaseViews({

@@ -283,6 +283,8 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     let shape: WeekShape
     let studyDays: Int
     let targetDate: String?
+    /// The notice is an earlier edition's: the learner's own edition has none out yet.
+    let targetDateEarlierNotice: Bool
     let targetDateEstimated: Bool
     let targetDateNamedMonth: Bool
     /// Minutes for each weekday, Sunday first; 0 is a rest day.

@@ -8,6 +8,11 @@
         <item quantity="one">%1$s in %2$d day</item>
         <item quantity="other">%1$s in %2$d days</item>
     </plurals>
+    <!-- Under Today's title in an exam's last weeks: the exam's name and about how many days until its likely date. -->
+    <plurals name="today_exam_in_days_estimate">
+        <item quantity="one">%1$s in ~%2$d day</item>
+        <item quantity="other">%1$s in ~%2$d days</item>
+    </plurals>
     <string name="today_shorter_day">A shorter day</string>
     <string name="today_shorter_day_note">Your plan keeps time for the mock exam on %1$s.</string>
     <plurals name="today_pace_lessons_to_catch_up">

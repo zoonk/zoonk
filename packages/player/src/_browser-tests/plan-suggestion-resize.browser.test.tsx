@@ -71,6 +71,7 @@ const PLAN = {
     },
     studyDays: 5,
     targetDate: "2027-03-01",
+    targetDateEarlierNotice: false,
     targetDateEstimated: false,
     targetDateNamedMonth: false,
     weekdayMinutes: [0, 30, 30, 30, 30, 30, 0],

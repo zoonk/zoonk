@@ -1,7 +1,9 @@
-import { once } from "node:events";
-import { createServer } from "node:net";
-import { resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { realpathSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
 import { applyCommandExit, runForegroundCommand } from "../dev/process.mts";
+import { claimServicePort } from "../dev/service-port.mts";
 import { startLiveCallApi } from "./live-call-api.mts";
 import { startLiveCallTestProvider } from "./live-call-provider-bridge.mts";
 
@@ -12,6 +14,11 @@ import { startLiveCallTestProvider } from "./live-call-provider-bridge.mts";
 const repository = resolve(import.meta.dirname, "../..");
 const prebuilt = process.argv.includes("--prebuilt");
 const playwrightArgs = process.argv.slice(2).filter((arg) => arg !== "--prebuilt");
+
+/** Unallocated port range below macOS's 49152 ephemeral range: 4,000 even/odd pairs. */
+const CHECKOUT_PORT_BASE = 41_000;
+const CHECKOUT_PORT_PAIRS = 4000;
+const DETERMINISTIC_PAIR_ATTEMPTS = 16;
 
 if (process.env.CODEX_SANDBOX && process.env.CODEX_SANDBOX !== "none") {
   throw new Error("Refusing Main E2E startup under the restricted sandbox.");
@@ -42,25 +49,91 @@ async function run({
   return false;
 }
 
-async function findFreePort(): Promise<number> {
-  const server = createServer().listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const address = server.address();
-  server.close();
-  await once(server, "close");
-
-  if (!address || typeof address === "string") {
-    throw new Error("No free port for the E2E API.");
-  }
-
-  return address.port;
+function getCheckoutPairIndex(checkout: string): number {
+  const digest = createHash("sha256").update(realpathSync(checkout)).digest();
+  return digest.readUInt32BE(0) % CHECKOUT_PORT_PAIRS;
 }
 
-/** Each app's build bakes in the other's address, so a prebuilt run uses the ones it was built with. */
-async function getServiceUrls(): Promise<{ api: string; main: string }> {
+async function tryClaimPair({
+  apiPort,
+  mainPort,
+  stateDirectory,
+}: {
+  apiPort: number;
+  mainPort: number;
+  stateDirectory: string;
+}): Promise<{ api: number; main: number; release: () => void } | null> {
+  let apiClaim: { port: number; release: () => void } | null = null;
+
+  try {
+    apiClaim = await claimServicePort({ fixedPort: String(apiPort), stateDirectory });
+    const mainClaim = await claimServicePort({ fixedPort: String(mainPort), stateDirectory });
+
+    return {
+      api: apiClaim.port,
+      main: mainClaim.port,
+      release: () => {
+        mainClaim.release();
+        apiClaim?.release();
+      },
+    };
+  } catch {
+    apiClaim?.release();
+    return null;
+  }
+}
+
+async function claimCheckoutPorts(
+  checkout: string,
+): Promise<{ api: string; main: string; release: () => void }> {
+  const stateDirectory =
+    process.env.E2E_PORT_STATE_DIR || join(homedir(), ".portless-zoonk", "app-ports");
+
+  const startPair = getCheckoutPairIndex(checkout);
+
+  for (let offset = 0; offset < DETERMINISTIC_PAIR_ATTEMPTS; offset += 1) {
+    const pairIndex = (startPair + offset) % CHECKOUT_PORT_PAIRS;
+    const apiPort = CHECKOUT_PORT_BASE + pairIndex * 2;
+
+    // oxlint-disable-next-line no-await-in-loop -- try the next deterministic pair only when this one is claimed
+    const claimed = await tryClaimPair({ apiPort, mainPort: apiPort + 1, stateDirectory });
+
+    if (claimed) {
+      return {
+        api: `http://localhost:${claimed.api}`,
+        main: `http://localhost:${claimed.main}`,
+        release: claimed.release,
+      };
+    }
+  }
+
+  const apiClaim = await claimServicePort({ stateDirectory });
+
+  try {
+    const mainClaim = await claimServicePort({ stateDirectory });
+
+    return {
+      api: `http://localhost:${apiClaim.port}`,
+      main: `http://localhost:${mainClaim.port}`,
+      release: () => {
+        mainClaim.release();
+        apiClaim.release();
+      },
+    };
+  } catch (error) {
+    apiClaim.release();
+    throw error;
+  }
+}
+
+/**
+ * Each app's build bakes in the other's address, so a local run claims deterministic per-checkout
+ * ports (keeping turbo's `build:e2e` cache warm across runs) and a prebuilt run uses the ones it
+ * was built with.
+ */
+async function getServiceUrls(): Promise<{ api: string; main: string; release: () => void }> {
   if (!prebuilt) {
-    const [api, main] = await Promise.all([findFreePort(), findFreePort()]);
-    return { api: `http://localhost:${api}`, main: `http://localhost:${main}` };
+    return claimCheckoutPorts(repository);
   }
 
   const { E2E_API_URL: api, MAIN_APP_URL: main } = process.env;
@@ -71,45 +144,58 @@ async function getServiceUrls(): Promise<{ api: string; main: string }> {
     );
   }
 
-  return { api, main };
+  return {
+    api,
+    main,
+    release: () => {
+      // Prebuilt runs reuse externally managed addresses and hold no port claims.
+    },
+  };
 }
 
 async function build(): Promise<boolean> {
-  const prepared =
-    (await run({ args: ["--filter", "@zoonk/db", "db:generate"] })) &&
-    (await run({ args: ["--filter", "@zoonk/db", "db:setup:e2e"] }));
+  const migrated = await run({ args: ["--filter", "@zoonk/db", "db:setup:e2e"] });
 
-  if (!prepared) {
+  if (!migrated) {
     return false;
   }
 
-  const built = await Promise.all([
-    run({ args: ["--filter", "api", "build:e2e"] }),
-    run({ args: ["--filter", "main", "build:e2e"] }),
-  ]);
-
-  return built.every(Boolean);
+  return run({
+    args: [
+      "turbo",
+      "run",
+      "build:e2e",
+      "--filter",
+      "main",
+      "--filter",
+      "api",
+      "--env-mode=loose",
+      "--log-order=stream",
+      "--log-prefix=none",
+    ],
+  });
 }
 
 async function runMain() {
   const urls = await getServiceUrls();
-  process.env.E2E_API_URL = urls.api;
-  process.env.MAIN_APP_URL = urls.main;
-
-  if (!prebuilt && !(await build())) {
-    return;
-  }
-
-  const api = await startLiveCallApi({ port: Number(new URL(urls.api).port), repository });
 
   try {
-    await run({
-      args: ["--filter", "main", "e2e", ...playwrightArgs],
-      // Main's build prepared the data moments before; a prebuilt run's global setup prepares it.
-      environment: prebuilt ? process.env : { ...process.env, E2E_DATA_PREPARED: "true" },
-    });
+    process.env.E2E_API_URL = urls.api;
+    process.env.MAIN_APP_URL = urls.main;
+
+    if (!prebuilt && !(await build())) {
+      return;
+    }
+
+    const api = await startLiveCallApi({ port: Number(new URL(urls.api).port), repository });
+
+    try {
+      await run({ args: ["--filter", "main", "e2e", ...playwrightArgs] });
+    } finally {
+      await api.close();
+    }
   } finally {
-    await api.close();
+    urls.release();
   }
 }
 

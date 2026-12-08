@@ -35,9 +35,18 @@ export const planScheduleSchema = z.object({
   shape: planWeekShapeSchema,
   studyDays: z.int().min(0).max(DAYS_PER_WEEK),
   targetDate: isoDateSchema.nullable(),
+  targetDateEarlierNotice: z
+    .boolean()
+    .meta({
+      description:
+        "The exam's notice is an earlier edition's, since the edition of the learner's exam has none out yet, so the plan follows the earlier edition's subjects",
+    }),
   targetDateEstimated: z
     .boolean()
-    .meta({ description: "The date is the likely day of an exam whose notice isn't out yet" }),
+    .meta({
+      description:
+        "The date is the likely day of an exam whose official days aren't out yet, estimated from its latest official days",
+    }),
   targetDateNamedMonth: z
     .boolean()
     .meta({

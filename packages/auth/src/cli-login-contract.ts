@@ -8,5 +8,5 @@ export const STAFF_PROPOSE_SCOPE = "staff:propose";
 /** The browser page where a signed-in person approves a CLI login, relative to Main. */
 export const CLI_LOGIN_APPROVAL_PATH = "/device";
 
-/** One-time repairs of learner data after a release, granted only to a login that asks for it. */
+/** One-time repairs of learner data after a release. Logins approved before every login asked for it lack it. */
 export const STAFF_REPAIR_SCOPE = "staff:repair";

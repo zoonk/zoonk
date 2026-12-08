@@ -215,7 +215,7 @@
   "onboarding_reveal_go_to_today": "85cc168bf7c8f16f6a1a80e3a978bd4545eaa636c49ff482d306133d90ba1967",
   "onboarding_reveal_lesson_one": "e654610b5e2ff718c26b3796317bf830b045cf77bdabcd3dd0df411783671fed",
   "onboarding_reveal_no_sitting": "80554bdfa1749f17da1d5b064ae0a4792963d8e3def02fa0f54b1e1b73ee686e",
-  "onboarding_reveal_notice_day_estimated": "4714b6ff37bbf4b61fdb20f25d0499d6a383784b4fea46983aa69892fbc053d8",
+  "onboarding_reveal_notice_day_estimated": "49c79c4ae73d0eb688894960cff62b30338a31c543bbb44ed587ff6c580e27b8",
   "onboarding_reveal_notice_day_notice": "47429b70075e6eabc56049f54cd6449d3b13c9741e91033f82f5466538303e8c",
   "onboarding_reveal_phases": "f6e8f7b1b495c56839af53fdfc597cae22f194e8c3b1fbb5bb0ec8741f39b2f8",
   "onboarding_reveal_reading_done_step": "849509dd92ecd2f01662537516821140374dce3a4b639b663e62b5aa16e92c3a",
@@ -598,7 +598,7 @@
     <string name="onboarding_reveal_phases">Phases</string>
     <string name="onboarding_reveal_usual_structure">Ce plan suit la structure habituelle de l’examen pendant que nous finissons de lire ses documents officiels. S’ils entraînent des changements dans ton plan, tu pourras décider quoi faire dans Aujourd’hui.</string>
     <!-- %1$s is a date, such as "November 8". -->
-    <string name="onboarding_reveal_notice_day_estimated">La date probable de l’examen est désormais le %1$s.</string>
+    <string name="onboarding_reveal_notice_day_estimated">La date probable de ton examen est %1$s.</string>
     <string name="onboarding_reveal_notice_day_notice">La date officielle de l’examen est le %1$s. Tu veux l’utiliser ?</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">Aucune date d’examen en %1$s</string>

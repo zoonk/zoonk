@@ -35,7 +35,7 @@ private val PLAN =
      "estimate":{"remainingHours":10,"totalHours":12},"examChoices":[],"examDocument":"guide",
      "fundedMocks":[],"goalId":"$PLAN_GOAL","phases":[],"planId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a02","ready":true,
      "schedule":{"dailyMinutes":20,"dailyTimes":$DAILY_TIMES,"fullCourse":false,"lightWeeks":[],"studyDays":5,
-      "targetDateEstimated":false,"targetDateNamedMonth":false,"shape":{"canDiffer":false,"weekdayDays":[1,2,3,4,5],"weekdays":20,"weekend":null,"weekendDays":[]},"weekdayMinutes":[0,20,20,20,20,20,0]},
+      "targetDateEarlierNotice":false,"targetDateEstimated":false,"targetDateNamedMonth":false,"shape":{"canDiffer":false,"weekdayDays":[1,2,3,4,5],"weekdays":20,"weekend":null,"weekendDays":[]},"weekdayMinutes":[0,20,20,20,20,20,0]},
      "steering":{"difficultyBias":"standard","lessonsStudied":0,"practiceBias":"balanced","skippedActivities":[]},
      "tools":[],"languageAim":null,"week":{"days":[],"endDate":"2026-11-01","startDate":"2026-10-26"},
      "weekTime":{"studiedMinutes":0,"targetMinutes":100}}

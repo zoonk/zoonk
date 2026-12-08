@@ -28,7 +28,7 @@
   "exam_date_tag_day_not_set": "fa55b16cef3f33cdc4b132841238c2b09d5193a814e5419f091090cc684a2d34",
   "exam_date_tag_day_not_set_detail": "8f63cf0aff9e5cccd20dcea1266ff142129758596ed42269f4415d4b35fc757b",
   "exam_date_tag_estimated": "cca7526f8b8d8236ebc9b4ae4e0e5e68559144ae5a14f0f9628574b16a1edf8b",
-  "exam_date_tag_estimated_detail": "ec2622656123526e76217b577035fda03b4c2ecfd1b35c607e99a435ffe4f01a",
+  "exam_date_tag_estimated_detail": "dd1de46ea07c2de7cd8e940a6431e8503c0e05f7a170280fd1007490ec45068c",
   "exam_day_time": "a8703d5ccb90fa7f1234e32ad9e1fbdd48453b7e3996f941ec04b13404636b5e",
   "exam_days": "675976724a83c63f4ed799ac559195a0b99067a450f01754b1b11b5195bee207",
   "exam_did_you_pass": "5886797d2a02f257a2afc2d6192b7d671f9e2816f1e239a88b08f38b3dfd9591",
@@ -134,7 +134,7 @@
     <string name="exam_add_result">Adicionar resultado</string>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
     <string name="exam_date_tag_estimated">Datas estimadas</string>
-    <string name="exam_date_tag_estimated_detail">Com base nas edições anteriores. A gente te avisa quando saírem as datas oficiais.</string>
+    <string name="exam_date_tag_estimated_detail">As datas oficiais ainda não foram divulgadas. A gente avisa quando forem.</string>
     <!-- A tappable label under the exam's month; tapping it shows exam_date_tag_day_not_set_detail. -->
     <string name="exam_date_tag_day_not_set">Dia ainda não definido</string>
     <string name="exam_date_tag_day_not_set_detail">A gente te avisa quando o dia for definido.</string>

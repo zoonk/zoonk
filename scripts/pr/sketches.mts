@@ -12,17 +12,13 @@ import {
 } from "./media.mts";
 import { sha256File } from "./provenance.mts";
 
-export type DrawnSketch = { path: string; screen: string; sha256: string };
+type DrawnSketch = { path: string; screen: string };
 
-/** Each screen's shot name with its sketch's path and bytes. */
+/** Each screen's shot name with its sketch's path. */
 export function sketchesIn(folder: string, items: ManifestItem[]): DrawnSketch[] {
   return items.flatMap((item) =>
     isSketch(item)
-      ? item.screens.map((screen) => ({
-          path: resolve(folder, item.file),
-          screen,
-          sha256: item.sha256,
-        }))
+      ? item.screens.map((screen) => ({ path: resolve(folder, item.file), screen }))
       : [],
   );
 }

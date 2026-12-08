@@ -215,7 +215,7 @@
   "onboarding_reveal_go_to_today": "8ec1b4abce54d0675eb3e9d9d02977ed277dc610afc04744442c63fd3d719a08",
   "onboarding_reveal_lesson_one": "c58355423c50d8ac4a7a91c8b28bd7d1e46af219adb61fae9219545d17dc97e8",
   "onboarding_reveal_no_sitting": "845771bad9af314ef4dfabe8d891a4aaa95809b31ebe9484b41866692de06f32",
-  "onboarding_reveal_notice_day_estimated": "d09f46c148376c2b6058529e1863493d44d29078326af82d390867ed5f118029",
+  "onboarding_reveal_notice_day_estimated": "cb7e36ec25e3e870c5ac45df3f04a40c025595986da6170ccda813a07174d6e5",
   "onboarding_reveal_notice_day_notice": "1f56d06b3b5a8e43914aa5a85ce334c97152fb714e3e95877b0c4a81d4958e1d",
   "onboarding_reveal_phases": "4587c32456aa037173244995b9fa1ab8942afd8a7a070415f42ad6035d4e5662",
   "onboarding_reveal_reading_done_step": "d76cbd954d3835491fba120db2227212dcaf1bca1dd24c30534fd6d6da8c1333",
@@ -596,7 +596,7 @@
     <string name="onboarding_reveal_phases">Aşamalar</string>
     <string name="onboarding_reveal_usual_structure">Resmî belgeleri okumayı bitirene kadar bu plan sınavın her zamanki yapısını temel alır. Belgeler planında değişiklik gerektirirse Bugün ekranında kararı sen verirsin.</string>
     <!-- %1$s is a date, such as "November 8". -->
-    <string name="onboarding_reveal_notice_day_estimated">Sınavın tahmini tarihi artık %1$s.</string>
+    <string name="onboarding_reveal_notice_day_estimated">Sınavın olası tarihi %1$s.</string>
     <string name="onboarding_reveal_notice_day_notice">Resmî sınav tarihi %1$s. Bu tarihi kullanalım mı?</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">%1$s için sınav tarihi yok</string>

@@ -22,6 +22,7 @@ import {
   topicFrequencySchema,
 } from "./blueprint-contract";
 import { type BlueprintChange, mergeBlueprintContent, movesExamDays } from "./blueprint-diff";
+import { carryLookups } from "./blueprint-lookups";
 import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
 import { isSameNotice } from "./stored-facts";
@@ -198,12 +199,10 @@ async function prepareUpdatedBlueprint({
   const board = input.board ?? current.board;
   const stored = forgetOtherBoardsPapers({ board, stored: read });
 
-  const { changes, content } = mergeBlueprintContent({
-    current: stored,
-    next: { ...carried, edition: { ...carried.edition, sourceIds } },
-  });
+  const next = { ...carried, edition: { ...carried.edition, sourceIds } };
+  const { changes, content } = mergeBlueprintContent({ current: stored, next });
 
-  return { board, changes, content, stored };
+  return { board, changes, content, next, read, stored };
 }
 
 async function updateBlueprint({
@@ -213,14 +212,33 @@ async function updateBlueprint({
   current: ExamBlueprint;
   input: SaveExamBlueprintInput;
 }): Promise<SavedExamBlueprint> {
-  const { board, changes, content, stored } = await prepareUpdatedBlueprint({ current, input });
+  const { board, changes, content, next, read, stored } = await prepareUpdatedBlueprint({
+    current,
+    input,
+  });
 
   const { blueprint, noticeId } = await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, current.id);
 
+    const locked = await tx.examBlueprint.findUnique({
+      select: { edition: true },
+      where: { id: current.id },
+    });
+
+    const written = {
+      ...content,
+      edition: carryLookups({
+        changedFields: new Set(changes.map(({ field }) => field)),
+        latest: examEditionSchema.safeParse(locked?.edition).data ?? read.edition,
+        merged: content.edition,
+        read: read.edition,
+        reading: next.edition,
+      }),
+    };
+
     const updated = await tx.examBlueprint.update({
       data: {
-        ...toContentColumns(content),
+        ...toContentColumns(written),
         board,
         sourceId: input.sourceId,
         ...(input.reread && { noticeRereadSource: content.edition.sourceHash ?? input.sourceId }),

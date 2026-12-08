@@ -1076,7 +1076,7 @@ class PlanScreenshots {
             plan(
                 """
                 "schedule":{"dailyMinutes":45,"dailyTimes":[15,30,45],"fullCourse":false,"lightWeeks":[],"studyDays":6,"targetDate":"2027-11-07",
-                 "targetDateEstimated":false,"targetDateNamedMonth":false,"noticeDay":{"date":"2027-11-14","estimated":false},
+                 "targetDateEarlierNotice":false,"targetDateEstimated":false,"targetDateNamedMonth":false,"noticeDay":{"date":"2027-11-14","estimated":false},
                  "shape":{"canDiffer":true,"weekdayDays":[1,2,3,4,5],"weekdays":45,"weekend":90,"weekendDays":[6]},"weekdayMinutes":[0,45,45,45,45,45,90]},
                 "steering":{"difficultyBias":"harder","lessonsStudied":12,"practiceBias":"balanced","skippedActivities":[]},
                 "writtenPractice":{"cadence":"weekly","finalWeeksFrom":"2027-09-01","parts":["the essay"]},
@@ -1148,7 +1148,7 @@ class PlanScreenshots {
                 "feasibility":{"coreFits":$fits,"coveredShare":${if (fits) 1.0 else 0.32},"deadline":"2027-11-07","deepensMostAsked":false,"fits":$fits,
                  "measure":"exam","timeCovers":$fits},
                 "schedule":{"dailyMinutes":$minutes,"dailyTimes":$DAILY_TIMES,"fullCourse":false,"lightWeeks":[],"studyDays":5,"targetDate":"2027-11-07",
-                 "targetDateEstimated":false,"targetDateNamedMonth":false,"shape":{"canDiffer":false,"weekdayDays":[1,2,3,4,5],"weekdays":$minutes,
+                 "targetDateEarlierNotice":false,"targetDateEstimated":false,"targetDateNamedMonth":false,"shape":{"canDiffer":false,"weekdayDays":[1,2,3,4,5],"weekdays":$minutes,
                  "weekend":null,"weekendDays":[]},"weekdayMinutes":[0,$minutes,$minutes,$minutes,$minutes,$minutes,0]}
                 """.trimIndent(),
             )

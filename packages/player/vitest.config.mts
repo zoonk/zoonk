@@ -29,10 +29,7 @@ const STALLED_RUN_TIMEOUT_MS = 120_000;
  * https://source.chromium.org/chromium/chromium/src/+/main:cc/raster/categorized_worker_pool.cc).
  * Without best-effort tasks, no tile runs in that job.
  */
-const launchOptions = {
-  args: ["--disable-best-effort-tasks"],
-  ...(process.env.CI && { channel: "chrome" }),
-};
+const launchOptions = { args: ["--disable-best-effort-tasks"] };
 
 const nextImageShim = fileURLToPath(
   new URL("src/_test-utils/shims/next-image.tsx", import.meta.url),

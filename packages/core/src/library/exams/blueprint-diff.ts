@@ -72,6 +72,30 @@ function pick<T>({ changed, current, next }: { changed: boolean; current: T; nex
   return changed ? next : current;
 }
 
+/** A reading of the same edition that states no exam days keeps the ones looked up for it. */
+export function mergeDates({
+  changedFields,
+  current,
+  next,
+}: {
+  changedFields: ReadonlySet<string>;
+  current: ExamEdition;
+  next: ExamEdition;
+}): ExamEdition["dates"] {
+  if (!changedFields.has("edition.dates")) {
+    return current.dates;
+  }
+
+  const keepsExamDays =
+    !changedFields.has("edition.year") && !next.dates.some((date) => date.kind === "exam");
+
+  return keepsExamDays
+    ? [...next.dates, ...current.dates.filter((date) => date.kind === "exam")].toSorted(
+        (first, second) => first.date.localeCompare(second.date),
+      )
+    : next.dates;
+}
+
 function mergeEdition({
   changedFields,
   current,
@@ -87,11 +111,8 @@ function mergeEdition({
   return {
     check: next.check,
     citations: hasNewCount ? next.citations : current.citations,
-    dates: pick({
-      changed: changedFields.has("edition.dates"),
-      current: current.dates,
-      next: next.dates,
-    }),
+    dates: mergeDates({ changedFields, current, next }),
+    expectedFrom: current.expectedFrom ?? next.expectedFrom,
     noticeUrl: pick({
       changed: changedFields.has("edition.noticeUrl"),
       current: current.noticeUrl,

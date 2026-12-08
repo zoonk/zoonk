@@ -96,8 +96,8 @@ function showCode(code: DeviceCode) {
   );
 }
 
-export async function logIn({ file, origin, repair }: LoginPlace & { repair?: boolean }) {
-  const code = await requestDeviceCode(origin, repair);
+export async function logIn({ file, origin }: LoginPlace) {
+  const code = await requestDeviceCode(origin);
 
   showCode(code);
   openBrowser(code.verificationUriComplete ?? code.verificationUri);

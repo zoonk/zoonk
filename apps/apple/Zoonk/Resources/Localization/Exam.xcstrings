@@ -2395,7 +2395,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日にちは未定"
+            "value" : "日程未設定"
           }
         },
         "ko" : {
@@ -2903,65 +2903,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bundan sonra tekrar ve deneme sınavları var."
-          }
-        }
-      }
-    },
-    "From past editions. We'll tell you when the official dates are out." : {
-      "comment" : "Opened from the Estimated dates tag",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anhand früherer Prüfungen geschätzt. Wir sagen dir Bescheid, sobald die offiziellen Termine bekannt sind."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basadas en ediciones anteriores. Te avisaremos cuando se publiquen las fechas oficiales."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "D’après les éditions précédentes. On te préviendra quand les dates officielles seront publiées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In base alle edizioni precedenti. Ti avviseremo quando usciranno le date ufficiali."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "過去の試験日程をもとにしています。正式な日程が発表されたらお知らせします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지난 시험 일정을 바탕으로 예상했어요. 공식 일정이 나오면 알려 드릴게요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na podstawie poprzednich edycji. Damy ci znać, gdy pojawią się oficjalne terminy."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Com base nas edições anteriores. A gente te avisa quando saírem as datas oficiais."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önceki sınavlara göre tahmin edildi. Resmî tarihler açıklanınca sana haber vereceğiz."
           }
         }
       }
@@ -5027,6 +4968,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deneme sınavı başlamadı. Birazdan tekrar dene."
+          }
+        }
+      }
+    },
+    "The official dates aren't out yet. We'll tell you when they are." : {
+      "comment" : "Opened from the Estimated dates tag",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die offiziellen Termine stehen noch nicht fest. Wir sagen dir Bescheid, sobald das der Fall ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se publican las fechas oficiales. Te avisaremos cuando estén disponibles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dates officielles ne sont pas encore connues. On te préviendra dès qu’elles le seront."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le date ufficiali non sono ancora state pubblicate. Ti faremo sapere quando usciranno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正式な日程はまだ発表されていません。発表されたらお知らせします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공식 일정이 아직 발표되지 않았어요. 발표되면 알려 드릴게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oficjalne terminy nie zostały jeszcze ogłoszone. Damy ci znać, gdy się pojawią."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As datas oficiais ainda não foram divulgadas. A gente avisa quando forem."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resmî tarihler henüz açıklanmadı. Açıklandığında sana haber vereceğiz."
           }
         }
       }

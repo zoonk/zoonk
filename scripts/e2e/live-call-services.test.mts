@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -12,8 +14,8 @@ type Event = {
   api?: string;
   args?: string[];
   event?: string;
+  main?: string;
   port?: number;
-  prepared?: string;
   provider?: string;
 };
 
@@ -22,14 +24,16 @@ async function supervise({
   args,
   environment,
   fail = "",
+  root: existingRoot,
 }: {
   args: string[];
   environment: NodeJS.ProcessEnv;
   fail?: string;
+  root?: string;
 }) {
-  const root = await mkdtemp(join(tmpdir(), "zoonk-e2e-services-"));
+  const root = existingRoot ?? (await mkdtemp(join(tmpdir(), "zoonk-e2e-services-")));
   const directory = join(root, "scripts/e2e");
-  const log = join(root, "events.jsonl");
+  const log = join(root, `events-${Date.now()}-${Math.random().toString(16).slice(2)}.jsonl`);
 
   try {
     await Promise.all([
@@ -47,11 +51,16 @@ async function supervise({
       String.raw`
         import { appendFile } from 'node:fs/promises';
         export async function runForegroundCommand({ args, environment }) {
-          await appendFile(process.env.TEST_LOG, JSON.stringify({ args, api: environment.E2E_API_URL, prepared: environment.E2E_DATA_PREPARED, provider: environment.LIVE_CALL_TEST_PROVIDER_URL }) + '\n');
+          await appendFile(process.env.TEST_LOG, JSON.stringify({ args, api: environment.E2E_API_URL, main: environment.MAIN_APP_URL, provider: environment.LIVE_CALL_TEST_PROVIDER_URL }) + '\n');
           return { code: args.includes(process.env.TEST_FAIL) ? 1 : 0, signal: null };
         }
         export function applyCommandExit(result) { process.exitCode = result.code; }
       `,
+    );
+
+    await writeFile(
+      join(root, "scripts/dev/service-port.mts"),
+      String.raw`export { claimServicePort } from ${JSON.stringify(resolve(import.meta.dirname, "../dev/service-port.mts"))};`,
     );
 
     await Promise.all(
@@ -87,6 +96,7 @@ async function supervise({
           ...process.env,
           CODEX_SANDBOX: "none",
           E2E_API_URL: "",
+          E2E_PORT_STATE_DIR: join(root, "port-claims"),
           MAIN_APP_URL: "",
           ...environment,
           TEST_FAIL: fail,
@@ -107,7 +117,9 @@ async function supervise({
 
     return { events, exit };
   } finally {
-    await rm(root, { force: true, recursive: true });
+    if (!existingRoot) {
+      await rm(root, { force: true, recursive: true });
+    }
   }
 }
 
@@ -120,29 +132,72 @@ const isPlaywright = (entry: Event) => entry.args?.at(2) === "e2e";
 const isApiStart = (entry: Event) => entry.event === "startLiveCallApi";
 
 describe("Main's E2E service supervisor", () => {
-  it("builds both apps for free ports, then runs Playwright against that API", async () => {
-    const { events, exit } = await supervise({ args: ["e2e/plan.test.ts"], environment: {} });
-    const builds = events.filter((entry) => isBuild(entry));
-    const api = events.find((entry) => isApiStart(entry));
-    const playwright = events.find((entry) => isPlaywright(entry));
+  it("builds both apps via turbo on deterministic checkout ports, then runs Playwright against that API", async () => {
+    const root = await mkdtemp(join(tmpdir(), "zoonk-e2e-deterministic-"));
 
-    assert.equal(exit, 0);
-    assert.equal(builds.length, 2);
+    try {
+      const first = await supervise({ args: ["e2e/plan.test.ts"], environment: {}, root });
+      const second = await supervise({ args: ["e2e/today.test.ts"], environment: {}, root });
 
-    assert.equal(
-      events.some((entry) => entry.args?.includes("i18n:extract")),
-      false,
-    );
+      const builds = first.events.filter((entry) => isBuild(entry));
+      const api = first.events.find((entry) => isApiStart(entry));
+      const playwright = first.events.find((entry) => isPlaywright(entry));
 
-    assert.equal(builds[0]?.provider, "http://provider.zoonk.test");
-    assert.equal(builds[0]?.api, `http://localhost:${api?.port}`);
-    assert.deepEqual(playwright?.args?.slice(3), ["e2e/plan.test.ts"]);
-    assert.equal(playwright?.prepared, "true");
+      assert.equal(first.exit, 0);
+      assert.equal(second.exit, 0);
+      assert.equal(builds.length, 1);
+      assert.equal(builds[0]?.args?.[0], "turbo");
 
-    assert.deepEqual(
-      events.slice(-SERVICES_CLOSED.length).map((entry) => entry.event),
-      SERVICES_CLOSED,
-    );
+      assert.equal(
+        first.events.some((entry) => entry.args?.includes("i18n:extract")),
+        false,
+      );
+
+      assert.equal(builds[0]?.provider, "http://provider.zoonk.test");
+      assert.equal(builds[0]?.api, `http://localhost:${api?.port}`);
+
+      assert.equal(
+        first.events.find((entry) => isApiStart(entry))?.port,
+        second.events.find((entry) => isApiStart(entry))?.port,
+      );
+
+      assert.equal(builds[0]?.main, second.events.find((entry) => isBuild(entry))?.main);
+      assert.deepEqual(playwright?.args?.slice(3), ["e2e/plan.test.ts"]);
+
+      assert.deepEqual(
+        first.events.slice(-SERVICES_CLOSED.length).map((entry) => entry.event),
+        SERVICES_CLOSED,
+      );
+    } finally {
+      await rm(root, { force: true, recursive: true });
+    }
+  });
+
+  it("falls back to another free port if a checkout's preferred port is occupied", async () => {
+    const root = await mkdtemp(join(tmpdir(), "zoonk-e2e-occupied-"));
+
+    try {
+      const baseline = await supervise({ args: [], environment: {}, root });
+      const preferredApiPort = baseline.events.find((entry) => isApiStart(entry))?.port;
+
+      assert.equal(typeof preferredApiPort, "number");
+
+      const blocker = createServer().listen(preferredApiPort, "127.0.0.1");
+      await once(blocker, "listening");
+
+      try {
+        const fallback = await supervise({ args: [], environment: {}, root });
+        const fallbackPort = fallback.events.find((entry) => isApiStart(entry))?.port;
+
+        assert.equal(fallback.exit, 0);
+        assert.notEqual(fallbackPort, preferredApiPort);
+      } finally {
+        blocker.close();
+        await once(blocker, "close");
+      }
+    } finally {
+      await rm(root, { force: true, recursive: true });
+    }
   });
 
   it("starts nothing when a build fails", async () => {
@@ -163,7 +218,7 @@ describe("Main's E2E service supervisor", () => {
     assert.equal(events.at(-1)?.event, "startLiveCallTestProvider.close");
   });
 
-  it("runs a prebuilt suite at the addresses it was built for, preparing its own data", async () => {
+  it("runs a prebuilt suite at the addresses it was built for", async () => {
     const { events, exit } = await supervise({
       args: ["--prebuilt", "--shard=1/6"],
       environment: { E2E_API_URL: BUILT_API_URL, MAIN_APP_URL: "http://localhost:3000" },
@@ -181,7 +236,6 @@ describe("Main's E2E service supervisor", () => {
     assert.equal(events.find((entry) => isApiStart(entry))?.port, BUILT_API_PORT);
     assert.equal(playwright?.api, BUILT_API_URL);
     assert.deepEqual(playwright?.args?.slice(3), ["--shard=1/6"]);
-    assert.equal(playwright?.prepared, undefined);
   });
 
   it("refuses a prebuilt suite that doesn't know the addresses it was built for", async () => {

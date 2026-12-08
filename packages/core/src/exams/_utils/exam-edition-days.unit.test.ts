@@ -54,6 +54,23 @@ const ENEM_2026 = edition({
   year: 2026,
 });
 
+function undatedEdition({
+  basis,
+  year,
+}: {
+  basis: { date: string; label?: string }[];
+  year: number | null;
+}): ExamEdition {
+  return {
+    ...edition({ days: [], year }),
+    dates: [],
+    expectedFrom: {
+      checkedAt: "2026-12-01T00:00:00.000Z",
+      dates: basis.map((day) => ({ ...exam(day.date), label: day.label ?? "Exam" })),
+    },
+  };
+}
+
 function datesOf(result: ReturnType<typeof getExamEditionDays>) {
   return result.days.map((day) => day.date);
 }
@@ -237,5 +254,75 @@ describe(getExamEditionDays, () => {
 
     expect(estimated.estimated).toBe(true);
     expect(estimated.days.every((day) => !day.registrationClosed)).toBe(true);
+  });
+
+  it("estimates the named year from the last sitting when the notice has no exam days", () => {
+    const ege = undatedEdition({
+      basis: [{ date: "2026-06-04", label: "Физика 2026" }],
+      year: 2027,
+    });
+
+    const result = getExamEditionDays({ edition: ege, examYear: 2027, from: "2026-12-08" });
+
+    expect(result).toStrictEqual({
+      days: [expect.objectContaining({ date: "2027-06-03", label: "Физика 2027" })],
+      estimated: true,
+    });
+  });
+
+  it("never returns an earlier sitting's days as the named edition's own", () => {
+    const ege = undatedEdition({ basis: [{ date: "2026-06-04" }], year: 2027 });
+
+    expect(getExamEditionDays({ edition: ege, examYear: 2026, from: "2026-01-10" })).toStrictEqual({
+      days: [expect.objectContaining({ date: "2026-06-04" })],
+      estimated: true,
+    });
+  });
+
+  it("keeps a draft of the named year's timetable as it is, still estimated", () => {
+    const draft = undatedEdition({ basis: [{ date: "2027-06-08" }], year: 2027 });
+
+    expect(
+      getExamEditionDays({ edition: draft, examYear: 2027, from: "2026-12-08" }),
+    ).toStrictEqual({ days: [expect.objectContaining({ date: "2027-06-08" })], estimated: true });
+  });
+
+  it("estimates the next sitting ahead when the learner named no year", () => {
+    const exani = undatedEdition({
+      basis: [{ date: "2026-03-07" }, { date: "2026-06-13" }, { date: "2026-10-17" }],
+      year: null,
+    });
+
+    const result = getExamEditionDays({ edition: exani, examYear: null, from: "2026-11-09" });
+
+    expect(result.estimated).toBe(true);
+    expect(datesOf(result)).toStrictEqual(["2027-03-06", "2027-06-12", "2027-10-16"]);
+
+    const draftAhead = undatedEdition({ basis: [{ date: "2027-03-06" }], year: 2027 });
+
+    expect(
+      getExamEditionDays({ edition: draftAhead, examYear: null, from: "2026-11-09" }),
+    ).toStrictEqual({ days: [expect.objectContaining({ date: "2027-03-06" })], estimated: true });
+  });
+
+  it("finds no days when nothing official about the exam's days was found", () => {
+    const empty = undatedEdition({ basis: [], year: 2027 });
+
+    expect(
+      getExamEditionDays({ edition: empty, examYear: 2027, from: "2026-12-08" }),
+    ).toStrictEqual({ days: [], estimated: false });
+  });
+
+  it("keeps a sitting already in the named month instead of moving another one into it", () => {
+    const exani = undatedEdition({
+      basis: [{ date: "2026-03-07" }, { date: "2026-06-13" }],
+      year: null,
+    });
+
+    expect(
+      datesOf(
+        getExamEditionDays({ edition: exani, examMonth: 6, examYear: 2027, from: "2026-11-09" }),
+      ),
+    ).toStrictEqual(["2027-03-06", "2027-06-12"]);
   });
 });

@@ -12,6 +12,7 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -369,6 +370,58 @@ describe(createGoalPlan, () => {
 
     expect(result.status === "ready" && result.plan.schedule).toMatchObject({
       targetDate: "2021-03-01",
+      targetDateEstimated: true,
+    });
+  });
+
+  it("paces an official exam whose days aren't out for its expected day in the year named", async () => {
+    const user = await userFixture();
+    const library = await planLibraryFixture({ skills: [{ lessons: 4 }] });
+    const citation = { passage: "4 June 2020 – Physics", sourceId: "order" };
+
+    const blueprint = await examBlueprintFixture({
+      edition: {
+        check: null,
+        citations: [],
+        dates: [],
+        expectedFrom: {
+          checkedAt: "2020-09-20T00:00:00.000Z",
+          dates: [
+            { citation, date: "2020-06-04", kind: "exam", label: "Physics", startTime: null },
+          ],
+        },
+        noticeUrl: null,
+        questionCount: null,
+        sourceHash: null,
+        timeZone: null,
+        year: 2021,
+      },
+    });
+
+    const { goal } = await unplannedGoalFixture({
+      dailyMinutes: 15,
+      details: { examDay: "official", examYear: 2021 },
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      settings: { startDate: "2020-09-28" },
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+    mockClock("2020-09-28");
+
+    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+
+    const [saved, result] = await Promise.all([
+      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      getGoalPlan(goal.id),
+    ]);
+
+    expect(saved.targetDate?.toISOString().slice(0, 10)).toBe("2021-06-03");
+
+    expect(result.status === "ready" && result.plan.schedule).toMatchObject({
+      targetDate: "2021-06-03",
+      targetDateEarlierNotice: false,
       targetDateEstimated: true,
     });
   });

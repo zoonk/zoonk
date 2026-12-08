@@ -35,6 +35,7 @@
   "today_earlier_lessons": "4b017453b37a6c72db24d3d048f046078ae0eac31fdd4d0e0926e06f580c158f",
   "today_exam_choice_choose": "d9cb2efab69311bd9af3ec9931c30f4ab39f7cdf2072f2bf98a97e6e9ea81086",
   "today_exam_in_days": "c0cbcb8fc4f339acca0f2d5e8dd8ee43fdb15cd1026ae99d24730f0ef028a51b",
+  "today_exam_in_days_estimate": "804bfdacbdfd670820a48660025021293ebbe073d83ba2e62abb315d2cfa6e8f",
   "today_finished_goal": "44b37ccd0984c6b38671bff3300c85010c2933320686fa7003748fd07e525d12",
   "today_fit_time_left": "deb0e453752b16877e8d0d70aec56fc6ef87681d5adc1699e2e044b2e3bf0bf8",
   "today_get_lessons": "3dcc7b804b8c0e679547ef1a1fea583b499cdb633f988eee333cb978f19ac3b1",
@@ -162,6 +163,10 @@
     <string name="today_adjust_your_plan">学習計画を調整する</string>
     <plurals name="today_exam_in_days">
         <item quantity="other">%1$sまであと%2$d日</item>
+    </plurals>
+    <!-- Under Today's title in an exam's last weeks: the exam's name and about how many days until its likely date. -->
+    <plurals name="today_exam_in_days_estimate">
+        <item quantity="other">%1$sまであと約%2$d日</item>
     </plurals>
     <string name="today_shorter_day">今日は学習時間が短め</string>
     <string name="today_shorter_day_note">学習計画では、%1$sに模試を受ける時間を確保しています。</string>

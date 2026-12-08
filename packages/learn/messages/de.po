@@ -275,14 +275,19 @@ msgid "Source: {source}"
 msgstr "Quelle: {source}"
 
 #: src/_components/days-left.tsx
+msgctxt "daysLeft.8PP61v"
+msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
+msgstr "{days, plural, =0 {Der Tag ist da} one {Noch # Tag} other {Noch # Tage}}"
+
+#: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
 msgid "{days, plural, one {~# day left} other {~# days left}}"
 msgstr "{days, plural, one {Noch ~# Tag} other {Noch ~# Tage}}"
 
 #: src/_components/days-left.tsx
-msgctxt "daysLeft.8PP61v"
-msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
-msgstr "{days, plural, =0 {Der Tag ist da} one {Noch # Tag} other {Noch # Tage}}"
+msgctxt "daysLeft.1L3MIn"
+msgid "Day not set yet"
+msgstr "Tag steht noch nicht fest"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.qYeHQe"
@@ -1442,6 +1447,9 @@ msgstr "{done, number} von {total, number}"
 
 #: src/_utils/iso-date.ts
 #: src/exam/exam-labels.tsx
+#: src/exam/mock-columns.tsx
+#: src/journey/plan-top.tsx
+#: src/plan/plan-date.tsx
 msgctxt "7KwTGn"
 msgid "~{date}"
 msgstr "~{date}"
@@ -3526,10 +3534,11 @@ msgctxt "sUmQE0"
 msgid "Estimated dates"
 msgstr "Voraussichtliche Termine"
 
+#. Opened from the Estimated dates tag
 #: src/exam/exam-hero.tsx
-msgctxt "TEnkdT"
-msgid "From past editions. We'll tell you when the official dates are out."
-msgstr "Anhand früherer Prüfungen geschätzt. Wir sagen dir Bescheid, sobald die offiziellen Termine bekannt sind."
+msgctxt "MUf1_y"
+msgid "The official dates aren't out yet. We'll tell you when they are."
+msgstr "Die offiziellen Termine stehen noch nicht fest. Wir sagen dir Bescheid, sobald das der Fall ist."
 
 #: src/exam/exam-hero.tsx
 #: src/mock/mock-intro.tsx
@@ -5242,11 +5251,6 @@ msgstr "Pausiert"
 msgctxt "53oGbg"
 msgid "Your schedule"
 msgstr "Dein Zeitplan"
-
-#: src/journey/plan-top.tsx
-msgctxt "khrHGq"
-msgid "{days, plural, =0 {Today} one {# day left} other {# days left}}"
-msgstr "{days, plural, =0 {Heute} one {Noch # Tag} other {Noch # Tage}}"
 
 #: src/journey/plan-top.tsx
 msgctxt "VnP0TP"
@@ -9745,6 +9749,7 @@ msgstr "Prüfungstermin"
 
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/understood-date-row.ts
+#: src/plan/plan-date.tsx
 msgctxt "bpAaId"
 msgid "To be confirmed"
 msgstr "Noch nicht bestätigt"
@@ -10870,9 +10875,9 @@ msgid "{group}: which one will you take?"
 msgstr "{group}: Welches Fach wählst du für die Prüfung?"
 
 #: src/plan/notice-day.tsx
-msgctxt "tI8qvu"
-msgid "The exam's likely date is now {date}."
-msgstr "Die Prüfung findet jetzt voraussichtlich am {date} statt."
+msgctxt "ji11z3"
+msgid "The exam's likely date is {date}."
+msgstr "Der voraussichtliche Prüfungstermin ist {date}."
 
 #: src/plan/notice-day.tsx
 msgctxt "ukTc8H"
@@ -11489,9 +11494,9 @@ msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · first le
 msgstr "{count, plural, one {# Voraussetzung} other {# Voraussetzungen}} · nur die ersten Lektionen · {time}"
 
 #: src/plan/use-change-sentence.ts
-msgctxt "m8Su88"
-msgid "Move your exam date to around {date}?"
-msgstr "Deinen Prüfungstermin auf etwa den {date} verschieben?"
+msgctxt "vTRlTp"
+msgid "Set your exam date to around {date}?"
+msgstr "Deinen Prüfungstermin auf etwa {date} festlegen?"
 
 #. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
 #: src/plan/use-change-sentence.ts
@@ -14337,6 +14342,11 @@ msgstr "Lass uns deinen Plan an die verbleibende Zeit anpassen."
 msgctxt "v5e5kt"
 msgid "Adjust your plan"
 msgstr "Plan anpassen"
+
+#: src/today/today-heading.tsx
+msgctxt "jgcSVI"
+msgid "{exam} in {days, plural, one {~# day} other {~# days}}"
+msgstr "{exam} in {days, plural, one {~# Tag} other {~# Tagen}}"
 
 #: src/today/today-heading.tsx
 msgctxt "Viq1rs"

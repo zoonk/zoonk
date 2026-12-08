@@ -161,6 +161,29 @@ export function findClosestSittings<Day extends DatedDay>({
   return [before, after].filter((day) => day !== undefined);
 }
 
+export function isWithinSitting({ date, other }: { date: string; other: string }): boolean {
+  return distanceInDays({ date, to: other }) <= SITTING_GAP_DAYS;
+}
+
+/** The sitting with a day nearest the date, ahead of it or behind. */
+export function findNearestSitting<Day extends DatedDay>({
+  date,
+  days,
+}: {
+  date: string;
+  days: readonly Day[];
+}): Day[] | null {
+  return (
+    groupSittings(days)
+      .map((sitting) => ({
+        distance: Math.min(...sitting.map((day) => distanceInDays({ date: day.date, to: date }))),
+        sitting,
+      }))
+      .toSorted((first, second) => first.distance - second.distance)
+      .at(0)?.sitting ?? null
+  );
+}
+
 export function moveSittingToDate<Day extends DatedDay>({
   date,
   sitting,

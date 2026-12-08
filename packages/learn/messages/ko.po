@@ -275,14 +275,19 @@ msgid "Source: {source}"
 msgstr "출처: {source}"
 
 #: src/_components/days-left.tsx
+msgctxt "daysLeft.8PP61v"
+msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
+msgstr "{days, plural, =0 {바로 오늘} other {#일 남음}}"
+
+#: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
 msgid "{days, plural, one {~# day left} other {~# days left}}"
 msgstr "{days, plural, other {약 #일 남음}}"
 
 #: src/_components/days-left.tsx
-msgctxt "daysLeft.8PP61v"
-msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
-msgstr "{days, plural, =0 {바로 오늘} other {#일 남음}}"
+msgctxt "daysLeft.1L3MIn"
+msgid "Day not set yet"
+msgstr "날짜 미정"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.qYeHQe"
@@ -1442,6 +1447,9 @@ msgstr "{done, number}/{total, number}"
 
 #: src/_utils/iso-date.ts
 #: src/exam/exam-labels.tsx
+#: src/exam/mock-columns.tsx
+#: src/journey/plan-top.tsx
+#: src/plan/plan-date.tsx
 msgctxt "7KwTGn"
 msgid "~{date}"
 msgstr "{date}쯤"
@@ -3526,10 +3534,11 @@ msgctxt "sUmQE0"
 msgid "Estimated dates"
 msgstr "예상 날짜"
 
+#. Opened from the Estimated dates tag
 #: src/exam/exam-hero.tsx
-msgctxt "TEnkdT"
-msgid "From past editions. We'll tell you when the official dates are out."
-msgstr "지난 시험 일정을 바탕으로 예상했어요. 공식 일정이 나오면 알려 드릴게요."
+msgctxt "MUf1_y"
+msgid "The official dates aren't out yet. We'll tell you when they are."
+msgstr "공식 일정이 아직 발표되지 않았어요. 발표되면 알려 드릴게요."
 
 #: src/exam/exam-hero.tsx
 #: src/mock/mock-intro.tsx
@@ -5242,11 +5251,6 @@ msgstr "일시 중지됨"
 msgctxt "53oGbg"
 msgid "Your schedule"
 msgstr "내 일정"
-
-#: src/journey/plan-top.tsx
-msgctxt "khrHGq"
-msgid "{days, plural, =0 {Today} one {# day left} other {# days left}}"
-msgstr "{days, plural, =0 {오늘} =1 {하루 남음} other {#일 남음}}"
 
 #: src/journey/plan-top.tsx
 msgctxt "VnP0TP"
@@ -9745,6 +9749,7 @@ msgstr "시험 날짜"
 
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/understood-date-row.ts
+#: src/plan/plan-date.tsx
 msgctxt "bpAaId"
 msgid "To be confirmed"
 msgstr "추후 확정"
@@ -10870,9 +10875,9 @@ msgid "{group}: which one will you take?"
 msgstr "{group}: 어떤 과목으로 시험을 볼 건가요?"
 
 #: src/plan/notice-day.tsx
-msgctxt "tI8qvu"
-msgid "The exam's likely date is now {date}."
-msgstr "현재는 {date}에 시험이 열릴 것으로 예상돼요."
+msgctxt "ji11z3"
+msgid "The exam's likely date is {date}."
+msgstr "시험 예상일은 {date}예요."
 
 #: src/plan/notice-day.tsx
 msgctxt "ukTc8H"
@@ -11489,9 +11494,9 @@ msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · first le
 msgstr "{count, plural, other {사전 지식 #가지}} · 초반 레슨만 · {time}"
 
 #: src/plan/use-change-sentence.ts
-msgctxt "m8Su88"
-msgid "Move your exam date to around {date}?"
-msgstr "시험일을 {date}쯤으로 바꿀까요?"
+msgctxt "vTRlTp"
+msgid "Set your exam date to around {date}?"
+msgstr "시험 날짜를 {date}쯤으로 설정할까요?"
 
 #. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
 #: src/plan/use-change-sentence.ts
@@ -14337,6 +14342,11 @@ msgstr "남은 시간에 맞게 계획을 조정해요."
 msgctxt "v5e5kt"
 msgid "Adjust your plan"
 msgstr "계획 조정하기"
+
+#: src/today/today-heading.tsx
+msgctxt "jgcSVI"
+msgid "{exam} in {days, plural, one {~# day} other {~# days}}"
+msgstr "{exam}까지 약 {days, plural, other {#일}}"
 
 #: src/today/today-heading.tsx
 msgctxt "Viq1rs"
