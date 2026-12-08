@@ -139,10 +139,7 @@ struct PlanPathRows: View {
     }
 
     // The goal's flag ends the line, unless what comes after the exam goes on from it.
-    PlanMarkedRow(title: Text(context.goal.displayName), when: planFinish(context)) {
-      Image(systemName: "flag")
-    }
-    .railNode(
+    finishRow.railNode(
       context.plan.status?.kind == .finished ? .walked : .ahead,
       edge: beforeFinish.isEmpty ? .start : afterFinish.isEmpty ? .end : nil)
 
@@ -150,6 +147,17 @@ struct PlanPathRows: View {
       PlanPhaseRow(
         context: context, phase: phase, isOpen: phase.index == open, rail: rail.state(phase),
         edge: position == afterFinish.count - 1 ? .end : nil)
+    }
+  }
+
+  @ViewBuilder private var finishRow: some View {
+    let row = PlanMarkedRow(title: Text(context.goal.displayName), when: planFinish(context)) {
+      Image(systemName: "flag")
+    }
+    if context.goal.kind == .exam {
+      PlanRouteLink(route: .exam) { row }
+    } else {
+      row
     }
   }
 }
@@ -517,10 +525,10 @@ struct PlanChapterRow: View {
 
   @ViewBuilder private var row: some View {
     if !opens {
-      content(isMuted: chapter.state == .done)
+      content
     } else if let chapterId = chapter.chapterId {
       PlanRouteLink(route: route(chapterId)) {
-        content(isMuted: false)
+        content
       }
       .currentRow(chapter.state == .current, keepsSeparators: true)
     } else if chapter.far, let skillId = chapter.skillId {
@@ -531,19 +539,22 @@ struct PlanChapterRow: View {
             skillId: skillId, title: chapter.title, lessons: chapter.lessonsTotal,
             start: chapter.nextDate))
       } label: {
-        content(isMuted: false)
+        content
           .disclosureChevron()
           .paddedAsDividedRow()
       }
       .padsItselfAsDividedRow()
     } else {
-      content(isMuted: true)
+      content
     }
   }
 
-  /// A chapter the learner can't open yet is quiet.
-  private func content(isMuted: Bool) -> some View {
-    ListRow(title.foregroundStyle(isMuted ? Color.mutedForeground : Color(.foreground))) {
+  var titleColor: Color {
+    chapter.writing ? .mutedForeground : Color(.foreground)
+  }
+
+  private var content: some View {
+    ListRow(title.foregroundStyle(titleColor)) {
       PlanChapterMark(chapter: chapter, status: mark, isNode: isNode)
     } trailing: {
     }
