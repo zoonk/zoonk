@@ -47,6 +47,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.AlertDialog
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -60,6 +61,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fitTo
+import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMomentDay
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -218,7 +220,7 @@ private fun FactRow(
             PlaceMark(if (fact.origin == MemoryFact.Origin.NOTICED) R.drawable.ic_visibility else R.drawable.ic_chat_bubble)
         },
         trailing = {
-            Box {
+            Box(Modifier.iconButtonEdge(ButtonEdge.End)) {
                 MoreButton(
                     onClick = { isMenuOpen = true },
                     contentDescription = stringResource(R.string.memory_fact_options, fact.statement),
