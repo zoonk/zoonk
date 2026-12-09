@@ -33,7 +33,7 @@ struct MemoryView: View {
                 "Use memory", tableName: "Settings", comment: "Switch that turns memory on or off")
             }
             .labelsHidden()
-            .tint(.success)
+            .tint(Color(.foreground))
           }
           .listRowBackground(Color.clear)
         } footer: {
