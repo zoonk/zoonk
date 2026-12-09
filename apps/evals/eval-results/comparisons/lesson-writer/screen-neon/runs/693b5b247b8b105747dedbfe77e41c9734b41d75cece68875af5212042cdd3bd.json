@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-glicolise-from-slides",
-  "challenger": {
-    "costUsd": 0.402864,
-    "durationMs": 203149.02037499985,
-    "hash": "93fb1ed43986f6627c21fde18db25d15348e1fac2e6a27479e145c995b6cdc23",
-    "systemPromptHash": "ba78e83e968fa55764c95eef0504b3308558a4d5536459c1d68aca5ce4084ada",
-    "userPromptHash": "de925b41218baf17de9cf92a95fdec596ac6f34debcfedbff9282167a5e2193e"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e38715c170fb30910a54339d65c6c7535a80e57710576f9ad6b9d78619bcd6fb
+size 441

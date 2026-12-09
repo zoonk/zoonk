@@ -15,18 +15,14 @@
             "description": "Read what a vehicle history report records about past accidents and title problems, and what it can miss.",
             "key": "s1",
             "name": "Read a vehicle history report",
-            "neededBy": [
-              "s3"
-            ],
+            "neededBy": ["s3"],
             "outcome": false
           },
           {
             "description": "Compare listings by model, year, mileage and condition to find a typical price range.",
             "key": "s2",
             "name": "Compare prices of similar listings",
-            "neededBy": [
-              "s3"
-            ],
+            "neededBy": ["s3"],
             "outcome": false
           },
           {
@@ -55,18 +51,14 @@
             "description": "Distinguir tosse aguda, subaguda e crônica pelo tempo de duração.",
             "key": "s1",
             "name": "Reconhecer quando a tosse é crônica",
-            "neededBy": [
-              "s3"
-            ],
+            "neededBy": ["s3"],
             "outcome": false
           },
           {
             "description": "Relacionar achados da radiografia de tórax às possíveis causas da tosse e reconhecer seus limites.",
             "key": "s2",
             "name": "Interpretar a radiografia de tórax na tosse",
-            "neededBy": [
-              "s3"
-            ],
+            "neededBy": ["s3"],
             "outcome": false
           },
           {
@@ -95,18 +87,14 @@
             "description": "Den Mietspiegel und vergleichbare Wohnungen nutzen, um die ortsübliche Vergleichsmiete einzuschätzen.",
             "key": "s1",
             "name": "Die ortsübliche Vergleichsmiete bestimmen",
-            "neededBy": [
-              "s3"
-            ],
+            "neededBy": ["s3"],
             "outcome": false
           },
           {
             "description": "Prüfen, ob eine Mieterhöhung in Textform begründet ist und die gesetzlichen Fristen einhält.",
             "key": "s2",
             "name": "Form und Fristen einer Mieterhöhung prüfen",
-            "neededBy": [
-              "s3"
-            ],
+            "neededBy": ["s3"],
             "outcome": false
           },
           {
@@ -135,18 +123,14 @@
             "description": "Identificar en la factura el consumo en kWh y la potencia contratada.",
             "key": "s1",
             "name": "Leer el consumo en la factura de la luz",
-            "neededBy": [
-              "s3"
-            ],
+            "neededBy": ["s3"],
             "outcome": false
           },
           {
             "description": "Distinguir la tarifa regulada, con precio variable cada hora, de las ofertas de precio fijo del mercado libre.",
             "key": "s2",
             "name": "Distinguir tarifa regulada y mercado libre",
-            "neededBy": [
-              "s3"
-            ],
+            "neededBy": ["s3"],
             "outcome": false
           },
           {

@@ -1,12 +1,3 @@
-{
-  "caseId": "en-python-range-beginner",
-  "costUsd": 0.054792,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"1\\n2\\n3\\n4\\n5\",\"kind\":\"wrongKey\",\"workedAnswer\":\"The loop correctly visits 1 through 5, but print(n) writes a newline after every number, including 5. The exact expectedOutput is \\\"1\\\\n2\\\\n3\\\\n4\\\\n5\\\\n\\\". The two mistake outputs also need final newlines for exact matching.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:cdef09d31d4a08ab7aab43da333ca1298496cfae74f60d05842c8fdf33534da1
+size 536

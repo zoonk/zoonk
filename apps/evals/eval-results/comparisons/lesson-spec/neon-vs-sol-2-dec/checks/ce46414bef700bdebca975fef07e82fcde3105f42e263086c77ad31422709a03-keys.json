@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-en-soccer-formation",
-  "costUsd": 0.07364,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[2]\",\"keyedAnswer\":\"Push up along the sidelines\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"A 4-3-3 shows where the outside defenders start, not where they must run after winning the ball. They can push wide to support the attack, tuck into midfield to offer a central pass, or stay back to cover a counterattack. The stem gives no tactical cue that selects one move.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[8]\",\"keyedAnswer\":\"Wide forwards dropped back to defend\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"Five across midfield is consistent with both wide forwards dropping back, but Owen sees only the count, not which players moved. Two defenders joining the three midfielders would also make five. The observation alone does not establish either movement or a coach-ordered formation change.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:079cec38196b05e1339e8782aed75ed53b3cf1fed12f34c9a3d9da46f1db26f8
+size 1045

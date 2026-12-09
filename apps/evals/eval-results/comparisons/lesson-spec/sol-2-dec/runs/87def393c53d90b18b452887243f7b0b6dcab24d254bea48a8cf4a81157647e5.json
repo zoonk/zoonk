@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-en-lever",
-  "challenger": {
-    "costUsd": 0.0464291,
-    "durationMs": 72878.56729199993,
-    "hash": "5fdcd8fe862e4877cdd6af24b87ae08beb052abdc7b7f76d6af41c5684972952",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "3e91ec5f6f295ac49b182d5a59cd3dc34cee6482d08ece71d0671e3532fd04ef"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:16adbef0dd052dc8806c934a1cc60d54c6b91dc90ba905d1294c1f142016b77a
+size 432

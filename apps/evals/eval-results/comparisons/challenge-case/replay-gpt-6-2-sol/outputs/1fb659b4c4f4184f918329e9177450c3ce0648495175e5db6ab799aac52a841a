@@ -1,1 +1,3 @@
-A first-weeks case for someone new to data analysis (a career changer in a junior analyst role): a messy spreadsheet (duplicates, blanks, inconsistent dates or names) and a manager who needs numbers soon. The strong path inspects and cleans before summarizing, uses the AI assistant to speed up the work but checks what it produced, and tells the manager about the limits of the data. Numbers must add up after cleaning.
+version https://git-lfs.github.com/spec/v1
+oid sha256:1fb659b4c4f4184f918329e9177450c3ce0648495175e5db6ab799aac52a841a
+size 420

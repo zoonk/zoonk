@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-anemia-ic-abre-na-pergunta",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 14,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 14
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:785a64fb89cc8c08239a9895a21b149562c91fe18ad66255550902a76bddd0d8
+size 191

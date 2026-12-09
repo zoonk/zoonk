@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-en-contour-lines",
-  "costUsd": 0.06172,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:8b488aa3d96af7489860a58fb7398ff0ae38471d19edb432d8469a8fe1add872
+size 171

@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-quantum-physics",
-  "costUsd": 0,
-  "criteria": [
-    "format"
-  ],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:473fda5044fb17ac57e666cd6e5ad9e5010bec04daf388001c8ea4ec3e9c01f8
+size 222

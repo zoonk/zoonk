@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-japanese",
-  "costUsd": 0,
-  "criteria": [
-    "format"
-  ],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1aa6d4e0f53e04a65db471daebfc43ec85beb7d21d2a8ad9215eb8f6ce86f7eb
+size 215

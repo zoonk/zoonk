@@ -1,0 +1,2 @@
+[lfs]
+	fetchexclude = apps/evals/eval-results

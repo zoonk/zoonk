@@ -1,19 +1,3 @@
-{
-  "caseId": "en-percent-change-beginner",
-  "challenger": {
-    "costUsd": 0.04455100000000001,
-    "durationMs": 41971.637292,
-    "hash": "1023ffea1b9c1bf578345d9f5c65fc7c7879ae5df508e0171b6e629b0b9797a5",
-    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
-    "userPromptHash": "1b0724cdbdf4ac8949ed207b35cfc9ea8b037ef7ee54bcc8ccd8c6e0784e06b2"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.196299,
-    "durationMs": 75266.67645799997,
-    "hash": "0aed0e9a4febe5a9487e0d6e5e772133246511140bbb0dc7fc54529966fce020",
-    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
-    "userPromptHash": "1b0724cdbdf4ac8949ed207b35cfc9ea8b037ef7ee54bcc8ccd8c6e0784e06b2"
-  },
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:8ee3de0cb047d0c2f6e2d4c870485f7e465ed2afd23f9a7255869a509a1b0db6
+size 772

@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-pt-deslocamento-demanda",
-  "costUsd": 0.070416,
-  "name": "answer keys",
-  "passed": 9,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 9
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3e148094a918deeb7e60aa07014847da201489f5cc1945c21613541235d58dde
+size 179

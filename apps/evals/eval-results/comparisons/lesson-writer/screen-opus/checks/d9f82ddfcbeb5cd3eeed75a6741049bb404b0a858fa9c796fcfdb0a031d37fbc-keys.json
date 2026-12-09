@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-glicolise-from-slides",
-  "costUsd": 0.035968,
-  "name": "answer keys",
-  "passed": 1,
-  "problems": [
-    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"glicoses * 2 (6 ATP for 3 glucose molecules); glicoses * 4 - 2 is marked as a mistake.\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"The default key is correct: 3 × (4 − 2) = 6 ATP. But the allowed range includes 1 glucose molecule. In that case, subtracting the 2 ATP investment once is correct, so both the key and the distractor give 2 ATP.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:4cfc0e7102033a06f1ecb36d32157e6aa2db1985b094b3a57b763c0f565009a3
+size 585

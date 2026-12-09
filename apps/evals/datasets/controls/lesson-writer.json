@@ -30,9 +30,7 @@
               "activityTemplate": null,
               "brief": "A rise moves up the thermometer, even below zero: from −3 °C, 3 degrees reach zero.",
               "kind": "explanation",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": "A thermometer from −5 °C to 5 °C with an arrow going up.",
               "visualKind": "picture"
             },
@@ -40,9 +38,7 @@
               "activityTemplate": null,
               "brief": "Guess the temperature after a 5 degree rise from −3 °C.",
               "kind": "guess",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -50,9 +46,7 @@
               "activityTemplate": null,
               "brief": "From −3 °C, rise 5 degrees: climb to zero, then keep going.",
               "kind": "workedExample",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -60,9 +54,7 @@
               "activityTemplate": null,
               "brief": "Calculate a rise from −4 °C; tempting wrong answer: subtracting.",
               "kind": "check",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -70,9 +62,7 @@
               "activityTemplate": null,
               "brief": "Zero is just a mark on the way up: count to zero, then past it.",
               "kind": "explanation",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -80,9 +70,7 @@
               "activityTemplate": "numberLine",
               "brief": "Move the dot from −3 °C by two rises and read the noon temperature.",
               "kind": "activity",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "template"
             },
@@ -90,9 +78,7 @@
               "activityTemplate": null,
               "brief": "Explain in your own words why −3 + 5 is 2.",
               "kind": "check",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -100,9 +86,7 @@
               "activityTemplate": null,
               "brief": "A winter morning in Chicago warming up 9 degrees from −6 °C.",
               "kind": "application",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             }
@@ -152,9 +136,7 @@
               "activityTemplate": null,
               "brief": "O servidor nomeado por concurso para cargo efetivo fica estável após três anos de efetivo exercício, e só se for aprovado na avaliação especial de desempenho feita por uma comissão.",
               "kind": "explanation",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -162,9 +144,7 @@
               "activityTemplate": null,
               "brief": "Pergunte, sem valer ponto, se depois de estável Ana ainda pode perder o cargo: nunca mais; sim, nos casos que a Constituição prevê; só se ela pedir para sair. A resposta é a segunda; a próxima tela mostra os casos.",
               "kind": "guess",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -172,9 +152,7 @@
               "activityTemplate": null,
               "brief": "Estável não quer dizer que nunca perde o cargo: por falta ou mau desempenho, perde por sentença judicial transitada em julgado, processo administrativo com ampla defesa ou avaliação periódica de desempenho.",
               "kind": "explanation",
-              "skills": [
-                1
-              ],
+              "skills": [1],
               "visual": null,
               "visualKind": "none"
             },
@@ -182,9 +160,7 @@
               "activityTemplate": null,
               "brief": "Pedro completou três anos no cargo, mas a comissão ainda não fez a avaliação especial: ele já é estável? Pegadinha: achar que o tempo basta.",
               "kind": "check",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -192,9 +168,7 @@
               "activityTemplate": null,
               "brief": "Uma servidora estável da prefeitura de Recife é acusada de uma falta grave: o chefe pode demiti-la no mesmo dia, sem processo? Pegadinha: achar que o chefe decide sozinho.",
               "kind": "application",
-              "skills": [
-                1
-              ],
+              "skills": [1],
               "visual": null,
               "visualKind": "none"
             }
@@ -252,9 +226,7 @@
               "activityTemplate": null,
               "brief": "A rise moves up the thermometer, even below zero: from −3 °C, 3 degrees reach zero.",
               "kind": "explanation",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": "A thermometer from −5 °C to 5 °C with an arrow going up.",
               "visualKind": "picture"
             },
@@ -262,9 +234,7 @@
               "activityTemplate": null,
               "brief": "Guess the temperature after a 5 degree rise from −3 °C.",
               "kind": "guess",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -272,9 +242,7 @@
               "activityTemplate": null,
               "brief": "From −3 °C, rise 5 degrees: climb to zero, then keep going.",
               "kind": "workedExample",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -282,9 +250,7 @@
               "activityTemplate": null,
               "brief": "Calculate a rise from −4 °C; tempting wrong answer: subtracting.",
               "kind": "check",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -292,9 +258,7 @@
               "activityTemplate": null,
               "brief": "Zero is just a mark on the way up: count to zero, then past it.",
               "kind": "explanation",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -302,9 +266,7 @@
               "activityTemplate": "numberLine",
               "brief": "Move the dot from −3 °C by two rises and read the noon temperature.",
               "kind": "activity",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "template"
             },
@@ -312,9 +274,7 @@
               "activityTemplate": null,
               "brief": "Explain in your own words why −3 + 5 is 2.",
               "kind": "check",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -322,9 +282,7 @@
               "activityTemplate": null,
               "brief": "A winter morning in Chicago warming up 9 degrees from −6 °C.",
               "kind": "application",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             }
@@ -374,9 +332,7 @@
               "activityTemplate": null,
               "brief": "Troque a imagem de uma bolinha dando voltas pela de uma região onde o elétron pode ser encontrado. Essa região é chamada de nuvem eletrônica; ela não é uma trilha nem uma nuvem de matéria comum.",
               "kind": "explanation",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": "Lado a lado: órbita de bolinha riscada e região difusa ao redor do núcleo identificada como nuvem eletrônica.",
               "visualKind": "picture"
             },
@@ -384,9 +340,7 @@
               "activityTemplate": null,
               "brief": "O núcleo atrai o elétron. Peça um palpite, sem valer ponto: por que o elétron não termina espremido no núcleo?",
               "kind": "guess",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": "Núcleo no centro e elétron representado por uma região ao redor, com uma seta indicando a atração.",
               "visualKind": "picture"
             },
@@ -394,9 +348,7 @@
               "activityTemplate": null,
               "brief": "Explique que a atração puxa o elétron para perto, mas concentrar sua nuvem num espaço minúsculo exige mais energia. Compare com apertar algo que resiste a ficar confinado, sem sugerir que exista uma mola dentro do átomo.",
               "kind": "explanation",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": "A mesma nuvem em dois tamanhos: espalhada ao redor do núcleo e muito comprimida junto a ele, com indicação de que comprimir exige energia.",
               "visualKind": "picture"
             },
@@ -404,9 +356,7 @@
               "activityTemplate": null,
               "brief": "Pergunte por que a atração do núcleo não basta para deixar o elétron espremido nele. Inclua a resposta tentadora, mas errada, de que o elétron escapa porque gira rápido como um planeta.",
               "kind": "check",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -414,9 +364,7 @@
               "activityTemplate": null,
               "brief": "Mostre que o arranjo mais estável combina a atração pelo núcleo com o custo de confinar demais o elétron. Mesmo no estado de menor energia, a nuvem ocupa uma região ao redor do núcleo.",
               "kind": "explanation",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": "Núcleo cercado por uma nuvem de tamanho definido, contrastada com um ponto minúsculo no centro marcado como concentração excessiva.",
               "visualKind": "picture"
             },
@@ -424,9 +372,7 @@
               "activityTemplate": null,
               "brief": "Peça ao aprendiz que identifique o erro na frase: «O elétron não cai porque o núcleo o empurra para longe». Inclua como alternativa correta que o núcleo atrai o elétron, mas concentrá-lo demais exige energia.",
               "kind": "check",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             },
@@ -434,9 +380,7 @@
               "activityTemplate": null,
               "brief": "Um celular é feito de átomos que não desabam sobre seus núcleos. Peça ao aprendiz que explique isso a alguém que imagina os elétrons como bolinhas prestes a cair, usando as ideias de atração, nuvem e custo de confinamento.",
               "kind": "application",
-              "skills": [
-                0
-              ],
+              "skills": [0],
               "visual": null,
               "visualKind": "none"
             }

@@ -68,11 +68,7 @@
           "learnerLanguage": "pt",
           "level": "A2",
           "scenario": {
-            "character": {
-              "name": "Linda",
-              "place": "Queen Street",
-              "role": "proprietária"
-            },
+            "character": { "name": "Linda", "place": "Queen Street", "role": "proprietária" },
             "characterBrief": "You are Linda, a friendly landlord renting a one-bedroom apartment on Queen Street, Toronto. Rent is $2,400 a month, utilities not included, deposit is first and last month's rent. The apartment is still available. You can show it on Saturday at 10am or 2pm. Speak simply and slowly.",
             "hints": [
               "Is the apartment still available?",
@@ -89,10 +85,7 @@
                 "description": "Marcar um horário para ver o apartamento",
                 "label": "Book a viewing"
               },
-              {
-                "description": "Perguntar quanto é a caução",
-                "label": "Ask about the deposit"
-              }
+              { "description": "Perguntar quanto é a caução", "label": "Ask about the deposit" }
             ],
             "openingLine": "Hi! Are you calling about the apartment on Queen Street?",
             "situation": "Você viu um anúncio de apartamento em Toronto e liga para a proprietária para saber se ainda está disponível e marcar uma visita.",

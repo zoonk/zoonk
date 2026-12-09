@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-en-a2-memory-officer",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2354a84889e05ef8d6568e5797b2dc3f86692d8cca22c59505d718ac0bf5bf9c
+size 185

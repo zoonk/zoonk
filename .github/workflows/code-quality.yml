@@ -39,6 +39,9 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 2
 
+      - name: Check saved eval results are Git LFS files
+        run: git lfs fsck --pointers HEAD
+
       - name: Cache turbo build setup
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:

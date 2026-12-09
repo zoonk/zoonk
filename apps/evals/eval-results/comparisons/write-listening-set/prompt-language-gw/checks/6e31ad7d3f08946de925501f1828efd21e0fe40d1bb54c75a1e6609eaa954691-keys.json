@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-ielts-part-2-from-notice",
-  "costUsd": 0.034344,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:77b0204222153ccae16d56e74134c05a8675bae424d6b43730dcb9e200ebb590
+size 179

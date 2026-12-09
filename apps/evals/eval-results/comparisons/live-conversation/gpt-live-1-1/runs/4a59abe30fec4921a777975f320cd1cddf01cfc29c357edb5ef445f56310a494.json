@@ -1,19 +1,3 @@
-{
-  "caseId": "pt-en-a2-memory-landlord",
-  "challenger": {
-    "costUsd": 0.045836999999999996,
-    "durationMs": 52180.700625,
-    "hash": "715686f7d3815246347932fd03ef265fde2c1a779f29acd58db6e9c5f00c48e9",
-    "systemPromptHash": "43db319ccc8d5ace77455a30c474ec339b60c26a2775716b3bf8446ca553f28a",
-    "userPromptHash": "6d05db33b7a2244f2e329418f37fdbeb8d7d4d92298c8feecfe57876ea2ace78"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.0383364,
-    "durationMs": 45044.77558299998,
-    "hash": "990d495a0c95496b9f521a02dcbecfbf14286aefffaf89b41215d736cdbf5782",
-    "systemPromptHash": "43db319ccc8d5ace77455a30c474ec339b60c26a2775716b3bf8446ca553f28a",
-    "userPromptHash": "6d05db33b7a2244f2e329418f37fdbeb8d7d4d92298c8feecfe57876ea2ace78"
-  },
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1e5b362e27f88976b8991e6dfe90de1fb105e75507b8559880f153b27d032ab0
+size 772

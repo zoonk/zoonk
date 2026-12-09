@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-cambridge-accepted-article-regression",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 7,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 7
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1c0f35faed7aa43c8c3f9e6323406663758871c53740f9791d83966b30dafc43
+size 209

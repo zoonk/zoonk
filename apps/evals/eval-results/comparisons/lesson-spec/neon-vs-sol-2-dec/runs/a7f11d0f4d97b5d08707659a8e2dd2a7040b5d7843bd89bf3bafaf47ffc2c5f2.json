@@ -1,7 +1,3 @@
-{
-  "caseId": "pt-bens-direitos-cold-start",
-  "challenger": null,
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3311157452b47fa7ebf9fd09f8ef6b6fe820793da305a71c6d1a03c3c0bf1eba
+size 119

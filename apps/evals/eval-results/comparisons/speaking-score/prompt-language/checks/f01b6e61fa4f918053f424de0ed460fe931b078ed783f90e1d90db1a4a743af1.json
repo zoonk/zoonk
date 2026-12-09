@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-en-toefl-b2-candidate",
-  "costUsd": 0,
-  "criteria": [
-    "evidence"
-  ],
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:6e7f605ba2f35636e016e48001f32b468d895beaaadb7f61b9d5bc89b5415325
+size 202

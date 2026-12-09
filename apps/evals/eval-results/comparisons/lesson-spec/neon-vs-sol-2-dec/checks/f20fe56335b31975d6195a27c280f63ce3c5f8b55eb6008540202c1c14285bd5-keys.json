@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-pt-circuito-serie-paralelo",
-  "costUsd": 0.061711999999999996,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:32501cc7dd6d65739a9fffc3605176ad2898e56fd2d4fcef53ef2014c4d79bc8
+size 194
