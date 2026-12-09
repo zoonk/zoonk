@@ -64,7 +64,8 @@ extension MockRun {
         + counts.blankEssays,
       total: counts.total,
       essaySecondsSpent: questions.filter { $0.format == .essay }.map {
-        Double(drafts[$0.itemId]?.durationMs ?? 0) / 1000
+        let time = timeOnQuestion($0.itemId).components
+        return Double(time.seconds) + Double(time.attoseconds) / 1e18
       },
       pace: pace, elapsed: now.timeIntervalSince(pace.startedAt),
       left: current.deadline.timeIntervalSince(now), wasSpeedUp: previous?.speedUp == true)
