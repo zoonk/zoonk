@@ -22,6 +22,22 @@ function toStopKind({
   return goalKind === "language" ? "call" : "trickster";
 }
 
+function getNextKind({
+  goalFinished,
+  goalKind,
+  next,
+}: {
+  goalFinished: boolean;
+  goalKind: GoalKind;
+  next: Pick<GoalSetStop, "kind"> | undefined;
+}): StopKind | null {
+  if (next) {
+    return toStopKind({ goalKind, kind: next.kind });
+  }
+
+  return goalFinished ? null : "lesson";
+}
+
 function isOver(status: GoalSetStop["status"]): status is Over {
   return status !== "todo";
 }
@@ -29,13 +45,17 @@ function isOver(status: GoalSetStop["status"]): status is Over {
 /**
  * What a finished set's screen shows, read from the set as it was left: only what was earned is
  * counted, so a skipped stop keeps its mark and a lesson credited as known adds to neither readout.
- * Null for a set that isn't finished. Reading it again gives the same beat.
+ * Its line runs on to the next set's first stop, or to a lesson when the next set waits for its
+ * lessons to be written; it ends only for a goal with nothing left. Null for a set that isn't
+ * finished.
  */
 export async function loadSetDoneBeat({
   client = prisma,
+  goalFinished,
   setId,
 }: {
   client?: SetClient;
+  goalFinished: boolean;
   setId: string;
 }): Promise<SetDoneBeat | null> {
   const set = await client.goalSet.findUnique({
@@ -65,7 +85,7 @@ export async function loadSetDoneBeat({
     id: `setDone:${set.id}`,
     kind: "setDone",
     lessonsDone: done.filter((stop) => stop.kind === "lesson").length,
-    nextKind: next ? toStopKind({ goalKind, kind: next.kind }) : null,
+    nextKind: getNextKind({ goalFinished, goalKind, next }),
     setId: set.id,
     stops: set.stops.flatMap(({ kind, status }) =>
       isOver(status) ? [{ kind: toStopKind({ goalKind, kind }), status }] : [],

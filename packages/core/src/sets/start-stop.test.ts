@@ -229,6 +229,46 @@ describe("finishing a stop", () => {
   });
 });
 
+describe("a finish whose next lessons are still being prepared", () => {
+  it("opens no set yet, and its set's line still runs on to the next lesson", async () => {
+    setClock();
+    const { chapters, goal, items, lessons } = await setGoalFixture();
+    const rows = chapters[0]?.rows ?? [];
+
+    await prisma.planItem.update({ data: { lessonId: null }, where: { id: items[3]?.id } });
+
+    let setId: string | null = null;
+    let blockId = "";
+
+    for (const [index, lesson] of lessons.slice(0, 3).entries()) {
+      // One lesson at a time, as a learner plays them.
+      // oxlint-disable-next-line no-await-in-loop
+      const { next, opening } = await startedStop({
+        goalId: goal.id,
+        setId,
+        stopKey: `lesson:${lesson.id}`,
+      });
+
+      setId = next.set.id;
+      blockId = opening.kind === "lesson" ? opening.blockId : "";
+      // oxlint-disable-next-line no-await-in-loop
+      await playLesson({ lessonId: lesson.id, steps: rows[index]?.steps ?? [] });
+    }
+
+    await expect(findOpenSet(goal.id)).resolves.toBeNull();
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
+    ).resolves.toMatchObject({
+      payload: { storyFacts: { finishedSet: { lessonsDone: 3, nextKind: "lesson", setId } } },
+    });
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
+      next: { status: "preparing" },
+    });
+  });
+});
+
 describe("a lesson withdrawn after its set opened", () => {
   it("is passed over on its start, so the set moves on to its next lesson", async () => {
     setClock();
