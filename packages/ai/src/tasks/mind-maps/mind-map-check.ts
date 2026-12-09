@@ -9,13 +9,17 @@ import { type MindMapStructure, listMindMapTexts } from "./mind-map-schema";
 import { compareMindMapText } from "./mind-map-text";
 
 /**
- * Haiku 5.5 read every planted misspelling back as written in about 7 seconds, half Gemini 3.8
- * Flash's time (7 Oct 2026). The check runs after the map is shown, so it asks for flex, which
- * applies when a fallback answers: Anthropic has no flex tier through the gateway.
+ * The mind-map-check eval (9 Dec 2026, 12 drawings with 34 known misspelled, extra or missing words
+ * × 2 runs, at no reasoning): Gemini 3.8 Flash reported 60 of 68 errors, flagged 2 right words and
+ * passed or failed every picture rightly, at $1.11 per 1k. GPT-6.1 Terra reported 52, flagged 2 and
+ * judged every picture rightly, at $1.43; Haiku 5.5 reported 47, flagged 9 and let one misspelled
+ * map pass, at $0.42. Gemini 3.5 Flash Lite reported 60 but flagged right words on 3 of 8 clean
+ * maps, and Luna read most misspellings as the right word (18 of 68). The check runs after the map
+ * is shown and asks for flex, which makes Gemini's p50 about a minute.
  */
-const defaultModel = "anthropic/claude-haiku-5.5";
+const defaultModel = "google/gemini-3.8-flash";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["google/gemini-3.8-flash", "openai/gpt-6-luna"] as const;
+const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-haiku-5.5"] as const;
 
 const schema = z.object({ lines: z.array(z.string()) });
 

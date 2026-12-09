@@ -12,11 +12,14 @@ import {
 import systemPrompt from "./mind-map-structure.prompt.md";
 
 /**
- * Haiku 5.5 kept closer to what the lessons say than Gemini 3.8 Flash, which once wrote a fact no
- * lesson had, at a fifth of the cost (7 Oct 2026).
+ * The mind-map-structure eval (9 Dec 2026, 9 chapters × 2 runs): Haiku 5.5 passed every code check
+ * (no name or number a lesson lacks, no lesson left out, labels short enough) on 18 of 18 maps at
+ * $1.28 per 1k, p50 9.6s. Luna passed 18 of 18 at $1.59, p50 5.9s, and the judge scored it a little
+ * higher (7.97 to 7.74), which alone doesn't switch shared content. Gemini 3.8 Flash passed 18 of
+ * 18 at $16.66, p50 16.6s; Gemini 3.5 Flash Lite, at $2.99, drew 4 of 18 maps with three branches.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
-const fallbackModels = ["google/gemini-3.8-flash", "openai/gpt-6-luna"] as const;
+const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.8-flash"] as const;
 
 export type MindMapLesson = {
   canDo: string | null;
