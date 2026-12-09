@@ -11,6 +11,7 @@ export const COUNTED_GLASSES = new Set<BuddyGlasses>(["catEye", "retro"]);
 /** What the learner does to earn a pair, as the button that starts it: the feature's own verb. */
 export function useGlassesActionLabel(buddy: LearnBuddy | null): (glasses: BuddyGlasses) => string {
   const t = useExtracted();
+  const tCollection = useExtracted("collection");
   const buddyName = useBuddyName(buddy);
 
   return (glasses) => {
@@ -22,7 +23,7 @@ export function useGlassesActionLabel(buddy: LearnBuddy | null): (glasses: Buddy
       case "catEye":
         return t("Do today's missions");
       case "retro":
-        return t({
+        return tCollection({
           description:
             "[action] Opens today's review, where the learner reviews what they studied.",
           message: "Review",

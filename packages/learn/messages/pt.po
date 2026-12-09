@@ -3070,11 +3070,8 @@ msgid "Do today's missions"
 msgstr "Fazer as missões de hoje"
 
 #. [action] Opens today's review, where the learner reviews what they studied.
-#. [noun] Names a review activity.
 #: src/collection/collection-labels.tsx
-#: src/session/use-review-title.ts
-#: src/today/today-weekly.tsx
-msgctxt "R-J5ox"
+msgctxt "collection.R-J5ox"
 msgid "Review"
 msgstr "Revisar"
 
@@ -13741,6 +13738,13 @@ msgstr "Conversa"
 msgctxt "stepKinds.Z9Sg5E"
 msgid "Mind maps"
 msgstr "Mapas mentais"
+
+#. [noun] Names a review activity.
+#: src/session/use-review-title.ts
+#: src/today/today-weekly.tsx
+msgctxt "R-J5ox"
+msgid "Review"
+msgstr "Revisar"
 
 #. Read by screen readers right after a goal's name. {variety} is the language and country the learner chose, such as “Spanish (Argentina)”.
 #: src/shell/goal-mark.tsx
