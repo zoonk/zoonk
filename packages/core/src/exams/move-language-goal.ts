@@ -54,7 +54,7 @@ async function replaceWithExamGoal({
       title: examName,
     },
     id,
-    input: { studyTime: goal.studyTime ?? undefined, timeZone: goal.timezone ?? undefined },
+    input: { timeZone: goal.timezone ?? undefined },
     replacesGoal: goal,
     testedLanguage: null,
     userId: goal.userId,

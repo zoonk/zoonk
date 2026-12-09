@@ -115,7 +115,7 @@ export const pedroStocks: SeedLearner = {
     createdDay: -6,
     dailyMinutes: 15,
     details: {
-      answered: ["purpose", "targetDate", "level", "buddy", "placement", "schedule"],
+      answered: ["purpose", "targetDate", "level", "buddy", "placement"],
       purpose: "overview",
       reason: t(
         "I want to learn how to invest my first paycheck",

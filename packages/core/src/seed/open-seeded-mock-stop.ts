@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { recordFollowUps } from "../follow-ups/owe-follow-ups";
+import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,
@@ -36,6 +36,7 @@ async function loadMockStop({ goalId, now }: { goalId: string; now: Date }) {
 async function startMockStop({ goalId, now }: { goalId: string; now: Date }): Promise<string> {
   const { block, facts, goal, stop } = await loadMockStop({ goalId, now });
   const missions = await loadNewDayMissions({ facts, goal, now });
+  const mockSetup = await loadAnytimeMockSetup({ goal, wording: "store" });
   const perArea = block.payload.checkpoint?.mockQuestions ?? 0;
 
   const { data: blockId, error } = await safeAsync(() =>
@@ -56,9 +57,8 @@ async function startMockStop({ goalId, now }: { goalId: string; now: Date }): Pr
           const started = await startBlockInTransaction({
             blockId: id,
             input: {},
-            owe: recordFollowUps,
+            mockSetup,
             session: record,
-            snapshot: null,
             timeZone: facts.timeZone,
             tx,
             userId: goal.userId,

@@ -67,7 +67,7 @@ export const lucasBuddy: SeedLearner = {
     createdDay: -18,
     dailyMinutes: 15,
     details: {
-      answered: ["purpose", "targetDate", "level", "buddy", "placement", "schedule"],
+      answered: ["purpose", "targetDate", "level", "buddy", "placement"],
       level: "none",
       levelNote: t("nothing yet", "nada ainda"),
       purpose: "overview",

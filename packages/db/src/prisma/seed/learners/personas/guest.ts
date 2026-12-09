@@ -43,7 +43,7 @@ export const guest: SeedLearner = {
     createdDay: 0,
     dailyMinutes: 10,
     details: {
-      answered: ["purpose", "targetDate", "level", "buddy", "placement", "schedule"],
+      answered: ["purpose", "targetDate", "level", "buddy", "placement"],
       purpose: "overview",
     },
     key: "quantum-basics",

@@ -12,7 +12,7 @@ export const ninaSerbian: SeedLearner = {
     createdDay: -2,
     dailyMinutes: 15,
     details: {
-      answered: ["reason", "targetDate", "level", "buddy", "placement", "schedule"],
+      answered: ["reason", "targetDate", "level", "buddy", "placement"],
       level: "A1",
       reason: en("My partner's family lives in Belgrade"),
       targetScore: "A2",

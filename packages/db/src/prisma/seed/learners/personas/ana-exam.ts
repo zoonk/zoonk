@@ -325,7 +325,7 @@ function anaGoal({ edition, now }: { edition: EnemEdition; now: Date }): SeedGoa
     createdDay: -14,
     dailyMinutes: 45,
     details: {
-      answered: ["target", "targetDate", "level", "buddy", "placement", "schedule"],
+      answered: ["target", "targetDate", "level", "buddy", "placement"],
       examName: "ENEM",
       examTarget: "admission",
       examYear: edition.year,

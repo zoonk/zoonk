@@ -28,6 +28,7 @@ type Input = {
   decision: PlanChangeDecision;
   goalId: string;
   onLessonStates?: OnPathLessonStates;
+  trackAnalytics?: boolean;
 };
 
 async function acceptChange({
@@ -191,7 +192,13 @@ async function answerPathChange({
   return count === 0 ? { status: "gone" as const } : null;
 }
 
-export async function decidePathChange({ changeId, decision, goalId, onLessonStates }: Input) {
+export async function decidePathChange({
+  changeId,
+  decision,
+  goalId,
+  onLessonStates,
+  trackAnalytics = true,
+}: Input) {
   const result = await unlessPlanConflict(() =>
     withPlanRetry(async () => {
       const owned = await findOwnedPlan({ goalId, timeZone: decision.timeZone });
@@ -220,7 +227,7 @@ export async function decidePathChange({ changeId, decision, goalId, onLessonSta
 
       const view = await loadPathEditResult({ changeId, context, readLatest: true });
 
-      if (view && view.status !== change.status) {
+      if (trackAnalytics && view && view.status !== change.status) {
         trackPlanEdited({
           changeKind: decision.status === "undone" ? `today:undo:${change.kind}` : "today:proposal",
           goalId,

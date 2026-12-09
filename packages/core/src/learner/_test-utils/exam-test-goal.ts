@@ -7,7 +7,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { onTestFinished, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import { runPlanSetupTask } from "../../plans/plan-setup";
 import { type answerPlacementQuestion } from "../placement/answer-placement-question";
 import { getGoalPlacement } from "../placement/get-goal-placement";
@@ -276,7 +276,7 @@ export async function shortPlanExamGoalFixture({
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const [placed] = await Promise.all([
     prisma.plan.update({ data: { placementPreparedAt: new Date() }, where: { goalId: goal.id } }),

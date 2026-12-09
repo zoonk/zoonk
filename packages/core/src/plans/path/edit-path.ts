@@ -237,6 +237,7 @@ export async function proposePathChange({
   operations,
   provenance = null,
   reason,
+  releaseId,
   source,
   timeZone,
 }: {
@@ -249,6 +250,8 @@ export async function proposePathChange({
   operations: readonly PlanOperation[];
   provenance?: PlanChangeRecord["provenance"] | null;
   reason: string;
+  /** The course release whose new topics this offers, so a goal is offered each release once. */
+  releaseId?: string;
   source: string;
   timeZone?: string;
 }): Promise<
@@ -291,6 +294,7 @@ export async function proposePathChange({
         officialDate,
         operations: edit.operations,
         pathEffect: edit.computed.effect,
+        ...(releaseId && { releaseId }),
         source,
       }),
       provenance,

@@ -4,7 +4,6 @@ import { type PlanScope, isHalfStudied, measureStudied } from "../../plans/_util
 import { areLessonsFinished, isTodo } from "../../plans/_utils/plan-end";
 import { getWorkProgress } from "../../plans/_utils/work-progress";
 import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
-import { type PlanPhase } from "../../plans/path/plan-state";
 
 const LEVEL_ORDER = Object.values(COURSE_LEVELS);
 
@@ -91,18 +90,15 @@ function isUnitDone({
   dates,
   halfStudied,
   learn,
-  phases,
 }: {
   challenges: readonly CertifiableItem[];
   dates: UnitDates;
   halfStudied: boolean;
   learn: readonly CertifiableItem[];
-  phases: readonly Pick<PlanPhase, "challengeLeftOut">[];
 }): boolean {
   return (
     areLessonsFinished({ items: learn, ...dates }) &&
     halfStudied &&
-    !phases.some((phase) => phase.challengeLeftOut) &&
     !challenges.some((item) => isTodo(item))
   );
 }
@@ -147,7 +143,6 @@ export function listCertificateUnits({
   items,
   levelChapters,
   levelCourseId,
-  phases,
   planCreatedAt,
   scope,
   skillLevels,
@@ -158,7 +153,6 @@ export function listCertificateUnits({
   items: readonly CertifiableItem[];
   levelChapters: readonly LevelChapter[];
   levelCourseId: string | null;
-  phases: readonly Pick<PlanPhase, "challengeLeftOut">[];
   planCreatedAt: Date;
   scope: PlanScope;
   /** The levels at which the plan's primary course teaches each graph skill. */
@@ -200,7 +194,6 @@ export function listCertificateUnits({
               ),
             }),
             learn: unitLearn,
-            phases: phases.filter((_phase, index) => phaseIndexes.has(index)),
           });
 
         return [
@@ -233,7 +226,6 @@ export function listCertificateUnits({
           skillIds: new Set(scope.keptSkills.map((skill) => skill.skillId)),
         }),
         learn,
-        phases,
       }),
     items: [...learn, ...challenges],
     key: goal.id,

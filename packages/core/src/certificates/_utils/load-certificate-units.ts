@@ -327,7 +327,6 @@ export async function loadCertificateUnits(
       })) ?? [],
     levelCourseId:
       course?.visibility === "public" && course.format === "core" ? goal.primaryCourseId : null,
-    phases: parsePlanPhases(plan.phases),
     planCreatedAt: plan.createdAt,
     scope,
     skillLevels: new Map(

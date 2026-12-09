@@ -69,7 +69,7 @@ const marcos: SeedLearner = {
     createdDay: -28,
     dailyMinutes: 25,
     details: {
-      answered: ["reason", "targetDate", "level", "buddy", "placement", "schedule"],
+      answered: ["reason", "targetDate", "level", "buddy", "placement"],
       level: "A2",
       reason: t(
         "I’m moving to Toronto with my wife",

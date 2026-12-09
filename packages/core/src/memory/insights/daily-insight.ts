@@ -250,13 +250,7 @@ async function findOrProposePlanChange({
     };
   }
 
-  return proposeInsightGap({
-    gap,
-    goalId: claim.goalId,
-    provenance,
-    reason: proposal.message,
-    setId: claim.setId,
-  });
+  return proposeInsightGap({ gap, goalId: claim.goalId, provenance, reason: proposal.message });
 }
 
 /** An insight whose plan change the planner wouldn't make says nothing, as if it had found nothing. */
