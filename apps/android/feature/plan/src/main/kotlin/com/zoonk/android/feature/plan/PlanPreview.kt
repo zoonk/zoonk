@@ -23,8 +23,8 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionDescription
+import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanChangePreview
 
 /**
  * Main's `PlanPreviewState`: a preview belongs to the operations it asked about and the plan it
@@ -52,7 +52,7 @@ sealed class PlanPreviewState {
     class Ready(
         operations: List<PlanOp>,
         plan: Plan,
-        val preview: PlanChangePreview,
+        val preview: PathPlanChangePreview,
     ) : Asked(operations, plan)
 }
 
@@ -79,7 +79,7 @@ internal fun PlanPreviewState.of(
  */
 internal fun PlanPreviewState.resolve(
     request: PlanPreviewState.Loading,
-    preview: PlanChangePreview?,
+    preview: PathPlanChangePreview?,
 ): PlanPreviewState =
     when {
         this !== request -> {
@@ -145,7 +145,7 @@ internal fun PlanPreviewResult(
                 if (preview.unchanged) {
                     SuggestionDescription(stringResource(R.string.plan_stays_as_it_is))
                 } else {
-                    PlanEffectDiff(preview.effect, repriced = repriced)
+                    PlanEffectDiff(preview.effect?.asPlanEffect(), repriced = repriced)
                 }
             }
             SuggestionActions {

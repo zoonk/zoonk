@@ -2,7 +2,6 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planChangeInvalid } from "@/lib/plan-errors";
-import { readPathChangeResponse } from "@/lib/plan-path-response";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { choosePathExamOption } from "@zoonk/core/exams/choices/choose-exam-option";
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
@@ -27,10 +26,7 @@ async function createExamChoice(
     return accessError(result.status);
   }
 
-  return NextResponse.json({
-    change: await readPathChangeResponse(path.goalId, result.change),
-    status: result.status,
-  });
+  return NextResponse.json({ change: result.change, status: result.status });
 }
 
 export const POST = withApiErrorBoundary(createExamChoice);

@@ -23,15 +23,15 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.api.models.Goal
-import com.zoonk.api.models.Onboarding
-import com.zoonk.api.models.OnboardingStep
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathOnboarding
+import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.ProfileQuestion
 
 @Composable
 internal fun ColumnScope.ProfileStep(
-    step: OnboardingStep,
-    view: Onboarding,
+    step: PathOnboardingStep,
+    view: PathOnboarding,
     vm: GoalSetupViewModel,
 ) {
     val id = step.profileQuestion ?: return
@@ -56,7 +56,7 @@ internal fun ColumnScope.ProfileStep(
         onSkip = { vm.answer(ProfileDraft(declined = true).onboardingInput(id, memory)) },
         skipLabel = stringResource(R.string.profile_questions_prefer_not).takeIf { id == ProfileQuestion.ADDRESS_FORM },
         notice = {
-            if (view.goal.kind == Goal.Kind.LEARN && wait.firstLesson?.ready == true && wait.onStartLesson != null) {
+            if (view.goal.kind == PathGoal.Kind.LEARN && wait.firstLesson?.ready == true && wait.onStartLesson != null) {
                 FlowRow(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

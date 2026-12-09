@@ -24,19 +24,19 @@ import com.zoonk.android.feature.plan.reasonTitleResource
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.fitTo
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingAnswerInputReason
-import com.zoonk.api.models.OnboardingLanguageAim
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingAnswerInputReason
+import com.zoonk.api.models.PathOnboardingLanguageAim
 import java.util.Locale
 
 @Composable
 internal fun ColumnScope.ReasonStep(
     subject: String,
-    aim: OnboardingLanguageAim?,
+    aim: PathOnboardingLanguageAim?,
     certificateExample: String?,
     pending: Boolean,
     words: UnsentWords,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     val reason = words.values[0]
     val typed = words.values[1]
@@ -50,10 +50,10 @@ internal fun ColumnScope.ReasonStep(
         onContinue = {
             reason.takeIf { it.isNotEmpty() }?.let { chosen ->
                 onAnswer(
-                    OnboardingAnswerInput.OnboardingAnswerInputReasonValue(
-                        OnboardingAnswerInputReason(
-                            OnboardingAnswerInputReason.Question.REASON,
-                            OnboardingAnswerInputReason.Reason.entries.first { it.value == chosen },
+                    PathOnboardingAnswerInput.PathOnboardingAnswerInputReasonValue(
+                        PathOnboardingAnswerInputReason(
+                            PathOnboardingAnswerInputReason.Question.REASON,
+                            PathOnboardingAnswerInputReason.Reason.entries.first { it.value == chosen },
                             typed.trim().takeIf { chosen == "certificate" || chosen == "other" }?.ifBlank { null },
                         ),
                     ),

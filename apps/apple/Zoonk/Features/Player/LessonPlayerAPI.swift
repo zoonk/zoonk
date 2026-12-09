@@ -47,31 +47,9 @@ enum LessonLoad: Hashable, Sendable {
   case sessionRequired(LessonOutline)
 }
 
-struct LessonOpening: Hashable, Sendable {
-  let data: Data
-  /// The study block the lesson serves, which its menu can skip.
-  var blockID: String?
-
-  init(_ input: some Encodable, blockID: String? = nil) throws {
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = .sortedKeys
-    data = try encoder.encode(input)
-    self.blockID = blockID
-  }
-
-  init(data: Data) { self.data = data }
-
-  static func block(_ id: String) -> LessonOpening {
-    try! LessonOpening(
-      Components.Schemas.StudyBlockOpeningInput(
-        target: .block(.init(blockId: id, kind: .block))), blockID: id)
-  }
-}
-
 enum LessonStartOutcome: Sendable {
   case success(LessonRunStart)
   case failure(LessonRunRefusal)
-  case opened(StudyBlockOpening)
 }
 
 struct LessonRunStart: Hashable, Sendable {
@@ -186,30 +164,17 @@ struct LessonPlayerAPI: Sendable {
 
   /// Resumes the open run (within half an hour) with its answers.
   func startLesson(
-    id: String, studySessionId: String?, opening: LessonOpening? = nil, runId: String? = nil,
+    id: String, studySessionId: String?, runId: String? = nil,
     token: String
   ) async throws -> LessonStartOutcome {
     let body = Components.Schemas.LibraryLessonStartInput(
-      opening: try opening.map {
-        try JSONDecoder().decode(
-          Components.Schemas.LibraryLessonStartInput.OpeningPayload.self, from: $0.data)
-      }, runId: runId, studySessionId: studySessionId, timeZone: TimeZone.current.identifier)
+      runId: runId, studySessionId: studySessionId, timeZone: TimeZone.current.identifier)
 
-    var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(body)) as! [String: Any]
-    if let opening { json["opening"] = try JSONSerialization.jsonObject(with: opening.data) }
-    let encoded = try JSONSerialization.data(withJSONObject: json)
-    func send() async throws -> Operations.CreateLibraryLessonStart.Output {
-      try await clients.perform(token: token, body: encoded) {
-        try await $0.createLibraryLessonStart(path: .init(lessonId: id), body: .json(body))
-      }
+    let output = try await clients.perform(token: token) {
+      try await $0.createLibraryLessonStart(path: .init(lessonId: id), body: .json(body))
     }
-    let first = try await send()
-    let output: Operations.CreateLibraryLessonStart.Output
-    if case .serviceUnavailable = first { output = try await send() } else { output = first }
 
     switch output {
-    case .ok(let response): return .opened(try response.body.json.opening)
-    case .serviceUnavailable: return .failure(.failed)
     case .created(let response):
       guard let run = try? response.body.json else {
         return .failure(.failed)

@@ -22,7 +22,6 @@ import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.CreateUploadRequestFile
 import com.zoonk.api.models.CreateUploadRequestLink
 import com.zoonk.api.models.CreateUploadRequestText
-import com.zoonk.api.models.GoalCreateInput
 import com.zoonk.api.models.GoalGenerationRun
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.LanguageLevelTest
@@ -32,11 +31,12 @@ import com.zoonk.api.models.LanguageLevelTestOutAnswerInput
 import com.zoonk.api.models.LanguageLevelTestOutAnswerInputAnswer
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
-import com.zoonk.api.models.Onboarding
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingDraft
-import com.zoonk.api.models.OnboardingDraftEdit
-import com.zoonk.api.models.OnboardingStep
+import com.zoonk.api.models.PathGoalCreateInput
+import com.zoonk.api.models.PathOnboarding
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraftEdit
+import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
@@ -130,16 +130,16 @@ private fun Source.attached() = AttachedSource(id.toString(), title, readStatus)
 private val UPLOAD_EXTENSION = Regex("\\.[0-9A-Za-z]{1,10}$")
 
 /** Questions are left before the plan (`plan` alone: it's being built), so no plan is coming yet. */
-val Onboarding.questionsLeft: Boolean get() = questionsLeftCount > 0
+val PathOnboarding.questionsLeft: Boolean get() = questionsLeftCount > 0
 
 /** How many questions are left before the plan, the learner's profile questions aside. */
-val Onboarding.questionsLeftCount: Int get() = steps.count { it != OnboardingStep.PLAN && it.profileQuestion == null }
+val PathOnboarding.questionsLeftCount: Int get() = steps.count { it != PathOnboardingStep.PLAN && it.profileQuestion == null }
 
 /** What a goal still owes before Today shows its day (main's `readOnboardingLeft`). */
 enum class OnboardingLeft { Questions, Reveal }
 
 /** Its questions first: a test half done can leave a plan already made, which isn't shown until they're answered. */
-fun Onboarding.left(): OnboardingLeft? =
+fun PathOnboarding.left(): OnboardingLeft? =
     when {
         questionsLeft -> OnboardingLeft.Questions
         planReadiness.ready && !planRevealed -> OnboardingLeft.Reveal
@@ -160,7 +160,7 @@ class OnboardingStore(
      * against the plan's cap, so goal and subscription changes read it again.
      */
     val drafts =
-        cache.keyed<String, OnboardingDraft>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.UserSubscription)) { session, id ->
+        cache.keyed<String, PathOnboardingDraft>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.UserSubscription)) { session, id ->
             session?.let { api.draft(it, id) }
         }
 
@@ -174,7 +174,10 @@ class OnboardingStore(
 
     /** A goal's setup; each answer replies with the whole new setup. */
     val onboardings =
-        cache.keyed<String, Onboarding>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel)) {
+        cache.keyed<String, PathOnboarding>(
+            Audience.SignedIn,
+            setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel),
+        ) {
             session,
             goalId,
             ->
@@ -203,7 +206,7 @@ class OnboardingStore(
         language: String,
         sourceIds: List<UUID>? = null,
         materialIntent: GoalUnderstandingInput.MaterialIntent? = null,
-    ): WriteOutcome<OnboardingDraft> {
+    ): WriteOutcome<PathOnboardingDraft> {
         startAsGuest()?.let { return it }
         val input =
             GoalUnderstandingInput(
@@ -229,7 +232,7 @@ class OnboardingStore(
 
     suspend fun revise(
         draftId: String,
-        edit: OnboardingDraftEdit,
+        edit: PathOnboardingDraftEdit,
     ) = write(replacing = ::replacingDraft) { api.revise(it, draftId, edit) }
 
     /**
@@ -240,7 +243,7 @@ class OnboardingStore(
      * refusal) may have made the goal, so the draft read before it is no longer trusted: it's read again.
      */
     suspend fun createGoals(
-        input: GoalCreateInput,
+        input: PathGoalCreateInput,
         planId: String? = null,
         draftId: String? = null,
     ): WriteOutcome<String> {
@@ -256,7 +259,7 @@ class OnboardingStore(
     }
 
     private suspend fun createGoalsWrite(
-        input: GoalCreateInput,
+        input: PathGoalCreateInput,
         planId: String?,
     ): WriteOutcome<String> =
         write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
@@ -324,13 +327,13 @@ class OnboardingStore(
     /** Whether a goal's setup still asks something; an unread setup counts as asking. */
     suspend fun inSetup(goalId: String) = setupOf(goalId).inSetup()
 
-    private suspend fun setupOf(goalId: String): Onboarding? {
+    private suspend fun setupOf(goalId: String): PathOnboarding? {
         val setup = onboardings[goalId]
         setup.load()
         return (setup.state.value as? LoadState.Loaded)?.value
     }
 
-    private fun Onboarding?.inSetup() = this?.questionsLeft != false
+    private fun PathOnboarding?.inSetup() = this?.questionsLeft != false
 
     /** A shared plan as its link shows it: its subject and phases, never its owner or their progress. */
     val planLinks =
@@ -352,8 +355,8 @@ class OnboardingStore(
      */
     suspend fun answer(
         goalId: String,
-        input: OnboardingAnswerInput,
-    ): WriteOutcome<Onboarding> =
+        input: PathOnboardingAnswerInput,
+    ): WriteOutcome<PathOnboarding> =
         cache.scope
             .async {
                 withTimeoutOrNull(ANSWER_DEADLINE) {
@@ -474,7 +477,7 @@ class OnboardingStore(
             WriteOutcome.Obsolete -> WriteOutcome.Obsolete
         }
 
-    private fun replacingDraft(draft: OnboardingDraft) = listOf(drafts[draft.id.toString()].replacing(draft))
+    private fun replacingDraft(draft: PathOnboardingDraft) = listOf(drafts[draft.id.toString()].replacing(draft))
 
     private fun replacingSource(source: Source) = listOf(sources[source.id.toString()].replacing(source))
 

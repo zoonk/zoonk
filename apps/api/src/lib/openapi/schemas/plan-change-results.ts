@@ -1,6 +1,7 @@
 import { ownLevelSchema } from "@zoonk/core/learner/placement/placement-contract";
 import { type OwnLevelChange } from "@zoonk/core/plans/own-level-contract";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
+import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -36,26 +37,9 @@ export const ownLevelChangeSchema = z
 
 export const planChangeResultSchema = z
   .object({
-    change: planChangeSchema
+    change: pathChangeViewSchema
       .nullable()
       .meta({ description: "Null when the plan isn't built yet, or when nothing changed" }),
-    date: z.iso
-      .date()
-      .nullable()
-      .optional()
-      .meta({
-        description:
-          "With `cantMove`, when no daily time up to 240 minutes fits more of the subjects the change focuses on: the earliest end date found that does, at the learner's daily time; null otherwise",
-      }),
-    minutes: z
-      .int()
-      .positive()
-      .nullable()
-      .optional()
-      .meta({
-        description:
-          "With `cantMove`: the least daily time, in minutes and at most 240, at which the subjects the change focuses on get more lessons by the plan's date; null when no time up to 240 does, or for any other result",
-      }),
     reason: z
       .enum(["alreadyIn", "cantMove"])
       .nullable()
@@ -71,4 +55,4 @@ export const planChangeResultSchema = z
           "Proposed changes wait for the learner's OK: they move more than a lesson. `unchanged`: the change wouldn't do what it asks (the plan already holds the exam strategy it adds, focusing on subjects would leave the plan as it is, or more or less of some subjects would do the opposite in the plan the learner sees), so nothing was saved",
       }),
   })
-  .meta({ id: "PlanChangeResult" });
+  .meta({ id: "PathChangeResult" });

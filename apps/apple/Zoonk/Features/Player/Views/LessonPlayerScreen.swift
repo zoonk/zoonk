@@ -74,7 +74,6 @@ struct LessonPlayerScreen: View {
   let lessonId: String
   var sessionId: String?
   var fromCatalog = false
-  var opening: LessonOpening?
   var activated = false
   var blockId: String?
   var host: LessonHost?
@@ -85,22 +84,15 @@ struct LessonPlayerScreen: View {
     if let player {
       LessonPlayerContent(
         store: LessonPlayerStore(
-          lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog, opening: opening,
+          lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog,
           activated: activated,
-          onOpened: { opening in
-            guard case .lesson(let id, _, _, _, _, _)? = router.tasks.last, id == lessonId else {
-              return
-            }
-            router.dismissTask()
-            router.openStudy(StudyDestination(opening))
-          },
           api: player.api, cache: player.cache, preferences: player.preferences,
           saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
           lessonResource: player.lesson(id: lessonId, hostedAs: host),
           canRecord: recording.input != nil, blockFinished: player.blockFinished,
           runStarting: player.runStarting),
         ending: ending, isHosted: host != nil,
-        skipSource: (opening?.blockID ?? blockId).map { .task(blockID: $0) }
+        skipSource: blockId.map { .task(blockID: $0) }
       )
       .id(lessonId)
     }

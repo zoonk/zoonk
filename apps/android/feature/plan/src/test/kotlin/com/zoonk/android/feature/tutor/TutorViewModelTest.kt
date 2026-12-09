@@ -24,9 +24,9 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
-import com.zoonk.api.models.OnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeDecisionInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -61,7 +61,7 @@ internal abstract class TutorFixture {
     protected val session = FakeSession(ana)
     protected val api = FakeTutorApi()
     protected val scope = TutorScope.Plan(GOAL, CONVERSATION)
-    protected var decision: (PlanChangeDecisionInput.Status) -> MutationResult<PlanChange> = {
+    protected var decision: (PathPlanChangeDecisionInput.Status) -> MutationResult<PlanChange> = {
         MutationResult.Done(planChange(status = it.value).copy(id = UUID.fromString(OTHER_CHANGE)))
     }
 
@@ -77,7 +77,7 @@ internal abstract class TutorFixture {
         saved: SavedStateHandle = SavedStateHandle(),
         openMission: suspend (UUID, UUID) -> MutationResult<AppRoute?> = { _, _ -> MutationResult.Obsolete },
         setHomeCountry: suspend (CountryChoice) -> Boolean = { true },
-        sendGoal: suspend (String, String) -> WriteOutcome<OnboardingDraft> = { _, _ -> WriteOutcome.Obsolete },
+        sendGoal: suspend (String, String) -> WriteOutcome<PathOnboardingDraft> = { _, _ -> WriteOutcome.Obsolete },
     ): TutorViewModel =
         TutorViewModel(
             scope,
@@ -184,7 +184,7 @@ internal class TutorViewModelTest : TutorFixture() {
     fun aNewGoalCardReadsTheWordsAndOpensSetupOnTheDraftTheySaved() =
         runTest(dispatcher) {
             val sent = mutableListOf<Pair<String, String>>()
-            var answer = CompletableDeferred<WriteOutcome<OnboardingDraft>>()
+            var answer = CompletableDeferred<WriteOutcome<PathOnboardingDraft>>()
             val vm =
                 conversation(sendGoal = { goal, language ->
                     sent += goal to language
@@ -994,7 +994,7 @@ internal class TutorViewModelTest : TutorFixture() {
             decision = { MutationResult.Done(proposed.copy(status = PlanChange.Status.APPLIED)) }
             val vm = conversation()
 
-            vm.decidePlanChange(proposed, PlanChangeDecisionInput.Status.APPLIED)
+            vm.decidePlanChange(proposed, PathPlanChangeDecisionInput.Status.APPLIED)
             advanceUntilIdle()
 
             assertEquals(listOf(false, true), vm.turns.map { it.planChange?.canUndo })
@@ -1014,7 +1014,7 @@ internal class TutorViewModelTest : TutorFixture() {
             decision = { MutationResult.Done(proposed.copy(quote = "quote-today")) }
             val vm = conversation()
 
-            vm.decidePlanChange(proposed, PlanChangeDecisionInput.Status.APPLIED)
+            vm.decidePlanChange(proposed, PathPlanChangeDecisionInput.Status.APPLIED)
             advanceUntilIdle()
 
             val shown = vm.turns.single().planChange
@@ -1033,7 +1033,7 @@ internal class TutorViewModelTest : TutorFixture() {
             launch { vm.thread.refresh() }
             advanceUntilIdle()
 
-            vm.decidePlanChange(proposed, PlanChangeDecisionInput.Status.DECLINED)
+            vm.decidePlanChange(proposed, PathPlanChangeDecisionInput.Status.DECLINED)
             advanceUntilIdle()
             api.gate?.complete(Unit)
             advanceUntilIdle()

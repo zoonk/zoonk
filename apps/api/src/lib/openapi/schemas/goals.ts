@@ -1,22 +1,14 @@
 import { USAGE_PERIODS } from "@zoonk/core/entitlements/contract";
-import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
-import { goalSchema, pathGoalSchema } from "@zoonk/core/goals/goal-view-schema";
-import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
+import { pathGoalSchema } from "@zoonk/core/goals/goal-view-schema";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-export const goalCreateRequestSchema = goalCreateInputSchema
-  .partial({ dailyMinutes: true })
-  .meta({ id: "GoalCreateInput" });
-
-export const goalResponseSchema = goalSchema
-  .extend({ examDate: pathGoalSchema.shape.examDate.optional() })
-  .meta({ id: "Goal" });
+export { pathGoalCreateInputSchema as goalCreateRequestSchema } from "@zoonk/core/goals/goal-path-contract";
+export const goalResponseSchema = pathGoalSchema;
 
 export const goalListResponseSchema = z
   .object({
     activeGoalId: uuidSchema().nullable(),
-    dailyMinutes: z.int().meta({ description: "The day's total across active goals" }),
     goals: z
       .array(goalResponseSchema)
       .meta({ description: "The main goal first, then the rest oldest first" }),
@@ -87,10 +79,5 @@ export const replacementGoalResponseSchema = goalCreateResponseSchema
   .extend({ goal: goalResponseSchema });
 
 export const goalUpdateResponseSchema = z
-  .object({
-    change: planChangeSchema
-      .nullable()
-      .meta({ description: "The plan change a new time or date made" }),
-    goal: goalResponseSchema,
-  })
+  .object({ goal: goalResponseSchema })
   .meta({ id: "GoalUpdateResponse" });

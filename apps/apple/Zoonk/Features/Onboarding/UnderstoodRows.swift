@@ -104,11 +104,11 @@ struct UnderstoodFacts: Decodable {
     let examYear: Int?
   }
 
-  init(_ draft: Components.Schemas.GoalDraftOutput) throws {
+  init(_ draft: Components.Schemas.PathGoalDraftOutput) throws {
     self = try JSONDecoder().decode(Self.self, from: JSONEncoder().encode(draft))
   }
 
-  init(_ goal: Components.Schemas.Goal) throws {
+  init(_ goal: Components.Schemas.PathGoal) throws {
     self = try JSONDecoder().decode(Self.self, from: JSONEncoder().encode(goal))
   }
 }
@@ -120,13 +120,13 @@ enum UnderstoodRows {
   /// `callsRequirePlus`: without a subscription a language plan's calls are locked, so its focus
   /// says so.
   static func rows(
-    for goal: Components.Schemas.UnderstoodGoal,
+    for goal: Components.Schemas.PathUnderstoodGoal,
     countryAsked: Bool = false,
     callsRequirePlus: Bool = false,
     today: String,
     locale: Locale = .current
   ) -> [UnderstoodRow] {
-    guard let facts = try? UnderstoodFacts(goal.draft.value1) else {
+    guard let facts = try? UnderstoodFacts(goal.draft) else {
       return []
     }
 
@@ -225,7 +225,7 @@ enum UnderstoodRows {
 
   /// A country-dependent goal's country, once the words or where the learner lives named it; a
   /// foreign exam's, read-only. Shown even when the title names it: its row is where it changes.
-  static func countryRow(_ goal: Components.Schemas.UnderstoodGoal) -> UnderstoodRow? {
+  static func countryRow(_ goal: Components.Schemas.PathUnderstoodGoal) -> UnderstoodRow? {
     guard let country = ContentCountry(goal.contentCountry) else {
       return nil
     }

@@ -19,8 +19,8 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.markSize
-import com.zoonk.api.models.PlanPhase
-import com.zoonk.api.models.PlanPhaseChaptersInner
+import com.zoonk.api.models.PathChapter
+import com.zoonk.api.models.PathPhase
 
 /**
  * Where a row sits against the learner's place on the path: [Walked] is behind it (the line blue above and below),
@@ -34,19 +34,19 @@ internal enum class RailEdge { Start, End }
  * Main's `findPlacePhase`: the phase that holds the learner's place, the one they're in or the one with the next chapter
  * when that comes first, so a next chapter in a later phase never draws the phase still being worked through as done.
  */
-internal fun findPlacePhase(phases: List<PlanPhase>): Long? =
+internal fun findPlacePhase(phases: List<PathPhase>): Long? =
     listOfNotNull(
-        phases.firstOrNull { phase -> phase.chapters.any { it.state == PlanPhaseChaptersInner.State.CURRENT } }?.index,
-        phases.firstOrNull { it.state == PlanPhase.State.CURRENT }?.index,
+        phases.firstOrNull { phase -> phase.chapters.any { it.state == PathChapter.State.CURRENT } }?.index,
+        phases.firstOrNull { it.state == PathPhase.State.CURRENT }?.index,
     ).minOrNull()
 
 /** Main's `usePhaseRail`: where a phase sits against the learner's [place] ([findPlacePhase]). */
 internal fun phaseRail(
-    phase: PlanPhase,
+    phase: PathPhase,
     place: Long?,
 ): RailState =
     when {
-        phase.state == PlanPhase.State.DONE || (place != null && phase.index < place) -> RailState.Walked
+        phase.state == PathPhase.State.DONE || (place != null && phase.index < place) -> RailState.Walked
         phase.index == place -> RailState.Place
         else -> RailState.Ahead
     }
@@ -54,12 +54,12 @@ internal fun phaseRail(
 /** Main's `getChapterRail`: inside the place's phase, a done chapter is walked and the next one is the place. */
 internal fun chapterRail(
     phaseRail: RailState?,
-    state: PlanPhaseChaptersInner.State,
+    state: PathChapter.State,
 ): RailState? =
     when {
         phaseRail != RailState.Place -> phaseRail
-        state == PlanPhaseChaptersInner.State.DONE -> RailState.Walked
-        state == PlanPhaseChaptersInner.State.CURRENT -> RailState.Place
+        state == PathChapter.State.DONE -> RailState.Walked
+        state == PathChapter.State.CURRENT -> RailState.Place
         else -> RailState.Ahead
     }
 
@@ -113,7 +113,7 @@ internal fun railNode(): Dp = NODE * glyphScale()
 
 /** Main's `PhaseNode`: a blue check once done, a blue ring while the learner is in it, a gray ring after. */
 @Composable
-internal fun PhaseNode(state: PlanPhase.State) {
+internal fun PhaseNode(state: PathPhase.State) {
     val node = railNode()
     val walked = MaterialTheme.colorScheme.tertiary
     val ahead = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -121,7 +121,7 @@ internal fun PhaseNode(state: PlanPhase.State) {
 
     Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
         when (state) {
-            PlanPhase.State.DONE -> {
+            PathPhase.State.DONE -> {
                 Canvas(Modifier.size(node)) { drawCircle(walked) }
                 Icon(
                     painterResource(R.drawable.ic_check),
@@ -132,7 +132,7 @@ internal fun PhaseNode(state: PlanPhase.State) {
             }
 
             else -> {
-                val ring = if (state == PlanPhase.State.CURRENT) walked else ahead
+                val ring = if (state == PathPhase.State.CURRENT) walked else ahead
                 Canvas(Modifier.size(node * RING_SHARE)) {
                     val stroke = RING_STROKE.toPx() * (size.minDimension / (NODE * RING_SHARE).toPx())
                     drawCircle(ground)

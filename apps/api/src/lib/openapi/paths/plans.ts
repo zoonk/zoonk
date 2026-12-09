@@ -1,8 +1,8 @@
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
-import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
-import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
-import { planChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
+import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
+import { pathChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
 import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
 import { contentWritingResponse } from "../schemas/content-writing";
 import { goalResponseSchema } from "../schemas/goals";
@@ -39,7 +39,7 @@ export const planPaths = {
   "/goals/{goalId}/plan": {
     get: {
       description:
-        "The plan at every zoom level: each phase with the current one chapter by chapter, this week day by day, the status (the learner's pace against the plan: keeping pace, ahead, a bit behind with the fix, or needs adjusting), the estimate and its pace, what the learner's own time covers (the time that covers everything is asked for with `POST /goals/{goalId}/plan/time-to-cover`), the areas to focus on or skip, and recent changes with proposals waiting for an OK. Free exam plans mark mocks and days past the first week as Plus.",
+        "The learning path by phase, including chapter progress, the next lesson, areas of study and changes awaiting a decision.",
       operationId: "getGoalPlan",
       requestParams: { path: goalPathParamsSchema },
       responses: {
@@ -60,7 +60,7 @@ export const planPaths = {
         "Changes what the learner studies or sets an exam date. The effect counts lessons added and removed and names affected topics. Applying a change prepares the lessons it brings into the next sets.",
       operationId: "createPlanChange",
       requestBody: {
-        content: { "application/json": { schema: planChangeInputSchema } },
+        content: { "application/json": { schema: pathChangeInputSchema } },
         required: true,
       },
       requestParams: { path: goalPathParamsSchema },
@@ -84,14 +84,14 @@ export const planPaths = {
         "Accepts, declines or undoes a change. An acceptance includes the quote for the effect the learner saw. If the effect has since changed, the response returns the current proposal for another decision. A change that is no longer available returns 409.",
       operationId: "decidePlanChange",
       requestBody: {
-        content: { "application/json": { schema: planChangeDecisionInputSchema } },
+        content: { "application/json": { schema: pathChangeDecisionInputSchema } },
         required: true,
       },
       requestParams: { path: planChangePathParamsSchema },
       responses: {
         ...planErrors,
         "200": {
-          content: { "application/json": { schema: planChangeSchema } },
+          content: { "application/json": { schema: pathChangeViewSchema } },
           description: "The change",
         },
         "409": conflictResponse,
@@ -129,7 +129,7 @@ export const planPaths = {
   "/goals/{goalId}/plan/tool-choices": {
     post: {
       description:
-        "The learner's answer about one or more of the plan's tools: they have it, they'll set it up on their device, or they'll go without (examples only, no practice on their own computer). Setting a tool up adds a short setup lesson for that tool and device right before the first chapter that uses it; a setup lesson nobody has needed yet answers 202 with the run writing it, nothing applied: follow it, then send the same choice again. Any other answer takes back a setup lesson an earlier answer added. It re-plans from today and can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason unknownTool when a tool isn't in the plan.",
+        "The learner's answer about one or more of the plan's tools: they have it, they'll set it up on their device, or they'll go without (examples only, no practice on their own computer). Setting a tool up adds a short setup lesson for that tool and device right before the first chapter that uses it; a setup lesson nobody has needed yet answers 202 with the run writing it, nothing applied: follow it, then send the same choice again. Any other answer takes back a setup lesson an earlier answer added. The choice can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason unknownTool when a tool isn't in the plan.",
       operationId: "createPlanToolChoice",
       requestBody: {
         content: { "application/json": { schema: planToolChoiceInputSchema } },

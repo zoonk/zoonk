@@ -51,7 +51,7 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ExamDocument
-import com.zoonk.api.models.OnboardingLibraryCourse
+import com.zoonk.api.models.PathOnboardingLibraryCourse
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -91,7 +91,7 @@ class WarmUpScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun libraryCourseOffer() {
         val course =
-            OnboardingLibraryCourse("zoonk", 2, java.util.UUID.fromString("11111111-1111-4111-8111-111111111111"), "atoms", "Atoms")
+            PathOnboardingLibraryCourse("zoonk", 2, java.util.UUID.fromString("11111111-1111-4111-8111-111111111111"), "atoms", "Atoms")
         compose.setContent {
             ZoonkTheme {
                 Surface {

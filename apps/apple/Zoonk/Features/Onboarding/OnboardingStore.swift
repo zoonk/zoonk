@@ -110,7 +110,7 @@ final class OnboardingStore {
     ]
 
     let draftEdit = try JSONDecoder().decode(
-      Components.Schemas.OnboardingDraftEdit.self,
+      Components.Schemas.PathOnboardingDraftEdit.self,
       from: JSONSerialization.data(withJSONObject: edit))
 
     let card = draft(id: draftID)
@@ -197,7 +197,7 @@ final class OnboardingStore {
 
   /// In the draft's `timeZone`, which counted the learner's today for the card's dates.
   func createGoals(
-    _ goals: [Components.Schemas.GoalDraftOutput],
+    _ goals: [Components.Schemas.PathGoalDraftOutput],
     from draftID: String,
     timeZone: String
   ) async throws -> String {
@@ -210,7 +210,7 @@ final class OnboardingStore {
   func startWaitingGoal(_ goal: LearnerWaitingGoal, pausing pausedGoalID: String? = nil)
     async throws -> String
   {
-    var input: Components.Schemas.GoalCreateInput = try PracticeJSON.recode(goal.input)
+    var input: Components.Schemas.PathGoalCreateInput = try PracticeJSON.recode(goal.input)
     input.timeZone = TimeZone.current.identifier
     input.pauseGoalId = pausedGoalID
     return try await create(input, alsoInvalidating: pausedGoalID == nil ? [] : [.learnerModel])
@@ -610,7 +610,7 @@ final class OnboardingStore {
   /// the goal, which the write's invalidation already reads. One that failed without an answer may
   /// have made it, so the draft is stale until read again, and its card offers no create until then.
   private func create(
-    from draftID: String, _ input: Components.Schemas.GoalCreateInput
+    from draftID: String, _ input: Components.Schemas.PathGoalCreateInput
   ) async throws -> String {
     do {
       return try await create(input)
@@ -623,7 +623,7 @@ final class OnboardingStore {
   }
 
   private func create(
-    _ input: Components.Schemas.GoalCreateInput, alsoInvalidating domains: Set<DataDomain> = []
+    _ input: Components.Schemas.PathGoalCreateInput, alsoInvalidating domains: Set<DataDomain> = []
   ) async throws -> String {
     let response = try await cache.onboardingWrite(
       invalidating: domains.union([.goals, .learningProfile])
@@ -639,9 +639,9 @@ final class OnboardingStore {
     return goalID
   }
 
-  private static func goalDraft(_ json: [String: Any]) throws -> Components.Schemas.GoalDraft {
+  private static func goalDraft(_ json: [String: Any]) throws -> Components.Schemas.PathGoalDraft {
     try JSONDecoder().decode(
-      Components.Schemas.GoalDraft.self, from: JSONSerialization.data(withJSONObject: json))
+      Components.Schemas.PathGoalDraft.self, from: JSONSerialization.data(withJSONObject: json))
   }
 }
 

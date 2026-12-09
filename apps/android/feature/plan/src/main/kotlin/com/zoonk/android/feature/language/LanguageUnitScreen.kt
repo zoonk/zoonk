@@ -117,7 +117,7 @@ import com.zoonk.api.models.LanguageUnit
 import com.zoonk.api.models.LanguageUnitLessonsInner
 import com.zoonk.api.models.LanguageUnitMistakesInner
 import com.zoonk.api.models.LanguageUnitPattern
-import com.zoonk.api.models.PlanPhaseChaptersInner
+import com.zoonk.api.models.PathChapter
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -165,7 +165,7 @@ private fun UnitEntry(
             ?.phases
             .orEmpty()
             .flatMap { it.chapters }
-            .any { it.chapterId == chapterId && it.state == PlanPhaseChaptersInner.State.CURRENT }
+            .any { it.chapterId == chapterId && it.state == PathChapter.State.CURRENT }
 
     UnitFrame(
         navigator = navigator,

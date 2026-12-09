@@ -29,7 +29,7 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.Onboarding
+import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.ProfileQuestionView
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -147,7 +147,8 @@ class LessonStartScreenshots {
                 """.trimIndent(),
             )
 
-        fun aboutYou(steps: List<String>): Onboarding = setupView(steps).let { it.copy(profile = it.profile.copy(questions = QUESTIONS)) }
+        fun aboutYou(steps: List<String>): PathOnboarding =
+            setupView(steps).let { it.copy(profile = it.profile.copy(questions = QUESTIONS)) }
 
         @Composable
         fun Setup(

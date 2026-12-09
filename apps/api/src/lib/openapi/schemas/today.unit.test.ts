@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import fixtures from "../../../../../../packages/core/fixtures/today.json";
-import { todayViewResponseSchema } from "./today";
+import { todayResponseSchema } from "./today";
 
 describe("today fixtures", () => {
   it.each(Object.entries(fixtures))("parses %s", (_, fixture) => {
-    expect(todayViewResponseSchema.parse(fixture)).toStrictEqual(fixture);
+    expect(todayResponseSchema.parse(fixture)).toStrictEqual(fixture);
   });
 });

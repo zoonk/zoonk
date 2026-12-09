@@ -25,7 +25,7 @@ enum AppRoute: Hashable, Identifiable {
   /// course or chapter), where main asks its first question.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
-    opening: LessonOpening? = nil, activated: Bool = false, blockId: String? = nil)
+    activated: Bool = false, blockId: String? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
   case pattern(patternId: String)

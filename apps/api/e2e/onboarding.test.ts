@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { onboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
+import { pathOnboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
@@ -75,7 +75,7 @@ test.describe("Onboarding API", () => {
       response: await apiContext.post("/v1/goal-understandings", {
         data: { goal, language: "en", timeZone: "America/New_York" },
       }),
-      schema: onboardingDraftViewSchema,
+      schema: pathOnboardingDraftViewSchema,
       status: 201,
     });
 
@@ -104,7 +104,7 @@ test.describe("Onboarding API", () => {
     await expect(
       readBody({
         response: await apiContext.get(`/v1/goal-understandings/${draft.id}`),
-        schema: onboardingDraftViewSchema,
+        schema: pathOnboardingDraftViewSchema,
       }),
     ).resolves.toMatchObject({ goalId, status: "understood" });
 
@@ -167,7 +167,7 @@ test.describe("Onboarding API", () => {
       response: await guestApi.post("/v1/goal-understandings", {
         data: { goal, language: "en", timeZone: "UTC" },
       }),
-      schema: onboardingDraftViewSchema,
+      schema: pathOnboardingDraftViewSchema,
       status: 201,
     });
 
@@ -175,11 +175,7 @@ test.describe("Onboarding API", () => {
       throw new Error("The card has no goals");
     }
 
-    const card = {
-      dailyMinutes: draft.understanding.schedule.dailyMinutes,
-      goals: draft.understanding.goals.map((item) => item.draft),
-      timeZone: "UTC",
-    };
+    const card = { goals: draft.understanding.goals.map((item) => item.draft), timeZone: "UTC" };
 
     const confirm = async () =>
       readBody({

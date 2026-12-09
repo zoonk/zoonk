@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { type APIRequestContext } from "@playwright/test";
 import { type SectionNavigation } from "@zoonk/core/library/exams/blueprint-contract";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -6,6 +7,8 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { anytimeMockResponseSchema } from "../../src/lib/openapi/schemas/mocks";
+import { readBody } from "./response";
 
 export const MOCK_QUESTIONS = 6;
 
@@ -277,4 +280,14 @@ export async function createBreakExamGoal(
   ]);
 
   return { goal };
+}
+
+export async function startFullMock(api: APIRequestContext, goalId: string) {
+  return readBody({
+    response: await api.post(`/v1/goals/${goalId}/mocks`, {
+      data: { shape: { area: null, day: null, kind: "full" } },
+    }),
+    schema: anytimeMockResponseSchema,
+    status: 201,
+  });
 }

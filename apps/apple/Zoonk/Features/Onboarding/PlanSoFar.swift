@@ -46,7 +46,7 @@ struct PlanFact: Identifiable, Equatable {
 
   /// `today` is the goal's today, `YYYY-MM-DD`.
   static func all(
-    of goal: Components.Schemas.Goal, today: String, locale: Locale = .current
+    of goal: Components.Schemas.PathGoal, today: String, locale: Locale = .current
   ) -> [PlanFact] {
     let details = try? PracticeJSON.recode(goal.details, as: Details.self)
     let understood = (try? UnderstoodFacts(goal)).map {
@@ -100,8 +100,10 @@ struct PlanFact: Identifiable, Equatable {
   }
 
   /// Main's `useExamDateFact`: only an exam has a date, a fact about the exam.
-  private static func examDate(of goal: Components.Schemas.Goal, answered: [String]) -> PlanFact? {
-    guard goal.kind == .exam, goal.targetDate != nil || answered.contains("targetDate") else {
+  private static func examDate(of goal: Components.Schemas.PathGoal, answered: [String])
+    -> PlanFact?
+  {
+    guard goal.kind == .exam, goal.examDate != nil || answered.contains("targetDate") else {
       return nil
     }
 
@@ -109,13 +111,14 @@ struct PlanFact: Identifiable, Equatable {
       id: "date",
       label: LocalizedStringResource(
         "Exam date", table: "Onboarding", comment: "Row with an exam's date"),
-      value: goal.targetDate.map { PlanDate.format($0, .row, today: $0, year: .always) }
+      value: goal.examDate.map { PlanDate.format($0, .row, today: $0, year: .always) }
         ?? String(
           localized: "To be confirmed", table: "Onboarding",
           comment: "An exam date that isn't out yet"))
   }
 
-  private static func level(_ details: Details?, of goal: Components.Schemas.Goal) -> PlanFact? {
+  private static func level(_ details: Details?, of goal: Components.Schemas.PathGoal) -> PlanFact?
+  {
     guard let details else {
       return nil
     }
@@ -160,7 +163,7 @@ struct PlanFact: Identifiable, Equatable {
     }
   }
 
-  private static func audience(of goal: Components.Schemas.Goal) -> PlanFact? {
+  private static func audience(of goal: Components.Schemas.PathGoal) -> PlanFact? {
     guard GoalAudience(goal.audience)?.built == .practitioner else {
       return nil
     }

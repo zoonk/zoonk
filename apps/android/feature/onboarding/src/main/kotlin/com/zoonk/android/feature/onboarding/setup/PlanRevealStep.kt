@@ -40,15 +40,15 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.ExamDocument
-import com.zoonk.api.models.Goal
-import com.zoonk.api.models.OnboardingLibraryCourse
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathOnboardingLibraryCourse
 import com.zoonk.api.models.Plan
 import kotlin.time.Duration
 
 /** Reading the plan starts no work; opening a step is a learner tap. */
 @Composable
 internal fun ColumnScope.PlanRevealStep(
-    goal: Goal,
+    goal: PathGoal,
     isGuest: Boolean,
     run: GenerationRun,
     onRetryRun: (() -> Unit)?,
@@ -193,7 +193,7 @@ private fun readyTitle() = stringResource(R.string.warm_up_plan_ready)
 
 @Composable
 internal fun LibraryCourseOffer(
-    course: OnboardingLibraryCourse,
+    course: PathOnboardingLibraryCourse,
     onOpen: () -> Unit,
 ) {
     ListRow(

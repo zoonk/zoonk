@@ -39,7 +39,7 @@ internal data class SetupWaitContext(
     val onStartLesson: (() -> Unit)? = null,
     val planReady: Boolean = false,
     val warmUpId: String? = null,
-    val course: com.zoonk.api.models.OnboardingLibraryCourse? = null,
+    val course: com.zoonk.api.models.PathOnboardingLibraryCourse? = null,
     val onOpenCourse: (() -> Unit)? = null,
 ) {
     val startFirstLesson: (() -> Unit)?

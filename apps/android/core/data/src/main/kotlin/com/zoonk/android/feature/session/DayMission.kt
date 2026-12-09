@@ -33,7 +33,7 @@ sealed interface MissionOpens {
     data object Buddy : MissionOpens
 
     data class AreaPractice(
-        val areaId: UUID,
+        val areaId: String,
     ) : MissionOpens
 
     data object MockChooser : MissionOpens
@@ -46,7 +46,7 @@ fun MissionOpens.page(goalId: String): AppRoute? =
         MissionOpens.Pronunciation -> AppRoute.Pronunciation(goalId)
         is MissionOpens.Call -> AppRoute.LanguageUnit(chapterId.toString())
         MissionOpens.Buddy -> AppRoute.Buddy()
-        is MissionOpens.AreaPractice -> AppRoute.Chapter(areaId.toString())
+        is MissionOpens.AreaPractice -> AppRoute.Chapter(areaId)
         MissionOpens.MockChooser -> AppRoute.MockChooser
     }
 

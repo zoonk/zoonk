@@ -24,8 +24,8 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.LearningProfile
+import com.zoonk.api.models.PathGoal
 import kotlinx.coroutines.launch
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -145,7 +145,7 @@ class AccountPagesScreenshots {
 
     private fun AppContainer.withGoals(vararg goals: String) {
         certificates.certificates.replace(emptyList())
-        certificates.goals.replace(goals.map { ApiJson.decodeFromString<Goal>(it) })
+        certificates.goals.replace(goals.map { ApiJson.decodeFromString<PathGoal>(it) })
     }
 
     private fun capture(
@@ -187,11 +187,11 @@ class AccountPagesScreenshots {
         }
         val EXAM_GOAL =
             """
-            {"createdAt":"2026-11-03T00:00:00.000Z","dailyMinutes":20,"details":{},"examBlueprintId":null,
+            {"createdAt":"2026-11-03T00:00:00.000Z","details":{},"examBlueprintId":null,
              "id":"$PLAN_GOAL","isActive":true,"kind":"exam","language":"en",
-             "plan":{"currentPhase":null,"endDate":"2027-11-14","lessonsDone":1,"lessonsTotal":240,"phaseCount":3,"ready":true},
-             "primaryCourseId":null,"prompt":"ENEM 2027","status":"active","studyDays":[1,2,3],"studyTime":null,
-             "targetDate":null,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,
+             "plan":{"currentPhase":null,"lessonsDone":1,"lessonsTotal":240,"phaseCount":3,"ready":true},
+             "primaryCourseId":null,"prompt":"ENEM 2027","status":"active",
+             "examDate":"2027-11-14","targetLanguage":null,"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,
              "examCountry":null,"examplesCountry":null,"languageCountry":{"code":"BR","name":"Brazil"},"suggested":[],"timezone":null,
              "title":"ENEM 2027","displayName":"ENEM 2027"}
             """.trimIndent()

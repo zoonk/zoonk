@@ -64,7 +64,6 @@ import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.model.writtenText
-import com.zoonk.android.feature.session.route
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.ApiJson
@@ -77,7 +76,6 @@ import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonRunAnswer
-import com.zoonk.api.models.LibraryLessonStartInputOpening
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -201,10 +199,6 @@ private sealed interface StartOutcome {
         val run: LibraryLessonRun,
     ) : StartOutcome
 
-    data class Opened(
-        val route: AppRoute,
-    ) : StartOutcome
-
     data class Refused(
         val refusal: LessonRefusal,
     ) : StartOutcome
@@ -246,7 +240,6 @@ class LessonPlayerViewModel(
     private val analytics: EventTracker = EventTracker {},
     private val saved: SavedStateHandle,
     private val now: () -> Long = System::currentTimeMillis,
-    private val opening: String? = null,
     tapped: Boolean = false,
     /** A host that plays the lesson its own way, as an explanation without its summary, keeps its copy. */
     private val hosted: Boolean = false,
@@ -269,9 +262,6 @@ class LessonPlayerViewModel(
 
     /** Where the lesson's end leads, read once it's saved. */
     val ending: StateFlow<LessonEnding> = mutableEnding.asStateFlow()
-
-    private val mutableRedirect = MutableStateFlow<AppRoute?>(null)
-    val redirect = mutableRedirect.asStateFlow()
 
     // A restored study link waits for a learner action before its start can owe preparation.
     private var activated = tapped
@@ -1013,10 +1003,6 @@ class LessonPlayerViewModel(
                         work.launch { followLatePictures() }
                     }
 
-                    is StartOutcome.Opened -> {
-                        mutableRedirect.value = outcome.route
-                    }
-
                     is StartOutcome.Refused -> {
                         val current = mutableState.value ?: LessonPlayerState.initial(opened.id, opened.playedSteps, now = now())
                         mutableState.value = reduce(current, LessonAction.RunRefused(outcome.refusal), now())
@@ -1028,21 +1014,12 @@ class LessonPlayerViewModel(
     /** Null when the session that opened the lesson isn't current anymore. */
     private suspend fun start(runId: String?): StartOutcome? {
         val result =
-            cache.mutate(invalidating = if (opening != null) setOf(DataDomain.Goals, DataDomain.UserSession) else emptySet()) { session ->
+            cache.mutate { session ->
                 if (session != owner) return@mutate null
                 try {
-                    val input = opening?.let { ApiJson.decodeFromString(LibraryLessonStartInputOpening.serializer(), it) }
-
-                    suspend fun request() = store.api.start(session, lessonId, studySessionId, runId, input)
-                    val result =
-                        try {
-                            request()
-                        } catch (e: ApiException) {
-                            if (e.status == 503) request() else throw e
-                        }
+                    val result = store.api.start(session, lessonId, studySessionId, runId)
                     when (result) {
                         is LessonStart.Started -> StartOutcome.Started(result.run)
-                        is LessonStart.Opened -> StartOutcome.Opened(result.opening.route() ?: AppRoute.Today)
                     }
                 } catch (e: ApiException) {
                     e.toLessonRefusal()?.let(StartOutcome::Refused) ?: throw e
@@ -1252,7 +1229,7 @@ class LessonPlayerViewModel(
     private suspend fun awaitRun(): Boolean {
         if (!activated) return false
         starting?.join()
-        return sessions.current == owner && mutableState.value?.run is LessonRun.Started && mutableRedirect.value == null
+        return sessions.current == owner && mutableState.value?.run is LessonRun.Started
     }
 
     private suspend fun send(pending: PendingCheck): CheckOutcome {

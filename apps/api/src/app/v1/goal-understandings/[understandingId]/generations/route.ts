@@ -1,6 +1,6 @@
 import { accessError, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { readDraftResponse, runSavedDraft } from "@/lib/goal-understanding";
+import { runSavedDraft } from "@/lib/goal-understanding";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { goalUnderstandingPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
@@ -26,11 +26,11 @@ async function createGoalUnderstandingGeneration(
   }
 
   if (run.status === "reading") {
-    return NextResponse.json(await readDraftResponse(run.draft), { status: httpStatus.accepted });
+    return NextResponse.json(run.draft, { status: httpStatus.accepted });
   }
 
   if (run.status === "understood") {
-    return NextResponse.json(await readDraftResponse(run.draft));
+    return NextResponse.json(run.draft);
   }
 
   return accessError(run.status);

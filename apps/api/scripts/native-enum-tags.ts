@@ -271,7 +271,6 @@ function collectEnumsAndGroups({
 }) {
   const enums: Node[] = [];
   const groups = new Map<Node, Group>();
-  const studyDay = document.components?.schemas?.StudyDay;
 
   for (const node of nodes(document)) {
     if (numericLiterals(node.anyOf)) {
@@ -286,16 +285,11 @@ function collectEnumsAndGroups({
     const variants = node.oneOf ?? node.anyOf;
 
     if (Array.isArray(variants) && responseNodes.has(node)) {
-      if (node === studyDay) {
-        // Saved and unopened days share the fields Today displays. A saved day requires its ID.
-        delete node.discriminator;
-      } else {
-        const branches = variants.map((variant) => leaves(variant, resolve));
-        const tag = tagFor(node, branches);
+      const branches = variants.map((variant) => leaves(variant, resolve));
+      const tag = tagFor(node, branches);
 
-        if (tag) {
-          groups.set(node, { branches, keys: keysFor(branches.flat(), tag), node, tag, variants });
-        }
+      if (tag) {
+        groups.set(node, { branches, keys: keysFor(branches.flat(), tag), node, tag, variants });
       }
     }
   }

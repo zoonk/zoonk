@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { CHECKPOINT_QUESTIONS } from "@zoonk/core/checkpoints/checkpoint-rules";
 import { languageConversationViewSchema } from "@zoonk/core/language/conversations/conversation-contract";
-import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -10,10 +9,10 @@ import {
   languageGoalFixture,
   reachLanguageCheckpointFixture,
 } from "@zoonk/testing/fixtures/language";
-import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { blockCompletionResponseSchema } from "../src/lib/openapi/schemas/activity";
 import {
   challengeGenerationSchema,
   challengeStartResponseSchema,
@@ -26,13 +25,10 @@ import { languageConversationCreatedSchema } from "../src/lib/openapi/schemas/la
 import { planResponseSchema } from "../src/lib/openapi/schemas/plans";
 import { createBearerLearner } from "./helpers/bearer";
 import { tapOption } from "./helpers/choices";
-import { openStudyDay } from "./helpers/open-study-day";
 import { readBody } from "./helpers/response";
 
 const QUESTIONS_PER_SKILL = 3;
 const SKILL_NAMES = ["Discounts", "Ratios"];
-
-const BOSS_QUESTIONS = QUESTIONS_PER_SKILL * SKILL_NAMES.length;
 
 function addQuestions({ count, skillId }: { count: number; skillId: string }) {
   return Array.from({ length: count }, () =>
@@ -122,84 +118,14 @@ test.describe("Checkpoints API", () => {
 
     const responses = await Promise.all([
       api.get(`/v1/checkpoints/${id}`),
-      api.post(`/v1/checkpoints/${id}/moves`, { data: {} }),
-      api.delete(`/v1/checkpoints/${id}/moves/${randomUUID()}`),
       api.get(`/v1/challenges/${id}?timeZone=UTC`),
       api.post(`/v1/challenges/${id}/starts`, { data: { timeZone: "UTC" } }),
-      api.post(`/v1/challenges/${id}/moves`, { data: { timeZone: "UTC" } }),
-      api.delete(`/v1/challenges/${id}/moves/${randomUUID()}?timeZone=UTC`),
-      api.get(`/v1/challenges/${id}/schedule?timeZone=UTC`),
-      api.post(`/v1/challenges/${id}/schedule`, { data: { date: null, timeZone: "UTC" } }),
-      api.delete(`/v1/challenges/${id}/schedule/${randomUUID()}?timeZone=UTC`),
       api.post(`/v1/challenges/${id}/generations`),
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
 
     await api.dispose();
-  });
-
-  test("describes a boss upfront, then how the duel went, only to its learner", async () => {
-    const [{ api, userId }, other] = await Promise.all([
-      createBearerLearner({ baseURL, prefix: "checkpoint" }),
-      createBearerLearner({ baseURL, prefix: "checkpoint-other" }),
-    ]);
-
-    const goal = await createGoalAtBoss(userId);
-
-    const today = await openStudyDay({ api, goalId: goal.id });
-
-    const boss = today.blocks.find((block) => block.kind === "checkpoint");
-    const path = `/v1/checkpoints/${boss?.id}`;
-
-    const before = await readBody({
-      response: await api.get(path),
-      schema: checkpointResponseSchema,
-    });
-
-    expect(before).toMatchObject({
-      kind: "boss",
-      reward: { brainPower: 500 },
-      sessionId: today.id,
-      status: "pending",
-    });
-
-    expect(before.questions).toHaveLength(BOSS_QUESTIONS);
-
-    const blockPath = `/v1/study-sessions/${today.id}/blocks/${boss?.id}`;
-    await api.post(`${blockPath}/starts`, { data: {} });
-
-    await before.questions.reduce(async (previous, question) => {
-      await previous;
-
-      await api.post(`${blockPath}/answers`, {
-        data: { answer: tapOption(question.options), durationMs: 4000, itemId: question.itemId },
-      });
-    }, Promise.resolve());
-
-    const completed = await readBody({
-      response: await api.post(`${blockPath}/completions`, { data: {} }),
-      schema: studyBlockCompletionSchema,
-    });
-
-    const after = await readBody({
-      response: await api.get(path),
-      schema: checkpointResponseSchema,
-    });
-
-    expect(after).toMatchObject({
-      result: { correct: BOSS_QUESTIONS, passed: true, total: BOSS_QUESTIONS },
-      reward: { brainPower: completed.brainPower },
-      status: "completed",
-    });
-
-    const hidden = await other.api.get(path);
-
-    expect(hidden.status()).toBe(404);
-
-    const bossMove = await api.post(`${path}/moves`, { data: {} });
-
-    expect(bossMove.status()).toBe(404);
   });
 
   test("starts a path challenge and replays a lost fight on the same day", async () => {
@@ -231,13 +157,11 @@ test.describe("Checkpoints API", () => {
     expect(intro).toMatchObject({
       blockId: null,
       call: null,
-      date: null,
       goalId: goal.id,
       kind: "boss",
       planItemId: boss.id,
       questions: null,
       status: "ready",
-      waitReason: null,
     });
 
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
@@ -258,17 +182,11 @@ test.describe("Checkpoints API", () => {
       blockId: started.blockId,
       questions: CHECKPOINT_QUESTIONS,
       status: "started",
-      waitReason: null,
     });
 
-    const [hidden, bossMove] = await Promise.all([
-      other.api.get(`${path}?timeZone=UTC`),
-      api.post(`${path}/moves`, { data: { timeZone: "UTC" } }),
-    ]);
+    const hidden = await other.api.get(`${path}?timeZone=UTC`);
 
     expect(hidden.status()).toBe(404);
-
-    expect(bossMove.status()).toBe(409);
 
     const checkpoint = await readBody({
       response: await api.get(`/v1/checkpoints/${started.blockId}`),
@@ -291,7 +209,7 @@ test.describe("Checkpoints API", () => {
 
     await readBody({
       response: await api.post(`${block}/completions`, { data: {} }),
-      schema: studyBlockCompletionSchema,
+      schema: blockCompletionResponseSchema,
     });
 
     const lost = await readBody({
@@ -311,74 +229,6 @@ test.describe("Checkpoints API", () => {
     expect(replay.blockId).not.toBe(started.blockId);
 
     await Promise.all([api.dispose(), other.api.dispose()]);
-  });
-
-  test("a boss after today's unfinished lesson says it waits, as Start refuses, until that lesson is completed", async () => {
-    const { api, userId } = await createBearerLearner({ baseURL, prefix: "challenge-wait" });
-    const goal = await createGoalAtBoss(userId, { lessonsLeft: 1 });
-
-    const boss = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "boss", phase: 0, plan: { goalId: goal.id } },
-    });
-
-    const path = `/v1/challenges/${boss.id}`;
-
-    const readIntro = async () =>
-      readBody({
-        response: await api.get(`${path}?timeZone=UTC`),
-        schema: challengeResponseSchema,
-      });
-
-    await expect(readIntro()).resolves.toMatchObject({ status: "ready", waitReason: "lessons" });
-
-    const today = await openStudyDay({ api, goalId: goal.id });
-    const checkpoint = today.blocks.find((block) => block.kind === "checkpoint");
-
-    const lesson = today.blocks.find(
-      (block) => block.kind === "learn" && block.position < (checkpoint?.position ?? 0),
-    );
-
-    if (!checkpoint || !lesson) {
-      throw new Error("Expected the phase's last lesson, then its boss, in the opened day");
-    }
-
-    await expect(readIntro()).resolves.toMatchObject({
-      blockId: checkpoint.id,
-      status: "ready",
-      waitReason: "lessons",
-    });
-
-    const refused = await api.post(`${path}/starts`, { data: { timeZone: "UTC" } });
-
-    expect(refused.status()).toBe(409);
-
-    await expect(refused.json()).resolves.toMatchObject({
-      error: { code: "EARLIER_FIRST", details: { reason: "lessons" } },
-    });
-
-    const lessonPath = `/v1/study-sessions/${today.id}/blocks/${lesson.id}`;
-    await api.post(`${lessonPath}/starts`, { data: {} });
-
-    await learningEventFixture({
-      contentIds: { lessonId: lesson.lessonId ?? "", studySessionId: today.id },
-      userId,
-    });
-
-    await readBody({
-      response: await api.post(`${lessonPath}/completions`, { data: {} }),
-      schema: studyBlockCompletionSchema,
-    });
-
-    await expect(readIntro()).resolves.toMatchObject({ status: "ready", waitReason: null });
-
-    await expect(
-      readBody({
-        response: await api.post(`${path}/starts`, { data: { timeZone: "UTC" } }),
-        schema: challengeStartResponseSchema,
-      }),
-    ).resolves.toMatchObject({ blockId: checkpoint.id, kind: "checkpoint" });
-
-    await api.dispose();
   });
 
   test("a boss short of questions asks for them to be written before it starts", async () => {
@@ -563,11 +413,8 @@ test.describe("Checkpoints API", () => {
 
     expect(after).toMatchObject({ kind: "checkpoint", locked: true });
 
-    const [refused, blockStart, callStart] = await Promise.all([
+    const [refused, callStart] = await Promise.all([
       api.post(`/v1/language-conversations/${call.conversationId}/connections`),
-      api.post(`/v1/study-sessions/${started.sessionId}/blocks/${started.blockId}/starts`, {
-        data: { timeZone: "UTC" },
-      }),
       api.post("/v1/language-conversations", {
         data: { blockId: started.blockId, kind: "checkpoint" },
       }),
@@ -575,7 +422,6 @@ test.describe("Checkpoints API", () => {
 
     expect(refused.status()).toBe(402);
     await expect(refused.json()).resolves.toMatchObject({ error: { code: "PLUS_REQUIRED" } });
-    expect(blockStart.status()).toBe(200);
 
     await expect(
       readBody({ response: callStart, schema: languageConversationCreatedSchema, status: 201 }),

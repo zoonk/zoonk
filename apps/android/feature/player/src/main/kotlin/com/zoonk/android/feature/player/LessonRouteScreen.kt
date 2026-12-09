@@ -195,7 +195,6 @@ internal fun PlayingLesson(
                 lessonId = route.lessonId,
                 studySessionId = route.sessionId,
                 firstAnswer = route.firstAnswer,
-                opening = route.opening,
                 tapped = navigator.takeLessonTap(route),
                 store = app.lessonPlayer,
                 cache = app.cache,
@@ -227,10 +226,6 @@ internal fun PlayingLesson(
     val played by viewModel.state.collectAsStateWithLifecycle()
     val state = remember(played) { played?.showAttemptInView() }
     val ending by viewModel.ending.collectAsStateWithLifecycle()
-    val redirect by viewModel.redirect.collectAsStateWithLifecycle()
-    LaunchedEffect(redirect) {
-        redirect?.takeIf { navigator.currentRoute == route }?.let { navigator.leaveTaskFor(it) }
-    }
     val profile by app.learningProfile.profile.collectShown()
     val summary by app.learnerSummary.summary.collectShown()
 
@@ -511,7 +506,7 @@ private fun lessonBlockSkip(
     navigator: AppNavigator,
     sessionId: String? = route.sessionId,
 ): StudyBlockSkipAction {
-    if (sessionId == null && route.opening == null) return StudyBlockSkipAction()
+    if (sessionId == null) return StudyBlockSkipAction()
     val lessonId = route.lessonId.toUuidOrNull() ?: return StudyBlockSkipAction()
     return studyBlockSkip(app, navigator) { it.lessonId == lessonId }
 }

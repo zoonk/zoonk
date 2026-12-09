@@ -24,19 +24,13 @@ fun goalNext(name: String): GoalNext = ApiJson.decodeFromJsonElement(goalNextJso
 
 fun onSet(name: String): GoalNextView.OnSet = goalNext(name).toView() as GoalNextView.OnSet
 
-/**
- * Core's `today.json` scenario [name] with [overrides] on top, over the fields the response still carries from the day it
- * used to read.
- */
+/** Core's `today.json` scenario [name] with [overrides] on top. */
 fun todayResponse(
     name: String,
     vararg overrides: Pair<String, Any?>,
 ): Today {
-    val before = fixture("today")
     val shown = scenarios("zoonk.todayFixtures").getValue(name).jsonObject
-    val goal = JsonObject(before.getValue("goal").jsonObject + shown.getValue("goal").jsonObject)
-    // The goal's measure still needs its old fields too, and Today doesn't draw it.
-    val fields = before + (shown - "progress") + ("goal" to goal) + overrides.associate { (key, value) -> key to value.toJson() }
+    val fields = shown + overrides.associate { (key, value) -> key to value.toJson() }
     return ApiJson.decodeFromJsonElement(JsonObject(fields))
 }
 

@@ -294,7 +294,7 @@ private fun WeekRings(recap: WeeklyRecap) {
 
     WeekDaysRow(Modifier.clearAndSetSemantics { contentDescription = description }) {
         recap.days.forEach { day ->
-            WeekDayCell(weekdayNames(locale).narrow.getValue(day.date.toJavaLocalDate().dayOfWeek), today = day.isToday) {
+            WeekDayCell(weekdayNames(locale).narrow.getValue(day.date.toJavaLocalDate().dayOfWeek), today = day.date == today) {
                 WeekDayRing(StudiedDay(day.date, day.studied), today)
             }
         }

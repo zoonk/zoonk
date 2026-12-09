@@ -66,9 +66,9 @@ import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.GoalProgress
 import com.zoonk.api.models.LanguageProgress
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.Syllabus
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 
@@ -255,17 +255,8 @@ internal fun PlanPage(
                     { PlanPlacementTestRow(test) { links.placementTest(test.opensLevelTest) } }
                 },
         structure = syllabus.value?.takeIf { it.hasSubjectPages },
+        resume = Resume.Plain,
         links = links,
-        resume =
-            if (page.isPaused) {
-                resumeOf(
-                    app.plans.resumeChangesPlan[page.goal.id]
-                        .collectShown()
-                        .value,
-                )
-            } else {
-                Resume.Plain
-            },
         isSaving = isSaving,
         onSetStatus = viewModel::setStatus,
         resumeFailure = viewModel.resumeFailure,
@@ -352,19 +343,11 @@ private const val CHOOSE_FOCUS = "choose"
 /** Whether resuming asks first, which waits for the preview of what resuming changes; a failed preview asks. */
 internal enum class Resume { Plain, Confirm, Pending }
 
-private fun resumeOf(state: LoadState<Boolean>): Resume =
-    when (state) {
-        is LoadState.Loaded -> if (state.value) Resume.Confirm else Resume.Plain
-        is LoadState.Failed -> Resume.Confirm
-        LoadState.Empty -> Resume.Plain
-        LoadState.Idle, LoadState.Loading -> Resume.Pending
-    }
-
 @Composable
 internal fun PlanContent(
     page: PlanPageState,
     standing: Standing?,
-    structure: Syllabus?,
+    structure: PathSyllabus?,
     links: PlanLinks,
     resume: Resume,
     isSaving: Boolean,
@@ -436,7 +419,10 @@ internal fun PlanContent(
                                 CountryRebuildNotice(rebuild, edits.isPending(PlanPart.CountryRebuild), edits.retryCountryRebuild)
                             }
                         }
-                        val testedOut = page.plan.changes.firstOrNull { it.kind == "testedOut" }
+                        val testedOut =
+                            page.plan.changes
+                                .firstOrNull { it.kind == "testedOut" }
+                                ?.asPlanChange()
                         if (testedOut != null && (testedOut.canUndo || testedOut.status == PlanChange.Status.UNDONE)) {
                             item(key = testedOut.id, contentType = "tested-out-change") {
                                 val state = edits.changes[testedOut.id]
@@ -574,7 +560,7 @@ internal fun standingOf(
     if (preparation.goalId != page.goal.id) return null
     if (page.isExam) return Standing.Preparation(progress)
     val lessons = page.plan.numbers
-    return Standing.Progress(progress, lessons?.studied ?: 0, lessons?.known ?: 0, lessons?.total ?: 0)
+    return Standing.Progress(progress, lessons.studied, lessons.known, lessons.total)
 }
 
 /** Main's `PlanExamOverBar`: Today's answers after the exam's date, and a failed save in the shared toast. */

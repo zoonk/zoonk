@@ -114,7 +114,7 @@ struct PlanLinkScreen: View {
         supporting: describes ? outline.subject?.description.map { Text($0) } : nil)
 
       PlanLinkReadout(
-        lessons: outline.lessons ?? 0, phases: outline.phases.map { $0.lessons ?? 0 })
+        lessons: outline.lessons, phases: outline.phases.map(\.lessons))
     }
   }
 
@@ -228,8 +228,8 @@ struct PlanLinkScreen: View {
     Section {
       ForEach(Array(outline.phases.enumerated()), id: \.offset) { index, phase in
         IconLabeledContent {
-          if let lessons = phase.lessons, lessons > 0 {
-            Text(verbatim: planLessonCount(lessons))
+          if phase.lessons > 0 {
+            Text(verbatim: planLessonCount(phase.lessons))
               .monospacedDigit()
           }
         } title: {

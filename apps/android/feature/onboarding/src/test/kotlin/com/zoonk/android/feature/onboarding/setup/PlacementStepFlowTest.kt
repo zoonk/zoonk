@@ -33,7 +33,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.OnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
 import kotlinx.coroutines.CompletableDeferred
@@ -120,7 +120,7 @@ class PlacementStepFlowTest {
 
         assertEquals(listOf<UUID?>(null), api.finishedAttempts)
         assertEquals(0, api.sittingsStarted)
-        val answer = api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputPlacementValue
+        val answer = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputPlacementValue
         assertEquals(null, answer.value.attemptId)
     }
 
@@ -146,7 +146,7 @@ class PlacementStepFlowTest {
         tap(appString(R.string.onboarding_continue))
         rule.waitUntil(WAIT_MS) { api.answers.isNotEmpty() }
 
-        val answer = api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputPlacementValue
+        val answer = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputPlacementValue
         assertEquals(ID, answer.value.attemptId)
     }
 

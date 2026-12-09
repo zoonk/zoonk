@@ -947,16 +947,17 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
   func decidePlanChange(
     goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
     token: String
-  ) async throws -> Components.Schemas.PlanChange {
+  ) async throws -> Components.Schemas.PathPlanChange {
     decidedGoalIds.append(goalId)
 
     if let decideFailure {
       throw decideFailure
     }
 
-    var change = Components.Schemas.PlanChange.fixture(id: changeId)
-    change.status = .applied
-    return change
+    return .init(
+      canUndo: true, createdAt: .now, id: changeId, officialDate: nil,
+      reason: "A lighter week", source: "tutor", canApply: false, effect: nil, kind: "edited",
+      lessonsKnown: 0, operations: [], quote: .init(value1: "quote"), status: .applied)
   }
 
   func undoMemoryChanges(_ changes: [TutorMemoryChange], token: String) async throws -> Bool {

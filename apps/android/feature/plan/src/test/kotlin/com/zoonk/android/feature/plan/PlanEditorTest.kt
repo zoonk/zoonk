@@ -16,7 +16,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.PlanChangeResult
+import com.zoonk.api.models.PathChangeResult
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +30,7 @@ class PlanEditorTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private var asked by mutableStateOf(emptyMap<PlanPart, List<PlanOp>>())
-    private var sheetAnswers by mutableStateOf(emptyMap<UUID, PlanChangeResult?>())
+    private var sheetAnswers by mutableStateOf(emptyMap<UUID, PathChangeResult?>())
     private val toolAskers = mutableListOf<PlanAsker?>()
 
     private fun show(extra: String) {
@@ -66,7 +66,7 @@ class PlanEditorTest {
 
         compose.runOnIdle {
             val opening = (toolAskers.single() as PlanAsker.Sheet).opening
-            sheetAnswers = sheetAnswers + (opening to PlanChangeResult(change = planChange(), status = PlanChangeResult.Status.APPLIED))
+            sheetAnswers = sheetAnswers + (opening to PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED))
         }
 
         compose.onNodeWithText(appString(R.string.plan_tool_have_question)).assertIsDisplayed()

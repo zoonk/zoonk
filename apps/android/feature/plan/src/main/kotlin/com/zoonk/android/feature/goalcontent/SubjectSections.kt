@@ -74,10 +74,10 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.format.spaceAfterSentence
-import com.zoonk.api.models.Syllabus
-import com.zoonk.api.models.SyllabusChapter
-import com.zoonk.api.models.SyllabusSubject
-import com.zoonk.api.models.SyllabusTopic
+import com.zoonk.api.models.PathSyllabus
+import com.zoonk.api.models.PathSyllabusChapter
+import com.zoonk.api.models.PathSyllabusSubject
+import com.zoonk.api.models.PathSyllabusTopic
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
@@ -90,11 +90,11 @@ import java.time.LocalDate
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SubjectReadouts(
-    subject: SyllabusSubject,
+    subject: PathSyllabusSubject,
     modifier: Modifier = Modifier,
 ) {
     val preparation = subject.preparation
-    if (preparation == null && subject.notPlannedReason != null) return
+    if (preparation == null && subject.notPlannedReason?.value != null) return
 
     val locale = currentLocale()
     val bar = subject.bar
@@ -173,13 +173,13 @@ private fun LegendMark(dot: LegendDot) {
 /** Why the subject isn't in the plan, naming it as the Plan's list does: a [module] or a subject. */
 @Composable
 internal fun NotPlannedNotice(
-    subject: SyllabusSubject,
+    subject: PathSyllabusSubject,
     module: Boolean,
     writes: SubjectWrites,
     actions: SubjectActions,
 ) {
     val words =
-        when (subject.notPlannedReason) {
+        when (subject.notPlannedReason?.value) {
             "skipped" -> if (module) R.string.goalcontent_module_skipped else R.string.goalcontent_subject_skipped
             "time" -> if (module) R.string.goalcontent_module_time else R.string.goalcontent_subject_time
             "missing" -> if (module) R.string.goalcontent_module_missing else R.string.goalcontent_subject_missing
@@ -189,7 +189,7 @@ internal fun NotPlannedNotice(
     val sentence = stringResource(words)
     // Main's `NotPlannedCallout`: for time, the sentence ends with the way to change the plan.
     val text =
-        if (subject.notPlannedReason == "time") {
+        if (subject.notPlannedReason?.value == "time") {
             buildAnnotatedString {
                 append(sentence + spaceAfterSentence(sentence))
                 append(statusLink(stringResource(R.string.goalcontent_adjust_plan), actions.adjustPlan))
@@ -208,7 +208,7 @@ internal fun NotPlannedNotice(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text, style = MaterialTheme.typography.bodyMedium)
 
-                if (subject.notPlannedReason == "skipped") {
+                if (subject.notPlannedReason?.value == "skipped") {
                     OutlinedButton(
                         onClick = { actions.restore(subject.areas) },
                         busy = writes.restoring,
@@ -237,13 +237,13 @@ private fun SaveFailed() {
 /** When the exam's written tests are practiced, on a written test's own page while the plan teaches it. */
 @Composable
 internal fun SubjectWrittenPractice(
-    syllabus: Syllabus,
-    subject: SyllabusSubject,
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
     writes: SubjectWrites,
     actions: SubjectActions,
 ) {
     val practice = syllabus.writtenPractice ?: return
-    if (subject.isExtra || subject.notPlannedReason != null || subject.areas.none { it in practice.parts }) return
+    if (subject.isExtra || subject.notPlannedReason?.value != null || subject.areas.none { it in practice.parts }) return
 
     WrittenCadenceChoice(
         practice = practice,
@@ -258,8 +258,8 @@ internal fun SubjectWrittenPractice(
 /** Main's subject aside, from 72rem: a written part's standing and the subject's details. */
 @Composable
 internal fun ColumnScope.SubjectAside(
-    syllabus: Syllabus,
-    subject: SyllabusSubject,
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
     today: LocalDate,
     written: WrittenPracticeSubjectsInner? = null,
 ) {
@@ -269,15 +269,15 @@ internal fun ColumnScope.SubjectAside(
     }
 
     // Details only when there's one to show: a written test has no question count, date or known lessons.
-    if (subject.questions?.let { it > 0 } == true || subject.nextDate != null || subject.lessonsKnown > 0) {
+    if (subject.questions?.let { it > 0 } == true || subject.lessonsKnown > 0) {
         AsideSection(stringResource(R.string.goalcontent_details)) { SubjectDetails(syllabus, subject, today) }
     }
 }
 
 @Composable
 private fun SubjectDetails(
-    syllabus: Syllabus,
-    subject: SyllabusSubject,
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
     today: LocalDate,
 ) {
     val locale = currentLocale()
@@ -285,14 +285,10 @@ private fun SubjectDetails(
     fun number(value: Number) = formatNumber(value.toDouble(), locale)
     val questions = subject.questions?.takeIf { it > 0 }
     val edition = syllabus.questionsSource?.edition
-    val nextDate = subject.nextDate
 
     Column {
         if (questions != null) {
             PropertyRow(stringResource(R.string.goalcontent_questions), listOfNotNull(number(questions), edition).factsLine())
-        }
-        if (nextDate != null) {
-            PropertyRow(stringResource(R.string.goalcontent_next_date), formatPlanDate(nextDate.toJavaLocalDate(), today, locale))
         }
         if (subject.lessonsKnown > 0) {
             val known = subject.lessonsKnown.toInt()
@@ -305,7 +301,7 @@ private fun SubjectDetails(
 }
 
 internal fun LazyListScope.subjectChapters(
-    subject: SyllabusSubject,
+    subject: PathSyllabusSubject,
     today: LocalDate,
     actions: SubjectActions,
 ) {
@@ -313,7 +309,7 @@ internal fun LazyListScope.subjectChapters(
     if (chapters.isEmpty()) return
 
     val done = chapters.doneChapters
-    val ahead = chapters.filter { it.state != SyllabusChapter.State.DONE }
+    val ahead = chapters.filter { it.state != PathSyllabusChapter.State.DONE }
 
     sectionTitle(key = "chapters-title", title = { stringResource(R.string.goalcontent_chapters) })
 
@@ -356,7 +352,7 @@ internal fun LazyListScope.subjectChapters(
 }
 
 @Composable
-private fun doneLine(chapters: List<SyllabusChapter>): String {
+private fun doneLine(chapters: List<PathSyllabusChapter>): String {
     val known = chapters.count { it.known }
     val done = chapters.size - known
     return when {
@@ -380,11 +376,11 @@ private fun doneLine(chapters: List<SyllabusChapter>): String {
 
 @Composable
 internal fun SyllabusChapterRow(
-    chapter: SyllabusChapter,
+    chapter: PathSyllabusChapter,
     today: LocalDate,
     actions: SubjectActions,
 ) {
-    val isNext = chapter.state == SyllabusChapter.State.CURRENT
+    val isNext = chapter.state == PathSyllabusChapter.State.CURRENT
     val chapterId = chapter.chapterId
     val openFarTopic = actions.openFarTopic
     val onClick =
@@ -401,8 +397,7 @@ internal fun SyllabusChapterRow(
                 null
             }
         }
-    val quiet = chapter.state == SyllabusChapter.State.DONE || chapter.writing || onClick == null
-    val nextDate = chapter.nextDate?.takeIf { chapter.state != SyllabusChapter.State.DONE }
+    val quiet = chapter.state == PathSyllabusChapter.State.DONE || chapter.writing || onClick == null
     val locale = currentLocale()
 
     ListRow(
@@ -417,7 +412,6 @@ internal fun SyllabusChapterRow(
         onClick = onClick,
         highlighted = isNext,
         leading = { ChapterRowMark(chapter, isNext) },
-        meta = nextDate?.let { { Text(formatPlanDate(it.toJavaLocalDate(), today, locale)) } },
     )
 }
 
@@ -427,7 +421,7 @@ internal fun SyllabusChapterRow(
  */
 @Composable
 private fun ChapterRowMark(
-    chapter: SyllabusChapter,
+    chapter: PathSyllabusChapter,
     isNext: Boolean,
 ) {
     if (chapter.writing && !isNext) {
@@ -446,7 +440,7 @@ private fun ChapterRowMark(
     }
     ChapterMark(
         isNext = isNext,
-        done = chapter.state == SyllabusChapter.State.DONE,
+        done = chapter.state == PathSyllabusChapter.State.DONE,
         skipped = chapter.known,
         writing = chapter.writing,
         lessonsDone = chapter.lessonsDone,
@@ -464,8 +458,8 @@ internal fun writingLine(
 /** Main's `SubjectMore`: what else the subject holds, one row each: its mind maps, and what the exam asks of it. */
 @Composable
 internal fun SubjectMore(
-    syllabus: Syllabus,
-    subject: SyllabusSubject,
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
     actions: SubjectActions,
 ) {
     val openMindMaps = actions.openMindMaps
@@ -488,8 +482,8 @@ internal fun SubjectMore(
 
 @Composable
 private fun TopicsRow(
-    syllabus: Syllabus,
-    subject: SyllabusSubject,
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
     actions: SubjectActions,
 ) {
     val topics = subject.topics
@@ -520,7 +514,7 @@ private fun TopicsRow(
 /** A subject's topics, grouped under the guide's headings, and where its "Asked a lot" marks come from. */
 @Composable
 internal fun SubjectTopics(
-    subject: SyllabusSubject,
+    subject: PathSyllabusSubject,
     actions: SubjectActions,
 ) {
     val topics = subject.topics
@@ -543,7 +537,7 @@ internal fun SubjectTopics(
 /** Without [actions] its chapters only say what's there: none opens. */
 @Composable
 internal fun TopicGroupRow(
-    group: TopicGroup<SyllabusTopic>,
+    group: TopicGroup<PathSyllabusTopic>,
     showFrequency: Boolean,
     actions: SubjectActions?,
     countDigits: Int,
@@ -559,7 +553,7 @@ internal fun TopicGroupRow(
     }
     val supporting: (@Composable () -> Unit)? =
         if (group.children.isEmpty()) topicNote(group.topic)?.let { note -> { Text(note) } } else null
-    val frequent = showFrequency && group.frequency == SyllabusTopic.Frequency.HIGH
+    val frequent = showFrequency && group.frequency == PathSyllabusTopic.Frequency.HIGH
     val count = group.studiedCount
     val meta: (@Composable () -> Unit)? =
         if (frequent || count != null) {
@@ -623,7 +617,7 @@ private fun GroupCount(
 }
 
 @Composable
-private fun ChildTopic(child: TopicChild<SyllabusTopic>) {
+private fun ChildTopic(child: TopicChild<PathSyllabusTopic>) {
     val mark = child.topic.mark
     val status = topicMarkWords(mark)
     val note = topicNote(child.topic)
@@ -658,7 +652,7 @@ private fun ChildTopic(child: TopicChild<SyllabusTopic>) {
 
 @Composable
 internal fun TopicChapterLink(
-    chapter: SyllabusChapter,
+    chapter: PathSyllabusChapter,
     actions: SubjectActions?,
 ) {
     val chapterId = chapter.chapterId
@@ -717,16 +711,16 @@ private fun numberedTopic(
 ): AnnotatedString = if (number == null) AnnotatedString(text) else numberedTitle(number, text)
 
 @Composable
-private fun topicNote(topic: SyllabusTopic): String? {
+private fun topicNote(topic: PathSyllabusTopic): String? {
     // Only an exam's subjects have topics.
-    if (topic.status == SyllabusTopic.Status.KNOWN) return planOutsideReason("known", module = false)
-    return topic.notPlannedReason?.let { planOutsideReason(it, module = false) }
+    if (topic.status == PathSyllabusTopic.Status.KNOWN) return planOutsideReason("known", module = false)
+    return topic.notPlannedReason?.let { planOutsideReason(it.value, module = false) }
 }
 
 /** Main's `TopicFrequencySource`: where the "Asked a lot" marks come from, behind a quiet "Sources" for the learner who wants to check. */
 @Composable
 private fun TopicFrequencySource(
-    subject: SyllabusSubject,
+    subject: PathSyllabusSubject,
     modifier: Modifier = Modifier,
 ) {
     val source = subject.topicFrequencySource ?: return

@@ -1,8 +1,6 @@
-import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
-import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { studyClientFeaturesParams } from "../../study-client-features";
 import { studySessionErrorCodes } from "../../study-session-errors";
+import { activityStorySchema, blockCompletionResponseSchema } from "../schemas/activity";
 import { studyBlockPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
@@ -26,7 +24,7 @@ export function studyBlockCompletionOperations(tags: string[]) {
       operationId: "getStudyBlockStory",
       requestParams: { path: studyBlockPathParamsSchema },
       responses: {
-        "200": jsonResponse(completionStorySchema, "The settled block's story"),
+        "200": jsonResponse(activityStorySchema, "The settled block's story"),
         ...readErrors,
       },
       security: AUTHENTICATED_SECURITY,
@@ -35,15 +33,15 @@ export function studyBlockCompletionOperations(tags: string[]) {
     },
     post: {
       description:
-        "Finishes a block and returns its completion moment: Brain Power (with the full 50-point bonus for finishing every offered mission when it just paid), the session bar, achievable missions, a checkpoint's result with each right answer and why, when a lesson comes back, and milestones earned. One, two or three offered missions earn the same completion bonus; zero missions earn none. Learn blocks finish once their lesson was finished in the lesson player. Finishing a finished block again (a retry after a lost response) returns its moment again, paying nothing twice. A mind map review credits focus time and no Brain Power. Without the map-review feature token, a map block is skipped without credit.",
+        "Finishes the block and returns its result and story. Replaying a completion preserves the saved result without paying again.",
       operationId: "createStudyBlockCompletion",
       requestBody: {
         content: { "application/json": { schema: studySessionTimeZoneInputSchema } },
         required: true,
       },
-      requestParams: { path: studyBlockPathParamsSchema, ...studyClientFeaturesParams },
+      requestParams: { path: studyBlockPathParamsSchema },
       responses: {
-        "200": jsonResponse(studyBlockCompletionSchema, "The block's completion moment"),
+        "200": jsonResponse(blockCompletionResponseSchema, "The block's completion moment"),
         ...readErrors,
         "409": {
           ...conflictResponse,

@@ -17,7 +17,7 @@ import com.zoonk.api.models.CatalogSearchResponse
 import com.zoonk.api.models.ExamMockSummary
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
-import com.zoonk.api.models.Syllabus
+import com.zoonk.api.models.PathSyllabus
 import java.text.Normalizer
 import java.util.UUID
 
@@ -66,7 +66,7 @@ internal data class SearchSources(
     val summary: LearnerSummary?,
     val signedIn: Boolean,
     val catalog: CatalogSearchResponse?,
-    val syllabus: Syllabus?,
+    val syllabus: PathSyllabus?,
     val mocks: List<ExamMockSummary>,
 )
 
@@ -422,7 +422,7 @@ private fun settingsItems(isLoggedIn: Boolean): List<SearchItem> {
 @Composable
 private fun planGroup(
     query: String,
-    syllabus: Syllabus?,
+    syllabus: PathSyllabus?,
 ): SearchGroup {
     val subjects = syllabus?.subjects.orEmpty()
     val language = syllabus?.goal?.kind?.value == "language"

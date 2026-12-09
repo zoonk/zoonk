@@ -162,11 +162,6 @@ const CANONICAL_OPERATIONS = [
     operationId: "getCurrentUserUsernameSuggestion",
     path: "/me/username-suggestion",
   },
-  {
-    method: "post",
-    operationId: "acknowledgeTodayPlanChange",
-    path: "/today/plan-change/acknowledgments",
-  },
   { method: "get", operationId: "getGeneration", path: "/generations/{generationId}" },
   {
     method: "get",
@@ -276,13 +271,11 @@ describe("OpenAPI document", () => {
 
     expect(schemas.FreePlan).not.toHaveProperty("properties.lessonsPerDay");
 
-    expect(schemas.StudySession).not.toHaveProperty("properties.examAccess.properties.trialEnded");
+    expect(schemas.PathChapterLesson).not.toHaveProperty("properties.plusRequired");
 
-    expect(schemas.StudySession).not.toHaveProperty("properties.plusLessons");
-
-    expect(schemas.ChapterLesson).not.toHaveProperty("properties.plusRequired");
-
-    expect(schemas.GoalChapter).not.toHaveProperty("properties.testOut.properties.plusRequired");
+    expect(schemas.PathGoalChapter).not.toHaveProperty(
+      "properties.testOut.properties.plusRequired",
+    );
 
     expect(schemas.LessonMindMap).not.toHaveProperty("properties.locked");
 
@@ -297,10 +290,6 @@ describe("OpenAPI document", () => {
     expect(document.paths["/goals/{goalId}/mind-maps/saved"]?.post?.responses).not.toHaveProperty(
       "402",
     );
-
-    expect(
-      document.paths["/study-sessions/{sessionId}/catch-up-blocks"]?.post?.responses,
-    ).not.toHaveProperty("402");
   });
 
   it("does not expose a reminder phone deletion operation", () => {
@@ -587,9 +576,12 @@ describe("OpenAPI document", () => {
     const { components, paths } = documentContractSchema.parse(openAPIDocument);
 
     expect(paths["/goals/{goalId}/next-level"]?.post?.responses).toHaveProperty("200");
-    expect(components.schemas.Today).toHaveProperty("properties.next");
-    expect(components.schemas.Today).toHaveProperty("properties.missions");
-    expect(components.schemas.Today).toHaveProperty("properties.week");
+
+    expect(components.schemas.Today).toMatchObject({
+      required: expect.arrayContaining(["next", "missions", "week"]),
+    });
+
+    expect(components.schemas.Today).not.toHaveProperty("properties.session");
     expect(components.schemas.Plan).toHaveProperty("properties.examDate");
     expect(components.schemas.Plan).toHaveProperty("properties.numbers");
     expect(components.schemas.CompletedLanguageConversation).toHaveProperty("properties.week");

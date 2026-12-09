@@ -30,7 +30,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanChangeOperationsInner.PlanChangeOperationsItemDeepenTopicValue
-import com.zoonk.api.models.PlanChangeDecisionInput.Status as Decision
+import com.zoonk.api.models.PathPlanChangeDecisionInput.Status as Decision
 
 /** A change to the plan the buddy offers: the learner applies or declines it here, and may undo it once applied. */
 @Composable

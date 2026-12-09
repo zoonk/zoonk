@@ -11,7 +11,7 @@ final class OnboardingStoreTests: XCTestCase {
     var onboarding = try view(status: "ready")
     onboarding.goal.audience = try PracticeJSON.recode(
       GoalAudience(built: .practitioner, choice: nil, rebuild: .none, switching: nil),
-      as: Components.Schemas.Goal.AudiencePayload.self)
+      as: Components.Schemas.PathGoal.AudiencePayload.self)
     var summaryGoal = onboarding.revealGoal(summaryGoal: nil)
     XCTAssertEqual(summaryGoal.audience?.shown, .practitioner)
 

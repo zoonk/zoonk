@@ -23,7 +23,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let store = player(
       cache: cache, content: content,
       transport: OpeningStartTransport(holds: false, clockIds: [UUID().uuidString]),
-      opening: .block("block"), saveReadingScript: { _, _ in true })
+      saveReadingScript: { _, _ in true })
     await store.load()
 
     store.readInOtherScript(true)
@@ -339,7 +339,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.state?.results["one"]?.isCorrect, true)
   }
 
-  func testWrittenContentPaintsWhileStartCarriesItsOpening() async throws {
+  func testWrittenContentPaintsWhileTheRunStarts() async throws {
     let transport = OpeningStartTransport(holds: true)
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
@@ -347,7 +347,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     }
     let store = player(
       cache: cache, content: content, transport: transport,
-      opening: .block("block"), activated: true)
+      activated: true)
     let loading = Task { await store.load() }
     let deadline = Date.now.addingTimeInterval(5)
     while await transport.count == 0, Date.now < deadline { await Task.yield() }
@@ -358,7 +358,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     await loading.value
     XCTAssertEqual(store.studySessionId, "canonical")
     let inputs = await transport.inputs
-    XCTAssertTrue(inputs[0].contains("block"))
+    XCTAssertFalse(inputs[0].contains("opening"))
   }
 
   func testStandaloneLessonResumesWithoutStartingUntilInput() async throws {
@@ -399,30 +399,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
       let started = await store.ensureRun()
       XCTAssertTrue(started)
     }
-  }
-
-  func testRestoredOpeningWaitsForActionAndFollowsOpenedOnce() async throws {
-    let transport = OpeningStartTransport(holds: false, opensElsewhere: true)
-    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
-    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
-      .ready(try markedLesson())
-    }
-    var destinations: [StudyBlockOpening] = []
-    let store = player(
-      cache: cache, content: content, transport: transport,
-      opening: .block("block"), activated: false, onOpened: { destinations.append($0) })
-    await store.load()
-    let before = await transport.count
-    XCTAssertEqual(before, 0)
-    store.activate()
-    let deadline = Date.now.addingTimeInterval(5)
-    while destinations.isEmpty, Date.now < deadline { await Task.yield() }
-    store.activate()
-    let after = await transport.count
-    XCTAssertEqual(after, 2, "one retry for 503")
-    XCTAssertEqual(destinations.count, 1)
-    XCTAssertEqual(destinations.first, .StudyBlockOpeningToday(.init(kind: .today)))
-    XCTAssertNil(store.state?.runId)
   }
 
   func testContinueMovesOnWhileTheRunStarts() async throws {
@@ -1446,7 +1422,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
     return player(
-      cache: cache, content: content, transport: transport, opening: .block("block"),
+      cache: cache, content: content, transport: transport,
       activated: true)
   }
 
@@ -1540,19 +1516,17 @@ final class LessonPlayerLoadingTests: XCTestCase {
   private func player(
     cache: AppCache, content: Resource<LessonLoad>,
     transport: any ClientTransport = UnexpectedLessonTransport(),
-    defaults: UserDefaults = .standard, opening: LessonOpening? = nil, activated: Bool = true,
+    defaults: UserDefaults = .standard, activated: Bool = true,
     choices: LessonTodayChoices = LessonTodayChoices(
       today: { "today" }, read: { _ in nil }, write: { _, _ in }),
     canRecord: Bool = true,
-    onOpened: @escaping @MainActor (StudyBlockOpening) -> Void = { _ in },
     saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
     }
   ) -> LessonPlayerStore {
     let preferences: Resource<LearningPreferences> = cache.resource(audience: .signedIn) { _ in nil
     }
     return LessonPlayerStore(
-      lessonId: "lesson", studySessionId: nil, opening: opening, activated: activated,
-      onOpened: onOpened,
+      lessonId: "lesson", studySessionId: nil, activated: activated,
       api: LessonPlayerAPI(
         clients: APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
@@ -1937,7 +1911,6 @@ private actor OpeningStartTransport: ClientTransport {
   /// By their place among the start requests, from 1: the ones answered only on `release()`, as
   /// every one is with `holds`.
   let heldStarts: Set<Int>
-  let opensElsewhere: Bool
   /// By their place among the start requests, from 1: the ones that don't get through.
   let failingStarts: Set<Int>
   let runAnswers: String
@@ -1957,13 +1930,12 @@ private actor OpeningStartTransport: ClientTransport {
   private(set) var checks: [String] = []
 
   init(
-    holds: Bool, heldStarts: Set<Int> = [], opensElsewhere: Bool = false,
+    holds: Bool, heldStarts: Set<Int> = [],
     failingStarts: Set<Int> = [], runAnswers: String = "[]", clockIds: [String?] = [nil],
     failingClocks: Set<Int> = [], clockStatus: String = "updated", heldClocks: Set<Int> = []
   ) {
     self.holds = holds
     self.heldStarts = heldStarts
-    self.opensElsewhere = opensElsewhere
     self.failingStarts = failingStarts
     self.runAnswers = runAnswers
     self.clockIds = clockIds
@@ -2022,14 +1994,6 @@ private actor OpeningStartTransport: ClientTransport {
     headers[.contentType] = "application/json"
     if failingStarts.contains(count) {
       throw APIError.network
-    }
-    if opensElsewhere {
-      return (
-        HTTPResponse(status: count == 1 ? .serviceUnavailable : .ok, headerFields: headers),
-        HTTPBody(
-          count == 1
-            ? #"{"status":"retryable"}"# : #"{"status":"opened","opening":{"kind":"today"}}"#)
-      )
     }
     return (
       HTTPResponse(status: .created, headerFields: headers),

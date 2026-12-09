@@ -85,7 +85,6 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
 
     expect(first.missionMoment).toMatchObject({
       completed: ["call"],
-      fullMeal: { bonus: 0, paid: false },
       missions: [{ kind: "call", status: "done" }],
     });
 

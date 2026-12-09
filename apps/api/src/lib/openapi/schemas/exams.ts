@@ -158,7 +158,6 @@ export const examViewResponseSchema = z
       }),
     nextMock: z
       .object({
-        date: logicalDateSchema.nullable(),
         fullLength: z
           .boolean()
           .meta({ description: "The whole exam day; otherwise a short mock, half of it" }),
@@ -191,15 +190,6 @@ export const examViewResponseSchema = z
       .meta({
         description:
           "How the learner's mocks went over time: each one's score (the latest twenty, oldest first), each subject's trend, what got better and what still needs work. Null before the first finished mock, and null when mocks need Plus and the learner's plan doesn't include them (`mocksRequirePlus`)",
-      }),
-    remainingPlannedMocks: z
-      .int()
-      .nonnegative()
-      .nullable()
-      .optional()
-      .meta({
-        description:
-          "Future mocks held in the saved plan before the exam, beyond mocks already open or next. Null without a saved plan or mock access.",
       }),
     result: examResultResponseSchema.nullable(),
     runningMocks: z

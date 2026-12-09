@@ -33,7 +33,7 @@ export const learnViewPaths = {
         "404": { ...notFoundResponse, description: "The goal or the area doesn't exist" },
         "409": {
           ...conflictResponse,
-          description: `The goal is paused or finished (${studySessionErrorCodes.goalNotActive}), or no more bonus time today (${studySessionErrorCodes.extraTimeUnavailable}, details.reason says why).`,
+          description: `The goal is paused or finished (${studySessionErrorCodes.goalNotActive}).`,
         },
         "422": {
           ...unprocessableEntityResponse,

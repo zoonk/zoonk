@@ -1,6 +1,5 @@
-import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
-import { planChangePreviewSchema } from "@zoonk/core/plans/plan-preview-contract";
-import { z } from "zod";
+import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
+import { pathChangePreviewSchema } from "@zoonk/core/plans/plan-path-view-contract";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
   planChangedWhileSavingResponse,
@@ -20,13 +19,13 @@ export const planPreviewPaths = {
         "Returns the lessons added and removed and the affected topics for a proposed content or exam-date edit. Nothing is saved.",
       operationId: "previewPlanChange",
       requestBody: {
-        content: { "application/json": { schema: planChangeInputSchema } },
+        content: { "application/json": { schema: pathChangeInputSchema } },
         required: true,
       },
       requestParams: { path: goalPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: planChangePreviewSchema } },
+          content: { "application/json": { schema: pathChangePreviewSchema } },
           description: "What the change would do",
         },
         "400": validationErrorResponse,
@@ -37,26 +36,6 @@ export const planPreviewPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Preview a plan change",
-      tags: ["Plans"],
-    },
-  },
-  "/goals/{goalId}/plan/resume-preview": {
-    get: {
-      description:
-        "Whether resuming a paused goal needs confirmation because lessons were planned for the paused days. The read saves nothing. PATCH /goals/{goalId} with status active computes and saves the actual move from current inputs. False when the plan stays as it is or the goal is not paused.",
-      operationId: "previewGoalResume",
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: z.boolean() } },
-          description: "What resuming would do",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Preview resuming a goal",
       tags: ["Plans"],
     },
   },

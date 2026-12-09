@@ -73,13 +73,13 @@ struct StepLoading: View {
 }
 
 /// The screens Back returns to: placement sits between the questions; the plan isn't one.
-private let stepScreens: Set<Components.Schemas.OnboardingStep> = [
+private let stepScreens: Set<Components.Schemas.PathOnboardingStep> = [
   .contentCountry, .purpose, .role, .reason, .target, .targetDate, .followUps, .examChoice, .level,
   .buddy, .placement, .addressForm, .work, .tools, .studies, .watch, .listen, .play,
   .read, .activities, .conditions, .learningSupport,
 ]
 
-extension [Components.Schemas.OnboardingStep] {
+extension [Components.Schemas.PathOnboardingStep] {
   /// Core's `hasOnboardingQuestions`: About you screens are never setup still owed.
   var hasSetupQuestions: Bool {
     setupQuestionsLeft > 0
@@ -98,7 +98,7 @@ struct SetupProgress: Equatable {
 
   /// Main's `getProfileProgress`: while another question about the learner is still ahead.
   static func showsSkipAll(
-    current: Components.Schemas.OnboardingStep, steps: [Components.Schemas.OnboardingStep]
+    current: Components.Schemas.PathOnboardingStep, steps: [Components.Schemas.PathOnboardingStep]
   ) -> Bool {
     current.profileQuestion != nil
       && steps.contains { $0.profileQuestion != nil && $0 != current }
@@ -111,15 +111,16 @@ extension SetupProgress {
   private static let questions = stepScreens.subtracting([.placement]).union([.plan])
 
   /// Core's `QUESTIONS_THAT_ADD_QUESTIONS`: until they're answered, the count could still grow.
-  private static let questionsThatAddQuestions: Set<Components.Schemas.OnboardingStep> = [
+  private static let questionsThatAddQuestions: Set<Components.Schemas.PathOnboardingStep> = [
     .purpose, .reason,
   ]
 
   /// Nil on a screen that isn't one of the questions, placement included. The About you screens
   /// count as one, so the count keeps its scale, and show it too: one count for the whole setup.
   init?(
-    current: Components.Schemas.OnboardingStep, history: [Components.Schemas.OnboardingStep],
-    steps: [Components.Schemas.OnboardingStep]
+    current: Components.Schemas.PathOnboardingStep,
+    history: [Components.Schemas.PathOnboardingStep],
+    steps: [Components.Schemas.PathOnboardingStep]
   ) {
     guard !([current] + steps).contains(where: Self.questionsThatAddQuestions.contains)
     else {
@@ -133,9 +134,10 @@ extension SetupProgress {
   }
 
   private init?(
-    current: Components.Schemas.OnboardingStep, history: [Components.Schemas.OnboardingStep],
-    steps: [Components.Schemas.OnboardingStep],
-    counting: (Components.Schemas.OnboardingStep) -> Components.Schemas.OnboardingStep?
+    current: Components.Schemas.PathOnboardingStep,
+    history: [Components.Schemas.PathOnboardingStep],
+    steps: [Components.Schemas.PathOnboardingStep],
+    counting: (Components.Schemas.PathOnboardingStep) -> Components.Schemas.PathOnboardingStep?
   ) {
     guard let current = counting(current) else {
       return nil
@@ -146,7 +148,7 @@ extension SetupProgress {
     let ahead = steps.compactMap(counting)
     let behind = history.compactMap(counting).filter { $0 == current || !ahead.contains($0) }
 
-    var seen = Set<Components.Schemas.OnboardingStep>()
+    var seen = Set<Components.Schemas.PathOnboardingStep>()
     let order = (behind + [current] + ahead).filter { seen.insert($0).inserted }
     self.init(step: (order.firstIndex(of: current) ?? 0) + 1, total: order.count)
   }
@@ -197,12 +199,12 @@ private struct GoalSteps: View {
       of: view.goal, today: GoalDate.today(now: .now, timeZone: view.goal.timezone))
   }
 
-  private var step: Components.Schemas.OnboardingStep {
+  private var step: Components.Schemas.PathOnboardingStep {
     flow.answers.current
   }
 
   /// Follow-ups the server no longer asks aren't a screen to go back to.
-  private func returns(to step: Components.Schemas.OnboardingStep) -> Bool {
+  private func returns(to step: Components.Schemas.PathOnboardingStep) -> Bool {
     step != .followUps || !view.followUps.isEmpty
   }
 
@@ -259,7 +261,7 @@ private struct GoalSteps: View {
   }
 
   /// The steps ahead as the learner sees them: those whose answers are on their way are done.
-  private var stepsAhead: [Components.Schemas.OnboardingStep] {
+  private var stepsAhead: [Components.Schemas.PathOnboardingStep] {
     flow.answers.stepsAhead(view.steps)
   }
 
@@ -427,7 +429,7 @@ private struct GoalSteps: View {
 
   /// The next screen shows on the same press while the answer saves, unless the answer decides what
   /// follows.
-  private func answer(_ input: [String: Any], for step: Components.Schemas.OnboardingStep) {
+  private func answer(_ input: [String: Any], for step: Components.Schemas.PathOnboardingStep) {
     startingOver.outcome = nil
     cameBack = false
     flow.answer(
@@ -436,7 +438,8 @@ private struct GoalSteps: View {
 
   /// Lesson 1 from an About you screen opens at once; its answer saves on the way, and the
   /// questions not reached yet are asked when the learner comes back.
-  private func startLesson(_ input: [String: Any]?, for step: Components.Schemas.OnboardingStep) {
+  private func startLesson(_ input: [String: Any]?, for step: Components.Schemas.PathOnboardingStep)
+  {
     guard let lesson = view.firstLesson else {
       return
     }
@@ -488,7 +491,9 @@ private struct GoalSteps: View {
   }
 
   /// The test's own answers are saved; the step's answer goes on its way like any other.
-  private func finishPlacement(_ attemptId: String?, for step: Components.Schemas.OnboardingStep)
+  private func finishPlacement(
+    _ attemptId: String?, for step: Components.Schemas.PathOnboardingStep
+  )
     async throws
   {
     var input: [String: Any] = ["question": "placement"]
@@ -528,7 +533,9 @@ private struct GoalSteps: View {
   }
 
   /// So Back returns to them after coming back later.
-  private static func answeredSteps(_ view: GoalOnboarding) -> [Components.Schemas.OnboardingStep] {
+  private static func answeredSteps(_ view: GoalOnboarding) -> [Components.Schemas
+    .PathOnboardingStep]
+  {
     struct Details: Decodable {
       let answered: [String]?
     }
@@ -536,7 +543,7 @@ private struct GoalSteps: View {
     let answered =
       (try? PracticeJSON.recode(view.goal.details, as: Details.self))?.answered ?? []
 
-    return answered.compactMap(Components.Schemas.OnboardingStep.init(rawValue:))
+    return answered.compactMap(Components.Schemas.PathOnboardingStep.init(rawValue:))
       .filter(stepScreens.contains)
   }
 }
@@ -607,7 +614,7 @@ private struct ProfileStepModel {
 }
 
 private struct StepScreen: View {
-  let step: Components.Schemas.OnboardingStep
+  let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let note: SetupNote?
   /// An answer that decides what follows is saving: its button spins until it's saved.
@@ -682,7 +689,7 @@ private struct StepScreen: View {
 
 extension View {
   /// Main's `OnboardingQuestionShown`: a question the learner sees, each time it comes on screen.
-  func questionShown(_ step: Components.Schemas.OnboardingStep, of view: GoalOnboarding)
+  func questionShown(_ step: Components.Schemas.PathOnboardingStep, of view: GoalOnboarding)
     -> some View
   {
     onAppear {

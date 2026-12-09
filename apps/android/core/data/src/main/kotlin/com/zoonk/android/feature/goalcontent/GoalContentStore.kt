@@ -14,8 +14,8 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
-import com.zoonk.api.models.ChapterLesson
-import com.zoonk.api.models.GoalChapter
+import com.zoonk.api.models.PathChapterLesson
+import com.zoonk.api.models.PathGoalChapter
 import com.zoonk.api.models.StudyBlock
 import kotlinx.datetime.TimeZone
 import java.util.UUID
@@ -29,7 +29,7 @@ interface GoalContentApi {
     suspend fun chapter(
         session: AuthenticatedSession,
         key: ChapterKey,
-    ): GoalChapter
+    ): PathGoalChapter
 
     suspend fun practiceArea(
         session: AuthenticatedSession,
@@ -70,11 +70,11 @@ class GoalContentStore(
     private val timeZone: () -> TimeZone = TimeZone::currentSystemDefault,
 ) {
     // Subscribing opens the lessons a free exam plan held for Plus.
-    val chapter: KeyedResources<ChapterKey, GoalChapter> =
+    val chapter: KeyedResources<ChapterKey, PathGoalChapter> =
         cache.keyed(Audience.SignedIn, PlanStore.PLAN_DOMAINS) { session, key -> session?.let { api.chapter(it, key) } }
 
     /** A write's invalidation can cancel the read before it lands, so it's read again then, a few times at most. */
-    suspend fun lessons(key: ChapterKey): List<ChapterLesson>? {
+    suspend fun lessons(key: ChapterKey): List<PathChapterLesson>? {
         val read = chapter[key]
         repeat(READ_ATTEMPTS) {
             read.load()

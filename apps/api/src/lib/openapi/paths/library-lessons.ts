@@ -7,21 +7,18 @@ import {
   answerExplanationSchema,
   lessonStepCheckInputSchema,
   lessonStepCheckResultSchema,
-  libraryLessonCompletionSchema,
-  libraryLessonOpenedSchema,
-  libraryLessonRetryableSchema,
   libraryLessonRunSchema,
-  libraryLessonStartInputSchema,
 } from "@zoonk/core/lesson-player/contract";
 import {
   lessonClockInputSchema,
   lessonClockResultSchema,
 } from "@zoonk/core/lesson-player/lesson-clock-contract";
 import { challengeTeamSchema } from "@zoonk/core/library/challenges/challenge-team";
-import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
+import { activityStorySchema, lessonCompletionResponseSchema } from "../schemas/activity";
 import {
   lessonFitSchema,
   libraryLessonProgressSchema,
+  libraryLessonRunStartSchema,
   playableLibraryLessonResponseSchema,
 } from "../schemas/library-lessons";
 import { lessonPathParamsSchema } from "../schemas/paths";
@@ -110,7 +107,7 @@ export const libraryLessonPaths = {
       operationId: "getLibraryLessonStory",
       requestParams: { path: lessonPathParamsSchema, query: libraryLessonStoryQuerySchema },
       responses: {
-        "200": jsonResponse(completionStorySchema, "The settled lesson run's story"),
+        "200": jsonResponse(activityStorySchema, "The settled lesson run's story"),
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
         "404": notFoundResponse,
@@ -130,7 +127,7 @@ export const libraryLessonPaths = {
       requestParams: { path: lessonPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: libraryLessonCompletionSchema } },
+          content: { "application/json": { schema: lessonCompletionResponseSchema } },
           description: "What the run earned and when the lesson comes back",
         },
         "400": validationErrorResponse,
@@ -186,16 +183,11 @@ export const libraryLessonPaths = {
         "Starts a run of the lesson for the learner or guest. A new lesson counts toward the allowance once; restarting it is free, and a second start within half an hour resumes the same run with its `answers`, where the learner left off. A refused start is `SLOW_DOWN` (429, try again after `Retry-After`) or `USAGE_LIMIT_REACHED` with `details.limit`: 403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later.",
       operationId: "createLibraryLessonStart",
       requestBody: {
-        content: { "application/json": { schema: libraryLessonStartInputSchema } },
+        content: { "application/json": { schema: libraryLessonRunStartSchema } },
         required: true,
       },
       requestParams: { path: lessonPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: libraryLessonOpenedSchema } },
-          description:
-            "The explicit study opening leads elsewhere; no run or lesson allowance was created",
-        },
         "201": {
           content: { "application/json": { schema: libraryLessonRunSchema } },
           description: "The run to answer and finish",
@@ -212,10 +204,6 @@ export const libraryLessonPaths = {
         },
         "404": notFoundResponse,
         "429": tooManyRequestsResponse,
-        "503": {
-          content: { "application/json": { schema: libraryLessonRetryableSchema } },
-          description: "The study opening could not commit; retry the same opening",
-        },
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Start a Library lesson",

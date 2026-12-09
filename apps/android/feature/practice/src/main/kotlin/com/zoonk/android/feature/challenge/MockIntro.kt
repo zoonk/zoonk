@@ -48,13 +48,12 @@ import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
 /**
- * Main's `MockIntro`: a scheduled mock's day as a date leaf beside how far off it is, its title, its
+ * Main's `MockIntro`: its title, its
  * size drawn as a bar, and how it's scored once it can start.
  */
 @Composable
 internal fun MockIntro(challenge: Challenge) {
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-        MockWhen(challenge)
         Text(
             mockTitle(challenge.number ?: 1),
             Modifier.semantics { heading() },
@@ -69,43 +68,6 @@ internal fun MockIntro(challenge: Challenge) {
 
 private fun isOpen(challenge: Challenge): Boolean =
     challenge.status == Challenge.Status.READY || challenge.status == Challenge.Status.STARTED
-
-@Composable
-private fun MockWhen(challenge: Challenge) {
-    val date = challenge.date?.toJavaLocalDate() ?: return
-    if (challenge.status == Challenge.Status.DONE) return
-    val days =
-        ChronoUnit.DAYS
-            .between(challenge.today.toJavaLocalDate(), date)
-            .toInt()
-            .coerceAtLeast(0)
-    val locale = currentLocale()
-    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
-    val time =
-        challenge.startTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() }?.let { formatTimeOfDay(it, locale, is24Hour) }
-
-    Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
-        DateLeaf(date, size = DateLeafSize.Page, soon = days <= 1)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (days <= 1) {
-                Text(
-                    stringResource(if (days == 1) R.string.challenge_tomorrow else R.string.challenge_today),
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            } else {
-                Readout(pluralStringResource(R.plurals.exam_days, days, days), style = MaterialTheme.typography.displayLarge)
-            }
-            time?.let {
-                Text(
-                    if (isOpen(challenge)) it else stringResource(R.string.mock_opens_at, it),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.zoonkType.data,
-                )
-            }
-        }
-    }
-}
 
 /** A one-subject mock is named after it; a day's name would list parts it may not ask. */
 @Composable

@@ -254,7 +254,19 @@ final class TutorConversation {
 
     switch result {
     case .done(let decided):
-      update(turnID) { $0.planChange = decided }
+      var updated = change
+      updated.canApply = decided.canApply
+      updated.canUndo = decided.canUndo
+      updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
+      updated.quote = decided.quote?.value1 ?? change.quote
+      updated.effect = decided.effect.map { effect in
+        .init(
+          value1: .init(
+            endDateAfter: nil, endDateBefore: nil,
+            lessonsAdded: effect.value1.lessonsAdded, lessonsRemoved: effect.value1.lessonsRemoved,
+            topics: effect.value1.topics))
+      }
+      update(turnID) { $0.planChange = updated }
       return .done(())
     case .failed(let error):
       return .failed(error)

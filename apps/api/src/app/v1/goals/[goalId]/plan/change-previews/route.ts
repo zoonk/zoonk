@@ -2,7 +2,6 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planChangeInvalid } from "@/lib/plan-errors";
-import { serializePathEffect } from "@/lib/plan-path-response";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
 import { previewPathChange } from "@zoonk/core/plans/preview-plan-change";
@@ -23,14 +22,7 @@ async function createPreview(
     return planChangeInvalid(result);
   }
 
-  return result.status === "ready"
-    ? NextResponse.json({
-        ...result.preview,
-        effect: serializePathEffect(result.preview.effect),
-        feasibility: null,
-        finishDate: null,
-      })
-    : accessError(result.status);
+  return result.status === "ready" ? NextResponse.json(result.preview) : accessError(result.status);
 }
 
 export const POST = withApiErrorBoundary(createPreview);

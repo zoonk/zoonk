@@ -3,10 +3,10 @@ package com.zoonk.android.feature.plan
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.choices
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.RegionChoice
@@ -50,11 +50,11 @@ internal fun LearnerSummaryGoal.editorState(plan: Plan) =
         audience,
     )
 
-internal fun Goal.editorState(plan: Plan) =
+internal fun PathGoal.editorState(plan: Plan) =
     PlanEditorState(
         plan,
         LearnerSummaryGoal.Kind.entries.firstOrNull { it.value == kind.value } ?: LearnerSummaryGoal.Kind.UNKNOWN_DEFAULT_OPEN_API,
-        status == Goal.Status.PAUSED,
+        status == PathGoal.Status.PAUSED,
         language,
         variety(targetLanguage, targetRegion, regionChoices),
         contentCountry,

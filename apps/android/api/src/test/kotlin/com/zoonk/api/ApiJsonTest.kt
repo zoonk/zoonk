@@ -12,8 +12,6 @@ import com.zoonk.api.models.PlanChangeOperationsInner
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationGradedPiece
 import com.zoonk.api.models.StudyBlock
-import com.zoonk.api.models.StudyCheckpoint
-import com.zoonk.api.models.StudyCheckpointRef
 import com.zoonk.api.models.StudyMissionOpens
 import com.zoonk.api.models.WrittenTestShape
 import kotlinx.serialization.Serializable
@@ -64,39 +62,6 @@ class ApiJsonTest {
 
         assertEquals(listOf(null, PronunciationGradedPiece.Status.DIFFERENT, null), grade.pieces.map { it.status })
         assertEquals("Livia", grade.pieces[1].heard)
-    }
-
-    @Test
-    fun aMockCannotDecodeAsALessonCheckpoint() {
-        val ref = """"kind":"boss","phase":null,"rematch":false"""
-        val details = """"call":false,"passMark":75,"timeLimitMinutes":null"""
-        val identity = """"mockIdentity":{"day":1,"fullLength":true}"""
-
-        assertThrows(SerializationException::class.java) {
-            val _ = ApiJson.decodeFromString<StudyCheckpointRef>("{$ref,\"mock\":true}")
-        }
-        assertThrows(SerializationException::class.java) {
-            val _ = ApiJson.decodeFromString<StudyCheckpoint>("{$ref,$details,\"mock\":true}")
-        }
-        assertTrue(
-            ApiJson.decodeFromString<StudyCheckpointRef>(
-                "{$ref,$identity,\"mock\":true}",
-            ) is StudyCheckpointRef.StudyCheckpointRefMockValue,
-        )
-        assertTrue(
-            ApiJson.decodeFromString<StudyCheckpoint>(
-                "{$ref,$details,$identity,\"mock\":true}",
-            ) is StudyCheckpoint.StudyCheckpointMockValue,
-        )
-    }
-
-    @Test
-    fun aLessonCheckpointIgnoresAnAddedMockIdentity() {
-        val ref = """"kind":"boss","mock":false,"phase":null,"rematch":false,"mockIdentity":{"day":1,"fullLength":true}"""
-        val details = """"call":false,"passMark":75,"timeLimitMinutes":null"""
-
-        assertTrue(ApiJson.decodeFromString<StudyCheckpointRef>("{$ref}") is StudyCheckpointRef.StudyCheckpointRefLessonValue)
-        assertTrue(ApiJson.decodeFromString<StudyCheckpoint>("{$ref,$details}") is StudyCheckpoint.StudyCheckpointLessonValue)
     }
 
     @Test

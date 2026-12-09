@@ -11,8 +11,6 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.Generation
-import com.zoonk.api.models.Goal
-import com.zoonk.api.models.GoalCreateInput
 import com.zoonk.api.models.GoalCreateResponse
 import com.zoonk.api.models.GoalGenerationRun
 import com.zoonk.api.models.GoalUnderstandingInput
@@ -24,12 +22,14 @@ import com.zoonk.api.models.LanguageLevelTestOutAnswerInput
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
-import com.zoonk.api.models.Onboarding
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingDraft
-import com.zoonk.api.models.OnboardingDraftEdit
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.OnboardingResume
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathGoalCreateInput
+import com.zoonk.api.models.PathOnboarding
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraftEdit
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
@@ -59,17 +59,17 @@ fun understoodDraft(
     prompt: String = "pass the bar exam",
     understanding: String = goalsUnderstanding(),
     activeGoalsLeft: Int? = null,
-): OnboardingDraft =
+): PathOnboardingDraft =
     ApiJson.decodeFromString(
         """{"activeGoalsLeft":$activeGoalsLeft,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understood","timeZone":"UTC","understanding":$understanding}""",
     )
 
-fun failedDraft(): OnboardingDraft =
+fun failedDraft(): PathOnboardingDraft =
     ApiJson.decodeFromString(
         """{"activeGoalsLeft":null,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"pass the bar exam","sources":[],"status":"failed","timeZone":"UTC","understanding":null}""",
     )
 
-fun readingDraft(prompt: String = "pass the bar exam"): OnboardingDraft =
+fun readingDraft(prompt: String = "pass the bar exam"): PathOnboardingDraft =
     ApiJson.decodeFromString(
         """{"activeGoalsLeft":null,"generationId":"run-1","goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understanding","timeZone":"UTC","understanding":null}""",
     )
@@ -81,7 +81,7 @@ fun goalsUnderstanding(
     targetDate: String? = null,
     contentCountry: String = "null",
 ) = """
-    {"status":"goals","schedule":{"dailyMinutes":15,"studyDays":null,"studyTime":null,"studyTimeNote":null},
+    {"status":"goals",
      "goals":[{"cutoff":null,"examDates":$examDates,"contentCountry":$contentCountry,"subjectIsDiscipline":false,
        "draft":{"kind":"exam","language":"en","prompt":"pass the bar exam","title":"$title","displayName":"$title","details":$details${targetDate?.let {
     ""","targetDate":"$it""""
@@ -91,9 +91,9 @@ fun goalsUnderstanding(
 internal fun goalCreated(): GoalCreateResponse =
     ApiJson.decodeFromString(
         """
-        {"generations":[],"refused":[],"research":[],"goals":[{"createdAt":"2026-10-28T12:00:00Z","dailyMinutes":15,"details":{},
+        {"generations":[],"refused":[],"research":[],"goals":[{"createdAt":"2026-10-28T12:00:00Z","details":{},
          "examBlueprintId":null,"id":"$GOAL_ID","isActive":true,"kind":"exam","language":"en","plan":null,"primaryCourseId":null,
-         "prompt":"pass the bar exam","status":"active","studyDays":[],"studyTime":null,"targetDate":null,"targetLanguage":null,
+         "prompt":"pass the bar exam","status":"active","examDate":null,"targetLanguage":null,
          "targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"Pass the bar exam","displayName":"Bar exam"}]}
         """.trimIndent(),
     )
@@ -122,7 +122,6 @@ fun setupView(
     targetLanguage: String? = null,
     examChoices: String = "[]",
     planReady: Boolean = true,
-    startsOnRecommended: Boolean = false,
     firstLesson: String = "null",
     warmUp: String = "null",
     planRevealed: Boolean = false,
@@ -130,7 +129,7 @@ fun setupView(
     languageAim: String = if (kind == "language") languageAimOf(targetLanguage = targetLanguage) else "null",
     placement: String = "null",
     decidesWhatFollows: List<String> = emptyList(),
-): Onboarding =
+): PathOnboarding =
     ApiJson.decodeFromString(
         """
         {"bookedExam":$bookedExam,"decidesWhatFollows":[${decidesWhatFollows.joinToString(
@@ -138,13 +137,12 @@ fun setupView(
         ) {
             "\"$it\""
         }}],"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
-         "warmUp":$warmUp,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"libraryCourse":null,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"recommendedMinutes":30,"startsOnRecommended":$startsOnRecommended,"steps":[${steps.joinToString(
+         "warmUp":$warmUp,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"libraryCourse":null,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],
-         "timeChoices":[${DAILY_TIMES.joinToString(",") { "{\"minutes\":$it,\"split\":null}" }}],
-         "goal":{"createdAt":"2026-10-28T12:00:00Z","dailyMinutes":30,"details":$details,"examBlueprintId":null,"id":"$goalId",
+         "goal":{"createdAt":"2026-10-28T12:00:00Z","details":$details,"examBlueprintId":null,"id":"$goalId",
           "isActive":true,"kind":"$kind","language":"en","plan":null,"primaryCourseId":null,"prompt":"learn statistics","status":"active",
-          "studyDays":[],"studyTime":null,"targetDate":${targetDate?.let {
+          "examDate":${targetDate?.let {
             "\"$it\""
         } ?: "null"},"targetLanguage":${targetLanguage?.let {
             "\"$it\""
@@ -155,30 +153,30 @@ fun setupView(
 private fun planLinkOf(): PlanLink =
     ApiJson.decodeFromString(
         """
-        {"dailyTimes":$DAILY_TIMES,"owner":null,
-         "outline":{"goalKind":"exam","hours":40.5,"language":"en","lessons":48,"skillCount":24,"targetLanguage":null,
+        {"owner":null,
+         "outline":{"goalKind":"exam","language":"en","lessons":48,"skillCount":24,"targetLanguage":null,
           "subject":{"title":"Bar exam","description":"Pass the state bar on the first try."},
-          "phases":[{"hours":20.0,"lessons":30,"milestone":"Every subject once","name":"Building the base"},
-                    {"hours":0.0,"lessons":18,"milestone":null,"name":""}]}}
+          "phases":[{"lessons":30,"milestone":"Every subject once","name":"Building the base"},
+                    {"lessons":18,"milestone":null,"name":""}]}}
         """.trimIndent(),
     )
 
 class FakeOnboardingApi : OnboardingApi {
-    var understood: (String) -> OnboardingDraft = { understoodDraft(prompt = it) }
-    var draft: OnboardingDraft = understoodDraft()
+    var understood: (String) -> PathOnboardingDraft = { understoodDraft(prompt = it) }
+    var draft: PathOnboardingDraft = understoodDraft()
     var refusal: ApiException? = null
     var events: Flow<GenerationEvent> = flowOf()
     val generationSessions = mutableListOf<AuthenticatedSession?>()
     val understandCalls = mutableListOf<GoalUnderstandingInput>()
     val drafts = mutableListOf<String>()
-    val created = mutableListOf<GoalCreateInput>()
+    val created = mutableListOf<PathGoalCreateInput>()
     val fromPlans = mutableListOf<Pair<String, PlanLinkStartInput>>()
     val sessions = mutableListOf<AuthenticatedSession>()
 
     override suspend fun understand(
         session: AuthenticatedSession,
         input: GoalUnderstandingInput,
-    ): OnboardingDraft {
+    ): PathOnboardingDraft {
         sessions += session
         understandCalls += input
         refusal?.let { throw it }
@@ -188,7 +186,7 @@ class FakeOnboardingApi : OnboardingApi {
     override suspend fun draft(
         session: AuthenticatedSession,
         id: String,
-    ): OnboardingDraft {
+    ): PathOnboardingDraft {
         drafts += id
         draftGate?.await()
         draftFailure?.let { throw it }
@@ -209,7 +207,7 @@ class FakeOnboardingApi : OnboardingApi {
     override suspend fun readAgain(
         session: AuthenticatedSession,
         id: String,
-    ): OnboardingDraft {
+    ): PathOnboardingDraft {
         readsAgain++
         readAgainGate?.await()
         return draft
@@ -218,12 +216,12 @@ class FakeOnboardingApi : OnboardingApi {
     override suspend fun revise(
         session: AuthenticatedSession,
         id: String,
-        edit: OnboardingDraftEdit,
-    ): OnboardingDraft = draft
+        edit: PathOnboardingDraftEdit,
+    ): PathOnboardingDraft = draft
 
     override suspend fun createGoals(
         session: AuthenticatedSession,
-        input: GoalCreateInput,
+        input: PathGoalCreateInput,
     ): GoalCreateResponse {
         created += input
         createGate?.await()
@@ -248,7 +246,7 @@ class FakeOnboardingApi : OnboardingApi {
         session: AuthenticatedSession,
         courseId: String,
         body: JsonObject,
-    ): Goal {
+    ): PathGoal {
         courseStarts += courseId to body
         courseStartGate?.await()
         refusal?.let { throw it }
@@ -259,7 +257,7 @@ class FakeOnboardingApi : OnboardingApi {
         session: AuthenticatedSession,
         planId: String,
         input: PlanLinkStartInput,
-    ): Goal {
+    ): PathGoal {
         fromPlans += planId to input
         refusal?.let { throw it }
         return goalCreated().goals.single()
@@ -271,9 +269,9 @@ class FakeOnboardingApi : OnboardingApi {
         language: String,
     ) = Unit
 
-    var setup: (String) -> Onboarding = { throw ApiException(ApiError.NotFound) }
-    val answers = mutableListOf<Pair<String, OnboardingAnswerInput>>()
-    var reply: (String, OnboardingAnswerInput) -> Onboarding = { goalId, _ -> setup(goalId) }
+    var setup: (String) -> PathOnboarding = { throw ApiException(ApiError.NotFound) }
+    val answers = mutableListOf<Pair<String, PathOnboardingAnswerInput>>()
+    var reply: (String, PathOnboardingAnswerInput) -> PathOnboarding = { goalId, _ -> setup(goalId) }
 
     /** Holds every answer until it completes. */
     var answerGate: CompletableDeferred<Unit>? = null
@@ -286,8 +284,8 @@ class FakeOnboardingApi : OnboardingApi {
     override suspend fun answer(
         session: AuthenticatedSession,
         goalId: String,
-        input: OnboardingAnswerInput,
-    ): Onboarding {
+        input: PathOnboardingAnswerInput,
+    ): PathOnboarding {
         answers += goalId to input
         answerGate?.await()
         refusal?.let { throw it }
@@ -592,5 +590,3 @@ fun languageAimOf(
        {"reason":"work","aim":"B2","hours":550},{"reason":"fluent","aim":"C1","hours":750},
        {"reason":"certificate","aim":null,"hours":null},{"reason":"other","aim":"B1","hours":375}]}
     """.trimIndent()
-
-val DAILY_TIMES = listOf(5, 10) + (15..240 step 15) + (270..480 step 30)

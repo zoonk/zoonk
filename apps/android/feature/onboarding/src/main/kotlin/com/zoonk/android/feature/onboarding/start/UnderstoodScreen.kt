@@ -78,25 +78,25 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.api.models.GoalUnderstandingGoals
-import com.zoonk.api.models.OnboardingDraftEdit
-import com.zoonk.api.models.OnboardingDraftEditContentCountry
-import com.zoonk.api.models.OnboardingDraftEditDetails
-import com.zoonk.api.models.OnboardingDraftEditLanguageFocus
-import com.zoonk.api.models.OnboardingDraftEditName
-import com.zoonk.api.models.OnboardingDraftEditReadingScript
-import com.zoonk.api.models.OnboardingDraftEditTargetDate
-import com.zoonk.api.models.OnboardingDraftEditTargetRegion
 import com.zoonk.api.models.OnboardingDraftSource
+import com.zoonk.api.models.PathGoalUnderstandingGoals
+import com.zoonk.api.models.PathOnboardingDraftEdit
+import com.zoonk.api.models.PathOnboardingDraftEditContentCountry
+import com.zoonk.api.models.PathOnboardingDraftEditDetails
+import com.zoonk.api.models.PathOnboardingDraftEditLanguageFocus
+import com.zoonk.api.models.PathOnboardingDraftEditName
+import com.zoonk.api.models.PathOnboardingDraftEditReadingScript
+import com.zoonk.api.models.PathOnboardingDraftEditTargetDate
+import com.zoonk.api.models.PathOnboardingDraftEditTargetRegion
+import com.zoonk.api.models.PathUnderstoodGoal
 import com.zoonk.api.models.ReadingScript
-import com.zoonk.api.models.UnderstoodGoal
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
 
 @Composable
 internal fun ColumnScope.UnderstoodScreen(
     goal: String,
-    understanding: GoalUnderstandingGoals,
+    understanding: PathGoalUnderstandingGoals,
     activeGoalsLeft: Long?,
     timeZone: String,
     material: List<OnboardingDraftSource>,
@@ -244,7 +244,7 @@ internal fun ColumnScope.UnderstoodScreen(
  */
 @Composable
 private fun LockedGoals(
-    goals: List<UnderstoodGoal>,
+    goals: List<PathUnderstoodGoal>,
     rows: UnderstoodRows,
     timeZone: String,
     waiting: Boolean,
@@ -341,7 +341,7 @@ internal class FactEdits(
     val saving: String?,
     val failed: String?,
     val onEdit: (String?) -> Unit,
-    val onRevise: (String, OnboardingDraftEdit) -> Unit,
+    val onRevise: (String, PathOnboardingDraftEdit) -> Unit,
 )
 
 @Composable
@@ -349,7 +349,7 @@ private fun FactRow(
     row: UnderstoodRow,
     languageAim: com.zoonk.api.models.LanguageAim? = null,
     variety: Variety? = null,
-    country: UnderstoodGoal? = null,
+    country: PathUnderstoodGoal? = null,
     callsRequirePlus: Boolean = false,
     timeZone: String,
     editValue: String,
@@ -498,7 +498,7 @@ private fun FactRow(
     }
 }
 
-private fun UnderstoodGoal.variety() =
+private fun PathUnderstoodGoal.variety() =
     draft.targetLanguage
         ?.takeIf {
             regionChoices.isNotEmpty()
@@ -563,7 +563,7 @@ private fun sourceName(source: RowSource): String {
 }
 
 private fun editValue(
-    goal: UnderstoodGoal,
+    goal: PathUnderstoodGoal,
     row: UnderstoodRow,
 ): String =
     when (row.editable) {
@@ -594,18 +594,18 @@ private fun draftEdit(
     field: EditableField,
     goal: Int,
     value: String,
-): OnboardingDraftEdit =
+): PathOnboardingDraftEdit =
     when (field) {
         EditableField.ContentCountry -> {
-            OnboardingDraftEdit.OnboardingDraftEditContentCountryValue(
-                OnboardingDraftEditContentCountry(OnboardingDraftEditContentCountry.Field.CONTENT_COUNTRY, goal.toLong(), value),
+            PathOnboardingDraftEdit.PathOnboardingDraftEditContentCountryValue(
+                PathOnboardingDraftEditContentCountry(PathOnboardingDraftEditContentCountry.Field.CONTENT_COUNTRY, goal.toLong(), value),
             )
         }
 
         EditableField.ReadingScript -> {
-            OnboardingDraftEdit.OnboardingDraftEditReadingScriptValue(
-                OnboardingDraftEditReadingScript(
-                    OnboardingDraftEditReadingScript.Field.READING_SCRIPT,
+            PathOnboardingDraftEdit.PathOnboardingDraftEditReadingScriptValue(
+                PathOnboardingDraftEditReadingScript(
+                    PathOnboardingDraftEditReadingScript.Field.READING_SCRIPT,
                     goal.toLong(),
                     ReadingScript.entries.first { it.value == value },
                 ),
@@ -613,32 +613,36 @@ private fun draftEdit(
         }
 
         EditableField.LanguageFocus -> {
-            OnboardingDraftEdit.OnboardingDraftEditLanguageFocusValue(
-                OnboardingDraftEditLanguageFocus(
-                    OnboardingDraftEditLanguageFocus.Field.LANGUAGE_FOCUS,
+            PathOnboardingDraftEdit.PathOnboardingDraftEditLanguageFocusValue(
+                PathOnboardingDraftEditLanguageFocus(
+                    PathOnboardingDraftEditLanguageFocus.Field.LANGUAGE_FOCUS,
                     goal.toLong(),
-                    OnboardingDraftEditLanguageFocus.Value.entries.firstOrNull { it.value == value }
-                        ?: OnboardingDraftEditLanguageFocus.Value.BALANCED,
+                    PathOnboardingDraftEditLanguageFocus.Value.entries.firstOrNull { it.value == value }
+                        ?: PathOnboardingDraftEditLanguageFocus.Value.BALANCED,
                 ),
             )
         }
 
         EditableField.TargetRegion -> {
-            OnboardingDraftEdit.OnboardingDraftEditTargetRegionValue(
-                OnboardingDraftEditTargetRegion(OnboardingDraftEditTargetRegion.Field.TARGET_REGION, goal.toLong(), value.ifEmpty { null }),
+            PathOnboardingDraftEdit.PathOnboardingDraftEditTargetRegionValue(
+                PathOnboardingDraftEditTargetRegion(
+                    PathOnboardingDraftEditTargetRegion.Field.TARGET_REGION,
+                    goal.toLong(),
+                    value.ifEmpty { null },
+                ),
             )
         }
 
         EditableField.DisplayName -> {
-            OnboardingDraftEdit.OnboardingDraftEditNameValue(
-                OnboardingDraftEditName(OnboardingDraftEditName.Field.DISPLAY_NAME, goal.toLong(), value),
+            PathOnboardingDraftEdit.PathOnboardingDraftEditNameValue(
+                PathOnboardingDraftEditName(PathOnboardingDraftEditName.Field.DISPLAY_NAME, goal.toLong(), value),
             )
         }
 
         EditableField.TargetDate -> {
-            OnboardingDraftEdit.OnboardingDraftEditTargetDateValue(
-                OnboardingDraftEditTargetDate(
-                    OnboardingDraftEditTargetDate.Field.TARGET_DATE,
+            PathOnboardingDraftEdit.PathOnboardingDraftEditTargetDateValue(
+                PathOnboardingDraftEditTargetDate(
+                    PathOnboardingDraftEditTargetDate.Field.TARGET_DATE,
                     goal.toLong(),
                     LocalDate.parse(value).toKotlinLocalDate(),
                 ),
@@ -646,8 +650,12 @@ private fun draftEdit(
         }
 
         else -> {
-            OnboardingDraftEdit.OnboardingDraftEditDetailsValue(
-                OnboardingDraftEditDetails(OnboardingDraftEditDetails.Field.entries.first { it.value == field.key }, goal.toLong(), value),
+            PathOnboardingDraftEdit.PathOnboardingDraftEditDetailsValue(
+                PathOnboardingDraftEditDetails(
+                    PathOnboardingDraftEditDetails.Field.entries.first { it.value == field.key },
+                    goal.toLong(),
+                    value,
+                ),
             )
         }
     }

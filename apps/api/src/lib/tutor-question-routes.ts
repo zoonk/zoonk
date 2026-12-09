@@ -12,6 +12,7 @@ import { getLessonQuestionThread } from "@zoonk/core/lesson-questions/get-lesson
 import { wordTutorSuggestion } from "@zoonk/player/questions/tutor-suggestion-words";
 import { type NextRequest, NextResponse } from "next/server";
 import { type z } from "zod";
+import { serializeActivityResult } from "./activity-response";
 
 type QuestionsRouteContext = { params: Promise<unknown> };
 
@@ -70,7 +71,7 @@ export function tutorQuestionRoutes<TPath>({
     }
 
     return NextResponse.json(
-      { ...result.question, missionMoment: result.missionMoment },
+      serializeActivityResult({ ...result.question, missionMoment: result.missionMoment }),
       { status: 201 },
     );
   }

@@ -379,7 +379,6 @@ actor PlanAPIStub: PlanAPIClient {
     case change
     case preview
     case setStatus
-    case resumeChangesPlan
     case continueAtNextLevel
     case skipAlphabet
   }
@@ -508,11 +507,7 @@ actor PlanAPIStub: PlanAPIClient {
   func planEnd(token: String, goalId: String) async throws -> PlanEnd {
     end
   }
-  func resumeChangesPlan(token: String, goalId: String) async throws -> Bool {
-    defer { completed[.resumeChangesPlan, default: 0] += 1 }
-    await holdIfAsked(.resumeChangesPlan)
-    return false
-  }
+
   func setStatus(token: String, goalId: String, status: GoalStatusChange) async throws
     -> GoalStatusOutcome
   {

@@ -89,33 +89,13 @@ struct QuestionBlockScreen: View {
     }
   }
 
-  /// Reads the block; a block not started yet starts first, since the learner's tap opened it.
+  /// Reads the block already opened by the learner’s tap.
   private func read() async {
     guard let identity = session.authenticatedSession else { return }
 
     do {
-      var detail = try await practice.api.studyBlock(
+      let detail = try await practice.api.studyBlock(
         token: identity.bearerToken, sessionId: sessionId, blockId: blockId)
-
-      if detail.block.status == .pending {
-        let (sessionId, blockId) = (sessionId, blockId)
-        switch await practice.write(
-          .answered,
-          { identity in
-            try await practice.api.startStudyBlock(
-              token: identity.bearerToken, sessionId: sessionId, blockId: blockId)
-          })
-        {
-        case .done: break
-        case .refused, .failed:
-          load = .failed(.unavailable)
-          return
-        case .obsolete: return
-        }
-
-        detail = try await practice.api.studyBlock(
-          token: identity.bearerToken, sessionId: sessionId, blockId: blockId)
-      }
 
       guard session.authenticatedSession == identity else { return }
 

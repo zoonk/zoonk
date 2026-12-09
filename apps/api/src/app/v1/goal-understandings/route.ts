@@ -2,7 +2,6 @@ import { accessError, createErrorResponse, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import {
   getUnderstandingLocation,
-  readDraftResponse,
   runSavedDraft,
   startUnderstandingRun,
 } from "@/lib/goal-understanding";
@@ -45,7 +44,7 @@ async function createGoalUnderstanding(request: NextRequest) {
   const headers = { Location: getUnderstandingLocation(result.draft.id) };
 
   if (result.status === "understood") {
-    return NextResponse.json(await readDraftResponse(result.draft), { headers, status: CREATED });
+    return NextResponse.json(result.draft, { headers, status: CREATED });
   }
 
   const run = await runDraft(result.draft);
@@ -55,14 +54,11 @@ async function createGoalUnderstanding(request: NextRequest) {
   }
 
   if (run.status === "reading") {
-    return NextResponse.json(await readDraftResponse(run.draft), {
-      headers,
-      status: httpStatus.accepted,
-    });
+    return NextResponse.json(run.draft, { headers, status: httpStatus.accepted });
   }
 
   if (run.status === "understood") {
-    return NextResponse.json(await readDraftResponse(run.draft), { headers, status: CREATED });
+    return NextResponse.json(run.draft, { headers, status: CREATED });
   }
 
   return accessError(run.status);

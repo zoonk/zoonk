@@ -13,7 +13,7 @@ import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.api.models.Goal
+import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.Plan
 
 @Composable
@@ -77,7 +77,7 @@ internal fun PlanEditSheets(
 
 @Composable
 fun rememberGoalPlanEditor(
-    goal: Goal,
+    goal: PathGoal,
     plan: Plan,
     plans: PlanStore,
     writingWaits: WritingWaits,

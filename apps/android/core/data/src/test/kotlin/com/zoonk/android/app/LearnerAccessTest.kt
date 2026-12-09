@@ -7,8 +7,8 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.data.summary
 import com.zoonk.android.navigation.LearnerAccess
-import com.zoonk.api.models.GoalExamCountry
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathGoalExamCountry
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.UUID
@@ -25,8 +25,6 @@ class LearnerAccessTest {
         courseChapterId = null,
         courseId = null,
         courseLevel = null,
-        dailyMinutes = 20,
-        daysLeft = null,
         id = UUID.randomUUID(),
         isActive = true,
         isSettingUp = false,
@@ -40,11 +38,10 @@ class LearnerAccessTest {
         countryDependent = false,
         examCountry = null,
         examplesCountry = null,
-        languageCountry = GoalExamCountry("US", "United States"),
+        languageCountry = PathGoalExamCountry("US", "United States"),
         suggested = emptyList(),
         status = status,
-        targetDate = null,
-        targetDateEstimated = false,
+        examDate = null,
         targetLanguage = null,
         targetRegion = null,
         title = "Goal",

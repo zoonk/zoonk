@@ -1,8 +1,7 @@
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { chapterViewSchema } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
 import { pathChapterViewSchema } from "@zoonk/core/view-models/map/path-chapter-contract";
-import { syllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
+import { pathSyllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { replacementGoalResponseSchema } from "../schemas/goals";
 import { areaPracticeResponseSchema } from "../schemas/learn-views";
@@ -31,13 +30,7 @@ export const goalMapPaths = {
       requestParams: { path: goalChapterPathParamsSchema },
       responses: {
         "200": {
-          content: {
-            "application/json": {
-              schema: pathChapterViewSchema
-                .extend({ lessons: chapterViewSchema.shape.lessons })
-                .meta({ id: "GoalChapter" }),
-            },
-          },
+          content: { "application/json": { schema: pathChapterViewSchema } },
           description: "The chapter",
         },
         ...readErrors,
@@ -104,7 +97,7 @@ export const goalMapPaths = {
         ...readErrors,
         "409": {
           ...conflictResponse,
-          description: `The goal is paused or finished (${studySessionErrorCodes.goalNotActive}), or no more bonus time today (${studySessionErrorCodes.extraTimeUnavailable}, details.reason says why).`,
+          description: `The goal is paused or finished (${studySessionErrorCodes.goalNotActive}).`,
         },
         "422": {
           ...unprocessableEntityResponse,
@@ -124,7 +117,7 @@ export const goalMapPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: syllabusViewSchema } },
+          content: { "application/json": { schema: pathSyllabusViewSchema } },
           description: "The goal's syllabus",
         },
         ...readErrors,

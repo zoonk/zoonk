@@ -46,7 +46,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.OnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingAnswerInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -170,7 +170,7 @@ class GoalSetupFlowTest {
         api.setup = { setupView(listOf("purpose", "level", "buddy", "plan")) }
         api.answerGate = first
         api.reply = { _, answer ->
-            if (answer is OnboardingAnswerInput.OnboardingAnswerInputPurposeValue) {
+            if (answer is PathOnboardingAnswerInput.PathOnboardingAnswerInputPurposeValue) {
                 api.answerGate = second
                 setupView(listOf("level", "buddy", "plan"))
             } else {

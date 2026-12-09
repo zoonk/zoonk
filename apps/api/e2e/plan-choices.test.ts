@@ -1,4 +1,4 @@
-import { planBasesAdviceSchema } from "@zoonk/core/plans/plan-bases-advice-contract";
+import { pathBasesAdviceSchema } from "@zoonk/core/plans/plan-bases-advice-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalWithBasesFixture } from "@zoonk/testing/fixtures/plan-bases";
@@ -55,9 +55,9 @@ test.describe("Plan choices API", () => {
     await expect(
       readBody({
         response: await apiContext.post(`${plan}/bases-advice`),
-        schema: planBasesAdviceSchema,
+        schema: pathBasesAdviceSchema,
       }),
-    ).resolves.toStrictEqual({ daysLeft: null, ready: true, recommended: "essential" });
+    ).resolves.toStrictEqual({ ready: true, recommended: "essential" });
 
     const quickLessons = [cells, living].map((item) => ({
       choice: "quick" as const,

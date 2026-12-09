@@ -4,12 +4,11 @@ import { LANGUAGE_ACTIVITY_TYPES } from "@zoonk/core/language/activities/languag
 import { languageAimViewSchema } from "@zoonk/core/language/aims/language-aim-schemas";
 import { focusTestSummarySchema } from "@zoonk/core/learner/placement/focus-test-contract";
 import { ownLevelSchema } from "@zoonk/core/learner/placement/placement-contract";
-import { finishDisplayFields } from "@zoonk/core/plans/finish-contract";
-import { mockFundingSchema } from "@zoonk/core/plans/mock-funding-contract";
-import { planNumbersSchema } from "@zoonk/core/plans/numbers-contract";
-import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { planCourseSchema } from "@zoonk/core/plans/plan-course-contract";
-import { planPathFieldsSchema } from "@zoonk/core/plans/plan-path-view-contract";
+import {
+  pathChangeViewSchema,
+  planPathFieldsSchema,
+} from "@zoonk/core/plans/plan-path-view-contract";
 import { TOOL_CHOICES, TOOL_SYSTEMS } from "@zoonk/core/plans/plan-tools-contract";
 import { planPlacementTestSchema } from "@zoonk/core/plans/plan-view-contract";
 import { writtenPracticeSchema } from "@zoonk/core/plans/written-practice-contract";
@@ -18,19 +17,6 @@ import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { planAreaSchema } from "./plan-areas";
-import { planBasesSchema } from "./plan-bases";
-import { planFeasibilitySchema } from "./plan-feasibility";
-import { planItemSchema } from "./plan-items";
-import { planExtraOfferSchema, planFitOfferSchema } from "./plan-offers";
-import { planPhaseSchema } from "./plan-phases";
-import { dailyTimesSchema, planScheduleSchema } from "./plan-schedule";
-import { planSuggestedTimeSchema } from "./plan-suggested-time";
-import { planStatusSchema } from "./preparation";
-import { shortPlanSchema } from "./short-exam-plans";
-import { studyWeekDaySchema } from "./study-sessions";
-import { weeklyStudyTimeSchema } from "./weekly-study-time";
-
-const isoDateSchema = z.iso.date();
 
 const planToolSchema = z
   .object({
@@ -60,22 +46,9 @@ const planToolSchema = z
   })
   .meta({ id: "PlanTool" });
 
-const planDaySchema = z
-  .object({
-    date: isoDateSchema,
-    items: z.array(planItemSchema),
-    minutes: z.number().nonnegative(),
-    mockFunding: mockFundingSchema.nullable(),
-    state: z.enum(["done", "missed", "rest", "today", "upcoming"]),
-    study: studyWeekDaySchema,
-  })
-  .meta({ id: "PlanDay" });
-
 export const planResponseSchema = z
   .object({
-    ...planPathFieldsSchema
-      .pick({ challengesLeft: true, examDate: true, keepsStudying: true, next: true, state: true })
-      .partial().shape,
+    ...planPathFieldsSchema.shape,
     access: z.object({
       callsRequirePlus: z
         .boolean()
@@ -87,58 +60,13 @@ export const planResponseSchema = z
       mocksRequirePlus: z.boolean(),
     }),
     areas: z.array(planAreaSchema),
-    bases: planBasesSchema
-      .nullable()
-      .meta({ description: "The plan's bases to choose how to study; null when it has none" }),
-    changes: z
-      .array(planChangeSchema)
-      .meta({ description: "Proposals first, then the last two weeks" }),
+    changes: z.array(pathChangeViewSchema),
     course: planCourseSchema
       .nullable()
       .meta({
         description: "The Library course the plan is built from, with its levels; null without one",
       }),
     currentPhase: z.int().nullable(),
-    end: z
-      .object({
-        finishedOn: isoDateSchema
-          .nullable()
-          .meta({
-            description:
-              "The learner-local day the plan finished, if its completion dates are known",
-          }),
-        kind: z
-          .literal("finished")
-          .meta({
-            description:
-              "Every lesson was studied or tested out and every required phase challenge won; Free language plans can finish with their Plus call challenges still locked",
-          }),
-      })
-      .nullable()
-      .meta({
-        description:
-          "Every lesson of the plan is studied or tested out and every required phase challenge won: time for what to study next (`GET /v1/goals/{goalId}/map`'s `next`, and POST `/v1/goals/{goalId}/next-level`). Free language plans can finish with their Plus call challenges still locked; those challenges retain their pending state, with no won result. Non-exam reviews remain practice after finishing; exams also wait for their mocks and reviews still ahead. Null while something required is left, lessons set aside included (a plan whose date came with lessons left isn't over: status `pastDate`) and required challenges too (status `challengesLeft`, or `needsAdjusting` while one has no room before the date)",
-      }),
-    estimate: z.object({
-      endDate: isoDateSchema
-        .nullable()
-        .meta({
-          description:
-            "The saved finish forecast for an undated plan, or the last planned date for a dated plan. Null when unavailable (see finishReason).",
-        }),
-      ...finishDisplayFields,
-      fullCourseEndDate: isoDateSchema
-        .nullable()
-        .meta({
-          description:
-            "For an exam studying everything (`schedule.fullCourse`): `endDate`, when the learner finishes everything, once the plan holds all of it. Null otherwise, and while a few minutes a day leave some of it out even within the ten years a plan lays out",
-        }),
-      pace: z
-        .object({ factor: z.number(), source: z.enum(["own", "course", "typical"]) })
-        .nullable(),
-      remainingHours: z.number().min(0),
-      totalHours: z.number().min(0),
-    }),
     examChoices: z
       .array(examChoiceViewSchema)
       .meta({
@@ -146,20 +74,12 @@ export const planResponseSchema = z
           "The exam's choices (ENEM's foreign language: English or Spanish), each with its options and the one the learner takes (null until picked), which POST /v1/goals/{goalId}/plan/exam-choices changes; the plan studies only the picked options. Empty without choices",
       }),
     examDocument: examDocumentSchema,
-    extraOffer: planExtraOfferSchema,
-    feasibility: planFeasibilitySchema.nullable(),
-    fitOffer: planFitOfferSchema,
     focusTest: focusTestSummarySchema
       .nullable()
       .meta({
         description:
           "An exam goal's Focus test, for the plan's row and the reveal: open it with GET /v1/goals/{goalId}/placement. Null for other goals",
       }),
-    fundedMocks: z
-      .array(planItemSchema.extend({ id: uuidSchema() }))
-      .describe(
-        "Actual future todo mock items whose saved funding has started, with their real duration. Move them using the existing plan operation and item ID.",
-      ),
     goalId: uuidSchema(),
     hasNotice: z
       .boolean()
@@ -181,36 +101,12 @@ export const planResponseSchema = z
         description:
           "An exam plan built before research read the exam's notice: reading while the reveal waits for that reading; usual once the wait ended without it (the plan follows the exam's usual structure and the reading arrives as a change to apply); null otherwise",
       }),
-    numbers: planNumbersSchema
-      .partial()
-      .extend(planPathFieldsSchema.shape.numbers.partial().shape)
-      .meta({ id: "PlanPathNumbers" })
-      .nullable(),
     ownLevel: ownLevelSchema
       .nullable()
       .meta({ description: "The level the learner gave; null when they didn't say" }),
-    pendingRedos: z
-      .array(
-        z
-          .object({
-            date: isoDateSchema.nullable(),
-            id: z.string(),
-            lessonId: uuidSchema(),
-            lessonTitle: z.string(),
-          })
-          .meta({ id: "PlanPendingRedosInner" }),
-      )
-      .optional()
-      .describe(
-        "Requested lesson replays still pending and their next study day, when one is scheduled.",
-      ),
-    phases: z.array(planPhaseSchema),
     placementTest: planPlacementTestSchema.nullable().optional(),
     planId: uuidSchema(),
     ready: z.boolean().meta({ description: "False while the planner is building the plan" }),
-    schedule: planScheduleSchema,
-    shortPlan: shortPlanSchema,
-    status: planStatusSchema.nullable(),
     steering: z.object({
       difficultyBias: z.enum(["easier", "standard", "harder"]),
       lessonsStudied: z
@@ -225,21 +121,12 @@ export const planResponseSchema = z
         .array(z.enum(LANGUAGE_ACTIVITY_TYPES))
         .meta({ description: "Language practice left out of lessons; empty for other goals" }),
     }),
-    suggestedTime: planSuggestedTimeSchema,
     tools: z
       .array(planToolSchema)
       .meta({
         description:
           "You'll use: the tools the plan's chapters use, essential first, with the learner's answer; empty when none do",
       }),
-    week: z.object({
-      days: z.array(planDaySchema),
-      endDate: isoDateSchema,
-      startDate: isoDateSchema,
-    }),
-    weekTime: weeklyStudyTimeSchema.meta({
-      description: "This goal's study time this week against its weekly budget, in the goal's week",
-    }),
     writtenPractice: writtenPracticeSchema
       .nullable()
       .meta({
@@ -251,17 +138,14 @@ export const planResponseSchema = z
 
 export const planLinkResponseSchema = z
   .object({
-    dailyTimes: dailyTimesSchema,
     outline: z.object({
       goalKind: z.enum(GoalKind),
-      hours: z.number().min(0),
       language: z.string(),
-      lessons: z.int().nonnegative().optional(),
+      lessons: z.int().nonnegative(),
       phases: z.array(
         z
           .object({
-            hours: z.number().min(0),
-            lessons: z.int().nonnegative().optional(),
+            lessons: z.int().nonnegative(),
             milestone: z.string().nullable(),
             name: z.string(),
           })

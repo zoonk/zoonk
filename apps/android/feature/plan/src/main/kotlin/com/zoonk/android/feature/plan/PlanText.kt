@@ -5,8 +5,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.api.models.PlanPhase
-import com.zoonk.api.models.PlanPhaseChaptersInner
+import com.zoonk.api.models.PathChapter
+import com.zoonk.api.models.PathPhase
 import java.time.LocalDate
 
 /**
@@ -55,13 +55,13 @@ fun nearPlanDate(
 /** Main's `usePhaseName`: exam phases have no name, so they're named by kind. */
 @Composable
 fun phaseName(
-    phase: PlanPhase,
+    phase: PathPhase,
     byPlace: Boolean = false,
 ): String {
     val number = (phase.index + 1).toInt()
     return when {
         byPlace -> stringResource(R.string.plan_phase_number, number)
-        phase.name.isNotEmpty() -> phase.name
+        !phase.name.isNullOrEmpty() -> phase.name.orEmpty()
         else -> phaseKindName(phase.kind, number)
     }
 }
@@ -72,23 +72,23 @@ fun phaseName(
  */
 @Composable
 fun phaseRowName(
-    phase: PlanPhase,
+    phase: PathPhase,
     byPlace: Boolean = false,
 ): String = phase.milestone?.takeIf { it.isNotBlank() } ?: phaseName(phase, byPlace)
 
 @Composable
 fun phaseKindName(
-    kind: PlanPhase.Kind,
+    kind: PathPhase.Kind,
     number: Int,
 ): String =
     when (kind) {
-        PlanPhase.Kind.FOUNDATIONS -> stringResource(R.string.plan_phase_foundations)
+        PathPhase.Kind.FOUNDATIONS -> stringResource(R.string.plan_phase_foundations)
 
-        PlanPhase.Kind.GAPS -> stringResource(R.string.plan_phase_gaps)
+        PathPhase.Kind.GAPS -> stringResource(R.string.plan_phase_gaps)
 
-        PlanPhase.Kind.PRACTICE -> stringResource(R.string.plan_phase_practice)
+        PathPhase.Kind.PRACTICE -> stringResource(R.string.plan_phase_practice)
 
-        PlanPhase.Kind.LEARN -> stringResource(R.string.plan_phase_number, number)
+        PathPhase.Kind.LEARN -> stringResource(R.string.plan_phase_number, number)
 
         // A path's phases are only these; the spec still lists the calendar's own kinds.
         else -> ""
@@ -96,7 +96,7 @@ fun phaseKindName(
 
 /** Core leaves the title empty for lessons being written in the goal's own course. */
 @Composable
-fun chapterTitle(chapter: PlanPhaseChaptersInner): String =
+fun chapterTitle(chapter: PathChapter): String =
     when {
         chapter.skills.isNotEmpty() -> pluralStringResource(R.plurals.plan_skills_you_know, chapter.skills.size, chapter.skills.size)
         chapter.title.isNotEmpty() -> chapter.title
@@ -104,7 +104,7 @@ fun chapterTitle(chapter: PlanPhaseChaptersInner): String =
     }
 
 @Composable
-fun chapterLine(chapter: PlanPhaseChaptersInner): String? =
+fun chapterLine(chapter: PathChapter): String? =
     when {
         chapter.writing && chapter.far -> farTopicLine(chapter.lessonsTotal.toInt())
         chapter.writing -> stringResource(R.string.plan_lessons_on_the_way)

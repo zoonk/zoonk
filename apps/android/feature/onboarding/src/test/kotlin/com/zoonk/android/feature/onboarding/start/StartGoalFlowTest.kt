@@ -56,8 +56,8 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.GoalUnderstandingInput
-import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.OnboardingResume
+import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -193,7 +193,7 @@ class StartGoalFlowTest {
         val source = draftSource("Cell cycle notes", id = UUID.fromString("3f9d2c1e-3b4a-4c5d-8e6f-7a8b9c0d1e2f"))
         api.draft =
             understoodDraft(prompt = "test on Friday").copy(
-                materialIntent = OnboardingDraft.MaterialIntent.EXAM,
+                materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
                 sources = listOf(source),
             )
         show(AppRoute.StartGoal(draftId = DRAFT_ID))
@@ -217,7 +217,7 @@ class StartGoalFlowTest {
         val photo = draftSource("IMG_2041.jpg", SourceReadStatus.UNREADABLE)
         api.draft =
             understoodDraft(prompt = "test tomorrow").copy(
-                materialIntent = OnboardingDraft.MaterialIntent.EXAM,
+                materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
                 sources = listOf(notes, photo),
             )
         show(AppRoute.StartGoal(draftId = DRAFT_ID))

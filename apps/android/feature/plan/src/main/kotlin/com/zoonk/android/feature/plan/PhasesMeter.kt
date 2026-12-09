@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.api.models.PlanPhase
+import com.zoonk.api.models.PathPhase
 
 /**
  * Main's `PhasesMeter`: a plan's phases as one meter, a part per phase as wide as its share of the plan's lessons,
@@ -22,7 +22,7 @@ import com.zoonk.api.models.PlanPhase
  */
 @Composable
 internal fun PhasesMeter(
-    phases: List<PlanPhase>,
+    phases: List<PathPhase>,
     modifier: Modifier = Modifier,
 ) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -38,13 +38,13 @@ internal fun PhasesMeter(
         val available = size.width - (phases.size - 1) * gap
         val minimum = minOf(24.dp.toPx(), available / phases.size)
         val radius = CornerRadius(size.height / 2)
-        val widths = weightedWidths(phases.map { (it.lessonShare ?: 0.0).toFloat() }, size.width, List(phases.size) { minimum }, gap)
+        val widths = weightedWidths(phases.map { it.lessonShare.toFloat() }, size.width, List(phases.size) { minimum }, gap)
         var start = 0f
 
         phases.forEachIndexed { index, phase ->
             val width = widths[index]
             val left = if (rtl) size.width - start - width else start
-            val current = phase.state == PlanPhase.State.CURRENT
+            val current = phase.state == PathPhase.State.CURRENT
             drawRoundRect(track, Offset(left, 0f), Size(width, size.height), radius)
             val share = phase.doneShare()
             if (share > 0) {
@@ -76,9 +76,9 @@ internal fun weightedWidths(
 }
 
 @Composable
-internal fun phaseStateWords(state: PlanPhase.State): String =
+internal fun phaseStateWords(state: PathPhase.State): String =
     when (state) {
-        PlanPhase.State.CURRENT -> stringResource(R.string.plan_you_are_here_suffix)
-        PlanPhase.State.DONE -> stringResource(R.string.plan_done_suffix)
+        PathPhase.State.CURRENT -> stringResource(R.string.plan_you_are_here_suffix)
+        PathPhase.State.DONE -> stringResource(R.string.plan_done_suffix)
         else -> ""
     }

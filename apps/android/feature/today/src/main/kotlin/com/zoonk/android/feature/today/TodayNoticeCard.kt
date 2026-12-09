@@ -130,8 +130,7 @@ internal fun TodayNotice(
             }
         }
 
-        // A change to the plan is answered on the Plan.
-        Today.Notice.PLAN_CHANGE, Today.Notice.UNKNOWN_DEFAULT_OPEN_API, null -> {}
+        Today.Notice.UNKNOWN_DEFAULT_OPEN_API, null -> {}
     }
 }
 

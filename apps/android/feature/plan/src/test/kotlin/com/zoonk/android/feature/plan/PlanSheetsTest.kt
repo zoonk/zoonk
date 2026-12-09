@@ -14,7 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.PlanChangeResult
+import com.zoonk.api.models.PathChangeResult
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -30,11 +30,11 @@ class PlanSheetsTest {
 
     private var asker: PlanAsker? = null
     private var done = 0
-    private val sheetAnswers = mutableStateMapOf<UUID, PlanChangeResult?>()
+    private val sheetAnswers = mutableStateMapOf<UUID, PathChangeResult?>()
     private var open by mutableStateOf(true)
 
     /** The view model's answer to the sheet that asked. */
-    private fun answer(result: PlanChangeResult?) {
+    private fun answer(result: PathChangeResult?) {
         sheetAnswers[(asker as PlanAsker.Sheet).opening] = result
     }
 
@@ -61,7 +61,7 @@ class PlanSheetsTest {
         open = true
         compose.waitForIdle()
 
-        answer(PlanChangeResult(change = null, status = PlanChangeResult.Status.APPLIED))
+        answer(PathChangeResult(change = null, status = PathChangeResult.Status.APPLIED))
 
         compose.onNodeWithText(appString(R.string.plan_save)).assertIsDisplayed()
         assertEquals(0, done)

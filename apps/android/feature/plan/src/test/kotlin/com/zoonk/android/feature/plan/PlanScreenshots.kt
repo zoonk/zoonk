@@ -46,20 +46,20 @@ import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.ExamChoiceLeftOut
 import com.zoonk.api.models.ExamChoiceOptionsInner
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathBase
+import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathExamDate
 import com.zoonk.api.models.PathNextLevelOffer
+import com.zoonk.api.models.PathPhase
+import com.zoonk.api.models.PathPhaseCheckpoint
+import com.zoonk.api.models.PathPlanChangePreview
+import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanAreasInner
-import com.zoonk.api.models.PlanBase
 import com.zoonk.api.models.PlanCertificates
-import com.zoonk.api.models.PlanChangePreview
-import com.zoonk.api.models.PlanPhase
-import com.zoonk.api.models.PlanPhaseChaptersInner
-import com.zoonk.api.models.PlanPhaseCheckpoint
 import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineChapter
-import com.zoonk.api.models.Syllabus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -350,19 +350,19 @@ class PlanScreenshots {
                 plan.copy(
                     state = Plan.State.FINISHED,
                     next = ApiJson.decodeFromString<PathNextLevelOffer>(NEXT_LEVEL),
-                    numbers = plan.numbers?.let { it.copy(studied = it.total) },
+                    numbers = plan.numbers.copy(studied = plan.numbers.total),
                     phases =
                         plan.phases.map { phase ->
                             phase.copy(
-                                state = PlanPhase.State.DONE,
+                                state = PathPhase.State.DONE,
                                 lessonsDone = phase.lessonsTotal,
-                                checkpoint = phase.checkpoint?.copy(state = PlanPhaseCheckpoint.State.DONE),
+                                checkpoint = phase.checkpoint?.copy(state = PathPhaseCheckpoint.State.DONE),
                                 chapters =
                                     phase.chapters.map { chapter ->
                                         chapter.copy(
-                                            state = PlanPhaseChaptersInner.State.DONE,
+                                            state = PathChapter.State.DONE,
                                             lessonsDone = chapter.lessonsTotal,
-                                            cells = chapter.cells?.map { PlanPhaseChaptersInner.Cells.DONE },
+                                            cells = chapter.cells?.map { PathChapter.Cells.DONE },
                                         )
                                     },
                             )
@@ -816,7 +816,7 @@ class PlanScreenshots {
                 summary,
             )
         val preview =
-            ApiJson.decodeFromString<PlanChangePreview>(
+            ApiJson.decodeFromString<PathPlanChangePreview>(
                 """
                 {"effect":{"lessonsAdded":6,"lessonsRemoved":0,"topicsAdded":[{"area":"Matemática","topics":["Probabilidade","Estatística"]}]},
                  "finishDate":null,"feasibility":{"coreFits":true,"coveredShare":0.82,"fits":false,"measure":"exam"},"ready":true,"unchanged":false}
@@ -856,7 +856,7 @@ class PlanScreenshots {
         write("$prefix-bases", compose.onRoot().captureRender().asAndroidBitmap())
 
         // The recommendation the sheet's opening asked for comes in the room every row keeps for it.
-        advice = advice.copy(status = BasesAdviceAsk.Status.Answered, recommended = PlanBase.Choice.ESSENTIAL)
+        advice = advice.copy(status = BasesAdviceAsk.Status.Answered, recommended = PathBase.Choice.ESSENTIAL)
         compose.waitForIdle()
         write("$prefix-bases-recommended", compose.onRoot().captureRender().asAndroidBitmap())
 
@@ -881,7 +881,7 @@ class PlanScreenshots {
         examOver: Boolean = false,
         exam: PlanPageState? = null,
         placementTest: String? = null,
-        structure: Syllabus? = null,
+        structure: PathSyllabus? = null,
     ) {
         show(dark, moreContrast, paused, failure, examOver, exam, placementTest, structure)
         compose.waitForIdle()
@@ -896,7 +896,7 @@ class PlanScreenshots {
         examOver: Boolean = false,
         exam: PlanPageState? = null,
         placementTest: String? = null,
-        structure: Syllabus? = null,
+        structure: PathSyllabus? = null,
     ) {
         val page =
             when {
@@ -911,7 +911,7 @@ class PlanScreenshots {
                         }
                     val changes =
                         if (placementTest == LEARN_TEST_RESULT) {
-                            listOf(planChange().copy(kind = "testedOut", lessonsSkipped = 6))
+                            listOf(pathPlanChange().copy(kind = "testedOut", lessonsKnown = 6))
                         } else {
                             emptyList()
                         }
@@ -1126,5 +1126,5 @@ private val ENEM_NAMES =
         "Projects" to "Humanities",
     )
 
-private fun PlanPhase.asEnem() =
+private fun PathPhase.asEnem() =
     copy(name = ENEM_NAMES[name] ?: name, chapters = chapters.map { it.copy(title = ENEM_NAMES[it.title] ?: it.title) })

@@ -1,3 +1,4 @@
+import { serializeActivityResult } from "@/lib/activity-response";
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
@@ -22,7 +23,7 @@ async function createMistakePracticeCompletion(request: NextRequest) {
     return errors.unprocessableEntity("These answers aren't this learner's mistake practice");
   }
 
-  return NextResponse.json(result.result);
+  return NextResponse.json(serializeActivityResult(result.result));
 }
 
 export const POST = withApiErrorBoundary(createMistakePracticeCompletion);

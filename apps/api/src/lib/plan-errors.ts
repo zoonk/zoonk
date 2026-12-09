@@ -1,6 +1,4 @@
 import { type GoalRefusal } from "@zoonk/core/goals/create-goals";
-import { type UnfundedMove } from "@zoonk/core/plans/plan-error-contract";
-import { formatDuration } from "@zoonk/utils/duration";
 import { type z } from "zod";
 import { createErrorResponse, httpStatus, slowDownError } from "./api-errors";
 import { signUpRequiredError } from "./lesson-player-errors";
@@ -15,55 +13,27 @@ export const planErrorCodes = {
   targetRegionNotOffered: "TARGET_REGION_NOT_OFFERED",
 } as const;
 
-export function dayTooShort({ goals, minutes }: { goals: number; minutes: number }) {
-  return createErrorResponse({
-    code: "DAY_TOO_SHORT",
-    details: { goals, minutes },
-    message: `The goals typed together need at least ${minutes} minutes a day`,
-    status: httpStatus.unprocessableEntity,
-  });
-}
-
 const OPERATION_MESSAGES = {
   audienceChangeUnavailable: "This plan cannot switch its lesson audience yet.",
-  badMove: "A weekly challenge can move to a later day within a week",
   baseChoiceClosed:
     "That prerequisite isn't open to that choice: one whose core the learner studied can only be studied in depth",
-  extraUnavailable: "The requested optional study is no longer available for this plan.",
-  mockCollision: "That day already has a weekly challenge or mock exam. Pick another day.",
-  moveBeforeNextMonday:
-    "Pick a day on or after next Monday to move a weekly challenge or mock exam.",
-  noStudyDays: "A plan needs at least one study day",
   notExam: "Only an exam's plan goes on after its date: other goals study everything without one",
   notLanguage: "Only a language goal's plan has a level it goes up to",
   nothingLeft: "A plan can't skip every area",
   pastDate: "That date has already passed",
   retiredOperation: "This change cannot be applied to the lesson path",
-  unfundedMove: "Not enough study time before that day for this mock exam. Pick a later day.",
   unknownArea: "That area isn't in this plan",
   unknownOption: "That option isn't one of the exam's choices",
   unknownTool: "That tool isn't in this plan",
 } as const;
 
-export function planChangeInvalid({
-  error,
-  unfundedMove,
-}: {
-  error: keyof typeof OPERATION_MESSAGES;
-  unfundedMove?: UnfundedMove;
-}) {
-  const duration = unfundedMove
-    ? formatDuration({ locale: "en", totalSeconds: unfundedMove.minutes * 60 })
-    : null;
-
-  const message =
-    error === "unfundedMove" && unfundedMove
-      ? `Not enough study time before ${unfundedMove.date} for this ${duration} mock exam. Pick a later day.`
-      : OPERATION_MESSAGES[error];
+export function planChangeInvalid({ error }: { error: string }) {
+  const entry = Object.entries(OPERATION_MESSAGES).find(([reason]) => reason === error);
+  const [reason, message] = entry ?? ["retiredOperation", OPERATION_MESSAGES.retiredOperation];
 
   return createErrorResponse({
     code: planErrorCodes.planChangeInvalid,
-    details: { reason: error, ...(unfundedMove && { unfundedMove }) },
+    details: { reason },
     message,
     status: httpStatus.unprocessableEntity,
   });

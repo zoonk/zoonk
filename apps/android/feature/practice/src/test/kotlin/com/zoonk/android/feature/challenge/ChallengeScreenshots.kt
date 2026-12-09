@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
@@ -33,8 +32,6 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Challenge
 import com.zoonk.api.models.ChallengeGeneration
-import com.zoonk.api.models.ChallengeMove
-import com.zoonk.api.models.ChallengeMoveUndo
 import com.zoonk.api.models.ChallengeStart
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.StudyBlockStart
@@ -84,7 +81,6 @@ class ChallengeScreenshots {
     private fun show(
         name: String,
         vararg fields: Pair<String, Any?>,
-        moved: Boolean = false,
         writing: Boolean = false,
         fold: Boolean = false,
         dark: Boolean = false,
@@ -127,19 +123,6 @@ class ChallengeScreenshots {
                     } else {
                         error("Not used")
                     }
-
-                override suspend fun move(
-                    session: AuthenticatedSession,
-                    planItemId: UUID,
-                    timeZone: String,
-                ) = ChallengeMove(UUID.randomUUID(), LocalDate(2026, 11, 2), leftOutEffect, null)
-
-                override suspend fun undoMove(
-                    session: AuthenticatedSession,
-                    planItemId: UUID,
-                    changeId: UUID,
-                    timeZone: String,
-                ) = ChallengeMoveUndo(planItemId)
             }
         val source =
             object : GenerationSource {
@@ -158,10 +141,8 @@ class ChallengeScreenshots {
                 null,
                 ChallengeStore(api, cache) { "UTC" },
                 source,
-                SavedStateHandle(),
                 MockStore(mocks, cache),
             )
-        if (moved) viewModel.moveToMonday()
 
         rule.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = dark) {
@@ -172,7 +153,6 @@ class ChallengeScreenshots {
                     val ui by viewModel.ui.collectAsStateWithLifecycle()
                     val navigator = rememberAppNavigator()
                     when {
-                        ui.moved != null -> ChallengeMoved(ui, viewModel, navigator)
                         writing -> ChallengeView(challenge, ui.copy(writing = true), viewModel, navigator, null) {}
                         else -> ChallengeView(challenge, ui, viewModel, navigator, null) {}
                     }
@@ -185,13 +165,6 @@ class ChallengeScreenshots {
         val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
         writeRender(File(folder, "$name.png"), bitmap)
     }
-
-    private val leftOutEffect =
-        com.zoonk.api.ApiJson.decodeFromString(
-            com.zoonk.api.models.PlanEffect
-                .serializer(),
-            """{"endDateAfter":"2026-12-04","endDateBefore":"2026-12-04","lessonsAdded":0,"lessonsRemoved":2,"lessonsLeftOut":["Cell respiration","Photosynthesis"]}""",
-        )
 
     private val sections =
         JsonArray(
@@ -350,10 +323,6 @@ class ChallengeScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneWaitsOnLessons() = show("phone-waits-on-lessons", "status" to "ready", "waitReason" to "lessons")
 
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneMoved() = show("phone-moved", "kind" to "weekly", "canMove" to true, moved = true)
-
     private val noTopics = "topics" to JsonArray(emptyList())
 
     private val mock =
@@ -431,11 +400,6 @@ class ChallengeScreenshots {
 
     @Test
     @Config(qualifiers = BOOK)
-    fun bookMovedRightToLeft() =
-        show("book-moved-rtl", "kind" to "weekly", "canMove" to true, moved = true, fold = true, rightToLeft = true)
-
-    @Test
-    @Config(qualifiers = BOOK)
     fun bookWriting() = show("book-writing", writing = true, fold = true)
 
     @Test
@@ -461,22 +425,6 @@ class ChallengeScreenshots {
     @Test
     @Config(qualifiers = MEDIUM)
     fun mediumWriting() = show("medium-writing", writing = true)
-
-    @Test
-    @Config(qualifiers = BOOK)
-    fun bookMoved() = show("book-moved", "kind" to "weekly", "canMove" to true, moved = true, fold = true)
-
-    @Test
-    @Config(qualifiers = SMALL_BOOK)
-    fun smallBookMoved() = show("small-book-moved", "kind" to "weekly", "canMove" to true, moved = true, fold = true)
-
-    @Test
-    @Config(qualifiers = BOOK, fontScale = 2f)
-    fun bookMovedLargeFont() = show("book-moved-font200", "kind" to "weekly", "canMove" to true, moved = true, fold = true)
-
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun tabletMoved() = show("tablet-moved", "kind" to "weekly", "canMove" to true, moved = true)
 }
 
 private const val BOOK = "w852dp-h883dp-xhdpi"

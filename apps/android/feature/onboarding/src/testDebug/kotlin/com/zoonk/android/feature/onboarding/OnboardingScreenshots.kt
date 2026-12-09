@@ -107,7 +107,7 @@ import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestPreparingResult
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.LearnerSummaryGoal
-import com.zoonk.api.models.OnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewSaved
@@ -256,7 +256,7 @@ class OnboardingScreenshots {
             FakeOnboardingApi().apply {
                 draft =
                     understoodDraft(prompt = "test on Friday").copy(
-                        materialIntent = OnboardingDraft.MaterialIntent.EXAM,
+                        materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
                         sources = sources,
                     )
             }
@@ -331,7 +331,7 @@ class OnboardingScreenshots {
             FakeOnboardingApi().apply {
                 draft =
                     understoodDraft(prompt = "test on Friday").copy(
-                        materialIntent = OnboardingDraft.MaterialIntent.EXAM,
+                        materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
                         materialMissing = true,
                         sources = titles.map { draftSource(it) },
                     )
@@ -354,7 +354,7 @@ class OnboardingScreenshots {
             FakeOnboardingApi().apply {
                 draft =
                     understoodDraft(prompt = "test on Friday").copy(
-                        materialIntent = OnboardingDraft.MaterialIntent.EXAM,
+                        materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
                         sources = sources,
                     )
             }
@@ -571,7 +571,7 @@ class OnboardingScreenshots {
             FakeOnboardingApi().apply {
                 draft =
                     understoodDraft(prompt = "test tomorrow").copy(
-                        materialIntent = OnboardingDraft.MaterialIntent.EXAM,
+                        materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
                         sources = sources,
                     )
             }
@@ -971,8 +971,7 @@ class OnboardingScreenshots {
                 "reveal" to {
                     Reveal(
                         setupPlanApi().apply {
-                            shownPlan =
-                                planOf(feasibility = feasibilityOf(coreFits = true, deepensMostAsked = true), numbers = numbersOf(1_380.0))
+                            shownPlan = planOf()
                             shownSyllabus =
                                 syllabusOf(
                                     listOf(
@@ -995,10 +994,9 @@ class OnboardingScreenshots {
                             shownPlan =
                                 planOf(
                                     targetDate = null,
-                                    endDate = LocalDate.now().plusDays(90),
                                     phases =
                                         listOf(
-                                            phaseOf(0, "learn", "current", LocalDate.now(), LocalDate.now().plusDays(90), chapters),
+                                            phaseOf(0, "learn", "current", chapters),
                                         ),
                                 )
                         },
@@ -1129,7 +1127,7 @@ class OnboardingScreenshots {
                 "plan-link" to { PlanLink(FakeOnboardingApi()) },
                 "plan-link-at-limit" to { PlanLink(FakeOnboardingApi(), room = PlanLinkRoom(heldGoals()) { true }) },
                 "course-start" to { CourseStart(AppRoute.CourseStart(COURSE)) },
-                "course-start-chapter" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE, dailyMinutes = 15)) },
+                "course-start-chapter" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE)) },
                 "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT) },
                 "course-start-monthly-goals" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE), MONTHLY_GOALS_USED) },
                 "material-notices" to { MaterialNotices() },
@@ -1366,7 +1364,7 @@ class OnboardingScreenshots {
             api: FakePlanApi,
             isGuest: Boolean = false,
             run: GenerationRun = GenerationRun(status = GenerationRun.Status.Following),
-            goal: com.zoonk.api.models.Goal = examGoal(),
+            goal: com.zoonk.api.models.PathGoal = examGoal(),
             buddy: BuddyLook? = BuddyLook(),
             next: String? = "first-set",
         ) {

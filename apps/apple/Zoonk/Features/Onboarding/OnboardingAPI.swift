@@ -1,9 +1,9 @@
 import Foundation
 import OpenAPIRuntime
 
-typealias OnboardingDraft = Components.Schemas.OnboardingDraft
+typealias OnboardingDraft = Components.Schemas.PathOnboardingDraft
 typealias OnboardingDraftSource = Components.Schemas.OnboardingDraftSource
-typealias GoalOnboarding = Components.Schemas.Onboarding
+typealias GoalOnboarding = Components.Schemas.PathOnboarding
 
 extension GoalOnboarding {
   /// The draft the goal came from, which joins the attempt's events to the goal's.
@@ -19,7 +19,7 @@ extension GoalOnboarding {
     languageAim.flatMap { try? PracticeJSON.recode($0, as: LanguageAimView.self) }
   }
 }
-typealias OnboardingAnswer = Components.Schemas.OnboardingAnswerInput
+typealias OnboardingAnswer = Components.Schemas.PathOnboardingAnswerInput
 typealias GoalPlacement = Components.Schemas.Placement
 
 /// Only product refusals; transport and session failures are `APIError`s.
@@ -370,7 +370,7 @@ struct OnboardingAPI: Sendable {
   /// Saves one fix on "Here's what we understood"; the server recomputes what depends on it.
   func revise(
     id: String,
-    edit: Components.Schemas.OnboardingDraftEdit,
+    edit: Components.Schemas.PathOnboardingDraftEdit,
     token: String
   ) async throws -> OnboardingDraft {
     // Every edit sends a value; the generated client leaves out a nil one.
@@ -392,7 +392,7 @@ struct OnboardingAPI: Sendable {
   }
 
   func createGoals(
-    _ input: Components.Schemas.GoalCreateInput,
+    _ input: Components.Schemas.PathGoalCreateInput,
     token: String
   ) async throws -> Components.Schemas.GoalCreateResponse {
     let output = try await clients.perform(token: token) { client in

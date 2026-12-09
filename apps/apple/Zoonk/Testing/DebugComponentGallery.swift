@@ -1094,7 +1094,7 @@
     func decidePlanChange(
       goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
       token: String
-    ) async throws -> Components.Schemas.PlanChange {
+    ) async throws -> Components.Schemas.PathPlanChange {
       throw APIError.unavailable
     }
 

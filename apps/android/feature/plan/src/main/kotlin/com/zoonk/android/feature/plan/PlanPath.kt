@@ -60,11 +60,11 @@ import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathChapter
+import com.zoonk.api.models.PathPhase
+import com.zoonk.api.models.PathPhaseCheckpoint
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanCourse
-import com.zoonk.api.models.PlanPhase
-import com.zoonk.api.models.PlanPhaseChaptersInner
-import com.zoonk.api.models.PlanPhaseCheckpoint
 
 /** Main's `PathSection`: the plan as one path, its phases with their chapters and challenges, and the goal as its flag. */
 @Composable
@@ -133,18 +133,18 @@ internal fun PendingRedoSection(page: PlanPageState) {
 @Composable
 private fun PhaseItem(
     page: PlanPageState,
-    phase: PlanPhase,
+    phase: PathPhase,
     links: PlanLinks,
     rail: RailState,
     edge: RailEdge?,
 ) {
     val name = phaseName(phase)
     val own = phase.ownChapter(name)
-    val current = phase.state == PlanPhase.State.CURRENT
+    val current = phase.state == PathPhase.State.CURRENT
 
     if (own != null) {
         val chapterId = own.chapterId.toString()
-        val isNext = own.state == PlanPhaseChaptersInner.State.CURRENT
+        val isNext = own.state == PathChapter.State.CURRENT
         val checkpoint = phase.checkpoint?.takeIf { current }
         Column {
             PhaseRow(
@@ -168,7 +168,7 @@ private fun PhaseItem(
             phase,
             onClick = { expanded = !expanded },
             expanded = expanded,
-            byPlace = phase.isNamedLikeAChapter(name) && phase.state != PlanPhase.State.CURRENT,
+            byPlace = phase.isNamedLikeAChapter(name) && phase.state != PathPhase.State.CURRENT,
             rail = if (rail == RailState.Place) RailState.Walked else rail,
             edge = edge,
         )
@@ -179,18 +179,18 @@ private fun PhaseItem(
 /** A phase's row on the path: its mark and what the learner can do by its end, else its name. */
 @Composable
 internal fun PhaseRow(
-    phase: PlanPhase,
+    phase: PathPhase,
     onClick: (() -> Unit)? = null,
     highlighted: Boolean = false,
     expanded: Boolean? = null,
     byPlace: Boolean = false,
-    nextChapter: PlanPhaseChaptersInner? = null,
+    nextChapter: PathChapter? = null,
     rail: RailState? = null,
     edge: RailEdge? = null,
 ) {
     val name = phaseRowName(phase, byPlace)
     val state = if (nextChapter != null) stringResource(R.string.plan_up_next_suffix) else phaseStateWords(phase.state)
-    val color = if (phase.state == PlanPhase.State.DONE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+    val color = if (phase.state == PathPhase.State.DONE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
 
     ListRow(
         modifier = Modifier.rail(rail, edge, gap = railNode() / 2),
@@ -219,8 +219,8 @@ internal fun PhaseRow(
  * track.
  */
 @Composable
-internal fun ChapterCells(cells: List<PlanPhaseChaptersInner.Cells>) {
-    val done = cells.count { it == PlanPhaseChaptersInner.Cells.DONE || it == PlanPhaseChaptersInner.Cells.KNOWN }
+internal fun ChapterCells(cells: List<PathChapter.Cells>) {
+    val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
     val spoken = lessonsDoneSpoken(done.toLong(), cells.size.toLong())
     val fill = MaterialTheme.colorScheme.tertiary
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -235,11 +235,11 @@ internal fun ChapterCells(cells: List<PlanPhaseChaptersInner.Cells>) {
             Canvas(Modifier.size(size)) {
                 val radius = CornerRadius(CELL_RADIUS.toPx())
                 when (cell) {
-                    PlanPhaseChaptersInner.Cells.DONE, PlanPhaseChaptersInner.Cells.KNOWN -> {
+                    PathChapter.Cells.DONE, PathChapter.Cells.KNOWN -> {
                         drawRoundRect(fill, cornerRadius = radius)
                     }
 
-                    PlanPhaseChaptersInner.Cells.NEXT -> {
+                    PathChapter.Cells.NEXT -> {
                         val stroke = 1.dp.toPx()
                         drawRoundRect(
                             fill,
@@ -269,12 +269,12 @@ private val CELL_RADIUS = 2.dp
 
 @Composable
 internal fun ChapterMark(
-    chapter: PlanPhaseChaptersInner,
+    chapter: PathChapter,
     isNext: Boolean,
 ) {
     ChapterMark(
         isNext = isNext,
-        done = chapter.state == PlanPhaseChaptersInner.State.DONE,
+        done = chapter.state == PathChapter.State.DONE,
         skipped = chapter.isSkipped,
         writing = chapter.writing,
         lessonsDone = chapter.lessonsDone,
@@ -347,7 +347,7 @@ internal fun ChapterMark(
 @Composable
 internal fun PhaseChapters(
     page: PlanPageState,
-    phase: PlanPhase,
+    phase: PathPhase,
     links: PlanLinks,
     rail: RailState? = null,
 ) {
@@ -417,12 +417,12 @@ private val BULLET_GAP = 6.dp
  */
 @Composable
 internal fun ChapterRow(
-    chapter: PlanPhaseChaptersInner,
+    chapter: PathChapter,
     links: PlanLinks?,
     indent: Dp,
     rail: RailState? = null,
 ) {
-    val isNext = chapter.state == PlanPhaseChaptersInner.State.CURRENT
+    val isNext = chapter.state == PathChapter.State.CURRENT
     val chapterId = chapter.chapterId?.toString()
     val skillId = chapter.skillId
     val title = chapterTitle(chapter)
@@ -460,8 +460,8 @@ internal fun ChapterRow(
 }
 
 /** A chapter on the rail that its mark needn't say anything about: next, part done, skipped or deeper. */
-private fun PlanPhaseChaptersInner.onRailNode(isNext: Boolean): Boolean =
-    !isNext && state != PlanPhaseChaptersInner.State.DONE && !deeper && lessonsDone == 0L && !isSkipped
+private fun PathChapter.onRailNode(isNext: Boolean): Boolean =
+    !isNext && state != PathChapter.State.DONE && !deeper && lessonsDone == 0L && !isSkipped
 
 /**
  * Main's `ChapterRowMark`: what a chapter's row says by its mark: more on an earlier topic (the review mark), and on the
@@ -469,14 +469,14 @@ private fun PlanPhaseChaptersInner.onRailNode(isNext: Boolean): Boolean =
  */
 @Composable
 private fun ChapterRowMark(
-    chapter: PlanPhaseChaptersInner,
+    chapter: PathChapter,
     isNext: Boolean,
     node: Boolean,
 ) {
     val words = chapterLine(chapter)
     val spoken = Modifier.clearAndSetSemantics { words?.let { contentDescription = it } }
     when {
-        chapter.deeper && !isNext && chapter.state != PlanPhaseChaptersInner.State.DONE -> {
+        chapter.deeper && !isNext && chapter.state != PathChapter.State.DONE -> {
             Box(Modifier.size(markSize()).then(spoken), contentAlignment = Alignment.Center) {
                 Icon(
                     painterResource(R.drawable.ic_replay),
@@ -522,11 +522,11 @@ internal fun challengeName(page: PlanPageState): String =
 @Composable
 internal fun CheckpointRow(
     page: PlanPageState,
-    checkpoint: PlanPhaseCheckpoint,
+    checkpoint: PathPhaseCheckpoint,
     links: PlanLinks,
     phaseRail: RailState?,
 ) {
-    val done = checkpoint.state == PlanPhaseCheckpoint.State.DONE
+    val done = checkpoint.state == PathPhaseCheckpoint.State.DONE
     val isPlace = phaseRail == RailState.Place && checkpoint.startable == true
     val rail =
         when {

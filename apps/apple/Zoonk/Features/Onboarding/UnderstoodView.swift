@@ -88,15 +88,15 @@ struct ReadDraftView: View {
 
   @ViewBuilder private var outcome: some View {
     switch draft.understanding?.value1 {
-    case .GoalUnderstandingUnknown: EmptyView()
-    case .GoalUnderstandingGoals(let understood):
+    case .PathGoalUnderstandingUnknown: EmptyView()
+    case .PathGoalUnderstandingGoals(let understood):
       UnderstoodCard(
         draft: draft, understood: understood, isCreating: isWaiting, error: creation.error,
         onRewrite: onRewrite
       ) {
         create {
           try await onboarding.createGoals(
-            understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft.value1),
+            understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft),
             from: draft.id, timeZone: draft.timeZone)
         } then: {
           onCreated($0)
@@ -109,7 +109,7 @@ struct ReadDraftView: View {
           creation.error = nil
         }
       }
-    case .GoalUnderstandingExplain(let explain):
+    case .PathGoalUnderstandingExplain(let explain):
       ExplainOutcome(
         goal: draft.prompt, question: explain.question, isStarting: isWaiting,
         error: creation.error
@@ -122,7 +122,7 @@ struct ReadDraftView: View {
           startExplanation(question: explain.question)
         }
       }
-    case .GoalUnderstandingInstrument(let instrument):
+    case .PathGoalUnderstandingInstrument(let instrument):
       InstrumentOutcome(
         goal: draft.prompt, instrument: instrument.instrument, isStarting: isWaiting,
         error: creation.error
@@ -133,9 +133,9 @@ struct ReadDraftView: View {
           onCreated($0)
         }
       }
-    case .GoalUnderstandingStatus(let declined) where declined.status == .unsafe:
+    case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
       DeclinedOutcome(goal: draft.prompt, onRetry: onBack)
-    case .GoalUnderstandingStatus, nil:
+    case .PathGoalUnderstandingStatus, nil:
       UnclearOutcome(goal: draft.prompt, onRetry: onBack)
     }
   }
@@ -159,7 +159,7 @@ struct ReadDraftView: View {
 
 private struct UnderstoodCard: View {
   let draft: OnboardingDraft
-  let understood: Components.Schemas.GoalUnderstandingGoals
+  let understood: Components.Schemas.PathGoalUnderstandingGoals
   let isCreating: Bool
   let error: GoalError?
   let onRewrite: (String) -> Void
@@ -339,7 +339,7 @@ private struct UnderstoodCard: View {
           comment:
             "Title of the sheet that picks a language goal's country, such as Argentina; the row that opens it says Language"
         ),
-        language: (try? UnderstoodFacts(goal.draft.value1))?.language ?? OnboardingAPI.language,
+        language: (try? UnderstoodFacts(goal.draft))?.language ?? OnboardingAPI.language,
         suggested: .init(suggested: goal.suggested),
         selected: ContentCountry(goal.contentCountry)?.code
       ) { choice in
@@ -367,7 +367,7 @@ private struct UnderstoodCard: View {
     }
 
     let goal = understood.goals[index]
-    let facts = try? UnderstoodFacts(goal.draft.value1)
+    let facts = try? UnderstoodFacts(goal.draft)
 
     return LanguageVariety(
       language: facts?.targetLanguage, region: facts?.targetRegion, choices: goal.regionChoices)
@@ -497,8 +497,8 @@ private struct LockedGoalsNote: View {
   }
 }
 
-extension Components.Schemas.GoalUnderstandingGoals {
-  fileprivate func startableGoals(left: Int?) -> ArraySlice<Components.Schemas.UnderstoodGoal> {
+extension Components.Schemas.PathGoalUnderstandingGoals {
+  fileprivate func startableGoals(left: Int?) -> ArraySlice<Components.Schemas.PathUnderstoodGoal> {
     goals.prefix(left ?? goals.count)
   }
 }

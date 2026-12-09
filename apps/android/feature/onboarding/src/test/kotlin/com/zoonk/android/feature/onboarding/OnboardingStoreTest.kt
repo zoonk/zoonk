@@ -14,8 +14,8 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
-import com.zoonk.api.models.GoalCreateInput
-import com.zoonk.api.models.GoalDraft
+import com.zoonk.api.models.PathGoalCreateInput
+import com.zoonk.api.models.PathGoalDraft
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.CoroutineScope
@@ -162,7 +162,7 @@ class OnboardingStoreTest {
                 ApiException(ApiError.Unavailable, "GOAL_LIMIT_REACHED", status = 429, details = limit("total", "activeGoals", "free"))
             val created =
                 store.createGoals(
-                    GoalCreateInput(dailyMinutes = 15, goals = emptyList()),
+                    PathGoalCreateInput(goals = emptyList()),
                 )
             assertEquals(GoalLimitReason.ActiveGoals, (created as WriteOutcome.Refused).refusal.goalLimitReason())
 
@@ -239,13 +239,16 @@ class OnboardingStoreTest {
                     session,
                 ) { SignInResult.SignedIn }
             val input =
-                GoalCreateInput(
-                    dailyMinutes = 20,
+                PathGoalCreateInput(
                     goals =
                         listOf(
-                            GoalDraft(kind = GoalDraft.Kind.EXAM, language = "en", prompt = "pass the bar", title = "Pass the bar exam"),
+                            PathGoalDraft(
+                                kind = PathGoalDraft.Kind.EXAM,
+                                language = "en",
+                                prompt = "pass the bar",
+                                title = "Pass the bar exam",
+                            ),
                         ),
-                    studyTime = "07:00",
                 )
 
             assertEquals(WriteOutcome.Done(GOAL_ID), store.createGoals(input, planId = "plan-1"))

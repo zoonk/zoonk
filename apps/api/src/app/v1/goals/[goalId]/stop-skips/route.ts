@@ -1,3 +1,4 @@
+import { serializeStory } from "@/lib/activity-response";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
@@ -17,9 +18,11 @@ async function skipGoalStop(
 
   const result = await skipStop({ ...body, goalId });
 
-  return result.status === "skipped" || result.status === "changed"
-    ? NextResponse.json(result)
-    : studySessionError(result);
+  if (result.status === "skipped") {
+    return NextResponse.json({ ...result, story: result.story && serializeStory(result.story) });
+  }
+
+  return result.status === "changed" ? NextResponse.json(result) : studySessionError(result);
 }
 
 export const POST = withApiErrorBoundary(skipGoalStop);

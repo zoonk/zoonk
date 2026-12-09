@@ -6,10 +6,7 @@ import {
   goalUnderstandingWorkflow,
 } from "@/workflows/onboarding/goal-understanding-workflow";
 import { getRequestPlatform } from "@zoonk/core/analytics/request-platform";
-import {
-  getOnboardingDraft,
-  getPathOnboardingDraft,
-} from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
+import { getPathOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import { recordUnderstandingRun } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
 import { type pathOnboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import {
@@ -70,19 +67,4 @@ export async function runSavedDraft(draft: PathDraft): Promise<DraftRun> {
 
 export function getUnderstandingLocation(draftId: string): string {
   return `/v1/goal-understandings/${encodeURIComponent(draftId)}`;
-}
-
-export async function readDraftResponse(draft: PathDraft) {
-  if (draft.understanding?.status !== "goals") {
-    return draft;
-  }
-
-  const saved = await getOnboardingDraft({ draftId: draft.id });
-  const legacy = saved.status === "ready" ? saved.draft.understanding : null;
-
-  if (legacy?.status !== "goals") {
-    return draft;
-  }
-
-  return { ...draft, understanding: { ...draft.understanding, schedule: legacy.schedule } };
 }

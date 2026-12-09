@@ -13,9 +13,7 @@ async function adviseOnBases(
 
   const result = await getPathBasesAdvice(path.goalId);
 
-  return result.status === "ready"
-    ? NextResponse.json({ ...result.advice, daysLeft: null })
-    : accessError(result.status);
+  return result.status === "ready" ? NextResponse.json(result.advice) : accessError(result.status);
 }
 
 export const POST = withApiErrorBoundary(adviseOnBases);

@@ -1,3 +1,4 @@
+import { serializeActivityResult } from "@/lib/activity-response";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { conversationReviewRuns } from "@/lib/conversation-review-runs";
 import { languageError } from "@/lib/language-errors";
@@ -26,14 +27,16 @@ async function completeConversation(
     return languageError(result.status, "Conversation not found");
   }
 
-  return NextResponse.json({
-    ...result.conversation,
-    ceremony: result.ceremony,
-    certificates: result.certificates,
-    missionMoment: result.missionMoment,
-    reached: result.reached,
-    week: result.week,
-  });
+  return NextResponse.json(
+    serializeActivityResult({
+      ...result.conversation,
+      ceremony: result.ceremony,
+      certificates: result.certificates,
+      missionMoment: result.missionMoment,
+      reached: result.reached,
+      week: result.week,
+    }),
+  );
 }
 
 export const POST = withApiErrorBoundary(completeConversation);

@@ -20,9 +20,9 @@ import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileSkipAll
 import com.zoonk.android.feature.profile.suggestedSupports
-import com.zoonk.api.models.Onboarding
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingStep
+import com.zoonk.api.models.PathOnboarding
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import kotlinx.coroutines.launch
@@ -33,17 +33,17 @@ import kotlinx.serialization.json.contentOrNull
 /** The screens one per question, before placement and the plan, that the dots count. */
 internal val QUESTION_SCREENS =
     setOf(
-        OnboardingStep.CONTENT_COUNTRY,
-        OnboardingStep.PURPOSE,
-        OnboardingStep.ROLE,
-        OnboardingStep.REASON,
-        OnboardingStep.TARGET,
-        OnboardingStep.TARGET_DATE,
-        OnboardingStep.FOLLOW_UPS,
-        OnboardingStep.EXAM_CHOICE,
-        OnboardingStep.LEVEL,
-        OnboardingStep.BUDDY,
-        OnboardingStep.PLACEMENT,
+        PathOnboardingStep.CONTENT_COUNTRY,
+        PathOnboardingStep.PURPOSE,
+        PathOnboardingStep.ROLE,
+        PathOnboardingStep.REASON,
+        PathOnboardingStep.TARGET,
+        PathOnboardingStep.TARGET_DATE,
+        PathOnboardingStep.FOLLOW_UPS,
+        PathOnboardingStep.EXAM_CHOICE,
+        PathOnboardingStep.LEVEL,
+        PathOnboardingStep.BUDDY,
+        PathOnboardingStep.PLACEMENT,
     )
 
 internal data class SetupProgress(
@@ -61,26 +61,26 @@ internal data class SetupProgress(
  */
 internal fun setupProgress(
     flow: SetupFlow,
-    steps: List<OnboardingStep>,
+    steps: List<PathOnboardingStep>,
 ): SetupProgress? {
     val current = flow.current?.takeIf(::countsAsQuestion) ?: return null
     if ((steps + current).any { it in QUESTIONS_THAT_ADD_QUESTIONS }) return null
     val ahead = steps.filter(::countsAsQuestion)
     val behind = flow.history.filter { countsAsQuestion(it) && (it == current || it !in ahead) }
-    val order = (behind + current + ahead).map { if (it.profileQuestion != null) OnboardingStep.WORK else it }.distinct()
-    return SetupProgress(order.indexOf(if (current.profileQuestion != null) OnboardingStep.WORK else current), order.size)
+    val order = (behind + current + ahead).map { if (it.profileQuestion != null) PathOnboardingStep.WORK else it }.distinct()
+    return SetupProgress(order.indexOf(if (current.profileQuestion != null) PathOnboardingStep.WORK else current), order.size)
 }
 
 /**
  * A work or career-change purpose asks the role next; a language reason that names a certificate asks
  * the exam's questions.
  */
-private val QUESTIONS_THAT_ADD_QUESTIONS = setOf(OnboardingStep.PURPOSE, OnboardingStep.REASON)
+private val QUESTIONS_THAT_ADD_QUESTIONS = setOf(PathOnboardingStep.PURPOSE, PathOnboardingStep.REASON)
 
 internal enum class SetupExit { Back, FinishLater, CloseTest }
 
-private fun countsAsQuestion(step: OnboardingStep) =
-    (step in QUESTION_SCREENS || step.profileQuestion != null) && step != OnboardingStep.PLACEMENT
+private fun countsAsQuestion(step: PathOnboardingStep) =
+    (step in QUESTION_SCREENS || step.profileQuestion != null) && step != PathOnboardingStep.PLACEMENT
 
 /**
  * Each answer is a POST from the learner's tap, and its reply is the goal's whole new setup. An answer shows the next
@@ -160,13 +160,13 @@ internal class GoalSetupViewModel(
 
     private var followed = false
 
-    fun begin(view: Onboarding) {
+    fun begin(view: PathOnboarding) {
         if (!followed) {
             followed = true
             follower.follow(view.generationId)
         }
         if (flow.current == null) {
-            update(SetupFlow(flow.goalId, view.steps.firstOrNull() ?: OnboardingStep.PLAN, answeredScreens(view), view.steps))
+            update(SetupFlow(flow.goalId, view.steps.firstOrNull() ?: PathOnboardingStep.PLAN, answeredScreens(view), view.steps))
         }
         send()
     }
@@ -183,7 +183,7 @@ internal class GoalSetupViewModel(
      * was taken: an answer for a screen no longer shown, or a second press, isn't.
      */
     fun answer(
-        input: OnboardingAnswerInput,
+        input: PathOnboardingAnswerInput,
         profileAnswer: ProfileDraft? = null,
     ): Boolean {
         if (leaving != null) return false
@@ -203,7 +203,7 @@ internal class GoalSetupViewModel(
     private fun keepProfile(
         question: ProfileQuestion,
         answer: ProfileDraft?,
-        view: Onboarding?,
+        view: PathOnboarding?,
     ) {
         if (answer == null) {
             // Skipping conditions takes back the supports their picks prechecked.
@@ -215,7 +215,7 @@ internal class GoalSetupViewModel(
         }
         val support = view?.profile?.questions?.find { it.id == ProfileQuestion.LEARNING_SUPPORT }
         val suggestions = suggestedSupports(answer.picks)
-        if (question == ProfileQuestion.CONDITIONS && flow.current == OnboardingStep.LEARNING_SUPPORT && support != null &&
+        if (question == ProfileQuestion.CONDITIONS && flow.current == PathOnboardingStep.LEARNING_SUPPORT && support != null &&
             suggestions.isNotEmpty() && ProfileQuestion.LEARNING_SUPPORT !in profileDrafts
         ) {
             val previous = ProfileDraft.from(support)
@@ -265,7 +265,7 @@ internal class GoalSetupViewModel(
 
     private fun saved(
         answer: QueuedAnswer,
-        view: Onboarding,
+        view: PathOnboarding,
     ) {
         val goalId = view.goal.id.toString()
         val movedGoal = goalId != flow.goalId
@@ -328,7 +328,7 @@ internal class GoalSetupViewModel(
         if (answerPending) return
         exitRequested.clear()
         clearFailure()
-        update(flow.opening(OnboardingStep.TARGET_DATE))
+        update(flow.opening(PathOnboardingStep.TARGET_DATE))
     }
 
     /** Start over archived what this setup made: the learner starts again from their words. */
@@ -362,10 +362,10 @@ internal class GoalSetupViewModel(
     }
 }
 
-internal fun answeredScreens(view: Onboarding): List<OnboardingStep> =
+internal fun answeredScreens(view: PathOnboarding): List<PathOnboardingStep> =
     (view.goal.details["answered"] as? JsonArray)
         .orEmpty()
-        .mapNotNull { answer -> OnboardingStep.entries.find { it.value == (answer as? JsonPrimitive)?.contentOrNull } }
+        .mapNotNull { answer -> PathOnboardingStep.entries.find { it.value == (answer as? JsonPrimitive)?.contentOrNull } }
         .filter { it in QUESTION_SCREENS || it.profileQuestion != null }
 
 /** Start over that failed on the setup's visit. */

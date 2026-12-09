@@ -42,7 +42,6 @@ private data class IncomingRow(
     val icon: Int,
     val spoken: Int,
     val title: String,
-    val value: PlanDateWords,
 )
 
 @Composable
@@ -50,12 +49,7 @@ internal fun TutorDeepenRows(
     deepen: PlanChangeDeepen,
     sameLesson: Boolean,
 ) {
-    val today = LocalDate.now()
-    val writing =
-        deepen.incoming
-            .filterIsInstance<PlanChangeDeepenIncomingItemNewValue>()
-            .groupingBy { it.value.day }
-            .eachCount()
+    val writing = deepen.incoming.count { it is PlanChangeDeepenIncomingItemNewValue }
 
     val incoming =
         deepen.incoming.mapNotNull { incoming ->
@@ -69,7 +63,6 @@ internal fun TutorDeepenRows(
                         } else {
                             incoming.value.title
                         },
-                        nearPlanDate(incoming.value.day.toJavaLocalDate(), today),
                     )
                 }
 
@@ -78,7 +71,6 @@ internal fun TutorDeepenRows(
                         R.drawable.ic_add_circle,
                         R.string.tutor_deepen_added,
                         incoming.value.title,
-                        nearPlanDate(incoming.value.day.toJavaLocalDate(), today),
                     )
                 }
 
@@ -94,16 +86,15 @@ internal fun TutorDeepenRows(
         incoming.forEachIndexed { index, row ->
             if (index > 0) HorizontalDivider()
             DeepenRow(row.icon, row.spoken) {
-                RowFacts(row.title, row.value, emphasized = row.icon == R.drawable.ic_replay)
+                RowFacts(row.title, emphasized = row.icon == R.drawable.ic_replay)
             }
         }
 
-        writing.toSortedMap().entries.forEachIndexed { index, (day, count) ->
-            if (index > 0 || incoming.isNotEmpty()) HorizontalDivider()
+        if (writing > 0) {
+            if (incoming.isNotEmpty()) HorizontalDivider()
             DeepenRow(R.drawable.ic_circle_dashed, R.string.tutor_deepen_written) {
                 RowFacts(
-                    pluralStringResource(R.plurals.tutor_deepen_new_lessons, count, count),
-                    nearPlanDate(day.toJavaLocalDate(), today),
+                    pluralStringResource(R.plurals.tutor_deepen_new_lessons, writing, writing),
                     lead = stringResource(R.string.tutor_deepen_preparing),
                 )
             }
@@ -166,7 +157,7 @@ private fun DeepenRow(
 @Composable
 private fun RowFacts(
     title: String,
-    value: PlanDateWords,
+    value: PlanDateWords? = null,
     emphasized: Boolean = false,
     lead: String? = null,
 ) {
@@ -181,12 +172,13 @@ private fun RowFacts(
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (emphasized) FontWeight.Medium else null,
         )
+        if (value == null && lead == null) return@FlowRow
         val dateFace = MaterialTheme.zoonkType.data.toSpanStyle()
         Text(
             buildAnnotatedString {
-                val line = factsLine(lead, value.text)
+                val line = factsLine(lead, value?.text)
                 append(line)
-                if (value.date && lead == null) addStyle(dateFace, line.length - value.text.length, line.length)
+                if (value?.date == true && lead == null) addStyle(dateFace, line.length - value.text.length, line.length)
             },
             Modifier.alignByBaseline(),
             style = MaterialTheme.typography.bodySmall,

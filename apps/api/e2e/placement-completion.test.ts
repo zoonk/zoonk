@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
+import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -118,13 +118,13 @@ test("a finished placement returns an Undo ID accepted by Plan", async () => {
 
     const { changeId } = completed;
 
-    await expect(finish()).resolves.toMatchObject({ changeId, lessonsSkipped: 1 });
+    await expect(finish()).resolves.toMatchObject({ changeId });
 
     const undone = await apiContext.post(`${goalPath}/plan/changes/${changeId}`, {
       data: { status: "undone" },
     });
 
-    await readBody({ response: undone, schema: planChangeSchema });
+    await readBody({ response: undone, schema: pathChangeViewSchema });
 
     await expect(plan()).resolves.toMatchObject({
       placementTest: { result: { lessonsSkipped: 0 } },
@@ -134,7 +134,7 @@ test("a finished placement returns an Undo ID accepted by Plan", async () => {
   }
 });
 
-test("language placement keeps the level result and hides an unavailable test-out", async () => {
+test("language placement keeps the level result while the next test-out is preparing", async () => {
   const { apiContext, user } = await createAuthenticatedApiContext({
     baseURL: process.env.E2E_BASE_URL ?? "",
     prefix: "level-test-finish",
@@ -213,7 +213,7 @@ test("language placement keeps the level result and hides an unavailable test-ou
     await expect(
       readBody({ response: await apiContext.get(`${goalPath}/plan`), schema: planResponseSchema }),
     ).resolves.toMatchObject({
-      placementTest: { nextTestOutLevel: null, result: { attemptId, nextLesson } },
+      placementTest: { nextTestOutLevel: "B2", result: { attemptId, nextLesson } },
     });
 
     const testOutPath = `${path}/test-outs`;
@@ -223,7 +223,7 @@ test("language placement keeps the level result and hides an unavailable test-ou
       schema: languageLevelTestOutViewSchema,
     });
 
-    expect(testOut).toMatchObject({ level: "B2", next: null, preparing: false, total: 0 });
+    expect(testOut).toMatchObject({ level: "B2", next: null, preparing: true, total: 0 });
 
     const empty = await apiContext.post(`${testOutPath}/completions`, {
       data: { attemptId: testOut.attemptId },

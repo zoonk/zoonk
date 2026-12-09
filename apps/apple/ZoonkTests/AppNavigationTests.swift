@@ -43,7 +43,7 @@ final class AppNavigationTests: XCTestCase {
       ),
       (
         "https://www.zoonk.com/learn/l1?session=s1&block=b1",
-        .route(.lesson(lessonId: "l1", sessionId: "s1", opening: .block("b1")))
+        .route(.lesson(lessonId: "l1", sessionId: "s1", blockId: "b1"))
       ),
       ("https://www.zoonk.com/learn/l1?session=", .route(.lesson(lessonId: "l1"))),
       ("https://www.zoonk.com/mistakes/practice?skill=k1", .route(.mistakePractice(.skill("k1")))),
