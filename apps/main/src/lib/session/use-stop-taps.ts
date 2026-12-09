@@ -185,7 +185,7 @@ export function useSkipStop({
  * Starts the first stop a plan's reveal offers. A stop already gone sends the learner to what's
  * next on the session's screen.
  */
-export function useOpenStop(learner: string): OpenStop {
+export function useOpenStop(learner?: string): OpenStop {
   const router = useRouter();
   const startStop = useStartStop({ learner, onNext: () => router.push(SESSION_PATH) });
   return useCallback((tapped) => startStop(tapped), [startStop]);

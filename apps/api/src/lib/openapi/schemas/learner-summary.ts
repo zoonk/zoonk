@@ -2,7 +2,7 @@ import { goalAudienceSchema } from "@zoonk/core/goals/audience-contract";
 import { countryCodeSchema, goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
 import { regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
 import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
-import { stopKindSchema } from "@zoonk/core/sets/set-contract";
+import { stopSchema } from "@zoonk/core/sets/set-contract";
 import { BuddyGlasses, BuddyKind, CourseLevel, GoalKind, GoalStatus } from "@zoonk/db";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -151,7 +151,22 @@ const learnerSummarySchema = z
       .object({ done: z.int(), total: z.int() })
       .nullable()
       .meta({ description: "Today's missions, or null on a day without any" }),
-    next: z.object({ kind: stopKindSchema, title: z.string().nullable() }).nullable(),
+    next: stopSchema
+      .pick({ key: true, kind: true, minutes: true, number: true, title: true })
+      .extend({
+        setId: uuidSchema()
+          .nullable()
+          .meta({
+            description:
+              "The open set holding it, for `POST /goals/{goalId}/stops`; null while the set opens with the stop's start",
+          }),
+      })
+      .nullable()
+      .meta({
+        description:
+          "The active goal's next stop, as `GET /goals/{goalId}/next` names it; null without an active goal or while it has no stop to start",
+        id: "LearnerSummaryNext",
+      }),
     nextChangeAt: millisecondsSchema.meta({
       description:
         "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change or the session's end",

@@ -4,12 +4,15 @@ import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
 import { useStatsPages } from "@/app/[lang]/(app)/(stats)/_components/stats-pages";
 import { getMenu } from "@/lib/menu";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
+import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { type LearnBuddy, useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
 import { useExtracted } from "next-intl";
 import {
   type PaletteGroup,
   type PaletteItem,
   createAskPaletteItem,
+  createContinuePaletteItem,
   createExplanationPaletteItem,
   createGoalPaletteItem,
   createNavigationPaletteItem,
@@ -22,9 +25,12 @@ export type LearnerPalette = {
   canAskBuddy: boolean;
   explanations: { id: string; title: string }[];
   goals: { displayName: string; id: string; kind: string; title: string }[];
+  next: LearnerSummary["next"];
   /** Resolves to whether the goal is now the active one. */
   onSwitchGoal: (goalId: string) => Promise<boolean>;
   places: LearnerSummary["places"];
+  /** The learner the palette was drawn for, so a start made for someone who left does nothing. */
+  userId: string | null;
 };
 
 /** For a browser whose session hint says it holds a session, before its learner is read: never a visitor's way in. */
@@ -34,6 +40,7 @@ export const UNREAD_LEARNER_PALETTE: LearnerPalette = {
   canAskBuddy: false,
   explanations: [],
   goals: [],
+  next: null,
   onSwitchGoal: switchGoal,
   places: {
     certificates: false,
@@ -44,10 +51,31 @@ export const UNREAD_LEARNER_PALETTE: LearnerPalette = {
     savedLessons: false,
     speaking: false,
   },
+  userId: null,
 };
 
 function isPaletteItem(item: PaletteItem | false | null): item is PaletteItem {
   return Boolean(item);
+}
+
+/** The active goal's next stop by its own name, as Today's tile names it. */
+function useContinueItem(learner: LearnerPalette | undefined): PaletteItem | null {
+  const stopTitle = useStopTitle();
+  const formatDuration = useFormatDuration();
+  const next = learner?.next;
+  const goalId = learner?.activeGoalId;
+
+  if (!next || !goalId) {
+    return null;
+  }
+
+  return createContinuePaletteItem({
+    goalId,
+    label: stopTitle(next),
+    meta: next.minutes ? formatDuration(next.minutes) : undefined,
+    setId: next.setId,
+    stopKey: next.key,
+  });
 }
 
 /** The sidebar's statistics pages, which a phone has no room for: search finds each page by name. */
@@ -92,6 +120,7 @@ export function useLearnerPaletteGroups({
   searching: boolean;
 }): PaletteGroup[] | null {
   const t = useExtracted();
+  const continueItem = useContinueItem(learner);
   const buddy = useBuddyName(learner?.buddy ?? null);
   const statsPages = useStatsPaletteItems({ searching });
   const lessonLists = useLessonListItems(learner);
@@ -106,6 +135,7 @@ export function useLearnerPaletteGroups({
   const activeGoalId = learner.activeGoalId ?? learner.goals[0]?.id;
 
   const actions = [
+    continueItem,
     places.exam &&
       createNavigationPaletteItem({
         chip: t({

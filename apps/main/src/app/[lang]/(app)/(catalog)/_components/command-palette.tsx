@@ -3,6 +3,7 @@
 import { usePathname } from "@/i18n/navigation";
 import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-event";
 import { logout } from "@/lib/logout";
+import { useOpenStop } from "@/lib/session/use-stop-taps";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
 import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
@@ -21,7 +22,7 @@ import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { usePaletteGroups } from "./command-palette-groups";
 import { keepsRowsThrough } from "./command-palette-highlight";
 import { type PaletteItem, getPaletteItemSearchValue } from "./command-palette-items";
@@ -73,6 +74,23 @@ function usePalettePlan({ enabled, goalId }: { enabled: boolean; goalId: string 
   }, [enabled, goalId, loadedGoalId]);
 
   return loaded && loaded.goalId === goalId ? loaded.plan : NO_PLAN;
+}
+
+/** The palette has closed by then, so a stop that couldn't be opened says so in a toast. */
+function useContinueFromPalette(learner: string | undefined) {
+  const t = useExtracted();
+  const openStop = useOpenStop(learner);
+  const [, startTransition] = useTransition();
+
+  return (tapped: { goalId: string; setId: string | null; stopKey: string }) => {
+    startTransition(async () => {
+      const { data: opened } = await safeAsync(() => openStop(tapped));
+
+      if (!opened) {
+        showErrorToast(t("Couldn't open your next step. Try again."));
+      }
+    });
+  };
 }
 
 type CommandPaletteProps = { isLoggedIn: boolean; learner?: LearnerPalette };
@@ -131,6 +149,7 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
   const contentFeedback = useContentFeedback();
   const switchFailed = t("We couldn't switch goals. Try again.");
   const [, startGoalSwitch] = useGoalSwitchTransition();
+  const continueStop = useContinueFromPalette(learner?.userId ?? undefined);
 
   const handleSearch = useCallback(
     (searchQuery: string) => searchCatalogAction({ language: locale, query: searchQuery }),
@@ -191,6 +210,11 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
 
     if (item.kind === "shortcuts") {
       openKeyboardShortcuts();
+      return;
+    }
+
+    if (item.kind === "continue") {
+      continueStop({ goalId: item.goalId, setId: item.setId, stopKey: item.stopKey });
       return;
     }
 

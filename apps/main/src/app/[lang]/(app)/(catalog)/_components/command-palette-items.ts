@@ -12,6 +12,7 @@ import {
   type LucideIcon,
   MessageCircleIcon,
   MessageSquareIcon,
+  PlayIcon,
   PlusIcon,
   TimerIcon,
 } from "lucide-react";
@@ -44,6 +45,14 @@ type GoalPaletteItem = PaletteRow & { goalId: string; kind: "goal" };
 
 type ExplanationPaletteItem = PaletteRow & { goalId: string; kind: "explanation" };
 
+/** The active goal's next stop, started as a tap on Today starts it. */
+type ContinuePaletteItem = PaletteRow & {
+  goalId: string;
+  kind: "continue";
+  setId: string | null;
+  stopKey: string;
+};
+
 type AskPaletteItem = PaletteRow & { kind: "ask"; question: string };
 
 type StartGoalPaletteItem = PaletteRow & { kind: "startGoal"; prompt: string };
@@ -61,6 +70,7 @@ type MockPaletteItem = PaletteRow & { blockId: string; kind: "mockResult" };
 export type PaletteItem =
   | AskPaletteItem
   | ChapterPaletteItem
+  | ContinuePaletteItem
   | CoursePaletteItem
   | ExplanationPaletteItem
   | ExternalPaletteItem
@@ -165,6 +175,32 @@ export function createExplanationPaletteItem({
     kind: "explanation",
     label: title,
     searchValue: title,
+  };
+}
+
+export function createContinuePaletteItem({
+  goalId,
+  label,
+  meta,
+  setId,
+  stopKey,
+}: {
+  goalId: string;
+  label: string;
+  meta?: string;
+  setId: string | null;
+  stopKey: string;
+}): ContinuePaletteItem {
+  return {
+    goalId,
+    icon: PlayIcon,
+    id: "continue",
+    kind: "continue",
+    label,
+    meta,
+    searchValue: label,
+    setId,
+    stopKey,
   };
 }
 

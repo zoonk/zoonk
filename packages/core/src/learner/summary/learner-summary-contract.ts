@@ -11,6 +11,7 @@ import { type GoalAudience } from "../../goals/audience-contract";
 import { type GoalCountryFields } from "../../goals/country-contract";
 import { type PathGoalCreateInput } from "../../goals/goal-path-contract";
 import { type ReaderScriptView } from "../../language/reading-script/reading-script-contract";
+import { type GoalStop } from "../../sets/set-contract";
 
 /** Timestamps are epoch milliseconds; signedInAt distinguishes separate sessions for the same learner. */
 export type LearnerIdentity = {
@@ -92,6 +93,12 @@ export type LearnerSummaryPlaces = {
   speaking: boolean;
 };
 
+/** The active goal's next stop as Today shows it, with what starting it takes. */
+export type LearnerSummaryNext = Pick<GoalStop, "key" | "kind" | "minutes" | "number" | "title"> & {
+  /** The open set holding it; null while the set opens with the stop's start. */
+  setId: string | null;
+};
+
 type LearnerSummaryAnalytics = {
   disabled: boolean;
   goal: { kind: GoalKind; phase: number | null } | null;
@@ -116,6 +123,8 @@ export type LearnerSummary = {
   level: { color: BeltColor; level: number } | null;
   /** Today's missions done and offered; null on a day without missions or before it's saved. */
   missions: { done: number; total: number } | null;
+  /** The active goal's next stop; null without an active goal or while it has none to start. */
+  next: LearnerSummaryNext | null;
   /** Epoch milliseconds of the next time-driven change, including local/UTC midnight and session expiry. */
   nextChangeAt: number;
   places: LearnerSummaryPlaces;
