@@ -92,21 +92,20 @@ internal fun PracticeChooser(
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val refusal by viewModel.refusal.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
-    val options = view.options.filterNot { it.kind == MockOption.Kind.UNKNOWN_DEFAULT_OPEN_API }
-    // The shortest whole-exam size is picked as the page opens, so Start is never a dead end.
+    // Every mock exam is the real paper, so half of one isn't offered.
+    val options = view.options.filterNot { it.kind == MockOption.Kind.UNKNOWN_DEFAULT_OPEN_API || it.kind == MockOption.Kind.HALF }
+    // The exam's real paper, whole, is picked as the page opens, so Start is never a dead end.
     var picked by rememberSaveable {
         mutableStateOf(
-            (options.firstOrNull { it.kind == MockOption.Kind.HALF } ?: options.firstOrNull())?.key,
+            (options.firstOrNull { it.kind == MockOption.Kind.FULL } ?: options.firstOrNull())?.key,
         )
     }
     val option = options.firstOrNull { it.key == picked }
     val severalDays = options.count { it.kind == MockOption.Kind.FULL } > 1
     val open = view.access == MockOptions.Access.OPEN
-    // An exam of several tests lists each test and all of them first, then the shorter, objective-only options.
+    // The exam, or each of its tests and all of them, then one subject at a time.
     val tests = if (severalDays) 0 else examTests(options)
-    val leads = { it: MockOption ->
-        if (tests > 1) it.kind != MockOption.Kind.HALF && it.kind != MockOption.Kind.AREA else it.kind != MockOption.Kind.AREA
-    }
+    val leads = { it: MockOption -> it.kind != MockOption.Kind.AREA }
     val longest = options.maxOfOrNull { it.minutes } ?: 0L
     val examChoices = practiceChoices(options.filter(leads), severalDays, tests, refusal = refusal)
     val subjectChoices = practiceChoices(options.filterNot(leads), severalDays, 0, refusal = refusal)
@@ -120,7 +119,7 @@ internal fun PracticeChooser(
         } else {
             stringResource(R.string.mock_chooser_the_exam)
         }
-    val restTitle = stringResource(if (tests > 1) R.string.mock_chooser_objective_only else R.string.mock_chooser_one_subject)
+    val restTitle = stringResource(R.string.mock_chooser_one_subject)
     val signUp = refusal == MockStartOutcome.SignUpRequired
     val preparing =
         !blocked && pickedChoice == null && !signUp &&

@@ -49,14 +49,10 @@ import java.time.temporal.ChronoUnit
 
 /**
  * Main's `MockIntro`: a scheduled mock's day as a date leaf beside how far off it is, its title, its
- * size drawn as a bar, the row that moves it, and how it's scored once it can start.
+ * size drawn as a bar, and how it's scored once it can start.
  */
 @Composable
-internal fun MockIntro(
-    challenge: Challenge,
-    starting: Boolean,
-    onChangeDate: (() -> Unit)?,
-) {
+internal fun MockIntro(challenge: Challenge) {
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         MockWhen(challenge)
         Text(
@@ -66,24 +62,10 @@ internal fun MockIntro(
         )
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             ShapeRow(challenge)
-            if (onChangeDate != null && movable(challenge)) {
-                ListDivider()
-                ListRow(
-                    headline = { Text(stringResource(R.string.mock_change_date)) },
-                    onClick = onChangeDate,
-                    enabled = !starting,
-                    leading = { MarkIcon(R.drawable.ic_calendar_clock) },
-                )
-            }
         }
         MockRule(challenge)
     }
 }
-
-private fun movable(challenge: Challenge): Boolean =
-    challenge.access != Challenge.Access.PLUS_REQUIRED &&
-        challenge.date != null &&
-        challenge.status in setOf(Challenge.Status.READY, Challenge.Status.UPCOMING, Challenge.Status.WAITING)
 
 private fun isOpen(challenge: Challenge): Boolean =
     challenge.status == Challenge.Status.READY || challenge.status == Challenge.Status.STARTED

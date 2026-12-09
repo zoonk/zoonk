@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="mock_chooser_bar_title">An extra mock exam</string>
+    <string name="mock_chooser_bar_title">Mock exams</string>
     <string name="mock_chooser_title">Take a mock exam</string>
     <string name="mock_chooser_line">Timed like the real exam. You see your result at the end.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->

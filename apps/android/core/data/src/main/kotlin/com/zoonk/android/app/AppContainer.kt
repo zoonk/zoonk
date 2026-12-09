@@ -63,7 +63,6 @@ import com.zoonk.android.feature.certificates.CertificatesApi
 import com.zoonk.android.feature.certificates.LiveCertificatesApi
 import com.zoonk.android.feature.challenge.ChallengeStore
 import com.zoonk.android.feature.challenge.LiveChallengeApi
-import com.zoonk.android.feature.challenge.MockScheduleStore
 import com.zoonk.android.feature.checkpoint.CheckpointStore
 import com.zoonk.android.feature.checkpoint.LiveCheckpointApi
 import com.zoonk.android.feature.completedlessons.CompletedLessonsStore
@@ -373,7 +372,6 @@ class AppContainer private constructor(
     val savedLessons = SavedLessonsStore(LiveSavedLessonsApi(api), cache, completedLessons)
     val patterns = PatternStore(LivePatternApi(api), cache, timeZone)
     val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
-    val mockSchedule = MockScheduleStore(api, cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)
     val testOuts = TestOutStore(LiveTestOutApi(api, baseMaps), cache, drafts, timeZone)
     val focusTests = FocusTestStore(LiveFocusTestApi(api), cache, learnerSummary.summary, timeZone)

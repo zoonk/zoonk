@@ -189,4 +189,6 @@
     <string name="mock_writing_time_left">About %1$s left</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="mock_writing_done">Done</string>
+    <!-- On a mock exam's result: the least points, like "60", or share, like "40%", an exam or one of its tests asks for to pass. -->
+    <string name="mock_result_minimum">Minimum: %1$s</string>
 </resources>
