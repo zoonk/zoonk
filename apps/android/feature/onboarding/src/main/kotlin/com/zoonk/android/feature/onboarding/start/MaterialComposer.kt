@@ -62,7 +62,6 @@ class MaterialComposer(
     private val store: OnboardingStore,
     private val scope: CoroutineScope,
     private val visit: Visit,
-    private val goalId: UUID? = null,
     val capacity: Int = MAX_GOAL_SOURCES,
     restored: List<AttachedSource> = emptyList(),
     private val onSaved: (List<AttachedSource>) -> Unit = {},
@@ -97,8 +96,9 @@ class MaterialComposer(
     val uploadsOpen get() = failure.canAttachMaterial(Instant.now())
 
     /**
-     * Takes a paste the box doesn't keep as words; false leaves it in the box. A lone link stays words when it can't be
-     * added ([canUpload]) or there's no room; a long text past what's allowed is refused whole, the box untouched.
+     * Takes a paste the box doesn't keep as words; false leaves it in the box. A lone link that can't be added
+     * ([canUpload], or no room) stays words while it fits them, and is held as text when it doesn't, so it's never cut;
+     * a long text past what's allowed is refused whole, the box untouched.
      */
     fun paste(
         material: PastedMaterial,
@@ -113,9 +113,25 @@ class MaterialComposer(
 
             is PastedMaterial.Link -> {
                 when {
-                    isFull || (hasAccount && !canUpload) -> false
-                    hasAccount -> true.also { addLink(material.url, language) }
-                    else -> true.also { hold(MaterialChip(newKey(), MaterialKind.Link, linkHost(material.url), url = material.url)) }
+                    !isFull && hasAccount && canUpload -> {
+                        true.also { addLink(material.url, language) }
+                    }
+
+                    !isFull && !hasAccount -> {
+                        true.also {
+                            hold(
+                                MaterialChip(newKey(), MaterialKind.Link, linkHost(material.url), url = material.url),
+                            )
+                        }
+                    }
+
+                    material.fits -> {
+                        false
+                    }
+
+                    else -> {
+                        paste(PastedMaterial.Text(material.url), hasAccount, canUpload, language)
+                    }
                 }
             }
 
@@ -141,14 +157,14 @@ class MaterialComposer(
         }
         val photo = file.mimeType?.startsWith("image/") == true
         add(MaterialChip(newKey(), if (photo) MaterialKind.Photo else MaterialKind.File, file.name, preview = preview, adding = true)) {
-            store.attachFile(file, language, goalId)
+            store.attachFile(file, language)
         }
     }
 
     fun addLink(
         url: String,
         language: String,
-    ) = add(MaterialChip(newKey(), MaterialKind.Link, linkHost(url), url = url, adding = true)) { store.attachLink(url, language, goalId) }
+    ) = add(MaterialChip(newKey(), MaterialKind.Link, linkHost(url), url = url, adding = true)) { store.attachLink(url, language) }
 
     /** A refusal the host says out loud, such as a picture past what a goal holds. */
     fun refuse(refusal: ComposerRefusal) {
@@ -178,8 +194,8 @@ class MaterialComposer(
         for (chip in chips.filter { it.held }) {
             val outcome =
                 when {
-                    chip.text != null -> store.attachText(chip.text, language, goalId, chip.title.ifBlank { null })
-                    chip.url != null -> store.attachLink(chip.url, language, goalId)
+                    chip.text != null -> store.attachText(chip.text, language, title = chip.title.ifBlank { null })
+                    chip.url != null -> store.attachLink(chip.url, language)
                     else -> continue
                 }
             when (outcome) {
@@ -244,8 +260,10 @@ class MaterialComposer(
             when (val outcome = register()) {
                 is WriteOutcome.Done -> {
                     val source = outcome.value.copy(kind = chip.kind)
-                    // Adding what's already there again reads it again: one chip stays, with the new answer.
-                    val placed = chip.copy(key = source.id, title = source.title.ifBlank { chip.title }, source = source, adding = false)
+                    // Adding what's already there again reads it again: one chip stays, with the new answer. A file keeps
+                    // the name the learner picked, so its chip doesn't change width; a link takes its page's title.
+                    val title = if (chip.kind == MaterialKind.Link) source.title.ifBlank { chip.title } else chip.title
+                    val placed = chip.copy(key = source.id, title = title, source = source, adding = false)
                     set(chips.filterNot { it.key == source.id }.map { if (it.key == chip.key) placed else it })
                     added = placed
                 }

@@ -21,10 +21,12 @@ import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.UPLOAD_ID
 import com.zoonk.android.feature.onboarding.uploadAskOf
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.CreateUploadRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -89,6 +91,17 @@ class UploadRequestFlowTest {
         layout = SuggestionLayout.Panel
 
         rule.onNodeWithText("Edital 2027").assertIsDisplayed()
+    }
+
+    @Test
+    fun materialAddedInTheAskIsNotTheGoalsUntilItAnswersIt() {
+        show()
+
+        sendWords("Edital 2027")
+
+        val text = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestTextValue).value
+        assertEquals(null, text.goalId)
+        assertEquals(listOf(listOf(UUID.fromString(UPLOAD_ID))), api.researchAnswers)
     }
 
     @Test

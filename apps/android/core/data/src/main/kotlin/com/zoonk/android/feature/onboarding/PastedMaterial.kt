@@ -16,8 +16,10 @@ const val MAX_PASTED_TEXT_LENGTH = 200_000
 sealed interface PastedMaterial {
     data object Inline : PastedMaterial
 
+    /** [fits] says whether the address, kept as words, fits in the goal's words whole. */
     data class Link(
         val url: String,
+        val fits: Boolean = true,
     ) : PastedMaterial
 
     data class Text(
@@ -34,9 +36,9 @@ fun pastedMaterial(
     selectionLength: Int,
     wordsLength: Int,
 ): PastedMaterial {
-    webLink(pasted)?.let { return PastedMaterial.Link(it) }
-    val text = pasted.trim()
     val after = wordsLength - selectionLength + pasted.length
+    webLink(pasted)?.let { return PastedMaterial.Link(it, fits = after <= MAX_GOAL_LENGTH) }
+    val text = pasted.trim()
     return if (text.isNotEmpty() && (text.length >= PASTE_AS_MATERIAL_LENGTH || after > MAX_GOAL_LENGTH)) {
         PastedMaterial.Text(text)
     } else {

@@ -62,7 +62,8 @@ internal class UploadRequestViewModel(
     var addedOn by mutableIntStateOf(-1)
         private set
 
-    val composer = MaterialComposer(store, viewModelScope, Visit(), goalId = goalId, capacity = 1)
+    /** What the box adds isn't linked to the goal: the answer links it, so a removed chip or "Not now" leaves nothing. */
+    val composer = MaterialComposer(store, viewModelScope, Visit(), capacity = 1)
 
     fun on(visit: Int) = answer.takeIf { it.visit == visit } ?: UploadAnswer(visit)
 
@@ -144,7 +145,7 @@ internal class UploadRequestViewModel(
         request: TodayUploadRequest,
         typed: String,
     ): WriteOutcome<AttachedSource>? {
-        if (composer.chips.isEmpty()) return store.attachText(typed, request.language, goalId)
+        if (composer.chips.isEmpty()) return store.attachText(typed, request.language)
         if (!composer.registerHeld(request.language)) return null
         return composer.chips.firstNotNullOfOrNull { it.source }?.let { WriteOutcome.Done(it) }
     }

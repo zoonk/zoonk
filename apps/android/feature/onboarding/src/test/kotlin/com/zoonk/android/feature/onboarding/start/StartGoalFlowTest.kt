@@ -1,11 +1,15 @@
 package com.zoonk.android.feature.onboarding.start
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,6 +21,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
@@ -42,7 +47,10 @@ import com.zoonk.android.feature.onboarding.AttachedSource
 import com.zoonk.android.feature.onboarding.DRAFT_ID
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
+import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
+import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.UPLOAD_ID
 import com.zoonk.android.feature.onboarding.draftSource
@@ -76,6 +84,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.util.UUID
 
@@ -390,6 +399,74 @@ class StartGoalFlowTest {
         assertTrue(api.understandCalls.isEmpty())
         rule.onNodeWithText(appString(R.string.onboarding_attach_failed)).assertExists()
         rule.onNodeWithText("BIO 110 — Introductory Biology").assertExists()
+    }
+
+    @Test
+    fun aWordPastedPastTheLimitIsHeldWholeNotCut() {
+        show()
+        val typed = "a".repeat(MAX_GOAL_LENGTH - 2)
+        rule.runOnUiThread { vm().words.setTextAndPlaceCursorAtEnd(typed) }
+        val clipboard = RuntimeEnvironment.getApplication().getSystemService(ClipboardManager::class.java)
+        clipboard.setPrimaryClip(ClipData.newPlainText("", "mitosis"))
+        rule.onNode(hasSetTextAction()).performClick()
+        rule.waitForIdle()
+
+        rule.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.PasteText)
+        rule.waitForIdle()
+
+        assertEquals(typed, vm().words.text.toString())
+        assertEquals(listOf("mitosis"), vm().composer.chips.map { it.text })
+    }
+
+    @Test
+    fun aTextPutBackKeepsItsLinesUnderTheWords() {
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        pasteSyllabus()
+
+        rule.runOnUiThread {
+            vm().putBack(
+                vm()
+                    .composer.chips
+                    .single()
+                    .key,
+            )
+        }
+        rule.waitForIdle()
+
+        assertEquals("test on Friday\n$SYLLABUS", vm().words.text.toString())
+        assertTrue(vm().composer.chips.isEmpty())
+    }
+
+    @Test
+    fun aLinkThatCantBeAddedStaysWordsWhileItFitsAndIsHeldAsTextWhenItDoesnt() {
+        show()
+        val url = "https://openstax.org/books/biology-2e"
+
+        rule.runOnUiThread {
+            assertFalse(vm().paste(PastedMaterial.Link(url, fits = true), hasAccount = true, canUpload = false, language = "en"))
+            assertTrue(vm().paste(PastedMaterial.Link(url, fits = false), hasAccount = true, canUpload = false, language = "en"))
+        }
+
+        val held = vm().composer.chips.single()
+        assertEquals(MaterialKind.Text, held.kind)
+        assertEquals(url, held.text)
+        assertTrue(api.attachRequests.isEmpty())
+    }
+
+    @Test
+    fun aFileKeepsTheNameItWasPickedWith() {
+        show()
+        addFile()
+
+        assertEquals(
+            "Notes.pdf",
+            vm()
+                .composer.chips
+                .single()
+                .title,
+        )
+        rule.onNodeWithText("Notes.pdf").assertExists()
     }
 
     @Test

@@ -51,7 +51,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,15 +72,15 @@ import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.LocalControlsBesideWords
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.glyphInk
+import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -174,8 +177,10 @@ fun PaperclipButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    // On its own row the glyph lines up with the words' start; beside the words it sits centered, as main's at `@xl`.
+    val edge = if (LocalControlsBesideWords.current) Alignment.Center else Alignment.CenterStart
     IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.fillMaxSize(), contentAlignment = edge) {
             Icon(
                 painterResource(R.drawable.ic_attach_file),
                 contentDescription = stringResource(R.string.onboarding_attach_material),
@@ -516,17 +521,27 @@ private fun UploadsLeft(uploads: ShownAllowance) {
     }
 }
 
-/** Material needs an account: the one sentence, and the way to make one. */
+/** Material needs an account: one sentence whose verb is the link that makes one. */
 @Composable
 private fun SignUpPrompt(onCreateAccount: () -> Unit) {
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        Text(
-            stringResource(R.string.onboarding_material_sign_up),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        TextButton(onClick = onCreateAccount, edge = ButtonEdge.Start) { Text(stringResource(R.string.onboarding_create_account)) }
-    }
+    val link = stringResource(R.string.onboarding_create_account)
+    val sentence = stringResource(R.string.onboarding_material_sign_up, link)
+    val at = sentence.indexOf(link)
+    val ink = MaterialTheme.colorScheme.onSurface
+    Text(
+        buildAnnotatedString {
+            if (at < 0) {
+                append(sentence)
+            } else {
+                append(sentence.take(at))
+                withStyle(SpanStyle(color = ink)) { append(statusLink(link, onCreateAccount)) }
+                append(sentence.drop(at + link.length))
+            }
+        },
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 internal fun ContentResolver.picked(uri: Uri): PickedFile {
