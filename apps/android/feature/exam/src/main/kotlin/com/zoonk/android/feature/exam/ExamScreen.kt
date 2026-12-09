@@ -243,7 +243,7 @@ private fun ExamPage(
 }
 
 /** The page's sections after its hero, in main's order. */
-private enum class ExamSection { NoticeDay, Checklist, Moment, Result, Mocks, Speaking }
+private enum class ExamSection { NoticeDay, Checklist, Moment, Result, Mocks, Map, Speaking }
 
 private fun examSections(exam: ExamView): List<ExamSection> =
     buildList {
@@ -256,6 +256,7 @@ private fun examSections(exam: ExamView): List<ExamSection> =
         }
         if (exam.takesResult) add(ExamSection.Result)
         if (!exam.isLastDays && exam.hasMockColumns) add(ExamSection.Mocks)
+        if (exam.format.isEmpty() && exam.map?.subjects?.isNotEmpty() == true) add(ExamSection.Map)
         if (exam.speaking != null || exam.speakingMock != null) add(ExamSection.Speaking)
     }
 
@@ -290,6 +291,10 @@ private fun LazyListScope.examSections(
 
             ExamSection.Mocks -> {
                 item(key = "mocks", contentType = "mocks") { MockColumnsSection(exam, navigator) }
+            }
+
+            ExamSection.Map -> {
+                exam.map?.let { map -> item(key = "map", contentType = "map") { ExamMapSection(map) } }
             }
 
             ExamSection.Speaking -> {

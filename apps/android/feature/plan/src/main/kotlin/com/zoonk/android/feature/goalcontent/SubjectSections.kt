@@ -549,7 +549,7 @@ internal fun SubjectTopics(
     actions: SubjectActions,
 ) {
     val topics = subject.topics
-    val showFrequency = setsApart(topics.map { it.frequency })
+    val showFrequency = setsApart(topics.map { it.frequency == SyllabusTopic.Frequency.HIGH })
 
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         splitByHeading(topics).forEach { run ->
