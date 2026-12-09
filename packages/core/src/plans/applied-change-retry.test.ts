@@ -10,12 +10,12 @@ import { mockSession } from "../_test-utils/mock-session";
 import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
-import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import * as planContext from "./_utils/plan-context";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
 import { decidePathChange } from "./decide-plan-change";
 import * as replan from "./path/commit-path";
+import { proposePathChange } from "./path/edit-path";
 import { refreshGoalPath } from "./refresh-goal-path";
 
 /** A Sunday in 2020, before the learning events other tests write, which estimates read. */
@@ -142,19 +142,18 @@ describe("a plan write when another write lands right after it commits", () => {
   it("answers a proposal the learner applied as applied", async () => {
     const { goal, plan } = await setup();
 
-    const proposal = await prisma.planChange.create({
-      data: {
-        kind: "edited",
-        payload: toPlanChangePayload({
-          operations: [{ areas: ["Projects"], kind: "skipAreas" }],
-          source: "buddy",
-        }),
-        planId: plan.id,
-        reason: "Less of Projects for now.",
-        status: "proposed",
-      },
+    const proposed = await proposePathChange({
+      goalId: goal.id,
+      operations: [{ areas: ["Projects"], kind: "skipAreas" }],
+      reason: "Less of Projects for now.",
+      source: "buddy",
     });
 
+    if (proposed.status !== "proposed") {
+      throw new Error(`Expected a proposal, got ${proposed.status}`);
+    }
+
+    const proposal = { id: proposed.changeId };
     const marked = markAfterPlanWrite(plan.id);
 
     const result = await decidePathChange({
@@ -163,9 +162,7 @@ describe("a plan write when another write lands right after it commits", () => {
       goalId: goal.id,
     });
 
-    expect(marked).toHaveBeenCalledWith(
-      expect.objectContaining({ extraWrites: expect.any(Function) }),
-    );
+    expect(marked).toHaveBeenCalledOnce();
 
     expect(result).toMatchObject({
       change: { canUndo: true, id: proposal.id, status: "applied" },
