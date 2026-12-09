@@ -1,5 +1,6 @@
 import { type CourseLevel } from "@zoonk/db";
 import { type TopicLevel } from "../../library/exams/topic-frequency";
+import { type PlanOperation } from "../plan-contract";
 import { getWorth, isFoundation, weighsTopics } from "./base-worth";
 import { getCoreLessons } from "./core-first";
 import { getSkillArea } from "./graph-areas";
@@ -251,5 +252,24 @@ export function getBaseChoices({
         const choice = stored.get(base.skillId);
         return [base.skillId, choice && base.choices.includes(choice) ? choice : "essential"];
       }),
+  );
+}
+
+/** A base whose core the learner studied is open only to what it still has: no quick lesson or skip. */
+export function asksClosedBaseChoice({
+  bases,
+  operations,
+}: {
+  bases: readonly Pick<PlanBase, "choices" | "skillId">[];
+  operations: readonly PlanOperation[];
+}): boolean {
+  const open = new Map(bases.map((base) => [base.skillId, base.choices]));
+
+  return operations.some(
+    (operation) =>
+      operation.kind === "setBaseChoices" &&
+      operation.choices.some(
+        (entry) => open.has(entry.skillId) && !open.get(entry.skillId)?.includes(entry.choice),
+      ),
   );
 }
