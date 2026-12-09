@@ -3,6 +3,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
+import { type WeekBeat } from "../../sessions/_utils/week-beat";
 import { type MissionMomentView } from "../../sessions/completion-contract";
 import { type ProgressCelebration } from "../../sessions/progress-celebration";
 import { getSession } from "../../users/get-session";
@@ -28,6 +29,7 @@ export type CompleteLanguageConversationResult =
       conversation: LanguageConversationView;
       missionMoment: MissionMomentView | null;
       status: "completed";
+      week: WeekBeat | null;
     })
   | {
       status:
