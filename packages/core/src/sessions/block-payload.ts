@@ -21,7 +21,7 @@ import { storyFactsSchema } from "./story-facts";
 const capsuleSchema = z.object({
   format: z.enum(CAPSULE_FORMATS),
   itemIds: z.array(z.string()),
-  /** The lesson that taught the capsule's ideas, or `skill:<id>` for a skill without one. */
+  /** The lesson that taught the capsule's ideas, or `skill:<id>` for a skill without one and for a claim to confirm. */
   key: z.string(),
   lessonId: z.string().nullable(),
   skillIds: z.array(z.string()),
@@ -101,7 +101,7 @@ const blockPayloadSchema = z.object({
   checkpointAnswers: z
     .array(z.object({ attemptId: uuidSchema(), itemId: uuidSchema() }))
     .default([]),
-  /** The goal's one Review of its local day: mistakes first, then the skills due. */
+  /** The goal's one Review of its local day: mistakes first, then the claims to confirm, then the skills due. */
   daily: z.literal(true).optional(),
   drills: z.array(drillSchema).default([]),
   /** The retained locked calls whose freed time this once-only entitlement replacement filled. */
