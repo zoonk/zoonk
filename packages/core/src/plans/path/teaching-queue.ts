@@ -1,4 +1,4 @@
-import { type GoalKind } from "@zoonk/db";
+import { type CourseLevel, type GoalKind } from "@zoonk/db";
 import { markAnnouncedUnits } from "../path/announced-lessons";
 import { findBeyondNoticeSkillIds } from "../path/beyond-notice-skills";
 import { markChapterInProgress, putChapterInProgressFirst } from "../path/chapter-in-progress";
@@ -6,7 +6,7 @@ import { buildDeepeningLessonUnits } from "../path/deepen-units";
 import { getHarderStartSkillIds, getSkillArea, keepWrittenTestsIn } from "../path/graph-areas";
 import { type ExistingPlanItem } from "../path/plan-items";
 import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "../path/plan-state";
-import { type PlannerLesson } from "../path/plan-units";
+import { type PlannerLesson, type QueueUnit } from "../path/plan-units";
 import { getSettledSkillIds } from "../path/settled-skills";
 import {
   FOCUS_WEIGHT_FACTOR,
@@ -21,6 +21,7 @@ import { putStartLessonFirst } from "../path/start-lesson";
 
 export type TeachingInput = {
   announcements?: readonly string[];
+  bands?: ReadonlyMap<string, CourseLevel>;
   deepeningKeep?: ReadonlySet<string>;
   goal: { kind: GoalKind };
   graph: PlanGraph;
@@ -34,6 +35,8 @@ export type TeachingInput = {
   prerequisites: ReadonlyMap<string, readonly string[]>;
   readiness: ReadonlyMap<string, SkillReadiness>;
   settings: PlanSettings;
+  /** A conversation goal's situations learners talk through; absent for any other focus. */
+  spokenSkillIds?: ReadonlySet<string>;
   startLessonId?: string | null;
   strongAreas?: ReadonlySet<string>;
 };
@@ -189,6 +192,40 @@ function compareExamSkills(a: RankedSkill, b: RankedSkill): number {
   );
 }
 
+/** A conversation goal opens with a situation learners talk through, at the band it starts in. */
+function findTalkFirstLesson({
+  input,
+  units,
+}: {
+  input: TeachingInput;
+  units: readonly QueueUnit[];
+}): string | null {
+  const { bands, spokenSkillIds } = input;
+  const [first] = units;
+
+  if (
+    !spokenSkillIds ||
+    !first?.skillId ||
+    spokenSkillIds.has(first.skillId) ||
+    input.items.some((item) => item.kind === "lesson" && item.status === "done")
+  ) {
+    return null;
+  }
+
+  const band = bands?.get(first.skillId);
+
+  const spoken = units.find(
+    (unit) =>
+      unit.lessonId !== null &&
+      unit.phase === first.phase &&
+      unit.skillId !== null &&
+      spokenSkillIds.has(unit.skillId) &&
+      bands?.get(unit.skillId) === band,
+  );
+
+  return spoken?.lessonId ?? null;
+}
+
 export function buildTeachingQueue({
   examPriority,
   input: given,
@@ -233,7 +270,7 @@ export function buildTeachingQueue({
         });
 
   const lessonUnits = putStartLessonFirst({
-    lessonId: input.startLessonId,
+    lessonId: input.startLessonId ?? findTalkFirstLesson({ input, units: inProgressFirst }),
     prerequisites: input.prerequisites,
     units: inProgressFirst,
   });
