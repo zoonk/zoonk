@@ -1,5 +1,5 @@
 import { databaseUrlAlias } from "@zoonk/db/next-config";
-import { tailwindRules, turbopackFileSystemCacheForBuild } from "@zoonk/ui/turbopack";
+import { tailwindRules } from "@zoonk/ui/turbopack";
 import { type NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,
     serverActions: { bodySizeLimit: "10mb" },
-    turbopackFileSystemCacheForBuild,
+    turbopackFileSystemCacheForBuild: !process.env.VERCEL,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },

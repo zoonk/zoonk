@@ -3,7 +3,7 @@ import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
-import { tailwindRules, turbopackFileSystemCacheForBuild } from "@zoonk/ui/turbopack";
+import { tailwindRules } from "@zoonk/ui/turbopack";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { AUTH_LOGIN_EXPIRED_ERROR } from "@zoonk/utils/origin";
 import { type NextConfig } from "next";
@@ -108,7 +108,7 @@ const nextConfig: NextConfig = {
     instantInsights: { validationLevel: "manual-warning" },
     prerenderEarlyExit: false,
     requestInsights: true,
-    turbopackFileSystemCacheForBuild,
+    turbopackFileSystemCacheForBuild: !process.env.VERCEL,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },
