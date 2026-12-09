@@ -76,12 +76,14 @@ export async function oweMockPaper({
   paper: MockShape;
   tx: TransactionClient;
 }): Promise<void> {
+  const shape = { area: paper.area, day: paper.day, kind: paper.kind };
+
   const current = await tx.goal.findUniqueOrThrow({
     select: { id: true, requestedMock: true },
     where: { id: goal.id },
   });
 
-  if (await recordMockPaperRequest({ goal: current, paper, tx })) {
+  if (await recordMockPaperRequest({ goal: current, paper: shape, tx })) {
     await oweFollowUps({
       db: tx,
       followUps: [
@@ -90,7 +92,7 @@ export async function oweMockPaper({
             examBlueprintId: goal.examBlueprintId,
             goalId: goal.id,
             later: false,
-            paper: mockPaperKey(paper),
+            paper: mockPaperKey(shape),
           },
           kind: "prepareMockSupply",
         },
