@@ -3,11 +3,7 @@
     <string name="buddy_page_change">Change %1$s</string>
     <string name="buddy_page_choose">Choose your buddy</string>
     <string name="buddy_page_weekly_summary">Weekly summary</string>
-    <!-- Names the glasses the learner has collected for their study buddy, as a menu item that opens them; %1$s is the buddy's name. A name, not an action. -->
-    <string name="buddy_page_glasses_named">%1$s\'s glasses</string>
     <string name="buddy_page_past_conversations">Past conversations</string>
-    <string name="buddy_page_count">%1$s of %2$s</string>
-    <string name="buddy_page_save_failed">That didn\'t save. Try again.</string>
 
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Hi! I\'m %1$s, your AI study buddy. Ask me anything, or tell me what to change in your plan.</string>
@@ -31,7 +27,5 @@
     <!-- The title of the buddy's Energy meter; %1$s is the buddy's name. -->
     <string name="buddy_page_energy_named">%1$s\'s Energy</string>
     <string name="buddy_page_remembers">What %1$s remembers</string>
-    <!-- Under the buddy's glasses: the learner picks a pair they've earned, and the buddy wears it. -->
-    <string name="buddy_page_glasses_description">Pick a pair you\'ve earned.</string>
 
 </resources>

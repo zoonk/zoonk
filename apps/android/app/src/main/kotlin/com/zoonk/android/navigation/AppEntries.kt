@@ -10,6 +10,7 @@ import com.zoonk.android.feature.catalog.catalogEntries
 import com.zoonk.android.feature.certificates.certificatesEntries
 import com.zoonk.android.feature.challenge.challengeEntries
 import com.zoonk.android.feature.checkpoint.checkpointEntries
+import com.zoonk.android.feature.collection.collectionEntries
 import com.zoonk.android.feature.completedlessons.completedLessonsEntries
 import com.zoonk.android.feature.conversation.conversationEntries
 import com.zoonk.android.feature.essay.essayEntries
@@ -93,6 +94,7 @@ fun appEntries(
         goalContentEntries(app, navigator)
         mindMapsEntries(app, navigator)
         buddyEntries(app, navigator)
+        collectionEntries(app, navigator)
         catalogEntries(app, navigator)
         statsEntries(app, navigator)
     }

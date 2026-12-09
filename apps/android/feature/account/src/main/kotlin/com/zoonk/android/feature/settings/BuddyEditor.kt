@@ -41,8 +41,8 @@ import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 
 /**
  * Main's buddy editor, in Preferences and on the buddy tab: its kind and name, and its glasses
- * where [earnedGlasses] are given (the buddy tab wears them from a sheet of their own). It stays
- * open until the change saves.
+ * where the learner's [ownedGlasses] are given (the buddy tab wears them from its collection). It
+ * stays open until the change saves.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,7 +55,7 @@ fun BuddyEditor(
     onSave: (BuddyKind, BuddyGlasses, String) -> Unit,
     knownKind: Boolean,
     knownGlasses: Boolean,
-    earnedGlasses: Set<BuddyGlasses>? = null,
+    ownedGlasses: Set<BuddyGlasses>? = null,
 ) {
     var kind by rememberSaveable { mutableStateOf(look.kind) }
     var glasses by rememberSaveable { mutableStateOf(look.glasses) }
@@ -84,11 +84,11 @@ fun BuddyEditor(
                     glasses = glasses,
                     look = look,
                 )
-                if (earnedGlasses != null) {
+                if (ownedGlasses != null) {
                     Text(stringResource(R.string.buddy_glasses), style = MaterialTheme.typography.titleMedium)
                     BuddyGlassesPicker(
                         look = look.copy(kind = kind),
-                        earned = earnedGlasses,
+                        owned = ownedGlasses,
                         selected = glasses,
                         onSelect = {
                             glasses = it

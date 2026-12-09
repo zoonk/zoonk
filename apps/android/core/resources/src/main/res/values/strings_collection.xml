@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
+    <string name="collection_title">Collection</string>
+    <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
+    <string name="collection_preview">Preview %1$s</string>
+    <!-- The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count. -->
+    <string name="collection_challenge_wins">Challenge wins</string>
+    <!-- A medal of the Challenge wins trophy not reached yet, with the wins it needs. -->
+    <plurals name="collection_wins_needed">
+        <item quantity="one">%1$s win</item>
+        <item quantity="other">%1$s wins</item>
+    </plurals>
+    <string name="collection_kind_trickster">The Trickster</string>
+    <string name="collection_kind_boss">Challenge</string>
+    <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
+    <string name="collection_kind_final_boss">Last challenge</string>
+    <!-- A button under the list of challenge wins that loads older wins. -->
+    <string name="collection_show_earlier_wins">Show earlier wins</string>
+    <string name="collection_more_wins_failed">Couldn\'t load more wins. Try again.</string>
+    <string name="collection_save_failed">That didn\'t save. Try again.</string>
+    <string name="collection_open_failed">We couldn\'t open this step. Try again.</string>
+    <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->
+    <plurals name="collection_cat_eye_count" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%1$s of %2$s days with every mission done</item>
+        <item quantity="other">%1$s of %2$s days with every mission done</item>
+    </plurals>
+    <string name="collection_retro_count">%1$s of %2$s reviews</string>
+
+    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
+    <string name="collection_do_star">Start the challenge</string>
+    <string name="collection_do_aviator">Beat the Trickster</string>
+    <string name="collection_do_cat_eye">Do today\'s missions</string>
+    <!-- [action] Opens today's review, where the learner reviews what they studied. -->
+    <string name="collection_do_retro">Review</string>
+    <string name="collection_do_monocle">Start the last challenge</string>
+    <!-- %1$s is the buddy's name. -->
+    <string name="collection_do_diamond">Ask %1$s a question</string>
+    <string name="collection_do_heart">Start a call</string>
+    <string name="collection_do_shutter">Practice pronunciation</string>
+    <!-- A mission to practice an essay. -->
+    <string name="collection_do_half_moon">Practice writing</string>
+    <string name="collection_do_goggles">Take a mock exam</string>
+    <string name="collection_do_hexagon">Open mind maps</string>
+    <string name="collection_do_flip_up">Practice mistakes</string>
+    <string name="collection_do_round">Continue</string>
+</resources>

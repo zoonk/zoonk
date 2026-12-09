@@ -21,6 +21,7 @@ val routeSamples: List<AppRoute> =
         AppRoute.Speaking(),
         AppRoute.Speaking(task = "1"),
         AppRoute.EarlierQuestions,
+        AppRoute.Collection,
         AppRoute.Settings,
         AppRoute.Preferences,
         AppRoute.Memory,
