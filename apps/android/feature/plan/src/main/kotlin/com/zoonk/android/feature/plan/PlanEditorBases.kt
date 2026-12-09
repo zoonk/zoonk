@@ -282,7 +282,7 @@ private fun PreviewOutcome(
                 if (preview.unchanged) {
                     Note(stringResource(R.string.plan_stays_as_it_is))
                 } else {
-                    PlanEffectDiff(preview.effect?.asPlanEffect())
+                    PlanEffectDiff(preview.effect)
                 }
             }
         }

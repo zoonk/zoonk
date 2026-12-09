@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.goalcontent.toTopicWords
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.PlanEffect
+import com.zoonk.api.models.PathEffect
 
 /**
  * Main's `PlanEffectDiff`: what a plan change does, the lessons it adds and takes out and the topics they're from, or
@@ -26,7 +26,7 @@ import com.zoonk.api.models.PlanEffect
  */
 @Composable
 fun PlanEffectDiff(
-    effect: PlanEffect?,
+    effect: PathEffect?,
     modifier: Modifier = Modifier,
     repriced: Boolean = false,
     summary: Boolean = true,
@@ -57,7 +57,7 @@ fun PlanEffectDiff(
 }
 
 @Composable
-private fun LessonCounts(effect: PlanEffect) {
+private fun LessonCounts(effect: PathEffect) {
     val added = effect.lessonsAdded.toInt()
     val removed = effect.lessonsRemoved.toInt()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -87,7 +87,7 @@ private const val TOPICS_NAMED = 3
 
 /** Main's `useAudienceText`: a switch the app offered says what it came from in the same sentence as what it does. */
 @Composable
-private fun audienceText(effect: PlanEffect): String? {
+private fun audienceText(effect: PathEffect): String? {
     val audience = effect.audience ?: return null
     val practitioner = audience.after.value == PRACTITIONER
     val cause = audience.cause?.value

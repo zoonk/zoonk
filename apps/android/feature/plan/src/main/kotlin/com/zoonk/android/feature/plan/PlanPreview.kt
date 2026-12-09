@@ -145,7 +145,7 @@ internal fun PlanPreviewResult(
                 if (preview.unchanged) {
                     SuggestionDescription(stringResource(R.string.plan_stays_as_it_is))
                 } else {
-                    PlanEffectDiff(preview.effect?.asPlanEffect(), repriced = repriced)
+                    PlanEffectDiff(preview.effect, repriced = repriced)
                 }
             }
             SuggestionActions {

@@ -129,11 +129,9 @@ fun blockTitle(block: StudyBlock): String {
 @Composable
 private fun practiceTitle(block: StudyBlock): String {
     val subject = block.title.takeIf { block.kind == StudyBlock.Kind.PRACTICE }
-    val number = block.practiceNumber
 
     return when {
         subject != null -> stringResource(R.string.session_block_practice_subject, subject)
-        number != null -> stringResource(R.string.session_block_practice_number, number)
         else -> stringResource(R.string.session_block_practice)
     }
 }

@@ -17,9 +17,7 @@ import com.zoonk.api.models.PathBase
 import com.zoonk.api.models.PathBasesAdvice
 import com.zoonk.api.models.PathChangeResult
 import com.zoonk.api.models.PathPlanChangeDecisionInput
-import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanEffect
 import com.zoonk.api.models.PlanTool
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -129,15 +127,6 @@ class PlanViewModelTest {
 
             assertEquals(Unit, viewModel.outcomes.saveFailed.value)
         }
-
-    private fun checked(effect: PlanEffect) =
-        PathPlanChangePreview(
-            effect =
-                com.zoonk.api.models
-                    .PathEffect(effect.lessonsAdded, effect.lessonsRemoved, effect.topics.orEmpty()),
-            ready = true,
-            unchanged = false,
-        )
 
     @Test
     fun aChangeAnswersOnceThePlanShownIsReadAgain() =

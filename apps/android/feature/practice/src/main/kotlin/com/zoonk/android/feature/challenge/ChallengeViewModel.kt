@@ -54,11 +54,11 @@ class ChallengeViewModel(
 
     val challenge get() = store.challenges[mutableUi.value.planItemId]
 
-    /** The wait on a scheduled mock's paper while it's being prepared; it lives as long as its note. */
+    /** The wait on a mock's paper while it's being prepared; it lives as long as its note. */
     fun paperWait(
         scope: CoroutineScope,
         goalId: UUID,
-    ): MockPaperWait = mocks.paperWait(scope, goalId, mutableUi.value.planItemId)
+    ): MockPaperWait = mocks.paperWait(scope, goalId)
 
     private val follower =
         GenerationFollower(

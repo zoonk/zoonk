@@ -3,6 +3,7 @@ package com.zoonk.android.feature.plan
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PathPlanOperation
 import com.zoonk.api.models.PathPlanOperationFocusAreas
+import com.zoonk.api.models.PathPlanOperationOutput
 import com.zoonk.api.models.PathPlanOperationReduceAreas
 import com.zoonk.api.models.PathPlanOperationRestoreActivities
 import com.zoonk.api.models.PathPlanOperationRestoreAreas
@@ -19,9 +20,7 @@ import com.zoonk.api.models.PathPlanOperationSetTargetDate
 import com.zoonk.api.models.PathPlanOperationSetWrittenCadence
 import com.zoonk.api.models.PathPlanOperationSkipActivities
 import com.zoonk.api.models.PathPlanOperationSkipAreas
-import com.zoonk.api.models.PlanChangeOperationsInner
 import com.zoonk.api.models.PlanFocusPart
-import com.zoonk.api.models.PlanOperationOutput
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -158,11 +157,8 @@ data class ToolPick(
     val system: String?,
 )
 
-val PlanChangeOperationsInner.op: PlanOp
-    get() = PlanOp.of(ApiJson.encodeToJsonElement(PlanChangeOperationsInner.serializer(), this).jsonObject)
-
-val PlanOperationOutput.op: PlanOp
-    get() = PlanOp.of(ApiJson.encodeToJsonElement(PlanOperationOutput.serializer(), this).jsonObject)
+val PathPlanOperationOutput.op: PlanOp
+    get() = PlanOp.of(ApiJson.encodeToJsonElement(PathPlanOperationOutput.serializer(), this).jsonObject)
 
 fun PlanOp.Companion.of(json: JsonObject): PlanOp =
     when (json.string("kind")) {

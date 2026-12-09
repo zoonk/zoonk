@@ -18,7 +18,6 @@ import com.zoonk.api.models.Challenge
 import com.zoonk.api.models.ChallengeGeneration
 import com.zoonk.api.models.ChallengeStart
 import com.zoonk.api.models.Generation
-import com.zoonk.api.models.PlanEffect
 import com.zoonk.api.models.StudyBlockStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

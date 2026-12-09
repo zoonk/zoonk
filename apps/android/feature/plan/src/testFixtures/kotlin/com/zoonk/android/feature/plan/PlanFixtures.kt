@@ -200,12 +200,16 @@ internal fun planChange(
     ApiJson.decodeFromString(
         """
         {"canApply":true,"canUndo":true,"createdAt":"$createdAt","examDocument":"notice","id":"$id",
-         "kind":"edited","lessonsSkipped":0,"operations":$operations,"quote":"$quote","seen":false,"source":"learner","status":"$status"
+         "kind":"edited","lessonsKnown":0,"operations":$operations,"quote":"$quote","source":"learner","status":"$status"
          ${effect?.let { ""","effect":$it""" }.orEmpty()}${if (extra.isEmpty()) "" else ",$extra"}}
         """.trimIndent(),
     )
 
-internal fun effect(fields: String = ""): String = """{"lessonsAdded":0,"lessonsRemoved":0${if (fields.isEmpty()) "" else ",$fields"}}"""
+internal fun effect(
+    added: Int = 0,
+    removed: Int = 0,
+    topics: List<String> = emptyList(),
+): String = """{"lessonsAdded":$added,"lessonsRemoved":$removed,"topics":[${topics.joinToString(",") { "\"$it\"" }}]}"""
 
 internal fun area(
     name: String,

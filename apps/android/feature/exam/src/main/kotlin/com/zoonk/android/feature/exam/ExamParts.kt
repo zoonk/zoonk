@@ -119,10 +119,8 @@ internal val ExamView.moment: ExamMoment
                 },
             // The date is under the page's title already.
             day = null,
-            dayBefore = ExamMoment.DayBefore.entries.first { it.value == dayBefore.value },
             examName = examName,
             mocksTaken = mocks.size.toLong(),
-            prepared = prepared,
             resultReported = true,
             sessionsDone = sessionsDone,
             stage = ExamMoment.Stage.entries.firstOrNull { it.value == stage.value } ?: ExamMoment.Stage.FINAL_STRETCH,

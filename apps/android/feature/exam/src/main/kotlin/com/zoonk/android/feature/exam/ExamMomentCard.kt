@@ -33,11 +33,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.OutlinedButton
@@ -46,7 +43,6 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatTimeOfDay
-import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamDay
 import com.zoonk.api.models.ExamMoment
@@ -127,19 +123,9 @@ fun examDayText(day: ExamDay): String {
     return stringResource(R.string.exam_day_time, date, time)
 }
 
-private val ExamMoment.Stage.isLastDays: Boolean
-    get() = this == ExamMoment.Stage.DAY_BEFORE || this == ExamMoment.Stage.EXAM_DAY
-
-/** What the moment means for today, led by "You're prepared." in the last days when it's true; null once nothing's left to say. */
+/** What the moment means for today; null once nothing's left to say. */
 @Composable
-fun examMomentWords(moment: ExamMoment): AnnotatedString? {
-    val body = momentBody(moment) ?: return null
-    val lead = stringResource(R.string.exam_prepared).takeIf { moment.prepared && moment.stage.isLastDays }
-    return buildAnnotatedString {
-        lead?.let { withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface)) { append(it + spaceAfterSentence(it)) } }
-        append(body)
-    }
-}
+fun examMomentWords(moment: ExamMoment): AnnotatedString? = momentBody(moment)?.let(::AnnotatedString)
 
 @Composable
 private fun momentBody(moment: ExamMoment): String? =

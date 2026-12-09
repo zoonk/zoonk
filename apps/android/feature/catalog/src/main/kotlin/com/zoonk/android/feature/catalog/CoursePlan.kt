@@ -27,11 +27,6 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseChapter
-import com.zoonk.api.models.CoursePlanEstimate
-import com.zoonk.api.models.CoursePlanEstimateAreas
-
-internal val CoursePlanEstimate.dated: CoursePlanEstimateAreas?
-    get() = (this as? CoursePlanEstimate.CoursePlanEstimateAreasValue)?.value
 
 /**
  * Main's `CoursePlanWindow`: how many lessons the course has and its first ones, an example before anyone's level is
