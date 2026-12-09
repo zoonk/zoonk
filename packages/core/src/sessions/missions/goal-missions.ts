@@ -25,7 +25,7 @@ import { loadFirstStepHistory } from "./first-step-history";
 import { countMissionDone, loadDayActivity } from "./goal-mission-activity";
 import { type GoalMission, toGoalMission } from "./goal-mission-view";
 import { languageCandidates } from "./language-candidates";
-import { pickGoalMissions } from "./pick-goal-missions";
+import { type GoalMissionFacts, pickGoalMissions } from "./pick-goal-missions";
 import { weakAreaCandidate } from "./weak-area";
 
 const RECENT_SESSIONS = 7;
@@ -77,7 +77,6 @@ async function loadOutsideCandidates({
   goal,
   items,
   now,
-  readPreparation,
   readSubscription,
   readUsage,
 }: Omit<GoalMissionInput, "items" | "next"> & { items: readonly PathItem[] }): Promise<
@@ -85,10 +84,10 @@ async function loadOutsideCandidates({
 > {
   const { userId } = goal;
 
-  const [tier, usage, weakArea] = await Promise.all([
+  const [tier, usage, done] = await Promise.all([
     getLearnerTier(userId, readSubscription),
     readUsage ? readUsage() : loadUsageTotals({ client: prisma, now, userId }),
-    weakAreaCandidate({ goal, now, readPreparation }),
+    listDoneOutside({ goal, now }),
   ]);
 
   const language = await languageCandidates({
@@ -112,12 +111,34 @@ async function loadOutsideCandidates({
     ...(canAsk
       ? [{ anchor: {}, kind: "askBuddy" as const, opens: { kind: "buddy" as const }, total: 1 }]
       : []),
-    ...(weakArea ? [weakArea] : []),
   ];
 
   // Doing one can use up what offered it, such as the day's last question to the buddy.
-  const done = await listDoneOutside({ goal, now });
   return [...open, ...done.filter((pick) => !open.some(({ kind }) => kind === pick.kind))];
+}
+
+async function pickMissions(
+  facts: GoalMissionFacts,
+  input: Pick<GoalMissionInput, "goal" | "now" | "readPreparation">,
+): Promise<MissionPick[]> {
+  if (input.goal.kind === "language") {
+    return pickGoalMissions(facts);
+  }
+
+  const picks = pickGoalMissions({
+    ...facts,
+    outside: [...facts.outside, { anchor: {}, kind: "weakSpot", total: 1 }],
+  });
+
+  if (!picks.some(({ kind }) => kind === "weakSpot")) {
+    return picks;
+  }
+
+  const weakArea = await weakAreaCandidate(input);
+
+  return weakArea
+    ? picks.map((pick) => (pick.kind === "weakSpot" ? weakArea : pick))
+    : pickGoalMissions(facts);
 }
 
 /**
@@ -154,15 +175,18 @@ export async function loadMissionDocument({
     }),
   ]);
 
-  const picks = pickGoalMissions({
-    firstStepsLeft,
-    items,
-    next,
-    outside,
-    recentPicks: recent.map(
-      ({ missions }) => readMissionDocument(missions)?.picks.map((pick) => pick.kind) ?? [],
-    ),
-  });
+  const picks = await pickMissions(
+    {
+      firstStepsLeft,
+      items,
+      next,
+      outside,
+      recentPicks: recent.map(
+        ({ missions }) => readMissionDocument(missions)?.picks.map((pick) => pick.kind) ?? [],
+      ),
+    },
+    input,
+  );
 
   return { picks: await withChapterTitles(picks), source: "path", version: 1 };
 }
