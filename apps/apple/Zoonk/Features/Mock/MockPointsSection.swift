@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Main's `MockResultPoints`: each test with its minimum, misses first, in words and numbers. A full
-/// mock says whether the learner would be eliminated; a half mock only projects.
+/// Main's `MockResultPoints`: each test with its points and its minimum, said the same way whether
+/// or not the mock reached it.
 struct MockPointsSection: View {
   let points: MockPoints
 
@@ -21,15 +21,14 @@ struct MockPointsSection: View {
           if let requirement = test.requirement {
             // A Label here splits into two lines of the label, so the mark sits beside the words.
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-              if let met = test.met {
-                Image(systemName: met ? "checkmark" : "xmark")
+              if test.met == true {
+                Image(systemName: "checkmark")
                   .accessibilityHidden(true)
               }
 
               FactSegments(requirement)
             }
-            .foregroundStyle(
-              test.met == false ? AnyShapeStyle(.destructiveText) : AnyShapeStyle(.mutedForeground))
+            .foregroundStyle(.mutedForeground)
           }
         }
         .accessibilityElement(children: .combine)
@@ -72,7 +71,7 @@ private struct MockWrittenRow: View {
       } else {
         FactSegments(
           [
-            part.minimum?.needs,
+            part.minimum?.line,
             String(localized: "No points estimate yet", table: "Mock"),
           ].compactMap { $0 }
         )
@@ -84,47 +83,18 @@ private struct MockWrittenRow: View {
 }
 
 extension PointsMinimum {
-  var needs: String {
-    switch unit {
-    case .percent:
-      String(
-        localized: "Needs \(MockLabels.minimum(self)) of its points", table: "Mock",
-        comment: "A test's minimum share of points, which this mock doesn't judge")
-    case .points:
-      String(
-        localized: "Needs \(MockLabels.points(value))", table: "Mock",
-        comment: "A test's minimum, which this mock doesn't judge; the argument is like '8 points'")
-    }
+  /// Main's `useMinimumLine`: the least a test asks for, said the same way whether or not the mock
+  /// exam reached it.
+  var line: String {
+    String(
+      localized: "Minimum: \(MockLabels.minimum(self))", table: "Mock",
+      comment:
+        "On a mock exam's result: the least points, like \"60\", or share, like \"40%\", an exam or one of its tests asks for to pass."
+    )
   }
 }
 
 extension MockPoints {
-  /// What the result leads with when a test's minimum is missed, instead of the score.
-  var missedMinimum: (title: String, line: String)? {
-    guard let first = tests.first, first.met == false, let minimum = first.minimum else {
-      return nil
-    }
-
-    let needed = MockLabels.minimum(minimum)
-    let title =
-      first.name.map {
-        String(localized: "Below the minimum in \($0)", table: "Mock")
-      } ?? String(localized: "Below the minimum for the exam", table: "Mock")
-    let line =
-      minimum.unit == .percent
-      ? String(
-        localized:
-          "You scored \(MockLabels.percent(first.scorePercent)). The minimum is \(needed).",
-        table: "Mock",
-        comment: "Under a missed minimum share: the learner's share, then the minimum")
-      : String(
-        localized: "\(MockLabels.points(first.short ?? 0)) short of the minimum, \(needed).",
-        table: "Mock",
-        comment: "Under a missed minimum: the first argument is like '2 points'")
-
-    return (title, line)
-  }
-
   var projection: String? {
     guard let projected, let max else { return nil }
 
@@ -146,7 +116,7 @@ extension MockPoints.Test {
 
   var requirement: [String]? {
     let lines = [
-      minimum.map(requirement),
+      minimum?.line,
       qualifying
         ? String(
           localized: "Doesn't count toward the total", table: "Mock",
@@ -157,29 +127,6 @@ extension MockPoints.Test {
     return lines.isEmpty ? nil : lines
   }
 
-  private func requirement(_ minimum: PointsMinimum) -> String {
-    let needed = MockLabels.minimum(minimum)
-
-    switch (met, minimum.unit) {
-    case (false?, .percent):
-      return String(
-        localized: "At \(MockLabels.percent(scorePercent)), below the \(needed) it needs",
-        table: "Mock", comment: "A test that missed its minimum share of points")
-    case (false?, .points):
-      return String(
-        localized: "\(MockLabels.points(short ?? 0)) short of the \(needed) it needs",
-        table: "Mock",
-        comment: "A test that missed its minimum; the first argument is like '2 points'")
-    case (true?, let unit):
-      let reached = unit == .percent ? needed : MockLabels.points(minimum.value)
-
-      return String(
-        localized: "Reached the \(reached) it needs", table: "Mock",
-        comment: "A test that reached its minimum; the argument is like '8 points' or '50%'")
-    case (nil, _):
-      return minimum.needs
-    }
-  }
 }
 
 extension MockPoints.Unjudged {
