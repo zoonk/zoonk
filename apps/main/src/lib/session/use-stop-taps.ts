@@ -7,6 +7,7 @@ import { trackEvent } from "@zoonk/core/analytics/client";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/sets/set-contract";
 import { type StudyBlockKind } from "@zoonk/db/enums";
+import { type OpenStop } from "@zoonk/learn/onboarding/onboarding-actions";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useMemo } from "react";
 import { type StopWait } from "./session-stop-param";
@@ -18,7 +19,7 @@ import {
   startStopAction,
 } from "./stop-actions";
 import { answerHere, openingHere, stayingHere } from "./tap-answer";
-import { useGoToStudyDestination, useOpenSession } from "./use-study-navigation";
+import { SESSION_PATH, useGoToStudyDestination, useOpenSession } from "./use-study-navigation";
 import { useTellStory } from "./use-tell-story";
 
 type TappedStop = { goalId: string; setId: string | null; stopKey: string };
@@ -177,6 +178,16 @@ export function useSkipStop({
     },
     [onNext, surface, tellStory],
   );
+}
+
+/**
+ * Starts the first stop a plan's reveal offers. A stop already gone sends the learner to what's
+ * next on the session's screen.
+ */
+export function useOpenStop(learner: string): OpenStop {
+  const router = useRouter();
+  const startStop = useStartStop({ learner, onNext: () => router.push(SESSION_PATH) });
+  return useCallback((tapped) => startStop(tapped), [startStop]);
 }
 
 /** Every tap a goal's set takes on Today: start a stop, skip one, or ask for what's next. */

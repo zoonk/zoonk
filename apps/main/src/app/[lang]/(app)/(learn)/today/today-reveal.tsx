@@ -4,7 +4,7 @@ import {
   WEB_ONBOARDING_ACTIONS,
   useWebOnboardingRoutes,
 } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-client-actions";
-import { useOpenStop } from "@/app/[lang]/(app)/(onboarding)/start/use-open-stop";
+import { useOpenStop } from "@/lib/session/use-stop-taps";
 import { useRouter } from "@/i18n/navigation";
 import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded, OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";

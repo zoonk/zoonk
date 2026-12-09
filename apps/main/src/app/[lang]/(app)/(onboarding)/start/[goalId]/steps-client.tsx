@@ -15,7 +15,7 @@ import { PageDeckProvider } from "@zoonk/learn/wait/wait-deck";
 import { retryGenerationAction } from "../onboarding-actions";
 import { WEB_ONBOARDING_ACTIONS, useWebOnboardingRoutes } from "../onboarding-client-actions";
 import { useOnboardingNavigation } from "../use-onboarding-navigation";
-import { useOpenStop } from "../use-open-stop";
+import { useOpenStop } from "@/lib/session/use-stop-taps";
 
 export function StepsClient({
   deck,

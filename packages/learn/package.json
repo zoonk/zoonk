@@ -249,7 +249,6 @@
     "./saved-lessons/lesson-save-button": "./src/saved-lessons/lesson-save-button.tsx",
     "./saved-lessons/saved-lessons-screen": "./src/saved-lessons/saved-lessons-screen.tsx",
     "./saved-lessons/use-lesson-saves": "./src/saved-lessons/use-lesson-saves.ts",
-    "./session/day-step-opener": "./src/session/day-step-opener.tsx",
     "./session/failed-moment": "./src/session/failed-moment.tsx",
     "./session/lesson-moment": "./src/session/lesson-moment.tsx",
     "./session/level-check-offer": "./src/session/level-check-offer.tsx",
