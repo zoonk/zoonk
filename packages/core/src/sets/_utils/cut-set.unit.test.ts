@@ -191,6 +191,27 @@ describe(cutSet, () => {
     ]);
   });
 
+  it("counts a topic not outlined yet as the lessons it holds, as if outlined", () => {
+    const topic = (at: number, lessons: number) =>
+      lesson({ at, chapterId: null, lessonId: null, lessons, skillId: `skill-${at - 1}` });
+
+    const items = [
+      lesson({ at: 1, status: "done" }),
+      topic(2, 19),
+      lesson({ at: 3 }),
+      topic(4, 14),
+      lesson({ at: 5 }),
+    ];
+
+    const result = cutSet({ asIfOutlined: true, items });
+
+    expect(result.status === "cut" && result.cut.lessons.map((item) => item.key)).toStrictEqual([
+      "lesson:2",
+      "lesson:2#1",
+      "lesson:2#2",
+    ]);
+  });
+
   it("cuts nothing while the next lesson isn't outlined, or when no lesson is left", () => {
     const boss: PathItem = { ...lesson({ at: 9 }), kind: "boss", lessonId: null };
 

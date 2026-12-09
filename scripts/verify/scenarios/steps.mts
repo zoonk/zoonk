@@ -23,9 +23,13 @@ async function followStory({ page, title }: { page: Page; title: string }) {
 
 async function take(page: Page, step: Step) {
   if ("click" in step) {
+    // A tab says how many it holds after its name, so its name ends in that count.
+    const tab = new RegExp(`^${RegExp.escape(step.click)} \\d+$`, "u");
+
     const named = page
       .getByRole("button", { exact: true, name: step.click })
-      .or(page.getByRole("link", { exact: true, name: step.click }));
+      .or(page.getByRole("link", { exact: true, name: step.click }))
+      .or(page.getByRole("link", { name: tab }));
 
     await named
       .or(page.getByText(step.click, { exact: true }))
