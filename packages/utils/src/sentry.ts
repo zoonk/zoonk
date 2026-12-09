@@ -21,3 +21,42 @@ export function getSentryDataCollection() {
     userInfo: false,
   };
 }
+
+const ID_PATTERN = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
+
+type ConsoleEvent = {
+  exception?: { values?: { value?: string }[] };
+  extra?: Record<string, unknown>;
+  logger?: string;
+  message?: string;
+};
+
+function withoutIds(text: string): string {
+  return text.replaceAll(ID_PATTERN, ":id");
+}
+
+/**
+ * An event from a logged error keeps its log line, never the values logged beside it, which can
+ * name a learner or hold their words. Ids in the line become `:id`, so one failure is one issue.
+ */
+export function keepLoggedErrorsAnonymous<Event extends ConsoleEvent>(event: Event): Event {
+  if (event.logger !== "console") {
+    return event;
+  }
+
+  const { arguments: logged, ...extra } = event.extra ?? {};
+  const line: unknown = Array.isArray(logged) ? logged.at(0) : undefined;
+
+  return {
+    ...event,
+    exception: event.exception && {
+      ...event.exception,
+      values: event.exception.values?.map((value) => ({
+        ...value,
+        value: value.value && withoutIds(value.value),
+      })),
+    },
+    extra: { ...extra, ...(typeof line === "string" && { log: withoutIds(line) }) },
+    message: event.message && withoutIds(event.message),
+  };
+}
