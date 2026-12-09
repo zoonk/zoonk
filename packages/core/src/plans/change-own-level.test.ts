@@ -80,7 +80,6 @@ describe(changeOwnLevel, () => {
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
-    expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
     expect(saved.inputsKey).not.toBe(before.inputsKey);
   });
 

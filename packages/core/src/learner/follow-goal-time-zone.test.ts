@@ -56,8 +56,6 @@ describe("the learner's day", () => {
   });
 });
 
-describe("Today on another device", () => {});
-
 describe("moving a goal's zone inside a writer's transaction", () => {
   it("writes nothing for a goal already in that zone", async () => {
     const { goal, user } = await setup();

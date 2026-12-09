@@ -258,11 +258,6 @@ describe("app tools the buddy offers", () => {
       offerTutorTool({ ...asked, area: "Law", tool: "chapterTest" }),
     ).resolves.toStrictEqual({ reason: "nothingToSkip", status: "unavailable" });
 
-    await expect(offerTutorTool({ ...asked, tool: "chooseFocus" })).resolves.toStrictEqual({
-      reason: "everythingFits",
-      status: "unavailable",
-    });
-
     await expect(offerTutorTool({ ...asked, tool: "conversationCall" })).resolves.toStrictEqual({
       reason: "notLanguage",
       status: "unavailable",

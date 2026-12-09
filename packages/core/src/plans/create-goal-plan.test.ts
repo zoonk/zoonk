@@ -540,17 +540,18 @@ describe(getGoalPath, () => {
 
     expect(plan?.phases[0]?.chapters).toStrictEqual([
       {
+        cells: ["next", "todo", "todo"],
         chapterId: library.chapters[0]?.id,
         deeper: false,
         far: false,
         lessonsDone: 0,
         lessonsTotal: 3,
-        plannedLessons: null,
         skillId: null,
         skills: [],
         state: "current",
         testedOut: false,
         title: library.chapters[0]?.title,
+        unitCall: null,
         writing: false,
       },
     ]);

@@ -149,7 +149,7 @@ describe("exam strategy after a notice lands", () => {
       where: { kind: "noticeChanged", planId: plan.id },
     });
 
-    expect(notices).toMatchObject([{ payload: { effect: { noticeRemoved: ["Logic"] } } }]);
+    expect(notices).toMatchObject([{ payload: { pathEffect: { topics: ["Logic"] } } }]);
   });
 
   it("stores the notice's extra", async () => {

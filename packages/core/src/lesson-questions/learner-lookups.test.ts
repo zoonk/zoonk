@@ -6,21 +6,13 @@ import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
-import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
-import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { getUsageRule } from "../entitlements/limits";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
-import { toIsoDate } from "../plans/path/plan-date";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";
@@ -95,95 +87,9 @@ function lookUp(
   return lookUpTutorData({ area: null, query: null, ...asked, ...request });
 }
 
-async function savedDay({ goalId, userId }: { goalId: string; userId: string }) {
-  const session = await studySessionFixture({
-    goalId,
-    localDate: toUTCMidnight(new Date()),
-    missions: {
-      picks: [
-        { anchor: { blockKind: "learn" }, kind: "somethingNew", total: 1 },
-        { anchor: { blockKind: "review" }, kind: "review", total: 1 },
-        { anchor: {}, kind: "pronunciation", opens: { kind: "pronunciation" }, total: 1 },
-        { anchor: {}, kind: "call", opens: { chapterId: randomUUID(), kind: "call" }, total: 1 },
-      ],
-      version: 1,
-    },
-    userId,
-  });
-
-  const [learn] = await Promise.all([
-    studySessionBlockFixture({ kind: "learn", position: 0, sessionId: session.id }),
-    studySessionBlockFixture({
-      brainPower: 20,
-      kind: "review",
-      position: 1,
-      sessionId: session.id,
-      status: "completed",
-    }),
-  ]);
-
-  return { learn, session };
-}
-
 describe("the learner's data the buddy looks up", () => {
   beforeEach(() => {
     mockSession(null);
-  });
-
-  it("reads today's missions as Today shows them, with where each opens and the Brain Power", async () => {
-    freezeClock();
-    const [{ goal, user }, other] = await Promise.all([learnerWithGoal(), learnerWithGoal()]);
-
-    const [{ learn }] = await Promise.all([
-      savedDay({ goalId: goal.id, userId: user.id }),
-      savedDay({ goalId: other.goal.id, userId: other.user.id }),
-      userProgressFixture({ totalBrainPower: 1234n, userId: user.id }),
-      userProgressFixture({ totalBrainPower: 99_999n, userId: other.user.id }),
-    ]);
-
-    mockSession(user.id);
-    const asked = await answering(goal.id);
-
-    await expect(lookUp(asked, { what: "missions" })).resolves.toStrictEqual({
-      brainPower: { today: 20, total: 1234 },
-      date: toIsoDate(toUTCMidnight(new Date())),
-      missions: [
-        expect.objectContaining({
-          done: 0,
-          kind: "somethingNew",
-          link: { blockId: learn.id, kind: "block" },
-          status: "todo",
-          total: 1,
-        }),
-        expect.objectContaining({ done: 1, kind: "review", link: null, status: "done" }),
-        expect.objectContaining({
-          kind: "pronunciation",
-          link: { kind: "page", page: "pronunciation" },
-        }),
-        expect.objectContaining({ kind: "call", link: null, status: "todo" }),
-      ],
-      moreMissions: 0,
-      status: "found",
-      what: "missions",
-    });
-  });
-
-  it("links no mission to the open goal's day when this goal isn't the one open", async () => {
-    freezeClock();
-    const { goal, user } = await learnerWithGoal({ open: false });
-    await savedDay({ goalId: goal.id, userId: user.id });
-
-    const asked = await answering(goal.id);
-
-    await expect(lookUp(asked, { what: "missions" })).resolves.toMatchObject({
-      missions: [
-        { kind: "somethingNew", link: null },
-        { kind: "review", link: null },
-        { kind: "pronunciation", link: null },
-        { kind: "call", link: null },
-      ],
-      status: "found",
-    });
   });
 
   it("lists the learner's own goals, the open one linked to its Plan, bounded", async () => {
@@ -216,13 +122,12 @@ describe("the learner's data the buddy looks up", () => {
     expect(result.moreGoals).toBe(1);
 
     expect(result.goals[0]).toStrictEqual({
-      dailyMinutes: goal.dailyMinutes,
+      examDate: null,
       kind: "learn",
       link: { kind: "page", page: "plan" },
       open: true,
-      plan: { endDate: null, lessonsDone: 0, lessonsTotal: 0 },
+      plan: { lessonsDone: 0, lessonsTotal: 0 },
       status: "active",
-      targetDate: null,
       thisGoal: true,
       title: goal.title,
     });

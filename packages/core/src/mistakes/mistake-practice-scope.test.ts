@@ -191,7 +191,7 @@ describe("Scoped mistake practice", () => {
 
     await expect(answer(outside!)).resolves.toStrictEqual({ status: "notFound" });
     await expect(answer(last!)).resolves.toMatchObject({ status: "ready" });
-    await expect(blockRow()).resolves.toMatchObject({ completedAt: null, status: "pending" });
+    await expect(blockRow()).resolves.toMatchObject({ completedAt: null, status: "active" });
 
     await expect(
       finishStudyBlock({ blockId: block.id, input, sessionId: session.id }),
@@ -268,10 +268,7 @@ describe("Scoped mistake practice", () => {
     const blockRow = () => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
     const finish = { answerIds: [answered.feedback.answerId], blockId: block.id, timeZone: "UTC" };
 
-    await expect(finishMistakePractice(finish)).resolves.toMatchObject({
-      result: { queue: null },
-      status: "ready",
-    });
+    await expect(finishMistakePractice(finish)).resolves.toMatchObject({ status: "ready" });
 
     await expect(blockRow()).resolves.toMatchObject({ completedAt: null });
 

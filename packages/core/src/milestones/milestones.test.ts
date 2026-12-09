@@ -372,45 +372,4 @@ describe(getBuddyStatus, () => {
       studiedToday: true,
     });
   });
-
-  it("reads today's missions from the active goal's session, never building one", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ timezone: "UTC", userId: user.id });
-    await learningProfileFixture({ activeGoalId: goal.id, buddyKind: "zu", userId: user.id });
-    mockSession(user.id);
-
-    const before = await getBuddyStatus({ timeZone: "UTC" });
-
-    expect(before.status === "ready" && before.buddy.today).toBeNull();
-    await expect(prisma.studySession.count({ where: { userId: user.id } })).resolves.toBe(0);
-
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      missions: {
-        picks: [{ anchor: { blockKind: "learn" }, kind: "somethingNew", total: 1 }],
-        version: 1,
-      },
-      userId: user.id,
-    });
-
-    await studySessionBlockFixture({
-      kind: "learn",
-      position: 0,
-      sessionId: session.id,
-      status: "completed",
-    });
-
-    const after = await getBuddyStatus({ timeZone: "UTC" });
-
-    expect(after).toMatchObject({
-      buddy: {
-        today: {
-          goalId: goal.id,
-          localDate: session.localDate.toISOString().slice(0, 10),
-          missions: [{ kind: "somethingNew", status: "done" }],
-        },
-      },
-      status: "ready",
-    });
-  });
 });

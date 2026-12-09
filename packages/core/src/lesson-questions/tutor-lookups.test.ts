@@ -205,9 +205,7 @@ describe(lookUpTutorData, () => {
     const asked = await answering(goal.id);
 
     await expect(lookUp(asked, { query: lesson.title, what: "lesson" })).resolves.toMatchObject({
-      lessons: [
-        { date: expect.any(String), done: false, ideas: ["Fractions are parts of a whole."] },
-      ],
+      lessons: [{ done: false, ideas: ["Fractions are parts of a whole."] }],
       status: "found",
       what: "lesson",
     });

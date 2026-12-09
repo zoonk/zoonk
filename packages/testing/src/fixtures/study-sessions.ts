@@ -57,8 +57,9 @@ export async function studySessionBlockFixture(
       ? { ...payload, shufflesOptions: true }
       : payload;
 
+  // A stop's block is active from its start: no learner reaches a block that is still pending.
   return prisma.studySessionBlock.create({
-    data: { kind: "learn", ...attrs, payload: madeNow, position },
+    data: { kind: "learn", status: "active", ...attrs, payload: madeNow, position },
   });
 }
 

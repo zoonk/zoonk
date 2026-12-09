@@ -247,7 +247,6 @@ describe(startCoursePath, () => {
 
     expect(created).toMatchObject({
       goal: {
-        dailyMinutes: 25,
         details: { courseStart: { chapterId: null }, level: "basic" },
         language: "pt",
         primaryCourseId: null,
@@ -367,7 +366,7 @@ describe(startCoursePath, () => {
     });
 
     expect(result).toMatchObject({
-      goal: { dailyMinutes: 30, details: { courseStart: { chapterId: decisions } } },
+      goal: { details: { courseStart: { chapterId: decisions } } },
       status: "created",
     });
 
@@ -454,7 +453,7 @@ describe(startCoursePath, () => {
 
     const goal = await goalFixture({
       details: {
-        answered: ["targetDate", "level", "schedule", "age", "memory", "buddy", "placement"],
+        answered: ["targetDate", "level", "age", "memory", "buddy", "placement"],
         courseStart: { chapterId: null },
       },
       primaryCourseId: course.id,
@@ -695,7 +694,7 @@ describe(startCoursePath, () => {
     const result = await startCourseWithPlan({ courseId: course.id, input: {} });
 
     expect(result).toMatchObject({
-      goal: { examBlueprintId: blueprint.id, kind: "exam", targetDate: "2020-11-08" },
+      goal: { examBlueprintId: blueprint.id, examDate: "2020-11-08", kind: "exam" },
       status: "created",
     });
 
@@ -715,10 +714,10 @@ describe(startCoursePath, () => {
     expect(translated).toMatchObject({
       goal: {
         examBlueprintId: null,
+        examDate: null,
         kind: "exam",
         language: "pt",
         primaryCourseId: null,
-        targetDate: null,
       },
       status: "created",
     });
@@ -786,12 +785,7 @@ describe(startCoursePath, () => {
       mockSession(user.id);
 
       await expect(startCoursePath({ courseId: course.id, input: {} })).resolves.toMatchObject({
-        goal: {
-          examBlueprintId: null,
-          kind: "learn",
-          primaryCourseId: course.id,
-          targetDate: null,
-        },
+        goal: { examBlueprintId: null, examDate: null, kind: "learn", primaryCourseId: course.id },
         status: "created",
       });
     },

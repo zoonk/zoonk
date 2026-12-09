@@ -22,7 +22,7 @@ describe(getPathBasesAdvice, () => {
     await createGoalPath({ goalId: built.goal.id, graph: built.graph });
 
     await expect(getPathBasesAdvice(built.goal.id)).resolves.toMatchObject({
-      advice: { daysLeft: 30, ready: true },
+      advice: { ready: true },
       status: "ready",
     });
 
@@ -38,7 +38,7 @@ describe(getPathBasesAdvice, () => {
     mockSession(user.id);
 
     await expect(getPathBasesAdvice(goal.id)).resolves.toStrictEqual({
-      advice: { daysLeft: null, ready: false, recommended: null },
+      advice: { ready: false, recommended: null },
       status: "ready",
     });
   });

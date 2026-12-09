@@ -596,7 +596,7 @@ describe(proposeNoticeChange, () => {
     await expect(
       prisma.planChange.findMany({ where: { kind: "noticeChanged", planId: before.id } }),
     ).resolves.toMatchObject([
-      { payload: { effect: { noticeRemoved: ["English"] } }, status: "applied" },
+      { payload: { pathEffect: { topics: ["English"] } }, status: "applied" },
     ]);
 
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-20");
@@ -786,7 +786,7 @@ describe(proposeNoticeChange, () => {
         select: { payload: true },
         where: { kind: "noticeChanged", planId: plan.id },
       }),
-    ).resolves.toMatchObject([{ payload: { effect: { noticeRemoved: [taxes.name] } } }]);
+    ).resolves.toMatchObject([{ payload: { pathEffect: { topics: [taxes.name] } } }]);
   });
 
   it("repairs a plan from the shared graph as it stands: drops a removal, keeps one a later fix put back, adds its extra", async () => {
