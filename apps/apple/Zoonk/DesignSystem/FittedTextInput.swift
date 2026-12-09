@@ -87,10 +87,9 @@ nonisolated enum CharactersLeft {
 
 /// A field that takes at most `limit` characters, drawn by `content` from the binding and
 /// selection it's handed. Near the limit, the field's trailing end shows how many are left, beside
-/// the text so it never covers it: centred on a single line, which always keeps the room since its
-/// text scrolls, or in the bottom corner of a field that grows (`axis: .vertical`), whose text
-/// makes room only while the count shows, so a long answer keeps its full width. A code of exact
-/// length (`digitsOnly`) shows none.
+/// the text so it never covers it: centered on a single line or in the bottom corner of a field
+/// that grows (`axis: .vertical`). Keeping room for the count prevents the text from rewrapping
+/// when the count appears. A code of exact length (`digitsOnly`) shows none.
 struct FittedTextInput<Content: View>: View {
   @Binding var text: String
   let limit: Int
@@ -121,12 +120,13 @@ struct FittedTextInput<Content: View>: View {
       let left = CharactersLeft.shown(in: text, limit: limit)
 
       field
-        .padding(.trailing, axis == .horizontal || left != nil ? gutter : 0)
+        .padding(.trailing, gutter)
         .overlay(alignment: axis == .vertical ? .bottomTrailing : .trailing) {
           if let left {
             Text(left, format: .number)
               .typeStyle(Self.countStyle)
               .foregroundStyle(left == 0 ? .destructiveText : .mutedForeground)
+              .lineLimit(1...1)
               .fixedSize()
               .allowsHitTesting(false)
               .accessibilityHidden(true)
