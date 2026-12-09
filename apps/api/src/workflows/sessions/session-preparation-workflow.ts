@@ -6,7 +6,7 @@ import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
 import { startMockSupply } from "../goals/mock-questions-workflow";
-import { preparePlacementWeekItems } from "../goals/placement-items";
+import { preparePlacementItems, preparePlacementWeekItems } from "../goals/placement-items";
 import {
   listLessonFieldItemTargetsStep,
   prepareSkillFieldItems,
@@ -26,10 +26,15 @@ import { prepareToolVersion } from "./prepare-tool-version";
 import { writeLanguageCalls } from "./steps/language-call-steps";
 import { listLearnerVersionTargetsStep } from "./steps/personal-versions-steps";
 import {
+  type ClaimQuestions,
   type SessionPreparationRequest,
   decidePreparationStep,
 } from "./steps/preparation-decision-step";
 import { countLessonsBeingWrittenStep } from "./steps/session-preparation-steps";
+
+type SessionPreparationInput = PlanLessonPreparationInput & {
+  claimQuestions: ClaimQuestions | null;
+};
 
 export type SessionPreparationResult =
   | { laterLessonIds: string[]; lessonIds: string[]; status: "prepared" }
@@ -104,12 +109,16 @@ async function personalizeLessons({
   });
 }
 
-async function writePlacementWeekQuestions({
+/**
+ * The goal's placement questions and the questions that confirm its claims are the skills' own tap
+ * questions, so one run at a time writes them: a second preparation of the same goal writes none.
+ */
+async function writePlacementQuestions({
   analytics,
   input,
 }: {
   analytics: ContentAnalytics;
-  input: PlanLessonPreparationInput;
+  input: SessionPreparationInput;
 }) {
   using claim = await claimRunToken(`placement-items:${input.goalId}`);
 
@@ -125,6 +134,20 @@ async function writePlacementWeekQuestions({
     timeZone: input.timeZone,
     workflowRunId,
   });
+
+  const { claimQuestions } = input;
+
+  if (claimQuestions && claimQuestions.skillIds.length > 0) {
+    await preparePlacementItems({
+      analytics,
+      exceptAnswered: true,
+      formats: ["tap"],
+      goalId: input.goalId,
+      later: true,
+      skillIds: claimQuestions.skillIds,
+      workflowRunId,
+    });
+  }
 }
 
 async function prepareLessons({
@@ -132,7 +155,7 @@ async function prepareLessons({
   input,
 }: {
   analytics: ContentAnalytics;
-  input: PlanLessonPreparationInput;
+  input: SessionPreparationInput;
 }): Promise<SessionPreparationResult> {
   const selected = selectPlanLessons({ analytics, input });
 
@@ -158,7 +181,7 @@ async function prepareLessons({
       preparation
         ? startAll([
             writeLanguageCalls({ goalId: input.goalId, userId: input.userId }),
-            writePlacementWeekQuestions({ analytics, input }),
+            writePlacementQuestions({ analytics, input }),
           ])
         : null,
     ),
@@ -221,6 +244,7 @@ export async function sessionPreparationWorkflow(
   return prepareLessons({
     analytics,
     input: {
+      claimQuestions: decision.status === "ready" ? decision.claimQuestions : null,
       goalId,
       guest: decision.status === "guest",
       lessonsAskedAt,

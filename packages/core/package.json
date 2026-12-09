@@ -601,6 +601,7 @@
     "./library/warm-ups/save-warm-up": "./src/library/warm-ups/save-warm-up.ts",
     "./library/warm-ups/warm-up-contract": "./src/library/warm-ups/warm-up-contract.ts",
     "./library/warm-ups/write-warm-up": "./src/library/warm-ups/write-warm-up.ts",
+    "./lookahead/claim-questions": "./src/lookahead/claim-questions.ts",
     "./lookahead/exam-format-skills": "./src/lookahead/exam-format-skills.ts",
     "./lookahead/generation-wait-contract": "./src/lookahead/generation-wait-contract.ts",
     "./lookahead/get-first-lesson-warm-up": "./src/lookahead/get-first-lesson-warm-up.ts",

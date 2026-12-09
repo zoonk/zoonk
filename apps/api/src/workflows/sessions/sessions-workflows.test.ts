@@ -3,6 +3,7 @@ import { draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble-challenge-c
 import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
 import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/challenge-script";
 import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
+import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { checkChallengeQuality } from "@zoonk/ai/tasks/quality/challenge-quality-check";
@@ -35,6 +36,57 @@ import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { sessionPreparationWorkflow } from "./session-preparation-workflow";
 
 const TIME_ZONE = "UTC";
+
+/** Writes each asked skill's tap questions as steps to put in order, which no guess gets right. */
+function writeTapQuestions() {
+  vi.mocked(generatePlacementItems).mockImplementation(async (params) =>
+    taskResult({
+      skills: params.skills.map((skill) => ({
+        quick: [],
+        taps: Array.from({ length: skill.tapCount }, (_, index) => ({
+          difficulty: "medium" as const,
+          format: "order" as const,
+          question: `Ordene a síntese de proteínas. (${index})`,
+          reason: "Cada etapa depende da anterior.",
+          steps: ["Transcrição", "Saída do RNA", "Tradução", "Dobramento"],
+        })),
+      })),
+    }),
+  );
+}
+
+/** A goal whose learner said they know a topic's basics, so its plan passed over it, still to confirm. */
+async function passedOverTopic() {
+  const user = await userFixture();
+
+  const [goal, nucleus] = await Promise.all([
+    goalFixture({ details: { placementDeclined: true }, userId: user.id }),
+    skillFixture({ name: "Identificar as funções do núcleo" }),
+  ]);
+
+  await planFixture({
+    goalId: goal.id,
+    graph: {
+      phases: [{ milestone: null, name: "Fundamentos" }],
+      skills: [
+        {
+          area: "Biologia",
+          lessons: 1,
+          name: nucleus.name,
+          phase: 0,
+          skillId: nucleus.id,
+          weight: null,
+        },
+      ],
+    },
+    inputsKey: "path:claims",
+    settings: { baseChoices: [{ choice: "skip", skillId: nucleus.id }] },
+  });
+
+  writeTapQuestions();
+
+  return { goal, nucleus, user };
+}
 
 async function nurseWithWrittenLessons() {
   const user = await userFixture();
@@ -571,5 +623,38 @@ describe(sessionPreparationWorkflow, () => {
     ).resolves.toStrictEqual({ status: "alreadyRunning" });
 
     expect(start).not.toHaveBeenCalled();
+  });
+
+  it("writes the tap questions that confirm a topic the learner passed over, once", async () => {
+    const { goal, nucleus, user } = await passedOverTopic();
+
+    const prepare = () =>
+      sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
+
+    await prepare();
+    await prepare();
+
+    expect(generatePlacementItems).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        skills: [expect.objectContaining({ name: nucleus.name, quickCount: 0, tapCount: 3 })],
+      }),
+    );
+
+    await expect(
+      prisma.item.count({ where: { format: "order", skillId: nucleus.id } }),
+    ).resolves.toBe(3);
+  });
+
+  it("leaves a claim's questions to the preparation already writing the goal's", async () => {
+    const { goal, user } = await passedOverTopic();
+
+    mockHookConflict(
+      { returnValue: Promise.resolve(null), runId: "writing-questions" },
+      { tokens: /^placement-items:/u },
+    );
+
+    await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
+
+    expect(generatePlacementItems).not.toHaveBeenCalled();
   });
 });

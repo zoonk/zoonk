@@ -1,6 +1,7 @@
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
 import { type UpcomingChallengeQuestionsRequest } from "@zoonk/core/checkpoints/challenge-questions";
 import { listListeningPartsToPrepare } from "@zoonk/core/exams/listening/prepare-listening-part";
+import { requestClaimQuestionsFor } from "@zoonk/core/lookahead/claim-questions";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
 import {
   type GoalPreparationAccess,
@@ -20,6 +21,8 @@ export type SessionPreparationRequest = {
   userId: string;
 };
 
+export type ClaimQuestions = { skillIds: string[] };
+
 type ChallengeQuestions = Extract<UpcomingChallengeQuestionsRequest, { status: "start" }>;
 
 type Access = GoalPreparationAccess;
@@ -31,11 +34,24 @@ export type PreparationDecision =
   | { status: "skipped" }
   | {
       challengeQuestions: ChallengeQuestions | null;
+      claimQuestions: ClaimQuestions | null;
       goalId: string;
       listening: boolean;
       status: "ready";
       timeZone: string;
     };
+
+async function readClaimQuestions(access: ReadyAccess): Promise<ClaimQuestions | null> {
+  const { goalId, userId } = access;
+  const { data, error } = await safeAsync(() => requestClaimQuestionsFor({ goalId, userId }));
+
+  if (error) {
+    logError(`Could not decide the claim questions of goal ${goalId}.`, error);
+    return null;
+  }
+
+  return data.status === "start" ? { skillIds: data.skillIds } : null;
+}
 
 async function readChallengeQuestions(access: ReadyAccess): Promise<ChallengeQuestions | null> {
   const { goalId, userId } = access;
@@ -88,8 +104,8 @@ async function readAccessStep(request: SessionPreparationRequest): Promise<Acces
 }
 
 /**
- * Decides by the learner's id what their write left to prepare. Only a session's preparation
- * writes the questions their claims and the upcoming challenges need.
+ * Decides by the learner's id what their write left to prepare. Only a signed-in learner's
+ * preparation writes the questions their claims and the upcoming challenges need.
  */
 export async function decidePreparationStep(
   request: SessionPreparationRequest,
@@ -111,13 +127,15 @@ export async function decidePreparationStep(
 async function decideReadyStep(access: ReadyAccess): Promise<PreparationDecision> {
   "use step";
 
-  const [challengeQuestions, listening] = await Promise.all([
+  const [claimQuestions, challengeQuestions, listening] = await Promise.all([
+    readClaimQuestions(access),
     readChallengeQuestions(access),
     hasListeningToPrepare(access),
   ]);
 
   return {
     challengeQuestions,
+    claimQuestions,
     goalId: access.goalId,
     listening,
     status: "ready",
