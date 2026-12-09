@@ -6,7 +6,8 @@ import { sharedWithSchema } from "../../plans/shared-exams-contract";
 
 const countSchema = z.int().min(0);
 const shareSchema = z.number().min(0).max(1);
-export const notPlannedReasonSchema = z
+
+const notPlannedReasonSchema = z
   .enum(["skipped", "pastBasics", "skippedBase", "known", "time", "missing"])
   .nullable()
   .meta({

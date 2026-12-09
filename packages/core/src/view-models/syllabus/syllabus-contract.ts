@@ -7,11 +7,9 @@ import { sharedExamsSchema } from "../../plans/shared-exams-contract";
 import { writtenPracticeSchema } from "../../plans/written-practice-contract";
 import { pathSyllabusSubjectSchema, syllabusSubjectSchema } from "./syllabus-subject-contract";
 
-export { notPlannedReasonSchema } from "./syllabus-subject-contract";
-
 const countSchema = z.int().min(0);
 
-export const syllabusViewSchema = z
+const syllabusViewSchema = z
   .object({
     courseWeights: z
       .object({

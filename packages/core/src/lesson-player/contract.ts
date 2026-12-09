@@ -234,10 +234,6 @@ export const libraryLessonRunSchema = z
   })
   .meta({ id: "LibraryLessonRun" });
 
-export const libraryLessonRetryableSchema = z
-  .object({ status: z.literal("retryable") })
-  .meta({ id: "LibraryLessonRetryable" });
-
 export type LibraryLessonRun = z.infer<typeof libraryLessonRunSchema>;
 
 export const lessonPlacementOfferSchema = z.discriminatedUnion("kind", [

@@ -6,11 +6,6 @@ import { goalAudienceSchema } from "./audience-contract";
 import { goalCountryFieldsSchema } from "./country-contract";
 import { type GoalView, regionChoiceSchema } from "./goal-contract";
 
-const SUNDAY = 0;
-const SATURDAY = 6;
-
-export const weekdayNumberSchema = z.int().min(SUNDAY).max(SATURDAY);
-
 const isoDateSchema = z.iso.date();
 
 export const pathGoalSchema = z

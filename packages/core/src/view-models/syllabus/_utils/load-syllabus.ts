@@ -215,7 +215,7 @@ export async function loadSyllabusInput(
   };
 }
 
-export async function loadPlanSubjects(
+async function loadPlanSubjects(
   goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language">,
   blueprint?: LearnerExamBlueprint | null,
   savedPlan?: Pick<SavedPlan, "graph" | "settings"> | null,

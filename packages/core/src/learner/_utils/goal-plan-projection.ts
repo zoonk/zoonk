@@ -87,34 +87,6 @@ export function toGraphEntries(graph: unknown): SkillEntry[] {
   }));
 }
 
-/** Resolves merged skills, preserves teaching order, and falls back to the graph when no item teaches a skill. */
-export function projectPlanSkills({
-  graph,
-  items,
-  rows,
-  survivorOf,
-}: {
-  graph: unknown;
-  items: readonly ProjectedPlanItem[];
-  rows: ItemSkillRows;
-  survivorOf: (skillId: string) => string;
-}): { itemSkillIds: Map<string, string[]>; skillIds: string[] } {
-  const expanded = expandItems({ items, skills: rows });
-  const planned = expanded.length > 0 ? expanded : toGraphEntries(graph);
-  const entries = planned.map((entry) => ({ ...entry, skillId: survivorOf(entry.skillId) }));
-  const itemEntries = Map.groupBy(entries, (entry) => entry.planItemId);
-
-  return {
-    itemSkillIds: new Map(
-      items.map((item) => [
-        item.id,
-        unique((itemEntries.get(item.id) ?? []).map((entry) => entry.skillId)),
-      ]),
-    ),
-    skillIds: firstPerSkill(entries).map((entry) => entry.skillId),
-  };
-}
-
 /**
  * A skill is out only when every subject it's in was taken out. A graph skill is in its graph
  * areas, and any skill is also in the areas of the plan items that teach it with a graph skill.

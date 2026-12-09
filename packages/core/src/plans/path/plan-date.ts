@@ -38,7 +38,7 @@ export function fromIsoDate(value: string): Date {
 }
 
 /** Weeks run Monday to Sunday, as the week view shows. */
-export function getEndOfWeek(date: Date): Date {
+function getEndOfWeek(date: Date): Date {
   const weekday = date.getUTCDay();
   return addDays(date, weekday === SUNDAY ? 0 : DAYS_PER_WEEK - weekday);
 }

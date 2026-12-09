@@ -24,8 +24,6 @@ export type PlanOperationError =
   | "unfundedMove"
   | "unknownArea";
 
-export type PlanChangeRefusal = { error: PlanOperationError; status: "invalid" };
-
 type OperationResult = { error: PlanOperationError } | { state: PlanState };
 
 function addSkills({

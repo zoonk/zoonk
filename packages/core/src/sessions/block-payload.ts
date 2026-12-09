@@ -187,13 +187,6 @@ export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
 export type BlockSayIt = z.infer<typeof sayItSchema>;
 
-export function isLearnerSkipped(block: { status: string; payload?: unknown }): boolean {
-  return (
-    block.status === "skipped" &&
-    readBlockPayload({ payload: block.payload ?? {} }).skippedAt !== undefined
-  );
-}
-
 export function isCallCheckpoint({
   checkpoint,
   goalKind,

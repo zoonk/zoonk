@@ -141,10 +141,3 @@ export async function findMemoryForStep(request: MemoryTaskRequest): Promise<Mem
   const lookup = await lookUpMemory(request);
   return "facts" in lookup ? lookup.facts : selectRelevantFacts(lookup.search);
 }
-
-/** `getMemoryForTask` for a workflow step: a failed relevance check throws so the step retries. */
-export async function selectMemoryForTask(
-  request: MemoryTaskRequest,
-): Promise<MemoryFactForTask[]> {
-  return markUsed({ facts: await findMemoryForStep(request), userId: request.userId });
-}

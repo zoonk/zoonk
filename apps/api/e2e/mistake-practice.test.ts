@@ -146,7 +146,6 @@ test.describe("Mistake practice API", () => {
       status: "active",
     });
 
-
     const blockPath = `/v1/me/mistake-practice?blockId=${block.id}`;
     const answerPath = `/v1/me/mistakes/${today.id}/answers`;
     const completionPath = "/v1/me/mistake-practice/completions";

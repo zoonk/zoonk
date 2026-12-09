@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { findGoalFor, findOwnedGoal, getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { findGoalFor, getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import {
   canRedraftLesson,
   type getLessonGenerationStates,
@@ -58,15 +58,6 @@ async function decideGoalAccess({
     timeZone: getAnswerTimeZone({ goal, timeZone: null }),
     userId,
   };
-}
-
-export async function getGoalPreparationAccess({
-  goalId,
-}: {
-  goalId: string;
-}): Promise<GoalPreparationAccess> {
-  const owned = await findOwnedGoal(goalId);
-  return owned.status === "ready" ? decideGoalAccess(owned) : owned;
 }
 
 /** Internal, for preparation runs: `userId` must come from the learner's own write. */

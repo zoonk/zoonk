@@ -8,7 +8,7 @@ import { useExtracted } from "next-intl";
  * namespace of their own, which public pages get too (`learnSiteMessages`), since the goal menu
  * shows there.
  */
-export function useDaysLeftText() {
+function useDaysLeftText() {
   const t = useExtracted("daysLeft");
 
   return (days: number, { estimated = false }: { estimated?: boolean } = {}): string => {

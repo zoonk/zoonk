@@ -68,7 +68,7 @@ export function selectCheckpointItems({
     .map((candidate) => candidate.id);
 }
 
-export type BossPlanItem = {
+type BossPlanItem = {
   id: string | null;
   key?: string;
   chapterId: string | null;
@@ -94,7 +94,7 @@ type BossPlan = {
 
 type CoreLessons = ReadonlyMap<string, readonly BossPlanItem[]>;
 
-export function isBossTeachingItem(item: Pick<BossPlanItem, "kind" | "status">): boolean {
+function isBossTeachingItem(item: Pick<BossPlanItem, "kind" | "status">): boolean {
   return LEARN_KINDS.has(item.kind) && item.status !== "skipped" && item.status !== "testedOut";
 }
 

@@ -21,7 +21,7 @@ const CLASS_TEST_PRACTICE_MINUTES = 8;
 
 type Task = ReturnType<typeof listWrittenTasks>[number];
 
-export function getEstimatedMinutes({
+function getEstimatedMinutes({
   task,
   tasks,
   privateExam,
@@ -42,7 +42,7 @@ export function getEstimatedMinutes({
   return Math.max(1, Math.round((task.minutes * weight(task)) / total));
 }
 
-export async function loadWritingPace({
+async function loadWritingPace({
   examBlueprintId,
   keepsTask,
   picks,

@@ -1,4 +1,3 @@
-import { createdLessonQuestionResponseSchema } from "../src/lib/openapi/schemas/lesson-questions";
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext, type APIResponse, request } from "@playwright/test";
 import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
@@ -26,6 +25,7 @@ import {
 } from "@zoonk/testing/fixtures/library-courses";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { createdLessonQuestionResponseSchema } from "../src/lib/openapi/schemas/lesson-questions";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { MOCK_QUESTIONS, createExamGoal, startFullMock } from "./helpers/exams";
 

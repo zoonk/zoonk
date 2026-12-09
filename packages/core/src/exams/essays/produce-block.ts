@@ -3,8 +3,6 @@ import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload"
 import { type WritingPacing } from "./writing-contract";
 import { type WritingRequest } from "./writing-supply";
 
-export const WRITING_DRILL_MINUTES = 8;
-
 export type PlannedProduce = {
   minutes: number;
   pacing?: WritingPacing["source"];

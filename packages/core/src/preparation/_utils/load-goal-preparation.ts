@@ -39,7 +39,7 @@ export async function loadGoalPreparation({
   return loadOwnedGoalPreparation({ dateContext, owned });
 }
 
-export async function loadOwnedGoalPreparation({
+async function loadOwnedGoalPreparation({
   dateContext: { currentInstant: now },
   owned,
 }: {

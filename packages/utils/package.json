@@ -63,7 +63,6 @@
     "./negative-money": "./src/negative-money.ts",
     "./number": "./src/number.ts",
     "./number-format-flaws": "./src/number-format-flaws.ts",
-    "./once": "./src/once.ts",
     "./org": "./src/org.ts",
     "./origin": "./src/origin.ts",
     "./plain-powers": "./src/plain-powers.ts",

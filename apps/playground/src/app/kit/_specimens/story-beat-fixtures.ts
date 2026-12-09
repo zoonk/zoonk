@@ -61,7 +61,7 @@ const BUDDY_STAGE: StoryBeat = {
   shownAt: null,
 };
 
-export const CERTIFICATE: Extract<StoryBeat, { kind: "certificate" }>["certificate"] = {
+const CERTIFICATE: Extract<StoryBeat, { kind: "certificate" }>["certificate"] = {
   canDo: [],
   category: "science",
   code: "ZK7Q2M9X4T",

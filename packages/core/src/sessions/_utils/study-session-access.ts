@@ -5,7 +5,7 @@ import { getSession } from "../../users/get-session";
 
 export type StudySessionRow = StudySession & { blocks: StudySessionBlock[]; goal: Goal | null };
 
-export type OwnedStudySession =
+type OwnedStudySession =
   | { session: StudySessionRow; status: "ready"; userId: string }
   | { status: "notFound" }
   | { status: "unauthorized" };
@@ -16,7 +16,7 @@ export const STUDY_SESSION_INCLUDE = {
 } as const;
 
 /** Internal: `userId` must come from a session or a learner's own write, never from a client. */
-export async function findStudySessionFor({
+async function findStudySessionFor({
   sessionId,
   userId,
 }: {

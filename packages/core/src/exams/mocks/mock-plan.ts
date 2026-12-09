@@ -310,7 +310,7 @@ export function getMockClock({
     .reduce((sum, part) => sum + (part.minutes ?? 0), outline.minutes);
 }
 
-export function listMockClocks(
+function listMockClocks(
   structure: ExamStructure | null,
 ): { day: number | null; fullMinutes: number; minutes: number }[] {
   return getMockDays(structure).map((day) => ({
