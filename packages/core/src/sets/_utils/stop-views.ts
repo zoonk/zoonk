@@ -4,6 +4,7 @@ import { type GoalStop } from "../set-contract";
 import { loadEssayTask } from "./essay-block";
 import { type NextContext, type ShownSet } from "./load-goal-next";
 import { loadMockPaper } from "./long-task-size";
+import { isRequiredSet } from "./planned-set";
 import { type SetClient } from "./set-facts";
 import { buildTopicTest } from "./set-practice";
 import { type StopBlock, type StopContext, type StopLesson, toStopView } from "./stop-view";
@@ -159,7 +160,10 @@ export async function toStopViews({
     loadSize({ facts, goal, now, set }),
   ]);
 
-  const required = set.stops.every((stop) => stop.kind === "phaseEvent");
+  const required = isRequiredSet({
+    phaseChallengesRequired: facts.phaseChallengesRequired,
+    stops: set.stops,
+  });
 
   return Promise.all(
     set.stops.map(async (stop) => {

@@ -500,6 +500,49 @@ describe("a language goal's phase call", () => {
 
     await expect(start()).resolves.toStrictEqual({ status: "plusRequired" });
   });
+
+  it("leaves a finished path's call to skip once Plus lapses, so the goal can finish", async () => {
+    setClock();
+
+    const { goal, plan, user } = await setGoalFixture({
+      chapters: [{ lessons: 1, title: "At the café" }],
+      goal: { kind: "language", targetLanguage: "es" },
+    });
+
+    const [subscription] = await Promise.all([
+      prisma.subscription.create({
+        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      }),
+      prisma.planItem.updateMany({
+        data: { status: "done" },
+        where: { kind: "lesson", planId: plan.id },
+      }),
+    ]);
+
+    const call = { goalId: goal.id, setId: null, stopKey: "boss:0", timeZone: SET_ZONE };
+    const { opening } = await startedStop(call);
+    const blockId = opening.kind === "checkpoint" ? opening.blockId : "";
+    const open = await findOpenSet(goal.id);
+
+    await Promise.all([
+      prisma.subscription.delete({ where: { id: subscription.id } }),
+      prisma.studySessionBlock.update({ data: { startedAt: SET_NOW }, where: { id: blockId } }),
+    ]);
+
+    await expect(startStop({ ...call, setId: open?.id ?? null })).resolves.toMatchObject({
+      opening: { blockId },
+      status: "started",
+    });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      set: { stops: [{ canSkip: true, kind: "call" }] },
+    });
+
+    await expect(skipStop({ ...call, setId: open?.id ?? null })).resolves.toMatchObject({
+      next: { status: "finished" },
+      status: "skipped",
+    });
+  });
 });
 
 describe("a language unit's call", () => {

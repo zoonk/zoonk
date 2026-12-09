@@ -12,6 +12,7 @@ import { type MissionDocument } from "../sessions/missions/catalog";
 import { ensureDayRecord, loadNewDayMissions } from "./_utils/day-record";
 import { loadGoalNext } from "./_utils/load-goal-next";
 import { ensureOpenSet } from "./_utils/open-set";
+import { isRequiredSet } from "./_utils/planned-set";
 import { loadSetDoneBeat } from "./_utils/set-done";
 import { loadSetFacts } from "./_utils/set-facts";
 import { settleOpenSet } from "./_utils/settle-stop";
@@ -109,7 +110,9 @@ async function skipSetStop(
     return { status: "changed" };
   }
 
-  if (opened.stops.every((saved) => saved.kind === "phaseEvent")) {
+  if (
+    isRequiredSet({ phaseChallengesRequired: facts.phaseChallengesRequired, stops: opened.stops })
+  ) {
     return { status: "notSkippable" };
   }
 
