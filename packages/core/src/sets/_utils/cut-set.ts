@@ -23,6 +23,9 @@ export function isLearnItem(item: Pick<PathItem, "kind">): boolean {
   return LEARN_KINDS.has(item.kind);
 }
 
+/** Whether a lesson can join a set now: it has a lesson to open, or the cut only names the set. */
+type CanJoin = (item: Pick<PathItem, "lessonId">) => boolean;
+
 function getGroup(item: Pick<PathItem, "chapterId" | "key" | "skillId">): string {
   return item.chapterId ?? item.skillId ?? item.key;
 }
@@ -52,11 +55,13 @@ function listUnsettledSkills({
  * set, so the cut never moves a lesson ahead of what it needs.
  */
 function takeGroupLessons({
+  canJoin,
   group,
   items,
   prerequisites,
   size,
 }: {
+  canJoin: CanJoin;
   group: readonly PathItem[];
   items: readonly PathItem[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
@@ -64,7 +69,7 @@ function takeGroupLessons({
 }): PathItem[] {
   return group.slice(0, size).reduce<{ open: boolean; taken: PathItem[] }>(
     (state, lesson) => {
-      if (!state.open || !lesson.lessonId) {
+      if (!state.open || !canJoin(lesson)) {
         return { open: false, taken: state.taken };
       }
 
@@ -124,10 +129,12 @@ function endsCalledUnit({
  * that has nothing to open yet.
  */
 function fillFromPhase({
+  canJoin,
   items,
   left,
   taken,
 }: {
+  canJoin: CanJoin;
   items: readonly PathItem[];
   /** The phase's lessons left to study, in path order. */
   left: readonly PathItem[];
@@ -141,7 +148,7 @@ function fillFromPhase({
       (state, lesson) =>
         state.open &&
         state.taken.length < SET_LESSONS &&
-        lesson.lessonId &&
+        canJoin(lesson) &&
         !endsCalledUnit({ items, taken: state.taken })
           ? { open: true, taken: [...state.taken, lesson] }
           : { open: false, taken: state.taken },
@@ -154,10 +161,12 @@ function fillFromPhase({
  * of a chapter or topic the set is already in, or the phase's last lesson.
  */
 function withLessonLeftOver({
+  canJoin,
   items,
   left,
   taken,
 }: {
+  canJoin: CanJoin;
   items: readonly PathItem[];
   left: readonly PathItem[];
   taken: readonly PathItem[];
@@ -165,7 +174,7 @@ function withLessonLeftOver({
   const inSet = new Set(taken.map((lesson) => lesson.key));
   const [next, ...after] = left.filter((lesson) => !inSet.has(lesson.key));
 
-  if (taken.length !== SET_LESSONS || !next?.lessonId || endsCalledUnit({ items, taken })) {
+  if (taken.length !== SET_LESSONS || !next || !canJoin(next) || endsCalledUnit({ items, taken })) {
     return [...taken];
   }
 
@@ -184,22 +193,27 @@ function withLessonLeftOver({
  * with the phase's next ones in path order, and has four when that would otherwise leave a single
  * lesson over. Only a phase's last set, or one that reaches a lesson with nothing to open yet, is
  * shorter. `chapterId` and `skillId` are its first lesson's. `prerequisites` maps a skill to the
- * skills learned before it.
+ * skills learned before it. `asIfOutlined` cuts the set its lessons will make once they're all
+ * outlined, to name a set before it can open.
  */
 export function cutSet({
   items,
+  asIfOutlined = false,
   prerequisites = new Map(),
 }: {
   items: readonly PathItem[];
+  asIfOutlined?: boolean;
   prerequisites?: ReadonlyMap<string, readonly string[]>;
 }): SetCutResult {
+  const canJoin: CanJoin = (item) => asIfOutlined || item.lessonId !== null;
+
   const first = items.find((item) => isLearnItem(item) && item.status === "todo");
 
   if (!first) {
     return { status: "noLessons" };
   }
 
-  if (!first.lessonId) {
+  if (!canJoin(first)) {
     return { status: "notOutlined" };
   }
 
@@ -209,13 +223,13 @@ export function cutSet({
 
   const group = left.filter((item) => getGroup(item) === getGroup(first));
   const size = group.length === LAST_SET_LESSONS ? LAST_SET_LESSONS : SET_LESSONS;
-  const own = takeGroupLessons({ group, items, prerequisites, size });
-  const filled = fillFromPhase({ items, left, taken: own });
+  const own = takeGroupLessons({ canJoin, group, items, prerequisites, size });
+  const filled = fillFromPhase({ canJoin, items, left, taken: own });
 
   return {
     cut: {
       chapterId: first.chapterId,
-      lessons: withLessonLeftOver({ items, left, taken: filled }),
+      lessons: withLessonLeftOver({ canJoin, items, left, taken: filled }),
       phase: first.phase,
       skillId: first.skillId,
     },

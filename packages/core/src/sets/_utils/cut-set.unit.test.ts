@@ -173,6 +173,24 @@ describe(cutSet, () => {
     expect(cutKeys(items)).toStrictEqual(["lesson:1"]);
   });
 
+  it("cuts, as if outlined, the set lessons with nothing to open yet will make", () => {
+    const items = [
+      lesson({ at: 1 }),
+      ...Array.from({ length: 4 }, (_, index) =>
+        lesson({ at: index + 2, chapterId: null, lessonId: null, skillId: `topic-${index + 2}` }),
+      ),
+    ];
+
+    const result = cutSet({ asIfOutlined: true, items: studied(items, 1) });
+
+    expect(result.status === "cut" && result.cut.lessons.map((item) => item.key)).toStrictEqual([
+      "lesson:2",
+      "lesson:3",
+      "lesson:4",
+      "lesson:5",
+    ]);
+  });
+
   it("cuts nothing while the next lesson isn't outlined, or when no lesson is left", () => {
     const boss: PathItem = { ...lesson({ at: 9 }), kind: "boss", lessonId: null };
 
