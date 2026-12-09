@@ -12,10 +12,17 @@ import { continueGoalAtNextLevel } from "./continue-goal-at-next-level";
 import { startGoalAudienceBuild } from "./goal-audience-wait";
 import { startCourseGoal } from "./start-course-goal";
 
+const SAVED_PATH = { inputsKey: "path:saved" };
+
 async function setup(options: Omit<Parameters<typeof courseGoalFixture>[0], "userId"> = {}) {
   const user = await userFixture();
   const fixture = await courseGoalFixture({ ...options, userId: user.id });
-  await learningProfileFixture({ activeGoalId: fixture.goal.id, userId: user.id });
+
+  await Promise.all([
+    learningProfileFixture({ activeGoalId: fixture.goal.id, userId: user.id }),
+    prisma.plan.update({ data: SAVED_PATH, where: { id: fixture.plan.id } }),
+  ]);
+
   mockSession(user.id);
   return { ...fixture, user };
 }
@@ -43,7 +50,7 @@ describe(continueGoalAtNextLevel, () => {
   });
 
   it("completes the finished goal and starts the course's next level in its place", async () => {
-    const { course, goal, plan, user } = await setup({
+    const { course, goal, user } = await setup({
       details: {
         level: "none",
         onboardingId: "onboarding-1",
@@ -51,11 +58,6 @@ describe(continueGoalAtNextLevel, () => {
         reason: "Curious",
       },
       statuses: [...FINISHED],
-    });
-
-    await prisma.plan.update({
-      data: { settings: { weekdayMinutes: [0, 20, 20, 20, 20, 20, 0] } },
-      where: { id: plan.id },
     });
 
     const flush = runDeferredWork();
@@ -240,7 +242,10 @@ describe(continueGoalAtNextLevel, () => {
       const source =
         start === "unlinked" ? await courseFixture({ isPublished: true, language: "pt" }) : null;
 
-      await prisma.course.update({ data: { isPublished: true }, where: { id: fixture.course.id } });
+      await Promise.all([
+        prisma.course.update({ data: { isPublished: true }, where: { id: fixture.course.id } }),
+        prisma.plan.update({ data: SAVED_PATH, where: { id: fixture.plan.id } }),
+      ]);
 
       if (source) {
         const second = await courseFixture({ isPublished: true });

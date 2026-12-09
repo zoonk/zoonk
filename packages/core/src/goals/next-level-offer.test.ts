@@ -14,6 +14,9 @@ const FINISHED = ["done", "done", "testedOut", "done"] as const;
 async function finishedGoal() {
   const user = await userFixture();
   const fixture = await courseGoalFixture({ statuses: [...FINISHED], userId: user.id });
+
+  await prisma.plan.update({ data: { inputsKey: "path:saved" }, where: { id: fixture.plan.id } });
+
   mockSession(user.id);
 
   return { ...fixture, user };

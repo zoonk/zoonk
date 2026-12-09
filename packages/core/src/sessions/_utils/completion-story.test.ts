@@ -15,11 +15,12 @@ import { keepBlockStory, withLiveAwards } from "./completion-story";
 async function finishedBlock(facts: (goalId: string) => Partial<StoryFacts>) {
   const user = await userFixture();
 
-  const { goal } = await courseGoalFixture({
+  const { goal, plan } = await courseGoalFixture({
     statuses: ["done", "done", "done", "done"],
     userId: user.id,
   });
 
+  await prisma.plan.update({ data: { inputsKey: "path:saved" }, where: { id: plan.id } });
   const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
   const completedAt = new Date();
   const block = await studySessionBlockFixture({ sessionId: session.id });

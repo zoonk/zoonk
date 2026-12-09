@@ -8,13 +8,14 @@ import { arePhaseChallengesRequired } from "../checkpoints/_utils/phase-challeng
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadPathItems } from "../plans/path/path-items";
+import { isPathFinished } from "../plans/path/path-progress";
 import { insertGoalWithPlan, setActiveGoal } from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { trackGoalReached } from "./_utils/track-goal-reached";
 import { readCourseStart } from "./course-start-details";
 import { readBreadth } from "./goal-breadth";
 import { type GoalView } from "./goal-contract";
-import { getNextLevelOffer, isGoalFinished } from "./next-level-offer";
+import { getNextLevelOffer } from "./next-level-offer";
 
 export type NextLevelResult =
   | { goal: GoalView; status: "created" | "existing" }
@@ -60,7 +61,7 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
 
   const plan = { goal, items: items ?? [], phaseChallengesRequired };
 
-  if (!isGoalFinished(plan)) {
+  if (!isPathFinished(plan)) {
     return { status: "notFinished" };
   }
 
