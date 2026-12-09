@@ -80,6 +80,7 @@ private struct PacedTransport: ClientTransport {
       #"{"answer":{"selectedIndex":0},"durationMs":120000,"flagged":false,"itemId":"\#($0)"}"#
     }.joined(separator: ",")
     let format = ISO8601DateFormatter()
+    format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     let pace =
       paced
       ? #"{"essaySeconds":0,"questionSeconds":120,"startedAt":"\#(format.string(from: .now.addingTimeInterval(-600)))"}"#

@@ -9852,13 +9852,13 @@
         }
       }
     },
-    "on pace" : {
+    "on time" : {
       "comment" : "Under a mock exam's countdown, in place of \"time left\": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "im Soll"
+            "value" : "rechtzeitig"
           }
         },
         "es" : {
@@ -9882,31 +9882,31 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "間に合うペース"
+            "value" : "時間内"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시간 내 가능"
+            "value" : "제시간에"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zdążysz"
+            "value" : "na czas"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "no tempo"
+            "value" : "a tempo"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yolunda"
+            "value" : "zamanında"
           }
         }
       }

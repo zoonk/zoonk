@@ -138,7 +138,7 @@ struct MockClock: View {
           "Under a mock exam's countdown, in place of \"time left\": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English."
       )
       : String(
-        localized: "on pace", table: "Mock",
+        localized: "on time", table: "Mock",
         comment:
           "Under a mock exam's countdown, in place of \"time left\": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English."
       )
@@ -161,7 +161,9 @@ struct MockClock: View {
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(
-      paceLine.map { Text("Time left", tableName: "Mock") + Text(verbatim: ", \($0)") }
+      paceLine.map {
+        Text(verbatim: "\(String(localized: "Time left", table: "Mock")), \($0)")
+      }
         ?? Text("Time left", tableName: "Mock", comment: "The mock's clock")
     )
     .announcesStatus(paceLine)
