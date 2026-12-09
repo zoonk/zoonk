@@ -121,9 +121,10 @@ class SetStoryScreenshots {
                 "week-ask" to { StoryAt("reminder-ask", reminders = FakeReminders().store(CoroutineScope(Dispatchers.Main))) },
                 "set-done" to { StoryAt("set-done") },
                 "set-done-skipped-and-known" to { StoryAt("set-done-skipped-and-known") },
-                "set-done-skipped-then-next" to { StoryAt("set-done-skipped-and-known", nextKind = "lesson") },
+                "set-done-skipped-then-next" to { StoryAt("set-done-skipped-and-known", patch = "setDone" to NEXT_SET) },
                 "set-done-challenge" to { StoryAt("next-level", back = 1) },
                 "missions" to { StoryAt("all-missions") },
+                "missions-of-the-day" to { StoryAt("all-missions", patch = "missions" to DAY_MISSIONS) },
                 "next-level" to { StoryAt("next-level") },
                 "next-level-aim" to { OfferStage("finished-aim") },
                 "next-level-related" to { OfferStage("finished-related") },
@@ -167,10 +168,10 @@ private fun StoryAt(
     name: String,
     back: Int = 0,
     reminders: StudyReminderStore? = null,
-    nextKind: String? = null,
+    patch: Pair<String, JsonObject>? = null,
 ) {
     val json = scenario("zoonk.completionStories", name).jsonObject
-    val completion = ApiJson.decodeFromJsonElement<StudyBlockCompletion>(nextKind?.let { json.withNextSet(it) } ?: json)
+    val completion = ApiJson.decodeFromJsonElement<StudyBlockCompletion>(patch?.let { (kind, fields) -> json.withBeat(kind, fields) } ?: json)
     val beats = completion.storyBeats(StoryTask.Learn).dropLast(back).takeLast(1)
     CompositionLocalProvider(LocalStoryHost provides StoryHost(reminders = reminders, keepGoing = { true })) {
         Story(beats, live = true, onClose = {}, navigate = {})
@@ -214,13 +215,25 @@ private fun Page(content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxSize()) { content() }
 }
 
-/** The scenario with a set opened after its finished one, whose first stop is [kind]: the line runs on to it. */
-private fun JsonObject.withNextSet(kind: String): JsonObject {
+/** The scenario with [fields] over its beat of [kind]. */
+private fun JsonObject.withBeat(
+    kind: String,
+    fields: JsonObject,
+): JsonObject {
     val story = getValue("story").jsonObject
     val beats =
         story.getValue("beats").jsonArray.map { beat ->
-            val fields = beat.jsonObject
-            if (fields["kind"] == JsonPrimitive("setDone")) JsonObject(fields + ("nextKind" to JsonPrimitive(kind))) else beat
+            if (beat.jsonObject["kind"] == JsonPrimitive(kind)) JsonObject(beat.jsonObject + fields) else beat
         }
     return JsonObject(this + ("story" to JsonObject(story + ("beats" to JsonArray(beats)))))
 }
+
+/** A set opened after the finished one, starting with a lesson: the line runs on to it. */
+private val NEXT_SET = JsonObject(mapOf("nextKind" to JsonPrimitive("lesson")))
+
+/** The day's three missions, the practice just done among them. */
+private val DAY_MISSIONS =
+    ApiJson.parseToJsonElement(
+        """{"offered":[{"kind":"somethingNew","done":1,"total":1,"status":"done"},{"kind":"practice","done":1,"total":1,"status":"done"},""" +
+            """{"kind":"review","done":0,"total":1,"status":"todo"}]}""",
+    ).jsonObject
