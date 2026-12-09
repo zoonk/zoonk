@@ -192,7 +192,8 @@ function describe(scored: Scored): string {
 
 /**
  * A code-checked rival of the same kind, run at least twice per case, that was more right than the
- * default, or as right and saved what the task's comparison trade asks: its share of the cost, or
+ * default by more than the task's trade lets a cheaper model miss (any gain when quality comes first
+ * or the rival costs no more), or as right and saved what the trade asks: its share of the cost, or
  * its seconds when the learner waits. Judge scores never decide, so other tasks get no such lead.
  */
 function isLead({
@@ -217,12 +218,20 @@ function isLead({
   }
 
   const accuracyGap = theirs.classification.accuracy - ours.classification.accuracy;
+  const trade = COMPARISON_TRADES[task.priorities?.distribution ?? "shared"];
+  const pricier = (theirs.costPer1000Runs ?? Infinity) > (ours.costPer1000Runs ?? 0);
 
-  if (accuracyGap !== 0) {
-    return accuracyGap > 0;
+  if (accuracyGap < 0) {
+    return false;
   }
 
-  const trade = COMPARISON_TRADES[task.priorities?.distribution ?? "shared"];
+  if (accuracyGap > 0) {
+    return (
+      !pricier ||
+      task.priorities?.first === "quality" ||
+      accuracyGap * 100 > trade.majorIncreasePer100
+    );
+  }
 
   if (task.priorities?.first === "latency" && trade.saveSeconds !== null) {
     const savedSeconds = (ours.latencyP50 ?? 0) - (theirs.latencyP50 ?? Infinity);
@@ -287,8 +296,27 @@ function auditChain({
   };
 }
 
-async function auditTask(task: RegisteredTask) {
-  const chains = await readChains(task.id);
+/**
+ * An eval that imports another AI task's module, for a helper or a later step, doesn't audit that
+ * task's chain when the task has an eval of its own.
+ */
+function isOwnChain({
+  chain,
+  evalIds,
+  task,
+}: {
+  chain: Chain;
+  evalIds: ReadonlySet<string>;
+  task: RegisteredTask;
+}): boolean {
+  const name = path.basename(chain.aiTask);
+  return name === task.id || !evalIds.has(name);
+}
+
+async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
+  const chains = (await readChains(task.id)).filter((chain) =>
+    isOwnChain({ chain, evalIds, task }),
+  );
 
   if (chains.length === 0) {
     return { aiTasks: [], oneRunDefault: false, report: null, taskId: task.id };
@@ -332,7 +360,8 @@ async function main() {
   const tasks = TASK_GROUPS.flatMap((group) => group.tasks);
   await pullSavedResults(...tasks.map((task) => taskResults(task.id)));
 
-  const audits = await Promise.all(tasks.map((task) => auditTask(task)));
+  const evalIds = new Set(tasks.map((task) => task.id));
+  const audits = await Promise.all(tasks.map((task) => auditTask(task, evalIds)));
   const unevaluated = await findUnevaluated(new Set(audits.flatMap((audit) => audit.aiTasks)));
   const oneRun = audits.filter((audit) => audit.oneRunDefault).map((audit) => audit.taskId);
 
