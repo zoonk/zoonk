@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { createContext, use, useState } from "react";
 import { useTimeLeft } from "../_utils/use-time-left";
 import { useMockScreen } from "./mock-context";
@@ -13,17 +14,26 @@ function usePaceReading(): MockPaceReading | null {
   const current = runner.view.current;
   const counts = useSectionCounts();
   const left = useTimeLeft({ deadline: current?.deadline });
+  const mounted = useIsMounted();
   const [held, setHeld] = useState<MockPaceVerdict | null>(null);
+
+  const essays = (current?.questions ?? []).filter((question) => question.format === "essay");
   const answeredEssays = counts.essays - counts.blankEssays;
 
   const reading =
-    current?.pace && left > 0 && !runner.moves.reviewing
+    mounted && current?.pace && left > 0 && !runner.moves.reviewing
       ? readMockPace({
-          answered: { essays: answeredEssays, questions: counts.answered - answeredEssays },
-          now: new Date(current.deadline).getTime() - left,
+          answered: counts.answered,
+          answeredQuestions: counts.answered - answeredEssays,
+          elapsedMs:
+            new Date(current.deadline).getTime() -
+            left -
+            new Date(current.pace.startedAt).getTime(),
+          essayMs: essays.map((essay) => runner.drafts[essay.itemId]?.durationMs ?? 0),
+          leftMs: left,
           pace: current.pace,
           previous: held,
-          total: { essays: counts.essays, questions: counts.total - counts.essays },
+          total: counts.total,
         })
       : null;
 

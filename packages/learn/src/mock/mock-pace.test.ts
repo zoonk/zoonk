@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { readMockPace } from "./mock-pace";
 
-const startedAt = "2026-12-09T12:00:00.000Z";
-const pace = { essaySeconds: 0, questionSeconds: 200, startedAt };
-const total = { essays: 0, questions: 45 };
-const minutesIn = (minutes: number) => new Date(startedAt).getTime() + minutes * 60_000;
+const MINUTE = 60_000;
+const pace = { essaySeconds: 0, questionSeconds: 200 };
 
 function read(minutes: number, answered: number, previous: "onPace" | "speedUp" | null = null) {
   return readMockPace({
-    answered: { essays: 0, questions: answered },
-    now: minutesIn(minutes),
+    answered,
+    answeredQuestions: answered,
+    elapsedMs: minutes * MINUTE,
+    essayMs: [],
+    leftMs: (150 - minutes) * MINUTE,
     pace,
     previous,
-    total,
+    total: 45,
   });
 }
 
@@ -37,19 +38,26 @@ describe(readMockPace, () => {
     expect(read(60, 12)).toStrictEqual({ mark: 18 / 45, verdict: "speedUp" });
   });
 
-  it("counts an answered essay as its share of the clock", () => {
-    const mixed = {
-      answered: { essays: 1, questions: 0 },
-      now: minutesIn(60),
-      pace: { essaySeconds: 3600, questionSeconds: 180, startedAt },
+  it("warns in the last minutes even when fewer than two questions behind", () => {
+    expect(read(149, 44)?.verdict).toBe("speedUp");
+  });
+
+  it("credits an essay by the time spent on it, up to its share", () => {
+    const essay = {
+      answered: 1,
+      answeredQuestions: 0,
+      elapsedMs: 30 * MINUTE,
+      leftMs: 300 * MINUTE,
+      pace: { essaySeconds: 3600, questionSeconds: 180 },
       previous: null,
-      total: { essays: 1, questions: 90 },
+      total: 91,
     };
 
-    const blank = { ...mixed, answered: { essays: 0, questions: 0 } };
+    const overran = { ...essay, elapsedMs: 90 * MINUTE, essayMs: [90 * MINUTE] };
 
-    expect(readMockPace(mixed)).toStrictEqual({ mark: 1 / 91, verdict: "onPace" });
-    expect(readMockPace(blank)?.verdict).toBe("speedUp");
+    expect(readMockPace({ ...essay, essayMs: [30 * MINUTE] })?.verdict).toBe("onPace");
+    expect(readMockPace({ ...essay, essayMs: [1000] })?.verdict).toBe("speedUp");
+    expect(readMockPace(overran)?.verdict).toBe("speedUp");
   });
 
   it("says nothing once every question is answered", () => {

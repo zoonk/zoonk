@@ -6,42 +6,59 @@ export type MockPaceVerdict = "onPace" | "speedUp";
 /** `mark` is where an even pace would have the answered bar by now, from 0 to 1. */
 export type MockPaceReading = { mark: number; verdict: MockPaceVerdict };
 
-/** Two questions' time behind says "speed up"; it holds until the learner is within one. */
-const SPEED_UP_BEHIND = 2;
-const BACK_ON_PACE_BEHIND = 1;
+/**
+ * "Speed up" comes two questions' time behind and holds until the learner is within one, but never
+ * lets them fall behind by more than a share of the time left, so the last minutes still warn.
+ */
+const SPEED_UP = { questions: 2, shareOfLeft: 0.1 };
+const BACK_ON_PACE = { questions: 1, shareOfLeft: 0.05 };
 
-type Counts = { essays: number; questions: number };
-
-/** Null until two questions' time has passed, and once every question is answered. */
+/**
+ * Null until two questions' time has passed, and once every question is answered. `answered` and
+ * `total` count as the answered bar does; an essay is credited by the time spent on it, up to its
+ * share of the clock.
+ */
 export function readMockPace({
   answered,
-  now,
+  answeredQuestions,
+  elapsedMs,
+  essayMs,
+  leftMs,
   pace,
   previous,
   total,
 }: {
-  answered: Counts;
-  now: number;
-  pace: MockSectionPace;
+  answered: number;
+  answeredQuestions: number;
+  elapsedMs: number;
+  essayMs: readonly number[];
+  leftMs: number;
+  pace: Pick<MockSectionPace, "essaySeconds" | "questionSeconds">;
   previous: MockPaceVerdict | null;
-  total: Counts;
+  total: number;
 }): MockPaceReading | null {
-  const elapsed = (now - new Date(pace.startedAt).getTime()) / MS_PER_SECOND;
-  const done = answered.questions * pace.questionSeconds + answered.essays * pace.essaySeconds;
-  const answeredCount = answered.questions + answered.essays;
-  const totalCount = total.questions + total.essays;
+  const elapsed = elapsedMs / MS_PER_SECOND;
+  const left = leftMs / MS_PER_SECOND;
 
-  if (answeredCount >= totalCount || elapsed < SPEED_UP_BEHIND * pace.questionSeconds) {
+  if (answered >= total || elapsed < SPEED_UP.questions * pace.questionSeconds) {
     return null;
   }
 
-  const behind = (elapsed - done) / pace.questionSeconds;
+  const essays = essayMs.reduce(
+    (sum, ms) => sum + Math.min(ms / MS_PER_SECOND, pace.essaySeconds),
+    0,
+  );
+
+  const behind = elapsed - answeredQuestions * pace.questionSeconds - essays;
+
+  const allowance = (rule: typeof SPEED_UP) =>
+    Math.min(rule.questions * pace.questionSeconds, rule.shareOfLeft * left);
 
   const speedUp =
-    behind >= SPEED_UP_BEHIND || (previous === "speedUp" && behind > BACK_ON_PACE_BEHIND);
+    behind >= allowance(SPEED_UP) || (previous === "speedUp" && behind > allowance(BACK_ON_PACE));
 
   return {
-    mark: Math.min(1, Math.max(0, (answeredCount + behind) / totalCount)),
+    mark: Math.min(1, Math.max(0, (answered + behind / pace.questionSeconds) / total)),
     verdict: speedUp ? "speedUp" : "onPace",
   };
 }
