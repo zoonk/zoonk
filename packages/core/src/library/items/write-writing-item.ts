@@ -47,7 +47,7 @@ function getAnswerWordFloor({
   );
 }
 
-type Task = Omit<ReturnType<typeof listPracticeWritingTasks>[number], "subjects">;
+type Task = Omit<ReturnType<typeof listPracticeWritingTasks>[number], "paper" | "subjects">;
 
 function stepAwards(points: number, steps: readonly string[]) {
   const last = steps.length - 1;
@@ -246,7 +246,7 @@ export async function writeWritingItem({
     taskKey: task.key,
   });
 
-  const { subjects: _subjects, ...writtenTask } = task;
+  const { paper: _paper, subjects: _subjects, ...writtenTask } = task;
 
   const { data, provenance } = await writeWritingPrompt({
     analytics: { distinctId: input.userId, goalId: input.goalId },

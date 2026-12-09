@@ -1,5 +1,5 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { listWrittenTasks } from "../../library/exams/written-tasks";
+import { getPaperName, listWrittenTasks } from "../../library/exams/written-tasks";
 import { namesMatch } from "../_utils/name-match";
 import { type WrittenProjection } from "./written-points-contract";
 
@@ -51,6 +51,24 @@ export function writtenStanding({
   return range.high < threshold - POINTS_TOLERANCE ? "below" : "overlaps";
 }
 
+/** The name the notice's scoring can match a written part by: its own, or the paper it sits in. */
+export function getScoringName({
+  part,
+  structure,
+}: {
+  part: string;
+  structure: ExamStructure | null;
+}): string {
+  const scoring = structure?.mock?.scoring;
+
+  const scored = [
+    ...(scoring?.parts ?? []).map(({ name }) => name),
+    ...(scoring?.finalShares ?? []).flatMap(({ parts }) => parts),
+  ];
+
+  return scored.some((name) => namesMatch(name, part)) ? part : getPaperName({ part, structure });
+}
+
 export function scoreWrittenParts({
   rangeForTask,
   structure,
@@ -63,7 +81,8 @@ export function scoreWrittenParts({
   const partRules = structure?.mock?.scoring.parts ?? [];
 
   return [...Map.groupBy(tasks, (task) => task.section)].map(([name, own]) => {
-    const rule = partRules.find((part) => namesMatch(part.name, name));
+    const scoringName = getScoringName({ part: name, structure });
+    const rule = partRules.find((part) => namesMatch(part.name, scoringName));
 
     const scored = own.map((task) => ({
       key: task.key,

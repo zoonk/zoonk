@@ -16,17 +16,20 @@ import {
 import { formatExamName } from "../../../exams/exam-name";
 import { writePlanInputs } from "../../_utils/plan-input-write";
 import { readTestedLanguage } from "../blueprint-language";
-import { type ExamWordKind } from "./exam-text";
+import { type ExamWord, type ExamWordKind } from "./exam-text";
 import { finishFailedExamWording, withExamWordingClaim } from "./exam-wording-claim";
 import {
   type ExamLanguage,
   FAILURE_WINDOW_MS,
   type WordingState,
   loadMissing,
+  owesOnlyPartNames,
   recentlyFailed,
   wordingInput,
 } from "./exam-wording-input";
+import { type ExamWords } from "./exam-words";
 import { saveExamWords } from "./exam-words-store";
+import { toWrittenPartText } from "./written-part-word";
 
 /** Names other texts are built from, so they're worded first and the rest agree with them. */
 const NAME_KINDS: ReadonlySet<ExamWordKind> = new Set([
@@ -37,6 +40,7 @@ const NAME_KINDS: ReadonlySet<ExamWordKind> = new Set([
   "group",
   "choiceGroup",
   "section",
+  "writtenPart",
   "session",
   "part",
   "scale",
@@ -54,6 +58,7 @@ export async function listExamWordLanguages(examBlueprintId: string): Promise<st
 
 type WordingRequest = ExamLanguage & {
   analytics?: TranslateExamWordsParams["analytics"];
+  partNamesCanWait?: boolean;
   serviceTier?: ServiceTier;
 };
 
@@ -65,6 +70,24 @@ function checkRecentFailure(state: WordingState) {
   if (recentlyFailed(state)) {
     throw new Error("Exam wording is waiting for changed inputs or its next attempt.");
   }
+}
+
+function withSharedWordings({
+  known,
+  missing,
+  written,
+}: {
+  known: ExamWords;
+  missing: readonly ExamWord[];
+  written: ExamWords;
+}): ExamWords {
+  const shared: ExamWords = Object.fromEntries(
+    missing.flatMap(({ sameAs, text }) =>
+      sameAs ? [[text, known[sameAs] ?? written[sameAs] ?? sameAs]] : [],
+    ),
+  );
+
+  return { ...written, ...shared };
 }
 
 async function wordClaimedExam(request: WordingRequest, latest: WordingState, owner: string) {
@@ -83,26 +106,25 @@ async function wordClaimedExam(request: WordingRequest, latest: WordingState, ow
     });
   }
 
+  const unwritten = missing.filter(({ sameAs }) => !sameAs);
+
   const generated =
-    missing.length > 0
+    unwritten.length > 0
       ? await translateExamWords({
           analytics: blueprint.ownerId ? { ...analytics, contentScope: "personal" } : analytics,
           exam: formatExamName(blueprint),
           known,
           language,
-          lines: missing,
+          lines: unwritten,
           serviceTier,
           testedLanguage: readTestedLanguage(exam.structure),
         })
       : null;
 
+  const added = withSharedWordings({ known: words, missing, written: generated?.data.words ?? {} });
+
   await writePlanInputs(async (tx) => {
-    await saveExamWords(tx, {
-      exam,
-      examBlueprintId,
-      language,
-      words: generated?.data.words ?? {},
-    });
+    await saveExamWords(tx, { exam, examBlueprintId, language, words: added });
 
     const current = await loadMissing({ examBlueprintId, language }, tx);
 
@@ -125,7 +147,7 @@ async function wordClaimedExam(request: WordingRequest, latest: WordingState, ow
 
 /** A POST and a workflow step take the same database claim before either calls the model. */
 async function wordExam(
-  { analytics, serviceTier, ...request }: WordingRequest,
+  { analytics, partNamesCanWait, serviceTier, ...request }: WordingRequest,
   owner: string,
 ): Promise<boolean> {
   const language = getContentLocale(request.language);
@@ -143,6 +165,10 @@ async function wordExam(
   }
 
   if (initial.owner !== owner && isReady(initial)) {
+    return false;
+  }
+
+  if (owesOnlyPartNames(initial) && (partNamesCanWait || recentlyFailed(initial))) {
     return false;
   }
 
@@ -222,7 +248,7 @@ export async function ensureGoalExamWords(goal: {
 
   try {
     return await wordExam(
-      { examBlueprintId: goal.examBlueprintId, language: goal.language },
+      { examBlueprintId: goal.examBlueprintId, language: goal.language, partNamesCanWait: true },
       owner,
     );
   } catch (error) {
@@ -239,7 +265,13 @@ async function listOwedPage(after: string | null) {
         coalesce(w.wording_failed_at > ${new Date(Date.now() - FAILURE_WINDOW_MS)},false) AS "recentFailure"
       FROM goals g JOIN exam_blueprints b ON b.id=g.exam_blueprint_id
       LEFT JOIN exam_blueprint_words w ON w.exam_blueprint_id=b.id AND w.language=lower(split_part(replace(g.language,'_','-'),'-',1))
-      WHERE (w.worded_at IS NULL OR w.wording_due OR NOT w.registered
+      WHERE (EXISTS (
+          SELECT 1 FROM jsonb_path_query(b.structure,'$.mock.sections[*] ? (@.kind == "written")') part
+          JOIN jsonb_path_query(b.structure,'$.mock.sections[*] ? (@.kind == "objective")') paper
+            ON lower(btrim(paper->>'name'))=lower(btrim(part->>'name')) AND paper->'day'=part->'day'
+          WHERE part->>'name'<>'' AND NOT coalesce(w.words ? (part->>'name' || ${toWrittenPartText("")}::text),false)
+        ) OR (lower(split_part(replace(g.language,'_','-'),'-',1)) <> lower(split_part(replace(b.language,'_','-'),'-',1))
+        AND (w.worded_at IS NULL OR w.wording_due OR NOT w.registered
         OR EXISTS (SELECT 1 FROM source_change_notices n WHERE n.exam_blueprint_id=b.id AND n.message<>'' AND NOT (w.words ? n.message))
         OR EXISTS (SELECT 1 FROM target_cutoffs c WHERE c.exam_blueprint_id=b.id AND c.status='found'
           AND EXISTS (SELECT 1 FROM unnest(ARRAY[c.edition,c.quota,c.source_title]) caption WHERE caption<>'' AND NOT (w.words ? caption)))
@@ -247,7 +279,7 @@ async function listOwedPage(after: string | null) {
           AND EXISTS (SELECT 1 FROM unnest(ARRAY[c.edition,c.source_title]) caption WHERE caption<>'' AND NOT (w.words ? caption)))
         OR EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(b.edition->'dates')='array' THEN b.edition->'dates' ELSE '[]' END) d
           JOIN sources s ON s.id::text=d #>> '{citation,sourceId}' WHERE s.visibility='public' AND s.title<>'' AND NOT (w.words ? s.title))
-      ) AND lower(split_part(replace(g.language,'_','-'),'-',1)) <> lower(split_part(replace(b.language,'_','-'),'-',1))
+      )))
         AND lower(split_part(replace(g.language,'_','-'),'-',1)) = ANY(${[...SUPPORTED_LOCALES]}::text[])
         AND (${after}::uuid IS NULL OR b.id > ${after}::uuid)
     )

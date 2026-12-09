@@ -1,6 +1,6 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { withoutImplausibleWrittenCounts } from "../../library/exams/written-grading";
-import { listWrittenTasks } from "../../library/exams/written-tasks";
+import { getSectionName, listWrittenTasks } from "../../library/exams/written-tasks";
 import { namesMatch } from "../_utils/name-match";
 import { type MockSectionPlan } from "./mock-plan";
 
@@ -72,7 +72,8 @@ function findJoinedSection({
     return { joins: null };
   }
 
-  const named = objectiveNames.findIndex((name) => name !== null && namesMatch(part.name, name));
+  const paper = part.tasks[0]?.paper ?? part.name;
+  const named = objectiveNames.findIndex((name) => name !== null && namesMatch(paper, name));
   const joins = named === -1 ? objectiveNames.length - 1 : named;
 
   return { joins: joins < 0 ? null : joins };
@@ -187,7 +188,7 @@ export function withWrittenParts({
 
   const sourceOf = (name: string) =>
     (structure?.mock?.sections ?? []).find(
-      (section) => section.day === day && section.name === name,
+      (section) => section.day === day && getSectionName(section) === name,
     );
 
   const own = placed.flatMap((placement): MockSectionPlan[] =>

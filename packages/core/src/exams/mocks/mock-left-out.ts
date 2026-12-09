@@ -1,4 +1,5 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { getSectionName } from "../../library/exams/written-tasks";
 import { type MockConditions, type MockShape } from "./mock-contract";
 import { outlineMock } from "./mock-plan";
 import { type MockLeftOut } from "./mock-view-contract";
@@ -153,10 +154,11 @@ export function listCoveredSections({
     return null;
   }
 
-  const isSat = (section: { kind?: string; name: string }) =>
-    !unrun.has(section.name) && (section.kind !== "written" || asked.includes(section.name));
+  const isSat = (section: { kind?: string; name: string; ownName?: string }) =>
+    !unrun.has(section.name) &&
+    (section.kind !== "written" || asked.includes(getSectionName(section)));
 
   return (structure?.mock?.sections ?? [])
     .filter((section) => section.day === day && isSat(section))
-    .map((section) => section.name);
+    .map((section) => getSectionName(section));
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { type ExamBlueprint, type TransactionClient, prisma } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { logError } from "@zoonk/utils/logger";
+import { z } from "zod";
 import {
   examEditionSchema,
   examStructureSchema,
@@ -9,11 +10,13 @@ import {
 } from "../blueprint-contract";
 import { EMPTY_BLUEPRINT_CONTENT } from "../empty-blueprint-content";
 import { withoutImplausibleWrittenCounts } from "../written-grading";
-import { preserveWrittenTaskKeys } from "../written-tasks";
+import { preserveWrittenTaskKeys, sharesObjectiveClock } from "../written-tasks";
 import { type ExamText, type ExamWord } from "./exam-text";
 import {
   type ExamWords,
   MissingExamWordsError,
+  fillOfficialWords,
+  listExamWords,
   localizeExamText,
   needsExamWords,
   toExamWords,
@@ -135,12 +138,38 @@ function localizeBlueprint<Row extends Partial<TextColumns> & { id?: string }>({
   };
 }
 
-/** The words to read an exam with in `language`; null when its documents are in that language. */
+const sectionNamesSchema = z.object({
+  mock: z.object({
+    sections: z.array(
+      examStructureSchema.shape.mock
+        .unwrap()
+        .shape.sections.element.pick({ day: true, kind: true, name: true }),
+    ),
+  }),
+});
+
+function hasUnnamedWrittenPart(structure: unknown): boolean {
+  const sections = sectionNamesSchema.safeParse(structure).data?.mock.sections ?? [];
+
+  return sections.some(
+    (section) => section.kind === "written" && sharesObjectiveClock({ section, sections }),
+  );
+}
+
+/**
+ * The words to read an exam with in `language`; null when its documents are in that language and
+ * name every part.
+ */
 async function loadLearnerWords(
-  { blueprint, language }: { blueprint: Pick<ExamBlueprint, "id" | "language">; language: string },
+  {
+    blueprint,
+    language,
+  }: { blueprint: Partial<TextColumns> & Pick<ExamBlueprint, "id" | "language">; language: string },
   db: TransactionClient = prisma,
 ): Promise<ExamWords | null> {
-  if (!needsExamWords({ blueprintLanguage: blueprint.language, language })) {
+  const languages = { blueprintLanguage: blueprint.language, language };
+
+  if (!needsExamWords(languages) && !hasUnnamedWrittenPart(blueprint.structure)) {
     return null;
   }
 
@@ -151,7 +180,11 @@ async function loadLearnerWords(
     },
   });
 
-  return toExamWords(row?.words);
+  const stored = toExamWords(row?.words);
+
+  return needsExamWords(languages)
+    ? stored
+    : fillOfficialWords({ ...languages, list: listExamWords(toExamText(blueprint)), stored });
 }
 
 /** A row already read, with its text in `language`. */

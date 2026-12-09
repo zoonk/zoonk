@@ -5,6 +5,7 @@ import {
   type ExamStructure,
   type TopicFrequency,
 } from "../blueprint-contract";
+import { listSharedPapers, listTaskTexts, toWrittenPartWord } from "./written-part-word";
 
 /** What a string of an exam's record is, so a translator knows how a candidate would say it. */
 const EXAM_WORD_KINDS = [
@@ -17,6 +18,7 @@ const EXAM_WORD_KINDS = [
   "topicHeading",
   "topic",
   "section",
+  "writtenPart",
   "session",
   "part",
   "scale",
@@ -38,8 +40,16 @@ const EXAM_WORD_KINDS = [
 
 export type ExamWordKind = (typeof EXAM_WORD_KINDS)[number];
 
-/** `asks` is what a written section asks of the candidate, so a name that only numbers it can say. */
-export type ExamWord = { kind: ExamWordKind; text: string; asks?: readonly string[] };
+/**
+ * `asks` is what a written section asks of the candidate, so a name that only numbers it can say.
+ * `sameAs` is the text whose wording this one takes, so nobody has to write it.
+ */
+export type ExamWord = {
+  asks?: readonly string[];
+  kind: ExamWordKind;
+  sameAs?: string;
+  text: string;
+};
 
 /** An exam's record as its documents word it, or the same record in a learner's language. */
 export type ExamText = BlueprintContent & {
@@ -147,17 +157,19 @@ function mapSection({
   name,
   say,
   section,
+  structure,
 }: {
   name: Namer;
   say: SayExamWord;
   section: Section;
+  structure: ExamStructure;
 }): Section {
-  const asks =
-    section.kind === "written"
-      ? (section.tasks ?? []).map((task) => task.description).filter((text) => isText(text))
-      : [];
+  const isWritten = section.kind === "written";
+  const sharesName = isWritten && listSharedPapers(structure).includes(section.name);
+  const ownName = sharesName ? say(toWrittenPartWord({ section, structure })) : null;
+  const asks = isWritten && !sharesName ? listTaskTexts(section) : [];
 
-  return rewrite(section, {
+  const worded = rewrite(section, {
     name: (text) =>
       isText(text)
         ? (say({ kind: "section", text, ...(asks.length > 0 && { asks }) }) ?? text)
@@ -173,6 +185,8 @@ function mapSection({
       ),
     tools: (tools) => (isText(tools) ? say({ kind: "tools", text: tools }) : tools),
   });
+
+  return ownName ? { ...worded, ownName } : worded;
 }
 
 function mapScoring({
@@ -248,7 +262,8 @@ function mapStructure({
       rewrite(mock, {
         order: name("order"),
         scoring: (scoring) => mapScoring({ name, say, scoring }),
-        sections: (sections) => sections.map((section) => mapSection({ name, say, section })),
+        sections: (sections) =>
+          sections.map((section) => mapSection({ name, say, section, structure })),
       }),
     rules: (rules) =>
       rules.flatMap((rule) => {

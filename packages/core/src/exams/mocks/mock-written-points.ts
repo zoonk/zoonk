@@ -4,7 +4,12 @@ import {
   type CalibratedWritingGrade,
   calibratedWrittenStanding,
 } from "../scoring/calibrated-written-standing";
-import { scaleWritingRange, scoreWrittenParts, sumRanges } from "../scoring/written-points";
+import {
+  getScoringName,
+  scaleWritingRange,
+  scoreWrittenParts,
+  sumRanges,
+} from "../scoring/written-points";
 import { type MockConditions, type MockResult } from "./mock-contract";
 import { type MockPoints } from "./mock-points-contract";
 import { type MockEssayCandidate, getDayWrittenParts } from "./written-parts";
@@ -60,11 +65,13 @@ export function withMockWrittenPoints({
   grades,
   numericBlankItems,
   result,
+  structure,
 }: {
   conditions: MockConditions;
   grades: ReadonlyMap<string, CalibratedWritingGrade>;
   numericBlankItems: ReadonlySet<string>;
   result: MockResult | null;
+  structure: ExamStructure | null;
 }): MockResult | null {
   if (!result || !conditions.writtenParts?.length) {
     return result;
@@ -107,13 +114,14 @@ export function withMockWrittenPoints({
     unjudged: [],
   };
 
+  const judged = written.map((part) => getScoringName({ part: part.name, structure }));
+
   return {
     ...result,
     points: {
       ...points,
       unjudged: points.unjudged.filter(
-        (minimum) =>
-          !written.some((part) => minimum.name !== null && namesMatch(part.name, minimum.name)),
+        ({ name }) => name === null || !judged.some((part) => namesMatch(part, name)),
       ),
       written,
     },

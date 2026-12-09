@@ -177,4 +177,88 @@ export const TEST_CASES: TestCase<unknown, TranslateExamWordsParams>[] = [
       testedLanguage: "ja",
     },
   },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- The paper is translated plainly ("Exam Paper", "Examination Paper"), with nothing about what its written part asks.
+- The written part is named by the documents' own label and what it asks, such as "Part 2: Extended-Response Problems": never "Exam Paper", "Written Part" alone, or a bare "Part 2".
+- Its name has no count of tasks, no points, and doesn't name one task's topic (a qualitative problem, a calculation problem).`,
+    id: "en-ege-written-part",
+    origin: "production",
+    userInput: {
+      exam: "ЕГЭ, Физика",
+      known: [
+        { text: "ЕГЭ", translation: "EGE" },
+        { text: "Физика", translation: "Physics" },
+        { text: "Механика", translation: "Mechanics" },
+        { text: "Молекулярная физика", translation: "Molecular Physics" },
+        { text: "Электродинамика", translation: "Electrodynamics" },
+        { text: "Квантовая физика", translation: "Quantum Physics" },
+      ],
+      language: "en",
+      lines: [
+        { kind: "section", text: "Экзаменационная работа" },
+        {
+          asks: [
+            "Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+            "Качественная задача, использующая типовые учебные ситуации с явно заданными физическими моделями",
+            "Расчётная практико-ориентированная задача с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики",
+            "Расчётные задачи высокого уровня сложности с использованием законов и формул из одного-двух разделов курса физики",
+            "Расчётная задача высокого уровня сложности с обоснованием выбора физической модели",
+          ],
+          kind: "writtenPart",
+          text: "Экзаменационная работа: written part",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- The one line is a Portuguese name for the written part, in a candidate's own words, such as "Questões discursivas": the exam is already in Portuguese, so nothing is translated.
+- It never reads "2º dia", "Parte escrita" alone or a subject's name, and has no invented number or letter, no count of questions, no lines and no points.`,
+    id: "pt-own-language-written-part",
+    userInput: {
+      exam: "Vestibular estadual, 2ª fase",
+      known: [
+        { text: "Matemática", translation: "Matemática" },
+        { text: "Biologia", translation: "Biologia" },
+        { text: "História", translation: "História" },
+        { text: "2º dia", translation: "2º dia" },
+      ],
+      language: "pt",
+      lines: [
+        {
+          asks: [
+            "No 2º dia, além das questões objetivas, o candidato responderá a questões discursivas de Matemática, Biologia e História.",
+            "Três questões discursivas de até 15 linhas, valendo até 10 pontos cada",
+          ],
+          kind: "writtenPart",
+          text: "2º dia: written part",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- The written part keeps the documents' own label and says what it asks, in natural Japanese, such as "第2部：記述問題" or "パート2：長文記述".
+- The paper's name is translated plainly, and the two names are clearly different.`,
+    id: "ja-ap-written-part",
+    userInput: {
+      exam: "AP Statistics",
+      known: [{ text: "AP Statistics", translation: "AP統計学" }],
+      language: "ja",
+      lines: [
+        { kind: "section", text: "AP Statistics Exam" },
+        {
+          asks: [
+            "Section II of the exam consists of 6 free-response questions.",
+            "Short free-response questions on collecting and exploring data",
+            "Investigative task",
+          ],
+          kind: "writtenPart",
+          text: "AP Statistics Exam: written part",
+        },
+        { kind: "tools", text: "A graphing calculator with statistical capabilities is allowed." },
+      ],
+    },
+  },
 ];

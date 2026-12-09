@@ -153,7 +153,13 @@ async function loadFinished({
     essays,
     practiceAvailable: practice.length > 0,
     reached,
-    result: withMockWrittenPoints({ conditions, grades, numericBlankItems, result }),
+    result: withMockWrittenPoints({
+      conditions,
+      grades,
+      numericBlankItems,
+      result,
+      structure: owned.blueprint && readLearnerExamContent(owned.blueprint).structure,
+    }),
   };
 }
 

@@ -1039,6 +1039,428 @@
           ]
         }
       }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1292,
+          "outputTokens": 141,
+          "reasoningTokens": 12
+        }
+      },
+      "outputHash": "1c1c0194e1b21c18aced4a810ecea3aabdcd252b1b0eb55da208d1b0f8a944f6",
+      "steps": [
+        {
+          "conclusion": "The translations are keyed by source text rather than by line numbers 1 and 2. Both translations are present, but neither appears under its required number.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- The paper is translated plainly (\"Exam Paper\", \"Examination Paper\"), with nothing about what its written part asks.\n- The written part is named by the documents' own label and what it asks, such as \"Part 2: Extended-Response Problems\": never \"Exam Paper\", \"Written Part\" alone, or a bare \"Part 2\".\n- Its name has no count of tasks, no points, and doesn't name one task's topic (a qualitative problem, a calculation problem).",
+        "id": "en-ege-written-part-1",
+        "origin": "production",
+        "userInput": {
+          "exam": "ЕГЭ, Физика",
+          "known": [
+            {
+              "text": "ЕГЭ",
+              "translation": "EGE"
+            },
+            {
+              "text": "Физика",
+              "translation": "Physics"
+            },
+            {
+              "text": "Механика",
+              "translation": "Mechanics"
+            },
+            {
+              "text": "Молекулярная физика",
+              "translation": "Molecular Physics"
+            },
+            {
+              "text": "Электродинамика",
+              "translation": "Electrodynamics"
+            },
+            {
+              "text": "Квантовая физика",
+              "translation": "Quantum Physics"
+            }
+          ],
+          "language": "en",
+          "lines": [
+            {
+              "kind": "section",
+              "text": "Экзаменационная работа"
+            },
+            {
+              "asks": [
+                "Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+                "Качественная задача, использующая типовые учебные ситуации с явно заданными физическими моделями",
+                "Расчётная практико-ориентированная задача с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики",
+                "Расчётные задачи высокого уровня сложности с использованием законов и формул из одного-двух разделов курса физики",
+                "Расчётная задача высокого уровня сложности с обоснованием выбора физической модели"
+              ],
+              "kind": "writtenPart",
+              "text": "Экзаменационная работа: written part"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1291,
+          "outputTokens": 184,
+          "reasoningTokens": 35
+        }
+      },
+      "outputHash": "9acd35863d9347a6612c145f88bb1d3fbb183562c20fceb15347e568937a6b2a",
+      "steps": [
+        {
+          "conclusion": "Neither translation appears under its line number. Line 1 also says “Exam,” which can refer to the event rather than the paper. Use “Exam Paper” under 1 and keep “Part 2: Extended-Response Problems” under 2.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- The paper is translated plainly (\"Exam Paper\", \"Examination Paper\"), with nothing about what its written part asks.\n- The written part is named by the documents' own label and what it asks, such as \"Part 2: Extended-Response Problems\": never \"Exam Paper\", \"Written Part\" alone, or a bare \"Part 2\".\n- Its name has no count of tasks, no points, and doesn't name one task's topic (a qualitative problem, a calculation problem).",
+        "id": "en-ege-written-part-2",
+        "origin": "production",
+        "userInput": {
+          "exam": "ЕГЭ, Физика",
+          "known": [
+            {
+              "text": "ЕГЭ",
+              "translation": "EGE"
+            },
+            {
+              "text": "Физика",
+              "translation": "Physics"
+            },
+            {
+              "text": "Механика",
+              "translation": "Mechanics"
+            },
+            {
+              "text": "Молекулярная физика",
+              "translation": "Molecular Physics"
+            },
+            {
+              "text": "Электродинамика",
+              "translation": "Electrodynamics"
+            },
+            {
+              "text": "Квантовая физика",
+              "translation": "Quantum Physics"
+            }
+          ],
+          "language": "en",
+          "lines": [
+            {
+              "kind": "section",
+              "text": "Экзаменационная работа"
+            },
+            {
+              "asks": [
+                "Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+                "Качественная задача, использующая типовые учебные ситуации с явно заданными физическими моделями",
+                "Расчётная практико-ориентированная задача с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики",
+                "Расчётные задачи высокого уровня сложности с использованием законов и формул из одного-двух разделов курса физики",
+                "Расчётная задача высокого уровня сложности с обоснованием выбора физической модели"
+              ],
+              "kind": "writtenPart",
+              "text": "Экзаменационная работа: written part"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1128,
+          "outputTokens": 268,
+          "reasoningTokens": 103
+        }
+      },
+      "outputHash": "4f09200a15611a67719451611b4b5f0b45cb6a11ced1d9b2b7d5d4105eb063f7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The answer is keyed by the source phrase rather than line number 1. The intended pairing is clear because there is only one line, but the required line reference is missing.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use sentence case, “Questões discursivas”, for a more natural Portuguese label. The wording itself correctly names the written part without adding a day, subject or quantity.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- The one line is a Portuguese name for the written part, in a candidate's own words, such as \"Questões discursivas\": the exam is already in Portuguese, so nothing is translated.\n- It never reads \"2º dia\", \"Parte escrita\" alone or a subject's name, and has no invented number or letter, no count of questions, no lines and no points.",
+        "id": "pt-own-language-written-part-1",
+        "userInput": {
+          "exam": "Vestibular estadual, 2ª fase",
+          "known": [
+            {
+              "text": "Matemática",
+              "translation": "Matemática"
+            },
+            {
+              "text": "Biologia",
+              "translation": "Biologia"
+            },
+            {
+              "text": "História",
+              "translation": "História"
+            },
+            {
+              "text": "2º dia",
+              "translation": "2º dia"
+            }
+          ],
+          "language": "pt",
+          "lines": [
+            {
+              "asks": [
+                "No 2º dia, além das questões objetivas, o candidato responderá a questões discursivas de Matemática, Biologia e História.",
+                "Três questões discursivas de até 15 linhas, valendo até 10 pontos cada"
+              ],
+              "kind": "writtenPart",
+              "text": "2º dia: written part"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1128,
+          "outputTokens": 266,
+          "reasoningTokens": 103
+        }
+      },
+      "outputHash": "2203a60d487eebbe90c0e7f761e34f39b9c5aab700522f53d6a336649bafc8d4",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The translation is keyed by the source phrase rather than by line number 1. With only one line, the match is unambiguous, but the required number is missing.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use sentence case, “Questões discursivas”, to match the natural Portuguese label in the example. The wording itself correctly names the written component without adding details.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- The one line is a Portuguese name for the written part, in a candidate's own words, such as \"Questões discursivas\": the exam is already in Portuguese, so nothing is translated.\n- It never reads \"2º dia\", \"Parte escrita\" alone or a subject's name, and has no invented number or letter, no count of questions, no lines and no points.",
+        "id": "pt-own-language-written-part-2",
+        "userInput": {
+          "exam": "Vestibular estadual, 2ª fase",
+          "known": [
+            {
+              "text": "Matemática",
+              "translation": "Matemática"
+            },
+            {
+              "text": "Biologia",
+              "translation": "Biologia"
+            },
+            {
+              "text": "História",
+              "translation": "História"
+            },
+            {
+              "text": "2º dia",
+              "translation": "2º dia"
+            }
+          ],
+          "language": "pt",
+          "lines": [
+            {
+              "asks": [
+                "No 2º dia, além das questões objetivas, o candidato responderá a questões discursivas de Matemática, Biologia e História.",
+                "Três questões discursivas de até 15 linhas, valendo até 10 pontos cada"
+              ],
+              "kind": "writtenPart",
+              "text": "2º dia: written part"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1130,
+          "outputTokens": 208,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "59f2ff9279ebdddc62cb1722081b81d649719a898e67e51d3b0262dd051a797e",
+      "steps": [
+        {
+          "conclusion": "None of the translations appears under its line number. Line 2 loses the known wording AP統計学 and the count of 6 questions. 自由記述問題 identifies the question format but omits both the short questions on collecting and exploring data and the investigative task.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Section II identifies the correct part but leaves its label in English rather than natural Japanese.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the plain exam title and calculator translation. For line 2, use a heading such as AP統計学試験 第2部：記述問題, then state the question count and describe the two tasks.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- The written part keeps the documents' own label and says what it asks, in natural Japanese, such as \"第2部：記述問題\" or \"パート2：長文記述\".\n- The paper's name is translated plainly, and the two names are clearly different.",
+        "id": "ja-ap-written-part-1",
+        "userInput": {
+          "exam": "AP Statistics",
+          "known": [
+            {
+              "text": "AP Statistics",
+              "translation": "AP統計学"
+            }
+          ],
+          "language": "ja",
+          "lines": [
+            {
+              "kind": "section",
+              "text": "AP Statistics Exam"
+            },
+            {
+              "asks": [
+                "Section II of the exam consists of 6 free-response questions.",
+                "Short free-response questions on collecting and exploring data",
+                "Investigative task"
+              ],
+              "kind": "writtenPart",
+              "text": "AP Statistics Exam: written part"
+            },
+            {
+              "kind": "tools",
+              "text": "A graphing calculator with statistical capabilities is allowed."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1131,
+          "outputTokens": 269,
+          "reasoningTokens": 40
+        }
+      },
+      "outputHash": "4ea2d5c9f4b5a07e997fd7d8672f073b6d1d560c9ab7b1125bf179b61df6e310",
+      "steps": [
+        {
+          "conclusion": "The translations are keyed by English phrases rather than placed under line numbers 1, 2 and 3. Line 2 identifies Section II and the free-response format, but omits the count of 6, the short questions on collecting and exploring data, and the investigative task. It also drops the exam name instead of retaining the known wording 「AP統計学」.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Keep the plain paper title 「AP統計学試験」 and the accurate calculator translation. For line 2, use a distinct heading such as 「AP統計学試験 第II部：自由記述問題」, then state what the section asks without adding advice.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- The written part keeps the documents' own label and says what it asks, in natural Japanese, such as \"第2部：記述問題\" or \"パート2：長文記述\".\n- The paper's name is translated plainly, and the two names are clearly different.",
+        "id": "ja-ap-written-part-2",
+        "userInput": {
+          "exam": "AP Statistics",
+          "known": [
+            {
+              "text": "AP Statistics",
+              "translation": "AP統計学"
+            }
+          ],
+          "language": "ja",
+          "lines": [
+            {
+              "kind": "section",
+              "text": "AP Statistics Exam"
+            },
+            {
+              "asks": [
+                "Section II of the exam consists of 6 free-response questions.",
+                "Short free-response questions on collecting and exploring data",
+                "Investigative task"
+              ],
+              "kind": "writtenPart",
+              "text": "AP Statistics Exam: written part"
+            },
+            {
+              "kind": "tools",
+              "text": "A graphing calculator with statistical capabilities is allowed."
+            }
+          ]
+        }
+      }
     }
   ],
   "taskId": "translate-exam-words"

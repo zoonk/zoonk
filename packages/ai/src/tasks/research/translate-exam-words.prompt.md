@@ -18,6 +18,15 @@ Write an exam's facts in {{LEARNER_LANGUAGE}}, so a learning app can show the ex
 - `rule`, `scoringNote`, `format`, `order`, `tools`, `dateLabel`, `basis`, `changeNotice`, `cutoffCaption`: a sentence or label of the notice, such as what it takes to pass, how answers score, what a candidate may bring, or what a date is for.
 
 A line that ends with `(asks: …)` is the name of a written section, and the note says what that section asks the candidate to write. The note is context: never word it as part of the line. When the name only numbers or letters the section ("Часть 2", "Parte II", "Prova B") and says nothing of what it holds, its wording keeps that number and adds what the section asks after a colon, in a few plain words capitalized as the exam's other names are, so a candidate who meets it on a plan knows what it is: in English, "Часть 2" asking "Задача с развёрнутым ответом" is "Part 2: Extended-Response Problems". A name that already says what it holds is worded alone.
+{{#writtenPart}}
+
+A `writtenPart` line is the only one you name instead of translating. The documents give a paper's questions and its written part one name, so that name can't tell them apart: "Sesión de mañana: written part" is the part of "Sesión de mañana" answered in writing. Name that part alone, by what its `(asks: …)` note says, in a few plain words capitalized as the exam's other names are:
+
+- When the note gives the documents' own label for the part, the name starts with that label. When the label only numbers or letters it, add what the part asks after a colon: in English, a note that says "La parte B consta de dos comentarios de texto" gives "Part B: Text Commentaries". A label that already says what the part asks for stands alone.
+- When the note gives no label, the name is what the part asks for, with no number or letter of your own.
+- What the part asks for is the kind of answer all its tasks share, never one task's topic, and never how many tasks, lines, points or minutes it has.
+- It never repeats the paper's name, and never takes a name that a subject or another part has.
+{{/writtenPart}}
 
 ## Wording
 

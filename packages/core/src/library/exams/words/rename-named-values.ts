@@ -1,5 +1,5 @@
 import { isJsonObject } from "@zoonk/utils/json";
-import { renameList, renameText } from "./rename-stored-names";
+import { type PartNames, renameList, renameText } from "./rename-stored-names";
 
 type Names = ReadonlyMap<string, string>;
 
@@ -51,9 +51,55 @@ export function renameListeningTask(content: unknown, names: Names): unknown {
   return renameNamedValues(content, names, LISTENING_KEYS);
 }
 
+function renameWrittenPart(part: unknown, { names, written }: PartNames): unknown {
+  const renamed = renameNamedValues(part, names, MOCK_NAME_KEYS);
+
+  return isJsonObject(part) && isJsonObject(renamed) && typeof part.name === "string"
+    ? { ...renamed, name: written.get(part.name) ?? renamed.name }
+    : renamed;
+}
+
+/** A written part sat on its own clock has no objective questions; one that shares it has no section. */
+function isWrittenSection(section: unknown): boolean {
+  return (
+    isJsonObject(section) &&
+    section.questions === 0 &&
+    Array.isArray(section.essays) &&
+    section.essays.length > 0
+  );
+}
+
 /** A mock names sections, subjects, parts, tasks and topics all through its snapshot, marking and result. */
-export function renameMockNames(value: unknown, names: Names): unknown {
-  return renameNamedValues(value, names, MOCK_NAME_KEYS);
+export function renameMockNames(value: unknown, names: PartNames): unknown {
+  const renamed = renameNamedValues(value, names.names, MOCK_NAME_KEYS);
+
+  if (!isJsonObject(value) || !isJsonObject(renamed)) {
+    return renamed;
+  }
+
+  const { points, sections, writtenParts } = value;
+
+  return {
+    ...renamed,
+    ...(Array.isArray(sections) && {
+      sections: sections.map((section: unknown) =>
+        isWrittenSection(section)
+          ? renameWrittenPart(section, names)
+          : renameNamedValues(section, names.names, MOCK_NAME_KEYS),
+      ),
+    }),
+    ...(Array.isArray(writtenParts) && {
+      writtenParts: writtenParts.map((part: unknown) => renameWrittenPart(part, names)),
+    }),
+    ...(isJsonObject(points) &&
+      isJsonObject(renamed.points) &&
+      Array.isArray(points.written) && {
+        points: {
+          ...renamed.points,
+          written: points.written.map((part: unknown) => renameWrittenPart(part, names)),
+        },
+      }),
+  };
 }
 
 /** A plan change names the areas, parts and picks it changed or would change, which later focus and start checks compare by name. */

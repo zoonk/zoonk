@@ -4,6 +4,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listOrderedSubjectGroups } from "../../library/exams/group-label";
 import { getPartQuestions } from "../../library/exams/part-questions";
 import { findSubjectPartNumbers, listSubjectParts } from "../../library/exams/subject-membership";
+import { getSectionName } from "../../library/exams/written-tasks";
 import { namesMatch } from "../_utils/name-match";
 
 type StructureSection = NonNullable<ExamStructure["mock"]>["sections"][number];
@@ -30,7 +31,9 @@ function namesWrittenTest({
   );
 
   const isWrittenSectionName = (structure.mock?.sections ?? []).some(
-    (section) => section.kind === "written" && names.has(normalizeString(section.name)),
+    (section) =>
+      section.kind === "written" &&
+      [section.name, getSectionName(section)].some((name) => names.has(normalizeString(name))),
   );
 
   return (
@@ -140,11 +143,16 @@ export function isWrittenSubject(input: { structure: ExamStructure; subject: Nam
 }
 
 export function isWrittenPart({ name, structure }: { name: string; structure: ExamStructure }) {
-  const section = structure.mock?.sections.some(
-    (entry) => entry.kind === "written" && entry.name === name,
-  );
+  const written = (structure.mock?.sections ?? []).filter((entry) => entry.kind === "written");
 
-  if (section && !namesObjectiveSitting({ part: name, structure })) {
+  if (written.some((entry) => entry.ownName === name)) {
+    return true;
+  }
+
+  if (
+    written.some((entry) => entry.name === name) &&
+    !namesObjectiveSitting({ part: name, structure })
+  ) {
     return true;
   }
 

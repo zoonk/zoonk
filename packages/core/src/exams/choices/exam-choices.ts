@@ -161,7 +161,7 @@ export function toChosenStructure({
         const scope = getWritingScope({
           picks,
           structure: whole,
-          task: { description, section: section.name, subjects: subjects ?? null },
+          task: { description, paper: section.name, subjects: subjects ?? null },
         });
 
         return scope.available || (includePendingWriting && scope.missingChoices.length > 0);

@@ -72,6 +72,11 @@ const mockSectionSchema = z.object({
   minutes: z.number().int().nullable(),
   name: z.string(),
   navigation: sectionNavigationSchema.nullable().optional(),
+  /**
+   * What learners read for a written part whose paper's name the objective questions share. Only the
+   * learner-exam reader sets it: `name` stays the paper's, which the shared clock and the scoring match.
+   */
+  ownName: z.string().optional(),
   questions: z.number().int().nullable(),
   session: z.string().optional(),
   /** A written section that lists no tasks is practiced as one, keyed by its official name. */

@@ -1,5 +1,5 @@
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
-import { sharesObjectiveClock } from "../../../library/exams/written-tasks";
+import { getSectionName, sharesObjectiveClock } from "../../../library/exams/written-tasks";
 import { type ExamDay, type ExamFormatDay } from "../exam-view-contract";
 
 export function getExamFormat({
@@ -20,13 +20,13 @@ export function getExamFormat({
   );
 
   return numbers.map((day) => {
-    const daySections = sections.filter(
-      (section) =>
-        (section.day ?? 1) === day &&
-        !(section.kind === "written" && sharesObjectiveClock({ section, sections })),
+    const daySections = sections.filter((section) => (section.day ?? 1) === day);
+
+    const timed = daySections.filter(
+      (section) => section.kind !== "written" || !sharesObjectiveClock({ section, sections }),
     );
 
-    const minutes = daySections.map((section) => section.minutes);
+    const minutes = timed.map((section) => section.minutes);
 
     return {
       date: days[day - 1]?.date ?? null,
@@ -34,11 +34,13 @@ export function getExamFormat({
       minutes: minutes.every((value) => value !== null)
         ? minutes.reduce<number>((sum, value) => sum + (value ?? 0), 0)
         : null,
-      parts: daySections.map((section) => ({
-        name: section.name,
-        questions: section.questions,
-        written: section.kind === "written",
-      })),
+      parts: daySections
+        .filter((section) => timed.includes(section) || section.ownName)
+        .map((section) => ({
+          name: getSectionName(section),
+          questions: section.questions,
+          written: section.kind === "written",
+        })),
     };
   });
 }

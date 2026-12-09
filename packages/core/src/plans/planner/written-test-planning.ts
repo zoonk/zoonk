@@ -2,7 +2,7 @@ import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { getWritingScope } from "../../exams/essays/_utils/writing-scope";
 import { pickWrittenTestDays } from "../../exams/mocks/written-test-schedule";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { listWrittenTasks } from "../../library/exams/written-tasks";
+import { getSectionName, listWrittenTasks } from "../../library/exams/written-tasks";
 import {
   type StudyCalendar,
   addDays,
@@ -37,7 +37,14 @@ export function listWrittenPapers({
       );
 
     return official
-      ? [{ day, minutes, tasks, title: written.map(({ name }) => name).join(" / ") }]
+      ? [
+          {
+            day,
+            minutes,
+            tasks,
+            title: written.map((section) => getSectionName(section)).join(" / "),
+          },
+        ]
       : [];
   });
 }

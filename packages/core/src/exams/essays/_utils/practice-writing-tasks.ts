@@ -18,6 +18,8 @@ export function listPracticeWritingTasks({
     return tasks;
   }
 
+  const section = shortAnswer.sections?.[0] ?? shortAnswer.description;
+
   return [
     {
       count: 1,
@@ -27,8 +29,9 @@ export function listPracticeWritingTasks({
       key: "class-short-answer",
       lines: null,
       minutes: null,
+      paper: section,
       points: null,
-      section: shortAnswer.sections?.[0] ?? shortAnswer.description,
+      section,
       session: null,
       subjects: null,
     },
