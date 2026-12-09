@@ -4,6 +4,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { finishMock } from "../exams/mocks/finish-mock";
+import { settleConversation } from "../language/conversations/_utils/settle-conversation";
 import { readOpenPathLessonStates } from "../plans/path/open-lesson-states";
 import { readBlockPayload } from "../sessions/block-payload";
 import { expectSet, playBlock, playLesson, readSetId, startedStop } from "./_test-utils/play-stop";
@@ -546,6 +547,65 @@ describe("a language goal's phase call", () => {
     await prisma.subscription.delete({ where: { id: subscription.id } });
 
     await expect(start()).resolves.toStrictEqual({ status: "plusRequired" });
+  });
+
+  it("finishes the goal when its last call is passed, never asking for the call again", async () => {
+    setClock();
+
+    const { goal, plan, user } = await setGoalFixture({
+      chapters: [{ lessons: 1, title: "At the café" }],
+      goal: { kind: "language", targetLanguage: "es" },
+    });
+
+    await Promise.all([
+      prisma.subscription.create({
+        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      }),
+      prisma.planItem.updateMany({
+        data: { status: "done" },
+        where: { kind: "lesson", planId: plan.id },
+      }),
+      prisma.userProgress.create({ data: { userId: user.id } }),
+    ]);
+
+    const { opening } = await startedStop({ goalId: goal.id, stopKey: "boss:0" });
+
+    const row = await prisma.languageConversation.create({
+      data: {
+        goalId: goal.id,
+        kind: "checkpoint",
+        language: "en",
+        level: "A2",
+        minutes: 1,
+        reviewRunId: "wrun_last_call",
+        scenario: {},
+        studyBlockId: opening.kind === "checkpoint" ? opening.blockId : null,
+        targetLanguage: "es",
+        titleSnapshot: "At the café",
+        userId: user.id,
+      },
+      include: { chapter: { select: { id: true, title: true } } },
+    });
+
+    await settleConversation({
+      checkpointKind: "boss",
+      feedback: null,
+      objectives: 1,
+      objectivesMet: ["Ordered a coffee"],
+      reviewRunId: "wrun_last_call",
+      row,
+      speakingEvidence: null,
+      spokenSeconds: 60,
+      timeZone: SET_ZONE,
+      usedHelp: false,
+      userId: user.id,
+    });
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
+      next: { status: "finished" },
+    });
+
+    await expect(findOpenSet(goal.id)).resolves.toBeNull();
   });
 
   it("leaves a finished path's call to skip once Plus lapses, so the goal can finish", async () => {
