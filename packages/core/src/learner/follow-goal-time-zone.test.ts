@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { markLearnerChanged } from "./_utils/mark-learner-changed";
 import { getAnswerTimeZone } from "./_utils/owned-goal";
-import { isTimeZoneUnchanged, moveGoalTimeZoneInTransaction } from "./follow-goal-time-zone";
+import { isTimeZoneUnchanged, moveGoalTimeZoneInTransaction } from "./_utils/move-goal-time-zone";
 
 const SAO_PAULO = "America/Sao_Paulo";
 
