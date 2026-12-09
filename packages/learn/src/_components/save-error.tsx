@@ -79,8 +79,6 @@ export function AnswersSaveError({
   );
 }
 
-const CHANGE_NOT_SAVED = "a change that didn't save";
-
 export function useChangeSaveErrorMessage(): string {
   const t = useExtracted();
   return t("That didn't save. Try again.");
@@ -91,7 +89,7 @@ export function useChangeSaveFailed(): () => void {
   const message = useChangeSaveErrorMessage();
 
   return () => {
-    reportShownFailure(CHANGE_NOT_SAVED);
+    reportShownFailure("a change that didn't save");
     showErrorToast(message);
   };
 }
@@ -99,15 +97,20 @@ export function useChangeSaveFailed(): () => void {
 export function ChangeSaveError({
   children,
   className,
+  expected = false,
 }: {
   children?: React.ReactNode;
   className?: string;
+  /** A notice about what the learner gave, such as a photo too blurry to read: nothing failed. */
+  expected?: boolean;
 }) {
   const message = useChangeSaveErrorMessage();
 
   useEffect(() => {
-    reportShownFailure(CHANGE_NOT_SAVED);
-  }, []);
+    if (!expected) {
+      reportShownFailure("a failure line");
+    }
+  }, [expected]);
 
   return (
     <p className={cn("text-destructive-text text-sm", className)} role="alert">

@@ -150,7 +150,7 @@ export function UnreadableNote({ items }: { items: StartAttachment[] }) {
   }
 
   return (
-    <ChangeSaveError>
+    <ChangeSaveError expected>
       <MissingLine items={missing} /> <NoWordsLine items={noWords} />
     </ChangeSaveError>
   );

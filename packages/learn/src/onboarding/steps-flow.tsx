@@ -60,7 +60,8 @@ function DayTooShortWords({ goals, minutes }: DayTooShort) {
 }
 
 function StepSaveError({ dayTooShort }: { dayTooShort: DayTooShort | null }) {
-  return <ChangeSaveError>{dayTooShort && <DayTooShortWords {...dayTooShort} />}</ChangeSaveError>;
+  const words = dayTooShort && <DayTooShortWords {...dayTooShort} />;
+  return <ChangeSaveError expected={Boolean(words)}>{words}</ChangeSaveError>;
 }
 
 type StepsFlowProps = {
