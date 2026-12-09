@@ -154,10 +154,10 @@ extension PlanPhase {
   }
 
   var mark: StatusMark.Status {
-    switch state {
-    case .done: .done
-    case .current: .currentPhase
-    case .upcoming: .todo
+    switch progress {
+    case .finished: .done
+    case .started: .currentPhase
+    case .notStarted: .todo
     }
   }
 }
@@ -329,7 +329,7 @@ struct PlanPhaseLabel: View {
 
     ListRow(title, description: description, stackedLeadingSpacing: 4) {
       if rail != nil {
-        PhaseNode(state: phase.state)
+        PhaseNode(progress: phase.progress)
       } else {
         StatusMark(status: next ? .next : phase.mark)
       }
@@ -339,17 +339,22 @@ struct PlanPhaseLabel: View {
     .accessibilityValue(Text(verbatim: spokenState))
   }
 
-  /// "You are here" on the current phase, "Done" on one behind the learner.
+  /// "You are here" on the current phase, "Done" on one behind the learner, "In progress" on
+  /// another the learner started.
   private var spokenState: String {
-    switch phase.state {
-    case .current:
+    switch (phase.state, phase.progress) {
+    case (.current, _):
       String(
         localized: "You are here", table: "Plan", comment: "Spoken on the learner's current phase")
-    case .done:
+    case (.done, _):
       String(
         localized: "phaseDone", defaultValue: "Done", table: "Plan",
         comment: "[completion-status] Spoken on a phase the learner finished")
-    case .upcoming:
+    case (.upcoming, .started):
+      String(
+        localized: "In progress", table: "Plan",
+        comment: "Spoken on a phase the learner started that isn't where they are on the path")
+    case (.upcoming, _):
       ""
     }
   }
