@@ -80,7 +80,8 @@ struct PlanToolbar: ViewModifier {
   }
 }
 
-/// Main's `PlanHeader`: "Adjust plan" and the "…" options after the title.
+/// Main's `PlanHeader`: "Adjust plan" and the "…" options after the title. A finished plan has
+/// nothing left to adjust: its next level is the way on.
 struct PlanHeaderActions: View {
   @Environment(\.planOptions) private var options
 
@@ -88,7 +89,7 @@ struct PlanHeaderActions: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      if context.plan.hasChoices(for: context.goal) {
+      if context.plan.state != .finished, context.plan.hasChoices(for: context.goal) {
         Button {
           context.adjust(.top)
         } label: {
