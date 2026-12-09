@@ -3,7 +3,7 @@ import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
@@ -273,6 +273,6 @@ export async function recordExamDays({
     return applied.change;
   });
 
-  revalidateCacheTags([getExamBlueprintCacheTag(examBlueprintId)]);
+  revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);
   return change;
 }

@@ -1,6 +1,6 @@
 import { type Course, prisma } from "@zoonk/db";
 import "server-only";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import {
   getCourseCacheTag,
   getCourseCurriculumCacheTag,
@@ -78,6 +78,7 @@ async function loadEstimateSourceGraph({
 /** Shared by every pace a visitor asks for, so a new pace only plans again. */
 export async function loadCourseEstimateData(courseId: string, today: string) {
   "use cache";
+  cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
   const course = await prisma.course.findFirst({

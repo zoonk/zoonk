@@ -146,5 +146,5 @@ export async function tagTeachingChapters({
   }
 
   await tagChapterSkills(tags);
-  await revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
+  revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
 }

@@ -17,7 +17,7 @@ export function PageErrorMessage({
   inFrame?: boolean;
   onRetry: () => void;
 }) {
-  const t = useExtracted();
+  const t = useExtracted("shell");
   const Root = inFrame ? "div" : "main";
 
   return (

@@ -208,9 +208,10 @@ async function deployApp({
     DATABASE_URL_UNPOOLED: requiredEnv("DATABASE_URL_UNPOOLED"),
     NEXT_PUBLIC_API_URL: target === "preview" && project.app === "api" ? "" : apiUrl,
     NEXT_PUBLIC_APP_DOMAIN: target === "preview" ? "" : domain,
-    ...(project.app === "api" ? { ADMIN_APP_URL: adminAppUrl, MAIN_APP_URL: mainAppUrl } : {}),
-    ...(cache && project.app !== "admin" ? { APP_CACHE_SECRET: cache.secret } : {}),
-    ...(cache?.bypass && project.app === "api" ? { MAIN_CACHE_BYPASS_SECRET: cache.bypass } : {}),
+    ...(project.app === "api" ? { ADMIN_APP_URL: adminAppUrl } : {}),
+    ...(project.app === "main" ? {} : { MAIN_APP_URL: mainAppUrl }),
+    ...(cache ? { APP_CACHE_SECRET: cache.secret } : {}),
+    ...(cache?.bypass && project.app !== "main" ? { MAIN_CACHE_BYPASS_SECRET: cache.bypass } : {}),
   };
 
   const response = await vercel({

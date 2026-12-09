@@ -93,7 +93,6 @@ msgid "keys, hotkeys, keyboard"
 msgstr "touches, raccourcis, raccourcis clavier, clavier"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "Raccourcis clavier"
@@ -384,7 +383,6 @@ msgstr "Rappels"
 
 #. [language-label] Label for choosing the app language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/components/public/footer-languages.tsx
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "Langue"
@@ -402,7 +400,6 @@ msgid "We couldn't switch goals. Try again."
 msgstr "Impossible de changer d’objectif. Réessaie."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "60v8Pt"
 msgid "Search or ask"
 msgstr "Rechercher ou poser une question"
@@ -714,7 +711,6 @@ msgstr "Un problème est survenu. Réessaie."
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
 #: src/app/auth/callback/route.ts
-#: src/components/errors/page-error-message.tsx
 #: src/components/public/course-start-failure.tsx
 msgctxt "FazwRl"
 msgid "Try again"
@@ -885,7 +881,6 @@ msgstr "Ce que tu étudieras chaque jour jusqu’à ton objectif et les sujets a
 #: src/components/auth-gate.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/pricing/plus-pricing.tsx
-#: src/components/public/goal-form.tsx
 #: src/components/public/public-start-bar.tsx
 #: src/components/public/public-visitor-actions.tsx
 #: src/components/public/start-plan-link.tsx
@@ -1206,7 +1201,6 @@ msgid "This device already has a passkey for your account."
 msgstr "Cet appareil a déjà une clé d’accès pour ton compte."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-#: src/app/[lang]/device/cli-login-form.tsx
 #: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
 msgctxt "kaDIbJ"
 msgid "That didn't work. Try again in a moment."
@@ -1984,80 +1978,90 @@ msgid "learn to draw portraits"
 msgstr "apprendre à dessiner des portraits"
 
 #: src/app/[lang]/account-deleted-toast.tsx
-msgctxt "H30ctc"
+msgctxt "shell.H30ctc"
 msgid "Your account was deleted."
 msgstr "Ton compte a été supprimé."
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "e6UnhT"
+msgctxt "shell.e6UnhT"
 msgid "Play or pause the audio"
 msgstr "Lire ou mettre en pause l’audio"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "uY3Caj"
+msgctxt "shell.uY3Caj"
 msgid "Close or leave"
 msgstr "Fermer ou quitter"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "GENWbK"
+msgctxt "shell.GENWbK"
 msgid "Continue, Check or Start"
 msgstr "Continuer, vérifier ou commencer"
 
 #. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "9-Ddtu"
+msgctxt "shell.9-Ddtu"
 msgid "Next"
 msgstr "Suivant"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "fMeAJ8"
+msgctxt "shell.fMeAJ8"
 msgid "Pick an answer"
 msgstr "Choisir une réponse"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "cyR7Kh"
+msgctxt "shell.cyR7Kh"
 msgid "Back"
 msgstr "Retour"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "eUyM74"
+msgctxt "shell.eUyM74"
 msgid "Save a mind map"
 msgstr "Enregistrer une carte mentale"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "odxPY5"
+msgctxt "shell.60v8Pt"
+msgid "Search or ask"
+msgstr "Rechercher ou poser une question"
+
+#: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
+msgctxt "shell.odxPY5"
 msgid "Show this list"
 msgstr "Afficher cette liste"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "KYN6t2"
+msgctxt "shell.KYN6t2"
 msgid "Show or hide the sidebar"
 msgstr "Afficher ou masquer la barre latérale"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "DOENlK"
+msgctxt "shell.DOENlK"
 msgid "Tap the rhythm in a music question"
 msgstr "Appuyer en rythme dans une question de musique"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "HmGSbZ"
+msgctxt "shell.HmGSbZ"
 msgid "Mark an answer as not sure in a mock exam"
 msgstr "Marquer une réponse comme « J’hésite » dans un examen blanc"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "FVLl2T"
+msgctxt "shell.FVLl2T"
 msgid "Anywhere"
 msgstr "Partout"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "ugxven"
+msgctxt "shell.ugxven"
 msgid "While you study"
 msgstr "Pendant que tu étudies"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "rbrahO"
+msgctxt "shell.rbrahO"
 msgid "Close"
 msgstr "Fermer"
+
+#: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
+msgctxt "shell.vzYPVX"
+msgid "Keyboard shortcuts"
+msgstr "Raccourcis clavier"
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -2087,151 +2091,156 @@ msgid "Conversation"
 msgstr "Conversation"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "v_s6ET"
+msgctxt "deviceLogin.v_s6ET"
 msgid "Check that it matches the code in your terminal."
 msgstr "Vérifie qu’il correspond au code affiché dans ton terminal."
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "BuQX_w"
+msgctxt "deviceLogin.BuQX_w"
 msgid "Code from your terminal"
 msgstr "Code de ton terminal"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "htvX-Z"
+msgctxt "deviceLogin.htvX-Z"
 msgid "Deny"
 msgstr "Refuser"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "WCaf5C"
+msgctxt "deviceLogin.WCaf5C"
 msgid "Approve"
 msgstr "Autoriser"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "R-mNZZ"
+msgctxt "deviceLogin.R-mNZZ"
 msgid "This code has expired. Run {command} again for a new one."
 msgstr "Ce code a expiré. Relance {command} pour en obtenir un nouveau."
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "rl-7PV"
+msgctxt "deviceLogin.kaDIbJ"
+msgid "That didn't work. Try again in a moment."
+msgstr "Ça n’a pas marché. Réessaie dans un instant."
+
+#: src/app/[lang]/device/cli-login-form.tsx
+msgctxt "deviceLogin.rl-7PV"
 msgid "Too many tries from this network. Wait 30 minutes, then run {command} again."
 msgstr "Trop de tentatives depuis ce réseau. Attends 30 minutes, puis relance {command}."
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "Wi5pqV"
+msgctxt "deviceLogin.Wi5pqV"
 msgid "This code was already used. Run {command} again for a new one."
 msgstr "Ce code a déjà été utilisé. Relance {command} pour en obtenir un nouveau."
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "t8Dpvt"
+msgctxt "deviceLogin.t8Dpvt"
 msgid "No login is waiting for this code. Check it against your terminal, or run {command} again."
 msgstr "Aucune connexion en attente ne correspond à ce code. Compare-le à celui de ton terminal ou relance {command}."
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "4SuH6v"
+msgctxt "deviceLogin.4SuH6v"
 msgid "Go back to your terminal. The CLI is ready to use."
 msgstr "Retourne dans ton terminal. L’outil CLI est prêt à l’emploi."
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "bz2dE8"
+msgctxt "deviceLogin.bz2dE8"
 msgid "You're logged in"
 msgstr "Connexion établie"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "NHsIWj"
+msgctxt "deviceLogin.NHsIWj"
 msgid "The CLI got no access. You can close this page."
 msgstr "L’outil CLI n’a obtenu aucun accès. Tu peux fermer cette page."
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "lsi4Oy"
+msgctxt "deviceLogin.lsi4Oy"
 msgid "Login denied"
 msgstr "Connexion refusée"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "5hsJWP"
+msgctxt "deviceLogin.5hsJWP"
 msgid "The CLI got no access, because {email} isn't a staff account. Log in with your staff account, then run {command} again."
 msgstr "L’accès a été refusé à la CLI, car {email} n’est pas un compte de l’équipe. Connecte-toi avec ton compte de l’équipe, puis relance {command}."
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "kGLcEt"
+msgctxt "deviceLogin.kGLcEt"
 msgid "This login needs a Zoonk staff account"
 msgstr "Cette connexion nécessite un compte de l’équipe Zoonk"
 
 #. The warning above Deny and Approve on the CLI login page: someone may have sent the learner this link to get into their account.
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "WqpdAH"
+msgctxt "deviceLogin.WqpdAH"
 msgid "Didn't start this login? Deny it."
 msgstr "Tu n’as pas lancé cette connexion ? Refuse-la."
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "v6Rcfx"
+msgctxt "deviceLogin.v6Rcfx"
 msgid "If you approve"
 msgstr "Si tu autorises la connexion"
 
 #. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "ithLYC"
+msgctxt "deviceLogin.ithLYC"
 msgid "Read production data"
 msgstr "Lire les données de production"
 
 #. At the end of the Read production data row on the CLI login page: the CLI reads it as the person approving.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "mfReKm"
+msgctxt "deviceLogin.mfReKm"
 msgid "as you"
 msgstr "en ton nom"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "7njD2Z"
+msgctxt "deviceLogin.7njD2Z"
 msgid "The CLI reads production data as {email}, such as accounts, plans and answers."
 msgstr "L’outil CLI permet de consulter les données de production avec le compte {email}, comme les comptes, les plans et les réponses."
 
 #. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deulsC"
+msgctxt "deviceLogin.deulsC"
 msgid "Propose content fixes"
 msgstr "Proposer des corrections de contenu"
 
 #. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "Ygnj_F"
+msgctxt "deviceLogin.Ygnj_F"
 msgid "you approve"
 msgstr "que tu approuves"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "IpYj6L"
+msgctxt "deviceLogin.IpYj6L"
 msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
 msgstr "Il peut proposer des corrections au contenu des cours. Chaque correction reste en attente jusqu’à ce qu’une personne l’approuve dans Admin avec une clé d’accès."
 
 #. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "KWweZc"
+msgctxt "deviceLogin.KWweZc"
 msgid "Repair plans"
 msgstr "Réparer les plans"
 
 #. At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "vA7UyT"
+msgctxt "deviceLogin.vA7UyT"
 msgid "after a release"
 msgstr "après une mise à jour"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "K3qArd"
+msgctxt "deviceLogin.K3qArd"
 msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
 msgstr "Il peut appliquer les correctifs qu’une version ajoute aux plans et à la progression des apprenants. Chaque correctif est enregistré sous ton nom."
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "z06lTS"
+msgctxt "deviceLogin.z06lTS"
 msgid "It can't change course content by itself."
 msgstr "Il ne peut pas modifier le contenu des cours tout seul."
 
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "hTEHLL"
+msgctxt "deviceLogin.hTEHLL"
 msgid "Stays logged in"
 msgstr "Reste connecté"
 
 #. At the end of the Stays logged in row on the CLI login page: the login ends after this long without use.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "jgHmoe"
+msgctxt "deviceLogin.jgHmoe"
 msgid "{count, plural, one {# day unused} other {# days unused}}"
 msgstr "{count, plural, one {# jour sans activité} other {# jours sans activité}}"
 
@@ -2247,8 +2256,7 @@ msgstr "Connecte-toi d’abord avec ton compte de l’équipe Zoonk. Tu reviendr
 
 #: src/app/[lang]/error.tsx
 #: src/components/errors/global-error-content.tsx
-#: src/components/public/not-found-message.tsx
-msgctxt "mShMz9"
+msgctxt "shell.mShMz9"
 msgid "Go to the home page"
 msgstr "Aller à l’accueil"
 
@@ -2443,7 +2451,6 @@ msgstr "Ce plan"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/subscribe-button.tsx
 #: src/components/public/course-start-failure.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
@@ -2475,7 +2482,6 @@ msgid "Say it again"
 msgstr "Redis-le"
 
 #: src/app/[lang]/share-card/route.tsx
-#: src/components/public/goal-form.tsx
 msgctxt "lnZvgd"
 msgid "I want to"
 msgstr "Je veux"
@@ -2486,42 +2492,42 @@ msgid "Email reminders"
 msgstr "Rappels par e-mail"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "MXXJ7_"
+msgctxt "unsubscribe.MXXJ7_"
 msgid "Nothing was changed."
 msgstr "Rien n’a été modifié."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "22mt47"
+msgctxt "unsubscribe.22mt47"
 msgid "Email reminders are off"
 msgstr "Les rappels par e-mail sont désactivés"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "hvjqbs"
+msgctxt "unsubscribe.hvjqbs"
 msgid "This link is no longer active"
 msgstr "Ce lien n’est plus actif"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "DekliR"
+msgctxt "unsubscribe.DekliR"
 msgid "Manage reminders"
 msgstr "Gérer les rappels"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "DxPDlc"
+msgctxt "unsubscribe.DxPDlc"
 msgid "That didn't save. Try again."
 msgstr "Ça n’a pas été enregistré. Réessaie."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "Ih9a17"
+msgctxt "unsubscribe.Ih9a17"
 msgid "They can be turned back on in Settings."
 msgstr "Tu peux les réactiver dans les paramètres."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "YvVUvF"
+msgctxt "unsubscribe.YvVUvF"
 msgid "Turn off email reminders"
 msgstr "Désactiver les rappels par e-mail"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "XZ-Fx6"
+msgctxt "unsubscribe.XZ-Fx6"
 msgid "Turn off"
 msgstr "Désactiver"
 
@@ -2547,22 +2553,22 @@ msgid "This chapter"
 msgstr "Ce chapitre"
 
 #: src/app/[lang]/usage-data-notice.tsx
-msgctxt "zNLs8L"
+msgctxt "publicFrame.zNLs8L"
 msgid "Usage data"
 msgstr "Données d’utilisation"
 
 #: src/app/[lang]/usage-data-notice.tsx
-msgctxt "9LGL8u"
+msgctxt "publicFrame.9LGL8u"
 msgid "Can we use cookies to see how you use Zoonk, so we can improve it? <link>Privacy</link>"
 msgstr "Peut-on utiliser des cookies pour comprendre comment tu utilises Zoonk et l’améliorer ? <link>Confidentialité</link>"
 
 #: src/app/[lang]/usage-data-notice.tsx
-msgctxt "pvtgR2"
+msgctxt "publicFrame.pvtgR2"
 msgid "Decline"
 msgstr "Refuser"
 
 #: src/app/[lang]/usage-data-notice.tsx
-msgctxt "sjzLbX"
+msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "Accepter"
 
@@ -2732,14 +2738,19 @@ msgid "Try a lesson · free · {time}"
 msgstr "Essaie une leçon · c’est gratuit · {time}"
 
 #: src/components/errors/page-error-message.tsx
-msgctxt "xUnZ3u"
+msgctxt "shell.xUnZ3u"
 msgid "Check your connection and try again."
 msgstr "Vérifie ta connexion et réessaie."
 
 #: src/components/errors/page-error-message.tsx
-msgctxt "9nolIL"
+msgctxt "shell.9nolIL"
 msgid "This page didn't load"
 msgstr "Cette page ne s’est pas chargée"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.FazwRl"
+msgid "Try again"
+msgstr "Réessayer"
 
 #: src/components/learn/detail-skeleton.tsx
 msgctxt "iFsDVR"
@@ -6822,27 +6833,32 @@ msgid "An AI study buddy"
 msgstr "Un binôme d’étude IA"
 
 #: src/components/pricing/subscribe-button.tsx
-msgctxt "iB3ixY"
+msgctxt "pricing.iB3ixY"
 msgid "You already have Plus through the App Store."
 msgstr "Tu as déjà Plus via l’App Store."
 
 #: src/components/pricing/subscribe-button.tsx
-msgctxt "Fwt_t3"
+msgctxt "pricing.Fwt_t3"
 msgid "You already have Plus through Google Play."
 msgstr "Tu as déjà Plus via Google Play."
 
 #: src/components/pricing/subscribe-button.tsx
-msgctxt "okYAd9"
+msgctxt "pricing.okYAd9"
 msgid "You already have Plus through the Zoonk website."
 msgstr "Tu as déjà Plus via le site de Zoonk."
 
 #: src/components/pricing/subscribe-button.tsx
-msgctxt "mtWXkr"
+msgctxt "pricing.mtWXkr"
 msgid "You already have Plus."
 msgstr "Tu as déjà Plus."
 
 #: src/components/pricing/subscribe-button.tsx
-msgctxt "qQDa8p"
+msgctxt "pricing.gczcC5"
+msgid "Subscribe"
+msgstr "S’abonner"
+
+#: src/components/pricing/subscribe-button.tsx
+msgctxt "pricing.qQDa8p"
 msgid "Unable to start checkout. Contact us at hello@zoonk.com"
 msgstr "Impossible de commencer le paiement. Contacte-nous à hello@zoonk.com"
 
@@ -6857,6 +6873,12 @@ msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
 msgstr "{done, plural, =0 {# étape terminée sur {total, number}} one {# étape terminée sur {total, number}} other {# étapes terminées sur {total, number}}}"
 
+#. [language-label] Label for choosing the app language.
+#: src/components/public/footer-languages.tsx
+msgctxt "publicFrame.y1Z3or"
+msgid "Language"
+msgstr "Langue"
+
 #: src/components/public/goal-example.ts
 msgctxt "IWESF6"
 msgid "get ready for the ENEM in November"
@@ -6869,7 +6891,17 @@ msgid "become a data analyst by June"
 msgstr "devenir analyste de données d’ici juin"
 
 #: src/components/public/goal-form.tsx
-msgctxt "3GLH-d"
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "Je veux"
+
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "Créer mon plan"
+
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.3GLH-d"
 msgid "Examples"
 msgstr "Exemples"
 
@@ -6887,6 +6919,11 @@ msgstr "{count, plural, one {# leçon} other {# leçons}} · {duration}"
 msgctxt "EdX_cR"
 msgid "The link may be old or mistyped."
 msgstr "Le lien est peut-être ancien ou mal saisi."
+
+#: src/components/public/not-found-message.tsx
+msgctxt "mShMz9"
+msgid "Go to the home page"
+msgstr "Aller à l’accueil"
 
 #: src/components/public/not-found-message.tsx
 msgctxt "qFSQAX"

@@ -7,7 +7,6 @@ export function toBeltColor(value: string): BeltColor | null {
   return BELT_COLORS_ORDER.find((color) => color === value) ?? null;
 }
 
-/** Its own namespace, since the avatar shows it on every page (`learnSiteMessages`). */
 export function useBeltName() {
   const t = useExtracted("belts");
 

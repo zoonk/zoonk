@@ -32,7 +32,7 @@ function Message({
 }
 
 function UnsubscribeResult({ result }: { result: Result }) {
-  const t = useExtracted();
+  const t = useExtracted("unsubscribe");
   const off = result === "off";
 
   return (
@@ -56,7 +56,7 @@ function UnsubscribeResult({ result }: { result: Result }) {
 
 /** Opening the link changes nothing: mail scanners open links too, so only the button turns email off. */
 export function UnsubscribeForm({ token }: { token: string | null }) {
-  const t = useExtracted();
+  const t = useExtracted("unsubscribe");
   const [result, setResult] = useState<Result | null>(token ? null : "invalid");
   const [isPending, startTransition] = useTransition();
 
