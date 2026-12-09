@@ -2,7 +2,12 @@ import { type GoalKind } from "@zoonk/db";
 import { type PlanPathFields } from "../plan-path-view-contract";
 import { type PlanUnitCallView } from "../plan-view-contract";
 import { type BuiltPathItem } from "./build-path";
-import { getPathPhaseStates, isPathLesson, isPathLessonFinished } from "./path-progress";
+import {
+  findOpenSetLesson,
+  getPathPhaseStates,
+  isPathLesson,
+  isPathLessonFinished,
+} from "./path-progress";
 
 type Phase = PlanPathFields["phases"][number];
 type Chapter = Phase["chapters"][number];
@@ -40,20 +45,19 @@ function toCall(view: Call | undefined, locked: boolean): Chapter["unitCall"] {
 function groupChapters({
   calls,
   chapterTitles,
-  isCurrent,
   items,
   locked,
+  next,
   phase,
 }: {
   calls: ReadonlyMap<string, Call>;
   chapterTitles: ReadonlyMap<string, string>;
-  isCurrent: boolean;
   items: readonly BuiltPathItem[];
   locked: boolean;
+  /** The lesson the learner studies next, when it's in this phase. */
+  next: BuiltPathItem | undefined;
   phase: number;
 }): Chapter[] {
-  const next = isCurrent ? items.find((item) => !isPathLessonFinished(item)) : undefined;
-
   const groups = Map.groupBy(items, (item) => item.chapterId ?? item.skillId ?? item.key);
 
   return [...groups.values()].flatMap((lessons): Chapter[] => {
@@ -111,6 +115,7 @@ export function pathPhasesView({
   goalKind,
   items,
   locked,
+  openSetKey,
   phaseChallengesRequired,
   phases,
 }: {
@@ -119,6 +124,8 @@ export function pathPhasesView({
   goalKind: GoalKind;
   items: readonly BuiltPathItem[];
   locked: boolean;
+  /** The key of the open set's next lesson, whose chapter is the current one. */
+  openSetKey: string | null;
   phaseChallengesRequired: boolean;
   phases: readonly { milestone: string | null; name: string }[];
 }) {
@@ -127,9 +134,14 @@ export function pathPhasesView({
 
   const { current, states } = getPathPhaseStates({
     items,
+    openSetKey,
     phaseChallengesRequired,
     phases: phases.length,
   });
+
+  const next =
+    findOpenSetLesson({ items, openSetKey }) ??
+    lessons.find((item) => item.phase === current && !isPathLessonFinished(item));
 
   const bosses = new Map(
     items.filter((item) => item.kind === "boss").map((item) => [item.phase, item]),
@@ -147,9 +159,9 @@ export function pathPhasesView({
       chapters: groupChapters({
         calls,
         chapterTitles,
-        isCurrent: index === current,
         items: teaching,
         locked,
+        next: next?.phase === index ? next : undefined,
         phase: index,
       }),
       checkpoint: boss

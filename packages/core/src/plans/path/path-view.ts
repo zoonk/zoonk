@@ -8,6 +8,7 @@ import { getExamStage } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { toLanguageAimView } from "../../language/aims/language-aims";
 import { readGoalLanguageFocus } from "../../language/aims/language-focus";
+import { readOpenSetLessonKey } from "../../learner/facts/open-set-lesson";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { readSyllabusInput } from "../../view-models/syllabus/_utils/read-syllabus-input";
@@ -128,10 +129,19 @@ export async function buildPathView({
     state: { settings },
   } = context;
 
-  const [{ bases: projectedBases, graph, items, phases }, phaseChallengesRequired] =
-    await Promise.all([loadPlanPathData({ context, now }), readPhaseChallengeAccess(goal)]);
+  const [{ bases: projectedBases, graph, items, phases }, phaseChallengesRequired, openSetKey] =
+    await Promise.all([
+      loadPlanPathData({ context, now }),
+      readPhaseChallengeAccess(goal),
+      readOpenSetLessonKey(goal.userId, goal.id),
+    ]);
 
-  const { current } = getPathPhaseStates({ items, phaseChallengesRequired, phases: phases.length });
+  const { current } = getPathPhaseStates({
+    items,
+    openSetKey,
+    phaseChallengesRequired,
+    phases: phases.length,
+  });
   const finished = isPathFinished({ items, phaseChallengesRequired });
   const chapterIds = [...new Set(items.flatMap((item) => item.chapterId ?? []))];
 
@@ -173,6 +183,7 @@ export async function buildPathView({
     goalKind: goal.kind,
     items,
     locked: access.callsRequirePlus ?? false,
+    openSetKey,
     phaseChallengesRequired,
     phases,
   });

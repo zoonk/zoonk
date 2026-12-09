@@ -1,5 +1,6 @@
 import "server-only";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
+import { readOpenSetLessonKey } from "../../learner/facts/open-set-lesson";
 import { readOwnedGoal } from "../../learner/facts/owned-goal";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { readPathItems } from "../../plans/path/path-items";
@@ -25,13 +26,14 @@ export async function readGoalPathView(projected: GoalView): Promise<GoalPathVie
     return projected;
   }
 
-  const [items, required] = await Promise.all([
+  const [items, required, openSetKey] = await Promise.all([
     readPathItems(userId, projected.id),
     arePhaseChallengesRequired({
       goalKind: goal.kind,
       readSubscription: readActiveSubscription,
       userId,
     }),
+    readOpenSetLessonKey(userId, projected.id),
   ]);
 
   if (!items) {
@@ -49,6 +51,7 @@ export async function readGoalPathView(projected: GoalView): Promise<GoalPathVie
     plan: {
       currentPhase: getPathPhaseStates({
         items,
+        openSetKey,
         phaseChallengesRequired: required,
         phases: phaseCount,
       }).current,
