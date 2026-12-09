@@ -6,8 +6,8 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getStructure } from "./anytime-mock-exams";
 import { expect, test } from "./fixtures";
 import { ANSWERED } from "./onboarding-fixtures";
-import { goOnTo, openAs, playStudyLesson } from "./study-flow";
-import { createStudySet, findTodayStart, seedMockStop } from "./study-set";
+import { goOnTo, openAs, playStudyLesson, waitForLessonStart } from "./study-flow";
+import { CHAPTERS, createStudySet, findTodayStart, seedMockStop } from "./study-set";
 
 const RETIRED_PLAN_WORDS = /\b(?:behind|missed|catch up|days ahead|rest day|minutes a day)\b/iu;
 
@@ -165,30 +165,67 @@ test.describe("Today", () => {
       legacy: true,
     });
 
+    const readPlan = () =>
+      prisma.plan.findUniqueOrThrow({
+        include: { items: { orderBy: { position: "asc" } } },
+        where: { id: plan.id },
+      });
+
+    const before = await readPlan();
+    const withdrawn = CHAPTERS[0].lessons[1];
     const page = await openAs(browser, user);
+    const main = page.getByRole("main");
+
+    expect(before).toMatchObject({
+      inputsKey: null,
+      items: expect.arrayContaining([
+        expect.objectContaining({
+          lessonId: lesson.id,
+          scheduledFor: expect.any(Date),
+          status: "skipped",
+        }),
+        expect.objectContaining({ status: "skipped", titleSnapshot: withdrawn }),
+      ]),
+    });
 
     await page.goto("/plan");
 
-    await expect(page.getByRole("heading", { name: "Your path" })).toBeVisible();
+    const path = main.getByRole("region", { name: "Your path" });
 
-    await expect(
-      page.getByText("Percentages", { exact: true }).filter({ visible: true }),
-    ).toBeVisible();
-
-    await expect(page.getByRole("main")).not.toContainText(RETIRED_PLAN_WORDS, {
-      useInnerText: true,
-    });
+    await expect(path.getByText("Percentages", { exact: true })).toBeVisible();
+    await expect(main).not.toContainText(RETIRED_PLAN_WORDS, { useInnerText: true });
 
     await page.goto("/today");
 
-    await expect(page.getByRole("img", { name: "0 of 3 done" })).toBeVisible();
-    await expect(prisma.planItem.count({ where: { planId: plan.id } })).resolves.toBe(0);
+    const set = main.getByRole("region", { name: "Percentages" });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputsKey: "dated-layout",
-    });
+    await expect(set.getByRole("img", { name: "0 of 3 done" })).toBeVisible();
+    await expect(set.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
+    await expect(main.getByText(withdrawn, { exact: true })).toBeHidden();
+    await expect(main).not.toContainText(RETIRED_PLAN_WORDS, { useInnerText: true });
+    await expect(readPlan()).resolves.toStrictEqual(before);
 
+    const started = waitForLessonStart(page, lesson.id);
     await findTodayStart(page).click();
+
+    const response = await started;
+
+    expect(response.ok()).toBe(true);
+
+    await expect
+      .poll(readPlan)
+      .toMatchObject({
+        inputsKey: expect.stringMatching(/^path:/u),
+        items: expect.arrayContaining([
+          expect.objectContaining({ lessonId: lesson.id, status: "todo" }),
+        ]),
+      });
+
+    const saved = await readPlan();
+
+    expect(saved.items.map((item) => item.titleSnapshot)).not.toContain(withdrawn);
+    expect(saved.items.map((item) => item.kind)).not.toContain("review");
+
     await playStudyLesson(page);
 
     await expect

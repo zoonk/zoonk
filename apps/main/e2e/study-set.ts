@@ -5,6 +5,7 @@ import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import {
+  daysAfterLearnerToday,
   goalFixture,
   planFixture,
   planItemFixture,
@@ -19,8 +20,13 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 
 const QUESTIONS_PER_SKILL = 2;
+const LEGACY_PLAN_START_DAYS_AGO = 7;
 
 type ChapterSpec = { lessons: readonly string[]; title: string };
 
@@ -79,6 +85,82 @@ async function createChapter({ lessons, title, written }: ChapterSpec & { writte
   return { chapter, items, lessons: rows, skill };
 }
 
+type LessonRow = { chapterId: string; lessonId: string; skillId: string; titleSnapshot: string };
+
+function utcDay(days: number) {
+  return daysAfterLearnerToday({ days, timeZone: "UTC" });
+}
+
+async function writeDatedPlan({
+  goalId,
+  planId,
+  practiceItems,
+  rows,
+  userId,
+}: {
+  goalId: string;
+  planId: string;
+  practiceItems: readonly string[];
+  rows: readonly LessonRow[];
+  userId: string;
+}) {
+  const withdrawn = rows[1];
+
+  if (!withdrawn) {
+    throw new Error("The dated plan needs a withdrawn lesson");
+  }
+
+  const past = utcDay(-1);
+  const lessonsPerChapter = CHAPTERS[0].lessons.length;
+
+  const [session] = await Promise.all([
+    studySessionFixture({
+      endedAt: past,
+      goalId,
+      localDate: past,
+      startedAt: past,
+      status: "completed",
+      userId,
+    }),
+    prisma.lesson.update({ data: { setAsideAt: past }, where: { id: withdrawn.lessonId } }),
+    ...rows.map((row, position) => {
+      const skipped = position < 2;
+
+      return planItemFixture({
+        ...row,
+        minutes: skipped ? 0 : 3,
+        planId,
+        position,
+        scheduledFor: skipped ? past : utcDay(Math.floor(position / lessonsPerChapter)),
+        status: skipped ? "skipped" : "todo",
+      });
+    }),
+    planItemFixture({
+      kind: "boss",
+      planId,
+      position: rows.length,
+      scheduledFor: utcDay(2),
+      titleSnapshot: "",
+    }),
+    planItemFixture({
+      kind: "review",
+      planId,
+      position: rows.length + 1,
+      scheduledFor: utcDay(3),
+      titleSnapshot: "",
+    }),
+  ]);
+
+  await studySessionBlockFixture({
+    completedAt: past,
+    kind: "practice",
+    payload: { itemIds: [...practiceItems] },
+    sessionId: session.id,
+    startedAt: past,
+    status: "completed",
+  });
+}
+
 type StudySetOptions = {
   goal?: Omit<Parameters<typeof goalFixture>[0], "userId">;
   legacy?: boolean;
@@ -96,7 +178,10 @@ export async function createStudySet({
     Promise.all(CHAPTERS.map((chapter) => createChapter({ ...chapter, written }))),
   ]);
 
+  const legacyStart = legacy ? utcDay(-LEGACY_PLAN_START_DAYS_AGO) : null;
+
   const goal = await goalFixture({
+    ...(legacyStart && { createdAt: legacyStart, planRevealedAt: legacyStart }),
     timezone: "UTC",
     title: `E2E maths ${uniqueTag()}`,
     userId: user.id,
@@ -115,8 +200,15 @@ export async function createStudySet({
           chapters.map(({ lessons, skill }) => ({ ...skill, lessons: lessons.length })),
         ),
       },
-      inputsKey: legacy ? "dated-layout" : "path:e2e",
+      inputsKey: legacy ? null : "path:e2e",
       phases: [phase],
+      ...(legacyStart && {
+        generatedAt: legacyStart,
+        settings: {
+          pace: { factor: 1, source: "typical" },
+          startDate: legacyStart.toISOString().slice(0, 10),
+        },
+      }),
     }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);
@@ -130,7 +222,15 @@ export async function createStudySet({
     })),
   );
 
-  if (!legacy) {
+  if (legacy) {
+    await writeDatedPlan({
+      goalId: goal.id,
+      planId: plan.id,
+      practiceItems: chapters[0]?.items.map(({ id }) => id) ?? [],
+      rows,
+      userId: user.id,
+    });
+  } else {
     await Promise.all([
       ...rows.map((row, position) => planItemFixture({ ...row, planId: plan.id, position })),
       planItemFixture({
