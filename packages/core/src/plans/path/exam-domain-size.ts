@@ -25,11 +25,17 @@ export function getExamDomainGroups(groups: readonly TopicGroup[] = []): Domain[
 
 export type ExamDomains = ReadonlyMap<string, readonly Domain[]>;
 
-export function readExamDomains(structure: ExamStructure | null): { examDomains?: ExamDomains } {
+export function readExamDomains(
+  structure: ExamStructure | null,
+  areasBySubject: ReadonlyMap<string, readonly string[]>,
+): { examDomains?: ExamDomains } {
   const examDomains = new Map(
     (structure?.subjects ?? []).flatMap(({ name, topicGroups }) => {
       const groups = getExamDomainGroups(topicGroups);
-      return groups.length > 0 ? [[name, groups] as const] : [];
+
+      return groups.length > 0
+        ? (areasBySubject.get(name) ?? []).map((area) => [area, groups] as const)
+        : [];
     }),
   );
 
