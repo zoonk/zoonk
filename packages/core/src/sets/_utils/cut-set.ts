@@ -26,6 +26,15 @@ export function isLearnItem(item: Pick<PathItem, "kind">): boolean {
 /** Whether a lesson can join a set now: it has a lesson to open, or the cut only names the set. */
 type CanJoin = (item: Pick<PathItem, "lessonId">) => boolean;
 
+/** A topic or chapter not outlined yet, as the lessons it will hold once it is. */
+function toOutlinedLessons(item: PathItem): PathItem[] {
+  const count = isLearnItem(item) && item.lessonId === null ? Math.max(item.lessons ?? 1, 1) : 1;
+
+  return Array.from({ length: count }, (_, index) =>
+    index === 0 ? item : { ...item, key: `${item.key}#${index}` },
+  );
+}
+
 function getGroup(item: Pick<PathItem, "chapterId" | "key" | "skillId">): string {
   return item.chapterId ?? item.skillId ?? item.key;
 }
@@ -194,10 +203,10 @@ function withLessonLeftOver({
  * lesson over. Only a phase's last set, or one that reaches a lesson with nothing to open yet, is
  * shorter. `chapterId` and `skillId` are its first lesson's. `prerequisites` maps a skill to the
  * skills learned before it. `asIfOutlined` cuts the set its lessons will make once they're all
- * outlined, to name a set before it can open.
+ * outlined, to name a set before it can open: a topic not outlined yet counts as the lessons it holds.
  */
 export function cutSet({
-  items,
+  items: path,
   asIfOutlined = false,
   prerequisites = new Map(),
 }: {
@@ -206,6 +215,7 @@ export function cutSet({
   prerequisites?: ReadonlyMap<string, readonly string[]>;
 }): SetCutResult {
   const canJoin: CanJoin = (item) => asIfOutlined || item.lessonId !== null;
+  const items = asIfOutlined ? path.flatMap((item) => toOutlinedLessons(item)) : path;
 
   const first = items.find((item) => isLearnItem(item) && item.status === "todo");
 
