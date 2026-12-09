@@ -107,7 +107,7 @@ export type LearnerSummary = {
   activeGoalId: string | null;
   analytics: LearnerSummaryAnalytics;
   buddy: LearnerSummaryBuddy;
-  /** The study day `today` and `missions` describe; null without an active goal. */
+  /** The study day `missions` describes; null without an active goal. */
   day: LearnerSummaryDay | null;
   goals: LearnerSummaryGoal[];
   homeCountry: string | null;

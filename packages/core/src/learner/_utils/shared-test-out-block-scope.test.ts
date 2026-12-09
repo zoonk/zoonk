@@ -50,7 +50,11 @@ describe("test-out block scope across goals", () => {
       userId: user.id,
     });
 
-    const pending = await studySessionBlockFixture({ lessonId: broad.id, sessionId: day.id });
+    const pending = await studySessionBlockFixture({
+      lessonId: broad.id,
+      sessionId: day.id,
+      status: "pending",
+    });
     const sourcePlan = await loadGoalPlan(sourceGoal.id);
 
     await markPlanItemsTestedOut({

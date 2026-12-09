@@ -131,7 +131,7 @@ describe(replanGoalsWaitingOnSkills, () => {
     const { goal, plan } = await waitingGoal(skill);
 
     await prisma.goal.update({
-      data: { details: { answered: ["purpose", "level", "targetDate", "buddy"] } },
+      data: { details: { answered: ["purpose"] } },
       where: { id: goal.id },
     });
 

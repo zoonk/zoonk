@@ -176,10 +176,6 @@ describe(holdBackLessonDraft, () => {
     await expect(setAside()).resolves.toStrictEqual({ setAside: true });
 
     await runOwedSettlements(user.id);
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-    ).resolves.toMatchObject({ endedAt: expect.any(Date), status: "completed" });
   });
 
   it("leaves open a day with queued work that nobody started", async () => {

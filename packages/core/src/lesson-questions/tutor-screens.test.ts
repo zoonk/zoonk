@@ -185,7 +185,7 @@ describe("the tutor beyond lessons", () => {
         },
         goal: { title: goal.title },
         scope: { kind: "plan" },
-        today: { date: "2026-09-30", source: "session" },
+        today: { date: "2026-09-30" },
       });
 
       const reasons = "today" in snapshot ? snapshot.today?.items.map((item) => item.reason) : [];

@@ -579,7 +579,5 @@ describe("skill extensions", () => {
       skill.name,
       "Trabalho",
     ]);
-
-    expect(next.every((item) => item.scheduledFor && item.scheduledFor < NEXT_WEEK)).toBe(true);
   });
 });

@@ -272,7 +272,7 @@ describe("alphabet skip admission", () => {
     const block = await studySessionBlockFixture({
       lessonId: alphabet.id,
       sessionId: record.id,
-      status: "active",
+      status: "pending",
     });
 
     await readSerbianIn("Latn");

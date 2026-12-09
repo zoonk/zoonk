@@ -74,7 +74,11 @@ async function setup() {
     userId: user.id,
   });
 
-  const pending = await studySessionBlockFixture({ lessonId: narrow.id, sessionId: day.id });
+  const pending = await studySessionBlockFixture({
+    lessonId: narrow.id,
+    sessionId: day.id,
+    status: "pending",
+  });
 
   const sourcePlan = await loadGoalPlan(source.goalId);
 

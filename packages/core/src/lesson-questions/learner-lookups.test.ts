@@ -136,7 +136,6 @@ describe("the learner's data the buddy looks up", () => {
       link: null,
       open: false,
       status: "paused",
-      targetDate: "2027-06-01",
       thisGoal: false,
       title: paused.title,
     });

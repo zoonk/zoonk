@@ -393,7 +393,7 @@ describe("deepening the topic in a lesson thread", () => {
         }),
       ),
     ).resolves.toMatchObject({
-      leftOut: ["60 minutes a day", "add lessons on Grafos dirigidos"],
+      leftOut: ["harder lessons", "add lessons on Grafos dirigidos"],
       status: "proposed",
     });
 
