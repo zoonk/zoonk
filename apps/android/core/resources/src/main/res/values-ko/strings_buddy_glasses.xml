@@ -30,10 +30,16 @@
   "buddy_glasses_star": "aa8940b8c0b5feddd2b4b2be7ea3163c3b02e703e51fb648391b4a67c89518e6",
   "buddy_glasses_worn_aviator": "4657e61545a5d7e55854656e92995a73bca3bed388f9c468e938ba083edeafdb",
   "buddy_glasses_worn_cat_eye": "ad87b8fe0aa6ee1f232d7d36052ed2b123d18274505eae604e6c88b4d3b45710",
+  "buddy_glasses_worn_diamond": "f20ddfd25eb3aba31df68ff753961b092f5f688aa0104ce064d162c50645e628",
+  "buddy_glasses_worn_flip_up": "5fc3ac762b34b276720614cfb0703ef36b221f2f771aba22934ad4114a14e111",
   "buddy_glasses_worn_goggles": "76de8504907ddb14d60849661e2a6bdd61d137274cb46187b935e15a0c0ba0b1",
+  "buddy_glasses_worn_half_moon": "6ead360f494eeb8ce5b32f7f316535b4744843898d5691bc38f7fcd075089104",
+  "buddy_glasses_worn_heart": "1eabfc54853c867e77d6b3a0b2d90c36cff448b620c1979f0cc2f2e526cb22fb",
+  "buddy_glasses_worn_hexagon": "5dff827df8b327050a816db2e9c70e7cc64ac91ed2f5fde1ff550d9a381a7c58",
   "buddy_glasses_worn_monocle": "0081347b3ba40b914e46249d28013d957939effc0c57f9e0c08870ccc2cf128b",
   "buddy_glasses_worn_retro": "483c5b21f643eb870a391e28b895275cccbe4843022a89f714378c33f6d465eb",
   "buddy_glasses_worn_round": "12d9fb5d0308bef51b8dcf474fdb79306c32aeb0531933f34d3b1ba17393e304",
+  "buddy_glasses_worn_shutter": "8c5bfcaedf8b40c617328d2ea984f1cb2bc2918ab0869ab94f8864ebe077c02f",
   "buddy_glasses_worn_star": "791122d19253ed9f8470285f97d54a65cf06c28418b201386c3d106112bd29d8",
   "buddy_stage_adult": "c50fb9a02e59191b7841edf1631363be4cffd960f4a44e1d0c786bab32276382",
   "buddy_stage_baby": "4045a51e3ca70d98373b47097791a57fa3228dd1a930e310e0734b7876b20c0a",
@@ -64,7 +70,13 @@
     <string name="buddy_glasses_worn_cat_eye">캣아이 안경</string>
     <string name="buddy_glasses_worn_retro">복고풍 안경</string>
     <string name="buddy_glasses_worn_monocle">외알안경</string>
+    <string name="buddy_glasses_worn_diamond">다이아몬드 안경</string>
+    <string name="buddy_glasses_worn_heart">하트 안경</string>
+    <string name="buddy_glasses_worn_shutter">셔터 셰이드</string>
+    <string name="buddy_glasses_worn_half_moon">반달 안경</string>
     <string name="buddy_glasses_worn_goggles">고글</string>
+    <string name="buddy_glasses_worn_hexagon">육각형 안경</string>
+    <string name="buddy_glasses_worn_flip_up">올림 안경</string>
     <string name="buddy_glasses_earn_round">짝꿍이 처음부터 갖고 있어요</string>
     <string name="buddy_glasses_earn_star">첫 챌린지에서 이기기</string>
     <string name="buddy_glasses_earn_aviator">첫 주간 트릭스터 대결 완료하기</string>

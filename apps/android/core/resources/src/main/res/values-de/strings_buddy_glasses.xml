@@ -30,10 +30,16 @@
   "buddy_glasses_star": "ae11f5348cc61cc09cc0750fbe19acc5b199ce017e46d1ed73bc9b46d57a31f0",
   "buddy_glasses_worn_aviator": "94e885ab7366336c38a167940978afc65a612962d944940717faa25adc28cc56",
   "buddy_glasses_worn_cat_eye": "4b309fb19cbadac4c2907438925c6eca32b215e091d7f20f849af3b1e3123a9a",
+  "buddy_glasses_worn_diamond": "5f94f51380b0c074c3fe056d2c77eafe3ad33c8201301698fc85318796376da1",
+  "buddy_glasses_worn_flip_up": "776f986e1134c5be8f2df9d7ca51a8b9914ea5a0ee6a384fca0e9820dcb1b0db",
   "buddy_glasses_worn_goggles": "f7f0b8cc61362bb8f6cb11a55e2abbbfd165613a9ee597423f25ff531a4bc2d4",
+  "buddy_glasses_worn_half_moon": "ef9a597370ebd7f64deb31805217f0088bdf3a91b82a70872bb90fa27615f1cf",
+  "buddy_glasses_worn_heart": "dbfe3d21c4de70fe119404e9c226b2cee616ff9fd2f950db9fc9f4d3913b5343",
+  "buddy_glasses_worn_hexagon": "d79156c990ad33259ed190044c7cfcfe6e59664eb526a0e4b5ac11f1f7ca14ff",
   "buddy_glasses_worn_monocle": "7e3c7244c5b1b5f1b7af854d7432c810fcbbbcbcf6b0ea33b7664b82916dedae",
   "buddy_glasses_worn_retro": "f1bdbef00657c06d94d26344089df777ef9ad41c591dd007ae959adaa456e7de",
   "buddy_glasses_worn_round": "161c6e55c0cb21b8cf71fc0bc7f29b1882ec04d3a9d6aa559db1ef9d275d9654",
+  "buddy_glasses_worn_shutter": "cfc3a2aa6ba012aeed0ced0928c89e6ce688f849f11b57530fe545be4b6a3ae5",
   "buddy_glasses_worn_star": "1542870c558a19cc6f05fed60963cbf7fbf40acecfc3a6accd1ca34ea3bb0428",
   "buddy_stage_adult": "b734fd968c945c3ed8808b5f6d3a24468ed2fc709490125577061ba7454b3538",
   "buddy_stage_baby": "5ea7211bcfc25eb6e5331a73514ce72c1a26803f6c4b31e1bb9328f4bf6e3a93",
@@ -64,7 +70,13 @@
     <string name="buddy_glasses_worn_cat_eye">Katzenaugenbrille</string>
     <string name="buddy_glasses_worn_retro">Retrobrille</string>
     <string name="buddy_glasses_worn_monocle">Ein Monokel</string>
+    <string name="buddy_glasses_worn_diamond">Diamantbrille</string>
+    <string name="buddy_glasses_worn_heart">Herzbrille</string>
+    <string name="buddy_glasses_worn_shutter">Lamellenbrille</string>
+    <string name="buddy_glasses_worn_half_moon">Halbmondbrille</string>
     <string name="buddy_glasses_worn_goggles">Schutzbrille</string>
+    <string name="buddy_glasses_worn_hexagon">Sechseckbrille</string>
+    <string name="buddy_glasses_worn_flip_up">Klappbrille</string>
     <string name="buddy_glasses_earn_round">Dein Buddy bringt sie mit</string>
     <string name="buddy_glasses_earn_star">Deine erste Herausforderung gewinnen</string>
     <string name="buddy_glasses_earn_aviator">Ersten wöchentlichen Kampf gegen den Trickser abschließen</string>

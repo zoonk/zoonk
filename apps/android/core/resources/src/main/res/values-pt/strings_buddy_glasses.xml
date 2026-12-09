@@ -30,10 +30,16 @@
   "buddy_glasses_star": "34359372c92d5359f6d9e196b6506e1bc13766a04ae02dd61c3510339acc6657",
   "buddy_glasses_worn_aviator": "836b5b188d7c16abc922f009e580a973392e6045b1b8adacef094659dfa9b8d3",
   "buddy_glasses_worn_cat_eye": "ecc6f203fdb7b39e6b058de0f9971c8c698326b986e639e2ab8eaabc9b440a30",
+  "buddy_glasses_worn_diamond": "b49640927975057f84d1899048d9c0b72b6486702a79d0364564f26490aebf98",
+  "buddy_glasses_worn_flip_up": "816f16eb8945593f7ca8779c403534b2cbf4b8798d395528ff789a353177031b",
   "buddy_glasses_worn_goggles": "0f2c6e8a2d23d88db0dfb15f998556a0977db2daf5061b047bce35df0546402c",
+  "buddy_glasses_worn_half_moon": "ab7110ced75699a119d92595b8e133a23472dde3bb74a987dae993c619e5644d",
+  "buddy_glasses_worn_heart": "55c2a255f6daf5a3f500c61d3333a70e42b0f31d5ef05e055727ecc0a8b71b32",
+  "buddy_glasses_worn_hexagon": "f1c890ad8aad17c2b47ef35b4c94b811703a598670dad7dd35dc10fca92ef78c",
   "buddy_glasses_worn_monocle": "4b8a8612cf99876e5f5f5f089db11547a397912bf56af49fd2365b9ad716df38",
   "buddy_glasses_worn_retro": "e670edc64d7480ca71c802eab6ffc20fdc40ce323dd97330b7eca5db899c796b",
   "buddy_glasses_worn_round": "25ef6e18c501000d19794fd385e7b2b062b484055fac95233f67ee35dd343955",
+  "buddy_glasses_worn_shutter": "fa7d21b73108e577cd1eb6266556c6dd3674a9d332a41a23ba0f5ad2969a22b6",
   "buddy_glasses_worn_star": "6bb956c12dc0e4586a64dce3f8f7cc276bd1df389e31b2dabc864f70ff33cba2",
   "buddy_stage_adult": "0576cbda7da9fd3955afccebe713d2501120559494cb8a213130370378fdbd4a",
   "buddy_stage_baby": "46677e8753fd4f28f59d3485b323e0f21885c9f3845e6e5f90648d622203d11a",
@@ -64,7 +70,13 @@
     <string name="buddy_glasses_worn_cat_eye">Óculos gatinho</string>
     <string name="buddy_glasses_worn_retro">Óculos retrô</string>
     <string name="buddy_glasses_worn_monocle">Um monóculo</string>
+    <string name="buddy_glasses_worn_diamond">Óculos de diamante</string>
+    <string name="buddy_glasses_worn_heart">Óculos de coração</string>
+    <string name="buddy_glasses_worn_shutter">Óculos de persiana</string>
+    <string name="buddy_glasses_worn_half_moon">Óculos meia-lua</string>
     <string name="buddy_glasses_worn_goggles">Óculos de proteção</string>
+    <string name="buddy_glasses_worn_hexagon">Óculos hexagonais</string>
+    <string name="buddy_glasses_worn_flip_up">Óculos com lentes basculantes</string>
     <string name="buddy_glasses_earn_round">Vêm com seu colega</string>
     <string name="buddy_glasses_earn_star">Vencer seu primeiro desafio</string>
     <string name="buddy_glasses_earn_aviator">Concluir sua primeira luta semanal contra o Pegadinha</string>

@@ -30,10 +30,16 @@
   "buddy_glasses_star": "77a49cee4008b96c86a8d5c64ea1ee51fb07febfb033c46e8aeca7673ce87ed2",
   "buddy_glasses_worn_aviator": "078f18761a71932de612675680a983a359c41680ac48ba3e13220a968f2628f8",
   "buddy_glasses_worn_cat_eye": "b48299ffa890ba22dd5933de099496704f7667876b4f2ea0d7263ebd9508128c",
+  "buddy_glasses_worn_diamond": "8042aba9f4fab8d740fe575275d67021fb1cd027e05d9ba03dfefca4cf2633bc",
+  "buddy_glasses_worn_flip_up": "f26746bcc917e882021410e0b09914b98af6c1ecd66cf69a454ee93cf7b78070",
   "buddy_glasses_worn_goggles": "247ee9cd500d85d18a0c06784c358ffef498a15baba9fceb6b24a73e2bad67e4",
+  "buddy_glasses_worn_half_moon": "94e8aa3483c490dbe98a5b7314341b8c398b9ded7c472d0e807d40621fda7afc",
+  "buddy_glasses_worn_heart": "3509647c507b5e45ff5bbb25e021b8582a95b4f6b933f78b5575593f50739c1a",
+  "buddy_glasses_worn_hexagon": "9cc226962e90eab1cfb2a709a8aa3f1b34d71eb87595216d689ce416bc315baf",
   "buddy_glasses_worn_monocle": "23121771cd1cb0c759069329fce499d13604cccc1e1d0d5328fa608453cc4003",
   "buddy_glasses_worn_retro": "ad7eea46f039b8f61c4c5fda4b9b5f46aa8334e4da5a4afa4ba5fff747d2364f",
   "buddy_glasses_worn_round": "4bd438a7c4daac45611a72691a21f41ca931aa1383bdf6ec76282b14d0554cfc",
+  "buddy_glasses_worn_shutter": "c893ad036bbc804f27331d641cf6907674a8da7247b25b97ec4cfecaf1173df4",
   "buddy_glasses_worn_star": "0d90897297ea7152d3ffbccf9abf58327959203ee245a910f1dea4347c0e532f",
   "buddy_stage_adult": "0f2d1d2a5131a898031f5e146c96e00fb85fb0e6bc42f4d9e1415320e3c21855",
   "buddy_stage_baby": "8daac111dbead530c6aeaba7fa60d3324d42653101835dadc342d58d9c4dc8ab",
@@ -64,7 +70,13 @@
     <string name="buddy_glasses_worn_cat_eye">Occhiali a occhi di gatto</string>
     <string name="buddy_glasses_worn_retro">Occhiali retrò</string>
     <string name="buddy_glasses_worn_monocle">Un monocolo</string>
+    <string name="buddy_glasses_worn_diamond">Occhiali a diamante</string>
+    <string name="buddy_glasses_worn_heart">Occhiali a cuore</string>
+    <string name="buddy_glasses_worn_shutter">Occhiali a persiana</string>
+    <string name="buddy_glasses_worn_half_moon">Occhiali da lettura a mezzaluna</string>
     <string name="buddy_glasses_worn_goggles">Occhialoni</string>
+    <string name="buddy_glasses_worn_hexagon">Occhiali esagonali</string>
+    <string name="buddy_glasses_worn_flip_up">Occhiali ribaltabili</string>
     <string name="buddy_glasses_earn_round">Inclusi con il tuo socio</string>
     <string name="buddy_glasses_earn_star">Vinci la tua prima sfida</string>
     <string name="buddy_glasses_earn_aviator">Completa il tuo primo scontro settimanale con il Briccone</string>

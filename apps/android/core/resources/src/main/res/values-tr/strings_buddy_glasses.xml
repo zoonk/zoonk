@@ -30,10 +30,16 @@
   "buddy_glasses_star": "005eb83ec56270b26e6f5a3e717dcd0d51e6506de58fdc463de8c2bbaf404441",
   "buddy_glasses_worn_aviator": "a622d13bd1254bd9f548c2a1bdebc21801c69c22b5564ae0426d2fa92fa39cd4",
   "buddy_glasses_worn_cat_eye": "413e7b315facf00471e8b89483c1f0db289d11ef6aebf8ad2426ee4f3cff4260",
+  "buddy_glasses_worn_diamond": "674e15126baf50a0bd3cd0ba4ad7fc96860da245051c8b40406344325ae6725e",
+  "buddy_glasses_worn_flip_up": "3914d2cd1b891cb4b6f36568d696721ad88a60435ceec5514f5ae010ca1545c0",
   "buddy_glasses_worn_goggles": "25385557fd750a8733b120e6c014f38426c88ec1bf08cc202841f76c080ca051",
+  "buddy_glasses_worn_half_moon": "e837fe87aa0d6dedd688060e55e0538fc86eadd7b304d4778d350c32b5757564",
+  "buddy_glasses_worn_heart": "6ad25cd35312106daeb26cb46d88024960d44e6994d8a0177e6b362f58cca72e",
+  "buddy_glasses_worn_hexagon": "49a621fc907a23828e47dc3125303f678ef0beecb2d2c3edb693d22ab9491c30",
   "buddy_glasses_worn_monocle": "b975b591a36098b1aa10c9909ea268c4ddb722f039889d565a4c77a59e6b6fea",
   "buddy_glasses_worn_retro": "31b409fbe7098e267128d2a98989569354f981e90c696fc478f368f76190cc20",
   "buddy_glasses_worn_round": "e178520aa98dc690bed01c5a50aa4d5d602fb98e611203638a3920599a8463be",
+  "buddy_glasses_worn_shutter": "ca7aa447acb50e6a26eed997a7cfd322922ab18f44d681639849705ffa7dbc65",
   "buddy_glasses_worn_star": "0cf5a50d3b3302d5dff4d389aaf1478383593b96f5681c6074a999bfaa0a292e",
   "buddy_stage_adult": "6c17adc9b687a3685f8c4a5203b99e4daae416ffaaaf65fb0e76788e2a999292",
   "buddy_stage_baby": "2a730133911b4d11929fcab2741fbaf0be42216e77abcc43c4f6aa56a6fd49df",
@@ -64,7 +70,13 @@
     <string name="buddy_glasses_worn_cat_eye">Kedi gözü gözlük</string>
     <string name="buddy_glasses_worn_retro">Retro gözlük</string>
     <string name="buddy_glasses_worn_monocle">Monokl</string>
+    <string name="buddy_glasses_worn_diamond">Elmas gözlük</string>
+    <string name="buddy_glasses_worn_heart">Kalp şeklinde gözlük</string>
+    <string name="buddy_glasses_worn_shutter">Panjur gözlük</string>
+    <string name="buddy_glasses_worn_half_moon">Yarım ay okuma gözlüğü</string>
     <string name="buddy_glasses_worn_goggles">Kayak gözlüğü</string>
+    <string name="buddy_glasses_worn_hexagon">Altıgen gözlük</string>
+    <string name="buddy_glasses_worn_flip_up">Kaldırılabilir camlı gözlük</string>
     <string name="buddy_glasses_earn_round">Arkadaşınla birlikte gelir</string>
     <string name="buddy_glasses_earn_star">İlk meydan okumanı kazan</string>
     <string name="buddy_glasses_earn_aviator">İlk haftalık Hilebaz savaşını tamamla</string>

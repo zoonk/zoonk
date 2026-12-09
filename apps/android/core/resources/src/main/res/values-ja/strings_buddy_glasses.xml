@@ -30,10 +30,16 @@
   "buddy_glasses_star": "24b11a31d5f32c24fcb57b4b3145af07c650bbcfa1986540b56c7d3cb1a54552",
   "buddy_glasses_worn_aviator": "5ce4f09bc3a8f47d79e14c6f61f2918f0fa9ad6e4ba4bf731d61d8ac63935bc3",
   "buddy_glasses_worn_cat_eye": "8780f78d5b6eadf6865b66505fc8697d209bc779fa4ee114384e1788e6615525",
+  "buddy_glasses_worn_diamond": "3cc05b7e93f1d7a16cb21a133f1be0e30b3cb2497e105a7b001ac5651e3713f7",
+  "buddy_glasses_worn_flip_up": "5d3866dd92772096e1626724aedc44ed529b417963b6508b8416074d41b8e153",
   "buddy_glasses_worn_goggles": "a5817591328864d3ece700924dc1ad197c1d4f62866e2230ffd8bec116d3965a",
+  "buddy_glasses_worn_half_moon": "3d541a7b30a6f1777b1d25a483f2be21176b7898b2aef39ef2b9aaae15e1adf3",
+  "buddy_glasses_worn_heart": "a68ffe5fc9edaf94a65e053553290a6bae16c51cff86af7b7f42ae05103a08df",
+  "buddy_glasses_worn_hexagon": "098512540f0f0eb5c6fe158a6607a562630414113f7e56a3b9928566adcb4a03",
   "buddy_glasses_worn_monocle": "8d6a36a5c55a67bc217f74667d153479e14de3909cd842ab40030f86fe694322",
   "buddy_glasses_worn_retro": "912d3687afe35fe02859765635606b2488675b0b46958e695f477eff435b7a71",
   "buddy_glasses_worn_round": "bbf07758cdd831609ef71ac40a9666d7186931c205e037a817dbf3b583acd4ed",
+  "buddy_glasses_worn_shutter": "3cf8ea019ba46293c4fae816cc3716bbc6f10d7b538c5beaa9f9d5cd6410415f",
   "buddy_glasses_worn_star": "3c565ac06eeeb2d4ed4f6420e847414ec45f921a9ec4404c49ff8a5a83491fcd",
   "buddy_stage_adult": "a5e940533e63026520315ce064f6c1089e8b0561cf4f3c65ee077d0abdfddb12",
   "buddy_stage_baby": "61d1731576632b163dce371e2d6d3b768c4be1402f1f6f0567cf6f8ca3f326ee",
@@ -64,7 +70,13 @@
     <string name="buddy_glasses_worn_cat_eye">キャットアイ型メガネ</string>
     <string name="buddy_glasses_worn_retro">レトロなメガネ</string>
     <string name="buddy_glasses_worn_monocle">片眼鏡</string>
+    <string name="buddy_glasses_worn_diamond">ダイヤモンドのメガネ</string>
+    <string name="buddy_glasses_worn_heart">ハートのメガネ</string>
+    <string name="buddy_glasses_worn_shutter">シャッターサングラス</string>
+    <string name="buddy_glasses_worn_half_moon">半月型のメガネ</string>
     <string name="buddy_glasses_worn_goggles">ゴーグル</string>
+    <string name="buddy_glasses_worn_hexagon">六角形のメガネ</string>
+    <string name="buddy_glasses_worn_flip_up">跳ね上げ式メガネ</string>
     <string name="buddy_glasses_earn_round">相棒と一緒に手に入ります</string>
     <string name="buddy_glasses_earn_star">チャレンジで初めて勝つ</string>
     <string name="buddy_glasses_earn_aviator">初めての週間トリックスター対決を完了する</string>

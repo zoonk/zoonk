@@ -30,10 +30,16 @@
   "buddy_glasses_star": "2aead1512685edb5263005b84a4cecc999477bf37320c1dc5bf26af17e087d48",
   "buddy_glasses_worn_aviator": "7633349a79504c904a4d69054ffb4f16c8e90cc537fcf44cbb730cb643fc8586",
   "buddy_glasses_worn_cat_eye": "5add5431cbc212ffde5cd8ff82158617d23ba7d78ecdbf013b8df1ae1755c651",
+  "buddy_glasses_worn_diamond": "abbce414eec4229665e9feb8ece0bac46614015502242e1212da4ec0ba96bdd5",
+  "buddy_glasses_worn_flip_up": "e347471399387da19665077d576db728dedd658648a6d717361d699e68f785bf",
   "buddy_glasses_worn_goggles": "9e5fd4cf85d87c0fd76f0ae45445aa0a86dda8c898ff1922ef87dbf637998c5d",
+  "buddy_glasses_worn_half_moon": "b77f535bfcd6c88f25446472dc4c4f26ca05f2bbe11646242bde335662522c72",
+  "buddy_glasses_worn_heart": "5d75f7e17fd08a9730625dcc612d07511182ddfdd5780cef9a9a02cfd422446f",
+  "buddy_glasses_worn_hexagon": "67419c95979bea99db35f84212e923c0aa0566079816e2de4b00b81704ebf7d4",
   "buddy_glasses_worn_monocle": "64933fe072ca4898c1d50cbc6a1952455e4f0f13a0d05246471d01d310c2bb13",
   "buddy_glasses_worn_retro": "a0bbda562902586f6731e9a29727e461cd24d06694e84a4f24cc402c1dc7d875",
   "buddy_glasses_worn_round": "1a0805efaa6b486e6c25c7bee0eca329314f72735fe4c198e60f0f90c7e04300",
+  "buddy_glasses_worn_shutter": "65bb3e5696d36dfcad5f18f2613ac7638f23911378a207fc42fd024157afde09",
   "buddy_glasses_worn_star": "7bd382fdb2b2c80b9dec28051ea0ebbf1a963350593b67bba3859cd54138041c",
   "buddy_stage_adult": "a8f125e7ceb0cf0fbe5189720ec546f6ed8e70d7be014089e58fc118120e178c",
   "buddy_stage_baby": "0ffd579f59d439db4b869f1511c925b501e79af67293961e54f2f3183def031f",
@@ -64,7 +70,13 @@
     <string name="buddy_glasses_worn_cat_eye">Okulary typu kocie oczy</string>
     <string name="buddy_glasses_worn_retro">Okulary retro</string>
     <string name="buddy_glasses_worn_monocle">Monokl</string>
+    <string name="buddy_glasses_worn_diamond">Diamentowe okulary</string>
+    <string name="buddy_glasses_worn_heart">Okulary w kształcie serc</string>
+    <string name="buddy_glasses_worn_shutter">Okulary żaluzjowe</string>
+    <string name="buddy_glasses_worn_half_moon">Okulary połówkowe</string>
     <string name="buddy_glasses_worn_goggles">Gogle</string>
+    <string name="buddy_glasses_worn_hexagon">Sześciokątne okulary</string>
+    <string name="buddy_glasses_worn_flip_up">Okulary z podnoszonymi szkłami</string>
     <string name="buddy_glasses_earn_round">Dostajesz je razem z kumplem</string>
     <string name="buddy_glasses_earn_star">Wygraj pierwsze wyzwanie</string>
     <string name="buddy_glasses_earn_aviator">Ukończ pierwszą cotygodniową walkę ze Spryciarzem</string>
