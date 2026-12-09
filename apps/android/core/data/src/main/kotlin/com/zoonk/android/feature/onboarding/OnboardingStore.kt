@@ -94,13 +94,6 @@ sealed interface Refusal {
     data class MaterialUnavailable(
         val sourceIds: List<String>,
     ) : Refusal
-
-    /** The day the goals typed together share is shorter than [minutes], the least that gives each of the [goals] its share. */
-    @Serializable
-    data class DayTooShort(
-        val minutes: Int,
-        val goals: Int,
-    ) : Refusal
 }
 
 sealed interface WriteOutcome<out T> {
@@ -779,10 +772,6 @@ internal fun ApiException.refusal(receivedAt: Instant): Refusal? =
 
         "GOAL_LIMIT_REACHED" -> {
             details?.decode<UsageLimit>()?.received(receivedAt)?.let(Refusal::Limit)
-        }
-
-        "DAY_TOO_SHORT" -> {
-            details?.decode<Refusal.DayTooShort>()
         }
 
         else -> {

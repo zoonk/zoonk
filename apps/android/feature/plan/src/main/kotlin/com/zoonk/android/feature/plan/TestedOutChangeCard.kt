@@ -37,7 +37,7 @@ fun TestedOutChangeCard(
         answered = restored,
         card = {
             if (restored) {
-                SuggestionResult(restoredLessonsLine(change.lessonsSkipped.toInt()))
+                SuggestionResult(restoredLessonsLine(change.lessonsKnown.toInt()))
             } else {
                 SuggestionHeader(title)
                 PlanEffectDiff(change.effect, summary = false)

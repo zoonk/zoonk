@@ -95,7 +95,6 @@ private fun courseBlocks(
     val tryLesson = course.tryLesson
     val courseId = course.id.toString()
     val promise = course.landingPage?.valueProposition?.takeIf { it.isNotBlank() } ?: course.description
-    val pace = plan?.pace?.minutes
     val audience = course.landingPage?.audience.orEmpty()
     val outcomes = course.landingPage?.outcomes.orEmpty()
     val beside = layout.beside
@@ -111,7 +110,6 @@ private fun courseBlocks(
                         navigator = navigator,
                         course = course,
                         promise = promise,
-                        pace = pace,
                         onTryLesson = tryLesson?.takeUnless { beside }?.let { { scope.launch { showBlock("try") } } },
                         modifier = modifier,
                     )
@@ -166,7 +164,7 @@ private fun courseBlocks(
             },
         )
 
-        add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId, pace) })
+        add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId) })
     }
 }
 
@@ -176,7 +174,6 @@ private fun CourseHero(
     navigator: AppNavigator,
     course: CourseResource,
     promise: String?,
-    pace: Long?,
     onTryLesson: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -352,7 +349,6 @@ private fun CourseClosing(
     app: AppContainer,
     navigator: AppNavigator,
     courseId: String,
-    pace: Long?,
 ) {
     val follows = followsCourse(app, courseId)
 

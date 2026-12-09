@@ -48,47 +48,12 @@ import com.zoonk.android.ui.components.statusLink
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.GoalAudience
 
-/**
- * An exam's choice as a row of Adjust plan's list: a choice of one picks its option from the row; a choice of several
- * opens its own sheet, where its options are saved together.
- */
+/** Main's `OneOptionChoice`: an exam's choice of one as a row of Adjust plan's list, which picks its option from the row. */
 @Composable
 internal fun ExamChoiceRow(
     choice: ExamChoice,
     edits: PlanEdits,
-    drafts: EditorDrafts,
     modifier: Modifier = Modifier,
-) {
-    if (choice.take <= 1) {
-        OneOptionChoice(choice, edits, modifier)
-        return
-    }
-    val pending = edits.isPending(PlanPart.ExamChoices)
-    val picked = choice.pickedNames()
-
-    ListRow(
-        headline = { Text(choice.group) },
-        modifier = modifier,
-        onClick = { drafts.choice = choice.group },
-        busy = pending && edits.askedExamChoice(choice.group) != null,
-        leading = { MarkIcon(R.drawable.ic_signpost) },
-        meta = {
-            Text(
-                if (picked.isEmpty()) stringResource(R.string.plan_exam_choice_not_set) else joinList(picked),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-    )
-    if (drafts.choice == choice.group) ManyOptionsSheet(choice, edits, onDismiss = { drafts.choice = null })
-}
-
-@Composable
-private fun OneOptionChoice(
-    choice: ExamChoice,
-    edits: PlanEdits,
-    modifier: Modifier,
 ) {
     val shown = edits.askedExamChoice(choice.group)?.subjects ?: choice.subjects
     val picked = choice.options.firstOrNull { it.name in shown }
@@ -105,38 +70,26 @@ private fun OneOptionChoice(
     )
 }
 
-/** A choice of several in its own sheet, which closes once the picks it saved are the plan's. */
+/** Main's `ManyOptionsChoice`: an exam's choice of several as its own section, with its options in sight and one Save. */
 @Composable
-private fun ManyOptionsSheet(
+internal fun ExamChoiceSection(
     choice: ExamChoice,
     edits: PlanEdits,
-    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val pending = edits.isPending(PlanPart.ExamChoices)
     val asked = edits.askedExamChoice(choice.group)
-    val opened = remember { choice.subjects }
 
-    LaunchedEffect(choice.subjects) { if (choice.subjects != opened) onDismiss() }
-
-    PlanSheet(onDismiss) {
-        PlanSheetContent(
-            title = choice.group,
-            description = stringResource(R.string.exam_choice_pick_up_to, choice.take),
-            body = {
-                ExamChoicePicks(
-                    choice,
-                    saving = asked != null,
-                    enabled = !pending || asked != null,
-                    onSave = { edits.chooseExamOption(choice.group, it, null) },
-                    save = { onClick, canSave ->
-                        Button(busy = asked != null, onClick = onClick, modifier = Modifier.fillMaxWidth(), enabled = canSave) {
-                            Text(stringResource(R.string.plan_save))
-                        }
-                    },
-                )
-            },
-            actions = { if (edits.hasFailed(PlanPart.ExamChoices)) SaveFailedText() },
-        )
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionLabel(choice.group)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ExamPickLimit(choice.take)
+            ExamChoicePicks(
+                choice,
+                saving = asked != null,
+                enabled = !edits.isPending(PlanPart.ExamChoices) || asked != null,
+                onSave = { edits.chooseExamOption(choice.group, it, null) },
+            )
+        }
     }
 }
 

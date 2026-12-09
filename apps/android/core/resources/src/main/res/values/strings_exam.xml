@@ -20,7 +20,6 @@
         <item quantity="one">%d mock exam</item>
         <item quantity="other">%d mock exams</item>
     </plurals>
-    <string name="exam_prepared">You\'ve prepared for this.</string>
     <!-- %1$s is the exam's date, %2$s the time it starts. -->
     <string name="exam_day_time">%1$s · %2$s</string>
     <string name="exam_checklist_title">For exam day</string>
@@ -126,10 +125,6 @@
     <string name="exam_mocks_right_answers">Right answers</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Score</string>
-    <plurals name="exam_mocks_planned">
-        <item quantity="one">%d more mock exam planned before the exam</item>
-        <item quantity="other">%d more mock exams planned before the exam</item>
-    </plurals>
     <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
     <plurals name="exam_mock_continue_label">
         <item quantity="one">Continue %1$s: %2$d of %3$d answered</item>

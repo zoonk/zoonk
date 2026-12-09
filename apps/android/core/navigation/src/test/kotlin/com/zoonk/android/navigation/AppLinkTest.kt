@@ -63,7 +63,7 @@ class AppLinkTest {
             "/start?draft=draft-1" to AppRoute.StartGoal(draftId = "draft-1"),
             "/start/goal-1" to AppRoute.GoalSetup("goal-1"),
             "/start/course/course-1" to AppRoute.CourseStart("course-1"),
-            "/start/course/course-1?chapter=chapter-2&minutes=30" to AppRoute.CourseStart("course-1", "chapter-2"),
+            "/start/course/course-1?chapter=chapter-2" to AppRoute.CourseStart("course-1", "chapter-2"),
             "/session" to AppRoute.Session(),
             "/session?block=block-1" to AppRoute.Session(blockId = "block-1"),
             "/session?goal=goal-1" to AppRoute.Session(goalId = "goal-1"),
@@ -167,7 +167,6 @@ class AppLinkTest {
         assertEquals(AppRoute.Session(blockId = "a"), AppLink.parse("/session?block=a&block=b"))
         assertEquals(AppRoute.Session(blockId = "a"), AppLink.parse("/session?preparing=1&block=a&limit=x"))
         assertEquals(AppRoute.Buddy(ask = "a + b"), AppLink.parse("/buddy?ask=a+%2B+b"))
-        assertEquals(AppRoute.CourseStart("course-1"), AppLink.parse("/start/course/course-1?minutes=often"))
         assertEquals(AppRoute.Exam, AppLink.parse("/exam#notice"))
         assertEquals(AppRoute.Exam, AppLink.parse("/exam/"))
     }

@@ -59,7 +59,6 @@ import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.checkpoint.checkpointName
 import com.zoonk.android.feature.conversation.ChecklistRow
 import com.zoonk.android.feature.mock.MockPreparingNote
-import com.zoonk.android.feature.plan.lessonsText
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.session.StudyBlockSkipAction

@@ -581,12 +581,7 @@ private fun LanguageUnitLessonsInner.listed() =
         minutes = minutes.toInt(),
         done = done,
         next = state == LanguageUnitLessonsInner.State.NEXT,
-        plan =
-            when (plan) {
-                LanguageUnitLessonsInner.Plan.SET_ASIDE -> LessonPlan.SetAside
-                LanguageUnitLessonsInner.Plan.NOT_PLANNED -> LessonPlan.NotPlanned
-                else -> LessonPlan.Planned
-            },
+        plan = if (plan == LanguageUnitLessonsInner.Plan.NOT_PLANNED) LessonPlan.NotPlanned else LessonPlan.Planned,
     )
 
 private fun SnapshotStateList<String>.show(

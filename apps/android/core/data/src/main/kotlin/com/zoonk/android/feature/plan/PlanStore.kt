@@ -35,7 +35,6 @@ import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanEffect
 import com.zoonk.api.models.PlanToolChoiceInput
 import com.zoonk.api.models.PlanWatch
 import com.zoonk.api.models.SkillOutline
@@ -614,35 +613,18 @@ class PlanStore(
 
 fun PathPlanChange.asPlanChange(): PlanChange =
     PlanChange(
-        behind = null,
         canApply = canApply,
         canUndo = canUndo,
         createdAt = createdAt,
-        days = null,
-        effect = effect?.asPlanEffect(),
+        effect = effect,
         examDocument = ExamDocument.UNKNOWN_DEFAULT_OPEN_API,
         id = id,
         kind = kind,
-        lessonsSkipped = lessonsKnown,
+        lessonsKnown = lessonsKnown,
         officialDate = officialDate,
-        operations =
-            operations.map {
-                ApiJson.decodeFromJsonElement(
-                    ApiJson.encodeToJsonElement(
-                        com.zoonk.api.models.PathPlanOperationOutput
-                            .serializer(),
-                        it,
-                    ),
-                )
-            },
-        quote = quote.orEmpty(),
+        operations = operations,
+        quote = quote,
         reason = reason,
-        seen = true,
         source = source,
         status = PlanChange.Status.valueOf(status.name),
-        todaySession = null,
-        lessonsKnown = lessonsKnown,
     )
-
-fun com.zoonk.api.models.PathEffect.asPlanEffect(): PlanEffect =
-    PlanEffect(endDateAfter = null, endDateBefore = null, lessonsAdded = lessonsAdded, lessonsRemoved = lessonsRemoved, topics = topics)

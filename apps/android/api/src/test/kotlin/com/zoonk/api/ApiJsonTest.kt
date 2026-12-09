@@ -8,7 +8,7 @@ import com.zoonk.api.models.LanguageConversationIntro
 import com.zoonk.api.models.MatchAnswer
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
 import com.zoonk.api.models.MistakeSnapshot
-import com.zoonk.api.models.PlanChangeOperationsInner
+import com.zoonk.api.models.PathPlanOperationOutput
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationGradedPiece
 import com.zoonk.api.models.StudyBlock
@@ -93,8 +93,8 @@ class ApiJsonTest {
     @Test
     fun aNestedPlanOperationLeavesTheOuterNoticeRouteAlone() {
         val request = """{"kind":"followNotice"}"""
-        val operation = ApiJson.decodeFromString<PlanChangeOperationsInner>(request)
-        assertEquals(request, ApiRequestJson.encodeToString(PlanChangeOperationsInner.serializer(), operation))
+        val operation = ApiJson.decodeFromString<PathPlanOperationOutput>(request)
+        assertEquals(request, ApiRequestJson.encodeToString(PathPlanOperationOutput.serializer(), operation))
     }
 
     @Test

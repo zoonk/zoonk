@@ -15,8 +15,6 @@
     <string name="session_block_practice_mistakes">Practice mistakes</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->
     <string name="session_block_practice">Practice</string>
-    <!-- [block-label] One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2". -->
-    <string name="session_block_practice_number">Practice %1$d</string>
     <!-- A block practising one subject the learner chose. {subject} names it, like "Percentages". -->
     <string name="session_block_practice_subject">Practice: %1$s</string>
     <plurals name="session_block_fix_mistakes">

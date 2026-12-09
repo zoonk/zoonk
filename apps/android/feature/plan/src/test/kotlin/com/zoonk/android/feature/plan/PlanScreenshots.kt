@@ -110,7 +110,7 @@ class PlanScreenshots {
         name: String,
         dark: Boolean,
     ) {
-        val change = planChange(status = "undone").copy(kind = "testedOut", lessonsSkipped = 1)
+        val change = planChange(status = "undone").copy(kind = "testedOut", lessonsKnown = 1)
         compose.setContent {
             ZoonkTheme(darkTheme = dark) {
                 Surface {
@@ -461,11 +461,10 @@ class PlanScreenshots {
                     { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_UNMEASURED)), links) },
                 "plan-change-diff" to
                     { _ ->
-                        PlanEffectDiff(planChange(effect = effect(""""lessonsRemoved":3""")).effect)
+                        PlanEffectDiff(planChange(effect = effect(removed = 3)).effect)
                         PlanEffectDiff(
                             planChange(
-                                effect =
-                                    effect(""""lessonsAdded":2"""),
+                                effect = effect(added = 2),
                             ).effect,
                         )
                     },
@@ -660,7 +659,7 @@ class PlanScreenshots {
         val exam = learnerSummary(kind = "exam", title = "ENEM")
         val oneLanguage = plan(""""examChoices":[$LANGUAGE_CHOICE]""")
         val twoModules = plan(""""examChoices":[${MODULES_CHOICE.replace(""""subjects":["Biología"]""", """"subjects":[]""")}]""")
-        val change = planChange(operations = """[{"kind":"setFullCourse","fullCourse":true}]""", effect = effect(""""lessonsAdded":14"""))
+        val change = planChange(operations = """[{"kind":"setFullCourse","fullCourse":true}]""", effect = effect(added = 14))
         val choiceItem = SlotItem.Choice(oneLanguage.examChoices.first())
 
         fun finished(next: String?) = plan(""""state":"finished","next":${next ?: "null"}""")
@@ -766,7 +765,7 @@ class PlanScreenshots {
         val page = PlanPageState(summary.goals.first(), plan, summary)
         val latest =
             EditorChange(
-                planChange(operations = """[{"kind":"setFullCourse","fullCourse":true}]""", effect = effect(""""lessonsAdded":14""")),
+                planChange(operations = """[{"kind":"setFullCourse","fullCourse":true}]""", effect = effect(added = 14)),
             )
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
@@ -818,8 +817,7 @@ class PlanScreenshots {
         val preview =
             ApiJson.decodeFromString<PathPlanChangePreview>(
                 """
-                {"effect":{"lessonsAdded":6,"lessonsRemoved":0,"topicsAdded":[{"area":"Matemática","topics":["Probabilidade","Estatística"]}]},
-                 "finishDate":null,"feasibility":{"coreFits":true,"coveredShare":0.82,"fits":false,"measure":"exam"},"ready":true,"unchanged":false}
+                {"effect":{"lessonsAdded":6,"lessonsRemoved":0,"topics":["Probabilidade","Estatística"]},"ready":true,"unchanged":false}
                 """.trimIndent(),
             )
         val revision = planAdviceRevision(page.plan)

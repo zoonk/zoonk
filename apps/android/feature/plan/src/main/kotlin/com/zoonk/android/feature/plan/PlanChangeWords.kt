@@ -9,9 +9,8 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.joinSentences
-import com.zoonk.api.models.ExamDocument
+import com.zoonk.api.models.PathEffect
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanEffect
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 
@@ -42,7 +41,6 @@ fun planChangeWords(change: PlanChange): ChangeWords {
     val ops = change.operations.map { it.op }
     val first = ops.firstOrNull()
 
-    if (change.kind == NOTICE_CHANGED) return noticeChangedWords(change)
     systemChangeSentence(change)?.let { return ChangeWords(it, null) }
     if (change.source == OWN_LEVEL_SOURCE && first is PlanOp.AddSkills) {
         return ChangeWords(stringResource(R.string.plan_change_own_level_first, shortList(first.names, ListKind.Topics)), null)
@@ -73,7 +71,7 @@ fun planChangeSentence(change: PlanChange): String = planChangeWords(change).tit
 
 /** What an applied change says under its sentence; a switch of whom the lessons are for says its rebuild instead. */
 @Composable
-fun planChangeAppliedLine(effect: PlanEffect?): String? =
+fun planChangeAppliedLine(effect: PathEffect?): String? =
     if (effect?.audience !=
         null
     ) {
@@ -98,8 +96,6 @@ fun planChangeOfficialDateLine(change: PlanChange): String? {
     val official = change.officialDate?.takeIf { change.status == PlanChange.Status.PROPOSED } ?: return null
     return stringResource(R.string.plan_change_official_date, longDate(official.date.toJavaLocalDate()))
 }
-
-private const val NOTICE_CHANGED = "noticeChanged"
 
 /** The plan's own proposal to practice every skill evenly after the learner skipped most of their unit calls. */
 private const val BALANCED_LANGUAGE_SOURCE = "unitCallSkips"
@@ -143,9 +139,6 @@ internal fun shortList(
 
 private const val NAMED = 3
 
-@Composable
-private fun examples(names: List<String>): String = joinList(names.take(NAMED))
-
 /** A notice's item number or code before a topic ("1.2", "H18 –"), never a year opening one. */
 internal fun topicWords(name: String): String = (ITEM_NUMBER.matchEntire(name) ?: ITEM_CODE.matchEntire(name))?.groupValues?.get(2) ?: name
 
@@ -157,16 +150,6 @@ private val ITEM_CODE = Regex("""^\s*([A-Z]{1,3}\d{1,3})\s*[-–—:]\s+(\S.*)$"
 private fun estimatedDateQuestion(ops: List<PlanOp>): String? {
     val day = ops.filterIsInstance<PlanOp.NoticeDate>().firstOrNull()?.takeIf { it.estimated } ?: return null
     return stringResource(R.string.plan_ask_exam_date_around, longDate(day.date))
-}
-
-/** The plan followed the exam's guide by itself: what left it, by name, never as a count of lessons. */
-@Composable
-private fun noticeChangedWords(change: PlanChange): ChangeWords {
-    val removed = change.effect?.noticeRemoved.orEmpty()
-    val notice = change.examDocument == ExamDocument.NOTICE
-    val title = stringResource(if (notice) R.string.plan_change_now_follows_notice else R.string.plan_change_now_follows_guide)
-    // Every name, however many: nothing else says what left the plan.
-    return ChangeWords(title, if (removed.isEmpty()) null else stringResource(R.string.plan_change_out_of_plan, joinList(removed)))
 }
 
 @Composable
@@ -475,38 +458,16 @@ fun systemName(system: String): String =
 /** Main's `useSystemChangeSentence`: a change the plan made by itself says why in one sentence; what moved is its effect. */
 @Composable
 private fun systemChangeSentence(change: PlanChange): String? {
-    val effect = change.effect
+    val known = change.lessonsKnown.toInt()
+    val skipped = @Composable { pluralStringResource(R.plurals.plan_change_tested_out, known, known) }
     return when (change.kind) {
-        "estimateUpdated" -> {
-            if (effect != null &&
-                effect.lessonsAdded != effect.lessonsRemoved
-            ) {
-                stringResource(R.string.plan_change_estimate_updated)
-            } else {
-                null
-            }
-        }
-
         "testedOut" -> {
-            val lessons = change.lessonsSkipped.toInt()
-            pluralStringResource(R.plurals.plan_change_tested_out, lessons, lessons)
+            skipped()
         }
 
         "relearn" -> {
-            val lessons = change.lessonsSkipped.toInt()
-            if (lessons > 0) {
-                stringResource(
-                    R.string.plan_change_skipped_and_back,
-                    pluralStringResource(R.plurals.plan_change_tested_out, lessons, lessons),
-                    relearnSentence(effect),
-                )
-            } else {
-                relearnSentence(effect)
-            }
-        }
-
-        "coverageChanged" -> {
-            stringResource(if (effect?.fromPlacement == true) R.string.plan_change_from_test else R.string.plan_change_changed)
+            val back = relearnSentence(change.effect?.topics.orEmpty())
+            if (known > 0) stringResource(R.string.plan_change_skipped_and_back, skipped(), back) else back
         }
 
         else -> {
@@ -516,147 +477,5 @@ private fun systemChangeSentence(change: PlanChange): String? {
 }
 
 @Composable
-private fun relearnSentence(effect: PlanEffect?): String {
-    val areas = effect?.topicsAdded.orEmpty()
-    val topics = areas.flatMap { area -> area.topics.map(::topicWords) }
-    if (topics.size <= MAX_NAMED_TOPICS) {
-        return pluralStringResource(R.plurals.plan_change_relearn_topics, topics.size, joinList(topics))
-    }
-    val named = areas.take(MAX_NAMED_SUBJECTS).map { it.area }
-    val more = areas.size - named.size
-    val subjects = named + if (more > 0) listOf(pluralStringResource(R.plurals.plan_change_other_subjects, more, more)) else emptyList()
-    return pluralStringResource(R.plurals.plan_change_relearn_subjects, topics.size, topics.size, joinList(subjects))
-}
-
-private const val MAX_NAMED_TOPICS = 3
-private const val MAX_NAMED_SUBJECTS = 3
-
-/**
- * Main's `countLessons` and `useNames`: lessons added and left out. Without a date the plan keeps every
- * lesson, so it has fewer or more of them, never "left out". When names aren't one per lesson, a
- * few are examples ("such as A, B and C"). Beside a diff ([named]), which counts them first, only a
- * sentence naming the lessons left out says more.
- */
-@Composable
-fun lessonsText(
-    effect: PlanEffect?,
-    byDate: Boolean = true,
-    named: Boolean = false,
-): String? {
-    val added = (effect?.lessonsAdded ?: 0).toInt()
-    val about = effect?.lessonsAddedEstimated == true
-    val removed = (effect?.lessonsRemoved ?: 0).toInt()
-    val leftOut = effect?.lessonsLeftOut.orEmpty()
-    val someOf = leftOut.size != removed
-    val names =
-        if (leftOut.isEmpty()) {
-            null
-        } else if (someOf) {
-            examples(leftOut)
-        } else {
-            shortList(leftOut, ListKind.Lessons)
-        }
-    val unwritten =
-        effect
-            ?.unwrittenLeftOut
-            .orEmpty()
-            .map {
-                pluralStringResource(R.plurals.plan_change_unwritten_skill, it.lessons.toInt(), it.skill, it.lessons.toInt())
-            }.let {
-                if (it.isEmpty()) null else stringResource(R.string.plan_change_unwritten, joinList(it))
-            }
-    if (named) {
-        // Beside a diff, which already counts them, only the names say more. Lessons swapped within a
-        // skill remove none in total, so the diff has no count for them and the names keep "and N more".
-        val shown = if (removed == 0 && leftOut.isNotEmpty()) shortList(leftOut, ListKind.Lessons) else names
-        val left =
-            shown?.let {
-                stringResource(
-                    if (someOf &&
-                        removed > 0
-                    ) {
-                        R.string.plan_change_left_out_include
-                    } else {
-                        R.string.plan_change_left_out
-                    },
-                    it,
-                )
-            }
-        return listOfNotNull(left, unwritten).joinSentences().ifEmpty { null }
-    }
-
-    val counts = lessonCounts(added, about, removed, names, someOf, byDate)
-    // Counts net skill by skill, so a lesson swapped within its skill still needs its name.
-    val netted =
-        if (removed == 0 && leftOut.isNotEmpty()) {
-            lessonCounts(0, false, leftOut.size, shortList(leftOut, ListKind.Lessons), someOf = false, byDate = true)
-        } else {
-            null
-        }
-    return listOfNotNull(counts, netted, unwritten).joinSentences().ifEmpty { null }
-}
-
-@Composable
-private fun lessonCounts(
-    added: Int,
-    about: Boolean,
-    removed: Int,
-    names: String?,
-    someOf: Boolean,
-    byDate: Boolean,
-): String? {
-    val addedWords =
-        when {
-            byDate && about -> pluralStringResource(R.plurals.plan_change_adds_about, added, added)
-            byDate -> pluralStringResource(R.plurals.plan_change_adds, added, added)
-            about -> pluralStringResource(R.plurals.plan_change_about_more_lessons, added, added)
-            else -> pluralStringResource(R.plurals.plan_change_more_lessons, added, added)
-        }
-    val removedWords =
-        if (byDate) {
-            pluralStringResource(R.plurals.plan_change_leaves_out, removed, removed)
-        } else {
-            pluralStringResource(R.plurals.plan_change_fewer_lessons, removed, removed)
-        }
-    val both = added > 0 && removed > 0
-    return when {
-        both && byDate -> {
-            val counts = pluralStringResource(R.plurals.plan_change_adds_and_leaves_out, removed, addedWords, removed)
-            withNames(counts, names, someOf)
-        }
-
-        both -> {
-            val counts =
-                stringResource(
-                    R.string.plan_change_more_and_fewer,
-                    addedWords,
-                    pluralStringResource(R.plurals.plan_change_fewer, removed, removed),
-                )
-            withNames(counts, names, someOf)
-        }
-
-        added > 0 -> {
-            stringResource(R.string.plan_change_sentence, addedWords)
-        }
-
-        removed > 0 -> {
-            withNames(removedWords, names, someOf)
-        }
-
-        else -> {
-            null
-        }
-    }
-}
-
-@Composable
-private fun withNames(
-    counts: String,
-    names: String?,
-    someOf: Boolean,
-): String =
-    when {
-        names == null -> stringResource(R.string.plan_change_sentence, counts)
-        someOf -> stringResource(R.string.plan_change_such_as, counts, names)
-        else -> stringResource(R.string.plan_change_named, counts, names)
-    }
+private fun relearnSentence(topics: List<String>): String =
+    pluralStringResource(R.plurals.plan_change_relearn_topics, topics.size, topicNames(topics))

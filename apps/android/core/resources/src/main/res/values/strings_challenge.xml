@@ -37,10 +37,6 @@
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_will_ask">What it\'ll ask</string>
 
-    <string name="challenge_today">Today</string>
-    <string name="challenge_tomorrow">Tomorrow</string>
-    <!-- %1$s is the day; %2$s is the time it starts, like 9:00 AM. -->
-    <string name="challenge_day_time">%1$s · %2$s</string>
 
     <string name="challenge_mock_start">Start the mock exam</string>
     <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
@@ -82,26 +78,8 @@
     <string name="challenge_start_slow">Still starting. This is taking longer than usual.</string>
     <string name="challenge_continue">Continue</string>
     <string name="challenge_see_result">See result</string>
-    <string name="challenge_opens_tomorrow">Opens tomorrow</string>
-    <plurals name="challenge_opens_in">
-        <item quantity="one">Opens in %d day</item>
-        <item quantity="other">Opens in %d days</item>
-    </plurals>
     <string name="challenge_opens_after_lessons">Opens when you finish the lessons before it</string>
-    <string name="challenge_after_todays_lessons">After today\'s lessons</string>
     <string name="challenge_not_ready">This challenge isn\'t ready yet.</string>
     <string name="challenge_next_session">In your next session</string>
-    <string name="challenge_back_to_today">Today</string>
 
-    <string name="challenge_move">Move to Monday</string>
-    <!-- %1$s is a weekday and day, like Monday, Nov 3. -->
-    <string name="challenge_moved_title">Moved to %1$s</string>
-    <string name="challenge_moved_detail">Your plan moved later lessons to make room for it.</string>
-    <string name="challenge_undo">Undo</string>
-    <string name="challenge_move_before_monday">This can move only to a day on or after next Monday. It stays where it is.</string>
-    <string name="challenge_move_collision">That day already has The Trickster, a conversation or a mock exam, so this one stays where it is.</string>
-    <string name="challenge_move_no_room">Your plan can\'t make room for this challenge on Monday. It stays where it is.</string>
-    <!-- %1$s is the mock's length, like 5 hr, describing the mock as in "a 5-hour mock exam"; %2$s is the day it would move to, like Nov 3 ("on Nov 3"). -->
-    <string name="challenge_move_unfunded">Your plan can\'t make room for this %1$s mock exam on %2$s. It stays where it is.</string>
-    <string name="challenge_change_failed">That didn\'t save. Try again.</string>
 </resources>
