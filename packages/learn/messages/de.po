@@ -8213,6 +8213,18 @@ msgctxt "SYekLx"
 msgid "An extra mock exam"
 msgstr "Zusätzliche Probeprüfung"
 
+#. Under a mock exam's countdown, in place of "time left": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English.
+#: src/mock/mock-clock.tsx
+msgctxt "dpUXf9"
+msgid "on pace"
+msgstr "im Soll"
+
+#. Under a mock exam's countdown, in place of "time left": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English.
+#: src/mock/mock-clock.tsx
+msgctxt "S6gY8E"
+msgid "speed up"
+msgstr "schneller"
+
 #: src/mock/mock-clock.tsx
 msgctxt "nKFjcP"
 msgid "Time left"
