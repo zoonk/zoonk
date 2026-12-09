@@ -1,5 +1,5 @@
 import createMDX from "@next/mdx";
-import { tailwindRules } from "@zoonk/ui/turbopack";
+import { tailwindRules, turbopackFileSystemCacheForBuild } from "@zoonk/ui/turbopack";
 import { type NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
     agentUpgrade: false,
+    turbopackFileSystemCacheForBuild,
     turbopackRustReactCompiler: true,
   },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
