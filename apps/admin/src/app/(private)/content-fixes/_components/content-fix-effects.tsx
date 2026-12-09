@@ -55,14 +55,52 @@ function describeLevelTestChange({
     .join(" ");
 }
 
-// oxlint-disable-next-line complexity -- Each effect describes one distinct approval consequence.
-function describeEffect({
+type EffectsFix = Pick<ContentFixDetail, "changes" | "effects" | "media" | "rowLabels" | "status">;
+
+/**
+ * A re-recording keeps the text, so its clip says the same words; a text change records the new
+ * words. Only a waiting fix shows its clip, and only once it's recorded is there one to hear.
+ */
+function describeVoice({
   effect,
-  rowLabels,
+  fix,
 }: {
-  effect: ContentFixEffect;
-  rowLabels: ReadonlyMap<string, string>;
+  effect: Extract<ContentFixEffect, { kind: "voiceOwed" }>;
+  fix: EffectsFix;
 }): string {
+  const sameText = fix.changes.some(
+    (change) => change.op === "revoice" && change.model === effect.model && change.id === effect.id,
+  );
+
+  const clip = sameText ? "A new clip of the same text" : "A clip of the new text";
+
+  const approving = sameText
+    ? "Approving puts it in place of the old clip, and the text stays as it is."
+    : "Approving writes the text and its clip together.";
+
+  const results = fix.media.flatMap((item) =>
+    item.need.kind === "clip" && item.need.model === effect.model ? [item.result] : [],
+  );
+
+  if (fix.status !== "proposed" || results.length === 0) {
+    return `${clip} is recorded first. ${approving}`;
+  }
+
+  if (results.includes("failed")) {
+    return `${clip} is recorded first, but recording it failed, so there's nothing to hear yet. ${approving}`;
+  }
+
+  if (results.includes(null)) {
+    return `${clip} is being recorded, and you can hear it here once it's ready. ${approving}`;
+  }
+
+  return `${clip} is recorded first, and you can hear it here. ${approving}`;
+}
+
+// oxlint-disable-next-line complexity -- Each effect describes one distinct approval consequence.
+function describeEffect({ effect, fix }: { effect: ContentFixEffect; fix: EffectsFix }): string {
+  const { rowLabels } = fix;
+
   switch (effect.kind) {
     case "structureAddressKept":
       return "The lesson keeps its web address after it leaves the chapter. Learners whose plan already has it keep it until their plan is next rebuilt.";
@@ -112,7 +150,7 @@ function describeEffect({
     case "slugKept":
       return "The title changes, but the web address keeps the old title's words.";
     case "voiceOwed":
-      return "A clip of the new text is recorded first, and you can hear it here. Approving writes the text and its clip together.";
+      return describeVoice({ effect, fix });
     case "vocabularyMerged":
       return `The merge moves ${countOf({ count: effect.links, many: "lesson links", one: "lesson link" })}, ${countOf({ count: effect.steps, many: "screens", one: "screen" })} and ${countOf({ count: effect.reviews, many: "pronunciation reviews", one: "pronunciation review" })} to the Cyrillic row. It also consolidates ${countOf({ count: effect.learners, many: "learned words", one: "learned word" })} and ${countOf({ count: effect.guides, many: "pronunciation guides", one: "pronunciation guide" })}.`;
     case "lessonsUpdated":
@@ -196,7 +234,7 @@ function isWarning(effect: ContentFixDetail["effects"][number]): boolean {
   );
 }
 
-function effectLines(fix: Pick<ContentFixDetail, "changes" | "effects" | "rowLabels">): Line[] {
+function effectLines(fix: EffectsFix): Line[] {
   const screenList = fix.changes.some(
     (change) => change.model === "Lesson" && change.op === "setScreens",
   );
@@ -204,7 +242,7 @@ function effectLines(fix: Pick<ContentFixDetail, "changes" | "effects" | "rowLab
   const planOnly = fix.effects.every((effect) => effect.kind === "planChanged");
 
   const stored = fix.effects.map((effect) => {
-    const text = describeEffect({ effect, rowLabels: fix.rowLabels });
+    const text = describeEffect({ effect, fix });
     const warning = isWarning(effect);
 
     if (effect.kind === "lessonVersion" && screenList) {
@@ -231,11 +269,7 @@ function effectLines(fix: Pick<ContentFixDetail, "changes" | "effects" | "rowLab
 }
 
 /** One effect is a sentence; several are a list. */
-export function ContentFixEffects({
-  fix,
-}: {
-  fix: Pick<ContentFixDetail, "changes" | "effects" | "rowLabels">;
-}) {
+export function ContentFixEffects({ fix }: { fix: EffectsFix }) {
   const lines = effectLines(fix);
   const [only] = lines;
 

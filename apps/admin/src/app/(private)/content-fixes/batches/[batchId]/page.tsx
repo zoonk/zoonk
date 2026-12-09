@@ -247,8 +247,9 @@ function rejectFor(fixes: readonly BatchFix[]) {
     return;
   }
 
+  // A batch of one rejects its fix on the fix's row, so the bar only approves it.
   if (fixes.length === 1) {
-    return { fixId: only.id };
+    return;
   }
 
   return {
