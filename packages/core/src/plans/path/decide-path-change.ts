@@ -219,7 +219,8 @@ export async function decidePathChange({
 
       const outcome = await answerPathChange({ change, context, decision, onLessonStates });
 
-      if (outcome) {
+      // A withdrawn proposal is answered with the change as it now stands.
+      if (outcome && outcome.status !== "withdrawn") {
         return outcome;
       }
 
