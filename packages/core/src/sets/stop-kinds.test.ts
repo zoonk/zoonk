@@ -373,3 +373,76 @@ describe(requestSetQuestionsFor, () => {
     ).resolves.toBe(1);
   });
 });
+
+describe("a language goal's phase call", () => {
+  it("opens on its own screen for a learner whose plan has calls, and asks for Plus once it lapses", async () => {
+    setClock();
+
+    const { goal, lessons, user } = await setGoalFixture({
+      chapters: [
+        { lessons: 1, title: "At the café" },
+        { lessons: 1, phase: 1, title: "At the station" },
+      ],
+      goal: { kind: "language", targetLanguage: "es" },
+    });
+
+    await finishedSets({ count: 1, goalId: goal.id });
+
+    const free = await readNext(goal.id);
+
+    expect(free.set.stops.map((stop) => stop.kind)).toStrictEqual(["lesson", "practice"]);
+
+    const subscription = await prisma.subscription.create({
+      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    });
+
+    const plus = await readNext(goal.id);
+
+    expect(plus.set.stops.map((stop) => stop.kind)).toStrictEqual(["lesson", "call"]);
+
+    await skipStop({
+      goalId: goal.id,
+      setId: null,
+      stopKey: `lesson:${pick(lessons, 0).id}`,
+      timeZone: SET_ZONE,
+    });
+
+    const open = await findOpenSet(goal.id);
+
+    const start = () =>
+      startStop({
+        goalId: goal.id,
+        setId: open?.id ?? null,
+        stopKey: "boss:0",
+        timeZone: SET_ZONE,
+      });
+
+    const first = await start();
+
+    const block = await prisma.studySessionBlock.findFirstOrThrow({
+      where: { session: { goalId: goal.id } },
+    });
+
+    expect(first).toMatchObject({
+      opening: { blockId: block.id, kind: "checkpoint" },
+      status: "started",
+      stop: { blockId: block.id, kind: "call", status: "todo" },
+    });
+
+    expect(block.status).toBe("pending");
+
+    await expect(start()).resolves.toMatchObject({
+      opening: { blockId: block.id },
+      status: "started",
+    });
+
+    await expect(
+      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
+    ).resolves.toBe(1);
+
+    await prisma.goalSetStop.updateMany({ data: { blockId: null }, where: { setId: open?.id } });
+    await prisma.subscription.delete({ where: { id: subscription.id } });
+
+    await expect(start()).resolves.toStrictEqual({ status: "plusRequired" });
+  });
+});

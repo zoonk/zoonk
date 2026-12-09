@@ -220,3 +220,30 @@ describe("finishing a stop", () => {
     });
   });
 });
+
+describe("a lesson withdrawn after its set opened", () => {
+  it("is passed over on its start, so the set moves on to its next lesson", async () => {
+    setClock();
+    const { goal, lessons } = await setGoalFixture();
+
+    await prisma.lesson.update({
+      data: { contentStatus: "failed", setAsideAt: SET_NOW },
+      where: { id: lessons[0]?.id },
+    });
+
+    await expect(
+      startStop({
+        goalId: goal.id,
+        setId: null,
+        stopKey: `lesson:${lessons[0]?.id}`,
+        timeZone: SET_ZONE,
+      }),
+    ).resolves.toMatchObject({
+      next: {
+        nextKey: `lesson:${lessons[1]?.id}`,
+        set: { stops: [{ status: "skipped" }, {}, {}] },
+      },
+      status: "changed",
+    });
+  });
+});

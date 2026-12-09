@@ -12,9 +12,9 @@ import { loadSessionProduce } from "../../exams/essays/_utils/load-produce";
 import { toProduceBlock } from "../../exams/essays/produce-block";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
+import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
-import { type BlockPayload, readBlockPayload, toBlockPayload } from "../../sessions/block-payload";
-import { type StudyBlockOpening } from "../../sessions/open-block-contract";
+import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
 import { loadMockPaper } from "./long-task-size";
 import { type PlannedStop } from "./planned-set";
@@ -64,7 +64,15 @@ async function planLesson({ facts, goal, stop }: StopInput): Promise<StopBlockPl
   });
 
   if (!lesson) {
-    return { lessonId, status: "lessonNotWritten" };
+    const row = await prisma.lesson.findUnique({
+      select: { setAsideAt: true },
+      where: { id: lessonId },
+    });
+
+    // A lesson that's gone or was withdrawn for its quality has nothing to write: the set moves on.
+    return row && row.setAsideAt === null
+      ? { lessonId, status: "lessonNotWritten" }
+      : { status: "nothing" };
   }
 
   const item = facts.items.find((candidate) => candidate.key === stop.key);
@@ -209,6 +217,9 @@ async function planPhaseEvent({ facts, goal, stop }: StopInput): Promise<StopBlo
 }
 
 async function planMock({ facts, goal }: StopInput): Promise<StopBlockPlan> {
+  // The sitting reads the exam's words in the learner's language, as any mock's start does.
+  await ensureGoalExamWords(goal);
+
   const paper = await loadMockPaper({ goal, today: facts.today });
 
   return {
@@ -313,29 +324,4 @@ export async function planReviewBlock({
         status: "ready",
       }
     : { status: "nothing" };
-}
-
-/** Where a client opens a stop's block once it's started. */
-export function getStopOpening({
-  block,
-  sessionId,
-}: {
-  block: Pick<StudySessionBlock, "id" | "kind" | "lessonId" | "payload">;
-  sessionId: string;
-}): StudyBlockOpening {
-  const ids = { blockId: block.id, sessionId };
-
-  if (block.kind === "learn" && block.lessonId) {
-    return { ...ids, kind: "lesson", lessonId: block.lessonId };
-  }
-
-  if (block.kind === "produce") {
-    return { ...ids, kind: "essay" };
-  }
-
-  if (block.kind === "checkpoint") {
-    return { ...ids, kind: readBlockPayload(block).checkpoint?.mock ? "mock" : "checkpoint" };
-  }
-
-  return { ...ids, kind: "session" };
 }

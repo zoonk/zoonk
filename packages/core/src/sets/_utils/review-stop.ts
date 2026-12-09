@@ -8,6 +8,9 @@ import { type DailyReview, buildDailyReview, getReviewMinutes } from "./daily-re
 import { type NextContext } from "./load-goal-next";
 import { type StopBlock } from "./stop-view";
 
+/** Enough of the goal's latest finished lessons to tell whether one was finished today. */
+const RECENT_LESSONS = 5;
+
 type ReviewDay = Pick<StudySession, "id" | "reviewClaimedAt"> | null;
 
 /** The day's record of the goal, and whether a lesson of the goal was finished on that day. */
@@ -17,20 +20,15 @@ async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) 
     where: { userGoalDate: { goalId: goal.id, localDate: facts.today, userId: goal.userId } },
   });
 
-  const recent = await client.studySessionBlock.findMany({
+  const lessons = await client.studySessionBlock.findMany({
     orderBy: { completedAt: "desc" },
-    select: { completedAt: true, finishedOn: true, id: true, payload: true, status: true },
-    take: 20,
-    where: {
-      OR: [{ kind: "learn", status: "completed" }, { sessionId: record?.id ?? goal.id }],
-      session: { goalId: goal.id },
-    },
+    select: { completedAt: true, finishedOn: true, status: true },
+    take: RECENT_LESSONS,
+    where: { kind: "learn", session: { goalId: goal.id }, status: "completed" },
   });
 
-  const lessonDone = recent.some(
-    (block) =>
-      !readBlockPayload(block).daily &&
-      getBlockFinishDay({ block, goal })?.getTime() === facts.today.getTime(),
+  const lessonDone = lessons.some(
+    (block) => getBlockFinishDay({ block, goal })?.getTime() === facts.today.getTime(),
   );
 
   return { lessonDone, record };

@@ -22,7 +22,7 @@ export async function ensureDayRecord(
 
   await tx.studySessionBlock.updateMany({
     data: { status: "skipped" },
-    where: { sessionId: record.id, startedAt: null, status: "pending" },
+    where: { sessionId: record.id, startedAt: null, status: "pending", stop: null },
   });
 
   const blocks = await tx.studySessionBlock.findMany({

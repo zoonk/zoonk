@@ -22,12 +22,8 @@ import {
   startDailyReview,
   startSetStop,
 } from "./_utils/start-in-set";
-import {
-  type StopBlockPlan,
-  getStopOpening,
-  planReviewBlock,
-  planStopBlock,
-} from "./_utils/stop-blocks";
+import { type StopBlockPlan, planReviewBlock, planStopBlock } from "./_utils/stop-blocks";
+import { getStopOpening } from "./_utils/stop-opening";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
 import { type StartStopInput, type StartStopResult } from "./stop-action-contract";
 
