@@ -62,15 +62,24 @@ export function BuddyGlassesName({ glasses }: { glasses: BuddyGlasses }) {
     case "heart":
       return t("Heart");
     case "shutter":
-      return t("Shutter");
+      return t({
+        description: "Glasses with horizontal slats across the lenses (shutter shades).",
+        message: "Shutter",
+      });
     case "halfMoon":
-      return t("Half-moon");
+      return t({
+        description: "Reading glasses with low half-circle lenses.",
+        message: "Half-moon",
+      });
     case "goggles":
       return t("Goggles");
     case "hexagon":
       return t("Hexagon");
     case "flipUp":
-      return t("Flip-up");
+      return t({
+        description: "Glasses with tinted lenses that flip up above the clear ones.",
+        message: "Flip-up",
+      });
     case "round":
       return t("Round");
     default:
@@ -93,11 +102,11 @@ export function BuddyGlassesHowToEarn({ glasses }: { glasses: BuddyGlasses }) {
     case "monocle":
       return t("Win your plan's last challenge");
     case "diamond":
-      return t("Ask your buddy a question");
+      return t("Ask your buddy your first question");
     case "heart":
       return t("Finish your first call");
     case "shutter":
-      return t("Finish your first pronunciation round");
+      return t("Finish your first pronunciation practice");
     case "halfMoon":
       return t("Finish your first writing task");
     case "goggles":
