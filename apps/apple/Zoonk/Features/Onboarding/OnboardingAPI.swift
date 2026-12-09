@@ -172,21 +172,12 @@ struct MaterialAnswer: Decodable, Equatable, Sendable {
 }
 
 private struct BlobPresignRequest: Encodable {
+  /// The route requires `clientPayload`, and the generated client leaves a nil out of the body
+  /// it sends, so "no payload" is an empty one.
   struct Payload: Encodable {
     let pathname: String
-    let clientPayload: String? = nil
+    let clientPayload = ""
     let multipart = false
-
-    private enum CodingKeys: String, CodingKey {
-      case pathname, clientPayload, multipart
-    }
-
-    func encode(to encoder: any Encoder) throws {
-      var container = encoder.container(keyedBy: CodingKeys.self)
-      try container.encode(pathname, forKey: .pathname)
-      try container.encodeNil(forKey: .clientPayload)
-      try container.encode(multipart, forKey: .multipart)
-    }
   }
 
   let type = "blob.generate-presigned-url"
