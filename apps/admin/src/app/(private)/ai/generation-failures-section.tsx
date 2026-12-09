@@ -6,6 +6,7 @@ import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminTabs } from "@/components/admin-tabs";
 import { StateMark } from "@/components/state-mark";
 import {
+  GENERATION_WORKFLOWS,
   type GenerationFailure,
   LATEST_FAILURES_PER_WORKFLOW,
   getGenerationFailures,
@@ -15,11 +16,14 @@ import { TableCell } from "@zoonk/ui/components/table";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { sumOf } from "@zoonk/utils/number";
 import { generationWorkflowLabels, getGenerationFailureHref } from "./_utils/ai-labels";
+import { DismissAiFailureButton } from "./dismiss-ai-failure-button";
+import { DismissAllAiFailuresDialog } from "./dismiss-all-ai-failures-dialog";
 
 const columns: AdminTableColumn[] = [
   { label: "What was being written", twoLines: true },
   { label: "State", phone: "fact", size: "wide" },
   { align: "right", label: "Updated", phone: "hide", size: "text" },
+  { align: "right", label: "", phone: "fact", size: "wide" },
 ];
 
 function failureTitle(failure: GenerationFailure): string {
@@ -45,19 +49,20 @@ function FailureState({ failure, now }: { failure: GenerationFailure; now: numbe
 }
 
 /**
- * What failed to be written, or started and never finished, newest first. A kind's view keeps its
- * count; a kind with nothing wrong has no view.
+ * What failed to be written, or started and never finished, newest first, until staff dismiss it.
+ * A kind's view keeps its count; a kind with nothing wrong has no view.
  */
 export async function GenerationFailuresSection({ kind }: { kind: string | undefined }) {
   "use cache: private";
 
+  const now = Date.now();
   const { counts, latest } = await getGenerationFailures();
   const kinds = counts.filter((row) => row.failed + row.stuck > 0);
   const current = kinds.find((row) => row.workflow === kind);
+  const emptied = !current && GENERATION_WORKFLOWS.find((workflow) => workflow === kind);
   const rows = current ? latest.filter((row) => row.workflow === current.workflow) : latest;
   const all = sumOf(kinds.map((row) => row.failed + row.stuck));
   const total = current ? current.failed + current.stuck : all;
-  const now = Date.now();
 
   if (kinds.length === 0) {
     return <AdminSectionEmpty>Nothing failed and nothing is stuck.</AdminSectionEmpty>;
@@ -69,7 +74,7 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
         <AdminTabs
           label="Kind"
           options={[
-            { href: "/ai?tab=failed", isActive: !current, label: "All" },
+            { href: "/ai?tab=failed", isActive: !current && !emptied, label: "All" },
             ...kinds.map((row) => ({
               count: row.failed + row.stuck,
               href: `/ai?tab=failed&kind=${row.workflow}`,
@@ -78,30 +83,53 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
             })),
           ]}
         />
+        {emptied ? null : (
+          <div className="ml-auto">
+            <DismissAllAiFailuresDialog
+              count={total}
+              shownAt={new Date(now).toISOString()}
+              workflow={current?.workflow}
+            />
+          </div>
+        )}
       </AdminToolbar>
 
-      <div className="flex flex-col gap-3">
-        <AdminTableColumns columns={columns} emptyLabel="" isEmpty={false}>
-          {rows.map((failure) => (
-            <AdminTableRow key={`${failure.workflow}|${failure.id}`}>
-              <AdminNameCell
-                href={getGenerationFailureHref(failure)}
-                note={generationWorkflowLabels[failure.workflow]}
-                title={failureTitle(failure)}
-              />
-              <TableCell>
-                <FailureState failure={failure} now={now} />
-              </TableCell>
-              <TableCell>{formatDateTime(failure.updatedAt)}</TableCell>
-            </AdminTableRow>
-          ))}
-        </AdminTableColumns>
-        {rows.length < total ? (
-          <p className="text-muted-foreground text-compact">
-            The newest {LATEST_FAILURES_PER_WORKFLOW} of each kind, of {total.toLocaleString("en")}.
-          </p>
-        ) : null}
-      </div>
+      {emptied ? (
+        <AdminSectionEmpty>
+          No {generationWorkflowLabels[emptied].toLowerCase()} failed or got stuck.
+        </AdminSectionEmpty>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <AdminTableColumns columns={columns} emptyLabel="" isEmpty={false}>
+            {rows.map((failure) => (
+              <AdminTableRow key={`${failure.workflow}|${failure.id}`}>
+                <AdminNameCell
+                  href={getGenerationFailureHref(failure)}
+                  note={generationWorkflowLabels[failure.workflow]}
+                  title={failureTitle(failure)}
+                />
+                <TableCell>
+                  <FailureState failure={failure} now={now} />
+                </TableCell>
+                <TableCell>{formatDateTime(failure.updatedAt)}</TableCell>
+                <TableCell>
+                  <DismissAiFailureButton
+                    run={failure.run}
+                    targetId={failure.id}
+                    workflow={failure.workflow}
+                  />
+                </TableCell>
+              </AdminTableRow>
+            ))}
+          </AdminTableColumns>
+          {rows.length < total ? (
+            <p className="text-muted-foreground text-compact">
+              The newest {LATEST_FAILURES_PER_WORKFLOW} of each kind, of{" "}
+              {total.toLocaleString("en")}.
+            </p>
+          ) : null}
+        </div>
+      )}
     </>
   );
 }

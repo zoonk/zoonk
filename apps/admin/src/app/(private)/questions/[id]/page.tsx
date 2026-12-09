@@ -16,6 +16,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { DismissAiFailureButton } from "../../ai/dismiss-ai-failure-button";
 import { QuestionAskedIn, QuestionWrittenBy } from "./question-details";
 
 export const metadata: Metadata = { title: "Buddy question" };
@@ -77,6 +78,17 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
   return (
     <>
       <AdminDetailHeader
+        actions={
+          question.status === "failed" && !question.failureDismissedAt ? (
+            <DismissAiFailureButton
+              label="Dismiss failure"
+              run={String(question.generationRevision)}
+              size="bar"
+              targetId={question.id}
+              workflow="lessonQuestion"
+            />
+          ) : null
+        }
         alert={
           question.status === "failed"
             ? { children: UNANSWERED_LABELS.failed, state: "failed" }
@@ -87,6 +99,7 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
             question.status !== "failed" &&
             UNANSWERED_LABELS[question.status],
           `Asked ${formatDateTime(question.createdAt)}`,
+          question.failureDismissedAt && `Dismissed ${formatDateTime(question.failureDismissedAt)}`,
         ]}
         parents={QUESTION_PARENTS}
         title={`Question from ${user.name || user.username || user.email}`}
