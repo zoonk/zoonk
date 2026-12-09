@@ -137,7 +137,8 @@ export function findChallengeBlock({
 }): Promise<ChallengeBlock | null> {
   return prisma.studySessionBlock.findFirst({
     include: { session: true },
-    orderBy: { createdAt: "desc" },
+    // Two blocks made in the same instant are told apart by their ids, which follow time too.
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     where: {
       kind: "checkpoint",
       payload: { equals: challenge.item.id, path: ["planItemId"] },

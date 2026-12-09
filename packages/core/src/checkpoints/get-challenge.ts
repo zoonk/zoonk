@@ -15,7 +15,7 @@ import { type StudySessionTimeZoneInput } from "../sessions/contract";
 import { countBlockRecordings } from "./_utils/boss-recordings";
 import { getAvailableChallengeStatus } from "./_utils/challenge-availability";
 import { loadChallengeCall } from "./_utils/challenge-call";
-import { canMoveChallengeOnMonday, loadMoveEffect } from "./_utils/challenge-move";
+import { loadChallengeMove } from "./_utils/challenge-move";
 import { readBossOffer } from "./_utils/challenge-offer";
 import { loadChallengeSize } from "./_utils/challenge-size";
 import { loadChallengeTopics } from "./_utils/challenge-topics";
@@ -30,6 +30,7 @@ import {
   findOwnedChallenge,
   isChallengeCall,
 } from "./_utils/owned-challenge";
+import { isOnPath, isPathChallenge, loadPathChallengeDay } from "./_utils/path-challenge";
 import { isWeeklyRematchOffered } from "./_utils/weekly-rematch";
 import { type ChallengeCall, type ChallengeView, getChallengeAccess } from "./challenge-contract";
 import { getCheckpointReward } from "./checkpoint-reward";
@@ -131,16 +132,25 @@ function getChallengeActivity(
 }
 
 function canRematch({
+  item,
   lastResult,
+  onPath,
   previewBlock,
   today,
   weeklyActivity,
 }: {
+  item: OwnedChallenge["item"];
   lastResult: Awaited<ReturnType<typeof loadChallengeDay>>["lastResult"];
+  onPath: boolean;
   previewBlock: ChallengeBlock | null;
   today: Date;
   weeklyActivity?: WeeklyActivity;
 }) {
+  // On a path a fight that wasn't won can be fought again right away, the same day included.
+  if (onPath) {
+    return Boolean(lastResult && !lastResult.passed && item.status === "todo");
+  }
+
   if (weeklyActivity === "trickster") {
     return Boolean(
       previewBlock &&
@@ -165,6 +175,27 @@ function getRematchStatus({
   return rematch && weeklyActivity === "trickster" && status === "tried" ? "ready" : status;
 }
 
+/** What the page says the challenge is: on a path, just what it is, with no day to wait for. */
+function getShownStatus({
+  onPath,
+  rematch,
+  status,
+  weeklyActivity,
+  ...available
+}: Omit<Parameters<typeof getAvailableChallengeStatus>[0], "status"> & {
+  onPath: boolean;
+  rematch: boolean;
+  status: ChallengeView["status"];
+  weeklyActivity?: WeeklyActivity;
+}) {
+  return onPath
+    ? status
+    : getAvailableChallengeStatus({
+        ...available,
+        status: getRematchStatus({ rematch, status, weeklyActivity }),
+      });
+}
+
 export async function getChallenge({
   input,
   movedBy,
@@ -182,6 +213,12 @@ export async function getChallenge({
 
   const { challenge } = owned;
   const { goal, item, today, userId } = challenge;
+  const onPath = isOnPath(challenge);
+
+  if (onPath && !isPathChallenge(challenge)) {
+    return { status: "notFound" };
+  }
+
   const kind = getKind(challenge);
   const isMock = item.kind === "mock";
 
@@ -194,16 +231,16 @@ export async function getChallenge({
     status,
     todayBlock,
     waitReason,
-  } = await loadChallengeDay(challenge);
+  } = onPath ? await loadPathChallengeDay(challenge) : await loadChallengeDay(challenge);
 
   const blockId = getOpenBlockId({ block: previewBlock, todayBlock });
   const questionBlock = plannedBlock ?? previewBlock;
   const weeklyActivity = getChallengeActivity(item, questionBlock);
   const isCall = await isChallengeCall({ block: questionBlock, challenge });
 
-  const [size, canMoveIt, counts, recordings, topics, call, moved] = await Promise.all([
+  const [size, move, counts, recordings, topics, call] = await Promise.all([
     loadChallengeSize({ block: previewBlock, call: isCall, challenge, plannedBlock }),
-    status !== "plusRequired" && canMoveChallengeOnMonday({ challenge, todayBlock }),
+    loadChallengeMove({ challenge, movedBy, onPath, status, todayBlock }),
     loadMilestoneCounts(userId),
     loadRecordings({ block: questionBlock, challenge }),
     loadChallengeTopics({ block: questionBlock, call: isCall, challenge }),
@@ -213,19 +250,21 @@ export async function getChallenge({
       challenge,
       checkpoint: questionBlock ? readBlockPayload(questionBlock).checkpoint : null,
     }),
-    movedBy ? loadMoveEffect({ changeId: movedBy, planId: item.planId }) : null,
   ]);
 
   const reinforcement = await loadResultReinforcement({ result: lastResult, userId });
 
-  const rematch = canRematch({ lastResult, previewBlock, today, weeklyActivity });
+  const rematch = canRematch({ item, lastResult, onPath, previewBlock, today, weeklyActivity });
 
-  const shown = getAvailableChallengeStatus({
+  const shown = getShownStatus({
     block: previewBlock,
     call,
     isMock,
+    onPath,
+    rematch,
     size,
-    status: getRematchStatus({ rematch, status, weeklyActivity }),
+    status,
+    weeklyActivity,
   });
 
   return {
@@ -233,7 +272,7 @@ export async function getChallenge({
       access: getChallengeAccess({ plusRequired, preparing: size.preparing }),
       blockId,
       call,
-      canMove: canMoveIt,
+      canMove: move.canMove,
       date,
       estimatedMinutes: size.estimatedMinutes,
       examName: isMock ? getExamName({ blueprint: goal.examBlueprint, goal }) : null,
@@ -273,7 +312,7 @@ export async function getChallenge({
           )
         : 0,
     },
-    moved,
+    moved: move.moved,
     status: "ready",
   };
 }

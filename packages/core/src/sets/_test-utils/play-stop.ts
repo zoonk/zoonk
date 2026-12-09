@@ -60,8 +60,16 @@ export async function playLesson({ lessonId, steps }: { lessonId: string; steps:
   return completeLibraryLesson({ input: { runId, timeZone: SET_ZONE }, lessonId });
 }
 
-/** Answers every question of a started block right, then finishes it, as its screen does. */
-export async function playBlock({ blockId, sessionId }: { blockId: string; sessionId: string }) {
+/** Answers every question of a started block, right unless told otherwise, then finishes it as its screen does. */
+export async function playBlock({
+  blockId,
+  right = true,
+  sessionId,
+}: {
+  blockId: string;
+  right?: boolean;
+  sessionId: string;
+}) {
   const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
   const itemIds = getBlockItemIds(readBlockPayload(block));
   const items = await prisma.item.findMany({ where: { id: { in: itemIds } } });
@@ -78,7 +86,7 @@ export async function playBlock({ blockId, sessionId }: { blockId: string; sessi
     await answerStudyQuestion({
       blockId,
       input: {
-        answer: pickInBlock({ blockId, item }),
+        answer: pickInBlock({ blockId, item, right }),
         durationMs: 3000,
         itemId,
         timeZone: SET_ZONE,
