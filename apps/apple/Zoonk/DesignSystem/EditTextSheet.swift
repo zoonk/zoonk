@@ -52,6 +52,7 @@ private struct EditTextSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Bindable var editing: TextEditing
   @FocusState private var isFocused: Bool
+  @State private var listHeight: CGFloat?
 
   private var trimmed: String {
     editing.text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -86,6 +87,7 @@ private struct EditTextSheet: View {
           .listRowBackground(Color.clear)
         }
       }
+      .sheetListHeight($listHeight)
       .navigationTitle(editing.title)
       .toolbarTitleDisplayMode(.inline)
       .toolbar {
@@ -109,7 +111,9 @@ private struct EditTextSheet: View {
       }
     }
     .interactiveDismissDisabled(editing.saving.isRunning)
-    .presentationDetents([.medium, .large])
+    // As tall as the field under its title, so the screen it edits stays in view above it and the
+    // keyboard; a field of several lines grows the sheet with it, up to its last line.
+    .presentationDetents([listHeight.map { .height($0) } ?? .medium])
     .onAppear {
       isFocused = true
     }
