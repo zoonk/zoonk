@@ -1,6 +1,6 @@
 import "server-only";
 import { getCourseRouteWhere, prisma } from "@zoonk/db";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getCourseRouteCacheTag } from "../cache/tags";
 import { decodeRouteParam } from "../navigation/decode-route-param";
 import { getCourseExamDays } from "./course-exam-days";
@@ -11,6 +11,7 @@ async function getCachedRouteCourseId(params: {
   courseSlug: string;
 }): Promise<string | null> {
   "use cache";
+  cacheLife("days");
   cacheTag(getCourseRouteCacheTag(params));
 
   const course = await prisma.course.findFirst({

@@ -6,7 +6,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import * as calendarDay from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import * as logger from "@zoonk/utils/logger";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import * as navigation from "next/navigation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type CachedRead, compileCachedModule } from "../_test-utils/compiled-cache";
@@ -67,7 +67,7 @@ async function cachePlatform() {
       "./course-plan-example-contract": planExample,
       "@zoonk/utils/calendar-day": calendarDay,
       "@zoonk/utils/logger": logger,
-      "next/cache": { cacheTag },
+      "next/cache": { cacheLife, cacheTag },
       "next/navigation": navigation,
     },
     source: new URL("course-plan-example.ts", import.meta.url),

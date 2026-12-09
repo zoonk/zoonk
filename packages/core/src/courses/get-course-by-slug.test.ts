@@ -4,7 +4,7 @@ import { prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { cacheTag, revalidateTag } from "next/cache";
+import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { type CachedRead, compileCachedModule } from "../_test-utils/compiled-cache";
@@ -64,7 +64,7 @@ async function courseCachePlatform() {
       "../cache/tags": courseTags,
       "../navigation/decode-route-param": routeParams,
       "@zoonk/db": database,
-      "next/cache": { cacheTag },
+      "next/cache": { cacheLife, cacheTag },
     },
     source: new URL("get-course-by-slug.ts", import.meta.url),
   });

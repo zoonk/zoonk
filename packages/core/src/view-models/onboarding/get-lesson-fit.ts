@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import {
   getCourseCacheTag,
   getLibraryChapterCacheTag,
@@ -63,6 +63,7 @@ async function findHomeCourse({
 /** Shared cached read of public content only. */
 export async function getLessonFit({ lessonId }: { lessonId: string }): Promise<LessonFit | null> {
   "use cache";
+  cacheLife("days");
 
   if (!isUuid(lessonId)) {
     return null;

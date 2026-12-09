@@ -1,6 +1,6 @@
 import "server-only";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { cacheTag, io } from "next/cache";
+import { cacheLife, cacheTag, io } from "next/cache";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../cache/tags";
 import { getPlanNumbers } from "../plans/_utils/plan-numbers";
 import { chooseBases } from "../plans/planner/base-choices";
@@ -167,6 +167,7 @@ function planCourse({
 /** Keyed by primitive inputs only: a repeated public request reads and plans nothing. */
 async function getCachedCourseEstimate(key: EstimateKey): Promise<CoursePlanEstimate | null> {
   "use cache";
+  cacheLife("days");
   cacheTag(getCourseCacheTag(key.courseId), getCourseCurriculumCacheTag(key.courseId));
   const data = await loadCourseEstimateData(key.courseId, key.today);
   return data ? planCourse({ data, input: key }) : null;

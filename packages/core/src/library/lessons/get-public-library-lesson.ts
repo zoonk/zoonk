@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { type PublicFirstScreen, toPublicFirstScreen } from "./_utils/public-first-screen";
@@ -11,6 +11,7 @@ import { CURRENT_STEPS } from "./lesson-versions";
 
 async function getCachedPublicLesson(lessonId: string) {
   "use cache";
+  cacheLife("days");
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
   return prisma.lesson.findUnique({

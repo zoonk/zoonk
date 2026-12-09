@@ -1,6 +1,6 @@
 import "server-only";
 import { getPublishedCourseWhere, prisma } from "@zoonk/db";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
 import { getOwnPrivateCourseWhere } from "./_utils/own-private-course";
@@ -9,6 +9,7 @@ const courseInclude = { categories: true, organization: true };
 
 async function getPublishedCourseById(courseId: string) {
   "use cache";
+  cacheLife("days");
   cacheTag(getCourseCacheTag(courseId));
 
   return prisma.course.findFirst({

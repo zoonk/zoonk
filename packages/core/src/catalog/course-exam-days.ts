@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag, io } from "next/cache";
+import { cacheLife, cacheTag, io } from "next/cache";
 import {
   getCourseCacheTag,
   getCourseCurriculumCacheTag,
@@ -25,6 +25,7 @@ async function getCachedCourseExamDays({
   timeZone: string;
 }): Promise<CourseExamDays | null> {
   "use cache";
+  cacheLife("days");
 
   cacheTag(
     getCourseCacheTag(courseId),

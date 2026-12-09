@@ -2,7 +2,7 @@ import "server-only";
 import { type Course } from "@zoonk/db";
 import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { logError } from "@zoonk/utils/logger";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../cache/tags";
 import { estimateCoursePlan } from "./course-estimate";
@@ -57,6 +57,7 @@ type ExampleBasis = {
 
 async function getCachedExampleBasis(course: ExampleCourse): Promise<ExampleBasis> {
   "use cache";
+  cacheLife("days");
   cacheTag(getCourseCacheTag(course.id), getCourseCurriculumCacheTag(course.id));
   const exam = course.format === "exam" ? await getUpcomingExam(course.id) : null;
 
@@ -70,6 +71,7 @@ async function getCachedExampleBasis(course: ExampleCourse): Promise<ExampleBasi
 
 async function getCachedCoursePlanExample(basis: ExampleBasis): Promise<CoursePlanExample> {
   "use cache";
+  cacheLife("days");
   cacheTag(getCourseCacheTag(basis.courseId), getCourseCurriculumCacheTag(basis.courseId));
   // Serialized arguments do not transfer cache tags; depend on notice corrections here too.
   const exam = basis.exam ? await getUpcomingExam(basis.courseId) : null;
