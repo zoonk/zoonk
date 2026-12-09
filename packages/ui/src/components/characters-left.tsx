@@ -2,13 +2,17 @@
 
 import { charactersLeftNearLimit } from "@zoonk/ui/lib/characters-left";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type ComponentProps, createContext, use, useId, useState } from "react";
+import { type ComponentProps, Suspense, createContext, use, useId, useState } from "react";
 
-type CharactersLeftWords = (count: number) => string;
+type CharactersLeftWords = React.ComponentType<{ count: number }>;
 
 const CharactersLeftWordsContext = createContext<CharactersLeftWords | null>(null);
 
-/** What a screen reader hears for the number left; `@zoonk/ui` has no catalog of its own. */
+/**
+ * What a screen reader hears for the number left, as a component that renders those words;
+ * `@zoonk/ui` has no catalog of its own. A lazy one keeps the words' translator off a page's first
+ * load until a field nears its limit.
+ */
 export function CharactersLeftWordsProvider({
   children,
   words,
@@ -60,6 +64,14 @@ function heldHeightAfter({
   }
 
   return wasShown ? held : field.getBoundingClientRect().height;
+}
+
+function Words({ count, words: Count }: { count: number; words: CharactersLeftWords }) {
+  return (
+    <Suspense>
+      <Count count={count} />
+    </Suspense>
+  );
 }
 
 function describedBy(own: string | undefined, count: string | false): string | undefined {
@@ -207,13 +219,13 @@ export function useCharactersLeft<T extends Field>(
 
         {described && (
           <span className="sr-only" id={descriptionId}>
-            {words(left)}
+            <Words count={left} words={words} />
           </span>
         )}
 
         {words && (
           <span aria-live="polite" className="sr-only">
-            {left === 0 ? words(0) : ""}
+            {left === 0 && <Words count={0} words={words} />}
           </span>
         )}
       </>

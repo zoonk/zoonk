@@ -6989,7 +6989,7 @@ msgctxt "iES0bT"
 msgid "See prices"
 msgstr "Fiyatları gör"
 
-#: src/i18n/characters-left-words.tsx
+#: src/i18n/characters-left-text.tsx
 msgctxt "shell.GgsIdU"
 msgid "{count, plural, =0 {No characters left} one {# character left} other {# characters left}}"
 msgstr "{count, plural, =0 {Karakter kalmadı} one {# karakter kaldı} other {Kalan # karakter var}}"

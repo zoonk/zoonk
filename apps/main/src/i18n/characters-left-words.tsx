@@ -1,21 +1,14 @@
 "use client";
 
 import { CharactersLeftWordsProvider } from "@zoonk/ui/components/characters-left";
-import { useExtracted } from "next-intl";
+import { lazy } from "react";
+
+const CharactersLeftText = lazy(() =>
+  import("./characters-left-text").then((module) => ({ default: module.CharactersLeftText })),
+);
 
 export function CharactersLeftWords({ children }: { children: React.ReactNode }) {
-  const t = useExtracted("shell");
-
   return (
-    <CharactersLeftWordsProvider
-      words={(count) =>
-        t(
-          "{count, plural, =0 {No characters left} one {# character left} other {# characters left}}",
-          { count },
-        )
-      }
-    >
-      {children}
-    </CharactersLeftWordsProvider>
+    <CharactersLeftWordsProvider words={CharactersLeftText}>{children}</CharactersLeftWordsProvider>
   );
 }
