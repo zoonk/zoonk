@@ -7,7 +7,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { createContext, use, useId, useState } from "react";
+import { useId, useState } from "react";
 import {
   ListRowBody,
   ListRowButton,
@@ -19,7 +19,7 @@ import {
 } from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
 import { useFormatIsoDate } from "../_utils/iso-date";
-import { RequestScope } from "./layout-shared";
+import { useSharedState } from "./layout-shared";
 import { UseDateButton, useNoticeDayText } from "./notice-day";
 import { usePlanScreen, usePlanToday } from "./plan-context";
 import { usePlanChange } from "./use-plan-change";
@@ -110,41 +110,31 @@ function ExamDateForm({ examDate, onSaved }: { examDate: ExamDate; onSaved: () =
   );
 }
 
-const ExamDateContext = createContext<(() => void) | null>(null);
-
-/** Held by the plan screen: the Plan's top and Adjust plan open the same sheet. */
-export function ExamDateHost({ children }: { children: React.ReactNode }) {
+/** The Plan's top and Adjust plan each open their own, so it always lands over what opened it. */
+export function ExamDateSheet({
+  onOpenChange,
+  open,
+}: {
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+}) {
   const t = useExtracted();
-  const { plan } = usePlanScreen();
-  const [open, setOpen] = useState(false);
-
-  if (!plan.examDate) {
-    return children;
-  }
+  const { examDate } = usePlanScreen().plan;
 
   return (
-    <ExamDateContext value={() => setOpen(true)}>
-      {children}
-
-      <Drawer onOpenChange={setOpen} open={open}>
-        <DrawerPopup>
-          <SheetHeader>
-            <DrawerTitle>{t("Exam date")}</DrawerTitle>
-          </SheetHeader>
-          <DrawerContent className="pt-2">
-            <RequestScope name="examDate">
-              {open && <ExamDateForm examDate={plan.examDate} onSaved={() => setOpen(false)} />}
-            </RequestScope>
-          </DrawerContent>
-        </DrawerPopup>
-      </Drawer>
-    </ExamDateContext>
+    <Drawer onOpenChange={onOpenChange} open={open}>
+      <DrawerPopup>
+        <SheetHeader>
+          <DrawerTitle>{t("Exam date")}</DrawerTitle>
+        </SheetHeader>
+        <DrawerContent className="pt-2">
+          {open && examDate && (
+            <ExamDateForm examDate={examDate} onSaved={() => onOpenChange(false)} />
+          )}
+        </DrawerContent>
+      </DrawerPopup>
+    </Drawer>
   );
-}
-
-/** Null for a goal that isn't an exam, which has no date to set. */
-export function useOpenExamDate(): (() => void) | null {
-  return use(ExamDateContext);
 }
 
 function ExamDateValue({ examDate }: { examDate: ExamDate }) {
@@ -160,30 +150,35 @@ function ExamDateValue({ examDate }: { examDate: ExamDate }) {
   return estimated ? t("~{date}", { date: written }) : written;
 }
 
+/** Its sheet stays open when a resize swaps the editor's frame, so a save keeps showing. */
 export function ExamDateRow() {
   const t = useExtracted();
   const { plan } = usePlanScreen();
-  const openDate = useOpenExamDate();
+  const [open, setOpen] = useSharedState("open", false);
 
-  if (!plan.examDate || !openDate) {
+  if (!plan.examDate) {
     return null;
   }
 
   return (
-    <ListRowButton aria-haspopup="dialog" onClick={openDate}>
-      <ListRowLeading>
-        <ListRowIcon>
-          <FlagIcon />
-        </ListRowIcon>
-      </ListRowLeading>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle>{t("Exam date")}</ListRowTitle>
-        </ListRowContent>
-        <ListRowTrailing>
-          <ExamDateValue examDate={plan.examDate} />
-        </ListRowTrailing>
-      </ListRowBody>
-    </ListRowButton>
+    <>
+      <ListRowButton aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <ListRowLeading>
+          <ListRowIcon>
+            <FlagIcon />
+          </ListRowIcon>
+        </ListRowLeading>
+        <ListRowBody>
+          <ListRowContent>
+            <ListRowTitle>{t("Exam date")}</ListRowTitle>
+          </ListRowContent>
+          <ListRowTrailing>
+            <ExamDateValue examDate={plan.examDate} />
+          </ListRowTrailing>
+        </ListRowBody>
+      </ListRowButton>
+
+      <ExamDateSheet onOpenChange={setOpen} open={open} />
+    </>
   );
 }

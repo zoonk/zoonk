@@ -118,7 +118,6 @@ type PlanScreenValue = {
   plan: PlanPathView;
   paused?: boolean;
   focusTestHref?: string;
-  openFocus?: boolean;
   /** A path on the host; sharing adds the origin. */
   shareHref: string;
 };

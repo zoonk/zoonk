@@ -4,10 +4,11 @@ import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { ExamDateReadout } from "../_components/exam-date";
 import { PhasesMeter, getPhaseParts } from "../_components/phases-meter";
 import { usePlanScreen } from "../plan/plan-context";
-import { useOpenExamDate } from "../plan/plan-exam-date";
+import { ExamDateSheet } from "../plan/plan-exam-date";
 import { listWalkedPhases } from "./path-phases";
 import { type JourneyStanding } from "./standing-sheet";
 
@@ -21,37 +22,39 @@ export const READOUT_BUTTON_CLASS =
 /** The exam's day, or the way to add it while nobody knows it. Both open the date's sheet. */
 function ExamDay() {
   const t = useExtracted();
-  const openDate = useOpenExamDate();
+  const [open, setOpen] = useState(false);
   const { examDate } = usePlanScreen().plan;
 
-  if (!examDate || !openDate) {
+  if (!examDate) {
     return null;
   }
 
-  if (!examDate.date) {
-    return (
-      <Button
-        aria-haspopup="dialog"
-        icon={<FlagIcon aria-hidden="true" />}
-        onClick={openDate}
-        size="sm"
-        variant="outline"
-      >
-        {t("Add exam date")}
-      </Button>
-    );
-  }
-
   return (
-    <button
-      aria-haspopup="dialog"
-      className={READOUT_BUTTON_CLASS}
-      data-slot="plan-exam-day"
-      onClick={openDate}
-      type="button"
-    >
-      <ExamDateReadout examDate={examDate} />
-    </button>
+    <>
+      {examDate.date ? (
+        <button
+          aria-haspopup="dialog"
+          className={READOUT_BUTTON_CLASS}
+          data-slot="plan-exam-day"
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          <ExamDateReadout examDate={examDate} />
+        </button>
+      ) : (
+        <Button
+          aria-haspopup="dialog"
+          icon={<FlagIcon aria-hidden="true" />}
+          onClick={() => setOpen(true)}
+          size="sm"
+          variant="outline"
+        >
+          {t("Add exam date")}
+        </Button>
+      )}
+
+      <ExamDateSheet onOpenChange={setOpen} open={open} />
+    </>
   );
 }
 

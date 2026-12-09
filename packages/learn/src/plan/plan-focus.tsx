@@ -14,7 +14,7 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CrosshairIcon, TargetIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { createContext, use, useId, useState } from "react";
+import { useId, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
 import {
   ListRowBody,
@@ -30,6 +30,7 @@ import { FactSegments } from "../_components/task-meta";
 import { useFocusTestRowFacts } from "../focus-test/use-focus-test-texts";
 import { LearnLink } from "../learn-link";
 import { CHOICE_CARD_PICKED_CLASS } from "../onboarding/choice-styles";
+import { useSharedState } from "./layout-shared";
 import { PlanChangeApplied } from "./plan-change-applied";
 import { type PlanChangeOutcome, usePlanScreen } from "./plan-context";
 import { usePlanChange } from "./use-plan-change";
@@ -206,42 +207,41 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   );
 }
 
-const ChooseFocusContext = createContext<(() => void) | null>(null);
-
-/**
- * Held by the plan screen, so the sheet stays on what the choice did (with Undo) after what opened
- * it leaves.
- */
-export function ChooseFocusHost({ children }: { children: React.ReactNode }) {
+function FocusSheet({
+  onOpenChange,
+  open,
+}: {
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+}) {
   const t = useExtracted();
-  const { openFocus = false } = usePlanScreen();
-  const [opened, setOpened] = useState<boolean | null>(null);
-  const open = opened ?? openFocus;
 
   return (
-    <ChooseFocusContext value={() => setOpened(true)}>
-      {children}
+    <Drawer onOpenChange={onOpenChange} open={open}>
+      <DrawerPopup>
+        <SheetHeader>
+          <div className="flex flex-col gap-1">
+            <DrawerTitle>{t("Where to focus")}</DrawerTitle>
+            <DrawerDescription>
+              {t({
+                description:
+                  "Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.",
+                message: "The subjects you pick come first.",
+              })}
+            </DrawerDescription>
+          </div>
+        </SheetHeader>
 
-      <Drawer onOpenChange={setOpened} open={open}>
-        <DrawerPopup>
-          <SheetHeader>
-            <div className="flex flex-col gap-1">
-              <DrawerTitle>{t("Where to focus")}</DrawerTitle>
-              <DrawerDescription>
-                {t({
-                  description:
-                    "Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.",
-                  message: "The subjects you pick come first.",
-                })}
-              </DrawerDescription>
-            </div>
-          </SheetHeader>
-
-          {open && <FocusChoices onSaved={() => setOpened(false)} />}
-        </DrawerPopup>
-      </Drawer>
-    </ChooseFocusContext>
+        {open && <FocusChoices onSaved={() => onOpenChange(false)} />}
+      </DrawerPopup>
+    </Drawer>
   );
+}
+
+/** Already open, for a link to the Plan that asks for it. */
+export function ArrivalFocusSheet() {
+  const [open, setOpen] = useState(true);
+  return <FocusSheet onOpenChange={setOpen} open={open} />;
 }
 
 function useFocusNames(): string | null {
@@ -261,26 +261,29 @@ function useFocusNames(): string | null {
 export function FocusRow() {
   const t = useExtracted();
   const { goal, plan } = usePlanScreen();
-  const open = use(ChooseFocusContext);
+  const [open, setOpen] = useSharedState("open", false);
   const names = useFocusNames();
 
-  if (!open || goal.kind !== "exam" || listFocusChoices(plan.areas).length < 2) {
+  if (goal.kind !== "exam" || listFocusChoices(plan.areas).length < 2) {
     return null;
   }
 
   return (
-    <ListRowButton aria-haspopup="dialog" onClick={open}>
-      <ListRowLeading>
-        <ListRowIcon>
-          <TargetIcon />
-        </ListRowIcon>
-      </ListRowLeading>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle>{t("Where to focus")}</ListRowTitle>
-        </ListRowContent>
-        <ListRowTrailing>{names ?? t("Not set")}</ListRowTrailing>
-      </ListRowBody>
-    </ListRowButton>
+    <>
+      <ListRowButton aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <ListRowLeading>
+          <ListRowIcon>
+            <TargetIcon />
+          </ListRowIcon>
+        </ListRowLeading>
+        <ListRowBody>
+          <ListRowContent>
+            <ListRowTitle>{t("Where to focus")}</ListRowTitle>
+          </ListRowContent>
+          <ListRowTrailing>{names ?? t("Not set")}</ListRowTrailing>
+        </ListRowBody>
+      </ListRowButton>
+      <FocusSheet onOpenChange={setOpen} open={open} />
+    </>
   );
 }

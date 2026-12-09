@@ -20,8 +20,12 @@ export function PlanExam() {
   return (
     <>
       <ListGroup>
-        <ExamDateRow />
-        <FocusRow />
+        <RequestScope name="examDate">
+          <ExamDateRow />
+        </RequestScope>
+        <RequestScope name="focus">
+          <FocusRow />
+        </RequestScope>
         <RequestScope name="choices">
           <ExamChoiceRows />
         </RequestScope>

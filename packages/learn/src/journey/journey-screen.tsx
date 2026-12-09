@@ -18,10 +18,10 @@ import {
 } from "../plan/plan-context";
 import { PlanEditor } from "../plan/plan-editor";
 import { type PlanEditorSection, hasPlanChoices } from "../plan/plan-editor-sections";
+import { ArrivalFocusSheet } from "../plan/plan-focus";
 import { PlanFocusTest } from "../plan/plan-focus-test";
 import { PlanPlacementTest, usePlacementTestRow } from "../plan/plan-placement-test";
 import { PlanRebuildNotice } from "../plan/plan-rebuild-notice";
-import { PlanSheetHosts } from "../plan/plan-sheet-hosts";
 import { PlanSuggestionProvider, PlanSuggestionSlot } from "../plan/plan-suggestion";
 import { type PlanEnd } from "../plan/plan-suggestion-context";
 import { PlanTestedOutChange } from "../plan/tested-out-change-card";
@@ -243,24 +243,22 @@ export function JourneyScreen({
         actions,
         focusTestHref: links.focusTest,
         goal,
-        openFocus,
         paused: goalStatus?.status === "paused",
         plan,
         shareHref,
         tutor,
       }}
     >
-      <PlanSheetHosts>
-        <JourneyBody
-          alphabet={alphabet}
-          end={end}
-          goalStatus={goalStatus}
-          links={links}
-          openAdjust={openAdjust}
-          standing={standing}
-          syllabus={syllabus}
-        />
-      </PlanSheetHosts>
+      <JourneyBody
+        alphabet={alphabet}
+        end={end}
+        goalStatus={goalStatus}
+        links={links}
+        openAdjust={openAdjust}
+        standing={standing}
+        syllabus={syllabus}
+      />
+      {openFocus && <ArrivalFocusSheet />}
     </PlanScreenProvider>
   );
 }
