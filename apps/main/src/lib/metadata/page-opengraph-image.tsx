@@ -35,6 +35,8 @@ export const PAGE_SHARE_CARD_PATHS: readonly string[] = [
 ];
 
 const WORRY_WEIGHT = 500;
+const PLAN_INSET = 44;
+const SUMMARY_SIZE = 24;
 
 /** Two of each group's features, in the order a learner meets them, as the features page lists them. */
 const LISTED_FEATURES = FEATURE_GROUPS.flatMap((group) => group.slugs.slice(0, 2));
@@ -150,11 +152,9 @@ async function createFeaturesCard(locale: string) {
 }
 
 /** A summary breaks only between its parts, never inside "20 lessons". */
-function keepPartsWhole(summary: string): string {
-  return summary
-    .split(" · ")
-    .map((part) => part.replaceAll(" ", "\u00A0"))
-    .join(" · ");
+/** Each part of a summary on a line of its own, so it never breaks inside "20 lessons". */
+function getSummaryLines(summary: string): string[] {
+  return summary.split(/\s*[·・]\s*/u);
 }
 
 function PlanRow({ name, summary }: { name: string; summary: string }) {
@@ -170,11 +170,19 @@ function PlanRow({ name, summary }: { name: string; summary: string }) {
       >
         {name}
       </span>
-      <span
-        style={{ color: PAPER_COLORS.muted, fontSize: 24, lineHeight: 1.3, textWrap: "balance" }}
+      <div
+        style={{
+          color: PAPER_COLORS.muted,
+          display: "flex",
+          flexDirection: "column",
+          fontSize: SUMMARY_SIZE,
+          lineHeight: 1.3,
+        }}
       >
-        {keepPartsWhole(summary)}
-      </span>
+        {getSummaryLines(summary).map((line) => (
+          <span key={line}>{line}</span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -190,7 +198,7 @@ async function createPricingCard(locale: string) {
             display: "flex",
             flexDirection: "column",
             gap: 32,
-            padding: "0 44px",
+            padding: `0 ${PLAN_INSET}px`,
             width: "100%",
           }}
         >
