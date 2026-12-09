@@ -6769,11 +6769,11 @@ msgctxt "IWESF6"
 msgid "get ready for the ENEM in November"
 msgstr "prepararme para el EXANI-II de noviembre"
 
-#. An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados até junho”.
+#. An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados”.
 #: src/components/public/goal-example.ts
-msgctxt "y6HOW4"
-msgid "become a data analyst by June"
-msgstr "ser analista de datos para junio"
+msgctxt "3KuRL-"
+msgid "become a data analyst"
+msgstr "convertirme en analista de datos"
 
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.lnZvgd"
