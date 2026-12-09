@@ -2,6 +2,8 @@ import "server-only";
 import { type PlanChange } from "@zoonk/db";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { forgetAssumedSkills, loadPlanItemSkillIds } from "../../learner/_utils/known-skills";
+import { findOldTestFocus, keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
+import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
 import { type ContextPlanItem, type PlanContext } from "../_utils/plan-context";
 import { type PlanSnapshot } from "../_utils/plan-snapshot";
@@ -46,6 +48,29 @@ function restorePathStatuses({
   );
 }
 
+function restoreTestedOutItems({
+  context,
+  itemIds,
+  snapshot,
+}: {
+  context: PlanContext;
+  itemIds: readonly string[];
+  snapshot: PlanSnapshot;
+}): ContextPlanItem[] {
+  const restored = new Map(context.items.map((item) => [item.id, item]));
+  const prior = new Map(snapshot.items.map((item) => [item.id, item]));
+
+  for (const id of itemIds) {
+    const item = restored.get(id) ?? prior.get(id);
+
+    if (item?.status === "testedOut") {
+      restored.set(id, { ...item, completedAt: null, status: "todo" });
+    }
+  }
+
+  return [...restored.values()];
+}
+
 export async function undoPathChange({
   change,
   context,
@@ -62,16 +87,23 @@ export async function undoPathChange({
   }
 
   const payload = parsePlanChangePayload(change.payload);
+  const testedOut = change.kind === "testedOut";
+
+  const items = testedOut
+    ? restoreTestedOutItems({ context, itemIds: payload.planItemIds, snapshot })
+    : restorePathStatuses({ context, payload, snapshot });
 
   const [computed, skillIds] = await Promise.all([
     computePath({
-      context: { ...context, items: restorePathStatuses({ context, payload, snapshot }) },
-      state: {
-        ...snapshot.state,
-        goal: { ...snapshot.state.goal, dailyMinutes: context.goal.dailyMinutes },
-      },
+      context: { ...context, items },
+      state: testedOut
+        ? context.state
+        : {
+            ...snapshot.state,
+            goal: { ...snapshot.state.goal, dailyMinutes: context.goal.dailyMinutes },
+          },
     }),
-    change.kind === "testedOut" && !payload.startedPastSkillIds
+    testedOut && !payload.startedPastSkillIds
       ? loadPlanItemSkillIds({ goalId: context.goal.id, planItemIds: payload.planItemIds })
       : [],
   ]);
@@ -113,6 +145,18 @@ export async function undoPathChange({
           lessonsSkipped: payload.lessonsSkipped ?? 0,
           receipt: payload.testReceipt,
           tx,
+        });
+      }
+
+      if (!testedOut && context.goal.kind === "exam" && readFocusTestRecord(context.goal)) {
+        await keepTestFocus({
+          areas:
+            snapshot.testFocus === undefined
+              ? await findOldTestFocus({ goalId: context.goal.id, tx })
+              : snapshot.testFocus,
+          goalId: context.goal.id,
+          tx,
+          userId: context.goal.userId,
         });
       }
 

@@ -5,9 +5,9 @@ import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
-import { seenQuote } from "../../plans/_test-utils/seen-quote";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
+import { changeGoalPath, changeGoalPlan } from "../../plans/change-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import * as proposals from "../../plans/propose-plan-change";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { getTodayStudySession } from "../../sessions/_test-utils/open-today";
@@ -60,13 +60,12 @@ async function read(goalId: string) {
 }
 
 async function chooseFocus(goalId: string, areas: string[]) {
-  const result = await changeGoalPlan({
+  const result = await changeGoalPath({
     goalId,
     input: { operations: [{ areas, kind: "focusAreas" }] },
-    trackAnalytics: false,
   });
 
-  return result?.status === "applied" ? (result.change?.id ?? "") : "";
+  return result.status === "applied" ? result.changeId : "";
 }
 
 describe("the checkpoint's focus, read from the plan and the test's proposals", () => {
@@ -214,10 +213,10 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     const focus = await sit(goal.id, 1);
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: focus!.proposal!.id,
+        decision: { quote: focus!.proposal!.quote, status: "applied" },
         goalId: goal.id,
-        input: { quote: await seenQuote(focus!.proposal!.id), status: "applied" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
@@ -226,15 +225,9 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     const replaced = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
 
     await expect(
-      changeGoalPlan({
+      changeGoalPath({
         goalId: goal.id,
-        input: {
-          operations: [
-            { areas: [], kind: "focusAreas" },
-            { kind: "setDailyMinutes", minutes: goal.dailyMinutes },
-          ],
-        },
-        trackAnalytics: false,
+        input: { operations: [{ areas: [], kind: "focusAreas" }] },
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
@@ -262,17 +255,17 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     const focus = await sit(goal.id, 1);
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: focus!.proposal!.id,
+        decision: { quote: focus!.proposal!.quote, status: "applied" },
         goalId: goal.id,
-        input: { quote: await seenQuote(focus!.proposal!.id), status: "applied" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
     const own = await chooseFocus(goal.id, ["Ética"]);
 
     await expect(
-      decidePlanChange({ changeId: own, goalId: goal.id, input: { status: "undone" } }),
+      decidePathChange({ changeId: own, decision: { status: "undone" }, goalId: goal.id }),
     ).resolves.toMatchObject({ status: "updated" });
 
     const restored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
@@ -288,8 +281,7 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     await expect(read(goal.id)).resolves.toStrictEqual({ changes: ["applied"], focus: "current" });
 
     await expect(
-      proposals.proposePlanChange({
-        approval: "always",
+      proposals.proposePathChange({
         goalId: goal.id,
         operations: [{ areas: ["Informática", "Raciocínio"], kind: "focusAreas" }],
         reason: "",
@@ -302,16 +294,15 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     const { goal, plan } = await shortPlanExamGoalFixture({ goal: SHOWN });
     const focus = await sit(goal.id, 1);
 
-    await decidePlanChange({
+    await decidePathChange({
       changeId: focus!.proposal!.id,
+      decision: { quote: focus!.proposal!.quote, status: "applied" },
       goalId: goal.id,
-      input: { quote: await seenQuote(focus!.proposal!.id), status: "applied" },
     });
 
-    const edited = await changeGoalPlan({
+    const edited = await changeGoalPath({
       goalId: goal.id,
-      input: { operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [1] }] },
-      trackAnalytics: false,
+      input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }] },
     });
 
     if (edited?.status !== "applied" || !edited.change) {
@@ -319,10 +310,10 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     }
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: edited.change.id,
+        decision: { status: "undone" },
         goalId: goal.id,
-        input: { status: "undone" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
@@ -342,8 +333,7 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     const { goal, plan } = await shortPlanExamGoalFixture({ goal: SHOWN });
     const areas = ["Português", "Ética"];
 
-    const earlier = await proposals.proposePlanChange({
-      approval: "always",
+    const earlier = await proposals.proposePathChange({
       goalId: goal.id,
       operations: [{ areas, kind: "focusAreas" }],
       reason: "",
@@ -356,11 +346,13 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
       throw new Error(`Expected a proposal, received ${earlier?.status}`);
     }
 
+    const offered = await loadPlanChangeView(earlier.changeId);
+
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: earlier.changeId,
+        decision: { quote: offered.quote, status: "applied" },
         goalId: goal.id,
-        input: { quote: await seenQuote(earlier.changeId), status: "applied" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
@@ -369,18 +361,18 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     expect(focus).toMatchObject({ state: "proposed" });
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: focus!.proposal!.id,
+        decision: { quote: focus!.proposal!.quote, status: "applied" },
         goalId: goal.id,
-        input: { quote: await seenQuote(focus!.proposal!.id), status: "applied" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: focus!.proposal!.id,
+        decision: { status: "undone" },
         goalId: goal.id,
-        input: { status: "undone" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
@@ -411,9 +403,9 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
 
       const paused = Promise.withResolvers<null>();
       const resume = Promise.withResolvers<null>();
-      const original = proposals.proposePlanChange;
+      const original = proposals.proposePathChange;
 
-      const spy = vi.spyOn(proposals, "proposePlanChange").mockImplementationOnce(async (input) => {
+      const spy = vi.spyOn(proposals, "proposePathChange").mockImplementationOnce(async (input) => {
         paused.resolve(null);
         await resume.promise;
         return original(input);
@@ -432,7 +424,7 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
         const changeId = fast.completion.focusTest!.checkpoint!.focus!.proposal!.id;
 
         await expect(
-          decidePlanChange({ changeId, goalId: goal.id, input: { status } }),
+          decidePathChange({ changeId, decision: { status }, goalId: goal.id }),
         ).resolves.toMatchObject({ status: "updated" });
       } finally {
         resume.resolve(null);

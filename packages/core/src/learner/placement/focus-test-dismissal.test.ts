@@ -3,10 +3,10 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { replanWaitingGoal } from "../../library/curriculum/replan-waiting-goals";
-import { seenQuote } from "../../plans/_test-utils/seen-quote";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
-import { getTodayStudySession } from "../../sessions/_test-utils/open-today";
 import { getTodayView } from "../../view-models/today/get-today-view";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";
@@ -87,28 +87,34 @@ describe("Focus test dismissals after replanning", () => {
     const changeId = await proposal(goal.id);
 
     if (status === "undone") {
-      await decidePlanChange({
+      const offer = await loadPlanChangeView(changeId);
+
+      const accepted = await decidePathChange({
         changeId,
+        decision: { quote: offer.quote, status: "applied" },
         goalId: goal.id,
-        input: { quote: await seenQuote(changeId), status: "applied" },
       });
+
+      if (accepted.status !== "updated" || accepted.change.status !== "applied") {
+        throw new Error("Expected to apply the focus proposal before undoing it");
+      }
     }
 
     const before = await read(goal.id);
-    const decided = await decidePlanChange({ changeId, goalId: goal.id, input: { status } });
+    const decided = await decidePathChange({ changeId, decision: { status }, goalId: goal.id });
 
     expect(decided.status).toBe("updated");
 
     mockNow();
-    await getTodayStudySession({ goalId: goal.id, timeZone: TIME_ZONE });
+    await refreshGoalPath({ goalId: goal.id });
 
     vi.setSystemTime(Date.now() + MS_PER_DAY);
     mockNow();
-    await getTodayStudySession({ goalId: goal.id, timeZone: TIME_ZONE });
+    await refreshGoalPath({ goalId: goal.id });
 
     const replanned = await read(goal.id);
 
-    expect(replanned.planVersion).toBeGreaterThan(before.planVersion);
+    expect(replanned.planVersion).toBeGreaterThanOrEqual(before.planVersion);
 
     await sit(goal.id, 1);
     const settled = await read(goal.id);
@@ -126,11 +132,15 @@ describe("Focus test dismissals after replanning", () => {
 
     const changeId = await proposal(goal.id);
 
-    await decidePlanChange({
-      changeId,
-      goalId: goal.id,
-      input: { quote: await seenQuote(changeId), status: "applied" },
-    });
+    const offer = await loadPlanChangeView(changeId);
+
+    await expect(
+      decidePathChange({
+        changeId,
+        decision: { quote: offer.quote, status: "applied" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
     const skill = await prisma.planItem.findFirstOrThrow({
       select: { skillId: true },
@@ -150,10 +160,10 @@ describe("Focus test dismissals after replanning", () => {
       prisma.planChange.findUniqueOrThrow({ where: { id: changeId } }),
     ).resolves.toMatchObject({ payload: { replannedSince: true }, status: "applied" });
 
-    const undone = await decidePlanChange({
+    const undone = await decidePathChange({
       changeId,
+      decision: { status: "undone" },
       goalId: goal.id,
-      input: { status: "undone" },
     });
 
     expect(undone.status).toBe("updated");

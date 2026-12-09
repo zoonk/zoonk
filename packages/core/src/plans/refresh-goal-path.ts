@@ -79,7 +79,8 @@ export async function refreshGoalPath({
       computed,
       context,
       extraWrites,
-      keepsOpenUndo: keepsOpenUndo ?? !hasSavedPath(context.plan.inputsKey),
+      keepsOpenUndo:
+        keepsOpenUndo ?? (!hasSavedPath(context.plan.inputsKey) || (!selectUpdate && "testOut")),
       onLessonStates,
     });
 

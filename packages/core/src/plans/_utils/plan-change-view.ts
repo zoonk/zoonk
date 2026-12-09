@@ -8,7 +8,7 @@ import { AUDIENCE_SOURCE } from "./audience-change";
 import { latestLivingPlanChanges } from "./living-plan-change";
 import { waitingPlanProposal } from "./notice-graph-proposal";
 import { isUndoableChange, parsePlanChangePayload } from "./plan-change-payload";
-import { getPlanChangeQuote } from "./plan-change-quote";
+import { getPathQuote, getPlanChangeQuote } from "./plan-change-quote";
 import { type PlanChangeRow, readPlanChanges } from "./read-plan-changes";
 
 const RECENT_CHANGE_DAYS = 14;
@@ -52,23 +52,34 @@ export function toPlanChangeView({
   planVersion: number;
 }): PlanChangeView {
   const payload = parsePlanChangePayload(change.payload);
+  const path = payload.pathEffect;
+
+  const effect = path
+    ? {
+        endDateAfter: null,
+        endDateBefore: null,
+        lessonsAdded: path.lessonsAdded,
+        lessonsRemoved: path.lessonsRemoved,
+      }
+    : payload.effect;
 
   return {
     behind: payload.behind,
     // Accepting works the change out again and asks again when its numbers moved.
-    canApply: change.status === "proposed" && payload.effect !== null,
+    canApply: change.status === "proposed" && effect !== null,
     canUndo: canUndoChange({ change, planVersion }),
     createdAt: change.createdAt.toISOString(),
     days: payload.days,
     ...(payload.deepen && { deepen: payload.deepen }),
-    effect: payload.effect,
+    effect,
     examDocument: getExamDocument(goal),
     id: change.id,
     kind: change.kind,
     lessonsSkipped: payload.lessonsSkipped ?? 0,
     officialDate: payload.officialDate,
     operations: payload.operations,
-    quote: getPlanChangeQuote(payload.effect, payload.deepen, payload.operations),
+    quote:
+      getPathQuote(path) ?? getPlanChangeQuote(payload.effect, payload.deepen, payload.operations),
     reason: LEARNER_FACING_SOURCES.has(payload.source) || !change.reason ? null : change.reason,
     seen: payload.seenAt !== null,
     source: payload.source,

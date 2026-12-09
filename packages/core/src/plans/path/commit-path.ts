@@ -69,6 +69,7 @@ async function maintainChanges({
     return (
       change.status === "applied" &&
       change.snapshot &&
+      (keepsOpenUndo !== "testOut" || change.kind === "testedOut") &&
       UNDOABLE_KINDS.has(change.kind) &&
       payload.versionAfter === plan.version &&
       (payload.operations.length === 0 ||
