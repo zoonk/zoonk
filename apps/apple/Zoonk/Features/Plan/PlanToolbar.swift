@@ -88,15 +88,28 @@ struct PlanHeaderActions: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      Button {
-        context.adjust(.top)
-      } label: {
-        Text("Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
+      if context.plan.hasChoices(for: context.goal) {
+        Button {
+          context.adjust(.top)
+        } label: {
+          Text(
+            "Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
       }
-      .buttonStyle(.outline)
-      .controlSize(.small)
 
       options
     }
+  }
+}
+
+extension GoalPlan {
+  /// Main's `hasPlanChoices`: whether the plan gives the learner anything to choose. A plan with
+  /// nothing to adjust has no editor.
+  func hasChoices(for goal: LearnerGoal) -> Bool {
+    goal.kind == .exam || goal.kind == .language || !tools.isEmpty
+      || bases?.items.isEmpty == false || goal.audience != nil
+      || goal.contentCountry?.editable == true
   }
 }
