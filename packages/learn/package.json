@@ -126,6 +126,7 @@
     "./checkpoints/checkpoint-context": "./src/checkpoints/checkpoint-context.tsx",
     "./checkpoints/checkpoint-duel-view": "./src/checkpoints/checkpoint-duel-view.tsx",
     "./checkpoints/checkpoint-screen": "./src/checkpoints/checkpoint-screen.tsx",
+    "./checkpoints/duel-showdown": "./src/checkpoints/duel-showdown.tsx",
     "./checkpoints/trickster-art": "./src/checkpoints/trickster-art.tsx",
     "./checkpoints/trickster-shield": "./src/checkpoints/trickster-shield.tsx",
     "./code/code-listing": "./src/code/code-listing.tsx",
