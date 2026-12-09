@@ -80,6 +80,5 @@
     <string name="challenge_see_result">See result</string>
     <string name="challenge_opens_after_lessons">Opens when you finish the lessons before it</string>
     <string name="challenge_not_ready">This challenge isn\'t ready yet.</string>
-    <string name="challenge_next_session">In your next session</string>
 
 </resources>

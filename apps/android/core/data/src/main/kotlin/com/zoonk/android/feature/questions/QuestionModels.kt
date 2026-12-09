@@ -285,8 +285,6 @@ data class AnswerFeedback(
     val requiresLaterDay: Boolean = false,
     val savedToNotebook: Boolean = false,
     val transcript: List<TranscriptLine>? = null,
-    /** A few misses in a row: the runner suggests a break. */
-    val pauseSuggested: Boolean = false,
 ) {
     @Serializable
     data class Hyperdrive(
