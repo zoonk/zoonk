@@ -189,7 +189,6 @@ export function firstDay(learner: SampleLearner): UnstartedDayView {
       reason: "sessionNotFinished",
     },
     freshStart: null,
-    fullMeal: { bonus: 50, earned: false, ready: false },
     goalId: learner.goalId,
     held: null,
     hyperdrive: { level: 0, streak: 0 },
