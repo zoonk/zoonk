@@ -6,7 +6,6 @@ export const USAGE = `Usage: pnpm pr:media check <body.md> [--root <dir>] [--man
        pnpm pr:media sketch [--to <dir>] <sketch.png> <after picture>...
        pnpm pr:media resolve <finding id> (--fixed <commit> | --issue <number> | --not-a-fault <why>
                                            | --exception <who granted it>) [<dir>]
-       pnpm pr:media closed [<dir>]
        pnpm pr:media pending --platform <android|apple> [--to <dir>] <file>...
        pnpm pr:media before --platform <web|android|apple> --source <where> [--to <dir>] <file>...
        pnpm pr:media adopt <before|after> [--to <dir>] <render.json>...
@@ -59,7 +58,6 @@ Checks the pictures a PR body shows and the after captures collected for the PR.
            rule, choice or capture fault that explains it; or an exception the agent that owns the PR records.
            A V1 to V3 finding the before picture doesn't show closes only fixed or by an
            exception: an explanation of the screen never closes it.
-  closed   prints the PR body's list of the findings under <dir> closed without a fix.
   pending  records native after pictures with neither a capture nor a device record; they keep
            failing the check as pending.
   device   takes an after picture from a booted simulator (--device its udid) or emulator (its
