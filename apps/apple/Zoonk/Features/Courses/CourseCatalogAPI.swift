@@ -357,34 +357,10 @@ private func makeCoursePlanExample(
   _ payload: Components.Schemas.CoursePlanExample
 ) -> CoursePlanExample {
   CoursePlanExample(
+    chapterAreas: payload.chapterAreas.map { areas in
+      areas.map { CoursePlanExample.ChapterArea(area: $0.area, chapterID: $0.chapterId) }
+    },
     exam: payload.exam.map {
       CoursePlanExample.Exam(days: $0.days, daysLeft: $0.daysLeft, estimated: $0.estimated)
-    },
-    pace: payload.pace.map { pace in
-      CoursePlanExample.Pace(estimate: makeCoursePlanEstimate(pace.estimate), minutes: pace.minutes)
     })
-}
-
-private func makeCoursePlanEstimate(
-  _ payload: Components.Schemas.CoursePlanEstimate
-) -> CoursePlanEstimate {
-  switch payload {
-  case .CoursePlanEstimateCalendar(let toEnd):
-    CoursePlanEstimate(
-      reach: .toEnd(
-        weeks: toEnd.weeks,
-        firstDay: toEnd.firstDay.map {
-          CoursePlanEstimate.FirstDayLesson(
-            chapterID: $0.chapterId, dayMinutes: $0.dayMinutes, id: $0.lessonId, title: $0.title)
-        }),
-      chapters: toEnd.chapters.map {
-        CoursePlanEstimate.ChapterPlace(area: nil, chapterID: $0.chapterId)
-      })
-  case .CoursePlanEstimateAreas(let byDate):
-    CoursePlanEstimate(
-      reach: .byDate(areas: byDate.areas.compactMap(\.area)),
-      chapters: byDate.chapters.map {
-        CoursePlanEstimate.ChapterPlace(area: $0.area, chapterID: $0.chapterId)
-      })
-  }
 }

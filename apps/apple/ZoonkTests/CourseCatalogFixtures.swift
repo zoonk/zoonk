@@ -52,22 +52,7 @@ extension Course {
       CourseEdition(
         id: "00000000-0000-7000-8000-000000000009", language: "pt", title: "Astronomia"),
     ],
-    examplePlan: CoursePlanExample(
-      exam: nil,
-      pace: CoursePlanExample.Pace(
-        estimate: CoursePlanEstimate(
-          reach: .toEnd(
-            weeks: 14,
-            firstDay: [
-              CoursePlanEstimate.FirstDayLesson(
-                chapterID: "00000000-0000-7000-8000-000000000004", dayMinutes: 12.5,
-                id: "00000000-0000-7000-8000-000000000005", title: "The Sun")
-            ]),
-          chapters: [
-            CoursePlanEstimate.ChapterPlace(
-              area: nil, chapterID: "00000000-0000-7000-8000-000000000004")
-          ]),
-        minutes: 15)),
+    examplePlan: CoursePlanExample(chapterAreas: nil, exam: nil),
     generationStatus: .completed,
     id: CourseSummary.testFixture.id,
     imageURL: CourseSummary.testFixture.imageURL,

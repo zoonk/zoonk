@@ -8,55 +8,29 @@ struct CoursePlanExample: Codable, Equatable, Sendable {
     let estimated: Bool
   }
 
-  struct Pace: Codable, Equatable, Sendable {
-    let estimate: CoursePlanEstimate
-    let minutes: Int
-  }
-
-  let exam: Exam?
-  let pace: Pace?
-
-  /// Nil for a course read to its end, or while any of its chapters has no area: its levels place
-  /// them then.
-  var chapterAreas: [String: String]? {
-    guard let estimate = pace?.estimate, case .byDate = estimate.reach, !estimate.chapters.isEmpty
-    else {
-      return nil
-    }
-
-    var areas: [String: String] = [:]
-
-    for chapter in estimate.chapters {
-      guard let area = chapter.area else {
-        return nil
-      }
-
-      areas[chapter.chapterID] = area
-    }
-
-    return areas
-  }
-}
-
-struct CoursePlanEstimate: Codable, Equatable, Sendable {
-  enum Reach: Codable, Equatable, Sendable {
-    case toEnd(weeks: Int, firstDay: [FirstDayLesson])
-    /// The exam's subjects, in the course's order.
-    case byDate(areas: [String])
-  }
-
-  struct FirstDayLesson: Codable, Equatable, Identifiable, Sendable {
-    let chapterID: String?
-    let dayMinutes: Double
-    let id: String
-    let title: String
-  }
-
-  struct ChapterPlace: Codable, Equatable, Sendable {
-    let area: String?
+  /// The exam subject a chapter belongs to.
+  struct ChapterArea: Codable, Equatable, Sendable {
+    let area: String
     let chapterID: String
   }
 
-  let reach: Reach
-  let chapters: [ChapterPlace]
+  /// In the course's order; nil unless every chapter of an exam course has a subject.
+  let chapterAreas: [ChapterArea]?
+  let exam: Exam?
+
+  /// Each chapter's subject, by chapter id.
+  var areaByChapter: [String: String]? {
+    chapterAreas.map { areas in
+      Dictionary(areas.map { ($0.chapterID, $0.area) }, uniquingKeysWith: { first, _ in first })
+    }
+  }
+
+  /// The subjects, each once, in the order the course first reaches them.
+  var areaNames: [String] {
+    (chapterAreas ?? []).reduce(into: [String]()) { names, place in
+      if !names.contains(place.area) {
+        names.append(place.area)
+      }
+    }
+  }
 }

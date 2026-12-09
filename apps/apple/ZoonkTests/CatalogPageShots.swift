@@ -122,25 +122,13 @@ final class CatalogPageShots: XCTestCase {
     return view.subviews.lazy.compactMap { list(in: $0) }.first
   }
 
-  /// The catalog fixture's course, whose 15-minute first day holds four of its chapter's lessons,
-  /// more than the page shows, so it folds.
+  /// The catalog fixture's course.
   private static let course: Course = {
     let fixture = Course.testFixture
-    let chapter = ShotsCatalog.chapter.id
-    let lessons = zip(ShotsCatalog.lessons, [5.5, 4, 3, 2.5]).map { lesson, minutes in
-      CoursePlanEstimate.FirstDayLesson(
-        chapterID: chapter, dayMinutes: minutes, id: lesson.id, title: lesson.displayTitle())
-    }
 
     return Course(
       categories: fixture.categories, description: fixture.description, editions: [],
-      examplePlan: CoursePlanExample(
-        exam: nil,
-        pace: CoursePlanExample.Pace(
-          estimate: CoursePlanEstimate(
-            reach: .toEnd(weeks: 1, firstDay: lessons),
-            chapters: [CoursePlanEstimate.ChapterPlace(area: nil, chapterID: chapter)]),
-          minutes: 15)),
+      examplePlan: CoursePlanExample(chapterAreas: nil, exam: nil),
       generationStatus: .completed, id: fixture.id, imageURL: nil,
       landingPage: fixture.landingPage, language: "en", languageFlag: nil,
       levels: fixture.levels, organization: fixture.organization,

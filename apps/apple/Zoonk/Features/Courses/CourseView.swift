@@ -91,7 +91,7 @@ private struct CourseLandingList: View {
     CourseFitSections(landingPage: detail.course.landingPage)
 
     CourseOutlineSections(
-      detail: detail, estimate: example?.pace?.estimate, lead: outlineLead,
+      detail: detail, example: example, lead: outlineLead,
       learner: OutlineLearner(
         signedIn: session.authenticatedSession != nil, summary: learner.summary.state,
         courseID: detail.course.id),
@@ -286,15 +286,15 @@ struct PlanLine: View {
       switch start {
       case .chapter:
         Text(
-          "We build you a study plan for each day. It fits your time and starts at this chapter.",
+          "We build you a study plan that starts at this chapter, a few lessons at a time.",
           tableName: "Courses")
       case .course:
         Text(
-          "We build you a study plan for each day. It fits your time and starts from what you already know.",
+          "We build you a study plan that starts from what you already know, a few lessons at a time.",
           tableName: "Courses")
       case .examCourse:
         Text(
-          "We build you a study plan for each day until your exam. It fits your time and starts from what you already know.",
+          "We build you a study plan for your exam. It starts from what you already know, a few lessons at a time.",
           tableName: "Courses")
       }
     }
