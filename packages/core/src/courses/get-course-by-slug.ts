@@ -6,7 +6,7 @@ import { decodeRouteParam } from "../navigation/decode-route-param";
 
 async function getCachedCourse(params: { brandSlug: string; courseSlug: string }) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getCourseRouteCacheTag(params));
 
   const course = await prisma.course.findFirst({

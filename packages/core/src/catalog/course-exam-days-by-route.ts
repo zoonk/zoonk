@@ -11,7 +11,7 @@ async function getCachedRouteCourseId(params: {
   courseSlug: string;
 }): Promise<string | null> {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getCourseRouteCacheTag(params));
 
   const course = await prisma.course.findFirst({

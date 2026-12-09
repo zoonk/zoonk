@@ -4,6 +4,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import * as calendarDay from "@zoonk/utils/calendar-day";
+import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import * as logger from "@zoonk/utils/logger";
 import { cacheLife, cacheTag, io } from "next/cache";
@@ -28,9 +29,14 @@ type CacheEntry = {
 /** Next.js' default cache profile works a shared entry out again 15 minutes after it was made. */
 const DEFAULT_REVALIDATE_MS = 15 * 60 * 1000;
 
-/** How long each profile core selects keeps a shared entry before working it out again. */
+const MS_PER_SECOND = 1000;
+
+/**
+ * How long each profile core selects keeps a shared entry before working it out again, as in Main,
+ * which keeps catalog reads the longest.
+ */
 const PROFILE_REVALIDATE_MS: Record<string, number> = {
-  days: MS_PER_DAY,
+  catalog: mainCatalogCacheLife.catalog.revalidate * MS_PER_SECOND,
   default: DEFAULT_REVALIDATE_MS,
 };
 

@@ -63,7 +63,7 @@ async function findHomeCourse({
 /** Shared cached read of public content only. */
 export async function getLessonFit({ lessonId }: { lessonId: string }): Promise<LessonFit | null> {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
 
   if (!isUuid(lessonId)) {
     return null;

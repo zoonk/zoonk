@@ -2,13 +2,17 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
-import { getLibraryChapterCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
+import {
+  getCourseCacheTag,
+  getLibraryChapterCacheTag,
+  getLibraryLessonCacheTag,
+} from "../../cache/tags";
 import { canViewLibraryRow, filterVisibleLibraryRows } from "../_utils/library-visibility";
 import { getDefaultLessonMinutes } from "../lessons/lesson-minutes";
 
 async function getCachedLibraryChapter(chapterId: string) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getLibraryChapterCacheTag(chapterId));
 
   const chapter = await prisma.chapter.findUnique({
@@ -21,6 +25,10 @@ async function getCachedLibraryChapter(chapterId: string) {
     },
     where: { id: chapterId },
   });
+
+  if (chapter?.homeCourse) {
+    cacheTag(getCourseCacheTag(chapter.homeCourse.id));
+  }
 
   if (chapter) {
     cacheTag(...chapter.lessons.map((item) => getLibraryLessonCacheTag(item.lessonId)));

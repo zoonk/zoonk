@@ -14,7 +14,7 @@ export type WarmUpResult =
 
 async function readWarmUpCards(warmUpId: string): Promise<WarmUpDeck> {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getWarmUpCacheTag(warmUpId));
 
   const deck = await prisma.warmUp.findUniqueOrThrow({

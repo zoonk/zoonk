@@ -25,7 +25,7 @@ async function getCachedCourseExamDays({
   timeZone: string;
 }): Promise<CourseExamDays | null> {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
 
   cacheTag(
     getCourseCacheTag(courseId),

@@ -79,7 +79,7 @@ async function readChapterLessonMaps({
   chapters: readonly ChapterVersion[];
 }): Promise<Map<string, ChapterLessonMap[]>> {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
 
   const chapterIds = chapters.map((chapter) => chapter.chapterId);
 

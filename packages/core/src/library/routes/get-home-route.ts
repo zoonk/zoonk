@@ -65,7 +65,7 @@ function toChapterRoute(
 
 async function getCachedChapterHomeRoute(chapterId: string) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getLibraryChapterCacheTag(chapterId));
 
   const chapter = await prisma.chapter.findUnique({
@@ -82,7 +82,7 @@ async function getCachedChapterHomeRoute(chapterId: string) {
 
 async function getCachedLessonHomeRoute(lessonId: string) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
   const lesson = await prisma.lesson.findUnique({

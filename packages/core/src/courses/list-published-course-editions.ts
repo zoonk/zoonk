@@ -24,7 +24,7 @@ export async function findPublishedCourseEditions(familyId: string) {
 
 async function getCachedCourseEditions(courseId: string) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId));
 
   const course = await prisma.course.findUnique({

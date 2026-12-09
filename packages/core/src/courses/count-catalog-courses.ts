@@ -7,7 +7,7 @@ import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
 /** Courses can have multiple categories, so their total must not be the sum of category counts. */
 export async function countCatalogCourses({ language }: { language: string }) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
   const where = getListedCourseWhere({ language });

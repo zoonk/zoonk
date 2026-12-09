@@ -11,7 +11,7 @@ import { CURRENT_STEPS } from "./lesson-versions";
 
 async function getCachedPublicLesson(lessonId: string) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
   return prisma.lesson.findUnique({

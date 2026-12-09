@@ -25,7 +25,7 @@ const outlineLessonSelect = {
 
 async function getCachedLibraryCourse(courseId: string) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
   return prisma.course.findUnique({

@@ -119,7 +119,7 @@ export async function getCoursePlanExample(
 
 async function getCachedPageCoursePlanExample(course: ExampleCourse): Promise<CoursePlanExample> {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getCourseCacheTag(course.id), getCourseCurriculumCacheTag(course.id));
 
   return readCoursePlanExample({ course });

@@ -13,7 +13,7 @@ export async function getCachedLearnerBlueprintRow({
   wordsVersion: number;
 }) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
 
   cacheTag(getExamBlueprintCacheTag(blueprintId));
 

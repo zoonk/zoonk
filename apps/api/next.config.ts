@@ -4,6 +4,7 @@ import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { AUTH_LOGIN_EXPIRED_ERROR } from "@zoonk/utils/origin";
 import { type NextConfig } from "next";
@@ -91,6 +92,7 @@ const PROGRAM_RUNTIMES = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  cacheLife: appCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",
   env: {
     NEXT_PUBLIC_AUTH_BASE_PATH: AUTH_BASE_PATH,

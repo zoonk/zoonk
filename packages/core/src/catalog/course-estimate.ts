@@ -167,7 +167,7 @@ function planCourse({
 /** Keyed by primitive inputs only: a repeated public request reads and plans nothing. */
 async function getCachedCourseEstimate(key: EstimateKey): Promise<CoursePlanEstimate | null> {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getCourseCacheTag(key.courseId), getCourseCurriculumCacheTag(key.courseId));
   const data = await loadCourseEstimateData(key.courseId, key.today);
   return data ? planCourse({ data, input: key }) : null;

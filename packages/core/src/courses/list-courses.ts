@@ -127,7 +127,7 @@ async function findCourses({
 
 export async function listCourses(params: ListCoursesInput) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
   const limit = clampQueryItems(params.limit ?? LIST_COURSES_LIMIT);
@@ -145,7 +145,7 @@ export async function listCoursesPage(
   params: ListCoursesPageInput,
 ): Promise<{ courses: CourseWithOrg[]; hasMore: boolean }> {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
   const limit = clampQueryItems(params.limit ?? LIST_COURSES_LIMIT);

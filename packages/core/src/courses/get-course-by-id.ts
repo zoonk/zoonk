@@ -9,7 +9,7 @@ const courseInclude = { categories: true, organization: true };
 
 async function getPublishedCourseById(courseId: string) {
   "use cache";
-  cacheLife("days");
+  cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId));
 
   return prisma.course.findFirst({
