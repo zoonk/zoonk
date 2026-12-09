@@ -1,13 +1,15 @@
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
-import { loadGoalDateKind } from "../../exams/_utils/goal-date-estimate";
+import { getExamCalendar, getGoalDateKind, toStageDates } from "../../exams/_utils/exam-calendar";
 import { loadNoticeDates } from "../../exams/_utils/notice-day";
 import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
 import { getExamDocument } from "../../exams/exam-document";
+import { getExamStage } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { toLanguageAimView } from "../../language/aims/language-aims";
 import { readGoalLanguageFocus } from "../../language/aims/language-focus";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
+import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { readSyllabusInput } from "../../view-models/syllabus/_utils/read-syllabus-input";
 import { hasSyllabusNotice } from "../../view-models/syllabus/_utils/syllabus-input";
 import { loadLessonRedoLessons } from "../_utils/load-lesson-redo-lessons";
@@ -45,17 +47,27 @@ async function readExamDate(context: PlanContext): Promise<PlanPathView["examDat
 
   const date = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 
-  const [dateKind, notice] = await Promise.all([
-    loadGoalDateKind(goal),
-    loadNoticeDates({
-      goal,
-      goalDate: date,
-      noticeDate: state.settings.noticeDate,
-      today: toIsoDate(today),
-    }),
-  ]);
+  const blueprint = goal.examBlueprintId
+    ? await loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
+    : null;
 
-  return { ...dateKind, date, noSitting: notice.noSitting, noticeDay: notice.day };
+  const notice = await loadNoticeDates({
+    blueprint,
+    goal,
+    goalDate: date,
+    noticeDate: state.settings.noticeDate,
+    today: toIsoDate(today),
+  });
+
+  const calendar = getExamCalendar({ blueprint, goal });
+
+  return {
+    ...getGoalDateKind({ blueprint, goal }),
+    date,
+    noSitting: notice.noSitting,
+    noticeDay: notice.day,
+    over: getExamStage({ examDays: toStageDates(calendar), today }) === "afterExam",
+  };
 }
 
 async function readPendingRedos(context: PlanContext): Promise<PlanPathView["pendingRedos"]> {

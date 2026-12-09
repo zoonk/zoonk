@@ -5,13 +5,10 @@ import { logError } from "@zoonk/utils/logger";
 import { cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../cache/tags";
+import { readExamChapterAreas } from "./_utils/exam-chapter-areas";
 import { estimateCoursePlan } from "./course-estimate";
 import { getCourseExamDays } from "./course-exam-days";
-import {
-  type CoursePlanExample,
-  hasStudyToShow,
-  isDatedEstimate,
-} from "./course-plan-example-contract";
+import { type CoursePlanExample, hasStudyToShow } from "./course-plan-example-contract";
 
 const WEEKDAYS = 5;
 const STUDY_DAYS = Array.from({ length: WEEKDAYS }, (_, index) => index + 1);
@@ -104,22 +101,21 @@ export async function getCoursePlanExample(course: ExampleCourse): Promise<Cours
   }
 }
 
-function getChapterAreas(plan: CoursePlanExample): Map<string, string> | null {
-  const estimate = plan.pace?.estimate;
-
-  if (
-    !estimate ||
-    !isDatedEstimate(estimate) ||
-    estimate.chapters.some((chapter) => !chapter.area)
-  ) {
-    return null;
-  }
-
-  return new Map(estimate.chapters.map((chapter) => [chapter.chapterId, chapter.area ?? ""]));
+export async function getExamChapterAreas(course: ExampleCourse) {
+  return course.format === "exam" ? readExamChapterAreas(course.id) : null;
 }
 
-export async function getExamChapterAreas(
-  course: ExampleCourse,
-): Promise<Map<string, string> | null> {
-  return course.format === "exam" ? getChapterAreas(await getCoursePlanExample(course)) : null;
+export async function getCoursePathExample(course: ExampleCourse) {
+  try {
+    const [basis, chapterAreas] = await Promise.all([
+      getCachedExampleBasis(course),
+      getExamChapterAreas(course),
+    ]);
+
+    return { chapterAreas, exam: basis.exam };
+  } catch (error) {
+    unstable_rethrow(error);
+    logError("Course path example failed", { courseId: course.id, error });
+    return { chapterAreas: null, exam: null };
+  }
 }

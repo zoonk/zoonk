@@ -1,11 +1,9 @@
 package com.zoonk.android.feature.session
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LearnKind
-import com.zoonk.android.ui.components.LineStop
 import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.StageKicker
 import com.zoonk.android.ui.components.StageObject
@@ -14,52 +12,22 @@ import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.api.models.StudyBlock
-
-@Composable
-fun UpNextLine(
-    steps: List<DayStep>,
-    nextPosition: Long?,
-    state: NextStopState,
-) {
-    val shown = steps.filter { it.status != StudyBlock.Status.SKIPPED }
-    val done = shown.count { it.status == StudyBlock.Status.COMPLETED }
-    val locale = currentLocale()
-    StageObject {
-        StopsLine(
-            stops = shown.map { LineStop(it.learnKind, it.status == StudyBlock.Status.COMPLETED) },
-            next = shown.indexOfFirst { it.position == nextPosition },
-            label =
-                pluralStringResource(
-                    R.plurals.session_day_done,
-                    done,
-                    formatNumber(done.toDouble(), locale),
-                    formatNumber(shown.size.toDouble(), locale),
-                ),
-            state = state,
-        )
-    }
-}
-
-@Composable
-fun UpNextKicker(step: DayStep) {
-    val kind = kindName(step.learnKind)
-    StageKicker(chip = kind.takeUnless { it == blockTitle(step) }, detail = formatMinutes(step.estimatedMinutes.toInt(), currentLocale()))
-}
 
 /**
  * Up next on a goal's set: its stops as a line with the next one large, then what the next one is. The day's Review joins the
- * line only while it's the next. It draws on a start-aligned `Stage`; [content] follows the title, in place of the lesson's
- * line while the stop isn't ready.
+ * line only while it's the next. It draws on a start-aligned `Stage`; [content] follows the title and its line, which the
+ * stop gives unless [title] or [line] says something else, and gives none while it isn't ready.
  */
 @Composable
 fun UpNextStop(
     next: GoalNextView.OnSet,
     state: NextStopState = NextStopState.Ready,
+    stop: SetStop? = next.next,
+    title: String? = null,
+    line: String? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
-    val stop = next.next ?: return
+    if (stop == null) return
     val stops = if (stop.kind == StopKind.Review) next.rows else next.set.stops
     StageObject {
         StopsLine(
@@ -70,12 +38,15 @@ fun UpNextStop(
             goesOn = next.following != null,
         )
     }
-    StageKicker(
-        chip = kindName(stop.kind.learnKind).takeUnless { stop.title == null },
-        detail = stop.minutes?.let { formatMinutes(it, currentLocale()) },
-    )
-    StageTitle(stopTitle(stop))
-    if (state == NextStopState.Ready) stopLine(stop)?.let { StageText(it) }
+    // Held, its kind and minutes would belong to a lesson the screen doesn't offer.
+    if (state != NextStopState.Locked) {
+        StageKicker(
+            chip = kindName(stop.kind.learnKind).takeUnless { stop.title == null },
+            detail = stop.minutes?.let { formatMinutes(it, currentLocale()) },
+        )
+    }
+    StageTitle(title ?: stopTitle(stop))
+    (line ?: stopLine(stop).takeIf { state == NextStopState.Ready })?.let { StageText(it) }
     content?.invoke()
 }
 

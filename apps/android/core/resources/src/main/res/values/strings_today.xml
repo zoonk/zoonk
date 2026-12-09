@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="today_title">Today</string>
-    <!-- Under Today's heading when the plan has more lessons than days left; "Adjust your plan" follows it as a link. -->
-    <string name="today_fit_time_left">Let\'s fit your plan to the time left.</string>
-    <string name="today_adjust_your_plan">Adjust your plan</string>
     <plurals name="today_exam_in_days">
         <item quantity="one">%1$s in %2$d day</item>
         <item quantity="other">%1$s in %2$d days</item>
@@ -13,80 +10,30 @@
         <item quantity="one">%1$s in ~%2$d day</item>
         <item quantity="other">%1$s in ~%2$d days</item>
     </plurals>
-    <string name="today_shorter_day">A shorter day</string>
-    <string name="today_shorter_day_note">Your plan keeps time for the mock exam on %1$s.</string>
-    <plurals name="today_pace_lessons_to_catch_up">
-        <item quantity="one">%d lesson to catch up</item>
-        <item quantity="other">%d lessons to catch up</item>
-    </plurals>
 
-    <string name="today_time_left">%1$s left</string>
-    <string name="today_time_studied">%1$s studied</string>
-    <!-- [session-progress] How many of today's session steps are done (%1$d), out of the formatted total (%2$s): "2 of 5 done". -->
-    <plurals name="today_session_steps_done">
-        <item quantity="one">%1$,d of %2$s done</item>
-        <item quantity="other">%1$,d of %2$s done</item>
-    </plurals>
-
-
-    <!-- [session-step-count] %d is how many of today's session steps are done. -->
-    <plurals name="today_done_count">
-        <item quantity="one">%d done</item>
-        <item quantity="other">%d done</item>
-    </plurals>
-    <!-- %d is how many of today's session steps the learner skipped; shown alone or after "2 done ·". -->
-    <plurals name="today_skipped_count">
-        <item quantity="one">%d skipped</item>
-        <item quantity="other">%d skipped</item>
-    </plurals>
-    <plurals name="today_more_count">
-        <item quantity="one">%d more</item>
-        <item quantity="other">%d more</item>
-    </plurals>
-    <!-- [fold-row] Counts additional lessons already in today's list that are hidden until the row is expanded. -->
-    <plurals name="today_more_lessons">
-        <item quantity="one">%d more lesson</item>
-        <item quantity="other">%d more lessons</item>
-    </plurals>
-    <!-- Folds the session's later steps back under today_more_count. -->
-    <string name="today_show_less">Show less</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="today_step_done">Done</string>
     <!-- TalkBack's state for the session's next step. -->
     <string name="today_step_next">Next step</string>
-    <!-- Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress. -->
-    <string name="today_step_extra">Extra</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">Skipped</string>
-    <!-- What TalkBack hears after a writing block's title on Today when the learner has a draft saved in it. -->
-    <string name="today_step_draft_saved">Draft saved</string>
     <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
     <string name="today_step_locked">Locked until more free lessons come back</string>
-    <!-- On the next block of Today, where a test can replace its chapter. -->
-    <string name="today_take_the_test">Take the test</string>
     <string name="today_step_being_written">Getting ready…</string>
 
-    <string name="today_see_summary">See summary</string>
-    <string name="today_waiting">Getting today\'s lessons ready…</string>
-    <string name="today_nothing_new">You\'re all caught up.</string>
-
-    <string name="today_up_next">Up next in your plan</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_start_session">Start</string>
     <string name="today_continue_session">Continue</string>
-    <string name="today_keep_learning">Keep learning</string>
-    <string name="today_practice_minutes">Practice %1$s min</string>
-    <string name="today_lessons_not_written">Today\'s lessons aren\'t ready yet.</string>
+    <string name="today_next_preparing">Getting your next lessons ready…</string>
+    <!-- On Today, over the button that makes them ready: the lessons the learner studies next. -->
+    <string name="today_next_lessons">Your next lessons</string>
+    <!-- [skip-button] Beside Start on a mock exam, an essay or a long test: goes on without it. -->
+    <string name="today_skip">Skip</string>
     <string name="today_get_lessons">Get lessons</string>
     <string name="today_open_failed">We couldn\'t open the next step. Try again.</string>
     <string name="today_step_open_failed">We couldn\'t open this step. Try again.</string>
-    <string name="today_keep_learning_failed">We couldn\'t open your next lessons. Try again.</string>
 
     <string name="today_welcome_back">Welcome back</string>
-    <!-- Today's title on a day the plan has no study. -->
-    <string name="today_day_off">Day off</string>
-    <!-- Today's title once the day's list is done. -->
-    <string name="today_done_title">Done for today</string>
     <!-- %1$s is a course's title. -->
     <string name="today_suggested_goal_question">Continue %1$s?</string>
     <string name="today_suggested_goal_detail">Build a plan in 1 minute.</string>
@@ -105,8 +52,6 @@
     <string name="today_week_title">This week</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s: %2$s</string>
-    <!-- "Saturday: the Trickster, not studied". -->
-    <string name="today_week_challenge_day">%1$s: %2$s, %3$s</string>
     <string name="today_week_goal_reached">done</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="today_week_studied">studied</string>
@@ -118,16 +63,6 @@
     <string name="today_week_today">today</string>
     <string name="today_week_planned">planned</string>
     <string name="today_week_not_studied">not studied</string>
-    <string name="today_week_full_review_name">review</string>
-    <string name="today_week_mock_name">mock exam</string>
-    <!-- Names the week's fight with the Trickster, a character, inside a sentence about a day of the week, as in "Friday: the Trickster". -->
-    <string name="today_week_trickster_name">the Trickster</string>
-    <!-- Names the week's conversation practice inside a sentence about a day of the week, as in "Friday: conversation". -->
-    <string name="today_week_conversation_name">conversation</string>
-    <string name="today_week_full_review_detail">every topic</string>
-    <string name="today_study_more_minutes">Practice %1$s more min</string>
-    <!-- %1$s is the learner's buddy's name. -->
-    <string name="today_practice_with_buddy">Practice with %1$s</string>
     <string name="today_practice_anytime">Practice anytime</string>
     <string name="today_mistakes_notebook">Mistakes notebook</string>
     <plurals name="today_mistakes_ready">
@@ -139,103 +74,41 @@
     <string name="today_notice_exam">Your exam</string>
     <string name="today_notice_suggested_goal">Suggested goal</string>
     <string name="today_insight_label">From your recent answers</string>
-    <string name="today_insight_add_it">Add it</string>
-    <string name="today_insight_no_thanks">No thanks</string>
-    <string name="today_insight_keep_it">Keep it</string>
     <string name="today_insight_got_it">Got it</string>
-    <string name="today_plan_stays">Your plan stays as it was.</string>
     <string name="today_noted">Noted.</string>
     <string name="today_undo">Undo</string>
     <string name="today_notice_exam_choice">Exam choice</string>
+    <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
+    <string name="today_exam_choice_made">%1$s is in your plan.</string>
     <string name="today_exam_choice_choose">Choose</string>
-    <string name="today_notice_plan_change">Suggested change</string>
-    <string name="today_see_changes">See what changes</string>
     <string name="today_plan_use_my_date">Use my date</string>
-    <!-- Declines a suggested change to the plan's dates and keeps the learner's own plan. -->
-    <string name="today_plan_keep_mine">Keep mine</string>
-    <string name="today_next_suggestion">Next suggestion</string>
-    <string name="today_notice_falling_behind">Plan change</string>
-    <!-- A plan change after missed days, when some lessons would no longer happen before the goal's date; the card's choices follow. -->
-    <string name="today_behind_fit_days_left">Let\'s fit your plan to the days left.</string>
-    <string name="today_more_time_a_day">Add time</string>
-    <string name="today_choose_focus">Choose where to focus</string>
-    <string name="today_study_everything">Remove end date</string>
-    <string name="today_keep_studying_after_exam">Keep studying after the exam</string>
-    <plurals name="today_past_date_exam_left">
-        <item quantity="one">You have %d lesson left. Keep studying it, or archive this goal?</item>
-        <item quantity="other">You have %d lessons left. Keep studying them, or archive this goal?</item>
-    </plurals>
-    <string name="today_missed_days_title">You missed a few days</string>
-    <!-- Keeps the learner's time a day as it is. -->
-    <string name="today_keep_my_time">Keep my time</string>
-    <string name="today_behind_kept">Okay. Your time stays the same.</string>
-    <!-- A link at the end of the progress card that opens the learner's plan. -->
-    <string name="today_see_your_plan">See plan</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
     <string name="today_week_gain">+%1$s this week</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
     <string name="today_week_loss">%1$s this week</string>
-    <!-- A row at the end of today's list, holding the place of the day's next lessons. -->
-    <string name="today_coming_title">Your next lessons</string>
-    <!-- Under "Your next lessons" (plural) while those lessons are being written; it must agree with "lessons", or say it without a subject. -->
-    <string name="today_coming_writing">Getting ready…</string>
-    <!-- [upcoming-lessons] Under "Your next lessons" when nobody is writing them, before the "Get lessons" link. -->
-    <string name="today_coming_not_written">Not ready yet</string>
-    <!-- Read by TalkBack for a part of today's progress bar: its step's title and what the popover says, such as "Review: 10 min". -->
-    <string name="today_segment_label">%1$s: %2$s</string>
-    <string name="today_segment_up_next">Up next</string>
-    <!-- %1$s is a formatted number of questions answered, %2$d the step's questions: "3 of 12 questions". -->
-    <plurals name="today_segment_questions">
-        <item quantity="one">%1$s of %2$d question</item>
-        <item quantity="other">%1$s of %2$d questions</item>
-    </plurals>
-    <string name="today_segment_review_note">Brings back what you studied before you forget it.</string>
-    <string name="today_segment_practice_note">New questions that mix what you\'ve learned.</string>
-    <string name="today_segment_mistakes_note">Another try at questions you missed.</string>
-    <string name="today_segment_challenge_note">Checks what you\'ve learned so far.</string>
-    <string name="today_segment_mock_note">A practice exam, like the real one.</string>
-    <string name="today_segment_essay_note">You put what you learned into your own words.</string>
-    <string name="today_week_day_studied_of">%1$s of %2$s studied</string>
-    <string name="today_week_day_planned">%1$s planned</string>
     <string name="today_plan_finished">You finished your plan.</string>
     <string name="today_week_after_exam">after your exam</string>
     <string name="today_resume">Resume</string>
-    <!-- Lessons planned for earlier days that didn't fit in today's list; the learner can add them to today. -->
-    <plurals name="today_earlier_lessons">
-        <item quantity="one">%d lesson from earlier days</item>
-        <item quantity="other">%d lessons from earlier days</item>
-    </plurals>
-    <string name="today_add_to_today">Add to today</string>
     <string name="today_unfinished_setup">You didn\'t finish setting this up.</string>
     <string name="mock_schedule_title">Change mock exam date</string>
     <string name="mock_schedule_change">Change schedule</string>
     <string name="mock_schedule_skip">Skip this mock exam</string>
     <string name="mock_schedule_skipped">Mock exam skipped</string>
     <string name="mock_schedule_moved">Moved to %1$s</string>
-    <string name="study_block_skip_call">Skip this call for today</string>
-    <string name="study_block_skip_challenge">Skip this challenge for today</string>
-    <string name="study_block_skip_lesson">Skip this lesson for today</string>
-    <!-- A menu item that takes a practice block off today's study plan. -->
-    <string name="study_block_skip_practice">Skip this practice for today</string>
-    <!-- A menu item that takes a review block off today's study plan. -->
-    <string name="study_block_skip_review">Skip this review for today</string>
-    <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
-    <string name="study_block_skip_writing">Skip this writing for today</string>
-    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
-    <string name="study_block_skip_unit_call">Skip this call</string>
-    <string name="study_block_put_back">Put back today</string>
+    <string name="study_block_skip_call">Skip this call</string>
+    <string name="study_block_skip_challenge">Skip this challenge</string>
+    <string name="study_block_skip_lesson">Skip this lesson</string>
+    <string name="study_block_skip_mock">Skip this mock exam</string>
+    <!-- A menu item that skips a set of practice questions. -->
+    <string name="study_block_skip_practice">Skip this practice</string>
+    <!-- A menu item that skips a review of what the learner studied before. -->
+    <string name="study_block_skip_review">Skip this review</string>
+    <string name="study_block_skip_test">Skip this test</string>
+    <!-- A menu item that skips a writing exercise, or an exam's written answer. -->
+    <string name="study_block_skip_writing">Skip this writing</string>
     <string name="today_step_more_options">More options for %1$s</string>
-    <string name="today_nothing_left">Nothing left for today</string>
-    <!-- A row on Today once the day's list is done; it opens what the learner did today. -->
-    <string name="today_summary_row">Today\'s summary</string>
-    <!-- A row on Today that opens the day's missions; done ones earn Brain Power together. -->
+    <!-- A row on Today that opens the day's missions. -->
     <string name="today_missions_row">Missions</string>
-    <!-- The standing row's words on the first day of the learner's plan. -->
-    <string name="today_standing_first_day">Day 1</string>
-    <!-- The standing row's words when the learner is behind their plan, with no count. -->
-    <string name="today_standing_behind">Behind</string>
-    <!-- A row in the week's sheet on Today that opens how long the learner studies each day. -->
-    <string name="today_time_a_day">Time a day</string>
     <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
     <string name="today_weekly_summary">Weekly summary</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
@@ -249,8 +122,6 @@
         <item quantity="one">%1$d question left</item>
         <item quantity="other">%1$d questions left</item>
     </plurals>
-    <!-- A row on Today on a day ahead of the plan, opening the week's item: %1$s is "The Trickster", "Conversation" or "Mock exam", %2$s a weekday, as in "The Trickster on Saturday". -->
-    <string name="today_weekly_on">%1$s on %2$s</string>
     <!-- What TalkBack hears after the week's rings on the standing row. -->
     <plurals name="standing_days_studied">
         <item quantity="one">%1$d day studied this week</item>

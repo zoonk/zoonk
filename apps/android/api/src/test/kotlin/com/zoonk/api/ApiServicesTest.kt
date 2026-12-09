@@ -1,5 +1,9 @@
 package com.zoonk.api
 
+import com.zoonk.api.models.GoalNext
+import com.zoonk.api.models.GoalNextPreparationInput
+import com.zoonk.api.models.GoalStopStartInput
+import com.zoonk.api.models.GoalStopWriting
 import com.zoonk.api.models.LanguageConversationStartInput
 import com.zoonk.api.models.LanguageConversationStartInputSpeakingMock
 import com.zoonk.api.models.MeUpdate
@@ -81,6 +85,26 @@ class ApiServicesTest {
             server.enqueue(json("""{"status":"preparing"}""", code = 202))
             val answer = runCatching { services.studySessions.startChallenge(goalId, StudyBlockStart(timeZone = "UTC")) }.exceptionOrNull()
             assertTrue(answer is PreparingAnswer)
+        }
+
+    @Test
+    fun aStopStillWrittenArrivesWithWhatItWaitsFor() =
+        runTest {
+            val input = GoalStopStartInput(setId = null, stopKey = "mock")
+            server.enqueue(json("""{"generationId":null,"kind":"mock","status":"preparing"}""", code = 202))
+            val answer = runCatching { services.goalSets.startGoalStop(goalId, input) }.exceptionOrNull()
+            assertEquals(GoalStopWriting.Kind.MOCK, (answer as StopWritingAnswer).writing.kind)
+            assertEquals("""{"setId":null,"stopKey":"mock"}""", server.takeRequest().body?.utf8())
+        }
+
+    @Test
+    fun askingForWhatsNextReadsAsItBeingWrittenOnceARunStarts() =
+        runTest {
+            server.enqueue(json("""{"generationId":"wrun_1","status":"preparing"}""", code = 202))
+            server.enqueue(json("""{"status":"preparing","writing":false}"""))
+            val next = { answer: GoalNext? -> (answer as GoalNext.GoalNextPreparingValue).value.writing }
+            assertEquals(true, next(services.goalSets.prepareGoalNext(goalId, GoalNextPreparationInput()).body()))
+            assertEquals(false, next(services.goalSets.getGoalNext(goalId).body()))
         }
 
     @Test

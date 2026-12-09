@@ -1,6 +1,5 @@
 "use client";
 
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
@@ -21,11 +20,9 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
-import { SheetHeader } from "../_components/sheet-header";
 import { type AlphabetLink, AlphabetRow } from "../language/units/alphabet-row";
 import { LearnLink } from "../learn-link";
 import { type JourneyPathLinks } from "./journey-links";
-import { JourneyPath } from "./journey-path";
 import { JourneyPathList } from "./journey-path-list";
 import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS } from "./journey-phase-events";
 
@@ -77,12 +74,10 @@ function FullCourseRow({ href }: { href: string }) {
 
 export function PathSection({
   alphabet,
-  children,
   courseHref,
   links,
 }: {
   alphabet: { link: AlphabetLink; onSkip: () => Promise<boolean> } | null;
-  children?: React.ReactNode;
   courseHref: string | null;
   links: JourneyPathLinks;
 }) {
@@ -94,7 +89,6 @@ export function PathSection({
         <PageSectionTitle id="journey-path-title">{t("Your path")}</PageSectionTitle>
       </PageSectionHeader>
 
-      {children}
       {alphabet && <AlphabetRow alphabet={alphabet.link} onSkip={alphabet.onSkip} />}
 
       <div className="flex flex-col">
@@ -194,30 +188,5 @@ export function MoreSection({
         )}
       </ListGroup>
     </PageSection>
-  );
-}
-
-export function PhasesSheet({
-  links,
-  onOpenChange,
-  open,
-}: {
-  links: JourneyPathLinks;
-  onOpenChange: (open: boolean) => void;
-  open: boolean;
-}) {
-  const t = useExtracted();
-
-  return (
-    <Drawer onOpenChange={onOpenChange} open={open}>
-      <DrawerPopup>
-        <SheetHeader>
-          <DrawerTitle>{t("Your path")}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="pt-2">
-          <JourneyPath links={links} />
-        </DrawerContent>
-      </DrawerPopup>
-    </Drawer>
   );
 }

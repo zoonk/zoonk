@@ -4,14 +4,14 @@ import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
+import com.zoonk.android.feature.session.stopKindName
+import com.zoonk.android.feature.session.toStopKind
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.PlaceIcon
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.CatalogSearchResponse
 import com.zoonk.api.models.ExamMockSummary
@@ -20,7 +20,6 @@ import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.Syllabus
 import java.text.Normalizer
 import java.util.UUID
-import kotlin.math.roundToLong
 
 internal sealed interface SearchAction {
     data class Open(
@@ -193,15 +192,14 @@ private fun learnerGroups(
 ): List<SearchGroup> {
     val locale = currentLocale()
     val places = summary?.places
-    val next = summary?.today?.next
+    val next = summary?.next
     val readyMistakes = places?.readyMistakes ?: 0
     val activeGoalId = summary?.activeGoalId ?: summary?.goals?.firstOrNull()?.id
 
     val actions =
         listOfNotNull(
             next?.let {
-                val minutes = formatDuration((it.minutes * SECONDS_PER_MINUTE).roundToLong(), locale)
-                val detail = factsLine(it.title, minutes)
+                val detail = it.title ?: it.kind.toStopKind()?.let { kind -> stopKindName(kind) }
                 SearchItem("continue", stringResource(R.string.search_continue), SearchAction.Continue, R.drawable.ic_play_arrow, detail)
             },
             SearchItem(

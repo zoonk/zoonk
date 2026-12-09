@@ -7,7 +7,8 @@ import { captureAnalytics } from "./analytics";
 import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, confirmLessonWriter, followRun } from "./generation-run";
 import { mapGoalSkills } from "./onboarding-fixtures";
-import { createStudyDay, openAs, writeStudyLesson } from "./study-day";
+import { openAs, writeStudyLesson } from "./study-day";
+import { createStudySet } from "./study-set";
 
 /** The time question asks the plan every 3 s while it's being built. */
 const NEXT_CHECK_TIMEOUT_MS = 10_000;
@@ -181,7 +182,7 @@ test("a learner who guessed on the session's first lesson wait sees every step d
   browser,
 }) => {
   const [{ goal, lesson, user }, deck] = await Promise.all([
-    createStudyDay({ reviewDone: true, writtenLesson: false }),
+    createStudySet({ written: false }),
     warmUpFixture(),
   ]);
 
@@ -236,7 +237,7 @@ test("a learner who guessed on the session's first lesson wait sees every step d
 
   await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
 
-  await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?session=`, "u"));
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 
   await page.context().close();
 });

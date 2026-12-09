@@ -9,7 +9,7 @@ import { type StudiedDay, WeekDayRing } from "./week-row";
 type Week = { days: readonly StudiedDay[]; today: string };
 
 /** A week as seven small rings, closed on the days studied, with a dot under today. */
-export function WeekRings({ days, today }: Week) {
+function WeekRings({ days, today }: Week) {
   return (
     <span aria-hidden="true" className="flex shrink-0 items-center gap-1.5" data-slot="week-rings">
       {days.map((day) => (

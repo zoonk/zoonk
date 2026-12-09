@@ -9,6 +9,7 @@ import com.zoonk.api.apis.CoursesApi
 import com.zoonk.api.apis.ExamsApi
 import com.zoonk.api.apis.FeedbackApi
 import com.zoonk.api.apis.FilesApi
+import com.zoonk.api.apis.GoalSetsApi
 import com.zoonk.api.apis.GoalsApi
 import com.zoonk.api.apis.HealthApi
 import com.zoonk.api.apis.LanguageApi
@@ -31,6 +32,10 @@ import com.zoonk.api.apis.UsersApi
 import com.zoonk.api.apis.WarmUpsApi
 import com.zoonk.api.apis.WorkflowsApi
 import com.zoonk.api.models.ContentWriting
+import com.zoonk.api.models.GoalNext
+import com.zoonk.api.models.GoalNextPreparing
+import com.zoonk.api.models.GoalStopStart
+import com.zoonk.api.models.GoalStopWriting
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -62,6 +67,7 @@ class ApiServices(
             .addConverterFactory(NullBody)
             .addConverterFactory(SerialNames)
             .addConverterFactory(FormFields)
+            .addConverterFactory(GoalSetBodies)
             .addConverterFactory(ContentWritingBodies)
             .addConverterFactory(JsonBodies)
             .build()
@@ -75,6 +81,7 @@ class ApiServices(
     val exams: ExamsApi by lazy { retrofit.create() }
     val feedback: FeedbackApi by lazy { retrofit.create() }
     val files: FilesApi by lazy { retrofit.create() }
+    val goalSets: GoalSetsApi by lazy { retrofit.create() }
     val goals: GoalsApi by lazy { retrofit.create() }
     val health: HealthApi by lazy { retrofit.create() }
     val language: LanguageApi by lazy { retrofit.create() }
@@ -148,6 +155,39 @@ class ContentWritingAnswer(
     val generationId: String,
 ) : RuntimeException("The request waits on run $generationId")
 
+/** Starting a stop was answered `202`: nothing started, and the same start goes again once [writing] is written. */
+class StopWritingAnswer(
+    val writing: GoalStopWriting,
+) : RuntimeException("The stop waits on its ${writing.kind.value}")
+
+/**
+ * Starting a stop and preparing what's next declare only their `200`: a stop whose content is being written arrives as a
+ * [StopWritingAnswer], and an ask that started a run as what's next reads from then on.
+ */
+private object GoalSetBodies : Converter.Factory() {
+    override fun responseBodyConverter(
+        type: Type,
+        annotations: Array<out Annotation>,
+        retrofit: Retrofit,
+    ): Converter<ResponseBody, *>? {
+        if (type != GoalStopStart::class.java && type != GoalNext::class.java) return null
+        val next = retrofit.nextResponseBodyConverter<Any>(this, type, annotations)
+        return Converter<ResponseBody, Any?> { body ->
+            val source = body.source()
+            if (source.request(MAX_WRITING_BYTES + 1)) return@Converter next.convert(body)
+            val text = source.readUtf8()
+            if (type == GoalNext::class.java && text.namesRun()) {
+                return@Converter GoalNext.GoalNextPreparingValue(GoalNextPreparing(GoalNextPreparing.Status.PREPARING, writing = true))
+            }
+            if (type == GoalStopStart::class.java && text.namesRun()) throw StopWritingAnswer(ApiJson.decodeFromString(text))
+            next.convert(text.toResponseBody(body.contentType()))
+        }
+    }
+
+    /** Only the `202` has it, null when there's no run to follow. */
+    private fun String.namesRun(): Boolean = (ApiJson.parseToJsonElement(this) as? JsonObject)?.containsKey("generationId") == true
+}
+
 /** The request was answered `{"status":"preparing"}`: what it starts isn't ready yet, and nothing started. */
 class PreparingAnswer : RuntimeException("What the request starts is still being prepared")
 
@@ -190,9 +230,9 @@ private object ContentWritingBodies : Converter.Factory() {
         }
 
     private val PREPARING = JsonObject(mapOf("status" to JsonPrimitive("preparing")))
-
-    private const val MAX_WRITING_BYTES = 512L
 }
+
+private const val MAX_WRITING_BYTES = 512L
 
 /** The generated enums don't override `toString`, which Retrofit sends for a query or path; their `@SerialName` is the contract's name. */
 private object SerialNames : Converter.Factory() {

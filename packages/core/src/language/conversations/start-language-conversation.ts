@@ -3,6 +3,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { type AllowanceLimit } from "../../entitlements/contract";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
+import { waitsInDay } from "../../sessions/_utils/blocks-wait-in-day";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { getStoredBlockWait } from "../../sessions/block-wait";
 import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
@@ -109,7 +110,10 @@ async function readCheckpointCall({
 
   const { block, session } = found;
   const { goal, targetLanguage, unit } = found.checkpoint;
-  const reason = getStoredBlockWait({ block, blocks: session.blocks });
+
+  const reason = (await waitsInDay(prisma, session.goalId))
+    ? getStoredBlockWait({ block, blocks: session.blocks })
+    : null;
 
   if (reason) {
     return { reason, status: "earlierFirst" };

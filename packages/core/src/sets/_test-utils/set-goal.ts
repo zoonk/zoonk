@@ -6,6 +6,7 @@ import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixture
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { mockSession } from "../../_test-utils/mock-session";
 
 /** Wednesday, so a test's week and day never start on a boundary. */
@@ -153,4 +154,46 @@ export function pick<Row>(rows: readonly Row[], index: number): Row {
   }
 
   return row;
+}
+
+/**
+ * Sets a goal has already finished, oldest first, so its next one is the set after them. Each holds
+ * one studied lesson unless `skipped`, which leaves it as a set the learner skipped whole.
+ */
+export async function finishedSets({
+  count,
+  goalId,
+  skipped = false,
+}: {
+  count: number;
+  goalId: string;
+  skipped?: boolean;
+}) {
+  const before = await prisma.goalSet.count({ where: { goalId, kind: "lessons" } });
+
+  for (const index of Array.from({ length: count }, (_, at) => at)) {
+    // One at a time, so the sets keep their order.
+    // oxlint-disable-next-line no-await-in-loop
+    await prisma.goalSet.create({
+      data: {
+        finishedAt: new Date(SET_NOW.getTime() - (count - index) * MS_PER_MINUTE),
+        goalId,
+        number: before + index + 1,
+        openedAt: new Date(SET_NOW.getTime() - (count - index + 1) * MS_PER_MINUTE),
+        phase: 0,
+        stops: {
+          create: [
+            {
+              finishedAt: SET_NOW,
+              key: `lesson:earlier-${before + index + 1}`,
+              kind: "lesson",
+              position: 0,
+              status: skipped ? "skipped" : "done",
+            },
+          ],
+        },
+        title: "Earlier",
+      },
+    });
+  }
 }

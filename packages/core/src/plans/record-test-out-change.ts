@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { owePlanStartLessons } from "../follow-ups/owe-goal-lessons";
 import { keepOpenSessionSelection } from "../sessions/_utils/skip-tested-out-blocks";
+import { writeOpenLessonStates } from "../sets/_utils/open-lesson-states";
 import { listChangeTopics } from "./_utils/living-plan-change";
 import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanContext } from "./_utils/plan-context";
@@ -121,10 +122,8 @@ export async function recordTestOutChange(input: Input): Promise<void> {
       await savePlanSnapshot({ changeId: change.id, context, tx, withDay: !ordered });
 
       if (ordered) {
-        await input.onLessonStates?.(tx, {
-          goalId: goal.id,
-          lessons: await readOpenPathLessonStates(tx, goal.id),
-        });
+        const write = input.onLessonStates ?? writeOpenLessonStates;
+        await write(tx, { goalId: goal.id, lessons: await readOpenPathLessonStates(tx, goal.id) });
       } else {
         await keepOpenSessionSelection(tx, { goalId: goal.id, planVersion: versionAfter });
       }

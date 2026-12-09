@@ -5,20 +5,16 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.SESSION
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.blockId
+import com.zoonk.android.feature.plan.PlanOp
+import com.zoonk.android.feature.session.FakeGoalStopApi
+import com.zoonk.android.feature.session.MissionOpens
+import com.zoonk.android.feature.session.NextLevel
+import com.zoonk.android.feature.session.TODAY_GOAL
 import com.zoonk.android.feature.session.day
-import com.zoonk.android.feature.session.decodeFixture
-import com.zoonk.android.feature.session.opening
-import com.zoonk.android.feature.session.step
+import com.zoonk.android.feature.session.todayRead
+import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.api.models.StudyBlock
-import com.zoonk.api.models.StudyBlockOpeningTarget
 import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CompletableDeferred
@@ -44,7 +40,7 @@ private val COURSE: UUID = UUID.fromString("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1c09
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayTapTest {
     private val dispatcher = StandardTestDispatcher()
-    private val api = FakeStudyApi()
+    private val api = FakeGoalStopApi()
     private val offline = ApiException(ApiError.Network)
 
     @Before
@@ -53,48 +49,30 @@ class TodayTapTest {
     @After
     fun reset() = Dispatchers.resetMain()
 
-    private val todayApi = FakeTodayApi(emptyList())
+    private val todayApi = FakeTodayApi(listOf(todayResponse("mid-set")))
+    private val plans = FakePlanApi()
 
     private fun today(): TodayViewModel {
         val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), CoroutineScope(SupervisorJob() + dispatcher))
-        val store = TodayStore(todayApi, cache, CoroutineScope(SupervisorJob() + dispatcher), timeZone = { "UTC" })
-        return TodayViewModel(
-            StudyOpener(api, api::writeLesson, cache, timeZone = {
-                "UTC"
-            }),
-            store,
-            PlanStore(FakePlanApi(), cache),
-            unusedFocusTests(cache),
-        )
+        return todayViewModel(cache, TodayStore(todayApi, cache, CoroutineScope(SupervisorJob() + dispatcher), { "UTC" }), plans, api)
     }
 
-    private val read = TodayRead.Day(decodeFixture<Today>("today"), day())
-
-    private fun opensALesson() {
-        api.openings =
-            listOf(
-                opening(
-                    "lesson",
-                    "blockId" to blockId(1).toString(),
-                    "lessonId" to step(1).lessonId.toString(),
-                    "sessionId" to SESSION.toString(),
-                ),
-            )
-    }
+    private val model = TodayModel(todayRead("mid-set"))
+    private val lesson = model.set!!.next!!
 
     /** The route Today owes the visit, which its screen opens and then acknowledges. */
     private fun owed(viewModel: TodayViewModel): List<TodayRoute> = listOfNotNull(viewModel.route.value)
 
-    /** Switching goals or a new day ends the visit, so another goal's row at the same position never shows this one's failure. */
+    /** Switching goals or a new day ends the visit, so another goal's row never shows this one's failure. */
     @Test
     fun aFailureShownOnARowIsGoneOnceTheVisitEnds() =
         runTest(dispatcher) {
             val viewModel = today()
-            api.failures += offline
+            api.start = { throw offline }
 
-            viewModel.open(read, read.day.steps[1], next = false)
+            viewModel.start(model, lesson, TodayTap.Stop(lesson.key))
             advanceUntilIdle()
-            assertEquals(TodayTap.Step(1), viewModel.failed)
+            assertEquals(TodayTap.Stop(lesson.key), viewModel.failed)
 
             viewModel.endVisit()
 
@@ -105,9 +83,9 @@ class TodayTapTest {
     fun aTapThatFailsAfterTheLearnerLeftTodaySaysNothing() =
         runTest(dispatcher) {
             val viewModel = today()
-            api.failures += offline
+            api.start = { throw offline }
 
-            viewModel.open(read, read.day.steps[1], next = false)
+            viewModel.start(model, lesson, TodayTap.Stop(lesson.key))
             viewModel.endVisit()
             advanceUntilIdle()
 
@@ -191,63 +169,78 @@ class TodayTapTest {
         }
 
     @Test
-    fun aTapOpensItsStepWhileTodayStays() =
+    fun aTapOpensItsStopWhileTodayStays() =
         runTest(dispatcher) {
             val viewModel = today()
-            opensALesson()
 
-            viewModel.open(read, read.day.steps[1], next = false)
+            viewModel.start(model, lesson, TodayTap.Stop(lesson.key))
             advanceUntilIdle()
 
             assertEquals(1, owed(viewModel).size)
         }
 
-    /** Opening a block starts it, so the intro's reading time would count as study and coming back would skip the intro. */
+    /** Starting it would only be refused or told to wait, which Up next says before any tap. */
     @Test
-    fun aReviewThatHasntStartedWaitsOnItsIntroWithoutOpeningAndOneUnderWayGoesOn() =
+    fun aLessonPastTheCapOrStillWrittenOpensUpNextWithoutStarting() =
         runTest(dispatcher) {
             val viewModel = today()
-            val review = { status: StudyBlock.Status ->
-                step(0, status, StudyBlock.Kind.REVIEW, StudyBlock.Screen.SESSION, lessonId = null)
-            }
-            val pending = TodayRead.Day(read.today, day(listOf(review(StudyBlock.Status.PENDING), step(1))))
-            val active = TodayRead.Day(read.today, day(listOf(review(StudyBlock.Status.ACTIVE), step(1))))
 
-            viewModel.open(pending, pending.day.steps[0], next = true)
-            advanceUntilIdle()
+            viewModel.start(model, lesson.copy(writing = true), TodayTap.Next)
             runCurrent()
 
-            assertEquals(emptyList<StudyBlockOpeningTarget>(), api.targets)
-            assertEquals(AppRoute.Session(blockId = blockId(0).toString(), sessionId = SESSION.toString()), owed(viewModel).single().route)
-
-            viewModel.open(active, active.day.steps[0], next = true)
-            advanceUntilIdle()
-
-            assertEquals(1, api.targets.size)
+            assertEquals(emptyList<Any>(), api.starts)
+            assertEquals(AppRoute.Session(goalId = TODAY_GOAL.toString(), stopKey = lesson.key), owed(viewModel).single().route)
         }
 
     @Test
-    fun pendingSavedMissionWaitsForStartWithoutOpening() =
+    fun aMissionStartsItsStopAndWaitsOnItsOwnRow() =
         runTest(dispatcher) {
             val viewModel = today()
-            val review = step(0, StudyBlock.Status.PENDING, StudyBlock.Kind.REVIEW, StudyBlock.Screen.SESSION, lessonId = null)
-            val pending = TodayRead.Day(read.today, day(listOf(review, step(1))))
+            val stop =
+                (
+                    model.read.missions
+                        .first()
+                        .opens as MissionOpens.Stop
+                ).stop
 
-            viewModel.openMission(pending, pending.day.steps[0])
+            viewModel.openMission(model.read, stop)
+            assertEquals(TodayTap.Mission(stop.key), viewModel.pending)
             advanceUntilIdle()
-            runCurrent()
 
-            assertEquals(emptyList<StudyBlockOpeningTarget>(), api.targets)
-            assertEquals(AppRoute.Session(blockId = blockId(0).toString(), sessionId = SESSION.toString()), owed(viewModel).single().route)
+            assertEquals(
+                lesson.key,
+                api.starts
+                    .single()
+                    .second.stopKey,
+            )
+            assertEquals(1, owed(viewModel).size)
+        }
+
+    @Test
+    fun aNextLevelThatDoesntStartSaysSoAndCanBeAskedAgain() =
+        runTest(dispatcher) {
+            val viewModel = today()
+            val read = todayRead("finished")
+            val offer = NextLevel.Aim(TODAY_GOAL, "B1", "B2")
+            plans.changeFailure = offline
+
+            viewModel.keepGoing(read, offer)
+            assertEquals(TodayTap.KeepGoing, viewModel.pending)
+            advanceUntilIdle()
+            assertEquals(TodayTap.KeepGoing, viewModel.failed)
+
+            plans.changeFailure = null
+            viewModel.keepGoing(read, offer)
+            advanceUntilIdle()
+            assertEquals(listOf(listOf<PlanOp>(PlanOp.Aim("B2"))), plans.changes)
         }
 
     @Test
     fun aTapAnsweredAfterTheLearnerLeftTodayOpensNothingWhenTheyComeBack() =
         runTest(dispatcher) {
             val viewModel = today()
-            opensALesson()
 
-            viewModel.open(read, read.day.steps[1], next = false)
+            viewModel.start(model, lesson, TodayTap.Stop(lesson.key))
             viewModel.endVisit()
             advanceUntilIdle()
 

@@ -1,7 +1,9 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { planNextSet } from "./planned-set";
+import { loadReturningLesson } from "./returning-lesson";
 import { type OpenSet, type SetFacts } from "./set-facts";
 import { loadSetTitle } from "./set-title";
 
@@ -79,7 +81,18 @@ export async function ensureOpenSet(
     return plan.status;
   }
 
-  const { stops, ...set } = plan.set;
+  const { stops: planned, ...set } = plan.set;
+
+  const returning =
+    set.kind === "lessons" && planned.some((stop) => stop.kind === "lesson")
+      ? await loadReturningLesson(tx, { facts, now, userId: goal.userId })
+      : null;
+
+  const stops = returning?.stop ? [returning.stop, ...planned] : planned;
+
+  if (returning && returning.followUps.length > 0) {
+    await oweFollowUps({ db: tx, followUps: returning.followUps, userId: goal.userId });
+  }
 
   const created = await tx.goalSet.create({
     data: {

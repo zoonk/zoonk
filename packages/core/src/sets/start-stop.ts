@@ -68,11 +68,13 @@ async function answerStarted({
 
 /** A stop that already has its block goes on with it, so nothing is built for it again. */
 async function planTarget({
+  afterWriting,
   facts,
   goal,
   now,
   target,
 }: {
+  afterWriting: boolean;
   facts: SetFacts;
   goal: Goal;
   now: Date;
@@ -81,7 +83,7 @@ async function planTarget({
   if (target.kind === "stop") {
     return target.stop.saved?.blockId
       ? "resume"
-      : planStopBlock({ facts, goal, now, set: target.set, stop: target.stop });
+      : planStopBlock({ afterWriting, facts, goal, now, set: target.set, stop: target.stop });
   }
 
   const next = await buildGoalNext({ client: prisma, facts, goal, now });
@@ -238,6 +240,10 @@ async function answerUnready({
     return { status: "writingNeeded", writing: { kind: "lesson", lessonId: plan.lessonId } };
   }
 
+  if (plan.status === "essayNotWritten") {
+    return { status: "writingNeeded", writing: { input: plan.input, kind: "essay" } };
+  }
+
   if (plan.status === "nothing") {
     return target.kind === "stop" ? passOver({ facts, goal, input }) : answerChanged({ goal });
   }
@@ -261,7 +267,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     return answerChanged({ goal });
   }
 
-  const plan = await planTarget({ facts, goal, now, target });
+  const plan = await planTarget({ afterWriting, facts, goal, now, target });
   const unready = await answerUnready({ facts, goal, input, plan, target });
 
   if (unready || plan === "changed") {

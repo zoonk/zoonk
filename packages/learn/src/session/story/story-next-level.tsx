@@ -4,7 +4,7 @@ import { type NextLevelOffer } from "@zoonk/core/sets/set-contract";
 import { useExtracted } from "next-intl";
 import { StageKicker, StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { type LineStop, StopsLine } from "../../_components/stops-line";
-import { RelatedCourses } from "../../journey/study-next";
+import { RelatedCourses } from "../../journey/related-courses";
 
 type RelatedOffer = Extract<NextLevelOffer, { kind: "related" }>;
 
@@ -39,7 +39,7 @@ function PathOn({ arrives }: { arrives: boolean }) {
   );
 }
 
-function useNextLevelTitle() {
+export function useNextLevelTitle() {
   const t = useExtracted();
 
   return (offer: NextLevel): string =>

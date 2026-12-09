@@ -6,7 +6,6 @@
   "reminders_channel_description": "0a5fa73a775a8762f7ca7ed61ec45f27e99154f1bb5c661869498aa239af7de7",
   "reminders_channel_name": "567f42641ff97c650c32a19337147da28ef2057f5a36197ad8ee1c8c61b13c87",
   "reminders_email": "e80751a0f7d2ce50a79a70d431866711641ddc0d5630ccedc7312a37742259a3",
-  "reminders_email_instead": "da5bf077fb888ca7dd5ab1660519f487bb267c6f311203096c94d7531c0e0caf",
   "reminders_email_needs_account": "57b9b279656645a9ca12103d0e8e38d2992cb43095fc871a47759d178a4f3f6a",
   "reminders_not_now": "d4e6fcaab6e0a3c41516edf0d91f31e29d35d2f5666ed73d396d9c7c6c8bfb58",
   "reminders_notifications_off": "a364ef3049c189ed0a9ff69f9e9a957cf7fda314905ad8ecdae7354af058315b",
@@ -17,7 +16,6 @@
   "reminders_push": "7a76f51a6d0240666bee6de092bc61e794501adbfae13c00958d1dff8a726f1a",
   "reminders_quiet": "63915a44c655cf75aabac90a0b8d5bd1125f555187522a872272c8a7a1d9f484",
   "reminders_remind_me": "135009e71183fcf256b4094f1e97214eb331e59aa00c0deeae9113cffad76e60",
-  "reminders_row_detail": "245567abde3aafb0bdd231d70abd2b03f4221d35229792cc20137721994a31bd",
   "reminders_save": "e2c57f30a65dda9d839cec48a5a5b5bb69c76e962cc0a020810a78dc39376502",
   "reminders_save_failed": "6e5a226450d1e2d780b8d780a1ddf52b7d6fca2a4a43d2993f99ecfa85c4411e",
   "reminders_study_days_label": "81e880cb1bc3b8b7fba4cf7c3b5b7c7608fddc30f300fa317af4c9ac4ee77bad",
@@ -35,14 +33,10 @@
     <!-- Under the channel's name in Android's settings. -->
     <string name="reminders_channel_description">공부하기로 한 날에 아직 학습을 마치지 않았다면 알림을 한 번 보내요.</string>
     <string name="reminders_remind_me">알림 받기</string>
-    <!-- Under "Remind me" on the day's end: when the study reminder comes. -->
-    <string name="reminders_row_detail">학습하는 날에</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Zoonk 알림이 꺼져 있어요.</string>
     <!-- [system-settings] Opens Android's notification settings for Zoonk. -->
     <string name="reminders_open_settings">설정 열기</string>
-    <!-- Turns on email reminders when the phone's notifications are off. -->
-    <string name="reminders_email_instead">대신 이메일로 받기</string>
     <!-- Before Android asks to allow notifications again, after the learner said no once. -->
     <string name="reminders_permission_title">알림을 허용할까요?</string>
     <string name="reminders_permission_body">Zoonk가 공부하는 날, 오늘의 학습을 아직 끝내지 않았다면 알림을 한 번 보내요.</string>

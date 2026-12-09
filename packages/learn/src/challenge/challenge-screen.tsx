@@ -116,7 +116,7 @@ export function ChallengeScreen({
     <ChallengeProvider
       value={{ challenge, hrefs, mockWriting: actions.mockWriting, move, start, writing }}
     >
-      {moved && <ChallengeMovedScreen changeId={moved.changeId} effect={moved.effect} />}
+      {moved && <ChallengeMovedScreen changeId={moved.changeId} />}
       {!moved && writing?.kind === "writing" && <ChallengeWritingScreen run={writing.run} />}
       {!moved && writing?.kind !== "writing" && (
         <ChallengeIntroScreen soundsEnabled={soundsEnabled} />

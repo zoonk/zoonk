@@ -105,13 +105,15 @@ dependencies {
 
 val nativeProfileFixtures = rootProject.file("../../packages/core/src/profile/questions/profile-native-fixtures.json")
 val goalNextFixtures = rootProject.file("../../packages/core/fixtures/goal-next.json")
+val todayFixtures = rootProject.file("../../packages/core/fixtures/today.json")
 val codeRunEvents = rootProject.file("../../packages/core/src/library/activities/programs/code-run-events.json")
 
 tasks.withType<Test>().configureEach {
     inputs.file(nativeProfileFixtures)
     inputs.file(codeRunEvents)
-    inputs.file(goalNextFixtures)
+    inputs.files(goalNextFixtures, todayFixtures)
     systemProperty("zoonk.profileFixtures", nativeProfileFixtures.absolutePath)
     systemProperty("zoonk.codeRunEvents", codeRunEvents.absolutePath)
     systemProperty("zoonk.goalNextFixtures", goalNextFixtures.absolutePath)
+    systemProperty("zoonk.todayFixtures", todayFixtures.absolutePath)
 }

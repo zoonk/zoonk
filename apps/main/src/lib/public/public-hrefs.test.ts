@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readDailyMinutes, readLessonOrigin } from "./public-hrefs";
+import { readLessonOrigin } from "./public-hrefs";
 
 describe(readLessonOrigin, () => {
   it("reads a course's, a chapter's or a lesson's path, with the place on it", () => {
@@ -34,13 +34,5 @@ describe(readLessonOrigin, () => {
     }
 
     expect(readLessonOrigin(["/today", "/completed-lessons"])).toBeNull();
-  });
-});
-
-describe(readDailyMinutes, () => {
-  it("drops a time a learner can't pick", () => {
-    for (const value of ["4", "481", "1440", "1h", undefined]) {
-      expect(readDailyMinutes(value)).toBeNull();
-    }
   });
 });

@@ -5,25 +5,25 @@ import {
   type MemoryInsightAnswerInput,
   type MemoryInsightView,
 } from "@zoonk/core/memory/memory-contract";
-import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
-import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
-import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
+import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { createContext, use } from "react";
-import { type TestOutStart } from "../_components/test-out-start-link";
+import { type StopOpen } from "../_components/stop-row";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { type MissionLinks, type MissionsDay } from "../missions/mission-links";
-import { type DayStep, type LessonReadiness } from "../session/session-types";
+import { type MissionLinks } from "../missions/mission-links";
+import { type LessonReadiness } from "../session/session-types";
+import { type NextCourse, type NextLevel } from "../session/story/story-next-level";
+
+/** The change an exam choice made to the plan, as far as Today needs it to undo it. */
+export type ExamChoiceChange = { canUndo: boolean; id: string };
 
 /**
- * `continueSession` and `openBlock` resolve to false when they couldn't open; every other action to
- * whether it was saved, or what it saved. One that stops because the learner left (another page, goal
- * or day) resolves true: it has nothing to report, even when they come back.
+ * Each action resolves to whether it worked, or what it saved. One that stops because the learner
+ * left (another page or goal) resolves true: it has nothing to report, even when they come back.
  */
 export type TodayActions = {
-  addExtraTime: () => Promise<boolean>;
-  /** Today reads itself again once the goal is archived, and shows the learner's next goal. */
-  archiveGoal: () => Promise<boolean>;
+  /** Starts the next level of a finished goal and opens it. */
+  acceptNextLevel: (offer: NextLevel) => Promise<boolean>;
   /** The insight as it stands after the answer; null when it wasn't saved. */
   answerInsight: (
     input: MemoryInsightAnswerInput & { insightId: string },
@@ -32,53 +32,36 @@ export type TodayActions = {
     status: "accepted" | "dismissed";
     suggestion: SuggestedGoalView;
   }) => Promise<boolean>;
-  buddyHref: string;
-  catchUp: () => Promise<boolean>;
-  challengeHref: (planItemId: string) => string;
-  changePlan: (operations: PlanOperation[]) => Promise<PlanChangeView | null>;
+  /** Today reads itself again once the goal is archived, and shows the learner's next goal. */
+  archiveGoal: () => Promise<boolean>;
+  /** Null when it wasn't saved. */
   chooseExamOption: (input: {
     group: string;
     subjects: string[];
-  }) => Promise<PlanChangeView | null>;
-  adjustTimeHref: string;
-  chooseFocusHref: string;
+  }) => Promise<{ change: ExamChoiceChange | null } | null>;
   completedLessonsHref: string;
-  savedLessonsHref: string;
-  studyEverythingHref: string;
-  /**
-   * A link for a step whose page opens it without writing (a language call); null for every other
-   * step, and while opening the day would update it.
-   */
-  continueHref: string | null;
-  continueSession: () => Promise<boolean>;
-  /**
-   * Resolves to the change as it stands after the answer, `stale` when it was out of date (Today
-   * reads itself again), or null when it wasn't saved.
-   */
-  decidePlanChange: (answer: PlanChangeAnswer) => Promise<PlanChangeView | "stale" | null>;
+  courseHref: (course: NextCourse) => string;
   dismissFocusTest: () => Promise<boolean>;
-  /** The standalone player for a lesson finished today, never its block in the session. */
-  lessonHref: (block: DayStep) => string | null;
-  lessonAgainHref: (lessonId: string) => string;
+  examHref: string;
+  /** After the exam's day: goes on with the lessons left. */
+  keepStudying: () => Promise<boolean>;
   missionLinks: MissionLinks;
-  openBlock: (step: DayStep) => Promise<boolean>;
-  setBlockSkipped?: (step: DayStep) => Promise<void>;
-  /** Asks for the day's lessons nobody is outlining yet; resolves once the next read says they're coming. */
-  prepareLessons: () => Promise<boolean>;
   mistakesHref: string;
+  /** A written lesson opens its page at once; any other stop starts first. */
+  open: (stop: GoalStop) => StopOpen;
+  /** Asks for what's next to be prepared, when nobody is preparing it. */
+  prepare: () => Promise<boolean>;
   readLesson: (lessonId: string) => Promise<LessonReadiness | null>;
+  /** Reads Today again only when the plan changed since it was read. */
+  refresh: () => unknown;
   reread: () => void;
   /** Starts the goal's stopped rebuild again; resolves to whether it started. */
   retryRebuild: () => Promise<boolean>;
-  /** Reads the day again only when the plan changed since it was read. */
-  refresh: () => unknown;
+  savedLessonsHref: string;
+  skip: (stop: GoalStop) => Promise<boolean>;
   /** Starts the Focus test and opens its first question; false when it didn't start. */
   startFocusTest: () => Promise<boolean>;
-  startTestOut: (chapterId: string) => Promise<TestOutStart>;
-  examHref: string;
-  plusHref: string;
-  summaryHref: string;
-  /** The week's summary, behind Today's standing row. */
+  undoExamChoice: (changeId: string) => Promise<boolean>;
   weekSummaryHref: string;
 };
 
@@ -95,16 +78,18 @@ export const NO_TODAY_HOST_NOTICES: TodayHostNotices = {
   uploadRequest: null,
 };
 
+/** The lessons the plan still has once its exam is over. */
+export type ExamOver = { lessons: number };
+
 type TodayScreenValue = {
   actions: TodayActions;
   buddy: LearnBuddy | null;
-  /** The positions of the blocks the learner can't start until more free lessons come back. */
-  capped: ReadonlySet<number>;
-  missions: MissionsDay | null;
+  /** The exam's day passed and the learner hasn't said whether they go on. */
+  examOver: ExamOver | null;
   notices: TodayHostNotices;
-  planEnd: string | null;
-  today: TodayView;
-  writingStalled: boolean;
+  /** The next lessons are being made ready now; false once that takes too long to wait for. */
+  preparing: boolean;
+  today: GoalTodayView;
 };
 
 const TodayScreenContext = createContext<TodayScreenValue | null>(null);

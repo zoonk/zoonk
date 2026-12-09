@@ -104,7 +104,6 @@ function listOptionSections({
 
 function toDayOption({
   day,
-  kind,
   listening,
   pace,
   speaking,
@@ -114,7 +113,6 @@ function toDayOption({
   unpicked,
 }: {
   day: number | null;
-  kind: "full" | "half";
   listening: ReadonlySet<string>;
   pace: number | null;
   speaking: boolean;
@@ -126,7 +124,7 @@ function toDayOption({
   const outline = outlineMock({
     day,
     essays: outlineWrittenPrompts({ day, structure }),
-    fullLength: kind === "full",
+    fullLength: true,
     listening,
     speaking,
     structure,
@@ -137,6 +135,7 @@ function toDayOption({
   );
 
   const asked = outline.written.filter((part) => part.asked).map((part) => part.name);
+  const kind = "full" as const;
   const choices = listLeftOutChoices({ day, kind, unpicked });
   const leftOut = listMockLeftOut({ asked, choices, day, kind, running, structure, typed });
   const questions = outline.sections.reduce((sum, section) => sum + section.questions, 0);
@@ -156,7 +155,7 @@ function toDayOption({
     kind,
     leftOut,
     minutes: outline.minutes,
-    objectiveOnly: kind === "half",
+    objectiveOnly: false,
     questions,
     sections: listOptionSections({ outline, structure }),
     written: asked,
@@ -171,12 +170,13 @@ export function listDayOptions({
   subjects,
   typed,
   unpicked,
-}: Omit<Parameters<typeof toDayOption>[0], "day" | "kind">): MockOption[] {
+}: Omit<Parameters<typeof toDayOption>[0], "day">): MockOption[] {
   const days = getMockDays(structure);
   const shared = { listening, pace, speaking, structure, subjects, typed, unpicked };
 
-  const full = days.flatMap<MockOption>((day) => {
-    const both = toDayOption({ ...shared, day, kind: "full" });
+  // A day's whole sitting is the only length a mock has: no paper is cut in half.
+  return days.flatMap<MockOption>((day) => {
+    const both = toDayOption({ ...shared, day });
     const parts = getDayWrittenParts({ day, structure });
 
     if (parts.length === 0) {
@@ -232,7 +232,6 @@ export function listDayOptions({
     const objective = toDayOption({
       ...shared,
       day,
-      kind: "full",
       listening: new Set(),
       speaking: false,
       structure: onlyObjectiveStructure(structure),
@@ -240,8 +239,4 @@ export function listDayOptions({
 
     return [{ ...objective, kind: "objective", objectiveOnly: true }, written, both];
   });
-
-  const halves = days.map((day) => toDayOption({ ...shared, day, kind: "half" }));
-
-  return [...full, ...halves];
 }

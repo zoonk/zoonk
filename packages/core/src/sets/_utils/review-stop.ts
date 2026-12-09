@@ -100,8 +100,13 @@ export async function loadReviewStop({
   client,
   facts,
   goal,
+  longTask,
   stops,
-}: Omit<NextContext, "now"> & { stops: readonly GoalStop[] }) {
+}: Omit<NextContext, "now"> & {
+  /** The open stop is a mock, an essay or a test, which the Review has no place beside. */
+  longTask: boolean;
+  stops: readonly GoalStop[];
+}) {
   const { lessonDone, record } = await loadReviewDay({ client, facts, goal });
   const key = getReviewKey(toIsoDate(facts.today));
   const afterKey = getAfterKey({ lessonDone, stops });
@@ -121,7 +126,15 @@ export async function loadReviewStop({
     const questions = getBlockItemIds(readBlockPayload(block)).length;
     const status = block.status === "completed" ? "done" : "active";
 
-    return toReviewStop({ afterKey, block, key, review: { questions }, status });
+    // Only a Review that's under way stays beside a long task, so the learner can go on with it.
+    return longTask && status === "done"
+      ? null
+      : toReviewStop({ afterKey, block, key, review: { questions }, status });
+  }
+
+  // The Review follows the day's first finished lesson, and a long task has no lesson to follow.
+  if (longTask) {
+    return null;
   }
 
   const review = await buildDailyReview({

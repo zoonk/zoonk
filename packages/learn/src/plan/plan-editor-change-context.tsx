@@ -1,13 +1,13 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { createContext, use, useMemo, useState } from "react";
 
-type EditorChange = { change: PlanChangeView; undone: boolean };
+type EditorChange = { change: PathChangeView; undone: boolean };
 
 type EditorChangeValue = {
   latest: EditorChange | null;
-  report: (change: PlanChangeView) => void;
+  report: (change: PathChangeView) => void;
   undo: (changeId: string) => void;
 };
 

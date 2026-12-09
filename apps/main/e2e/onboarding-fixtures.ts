@@ -30,14 +30,7 @@ const PHASES = [
 ];
 
 /** The questions about the learner count as skipped, so these goals open past them. */
-export const ANSWERED = [
-  "purpose",
-  "targetDate",
-  "level",
-  "schedule",
-  "buddy",
-  ...PROFILE_QUESTIONS,
-];
+export const ANSWERED = ["purpose", "targetDate", "level", "buddy", ...PROFILE_QUESTIONS];
 
 export function testQuestion(page: Page, number: number, total?: number): Locator {
   return page
@@ -57,6 +50,17 @@ export async function questionOnScreen(page: Page): Promise<Locator> {
   }
 
   return page.getByRole("progressbar", { exact: true, name: label });
+}
+
+/**
+ * Onboarding's last screen. These plans' topics have no lessons written for them, so it can still be
+ * choosing the first ones.
+ */
+export function planReveal(page: Page): Locator {
+  return page.getByRole("heading", {
+    level: 1,
+    name: /^(?:Your plan is ready|Choosing your first lessons)$/u,
+  });
 }
 
 export function testLeave(page: Page): Locator {

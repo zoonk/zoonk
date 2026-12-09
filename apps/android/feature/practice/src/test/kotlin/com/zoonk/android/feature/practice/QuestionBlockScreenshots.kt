@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.practice
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -310,14 +309,12 @@ class QuestionBlockScreenshots {
                 FakeSession(AuthenticatedSession(ANA, "token", "local")),
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             )
-        val viewModel = practiceViewModel(cache, blockDetail(emptyList()))
         rule.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = dark) {
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     BlockFinished(
                         completion,
                         review = mapReview,
-                        viewModel,
                         onClose = {},
                     )
                 }

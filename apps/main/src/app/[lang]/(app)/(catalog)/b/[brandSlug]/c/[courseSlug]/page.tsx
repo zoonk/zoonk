@@ -63,11 +63,11 @@ async function getLibraryCourseMetadata({
     alternates: { canonical: getCourseUrl({ ...params, language: course.language }), languages },
     description: course.description
       ? t(
-          "{description} An online course in short lessons, with a study plan for each day that starts from what you already know. Start free.",
+          "{description} An online course in short lessons, with a study plan that starts from what you already know. Start free.",
           { description: course.description },
         )
       : t(
-          "Learn {course} online in short lessons, with a study plan for each day that starts from what you already know. Start free.",
+          "Learn {course} online in short lessons, with a study plan that starts from what you already know. Start free.",
           { course: course.title },
         ),
     openGraph: {

@@ -3,12 +3,8 @@ package com.zoonk.android.feature.story
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
-import com.zoonk.android.feature.today.StudiedDay
-import com.zoonk.android.feature.today.StudiedWeek
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.StudyBlockCompletion
-import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -47,18 +43,5 @@ class SetStoryBeatsTest {
         val beats = beats("next-level")
         assertEquals(listOf("done", "setDone", "nextLevel"), beats.map { it.screen })
         assertEquals("Living on dividends", ((beats.last() as StoryBeat.NextLevel).offer as NextLevel.Level).title)
-    }
-
-    @Test
-    fun tomorrowShowsBesideTodayOnASundayToo() {
-        val monday = LocalDate(2026, 12, 7)
-        val days = List(7) { StudiedDay(monday.plus(DatePeriod(days = it)), studied = it == 6) }
-        val sunday = days.last().date
-
-        val shown = shownDays(StudiedWeek(days, today = sunday), withTomorrow = true)
-        assertEquals(7, shown.size)
-        assertEquals(listOf(sunday, sunday.plus(DatePeriod(days = 1))), shown.takeLast(2).map { it.date })
-        assertEquals(days, shownDays(StudiedWeek(days, today = monday), withTomorrow = true))
-        assertEquals(days, shownDays(StudiedWeek(days, today = sunday), withTomorrow = false))
     }
 }

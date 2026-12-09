@@ -74,7 +74,8 @@ export function UpNext({
   next,
   notWritten = null,
   stop,
-  lesson = stop.wait === "writing" ? "writing" : "ready",
+  writing = null,
+  lesson = stop.wait === "writing" || writing ? "writing" : "ready",
   ...facts
 }: Omit<NextStopFacts, DefaultedFact> &
   Partial<Pick<NextStopFacts, DefaultedFact>> & {
@@ -84,7 +85,7 @@ export function UpNext({
     next: GoalNextSet;
     stop: GoalStop;
   }) {
-  const { goalId, tap } = facts;
+  const { goalId } = facts;
   const title = useStopTitle();
   const stopLine = useStopLine();
   const progressText = useSetProgressText();
@@ -122,14 +123,9 @@ export function UpNext({
         onward: next.following !== null,
         stops: getSetLine({ next, stopKey: stop.key }),
       }}
-      renderMenu={() => (
-        <StopSkipMenu
-          onSkip={tap?.state === "opening" ? undefined : actions.skip}
-          stop={stop}
-          title={title(stop)}
-        />
-      )}
+      menu={<StopSkipMenu onSkip={actions.skip} stop={stop} title={title(stop)} />}
       notWritten={notWritten}
+      writing={writing}
       stop={{
         about: isReview && <ReviewIntro />,
         id: stop.key,

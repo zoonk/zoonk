@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { FastForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
@@ -15,7 +15,7 @@ import {
 import { useTestFacts } from "../placement-test/use-test-facts";
 import { usePlanScreen } from "./plan-context";
 
-type PlacementTestRow = NonNullable<PlanView["placementTest"]>;
+type PlacementTestRow = NonNullable<PlanPathView["placementTest"]>;
 
 /** What the row's end says: how far into it, or that a result waits behind it. */
 function useRowEnd() {
@@ -39,6 +39,12 @@ function useRowEnd() {
   };
 }
 
+/** The test the Plan opens; null when there's nothing left to ask. */
+export function usePlacementTestRow(): PlacementTestRow | null {
+  const { placementTest: test } = usePlanScreen().plan;
+  return test && (test.state !== "start" || test.estimatedMinutes > 0) ? test : null;
+}
+
 /** The Plan's way into the test of what the learner already knows, and its last result. */
 export function PlanPlacementTest({
   levelTestHref,
@@ -48,11 +54,10 @@ export function PlanPlacementTest({
   placementTestHref: string;
 }) {
   const t = useExtracted();
-  const { plan } = usePlanScreen();
   const rowEnd = useRowEnd();
-  const test = plan.placementTest;
+  const test = usePlacementTestRow();
 
-  if (!test || (test.state === "start" && test.estimatedMinutes === 0)) {
+  if (!test) {
     return null;
   }
 

@@ -1,27 +1,29 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { getLanguageDay } from "../language-day";
+import { getLanguageExample } from "../language-lessons";
 import { type MarketingPageContent } from "../marketing-page";
 import { ReviewTimeline, ReviewToday } from "../scenes/day-scenes";
 import { MistakeNotebook } from "../scenes/exam-scenes";
 import { LanguageLessonStep } from "../scenes/lesson-step-scenes";
 
 export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
-  const [t, goals, day] = await Promise.all([
+  const [t, goals, { lessons }] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
-    getLanguageDay(),
+    getLanguageExample(),
   ]);
 
-  const topics = day.steps.slice(1).map((step) => step.title);
+  const topics = lessons.titles;
 
   return {
     art: <ReviewTimeline />,
     beats: [
       {
         art: <ReviewToday rows={topics} />,
-        body: t("Your day has a short review of what's due, next to what's new."),
-        fix: t("A few minutes of review in each day."),
+        body: t(
+          "After your first lesson of the day, a short review brings back what's due: ten questions at most.",
+        ),
+        fix: t("One short review a day."),
         link: { label: t("How the study plan works"), slug: "study-plan" },
         pain: t("Reviewing takes all my time."),
       },
@@ -46,7 +48,7 @@ export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
     ),
     example: goals["language-learning"],
     lead: t(
-      "What you learn comes back in days, then weeks, then months, and sooner when you miss it. It's already in your day.",
+      "What you learn comes back in days, then weeks, then months, and sooner when you miss it. It's already in your plan.",
     ),
     pain: t("I learn it on Monday. By Friday it's gone."),
     promise: t("Spaced review, right before you'd forget."),

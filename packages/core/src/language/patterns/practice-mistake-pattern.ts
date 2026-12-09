@@ -70,7 +70,10 @@ async function completePatternBlock(
     timeZone,
     userId,
   }: {
-    event: Pick<LearningEvent, "brainPower" | "correctAnswers" | "goalId" | "incorrectAnswers">;
+    event: Pick<
+      LearningEvent,
+      "brainPower" | "correctAnswers" | "goalId" | "id" | "incorrectAnswers"
+    >;
     now: Date;
     patternId: string;
     progress: { brainPower: ProgressChange; energy: ProgressChange };
@@ -104,6 +107,7 @@ async function completePatternBlock(
     startedAt: block.startedAt ?? now,
     storyFacts: {
       ...progress,
+      eventId: event.id,
       opening: doneBeat({
         brainPower: event.brainPower,
         completionId: block.id,

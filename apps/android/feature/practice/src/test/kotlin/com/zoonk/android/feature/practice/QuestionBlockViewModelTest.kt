@@ -23,8 +23,6 @@ import com.zoonk.android.feature.practice.block.QuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudySessionStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
@@ -180,7 +178,6 @@ class QuestionBlockViewModelTest {
         return QuestionBlockViewModel(
             key,
             QuestionBlockStore(api, cache) { "UTC" },
-            UnusedSessionSteps,
             focusTests(cache),
             choices,
             session,
@@ -213,18 +210,6 @@ class QuestionBlockViewModelTest {
             placement = true
             val held = CompletableDeferred<Unit>()
             val exam = learnerSummary(kind = "exam")
-            val day =
-                FakeStudyApi().apply {
-                    session =
-                        decodeFixture(
-                            "study-session",
-                            "goalId" to
-                                exam.goals
-                                    .first()
-                                    .id
-                                    .toString(),
-                        )
-                }
             val viewModel =
                 viewModel(focusTests = { cache ->
                     FocusTestStore(
@@ -233,7 +218,6 @@ class QuestionBlockViewModelTest {
                             throw ApiException(ApiError.Network)
                         },
                         cache = cache,
-                        sessions = StudySessionStore(day, cache) { "UTC" },
                         summary = cache.resource(Audience.SignedIn, emptySet()) { exam },
                         timeZone = { "UTC" },
                     )

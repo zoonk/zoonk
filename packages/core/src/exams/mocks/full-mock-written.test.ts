@@ -23,11 +23,9 @@ import { readEssayContent } from "../essays/_utils/essay-content";
 import { type WritingCalibration } from "../essays/_utils/writing-calibration";
 import { getWritingAttempt } from "../essays/get-writing-attempt";
 import { WRITING_MAX_CHARACTERS_PER_LINE } from "../essays/writing-lines";
-import { loadGoalWrittenProjection } from "../estimates/load-goal-written-projection";
 import { loadWrittenProjection } from "../estimates/written-projection";
 import { loadExamHistory } from "../view/_utils/exam-history";
 import { CGU, CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
-import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
 import { gradeMockEssays } from "./grade-mock-essays";
@@ -53,7 +51,6 @@ vi.mock(import("../essays/_utils/writing-calibration"), async (importOriginal) =
 
 const FULL = { area: null, day: null, kind: "full" } as const;
 const WRITTEN = { area: null, day: null, kind: "written" } as const;
-const HALF = { area: null, day: null, kind: "half" } as const;
 const UTC = { timeZone: "UTC" };
 const SESSION_LENGTH_MS = 210 * 60_000;
 
@@ -316,7 +313,6 @@ describe("written mock sittings", () => {
           { kind: "objective", minutes: 300, questions: 170 },
           { kind: "written", minutes: 210, sections: [{ questions: 2 }] },
           { kind: "full", minutes: 510, sections: [{ questions: 170 }, { questions: 2 }] },
-          { kind: "half", minutes: 150, objectiveOnly: true, questions: 85 },
         ],
       },
     });
@@ -1070,41 +1066,6 @@ describe("written mock sittings", () => {
         { key: "long", range: longRange },
       ],
       written: before.written,
-    });
-  });
-
-  it("keeps short results out of the goal's written projection and preserves the objective answer cap", async () => {
-    const { blueprint, goal, objective, user } = await setup({ objectiveCount: 85 });
-    const id = await start(goal.id, HALF);
-    const sitting = await view(id);
-    const itemId = sitting.current?.questions[0]?.itemId ?? objective[0]?.id ?? "";
-
-    await expect(
-      saveMockAnswer({
-        blockId: id,
-        input: {
-          answer: { selectedIndex: 0 },
-          durationMs: SESSION_LENGTH_MS,
-          flagged: false,
-          itemId,
-        },
-      }),
-    ).resolves.toStrictEqual({ status: "invalidItem" });
-
-    await finishMock({ blockId: id, input: UTC });
-
-    const projection = await loadGoalWrittenProjection({
-      blueprint,
-      examPart: false,
-      goal,
-      structure: CGU,
-      userId: user.id,
-    });
-
-    expect(projection).toMatchObject({
-      combined: null,
-      objective: null,
-      parts: [{ standing: "unmeasured" }],
     });
   });
 

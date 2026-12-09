@@ -1,17 +1,10 @@
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
-import {
-  type OnboardingAnswerInput,
-  type OnboardingStep,
-  type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import { type OnboardingAnswer } from "../onboarding-actions";
 
 /** An answer on its way to the server, in the order the learner gave it. */
-export type QueuedAnswer = { id: number; input: OnboardingAnswerInput; step: OnboardingStep };
-
-export type DayTooShort = { goals: number; minutes: number };
-
-/** A refused answer is back on its question, with what was sent and why it wasn't taken. */
-type RefusedAnswer = QueuedAnswer & { dayTooShort: DayTooShort | null };
+export type QueuedAnswer = { id: number; input: OnboardingAnswer; step: PathOnboardingStep };
 
 export type AnswerQueue = {
   answers: QueuedAnswer[];
@@ -20,7 +13,8 @@ export type AnswerQueue = {
   /** Saves that failed in a row, so a retry that fails again reads differently. */
   failures: number;
   nextId: number;
-  refused: RefusedAnswer | null;
+  /** Back on its question, holding the answers after it. */
+  refused: QueuedAnswer | null;
   /** The answer out now; one at a time, the oldest first. */
   sending: number | null;
   /** An answer that decides what follows: its screen stays until it's saved. */
@@ -28,11 +22,11 @@ export type AnswerQueue = {
 };
 
 export type FlowState = {
-  current: OnboardingStep;
-  history: OnboardingStep[];
+  current: PathOnboardingStep;
+  history: PathOnboardingStep[];
   queue: AnswerQueue;
   /** The server's last word: it still lists steps whose answers are on their way. */
-  view: OnboardingView;
+  view: PathOnboardingView;
 };
 
 export const EMPTY_QUEUE: AnswerQueue = {
@@ -46,13 +40,19 @@ export const EMPTY_QUEUE: AnswerQueue = {
 };
 
 /** These read the server, so they open on their loading state until every answer before them is saved. */
-const GATES = new Set<OnboardingStep>(["placement", "schedule", "plan"]);
+const GATES = new Set<PathOnboardingStep>(["placement", "plan"]);
 
-function isGate(step: OnboardingStep): boolean {
+function isGate(step: PathOnboardingStep): boolean {
   return GATES.has(step);
 }
 
-function isCovered({ answers, step }: { answers: readonly QueuedAnswer[]; step: OnboardingStep }) {
+function isCovered({
+  answers,
+  step,
+}: {
+  answers: readonly QueuedAnswer[];
+  step: PathOnboardingStep;
+}) {
   return answers.some(
     (answer) =>
       answer.step === step || (answer.input.question === "skipProfile" && isProfileQuestion(step)),
@@ -65,13 +65,13 @@ function findNextStep({
   steps,
 }: {
   answers: readonly QueuedAnswer[];
-  steps: readonly OnboardingStep[];
-}): OnboardingStep {
+  steps: readonly PathOnboardingStep[];
+}): PathOnboardingStep {
   return steps.find((step) => !isCovered({ answers, step })) ?? "plan";
 }
 
 /** The steps still ahead as the learner sees them: those whose answers are on their way are done. */
-export function getStepsAhead(state: Pick<FlowState, "queue" | "view">): OnboardingStep[] {
+export function getStepsAhead(state: Pick<FlowState, "queue" | "view">): PathOnboardingStep[] {
   return state.view.steps.filter((step) => !isCovered({ answers: state.queue.answers, step }));
 }
 
@@ -80,15 +80,11 @@ function arrive({
   history,
   next,
 }: {
-  history: OnboardingStep[];
-  next: OnboardingStep;
-}): OnboardingStep[] {
+  history: PathOnboardingStep[];
+  next: PathOnboardingStep;
+}): PathOnboardingStep[] {
   const seen = history.indexOf(next);
   return seen === -1 ? history : history.slice(0, seen);
-}
-
-export function openStep({ state, step }: { state: FlowState; step: OnboardingStep }): FlowState {
-  return { ...state, current: step, history: [...state.history, state.current] };
 }
 
 /** A gate waits while any answer before it is on its way; a refusal holds them, so it shows itself. */
@@ -102,9 +98,9 @@ function enqueue({
   queue,
   step,
 }: {
-  input: OnboardingAnswerInput;
+  input: OnboardingAnswer;
   queue: AnswerQueue;
-  step: OnboardingStep;
+  step: PathOnboardingStep;
 }): { id: number; queue: AnswerQueue } {
   const id = queue.nextId;
   const answer = { id, input, step };
@@ -140,9 +136,9 @@ export function answerStep({
   step,
   waits = false,
 }: {
-  input: OnboardingAnswerInput;
+  input: OnboardingAnswer;
   state: FlowState;
-  step: OnboardingStep;
+  step: PathOnboardingStep;
   waits?: boolean;
 }): FlowState {
   if (state.current !== step) {
@@ -203,7 +199,7 @@ export function saveAnswer({
 }: {
   id: number;
   state: FlowState;
-  view: OnboardingView;
+  view: PathOnboardingView;
 }): FlowState {
   const saved = state.queue.answers.find((answer) => answer.id === id);
   const answers = state.queue.answers.filter((answer) => answer.id !== id);
@@ -257,18 +253,10 @@ export function retryAnswers(state: FlowState): FlowState {
 }
 
 /**
- * A refused answer leaves the queue and its question comes back with what was sent and why; the
- * answers after it wait until that question is answered again.
+ * A refused answer leaves the queue and its question comes back; the answers after it wait until
+ * that question is answered again.
  */
-export function refuseAnswer({
-  dayTooShort = null,
-  id,
-  state,
-}: {
-  dayTooShort?: DayTooShort | null;
-  id: number;
-  state: FlowState;
-}): FlowState {
+export function refuseAnswer({ id, state }: { id: number; state: FlowState }): FlowState {
   const refused = state.queue.answers.find((answer) => answer.id === id);
 
   if (!refused) {
@@ -278,7 +266,7 @@ export function refuseAnswer({
   const queue: AnswerQueue = {
     ...state.queue,
     answers: state.queue.answers.filter((answer) => answer.id !== id),
-    refused: { ...refused, dayTooShort },
+    refused,
     sending: null,
     waitingOn: null,
   };
@@ -315,16 +303,15 @@ const STEP_SCREENS = new Set<string>([
   "followUps",
   "examChoice",
   "level",
-  "schedule",
   "buddy",
   "placement",
 ]);
 
-export function isStepScreen(step: unknown): step is OnboardingStep {
+export function isStepScreen(step: unknown): step is PathOnboardingStep {
   return typeof step === "string" && STEP_SCREENS.has(step);
 }
 
-export function getAnsweredScreens(view: OnboardingView): OnboardingStep[] {
+export function getAnsweredScreens(view: PathOnboardingView): PathOnboardingStep[] {
   const answered = view.goal.details.answered;
   return Array.isArray(answered) ? answered.filter((step) => isStepScreen(step)) : [];
 }

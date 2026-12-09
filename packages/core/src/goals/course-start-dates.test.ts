@@ -170,7 +170,7 @@ describe("course-start deadlines", () => {
     },
   );
 
-  it("plans a course date with the time a day, then clears it on skip and restores the undated plan", async () => {
+  it("keeps the course path undated when the learner adds or clears a course date", async () => {
     const { course } = await courseLibrary();
 
     const result = await startCourseWithPlan({
@@ -196,7 +196,8 @@ describe("course-start deadlines", () => {
 
     const dated = await readGoal(goalId);
 
-    expect(dated.scheduledLessons).toBe(1);
+    expect(dated.goal.targetDate).toStrictEqual(new Date("2020-09-29"));
+    expect(dated.scheduledLessons).toBe(0);
 
     await expect(
       answerOnboardingQuestion({ goalId, input: { question: "targetDate", targetDate: null } }),
@@ -205,7 +206,7 @@ describe("course-start deadlines", () => {
     const cleared = await readGoal(goalId);
 
     expect(cleared.goal.targetDate).toBeNull();
-    expect(cleared.scheduledLessons).toBe(COURSE_LESSONS);
+    expect(cleared.scheduledLessons).toBe(0);
     await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
   });
 

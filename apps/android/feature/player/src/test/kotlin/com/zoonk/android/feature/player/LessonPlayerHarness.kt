@@ -113,7 +113,6 @@ internal class LessonPlayerHarness(
         targetLanguage: String? = null,
         readingScript: ReadingScript? = null,
         heldAnswer: LessonAnswer? = null,
-        sessionSteps: SessionSteps? = null,
         configure: FakeLessonPlayerApi.() -> Unit = {},
     ) {
         val lesson = playable(steps).copy(targetLanguage = targetLanguage, readingScript = readingScript)
@@ -137,7 +136,6 @@ internal class LessonPlayerHarness(
                 sessions = session,
                 choices = TodayChoices(drafts),
                 drafts = drafts,
-                sessionSteps = sessionSteps,
                 activeGoalId = { GOAL_ID },
                 lessonStarted = catalog.lessonStarted[LESSON_ID],
                 chapters = chapters,

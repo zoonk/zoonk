@@ -6,9 +6,7 @@ import com.zoonk.api.models.StudyExtraTime
 import com.zoonk.api.models.StudyNextHold
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionExamAccess
-import com.zoonk.api.models.StudySessionFullMeal
 import com.zoonk.api.models.StudySessionMinutes
-import com.zoonk.api.models.StudySessionWeek
 import kotlinx.datetime.LocalDate
 import java.util.Locale
 import java.util.UUID
@@ -81,8 +79,6 @@ fun day(
         alternativePosition = null,
         held = held,
         state = StudySession.State.UNDERWAY,
-        missions = emptyList(),
-        fullMeal = StudySessionFullMeal(bonus = 0, earned = false, ready = false),
         emptyDay = null,
         minutes = StudySessionMinutes(dailyGoal = dailyGoal, left = dailyGoal, done = 0, planned = dailyGoal.toLong()),
         freshStart = null,
@@ -93,6 +89,4 @@ fun day(
         lessonsComing = false,
         lessonsToPrepare = false,
         lessonPlaceholderTitle = null,
-        week = StudySessionWeek(days = emptyList(), nextStudyDate = null),
-        dayEndsAt = 0,
     )

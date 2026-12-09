@@ -2,38 +2,40 @@
 
 import { OUTLINE_STALE_AFTER_MS } from "@zoonk/core/lookahead/outline-ahead";
 import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
-import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
+import { type GoalNext } from "@zoonk/core/sets/set-contract";
+import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Page } from "../_components/page";
+import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
-import { type MissionsDay } from "../missions/mission-links";
 import { PageWithAside } from "../shell/learn-shell";
-import { TodayAction, TodayContinueProvider } from "./today-action";
-import { getCappedPositions } from "./today-cap";
+import { useTodayAction } from "./today-action";
 import {
+  type ExamOver,
   NO_TODAY_HOST_NOTICES,
   type TodayActions,
   type TodayHostNotices,
   TodayScreenProvider,
+  useTodayScreen,
 } from "./today-context";
+import { TodayFinished } from "./today-finished";
 import { TodayHeading } from "./today-heading";
 import { TODAY_ASIDE_CLASS, TODAY_MAIN_CLASS } from "./today-layout";
-import { TodayMore } from "./today-more";
+import { TodayNextWait } from "./today-next-wait";
 import { TodayNotice } from "./today-notice";
 import { TodayPractice } from "./today-practice";
-import { TodaySession } from "./today-session-card";
+import { TodaySet } from "./today-set";
 import { TodayStatusRows } from "./today-status-rows";
 import { useRereadWhenLessonsReturn } from "./use-reread-when-lessons-return";
-import { isStopBeingWritten } from "./use-today-copy";
 
 export type { TodayHostNotices } from "./today-context";
 
 const WRITING_REFRESH_MS = 5000;
 
-/** Outlasts a learner's ask for lessons' outlines, so a screen left open reads the day again once it lapses. */
+/** Outlasts a learner's ask for lessons' outlines, so a screen left open reads Today again once it lapses. */
 const WRITING_WAIT_MS = OUTLINE_STALE_AFTER_MS + WRITING_REFRESH_MS;
 const NO_MISTAKES: MistakeAvailability = { ready: 0 };
 
@@ -41,23 +43,15 @@ const NOTICE_CLASS = "max-[72rem]:-mt-4";
 
 const ASIDE_LEAD_CLASS = "min-[72rem]:order-first";
 
-function isWaitingForOutlines(today: TodayView): boolean {
-  return today.session.lessonsComing || today.session.state === "waiting";
+function getLessonsBeingWritten(next: GoalNext): string[] {
+  return next.status === "set"
+    ? next.set.stops.flatMap((stop) => (stop.wait === "writing" && stop.lessonId) || [])
+    : [];
 }
 
-function getLessonsBeingWritten(today: TodayView): string[] {
-  return today.session.blocks.flatMap((block) =>
-    (block.status === "pending" || block.status === "active") &&
-    block.lessonId &&
-    isStopBeingWritten(block)
-      ? [block.lessonId]
-      : [],
-  );
-}
-
-/** A row says a lesson is being written only while the API confirms it; any other answer reads the day again. */
-function useLessonsBeingWritten({ actions, today }: { actions: TodayActions; today: TodayView }) {
-  const lessonIds = getLessonsBeingWritten(today);
+/** A row says a lesson is being written only while the API confirms it; any other answer reads Today again. */
+function useLessonsBeingWritten({ actions, next }: { actions: TodayActions; next: GoalNext }) {
+  const lessonIds = getLessonsBeingWritten(next);
 
   usePoll({
     active: lessonIds.length > 0,
@@ -74,53 +68,20 @@ function useLessonsBeingWritten({ actions, today }: { actions: TodayActions; tod
   });
 }
 
-export function TodayScreen({
+/** Whether the next lessons are on their way: a wait that ran out asks for them again. */
+function useNextLessonsPreparing({
   actions,
-  banner = null,
-  buddy,
-  completedLessons = false,
-  missions = null,
-  mistakes = NO_MISTAKES,
-  mockEntry = null,
-  notices = NO_TODAY_HOST_NOTICES,
-  planEnd = null,
+  next,
   readAt,
-  savedLessons = false,
-  speakingEntry = null,
-  today,
-  unfinishedGoal = null,
 }: {
   actions: TodayActions;
-  /** Above the day, for what the host needs to say first, such as a reminder's other goal. */
-  banner?: React.ReactNode;
-  buddy: LearnBuddy | null;
-  completedLessons?: boolean;
-  missions?: MissionsDay | null;
-  mistakes?: MistakeAvailability;
-  mockEntry?: React.ReactNode;
-  notices?: TodayHostNotices;
-  planEnd?: string | null;
-  /** Each new read waits a full window again, for whatever it shows waiting. */
+  next: GoalNext;
   readAt: number;
-  savedLessons?: boolean;
-  speakingEntry?: React.ReactNode;
-  today: TodayView;
-  /** A goal the learner typed and hasn't confirmed, offered with the day's notice. */
-  unfinishedGoal?: React.ReactNode;
-}) {
-  const t = useExtracted();
-  const analytics = useLearnAnalytics();
-  const aside = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    analytics.track({ name: "Today Viewed" });
-  }, [analytics]);
-
-  useLessonsBeingWritten({ actions, today });
-  useRereadWhenLessonsReturn({ reread: actions.reread, today });
+}): boolean {
+  const writing = next.status === "preparing" && next.writing;
 
   const poll = usePoll({
-    active: isWaitingForOutlines(today),
+    active: writing,
     intervalMs: WRITING_REFRESH_MS,
     key: String(readAt),
     onPoll: actions.refresh,
@@ -128,52 +89,135 @@ export function TodayScreen({
     timeoutMs: WRITING_WAIT_MS,
   });
 
-  const writingStalled = poll.status === "failed" || poll.status === "timedOut";
-  const capped = getCappedPositions(today);
+  return writing && poll.status !== "failed" && poll.status !== "timedOut";
+}
+
+function TodayMain() {
+  const t = useExtracted();
+  const { next } = useTodayScreen().today;
+
+  if (next.status === "finished") {
+    return (
+      <div className={TODAY_MAIN_CLASS}>
+        <TodayFinished offer={next.offer} />
+      </div>
+    );
+  }
 
   return (
-    <TodayScreenProvider
-      value={{ actions, buddy, capped, missions, notices, planEnd, today, writingStalled }}
-    >
-      <TodayContinueProvider>
-        <PageWithAside
-          aside={
-            <>
-              <TodayStatusRows
-                className={ASIDE_LEAD_CLASS}
-                notice={
-                  <TodayNotice className={NOTICE_CLASS} fallbackFocus={aside}>
-                    {unfinishedGoal}
-                  </TodayNotice>
-                }
-              />
-              <TodayPractice
-                completedLessons={completedLessons}
-                completedLessonsHref={actions.completedLessonsHref}
-                mistakes={mistakes}
-                mistakesHref={actions.mistakesHref}
-                mockEntry={mockEntry}
-                savedLessons={savedLessons}
-                savedLessonsHref={actions.savedLessonsHref}
-                speakingEntry={speakingEntry}
-              />
-            </>
-          }
-          asideClassName={TODAY_ASIDE_CLASS}
-          asideLabel={t("Your week")}
-          asideRef={aside}
-          bottomBar={<TodayAction />}
-        >
-          <Page data-slot="today">
-            {banner}
-            <section aria-label={t("Today's lessons")} className={TODAY_MAIN_CLASS}>
-              <TodayHeading />
-              <TodaySession className="mt-5" />
-              <TodayMore className="mt-4" />
-            </section>
-          </Page>
-        </PageWithAside>
-      </TodayContinueProvider>
+    <section aria-label={t("Today's lessons")} className={TODAY_MAIN_CLASS}>
+      <TodayHeading />
+      {next.status === "set" ? (
+        <TodaySet className="mt-7" next={next} />
+      ) : (
+        <TodayNextWait className="mt-5" />
+      )}
+    </section>
+  );
+}
+
+function TodayPage({
+  aside,
+  asideRef,
+  banner,
+}: {
+  aside: React.ReactNode;
+  asideRef: React.RefObject<HTMLElement | null>;
+  banner: React.ReactNode;
+}) {
+  const t = useExtracted();
+  const action = useTodayAction();
+
+  return (
+    <PageHasMainAction value={action !== null}>
+      <PageWithAside
+        aside={aside}
+        asideClassName={TODAY_ASIDE_CLASS}
+        asideLabel={t("Your week")}
+        asideRef={asideRef}
+        bottomBar={action}
+      >
+        <Page data-slot="today">
+          {banner}
+          <TodayMain />
+        </Page>
+      </PageWithAside>
+    </PageHasMainAction>
+  );
+}
+
+export function TodayScreen({
+  actions,
+  banner = null,
+  buddy,
+  completedLessons = false,
+  examOver = null,
+  mistakes = NO_MISTAKES,
+  mockEntry = null,
+  notices = NO_TODAY_HOST_NOTICES,
+  readAt,
+  savedLessons = false,
+  speakingEntry = null,
+  today,
+  unfinishedGoal = null,
+}: {
+  actions: TodayActions;
+  /** Above the set, for what the host needs to say first, such as a reminder's other goal. */
+  banner?: React.ReactNode;
+  buddy: LearnBuddy | null;
+  completedLessons?: boolean;
+  examOver?: ExamOver | null;
+  mistakes?: MistakeAvailability;
+  mockEntry?: React.ReactNode;
+  notices?: TodayHostNotices;
+  /** Each new read waits a full window again, for whatever it shows waiting. */
+  readAt: number;
+  savedLessons?: boolean;
+  speakingEntry?: React.ReactNode;
+  today: GoalTodayView;
+  /** A goal the learner typed and hasn't confirmed, offered with the page's notice. */
+  unfinishedGoal?: React.ReactNode;
+}) {
+  const analytics = useLearnAnalytics();
+  const aside = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    analytics.track({ name: "Today Viewed" });
+  }, [analytics]);
+
+  useLessonsBeingWritten({ actions, next: today.next });
+  useRereadWhenLessonsReturn({ reread: actions.reread, today });
+
+  const preparing = useNextLessonsPreparing({ actions, next: today.next, readAt });
+
+  return (
+    <TodayScreenProvider value={{ actions, buddy, examOver, notices, preparing, today }}>
+      <TodayPage
+        aside={
+          <>
+            <TodayStatusRows
+              className={ASIDE_LEAD_CLASS}
+              notice={
+                <TodayNotice className={NOTICE_CLASS} fallbackFocus={aside}>
+                  {unfinishedGoal}
+                </TodayNotice>
+              }
+            />
+            <TodayPractice
+              completedLessons={completedLessons}
+              completedLessonsHref={actions.completedLessonsHref}
+              mistakes={mistakes}
+              mistakesHref={actions.mistakesHref}
+              mockEntry={mockEntry}
+              savedLessons={savedLessons}
+              savedLessonsHref={actions.savedLessonsHref}
+              speakingEntry={speakingEntry}
+            />
+          </>
+        }
+        asideRef={aside}
+        banner={banner}
+      />
     </TodayScreenProvider>
   );
 }

@@ -154,32 +154,25 @@ function OptionGroup({
   );
 }
 
-/**
- * An exam of several tests lists each test and all of them first, then the shorter, objective-only
- * options; any other exam lists the exam, then one subject.
- */
+/** The exam, or each of its tests and all of them, then one subject at a time. */
 function MockOptionLists({
   onPick,
+  options,
   picked,
   rowLimit,
   severalDays,
-  view,
 }: {
   onPick: (key: string) => void;
+  options: readonly MockOptionView[];
   picked: string | null;
   rowLimit: (option: MockOptionView) => string | null;
   severalDays: boolean;
-  view: MockOptionsView;
 }) {
   const t = useExtracted();
-  const tests = severalDays ? 0 : getExamTests(view.options);
-
-  const leads = (option: MockOptionView) =>
-    tests > 1 ? option.kind !== "half" && option.kind !== "area" : option.kind !== "area";
-
-  const exam = view.options.filter((option) => leads(option));
-  const rest = view.options.filter((option) => !leads(option));
-  const longest = Math.max(...view.options.map((option) => option.minutes));
+  const tests = severalDays ? 0 : getExamTests(options);
+  const exam = options.filter(({ kind }) => kind !== "area");
+  const rest = options.filter(({ kind }) => kind === "area");
+  const longest = Math.max(...options.map((option) => option.minutes));
   const shared = { longest, rowLimit, severalDays };
   const examChoices = useMockChoices({ ...shared, options: exam, tests });
   const restChoices = useMockChoices({ ...shared, options: rest });
@@ -189,7 +182,7 @@ function MockOptionLists({
       ? t("{count, plural, other {Your exam has # tests}}", { count: tests })
       : t("The exam");
 
-  const restTitle = tests > 1 ? t("Shorter, objective questions only") : t("One subject");
+  const restTitle = t("One subject");
 
   return (
     <div className="flex flex-col gap-6">
@@ -213,8 +206,9 @@ function MockOptionLists({
   );
 }
 
-function getFirstPick(view: MockOptionsView): string | null {
-  const first = view.options.find((option) => option.kind === "half") ?? view.options[0];
+/** The exam's real paper, whole. */
+function getFirstPick(options: readonly MockOptionView[]): string | null {
+  const first = options.find((option) => option.kind === "full") ?? options[0];
   return first ? getMockOptionKey(first) : null;
 }
 
@@ -243,10 +237,12 @@ export function MockChooserScreen({
   view,
 }: MockChooserProps) {
   const t = useExtracted();
-  // The shortest whole-exam size is picked as the page opens, so Start is never a dead end.
-  const [picked, setPicked] = useState<string | null>(() => getFirstPick(view));
-  const option = view.options.find((candidate) => getMockOptionKey(candidate) === picked) ?? null;
-  const severalDays = view.options.filter((candidate) => candidate.kind === "full").length > 1;
+  // Every mock exam is the real paper, so half of one isn't offered.
+  const options = view.options.filter(({ kind }) => kind !== "half");
+  // One is picked as the page opens, so Start is never a dead end.
+  const [picked, setPicked] = useState<string | null>(() => getFirstPick(options));
+  const option = options.find((candidate) => getMockOptionKey(candidate) === picked) ?? null;
+  const severalDays = options.filter((candidate) => candidate.kind === "full").length > 1;
   // A free learner sees the chooser as a subscriber does; Start is where the gate shows.
   const [gated, setGated] = useState(false);
   const rowLimit = useRowLimit(status);
@@ -289,18 +285,15 @@ export function MockChooserScreen({
         />
       }
     >
-      <ChooserHeader
-        detail={t("Your plan's mock exams stay as they are.")}
-        title={t("An extra mock exam")}
-      />
+      <ChooserHeader title={t("Mock exams")} />
 
       <DetailContent>
         <MockOptionLists
           onPick={setPicked}
+          options={options}
           picked={picked}
           rowLimit={rowLimit}
           severalDays={severalDays}
-          view={view}
         />
       </DetailContent>
     </ChooserLayout>

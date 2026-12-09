@@ -14,7 +14,6 @@
   "story_kind_writing": "a1a7b8ecc2c724dce361f9eb3c19ebc2e1e00559d6bbdb6cf994b0951b9a2dee",
   "story_level_brain_power": "98e1e65ab3e228e8f462ad1df2102fd206aa5434277afbac8b46e76a290a1bc8",
   "story_mission_done": "9f23d355b070f490d6ae3728c1af42d4bb39a32e1571d737e800b7ce2f33cec0",
-  "story_missions_all_done": "7861e39726a1a750835cfa8c1e1be7b53fb506bd9f1cb67ddc21ba5dd9f5690f",
   "story_missions_done": "25ef8b5c3ccf483bee0370e5c5cc9efd6e282863a79d2c482228d641081bdeb6",
   "story_mistakes_fixed": "35f59b78627a0b5a1bef7cf3104af3b85781055577d4dc658b5407200fc865be",
   "story_practice_complete": "0a468d63eadba5aff2ebb5b26819aa6b9cb1fd411dd9e4922ab8f44cf2efe3e3",
@@ -49,7 +48,6 @@
         <item quantity="many">%d poprawionych błędów</item>
         <item quantity="other">%d poprawionego błędu</item>
     </plurals>
-    <string name="story_missions_all_done">Dzisiejsze misje ukończone</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">Misja ukończona</string>
     <!-- A screen's title when a task finished more than one of today's missions. -->
@@ -75,4 +73,14 @@
     <string name="story_kind_writing">Pisanie</string>
     <string name="story_kind_call">Rozmowa</string>
     <string name="story_kind_mind_maps">Mapy myśli</string>
+    <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->
+    <!-- A story screen's title after the learner's first lesson, over a time of day: it offers a daily reminder at that time. -->
+    <!-- Under a time of day: what "Remind me" turns on, a notification on this phone every day. -->
+    <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
+    <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
+    <!-- A small chip over the title of an offer to go on with a finished subject at a harder level. -->
+    <!-- %1$s is what the learner just finished studying, such as "Living on dividends". -->
+    <!-- Offers a learner who finished a language plan the next level up. %1$s is a language level, such as "B2". -->
+    <!-- A title over courses related to a subject the learner just finished. -->
+    <!-- [next-level-button] Goes on with the finished subject at its next level. -->
 </resources>

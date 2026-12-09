@@ -6,7 +6,6 @@
   "reminders_channel_description": "319bf32b02cce6f8883cced0815335d92079606ae394ffa9b8c1bd29712b7e7b",
   "reminders_channel_name": "9c4729c07ea2ee7852fcbc42bf3ab2972a9d591962a9c426cacd415b173a40fe",
   "reminders_email": "5d77925e1bb1ddf5f0b5c8fffdde0046d70a86e9cfbeba03bd5c38a66a29b98e",
-  "reminders_email_instead": "ac5df0ad3f573fa522fc291df708e6490155a77e9f82d0c08f19577c55196ad7",
   "reminders_email_needs_account": "ca660944c04c846bb09ffe419b3f5cfec820f852b1558a6859bb338b9ff92b4d",
   "reminders_not_now": "7b72b93670c30ecacd5be7ec7f99f4a5bf6b819cbce062f6eba5bbd5ca3b251c",
   "reminders_notifications_off": "e091d5dde5f351d152cb3784d8362005a03c9ebabf1d30a64ad414c9ed0776d6",
@@ -17,7 +16,6 @@
   "reminders_push": "a5d2f5bf0a6d7df325007a39410f9e85c6d2b7fddaac9535521c0d21850af6b0",
   "reminders_quiet": "b9b48fe74b275ca066fb83b3ed46e500d3dde9b6febc6a901e828f8f7e7896af",
   "reminders_remind_me": "80eed86aad52145aefc609f369592f1bb38edc2e3e616ab52f9bd2b80774baa5",
-  "reminders_row_detail": "86523a59692c0d11666b96aa474bd61d12a7e34a7bd778c07cbbadaec7cc18a9",
   "reminders_save": "037f893322600786ef0b87f08a4ca2f69da6b71b2228fa482b23f6757f7f7eb6",
   "reminders_save_failed": "c66dfd0a0a60130123778609d44d2901bdfd6ef708bb65ea3ebc698cc259aaa2",
   "reminders_study_days_label": "613f572a3b94e84acd04de5eb8cf3f3d5636f2df804b0d106d07033d985d5ea7",
@@ -35,14 +33,10 @@
     <!-- Under the channel's name in Android's settings. -->
     <string name="reminders_channel_description">Eine Erinnerung an deinen Lerntagen, wenn du für den Tag noch nicht fertig bist.</string>
     <string name="reminders_remind_me">Erinnerung aktivieren</string>
-    <!-- Under "Remind me" on the day's end: when the study reminder comes. -->
-    <string name="reminders_row_detail">An deinen Lerntagen</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Benachrichtigungen für Zoonk sind deaktiviert.</string>
     <!-- [system-settings] Opens Android's notification settings for Zoonk. -->
     <string name="reminders_open_settings">Einstellungen öffnen</string>
-    <!-- Turns on email reminders when the phone's notifications are off. -->
-    <string name="reminders_email_instead">Stattdessen per E-Mail erinnern lassen</string>
     <!-- Before Android asks to allow notifications again, after the learner said no once. -->
     <string name="reminders_permission_title">Benachrichtigungen erlauben?</string>
     <string name="reminders_permission_body">Zoonk schickt dir an deinen Lerntagen eine Erinnerung, wenn du für den Tag noch nicht fertig bist.</string>

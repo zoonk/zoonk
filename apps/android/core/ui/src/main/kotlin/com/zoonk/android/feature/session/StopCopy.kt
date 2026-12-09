@@ -94,7 +94,9 @@ val StopKind.skipNoun: SkipNoun
         when (this) {
             StopKind.Lesson -> SkipNoun.Lesson
             StopKind.Practice -> SkipNoun.Practice
-            StopKind.Trickster, StopKind.Mock, StopKind.Test -> SkipNoun.Challenge
+            StopKind.Trickster -> SkipNoun.Challenge
+            StopKind.Mock -> SkipNoun.Mock
+            StopKind.Test -> SkipNoun.Test
             StopKind.Call -> SkipNoun.Call
             StopKind.Essay -> SkipNoun.Writing
             StopKind.Review -> SkipNoun.Review

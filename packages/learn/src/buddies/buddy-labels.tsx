@@ -66,7 +66,7 @@ export function BuddyGlassesHowToEarn({ glasses }: { glasses: BuddyGlasses }) {
     case "aviator":
       return t("Finish your first weekly Trickster fight");
     case "catEye":
-      return t("Finish every mission on 7 different days");
+      return t("Study on 7 different days");
     case "retro":
       return t("Finish 50 reviews");
     case "monocle":

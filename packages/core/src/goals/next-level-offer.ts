@@ -8,14 +8,14 @@ import { loadPlanCourse } from "../plans/_utils/plan-course";
 import { type PathItem, loadPathItems } from "../plans/path/path-items";
 import { isPathFinished } from "../plans/path/path-progress";
 import { parsePlanGraph } from "../plans/planner/plan-state";
-import { type NextLevelOffer } from "../sets/set-contract";
+import { type PathNextLevelOffer } from "./next-level-offer-contract";
 
 type OfferInput = { goal: Goal; items: readonly PathItem[]; phaseChallengesRequired: boolean };
 
 async function findLevelOffer({
   goal,
   items,
-}: Pick<OfferInput, "goal" | "items">): Promise<NextLevelOffer | null> {
+}: Pick<OfferInput, "goal" | "items">): Promise<PathNextLevelOffer | null> {
   if (goal.kind !== "learn") {
     return null;
   }
@@ -36,7 +36,7 @@ async function findLevelOffer({
     : null;
 }
 
-function getAimOffer(goal: Goal): NextLevelOffer | null {
+function getAimOffer(goal: Goal): PathNextLevelOffer | null {
   if (goal.kind !== "language" || !isJsonObject(goal.details)) {
     return null;
   }
@@ -50,7 +50,7 @@ function getAimOffer(goal: Goal): NextLevelOffer | null {
   return from && to ? { from, goalId, kind: "aim", to } : null;
 }
 
-async function findRelatedOffer(goal: Goal): Promise<NextLevelOffer | null> {
+async function findRelatedOffer(goal: Goal): Promise<PathNextLevelOffer | null> {
   const plan = await prisma.plan.findUnique({
     select: { graph: true },
     where: { goalId: goal.id },
@@ -81,7 +81,7 @@ async function findRelatedOffer(goal: Goal): Promise<NextLevelOffer | null> {
 }
 
 /** Where a goal goes on once it's finished; null until then. The caller authorized the goal. */
-export async function getNextLevelOffer(input: OfferInput): Promise<NextLevelOffer | null> {
+export async function getNextLevelOffer(input: OfferInput): Promise<PathNextLevelOffer | null> {
   if (!isPathFinished(input)) {
     return null;
   }
@@ -91,7 +91,7 @@ export async function getNextLevelOffer(input: OfferInput): Promise<NextLevelOff
 }
 
 /** Reads the goal fresh, for the story of the activity that finished it. */
-export async function loadNextLevelOffer(goalId: string): Promise<NextLevelOffer | null> {
+export async function loadNextLevelOffer(goalId: string): Promise<PathNextLevelOffer | null> {
   const [goal, items] = await Promise.all([
     prisma.goal.findUnique({ where: { id: goalId } }),
     loadPathItems({ goalId }),

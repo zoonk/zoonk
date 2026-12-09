@@ -104,13 +104,7 @@ export function openQuestionBlock({
 
   renderLearnScreen(
     <QuestionBlock
-      actions={{
-        answer,
-        continueSession: vi.fn(),
-        finish: vi.fn(),
-        refresh: vi.fn(),
-        stop: vi.fn(),
-      }}
+      actions={{ answer, continueSession: vi.fn(), finish: vi.fn(), refresh: vi.fn() }}
       detail={{
         block: { ...BLOCK, ...block },
         hints: true,
@@ -150,7 +144,7 @@ export function openSayItBlock({
 
   renderLearnScreen(
     <DeviceQuestionBlock
-      actions={{ answer, continueSession: vi.fn(), finish, refresh: vi.fn(), stop: vi.fn() }}
+      actions={{ answer, continueSession: vi.fn(), finish, refresh: vi.fn() }}
       detail={{
         block: { ...BLOCK, questions: questions.length },
         hints: true,

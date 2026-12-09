@@ -4,7 +4,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { SET_NOW, setGoalFixture } from "./_test-utils/set-goal";
+import { SET_NOW, finishedSets, setGoalFixture } from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { type GoalNext, goalNextSchema } from "./set-contract";
 
@@ -116,9 +116,7 @@ describe(getGoalNext, () => {
       ],
     });
 
-    await prisma.goalSet.create({
-      data: { finishedAt: SET_NOW, goalId: goal.id, number: 1, phase: 0, title: "Earlier" },
-    });
+    await finishedSets({ count: 1, goalId: goal.id });
 
     const first = await readNext(goal.id);
 
@@ -162,7 +160,7 @@ describe(getGoalNext, () => {
     await prisma.planItem.update({ data: { lessonId: null }, where: { id: items[0]?.id } });
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({
-      next: { status: "preparing", writing: false },
+      next: { exam: null, status: "preparing", writing: false },
       status: "ready",
     });
 
@@ -179,7 +177,7 @@ describe(getGoalNext, () => {
     expect(counts.writes).toBe(0);
 
     expect(counts.result).toStrictEqual({
-      next: { offer: null, status: "finished" },
+      next: { exam: null, offer: null, status: "finished" },
       status: "ready",
     });
   });
@@ -239,6 +237,88 @@ describe(getGoalNext, () => {
     mockSession(learn.user.id);
 
     await expect(readNext(learn.goal.id)).resolves.toMatchObject({ exam: null });
+  });
+
+  it("keeps the exam's line while its next lessons are prepared and once every lesson is done", async () => {
+    setClock();
+
+    const { goal, items, plan } = await setGoalFixture({
+      chapters: [{ lessons: 2, title: "One" }],
+      goal: { kind: "exam", targetDate: inDays(12), title: "Bar exam" },
+    });
+
+    const exam = { daysLeft: 12, estimated: false, name: "Bar exam" };
+
+    await prisma.planItem.update({ data: { lessonId: null }, where: { id: items[0]?.id } });
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
+      next: { exam, status: "preparing" },
+    });
+
+    await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
+      next: { exam, status: "finished" },
+    });
+  });
+
+  it("closes a second set with the phase's challenge only when it holds the phase's last lessons", async () => {
+    setClock();
+
+    const [short, long] = await Promise.all([
+      setGoalFixture({ chapters: [{ lessons: 5, title: "Short" }], signIn: false }),
+      setGoalFixture({ chapters: [{ lessons: 9, title: "Long" }], signIn: false }),
+    ]);
+
+    const studyFirstSet = async ({ goal, lessons, plan }: typeof short) => {
+      await prisma.planItem.updateMany({
+        data: { status: "done" },
+        where: {
+          lessonId: { in: lessons.slice(0, 3).map((lesson) => lesson.id) },
+          planId: plan.id,
+        },
+      });
+
+      await finishedSets({ count: 1, goalId: goal.id });
+    };
+
+    await Promise.all([studyFirstSet(short), studyFirstSet(long)]);
+
+    mockSession(short.user.id);
+
+    const boss = short.items.find((item) => item.kind === "boss");
+
+    // The phase ends in this set, so its own challenge closes it: ten questions, shown big.
+    await expect(readNext(short.goal.id)).resolves.toMatchObject({
+      set: {
+        stops: [
+          { kind: "lesson" },
+          { kind: "lesson" },
+          { big: true, key: "boss:0", kind: "trickster", planItemId: boss?.id, questions: 10 },
+        ],
+      },
+    });
+
+    mockSession(long.user.id);
+
+    // Mid-phase, a second set closes with its practice: the short fight comes with every third.
+    await expect(readNext(long.goal.id)).resolves.toMatchObject({
+      set: { stops: [{}, {}, {}, { big: false, key: "practice", kind: "practice" }] },
+    });
+
+    await finishedSets({ count: 1, goalId: long.goal.id });
+
+    await prisma.planItem.updateMany({
+      data: { status: "done" },
+      where: {
+        lessonId: { in: long.lessons.slice(3, 6).map((lesson) => lesson.id) },
+        planId: long.plan.id,
+      },
+    });
+
+    await expect(readNext(long.goal.id)).resolves.toMatchObject({
+      set: { stops: [{}, {}, {}, { big: true, key: "boss:0", kind: "trickster" }] },
+    });
   });
 
   it("answers only the goal's own learner, and only for an active goal with a plan", async () => {

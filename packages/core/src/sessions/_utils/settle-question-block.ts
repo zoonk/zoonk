@@ -14,9 +14,9 @@ import {
 } from "../brain-power";
 import { getBlockMinutes } from "../daily-goal";
 import { type MissionCompletionSource } from "../missions/settle-missions";
-import { oweDaySettlement } from "../settle-owed-session-day";
 import { getBlockElapsedMs, pausedBlockTiming } from "./block-timing";
 import { getNetScore, getNetScoredItemIds } from "./net-score";
+import { oweBlockSettlements } from "./owe-focus-test";
 import { completePlanItem, isPlanItemFinished, moveLostCheckpoint } from "./plan-items";
 import {
   type PreparedBlock,
@@ -195,8 +195,7 @@ export async function settleLockedQuestionBlock(
     userId,
   });
 
-  // After the plan item, so a set this block finishes opens the next one from the path as it is now.
-  await oweDaySettlement(tx, { block, source, timeZone, userId });
+  await oweBlockSettlements(tx, { block, payload, session, source, timeZone, userId });
 
   const finishFacts = await loadFinishFacts(tx, {
     blockId: block.id,

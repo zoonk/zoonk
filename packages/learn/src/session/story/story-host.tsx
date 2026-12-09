@@ -1,10 +1,10 @@
 "use client";
 
+import { type HeldStart } from "@zoonk/core/sessions/completion-queue-contract";
 import { preloadSounds } from "@zoonk/ui/lib/sounds";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
 import { type ReactNode, createContext, use, useEffect } from "react";
 import { type ReminderAskActions } from "../../reminders/reminder-offer";
-import { type StoryMoment } from "../session-types";
 import { type GoalNextSet } from "../set-stops";
 import { type StoryEnd } from "./story";
 import { type NextCourse, type NextLevel } from "./story-next-level";
@@ -26,23 +26,15 @@ export type StoryHost = {
   reminder?: ReminderAskActions;
   /**
    * Up next as a story's last screen, from what's next in the goal as the result carried it; `extra`
-   * is the one row of offers a task's end has.
-   */
-  renderGoalNext?: (input: {
-    extra: ReactNode;
-    hosted: boolean;
-    moment: StoryMoment;
-    next: GoalNextSet;
-    story: StoryEnd;
-  }) => ReactNode;
-  /**
-   * Up next as a story's last screen, drawn from the queue the result carried; `extra` is the one
-   * row of offers a task's end has (a level check, a chapter's test).
+   * is the one row of offers a task's end has (a level check, a chapter's test).
    */
   renderUpNext?: (input: {
+    /** The limit holding the next lesson, as the result said. */
+    availability: HeldStart | null;
     extra: ReactNode;
+    goalId: string;
     hosted: boolean;
-    moment: StoryMoment;
+    next: GoalNextSet;
     story: StoryEnd;
   }) => ReactNode;
   /** Whether the learner keeps Sounds on; haptics play either way. */

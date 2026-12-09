@@ -14,7 +14,6 @@
   "story_kind_writing": "97b823ebcd1e1fb74aff593b3e1fb17170bb40baee7f819282f910c1c0da5c47",
   "story_level_brain_power": "b37b920475088150632513bf825fa2defa41a752f8494d1b25c36707aa848e42",
   "story_mission_done": "176d1d30491ef048fd2e3c7fe36f7dfe2def6546b3b28210c4e48f158817dceb",
-  "story_missions_all_done": "9baeda16dc5b03550b89b11ce57fa1da9bbf3f77f5697e389b9052b2ccfe099f",
   "story_missions_done": "fbdbede9f8a569d5e279cd79fc830f9d2d7afe41803832dab45163cbe043069e",
   "story_mistakes_fixed": "953e269fdb4b918575e7a78b52331cad3d0dd1dfc01133503782fd2697308064",
   "story_practice_complete": "a086f9632f81eff5683574898e9b81068a7b1c4d8ee5910ecfbced31c25b4eab",
@@ -43,7 +42,6 @@
     <plurals name="story_mistakes_fixed">
         <item quantity="other">실수 %d개 수정 완료</item>
     </plurals>
-    <string name="story_missions_all_done">오늘의 미션 완료</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="story_view">보기</string>
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
@@ -66,4 +64,14 @@
     <plurals name="story_missions_done">
         <item quantity="other">미션 %d개 완료</item>
     </plurals>
+    <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->
+    <!-- A story screen's title after the learner's first lesson, over a time of day: it offers a daily reminder at that time. -->
+    <!-- Under a time of day: what "Remind me" turns on, a notification on this phone every day. -->
+    <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
+    <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
+    <!-- A small chip over the title of an offer to go on with a finished subject at a harder level. -->
+    <!-- %1$s is what the learner just finished studying, such as "Living on dividends". -->
+    <!-- Offers a learner who finished a language plan the next level up. %1$s is a language level, such as "B2". -->
+    <!-- A title over courses related to a subject the learner just finished. -->
+    <!-- [next-level-button] Goes on with the finished subject at its next level. -->
 </resources>

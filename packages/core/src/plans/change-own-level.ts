@@ -30,7 +30,6 @@ import { withPlanRetry } from "./plan-conflict";
 import { type PlanChangeView } from "./plan-view-contract";
 import { type LessonAudience } from "./planner/plan-effect";
 import { type OnPathLessonStates, refreshGoalPath } from "./refresh-goal-path";
-import { refreshGoalPlan } from "./refresh-goal-plan";
 
 /** For logs and admin only; the apps word the foundations from the change's operations. */
 const OWN_LEVEL_NOTE = "The learner lowered their own level; foundations were added.";
@@ -261,11 +260,7 @@ async function changeLevel({
     goalId,
   };
 
-  if (ordered) {
-    await refreshGoalPath({ ...refresh, keepsOpenUndo: true, onLessonStates });
-  } else {
-    await refreshGoalPlan(refresh);
-  }
+  await refreshGoalPath({ ...refresh, keepsOpenUndo: ordered, onLessonStates });
 
   return { change, direction, testOuts };
 }

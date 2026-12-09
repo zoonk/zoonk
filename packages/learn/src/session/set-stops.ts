@@ -1,4 +1,9 @@
-import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/sets/set-contract";
+import {
+  type GoalNext,
+  type GoalSetView,
+  type GoalStop,
+  type StopKind,
+} from "@zoonk/core/sets/set-contract";
 import { type LearnKind } from "../_components/kind-tile";
 import { type LineStop } from "../_components/stops-line";
 import { type DayMeterPart } from "../today/day-segments";
@@ -73,6 +78,32 @@ export function getSetRows({ review, set }: Pick<GoalNextSet, "review" | "set">)
 
   const after = set.stops.findIndex((stop) => stop.key === review.afterKey);
   return set.stops.toSpliced(after + 1, 0, review);
+}
+
+/** One of the set's stops, or the day's review. */
+export function findSetStop(
+  next: Pick<GoalNextSet, "review" | "set">,
+  matches: (stop: GoalStop) => boolean,
+): GoalStop | null {
+  return getSetRows(next).find((stop) => matches(stop)) ?? null;
+}
+
+const CLOSING_KINDS: ReadonlySet<StopKind> = new Set(["call", "practice", "trickster"]);
+
+/** A set's closing stop asks about its lessons, so it opens once they're over. */
+export function canStartStop({
+  set,
+  stop,
+}: {
+  set: Pick<GoalSetView, "stops">;
+  stop: GoalStop;
+}): boolean {
+  return (
+    isOpen(stop) &&
+    (!CLOSING_KINDS.has(stop.kind) ||
+      stop.status === "active" ||
+      set.stops.every((other) => other.kind !== "lesson" || !isOpen(other)))
+  );
 }
 
 function getLineState(stop: GoalStop): Exclude<LineStop["state"], "next"> {

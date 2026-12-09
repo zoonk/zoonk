@@ -2,8 +2,8 @@ import { type ExampleSet } from "../example-set";
 
 export const pt: ExampleSet = {
   career: {
-    goal: "virar analista de dados em 6 meses",
-    name: "Analista de dados em 6 meses",
+    goal: "virar analista de dados",
+    name: "Analista de dados",
     skipped: "SQL básico",
     topics: [
       { lessons: 6, title: "JOINs em SQL" },
@@ -14,29 +14,17 @@ export const pt: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      {
-        detail: "Revisão do que mais cai",
-        kind: "review",
-        minutes: 6,
-        title: "Concordância verbal",
-      },
-      {
-        detail: "Direito Administrativo",
-        kind: "practice",
-        minutes: 7,
-        title: "Questões de atos administrativos",
-      },
-      {
-        detail: "Revisão do que mais cai",
-        kind: "review",
-        minutes: 4,
-        title: "Direitos fundamentais",
-      },
-      { detail: "Discursiva", kind: "essay", minutes: 8, title: "Introdução e tese" },
-    ],
     goal: "passar no concurso do INSS",
     headline: "Passar no concurso",
+    lessons: {
+      next: "Crase",
+      title: "Concordância verbal",
+      titles: [
+        "Sujeito simples e composto",
+        "Sujeito posposto ao verbo",
+        "Haver e fazer impessoais",
+      ],
+    },
     mock: {
       firm: ["Concordância verbal", "Direitos fundamentais", "Raciocínio lógico"],
       minutes: 210,

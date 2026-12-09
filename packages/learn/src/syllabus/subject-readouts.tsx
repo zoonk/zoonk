@@ -1,10 +1,10 @@
 "use client";
 
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted } from "next-intl";
 import { CoverageBar } from "../_components/coverage-bar";
 import { useFormatProgressShare } from "../_utils/percent";
+import { type SyllabusSubject } from "./syllabus-types";
 
 /** Of the subject's lessons, the share studied and the share the learner already knew. */
 function getCoverage(subject: SyllabusSubject): { known: number; studied: number } {

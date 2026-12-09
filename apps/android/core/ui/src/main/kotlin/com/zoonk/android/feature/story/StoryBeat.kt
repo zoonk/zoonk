@@ -25,6 +25,7 @@ import com.zoonk.api.models.StudyStoryBeatDone
 import com.zoonk.api.models.StudyStoryBeatDuelOutcome
 import com.zoonk.api.models.StudyStoryBeatMilestone
 import com.zoonk.api.models.StudyStoryBeatSetDone
+import com.zoonk.api.models.StudyWeekBeat
 import java.util.UUID
 import kotlin.time.Instant
 import com.zoonk.android.feature.session.NextLevel as GoalNextLevel
@@ -323,6 +324,7 @@ class Earned(
     val level: MistakePracticeFeedbackReachedLevel? = null,
     val energy: Long? = null,
     val missions: StoryBeat.Missions? = null,
+    val week: StudyWeekBeat? = null,
 )
 
 fun earnedMissions(
@@ -334,8 +336,16 @@ fun earnedMissions(
         .Missions("missions:$id", offered, completed.mapNotNull(::missionKind))
         .takeIf { it.completed.isNotEmpty() }
 
+private fun StudyWeekBeat.toBeat() =
+    StoryBeat.Week(
+        id,
+        StudiedWeek(days.map { StudiedDay(it.date, it.studied) }, today),
+        reminder?.let { StoryReminder(it.time, it.timeZone) },
+    )
+
 private fun Earned.awardBeats(): List<StoryBeat> =
     buildList {
+        week?.let { add(it.toBeat()) }
         level?.let { reached ->
             Belt.fromKey(reached.color.value)?.let { add(StoryBeat.Level("level:$id", it, reached.level.toInt(), reached.brainPower)) }
         }

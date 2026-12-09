@@ -1,33 +1,24 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
-import fixtures from "../../fixtures/goal-next.json";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { withOneFreeConnection } from "../_test-utils/one-free-connection";
-import { loadGoalNext } from "../sets/_utils/load-goal-next";
-import { goalNextSchema } from "../sets/set-contract";
+import { finishedSets, pick, setGoalFixture } from "../sets/_test-utils/set-goal";
+import { startStop } from "../sets/start-stop";
 import { turnOffStudyReminderEmail } from "./email-unsubscribe";
 import {
   claimStudyReminder,
   listDueStudyReminders,
   readStudyReminderDelivery,
 } from "./send-study-reminders";
-
-// Each state of what comes next is its own contract fixture; building one is the sets' own test.
-vi.mock("../sets/_utils/load-goal-next");
-
-function readNext(state: keyof typeof fixtures) {
-  return goalNextSchema.parse(fixtures[state]);
-}
 
 const TODAY = new Date("2026-10-07T00:00:00Z");
 const YESTERDAY = new Date("2026-10-06T00:00:00Z");
@@ -38,12 +29,29 @@ const GOAL_CREATED_AT = new Date("2026-10-01T12:00:00Z");
 const CLAIM = { endsAt: new Date("2026-10-07T20:00:00Z"), localDate: TODAY };
 
 async function learnerWithReminder({
+  exam = false,
   pushToken,
   time = "19:00",
   timezone = "UTC",
-}: { pushToken?: string; time?: string; timezone?: string } = {}) {
-  vi.mocked(loadGoalNext).mockResolvedValue(readNext("first-set"));
-  const user = await userFixture();
+}: { exam?: boolean; pushToken?: string; time?: string; timezone?: string } = {}) {
+  const blueprint = exam ? await examBlueprintFixture({ name: "Maths" }) : null;
+
+  const fixture = await setGoalFixture({
+    chapters: [{ lessons: 3, title: "What shares are" }],
+    goal: {
+      createdAt: GOAL_CREATED_AT,
+      displayName: "Italian",
+      timezone,
+      title: "Italian",
+      ...(blueprint && {
+        examBlueprintId: blueprint.id,
+        kind: "exam" as const,
+        targetDate: new Date("2026-10-24"),
+      }),
+    },
+  });
+
+  const { user } = fixture;
 
   const pushSession = pushToken
     ? await prisma.session.create({
@@ -51,35 +59,24 @@ async function learnerWithReminder({
       })
     : null;
 
-  const goal = await goalFixture({
-    createdAt: GOAL_CREATED_AT,
-    timezone,
-    title: "Italian",
-    userId: user.id,
+  await prisma.studyReminder.create({
+    data: {
+      emailOn: true,
+      enabledAt: new Date(AT_SEVEN_TEN.getTime() - 24 * 60 * MS_PER_MINUTE),
+      locale: "pt",
+      ...(pushToken && {
+        pushLabel: "Phone",
+        pushOn: true,
+        pushPlatform: "android" as const,
+        pushSessionId: pushSession?.id,
+        pushToken,
+      }),
+      time,
+      userId: user.id,
+    },
   });
 
-  await Promise.all([
-    planFixture({ goalId: goal.id }),
-    learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-    prisma.studyReminder.create({
-      data: {
-        emailOn: true,
-        enabledAt: new Date(AT_SEVEN_TEN.getTime() - 24 * 60 * MS_PER_MINUTE),
-        locale: "pt",
-        ...(pushToken && {
-          pushLabel: "Phone",
-          pushOn: true,
-          pushPlatform: "android" as const,
-          pushSessionId: pushSession?.id,
-          pushToken,
-        }),
-        time,
-        userId: user.id,
-      },
-    }),
-  ]);
-
-  return { goal, pushSession, user };
+  return { ...fixture, pushSession };
 }
 
 describe("claiming a study reminder", () => {
@@ -169,8 +166,8 @@ describe("claiming a study reminder", () => {
   });
 
   it("skips a day with nothing to start, such as a finished goal's", async () => {
-    const { user } = await learnerWithReminder();
-    vi.mocked(loadGoalNext).mockResolvedValue(readNext("finished"));
+    const { plan, user } = await learnerWithReminder();
+    await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
 
     await expect(claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id })).resolves.toMatchObject(
       { status: "skipped" },
@@ -306,7 +303,7 @@ describe("reading a study reminder's delivery", () => {
         daysToExam: null,
         goalId: goal.id,
         goalTitle: "Italian",
-        next: { kind: "lesson", minutes: 5, title: "What you own when you buy a share" },
+        next: { kind: "lesson", minutes: 4, title: "What shares are 1" },
         otherGoals: 0,
         situation: "next",
       },
@@ -318,19 +315,45 @@ describe("reading a study reminder's delivery", () => {
   });
 
   it.each([
-    { kind: "lesson", situation: "continue", state: "lesson-under-way" },
-    { kind: "review", situation: "next", state: "review-next" },
-    { kind: "mock", situation: "exam", state: "mock-next" },
-  ] as const)("says $state is $situation", async ({ kind, situation, state }) => {
-    const { goal, user } = await learnerWithReminder();
+    { kind: "lesson", situation: "continue" },
+    { kind: "mock", situation: "exam" },
+  ] as const)("names the next $kind when several goals are active", async ({ kind, situation }) => {
+    const { goal, lessons, user } = await learnerWithReminder({ exam: kind === "mock" });
+    const first = pick(lessons, 0);
 
     const other = await goalFixture({
       createdAt: new Date("2026-09-01T12:00:00Z"),
       userId: user.id,
     });
 
-    await planFixture({ goalId: other.id });
-    vi.mocked(loadGoalNext).mockResolvedValue(readNext(state));
+    const otherPlan = await planFixture({ goalId: other.id, inputsKey: "path:reminder" });
+    await planItemFixture({ lessonId: first.id, planId: otherPlan.id, titleSnapshot: first.title });
+
+    const startedAt = new Date(AT_SEVEN_TEN.getTime() - 40 * MS_PER_MINUTE);
+
+    if (kind === "lesson") {
+      freezeClock();
+      vi.setSystemTime(startedAt);
+
+      const started = await startStop({
+        goalId: goal.id,
+        setId: null,
+        stopKey: `lesson:${first.id}`,
+        timeZone: "UTC",
+      });
+
+      if (started.status !== "started") {
+        throw new Error(`Expected a lesson to start, got ${started.status}`);
+      }
+    } else {
+      await Promise.all([
+        prisma.subscription.create({
+          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+        }),
+        // Five sets the learner studied, which is when a goal's first mock comes up.
+        finishedSets({ count: 5, goalId: goal.id }),
+      ]);
+    }
 
     await expect(
       readStudyReminderDelivery({

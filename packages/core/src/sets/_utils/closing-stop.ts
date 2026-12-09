@@ -1,64 +1,91 @@
 import { type PathItem } from "../../plans/path/path-items";
 import { type SetCut, isLearnItem } from "./cut-set";
 
-/** Every third set ends with the Trickster's short fight in the practice's place. */
+/** Every third set the learner studies ends with the Trickster's short fight in the practice's place. */
 const TRICKSTER_EVERY = 3;
 
 export type ClosingStop =
   | { kind: "practice" | "trickster" }
-  /** The phase's own challenge: its `boss` item on the path. */
-  | { boss: PathItem; kind: "phaseEvent" };
+  /** The path's own event: a phase's challenge, or the call that ends a language unit. */
+  | { event: PathItem; kind: "phaseEvent" };
 
-/** The phase's challenge, when the set holds the last lessons its phase has left to study. */
-function findPhaseEvent({
+function hasLessonsLeft({
   cut,
+  isSame,
   items,
 }: {
   cut: SetCut;
+  isSame: (item: PathItem) => boolean;
   items: readonly PathItem[];
-}): PathItem | undefined {
+}): boolean {
   const taken = new Set(cut.lessons.map((lesson) => lesson.key));
 
-  const lessonsLeft = items.some(
-    (item) =>
-      isLearnItem(item) &&
-      item.status === "todo" &&
-      item.phase === cut.phase &&
-      !taken.has(item.key),
+  return items.some(
+    (item) => isLearnItem(item) && item.status === "todo" && isSame(item) && !taken.has(item.key),
   );
+}
 
-  return lessonsLeft
-    ? undefined
-    : items.find(
+/**
+ * The event the set ends on: its phase's challenge when it holds the last lessons the phase has
+ * left, else its unit's call when it holds the last lessons of a language unit that has one.
+ */
+function findEvent({ cut, items }: { cut: SetCut; items: readonly PathItem[] }): PathItem | null {
+  const endsPhase = !hasLessonsLeft({ cut, isSame: (item) => item.phase === cut.phase, items });
+
+  const boss = endsPhase
+    ? items.find(
         (item) => item.kind === "boss" && item.phase === cut.phase && item.status === "todo",
-      );
+      )
+    : undefined;
+
+  if (boss || !cut.chapterId) {
+    return boss ?? null;
+  }
+
+  const endsUnit = !hasLessonsLeft({
+    cut,
+    isSame: (item) => item.chapterId === cut.chapterId,
+    items,
+  });
+
+  const call = endsUnit
+    ? items.find(
+        (item) =>
+          item.kind === "checkpoint" && item.chapterId === cut.chapterId && item.status === "todo",
+      )
+    : undefined;
+
+  return call ?? null;
 }
 
 /**
  * What closes a set of lessons. A goal's first set closes with nothing, so a new learner meets
- * only lessons. `number` counts the goal's lesson sets from 1.
+ * only lessons. `number` counts the goal's lesson sets from 1, and `studiedSets` the ones before
+ * this one in which the learner studied a lesson: a set they skipped whole brings no fight closer.
  */
 export function getClosingStop({
   cut,
   items,
   number,
   phaseChallengesRequired,
+  studiedSets = number - 1,
 }: {
   cut: SetCut;
   items: readonly PathItem[];
   number: number;
-  /** False where the phase's challenge needs a plan the learner doesn't have. */
+  /** False where the path's events need a plan the learner doesn't have. */
   phaseChallengesRequired: boolean;
+  studiedSets?: number;
 }): ClosingStop | null {
   if (number <= 1) {
     return null;
   }
 
-  const boss = phaseChallengesRequired ? findPhaseEvent({ cut, items }) : undefined;
+  const event = phaseChallengesRequired ? findEvent({ cut, items }) : null;
 
-  if (boss) {
-    return { boss, kind: "phaseEvent" };
+  if (event) {
+    return { event, kind: "phaseEvent" };
   }
 
-  return { kind: number % TRICKSTER_EVERY === 0 ? "trickster" : "practice" };
+  return { kind: (studiedSets + 1) % TRICKSTER_EVERY === 0 ? "trickster" : "practice" };
 }

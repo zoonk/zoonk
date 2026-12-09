@@ -4,11 +4,9 @@ import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { expect, test } from "./fixtures";
-import { mapGoalSkills } from "./onboarding-fixtures";
+import { mapGoalSkills, planReveal } from "./onboarding-fixtures";
 
-const BEFORE_ABOUT_YOU = ["purpose", "targetDate", "level", "buddy"];
-
-const TIME_QUESTION = "How much time can you study each day?";
+const BEFORE_ABOUT_YOU = ["purpose", "level", "buddy"];
 
 /** What Skip all left on the first goal, asked again on the next one, in order. */
 const SKIPPED_ALL = [
@@ -59,11 +57,7 @@ test("questions about the learner lead to the plan; a skipped one isn't asked ag
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Skip all" }).click();
 
-  await expect(page.getByRole("heading", { name: TIME_QUESTION })).toBeVisible();
-
-  await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-  await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+  await expect(planReveal(page)).toBeVisible();
 
   const [answers, facts] = await Promise.all([
     prisma.profileAnswer.findMany({ where: { userId: noProgressUser.id } }),
@@ -88,7 +82,7 @@ test("questions about the learner lead to the plan; a skipped one isn't asked ag
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
   }
 
-  await expect(page.getByRole("heading", { name: TIME_QUESTION })).toBeVisible();
+  await expect(planReveal(page)).toBeVisible();
 });
 
 test("the tools question comes last with the learner's own list, takes any number of chips, and saves typed tools, the one left in the field too", async ({
@@ -201,7 +195,7 @@ test("picked conditions are saved with Something else's words, and the next scre
 
   await expect(page.getByRole("checkbox", { name: /^Step by step/u })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: /^Short answers/u })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: /^Shorter study days/u })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /^Shorter study days/u })).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: /^Examples first/u })).not.toBeChecked();
 
   // The next screen shows while the answer saves.

@@ -293,12 +293,7 @@ describe("written preparation for the saved CGU notice", () => {
       expect(writtenMock?.availability).toStrictEqual(availability.availability);
       expect(fullMock?.availability).toStrictEqual(availability.availability);
 
-      expect(mocks.find(({ kind }) => kind === "half")).toMatchObject({
-        minutes: 150,
-        objectiveOnly: true,
-        questions: 85,
-        written: [],
-      });
+      expect(mocks.map(({ kind }) => kind)).not.toContain("half");
 
       expect(preparation).toMatchObject({
         preparation: {

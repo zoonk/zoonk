@@ -1,37 +1,7 @@
-import { type LearnKind } from "../_components/kind-tile";
 import { type StudyBlock } from "./session-types";
 
-const KIND_BY_BLOCK: Readonly<Record<StudyBlock["kind"], LearnKind>> = {
-  checkpoint: "challenge",
-  learn: "lesson",
-  practice: "practice",
-  produce: "essay",
-  review: "review",
-};
-
-export function getBlockKind(
-  block: Pick<StudyBlock, "checkpoint" | "kind" | "maps" | "mistakesOnly" | "patternId" | "screen">,
-): LearnKind {
-  if (block.checkpoint?.mock) {
-    return "mock";
-  }
-
-  if (block.checkpoint) {
-    return block.checkpoint.call ? "conversation" : "challenge";
-  }
-
-  if (block.maps) {
-    return "mindMap";
-  }
-
-  const onMistakes =
-    block.mistakesOnly || block.screen === "mistakesPractice" || Boolean(block.patternId);
-
-  return onMistakes ? "mistakes" : KIND_BY_BLOCK[block.kind];
-}
-
 /**
- * A day's mistakes row still to open whose questions were all fixed elsewhere since the day began.
+ * A mistakes row still to open whose questions were all fixed elsewhere since it was laid out.
  * A finished row keeps what it recorded.
  */
 export function isAlreadyFixed(

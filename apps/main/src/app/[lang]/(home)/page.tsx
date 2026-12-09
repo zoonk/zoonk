@@ -35,12 +35,12 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t({
       description: "The home page's description for search results.",
       message:
-        "Say what you want to learn or pass: an exam, a language, a new career, your business. Zoonk builds a plan of short lessons for each day. Start free, no account needed.",
+        "Say what you want to learn or pass: an exam, a language, a new career, your business. Zoonk builds a plan of short lessons and gives you a few at a time. Start free, no account needed.",
     }),
     title: {
       absolute: t({
         description: "The home page's title in search results and the browser tab.",
-        message: "Zoonk: tell us your goal, get a plan for each day",
+        message: "Zoonk: tell us your goal, get your study plan",
       }),
     },
   };

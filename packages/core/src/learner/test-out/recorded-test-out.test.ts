@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
@@ -365,9 +366,13 @@ describe("a chapter test-out sent and read back", () => {
     expect(changeId).toBeTruthy();
     expect(lessonsSkipped).toBeGreaterThan(0);
 
-    await expect(
+    const { result, writes } = await countDatabaseStatements(() =>
       getRecordedTestOut({ chapterId, goalId: goal.id, requestId }),
-    ).resolves.toStrictEqual({
+    );
+
+    expect(writes).toBe(0);
+
+    expect(result).toMatchObject({
       result: {
         canUndo: true,
         changeId,
@@ -376,6 +381,7 @@ describe("a chapter test-out sent and read back", () => {
         passed: true,
         total: 4,
         undone: false,
+        week: { kind: "week" },
       },
       status: "ready",
     });
@@ -410,7 +416,7 @@ describe("a chapter test-out sent and read back", () => {
 
     await expect(
       getRecordedTestOut({ chapterId: chapterIds[1] ?? "", goalId: goal.id, requestId: second }),
-    ).resolves.toMatchObject({ result: { canUndo: true, changeId, undone: false } });
+    ).resolves.toMatchObject({ result: { canUndo: true, changeId, undone: false, week: null } });
   });
 
   it("finds no result for a test never sent, another chapter's or another learner's", async () => {

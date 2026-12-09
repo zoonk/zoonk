@@ -12,7 +12,8 @@ import { settleSessionDay } from "../../sessions/_utils/settle-session-day";
 import { keepOpenSessionSelection } from "../../sessions/_utils/skip-tested-out-blocks";
 import { PlanConflictError, unlessPlanConflict } from "../plan-conflict";
 import { fromIsoDate } from "../planner/plan-calendar";
-import { refreshGoalPlan, refreshSavedGoalPlanAdvice } from "../refresh-goal-plan";
+import { refreshGoalPath } from "../refresh-goal-path";
+import { refreshSavedGoalPlanAdvice } from "../refresh-goal-plan";
 import { followPlanToday } from "./follow-plan-today";
 import { markPlanWrite } from "./mark-plan-write";
 import { parsePlanChangePayload, toPlanChangePayload } from "./plan-change-payload";
@@ -219,11 +220,7 @@ export async function undoChange({
   }
 
   if (payload.replannedSince) {
-    await refreshGoalPlan({
-      goalId: context.goal.id,
-      onConflict: "yield",
-      settleMissedDays: false,
-    });
+    await refreshGoalPath({ goalId: context.goal.id, onConflict: "yield" });
   }
 
   await unlessPlanConflict(() => refreshSavedGoalPlanAdvice(context.goal.id));

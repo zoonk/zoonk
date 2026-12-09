@@ -1,32 +1,20 @@
 "use client";
 
-import { isFullMeal } from "@zoonk/core/sessions/missions";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ChartNoAxesColumnIcon, LockIcon } from "lucide-react";
+import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { BrainPowerAmount } from "../_components/brain-power-amount";
 import { EnterLink } from "../_components/enter-button";
 import { LessonAllowance } from "../_components/lesson-allowance";
 import { AllowanceCells } from "../_components/limit-row";
 import { useComesBackDay, useLimitLabels } from "../_components/limit-row-words";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-} from "../_components/list-group";
+import { ListGroup, ListRowIcon } from "../_components/list-group";
 import { SheetRow } from "../_components/sheet-row";
-import { StandingRowContent } from "../_components/standing-row";
+import { WeekDaysRow } from "../_components/week-days-row";
 import { useLearnRoutes } from "../learn-context";
-import { MissionsSheet } from "../missions/missions-sheet";
+import { MissionsRow } from "../missions/missions-row";
 import { getLessonAllowance } from "./today-cap";
 import { useTodayScreen } from "./today-context";
-import { MissionsFace } from "./today-missions-face";
 import { TodayWeekSheet } from "./today-week-sheet";
-import { useStanding } from "./use-standing";
-import { useDayState } from "./use-today-copy";
 
 function useLessonsLeftWords() {
   const t = useExtracted();
@@ -77,82 +65,8 @@ function TodayLimitRow() {
   );
 }
 
-/** Once the day is done, its summary leads the rows. */
-function TodaySummaryRow() {
-  const t = useExtracted();
-  const { actions } = useTodayScreen();
-  const state = useDayState();
-
-  if (state !== "done") {
-    return null;
-  }
-
-  return (
-    <ListRowLink data-slot="today-summary-row" href={actions.summaryHref} prefetch={false}>
-      <ListRowLeading>
-        <ListRowIcon>
-          <ChartNoAxesColumnIcon />
-        </ListRowIcon>
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{t("Today's summary")}</ListRowTitle>
-      </ListRowContent>
-    </ListRowLink>
-  );
-}
-
-function TodayMissionsRow() {
-  const t = useExtracted();
-  const { missions } = useTodayScreen();
-
-  if (!missions || missions.missions.length === 0) {
-    return null;
-  }
-
-  const won = isFullMeal(missions.missions) && missions.fullMeal.earned;
-
-  return (
-    <SheetRow
-      icon={<MissionsFace />}
-      title={won ? t("Missions done") : t("Missions")}
-      trailing={<BrainPowerAmount earned={won} points={missions.fullMeal.bonus} />}
-    >
-      <MissionsSheet />
-    </SheetRow>
-  );
-}
-
-function TodayStandingRow() {
-  const { today } = useTodayScreen();
-  const standing = useStanding();
-  const { days } = today.session.week;
-
-  if (!standing || days.length === 0) {
-    return null;
-  }
-
-  return (
-    <SheetRow
-      label={
-        <StandingRowContent
-          days={days}
-          markedDate={today.weeklyActivities?.[0]?.date}
-          standing={standing.kind}
-        >
-          {standing.title}
-        </StandingRowContent>
-      }
-      title={standing.title}
-    >
-      <div className="flex flex-col gap-6">
-        <TodayWeekSheet />
-      </div>
-    </SheetRow>
-  );
-}
-
 /**
- * Where the learner stands, as rows: the limit that changes the day, the missions, the week. Today's
+ * Where the learner stands, as rows: the limit on free lessons, the missions, the week. Today's
  * notice leads them, and joins their list when it's a row.
  */
 export function TodayStatusRows({
@@ -162,6 +76,8 @@ export function TodayStatusRows({
   className?: string;
   notice: React.ReactNode;
 }) {
+  const { actions, buddy, today } = useTodayScreen();
+
   return (
     <div className={cn("flex flex-col gap-7 has-data-[slot=suggestion-row]:gap-0", className)}>
       {notice}
@@ -169,10 +85,11 @@ export function TodayStatusRows({
         className="empty:hidden [[data-slot=today-notice]:has([data-slot=suggestion-row])+&]:border-t"
         data-slot="today-status"
       >
-        <TodaySummaryRow />
         <TodayLimitRow />
-        <TodayMissionsRow />
-        <TodayStandingRow />
+        <MissionsRow buddy={buddy} links={actions.missionLinks} missions={today.missions} />
+        <WeekDaysRow days={today.week.days} today={today.week.today}>
+          <TodayWeekSheet />
+        </WeekDaysRow>
       </ListGroup>
     </div>
   );

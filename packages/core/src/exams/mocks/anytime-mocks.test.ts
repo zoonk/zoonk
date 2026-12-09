@@ -401,11 +401,11 @@ describe("mocks taken any time", () => {
     }
 
     const first = await take(MATH_SHAPE, everyTopic);
-    const half = await take({ area: null, day: null, kind: "half" }, new Set());
+    const other = await take({ ...MATH_SHAPE, area: "Languages" }, new Set());
     const second = await take(MATH_SHAPE, new Set());
 
     expect(first.result?.previous).toBeNull();
-    expect(half.result?.previous).toBeNull();
+    expect(other.result?.previous).toBeNull();
     expect(second.result?.previous).toBe(100);
   });
 
@@ -612,7 +612,7 @@ describe("mocks taken any time", () => {
     await expect(
       startAnytimeMock({
         goalId: goal.id,
-        input: { shape: { area: null, day: null, kind: "half" } },
+        input: { shape: { area: null, day: null, kind: "full" } },
       }),
     ).resolves.toStrictEqual({ status: "preparing" });
 
@@ -639,7 +639,7 @@ describe("mocks taken any time", () => {
     await expect(
       startAnytimeMock({
         goalId: goal.id,
-        input: { shape: { area: null, day: null, kind: "half" } },
+        input: { shape: { area: null, day: null, kind: "full" } },
       }),
     ).resolves.toStrictEqual({ status: "preparing" });
 

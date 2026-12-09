@@ -12,7 +12,6 @@
   "mindmaps_chapter_map": "7b18352edff230e096db58d0208b603184171973e792f502e4523d597f88d769",
   "mindmaps_chapter_number": "8a6706a3a2c2a0d80f37dd7bdd4e2b19fd72e37dc5231f5cab21dfa14c7e3163",
   "mindmaps_chapters_with_no_map": "1513f0aa8df435e413384a2b0119b2203ddc0db690042e041343821ffd1eda22",
-  "mindmaps_count": "bed54602520a52d5d5aafe06c01c06720abaea86b23adc415ae32672ac3077b6",
   "mindmaps_create": "4fb9ee6373de0a1f6ccdde1782c0504b7fb6b76b3533d1b2d98791829cca7ea1",
   "mindmaps_create_all": "d1efd08a7dd2199e05ed28ff7a27c8d1894d1c4ec22ac6ae4a335a4303bbcc99",
   "mindmaps_create_spoken": "6cbd0db6b49dcad6585900388dc25abe7665ce5bc126b9d794119ee6a3578522",
@@ -49,7 +48,6 @@
   "mindmaps_remove_map_failed": "b6d9b2374f100951f69f878cbc39f83c5b1a4a67a2a4027676380d0bd3c1b55b",
   "mindmaps_remove_spoken": "6a1f50bd645f407e8b07e3f84c7e2f89a43c71ccaa2677b78528bda32b7edae9",
   "mindmaps_review_empty": "c927f0118828650e296dff29de00640fb42f5145493407cce69ed92e98066c27",
-  "mindmaps_review_offer": "4cd51577271f414113948e794ef57f4cf2f2a513078cb6e65f0a13a3daa20013",
   "mindmaps_review_progress": "9ca43160d6dbed7c1ed49c48e0e74298c77c741c5991d807dca47e44bf3e8387",
   "mindmaps_row_description_finish": "626365dc0bbcec2d3df0cfd7de3b975a1845ec9e3824a29d7320b70aa5b0bdef",
   "mindmaps_row_title": "ca87cfc326c43b8e006d542244d318580d0f062a3db6da5b8fcdc14817412497",
@@ -86,12 +84,6 @@
 }
 -->
 <resources>
-    <plurals name="mindmaps_count">
-        <item quantity="other">%d個のマインドマップ</item>
-    </plurals>
-    <plurals name="mindmaps_review_offer">
-        <item quantity="other">マインドマップを%d個復習する</item>
-    </plurals>
     <string name="mindmaps_review_progress">全%2$d件中%1$d件目のマインドマップ</string>
     <string name="mindmaps_review_empty">ここにはまだ学習できるマップがありません。</string>
     <string name="mindmaps_finish_review">復習を終える</string>

@@ -32,18 +32,5 @@ export function moment({
   held?: Availability | null;
   next: string | null;
 }): StoryMoment {
-  return {
-    alternativePosition: null,
-    blocks: [],
-    finishedChapterId: null,
-    goalId: GOAL_ID,
-    goalNext: (next && readGoalNext(next)) || undefined,
-    held,
-    localDate: "2026-12-10",
-    minutes: { dailyGoal: 0, done: 0, left: 0, planned: 0 },
-    next: null,
-    sessionBar: { completed: 0, total: 0 },
-    sessionCompleted: false,
-    sessionId: "7c2d9a1f-7d2e-4b62-8a8f-2e3a4b5c6d7e",
-  };
+  return { goalId: GOAL_ID, goalNext: (next && readGoalNext(next)) || undefined, held };
 }

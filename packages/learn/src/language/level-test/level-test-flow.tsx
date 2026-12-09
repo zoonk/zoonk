@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { type LanguageLevelTestView } from "@zoonk/core/language/level-test/level-test-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { type OnboardingActions } from "../../onboarding/onboarding-actions";
@@ -68,7 +68,7 @@ type LanguagePlanTestProps = {
   actions: LanguagePlanTestActions;
   goalId: string;
   /** Onboarding's plan so far, beside the result. */
-  goal?: GoalView;
+  goal?: GoalPathView;
   host: LevelTestHost;
   /** Where the test stood when the page was rendered, so a tap shows it at once. */
   initial?: LanguageLevelTestView | null;

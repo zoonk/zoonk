@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.today.StudiedDay
 import com.zoonk.android.feature.today.StudiedWeek
 import com.zoonk.android.feature.today.WeekDayRing
 import com.zoonk.android.ui.components.GoalRing
@@ -38,11 +37,13 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.theme.ZoonkMotion
 import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlinx.datetime.toJavaLocalDate
 
-/** The week as a story screen's object: today's ring the large one, closed. With [bell], tomorrow's holds a reminder's bell. */
+/**
+ * The week as a story screen's object: today's ring the large one, closed. With [bell], tomorrow's holds a reminder's bell, which
+ * a Sunday has no ring for: the row is always this week's seven.
+ */
 @Composable
 internal fun StageWeek(
     week: StudiedWeek,
@@ -54,7 +55,7 @@ internal fun StageWeek(
     val daySize = stageSize(short = 24.dp, phone = 36.dp, wide = 40.dp)
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-        shownDays(week, withTomorrow = bell).forEach { day ->
+        week.days.forEach { day ->
             val weekday = day.date.toJavaLocalDate().dayOfWeek
             val today = day.date == week.today
             val rings = bell && day.date == tomorrow
@@ -86,16 +87,6 @@ internal fun StageWeek(
             }
         }
     }
-}
-
-/** On a Sunday, tomorrow is next week's Monday, so it takes the place of the Monday behind. */
-internal fun shownDays(
-    week: StudiedWeek,
-    withTomorrow: Boolean,
-): List<StudiedDay> {
-    val tomorrow: LocalDate = week.today.plus(DatePeriod(days = 1))
-    if (!withTomorrow || week.days.any { it.date == tomorrow }) return week.days
-    return week.days.drop(1) + StudiedDay(tomorrow, studied = false)
 }
 
 @Composable

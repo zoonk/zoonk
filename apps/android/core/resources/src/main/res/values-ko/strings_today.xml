@@ -7,160 +7,80 @@
   "mock_schedule_skipped": "f96eebf688a045bad9393dd488819e88d506f0902236b5b4ba12d87642164f6f",
   "mock_schedule_title": "c5de27961426a6be8a377a2a7f8cd196a191c4e3aa604238663cf01729a128c5",
   "standing_days_studied": "4668e2cfe3e954f384361be95d928c0586ab189e7a5943cfffbbffe59f037981",
-  "study_block_put_back": "2d73d38e220a3c0e64f88c29f06c07fd21614815dd66dd505c8f5fff9427a47a",
   "study_block_skip_call": "19e0b3b98cae56926693454c0f2b8065cc781e5b38954ad0ca354624ec80eb8c",
   "study_block_skip_challenge": "d504cf79a7e79486047d911506049152b7c8537d03b1f04a7a0163d7bc238231",
   "study_block_skip_lesson": "c22c91170f6fdaf3a319e5dcabad1376e87ac81b2cebbc81ae30404bdaacdb7e",
   "study_block_skip_practice": "5401724f11f267657e4ae19e936aa93cce05232be71f175f75dbc95cc24643b8",
   "study_block_skip_review": "f3d8565128801cd815a0f0d5c5d6229b041cd5aefd25db348b8724ddd3cfc9b9",
-  "study_block_skip_unit_call": "9a285eef8529dbdf587bdc0c6363d61e6387f042db9232dd804d0eee9e809090",
   "study_block_skip_writing": "a7ffea8c18333598736582f543a409c76f683f13fd1f52c1c5c0e6efd71df0e6",
-  "today_add_to_today": "2923e7d0503f01b22042bf049b31e494f72880f508f6afba45db6c4712b47179",
-  "today_adjust_your_plan": "7388d7896f0ba317f52a4b11d4b9dee426c95c572e1798bb78b044f7bf51ad05",
   "today_almost_there": "5b209775326c8d17b6a12c950383688cf23b324260a2fd1b01cf03ab6cc25769",
-  "today_behind_fit_days_left": "41b1b32e63cb1e67eb16ccf2e2024c5e9e9b48aa7d4388c042e983c7f99e76bf",
-  "today_behind_kept": "fc648c82a3489e8ea594bb41571004e5ed14432809b0e49ffadf79d74549dbb0",
   "today_building_plan_detail": "f226fb285b1f3bc736a8b4ca8108f40e1d670249206d8f34cb14ebcf2b3a0bd1",
   "today_building_plan_goal": "c044a03cfae6d4772777b0c19cb83fee4b1911eb2f03f0e9bd3db732f283ec96",
-  "today_choose_focus": "2234d7022c573bb5e5c76ff7234535f95988119e058e9ae1f60e8c81abbf260b",
-  "today_coming_not_written": "c42d0e5b3ad39e600d142c90096152b22054cf12b45c188064e52f228f023db7",
-  "today_coming_title": "06649bf6267e030097bf4ab1ec723ba2f4821f747d1681f1782a0c66c7b8fd74",
-  "today_coming_writing": "58656d1cf957820699416876d6df16778b81e3c4f097b937c9e9f784d076ad54",
   "today_continue_draft": "e49fb09086091a732128458ccc6961c8eddc34b8f3ca3090e5c67f3b82c11619",
   "today_continue_mock": "36ad91ca9d72185caead5cdd09abcd55762e6ae1910b3ce5fd54492531d77736",
   "today_continue_session": "ddd70deddfe7494883de070e30897335b180eb04acafbeb0b4420bcab32d5f38",
-  "today_day_off": "2b02b3123b0e472dac8f2e5f23dd442622cc47983a20413ef3a07617ff0e11e5",
-  "today_done_count": "456f78ab972b2bafbdc565a50260af263893a16973a63eef53db0adf98a6f299",
-  "today_done_title": "89df052f3fd797650078aef51faeb8981e51c04483e2c4387513882eb987c866",
-  "today_earlier_lessons": "42bbb650f1c09a768c5cddc783925cc094c6a2802379c1576a04cd75d1f88be7",
   "today_exam_choice_choose": "cd4d55901ba5d38ad2547b8701f91a0b26d5d56ba680dcb4aa152b20e02e3a87",
   "today_exam_in_days": "ec17fa6c010a336dc3dc6aa3c851207f510cb86f99fdf4a92038b32fb11b09b7",
   "today_exam_in_days_estimate": "b7acb650fc0a1b1ed064aec54e140c9d6192b20ce63082049331f865f3ec483a",
   "today_finished_goal": "928616fa2be16f63ca901b38b08809ed7214ea8ebfdcedede92de05bd4aa62ec",
-  "today_fit_time_left": "73e1969d2aa7146d8f64e88761278e7dab8062f8face217dad5028c6c42fedfb",
   "today_get_lessons": "2144bbd64c222e5fd77f534fa358287149c43a6b66d91a07410b3fa3b750f6f5",
-  "today_insight_add_it": "bc6e1116efc5ca6a685706319ea0a72ccec151008cc306f4b7d62f9e668c7376",
   "today_insight_got_it": "c69bf8fd67f9360d254f49cfe81213b50c97b67f8f4a338b20e7992b47f9ce8a",
-  "today_insight_keep_it": "521d7c822de8565b8f811071bd17fb3167c5e702ed983d9237f5a38802b6c5ac",
   "today_insight_label": "89d4c6afecf65613495d08d026788624d35a929103ab3e42f0ef53d7441b6e59",
-  "today_insight_no_thanks": "e3d6cd944e7497daeae49e616a24bbd66c32cf40f3ae4c72bd0f10ad07fd51d4",
-  "today_keep_learning": "b9a52ed6c453268b98f79d38fac2050330ad1aab81d7c27be41378f7f5b33408",
-  "today_keep_learning_failed": "35d78625980296ec953f4f80159408dc03d99bf4c1d216ba3e35cd4b169ba3ef",
-  "today_keep_my_time": "71e47ff5d05658744f286825843e14e7b6a98f133144aa218e8ebc1e14192ecb",
-  "today_keep_studying_after_exam": "1f68c4ad4e475250c6106849eb04e32f288459a7ae17fe7e9876f04f81d1165a",
-  "today_lessons_not_written": "76a52a7ddf5ca1959791d1577c47742257af4b1334e8d99702b7e29b3aa1736f",
-  "today_missed_days_title": "5e66a020ae4822dc336a15811eed67c6a06b8fa8e78fddea3bcbc85de8ac864c",
   "today_missions_row": "87fec954bb635f56a9cc601d35666a0a6e1a64885ae7c854565c7302f7a45e85",
   "today_mistakes_notebook": "d2c376cb8a5be242d3840ee75baac9e14695fef1b298e0ba88dad28f8c6d849d",
   "today_mistakes_ready": "3e61d8036af566a7ca0089175004f046799b239f72cf4927ac9ce8dcd5a97577",
-  "today_more_count": "99979bdbed01c43097017222d54077f505df3e3852c77d4dfbbb616fba9cb469",
-  "today_more_lessons": "f1073d8a1c2d4bccde29e9c1a88a8063d4d61d39ba93810cb35e0ce60cba3c22",
-  "today_more_time_a_day": "0fdbd00b8f2f6a6005c3f9eb717d9bb7b761a0e5a738cc149ce5edc4742cbd10",
-  "today_next_suggestion": "b74e08864d91ab1d84de4f3abb43dc9799df949556711bb32bb401dd66502c3a",
   "today_not_now": "d60f3cd2d143c86612730720fbbf746012457742cc8d4d54a9b1ed9f982306a6",
   "today_noted": "9f49c729c008e3487a100054c65a6d1275aa40421b31b33a233e8e8924106c1e",
-  "today_nothing_left": "698d1d39520a8a47d951b12eff91b9ee80b718e43665206c56bd96253f80a602",
-  "today_nothing_new": "22abdd2df5e73c68495f1c52efafe947d7104e008bfd82cc9e74fd512234bd4e",
   "today_notice_exam": "df6fbc3f823203f766a4030f1451913ed79f9c60372dc370ea8d3858badc6ece",
   "today_notice_exam_choice": "8c34912f6f41ca69d01e84d1d9a97dfee38d1989a508e1bcbf41b0eb892b5d99",
-  "today_notice_falling_behind": "53be9233082b6d2915f10fba93f80ab55987223f2424b48dd67915e8f36d2afc",
-  "today_notice_plan_change": "b2397b0c83045c11cee91214b0080cae8cebd44a2d58caf961166a410c723286",
   "today_notice_suggested_goal": "20a413c91eba60d3f2ab0362552891877b14031f5157a6ef98a81a1d3aaad124",
   "today_open_failed": "49c36bb3905fff33030eb302fb63e588769d3f35bf64846de597a0217970fe66",
-  "today_pace_lessons_to_catch_up": "6a78c4a04c119cda88db30a2688b60352aa682daa1ec8cce1cf789486ecffe45",
-  "today_past_date_exam_left": "a84a5fcdcf0d54f6b615355c4a83e71cf99de3ea21bc91a599d839c282994859",
   "today_paused_title": "f096746cf6ff7ec2c040898ace0447d3e20fae7ca70f1e14f19d6fa8f770d3fa",
   "today_plan_finished": "93cce32e8494680ebc650e8cc975c9bd0077997752d8d5db9329b5b27a08487a",
-  "today_plan_keep_mine": "35999c8ad35d7ebf2301283f54e1e51fefdfa676244656505d206ef1de249d53",
   "today_plan_ready_title": "85b0871ac35de644813af7cc5fe6aa534c2ad4dd8f5a005ee10194490d3c51cc",
-  "today_plan_stays": "68672a655fcbca116b5adae6245e08d35f26f6493f256bd6d37eb95111ba96b0",
   "today_plan_use_my_date": "a8add5feddb38191f4d778f6abb113a77766d66023d0c2b87b8211e24b3454e5",
   "today_practice_anytime": "617424fdf6d44b93c70831b1c85ce079631e37398aa022f844e4c969e153c572",
-  "today_practice_minutes": "a0cd002c9e2279287156b92cabeac3a0210a687b5dacb6dec3086f5a28eb065c",
-  "today_practice_with_buddy": "ad5094b3a3f3dfd48a3d922566070c6f6512595f80df80cf795959f13d90c204",
   "today_questions_left": "1c72aa8afc94a902355ea81667858b454cc5585e4458817e5c6078a8bbbe6e28",
   "today_quick_explanation": "9f47e9fb62c52d8798ef6f01d536522e5ed64e4bcc67b367456273c48c1e4838",
   "today_resume": "8953c78feeeebcdcf1cca975e9b9b909249a520dfbc6f4587d217541a76b664f",
   "today_save_failed": "b53d2627c4c947a4299617810951770fcd0fee01d589968ce826b2b93bf49f94",
-  "today_see_changes": "eeb5d9ef13b06986e93d382b78fc40382b07a9dd8f32b9350246acfce5e46a16",
-  "today_see_summary": "43baae1e0665cc4f86b1bb5a29e439bdcfdb3d18791ab80b8c3c0c609a50e397",
-  "today_see_your_plan": "1da1415d5c3a28871cad431b21a4d2afb892b84d5cf754fcaa49ef929a2ab544",
-  "today_segment_challenge_note": "b6ceb483b94a85cf0d340a45fa03e9ebe8bd25f875df662bd817c300f92782c9",
-  "today_segment_essay_note": "e505a2791f3a06e2f234a0d3392abbbd6a5c2f957fc9fa43b0903c2d3ef26f6b",
-  "today_segment_label": "d9b81784e3a46275dc529627a741d51f11a65680eb41fff0d493a3de2a761062",
-  "today_segment_mistakes_note": "1d7b14ac5f029d017cfa5bed05e2435e5535438ed248cd87828b367292870392",
-  "today_segment_mock_note": "b18c23907d95fb84eb43b0081adc7e637750f48c27301492f8d924f17fa9e9d9",
-  "today_segment_practice_note": "7f4c7bcf7c931afa22dddfb15f6c9c77fb92ab2048d42afb5a0e2c8d7b223166",
-  "today_segment_questions": "7db618de1ebeff56ba427636ded0f787376a383b3e393cbf276564c2a8c57071",
-  "today_segment_review_note": "c1f0626e2c012d720844a9ff32883a8694600bd684b4cfc65bccc1c257462e19",
-  "today_segment_up_next": "bdf08a4ec5f4515edb51c6714b8aafc80dc32bdbed9e31a9ea6934ccc2075cd7",
-  "today_session_steps_done": "b5b7f3664940e0bfc8aa4799b4e8b49da554817105b7efe5fa4cd98b8a979d85",
-  "today_shorter_day": "bbd1c066eb96a07f137d993a633eafef147b10e2971013c3eb7f22abdfe68e06",
-  "today_shorter_day_note": "ba48ad3180106b6473971321dd035ff8b2ac7d0966112660b5513176c572b6ba",
-  "today_show_less": "693c87326519897256f195075bde81a1f483e1915b6b3f28be0be139e4172239",
-  "today_skipped_count": "c9374539bb4760c66c372285bf514a757df86154f571c7fe2007603151a3daef",
-  "today_standing_behind": "44470cf9288fd6f46d261b9a9d597e3725797c48a5c5e778591563e138558f16",
-  "today_standing_first_day": "392fc558c266c993f8e6aa95bb2697c04a171a9c796ae431a0ba38b7c9b57fbf",
   "today_start_goal": "7928edd39720a8720972b82434ff2ab44fd86c33bdb099da274f7b5bf2c803f2",
   "today_start_session": "d647d4a74920c19693992201efe49e9535389212039c143cf5c665a85472e7de",
   "today_step_being_written": "4c9040fd40b5f431fe8493c75636c1f5d82721fedd8cd34c11cf36e882c28332",
   "today_step_done": "5a4b1abee341260d4a954a2c58b91ec6f958ad4c6a482cb829ec30cd223ec254",
-  "today_step_draft_saved": "57ce217f708bc231500413e7bed4bd79686865732f10de7ffdd04b8370cba415",
-  "today_step_extra": "7b9a37ecbaa81bf26da98ee8ff120c44c37847793efed9076a2de6de51842939",
   "today_step_locked": "4cf819d42fe6d75988f2e09ff8577421090311ad83e8624d2756f24c3216903a",
   "today_step_more_options": "84b55963e6d2ced2e3d83f4c0e3bcce78b57954a2da23ba48eb88eb091f974d1",
   "today_step_next": "317052c506c42893e1b6bd18e50c9b8bdbdd8277d7a0130bcc6a9f0be8a9af89",
   "today_step_open_failed": "aaaab4b249fef3513e8ac1aaab9468ab2dba6786adf6d2dbec8c8c46218fe01d",
   "today_step_skipped": "267b6025019b0fba857c29c3dedcb32770c0676fa8c4a6a449c92349f0af0f1e",
-  "today_study_everything": "fb74563cdb73010c55e31574d7ff537b39fd4e53bc8262a34a22d91b4ab84c36",
-  "today_study_more_minutes": "e0d06cb6ba862ec320d987dc8f4af70b8eb3a6884a8c075b7b72f65378e3f8db",
   "today_suggested_goal_accept": "cad4dad2705ce5643480fb8de0820f00c67e5a735c1273136dfa4a1e326f497a",
   "today_suggested_goal_detail": "c47747c81cc15048e37b2526cb42681b343050918f21946dcfea20a9e5c06150",
   "today_suggested_goal_question": "22d91f106113f3ca4765512731736d8b13af5daa9e5c809e9576308239f405d4",
-  "today_summary_row": "11265bc78fec19fcab015e440c1ffdb438cdbf5d1629cf34725b15279d58d517",
   "today_take_mock": "efba5cd58fa863bff4d14a11909b72766da565ab8d137123d38dd01dc0a6e715",
-  "today_take_the_test": "515addc8edab9f4e6f3d7e4b8f4dea2e514e9c802cbd53ec9d6298345e41802a",
-  "today_time_a_day": "b4fbaddc6a881ccc8d8bbf75178df93e80b7f66b593f58a5c27853a2342d4668",
-  "today_time_left": "37764ecb120707fd415d38366b54ce9334272ba8c621177fc9b060575813684f",
-  "today_time_studied": "73913864f7b1827e7f796592916f14840c4126b76f6196599ecc0a73edbc64bc",
   "today_title": "719025c4339875f2d1bd6e752656015e789f87ef5af3ed78c00a2b97039d94d8",
   "today_undo": "9631335eaaa3cda6e2f70ce96f80d08a20d9b48341ba0b0687044d68c73f1297",
   "today_unfinished_setup": "85dcdcafa7e48b83388f8bde6faea000d00c9d61560687c14fa7ff385a10f04d",
-  "today_up_next": "fecce28b0b7bdd6d625849faea6b1f402eba5fc68a20ea5f2282c2492a1568c9",
-  "today_waiting": "5740fd39040f8797db8c02d660b253ca4cb911568ee654d808df51aad8ae9b17",
   "today_week_after_date": "da91fb680d48ccd498ced228e157a54919498d6fe964ac9a23fe0c6657d6d56b",
   "today_week_after_exam": "3ecc695e9ef5b189a77a1d607da940ec6137970448506f2afe335619a5445e95",
   "today_week_before_plan": "cdb658fe57bd69429b4b790928b367cccc51917b9baa87ac97b2926cca0a5693",
-  "today_week_challenge_day": "d041b43065ea70751947afbe7e903c2f9246a9f261b00bddf842f55a0d609485",
-  "today_week_conversation_name": "00b85b566f149bfe9e6496d2fdc083e617463fc4f6d1ac8629f25700a6df98fc",
   "today_week_day": "6ffd24ae4c88b2fc6ca865c9fbeab15d731bc0f9f8c5d466c94653cbd0c2fe97",
-  "today_week_day_planned": "9235ea9175f355ff664759aaa857063700d1b243fbf268f897269e5c60ad4a83",
-  "today_week_day_studied_of": "3a51ab7b516182d1c5b9006b9e491828070d7c1c926fc6823284d0a18e455eb0",
   "today_week_deadline": "ec9166c443626d39682b7c4cd5e2961ae6ef316fe6bf0f558e77c0a6f83c5f1e",
   "today_week_exam_day": "cec15f189de23f8c9b6e2191da28f3b7834c2165d2cb66d1faa7334e5696eb88",
-  "today_week_full_review_detail": "598dcb5d392d17125d7b71cc5bff1545048b4031390365180f52b9c828177452",
-  "today_week_full_review_name": "b9ea4efc2b3f76ee2b426721984c049a4be9052691abc8a3b74237291e335246",
   "today_week_gain": "e9d8d6f9e431ba48011ccc8c218e491440ecfa8a4cb1e7548af443d17aca2363",
   "today_week_goal_reached": "50e8fdf6cb699a80242a7f0af4094669bf489dac8940d0299e7a2b6109a965d1",
   "today_week_loss": "924948a17c74cbe72674e3683174658fa1a4808cb276c3a50c2c3cc4ccd41ad2",
-  "today_week_mock_name": "300bb92cdcfe87864272431ec14275b1bbc8cdb17c71f77b1d01742166616e99",
   "today_week_not_studied": "a46fd3ea682d3e78976294e3c87106ad6d5d8bbfcaecb724ca6e5c3478f9c4b7",
   "today_week_planned": "bff2b551504191b510ff276c4e5f626278d8d9a6456d899ed9058cf0d8dbc945",
   "today_week_rest_day": "a53af982edd840a8761a33fa79a31e843a705afd21f8addd4941222ef1c50d5e",
   "today_week_studied": "4dc375daba4ac42b84fea214922ec50c5854306f87ef5c4ea57caad288e6ec30",
   "today_week_title": "a86cd85899018382175d765674ec2d8cb732f616ecc3d6a66e384dd223af1ae3",
   "today_week_today": "107d6843185b8518099c327d3e6863bd20352b46fe5e2bf0017a90dce535f7a1",
-  "today_week_trickster_name": "a42ada59bf8e246acd442cd407b77521fa865ea76fe3870821ea04ebef385faa",
-  "today_weekly_on": "167a0472cafac13e8490cfe1381f8670dcfb3b0f634be06b1b4852b1f0b03505",
   "today_weekly_summary": "5dc5b7f2bc407583a90aac74f7540824d86aaa98cc1af97872145437afa9a56c",
   "today_welcome_back": "10d114c4314aaade04330a0109dac79060370f85d64d4c6716b5f6c621a51e99"
 }
 -->
 <resources>
     <string name="today_title">오늘</string>
-    <!-- Under Today's heading when the plan has more lessons than days left; "Adjust your plan" follows it as a link. -->
-    <string name="today_fit_time_left">남은 시간에 맞게 계획을 조정해요.</string>
-    <string name="today_adjust_your_plan">계획 조정하기</string>
     <plurals name="today_exam_in_days">
         <item quantity="other">%1$s까지 %2$d일</item>
     </plurals>
@@ -168,68 +88,22 @@
     <plurals name="today_exam_in_days_estimate">
         <item quantity="other">%1$s까지 약 %2$d일</item>
     </plurals>
-    <string name="today_shorter_day">오늘은 짧게</string>
-    <string name="today_shorter_day_note">계획에 %1$s 모의고사를 볼 시간을 따로 남겨 두었어요.</string>
-    <plurals name="today_pace_lessons_to_catch_up">
-        <item quantity="other">따라잡을 레슨 %d개</item>
-    </plurals>
-    <string name="today_time_left">%1$s 남음</string>
-    <string name="today_time_studied">%1$s 학습</string>
-    <!-- [session-progress] How many of today's session steps are done (%1$d), out of the formatted total (%2$s): "2 of 5 done". -->
-    <plurals name="today_session_steps_done">
-        <item quantity="other">%1$,d개 완료(전체 %2$s개)</item>
-    </plurals>
-    <!-- [session-step-count] %d is how many of today's session steps are done. -->
-    <plurals name="today_done_count">
-        <item quantity="other">%d개 완료</item>
-    </plurals>
-    <!-- %d is how many of today's session steps the learner skipped; shown alone or after "2 done ·". -->
-    <plurals name="today_skipped_count">
-        <item quantity="other">%d개 건너뜀</item>
-    </plurals>
-    <plurals name="today_more_count">
-        <item quantity="other">%d개 더</item>
-    </plurals>
-    <!-- [fold-row] Counts additional lessons already in today's list that are hidden until the row is expanded. -->
-    <plurals name="today_more_lessons">
-        <item quantity="other">레슨 %d개 더</item>
-    </plurals>
-    <!-- Folds the session's later steps back under today_more_count. -->
-    <string name="today_show_less">접기</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="today_step_done">완료</string>
     <!-- TalkBack's state for the session's next step. -->
     <string name="today_step_next">다음 단계</string>
-    <!-- Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress. -->
-    <string name="today_step_extra">추가</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">건너뜀</string>
-    <!-- What TalkBack hears after a writing block's title on Today when the learner has a draft saved in it. -->
-    <string name="today_step_draft_saved">초안 저장됨</string>
     <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
     <string name="today_step_locked">무료 레슨이 더 충전될 때까지 잠겨 있어요</string>
-    <!-- On the next block of Today, where a test can replace its chapter. -->
-    <string name="today_take_the_test">테스트 보기</string>
     <string name="today_step_being_written">준비하고 있어요…</string>
-    <string name="today_see_summary">요약 보기</string>
-    <string name="today_waiting">오늘 레슨을 준비하고 있어요…</string>
-    <string name="today_nothing_new">오늘까지의 학습을 모두 마쳤어요.</string>
-    <string name="today_up_next">계획의 다음 레슨</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_start_session">시작</string>
     <string name="today_continue_session">계속하기</string>
-    <string name="today_keep_learning">계속 배우기</string>
-    <string name="today_practice_minutes">%1$s분 연습하기</string>
-    <string name="today_lessons_not_written">오늘 레슨이 아직 준비되지 않았어요.</string>
     <string name="today_get_lessons">레슨 준비하기</string>
     <string name="today_open_failed">다음 단계를 열지 못했어요. 다시 시도해 보세요.</string>
     <string name="today_step_open_failed">이 단계를 열지 못했어요. 다시 시도해 보세요.</string>
-    <string name="today_keep_learning_failed">다음 레슨을 열지 못했어요. 다시 시도해 보세요.</string>
     <string name="today_welcome_back">다시 만나서 반가워요</string>
-    <!-- Today's title on a day the plan has no study. -->
-    <string name="today_day_off">쉬는 날</string>
-    <!-- Today's title once the day's list is done. -->
-    <string name="today_done_title">오늘 학습 완료</string>
     <!-- %1$s is a course's title. -->
     <string name="today_suggested_goal_question">%1$s 학습을 이어 갈까요?</string>
     <string name="today_suggested_goal_detail">1분이면 계획을 만들 수 있어요.</string>
@@ -247,8 +121,6 @@
     <string name="today_week_title">이번 주</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s: %2$s</string>
-    <!-- "Saturday: the Trickster, not studied". -->
-    <string name="today_week_challenge_day">%1$s: %2$s, %3$s</string>
     <string name="today_week_goal_reached">완료</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="today_week_studied">학습함</string>
@@ -260,16 +132,6 @@
     <string name="today_week_today">오늘</string>
     <string name="today_week_planned">학습 예정</string>
     <string name="today_week_not_studied">학습 안 함</string>
-    <string name="today_week_full_review_name">총복습</string>
-    <string name="today_week_mock_name">모의고사</string>
-    <!-- Names the week's fight with the Trickster, a character, inside a sentence about a day of the week, as in "Friday: the Trickster". -->
-    <string name="today_week_trickster_name">트릭스터</string>
-    <!-- Names the week's conversation practice inside a sentence about a day of the week, as in "Friday: conversation". -->
-    <string name="today_week_conversation_name">대화</string>
-    <string name="today_week_full_review_detail">모든 주제</string>
-    <string name="today_study_more_minutes">%1$s분 더 연습하기</string>
-    <!-- %1$s is the learner's buddy's name. -->
-    <string name="today_practice_with_buddy">%1$s하고 연습하기</string>
     <string name="today_practice_anytime">언제든 연습하기</string>
     <string name="today_mistakes_notebook">오답 노트</string>
     <plurals name="today_mistakes_ready">
@@ -280,70 +142,19 @@
     <string name="today_notice_exam">내 시험</string>
     <string name="today_notice_suggested_goal">추천 목표</string>
     <string name="today_insight_label">최근 답변을 바탕으로</string>
-    <string name="today_insight_add_it">추가하기</string>
-    <string name="today_insight_no_thanks">아니요, 괜찮아요</string>
-    <string name="today_insight_keep_it">그대로 두기</string>
     <string name="today_insight_got_it">확인</string>
-    <string name="today_plan_stays">계획은 그대로예요.</string>
     <string name="today_noted">확인했어요.</string>
     <string name="today_undo">실행 취소</string>
     <string name="today_notice_exam_choice">시험 선택</string>
     <string name="today_exam_choice_choose">선택</string>
-    <string name="today_notice_plan_change">변경 제안</string>
-    <string name="today_see_changes">달라지는 내용 보기</string>
     <string name="today_plan_use_my_date">내가 정한 날짜 사용하기</string>
-    <!-- Declines a suggested change to the plan's dates and keeps the learner's own plan. -->
-    <string name="today_plan_keep_mine">내 계획 유지하기</string>
-    <string name="today_next_suggestion">다음 제안</string>
-    <string name="today_notice_falling_behind">계획 변경</string>
-    <!-- A plan change after missed days, when some lessons would no longer happen before the goal's date; the card's choices follow. -->
-    <string name="today_behind_fit_days_left">남은 날에 맞게 계획을 조정해요.</string>
-    <string name="today_more_time_a_day">학습 시간 늘리기</string>
-    <string name="today_choose_focus">집중할 부분 선택하기</string>
-    <string name="today_study_everything">종료일 없애기</string>
-    <string name="today_keep_studying_after_exam">시험 후에도 계속 공부하기</string>
-    <plurals name="today_past_date_exam_left">
-        <item quantity="other">레슨이 %d개 남았어요. 계속 공부할까요, 아니면 이 목표를 보관할까요?</item>
-    </plurals>
-    <string name="today_missed_days_title">며칠 공부를 쉬었어요</string>
-    <!-- Keeps the learner's time a day as it is. -->
-    <string name="today_keep_my_time">학습 시간 유지하기</string>
-    <string name="today_behind_kept">알겠어요. 학습 시간은 그대로예요.</string>
-    <!-- A link at the end of the progress card that opens the learner's plan. -->
-    <string name="today_see_your_plan">계획 보기</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
     <string name="today_week_gain">+%1$s 이번 주</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
     <string name="today_week_loss">%1$s 이번 주</string>
-    <!-- A row at the end of today's list, holding the place of the day's next lessons. -->
-    <string name="today_coming_title">다음 레슨</string>
-    <!-- Under "Your next lessons" (plural) while those lessons are being written; it must agree with "lessons", or say it without a subject. -->
-    <string name="today_coming_writing">준비하고 있어요…</string>
-    <!-- [upcoming-lessons] Under "Your next lessons" when nobody is writing them, before the "Get lessons" link. -->
-    <string name="today_coming_not_written">아직 준비되지 않았어요</string>
-    <!-- Read by TalkBack for a part of today's progress bar: its step's title and what the popover says, such as "Review: 10 min". -->
-    <string name="today_segment_label">%1$s: %2$s</string>
-    <string name="today_segment_up_next">다음</string>
-    <!-- %1$s is a formatted number of questions answered, %2$d the step's questions: "3 of 12 questions". -->
-    <plurals name="today_segment_questions">
-        <item quantity="other">문제 %2$d개 중 %1$s개</item>
-    </plurals>
-    <string name="today_segment_review_note">배운 내용을 잊기 전에 복습해요.</string>
-    <string name="today_segment_practice_note">배운 내용을 골고루 담은 새 문제를 풀어요.</string>
-    <string name="today_segment_mistakes_note">틀린 문제를 다시 풀어요.</string>
-    <string name="today_segment_challenge_note">지금까지 배운 내용을 확인해요.</string>
-    <string name="today_segment_mock_note">실제 시험처럼 풀어 보는 모의고사예요.</string>
-    <string name="today_segment_essay_note">배운 내용을 자신의 말로 표현해요.</string>
-    <string name="today_week_day_studied_of">%1$s 학습 / 계획 %2$s</string>
-    <string name="today_week_day_planned">%1$s 학습 예정</string>
     <string name="today_plan_finished">계획을 모두 마쳤어요.</string>
     <string name="today_week_after_exam">시험 이후</string>
     <string name="today_resume">이어가기</string>
-    <!-- Lessons planned for earlier days that didn't fit in today's list; the learner can add them to today. -->
-    <plurals name="today_earlier_lessons">
-        <item quantity="other">이전 날짜의 레슨 %d개</item>
-    </plurals>
-    <string name="today_add_to_today">오늘 학습에 추가하기</string>
     <string name="today_unfinished_setup">아직 목표 설정을 마치지 않았어요.</string>
     <string name="mock_schedule_title">모의고사 날짜 변경</string>
     <string name="mock_schedule_change">일정 변경</string>
@@ -353,27 +164,15 @@
     <string name="study_block_skip_call">오늘 대화 건너뛰기</string>
     <string name="study_block_skip_challenge">오늘 챌린지 건너뛰기</string>
     <string name="study_block_skip_lesson">오늘 레슨 건너뛰기</string>
-    <!-- A menu item that takes a practice block off today's study plan. -->
+    <!-- A menu item that skips a set of practice questions. -->
     <string name="study_block_skip_practice">오늘 연습 건너뛰기</string>
-    <!-- A menu item that takes a review block off today's study plan. -->
+    <!-- A menu item that skips a review of what the learner studied before. -->
     <string name="study_block_skip_review">오늘 복습 건너뛰기</string>
-    <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
+    <!-- A menu item that skips a writing exercise, or an exam's written answer. -->
     <string name="study_block_skip_writing">오늘 쓰기 건너뛰기</string>
-    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
-    <string name="study_block_skip_unit_call">이 대화 건너뛰기</string>
-    <string name="study_block_put_back">오늘 다시 넣기</string>
     <string name="today_step_more_options">%1$s 옵션 더 보기</string>
-    <string name="today_nothing_left">오늘 남은 학습 없음</string>
-    <!-- A row on Today once the day's list is done; it opens what the learner did today. -->
-    <string name="today_summary_row">오늘 요약</string>
-    <!-- A row on Today that opens the day's missions; done ones earn Brain Power together. -->
+    <!-- A row on Today that opens the day's missions. -->
     <string name="today_missions_row">미션</string>
-    <!-- The standing row's words on the first day of the learner's plan. -->
-    <string name="today_standing_first_day">1일 차</string>
-    <!-- The standing row's words when the learner is behind their plan, with no count. -->
-    <string name="today_standing_behind">뒤처짐</string>
-    <!-- A row in the week's sheet on Today that opens how long the learner studies each day. -->
-    <string name="today_time_a_day">하루 학습 시간</string>
     <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
     <string name="today_weekly_summary">주간 요약</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
@@ -386,10 +185,11 @@
     <plurals name="today_questions_left">
         <item quantity="other">남은 질문 %1$d개</item>
     </plurals>
-    <!-- A row on Today on a day ahead of the plan, opening the week's item: %1$s is "The Trickster", "Conversation" or "Mock exam", %2$s a weekday, as in "The Trickster on Saturday". -->
-    <string name="today_weekly_on">%2$s의 %1$s</string>
     <!-- What TalkBack hears after the week's rings on the standing row. -->
     <plurals name="standing_days_studied">
         <item quantity="other">이번 주 학습한 날 %1$d일</item>
     </plurals>
+    <!-- On Today, over the button that makes them ready: the lessons the learner studies next. -->
+    <!-- [skip-button] Beside Start on a mock exam, an essay or a long test: goes on without it. -->
+    <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
 </resources>

@@ -223,10 +223,10 @@ object AppLink {
 
                     "session" -> {
                         AppRoute.Session(
-                            blockId = query["block"],
                             goalId = query["goal"],
-                            stopped = !query["stopped"].isNullOrEmpty(),
-                            summaryRequested = query["summary"] == "1",
+                            stopKey = query["stop"],
+                            blockId = query["block"],
+                            sessionId = query["session"],
                         )
                     }
 
