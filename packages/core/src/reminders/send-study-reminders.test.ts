@@ -80,6 +80,25 @@ async function learnerWithReminder({
 }
 
 describe("claiming a study reminder", () => {
+  it.each(["2026-10-07", "2026-10-08"])("skips reminders around the %s exam", async (date) => {
+    const { goal, user } = await learnerWithReminder({ exam: true });
+
+    await prisma.goal.update({ data: { targetDate: new Date(date) }, where: { id: goal.id } });
+
+    await expect(claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id })).resolves.toStrictEqual(
+      { status: "skipped" },
+    );
+
+    await expect(
+      readStudyReminderDelivery({
+        channel: "email",
+        claim: CLAIM,
+        now: AT_SEVEN_TEN,
+        userId: user.id,
+      }),
+    ).resolves.toBeNull();
+  });
+
   it("claims a due learner's day once and marks it processed", async () => {
     const { user } = await learnerWithReminder();
 
