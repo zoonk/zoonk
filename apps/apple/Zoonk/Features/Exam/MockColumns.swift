@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Main's `MockColumnsChart`: the exam's mocks in the order they come, each taken one a column
 /// filled to its share and opening its result, the running one with a play mark, the next one
-/// dashed and the exam's flag at the end.
+/// dashed and the exam's flag at the chart's end edge.
 struct MockColumns: View {
   /// Past this many columns their labels would touch, so only the newest keeps its words.
   private static let labeledColumns = 4
@@ -40,6 +40,7 @@ struct MockColumns: View {
       }
 
       if let first = exam.days.first {
+        Spacer(minLength: 0)
         flag(first)
       }
     }
