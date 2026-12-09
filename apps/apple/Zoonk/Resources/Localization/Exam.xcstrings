@@ -6487,6 +6487,12 @@
           }
         }
       }
+    },
+    "In %lld days" : {
+      "comment" : "Under an exam's days, in its last 30: how long until it"
+    },
+    "In ~%lld days" : {
+      "comment" : "Under an exam's estimated days, in its last 30: about how long until it"
     }
   },
   "version" : "1.0"
