@@ -195,6 +195,24 @@ describe("catalog wording checks", () => {
     );
   });
 
+  it("fails a debt word on every platform", () => {
+    const failures = catalogFailures(
+      catalogOffenders([
+        { content: po([['msgid "Done for today"']]), path: WEB },
+        android("strings_today.xml", ["Rest day"]),
+        {
+          content: JSON.stringify({ strings: { "%lld days ahead": {} } }),
+          path: "apps/apple/Zoonk/Plan.xcstrings",
+        },
+      ]),
+    );
+
+    assert.deepEqual(
+      failures.map((failure) => failure.text),
+      ["Done for today", "Rest day", "%lld days ahead"],
+    );
+  });
+
   it("holds every enabled platform gate on the whole tree", { timeout: TREE_TIMEOUT_MS }, () => {
     const broken = catalogFailures(catalogOffenders(treeCatalogs()));
 

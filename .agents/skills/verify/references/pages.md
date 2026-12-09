@@ -130,4 +130,4 @@ Some of the same rules fail `pnpm lint` before a page is measured, each with its
 
 The native apps hold the date and duration rule too: `make -C apps/apple formatting-check` and Android lint's `CentralizedFormatting`, both warnings until the screens that still format their own move (`FORMATTING_SEVERITY`, `apps/android/lint.xml`).
 
-`pnpm verify:catalog` lists every English string in the web's, Apple's and Android's catalogs that pays in other words than "Subscribe", names the plan outside pricing and the subscription page, or is a "none" option; the phrases are in `scripts/verify/rules/catalog.mts`. It fails on the web's catalogs (CI runs it) and lists the native ones.
+`pnpm verify:catalog` checks every English string in the web's, Apple's and Android's catalogs (CI runs it); the phrases, and which platforms each fails, are in `scripts/verify/rules/catalog.mts`.
