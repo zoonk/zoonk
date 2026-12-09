@@ -45921,6 +45921,48 @@
           }
         }
       }
+    },
+    "%lld of %lld topics studied" : {
+      "comment" : "Read aloud for a topic's count of its sub-items studied, shown as \"3/5\"",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %#@topics@"
+          },
+          "substitutions" : {
+            "topics" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg topic studied"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg topics studied"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "In progress" : {
+      "comment" : "A topic the learner has started"
+    },
+    "To study" : {
+      "comment" : "A topic the learner hasn't started"
+    },
+    "You know this" : {
+      "comment" : "A topic the learner already knows"
     }
   },
   "version" : "1.0"

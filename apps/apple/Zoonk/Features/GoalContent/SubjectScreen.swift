@@ -679,8 +679,9 @@ private struct SubjectDoneChapters: View {
   }
 }
 
-/// Main's topics sheet behind "What the exam asks": the subject's topics, grouped under the
-/// exam's headings, each folding open its chapters.
+/// Main's topics sheet behind "What the exam asks": the subject's topics under the notice's
+/// headings, each item with the sub-items the notice numbers under it ("1", "1.1"), folding open
+/// those and its chapters.
 private struct SubjectTopicsSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppRouter.self) private var router
@@ -702,13 +703,16 @@ private struct SubjectTopicsSheet: View {
       ZoonkList {
         ForEach(Array(headings.enumerated()), id: \.offset) { _, heading in
           Section {
-            ForEach(subject.topics.filter { $0.heading == heading }) { topic in
-              SubjectTopicRow(
-                goal: goal, topic: topic, showFrequency: showFrequency,
+            ForEach(
+              groupTopics(subject.topics.filter { $0.heading == heading }, name: \.name),
+              id: \.topic.id
+            ) { group in
+              TopicGroupRow(
+                goal: goal, group: group, showFrequency: showFrequency,
                 isExpanded: Binding {
-                  open.contains(topic.id)
+                  open.contains(group.topic.id)
                 } set: { isOpen in
-                  if isOpen { open.insert(topic.id) } else { open.remove(topic.id) }
+                  if isOpen { open.insert(group.topic.id) } else { open.remove(group.topic.id) }
                 }
               ) { route in
                 dismiss()
@@ -741,88 +745,249 @@ private struct SubjectTopicsSheet: View {
   }
 }
 
-struct SubjectTopicRow: View {
+extension TopicGroup where Topic == SyllabusSubject.Topic {
+  /// Its topics studied (or known) of all of them; nil for a lone topic or one without a status.
+  fileprivate var studiedCount: (studied: Int, total: Int)? {
+    guard !children.isEmpty, items.allSatisfy({ $0.status != nil }) else {
+      return nil
+    }
+
+    return (items.count { $0.status == "studied" || $0.status == "known" }, items.count)
+  }
+
+  /// "Asked a lot" when any of its topics is.
+  fileprivate var isFrequent: Bool {
+    items.contains { $0.frequency == "high" }
+  }
+
+  /// Its topics' chapters, each once.
+  fileprivate var chapters: [SyllabusSubject.Chapter] {
+    var seen = Set<String>()
+    return items.flatMap(\.chapters).filter { seen.insert($0.chapterId ?? $0.title).inserted }
+  }
+}
+
+/// Main's `TopicMarkState`: how far a topic, or an item with its sub-items, is studied.
+private enum TopicMarkState: Equatable {
+  case studied
+  case known
+  case toStudy
+  case notPlanned
+  case inProgress(share: Double)
+
+  init?(_ topic: SyllabusSubject.Topic) {
+    switch topic.status {
+    case "studied": self = .studied
+    case "known": self = .known
+    case "toStudy": self = .toStudy
+    case "notPlanned": self = .notPlanned
+    case "inProgress":
+      let total = topic.chapters.reduce(0) { $0 + $1.lessonsTotal }
+      let done = topic.chapters.reduce(0) { $0 + $1.lessonsDone }
+      self = .inProgress(share: total > 0 ? Double(done) / Double(total) : 0)
+    default: return nil
+    }
+  }
+
+  /// An item's mark from its own topic and its sub-items', leaving out those outside the plan.
+  init?(group topics: [SyllabusSubject.Topic]) {
+    guard topics.allSatisfy({ $0.status != nil }) else {
+      return nil
+    }
+
+    let planned = topics.filter { $0.status != "notPlanned" }
+    let known = planned.count { $0.status == "known" }
+    let studied = planned.count { $0.status == "studied" || $0.status == "known" }
+    let begun = planned.count { $0.status == "inProgress" }
+
+    if planned.isEmpty {
+      self = .notPlanned
+    } else if known == planned.count {
+      self = .known
+    } else if studied == planned.count {
+      self = .studied
+    } else if studied + begun == 0 {
+      self = .toStudy
+    } else {
+      self = .inProgress(share: (Double(studied) + Double(begun) / 2) / Double(planned.count))
+    }
+  }
+
+  /// What VoiceOver says of it after the topic's words.
+  var words: Text {
+    switch self {
+    case .studied:
+      Text("Studied", tableName: "Plan")
+    case .known:
+      Text("You know this", tableName: "Plan", comment: "A topic the learner already knows")
+    case .inProgress:
+      Text("In progress", tableName: "Plan", comment: "A topic the learner has started")
+    case .notPlanned:
+      Text("Not in your plan", tableName: "Plan")
+    case .toStudy:
+      Text("To study", tableName: "Plan", comment: "A topic the learner hasn't started")
+    }
+  }
+
+  var isMuted: Bool { self == .notPlanned }
+}
+
+/// Main's `TopicMark`: a check once studied or known, a ring filling while in progress, a quiet
+/// dot to study, and a minus outside the plan.
+private struct TopicMark: View {
+  let mark: TopicMarkState?
+
+  @ScaledMetric(relativeTo: .body) private var ring = 14.0
+
+  var body: some View {
+    Group {
+      switch mark {
+      case .studied, .known:
+        StatusMark(status: .done)
+      case .toStudy:
+        StatusMark(status: .todo)
+      case .inProgress(let share):
+        GoalRing(share: max(0.15, share), size: ring) {}
+          .markColumn()
+      case .notPlanned:
+        Image(systemName: "minus.circle")
+          .foregroundStyle(Color.mutedForeground.opacity(0.7))
+          .markColumn()
+      case nil:
+        Color.clear
+          .frame(width: 0, height: 0)
+          .markColumn()
+      }
+    }
+    .accessibilityHidden(true)
+  }
+}
+
+/// Main's `TopicNumber`: the notice's item number, quiet and mono, before the topic's words.
+private func numberedTopic(_ number: String?, _ text: String, legibility: LegibilityWeight?)
+  -> Text
+{
+  guard let number else {
+    return Text(verbatim: text)
+  }
+
+  var label = AttributedString(number)
+  label.font = TypeStyle.note.monospaced().runFont(legibility: legibility)
+  label.foregroundColor = .mutedForeground
+
+  return Text(label + AttributedString(" " + text))
+}
+
+/// Main's `TopicNote`: why a topic is skipped or outside the plan.
+private func topicNote(_ topic: SyllabusSubject.Topic) -> Text? {
+  let reason = topic.status == "known" ? "known" : topic.notPlannedReason
+  // Only an exam's subjects list topics.
+  return reason.map { planOutsideReason($0, module: false) }
+}
+
+/// Main's `TopicGroupRow`: an item with its mark, its studied count and "Asked a lot" when it sets
+/// some apart, folding open its sub-items, then its chapters.
+private struct TopicGroupRow: View {
+  @Environment(\.legibilityWeight) private var legibility
+
   let goal: LearnerGoal
-  let topic: SyllabusSubject.Topic
+  let group: TopicGroup<SyllabusSubject.Topic>
   /// Whether "Asked a lot" sets any of the subject's topics apart (`setsApart`).
   let showFrequency: Bool
   @Binding var isExpanded: Bool
-  /// A new plan's subjects only say what's there: none of a topic's chapters opens.
-  var opens = true
-  /// Opens a chapter from a sheet, which closes on the way; on a page, a chapter is pushed.
-  var onOpen: ((AppRoute) -> Void)?
+  /// Opens a chapter from the sheet, which closes on the way.
+  let onOpen: (AppRoute) -> Void
 
   var body: some View {
-    if topic.chapters.isEmpty {
-      label
+    let chapters = group.chapters
+
+    if group.children.isEmpty && chapters.isEmpty {
+      line
     } else {
       DisclosureGroup(isExpanded: $isExpanded) {
-        ForEach(topic.chapters) { chapter in
-          if opens, let chapterId = chapter.chapterId {
-            let route =
-              goal.kind == .language
-              ? AppRoute.languageUnit(chapterId: chapterId)
-              : AppRoute.chapter(chapterId: chapterId)
+        ForEach(group.children, id: \.topic.id) { child in
+          ChildTopicRow(child: child)
+        }
 
-            if let onOpen {
-              Button {
-                onOpen(route)
-              } label: {
-                Text(chapter.title)
-                  .foregroundStyle(Color(.foreground))
-                  .disclosureChevron()
-              }
-            } else {
-              NavigationLink(value: route) {
-                Text(chapter.title)
-              }
-            }
-          } else {
-            Text(chapter.title)
-              .foregroundStyle(.mutedForeground)
-          }
+        ForEach(chapters) { chapter in
+          chapterRow(chapter)
         }
       } label: {
-        label
+        line
       }
+      .disclosureGroupStyle(.foldUnderLabel)
     }
   }
 
-  private var label: some View {
-    Label {
-      VStack(alignment: .leading, spacing: 2) {
-        HStack {
-          Text(topic.name)
-            .foregroundStyle(topic.notPlannedReason == nil ? Color(.foreground) : .mutedForeground)
+  private var line: some View {
+    let mark = TopicMarkState(group: group.items)
 
-          if showFrequency, topic.frequency == "high" {
-            FrequencyChip()
-          }
+    return ListRow(
+      numberedTopic(group.number, group.text, legibility: legibility)
+        .foregroundStyle(mark?.isMuted == true ? .mutedForeground : Color(.foreground)),
+      description: group.children.isEmpty ? topicNote(group.topic) : nil
+    ) {
+      TopicMark(mark: mark)
+    } trailing: {
+      HStack(spacing: 8) {
+        if showFrequency, group.isFrequent {
+          FrequencyChip()
         }
 
-        if let note {
-          note
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
+        if let count = group.studiedCount {
+          Text(verbatim: "\(count.studied)/\(count.total)")
+            .monospacedDigit()
+            .accessibilityLabel(
+              Text(
+                "\(count.studied) of \(count.total) topics studied", tableName: "Plan",
+                comment: "Read aloud for a topic's count of its sub-items studied, shown as \"3/5\""
+              ))
         }
       }
-    } icon: {
-      StatusMark(status: status)
     }
+    .accessibilityValue(mark?.words ?? Text(verbatim: ""))
   }
 
-  private var note: Text? {
-    let reason = topic.status == "known" ? "known" : topic.notPlannedReason
-    return reason.map { planOutsideReason($0, module: goal.kind != .exam) }
-  }
-
-  private var status: StatusMark.Status {
-    switch topic.status {
-    case "studied": .done
-    case "known": .skipped
-    case "inProgress": .next
-    default: .todo
+  @ViewBuilder
+  private func chapterRow(_ chapter: SyllabusSubject.Chapter) -> some View {
+    if let chapterId = chapter.chapterId {
+      Button {
+        onOpen(
+          goal.kind == .language
+            ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId))
+      } label: {
+        Text(chapter.title)
+          .foregroundStyle(Color(.foreground))
+          .disclosureChevron()
+      }
+    } else {
+      Text(chapter.title)
+        .foregroundStyle(.mutedForeground)
     }
+  }
+}
+
+/// Main's `ChildTopic`: a sub-item under its item's words, deeper ones further in.
+private struct ChildTopicRow: View {
+  @Environment(\.legibilityWeight) private var legibility
+  @ScaledMetric(relativeTo: .body) private var indent = 20.0
+
+  let child: TopicGroup<SyllabusSubject.Topic>.Child
+
+  var body: some View {
+    let mark = TopicMarkState(child.topic)
+
+    ListRow(
+      numberedTopic(child.number, child.text, legibility: legibility)
+        .typeWeight(.regular, legibility: legibility)
+        .foregroundStyle(mark?.isMuted == true ? .mutedForeground : Color(.foreground)),
+      description: topicNote(child.topic)
+    ) {
+      TopicMark(mark: mark)
+    }
+    .padding(.leading, indent * Double(min(max(child.depth - 1, 0), 2)))
+    .accessibilityElement(children: .combine)
+    .accessibilityValue(mark?.words ?? Text(verbatim: ""))
   }
 }
 
