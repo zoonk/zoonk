@@ -104,6 +104,8 @@ const blockPayloadSchema = z.object({
     .array(z.object({ attemptId: uuidSchema(), itemId: uuidSchema() }))
     .default([]),
   creditedMinutes: z.number().nonnegative().optional(),
+  /** The goal's one Review of its local day: mistakes first, then the skills due. */
+  daily: z.literal(true).optional(),
   deferredLessonsCount: z.number().int().nonnegative().default(0),
   drills: z.array(drillSchema).default([]),
   /** The retained locked calls whose freed time this once-only entitlement replacement filled. */
