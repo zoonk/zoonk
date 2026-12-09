@@ -83,6 +83,20 @@ function useOfferTitle(offer: NextLevelOffer | null): string {
   return offer.kind === "related" ? t("Related courses") : levelTitle(offer);
 }
 
+function NextLevelChip() {
+  return <Eyebrow>{useNextLevelChip()}</Eyebrow>;
+}
+
+/** The offer in the line: the next level under its chip, else what the finished plan leads to. */
+function OfferSummary({ offer, title }: { offer: NextLevelOffer | null; title: string }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+      {offer && offer.kind !== "related" && <NextLevelChip />}
+      <SuggestionSummary>{title}</SuggestionSummary>
+    </div>
+  );
+}
+
 /** A finished goal's way on, the offer Today leads with, beside the certificate it earned. */
 export function StudyNextSuggestion({
   certificates,
@@ -92,7 +106,6 @@ export function StudyNextSuggestion({
   const t = useExtracted();
   const { next: offer } = usePlanScreen().plan;
   const title = useOfferTitle(offer);
-  const chip = useNextLevelChip();
   const claimFailed = useCertificateClaimFailed();
   const [startFailed] = useSharedState(START_FAILED, false);
   const level = offer && offer.kind !== "related" ? offer : null;
@@ -104,10 +117,7 @@ export function StudyNextSuggestion({
         {claimFailed ? (
           <SuggestionSaveError className="min-w-0 flex-1" />
         ) : (
-          <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-            {level && <Eyebrow>{chip}</Eyebrow>}
-            <SuggestionSummary>{title}</SuggestionSummary>
-          </div>
+          <OfferSummary offer={offer} title={title} />
         )}
         <SuggestionActions>
           {offer && <SuggestionOpen />}
@@ -118,7 +128,7 @@ export function StudyNextSuggestion({
       </SuggestionLine>
 
       <SlotContent>
-        {level && <Eyebrow>{chip}</Eyebrow>}
+        {level && <NextLevelChip />}
         <SuggestionHeader>{title}</SuggestionHeader>
         {level && (
           <SuggestionDescription>
