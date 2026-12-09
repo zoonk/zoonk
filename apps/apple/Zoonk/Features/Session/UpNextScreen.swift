@@ -362,7 +362,7 @@ struct UpNextScreen: View {
 
     let told = stop.key == read.nextKey ? held : nil
 
-    guard let limit = refused ?? told ?? stop.hold(today.view?.allowance), !limit.isOpen(at: .now),
+    guard let limit = refused ?? told ?? stop.hold?.helpLimit, !limit.isOpen(at: .now),
       !limit.needsAccount
     else { return nil }
 

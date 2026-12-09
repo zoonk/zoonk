@@ -3,6 +3,7 @@ import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload"
 import { type GoalStop } from "../set-contract";
 import { type NextContext, type ShownSet } from "./load-goal-next";
 import { loadMockPaper } from "./long-task-size";
+import { loadLessonHolds } from "./next-hold";
 import { type SetClient } from "./set-facts";
 import { buildTopicTest } from "./set-practice";
 import { type StopBlock, type StopContext, type StopLesson, toStopView } from "./stop-view";
@@ -147,10 +148,20 @@ export async function toStopViews({
   now,
   set,
 }: NextContext & { set: ShownSet }): Promise<GoalStop[]> {
-  const [lessons, blocks, size] = await Promise.all([
+  const [lessons, blocks, size, holds] = await Promise.all([
     loadLessons({ client, lessonIds: set.stops.flatMap((stop) => stop.lessonId ?? []) }),
     loadStopBlocks({ client, goal, set }),
     loadSize({ facts, goal, now, set }),
+    loadLessonHolds({
+      client,
+      goal,
+      lessonIds: set.stops.flatMap((stop) =>
+        stop.kind === "lesson" && stop.lessonId && (stop.status ?? "todo") === "todo"
+          ? [stop.lessonId]
+          : [],
+      ),
+      now,
+    }),
   ]);
 
   const required = set.stops.every((stop) => stop.kind === "phaseEvent");
@@ -164,6 +175,7 @@ export async function toStopViews({
           answered: await countAnswered({ block, client, goal }),
           block: block ?? null,
           goalKind: goal.kind,
+          hold: (stop.lessonId && holds.get(stop.lessonId)) || null,
           lesson: stop.lessonId ? (lessons.get(stop.lessonId) ?? null) : null,
           required,
           size,

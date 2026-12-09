@@ -2,6 +2,7 @@ import { CourseLevel, GoalSetKind } from "@zoonk/db/enums";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { studyNextHoldSchema } from "../sessions/next-hold-contract";
 
 export const stopKindSchema = z
   .enum(["lesson", "practice", "trickster", "call", "mock", "essay", "test", "review"])
@@ -36,6 +37,7 @@ export const stopSchema = z
     fullPaper: z
       .boolean()
       .meta({ description: "A mock with the exam's real paper and clock; false for other stops" }),
+    hold: studyNextHoldSchema,
     key: z
       .string()
       .min(1)

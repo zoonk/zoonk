@@ -7,7 +7,7 @@ import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
 import { loadBlockGoalNext } from "../../sets/_utils/block-goal-next";
 import { openFinishDay } from "../../sets/_utils/day-record";
-import { loadNextHold } from "../../sets/_utils/next-hold";
+import { getNextHold } from "../../sets/_utils/next-hold";
 import { type BlockPayload } from "../block-payload";
 import { isTricksterDuel } from "../brain-power";
 import { type StudyBlockCompletion } from "../completion-contract";
@@ -121,7 +121,7 @@ export async function completeBlockMoment({
 
   const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
   const goalNext = goal.next;
-  const held = goalNext ? await loadNextHold({ next: goalNext, userId }) : null;
+  const held = goalNext ? getNextHold(goalNext) : null;
 
   return {
     ...result,

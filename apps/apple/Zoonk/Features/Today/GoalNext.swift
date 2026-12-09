@@ -125,6 +125,21 @@ struct GoalSet: Decodable, Hashable, Sendable {
   let title: String?
 }
 
+/// Core's `StudyNextHold`: the lesson-start cap holding a lesson the learner hasn't started.
+struct HeldStart: Decodable, Hashable, Sendable {
+  struct Limit: Decodable, Hashable, Sendable {
+    let availableAt: Date?
+    let period: String
+    let tier: LearnerTier
+  }
+
+  let limit: Limit
+
+  var helpLimit: HelpLimit {
+    .reached(period: limit.period, tier: limit.tier, availableAt: limit.availableAt)
+  }
+}
+
 struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   enum Kind: String, OmittableAPIContent, Sendable {
     case lesson, practice, trickster, call, mock, essay, test, review
@@ -150,6 +165,9 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   let blockId: String?
   let canSkip: Bool
   let fullPaper: Bool
+  /// Core's answer to whether the lesson cap holds it: one already started, from the Library
+  /// too, never is.
+  let hold: HeldStart?
   let key: String
   let kind: Kind
   let lessonId: String?
@@ -176,12 +194,6 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
 
   /// A stop of its own between two sets, as fine to skip as to start.
   var isLongTask: Bool { kind == .mock || kind == .essay || kind == .test }
-
-  /// The limit that holds it, known before any tap: a new lesson needs a free one left, and one
-  /// already started doesn't.
-  func hold(_ allowance: LearnerAllowance?) -> HelpLimit? {
-    kind == .lesson && status == .todo ? allowance?.shown("lessonStart")?.limit : nil
-  }
 }
 
 /// Core's `NextLevelOffer`: where a finished goal can go on.

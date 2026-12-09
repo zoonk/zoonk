@@ -1,52 +1,13 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Goal } from "@zoonk/db";
+import { toAllowance } from "../../entitlements/_utils/allowance-view";
+import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
+import { loadUsageTotals } from "../../entitlements/_utils/usage-counts";
 import { type Allowance, getReachedCap } from "../../entitlements/contract";
-import { getAllowance } from "../../entitlements/get-allowance";
 import { ownExplanationItems } from "../../lesson-player/_utils/lesson-rows";
 import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalNext } from "../set-contract";
-
-/**
- * The lesson cap that holds what comes next, for the Up next of a finish: set when the next stop is
- * a lesson the learner hasn't started and their lesson starts are used up. A lesson already
- * admitted, and any stop that isn't a lesson, is held by nothing.
- */
-export async function loadNextHold({
-  next,
-  userId,
-}: {
-  next: GoalNext;
-  userId: string;
-}): Promise<HeldStart | null> {
-  const stop =
-    next.status === "set" ? next.set.stops.find(({ key }) => key === next.nextKey) : undefined;
-
-  if (stop?.kind !== "lesson" || stop.status !== "todo" || !stop.lessonId) {
-    return null;
-  }
-
-  const allowance = await getAllowance();
-  const cap = allowance && getReachedCap({ allowance, kind: "lessonStart" });
-
-  if (!allowance || !cap) {
-    return null;
-  }
-
-  const { lessonId } = stop;
-
-  const [claimed, explained] = await Promise.all([
-    prisma.usageRecord.findFirst({
-      select: { id: true },
-      where: { countedAt: { not: null }, kind: "lessonStart", targetId: lessonId, userId },
-    }),
-    prisma.lesson.findFirst({
-      select: { id: true },
-      where: { id: lessonId, planItems: { some: ownExplanationItems(userId).where } },
-    }),
-  ]);
-
-  return claimed || explained ? null : toHeldStart({ allowance, cap });
-}
+import { type SetClient } from "./set-facts";
 
 /** The lesson-start cap a learner has reached, as a screen says it: its size and when it frees. */
 function toHeldStart({
@@ -75,4 +36,80 @@ function toHeldStart({
     },
     status: "limitReached",
   };
+}
+
+async function loadAllowance({
+  client,
+  now,
+  userId,
+}: {
+  client: SetClient;
+  now: Date;
+  userId: string;
+}): Promise<Allowance | null> {
+  const [viewer, totals] = await Promise.all([
+    getEntitlementViewerFor(userId, client),
+    loadUsageTotals({ client, now, userId }),
+  ]);
+
+  return viewer && toAllowance({ now, tier: viewer.tier, totals });
+}
+
+/**
+ * The lesson cap that holds each of `lessonIds`, the goal's lessons not yet started in it: set
+ * while the learner's lesson starts are used up, for a lesson they haven't started anywhere. A
+ * lesson already admitted, from the Library or the goal, stays free to continue.
+ */
+export async function loadLessonHolds({
+  client,
+  goal,
+  lessonIds,
+  now,
+}: {
+  client: SetClient;
+  goal: Pick<Goal, "userId">;
+  lessonIds: readonly string[];
+  now: Date;
+}): Promise<Map<string, HeldStart>> {
+  const { userId } = goal;
+  const allowance = lessonIds.length > 0 ? await loadAllowance({ client, now, userId }) : null;
+  const cap = allowance && getReachedCap({ allowance, kind: "lessonStart" });
+
+  if (!allowance || !cap) {
+    return new Map();
+  }
+
+  const [claimed, explained] = await Promise.all([
+    client.usageRecord.findMany({
+      select: { targetId: true },
+      where: {
+        countedAt: { not: null },
+        kind: "lessonStart",
+        targetId: { in: [...lessonIds] },
+        userId,
+      },
+    }),
+    client.lesson.findMany({
+      select: { id: true },
+      where: { id: { in: [...lessonIds] }, planItems: { some: ownExplanationItems(userId).where } },
+    }),
+  ]);
+
+  const admitted = new Set([
+    ...claimed.map(({ targetId }) => targetId),
+    ...explained.map(({ id }) => id),
+  ]);
+
+  const held = toHeldStart({ allowance, cap });
+
+  return new Map(lessonIds.flatMap((id) => (admitted.has(id) ? [] : [[id, held]])));
+}
+
+/** The lesson cap holding what comes next, for the Up next of a finish. */
+export function getNextHold(next: GoalNext): HeldStart | null {
+  if (next.status !== "set") {
+    return null;
+  }
+
+  return next.set.stops.find(({ key }) => key === next.nextKey)?.hold ?? null;
 }

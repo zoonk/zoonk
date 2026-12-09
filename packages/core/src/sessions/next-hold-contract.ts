@@ -18,7 +18,7 @@ export const studyNextHoldSchema = heldStartSchema
   .nullable()
   .meta({
     description:
-      "The lesson-start cap holding the selected next block, or null when it is not held by that cap or there is no next block.",
+      "The lesson-start cap holding a lesson the learner hasn't started: their lesson starts are used up. Null when nothing holds it, such as a lesson already started from the Library.",
     id: "StudyNextHold",
   });
 

@@ -17,7 +17,6 @@ import {
   readSessionStopParam,
   readStopWaitParam,
 } from "@/lib/session/session-stop-param";
-import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFirstLessonWarmUp } from "@zoonk/core/lookahead/get-first-lesson-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
@@ -31,7 +30,6 @@ import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { SessionShell } from "@zoonk/learn/session/session-shell";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { type GoalNextSet, findSetStop } from "@zoonk/learn/session/set-stops";
-import { getLessonHold } from "@zoonk/learn/today/today-cap";
 import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -83,11 +81,7 @@ async function loadLessonFacts({ search, stop }: { search: Search; stop: GoalSto
     return { availability: null };
   }
 
-  const [waiting, allowance] = await Promise.all([
-    getLessonWaitingState({ lessonId }),
-    getAllowance(),
-  ]);
-
+  const waiting = await getLessonWaitingState({ lessonId });
   const state = waiting.status === "ready" ? waiting.state : null;
   const shown = readSessionStopParam(search[SESSION_STOP_PARAM]) === stop.key;
 
@@ -99,7 +93,7 @@ async function loadLessonFacts({ search, stop }: { search: Search; stop: GoalSto
 
   const lesson = getNextStopLesson(asked);
   const notWritten = getNotWritten({ ...asked, lesson });
-  const availability = getLessonHold({ allowance, stop });
+  const availability = stop.hold;
   const waits = lesson !== "ready" && !notWritten && !availability;
 
   // The card is optional: a deck that can't be read leaves the wait without it.

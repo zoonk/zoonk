@@ -5,21 +5,6 @@ struct BlockMoment: Decodable, Hashable, Sendable {
     let chapterId: String
   }
 
-  /// The lesson-start cap holding the next stop.
-  struct Held: Decodable, Hashable, Sendable {
-    struct Limit: Decodable, Hashable, Sendable {
-      let availableAt: Date?
-      let period: String
-      let tier: LearnerTier
-    }
-
-    let limit: Limit
-
-    var helpLimit: HelpLimit {
-      .reached(period: limit.period, tier: limit.tier, availableAt: limit.availableAt)
-    }
-  }
-
   let blockId: String
   let brainPower: Int
   let ceremony: Milestone?
@@ -30,7 +15,8 @@ struct BlockMoment: Decodable, Hashable, Sendable {
   let goalId: String?
   /// Nil for a goal that isn't active.
   let goalNext: GoalNext?
-  let held: Held?
+  /// The lesson-start cap holding the next stop.
+  let held: HeldStart?
   let missions: [StudyMission]
   let netScore: Int?
   let reached: DayResult.Reached?

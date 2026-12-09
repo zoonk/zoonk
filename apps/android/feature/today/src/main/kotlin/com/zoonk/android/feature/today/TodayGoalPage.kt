@@ -42,11 +42,9 @@ import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.SetStop
-import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipSurface
 import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.feature.session.StopSkipVisit
-import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.page
 import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.subscription.shownAllowance
@@ -87,8 +85,7 @@ internal class TodayModel(
     /** The free lessons left, from three left; null for a learner with no cap to plan around. */
     val allowance = today.allowance.shownAllowance(AllowanceItem.Kind.LESSON_START)
 
-    /** At the cap a new lesson waits; one already started or finished doesn't need it. */
-    fun isLocked(stop: SetStop): Boolean = allowance?.limit != null && stop.kind == StopKind.Lesson && stop.status == StopStatus.Todo
+    fun isLocked(stop: SetStop): Boolean = stop.hold != null
 
     val lessonsBeingWritten: Set<UUID> =
         set

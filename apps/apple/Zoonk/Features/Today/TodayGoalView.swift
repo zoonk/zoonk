@@ -140,7 +140,7 @@ struct TodayGoalView: View {
   private var next: some View {
     switch view.next {
     case .set(let next):
-      TodaySetSection(next: next, allowance: view.allowance, busy: busy, failed: failed) { stop in
+      TodaySetSection(next: next, busy: busy, failed: failed) { stop in
         start(stop, as: .stop(stop.key))
       }
     case .preparing:
@@ -341,7 +341,7 @@ struct TodayGoalView: View {
     guard case .set(let next) = view.next else { return }
 
     // Past the free lessons, the stop's own screen says so, with no request to be refused.
-    if stop.hold(view.allowance) != nil {
+    if stop.hold != nil {
       tapTask.outcome = nil
       router.openStudy(.upNext(StopPlace(goalID: view.goal.id, stopKey: stop.key)))
       return

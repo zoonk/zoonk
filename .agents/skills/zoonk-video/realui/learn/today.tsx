@@ -39,6 +39,7 @@ export function firstSet({ done, lang }: { done: number; lang: "en" | "pt" }): G
     blockId: null,
     canSkip: index >= done,
     fullPaper: false,
+    hold: null,
     key: `lesson:${lessonId(index)}`,
     kind: "lesson",
     lessonId: lessonId(index),

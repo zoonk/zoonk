@@ -1,6 +1,8 @@
 package com.zoonk.android.feature.session
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.reached
 import com.zoonk.api.models.GoalNext
 import com.zoonk.api.models.GoalNextSet
 import com.zoonk.api.models.GoalReviewStop
@@ -34,6 +36,8 @@ data class SetStop(
     /** A mock with the exam's real paper and clock. */
     val fullPaper: Boolean = false,
     val canSkip: Boolean = false,
+    /** The lesson cap that holds it: a lesson the learner hasn't started, once their lesson starts are used up. */
+    val hold: Limit.Reached? = null,
     val writing: Boolean = false,
     val blockId: UUID? = null,
     val sessionId: UUID? = null,
@@ -199,6 +203,7 @@ fun GoalStop.toSetStop(): SetStop? {
         big = big,
         fullPaper = fullPaper,
         canSkip = canSkip,
+        hold = hold?.reached(),
         writing = wait == GoalStop.Wait.WRITING,
         blockId = blockId,
         sessionId = sessionId,

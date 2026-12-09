@@ -36,7 +36,6 @@ import { type StopOpen } from "@zoonk/learn/_components/stop-row";
 import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-screen";
 import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
-import { getLessonHold } from "@zoonk/learn/today/today-cap";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
 import { SuggestedGoalOffer } from "@zoonk/learn/today/today-suggested-goal";
@@ -166,7 +165,7 @@ function toStopOpen({
   const { lessonId } = stop;
   const setId = next.status === "set" ? next.set.id : null;
 
-  if (getLessonHold({ allowance: today.allowance, stop })) {
+  if (stop.hold) {
     return { href: getSessionHref({ goalId: goal.id, limit: null, stopKey: stop.key }) };
   }
 

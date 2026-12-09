@@ -8,6 +8,7 @@ import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conv
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../../sessions/block-minutes";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
+import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalStop, type StopKind } from "../set-contract";
 import { type PlannedStop } from "./planned-set";
 import { SET_PRACTICE_QUESTIONS } from "./set-practice-rules";
@@ -30,6 +31,7 @@ export type StopContext = {
   answered: number;
   block: StopBlock | null;
   goalKind: GoalKind;
+  hold: HeldStart | null;
   lesson: StopLesson | null;
   /** True for the challenges a goal needs won to finish, which no skip takes away. */
   required: boolean;
@@ -152,7 +154,7 @@ export function toStopView({
   context: StopContext;
   stop: StopSource;
 }): GoalStop {
-  const { block, lesson, required, size } = context;
+  const { block, hold, lesson, required, size } = context;
   const status = getStatus({ block, stop });
   const sized = getStopSize({ context, stop });
   const open = status === "todo" || status === "active";
@@ -166,6 +168,7 @@ export function toStopView({
     }),
     blockId: block?.id ?? null,
     canSkip: open && !required,
+    hold,
     key: stop.key,
     lessonId: stop.lessonId,
     number: size?.number ?? null,

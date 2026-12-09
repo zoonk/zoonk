@@ -2,15 +2,16 @@ import { randomUUID } from "node:crypto";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { prisma } from "@zoonk/db";
 import { type Page, expect, test } from "./fixtures";
-import { openAs } from "./study-flow";
+import { openAs, playStudyLesson } from "./study-flow";
 import { createStudySet, findTodayStart } from "./study-set";
 
-async function useUpFreeLessons(userId: string) {
+/** `startedLessonId` is a lesson the learner started elsewhere, such as the Library, with one of them. */
+async function useUpFreeLessons(userId: string, startedLessonId?: string) {
   await prisma.usageRecord.createMany({
-    data: Array.from({ length: getFreePlanLimits().lessonsPer30Days ?? 0 }, () => ({
+    data: Array.from({ length: getFreePlanLimits().lessonsPer30Days ?? 0 }, (_, index) => ({
       countedAt: new Date(),
       kind: "lessonStart" as const,
-      targetId: randomUUID(),
+      targetId: (index === 0 && startedLessonId) || randomUUID(),
       userId,
     })),
   });
@@ -47,6 +48,18 @@ test.describe("A free learner out of lessons", () => {
         where: { session: { goalId: goal.id }, startedAt: { not: null } },
       }),
     ).resolves.toBe(0);
+
+    await page.context().close();
+  });
+
+  test("still opens from Today a lesson they started in the Library", async ({ browser }) => {
+    const { lesson, user } = await createStudySet();
+    await useUpFreeLessons(user.id, lesson.id);
+    const page = await openAs(browser, user);
+
+    await page.goto("/today");
+    await findTodayStart(page).click();
+    await playStudyLesson(page);
 
     await page.context().close();
   });
