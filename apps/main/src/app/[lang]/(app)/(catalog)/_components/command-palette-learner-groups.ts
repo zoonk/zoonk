@@ -66,7 +66,7 @@ function useContinueItem(today: LearnerSummary["today"]): PaletteItem | null {
   const minutes = formatDuration(next.minutes);
 
   return createContinuePaletteItem({
-    label: t("Continue today's session"),
+    label: t("Continue"),
     meta: next.title ? `${next.title} · ${minutes}` : minutes,
     sessionId: next.sessionId,
   });
