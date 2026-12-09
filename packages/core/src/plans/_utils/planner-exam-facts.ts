@@ -1,8 +1,9 @@
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import "server-only";
+import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamPicks, NO_EXAM_PICKS, toChosenStructure } from "../../exams/choices/exam-choices";
 import { getWritingSkillIds } from "../../learner/writing-skills";
-import { topicFrequencySchema } from "../../library/exams/blueprint-contract";
+import { type ExamStructure, topicFrequencySchema } from "../../library/exams/blueprint-contract";
 import { listAnnouncedQuestions } from "../../library/exams/material-formats";
 import { type TopicLevel, listTopicLevels } from "../../library/exams/topic-frequency";
 import {
@@ -33,6 +34,18 @@ function readNoticeBlueprint(goal: Pick<Goal, "examBlueprintId" | "language">) {
     : null;
 }
 
+function matchPlanAreas(graph: PlanGraph, subjects: ExamStructure["subjects"]) {
+  const areas = [...new Set(graph.skills.flatMap((skill) => skill.area ?? []))];
+  const matches = matchAreasToSubjects({ areas, subjects });
+
+  return new Map(
+    subjects.map(({ name }, index) => [
+      name,
+      [name, ...areas.filter((area) => area !== name && matches.get(area) === index)],
+    ]),
+  );
+}
+
 async function loadNoticeFacts({
   blueprint: known,
   goal,
@@ -52,13 +65,17 @@ async function loadNoticeFacts({
   const ownerId = blueprint?.ownerId ?? null;
 
   const topicFrequency = topicFrequencySchema.safeParse(blueprint?.topicFrequency).data ?? [];
+  const areasBySubject = matchPlanAreas(graph, parsed?.subjects ?? []);
+  const topicLevels = parsed ? listTopicLevels({ structure: parsed, topicFrequency }) : [];
 
   return {
     announcements: ownerId ? listAnnouncedQuestions(parsed?.formats ?? []) : [],
     areaShares: parsed ? getAreaShares({ graph, structure: parsed }) : null,
-    ...readExamDomains(parsed),
+    ...readExamDomains(parsed, areasBySubject),
     examSubjects: parsed ? getExamSubjectShares({ graph, structure: parsed }) : null,
-    topicLevels: parsed ? listTopicLevels({ structure: parsed, topicFrequency }) : [],
+    topicLevels: topicLevels.flatMap((level) =>
+      (areasBySubject.get(level.subject) ?? []).map((area) => ({ ...level, subject: area })),
+    ),
     writtenSkillIds: [...getWritingSkillIds({ graph, structure: stored })],
   };
 }
