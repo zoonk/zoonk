@@ -25,7 +25,7 @@ import { loadExamPlanAreas } from "./_utils/mock-candidates";
 import { previewMockConditions } from "./_utils/mock-conditions";
 import { loadCurrentSection } from "./_utils/mock-current-section";
 import { loadMockEssayViews } from "./_utils/mock-essays";
-import { loadMockMissionMoment } from "./_utils/mock-mission-moment";
+import { loadMockMissionMoment, loadMockWeek } from "./_utils/mock-mission-moment";
 import { countFinishedMocksBefore } from "./_utils/mock-number";
 import { loadMockReview } from "./_utils/mock-review";
 import { getAskedItemIds, toSectionViews } from "./_utils/mock-sections";
@@ -234,7 +234,7 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
   const breakUntil =
     running && running.sectionStartedAt.getTime() > Date.now() ? running.sectionStartedAt : null;
 
-  const [number, current, finished, canMove, typed, speaking, missionMoment, moments] =
+  const [number, current, finished, canMove, typed, speaking, missionMoment, moments, week] =
     await Promise.all([
       getMockNumber(owned),
       running && !breakUntil ? loadCurrentSection({ areas, mock: running }) : null,
@@ -244,6 +244,7 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       loadMockSpeaking(mock),
       loadMockMissionMoment({ mock, timeZone: getAnswerTimeZone({ goal: owned.goal }) }),
       mock?.status === "finished" ? loadResultMoments(owned.userId) : NO_RESULT_MOMENTS,
+      loadMockWeek(mock),
     ]);
 
   return {
@@ -292,6 +293,7 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       verdict:
         finished.result &&
         getMockVerdict({ result: finished.result, subjects: owned.structure?.subjects ?? [] }),
+      week,
     },
     status: "ready",
   };

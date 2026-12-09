@@ -104,6 +104,8 @@ const blockPayloadSchema = z.object({
     .array(z.object({ attemptId: uuidSchema(), itemId: uuidSchema() }))
     .default([]),
   creditedMinutes: z.number().nonnegative().optional(),
+  /** The goal's one Review of its local day: mistakes first, then the skills due. */
+  daily: z.literal(true).optional(),
   deferredLessonsCount: z.number().int().nonnegative().default(0),
   drills: z.array(drillSchema).default([]),
   /** The retained locked calls whose freed time this once-only entitlement replacement filled. */
@@ -266,11 +268,14 @@ export function toStoredSayItLesson(lesson: SayItLesson): BlockSayIt["lesson"] {
   return z.json().parse(asStoredJson(lesson));
 }
 
+/** In the order the block asks them: the day's Review leads with the learner's mistakes. */
 export function getBlockItemIds(payload: BlockPayload): string[] {
+  const capsules = payload.capsules.flatMap((capsule) => capsule.itemIds);
+  const drills = payload.drills.flatMap((drill) => drill.itemIds);
+
   return [
     ...payload.placementItemIds,
-    ...payload.capsules.flatMap((capsule) => capsule.itemIds),
-    ...payload.drills.flatMap((drill) => drill.itemIds),
+    ...(payload.daily ? [...drills, ...capsules] : [...capsules, ...drills]),
     ...payload.itemIds,
   ];
 }

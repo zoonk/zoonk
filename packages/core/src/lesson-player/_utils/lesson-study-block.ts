@@ -2,6 +2,7 @@ import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { loadNextLevelOffer } from "../../goals/next-level-offer";
 import { awardMilestones } from "../../milestones/award-milestones";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { readFinishedChapter } from "../../mind-maps/finished-chapters";
@@ -12,6 +13,7 @@ import { assembleStory, withLiveAwards } from "../../sessions/_utils/completion-
 import { findDayLessonBlock } from "../../sessions/_utils/day-lesson-block";
 import { refitSessionLessons } from "../../sessions/_utils/refit-session-lessons";
 import { type ProgressChange } from "../../sessions/_utils/session-progress";
+import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { serializeStudyBlockCompletion } from "../../sessions/completion-contract";
 import { completionStorySchema } from "../../sessions/completion-story-contract";
@@ -55,15 +57,34 @@ export async function lockRunBlock({
   tx: TransactionClient;
   userId: string;
 }) {
-  const found = await findDayLessonBlock({
-    askedRedoBlockId: getString(run.contentIds, "askedRedoBlockId"),
-    client: tx,
-    lessonId,
-    now,
-    runStartedAt: run.startedAt,
-    timeZone,
-    userId,
-  });
+  const askedRedoBlockId = getString(run.contentIds, "askedRedoBlockId");
+
+  // A stop stays open across days, so its lesson's block is the one to finish whenever it started.
+  const ofStop = askedRedoBlockId
+    ? null
+    : await tx.studySessionBlock.findFirst({
+        include: { session: { include: STUDY_SESSION_INCLUDE } },
+        orderBy: { startedAt: "desc" },
+        where: {
+          kind: "learn",
+          lessonId,
+          session: { userId },
+          status: "active",
+          stop: { set: { finishedAt: null }, status: "todo" },
+        },
+      });
+
+  const found =
+    ofStop ??
+    (await findDayLessonBlock({
+      askedRedoBlockId,
+      client: tx,
+      lessonId,
+      now,
+      runStartedAt: run.startedAt,
+      timeZone,
+      userId,
+    }));
 
   if (!found) {
     return null;
@@ -185,6 +206,8 @@ async function keepStandaloneStory({
     return cached;
   }
 
+  const offer = facts.finishedGoalId ? await loadNextLevelOffer(facts.finishedGoalId) : null;
+
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM learning_events WHERE id = ${id}::uuid FOR UPDATE`;
 
@@ -200,7 +223,14 @@ async function keepStandaloneStory({
       return stored;
     }
 
-    const story = await assembleStory(tx, { completionId: id, facts, progress: [facts], userId });
+    const story = await assembleStory(tx, {
+      completionId: id,
+      facts,
+      offer,
+      progress: [facts],
+      userId,
+    });
+
     await tx.learningEvent.update({ data: { contentIds: { ...latest, story } }, where: { id } });
     return story;
   });

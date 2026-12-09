@@ -1,0 +1,97 @@
+import { prisma } from "@zoonk/db";
+import { pickInBlock } from "../../_test-utils/shown-choice";
+import { stepOfKind } from "../../lesson-player/_test-utils/playable-lesson-setup";
+import { checkLessonStep } from "../../lesson-player/check-lesson-step";
+import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
+import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
+import { answerStudyQuestion } from "../../sessions/answer-study-question";
+import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
+import { finishStudyBlock } from "../../sessions/finish-study-block";
+import { type GoalNext } from "../set-contract";
+import { startStop } from "../start-stop";
+import { SET_ZONE } from "./set-goal";
+
+type SetNext = Extract<GoalNext, { status: "set" }>;
+
+export function expectSet(next: GoalNext | undefined): SetNext {
+  if (next?.status !== "set") {
+    throw new Error(`Expected a set, got ${JSON.stringify(next)}`);
+  }
+
+  return next;
+}
+
+/** Starts a stop the way a client does, and fails the test when it doesn't start. */
+export async function startedStop({
+  goalId,
+  setId,
+  stopKey,
+}: {
+  goalId: string;
+  setId: string | null;
+  stopKey: string;
+}) {
+  const result = await startStop({ goalId, setId, stopKey, timeZone: SET_ZONE });
+
+  if (result.status !== "started") {
+    throw new Error(`Expected the stop to start, got ${JSON.stringify(result)}`);
+  }
+
+  return { ...result, next: expectSet(result.next) };
+}
+
+type Step = { id: string; kind: string };
+
+/** Plays a started lesson through the player to its end. */
+export async function playLesson({ lessonId, steps }: { lessonId: string; steps: Step[] }) {
+  const started = await startLibraryLesson({ input: { timeZone: SET_ZONE }, lessonId });
+  const runId = started.status === "started" ? started.run.runId : "";
+
+  await checkLessonStep({
+    input: {
+      answer: { kind: "check", optionId: "likely" },
+      durationMs: 4000,
+      runId,
+      timeZone: SET_ZONE,
+    },
+    stepId: stepOfKind(steps, "check").id,
+  });
+
+  return completeLibraryLesson({ input: { runId, timeZone: SET_ZONE }, lessonId });
+}
+
+/** Answers every question of a started block right, then finishes it, as its screen does. */
+export async function playBlock({ blockId, sessionId }: { blockId: string; sessionId: string }) {
+  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const itemIds = getBlockItemIds(readBlockPayload(block));
+  const items = await prisma.item.findMany({ where: { id: { in: itemIds } } });
+
+  for (const itemId of itemIds) {
+    const item = items.find((row) => row.id === itemId);
+
+    if (!item) {
+      throw new Error(`Block ${blockId} asks a question that doesn't exist`);
+    }
+
+    // One answer at a time, as a learner gives them.
+    // oxlint-disable-next-line no-await-in-loop
+    await answerStudyQuestion({
+      blockId,
+      input: {
+        answer: pickInBlock({ blockId, item }),
+        durationMs: 3000,
+        itemId,
+        timeZone: SET_ZONE,
+      },
+      sessionId,
+    });
+  }
+
+  const finished = await finishStudyBlock({ blockId, input: { timeZone: SET_ZONE }, sessionId });
+
+  if (finished.status !== "ready") {
+    throw new Error(`Expected the block to finish, got ${finished.status}`);
+  }
+
+  return { completion: finished.completion, itemIds };
+}

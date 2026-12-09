@@ -76,7 +76,7 @@ export type UpcomingChallengeQuestionsRequest =
 
 type ChallengeContext = Awaited<ReturnType<typeof loadChallengeContext>>;
 
-async function loadChallengeContext({ goal, items }: { goal: Goal; items: PlanItem[] }) {
+export async function loadChallengeContext({ goal, items }: { goal: Goal; items: PlanItem[] }) {
   const [plan, goalPlan, listeningSkillIds, structure] = await Promise.all([
     prisma.plan.findUnique({
       select: { graph: true, phases: true, settings: true },
@@ -102,7 +102,7 @@ async function loadChallengeContext({ goal, items }: { goal: Goal; items: PlanIt
   };
 }
 
-async function loadAskedSkillIds({
+export async function loadAskedSkillIds({
   context,
   item,
   now,
@@ -136,7 +136,7 @@ async function loadAskedSkillIds({
 
 const KEY_LENGTH = 32;
 
-function toSkillsKey(skillIds: readonly string[]): string {
+export function toSkillsKey(skillIds: readonly string[]): string {
   return createHash("sha256")
     .update(skillIds.toSorted().join(","))
     .digest("hex")
@@ -180,7 +180,7 @@ async function planWrites({
   return { key, writes };
 }
 
-async function claimWriting({
+export async function claimWriting({
   planItemId,
   userId,
 }: {

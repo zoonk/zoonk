@@ -11,6 +11,7 @@ import { sectionNavigationSchema } from "../../library/exams/blueprint-contract"
 import { type PassMarks } from "../../library/exams/pass-marks";
 import { type TrueFalseLabels } from "../../library/exams/true-false-labels";
 import { type MilestoneView, type MissionMomentView } from "../../sessions/completion-contract";
+import { type StoryBeat } from "../../sessions/completion-story-contract";
 import { type Reached } from "../../sessions/reached";
 import { type WritingNeedsChoice } from "../essays/writing-contract";
 import { type ColoredExamArea, type ExamAreaColorKey } from "../exam-area-colors";
@@ -273,6 +274,8 @@ export type MockView = {
   timeZone: string | null;
   trueFalseLabels: TrueFalseLabels;
   verdict: MockVerdict | null;
+  /** The week's rings, when finishing the mock made its day studied; null otherwise. */
+  week: Extract<StoryBeat, { kind: "week" }> | null;
 };
 
 const anytimeMockChoiceSchema = z.object({
