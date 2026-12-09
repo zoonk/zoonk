@@ -160,6 +160,8 @@ export async function recordFollowUps({
   await Promise.all(followUps.map((followUp) => askFor({ db, followUp, requestedAt, userId })));
 }
 
+export type OweFollowUps = (request: FollowUpRequest) => Promise<void>;
+
 export async function oweFollowUps(request: FollowUpRequest): Promise<void> {
   await recordFollowUps(request);
 

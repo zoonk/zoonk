@@ -3,6 +3,7 @@ import { type Goal, type StudySessionBlock, type TransactionClient } from "@zoon
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveSubscriptionForUser } from "../../../auth/subscription";
 import { lockUsageForViewer } from "../../../entitlements/_utils/usage-lock";
+import { type OweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { listMockWrittenRequests } from "../written-parts";
 import { type AnytimeMockSetup, resolveAnytimeOption } from "./anytime-mock-setup";
@@ -13,6 +14,7 @@ export async function startStopSitting({
   block,
   goal,
   now,
+  owe,
   setup,
   timeZone,
   tx,
@@ -21,6 +23,7 @@ export async function startStopSitting({
   block: StudySessionBlock;
   goal: Goal | null;
   now: Date;
+  owe?: OweFollowUps;
   setup?: AnytimeMockSetup;
   timeZone: string;
   tx: TransactionClient;
@@ -84,6 +87,7 @@ export async function startStopSitting({
     localDate: getDateInTimeZone({ date: now, timeZone }),
     now,
     option,
+    owe,
     setup,
     tx,
     userId,

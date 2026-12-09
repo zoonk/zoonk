@@ -5,6 +5,7 @@ import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-v
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
 import { startStopSitting } from "../../exams/mocks/_utils/start-stop-sitting";
+import { type OweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import {
   isOwnExplanation,
@@ -144,6 +145,7 @@ export async function startBlockInTransaction({
   expectedLessonId,
   input,
   mockSetup,
+  owe,
   reviewMaps,
   session,
   timeZone,
@@ -154,6 +156,8 @@ export async function startBlockInTransaction({
   expectedLessonId?: string;
   input: StudyBlockStartInput;
   mockSetup?: AnytimeMockSetup;
+  /** What writes the work a mock's start owes; the seed records it without a request to run it after. */
+  owe?: OweFollowUps;
   reviewMaps?: Parameters<typeof startBlockClock>[0]["reviewMaps"];
   session: StudySessionRow;
   timeZone: string;
@@ -192,6 +196,7 @@ export async function startBlockInTransaction({
     block: current,
     goal: locked.goal,
     now,
+    owe,
     setup: mockSetup,
     timeZone,
     tx,
