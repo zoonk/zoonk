@@ -27,7 +27,6 @@ async function plannedGoal({
   userId: string;
 }) {
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 60,
     settings: { startDate: "2026-09-30" },
     timezone: "UTC",
     userId,

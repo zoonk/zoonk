@@ -202,26 +202,8 @@ async function readPlan(planId: string) {
     prisma.planChange.findMany({ orderBy: { createdAt: "asc" }, where: { planId } }),
   ]);
 
-  const taught = await prisma.lessonSkill.findMany({
-    where: { lessonId: { in: items.flatMap((item) => item.lessonId ?? []) } },
-  });
-
-  const firstDay = (skill: Skill) => {
-    const lessonIds = new Set(
-      taught.filter((row) => row.skillId === skill.id).map((row) => row.lessonId),
-    );
-
-    return Math.min(
-      ...items
-        .filter((item) => item.status === "todo" && lessonIds.has(item.lessonId ?? ""))
-        .map((item) => item.scheduledFor?.getTime() ?? Infinity),
-    );
-  };
-
   return {
     changes,
-    coveredShare: plan.coveredShare,
-    firstDay,
     inputVersion: plan.inputVersion,
     items,
     settings: parsePlanSettings(plan.settings),

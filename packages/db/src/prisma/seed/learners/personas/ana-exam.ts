@@ -321,9 +321,9 @@ function anaGoal({ edition, now }: { edition: EnemEdition; now: Date }): SeedGoa
   const firstMock = lastSunday(now);
 
   return {
+    activityTime: "19:00",
     course: enemCourse,
     createdDay: -14,
-    dailyMinutes: 45,
     details: {
       answered: ["target", "targetDate", "level", "buddy", "placement"],
       examName: "ENEM",
@@ -351,20 +351,6 @@ function anaGoal({ edition, now }: { edition: EnemEdition; now: Date }): SeedGoa
             "Na segunda, passamos 20 min de Ciências Humanas para Ciências da Natureza. Você está indo bem em Humanas.",
           ),
         },
-        {
-          day: -1,
-          kind: "edited",
-          payload: {
-            effect: { endDateAfter: null, endDateBefore: null, lessonsAdded: 0, lessonsRemoved: 0 },
-            operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [6] }],
-            source: "memory",
-          },
-          reason: t(
-            "You take a prep course on Saturday mornings.",
-            "Você faz cursinho aos sábados de manhã.",
-          ),
-          status: "proposed",
-        },
       ],
       examChoices: [
         {
@@ -379,7 +365,6 @@ function anaGoal({ edition, now }: { edition: EnemEdition; now: Date }): SeedGoa
         { day: -12, kind: "lesson", lesson: "main-idea", phase: 0, status: "done" },
         { day: -10, kind: "lesson", lesson: "first-republic", phase: 0, status: "done" },
         { day: -8, kind: "lesson", lesson: "rule-of-three", phase: 0, status: "done" },
-        { day: firstMock, kind: "mock", phase: 0, status: "done", title: FIRST_MOCK },
         { day: 0, kind: "lesson", lesson: "percent-discount", phase: 0, status: "todo" },
         { day: 1, kind: "lesson", lesson: "raise-then-discount", phase: 0, status: "todo" },
         { day: 2, kind: "lesson", lesson: "food-chain-energy", phase: 0, status: "todo" },
@@ -391,7 +376,6 @@ function anaGoal({ edition, now }: { edition: EnemEdition; now: Date }): SeedGoa
       `I want to get into med school at a federal university, so I’m taking the ENEM in ${edition.year}`,
       `quero passar em medicina na federal, vou fazer o enem de ${edition.year}`,
     ),
-    studyTime: "19:00",
     targetDate: new Date(`${edition.examDays[0]}T00:00:00.000Z`),
     title: `ENEM ${edition.year}`,
   };

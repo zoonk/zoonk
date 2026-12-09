@@ -65,8 +65,6 @@ describe(continueGoalAtNextLevel, () => {
       where: { id: plan.id },
     });
 
-    await prisma.goal.update({ data: { studyTime: "09:00" }, where: { id: goal.id } });
-
     const flush = runDeferredWork();
 
     const result = await continueGoalAtNextLevel(goal.id);
@@ -110,7 +108,6 @@ describe(continueGoalAtNextLevel, () => {
     ).resolves.toMatchObject({
       plan: { settings: expect.not.objectContaining({ weekdayMinutes: expect.anything() }) },
       replacesGoalId: goal.id,
-      studyTime: null,
     });
 
     await prisma.userLearningProfile.update({

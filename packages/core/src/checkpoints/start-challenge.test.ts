@@ -36,7 +36,6 @@ async function challengeSetup({
       goalId: goal.id,
       localDate: SESSION_TODAY,
       missions: [],
-      planVersion: plan.version,
       userId: user.id,
     }),
     planItemFixture({ kind: "boss", planId: plan.id, position: 1 }),

@@ -3,12 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { restorePathLessons } from "../learner/_utils/restore-path-lessons";
-import {
-  SESSION_NOW,
-  SESSION_TODAY,
-  dueSkillFixture,
-  sessionGoalFixture,
-} from "./_test-utils/session-goal";
+import { SESSION_NOW, dueSkillFixture, sessionGoalFixture } from "./_test-utils/session-goal";
 
 async function speakingTakenOut() {
   const user = await userFixture();
@@ -50,7 +45,7 @@ async function speakingTakenOut() {
       where: { id: plan.id },
     }),
     prisma.planItem.update({
-      data: { scheduledFor: SESSION_TODAY, skillId: reading?.id ?? null },
+      data: { skillId: reading?.id ?? null },
       where: { id: planItems[0]?.id },
     }),
     prisma.planItem.update({
@@ -58,7 +53,6 @@ async function speakingTakenOut() {
         completedAt: SESSION_NOW,
         lessonId: null,
         lessons: 3,
-        scheduledFor: SESSION_TODAY,
         skillId: speaking?.id ?? null,
         status: "testedOut",
       },

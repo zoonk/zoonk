@@ -228,20 +228,10 @@ async function writeToday({ goal, today }: { goal: Goal; today: SeededToday }) {
 
   const missions = await loadNewDayMissions({ facts, goal, now: today.now });
 
-  await today.write(
-    {
-      answers: await loadRightAnswers({ blocks, today }),
-      blocks,
-      freshStart: null,
-      missions: missions ?? {},
-      planVersion: null,
-      plannedMinutes: blocks.reduce((sum, block) => sum + block.estimatedMinutes, 0),
-    },
-    true,
-  );
-
-  await prisma.studySessionBlock.deleteMany({
-    where: { sessionId: today.sessionId, status: "pending" },
+  await today.write({
+    answers: await loadRightAnswers({ blocks, today }),
+    blocks,
+    missions: missions ?? {},
   });
 
   const started = await prisma.studySessionBlock.findMany({

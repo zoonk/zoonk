@@ -66,7 +66,6 @@ async function languageGoal(details: Record<string, unknown>) {
 
   const { goal, plan } = await unplannedGoalFixture({
     ...bank.pair,
-    dailyMinutes: 30,
     details,
     kind: "language",
     settings: { stopsAtAim: true },

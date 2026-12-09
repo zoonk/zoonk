@@ -58,7 +58,7 @@ describe("bases a learner chooses how to study", () => {
   });
 
   it("previews a quick lesson without writing anything, and saving the choice plans the base's quick lesson", async () => {
-    const { goal, living, plan } = await setup({ dailyMinutes: 5, days: 90 });
+    const { goal, living, plan } = await setup({ days: 90 });
     const quickChoice = [{ choice: "quick" as const, skillId: living.id }];
 
     const preview = await previewPathChange({

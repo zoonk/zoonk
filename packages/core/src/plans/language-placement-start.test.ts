@@ -141,7 +141,7 @@ describe("the first lesson after language placement", () => {
 
       const readFirstLesson = () =>
         prisma.planItem.findFirstOrThrow({
-          orderBy: [{ scheduledFor: "asc" }, { position: "asc" }],
+          orderBy: { position: "asc" },
           where: { kind: "lesson", planId: plan.id, status: "todo" },
         });
 

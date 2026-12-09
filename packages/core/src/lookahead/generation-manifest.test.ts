@@ -103,7 +103,6 @@ describe("parent-issued generation manifests", () => {
 
     await prisma.$transaction(async (tx) => {
       await markLearnerChanged(tx, { planInputs: true, userId: user.id });
-      await tx.goal.update({ data: { dailyMinutes: 18 }, where: { id: goal.id } });
     });
 
     await expect(

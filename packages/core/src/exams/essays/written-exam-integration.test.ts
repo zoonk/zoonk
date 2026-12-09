@@ -52,7 +52,6 @@ async function setup(structure = CGU) {
 
   const goal = await goalFixture({
     createdAt: NOW,
-    dailyMinutes: 240,
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
     kind: "exam",

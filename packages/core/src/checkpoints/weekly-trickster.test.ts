@@ -34,10 +34,9 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
       goalId: goal.id,
       localDate: SESSION_TODAY,
       startedAt: SESSION_NOW,
-      status: "active",
       userId: user.id,
     }),
-    planItemFixture({ kind: "checkpoint", planId: plan.id, scheduledFor: SESSION_TODAY }),
+    planItemFixture({ kind: "checkpoint", planId: plan.id }),
     Promise.all(
       Array.from({ length: WEEKLY_TRICKSTER_QUESTIONS }, () =>
         itemFixture({ content: choiceItemContent(), skillId: skill.id }),

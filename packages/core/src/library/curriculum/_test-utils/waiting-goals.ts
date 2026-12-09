@@ -12,11 +12,10 @@ export const WAITING_START = new Date("2020-09-28T12:00:00Z");
 
 type Skill = Awaited<ReturnType<typeof skillFixture>>;
 
-export async function waitingGoal(skill: Skill, { dailyMinutes }: { dailyMinutes?: number } = {}) {
+export async function waitingGoal(skill: Skill) {
   const user = await userFixture();
 
   const goal = await goalFixture({
-    ...(dailyMinutes && { dailyMinutes }),
     details: { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] },
     userId: user.id,
   });

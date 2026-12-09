@@ -77,10 +77,7 @@ type Shape = {
   topics: string[];
 };
 
-async function setup(
-  shape: Shape,
-  { testOut = true }: { dailyMinutes?: number; testOut?: boolean } = {},
-) {
+async function setup(shape: Shape, { testOut = true }: { testOut?: boolean } = {}) {
   const user = await userFixture();
 
   const [blueprint, library] = await Promise.all([

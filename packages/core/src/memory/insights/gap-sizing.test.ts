@@ -42,7 +42,6 @@ async function setup() {
   const weak = library.skills[1]!;
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 20,
     kind: "learn",
     language: "en",
     userId: user.id,

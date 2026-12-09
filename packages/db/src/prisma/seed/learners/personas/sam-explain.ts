@@ -18,9 +18,9 @@ export const samExplain: SeedLearner = {
   brainPower: 60,
   email: "v2-explain@zoonk.test",
   goal: {
+    activityTime: "12:30",
     course: stockMarketCourse,
     createdDay: 0,
-    dailyMinutes: 5,
     details: {
       question: t(
         "what does it mean when the market is up 2%?",
@@ -39,7 +39,6 @@ export const samExplain: SeedLearner = {
       "what does it mean when the market is up 2%?",
       "o que significa quando a bolsa sobe 2%?",
     ),
-    studyTime: "12:30",
     title: t("What does “the market is up 2%” mean?", "O que significa “a bolsa subiu 2%”?"),
   },
   history: { accuracy: 1, days: 0, energy: 12, minutesPerDay: 4, skipChance: 0 },

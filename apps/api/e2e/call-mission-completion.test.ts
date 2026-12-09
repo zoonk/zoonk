@@ -99,7 +99,7 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: day.id } }),
-    ).resolves.toMatchObject({ fullMealAt: null });
+    ).resolves.toMatchObject({ missions: { picks: [{ done: 1, kind: "call", total: 1 }] } });
 
     await expect(
       prisma.userProgress.findUniqueOrThrow({ where: { userId: learner.userId } }),

@@ -42,12 +42,7 @@ async function setup(
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
   const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
-  const session = await studySessionFixture({
-    missions,
-    startedAt: new Date(),
-    status: "active",
-    userId: user.id,
-  });
+  const session = await studySessionFixture({ missions, startedAt: new Date(), userId: user.id });
 
   const [block] = await Promise.all([
     studySessionBlockFixture({
@@ -202,11 +197,7 @@ describe("finishing a block that already finished", () => {
 
     const now = new Date();
 
-    const session = await studySessionFixture({
-      startedAt: now,
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: now, userId: user.id });
 
     const block = await studySessionBlockFixture({
       estimatedMinutes: 6,

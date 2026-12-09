@@ -63,9 +63,9 @@ export const lucasBuddy: SeedLearner = {
   buddy: { glasses: "star", kind: "otto", name: "Otto" },
   email: "v2-buddy@zoonk.test",
   goal: {
+    activityTime: "21:00",
     course: physicsCourse,
     createdDay: -18,
-    dailyMinutes: 15,
     details: {
       answered: ["purpose", "targetDate", "level", "buddy", "placement"],
       level: "none",
@@ -104,7 +104,6 @@ export const lucasBuddy: SeedLearner = {
       "I want to understand quantum physics without having to do the math",
       "quero entender física quântica sem precisar fazer conta",
     ),
-    studyTime: "21:00",
     title: t("Understand quantum physics", "Entender física quântica"),
   },
   history: {

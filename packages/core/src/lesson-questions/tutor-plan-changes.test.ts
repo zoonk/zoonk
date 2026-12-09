@@ -93,7 +93,6 @@ async function setup() {
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     settings: { startDate: "2020-09-28" },
     userId: user.id,
   });
@@ -315,7 +314,6 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       settings: { startDate: "2020-09-28" },
       userId: user.id,
     });
@@ -560,7 +558,6 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       settings: { focusAreas: ["Math"], startDate: "2020-09-28" },
       userId: user.id,
     });
@@ -612,7 +609,6 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       settings: { startDate: "2020-09-28" },
       userId: user.id,
     });
@@ -853,7 +849,6 @@ describe("plan changes the buddy proposes", () => {
     ]);
 
     const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 30,
       examBlueprintId: material.id,
       kind: "exam",
       settings: { startDate: "2020-09-28" },
@@ -931,7 +926,6 @@ describe("plan changes the buddy proposes", () => {
     };
 
     const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 30,
       examBlueprintId: material.id,
       kind: "exam",
       language: "pt",
@@ -1067,7 +1061,6 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       settings: { startDate: "2020-09-28" },
       userId: user.id,
     });
@@ -1166,7 +1159,6 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 30,
       examBlueprintId: blueprint.id,
       kind: "exam",
       language: blueprint.language,

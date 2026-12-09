@@ -660,7 +660,7 @@ describe(saveLessonContent, () => {
     const old = await prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id } });
     const itemId = old.itemId ?? "";
     mockSession(user.id);
-    const session = await studySessionFixture({ status: "active", userId: user.id });
+    const session = await studySessionFixture({ userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "practice",

@@ -32,7 +32,7 @@ async function plannedLearner() {
     ],
   });
 
-  const { goal } = await unplannedGoalFixture({ dailyMinutes: 12, userId: user.id });
+  const { goal } = await unplannedGoalFixture({ userId: user.id });
   await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 

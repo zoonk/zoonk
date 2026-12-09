@@ -32,7 +32,6 @@ async function languageGoalInOnboarding() {
   const draft = await onboardingDraftFixture({ userId: user.id });
 
   const goal = await goalFixture({
-    dailyMinutes: 15,
     details: { onboardingId: draft.id },
     kind: "language",
     prompt: "Aprender inglês",

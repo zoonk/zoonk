@@ -100,7 +100,6 @@ describe(lockPlanInputWrite, () => {
             goalId: goal.id,
             localDate: new Date(),
             missions: { picks: [], version: 1 },
-            plannedMinutes: 20,
             userId: user.id,
           },
         });

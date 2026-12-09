@@ -38,9 +38,7 @@ async function setup() {
   await Promise.all(goals.map((goal) => planFixture({ goalId: goal.id })));
 
   const [source, other] = await Promise.all(
-    goals.map((goal) =>
-      studySessionFixture({ goalId: goal.id, startedAt: NOW, status: "active", userId: user.id }),
-    ),
+    goals.map((goal) => studySessionFixture({ goalId: goal.id, startedAt: NOW, userId: user.id })),
   );
 
   if (!source || !other) {

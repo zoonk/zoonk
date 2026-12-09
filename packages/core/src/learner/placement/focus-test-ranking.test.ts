@@ -64,7 +64,6 @@ describe("the Focus test ranking acceptance examples", () => {
     { expected: "Other", source: "learner" },
   ])("uses the incumbent margin only for a $source focus", async ({ expected, source }) => {
     const { goal, items, plan, subjectOf, user } = await examTestGoalFixture({
-      coveredShare: 0.5,
       goal: { ...PLAN_SHOWN, timezone: "UTC" },
       subjects: [
         { name: "Target", questions: 100 },

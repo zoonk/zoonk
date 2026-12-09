@@ -7,24 +7,13 @@ import { libraryChapterFixture } from "./library-chapters";
 import { chapterLessonFixture, lessonSkillFixture, libraryLessonFixture } from "./library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "./skills";
 
-const DEFAULT_PLANNED_MINUTES = 20;
-
 export async function studySessionFixture(
-  attrs: FixtureAttrs<
-    StudySession,
-    "startSnapshot" | "endSnapshot" | "missions" | "remedialGeneration"
-  > &
-    Pick<StudySession, "userId">,
+  attrs: FixtureAttrs<StudySession, "startSnapshot" | "missions"> & Pick<StudySession, "userId">,
 ) {
   const { missions = { picks: [], version: 1 }, ...data } = attrs;
 
   return prisma.studySession.create({
-    data: {
-      localDate: toUTCMidnight(new Date()),
-      missions,
-      plannedMinutes: DEFAULT_PLANNED_MINUTES,
-      ...data,
-    },
+    data: { localDate: toUTCMidnight(new Date()), missions, ...data },
   });
 }
 
@@ -113,7 +102,7 @@ export async function studySessionPlanFixture({
 }
 
 export async function unplannedCheckpointFixture({ userId }: { userId: string }) {
-  const goal = await goalFixture({ dailyMinutes: 12, timezone: "UTC", userId });
+  const goal = await goalFixture({ timezone: "UTC", userId });
 
   const [plan, chapter, skill] = await Promise.all([
     planFixture({ goalId: goal.id, phases: [] }),

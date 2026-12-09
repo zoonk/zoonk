@@ -58,26 +58,13 @@ describe(listPlanOutlineNeeds, () => {
     });
 
     const lesson = await libraryLessonFixture();
-    const scheduledFor = new Date();
 
     await Promise.all([
-      planItemFixture({ planId: plan.id, position: 0, scheduledFor, skillId: notes.id }),
-      planItemFixture({
-        lessonId: lesson.id,
-        planId: plan.id,
-        position: 1,
-        scheduledFor,
-        skillId: written.id,
-      }),
-      planItemFixture({ planId: plan.id, position: 2, scheduledFor, skillId: basics.id }),
-      planItemFixture({ planId: plan.id, position: 3, scheduledFor, skillId: advanced.id }),
-      planItemFixture({
-        planId: plan.id,
-        position: 4,
-        scheduledFor,
-        skillId: basics.id,
-        status: "done",
-      }),
+      planItemFixture({ planId: plan.id, position: 0, skillId: notes.id }),
+      planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 1, skillId: written.id }),
+      planItemFixture({ planId: plan.id, position: 2, skillId: basics.id }),
+      planItemFixture({ planId: plan.id, position: 3, skillId: advanced.id }),
+      planItemFixture({ planId: plan.id, position: 4, skillId: basics.id, status: "done" }),
     ]);
 
     const toRef = (skill: typeof basics) => ({
@@ -150,12 +137,7 @@ describe(listPlanOutlineNeeds, () => {
       },
     });
 
-    await planItemFixture({
-      planId: plan.id,
-      position: 0,
-      scheduledFor: new Date(),
-      skillId: topic.id,
-    });
+    await planItemFixture({ planId: plan.id, position: 0, skillId: topic.id });
 
     await expect(
       listPlanOutlineNeeds({ goalId: goal.id, skillIds: [topic.id] }),
@@ -223,12 +205,7 @@ describe(listPlanOutlineNeeds, () => {
       },
     });
 
-    await planItemFixture({
-      planId: plan.id,
-      position: 0,
-      scheduledFor: new Date(),
-      skillId: skill.id,
-    });
+    await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });
 
     const [need] = await listPlanOutlineNeeds({ goalId: goal.id, skillIds: [skill.id] });
 

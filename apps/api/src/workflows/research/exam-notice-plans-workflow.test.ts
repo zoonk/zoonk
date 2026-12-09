@@ -38,7 +38,6 @@ describe(examNoticePlansWorkflow, () => {
     ]);
 
     const goal = await goalFixture({
-      dailyMinutes: 60,
       examBlueprintId: blueprint.id,
       kind: "exam",
       targetDate: new Date(Date.now() + 30 * MS_PER_DAY),

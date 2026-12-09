@@ -45,13 +45,9 @@ async function atStudyClock(clock: string, check: () => Promise<void>): Promise<
 type LoadedPersona = Awaited<ReturnType<typeof loadPersona>>;
 
 function listSessionDays(persona: LoadedPersona, timeZone: string) {
-  const days = (status: "finished" | "open") =>
-    persona.studySessions
-      .filter((session) => (session.status === "completed") === (status === "finished"))
-      .map((session) => daysBefore(session.localDate, timeZone))
-      .toSorted((first, second) => first - second);
-
-  return { finished: days("finished"), open: days("open") };
+  return persona.studySessions
+    .map((session) => daysBefore(session.localDate, timeZone))
+    .toSorted((first, second) => first - second);
 }
 
 function listStudyDays(persona: LoadedPersona, timeZone: string) {
@@ -155,7 +151,6 @@ function describePlan(
       kind: item.kind,
       lessonId: lesson(item.lessonId),
       position: item.position,
-      scheduledFor: later(item.scheduledFor),
       status: item.status,
       title: item.titleSnapshot,
     })),
@@ -166,7 +161,6 @@ function describePlan(
         status: block.status,
       })),
       localDate: later(session.localDate),
-      status: session.status,
     })),
   };
 }
@@ -240,10 +234,10 @@ describe("persona command", () => {
       expect(daysAgo(goal.createdAt, goal.timeZone)).toBe(29);
       expect(oldestStudy).toBeGreaterThan(20);
 
-      expect(listSessionDays(persona, goal.timeZone)).toStrictEqual({
-        finished: listStudyDays(persona, goal.timeZone),
-        open: [0],
-      });
+      expect(listSessionDays(persona, goal.timeZone)).toStrictEqual([
+        0,
+        ...listStudyDays(persona, goal.timeZone),
+      ]);
     });
 
     it.each(STUDY_CLOCKS)(
@@ -262,10 +256,10 @@ describe("persona command", () => {
 
           expect(daysAgo(goal.createdAt, goal.timeZone)).toBe(18 + 5);
 
-          expect(listSessionDays(persona, goal.timeZone)).toStrictEqual({
-            finished: listStudyDays(persona, goal.timeZone).filter((day) => day > 5),
-            open: [5],
-          });
+          expect(listSessionDays(persona, goal.timeZone)).toStrictEqual([
+            5,
+            ...listStudyDays(persona, goal.timeZone).filter((day) => day > 5),
+          ]);
 
           expect(newestStudy).toBe(5);
           expect(daysAgo(persona.progress?.lastActiveAt ?? new Date(), goal.timeZone)).toBe(5);

@@ -20,7 +20,6 @@ async function setup() {
   const session = await studySessionFixture({
     goalId: goal.id,
     startedAt: new Date(),
-    status: "active",
     userId: user.id,
   });
 

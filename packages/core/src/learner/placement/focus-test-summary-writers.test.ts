@@ -146,7 +146,6 @@ async function focusedPartGoal() {
   });
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 5,
     kind: "exam",
     targetDate: new Date(Date.now() + 5 * MS_PER_DAY),
     userId: user.id,

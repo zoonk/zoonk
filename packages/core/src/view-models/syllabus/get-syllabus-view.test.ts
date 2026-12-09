@@ -143,7 +143,6 @@ async function signedInExamLearner({
       chapterId: portugueseChapter.id,
       planId: plan.id,
       position: 0,
-      scheduledFor: new Date("2026-10-06T00:00:00.000Z"),
       skillId: orthography.id,
       status: "done",
     }),
@@ -151,7 +150,6 @@ async function signedInExamLearner({
       chapterId: lawChapter.id,
       planId: plan.id,
       position: 1,
-      scheduledFor: new Date("2026-10-06T00:00:00.000Z"),
       skillId: principles.id,
     }),
     planItemFixture({
@@ -159,7 +157,6 @@ async function signedInExamLearner({
       lessonId: lesson.id,
       planId: plan.id,
       position: 2,
-      scheduledFor: new Date("2026-10-07T00:00:00.000Z"),
     }),
     planItemFixture({ chapterId: lawChapter.id, kind: "chapter", planId: plan.id, position: 3 }),
     chapterSkillFixture({ chapterId: lawChapter.id, skillId: principles.id }),

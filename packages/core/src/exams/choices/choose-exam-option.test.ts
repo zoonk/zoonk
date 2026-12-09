@@ -48,7 +48,6 @@ async function setup({ built = true }: { built?: boolean } = {}) {
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 30,
     examBlueprintId: blueprint.id,
     kind: "exam",
     language: blueprint.language,
@@ -133,10 +132,6 @@ describe("exam option choices", () => {
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([
       { group: FOREIGN, subjects: [ENGLISH] },
     ]);
-
-    await expect(
-      prisma.planItem.count({ where: { planId: plan.id, scheduledFor: { not: null } } }),
-    ).resolves.toBe(0);
   });
 
   it("keeps the learner's option with their plan, as a change they can undo", async () => {
@@ -301,7 +296,6 @@ describe("exam option choices", () => {
       });
 
       const { goal } = await unplannedGoalFixture({
-        dailyMinutes: 30,
         examBlueprintId: blueprint.id,
         kind: "exam",
         language: blueprint.language,
@@ -354,7 +348,6 @@ describe("exam option choices", () => {
       );
 
       expect(current.inputsKey).toMatch(/^path:/u);
-      expect(current.items.every((item) => item.scheduledFor === null)).toBe(true);
     },
   );
 

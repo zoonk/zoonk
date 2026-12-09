@@ -974,7 +974,6 @@ describe("a post-start level test", () => {
     const session = await studySessionFixture({
       goalId: goal.id,
       startedAt: new Date(),
-      status: "active",
       userId: user.id,
     });
 

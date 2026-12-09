@@ -54,9 +54,9 @@ export const mayaHugeGoal: SeedLearner = {
   brainPower: 3340,
   email: "v2-learn@zoonk.test",
   goal: {
+    activityTime: "07:30",
     course: physicsCourse,
     createdDay: -24,
-    dailyMinutes: 45,
     details: {
       answered: ["purpose", "targetDate", "level", "buddy", "placement"],
       level: "none",
@@ -178,7 +178,6 @@ export const mayaHugeGoal: SeedLearner = {
       "I want to master quantum physics, starting from scratch",
       "Quero aprender física quântica a fundo, começando do zero",
     ),
-    studyTime: "07:30",
     title: t("Master quantum physics, from scratch", "Dominar física quântica do zero"),
   },
   history: { accuracy: 0.82, days: 24, energy: 76, minutesPerDay: 42, skipChance: 0.15 },

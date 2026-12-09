@@ -34,11 +34,7 @@ async function setup(kind: "checkpoint" | "practice" = "checkpoint") {
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
   const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
-  const session = await studySessionFixture({
-    startedAt: new Date(),
-    status: "active",
-    userId: user.id,
-  });
+  const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
   const block = await studySessionBlockFixture({
     kind,
@@ -484,7 +480,6 @@ describe("checkpoint answer recording", () => {
     const retrySession = await studySessionFixture({
       localDate: new Date("2030-01-02"),
       startedAt: new Date(),
-      status: "active",
       userId: user.id,
     });
 

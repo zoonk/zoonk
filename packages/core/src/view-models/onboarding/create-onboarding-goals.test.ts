@@ -325,7 +325,7 @@ describe(createPathOnboardingGoals, () => {
       await prisma.goal.update({ data: { status: "archived" }, where: { id: restored } });
       const [newest] = await confirm([cardGoal(card.id)]);
       await prisma.goal.update({ data: { status: "paused" }, where: { id: restored } });
-      await prisma.goal.update({ data: { dailyMinutes: 20 }, where: { id: newest } });
+      await prisma.goal.update({ data: { title: "Newest goal" }, where: { id: newest } });
 
       await expect(confirm([cardGoal(card.id)])).resolves.toStrictEqual([newest]);
     });

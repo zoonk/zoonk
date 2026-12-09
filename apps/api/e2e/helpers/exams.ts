@@ -64,7 +64,6 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
   ]);
 
   const goal = await goalFixture({
-    dailyMinutes: 30,
     examBlueprintId: blueprint.id,
     kind: "exam",
     timezone: "UTC",
@@ -85,11 +84,7 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
       goalId: goal.id,
       items: [
         { lessonId: lesson.id, skillId: skill.id, titleSnapshot: lesson.title },
-        {
-          kind: "mock",
-          scheduledFor: new Date(`${isoDayFromToday(0)}T00:00:00.000Z`),
-          titleSnapshot: "Mock",
-        },
+        { kind: "mock", titleSnapshot: "Mock" },
       ],
       phases: [{ name: "Basics" }],
     }),

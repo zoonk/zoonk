@@ -22,7 +22,6 @@ async function placedGoal() {
   const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 1 }] });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     details: { answered: ["level", "placement"], level: "intermediate" },
     settings: { startDate: TODAY },
     userId: user.id,

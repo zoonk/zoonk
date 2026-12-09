@@ -51,7 +51,6 @@ async function readFocus(goalId: string) {
   ]);
 
   return {
-    covered: plan.coveredShare,
     planFocus: parsePlanSettings(plan.settings).focusAreas,
     testFocus: readFocusTestRecord(goal)?.focus ?? null,
   };

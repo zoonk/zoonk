@@ -105,13 +105,7 @@ async function existingLearner({ edges, written = false }: { edges: boolean; wri
   ]);
 
   const item = (name: string, chapterId: string, position: number) =>
-    planItemFixture({
-      chapterId,
-      planId: plan.id,
-      position,
-      scheduledFor: new Date("2027-01-10T00:00:00.000Z"),
-      skillId: id(name),
-    });
+    planItemFixture({ chapterId, planId: plan.id, position, skillId: id(name) });
 
   await Promise.all([
     item("Work with graphs and units", measurement.id, 0),

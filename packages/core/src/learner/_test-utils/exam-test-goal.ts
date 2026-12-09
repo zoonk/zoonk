@@ -53,12 +53,10 @@ export const PLAN_SHOWN = {
  * question is the right one.
  */
 export async function examTestGoalFixture({
-  coveredShare = null,
   goal: goalAttrs = {},
   subjects,
 }: {
   /** Below 1, the plan's time doesn't cover everything by the date. */
-  coveredShare?: number | null;
   goal?: Partial<Omit<GoalAttrs, "userId">>;
   subjects: TestSubject[];
 }) {
@@ -121,7 +119,6 @@ export async function examTestGoalFixture({
   );
 
   const plan = await planFixture({
-    coveredShare,
     goalId: goal.id,
     graph: {
       phases: [{ milestone: null, name: "Phase 1" }],
@@ -266,7 +263,6 @@ export async function shortPlanExamGoalFixture({
   ]);
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 5,
     details: { answered: AT_THE_TEST },
     examBlueprintId: blueprint.id,
     kind: "exam",

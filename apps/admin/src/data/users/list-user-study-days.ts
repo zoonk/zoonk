@@ -10,9 +10,7 @@ const RECENT_BLOCKS = 400;
 /** What a learner finished, by the local day they finished it on and its goal, newest first. */
 export const listUserStudyDays = cacheAdminData(async (userId: string) => {
   const blocks = await prisma.studySessionBlock.findMany({
-    include: {
-      session: { include: { goal: true }, omit: { endSnapshot: true, startSnapshot: true } },
-    },
+    include: { session: { include: { goal: true }, omit: { startSnapshot: true } } },
     orderBy: { completedAt: "desc" },
     take: RECENT_BLOCKS,
     where: { completedAt: { not: null }, session: { userId }, status: "completed" },

@@ -30,8 +30,6 @@ async function datedPlanFixture() {
     }),
   ]);
 
-  const scheduledFor = new Date("2020-09-28");
-
   await Promise.all(
     [
       { lessonId: leftOut.id, skillId: skill.id, status: "skipped" as const },
@@ -39,9 +37,7 @@ async function datedPlanFixture() {
       { kind: "mock" as const },
       { kind: "checkpoint" as const },
       { kind: "boss" as const },
-    ].map((item, position) =>
-      planItemFixture({ ...item, planId: plan.id, position, scheduledFor }),
-    ),
+    ].map((item, position) => planItemFixture({ ...item, planId: plan.id, position })),
   );
 
   return { goal, leftOut };

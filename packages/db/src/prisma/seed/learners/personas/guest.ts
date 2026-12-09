@@ -39,9 +39,9 @@ export const guest: SeedLearner = {
   brainPower: 60,
   email: "v2-guest@zoonk.test",
   goal: {
+    activityTime: "20:00",
     course: physicsCourse,
     createdDay: 0,
-    dailyMinutes: 10,
     details: {
       answered: ["purpose", "targetDate", "level", "buddy", "placement"],
       purpose: "overview",
@@ -66,7 +66,6 @@ export const guest: SeedLearner = {
       ],
     },
     prompt: "understand quantum physics",
-    studyTime: "20:00",
     title: "Understand quantum physics",
   },
   history: { accuracy: 0.67, days: 0, energy: 10, minutesPerDay: 6, skipChance: 0 },

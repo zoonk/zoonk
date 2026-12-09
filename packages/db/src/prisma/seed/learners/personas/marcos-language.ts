@@ -65,9 +65,9 @@ const marcos: SeedLearner = {
   brainPower: 2180,
   email: "v2-language@zoonk.test",
   goal: {
+    activityTime: "07:00",
     course: englishCourse,
     createdDay: -28,
-    dailyMinutes: 25,
     details: {
       answered: ["reason", "targetDate", "level", "buddy", "placement"],
       level: "A2",
@@ -129,7 +129,6 @@ const marcos: SeedLearner = {
       "i need to speak english, moving to toronto in 6 months with my wife. i think i'm A2",
       "preciso falar inglês, vou me mudar pra Toronto em seis meses com a minha esposa. acho que tô no A2",
     ),
-    studyTime: "07:00",
     title: "Inglês para Toronto",
   },
   history: { accuracy: 0.78, days: 28, energy: 81, minutesPerDay: 24, skipChance: 0.2 },

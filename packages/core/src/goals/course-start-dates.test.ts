@@ -108,17 +108,11 @@ async function examCourseGraph(examBlueprintId: string) {
 
 async function readGoal(goalId: string) {
   const goal = await prisma.goal.findUniqueOrThrow({
-    include: { plan: { include: { items: true } } },
+    include: { plan: true },
     where: { id: goalId },
   });
 
-  return {
-    goal,
-    scheduledLessons: goal.plan?.items.filter(
-      (item) => item.kind === "lesson" && item.status === "todo" && item.scheduledFor !== null,
-    ).length,
-    settings: parsePlanSettings(goal.plan?.settings),
-  };
+  return { goal, settings: parsePlanSettings(goal.plan?.settings) };
 }
 
 async function readSteps(goalId: string) {

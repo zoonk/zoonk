@@ -7,18 +7,17 @@ import { getAllowance } from "../entitlements/get-allowance";
 import { getGoalPath } from "../plans/get-goal-plan";
 import {
   SESSION_NOW,
-  SESSION_TODAY,
   checkpointItemFixture,
   sessionGoalFixture,
 } from "../sessions/_test-utils/session-goal";
 import { getChallenge } from "./get-challenge";
 import { startChallenge } from "./start-challenge";
 
-async function reachedLanguageChallenge({ dailyMinutes = 45, final = false, plus = false } = {}) {
+async function reachedLanguageChallenge({ final = false, plus = false } = {}) {
   const user = await userFixture();
 
   const setup = await sessionGoalFixture({
-    goal: { dailyMinutes, kind: "language", targetLanguage: "en" },
+    goal: { kind: "language", targetLanguage: "en" },
     lessons: 3,
     userId: user.id,
   });
@@ -38,7 +37,6 @@ async function reachedLanguageChallenge({ dailyMinutes = 45, final = false, plus
     phase: final ? 1 : 0,
     planId: setup.plan.id,
     position: final ? 5 : 2,
-    scheduledFor: SESSION_TODAY,
   });
 
   if (plus) {
