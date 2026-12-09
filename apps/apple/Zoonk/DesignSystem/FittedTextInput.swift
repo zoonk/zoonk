@@ -97,10 +97,13 @@ private enum CountLayout: Equatable {
 }
 
 /// A field that takes at most `limit` characters, drawn by `content` from the binding and
-/// selection it's handed. Near the limit, the field's trailing end shows how many are left, beside
-/// the text so it never covers it: centered on a single line or in the bottom corner of a field
-/// that grows (`axis: .vertical`). A growing field makes room for the count only while it shows
-/// and keeps its height when the text rewraps. A code of exact length (`digitsOnly`) shows none.
+/// selection it's handed. Near the limit, the field shows how many are left beside the text, so it
+/// never covers it. A single line keeps room for the count at its trailing end and centers it
+/// there. A field of several lines (`axis: .vertical`) keeps the text's full width and puts the
+/// count in a small row under its last line, at the text's trailing edge. A field that grows with
+/// its text (`growsWithText`) keeps the height its text takes as the count appears, so the row
+/// moves nothing outside it and the text scrolls up by the row; one that opens with the count lays
+/// the row out from the start. A code of exact length (`digitsOnly`) shows none.
 struct FittedTextInput<Content: View>: View {
   @Binding var text: String
   let limit: Int
@@ -131,50 +134,71 @@ struct FittedTextInput<Content: View>: View {
       field
     } else {
       let left = CharactersLeft.shown(in: text, limit: limit)
-      let isMultiline = axis == .vertical
-      let holdsHeight = isMultiline && growsWithText
-      let measuring = holdsHeight && left != nil && countLayout == .fullWidth
-      let visible = measuring ? nil : left
 
-      field
-        .padding(.trailing, !isMultiline || visible != nil ? gutter : 0)
-        .frame(height: holdsHeight && left != nil ? countLayout.height : nil)
-        .overlay(alignment: isMultiline ? .bottomTrailing : .trailing) {
-          if let left = visible {
-            Text(left, format: .number)
-              .typeStyle(Self.countStyle)
-              .foregroundStyle(left == 0 ? .destructiveText : .mutedForeground)
-              .lineLimit(1...1)
-              .fixedSize()
-              .allowsHitTesting(false)
-              .accessibilityHidden(true)
+      Group {
+        if axis == .vertical {
+          let grows = growsWithText
+          let holds = grows && left != nil
+          // The count's first pass lays the text out alone, to measure the height the box keeps.
+          let measuring = holds && countLayout == .fullWidth
+          let held = holds ? countLayout.height : nil
+
+          VStack(alignment: .trailing, spacing: 0) {
+            field
+              .frame(
+                minHeight: held.map { _ in 0 }, maxHeight: held.map { _ in .infinity },
+                alignment: .top)
+
+            if let left, !measuring {
+              count(left)
+            }
           }
-        }
-        .onGeometryChange(for: CountLayout?.self) { proxy in
-          guard holdsHeight else { return nil }
-          if left == nil { return .fullWidth }
-          if measuring, proxy.size.height > 0 { return .held(proxy.size.height) }
-          return nil
-        } action: { next in
-          if let next { countLayout = next }
-        }
-        .accessibilityHint(hint(left), isEnabled: left != nil)
-        .onChange(of: left == 0) { _, isFull in
-          if isFull {
-            AccessibilityNotification.Announcement(
-              String(
-                localized: "No characters left", table: "DesignSystem",
-                comment: "VoiceOver: a text field took all the characters it can")
-            ).post()
+          .frame(height: held)
+          .onGeometryChange(for: CountLayout?.self) { proxy in
+            if !grows { return nil }
+            if left == nil { return .fullWidth }
+            if measuring, proxy.size.height > 0 { return .held(proxy.size.height) }
+            return nil
+          } action: { next in
+            if let next { countLayout = next }
           }
+        } else {
+          field
+            .padding(.trailing, gutter)
+            .overlay(alignment: .trailing) {
+              if let left {
+                count(left)
+              }
+            }
         }
+      }
+      .accessibilityHint(hint(left), isEnabled: left != nil)
+      .onChange(of: left == 0) { _, isFull in
+        if isFull {
+          AccessibilityNotification.Announcement(
+            String(
+              localized: "No characters left", table: "DesignSystem",
+              comment: "VoiceOver: a text field took all the characters it can")
+          ).post()
+        }
+      }
     }
+  }
+
+  private func count(_ left: Int) -> some View {
+    Text(left, format: .number)
+      .typeStyle(Self.countStyle)
+      .foregroundStyle(left == 0 ? .destructiveText : .mutedForeground)
+      .lineLimit(1...1)
+      .fixedSize()
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
   }
 
   /// Main's line count under a written answer: data type, so the digits keep their width.
   private static var countStyle: TypeStyle { .data }
 
-  /// Room for three digits beside the text, the most the count shows.
+  /// Room for three digits beside a single line's text, the most the count shows.
   private var gutter: CGFloat {
     8 + Self.countStyle.width(of: "000", dynamicTypeSize: dynamicTypeSize, legibility: legibility)
   }

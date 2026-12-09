@@ -397,8 +397,10 @@ private struct MockEssayBox: View {
       let count = question.writing.map { WritingLabels.lineCount(text.wrappedValue, writing: $0) }
       let words = WordCount.count(text.wrappedValue)
 
-      FittedTextInput(text: text, limit: EssayWriter.maxLength, axis: .vertical) {
-        text, selection in
+      // In the list the box grows with the answer.
+      FittedTextInput(
+        text: text, limit: EssayWriter.maxLength, axis: .vertical, growsWithText: true
+      ) { text, selection in
         TextEditor(text: text, selection: selection)
           .typeStyle(.writing)
           .frame(minHeight: 280)
