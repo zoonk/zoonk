@@ -3,7 +3,6 @@ import { draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble-challenge-c
 import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
 import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/challenge-script";
 import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
-import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { checkChallengeQuality } from "@zoonk/ai/tasks/quality/challenge-quality-check";
@@ -22,7 +21,7 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,44 +35,6 @@ import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { sessionPreparationWorkflow } from "./session-preparation-workflow";
 
 const TIME_ZONE = "UTC";
-
-function graphSkill(area: string, skillId: string) {
-  return { area, lessons: 1, name: skillId, phase: 0, skillId };
-}
-
-function writePlacementQuestions() {
-  vi.mocked(generatePlacementItems).mockImplementation(async (params) =>
-    taskResult({
-      skills: params.skills.map((skill) => ({
-        quick: Array.from({ length: skill.quickCount }, (_, index) => ({
-          context: null,
-          difficulty: "medium" as const,
-          fixedOrder: false,
-          format: "multipleChoice" as const,
-          image: null,
-          options: [
-            { isCorrect: true, misconception: null, reason: "Right.", text: "O nucléolo" },
-            {
-              isCorrect: false,
-              misconception: "Troca as estruturas",
-              reason: "No.",
-              text: "A carioteca",
-            },
-          ],
-          question: `Onde se formam os ribossomos? (${index})`,
-          visual: null,
-        })),
-        taps: Array.from({ length: skill.tapCount }, (_, index) => ({
-          difficulty: "medium" as const,
-          format: "order" as const,
-          question: `Ordene a síntese de proteínas. (${index})`,
-          reason: "Cada etapa depende da anterior.",
-          steps: ["Transcrição", "Saída do RNA", "Tradução", "Dobramento"],
-        })),
-      })),
-    }),
-  );
-}
 
 async function nurseWithWrittenLessons() {
   const user = await userFixture();
@@ -198,20 +159,22 @@ describe(sessionPreparationWorkflow, () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
-    const [plan, todayLesson, written, nextSetLesson, laterLesson] = await Promise.all([
-      planFixture({ goalId: goal.id, inputsKey: "path:preparation-test" }),
-      libraryLessonFixture(),
-      libraryLessonFixture({ contentStatus: "completed" }),
-      libraryLessonFixture(),
-      libraryLessonFixture(),
-    ]);
+    const [plan, todayLesson, written, thirdLesson, nextSetLesson, ...laterLessons] =
+      await Promise.all([
+        planFixture({ goalId: goal.id, inputsKey: "path:preparation-test" }),
+        libraryLessonFixture(),
+        libraryLessonFixture({ contentStatus: "completed" }),
+        libraryLessonFixture(),
+        libraryLessonFixture(),
+        libraryLessonFixture(),
+        libraryLessonFixture(),
+      ]);
 
-    await Promise.all([
-      planItemFixture({ lessonId: todayLesson.id, planId: plan.id, position: 0 }),
-      planItemFixture({ lessonId: written.id, planId: plan.id, position: 1 }),
-      planItemFixture({ lessonId: nextSetLesson.id, planId: plan.id, position: 2 }),
-      planItemFixture({ lessonId: laterLesson.id, planId: plan.id, position: 3 }),
-    ]);
+    await Promise.all(
+      [todayLesson, written, thirdLesson, nextSetLesson, ...laterLessons].map((lesson, position) =>
+        planItemFixture({ lessonId: lesson.id, planId: plan.id, position }),
+      ),
+    );
 
     const result = await sessionPreparationWorkflow({
       goalId: goal.id,
@@ -222,7 +185,7 @@ describe(sessionPreparationWorkflow, () => {
 
     expect(result).toStrictEqual({
       laterLessonIds: [nextSetLesson.id],
-      lessonIds: [todayLesson.id],
+      lessonIds: [todayLesson.id, thirdLesson.id],
       status: "prepared",
     });
 
@@ -595,70 +558,6 @@ describe(sessionPreparationWorkflow, () => {
     );
 
     expect(generateConversationScenario).not.toHaveBeenCalled();
-  });
-
-  it("writes the placement questions a subject the plan gained after placement lacks, in placement's first week only", async () => {
-    const user = await userFixture();
-
-    const [goal, reading, english] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      skillFixture({ name: "Interpretar textos" }),
-      skillFixture({ name: "Ler textos em inglês" }),
-    ]);
-
-    await Promise.all([
-      planFixture({
-        goalId: goal.id,
-        graph: {
-          phases: [{ milestone: null, name: "Fundamentos" }],
-          skills: [
-            graphSkill("Língua Portuguesa", reading.id),
-            graphSkill("Língua Inglesa", english.id),
-          ],
-        },
-      }),
-      itemFixture({ skillId: reading.id }),
-      ...["Ler", "Inferir", "Concluir"].map((step) =>
-        itemFixture({
-          content: {
-            question: `Ordene a leitura. (${step})`,
-            reason: "Cada etapa depende da anterior.",
-            steps: ["Ler o título", "Ler o texto", step, "Responder"],
-          },
-          format: "order",
-          skillId: reading.id,
-        }),
-      ),
-    ]);
-
-    writePlacementQuestions();
-
-    await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
-
-    expect(vi.mocked(generatePlacementItems).mock.calls).toStrictEqual([
-      [
-        expect.objectContaining({
-          serviceTier: "flex",
-          skills: [expect.objectContaining({ name: english.name, quickCount: 0, tapCount: 3 })],
-        }),
-      ],
-    ]);
-
-    await expect(prisma.item.count({ where: { skillId: english.id } })).resolves.toBe(3);
-
-    vi.mocked(generatePlacementItems).mockClear();
-
-    await Promise.all([
-      prisma.goal.update({
-        data: { createdAt: new Date(Date.now() - 8 * 86_400_000) },
-        where: { id: goal.id },
-      }),
-      prisma.item.deleteMany({ where: { skillId: english.id } }),
-    ]);
-
-    await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
-
-    expect(generatePlacementItems).not.toHaveBeenCalled();
   });
 
   it("leaves the learner's lessons to a preparation that is already running", async () => {
