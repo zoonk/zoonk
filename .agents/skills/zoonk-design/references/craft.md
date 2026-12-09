@@ -512,7 +512,6 @@ Each is one named place where a rule above doesn't hold, by the user's decision.
 - Pricing's Monthly and Yearly switch is not the tab piece: it's a control that looks pressable (X2).
 - A code's boxes (a sign-in or account code) are 56px tall, a little taller than wide, in two groups of three that together are as wide as the button under them, not field-height squares (Z1).
 - Tables in Admin and evals keep their roomier cells; they aren't tightened to a list row's height (D1).
-- The day's bar on Today keeps its look and its parts' popovers; it is never made 44px tall to press (Z3).
 - With a fine pointer a control is 36px; the bottom bar and touch keep 44px (Z1, Z3).
 - A row on Today that counts toward a mission keeps its small violet target (it isn't a paid mark, R4).
 - Where plans are compared (pricing, the subscription page), a plan is named ("Plus"); the action still reads "Subscribe" (R4).

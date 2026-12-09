@@ -36,7 +36,7 @@ Every task (a lesson, a review, a practice, a call, a mock, a fight) ends as a s
 
 ## The Trickster
 
-His fights come where [challenges](plan-and-progress.md#plan-states-and-challenges) say.
+His fights come where [challenges](plan-and-progress.md#the-path-sets-and-challenges) say.
 
 - **His intro is a stage** (`DuelIntro`): him, the title, his shield as the plates it takes to break, and the prize.
 - **An answer is a beat of the fight** (`DuelBand`), never "Correct" or "Not quite" and never the right answer, which waits for the end. A hit cracks the shield and lands a plate; a block lands a ring; one count says what's left. He reacts in the band on a phone and in the aside from `lg`.
