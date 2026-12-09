@@ -119,9 +119,19 @@ async function askForMockPaper({ goal, paper }: { goal: Goal; paper: string }): 
   });
 }
 
-async function passOver({ goal, input }: Pick<Attempt, "goal" | "input">) {
-  await writeLearnerChange({ userId: goal.userId }, (tx) =>
-    passOverStop(tx, { goal, now: new Date(), stopKey: input.stopKey, timeZone: input.timeZone }),
+async function passOver({
+  facts,
+  goal,
+  input,
+}: Pick<Attempt, "goal" | "input"> & { facts: SetFacts }) {
+  await writeLearnerChange({ lockPlanIds: [facts.planId], userId: goal.userId }, (tx) =>
+    passOverStop(tx, {
+      goal,
+      now: new Date(),
+      projected: facts.oldLayout ? facts.items : null,
+      stopKey: input.stopKey,
+      timeZone: input.timeZone,
+    }),
   );
 
   revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
@@ -147,7 +157,7 @@ async function answerQuestionsNeeded({
   const { afterWriting, goal, input } = attempt;
 
   if (afterWriting || plan === "resume" || plan.status !== "ready" || target.kind !== "stop") {
-    return passOver({ goal, input });
+    return passOver({ facts, goal, input });
   }
 
   const { checkpoint, skillIds } = plan.block.payload;
@@ -230,7 +240,7 @@ async function answerUnready({
   }
 
   if (plan.status === "nothing") {
-    return target.kind === "stop" ? passOver({ goal, input }) : answerChanged({ goal });
+    return target.kind === "stop" ? passOver({ facts, goal, input }) : answerChanged({ goal });
   }
 
   return !plan.starts && !facts.subscribed ? { status: "plusRequired" } : null;
@@ -264,13 +274,14 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     goal,
     now,
     plan: plan !== "resume" && plan.status === "ready" ? plan : null,
+    projected: facts.oldLayout ? facts.items : null,
     setId,
     stopKey,
     timeZone,
   };
 
   const { data: outcome, error } = await safeAsync(() =>
-    writeLearnerChange({ userId: goal.userId }, (tx) =>
+    writeLearnerChange({ lockPlanIds: [facts.planId], userId: goal.userId }, (tx) =>
       target.kind === "review" ? startDailyReview(tx, start) : startSetStop(tx, start),
     ),
   );

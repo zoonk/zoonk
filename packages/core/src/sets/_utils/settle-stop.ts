@@ -52,6 +52,7 @@ async function loadStopChanges(
 ): Promise<StopChange[]> {
   const blockIds = set.stops.flatMap((stop) => stop.blockId ?? []);
   const itemIds = set.stops.flatMap((stop) => stop.planItemId ?? []);
+  const lessonIds = set.stops.flatMap((stop) => (stop.planItemId ? [] : (stop.lessonId ?? [])));
 
   const blocks: StopBlock[] =
     blockIds.length > 0
@@ -61,17 +62,25 @@ async function loadStopChanges(
         })
       : [];
 
+  // A lesson that joined the set before its plan item was saved is found by the lesson itself.
   const items =
-    itemIds.length > 0
+    itemIds.length + lessonIds.length > 0
       ? await tx.planItem.findMany({
-          select: { id: true, status: true },
-          where: { id: { in: itemIds } },
+          select: { id: true, lessonId: true, status: true },
+          where: {
+            OR: [{ id: { in: itemIds } }, { lessonId: { in: lessonIds } }],
+            plan: { goalId: set.goalId },
+          },
         })
       : [];
 
   return set.stops.flatMap((stop) => {
     const block = blocks.find((row) => row.id === stop.blockId);
-    const itemStatus = items.find((row) => row.id === stop.planItemId)?.status;
+
+    const itemStatus = items.find((row) =>
+      stop.planItemId ? row.id === stop.planItemId : row.lessonId === stop.lessonId,
+    )?.status;
+
     const status = readStopStatus({ block, itemStatus, stop });
 
     if (status === stop.status) {

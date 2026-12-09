@@ -4,6 +4,7 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { type PathItem } from "../plans/path/path-items";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { readBlockPayload } from "../sessions/block-payload";
 import { ensureDayRecord } from "./_utils/day-record";
@@ -12,10 +13,17 @@ import { ensureOpenSet } from "./_utils/open-set";
 import { loadSetDoneBeat } from "./_utils/set-done";
 import { loadSetFacts } from "./_utils/set-facts";
 import { settleOpenSet } from "./_utils/settle-stop";
+import { owePath } from "./_utils/start-in-set";
 import { findStopTarget } from "./_utils/stop-target";
 import { type SkipStopInput, type SkipStopResult } from "./stop-action-contract";
 
-type Skip = { goal: Goal; input: SkipStopInput; now: Date };
+type Skip = {
+  goal: Goal;
+  input: SkipStopInput;
+  now: Date;
+  /** The path read before the transaction, for a plan still laid out on dates; null otherwise. */
+  projected: readonly PathItem[] | null;
+};
 
 type SkipOutcome =
   | { setId: string | null; status: "skipped" }
@@ -44,8 +52,12 @@ async function skipBlock(tx: TransactionClient, { blockId, now }: { blockId: str
 }
 
 /** Skipping the day's Review claims it, so it's gone for the day and leaves nothing behind. */
-async function skipReview(tx: TransactionClient, { goal, input, now }: Skip): Promise<SkipOutcome> {
-  const facts = await loadSetFacts({ client: tx, goal, now, timeZone: input.timeZone });
+async function skipReview(
+  tx: TransactionClient,
+  { goal, input, now, projected }: Skip,
+): Promise<SkipOutcome> {
+  const { timeZone } = input;
+  const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
 
   if (!facts) {
     return { status: "changed" };
@@ -77,14 +89,15 @@ async function skipReview(tx: TransactionClient, { goal, input, now }: Skip): Pr
  */
 async function skipSetStop(
   tx: TransactionClient,
-  { goal, input, now }: Skip,
+  { goal, input, now, projected }: Skip,
 ): Promise<SkipOutcome> {
-  const facts = await loadSetFacts({ client: tx, goal, now, timeZone: input.timeZone });
+  const { timeZone } = input;
+  const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
   const set = facts && (await ensureOpenSet(tx, { facts, goal, now }));
   const opened = typeof set === "object" ? set : null;
   const stop = opened?.stops.find((saved) => saved.key === input.stopKey);
 
-  if (!opened || !stop || stop.status !== "todo") {
+  if (!facts || !opened || !stop || stop.status !== "todo") {
     return { status: "changed" };
   }
 
@@ -105,12 +118,16 @@ async function skipSetStop(
     where: { id: stop.id },
   });
 
+  await owePath(tx, { facts, goal });
   await settleOpenSet(tx, { goalId: goal.id, now });
 
   return { setId: opened.id, status: "skipped" };
 }
 
-async function skipOwnedStop({ goal, input }: Omit<Skip, "now">): Promise<SkipStopResult> {
+async function skipOwnedStop({
+  goal,
+  input,
+}: Pick<Skip, "goal" | "input">): Promise<SkipStopResult> {
   const now = new Date();
   const facts = await loadSetFacts({ goal, now, timeZone: input.timeZone });
 
@@ -119,14 +136,13 @@ async function skipOwnedStop({ goal, input }: Omit<Skip, "now">): Promise<SkipSt
   }
 
   const target = findStopTarget({ facts, setId: input.setId, stopKey: input.stopKey });
+  const skip: Skip = { goal, input, now, projected: facts.oldLayout ? facts.items : null };
 
   const outcome: SkipOutcome =
     target.kind === "changed"
       ? { status: "changed" }
-      : await writeLearnerChange({ userId: goal.userId }, (tx) =>
-          target.kind === "review"
-            ? skipReview(tx, { goal, input, now })
-            : skipSetStop(tx, { goal, input, now }),
+      : await writeLearnerChange({ lockPlanIds: [facts.planId], userId: goal.userId }, (tx) =>
+          target.kind === "review" ? skipReview(tx, skip) : skipSetStop(tx, skip),
         );
 
   if (outcome.status === "notSkippable") {

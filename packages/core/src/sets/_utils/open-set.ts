@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
+import { readBlockPayload } from "../../sessions/block-payload";
 import { planNextSet } from "./planned-set";
 import { type OpenSet, type SetFacts } from "./set-facts";
 import { loadSetTitle } from "./set-title";
@@ -18,19 +19,18 @@ async function adoptActiveLessons(
     lessonIds.length > 0
       ? await tx.studySessionBlock.findMany({
           orderBy: { startedAt: "desc" },
-          select: { id: true, lessonId: true },
-          where: {
-            kind: "learn",
-            lessonId: { in: lessonIds },
-            session: { goalId: goal.id },
-            status: "active",
-            stop: null,
-          },
+          select: { id: true, lessonId: true, payload: true },
+          where: { kind: "learn", session: { goalId: goal.id }, status: "active", stop: null },
         })
       : [];
 
   const adopted = set.stops.flatMap((stop) => {
-    const block = blocks.find((row) => row.lessonId === stop.lessonId);
+    const block = blocks.find(
+      (row) =>
+        (stop.planItemId !== null && readBlockPayload(row).planItemId === stop.planItemId) ||
+        (stop.lessonId !== null && row.lessonId === stop.lessonId),
+    );
+
     return block ? [{ blockId: block.id, id: stop.id }] : [];
   });
 
@@ -60,6 +60,11 @@ export async function ensureOpenSet(
 ): Promise<OpenSet | "finished" | "preparing"> {
   if (facts.openSet) {
     return facts.openSet;
+  }
+
+  // The path of a plan still laid out on dates wasn't read here, so the next read works it out.
+  if (facts.pathPending) {
+    return "preparing";
   }
 
   const plan = planNextSet({

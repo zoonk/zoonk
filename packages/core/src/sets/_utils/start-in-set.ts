@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { type PathItem } from "../../plans/path/path-items";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,
@@ -24,6 +25,8 @@ export type StopStart = {
   now: Date;
   /** The block to start with, built before the transaction; null to go on with the stop's own. */
   plan: ReadyPlan | null;
+  /** The path read before the transaction, for a plan still laid out on dates; null otherwise. */
+  projected: readonly PathItem[] | null;
   setId: string | null;
   stopKey: string;
   timeZone: string | undefined;
@@ -47,13 +50,27 @@ const oweStopWork: typeof oweFollowUps = ({ followUps, ...owed }) =>
     followUps: followUps.filter((followUp) => followUp.kind !== "prepareSession"),
   });
 
-function oweGoalWork(tx: TransactionClient, { facts, goal }: { facts: SetFacts; goal: Goal }) {
+/**
+ * A learner's first write on a plan the previous release laid out on dates owes the path that
+ * holds every lesson, so the plan is saved in its new order without a job that touches every goal.
+ */
+export function owePath(
+  tx: TransactionClient,
+  { facts, goal }: { facts: Pick<SetFacts, "oldLayout">; goal: Goal },
+): Promise<void> {
+  return facts.oldLayout
+    ? oweFollowUps({
+        db: tx,
+        followUps: [{ input: { goalId: goal.id }, kind: "refreshPath" }],
+        userId: goal.userId,
+      })
+    : Promise.resolve();
+}
+
+function oweGoalWork(tx: TransactionClient, goal: Goal) {
   return oweFollowUps({
     db: tx,
-    followUps: [
-      { input: { goalId: goal.id, lessonsAskedAt: null }, kind: "prepareGoalLessons" },
-      ...(facts.oldLayout ? [{ input: { goalId: goal.id }, kind: "refreshPath" as const }] : []),
-    ],
+    followUps: [{ input: { goalId: goal.id, lessonsAskedAt: null }, kind: "prepareGoalLessons" }],
     userId: goal.userId,
   });
 }
@@ -89,7 +106,7 @@ async function startBlock(
     return { status: "changed" };
   }
 
-  await oweGoalWork(tx, { facts, goal });
+  await oweGoalWork(tx, goal);
 
   return {
     blockId,
@@ -142,14 +159,16 @@ export async function startSetStop(
   tx: TransactionClient,
   start: StopStart,
 ): Promise<StopStartOutcome> {
-  const { goal, now, plan, setId, stopKey, timeZone } = start;
-  const facts = await loadSetFacts({ client: tx, goal, now, timeZone });
+  const { goal, now, plan, projected, setId, stopKey, timeZone } = start;
+  const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
   const set = facts && (await ensureOpenSet(tx, { facts, goal, now }));
   const stop = typeof set === "object" && set?.stops.find((saved) => saved.key === stopKey);
 
   if (!facts || !stop || stop.status !== "todo" || (setId !== null && setId !== stop.setId)) {
     return { status: "changed" };
   }
+
+  await owePath(tx, { facts, goal });
 
   if (stop.blockId) {
     return resumeBlock(tx, { blockId: stop.blockId, facts, start });
@@ -179,8 +198,8 @@ export async function startDailyReview(
   tx: TransactionClient,
   start: StopStart,
 ): Promise<StopStartOutcome> {
-  const { goal, now, plan, timeZone } = start;
-  const facts = await loadSetFacts({ client: tx, goal, now, timeZone });
+  const { goal, now, plan, projected, timeZone } = start;
+  const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
 
   if (!facts) {
     return { status: "changed" };
@@ -211,13 +230,19 @@ export async function startDailyReview(
  */
 export async function passOverStop(
   tx: TransactionClient,
-  { goal, now, stopKey, timeZone }: Pick<StopStart, "goal" | "now" | "stopKey" | "timeZone">,
+  {
+    goal,
+    now,
+    projected,
+    stopKey,
+    timeZone,
+  }: Pick<StopStart, "goal" | "now" | "projected" | "stopKey" | "timeZone">,
 ): Promise<void> {
-  const facts = await loadSetFacts({ client: tx, goal, now, timeZone });
+  const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
   const set = facts && (await ensureOpenSet(tx, { facts, goal, now }));
   const stop = typeof set === "object" && set?.stops.find((saved) => saved.key === stopKey);
 
-  if (!stop || stop.status !== "todo") {
+  if (!facts || !stop || stop.status !== "todo") {
     return;
   }
 
@@ -226,5 +251,6 @@ export async function passOverStop(
     where: { id: stop.id },
   });
 
+  await owePath(tx, { facts, goal });
   await settleOpenSet(tx, { goalId: goal.id, now });
 }

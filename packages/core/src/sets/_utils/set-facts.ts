@@ -11,7 +11,8 @@ import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { type PathItem, toPathItems } from "../../plans/path/path-items";
+import { hasSavedPath } from "../../plans/path/compute-path";
+import { type PathItem, loadPathItems, toPathItems } from "../../plans/path/path-items";
 import { getStartOfWeek } from "../../plans/planner/plan-calendar";
 import {
   type PlanGraph,
@@ -36,8 +37,10 @@ export type SetFacts = {
   longTask: LongTaskFacts | null;
   /** The set the goal has open, with its stops in order; null between sets. */
   openSet: OpenSet | null;
-  /** True when the plan's items were laid out on dates, before a path held every lesson. */
+  /** True while the plan's items are the ones laid out on dates, before its path is saved. */
   oldLayout: boolean;
+  /** True when such a plan was read inside a write that didn't bring its path: no set opens from it. */
+  pathPending: boolean;
   phaseChallengesRequired: boolean;
   phaseNames: string[];
   planId: string;
@@ -49,8 +52,6 @@ export type SetFacts = {
   /** The learner-local date, as a UTC-midnight label. */
   today: Date;
 };
-
-export const PATH_KEY_PREFIX = "path:";
 
 async function loadPrerequisites({
   client,
@@ -138,11 +139,17 @@ export async function loadSetFacts({
   client = prisma,
   goal,
   now,
+  projected,
   timeZone: requestTimeZone,
 }: {
   client?: SetClient;
   goal: Goal;
   now: Date;
+  /**
+   * A write passes the path it read for a plan still laid out on dates, since the path is worked
+   * out on connections of its own, which a transaction can't wait for.
+   */
+  projected?: readonly PathItem[] | null;
   /** The request's zone, used only by a goal that has none stored. */
   timeZone?: string;
 }): Promise<SetFacts | null> {
@@ -170,10 +177,19 @@ export async function loadSetFacts({
   const today = getDateInTimeZone({ date: now, timeZone });
   const settings = parsePlanSettings(plan.settings);
 
-  const items = toPathItems({
-    items: plan.items,
-    withdrawnLessonIds: await loadWithdrawnLessonIds({ client, items: plan.items }),
-  });
+  const oldLayout = !hasSavedPath(plan.inputsKey);
+
+  // A plan laid out on dates is read through the path it will become, which saves nothing.
+  const path =
+    oldLayout && client === prisma ? await loadPathItems({ goalId: goal.id }) : projected;
+
+  const items =
+    oldLayout && path
+      ? [...path]
+      : toPathItems({
+          items: plan.items,
+          withdrawnLessonIds: await loadWithdrawnLessonIds({ client, items: plan.items }),
+        });
 
   const sets = await client.goalSet.findMany({
     orderBy: { openedAt: "asc" },
@@ -194,8 +210,9 @@ export async function loadSetFacts({
     items,
     lessonsAskedAt: plan.lessonsAskedAt,
     longTask: getLongTaskFacts({ goal, settings, subscribed, timeZone, today }),
-    oldLayout: !plan.inputsKey?.startsWith(PATH_KEY_PREFIX),
+    oldLayout,
     openSet: open ? { ...open, stops } : null,
+    pathPending: oldLayout && !path,
     phaseChallengesRequired: goal.kind !== "language" || subscribed,
     phaseNames: parsePlanPhases(plan.phases).map((phase) => phase.name),
     planId: plan.id,
