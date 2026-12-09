@@ -23,11 +23,12 @@ import {
 import { countReadyMistakes } from "../../mistakes/mistake-availability";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { countMissions } from "../../sessions/missions";
+import { toGoalMissions } from "../../sessions/missions/goal-missions";
 import { type GoalAgenda } from "../../sets/set-contract";
 import { getSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
-import { readGoalAgenda, readGoalMissions } from "../facts/goal-next";
+import { readGoalMissionPicks, readGoalStops } from "../facts/goal-next";
 import { readLearningProfile } from "../facts/learning-profile";
 import { readReadingScripts } from "../facts/reading-scripts";
 import { readRecentCountries } from "../facts/recent-countries";
@@ -119,12 +120,15 @@ async function loadSummaryDay({ goal, timeZone }: { goal: Goal | null; timeZone:
     return { missions: [], next: null };
   }
 
-  const [missions, next] = await Promise.all([
-    readGoalMissions(goal.userId, goal.id, timeZone),
-    readGoalAgenda(goal.userId, goal.id, timeZone),
+  const [picks, next] = await Promise.all([
+    readGoalMissionPicks(goal.userId, goal.id, timeZone),
+    readGoalStops(goal.userId, goal.id, timeZone),
   ]);
 
-  return { missions, next: toSummaryNext(next) };
+  return {
+    missions: next ? toGoalMissions({ goalId: goal.id, next, picks }) : [],
+    next: toSummaryNext(next),
+  };
 }
 
 /** Returns null without a session; reads only saved state and never creates, settles, or re-plans a day. */

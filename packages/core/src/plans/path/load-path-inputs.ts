@@ -3,16 +3,17 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
 import { type Wording } from "../../library/exams/words/learner-exam";
+import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { loadDeepeningPlannerLessons } from "../_utils/deepen-planner-lessons";
 import { loadExtraPlanGraph } from "../_utils/extra-plan-graph";
 import { type PlanContext } from "../_utils/plan-context";
 import { getLanguageDetails } from "../_utils/plan-unchanged";
-import { loadPlannerInputs } from "../_utils/planner-inputs";
+import { loadPlannerExamFacts, loadPlannerInputs } from "../_utils/planner-inputs";
 import { loadQuickBaseLessons } from "../_utils/quick-bases";
 import { shapePlannerInputs } from "../_utils/replan-input";
 import { readCourseWeights } from "../path/course-weights";
 import { weighGraphForExam } from "../path/exam-weights";
-import { findPathBases } from "../path/plan-bases";
+import { findPathBases, hasPossiblePathBases } from "../path/plan-bases";
 import { type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
@@ -48,9 +49,44 @@ async function loadHeldLessons({
   return new Set(rows.map((lesson) => lesson.id));
 }
 
+export async function loadSavedPathBases({ context, now }: { context: PlanContext; now: Date }) {
+  const { goal, state } = context;
+  const wording = "read";
+
+  // A language aim filters the graph by level and can change what counts as a base.
+  if (goal.kind === "language") {
+    const loaded = await loadPathInputs({ context, now, state, wording });
+    return loaded.bases;
+  }
+
+  const { resolved } = await loadExtraPlanGraph({ context, state, wording });
+
+  const [exam, prerequisites] = await Promise.all([
+    loadPlannerExamFacts({ goal, graph: resolved, picks: state.settings }),
+    loadSkillPrerequisites(resolved.skills.map(({ skillId }) => skillId)),
+  ]);
+
+  const graph = { ...resolved, skills: resolved.skills.filter((skill) => !skill.extra) };
+
+  if (!hasPossiblePathBases({ graph, prerequisites, topicLevels: exam.topicLevels })) {
+    return [];
+  }
+
+  const loaded = await loadPathInputs({
+    context,
+    known: { resolved, sources: { exam, prerequisites } },
+    now,
+    state,
+    wording,
+  });
+
+  return loaded.bases;
+}
+
 export async function loadPathInputs({
   client = prisma,
   context,
+  known,
   now,
   quickLessonStandIns = false,
   relearnSkillIds,
@@ -59,6 +95,10 @@ export async function loadPathInputs({
 }: {
   client?: Pick<TransactionClient, "goalSet" | "lesson">;
   context: PlanContext;
+  known?: {
+    resolved: PlanState["graph"];
+    sources: NonNullable<Parameters<typeof loadPlannerInputs>[0]["sources"]>;
+  };
   now: Date;
   relearnSkillIds?: ReadonlySet<string>;
   state: PlanState;
@@ -70,7 +110,7 @@ export async function loadPathInputs({
   const { goal } = context;
 
   const [{ resolved: source }, openSetKeys, quickLessons] = await Promise.all([
-    loadExtraPlanGraph({ context, state, wording }),
+    known ?? loadExtraPlanGraph({ context, state, wording }),
     loadOpenSetKeys(client, goal.id),
     loadQuickBaseLessons(state.settings, { standIns: quickLessonStandIns }),
   ]);
@@ -96,6 +136,7 @@ export async function loadPathInputs({
       languageFocus,
       mockReplan: state.settings.mockReplan,
       now,
+      sources: known?.sources,
       userId: goal.userId,
     }),
     goal.kind === "language" && targetLanguage && languageFocus === "conversation"

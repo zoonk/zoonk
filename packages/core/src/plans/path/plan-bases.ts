@@ -67,6 +67,28 @@ type BaseInput = {
   topicLevels: readonly TopicLevel[];
 };
 
+/** Any base must lead to a later skill worth more before study history can rule it out. */
+export function hasPossiblePathBases({
+  graph,
+  prerequisites,
+  topicLevels,
+}: Pick<BaseInput, "graph" | "prerequisites" | "topicLevels">): boolean {
+  const skillIds = graph.skills.map(({ skillId }) => skillId);
+
+  const builtOn = listBuiltOn({
+    prerequisites: keepTeachingOrder({ prerequisites, skillIds }),
+    settled: new Set(),
+    skillIds,
+  });
+
+  const asked = getWorth({ graph, topicLevels });
+
+  return graph.skills.some(
+    ({ outcome, skillId }) =>
+      !outcome && builtOn.get(skillId)?.some((id) => asked(id) > asked(skillId)),
+  );
+}
+
 function listBuiltOn({
   prerequisites,
   settled,

@@ -212,6 +212,19 @@ export async function buildDailyReview(
   return questions > 0 ? { ...review, questions } : null;
 }
 
+/**
+ * Whether the goal has a Review for its local day, for a read that doesn't show its questions: true
+ * when a mistake already makes one, so its questions aren't chosen; otherwise the Review itself.
+ */
+export async function findDailyReview(
+  day: Parameters<typeof buildDailyReview>[0],
+): Promise<DailyReview | true | null> {
+  const plan = await (day.readPlan ? day.readPlan() : loadGoalPlan(day.goal.id));
+  const drills = await loadMistakeDrills({ ...day, skillIds: getMistakeSkillIds(plan.skills) });
+
+  return drills.length > 0 ? true : buildDailyReview(day);
+}
+
 export function getReviewMinutes(questions: number): number {
   return toMinutes(questions * MINUTES_PER_REVIEW);
 }
