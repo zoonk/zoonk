@@ -73,7 +73,6 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.TaskNotFound
-import com.zoonk.android.ui.characters.TricksterArt
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
@@ -183,7 +182,7 @@ fun ChallengeScreen(
             val skipId = route.blockId?.toUuidOrNull() ?: blockId
             val skip =
                 skipId?.takeUnless { challenge.mock }?.let { id ->
-                    studyBlockSkip(app, navigator, route.sessionId?.toUuidOrNull(), select = { it.id == id })
+                    studyBlockSkip(app, navigator) { it.blockId == id }
                 }
             val view = LocalView.current
             val profile by app.learningProfile.profile.collectShown()

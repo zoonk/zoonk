@@ -65,9 +65,6 @@ val StudyWeekDay.share: Float
             else -> 0f
         }
 
-/** A past study day the learner didn't study. */
-fun StudyWeekDay.isMissed(weekDate: LocalDate): Boolean = kind == StudyWeekDay.Kind.STUDY && !studied && !isToday && date < weekDate
-
 private val StudyWeekDay.isOutsidePlan get() =
     !studied &&
         (kind == StudyWeekDay.Kind.BEFORE_START || kind == StudyWeekDay.Kind.AFTER_END)

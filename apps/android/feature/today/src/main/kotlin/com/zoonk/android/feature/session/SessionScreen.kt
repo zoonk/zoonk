@@ -1,122 +1,38 @@
 package com.zoonk.android.feature.session
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.GenerationFailure
-import com.zoonk.android.data.GenerationKind
-import com.zoonk.android.data.GenerationRun
-import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.data.TrackVisibleWait
+import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.certificates.naming
-import com.zoonk.android.feature.player.LessonNotWrittenNotice
-import com.zoonk.android.feature.player.LessonWriting
-import com.zoonk.android.feature.player.LessonWritingProgress
-import com.zoonk.android.feature.player.lessonWaitWords
+import com.zoonk.android.feature.catalog.toUuidOrNull
+import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.story.Story
-import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
 import com.zoonk.android.feature.story.beats
 import com.zoonk.android.feature.story.shownBeats
+import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.feature.today.TodayRead
-import com.zoonk.android.feature.today.heldMinutes
-import com.zoonk.android.feature.today.stepsDone
-import com.zoonk.android.feature.warmup.WaitContent
-import com.zoonk.android.feature.warmup.WaitQuizAction
-import com.zoonk.android.feature.warmup.WarmUpStore
-import com.zoonk.android.feature.warmup.rememberReadyHold
-import com.zoonk.android.feature.warmup.rememberWaitQuiz
-import com.zoonk.android.feature.warmup.watchTouches
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.navigation.AppTab
-import com.zoonk.android.navigation.TaskNotFound
-import com.zoonk.android.ui.ActOn
-import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.characters.BuddyLook
-import com.zoonk.android.ui.characters.buddyName
-import com.zoonk.android.ui.characters.look
-import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.CelebrationScope
-import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.PageLoading
-import com.zoonk.android.ui.components.Stage
-import com.zoonk.android.ui.components.StageAlign
-import com.zoonk.android.ui.components.StageText
-import com.zoonk.android.ui.components.StageTitle
-import com.zoonk.android.ui.components.StepBackButton
-import com.zoonk.android.ui.components.TaskActionBar
-import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.focusMoveTarget
-import com.zoonk.android.ui.components.reached
-import com.zoonk.android.ui.components.rememberGenerationProgress
-import com.zoonk.android.ui.components.rememberMoveFocus
-import com.zoonk.android.ui.components.taskColumn
-import com.zoonk.android.ui.components.taskOption
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.scaffold.PageSpan
-import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
-import com.zoonk.android.ui.scaffold.onPageSpan
-import com.zoonk.android.ui.scaffold.spreadFold
-import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.LessonReadiness
-import com.zoonk.api.models.StudyBlock
-import com.zoonk.api.models.StudyDay
-import com.zoonk.api.models.StudyReminderOffer
-import com.zoonk.api.models.StudySession
-import com.zoonk.api.models.StudySessionSummaryVisitInput
-import com.zoonk.api.models.TodayGoal
+import com.zoonk.api.models.AllowanceItem
+import com.zoonk.api.models.GoalStopWriting
+import com.zoonk.api.models.StudyCompletionStory
 import java.util.UUID
 
-/**
- * Main's session page: the next step to start, or the day's summary when study ends.
- */
+/** Main's session page: what's next in a goal, after the story a tap handed over or a finished block's, read back. */
 @Composable
 fun SessionScreen(
     route: AppRoute.Session,
@@ -124,581 +40,233 @@ fun SessionScreen(
     navigator: AppNavigator,
 ) {
     val today by app.today.today.collectShown()
-    val todayDay = (today as? LoadState.Loaded)?.value as? TodayRead.Day
-    val shown =
-        todayDay?.takeIf { read ->
-            (route.goalId == null || route.goalId == (read.day.goalId ?: read.today.goal.id).toString()) &&
-                (route.blockId == null || read.day.steps.any { it.id?.toString() == route.blockId })
-        }
-    val sessionId = route.sessionId?.let(UUID::fromString) ?: shown?.day?.sessionId
-    val viewModel =
-        viewModel(key = "session:${sessionId ?: route.goalId}") {
-            SessionViewModel(
-                app.studyOpener,
-                app.studySessions,
-                app.cache,
-                readiness = { session, lessonId -> app.lessonPlayer.api.readiness(session, lessonId.toString()) },
-                generations = { LiveGenerationSource(app.api, app.sessions.current) },
-            )
-        }
-
-    val skips = viewModel(key = "next-stop-block-skip") { StudyBlockSkipViewModel(app) }
-    StudyBlockSkipVisit(skips, app.snackbars)
-    ActOn(skips.completed) { id -> navigator.afterNextStopSkip(app, id, shown = sessionId) }
-
-    VisitOf(viewModel.visit)
-    ActOn(viewModel.route) {
-        navigator.closeTask()
-        navigator.open(it)
-    }
+    val goalId = route.goalId?.toUuidOrNull() ?: (today.value as? TodayRead.Day)?.today?.goal?.id
 
     when {
-        sessionId != null -> {
-            SavedDay(app, navigator, viewModel, route, sessionId, todayDay, skips)
+        goalId != null -> {
+            GoalSession(route, goalId, app, navigator)
         }
 
-        shown != null -> {
-            UnopenedDay(viewModel, shown, { app.today.today.refresh() }, navigator, app.warmUps, skips)
+        today is LoadState.Failed -> {
+            SessionFailed(navigator) { app.today.today.invalidate() }
+        }
+
+        today is LoadState.Loaded -> {
+            ToToday(navigator)
         }
 
         else -> {
-            // Only a link can name a day Today doesn't hold, and Today says where that goal is.
-            LaunchedEffect(today) { if (today is LoadState.Loaded || today is LoadState.Failed) navigator.closeTask() }
-            SessionLoading(navigator::closeTask)
+            SessionLoading(navigator)
         }
     }
 }
 
-/** A day Today holds that isn't opened yet: Today's read is its only read, so it's what readiness refreshes. */
 @Composable
-internal fun UnopenedDay(
-    viewModel: SessionViewModel,
-    read: TodayRead.Day,
-    refreshToday: suspend () -> Unit,
-    navigator: AppNavigator,
-    warmUps: WarmUpStore,
-    skips: StudyBlockSkipViewModel? = null,
-) {
-    val day = read.day
-    val step = day.steps.firstOrNull { it.position == day.nextPosition }
-    if (step == null) {
-        if (skips?.busy != true && skips?.completed?.value == null) LaunchedEffect(Unit) { navigator.closeTask() }
-        return
-    }
-    NextStop(
-        viewModel = viewModel,
-        day = day,
-        step = step,
-        goalId = day.goalId ?: read.today.goal.id,
-        notWritten = null,
-        alternative = day.steps.firstOrNull { it.position == day.alternativePosition },
-        refresh = refreshToday,
-        onStop = null,
-        navigator = navigator,
-        warmUps = warmUps,
-        skips = skips,
-    )
-}
-
-@Composable
-private fun SavedDay(
+private fun GoalSession(
+    route: AppRoute.Session,
+    goalId: UUID,
     app: AppContainer,
     navigator: AppNavigator,
-    viewModel: SessionViewModel,
-    route: AppRoute.Session,
-    sessionId: UUID,
-    todayDay: TodayRead.Day?,
-    skips: StudyBlockSkipViewModel,
 ) {
-    val resource = app.studySessions.day[sessionId]
-    val read by resource.collectShown()
-    val fresh by resource.freshState.collectAsStateWithLifecycle()
-    val loading = read == LoadState.Idle || read == LoadState.Loading
-    // A tap on Today names a step of the saved day Today holds: it shows at once, and the session's read replaces it.
-    val held =
-        todayDay
-            ?.today
-            ?.session
-            ?.saved()
-            ?.takeIf { loading && it.id == sessionId && it.opened(route.blockId) != null }
-    val session = read.value?.takeIf { route.stopped || it.nextBlockId != null || fresh is LoadState.Loaded } ?: held
+    val told = remember(route.storyId) { route.storyId?.let(app.goalStops::story) }
+    val blockId = route.blockId?.toUuidOrNull()
+    val sessionId = route.sessionId?.toUuidOrNull()
 
     when {
-        session != null -> {
-            val opened = session.opened(route.blockId)
-            val step = opened ?: session.blocks.firstOrNull { it.id == session.nextBlockId }
-            val summaryOfDoneDay = route.summaryRequested && opened == null && session.state == StudySession.State.DONE
-            // A Stop that settled the day shows the finished day's end, as main's `SessionSummary` does.
-            val stopped = route.stopped && (session.state != StudySession.State.DONE || session.nextBlockId != null)
-            if (!route.stopped && !route.summaryRequested && step == null && (skips.busy || skips.completed.value != null)) {
-                SessionLoading(navigator::closeTask)
-            } else if (route.stopped || summaryOfDoneDay || step == null) {
-                SessionSummaryContent(
-                    app,
-                    navigator,
-                    viewModel,
-                    session,
-                    stopped = stopped,
-                    requested = route.summaryRequested && !route.stopped,
-                    goalKind =
-                        todayDay
-                            ?.today
-                            ?.goal
-                            ?.takeIf { it.id == session.goalId }
-                            ?.kind,
-                )
-            } else {
-                SessionReadback(
-                    session = session,
-                    blockId = route.blockId,
-                    store = app.studySessions,
-                    navigator = navigator,
-                ) { story ->
-                    NextStop(
-                        viewModel = viewModel,
-                        day = session.toDayView(),
-                        step = step.toDayStep(),
-                        goalId = session.goalId,
-                        notWritten = opened?.let { app.studyOpener.notWritten(it.id) },
-                        alternative = session.blocks.firstOrNull { it.position == session.alternativePosition }?.toDayStep(),
-                        refresh = { resource.refresh() },
-                        onStop = if (session.sessionBar.completed > 0) ({ viewModel.stop(sessionId) }) else null,
-                        navigator = navigator,
-                        warmUps = app.warmUps,
-                        skips = skips,
-                        story = story,
-                    )
-                }
-            }
+        told != null -> {
+            SessionStory(told, live = true, goalId, app, navigator) { story -> NextStop(route, goalId, app, navigator, story) }
         }
 
-        read is LoadState.Failed || fresh is LoadState.Failed -> {
-            TaskScaffold(onClose = navigator::closeTask) { padding ->
-                LoadFailedMessage(onRetry = { app.studySessions.day[sessionId].invalidate() }, modifier = Modifier.padding(padding))
-            }
-        }
-
-        read == LoadState.Empty -> {
-            TaskNotFound(navigator)
+        blockId != null && sessionId != null -> {
+            FinishedBlock(
+                app.goalStops.blockStories[CompletedStudyBlock(sessionId, blockId)],
+                navigator,
+                story = { read ->
+                    SessionStory(read, live = false, goalId, app, navigator) { story -> NextStop(route, goalId, app, navigator, story) }
+                },
+                // A block still under way has no story yet: it goes on.
+                otherwise = {
+                    if (isOpen(goalId, blockId, app)) {
+                        LaunchedEffect(Unit) { navigator.leaveTaskFor(AppRoute.QuestionBlock(sessionId.toString(), blockId.toString())) }
+                        SessionLoading(navigator)
+                    } else {
+                        NextStop(route, goalId, app, navigator)
+                    }
+                },
+            )
         }
 
         else -> {
-            SessionLoading(navigator::closeTask)
+            NextStop(route, goalId, app, navigator)
         }
     }
 }
 
-private fun StudyDay.saved(): StudySession? =
-    when (this) {
-        is StudyDay.StudySessionValue -> value
-        is StudyDay.UnstartedStudyDayValue -> null
-    }
+@Composable
+private fun isOpen(
+    goalId: UUID,
+    blockId: UUID,
+    app: AppContainer,
+): Boolean {
+    val next = goalNext(goalId, app).value as? GoalNextView.OnSet
+    return next?.rows?.any { it.blockId == blockId && it.status == StopStatus.Active && it.kind in QUESTION_KINDS } == true
+}
 
-private fun StudySession.opened(blockId: String?): StudyBlock? = blocks.firstOrNull { it.id.toString() == blockId && it.status in OPEN }
+private val QUESTION_KINDS = setOf(StopKind.Practice, StopKind.Review, StopKind.Test)
 
 @Composable
-internal fun SessionReadback(
-    session: StudySession,
-    blockId: String?,
-    store: StudySessionStore,
+internal fun FinishedBlock(
+    resource: Resource<StudyCompletionStory>,
     navigator: AppNavigator,
-    next: @Composable (StoryEnd?) -> Unit,
+    story: @Composable (StudyCompletionStory) -> Unit,
+    otherwise: @Composable () -> Unit,
 ) {
-    val finished = session.blocks.firstOrNull { it.id.toString() == blockId && it.status == StudyBlock.Status.COMPLETED }
-    if (finished == null) {
-        next(null)
-        return
-    }
-
-    val resource = store.blockStories[CompletedStudyBlock(session.id, finished.id)]
     val read by resource.collectShown()
-    when (val story = read) {
+    when (val shown = read) {
         is LoadState.Loaded -> {
-            val beats = remember(story.value) { shownBeats(story.value.beats()) }
-            Story(
-                beats = beats,
-                live = false,
-                onClose = navigator::closeTask,
-                navigate = navigator::open,
-                goalId = session.goalId,
-                ending = next,
-            )
+            story(shown.value)
         }
 
         is LoadState.Failed -> {
-            if (story.error == ApiError.NotFound) {
-                next(null)
-            } else {
-                TaskScaffold(onClose = navigator::closeTask) { padding ->
-                    LoadFailedMessage(onRetry = resource::invalidate, modifier = Modifier.padding(padding))
-                }
-            }
+            if (shown.error == ApiError.NotFound) otherwise() else SessionFailed(navigator, resource::invalidate)
         }
 
         LoadState.Empty -> {
-            next(null)
+            otherwise()
         }
 
         else -> {
-            SessionLoading(navigator::closeTask)
+            SessionLoading(navigator)
         }
     }
 }
 
+/** It ends on what's next, or goes on to Today with nothing next yet. */
 @Composable
-private fun SessionSummaryContent(
+private fun SessionStory(
+    story: StudyCompletionStory,
+    live: Boolean,
+    goalId: UUID,
     app: AppContainer,
     navigator: AppNavigator,
-    viewModel: SessionViewModel,
-    session: StudySession,
-    stopped: Boolean,
-    requested: Boolean,
-    goalKind: TodayGoal.Kind?,
+    next: @Composable (StoryEnd) -> Unit,
 ) {
-    VisitOf(viewModel.summaryOpening)
-    ActOn(viewModel.summaryExit) { reason ->
-        navigator.open(AppRoute.Today)
-        if (reason == SummaryExit.DayChanged) app.today.today.invalidate()
-    }
-    val kind = if (stopped) StudySessionSummaryVisitInput.Kind.STOPPED else StudySessionSummaryVisitInput.Kind.FINISHED
-    val visitId = rememberSaveable(session.id, kind) { UUID.randomUUID() }
-    val resource = app.studySessions.summary[session.id]
-    val read by resource.collectShown()
-    val fresh by resource.freshState.collectAsStateWithLifecycle()
-    val learner by app.learnerSummary.summary.collectShown()
-    val summary = read.value?.takeIf { fresh is LoadState.Loaded }
-
-    if (summary == null) {
-        if (read is LoadState.Failed || fresh is LoadState.Failed) {
-            TaskScaffold(onClose = navigator::closeTask) { padding ->
-                LoadFailedMessage(onRetry = { app.studySessions.summary[session.id].invalidate() }, modifier = Modifier.padding(padding))
-            }
-        } else {
-            SessionLoading(navigator::closeTask)
-        }
-        return
-    }
-
-    if (!stopped && !summary.finished) {
-        LaunchedEffect(session.id) { viewModel.readUnfinished(session.id) }
-        SessionLoading(navigator::closeTask)
-        return
-    }
-
-    val visit = viewModel.summaryVisit
-    LaunchedEffect(visitId) {
-        if (viewModel.summaryVisit == null) viewModel.recordSummaryVisit(session.id, visitId, kind, requested)
-    }
-    if (visit == SummaryVisit.Failed) {
-        TaskScaffold(onClose = navigator::closeTask) { padding ->
-            LoadFailedMessage(
-                onRetry = { viewModel.recordSummaryVisit(session.id, visitId, kind, requested) },
-                modifier = Modifier.padding(padding),
-            )
-        }
-        return
-    }
-    if (visit == null) {
-        SessionLoading(navigator::closeTask)
-        return
-    }
-
-    val day = session.toDayView()
-    // Showing the offer claims it, so a re-read summary comes back without one; it stays for this visit.
-    val offered = rememberSaveable(summary.sessionId) { summary.reminderOffer?.let { listOf(it.time, it.timeZone) }.orEmpty() }
-    val reminderOffer = offered.takeIf { it.size == 2 }?.let { (time, zone) -> StudyReminderOffer(time = time, timeZone = zone) }
-
-    if (stopped) {
-        DayStopped(
-            summary = summary,
-            day = day,
-            keepGoing = { viewModel.keepGoing(session.id) },
-            busy = viewModel.busy == SessionAction.KeepGoing,
-            failed = viewModel.failed == SessionAction.KeepGoing,
-            finish = navigator::closeTask,
-        )
-        return
-    }
-
-    DayEnd(
-        summary = summary,
-        facts =
-            SummaryFacts(
-                goalKind = goalKind,
-                guest = learner.value?.identity?.isAnonymous == true,
-                localDate = day.localDate,
-                week = summary.week?.days ?: day.week.days,
-            ),
-        firstVisit = visit == SummaryVisit.First,
-        actions =
-            SummaryActions(
-                seeMistakes = { navigator.open(AppRoute.Mistakes) },
-                signUp = { navigator.open(AppRoute.Login) },
-                finish = navigator::closeTask,
-            ),
-        reminder = reminderOffer?.let { offer -> { ReminderRow(app, offer) } },
+    val goal = goalNext(goalId, app).value
+    val beats = remember(story) { shownBeats(story.beats()) }
+    Story(
+        beats = beats,
+        live = live,
+        onClose = navigator::closeTask,
+        navigate = navigator::open,
+        goalId = goalId,
+        ending = if ((goal as? GoalNextView.OnSet)?.next != null) next else null,
+        onDone = { navigator.leaveTaskFor(AppRoute.Today) },
     )
 }
 
-/**
- * The day's next step, or the one a tap opened when its lesson isn't written yet. Its first frame
- * shows the lesson as the day's read has it, so it never offers Start for a lesson being written;
- * its readiness then says it live. While it's written, or once its writing failed, the wait asks
- * that readiness until the day has the lesson, then says it's ready and focuses Start, never opening
- * it on its own: the learner may be reading, or doing the other step it offers. [notWritten] says,
- * in place of Start, why the API wouldn't write the lesson the tap asked for; [alternative] is
- * core's pick of work to do meanwhile or instead; [refresh] reads the day again; [onStop] is set
- * once the session has work done. A goal's first lesson deals
- * its guesses while it's written, and a learner who guessed finishes the card once Start shows.
- */
+/** Today's read when it's that goal's, which a tap's answer already changed; any other goal's own read. */
 @Composable
-internal fun NextStop(
-    viewModel: SessionViewModel,
-    day: DayView,
-    step: DayStep,
-    goalId: UUID?,
-    notWritten: LessonWriting?,
-    alternative: DayStep?,
-    refresh: suspend () -> Unit,
-    onStop: (() -> Unit)?,
+private fun goalNext(
+    goalId: UUID,
+    app: AppContainer,
+): LoadState<GoalNextView> {
+    val today by app.today.today.collectShown()
+    val day = today.value as? TodayRead.Day
+    if (day?.today?.goal?.id == goalId) return LoadState.Loaded(day.next)
+    val next by app.goalStops.next[goalId].collectShown()
+    return next
+}
+
+@Composable
+private fun NextStop(
+    route: AppRoute.Session,
+    goalId: UUID,
+    app: AppContainer,
     navigator: AppNavigator,
-    warmUps: WarmUpStore,
-    skips: StudyBlockSkipViewModel? = null,
     story: StoryEnd? = null,
 ) {
-    ResultScreen {
-        val limit = day.held?.takeIf { step.position == day.nextPosition }?.reached()
-        val refused = notWritten?.takeIf { limit == null && step.isUnwrittenLesson() }
-        val watched =
-            step.lessonId?.takeIf {
-                limit == null && refused == null && step.kind == StudyBlock.Kind.LEARN && step.screen != StudyBlock.Screen.LESSON
-            }
-        val known = viewModel.lesson?.takeIf { it.id == watched }
-        val status = known?.status?.value ?: step.lesson?.status?.value
-        val setAside = known?.setAside ?: step.lesson?.setAside
-        val refusal = refused ?: LessonWriting.SetAside.takeIf { watched != null && setAside == true }
-        val lesson =
-            when {
-                watched == null || refusal != null -> NextStopLesson.Ready
-                status == LessonReadiness.Status.GENERATING.value -> NextStopLesson.Writing
-                status == LessonReadiness.Status.FAILED.value -> NextStopLesson.Failed
-                status == null -> NextStopLesson.Unknown
-                else -> NextStopLesson.Ready
-            }
-        val waiting = lesson == NextStopLesson.Writing || lesson == NextStopLesson.Failed
-        val waitKind = known?.kind ?: GenerationKind.Lesson
-        val run by viewModel.run.collectAsStateWithLifecycle()
-        val failed = lesson == NextStopLesson.Failed
-        val busy = viewModel.busy != null || skips?.busy == true
-        val ready = lesson == NextStopLesson.Ready && refusal == null && limit == null
-        val hold = rememberReadyHold(ready)
-        val warmUpId = viewModel.lesson?.takeIf { it.id == step.lessonId && refusal == null && !hold.over }?.warmUpId
-        val guessing = if (warmUpId != null) Modifier.watchTouches(hold) else Modifier
-        val quiz = rememberWaitQuiz(warmUpId, warmUps)
-        if (waiting || hold.holding) TrackVisibleWait("nextStop", "lesson", goalId?.toString())
-        val startsFor = goalId?.takeIf { ready }
-        val written = startsFor != null && viewModel.writtenWhileWaiting == step.position
-        val startFocus = remember { FocusRequester() }
-        val moveFocus = rememberMoveFocus()
-        var screenFocused by remember { mutableStateOf(false) }
-        val reviewStarts = rememberReviewStarts()
-        val earlyReview = reviewStarts.isEarly(goalId)
-        val opening = rememberWaitState(viewModel.busy == SessionAction.Start)
-        val instead = alternative?.takeIf { limit == null && !ready && lesson != NextStopLesson.Unknown && goalId != null }
+    val viewModel = viewModel(key = "session-up-next:$goalId") { UpNextViewModel(app) }
+    val skips = viewModel(key = "session-up-next-skip:$goalId") { StopSkipViewModel(app) }
+    val today by app.today.today.collectShown()
+    val day = (today.value as? TodayRead.Day)?.takeIf { it.today.goal.id == goalId }
+    val todayFresh by app.today.today.freshState
+        .collectAsStateWithLifecycle()
+    val read = goalNext(goalId, app)
 
-        LaunchedEffect(step.position, waiting, step.screen) {
-            when {
-                waiting -> viewModel.waitForLesson(step.position)
-                step.screen == StudyBlock.Screen.LESSON -> viewModel.lessonWritten(step.position)
-            }
-        }
-        val lifecycle = LocalLifecycleOwner.current.lifecycle
-        LaunchedEffect(watched) {
-            val lessonId = watched ?: return@LaunchedEffect
-            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followLesson(lessonId, step.lesson, refresh) }
-        }
-        val runWrote = run.status == GenerationRun.Status.Ready && lesson == NextStopLesson.Writing
-        LaunchedEffect(runWrote) { if (runWrote) refresh() }
-
-        fun start(
-            target: DayStep,
-            goal: UUID,
-        ) {
-            reviewStarts.note(target, goal)
-            viewModel.start(day, target, goal)
-        }
-        val retry: () -> Unit = { goalId?.let { start(step, it) } }
-        val skip =
-            if (skips != null && goalId != null && step.skip == StudyBlock.Skip.OFFER) {
-                { skips.change(goalId, day, step, BlockSkipSurface.NextStop) }
-            } else {
-                null
-            }
-
-        TaskScaffold(
-            onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else navigator.closeTask() },
-            modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus }.then(guessing),
-            title = { story?.let { StoryDots(it) } },
-            actions = {
-                TaskBlockMenu(StudyBlockSkipAction(busy = busy, noun = step.skipNoun, stop = onStop, skip = skip), step = step)
-            },
-            bottomBar =
-                if ((waiting && !failed && quiz.hasQuiz && (quiz.showingProgress || quiz.hasNext)) || startsFor != null ||
-                    instead != null ||
-                    limit != null ||
-                    viewModel.failed != null ||
-                    story?.back != null
-                ) {
-                    {
-                        TaskActionBar {
-                            when (viewModel.failed) {
-                                SessionAction.Start -> ErrorLine(stringResource(R.string.today_open_failed))
-                                SessionAction.Stop -> ErrorLine(stringResource(R.string.session_next_stop_failed))
-                                else -> Unit
-                            }
-                            OpeningWaitLine(opening)
-                            TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
-                                if (limit != null) HeldSubscribe(navigator, main)
-                                startsFor?.let { goal ->
-                                    LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
-                                    Button(
-                                        busy = viewModel.busy == SessionAction.Start,
-                                        onClick = { start(step, goal) },
-                                        modifier = main.focusMoveTarget(startFocus),
-                                        enabled = !busy,
-                                    ) {
-                                        Text(
-                                            stringResource(
-                                                if (step.status == StudyBlock.Status.ACTIVE) {
-                                                    R.string.session_next_continue
-                                                } else {
-                                                    R.string.session_next_start
-                                                },
-                                            ),
-                                        )
-                                    }
-                                }
-                                // A failed run waits for nothing: Try again and the way back are its only ways on.
-                                if (waiting && !failed) WaitQuizAction(quiz, hold, modifier = Modifier.taskOption())
-                                instead?.let { other ->
-                                    Button(
-                                        busy = viewModel.busy == SessionAction.Start,
-                                        onClick = { goalId?.let { start(other, it) } },
-                                        modifier = main,
-                                        enabled = !busy,
-                                    ) {
-                                        Text(
-                                            alternativeLabel(other),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    null
-                },
-        ) { padding ->
-            Stage(Modifier.padding(padding), align = StageAlign.Start) {
-                val state =
-                    when {
-                        limit != null -> NextStopState.Locked
-                        failed -> NextStopState.Failed
-                        waiting -> NextStopState.Waiting
-                        else -> NextStopState.Ready
-                    }
-                UpNextLine(day.steps, step.position, state)
-                if (limit != null) {
-                    HeldWords(step, limit, alternative) { other -> goalId?.let { start(other, it) } }
-                } else {
-                    UpNextKicker(step)
-                    StageTitle(blockTitle(step))
-                }
-                if (ready) reviewLine(step, earlyReview)?.let { StageText(it) }
-                if (ready) ReviewIntro(step, Modifier.padding(top = 24.dp))
-                if (written && !hold.holding) {
-                    Text(
-                        stringResource(R.string.session_next_lesson_ready),
-                        Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                refusal?.let { reason ->
-                    Surface(
-                        Modifier.padding(top = 24.dp).fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = MaterialTheme.shapes.medium,
-                    ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            LessonNotWrittenNotice(
-                                reason,
-                                onRetry = { goalId?.let { viewModel.start(day, step, it) } },
-                                onOpen = navigator::open,
-                            )
-                        }
-                    }
-                }
-                if (failed) {
-                    GenerationFailureNotice(
-                        GenerationFailure.Generation,
-                        onRetry = { retry() },
-                        modifier = Modifier.padding(top = 24.dp),
-                    )
-                } else if (waiting || hold.holding) {
-                    // Only the lesson's readiness says whether its writing stopped.
-                    val shown =
-                        when {
-                            ready -> GenerationRun(status = GenerationRun.Status.Ready)
-                            run.status == GenerationRun.Status.Failed -> run.copy(status = GenerationRun.Status.Following, failure = null)
-                            else -> run
-                        }
-                    quiz.open()
-                    val share = rememberGenerationProgress(waitKind, shown)
-                    val words = lessonWaitWords(waitKind)
-                    Column(Modifier.padding(top = 24.dp)) {
-                        WaitContent(
-                            quiz,
-                            hold,
-                            AnalyticsEvent.WarmUpSurface.LessonWait,
-                            waitKind,
-                            shown,
-                            stringResource(if (ready) words.ready else words.gettingReady),
-                            goalId = goalId?.toString(),
-                            progressShare = share,
-                            onRetry = { retry() },
-                        ) {
-                            LessonWritingProgress(
-                                waitKind,
-                                shown,
-                                { retry() },
-                                stringResource(R.string.session_next_writing_note).takeUnless { ready },
-                                progressShare = share,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ErrorLine(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-}
-
-@Composable
-private fun SessionLoading(onClose: () -> Unit) {
-    TaskScaffold(onClose = onClose) { padding -> PageLoading(Modifier.padding(padding)) }
-}
-
-/** Main's `useAlternativeLabel`: a verb for what [step] starts; only a challenge needs its name. */
-@Composable
-private fun alternativeLabel(step: DayStep): String =
     when {
-        step.checkpointFacts != null -> stringResource(R.string.session_next_start_title, blockTitle(step))
-        step.kind == StudyBlock.Kind.REVIEW -> stringResource(R.string.session_next_review_now)
-        else -> stringResource(R.string.session_next_practice_now)
-    }
+        read is LoadState.Loaded -> {
+            val next = read.value as? GoalNextView.OnSet
+            val named = next?.rows?.firstOrNull { it.key == route.stopKey && !it.isOver && it.status != StopStatus.Later }
+            val stop = named ?: next?.next
+            if (next == null || stop == null) {
+                // A read a task's end just outdated can still lack what's next.
+                if (day == null || todayFresh is LoadState.Loaded || todayFresh is LoadState.Failed) {
+                    ToToday(navigator)
+                } else {
+                    SessionLoading(navigator)
+                }
+                return
+            }
+            val here = stop.key == route.stopKey
+            val allowance = day?.today?.allowance.shownAllowance(AllowanceItem.Kind.LESSON_START)
+            UpNextScreen(
+                ShownStop(
+                    goalId,
+                    next,
+                    stop,
+                    lessonStatus =
+                        day
+                            ?.today
+                            ?.lessonStatus
+                            ?.get(stop.lessonId.toString())
+                            ?.value,
+                    limit = allowance?.limit?.takeIf { stop.kind == StopKind.Lesson && stop.status == StopStatus.Todo },
+                    refusal = app.goalStops.refusal(goalId, stop.key),
+                    asked = here && route.writing == GoalStopWriting.Kind.LESSON.value,
+                    wait = StopWait.of(route.writing).takeIf { here },
+                    generationId = route.generationId.takeIf { here },
+                ),
+                viewModel,
+                skips,
+                navigator,
+                app.snackbars,
+                app.warmUps,
+                story = story,
+            )
+        }
 
-private val OPEN = setOf(StudyBlock.Status.ACTIVE, StudyBlock.Status.PENDING)
+        read is LoadState.Failed -> {
+            SessionFailed(navigator) { app.goalStops.next[goalId].invalidate() }
+        }
+
+        read == LoadState.Empty -> {
+            ToToday(navigator)
+        }
+
+        else -> {
+            SessionLoading(navigator)
+        }
+    }
+}
+
+/** Nothing to start here: Today says where the goal is. */
+@Composable
+private fun ToToday(navigator: AppNavigator) {
+    LaunchedEffect(Unit) { navigator.leaveTaskFor(AppRoute.Today) }
+    SessionLoading(navigator)
+}
+
+@Composable
+private fun SessionFailed(
+    navigator: AppNavigator,
+    onRetry: () -> Unit,
+) {
+    TaskScaffold(onClose = navigator::closeTask) { padding ->
+        LoadFailedMessage(onRetry = onRetry, modifier = Modifier.padding(padding))
+    }
+}
+
+@Composable
+private fun SessionLoading(navigator: AppNavigator) {
+    TaskScaffold(onClose = navigator::closeTask) { padding -> PageLoading(Modifier.padding(padding)) }
+}

@@ -7,19 +7,16 @@ import androidx.compose.ui.test.SemanticsMatcher
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
-import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.mistakes.noChoices
 import com.zoonk.android.feature.plan.learnerSummary
-import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.practice.block.BlockKey
 import com.zoonk.android.feature.practice.block.QuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
@@ -27,7 +24,6 @@ import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.tutor.TutorThread
 import com.zoonk.android.feature.tutor.TutorThreadKey
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.api.ApiJson
@@ -178,7 +174,6 @@ internal fun practiceViewModel(
         QuestionBlockStore(api, cache) {
             "UTC"
         },
-        UnusedSessionSteps,
         unusedFocusTests(cache),
         noChoices(),
         FakeSession(null),
@@ -191,18 +186,6 @@ internal fun QuestionBlockViewModel.started() =
         begin((block.state.value as LoadState.Loaded).value)
         requireNotNull(read.value)
     }
-
-internal class FailingSessionContinuation : SessionSteps {
-    var calls = 0
-        private set
-
-    override suspend fun continueSession(sessionId: UUID): MutationResult<AppRoute> {
-        calls++
-        return MutationResult.Failed(ApiError.Network)
-    }
-
-    override suspend fun stop(sessionId: UUID): MutationResult<AppRoute> = error("Not a stop")
-}
 
 /** The button that asks Zu about what's shown, whichever thing it names ("Ask Zu about this screen"). */
 fun asksZu(): SemanticsMatcher =

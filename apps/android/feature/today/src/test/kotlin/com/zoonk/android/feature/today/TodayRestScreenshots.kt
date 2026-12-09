@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.today
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -21,7 +20,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
-import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
@@ -35,8 +33,6 @@ import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
 import com.zoonk.android.feature.onboarding.setup.rememberReveal
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudyOpener
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
@@ -171,12 +167,7 @@ class TodayRestScreenshots {
                 timeZone = { "UTC" },
             )
         val viewModel =
-            TodayViewModel(
-                StudyOpener(FakeStudyApi(), { _, _ -> error("Not used") }, cache, timeZone = { "UTC" }),
-                store,
-                PlanStore(FakePlanApi(), cache),
-                unusedFocusTests(cache),
-            )
+            todayViewModel(cache, store)
         val suggestion = decodeFixture<SuggestedGoal>("suggested-goal", "title" to "Spanish for travel")
         render("today-suggested-goal-phone") { WelcomeBack(suggestion, viewModel, PaddingValues()) }
     }

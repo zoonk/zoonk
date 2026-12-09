@@ -8,7 +8,6 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.session.StudySessionStore
 import com.zoonk.api.models.FocusTestControlsInput
 import com.zoonk.api.models.FocusTestSummary
 import com.zoonk.api.models.LearnerSummary
@@ -40,7 +39,6 @@ class LiveFocusTestApi(
 class FocusTestStore(
     private val api: FocusTestApi,
     private val cache: AppCache,
-    private val sessions: StudySessionStore,
     private val summary: Resource<LearnerSummary>,
     private val timeZone: () -> String,
 ) {
@@ -52,21 +50,13 @@ class FocusTestStore(
         update(goalId, FocusTestControlsInput(sessionQuestions = questions, timeZone = timeZone()), QUESTIONS)
 
     /**
-     * The session's goal when it's an exam: first-week sessions lead with placement questions on
+     * The goal studied now when it's an exam: first-week practice leads with placement questions on
      * every goal, and only an exam's are the Focus test's, which "Not today" can skip.
      */
-    suspend fun examGoal(sessionId: UUID): UUID? {
-        val day = sessions.day[sessionId]
-        day.prepare()
+    suspend fun examGoal(): UUID? {
         summary.prepare()
-        val goalId =
-            day.state.value.value
-                ?.goalId ?: return null
-        val goal =
-            summary.state.value.value
-                ?.goals
-                ?.firstOrNull { it.id == goalId }
-        return goalId.takeIf { goal?.kind == LearnerSummaryGoal.Kind.EXAM }
+        val learner = summary.state.value.value ?: return null
+        return learner.goals.firstOrNull { it.id == learner.activeGoalId && it.kind == LearnerSummaryGoal.Kind.EXAM }?.id
     }
 
     suspend fun dismissSuggestion(goalId: UUID): MutationResult<FocusTestSummary> =

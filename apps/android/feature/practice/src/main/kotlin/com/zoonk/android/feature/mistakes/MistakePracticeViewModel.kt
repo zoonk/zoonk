@@ -15,8 +15,6 @@ import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.player.DayChoices
-import com.zoonk.android.feature.player.SessionMover
-import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
@@ -51,7 +49,6 @@ import com.zoonk.api.models.MistakePractice
 import com.zoonk.api.models.MistakePracticeCompletion
 import com.zoonk.api.models.MistakePracticeFeedback
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
-import com.zoonk.api.models.MistakeStatus
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -150,26 +147,12 @@ class MistakePracticeViewModel(
     private val sessions: SessionSource,
     private val saved: SavedStateHandle,
     private val now: () -> Long = SystemClock::elapsedRealtime,
-    /** A day block's run and the steps of its session, so its end goes on to the day's next stop. */
-    private val sessionId: UUID? = null,
-    steps: SessionSteps? = null,
+    /** A study block's run ends as the goal's other tasks do, on what comes next. */
+    val leadsOn: Boolean = false,
     /** Where "I said it right" goes. */
     private val takes: SpokenTakes? = null,
 ) : ViewModel(),
     RunControls {
-    internal val sessionMover = if (sessionId != null && steps != null) SessionMover(steps, viewModelScope) else null
-
-    /** A day block's run ends as the day's other blocks do, on its next stop. */
-    val leadsOn: Boolean get() = sessionMover != null
-
-    fun continueSession() {
-        sessionId?.let { sessionMover?.continueSession(it) }
-    }
-
-    fun stopSession() {
-        sessionId?.let { sessionMover?.stop(it) }
-    }
-
     private val mutableState = MutableStateFlow<PracticeState?>(null)
     val state: StateFlow<PracticeState?> = mutableState.asStateFlow()
 

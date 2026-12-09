@@ -10,7 +10,6 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.EventTracker
@@ -240,7 +239,6 @@ class LessonPlayerViewModel(
     private val sessions: SessionSource,
     private val choices: TodayChoices,
     private val drafts: DraftStore,
-    private val sessionSteps: SessionSteps? = null,
     private val endsAsGuest: () -> Boolean = { false },
     private val activeGoalId: () -> String? = { null },
     private val lessonStarted: Resource<Boolean>? = null,
@@ -265,7 +263,6 @@ class LessonPlayerViewModel(
     val blockSessionId: String? get() = studySessionId
 
     private val mutableEnding = MutableStateFlow(LessonEnding(inSession = studySessionId != null))
-    internal val sessionMover = SessionMover(sessionSteps, viewModelScope)
 
     /** Written screens are available while their run is admitted. */
     val state: StateFlow<LessonPlayerState?> = mutableState.asStateFlow()
@@ -546,42 +543,6 @@ class LessonPlayerViewModel(
                     .toList()
             sending.joinAll()
         } while (sending.isNotEmpty())
-    }
-
-    fun continueSession() {
-        val moment =
-            mutableState.value
-                ?.completion
-                ?.result
-                ?.studyBlock
-        val next = moment?.next
-        if (next?.opensInPlayer == true && next.block.lessonId != null) {
-            val input =
-                LibraryLessonStartInputOpening.StudyBlockOpeningInputValue(
-                    com.zoonk.api.models
-                        .StudyBlockOpeningInput(
-                            com.zoonk.api.models.StudyBlockOpeningTarget
-                                .BlockWrapper(next.target),
-                        ),
-                )
-            sessionMover.continueWith {
-                MutationResult.Done(
-                    AppRoute.Lesson(
-                        next.block.lessonId.toString(),
-                        moment.sessionId.toString(),
-                        opening =
-                            com.zoonk.api.ApiRequestJson
-                                .encodeToString(LibraryLessonStartInputOpening.serializer(), input),
-                    ),
-                )
-            }
-        } else {
-            sessionId()?.let(sessionMover::continueSession)
-        }
-    }
-
-    fun stopSession() {
-        sessionId()?.let(sessionMover::stop)
     }
 
     private fun sessionId(): UUID? = studySessionId?.let { id -> runCatching { UUID.fromString(id) }.getOrNull() }

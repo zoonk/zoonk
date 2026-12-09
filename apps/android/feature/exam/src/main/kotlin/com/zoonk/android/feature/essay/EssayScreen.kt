@@ -56,7 +56,6 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
-import com.zoonk.android.feature.player.SessionMoveEffects
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunColumn
 import com.zoonk.android.feature.practice.RunLoadFailed
@@ -64,9 +63,10 @@ import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunPage
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.session.GoalNextView
+import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
-import com.zoonk.android.feature.session.WritingRow
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.today.TodayRead
@@ -78,6 +78,8 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.TaskNotFound
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -114,12 +116,12 @@ import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.Essay
-import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -194,26 +196,13 @@ private fun WritingDayStart(
     val close = navigator::closeTask
     when (val read = day) {
         is LoadState.Loaded -> {
-            val step = (read.value as? TodayRead.Day)?.day?.steps?.firstOrNull { it.id == blockId && it.kind == StudyBlock.Kind.PRODUCE }
-            when {
-                step == null -> {
-                    WritingRemoved(stringResource(R.string.essay_written_answer), onClose = close)
-                }
-
-                step.writing == WritingRow.Tomorrow -> {
-                    WritingRefused(
-                        task = writingTaskTitle(step.drill, step.writingTask, step.title) to step.estimatedMinutes.toInt(),
-                        busy = false,
-                        onContinue = close,
-                        onClose = close,
-                        returnsOn = step.writingReturnsOn,
-                    )
-                }
-
-                else -> {
-                    val task = RefusedTask(step.title.orEmpty(), step.estimatedMinutes.toInt(), drill = step.drill, name = step.writingTask)
-                    WritingStart(blockId, null, step.drill, task, signedIn, app, navigator)
-                }
+            val next = (read.value as? TodayRead.Day)?.next as? GoalNextView.OnSet
+            val stop = next?.set?.stops?.firstOrNull { it.blockId == blockId && it.kind == StopKind.Essay }
+            if (stop == null) {
+                WritingRemoved(stringResource(R.string.essay_written_answer), onClose = close)
+            } else {
+                val task = RefusedTask(stop.title.orEmpty(), stop.minutes ?: 0, lines = null, drill = false, name = null)
+                WritingStart(blockId, null, drill = false, task, signedIn, app, navigator)
             }
         }
 
@@ -245,7 +234,7 @@ private fun WritingStart(
     val asking by viewModel.asking.collectAsStateWithLifecycle()
     val run by viewModel.run.collectAsStateWithLifecycle()
     val header = stringResource(if (drill) R.string.essay_writing_practice else R.string.essay_written_answer)
-    val skip = studyBlockSkip(app, navigator, sessionId = null, modelKey = "writing-start-block-skip", select = { it.id == blockId })
+    val skip = studyBlockSkip(app, navigator, modelKey = "writing-start-block-skip") { it.blockId == blockId }
 
     when (val shown = state) {
         WritingStartState.Available -> {
@@ -468,34 +457,27 @@ private fun EssayLoaded(
                 essay.sessionId,
                 app.essays,
                 app.essays.keptText(signedIn, essay.blockId),
-                app.studyOpener,
+                app.goalStops::after,
                 app.scope,
                 app.networkAvailable,
                 app.timeSource,
             )
         }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
-    val move = viewModel.mover.move
 
     LaunchedEffect(essay) { viewModel.arrive(essay) }
-    SessionMoveEffects(viewModel.mover, navigator::leaveTaskFor)
+    VisitOf(viewModel.visit)
+    ActOn(viewModel.leaving, navigator::leaveTaskFor)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
 
     // Asked wherever the answer shows, so a draft from another device never waits behind the question.
     ui.conflict?.let { DraftConflictDialog(onKeepThis = viewModel::keepThis, onUseOther = viewModel::useOther) }
 
     val saveReport = rememberSaveFailureReport(app, "essay")
-    val finishing = ui.finishing || move.busy
-    val finishFailures = maxOf(ui.finishFailures, if (move.failed != null) 1 else 0)
+    val finishing = ui.finishing || viewModel.leaving.value != null
     val latest = ui.latest
     val skip =
-        studyBlockSkip(
-            app,
-            navigator,
-            essay.sessionId,
-            select = { it.id == essay.blockId },
-            prepare = viewModel::flushDraftBeforeSkip,
-        )
+        studyBlockSkip(app, navigator, prepare = viewModel::flushDraftBeforeSkip) { it.blockId == essay.blockId }
 
     when {
         ui.results == null -> {
@@ -522,7 +504,7 @@ private fun EssayLoaded(
         }
 
         (ui.mode == WritingMode.Result || ui.closed) && latest != null -> {
-            WritingResultScreen(essay, ui, latest, finishing, finishFailures, viewModel, navigator, saveReport::open)
+            WritingResultScreen(essay, ui, latest, finishing, ui.finishFailures, viewModel, navigator, saveReport::open)
         }
 
         ui.mode == WritingMode.Write -> {

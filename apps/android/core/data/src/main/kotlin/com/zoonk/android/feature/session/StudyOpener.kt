@@ -7,7 +7,6 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.player.LessonWriting
-import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.toNotWritten
 import com.zoonk.android.navigation.AppRoute
@@ -28,15 +27,9 @@ import com.zoonk.api.models.StudyBlockOpeningMission
 import com.zoonk.api.models.StudyBlockOpeningNext
 import com.zoonk.api.models.StudyBlockOpeningTarget
 import com.zoonk.api.models.StudyBlockOpeningUnwrittenLesson
-import com.zoonk.api.models.StudyBlockSkipInput
-import com.zoonk.api.models.StudyBlockSkipResult
 import com.zoonk.api.models.StudyBlockSkipTargetRefRefFlags
 import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyCheckpointRef
-import com.zoonk.api.models.StudyCompletionStory
-import com.zoonk.api.models.StudySession
-import com.zoonk.api.models.StudySessionSummary
-import com.zoonk.api.models.StudySessionSummaryVisitInput
 import kotlinx.datetime.LocalDate
 import java.util.UUID
 import com.zoonk.api.models.LibraryLessonStartInputOpening.LibraryLessonStartInputOpeningDayValue as DayOpening
@@ -45,12 +38,6 @@ import com.zoonk.api.models.LibraryLessonStartInputOpeningDay as DayOpeningInput
 
 /** The study reads, and the writes a tap makes; nothing here starts AI work. */
 interface StudyApi {
-    suspend fun setBlockSkipped(
-        session: AuthenticatedSession,
-        goalId: UUID,
-        body: StudyBlockSkipInput,
-    ): StudyBlockSkipResult
-
     suspend fun openDay(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -63,52 +50,6 @@ interface StudyApi {
         target: StudyBlockOpeningTarget,
         timeZone: String,
     ): StudyBlockOpening
-
-    suspend fun session(
-        session: AuthenticatedSession,
-        sessionId: UUID,
-        timeZone: String,
-    ): StudySession
-
-    suspend fun blockStory(
-        session: AuthenticatedSession,
-        sessionId: UUID,
-        blockId: UUID,
-    ): StudyCompletionStory
-
-    suspend fun summary(
-        session: AuthenticatedSession,
-        sessionId: UUID,
-        timeZone: String,
-    ): StudySessionSummary
-
-    /** [kind] is the summary on screen: an early stop and the finished day each claim their own visit. */
-    suspend fun recordSummaryVisit(
-        session: AuthenticatedSession,
-        sessionId: UUID,
-        visitId: UUID,
-        kind: StudySessionSummaryVisitInput.Kind,
-    ): Boolean
-
-    /** A "10 more minutes" block after the day's session; null when its day is over, so the time goes to today's. */
-    suspend fun addExtraBlock(
-        session: AuthenticatedSession,
-        sessionId: UUID,
-        timeZone: String,
-    ): StudyBlock?
-
-    /** Moves the lessons left to catch up into today. */
-    suspend fun catchUp(
-        session: AuthenticatedSession,
-        sessionId: UUID,
-        timeZone: String,
-    )
-
-    suspend fun stop(
-        session: AuthenticatedSession,
-        sessionId: UUID,
-        timeZone: String,
-    )
 
     /** Opening a written block is its start: its essay opens past it ([com.zoonk.android.feature.essay.startRoute]). */
     suspend fun startWriting(
@@ -127,7 +68,7 @@ class StudyOpener(
     private val writeLesson: suspend (AuthenticatedSession, String) -> LessonGeneration,
     private val cache: AppCache,
     private val timeZone: () -> String,
-) : SessionSteps {
+) {
     private val refusals = mutableMapOf<UUID, LessonWriting>()
 
     /** Why the API wouldn't write the lesson a tap asked for on this block, for the session's step to say. */
@@ -180,65 +121,6 @@ class StudyOpener(
             follow(session, openBlock(session, target))
         }
 
-    override suspend fun continueSession(sessionId: UUID): MutationResult<AppRoute> =
-        cache.mutate(invalidating = OPENING) { session ->
-            val target = StudyBlockOpeningTarget.NextWrapper(StudyBlockOpeningNext(StudyBlockOpeningNext.Kind.NEXT, sessionId))
-            follow(session, openBlock(session, target)) ?: AppRoute.Today
-        }
-
-    suspend fun startShownBlock(
-        sessionId: UUID,
-        localDate: LocalDate,
-        block: StudyBlock,
-    ): MutationResult<AppRoute> {
-        val lessonId = block.lessonId
-        if (block.opensInPlayer && lessonId != null) {
-            val opening = BlockOpening(StudyBlockOpeningInput(blockTarget(block.id), timeZone()))
-            return MutationResult.Done(lessonRoute(lessonId, sessionId, block.id, localDate, opening))
-        }
-        return cache.mutate(invalidating = OPENING) { session ->
-            follow(session, openBlock(session, blockTarget(block.id))) ?: AppRoute.Today
-        }
-    }
-
-    /** Stop for today and open the session's end-of-study flow. */
-    override suspend fun stop(sessionId: UUID): MutationResult<AppRoute> =
-        cache.mutate(invalidating = STOPPING) { session ->
-            api.stop(session, sessionId, timeZone())
-            AppRoute.Session(sessionId = sessionId.toString(), stopped = true)
-        }
-
-    /** Saves an unopened day first, keeping it even with nothing in it. */
-    suspend fun addExtraTime(
-        day: DayView,
-        goalId: UUID,
-    ): MutationResult<AppRoute?> =
-        cache.mutate(invalidating = OPENING) { session ->
-            val sessionId = day.sessionId ?: keep(session, day, goalId)
-            val added = api.addExtraBlock(session, sessionId, timeZone())
-            when {
-                added == null -> AppRoute.Today
-                added.maps != null -> AppRoute.QuestionBlock(sessionId.toString(), added.id.toString())
-                else -> follow(session, openBlock(session, blockTarget(added.id)))
-            }
-        }
-
-    /** Saves an unopened day first, keeping it even with nothing in it. */
-    suspend fun catchUp(
-        day: DayView,
-        goalId: UUID,
-    ): MutationResult<Unit> =
-        cache.mutate(invalidating = setOf(DataDomain.Goals, DataDomain.UserSession)) { session ->
-            api.catchUp(session, day.sessionId ?: keep(session, day, goalId), timeZone())
-        }
-
-    private suspend fun keep(
-        session: AuthenticatedSession,
-        day: DayView,
-        goalId: UUID,
-    ): UUID =
-        retryingOnce { api.openDay(session, day.goalId ?: goalId, openDayBody(day.localDate, null, next = false, timeZone())) }.sessionId
-
     private suspend fun openBlock(
         session: AuthenticatedSession,
         target: StudyBlockOpeningTarget,
@@ -285,9 +167,6 @@ class StudyOpener(
     private companion object {
         /** Opening saves the day's plan and session and starting marks a block begun; progress changes only as work finishes. */
         val OPENING = setOf(DataDomain.Goals, DataDomain.UserSession)
-
-        /** As a finished block's, since stopping ends the session where it is. */
-        val STOPPING = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSession)
     }
 }
 

@@ -15,13 +15,8 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.settle
 import com.zoonk.android.data.waitFor
-import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.mock.LiveMockApi
 import com.zoonk.android.feature.mock.MockStore
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudyOpener
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -75,14 +70,8 @@ class TodayMockReadsTest {
         val today = TodayStore(LiveTodayApi(api.clients), cache, scope, timeZone = { "UTC" })
         val mocks = MockStore(LiveMockApi(api.clients), cache)
 
-        val study = FakeStudyApi()
         val viewModel =
-            TodayViewModel(
-                StudyOpener(study, study::writeLesson, cache, timeZone = { "UTC" }),
-                today,
-                PlanStore(FakePlanApi(), cache),
-                unusedFocusTests(cache),
-            )
+            todayViewModel(cache, today)
 
         rule.setContent {
             ZoonkTheme {

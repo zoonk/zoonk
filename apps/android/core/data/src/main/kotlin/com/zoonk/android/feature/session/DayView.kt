@@ -3,7 +3,6 @@ package com.zoonk.android.feature.session
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.writing.WritingTaskName
 import com.zoonk.android.feature.writing.toName
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCapsulesInner
 import com.zoonk.api.models.StudyBlockLesson
@@ -12,20 +11,13 @@ import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyCheckpointMockUnitCall
 import com.zoonk.api.models.StudyDay
 import com.zoonk.api.models.StudyExtraTime
-import com.zoonk.api.models.StudyMission
-import com.zoonk.api.models.StudyMissionDetail
-import com.zoonk.api.models.StudyMissionOpens
 import com.zoonk.api.models.StudyNextHold
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionCatchUpLater
 import com.zoonk.api.models.StudySessionExamAccess
-import com.zoonk.api.models.StudySessionFullMeal
 import com.zoonk.api.models.StudySessionMinutes
-import com.zoonk.api.models.StudySessionWeek
 import com.zoonk.api.models.UnstartedStudyDay
 import com.zoonk.api.models.UnstartedStudyDayBlocksInner
-import com.zoonk.api.models.UnstartedStudyDayMissionsInner
-import com.zoonk.api.models.UnstartedStudyDayMissionsInnerOpens
 import com.zoonk.api.models.WritingAvailability
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
@@ -49,8 +41,6 @@ data class DayView(
     /** The cap holding the step at [nextPosition], as the API says it. */
     val held: StudyNextHold?,
     val state: StudySession.State,
-    val missions: List<DayMission>,
-    val fullMeal: StudySessionFullMeal,
     val emptyDay: EmptyDay?,
     val minutes: StudySessionMinutes,
     val freshStart: FreshStart?,
@@ -62,8 +52,6 @@ data class DayView(
     val lessonsToPrepare: Boolean,
     /** The plan topic whose lessons the day keeps time for before they're written. */
     val lessonPlaceholderTitle: String?,
-    val week: StudySessionWeek,
-    val dayEndsAt: Long,
 )
 
 /** Core's count of the day's blocks: skipped ones count neither as done nor in the total. */
@@ -175,52 +163,6 @@ data class DayStep(
         get() = lessonId?.takeIf { status == StudyBlock.Status.COMPLETED && kind == StudyBlock.Kind.LEARN }
 }
 
-@Immutable
-data class DayMission(
-    val kind: StudyMission.Kind,
-    val done: Boolean,
-    val progress: Long,
-    val total: Long,
-    val minutes: Double?,
-    val firstStep: Boolean,
-    val waitReason: StudyMission.WaitReason?,
-    val detail: StudyMissionDetail?,
-    val opens: MissionOpens?,
-)
-
-/** Where a mission's tap leads: one of the day's blocks (by id once saved, by position before), or a page. */
-sealed interface MissionOpens {
-    data class Block(
-        val blockId: UUID?,
-        val position: Long?,
-    ) : MissionOpens
-
-    data object Pronunciation : MissionOpens
-
-    data class Call(
-        val chapterId: UUID,
-    ) : MissionOpens
-
-    data object Buddy : MissionOpens
-
-    data class AreaPractice(
-        val areaId: UUID,
-    ) : MissionOpens
-
-    data object MockChooser : MissionOpens
-}
-
-/** The page a mission opens, as Today and the buddy open it; a block opens with its day instead. */
-fun MissionOpens.page(goalId: String): AppRoute? =
-    when (this) {
-        is MissionOpens.Block -> null
-        MissionOpens.Pronunciation -> AppRoute.Pronunciation(goalId)
-        is MissionOpens.Call -> AppRoute.LanguageUnit(chapterId.toString())
-        MissionOpens.Buddy -> AppRoute.Buddy()
-        is MissionOpens.AreaPractice -> AppRoute.Chapter(areaId.toString())
-        MissionOpens.MockChooser -> AppRoute.MockChooser
-    }
-
 /**
  * A checkpoint's facts whichever of its two shapes the API sent (with or without a mock's identity). A [unitCall] is
  * the short call after a unit, a weekly call to an app that doesn't know it.
@@ -281,8 +223,6 @@ fun StudySession.toDayView(): DayView =
         alternativePosition = alternativePosition,
         held = held,
         state = state,
-        missions = missions.mapNotNull(StudyMission::toDayMission),
-        fullMeal = fullMeal,
         emptyDay = emptyDay?.value?.let(::emptyDay),
         minutes = minutes,
         freshStart = freshStart?.value?.let(::freshStart),
@@ -293,8 +233,6 @@ fun StudySession.toDayView(): DayView =
         lessonsComing = lessonsComing,
         lessonsToPrepare = lessonsToPrepare,
         lessonPlaceholderTitle = lessonPlaceholder?.title,
-        week = week,
-        dayEndsAt = dayEndsAt,
     )
 
 private fun UnstartedStudyDay.toDayView(): DayView =
@@ -313,8 +251,6 @@ private fun UnstartedStudyDay.toDayView(): DayView =
         alternativePosition = alternativePosition,
         held = held,
         state = StudySession.State.entries.first { it.value == state.value },
-        missions = missions.mapNotNull(UnstartedStudyDayMissionsInner::toDayMission),
-        fullMeal = fullMeal,
         emptyDay = emptyDay?.value?.let(::emptyDay),
         minutes = minutes,
         freshStart = freshStart?.value?.let(::freshStart),
@@ -325,8 +261,6 @@ private fun UnstartedStudyDay.toDayView(): DayView =
         lessonsComing = lessonsComing,
         lessonsToPrepare = lessonsToPrepare,
         lessonPlaceholderTitle = lessonPlaceholder?.title,
-        week = week,
-        dayEndsAt = dayEndsAt,
     )
 
 private fun emptyDay(value: String) =
@@ -440,79 +374,3 @@ private fun UnstartedStudyDayBlocksInner.toDayStep(): DayStep =
         skip = StudyBlock.Skip.entries.firstOrNull { it.value == skip?.value },
         skipRevision = skipRevision,
     )
-
-fun StudyMission.toDayMission(): DayMission? {
-    if (kind == StudyMission.Kind.UNKNOWN_DEFAULT_OPEN_API || status == StudyMission.Status.UNKNOWN_DEFAULT_OPEN_API) return null
-    return DayMission(
-        kind = kind,
-        done = status == StudyMission.Status.DONE,
-        progress = done,
-        total = total,
-        minutes = minutes,
-        firstStep = firstStep == true,
-        waitReason = waitReason,
-        detail = detail,
-        opens = opens?.toMissionOpens(),
-    )
-}
-
-private fun UnstartedStudyDayMissionsInner.toDayMission(): DayMission? {
-    if (kind == UnstartedStudyDayMissionsInner.Kind.UNKNOWN_DEFAULT_OPEN_API ||
-        status == UnstartedStudyDayMissionsInner.Status.UNKNOWN_DEFAULT_OPEN_API
-    ) {
-        return null
-    }
-    return DayMission(
-        kind = StudyMission.Kind.entries.first { it.value == kind.value },
-        done = status == UnstartedStudyDayMissionsInner.Status.DONE,
-        progress = done,
-        total = total,
-        minutes = minutes,
-        firstStep = firstStep == true,
-        waitReason = waitReason?.let { reason -> StudyMission.WaitReason.entries.first { it.value == reason.value } },
-        detail = detail,
-        opens = opens?.toMissionOpens(),
-    )
-}
-
-fun StudyMissionOpens.toMissionOpens(): MissionOpens? =
-    when (this) {
-        is StudyMissionOpens.StudyMissionOpensUnknownValue -> null
-        is StudyMissionOpens.StudyMissionOpensBlockValue -> MissionOpens.Block(blockId = value.blockId, position = null)
-        is StudyMissionOpens.StudyMissionOpensPronunciationValue -> MissionOpens.Pronunciation
-        is StudyMissionOpens.StudyMissionOpensCallValue -> MissionOpens.Call(value.chapterId)
-        is StudyMissionOpens.StudyMissionOpensBuddyValue -> MissionOpens.Buddy
-        is StudyMissionOpens.StudyMissionOpensAreaPracticeValue -> MissionOpens.AreaPractice(value.areaId)
-        is StudyMissionOpens.StudyMissionOpensMockChooserValue -> MissionOpens.MockChooser
-    }
-
-private fun UnstartedStudyDayMissionsInnerOpens.toMissionOpens(): MissionOpens? =
-    when (this) {
-        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensUnknownValue -> {
-            null
-        }
-
-        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensBlockValue -> {
-            MissionOpens.Block(blockId = null, position = value.ref.position)
-        }
-
-        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensPronunciationValue -> {
-            MissionOpens.Pronunciation
-        }
-
-        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensCallValue -> {
-            MissionOpens.Call(value.chapterId)
-        }
-
-        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensBuddyValue -> {
-            MissionOpens.Buddy
-        }
-
-        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensAreaPracticeValue -> {
-            MissionOpens.AreaPractice(value.areaId)
-        }
-
-        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensMockChooserValue -> {
-            MissionOpens.MockChooser
-        }
-    }

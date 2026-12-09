@@ -21,8 +21,6 @@ import com.zoonk.android.feature.onboarding.placementOf
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudySessionStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.FocusTest
@@ -267,7 +265,6 @@ class FocusTestViewModelTest {
                         throw ApiException(ApiError.Network)
                     },
                     cache = cache,
-                    sessions = StudySessionStore(FakeStudyApi(), cache) { "UTC" },
                     summary = cache.resource(Audience.SignedIn, emptySet()) { null },
                     timeZone = { "UTC" },
                 )

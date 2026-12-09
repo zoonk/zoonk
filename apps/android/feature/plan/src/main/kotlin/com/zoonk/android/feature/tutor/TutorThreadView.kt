@@ -12,13 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -64,7 +62,6 @@ import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
-import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
@@ -78,10 +75,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.richtext.MarkdownText
 import com.zoonk.android.ui.theme.GeistMono
-import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.StudyMission
-import com.zoonk.api.models.StudyMissionMoment
 import com.zoonk.api.models.TutorToolOffer
 import com.zoonk.api.models.TutorToolOfferCountry
 import kotlinx.coroutines.launch
@@ -502,7 +496,7 @@ fun AnswerText(
         val route = AppLink.parse(url)
         val blockId =
             (route as? AppRoute.Session)
-                ?.takeIf { it.sessionId == null && it.goalId == null && !it.stopped }
+                ?.takeIf { it.sessionId == null && it.goalId == null }
                 ?.blockId
                 ?.toUuidOrNull()
         if (blockId != null && onOpenBlock != null) {

@@ -6,7 +6,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -28,24 +27,19 @@ import com.zoonk.api.models.Today
 
 /**
  * Main's `TodayRebuild`: new lessons the learner asked for, as one row in the offer's slot until they're in: being
- * written, or stopped with Try again. Plan says the same in the same words. [asked] is a switch just made here, which
- * shows as preparing until a read says how it's going; once a read saw it and it's gone, the new lessons are in.
+ * written, or stopped with Try again. Plan says the same in the same words.
  */
 @Composable
 internal fun TodayRebuildRow(
     state: TodayNoticeState,
-    asked: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val viewModel = state.viewModel
     val saved = state.read.today.rebuild
     val retry = viewModel.rebuildRetry(state.read)
     val pending = retry == RebuildRetryPhase.Pending
-    LaunchedEffect(state.read.noticeVisit(), saved, asked) { viewModel.rebuildRead(state.read) }
     val failed = saved == Today.Rebuild.FAILED
-    val preparing = !failed && (saved != null || (asked && !viewModel.hasSeenRebuild(state.read)))
-
-    if (!failed && !preparing) return
+    if (saved == null) return
 
     NoticeListRow(modifier.semantics { liveRegion = LiveRegionMode.Polite }) { rowModifier ->
         ListRow(
