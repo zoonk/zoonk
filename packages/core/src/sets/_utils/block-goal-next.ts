@@ -4,8 +4,8 @@ import { type GoalNext } from "../set-contract";
 import { loadGoalNext } from "./load-goal-next";
 
 /**
- * What comes next in the goal a block belongs to, for the completion that just finished it. Null
- * for a block outside a goal, or a goal that isn't active.
+ * The goal a block belongs to and what comes next in it, for the completion that just finished it.
+ * Nothing comes next for a block outside a goal, or a goal that isn't active.
  */
 export async function loadBlockGoalNext({
   blockId,
@@ -13,7 +13,7 @@ export async function loadBlockGoalNext({
 }: {
   blockId: string;
   timeZone: string;
-}): Promise<GoalNext | null> {
+}): Promise<{ goalId: string | null; next: GoalNext | null }> {
   const block = await prisma.studySessionBlock.findUnique({
     select: { session: { select: { goal: true } } },
     where: { id: blockId },
@@ -21,5 +21,9 @@ export async function loadBlockGoalNext({
 
   const goal = block?.session.goal;
 
-  return goal?.status === "active" ? loadGoalNext({ goal, now: new Date(), timeZone }) : null;
+  return {
+    goalId: goal?.id ?? null,
+    next:
+      goal?.status === "active" ? await loadGoalNext({ goal, now: new Date(), timeZone }) : null,
+  };
 }

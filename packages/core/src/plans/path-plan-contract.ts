@@ -20,9 +20,13 @@ export const pathOperationSchema = z
   ])
   .meta({ id: "PathPlanOperationOutput" });
 
+export type PathOperation = z.infer<typeof pathOperationSchema>;
+
 const pathLearnerOperationSchema = z
   .discriminatedUnion("kind", [...contentOperationSchemas, examDateOperationSchema])
   .meta({ id: "PathPlanOperation" });
+
+export type PathLearnerOperation = z.infer<typeof pathLearnerOperationSchema>;
 
 export const pathChangeInputSchema = z
   .strictObject({

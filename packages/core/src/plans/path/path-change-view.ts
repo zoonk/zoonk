@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { parsePlanChangePayload } from "../_utils/plan-change-payload";
+import { parsePlanChangePayload, readChangeEffect } from "../_utils/plan-change-payload";
 import { getPathQuote } from "../_utils/plan-change-quote";
 import { canUndoChange, toPlanChangeView } from "../_utils/plan-change-view";
 import { type PlanContext } from "../_utils/plan-context";
@@ -27,8 +27,6 @@ export function toPathChangeView({
     isPathOperation(operation, goal.kind),
   );
 
-  const legacyEffect = payload.effect;
-
   return {
     canApply:
       change.status === "proposed" &&
@@ -40,20 +38,7 @@ export function toPathChangeView({
         (payload.operations.length === 0 &&
           (change.kind === "testedOut" || change.kind === "relearn"))),
     createdAt: change.createdAt.toISOString(),
-    effect:
-      payload.pathEffect ??
-      (legacyEffect
-        ? {
-            lessonsAdded: legacyEffect.lessonsAdded,
-            lessonsRemoved: legacyEffect.lessonsRemoved,
-            topics: [
-              ...new Set([
-                ...(legacyEffect.topicsAdded ?? []).flatMap(({ topics }) => topics),
-                ...(legacyEffect.topicsLeftOut ?? []).flatMap(({ topics }) => topics),
-              ]),
-            ],
-          }
-        : null),
+    effect: readChangeEffect(payload),
     id: change.id,
     kind: change.kind,
     lessonsKnown: payload.lessonsSkipped ?? 0,

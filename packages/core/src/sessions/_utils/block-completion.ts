@@ -104,7 +104,7 @@ export async function completeBlockMoment({
     userId,
   });
 
-  const [ceremony, certificates, { completedAt, story: stored }, goalNext] = await Promise.all([
+  const [ceremony, certificates, { completedAt, story: stored }, goal] = await Promise.all([
     loadCeremony(userId),
     loadUnshownCertificates(userId),
     keepBlockStory({ blockId, userId }),
@@ -120,6 +120,7 @@ export async function completeBlockMoment({
     });
 
   const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
+  const goalNext = goal.next;
   const held = goalNext ? await loadNextHold({ next: goalNext, userId }) : null;
 
   return {
@@ -128,11 +129,13 @@ export async function completeBlockMoment({
     ceremony,
     certificates,
     completedMissions: blockResult?.completed ?? [],
+    goalId: goal.goalId,
     milestones,
     missions,
     ...(story && { story }),
     ...(goalNext && { goalNext }),
     held,
     reached: energy ? getReached({ brainPower: reward.brainPower, energy }) : NOTHING_REACHED,
+    sessionId,
   };
 }

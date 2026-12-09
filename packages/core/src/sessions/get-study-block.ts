@@ -17,6 +17,7 @@ import { ITEM_IMAGE_INCLUDE, isStillAsked } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
 import { citedSourceSelect, toItemCitation } from "../library/sources/source-citation";
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
+import { getSession } from "../users/get-session";
 import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
 import { parseSessionItem, toSessionQuestion } from "./_utils/session-items";
@@ -91,6 +92,22 @@ export async function getStudyBlock({
   }
 
   return { detail: await loadStudyBlock(owned), status: "ready" };
+}
+
+/** The learner's own block, for a task's page addressed by the block alone. */
+export async function getOwnStudyBlock(blockId: string): Promise<StudyBlockResult> {
+  const session = await getSession();
+
+  if (!session) {
+    return { status: "unauthorized" };
+  }
+
+  const block = await prisma.studySessionBlock.findFirst({
+    select: { sessionId: true },
+    where: { id: blockId, session: { userId: session.user.id } },
+  });
+
+  return block ? getStudyBlock({ blockId, sessionId: block.sessionId }) : { status: "notFound" };
 }
 
 function loadSayItAnswer({ payload, userId }: { payload: BlockPayload; userId: string }) {

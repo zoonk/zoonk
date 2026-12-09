@@ -47,6 +47,8 @@ export type StudyBlockCompletion = {
   completedMissions: Mission["kind"][];
   correct: number;
   finishedChapter: FinishedChapter | null;
+  /** Null for a block outside a goal. */
+  goalId: string | null;
   goalNext?: GoalNext;
   held: HeldStart | null;
   milestones: Milestone[];
@@ -56,6 +58,7 @@ export type StudyBlockCompletion = {
   /** Only the settling request reports newly reached levels; retries report none. */
   reached: Reached;
   /** Null unless the lesson completes a qualifying streak and the chapter has lessons left to skip. */
+  sessionId: string;
   testOutOffer: TestOutOffer | null;
   topHyperdrive: number;
   story?: CompletionStory;
@@ -172,6 +175,7 @@ export const studyBlockCompletionSchema = z
       .meta({ description: "The day's missions this block completed, in the day's order" }),
     correct: countSchema,
     finishedChapter: finishedChapterSchema,
+    goalId: idSchema.nullable().meta({ description: "The block's goal; null outside one" }),
     goalNext: goalNextSchema
       .optional()
       .meta({ description: "What comes next in the goal after this block" }),
@@ -189,6 +193,7 @@ export const studyBlockCompletionSchema = z
       description:
         "What the block took the learner to, for its moment to celebrate; nothing on a retry, which celebrates none of it again",
     }),
+    sessionId: idSchema,
     story: completionStorySchema.optional(),
     testOutOffer: z
       .object({

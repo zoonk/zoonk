@@ -95,12 +95,13 @@ export async function finishNeutralMoment({
   timeZone,
   userId,
 }: Parameters<typeof finishEmptyBlock>[0]): Promise<FinishStudyBlockResult> {
-  const [goalNext, missions, stored] = await Promise.all([
+  const [goal, missions, stored] = await Promise.all([
     loadBlockGoalNext({ blockId: block.id, timeZone }),
     getDayMissions({ session }),
     keepBlockStory({ blockId: block.id, userId }),
   ]);
 
+  const goalNext = goal.next;
   const held = goalNext ? await loadNextHold({ next: goalNext, userId }) : null;
 
   const story = await withLiveAwards({
@@ -133,12 +134,14 @@ export async function finishNeutralMoment({
       completedMissions: [],
       correct: 0,
       finishedChapter: null,
+      goalId: goal.goalId,
       ...(goalNext && { goalNext }),
       held,
       milestones: [],
       missions,
       netScore: null,
       reached: { energy: null, level: null },
+      sessionId: session.id,
       story,
       testOutOffer: null,
       topHyperdrive: 0,

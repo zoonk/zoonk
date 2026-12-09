@@ -7,6 +7,7 @@ import {
 } from "../../goals/_utils/goal-audience-evidence";
 import { readGoalRebuildRequest, setGoalRebuildAudience } from "../../goals/goal-rebuild-follow-up";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { type AudienceMove } from "../path/path-effect-contract";
 import { type PlanOperation } from "../plan-contract";
 import { parsePlanChangePayload, toPlanChangePayload } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";
@@ -26,6 +27,14 @@ export type AudienceEvidence = `verdict:${string}` | "goDeeper" | "hardWindow";
 type AudienceGoal = Pick<Goal, "audience" | "audienceChoice" | "id" | "userId">;
 
 type SetAudience = Extract<PlanOperation, { kind: "setAudience" }>;
+
+function getCause(evidence: AudienceEvidence): NonNullable<AudienceMove["cause"]> {
+  if (evidence === "goDeeper") {
+    return "goDeeper";
+  }
+
+  return evidence === "hardWindow" ? "hardLessons" : "background";
+}
 
 export function getBuiltAudience(goal: Pick<Goal, "audience">): LessonAudience {
   return goal.audience === "practitioner" ? "practitioner" : "general";
@@ -142,7 +151,12 @@ export async function writeAudienceProposal({
         ...(day && { audienceDay: day }),
         audienceEvidence: evidence,
         operations,
-        pathEffect: { lessonsAdded: 0, lessonsRemoved: 0, topics: [] },
+        pathEffect: {
+          audience: { after: audience, before: getBuiltAudience(goal), cause: getCause(evidence) },
+          lessonsAdded: 0,
+          lessonsRemoved: 0,
+          topics: [],
+        },
         source: AUDIENCE_SOURCE,
       }),
       planId,

@@ -1,6 +1,5 @@
 import { type GoalKind } from "@zoonk/db";
-import { type z } from "zod";
-import { type pathOperationSchema } from "../path-plan-contract";
+import { type PathOperation } from "../path-plan-contract";
 import { type PlanOperation } from "../plan-contract";
 
 type RetiredOperation =
@@ -11,7 +10,7 @@ type RetiredOperation =
   | "setDailyMinutes"
   | "setWeekdayMinutes";
 
-export type PathOperation = z.infer<typeof pathOperationSchema>;
+export { type PathOperation } from "../path-plan-contract";
 
 const RETIRED_OPERATIONS: ReadonlySet<string> = new Set<RetiredOperation>([
   "addLightWeek",

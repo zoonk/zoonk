@@ -4,7 +4,7 @@ import { getExamDocument } from "../../exams/exam-document";
 import { OWN_LEVEL_SOURCE } from "../own-level-contract";
 import { isPathOperation, isPathProposal } from "../path/path-operations";
 import { type PlanChangeView } from "../plan-view-contract";
-import { isUndoableChange, parsePlanChangePayload } from "./plan-change-payload";
+import { isUndoableChange, parsePlanChangePayload, readChangeEffect } from "./plan-change-payload";
 import { getPathQuote } from "./plan-change-quote";
 import { type PlanChangeRow } from "./read-plan-changes";
 
@@ -55,7 +55,7 @@ export function toPlanChangeView({
     canUndo: canUndoChange({ change, planVersion }),
     createdAt: change.createdAt.toISOString(),
     ...(payload.deepen && { deepen: payload.deepen }),
-    effect: payload.pathEffect ?? null,
+    effect: readChangeEffect(payload),
     examDocument: getExamDocument(goal),
     id: change.id,
     kind: change.kind,

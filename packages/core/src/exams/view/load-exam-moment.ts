@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { readFinishedMockCount } from "../../learner/facts/finished-mocks";
+import { readStudyDayCount } from "../../learner/facts/study-days";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../plans/path/plan-date";
@@ -62,8 +63,9 @@ export async function loadExamMoment({
     return null;
   }
 
-  const [mocksTaken, result] = await Promise.all([
+  const [mocksTaken, sessionsDone, result] = await Promise.all([
     readFinishedMockCount(goal.userId, goal.id),
+    readStudyDayCount(goal.userId, goal.id),
     prisma.examResult.findUnique({ select: { id: true }, where: { goalId: goal.id } }),
   ]);
 
@@ -76,12 +78,10 @@ export async function loadExamMoment({
       days: calendar.stageDays.length > 0 ? calendar.stageDays : calendar.days,
       today,
     }),
-
     examName: getExamName({ blueprint, goal }),
     mocksTaken,
-
     resultReported: result !== null,
-
+    sessionsDone,
     stage,
     timeZone: calendar.timeZone,
     tools: hasChecklist ? listExamTools(structure) : [],

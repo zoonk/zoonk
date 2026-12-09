@@ -1,7 +1,11 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { deepenCardSchema } from "../deepen-card-contract";
-import { pathEffectSchema } from "../path/path-effect-contract";
+import {
+  type PathEffect,
+  audienceMoveSchema,
+  pathEffectSchema,
+} from "../path/path-effect-contract";
 import { anyPlanOperationSchema } from "../plan-contract";
 
 const PLAN_CHANGE_KINDS = [
@@ -45,6 +49,7 @@ export type PlanChangeSource = string;
 
 // Old content changes still supply lesson counts and topic names.
 const storedPlanEffectSchema = z.object({
+  audience: audienceMoveSchema.optional(),
   lessonsAdded: z.int(),
   lessonsRemoved: z.int(),
   topicsAdded: z.array(z.object({ topics: z.array(z.string()) })).optional(),
@@ -96,4 +101,26 @@ export function parsePlanChangePayload(value: unknown): PlanChangePayload {
 
 export function toPlanChangePayload(payload: Partial<PlanChangePayload>): StoredPlanChangePayload {
   return jsonPayloadSchema.parse(planChangePayloadSchema.parse(payload));
+}
+
+/** What a change does, from the path's own effect or from the one a change saved before the path. */
+export function readChangeEffect({
+  effect,
+  pathEffect,
+}: Pick<PlanChangePayload, "effect" | "pathEffect">): PathEffect | null {
+  if (pathEffect || !effect) {
+    return pathEffect ?? null;
+  }
+
+  return {
+    ...(effect.audience && { audience: effect.audience }),
+    lessonsAdded: effect.lessonsAdded,
+    lessonsRemoved: effect.lessonsRemoved,
+    topics: [
+      ...new Set([
+        ...(effect.topicsAdded ?? []).flatMap(({ topics }) => topics),
+        ...(effect.topicsLeftOut ?? []).flatMap(({ topics }) => topics),
+      ]),
+    ],
+  };
 }

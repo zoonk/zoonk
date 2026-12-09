@@ -225,7 +225,7 @@ describe("audience changes", () => {
     await decide(goal.id, offer?.changeId ?? "", "declined");
 
     await expect(decide(goal.id, offer?.changeId ?? "", "applied")).resolves.toStrictEqual({
-      status: "conflict",
+      status: "gone",
     });
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });

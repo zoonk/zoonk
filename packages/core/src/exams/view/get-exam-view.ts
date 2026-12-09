@@ -9,6 +9,7 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
+import { readStudyDayCount } from "../../learner/facts/study-days";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPassMarks } from "../../library/exams/pass-marks";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
@@ -214,6 +215,7 @@ export async function getExamView({
     noticeDates,
     speaking,
     writtenProjection,
+    sessionsDone,
   ] = await Promise.all([
     loadMap({ blueprint, goalId, plan, structure, userId }),
     loadExamHistory({ goalId }),
@@ -237,6 +239,7 @@ export async function getExamView({
       goal: { ...goal, examBlueprint: blueprint },
     }),
     loadGoalWrittenProjection({ blueprint, examPart: inputs.examPart, goal, structure, userId }),
+    readStudyDayCount(userId, goalId),
   ]);
 
   const mockStops = pickExamMocks({ next: null, running });
@@ -269,6 +272,7 @@ export async function getExamView({
       noticeDay: noticeDates.day,
       passMarks: getPassMarks({ language: goal.language, structure }),
       result: result ? toExamResultView(result) : null,
+      sessionsDone,
       scoring: {
         method: getMockScoring({ blueprint, goal, structure }),
         note: structure?.mock?.scoring.description ?? null,

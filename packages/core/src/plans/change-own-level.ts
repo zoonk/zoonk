@@ -9,7 +9,11 @@ import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getOwnLevel } from "../learner/placement/placement-contract";
 import { type OwnLevel } from "../learner/placement/placement-steps";
-import { type LessonAudience, writeAudienceChoice } from "./_utils/audience-change";
+import {
+  getBuiltAudience,
+  type LessonAudience,
+  writeAudienceChoice,
+} from "./_utils/audience-change";
 import { findFoundationOperations } from "./_utils/own-level-foundations";
 import { findLevelTestOuts } from "./_utils/own-level-test-outs";
 import { findOwnedPlan, loadPlanChangeView } from "./_utils/owned-plan";
@@ -187,7 +191,12 @@ async function chooseAudience({
           kind: "edited",
           payload: toPlanChangePayload({
             operations,
-            pathEffect: { lessonsAdded: 0, lessonsRemoved: 0, topics: [] },
+            pathEffect: {
+              audience: { after: audience, before: getBuiltAudience(current) },
+              lessonsAdded: 0,
+              lessonsRemoved: 0,
+              topics: [],
+            },
             source: OWN_LEVEL_SOURCE,
           }),
           planId: plan.id,
