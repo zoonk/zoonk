@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
@@ -97,6 +98,7 @@ function PasteText({ onAdd, pending }: { onAdd: (text: string) => void; pending:
         autoFocus
         className="max-h-60 min-h-24"
         id={inputId}
+        maxLength={MAX_PASTED_TEXT_LENGTH}
         onChange={(event) => setText(event.target.value)}
         placeholder={t("Paste the syllabus, your notes or a chapter")}
         value={text}

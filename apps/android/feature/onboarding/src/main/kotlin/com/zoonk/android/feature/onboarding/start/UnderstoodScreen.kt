@@ -551,7 +551,7 @@ private fun TextEditor(
     OutlinedTextField(
         state = state,
         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label },
-        inputTransformation = InputTransformation.fitTo(maxLength),
+        maxLength = maxLength,
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         onKeyboardAction = { onSubmit() },

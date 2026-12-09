@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_LINK_LENGTH } from "@zoonk/core/library/sources/source-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
@@ -29,6 +30,7 @@ export function PasteLink({ onAdd, pending }: { onAdd: (url: string) => void; pe
         autoFocus
         id={inputId}
         inputMode="url"
+        maxLength={MAX_LINK_LENGTH}
         onChange={(event) => setUrl(event.target.value)}
         placeholder={t("https://… an article, a class page or a PDF")}
         type="url"

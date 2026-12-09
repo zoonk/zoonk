@@ -13,6 +13,8 @@ export const SOURCE_READ_VERSION = 1;
 
 export const MAX_PASTED_TEXT_LENGTH = 200_000;
 
+export const MAX_LINK_LENGTH = 2000;
+
 export const DOCX_CONTENT_TYPE =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
