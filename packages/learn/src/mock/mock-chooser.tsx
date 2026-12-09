@@ -237,8 +237,7 @@ export function MockChooserScreen({
   view,
 }: MockChooserProps) {
   const t = useExtracted();
-  // Every mock exam is the real paper, so half of one isn't offered.
-  const options = view.options.filter(({ kind }) => kind !== "half");
+  const { options } = view;
   // One is picked as the page opens, so Start is never a dead end.
   const [picked, setPicked] = useState<string | null>(() => getFirstPick(options));
   const option = options.find((candidate) => getMockOptionKey(candidate) === picked) ?? null;
