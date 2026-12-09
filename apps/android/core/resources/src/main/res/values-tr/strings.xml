@@ -36,7 +36,7 @@
   "gate_session_ended_title": "0cd3f8bd9ab22ecfaa38d38916c4bbecbbd7de9c94a28808fb56f69c81af527e",
   "gate_sign_in_title": "4ca888b444cd9da5a1f709c2f470c6bd2b83aaeeec1a869636196c29f4f82051",
   "gate_start_goal": "20b247de7823581a68e56db0b661fc39023700266087154c66a1d675a2e06373",
-  "gate_start_goal_description": "6bd3f4c273f68418e67c145915fc2bc6817e3c9857d8b71d3e356821f92d04cf",
+  "gate_start_goal_description": "ae65634976a3f6f49638034426c0f22cfa450f88bdf014b7e39e1295c7541f8c",
   "gate_start_goal_title": "9098152f6ae7e967f28d4a2a604f9a275911f44659dc162bd591b97fce3ceacd",
   "goal_with_variety": "6ee698ff66d1896d082e76a3dbab3d9dfd38c50259e8ac40a42ae091d39f3103",
   "lesson_summaries_title": "2de26e8f6392c2ee5c38a7ff4f2b9dc097f0cf9de8739357158a8f4fce78efe9",
@@ -111,7 +111,7 @@
     <string name="gate_log_in">Giriş yap</string>
     <string name="gate_build_plan">Planımı oluştur</string>
     <string name="gate_start_goal_title">Bir hedefle başla</string>
-    <string name="gate_start_goal_description">Ne öğrenmek istediğini anlat, hedefine ulaşana kadar her gün ne çalışacağını planlayalım.</string>
+    <string name="gate_start_goal_description">Ne öğrenmek istediğini bize söyle, hedeflerine ulaşana kadar derslerini planlayalım.</string>
     <string name="gate_start_goal">Yeni hedef</string>
     <!-- Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)". -->
     <string name="goal_with_variety">%1$s, %2$s</string>

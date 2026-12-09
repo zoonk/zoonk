@@ -36,7 +36,7 @@
   "gate_session_ended_title": "3e528ab96d7c808b3a611ac95475fde552194da5cc7f69d7a4d1fc68931c006c",
   "gate_sign_in_title": "ef3321dd0e7aeda405ae9d362baef1d98e23e42e37c6df0332fbe822f90aacf8",
   "gate_start_goal": "097f2128c041a83b7473753884b4826af6b1b3ce6a4110c210f627971ff04de0",
-  "gate_start_goal_description": "f980d8439336c84c90159c4cac4bc141940509f1fdbbc960d6b794b01deaa942",
+  "gate_start_goal_description": "af57de7aa476bf7ecef0121d863fdec741a42275453d50b268879c0a6da86c54",
   "gate_start_goal_title": "5866acf2ad5b461231a18976e341d09edb94ed427d16925474f0b0109cce0d68",
   "goal_with_variety": "bb14ee32488efd61dc80d41de9790162c08fcd2a2384b68192bb427bd1c02eef",
   "lesson_summaries_title": "3b1f2450312d780f2e8a1a8e6637af6fc8e2fb05a2d0708ee267fa3292f42da9",
@@ -111,7 +111,7 @@
     <string name="gate_log_in">Entrar</string>
     <string name="gate_build_plan">Montar meu plano</string>
     <string name="gate_start_goal_title">Comece com um objetivo</string>
-    <string name="gate_start_goal_description">Conte o que você quer aprender e a gente planeja cada dia até você chegar lá.</string>
+    <string name="gate_start_goal_description">Conte para a gente o que você quer aprender, e a gente planeja suas aulas até você chegar lá.</string>
     <string name="gate_start_goal">Novo objetivo</string>
     <!-- Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)". -->
     <string name="goal_with_variety">%1$s, %2$s</string>
