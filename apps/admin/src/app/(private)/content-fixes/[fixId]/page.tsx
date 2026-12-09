@@ -264,7 +264,9 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
     <>
       <AdminDetailHeader
         alert={
-          fix.status === "stale" ? { children: contentFixStatusLabels.stale, state: "stale" } : null
+          fix.status === "stale"
+            ? { children: contentFixStatusLabels.stale, state: "stale", tone: "attention" }
+            : null
         }
         facts={[
           fix.status !== "stale" && contentFixStatusLabels[contentFixState(fix)],

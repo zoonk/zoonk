@@ -57,6 +57,17 @@ function describeLevelTestChange({
 
 type EffectsFix = Pick<ContentFixDetail, "changes" | "effects" | "media" | "rowLabels" | "status">;
 
+/** The words a row's clip says once the fix applies: the same text, or the new one. */
+function clipText(change: EffectsFix["changes"][number]): unknown {
+  if (change.op === "revoice") {
+    return change.text;
+  }
+
+  return "fields" in change
+    ? change.fields.find((field) => field.field === change.model.toLowerCase())?.after
+    : undefined;
+}
+
 /**
  * A re-recording keeps the text, so its clip says the same words; a text change records the new
  * words. Only a waiting fix shows its clip, and only once it's recorded is there one to hear.
@@ -68,9 +79,13 @@ function describeVoice({
   effect: Extract<ContentFixEffect, { kind: "voiceOwed" }>;
   fix: EffectsFix;
 }): string {
-  const sameText = fix.changes.some(
-    (change) => change.op === "revoice" && change.model === effect.model && change.id === effect.id,
+  const change = fix.changes.find(
+    (item) => item.model === effect.model && "id" in item && item.id === effect.id,
   );
+
+  const sameText = change?.op === "revoice";
+
+  const text = change && clipText(change);
 
   const clip = sameText ? "A new clip of the same text" : "A clip of the new text";
 
@@ -79,7 +94,9 @@ function describeVoice({
     : "Approving writes the text and its clip together.";
 
   const results = fix.media.flatMap((item) =>
-    item.need.kind === "clip" && item.need.model === effect.model ? [item.result] : [],
+    item.need.kind === "clip" && item.need.model === effect.model && item.need.text === text
+      ? [item.result]
+      : [],
   );
 
   if (fix.status !== "proposed" || results.length === 0) {
