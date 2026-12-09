@@ -158,15 +158,19 @@ private struct WeeklySummary: View {
             ) {
               RowSymbol("chart.line.uptrend.xyaxis")
             } trailing: {
-              Text(
-                "\(turnaround.name)\u{00A0}· \(percent(turnaround.from)) to \(percent(turnaround.to))",
-                tableName: "Session",
-                comment:
-                  "The topic that grew most, then its right answers at the week's start and end, as in Fractions · 40% to 85%"
-              )
-              .typeStyle(.meta)
-              .foregroundStyle(.mutedForeground)
-              .multilineTextAlignment(.trailing)
+              HStack(spacing: 12) {
+                Text(
+                  "\(turnaround.name)\u{00A0}· \(percent(turnaround.from)) to \(percent(turnaround.to))",
+                  tableName: "Session",
+                  comment:
+                    "The topic that grew most, then its right answers at the week's start and end, as in Fractions · 40% to 85%"
+                )
+                .typeStyle(.meta)
+                .foregroundStyle(.mutedForeground)
+                .multilineTextAlignment(.trailing)
+
+                chevronRoom
+              }
             }
             .accessibilityElement(children: .combine)
           }
@@ -289,7 +293,7 @@ private struct WeeklySummary: View {
   /// collection.
   @ViewBuilder
   private var challengeWinsRow: some View {
-    if !recap.badges.isEmpty, let tier = MedalTier(wins: recap.challengeWins) {
+    if showsChallengeWins, let tier = MedalTier(wins: recap.challengeWins) {
       Button {
         router.open(.collection)
       } label: {
@@ -313,12 +317,29 @@ private struct WeeklySummary: View {
       ListRow(label) {
         mark
       } trailing: {
-        Text(count, format: .number)
-          .typeStyle(.rowTitle.monospaced())
-          .foregroundStyle(Color(.foreground))
+        HStack(spacing: 12) {
+          Text(count, format: .number)
+            .typeStyle(.rowTitle.monospaced())
+            .foregroundStyle(Color(.foreground))
+
+          chevronRoom
+        }
       }
       .accessibilityElement(children: .combine)
     }
+  }
+
+  /// Rows beside the one that opens the collection keep its chevron's room, so their values end
+  /// with its, as main's `ListRowChevronSpace`.
+  @ViewBuilder
+  private var chevronRoom: some View {
+    if showsChallengeWins {
+      DisclosureChevron(holdsRoom: true)
+    }
+  }
+
+  private var showsChallengeWins: Bool {
+    !recap.badges.isEmpty && MedalTier(wins: recap.challengeWins) != nil
   }
 
   private func percent(_ share: Double) -> String {

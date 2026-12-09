@@ -660,6 +660,7 @@ private struct CollectionDoor: View {
       }
       .typeStyle(.data)
       .foregroundStyle(.mutedForeground)
+      .fixedSize()
       .frame(minHeight: 44)
       .contentShape(.rect)
     }
