@@ -11,7 +11,9 @@ export type PracticeBlockResult =
 
 type AddedPractice =
   | { block: { id: string }; status: "ready" }
-  | { status: "goalNotActive" | "notFound" | "nothingToPractice" | "unauthorized" | "unavailable" };
+  | {
+      status: "goalNotActive" | "lessonRefused" | "notFound" | "nothingToPractice" | "unauthorized";
+    };
 
 export async function openPracticeBlock({
   add,
