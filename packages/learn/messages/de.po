@@ -3392,6 +3392,11 @@ msgid "{days, plural, =0 {# days} one {# day} other {# days}} of study done."
 msgstr "{days, plural, =0 {# Tage} one {# Tag} other {# Tage}} gelernt."
 
 #: src/exam/exam-moment.tsx
+msgctxt "UlcK3v"
+msgid "{mocks, plural, one {# mock exam} other {# mock exams}} done."
+msgstr "{mocks, plural, one {# Probeprüfung absolviert.} other {# Probeprüfungen absolviert.}}"
+
+#: src/exam/exam-moment.tsx
 msgctxt "Qr0X96"
 msgid "{exam} is tomorrow"
 msgstr "{exam} ist morgen"

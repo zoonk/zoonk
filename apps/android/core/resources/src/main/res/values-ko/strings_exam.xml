@@ -83,7 +83,8 @@
   "exam_use_date": "c656cea93b50b91e9fc19051558bd42b921d98540f5f26448f972b9091eb805a",
   "exam_use_this_date": "28531b3b0d21d42bf6028ba68c2482f9cde83e5ccdc6b0c4e2a999885a0841f3",
   "exam_work_days": "585f159298d4f3b8408e1deded0482988fa9676b5bcff1b21c936f5768f2faac",
-  "exam_work_days_and_mocks": "bf12079ea762493be19aa90dbb3e437aec8be8a12cf3ad367874fd7b838f9228"
+  "exam_work_days_and_mocks": "bf12079ea762493be19aa90dbb3e437aec8be8a12cf3ad367874fd7b838f9228",
+  "exam_work_mocks": "ee6f4c5b6484b8ec62cfba30a35db5ac3e07e5df265b76de31aad288ed5abcda"
 }
 -->
 <resources>
@@ -95,6 +96,10 @@
     <string name="exam_add_result_detail">공식 시험 결과가 나오면 입력해 주세요.</string>
     <plurals name="exam_work_days">
         <item quantity="other">%d일 공부했어요.</item>
+    </plurals>
+    <!-- What the learner did before the exam, when it was only mock exams. -->
+    <plurals name="exam_work_mocks">
+        <item quantity="other">%d회 모의고사를 완료했어요.</item>
     </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
     <string name="exam_work_days_and_mocks">%1$s 공부하고 %2$s를 마쳤어요.</string>

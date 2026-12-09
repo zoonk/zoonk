@@ -83,7 +83,8 @@
   "exam_use_date": "8b2f110262d80eb43c2b68c7385c65a54f5f3acadb21b2e2382eba5337d886bc",
   "exam_use_this_date": "7b8c44d0f8b07586bc13ac6f4f52a081f5f8925160a124301a3b3040115f0929",
   "exam_work_days": "a4de4d4026692cdadc25bed5cea464b4a3cb3982e737dcea77c7380a66ba9122",
-  "exam_work_days_and_mocks": "fc85e422bd9d86e3eca5bd50c0da3923af9ae128518ec166874166a5e13d78c7"
+  "exam_work_days_and_mocks": "fc85e422bd9d86e3eca5bd50c0da3923af9ae128518ec166874166a5e13d78c7",
+  "exam_work_mocks": "e8ba867b57dedaf80b953d8b44d7c59fb15f0dc76b022bcf7c3e2644ee5c77df"
 }
 -->
 <resources>
@@ -98,6 +99,13 @@
         <item quantity="few">%d dni nauki za tobą.</item>
         <item quantity="many">%d dni nauki za tobą.</item>
         <item quantity="other">%d dni nauki za tobą.</item>
+    </plurals>
+    <!-- What the learner did before the exam, when it was only mock exams. -->
+    <plurals name="exam_work_mocks">
+        <item quantity="one">Masz za sobą %d egzamin próbny.</item>
+        <item quantity="few">Masz za sobą %d egzaminy próbne.</item>
+        <item quantity="many">Masz za sobą %d egzaminów próbnych.</item>
+        <item quantity="other">Masz za sobą %d egzaminu próbnego.</item>
     </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
     <string name="exam_work_days_and_mocks">Za tobą %1$s nauki i %2$s.</string>

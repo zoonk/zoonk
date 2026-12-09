@@ -12,6 +12,7 @@ import com.zoonk.android.feature.exam.ExamChecklist
 import com.zoonk.android.feature.exam.examDayText
 import com.zoonk.android.feature.exam.examMomentTitle
 import com.zoonk.android.feature.exam.examMomentWords
+import com.zoonk.android.feature.exam.hasWords
 import com.zoonk.android.feature.exam.icon
 import com.zoonk.android.feature.language.LanguagePracticeNotice
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -142,7 +143,8 @@ private fun ExamMomentNotice(
     layout: SuggestionLayout,
     modifier: Modifier,
 ) {
-    val words = examMomentWords(moment) ?: return
+    if (!moment.hasWords) return
+    val words = examMomentWords(moment)
     val title = examMomentTitle(moment)
     val afterExam = moment.stage == ExamMoment.Stage.AFTER_EXAM
     // The card's one action also names the folded line's opener on a phone.
@@ -160,7 +162,7 @@ private fun ExamMomentNotice(
         moment.day?.takeUnless { afterExam }?.let {
             Text(examDayText(it), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
         }
-        SuggestionDescription(words)
+        words?.let { SuggestionDescription(it) }
         ExamChecklist(moment.checklist, moment.tools)
         SuggestionActions {
             SuggestionMainAction(action, {

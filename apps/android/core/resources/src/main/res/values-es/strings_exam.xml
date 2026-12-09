@@ -83,7 +83,8 @@
   "exam_use_date": "de19efe44d56fdad1fb65525f995517d63a0973d098aaa3f104391ade91ff9e3",
   "exam_use_this_date": "f0e1128b31b3b55e0bc51dd82162d12e31dfea20ac636d848e8a4ee96433486d",
   "exam_work_days": "e81d8ee0e34fe1a31646938bcc9fcbbefb2f545d78aebec428a677eb8e207297",
-  "exam_work_days_and_mocks": "67cbb59940f924cc7ae62c7ff4118e07641b2fd3a7d314e08c7706e1e99c7dd4"
+  "exam_work_days_and_mocks": "67cbb59940f924cc7ae62c7ff4118e07641b2fd3a7d314e08c7706e1e99c7dd4",
+  "exam_work_mocks": "169fbc9a1b1183cbb6cd538448058e469f7129ad830a6ad49cc64d4a7ea05e20"
 }
 -->
 <resources>
@@ -97,6 +98,12 @@
         <item quantity="one">Completaste %d día de estudio.</item>
         <item quantity="many">Completaste %d días de estudio.</item>
         <item quantity="other">Completaste %d días de estudio.</item>
+    </plurals>
+    <!-- What the learner did before the exam, when it was only mock exams. -->
+    <plurals name="exam_work_mocks">
+        <item quantity="one">%d simulacro de examen realizado.</item>
+        <item quantity="many">%d simulacros de examen realizados.</item>
+        <item quantity="other">%d simulacros de examen realizados.</item>
     </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
     <string name="exam_work_days_and_mocks">Completaste %1$s de estudio y %2$s.</string>

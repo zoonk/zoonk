@@ -10,6 +10,11 @@
         <item quantity="one">%d day of study done.</item>
         <item quantity="other">%d days of study done.</item>
     </plurals>
+    <!-- What the learner did before the exam, when it was only mock exams. -->
+    <plurals name="exam_work_mocks">
+        <item quantity="one">%d mock exam done.</item>
+        <item quantity="other">%d mock exams done.</item>
+    </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
     <string name="exam_work_days_and_mocks">%1$s of study and %2$s done.</string>
     <plurals name="exam_days">
