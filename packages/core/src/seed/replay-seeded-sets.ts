@@ -226,3 +226,81 @@ export function replaySeededSets({
     sets: [],
   });
 }
+
+/**
+ * Ends a persona's history with a mock as its next stop, whatever the mock's own cadence says, so a
+ * scenario can open on one. The set the persona was in is closed where it stopped.
+ */
+export function withMockNext({
+  now,
+  sets,
+}: {
+  now: Date;
+  sets: readonly SeededSet[];
+}): SeededSet[] {
+  const open = sets.find((set) => !set.finishedAt);
+
+  if (open?.kind === "mock") {
+    return [...sets];
+  }
+
+  const closedAt = open && new Date(open.openedAt.getTime() + SET_GAP_MS);
+
+  const past = sets.flatMap((set) => {
+    if (set !== open) {
+      return [set];
+    }
+
+    // A set the persona hadn't started leaves nothing behind.
+    return isStudied(set) && closedAt
+      ? [
+          {
+            ...set,
+            finishedAt: new Date(
+              Math.max(
+                closedAt.getTime(),
+                ...set.stops.flatMap((stop) => stop.finishedAt?.getTime() ?? []),
+              ),
+            ),
+            stops: set.stops.map((stop) =>
+              stop.status === "todo"
+                ? { ...stop, finishedAt: closedAt, status: "skipped" as const }
+                : stop,
+            ),
+          },
+        ]
+      : [];
+  });
+
+  const last = past.at(-1);
+  const taken = past.flatMap((set) => (set.kind === "mock" ? [set.number] : []));
+
+  const followed = Math.max(
+    0,
+    ...past.flatMap((set) => (set.kind === "lessons" ? [set.number] : [])),
+  );
+
+  return [
+    ...past,
+    {
+      chapterId: null,
+      finishedAt: null,
+      kind: "mock",
+      number: taken.includes(followed) ? Math.max(...taken) + 1 : followed,
+      openedAt: last?.finishedAt ? new Date(last.finishedAt.getTime() + SET_GAP_MS) : now,
+      phase: last?.phase ?? 0,
+      skillId: null,
+      stops: [
+        {
+          finishedAt: null,
+          key: "mock",
+          kind: "mock",
+          lessonId: null,
+          planItemId: null,
+          status: "todo",
+          title: null,
+        },
+      ],
+    },
+  ];
+}

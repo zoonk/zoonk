@@ -39,7 +39,7 @@ export async function scheduleSeededMock({
 }
 
 /** Each area gets the whole paper's count: how a paper splits across areas is decided at its start. */
-async function writeOwnQuestions({
+export async function writeOwnQuestions({
   goal,
   perArea,
   tx,

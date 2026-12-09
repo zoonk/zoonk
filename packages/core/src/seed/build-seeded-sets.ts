@@ -6,7 +6,12 @@ import { type SetFacts, loadSetFacts } from "../sets/_utils/set-facts";
 import { loadSetTitle } from "../sets/_utils/set-title";
 import { planStopBlock } from "../sets/_utils/stop-blocks";
 import { loadRightAnswers } from "./build-seeded-day";
-import { type SeededSet, type SeededStop, replaySeededSets } from "./replay-seeded-sets";
+import {
+  type SeededSet,
+  type SeededStop,
+  replaySeededSets,
+  withMockNext,
+} from "./replay-seeded-sets";
 
 type StopBlock = { brainPower: number; estimatedMinutes: number | null; id: string };
 
@@ -268,11 +273,14 @@ async function writeToday({ goal, today }: { goal: Goal; today: SeededToday }) {
  */
 export async function buildSeededSets({
   goalId,
+  mockNext = false,
   now,
   past,
   today,
 }: {
   goalId: string;
+  /** Leaves a mock as the persona's next stop, with nothing started today. */
+  mockNext?: boolean;
   now: Date;
   past: SeededPast;
   today: SeededToday | null;
@@ -286,16 +294,18 @@ export async function buildSeededSets({
 
   const history = await loadHistory({ facts, goal, past });
 
-  const sets = replaySeededSets({
+  const replayed = replaySeededSets({
     facts,
     history: { doneAt: history.doneAt, mocks: history.mocks.map((mock) => mock.finishedAt) },
     items: facts.items,
     now,
   });
 
+  const sets = mockNext ? withMockNext({ now, sets: replayed }) : replayed;
+
   await writeSets({ facts, goal, sets: linkBlocks({ history, sets }) });
 
-  if (today) {
+  if (today && !mockNext) {
     await writeToday({ goal, today });
   }
 
