@@ -63,15 +63,13 @@ struct TodayView: Decodable, Equatable, Sendable {
     let examDocument: ExamDocument
     let id: String
     let kind: String
-    /// For `testedOut` and `relearn`: the lessons the learner's answers took out of the plan.
-    let lessonsSkipped: Int
+    let lessonsKnown: Int
     let officialDate: OfficialDate?
     let operations: [PlanChangeOperation]
     let quote: PlanChangeQuote
     let reason: String?
     let source: String
     let status: String
-    let todaySession: String?
   }
 
   /// The document research couldn't read, asked of the learner until they upload or dismiss it.
@@ -105,6 +103,8 @@ struct TodayView: Decodable, Equatable, Sendable {
   let goal: Goal
   /// At most one, until it's answered.
   let insight: MemoryInsight?
+  /// Whether each lesson of the set is written, by the lesson's id.
+  let lessonStatus: [String: LessonStatus]
   /// The day's missions in this goal.
   let missions: [StudyMission]
   var next: GoalNext

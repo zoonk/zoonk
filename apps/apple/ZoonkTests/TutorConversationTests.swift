@@ -955,9 +955,9 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
     }
 
     return .init(
-      canUndo: true, createdAt: .now, id: changeId, officialDate: nil,
-      reason: "A lighter week", source: "tutor", canApply: false, effect: nil, kind: "edited",
-      lessonsKnown: 0, operations: [], quote: .init(value1: "quote"), status: .applied)
+      canApply: false, canUndo: true, createdAt: .now, effect: nil, id: changeId, kind: "edited",
+      lessonsKnown: 0, officialDate: nil, operations: [], quote: .init(value1: "quote"),
+      reason: "Easier lessons", source: "tutor", status: .applied)
   }
 
   func undoMemoryChanges(_ changes: [TutorMemoryChange], token: String) async throws -> Bool {
@@ -986,10 +986,9 @@ extension TutorTurn {
 extension Components.Schemas.PlanChange {
   fileprivate static func fixture(id: String) -> Self {
     .init(
-      behind: nil, canApply: true, canUndo: false, createdAt: .now, days: nil, effect: nil,
-      examDocument: .notice, id: id, kind: "edited", lessonsSkipped: 0, officialDate: nil,
-      operations: [], quote: "quote", reason: "A lighter week", seen: false, source: "tutor",
-      status: .proposed, todaySession: nil)
+      canApply: true, canUndo: false, createdAt: .now, effect: nil, id: id, kind: "edited",
+      lessonsKnown: 0, officialDate: nil, operations: [], quote: .init(value1: "quote"),
+      reason: "Easier lessons", source: "tutor", status: .proposed, examDocument: .notice)
   }
 }
 

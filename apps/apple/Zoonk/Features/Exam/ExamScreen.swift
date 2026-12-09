@@ -358,11 +358,11 @@ private struct ExamDays: View {
     let days = exam.days.filter { studyDate($0.date) != nil }
 
     if exam.namedMonth {
-      VStack(alignment: .leading, spacing: 24) {
+      VStack(alignment: .leading, spacing: 12) {
         if !days.isEmpty {
           FactSegments(days.map { monthText($0.date) })
-            .typeStyle(showsCountdown ? .data : .momentReadout)
-            .foregroundStyle(showsCountdown ? .mutedForeground : Color(.foreground))
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
         }
 
         countdown
@@ -372,38 +372,33 @@ private struct ExamDays: View {
       let coming = comingDay(days)
     {
       comingDayView(coming.day, index: coming.index, count: days.count)
-    } else if !days.isEmpty, !showsCountdown {
-      taggedLeaves(days, size: .page)
     } else if !days.isEmpty {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .top, spacing: 16) {
-          countdown
-            .fixedSize()
-            .frame(maxWidth: .infinity, alignment: .leading)
-          taggedLeaves(days)
-        }
-
-        VStack(alignment: .leading, spacing: 24) {
-          countdown
-          taggedLeaves(days)
-        }
+      VStack(alignment: .leading, spacing: 12) {
+        leaves(days, size: .row)
+        countdown
+        ExamDateTag(exam: exam)
       }
     }
   }
 
-  /// The days are counted only in the last 30, as on Today; before then the date leads.
-  private var showsCountdown: Bool {
-    guard let days = exam.daysLeft else { return false }
-    return days > 0 && days <= 30
-  }
-
+  /// Main's `Countdown`: only in the last 30 days, as Today says it; before then the date is the
+  /// fact, never a count.
   @ViewBuilder
   private var countdown: some View {
-    if showsCountdown, let days = exam.daysLeft {
-      let text = daysLeftText(days, estimated: exam.daysEstimated)
-
-      BigQuantity(text.shown, style: .examCountdown)
-        .accessibilityLabel(Text(verbatim: text.spoken))
+    if let days = exam.daysLeft, days > 0, days <= 30 {
+      Group {
+        if exam.daysEstimated {
+          Text(
+            "In ~\(days) days", tableName: "Exam",
+            comment: "Under an exam's estimated days, in its last 30: about how long until it")
+        } else {
+          Text(
+            "In \(days) days", tableName: "Exam",
+            comment: "Under an exam's days, in its last 30: how long until it")
+        }
+      }
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
     }
   }
 
@@ -423,14 +418,6 @@ private struct ExamDays: View {
       }
     }
     .fixedSize()
-  }
-
-  /// Main's leaves column: the tag saying the days are estimated sits right under them.
-  private func taggedLeaves(_ days: [ExamView.Day], size: DateLeaf.Size = .row) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
-      leaves(days, size: size)
-      ExamDateTag(exam: exam)
-    }
   }
 
   private func comingDay(_ days: [ExamView.Day]) -> (day: ExamView.Day, index: Int)? {
@@ -477,12 +464,6 @@ private struct ExamDays: View {
     let text = PlanDate.format(isoDate, .sentenceMonth, today: PlanDate.today(), year: .always)
     return text.prefix(1).uppercased() + text.dropFirst()
   }
-}
-
-extension TypeStyle {
-  fileprivate static let examCountdown = TypeStyle(
-    size: 60, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true,
-    lineHeight: 1)
 }
 
 /// Main's `DateTag`: a small tag after the facts that opens one sentence on where the dates come

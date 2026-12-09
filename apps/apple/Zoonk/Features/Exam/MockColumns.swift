@@ -2,12 +2,10 @@ import SwiftUI
 
 /// Main's `MockColumnsChart`: the exam's mocks in the order they come, each taken one a column
 /// filled to its share and opening its result, the running one with a play mark, the next one
-/// dashed with a calendar, the mocks still planned as stubs and the exam's flag at the end.
+/// dashed and the exam's flag at the end.
 struct MockColumns: View {
   /// Past this many columns their labels would touch, so only the newest keeps its words.
   private static let labeledColumns = 4
-  /// Past this many stubs their gaps would take the row, so they close up.
-  private static let roomyStubs = 14
 
   let exam: ExamView
   /// Where a column leads; from a sheet, it closes the sheet first.
@@ -25,7 +23,6 @@ struct MockColumns: View {
     let labeled =
       taken.count + exam.runningMocks.count + (exam.nextMock == nil ? 0 : 1)
       <= Self.labeledColumns
-    let stubs = exam.remainingPlannedMocks ?? 0
 
     HStack(alignment: .bottom, spacing: 10) {
       ForEach(taken) { mock in
@@ -42,10 +39,6 @@ struct MockColumns: View {
           next: next, isCurrent: exam.runningMocks.isEmpty, metrics: metrics, open: open)
       }
 
-      if stubs > 0 {
-        stubsView(stubs)
-      }
-
       if let first = exam.days.first {
         flag(first)
       }
@@ -55,25 +48,6 @@ struct MockColumns: View {
 
   private var metrics: ColumnMetrics {
     ColumnMetrics(bar: barHeight, label: labelHeight)
-  }
-
-  private func stubsView(_ count: Int) -> some View {
-    HStack(alignment: .bottom, spacing: count > Self.roomyStubs ? 2 : 6) {
-      ForEach(0..<count, id: \.self) { _ in
-        Capsule()
-          .fill(Color.muted)
-          .frame(minWidth: 2, maxWidth: 12)
-          .frame(height: 28)
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .frame(height: barHeight, alignment: .bottom)
-    .padding(.bottom, labelHeight + 6)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      Text(
-        "\(count) more mock exams planned before the exam", tableName: "Exam",
-        comment: "The mocks the plan still holds before the exam, drawn as small stubs"))
   }
 
   private func flag(_ day: ExamView.Day) -> some View {
@@ -249,26 +223,17 @@ private struct NextColumn: View {
   let open: (AppRoute) -> Void
 
   var body: some View {
-    let date = next.date.map { PlanDate.text($0, today: PlanDate.today()) }
-
     Button {
       open(.challenge(planItemId: next.planItemId, sessionId: nil))
     } label: {
       ColumnBody(
         top: ColumnLabel(height: metrics.label),
-        bottom: ColumnLabel(text: date, height: metrics.label),
+        bottom: ColumnLabel(height: metrics.label),
         metrics: metrics
       ) {
-        Image(systemName: "calendar")
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-          .padding(.bottom, 10)
-          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-          .overlay {
-            RoundedRectangle(cornerRadius: 8)
-              .strokeBorder(
-                Color(.foreground).opacity(0.3), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-          }
+        RoundedRectangle(cornerRadius: 8)
+          .strokeBorder(
+            Color(.foreground).opacity(0.3), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
@@ -276,12 +241,11 @@ private struct NextColumn: View {
           verbatim: [
             String(
               localized: "Next mock exam", table: "Exam",
-              comment: "Spoken first on the next mock's column, then its date and size"),
-            date,
+              comment: "Spoken first on the next mock's column, then its size"),
             String(
               localized: "\(next.questions) questions", table: "Exam",
               comment: "[assessment-count] The number of questions in an exam or a mock exam."),
-          ].compactMap(\.self).joined(separator: ", "))
+          ].joined(separator: ", "))
       )
       .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }

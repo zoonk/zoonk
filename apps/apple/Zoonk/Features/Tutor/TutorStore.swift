@@ -248,7 +248,7 @@ final class TutorConversation {
       invalidating: decision == .declined ? [] : [.goals, .userSession]
     ) { identity in
       try await api.decidePlanChange(
-        goalId: goalId, changeId: change.id, decision: decision, quote: change.quote,
+        goalId: goalId, changeId: change.id, decision: decision, quote: change.quote?.value1,
         token: identity.bearerToken)
     }
 
@@ -258,14 +258,8 @@ final class TutorConversation {
       updated.canApply = decided.canApply
       updated.canUndo = decided.canUndo
       updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
-      updated.quote = decided.quote?.value1 ?? change.quote
-      updated.effect = decided.effect.map { effect in
-        .init(
-          value1: .init(
-            endDateAfter: nil, endDateBefore: nil,
-            lessonsAdded: effect.value1.lessonsAdded, lessonsRemoved: effect.value1.lessonsRemoved,
-            topics: effect.value1.topics))
-      }
+      updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? change.quote
+      updated.effect = decided.effect.map { .init(value1: $0.value1) }
       update(turnID) { $0.planChange = updated }
       return .done(())
     case .failed(let error):

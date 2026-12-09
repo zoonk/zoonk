@@ -642,197 +642,6 @@
         }
       }
     },
-    "%lld more mock exams planned before the exam" : {
-      "comment" : "The mocks the plan still holds before the exam, drawn as small stubs",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Noch %lld Probeprüfung vor der Prüfung geplant"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Noch %lld Probeprüfungen vor der Prüfung geplant"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld more mock exam planned before the exam"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld more mock exams planned before the exam"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld simulacro de examen más planeado antes del examen"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld simulacros de examen más planeados antes del examen"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld examen blanc de plus prévu avant l’examen"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld examens blancs de plus prévus avant l’examen"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld altre simulazioni d’esame previste prima dell’esame"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld altra simulazione d’esame prevista prima dell’esame"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld altre simulazioni d’esame previste prima dell’esame"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "試験までに予定されている模試があと%lld回"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "시험 전 모의고사 %lld회 더 예정"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przed egzaminem zaplanowano jeszcze %lld egzaminy próbne"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przed egzaminem zaplanowano jeszcze %lld egzaminów próbnych"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przed egzaminem zaplanowano jeszcze %lld egzamin próbny"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przed egzaminem zaplanowano jeszcze %lld egzaminu próbnego"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld simulado a mais planejado antes da prova"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld simulados a mais planejados antes da prova"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sınavdan önce planlanan %lld deneme sınavı daha var"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sınavdan önce planlanan %lld deneme sınavı daha var"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld of %lld" : {
       "comment" : "Checklist items ticked off of all of them",
       "localizations" : {
@@ -3385,7 +3194,7 @@
       }
     },
     "Next mock exam" : {
-      "comment" : "Spoken first on the next mock's column, then its date and size",
+      "comment" : "Spoken first on the next mock's column, then its size",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5971,65 +5780,6 @@
         }
       }
     },
-    "You've prepared for this." : {
-      "comment" : "Prepared",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast dich darauf vorbereitet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te preparaste para esto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu t’es préparé pour ce moment."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai studiato per questo momento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この日のために準備してきました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 시험을 위해 준비해 왔어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masz za sobą przygotowania."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você se preparou para isso."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buna hazırlandın."
-          }
-        }
-      }
-    },
     "Your AP score (1 to 5)" : {
       "comment" : "AP score field",
       "localizations" : {
@@ -6737,6 +6487,12 @@
           }
         }
       }
+    },
+    "In %lld days" : {
+      "comment" : "Under an exam's days, in its last 30: how long until it"
+    },
+    "In ~%lld days" : {
+      "comment" : "Under an exam's estimated days, in its last 30: about how long until it"
     }
   },
   "version" : "1.0"

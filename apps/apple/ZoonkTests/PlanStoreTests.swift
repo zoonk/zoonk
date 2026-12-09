@@ -477,9 +477,9 @@ actor PlanAPIStub: PlanAPIClient {
 
   private static let undoneChange = Data(
     #"""
-    {"behind":null,"canApply":false,"canUndo":false,"effect":null,"examDocument":"notice","lessonsSkipped":0,"quote":"q1",
+    {"canApply":false,"canUndo":false,"effect":null,"examDocument":"notice","lessonsKnown":0,"quote":"q1",
     "id":"change-1","kind":"edited","officialDate":null,"operations":[],"reason":null,
-    "source":"planEdit","status":"undone","todaySession":null}
+    "source":"planEdit","status":"undone"}
     """#.utf8)
 
   func updateFocusTest(token: String, goalId: String, controls: FocusTestControls) async throws

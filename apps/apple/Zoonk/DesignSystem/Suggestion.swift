@@ -557,8 +557,11 @@ extension EnvironmentValues {
 /// An Undo the plan refused because it moved on since the change: no retry would help.
 struct UndoRefusedLine: View {
   static let message = LocalizedStringResource(
-    "This change can't be undone any more.", table: "Plan",
-    comment: "After Undo on a plan change: the plan changed since, so this change stays")
+    "Your plan changed after this, so it can't be undone. Adjust it again instead.",
+    table: "Plan",
+    comment:
+      "In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own."
+  )
 
   var body: some View {
     Text(Self.message)

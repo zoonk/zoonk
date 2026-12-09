@@ -22,10 +22,11 @@ enum AppRoute: Hashable, Identifiable {
   case session
   case logbook
   /// `fromCatalog`: started from a public catalog page (its Library page, or "Try a lesson" on a
-  /// course or chapter), where main asks its first question.
+  /// course or chapter), where main asks its first question. `stop`: a set's stop the lesson opens,
+  /// started with its run, so the lesson opens before its block exists.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
-    activated: Bool = false, blockId: String? = nil)
+    activated: Bool = false, blockId: String? = nil, stop: StopRequest? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
   case pattern(patternId: String)

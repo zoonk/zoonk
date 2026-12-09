@@ -225,8 +225,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case .done: .done
     case .duelOutcome, .nextLevel: nil
     case .level, .chapter, .setDone: .level
-    case .energy, .missions: .mission
-    case .week: .day
+    case .energy, .missions, .week: .mission
     case .milestone, .certificate: .fanfare
     }
   }

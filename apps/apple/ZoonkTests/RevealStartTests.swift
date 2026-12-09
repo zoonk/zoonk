@@ -37,7 +37,7 @@ final class RevealStartTests: XCTestCase {
 
     // The lesson comes in over the session it goes on into, on the next turn.
     try await waitForTestCondition("Lesson 1 didn't open: \(router.tasks)") {
-      guard case .lesson(let lessonID, _, _, _, _) = router.tasks.last else {
+      guard case .lesson(let lessonID, _, _, _, _, _) = router.tasks.last else {
         return false
       }
 

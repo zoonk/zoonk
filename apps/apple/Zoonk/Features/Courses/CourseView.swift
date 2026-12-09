@@ -91,7 +91,7 @@ private struct CourseLandingList: View {
     CourseFitSections(landingPage: detail.course.landingPage)
 
     CourseOutlineSections(
-      detail: detail, estimate: example?.pace?.estimate, lead: outlineLead,
+      detail: detail, example: example, lead: outlineLead,
       learner: OutlineLearner(
         signedIn: session.authenticatedSession != nil, summary: learner.summary.state,
         courseID: detail.course.id),
@@ -234,43 +234,31 @@ private func contentCountryLine(_ name: String) -> String {
   )
 }
 
+/// Main's `CourseExamDate`: the exam's days and the time left, as the facts under the course's title.
 private struct CourseExamDates: View {
   let exam: CoursePlanExample.Exam
 
   var body: some View {
-    Group {
-      if exam.estimated {
-        Text(
-          "Exam around \(dates)\u{00A0}· \(daysLeft)", tableName: "Courses",
-          comment: "An exam course's estimated next sitting: its days, then how long until it")
-      } else {
-        Text(
-          "Exam on \(dates)\u{00A0}· \(daysLeft)", tableName: "Courses",
-          comment: "An exam course's next sitting: its days, then how long until it")
-      }
-    }
-    .typeStyle(.body)
-    .foregroundStyle(.mutedForeground)
+    let left = daysLeftText(exam.daysLeft, estimated: exam.estimated)
+
+    FactSegments([examLine, left.shown])
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Text(verbatim: [examLine, left.spoken].joined(separator: ", ")))
   }
 
-  private var dates: String {
+  private var examLine: String {
     let today = PlanDate.today()
-    return exam.days.map { PlanDate.text($0, today: today) }.formatted(.list(type: .and))
-  }
-
-  private var daysLeft: String {
-    if exam.daysLeft == 0 {
-      return String(
-        localized: "today", table: "Courses", comment: "An exam's sitting is today, after its days")
-    }
+    let dates = exam.days.map { PlanDate.text($0, today: today) }.formatted(.list(type: .and))
 
     return exam.estimated
       ? String(
-        localized: "about \(exam.daysLeft) days left", table: "Courses",
-        locale: .appLanguage, comment: "How long until an exam's estimated sitting")
+        localized: "Exam around \(dates)", table: "Courses",
+        comment: "An exam course's estimated next sitting: its days")
       : String(
-        localized: "\(exam.daysLeft) days left", table: "Courses",
-        locale: .appLanguage, comment: "How long until an exam's sitting")
+        localized: "Exam on \(dates)", table: "Courses",
+        comment: "An exam course's next sitting: its days")
   }
 }
 
@@ -286,15 +274,15 @@ struct PlanLine: View {
       switch start {
       case .chapter:
         Text(
-          "We build you a study plan for each day. It fits your time and starts at this chapter.",
+          "We build you a study plan that starts at this chapter, a few lessons at a time.",
           tableName: "Courses")
       case .course:
         Text(
-          "We build you a study plan for each day. It fits your time and starts from what you already know.",
+          "We build you a study plan that starts from what you already know, a few lessons at a time.",
           tableName: "Courses")
       case .examCourse:
         Text(
-          "We build you a study plan for each day until your exam. It fits your time and starts from what you already know.",
+          "We build you a study plan for your exam. It starts from what you already know, a few lessons at a time.",
           tableName: "Courses")
       }
     }

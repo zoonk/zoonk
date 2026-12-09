@@ -888,9 +888,7 @@ private struct DateQuestion: View {
       examDate(examDays, first: first, firstDay: firstDay)
     } else {
       QuestionForm {
-        StepHeader(
-          subject: subject, title: Text("When is your exam?", tableName: "Onboarding"),
-          description: passedNote.map { Text($0) })
+        StepHeader(subject: subject, title: Text("When is your exam?", tableName: "Onboarding"))
 
         Section {
           if let date {
@@ -946,28 +944,6 @@ private struct DateQuestion: View {
     }
   }
 
-  /// Why the date shown before can't be planned; the screen then starts without it.
-  private var passedNote: String? {
-    guard let initialDate, studyDate(initialDate) != nil else {
-      return nil
-    }
-
-    switch problem {
-    case .passed:
-      return String(
-        localized: LocalizedStringResource(
-          "Your date, \(PlanDate.format(initialDate, .sentence, today: PlanDate.today())), has passed.",
-          table: "Onboarding", comment: "Above the date question when the goal's date has passed"))
-    case .today:
-      return String(
-        localized: LocalizedStringResource(
-          "Your date is today, so there are no days left to plan.", table: "Onboarding",
-          comment: "Above the date question when the goal's date is today"))
-    case .noSitting, nil:
-      return nil
-    }
-  }
-
   /// The exam isn't held in the picked month: each closest sitting, one tap away.
   @ViewBuilder
   private func noSittingRows(for date: Date) -> some View {
@@ -1007,7 +983,6 @@ private struct DateQuestion: View {
           "This is the expected date until the notice confirms it.", table: "Onboarding",
           comment: "Under an exam date estimated from past years"))
       : nil
-    let notes = [passedNote, estimated].compactMap { $0 }
 
     QuestionForm {
       StepHeader(
@@ -1019,7 +994,7 @@ private struct DateQuestion: View {
           : Text(
             "Is this your exam date?", tableName: "Onboarding",
             comment: "Asks the learner to confirm the exam's day"),
-        description: notes.isEmpty ? nil : Text(notes.joinedSentences()))
+        description: estimated.map { Text($0) })
 
       Section {
         FlowLayout(spacing: 12) {

@@ -7,7 +7,7 @@ final class LessonListPartsTests: XCTestCase {
     XCTAssertTrue(
       [lesson("a", .planned, .done), lesson("b", .notPlanned, .upcoming)].everyLessonDone)
     XCTAssertFalse(
-      [lesson("a", .planned, .done), lesson("b", .setAside, .upcoming)].everyLessonDone)
+      [lesson("a", .planned, .done), lesson("b", .planned, .upcoming)].everyLessonDone)
     XCTAssertFalse([GoalChapter.Lesson]().everyLessonDone)
   }
 

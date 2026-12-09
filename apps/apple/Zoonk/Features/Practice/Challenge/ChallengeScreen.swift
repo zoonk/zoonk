@@ -256,8 +256,8 @@ struct ChallengeScreen: View {
     return BarNote {
       MockPreparingNote(
         title: MockPreparing.title, goalID: challenge.goalId, surface: "scheduledMock",
-        read: { [exam, itemId] in
-          await exam.mockWriting(goalId: challenge.goalId, planItemId: itemId)
+        read: { [exam] in
+          await exam.mockWriting(goalId: challenge.goalId)
         },
         written: {
           startFoundPreparing = false
