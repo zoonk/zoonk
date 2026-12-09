@@ -33,6 +33,7 @@ import { mockHookConflict } from "../../mocks/workflow";
 import { getStartMock } from "../workflows/_test-utils/start-mock";
 import { callContentWorkflow } from "../workflows/calls/call-content-workflow";
 import { courseOutlineWorkflow } from "../workflows/courses/course-outline-workflow";
+import { lessonContentWorkflow } from "../workflows/lessons/lesson-content-workflow";
 import { sessionPreparationWorkflow } from "../workflows/sessions/session-preparation-workflow";
 import { startGoalPreparation, startSessionPreparation } from "./session-preparation";
 import type * as NextServer from "next/server";
@@ -59,7 +60,8 @@ function runStartedWorkflowsInline(fails: StartFailure = () => false) {
     if (
       typeof workflow === "function" &&
       workflow !== courseOutlineWorkflow &&
-      workflow !== callContentWorkflow
+      workflow !== callContentWorkflow &&
+      workflow !== lessonContentWorkflow
     ) {
       pending.push(async () => workflow(...args));
     }

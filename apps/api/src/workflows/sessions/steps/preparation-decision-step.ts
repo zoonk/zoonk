@@ -1,8 +1,5 @@
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
-import {
-  type UpcomingChallengeQuestionsRequest,
-  requestUpcomingChallengeQuestionsFor,
-} from "@zoonk/core/checkpoints/challenge-questions";
+import { type UpcomingChallengeQuestionsRequest } from "@zoonk/core/checkpoints/challenge-questions";
 import { listListeningPartsToPrepare } from "@zoonk/core/exams/listening/prepare-listening-part";
 import { requestClaimQuestionsFor } from "@zoonk/core/lookahead/claim-questions";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
@@ -12,6 +9,7 @@ import {
   getGoalPreparationAccessFor,
   getSessionPreparationAccessFor,
 } from "@zoonk/core/lookahead/session-preparation";
+import { requestSetQuestionsFor } from "@zoonk/core/sets/set-questions";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
@@ -59,9 +57,7 @@ async function readClaimQuestions(access: ReadyAccess): Promise<ClaimQuestions |
 async function readChallengeQuestions(access: ReadyAccess): Promise<ChallengeQuestions | null> {
   const { goalId, userId } = access;
 
-  const { data, error } = await safeAsync(() =>
-    requestUpcomingChallengeQuestionsFor({ goalId, userId }),
-  );
+  const { data, error } = await safeAsync(() => requestSetQuestionsFor({ goalId, userId }));
 
   if (error) {
     logError(`Could not decide the challenge questions of goal ${goalId}.`, error);
@@ -139,7 +135,7 @@ async function decideReadyStep(
 
   const [claimQuestions, challengeQuestions, listening] = await Promise.all([
     forSession ? readClaimQuestions(access) : null,
-    forSession ? readChallengeQuestions(access) : null,
+    readChallengeQuestions(access),
     hasListeningToPrepare(access),
   ]);
 

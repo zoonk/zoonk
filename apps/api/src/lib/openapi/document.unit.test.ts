@@ -563,6 +563,20 @@ describe("OpenAPI document", () => {
     ]);
   });
 
+  it("publishes path and week fields on their native operations", () => {
+    const { components, paths } = documentContractSchema.parse(openAPIDocument);
+
+    expect(paths["/goals/{goalId}/next-level"]?.post?.responses).toHaveProperty("200");
+    expect(components.schemas.Today).toHaveProperty("properties.next");
+    expect(components.schemas.Today).toHaveProperty("properties.missions");
+    expect(components.schemas.Today).toHaveProperty("properties.week");
+    expect(components.schemas.Plan).toHaveProperty("properties.examDate");
+    expect(components.schemas.Plan).toHaveProperty("properties.numbers");
+    expect(components.schemas.CompletedLanguageConversation).toHaveProperty("properties.week");
+    expect(components.schemas.MockExam).toHaveProperty("properties.week");
+    expect(components.schemas.BuddyStatus).toHaveProperty("properties.goalMissions");
+  });
+
   it("documents optional reads and public generation status", () => {
     const document = documentContractSchema.parse(openAPIDocument);
     const optionalAuthentication = [{}, { bearerAuth: [] }, { cookieAuth: [] }];
