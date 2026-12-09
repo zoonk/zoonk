@@ -13,7 +13,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Page, expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
-import { pressThrough } from "./study-day";
+import { pressThrough, storyOnward } from "./study-day";
 
 const COURSE_TITLE = "Atoms up close";
 const MOCK_POSITION = 10_000;
@@ -87,14 +87,13 @@ async function finishLastLesson(page: Page, lessonId: string) {
 
   await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
 
-  const next = page.getByRole("button", { name: /^Continue/u });
-  await next.click();
+  await page.getByRole("button", { name: /^Continue/u }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Lesson complete" })).toBeVisible();
 
   await pressThrough(
     page,
-    () => next.click({ timeout: 1000 }),
+    () => storyOnward(page).click({ timeout: 1000 }),
     page.getByRole("heading", { level: 1, name: "Beginner complete!" }),
   );
 }

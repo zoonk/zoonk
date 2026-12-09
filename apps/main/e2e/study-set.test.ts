@@ -10,6 +10,7 @@ import {
   openAs,
   pressThrough,
   pressUntil,
+  storyOnward,
   waitForLessonStart,
   writeStudyLesson,
 } from "./study-day";
@@ -21,16 +22,13 @@ function storyTitle(page: Page, title: string) {
   return page.getByRole("heading", { exact: true, level: 1, name: title });
 }
 
-/**
- * A finished task's story up to the screen named `title`. Its button is clicked, since Enter would
- * press Up next's Start once it stands in its place.
- */
+/** A finished task's story up to the screen named `title`. */
 async function goOnTo(page: Page, title: string) {
-  const onward = page
-    .getByRole("button", { exact: true, name: "Not now" })
-    .or(page.getByRole("button", { name: /^Continue/u }));
-
-  await pressThrough(page, () => onward.click({ timeout: 1000 }), storyTitle(page, title));
+  await pressThrough(
+    page,
+    () => storyOnward(page).click({ timeout: 1000 }),
+    storyTitle(page, title),
+  );
 }
 
 /** Enter is a page shortcut, whose listener attaches only after the screen hydrates. */

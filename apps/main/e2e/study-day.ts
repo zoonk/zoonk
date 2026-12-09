@@ -259,6 +259,16 @@ export async function pressThrough(page: Page, press: () => Promise<void>, arriv
   }).toPass({ intervals: [0], timeout: 20_000 });
 }
 
+/**
+ * A story screen's way on: Continue, or "Not now" where the week's screen asks about a reminder.
+ * Clicked, since Enter would press Up next's Start once it stands in its place.
+ */
+export function storyOnward(page: Page): Locator {
+  return page
+    .getByRole("button", { exact: true, name: "Not now" })
+    .or(page.getByRole("button", { name: /^Continue/u }));
+}
+
 export async function answerRight(page: Page, question: RegExp | string) {
   await expect(page.getByRole("heading", { name: question })).toBeVisible();
   const right = page.getByRole("radio", { exact: true, name: "Right answer" });
