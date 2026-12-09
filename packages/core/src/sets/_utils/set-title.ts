@@ -1,8 +1,42 @@
 import "server-only";
+import { type PathItem } from "../../plans/path/path-items";
 import { type PlannedSet } from "./planned-set";
 import { type SetClient, type SetFacts } from "./set-facts";
 
-/** The chapter's title, or the topic's name where the set's lessons have no chapter. */
+/** What a set's lessons share one level above their chapters or topics, when they span several. */
+function findSharedArea({
+  facts,
+  set,
+}: {
+  facts: Pick<SetFacts, "graph" | "items">;
+  set: Pick<PlannedSet, "stops">;
+}): string | null {
+  const lessons = set.stops.flatMap((stop): PathItem[] => {
+    const item = stop.kind === "lesson" && facts.items.find(({ key }) => key === stop.key);
+    return item ? [item] : [];
+  });
+
+  const groups = new Set(lessons.map((lesson) => lesson.chapterId ?? lesson.skillId));
+
+  if (groups.size < 2) {
+    return null;
+  }
+
+  const areas = new Set(
+    lessons.map(
+      (lesson) => facts.graph.skills.find((skill) => skill.skillId === lesson.skillId)?.area,
+    ),
+  );
+
+  const [area] = areas;
+  return areas.size === 1 && area ? area : null;
+}
+
+/**
+ * A set is named by the chapter its lessons share, or the topic where they have no chapter. When
+ * they span more than one, it's named by the subject or area they share, or else by its first
+ * lesson's chapter or topic.
+ */
 export async function loadSetTitle({
   client,
   facts,
@@ -14,6 +48,12 @@ export async function loadSetTitle({
 }): Promise<string | null> {
   if (set.kind !== "lessons") {
     return null;
+  }
+
+  const area = findSharedArea({ facts, set });
+
+  if (area) {
+    return area;
   }
 
   if (set.chapterId) {

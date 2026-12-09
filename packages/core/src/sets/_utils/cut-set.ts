@@ -3,7 +3,7 @@ import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
 
 const SET_LESSONS = 3;
 
-/** A group that would leave one lesson over gives its last set this many. */
+/** A set takes this many when three would leave a single lesson over. */
 const LAST_SET_LESSONS = 4;
 
 export type SetCut = {
@@ -91,9 +91,100 @@ function takeGroupLessons({
 }
 
 /**
- * Cuts a goal's next set from its path: three lessons of one chapter (or of one topic, where
- * lessons have no chapter) and one phase, four when that would leave a single lesson over.
- * `prerequisites` maps a skill to the skills learned before it.
+ * A language unit's call closes the set that holds the unit's last lessons, so a set that reaches
+ * them takes nothing after them.
+ */
+function endsCalledUnit({
+  items,
+  taken,
+}: {
+  items: readonly PathItem[];
+  taken: readonly PathItem[];
+}): boolean {
+  const inSet = new Set(taken.map((lesson) => lesson.key));
+
+  return items.some(
+    (call) =>
+      call.kind === "checkpoint" &&
+      call.status === "todo" &&
+      taken.some((lesson) => lesson.chapterId === call.chapterId) &&
+      !items.some(
+        (item) =>
+          isLearnItem(item) &&
+          item.status === "todo" &&
+          item.chapterId === call.chapterId &&
+          !inSet.has(item.key),
+      ),
+  );
+}
+
+/**
+ * Fills a set that its own chapter or topic left short with the phase's next lessons in path
+ * order. Taking them in order pulls nothing ahead of what it builds on, and it stops at a lesson
+ * that has nothing to open yet.
+ */
+function fillFromPhase({
+  items,
+  left,
+  taken,
+}: {
+  items: readonly PathItem[];
+  /** The phase's lessons left to study, in path order. */
+  left: readonly PathItem[];
+  taken: readonly PathItem[];
+}): PathItem[] {
+  const inSet = new Set(taken.map((lesson) => lesson.key));
+
+  return left
+    .filter((lesson) => !inSet.has(lesson.key))
+    .reduce<{ open: boolean; taken: PathItem[] }>(
+      (state, lesson) =>
+        state.open &&
+        state.taken.length < SET_LESSONS &&
+        lesson.lessonId &&
+        !endsCalledUnit({ items, taken: state.taken })
+          ? { open: true, taken: [...state.taken, lesson] }
+          : { open: false, taken: state.taken },
+      { open: true, taken: [...taken] },
+    ).taken;
+}
+
+/**
+ * A fourth lesson joins a set of three when it would otherwise be left over alone: the last lesson
+ * of a chapter or topic the set is already in, or the phase's last lesson.
+ */
+function withLessonLeftOver({
+  items,
+  left,
+  taken,
+}: {
+  items: readonly PathItem[];
+  left: readonly PathItem[];
+  taken: readonly PathItem[];
+}): PathItem[] {
+  const inSet = new Set(taken.map((lesson) => lesson.key));
+  const [next, ...after] = left.filter((lesson) => !inSet.has(lesson.key));
+
+  if (taken.length !== SET_LESSONS || !next?.lessonId || endsCalledUnit({ items, taken })) {
+    return [...taken];
+  }
+
+  const group = getGroup(next);
+
+  const endsGroup =
+    taken.some((lesson) => getGroup(lesson) === group) &&
+    !after.some((lesson) => getGroup(lesson) === group);
+
+  return endsGroup || after.length === 0 ? [...taken, next] : [...taken];
+}
+
+/**
+ * Cuts a goal's next set from its path: three lessons whenever its phase has three left. It takes
+ * its chapter's next lessons first (or its topic's, where lessons have no chapter), then fills up
+ * with the phase's next ones in path order, and has four when that would otherwise leave a single
+ * lesson over. Only a phase's last set, or one that reaches a lesson with nothing to open yet, is
+ * shorter. `chapterId` and `skillId` are its first lesson's. `prerequisites` maps a skill to the
+ * skills learned before it.
  */
 export function cutSet({
   items,
@@ -112,20 +203,19 @@ export function cutSet({
     return { status: "notOutlined" };
   }
 
-  const group = items.filter(
-    (item) =>
-      isLearnItem(item) &&
-      item.status === "todo" &&
-      item.phase === first.phase &&
-      getGroup(item) === getGroup(first),
+  const left = items.filter(
+    (item) => isLearnItem(item) && item.status === "todo" && item.phase === first.phase,
   );
 
+  const group = left.filter((item) => getGroup(item) === getGroup(first));
   const size = group.length === LAST_SET_LESSONS ? LAST_SET_LESSONS : SET_LESSONS;
+  const own = takeGroupLessons({ group, items, prerequisites, size });
+  const filled = fillFromPhase({ items, left, taken: own });
 
   return {
     cut: {
       chapterId: first.chapterId,
-      lessons: takeGroupLessons({ group, items, prerequisites, size }),
+      lessons: withLessonLeftOver({ items, left, taken: filled }),
       phase: first.phase,
       skillId: first.skillId,
     },

@@ -4,6 +4,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { parsePlanGraph } from "../plans/planner/plan-state";
 import { SET_NOW, finishedSets, setGoalFixture } from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { type GoalNext, goalNextSchema } from "./set-contract";
@@ -319,6 +320,46 @@ describe(getGoalNext, () => {
     await expect(readNext(long.goal.id)).resolves.toMatchObject({
       set: { stops: [{}, {}, {}, { big: true, key: "boss:0", kind: "trickster" }] },
     });
+  });
+
+  it("fills a set from the next chapter and names it by the subject its lessons share", async () => {
+    setClock();
+
+    const { goal, lessons, plan, skills } = await setGoalFixture({
+      chapters: [
+        { lessons: 2, title: "What a share is" },
+        { lessons: 2, title: "Reading a quote" },
+        { lessons: 3, title: "What a bond is" },
+        { lessons: 1, title: "Other things to own" },
+      ],
+    });
+
+    const areaOf = new Map(skills.map((skill, index) => [skill.id, index < 4 ? "Stocks" : null]));
+
+    await prisma.plan.update({
+      data: {
+        graph: {
+          ...parsePlanGraph(plan.graph),
+          skills: parsePlanGraph(plan.graph).skills.map((skill) => ({
+            ...skill,
+            area: areaOf.get(skill.skillId) ?? null,
+          })),
+        },
+      },
+      where: { id: plan.id },
+    });
+
+    const first = await readNext(goal.id);
+
+    // Two chapters of two: the fourth lesson isn't left over alone, and both are stocks.
+    expect(first.set.title).toBe("Stocks");
+
+    expect(first.set.stops.map((stop) => stop.lessonId)).toStrictEqual(
+      lessons.slice(0, 4).map((lesson) => lesson.id),
+    );
+
+    // The phase's last four lessons span two chapters with no subject in common.
+    expect(first.following).toStrictEqual({ lessons: 4, title: "What a bond is" });
   });
 
   it("answers only the goal's own learner, and only for an active goal with a plan", async () => {

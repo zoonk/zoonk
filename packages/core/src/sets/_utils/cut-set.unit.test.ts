@@ -24,6 +24,11 @@ function chapter(count: number, attrs: Partial<PathItem> = {}, from = 1): PathIt
   return Array.from({ length: count }, (_, index) => lesson({ at: from + index, ...attrs }));
 }
 
+/** The path once its first `count` lessons are studied. */
+function studied(items: PathItem[], count: number): PathItem[] {
+  return items.map((item, index) => (index < count ? { ...item, status: "done" } : item));
+}
+
 function cutKeys(items: PathItem[], prerequisites?: Map<string, string[]>): string[] | string {
   const result = cutSet({ items, prerequisites });
   return result.status === "cut" ? result.cut.lessons.map((item) => item.key) : result.status;
@@ -42,7 +47,7 @@ describe(cutSet, () => {
     expect(cutKeys(chapter(left))).toHaveLength(taken);
   });
 
-  it("starts at the first lesson left to study and stays in its chapter", () => {
+  it("starts at the first lesson left to study and fills up from the next chapter", () => {
     const items = [
       lesson({ at: 1, status: "done" }),
       lesson({ at: 2, status: "testedOut" }),
@@ -50,14 +55,65 @@ describe(cutSet, () => {
       ...chapter(3, { chapterId: "chapter-b" }, 5),
     ];
 
-    expect(cutKeys(items)).toStrictEqual(["lesson:3", "lesson:4"]);
+    expect(cutKeys(items)).toStrictEqual(["lesson:3", "lesson:4", "lesson:5"]);
   });
 
-  it("groups lessons with no chapter by their topic", () => {
+  it("gives topics of one lesson each sets of three", () => {
+    const items = Array.from({ length: 7 }, (_, index) =>
+      lesson({ at: index + 1, chapterId: null, skillId: `topic-${index + 1}` }),
+    );
+
+    expect(cutKeys(items)).toStrictEqual(["lesson:1", "lesson:2", "lesson:3"]);
+
+    expect(cutKeys(studied(items, 3))).toStrictEqual([
+      "lesson:4",
+      "lesson:5",
+      "lesson:6",
+      "lesson:7",
+    ]);
+  });
+
+  it("cuts a chapter of five into three, then its last two filled to three from the next chapter", () => {
+    const items = [...chapter(5), ...chapter(3, { chapterId: "chapter-b" }, 6)];
+
+    expect(cutKeys(items)).toStrictEqual(["lesson:1", "lesson:2", "lesson:3"]);
+    expect(cutKeys(studied(items, 3))).toStrictEqual(["lesson:4", "lesson:5", "lesson:6"]);
+    expect(cutKeys(studied(items, 6))).toStrictEqual(["lesson:7", "lesson:8"]);
+  });
+
+  it("takes a fourth lesson that would be left over alone in a chapter it's already in", () => {
+    const items = [
+      ...chapter(2),
+      ...chapter(2, { chapterId: "chapter-b" }, 3),
+      ...chapter(3, { chapterId: "chapter-c" }, 5),
+    ];
+
+    expect(cutKeys(items)).toStrictEqual(["lesson:1", "lesson:2", "lesson:3", "lesson:4"]);
+  });
+
+  it("makes a phase's last two lessons its last set", () => {
+    const items = [
+      ...chapter(3),
+      ...chapter(2, { chapterId: "chapter-b" }, 4),
+      ...chapter(3, { chapterId: "chapter-c", phase: 1 }, 6),
+    ];
+
+    expect(cutKeys(studied(items, 3))).toStrictEqual(["lesson:4", "lesson:5"]);
+  });
+
+  it("fills lessons with no chapter from the next topic", () => {
     const items = [
       ...chapter(2, { chapterId: null, skillId: "topic-a" }),
       ...chapter(3, { chapterId: null, skillId: "topic-b" }, 3),
     ];
+
+    expect(cutKeys(items)).toStrictEqual(["lesson:1", "lesson:2", "lesson:3"]);
+  });
+
+  it("takes nothing after the last lessons of a unit that ends with its call", () => {
+    const call: PathItem = { ...lesson({ at: 90 }), kind: "checkpoint", lessonId: null };
+
+    const items = [...chapter(2), call, ...chapter(3, { chapterId: "chapter-b" }, 3)];
 
     expect(cutKeys(items)).toStrictEqual(["lesson:1", "lesson:2"]);
   });
@@ -82,12 +138,20 @@ describe(cutSet, () => {
       lesson({ at: 4 }),
     ];
 
-    expect(cutKeys(items, new Map([["skill-3", ["skill-2"]]]))).toStrictEqual(["lesson:1"]);
+    // The lesson it builds on comes first, as the path has it.
+    expect(cutKeys(items, new Map([["skill-3", ["skill-2"]]]))).toStrictEqual([
+      "lesson:1",
+      "lesson:2",
+      "lesson:3",
+      "lesson:4",
+    ]);
 
+    // Nothing holds its chapter's lessons back, and the phase's one other lesson isn't left alone.
     expect(cutKeys(items, new Map([["skill-3", ["skill-1"]]]))).toStrictEqual([
       "lesson:1",
       "lesson:3",
       "lesson:4",
+      "lesson:2",
     ]);
 
     const learned = items.map((item) =>

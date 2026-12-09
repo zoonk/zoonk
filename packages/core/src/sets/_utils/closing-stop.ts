@@ -38,22 +38,21 @@ function findEvent({ cut, items }: { cut: SetCut; items: readonly PathItem[] }):
       )
     : undefined;
 
-  if (boss || !cut.chapterId) {
-    return boss ?? null;
+  if (boss) {
+    return boss;
   }
 
-  const endsUnit = !hasLessonsLeft({
-    cut,
-    isSame: (item) => item.chapterId === cut.chapterId,
-    items,
-  });
+  // A set can reach into the next unit's lessons, so the unit it ends is any of the ones it holds.
+  const units = new Set(cut.lessons.flatMap((lesson) => lesson.chapterId ?? []));
 
-  const call = endsUnit
-    ? items.find(
-        (item) =>
-          item.kind === "checkpoint" && item.chapterId === cut.chapterId && item.status === "todo",
-      )
-    : undefined;
+  const call = items.find(
+    (item) =>
+      item.kind === "checkpoint" &&
+      item.status === "todo" &&
+      item.chapterId !== null &&
+      units.has(item.chapterId) &&
+      !hasLessonsLeft({ cut, isSame: (other) => other.chapterId === item.chapterId, items }),
+  );
 
   return call ?? null;
 }

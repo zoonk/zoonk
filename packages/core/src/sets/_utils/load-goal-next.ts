@@ -45,7 +45,19 @@ async function loadFollowing({
   const title = await loadSetTitle({
     client,
     facts,
-    set: { chapterId, kind: "lessons", phase, skillId: chapterId ? null : skillId, stops: [] },
+    set: {
+      chapterId,
+      kind: "lessons",
+      phase,
+      skillId: chapterId ? null : skillId,
+      stops: lessons.map((lesson) => ({
+        key: lesson.key,
+        kind: "lesson",
+        lessonId: lesson.lessonId,
+        planItemId: lesson.id,
+        title: lesson.title,
+      })),
+    },
   });
 
   return title ? { lessons: lessons.length, title } : null;

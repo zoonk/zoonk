@@ -125,9 +125,12 @@ describe("a set's closing practice", () => {
 
     expect(third).toMatchObject({ number: 3, title: "How shares work" });
 
+    // The lesson that was skipped comes back first, and the set fills up from the next chapter:
+    // those are the phase's last lessons, so its challenge closes the set.
     expect(third?.stops.map((saved) => saved.key)).toStrictEqual([
       `lesson:${lessons[3]?.id}`,
-      "trickster",
+      ...lessons.slice(6, 9).map((lesson) => `lesson:${lesson.id}`),
+      "boss:0",
     ]);
 
     expect(expectSet(completion.goalNext).set.id).toBe(third?.id);
