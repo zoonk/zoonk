@@ -1,12 +1,13 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { canUndoChange } from "../../plans/_utils/plan-change-view";
 import { type WeekBeat, findWeekBeat } from "../../sessions/_utils/week-beat";
 import { findOwnedGoal } from "../_utils/owned-goal";
 import { findTestOutReceipt } from "./_utils/test-out-receipt";
 
 type RecordedTestOut = {
-  /** Whether its plan change can still be undone: the plan is exactly as this skip left it. */
+  /** Whether this receipt still owns the plan's open Undo. */
   canUndo: boolean;
   /** The plan change that skipped its lessons; null when it skipped none. */
   changeId: string | null;
@@ -23,7 +24,7 @@ export type RecordedTestOutResult =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-/** Read-only recorded result; undo is valid only while the plan matches this receipt's version. */
+/** Read-only recorded result with the undo still available to this receipt. */
 export async function getRecordedTestOut({
   chapterId,
   goalId,
@@ -45,20 +46,26 @@ export async function getRecordedTestOut({
     return { status: "notFound" };
   }
 
-  const [change, plan, week] = await Promise.all([
+  const [change, week] = await Promise.all([
     receipt.changeId
-      ? prisma.planChange.findFirst({ where: { id: receipt.changeId, plan: { goalId } } })
+      ? prisma.planChange.findFirst({
+          include: {
+            plan: { select: { version: true } },
+            snapshot: { select: { changeId: true } },
+          },
+          where: { id: receipt.changeId, plan: { goalId } },
+        })
       : null,
-    prisma.plan.findUnique({ select: { version: true }, where: { goalId } }),
     findWeekBeat({ activityId: receipt.eventId, userId: owned.userId }),
   ]);
 
   return {
     result: {
       canUndo: Boolean(
-        change &&
-        plan?.version === receipt.planVersion &&
-        canUndoChange({ change, planVersion: plan.version }),
+        change?.snapshot &&
+        (parsePlanChangePayload(change.payload).pathEffect ||
+          change.plan.version === receipt.planVersion) &&
+        canUndoChange({ change, planVersion: change.plan.version }),
       ),
       changeId: receipt.changeId,
       correct: receipt.correct,

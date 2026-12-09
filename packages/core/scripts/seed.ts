@@ -7,17 +7,10 @@ import {
 } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { logError } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
-import { SCENARIO_STATES, type ScenarioState, seed, seedPathPersonaCopy } from "../src/seed/seed";
+import { SCENARIO_STATES, seed, seedPathPersonaCopy } from "../src/seed/seed";
 
 function isPersonaName(value: string): value is SeedPersonaName {
   return SEED_PERSONA_NAMES.some((name) => name === value);
-}
-
-/** A path has no day to finish or to rest on. */
-type PathState = Exclude<ScenarioState, "day-done" | "rest-day">;
-
-function isPathState(value: ScenarioState): value is PathState {
-  return value !== "day-done" && value !== "rest-day";
 }
 
 function toWholeNumber(value: string | undefined): number | undefined | null {
@@ -49,9 +42,7 @@ async function copyPersona({
   const planDay = toWholeNumber(day);
   const awayDays = toWholeNumber(away);
 
-  const scenarioState = SCENARIO_STATES.filter((known) => isPathState(known)).find(
-    (known) => known === state,
-  );
+  const scenarioState = SCENARIO_STATES.find((known) => known === state);
 
   if (
     !isPersonaName(persona) ||
@@ -63,7 +54,7 @@ async function copyPersona({
     (state !== undefined && !scenarioState)
   ) {
     throw new Error(
-      `A copy needs a persona (${SEED_PERSONA_NAMES.join("|")}), a copy key and an email, and whole days, an IANA zone and a state (${SCENARIO_STATES.filter((known) => isPathState(known)).join("|")}) when given.`,
+      `A copy needs a persona (${SEED_PERSONA_NAMES.join("|")}), a copy key and an email, and whole days, an IANA zone and a state (${SCENARIO_STATES.join("|")}) when given.`,
     );
   }
 

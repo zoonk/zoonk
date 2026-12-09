@@ -1,7 +1,9 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { prisma } from "@zoonk/db";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
+import { findOfficialDate } from "../_utils/official-date-conflict";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { applyChangeOperations } from "../_utils/part-areas";
 import { toPlanChangePayload } from "../_utils/plan-change-payload";
@@ -10,13 +12,16 @@ import { assertPlanTargetDates } from "../_utils/plan-target-dates";
 import { loadPlanAtToken } from "../_utils/plan-token";
 import { ensureQuickBaseLessons } from "../_utils/quick-bases";
 import { replaceWaitingProposals } from "../_utils/replace-waiting-proposals";
-import { revalidatePlanTags } from "../_utils/replan";
-import { PlanConflictError, withPlanRetry } from "../plan-conflict";
+import { type PlanChangeRecord, revalidatePlanTags } from "../_utils/replan";
+import { type ProposalAnswer, savePlanProposal } from "../_utils/save-plan-proposal";
+import { type DeepenCard } from "../deepen-card-contract";
+import { withPlanRetry } from "../plan-conflict";
 import { type PlanOperation } from "../plan-contract";
 import { type PathChangePreview, type PathChangeView } from "../plan-path-view-contract";
+import { getSkillArea } from "../planner/graph-areas";
 import { type PlanOperationError } from "../planner/plan-operations";
 import { commitPath } from "./commit-path";
-import { computePath, getPathEffect, hasSavedPath } from "./compute-path";
+import { computePath, getPathEffect } from "./compute-path";
 import { type OnPathLessonStates } from "./open-lesson-states";
 import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
 import { isPathOperation } from "./path-operations";
@@ -27,6 +32,38 @@ type PathEditInput = {
 };
 
 type InvalidEdit = { error: PlanOperationError | "retiredOperation"; status: "invalid" };
+
+function readDeepeningCard(
+  edit: Extract<Awaited<ReturnType<typeof evaluatePathEdit>>, { status: "evaluated" }>,
+): DeepenCard | undefined {
+  const operation = edit.operations.find((candidate) => candidate.kind === "deepenTopic");
+
+  if (!operation) {
+    return undefined;
+  }
+
+  const { graph, items } = edit.computed.built;
+  const lessons = new Map(items.map(({ lessonId, title }) => [lessonId, title]));
+  const anchor = lessons.get(operation.anchorLessonId);
+
+  const picked = operation.lessonIds.flatMap((id) => {
+    const title = lessons.get(id);
+    return title ? [{ kind: "ready" as const, title }] : [];
+  });
+
+  const skill = graph.skills.find(({ skillId }) => skillId === operation.skillId);
+
+  return {
+    donors: [],
+    incoming: [
+      ...(operation.redo && anchor ? [{ kind: "redo" as const, title: anchor }] : []),
+      ...picked,
+      ...(operation.write > 0 ? [{ kind: "new" as const, title: null }] : []),
+    ],
+    keptArea: skill ? getSkillArea({ graph, skill }) : null,
+    topic: operation.objective,
+  };
+}
 
 async function evaluatePathEdit({
   context,
@@ -57,18 +94,30 @@ async function evaluatePathEdit({
   }
 
   const now = new Date();
-  const computed = await computePath({ context, now, state: applied.state });
-  const before = hasSavedPath(context.plan.inputsKey) ? null : await computePath({ context, now });
 
-  const effect = before
-    ? getPathEffect({ built: computed.built, context, previousPath: before.built.items })
-    : computed.effect;
+  const [before, computed] = await Promise.all([
+    computePath({ context, now }),
+    computePath({ context, now, state: applied.state }),
+  ]);
+
+  const effect = getPathEffect({
+    built: computed.built,
+    context,
+    previousPath: before.built.items,
+  });
+
+  const unchangedStart =
+    applied.operations.every(({ kind }) => kind === "setAreaStart") &&
+    isDeepStrictEqual(
+      before.built.items.map(({ key }) => key),
+      computed.built.items.map(({ key }) => key),
+    );
 
   return {
     computed: { ...computed, effect },
     operations: applied.operations,
     status: "evaluated" as const,
-    unchanged: computed.inputsKey === (before?.inputsKey ?? context.plan.inputsKey),
+    unchanged: computed.inputsKey === before.inputsKey || unchangedStart,
   };
 }
 
@@ -177,12 +226,10 @@ export async function applyPathEdit({
     return { status: "unchanged" };
   }
 
-  const { goal } = context;
-
   trackPlanEdited({
     changeKind: edit.operations.map((operation) => operation.kind).join(","),
-    goalId: goal.id,
-    userId: goal.userId,
+    goalId: context.goal.id,
+    userId: context.goal.userId,
   });
 
   const change = await loadPathEditResult({ changeId, context, readLatest: true });
@@ -206,22 +253,28 @@ export async function changeGoalPath({
 }
 
 export async function proposePathChange({
+  answer,
   goalId,
   operations,
-  provenance,
+  provenance = null,
   reason,
   source,
+  timeZone,
 }: {
+  answer?: Omit<ProposalAnswer, "keepOfferSize">;
   goalId: string;
   operations: readonly PlanOperation[];
-  provenance?: { generatedAt: Date; model: string; promptVersion: string; runId: string };
+  provenance?: PlanChangeRecord["provenance"] | null;
   reason: string;
   source: string;
+  timeZone?: string;
 }): Promise<
-  InvalidEdit | { status: "notFound" | "unchanged" } | { changeId: string; status: "proposed" }
+  | InvalidEdit
+  | { status: "notDue" | "notFound" | "unchanged" }
+  | { changeId: string; replaced: string[]; status: "proposed" }
 > {
   return withPlanRetry(async () => {
-    const context = await loadPlanAtToken(goalId);
+    const context = await loadPlanAtToken(goalId, { timeZone });
 
     if (!context) {
       return { status: "notFound" };
@@ -237,47 +290,32 @@ export async function proposePathChange({
       return { status: "unchanged" };
     }
 
-    const change = await prisma.$transaction(async (tx) => {
-      const basis = await tx.plan.findUnique({
-        select: { inputVersion: true, version: true },
-        where: { id: context.plan.id },
-      });
+    const officialDate = await findOfficialDate({ context, operations: edit.operations });
+    const deepen = readDeepeningCard(edit);
 
-      if (
-        basis?.version !== context.plan.version ||
-        basis.inputVersion !== context.plan.inputVersion
-      ) {
-        throw new PlanConflictError();
-      }
-
-      await replaceWaitingProposals({
-        applied: false,
-        operations,
-        planId: context.plan.id,
+    const change = await savePlanProposal({
+      answer,
+      context,
+      operations: edit.operations,
+      payload: toPlanChangePayload({
+        ...(deepen && { deepen }),
+        officialDate,
+        operations: edit.operations,
+        pathEffect: edit.computed.effect,
         source,
-        tx,
-      });
-
-      return tx.planChange.create({
-        data: {
-          kind: "edited",
-          payload: toPlanChangePayload({
-            operations: edit.operations,
-            pathEffect: edit.computed.effect,
-            source,
-          }),
-          planId: context.plan.id,
-          ...provenance,
-          reason,
-          status: "proposed",
-        },
-        select: { id: true },
-      });
+      }),
+      provenance,
+      reason,
+      source,
     });
+
+    if (!change) {
+      return { status: "notDue" };
+    }
 
     revalidatePlanTags(context.goal.userId);
 
-    return { changeId: change.id, status: "proposed" };
+    return { changeId: change.id, replaced: change.replaced, status: "proposed" };
   });
 }
 

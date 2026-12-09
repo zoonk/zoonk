@@ -15,8 +15,8 @@ import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/p
 import { parsePlanChangePayload } from "../plans/_utils/plan-change-payload";
 import { changeGoalPlan } from "../plans/change-goal-plan";
 import { createGoalPlan } from "../plans/create-goal-plan";
-import { decidePlanChange } from "../plans/decide-plan-change";
-import { getGoalPlan } from "../plans/get-goal-plan";
+import { decidePathChange, decidePlanChange } from "../plans/decide-plan-change";
+import { getGoalPath } from "../plans/get-goal-plan";
 import { parsePlanSettings } from "../plans/planner/plan-state";
 import { prepareDeepeningLesson } from "../plans/prepare-deepening-lesson";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
@@ -210,7 +210,6 @@ describe("deepening the topic in a lesson thread", () => {
         where: {
           lessonId: { not: null },
           planId: plan.id,
-          scheduledFor: { lte: goal.targetDate ?? NOW },
           skillId: { in: library.graph.skills.slice(0, 2).map((entry) => entry.skillId) },
           status: { not: "skipped" },
         },
@@ -315,13 +314,7 @@ describe("deepening the topic in a lesson thread", () => {
     expect(revised.change.operations[0]).not.toHaveProperty("payFrom");
 
     expect(nameTopicSkills).not.toHaveBeenCalled();
-    expect(revised.change.deepen?.donors.length).toBeGreaterThan(0);
-
-    expect(
-      revised.change.deepen?.donors.every(
-        (donor) => donor.area !== DEVELOPMENT && donor.evidence.kind === "priority",
-      ),
-    ).toBe(true);
+    expect(revised.change.deepen?.donors).toStrictEqual([]);
 
     const statusOfOtherCard = () =>
       prisma.planChange.findUnique({
@@ -331,20 +324,18 @@ describe("deepening the topic in a lesson thread", () => {
 
     await expect(statusOfOtherCard()).resolves.toMatchObject({ status: "proposed" });
 
-    const accepted = await decidePlanChange({
-      changeId: revised.change.id,
-      goalId: goal.id,
-      input: { quote: revised.change.quote, status: "applied", timeZone: "UTC" },
+    await expect(
+      decidePathChange({
+        changeId: revised.change.id,
+        decision: { quote: revised.change.quote, status: "applied", timeZone: "UTC" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+
+    expect(revised.change.deepen?.incoming.find(({ kind }) => kind === "redo")).toStrictEqual({
+      kind: "redo",
+      title: TITLE,
     });
-
-    if (accepted.status !== "updated") {
-      throw new Error(`Expected to accept the deepening, got ${accepted.status}`);
-    }
-
-    const redoDay = accepted.change?.deepen?.incoming.find(({ kind }) => kind === "redo")?.day;
-
-    expect(redoDay).toStrictEqual(expect.any(String));
-    expect(accepted.change?.status).toBe("applied");
 
     await expect(readTarget()).resolves.toStrictEqual(expect.arrayContaining(before));
     await expect(statusOfOtherCard()).resolves.toMatchObject({ status: "replaced" });
@@ -355,24 +346,19 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     expect(parsePlanSettings(stored.settings).lessonRedos).toMatchObject([
-      {
-        id: revised.change.id,
-        lessonId: expect.any(String),
-        scheduledFor: redoDay,
-        status: "pending",
-      },
+      { id: revised.change.id, lessonId: expect.any(String), status: "pending" },
     ]);
 
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
-      plan: { pendingRedos: [expect.objectContaining({ date: redoDay, id: revised.change.id })] },
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
+      plan: { pendingRedos: [expect.objectContaining({ id: revised.change.id })] },
       status: "ready",
     });
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: revised.change.id,
+        decision: { status: "undone", timeZone: "UTC" },
         goalId: goal.id,
-        input: { status: "undone", timeZone: "UTC" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
@@ -551,17 +537,20 @@ describe("deepening the topic in a lesson thread", () => {
       return;
     }
 
-    expect(proposal.change.deepen?.incoming.map(({ kind }) => kind)).toStrictEqual(["redo", "new"]);
+    expect(proposal.change.deepen?.incoming).toStrictEqual([
+      { kind: "redo", title: TITLE },
+      { kind: "new", title: null },
+    ]);
 
     const input = { changeId: proposal.change.id, goalId: goal.id, userId: user.id };
 
     await expect(prepareDeepeningLesson(input)).resolves.toBeNull();
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: proposal.change.id,
+        decision: { quote: proposal.change.quote, status: "applied", timeZone: "UTC" },
         goalId: goal.id,
-        input: { quote: proposal.change.quote, status: "applied", timeZone: "UTC" },
       }),
     ).resolves.toMatchObject({ change: { status: "applied" } });
 
@@ -616,10 +605,10 @@ describe("deepening the topic in a lesson thread", () => {
     }
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: proposal.change.id,
+        decision: { quote: proposal.change.quote, status: "applied", timeZone: "UTC" },
         goalId: goal.id,
-        input: { quote: proposal.change.quote, status: "applied", timeZone: "UTC" },
       }),
     ).resolves.toMatchObject({ change: { status: "applied" } });
 

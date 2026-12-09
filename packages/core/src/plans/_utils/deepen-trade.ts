@@ -78,7 +78,7 @@ function toIncoming({
 
   const ready = after.flatMap(({ lessonId, scheduledFor, titleSnapshot }) =>
     lessonId && picked.has(lessonId) && scheduledFor && !baselineKeys.has(getLessonKey(lessonId))
-      ? [{ day: toIsoDate(scheduledFor), kind: "ready" as const, title: titleSnapshot }]
+      ? [{ kind: "ready" as const, title: titleSnapshot }]
       : [],
   );
 
@@ -98,9 +98,9 @@ function toIncoming({
   }
 
   return [
-    ...(redoDay ? [{ day: redoDay, kind: "redo" as const, title }] : []),
+    ...(redoDay ? [{ kind: "redo" as const, title }] : []),
     ...ready,
-    ...(fresh ? [{ day: toIsoDate(fresh), kind: "new" as const, title: null }] : []),
+    ...(fresh ? [{ kind: "new" as const, title: null }] : []),
   ];
 }
 

@@ -1,13 +1,11 @@
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
-import { seenQuote } from "../../plans/_test-utils/seen-quote";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import { getGoalPlan } from "../../plans/get-goal-plan";
 import { getPlanTimeAdvice } from "../../plans/get-time-advice";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
-import { getTodayView } from "../../view-models/today/get-today-view";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
@@ -133,10 +131,10 @@ describe("the Focus test on a plan whose time is short", () => {
     ).resolves.toBe(1);
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: focus?.proposal?.id ?? "",
+        decision: { quote: focus?.proposal?.quote ?? null, status: "applied" },
         goalId: goal.id,
-        input: { quote: await seenQuote(focus?.proposal?.id ?? ""), status: "applied" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
@@ -168,31 +166,26 @@ describe("the Focus test on a plan whose time is short", () => {
 
     const result = await finishGoalPlacement({ goalId: goal.id, input: { timeZone } });
 
-    const proposal = await prisma.planChange.findFirstOrThrow({
-      where: { planId: plan.id, status: "proposed" },
-    });
+    const proposal =
+      result.status === "ready" ? result.completion.focusTest?.checkpoint?.focus?.proposal : null;
 
-    expect(proposal.payload).toMatchObject({ previewBasis: { timeZone } });
-
-    expect(result).toMatchObject({
-      completion: { focusTest: { checkpoint: { focus: { proposal: { canApply: true } } } } },
-    });
+    expect(proposal).toMatchObject({ canApply: true, quote: expect.any(String) });
 
     await expect(getGoalPlacement({ goalId: goal.id, timeZone })).resolves.toMatchObject({
       placement: { focusTest: { checkpoint: { focus: { proposal: { canApply: true } } } } },
     });
 
-    await expect(getTodayView({ goalId: goal.id, timeZone })).resolves.toMatchObject({
-      today: { planChange: { canApply: true } },
-    });
-
     await expect(
-      decidePlanChange({
-        changeId: proposal.id,
+      decidePathChange({
+        changeId: proposal?.id ?? "",
+        decision: { quote: proposal?.quote ?? null, status: "applied", timeZone },
         goalId: goal.id,
-        input: { quote: await seenQuote(proposal.id), status: "applied", timeZone },
       }),
-    ).resolves.toMatchObject({ status: "updated" });
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+
+    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+      inputsKey: expect.stringMatching(/^path:/u),
+    });
   });
 
   it("proposes when the daily time was saved but the learner hasn't passed the reveal", async () => {

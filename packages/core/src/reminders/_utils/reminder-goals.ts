@@ -1,6 +1,11 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getExamCalendar, toStageDates } from "../../exams/_utils/exam-calendar";
+import { getExamStage } from "../../exams/final-stretch/final-stretch-rules";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
+import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { LEARNING_DAY_WHERE } from "../../progress/progress-metrics";
 import { loadGoalNext } from "../../sets/_utils/load-goal-next";
 import { type GoalNext } from "../../sets/set-contract";
@@ -33,6 +38,19 @@ function toGoalWithNext({ goal, next }: { goal: Goal; next: GoalNext | null }): 
   ];
 }
 
+async function isExamTodayOrTomorrow({ goal, now }: { goal: Goal; now: Date }) {
+  const blueprint = goal.examBlueprintId
+    ? await loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
+    : null;
+
+  const stage = getExamStage({
+    examDays: toStageDates(getExamCalendar({ blueprint, goal })),
+    today: getDateInTimeZone({ date: now, timeZone: getAnswerTimeZone({ goal }) }),
+  });
+
+  return stage === "dayBefore" || stage === "examDay";
+}
+
 /** The learner's active goals with something to start or go on with, the one the app has open first. */
 export async function findGoalsWithNext({
   now,
@@ -43,14 +61,25 @@ export async function findGoalsWithNext({
 }): Promise<GoalWithNext[]> {
   const [goals, activeGoalId] = await Promise.all([
     prisma.goal.findMany({
+      include: { plan: { select: { id: true } } },
       orderBy: { createdAt: "asc" },
-      where: { plan: { isNot: null }, status: "active", userId },
+      where: { OR: [{ kind: "exam" }, { plan: { isNot: null } }], status: "active", userId },
     }),
     findActiveGoalId(userId),
   ]);
 
+  const examDays = await Promise.all(
+    goals.filter(({ kind }) => kind === "exam").map((goal) => isExamTodayOrTomorrow({ goal, now })),
+  );
+
+  if (examDays.includes(true)) {
+    return [];
+  }
+
   const found = await Promise.all(
-    goals.map(async (goal) => toGoalWithNext({ goal, next: await loadGoalNext({ goal, now }) })),
+    goals
+      .filter(({ plan }) => plan !== null)
+      .map(async (goal) => toGoalWithNext({ goal, next: await loadGoalNext({ goal, now }) })),
   );
 
   return found

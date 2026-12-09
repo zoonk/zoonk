@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { areaIdSchema } from "./day-block";
 import { FIRST_STEP_KINDS, MISSION_KINDS } from "./missions/catalog";
 
 const idSchema = uuidSchema();
@@ -11,7 +12,7 @@ export const missionOpensSchema = z
     z.object({ kind: z.literal("pronunciation") }),
     z.object({ chapterId: idSchema, kind: z.literal("call") }),
     z.object({ kind: z.literal("buddy") }),
-    z.object({ areaId: idSchema, kind: z.literal("areaPractice") }),
+    z.object({ areaId: areaIdSchema, kind: z.literal("areaPractice") }),
     z.object({ kind: z.literal("mockChooser") }),
   ])
   .meta({

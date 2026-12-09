@@ -123,6 +123,42 @@ describe("a mock's mission moment", () => {
     await expect(read()).resolves.toMatchObject({ level: crossing });
   });
 
+  it("reads a finished mock whose saved story offers practice for a named area", async () => {
+    const { blockId } = await scheduledMockSetup();
+    await sitMock(blockId);
+
+    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+
+    await prisma.studySessionBlock.update({
+      data: {
+        payload: {
+          ...(isJsonObject(block.payload) ? block.payload : {}),
+          missionResult: {
+            completed: ["mock"],
+            story: {
+              completed: ["mock"],
+              offered: [
+                {
+                  done: 0,
+                  kind: "practice",
+                  opens: { areaId: "mathematics", kind: "areaPractice" },
+                  status: "todo",
+                  total: 1,
+                },
+              ],
+            },
+          },
+        },
+      },
+      where: { id: blockId },
+    });
+
+    await expect(getMock(blockId)).resolves.toMatchObject({
+      mock: { status: "finished" },
+      status: "ready",
+    });
+  });
+
   it("keeps the Energy milestone on an old mock result without a saved level total", async () => {
     const { blockId } = await scheduledMockSetup();
     await sitMock(blockId);

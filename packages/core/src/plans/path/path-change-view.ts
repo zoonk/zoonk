@@ -1,17 +1,12 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { parsePlanChangePayload } from "../_utils/plan-change-payload";
+import { getPathQuote } from "../_utils/plan-change-quote";
 import { canUndoChange, toPlanChangeView } from "../_utils/plan-change-view";
 import { type PlanContext } from "../_utils/plan-context";
-import { hashKeyed } from "../_utils/plan-inputs-key";
 import { type PlanChangeRow } from "../_utils/read-plan-changes";
 import { type PathChangeView } from "../plan-path-view-contract";
-import { type PathEffect } from "./path-effect-contract";
 import { isPathOperation, isPathProposal } from "./path-operations";
-
-export function getPathQuote(effect: PathEffect | undefined): string | null {
-  return effect ? hashKeyed(effect) : null;
-}
 
 const VISIBLE_CHANGES = 10;
 

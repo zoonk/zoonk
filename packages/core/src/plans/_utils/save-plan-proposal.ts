@@ -27,7 +27,7 @@ async function loadProposalAnswer({
   context,
   tx,
 }: {
-  answer: ProposalAnswer;
+  answer: Omit<ProposalAnswer, "keepOfferSize">;
   context: PlanContext;
   tx: TransactionClient;
 }) {
@@ -68,7 +68,7 @@ export async function savePlanProposal({
   reason,
   source,
 }: {
-  answer?: ProposalAnswer;
+  answer?: Omit<ProposalAnswer, "keepOfferSize">;
   context: PlanContext;
   extraWrites?: (tx: TransactionClient) => Promise<unknown>;
   operations: readonly PlanOperation[];

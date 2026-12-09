@@ -7,6 +7,7 @@ import { analytics, session as sessionBoundary } from "../../_test-utils/test-bo
 import { seedPersonaCopy } from "../../seed/seed";
 import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-library";
 import { parsePlanChangePayload } from "../_utils/plan-change-payload";
+import { getPathQuote } from "../_utils/plan-change-quote";
 import { changeGoalPlan } from "../change-goal-plan";
 import { createGoalPath } from "../create-goal-plan";
 import { getPathBasesAdvice } from "../get-bases-advice";
@@ -19,7 +20,6 @@ import { refreshGoalPath } from "../refresh-goal-path";
 import { refreshGoalPlan } from "../refresh-goal-plan";
 import { decidePathChange } from "./decide-path-change";
 import { changeGoalPath, previewPathChange, proposePathChange } from "./edit-path";
-import { getPathQuote } from "./path-change-view";
 import { getItemKey } from "./path-item";
 import { readPathEditResult } from "./read-path-edit-result";
 
@@ -344,20 +344,37 @@ describe("path content changes", () => {
     sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
     await refreshGoalPath({ goalId });
 
-    const lesson = await prisma.planItem.findFirstOrThrow({
+    const [lesson, nextLesson] = await prisma.planItem.findMany({
       orderBy: { position: "asc" },
+      take: 2,
       where: { kind: "lesson", lessonId: { not: null }, plan: { goalId }, status: "todo" },
     });
 
+    if (!lesson || !nextLesson) {
+      throw new Error("Expected two remaining lessons");
+    }
+
     const lessonId = lesson.lessonId!;
     const key = getItemKey({ ...lesson, kind: "lesson" });
+    const nextKey = getItemKey({ ...nextLesson, kind: "lesson" });
 
     const set = await prisma.goalSet.create({
       data: {
         goalId,
         number: 1,
         phase: lesson.phase,
-        stops: { create: { key, kind: "lesson", lessonId, planItemId: lesson.id, position: 0 } },
+        stops: {
+          create: [
+            { key, kind: "lesson", lessonId, planItemId: lesson.id, position: 0 },
+            {
+              key: nextKey,
+              kind: "lesson",
+              lessonId: nextLesson.lessonId,
+              planItemId: nextLesson.id,
+              position: 1,
+            },
+          ],
+        },
       },
     });
 
@@ -399,11 +416,18 @@ describe("path content changes", () => {
 
     expect(sync).toHaveBeenCalledWith(expect.anything(), {
       goalId,
-      lessons: [{ key, lessonId, status: "known" }],
+      lessons: expect.arrayContaining([{ key, lessonId, status: "known" }]),
     });
 
     const change = await prisma.planChange.findFirstOrThrow({
       where: { kind: "testedOut", planId: lesson.planId },
+    });
+
+    await expect(refreshGoalPath({ goalId })).resolves.toStrictEqual({ status: "refreshed" });
+
+    await expect(readPathEditResult({ changeId: change.id, goalId })).resolves.toMatchObject({
+      change: { canUndo: true },
+      status: "ready",
     });
 
     await expect(
@@ -414,7 +438,9 @@ describe("path content changes", () => {
       prisma.goalSet.findUnique({ include: { stops: true }, where: { id: set.id } }),
     ).resolves.toMatchObject({
       finishedAt: null,
-      stops: [{ key, planItemId: lesson.id, position: 0, status: "todo" }],
+      stops: expect.arrayContaining([
+        expect.objectContaining({ key, planItemId: lesson.id, position: 0, status: "todo" }),
+      ]),
     });
 
     await expect(prisma.planItem.findUnique({ where: { id: lesson.id } })).resolves.toMatchObject({

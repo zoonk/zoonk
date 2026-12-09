@@ -1,23 +1,16 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
-import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { toProvenanceData } from "../library/_utils/library-rows";
-import {
-  type UnchangedFocusReason,
-  isPlanReady,
-  proposeChange,
-} from "../plans/_utils/apply-plan-change";
+import { type UnchangedFocusReason, isPlanReady } from "../plans/_utils/apply-plan-change";
 import { type PlanChangeCaution, findChangeCautions } from "../plans/_utils/change-cautions";
 import { type PlannedTopic } from "../plans/_utils/deepen-request";
 import { findOwnedPlan, loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { type PlanContext } from "../plans/_utils/plan-context";
-import { loadPlanAtToken } from "../plans/_utils/plan-token";
 import { interpretPlanWords } from "../plans/_utils/plan-words";
-import { revalidatePlanTags } from "../plans/_utils/replan";
-import { withPlanRetry } from "../plans/plan-conflict";
 import { type PlanOperation } from "../plans/plan-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
 import { type PlanOperationError } from "../plans/planner/plan-operations";
+import { proposePathChange } from "../plans/propose-plan-change";
 import { getSession } from "../users/get-session";
 import { findAnsweringQuestion } from "./_utils/answering-question";
 import { type AnsweringQuestion, loadTutorDeepenInput } from "./_utils/tutor-deepen-input";
@@ -44,43 +37,6 @@ export type TutorPlanChangeResult =
     })
   | { status: "notFound" | "notReady" | "notUnderstood" | "unauthorized" };
 
-/** A generation that loses its claim must leave its proposal declined and unseen. */
-async function linkToAnswer({
-  changeId,
-  questionId,
-  revision,
-  userId,
-}: {
-  changeId: string;
-  questionId: string;
-  revision: number;
-  userId: string;
-}): Promise<boolean> {
-  return writeLearnerChange({ userId }, async (tx) => {
-    const question = await tx.lessonQuestion.findUnique({ where: { id: questionId } });
-
-    if (question?.generationRevision === revision && question.status === "running") {
-      if (question.planChangeId === changeId) {
-        return unchanged(true);
-      }
-
-      await tx.lessonQuestion.update({
-        data: { planChangeId: changeId },
-        where: { id: questionId },
-      });
-
-      return true;
-    }
-
-    const declined = await tx.planChange.updateMany({
-      data: { status: "declined" },
-      where: { id: changeId, status: "proposed" },
-    });
-
-    return declined.count > 0 ? false : unchanged(false);
-  });
-}
-
 async function proposeForGoal({
   answering,
   questionId,
@@ -95,7 +51,6 @@ async function proposeForGoal({
   | Exclude<TutorPlanChangeResult, { status: "proposed" }>
   | (LeftOut & {
       changeId: string;
-      linked: boolean;
       goal: PlanContext["goal"];
       operations: PlanOperation[];
       replaced: string[];
@@ -133,52 +88,38 @@ async function proposeForGoal({
       : { status: "notUnderstood" };
   }
 
-  return withPlanRetry(async () => {
-    const context = await loadPlanAtToken(owned.context.goal.id);
-
-    if (!context) {
-      return { status: "notFound" as const };
-    }
-
-    const result = await proposeChange({
-      approval: "always",
-      ...(deepening && {
-        answer: {
-          keepOfferSize: data.revises !== undefined,
-          questionId,
-          replaces: input.open?.id,
-          revision,
-        },
-      }),
-      context,
-      operations: data.operations,
-      provenance: toProvenanceData(provenance),
-      reason: data.summary,
-      source: "planEdit",
-    });
-
-    const { leftOut } = data;
-
-    if (result.status === "unchanged") {
-      return { ...result, leftOut };
-    }
-
-    if (result.status === "invalid") {
-      return { ...result, leftOut };
-    }
-
-    return result.status === "proposed"
-      ? {
-          changeId: result.changeId,
-          goal: context.goal,
-          leftOut,
-          linked: deepening,
-          operations: data.operations,
-          replaced: result.replaced ?? [],
-          status: "proposed" as const,
-        }
-      : { status: "notReady" as const };
+  const result = await proposePathChange({
+    answer: {
+      questionId,
+      replaces: data.revises === undefined ? undefined : input.open?.id,
+      revision,
+    },
+    goalId: owned.context.goal.id,
+    operations: data.operations,
+    provenance: toProvenanceData(provenance),
+    reason: data.summary,
+    source: "planEdit",
   });
+
+  const { leftOut } = data;
+
+  if (result.status === "unchanged") {
+    return { leftOut, reason: deepening ? "cantMove" : "alreadyIn", status: "unchanged" };
+  }
+
+  if (result.status === "invalid") {
+    const { error } = result;
+
+    return error === "retiredOperation"
+      ? { status: "notUnderstood" }
+      : { error, leftOut, status: "invalid" };
+  }
+
+  if (result.status === "proposed") {
+    return { ...result, goal: owned.context.goal, leftOut, operations: data.operations };
+  }
+
+  return { status: "notFound" };
 }
 
 /** Only the claimed answer may propose changes to its saved goal; never applies them. The learner must confirm, after seeing cautions. */
@@ -214,16 +155,6 @@ export async function proposeTutorPlanChange({
 
   if (proposed.status !== "proposed") {
     return proposed;
-  }
-
-  const linked =
-    proposed.linked ||
-    (await linkToAnswer({ ...proposed, questionId, revision, userId: session.user.id }));
-
-  revalidatePlanTags(session.user.id);
-
-  if (!linked) {
-    return { status: "notFound" };
   }
 
   const change = await loadPlanChangeView(proposed.changeId);

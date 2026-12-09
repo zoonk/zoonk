@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
 import { prisma } from "@zoonk/db";
 import { seedPlus, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/prisma/seed";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -9,6 +10,7 @@ import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { mockSession } from "../../../../packages/core/src/_test-utils/mock-session";
 import { clonePersona, createPersona } from "./personas";
 import { countTestLeftovers, findTestLearners, removeTestLearner } from "./test-learners";
 
@@ -175,6 +177,29 @@ describe("persona command", () => {
   }, 120_000);
 
   describe(createPersona, () => {
+    it("copies Pedro onto a path with the open set's next lesson waiting to be written", async () => {
+      const { goalId, opening, userId } = await createPersona({
+        name: "pedro",
+        state: "lesson-writing",
+      });
+
+      mockSession(userId);
+
+      const [{ plan }, result] = await Promise.all([loadPlan(userId), getGoalNext({ goalId })]);
+      const next = result.status === "ready" ? result.next : null;
+      const stop = next?.status === "set" && next.set.stops.find(({ key }) => key === next.nextKey);
+
+      expect(plan.inputsKey).toMatch(/^path:/u);
+      expect(plan.items.every((item) => item.scheduledFor === null)).toBe(true);
+      expect(opening).toMatchObject({ id: expect.any(String), kind: "lesson-writing" });
+      expect(next).toMatchObject({ set: { id: expect.any(String) }, status: "set" });
+      expect(stop).toMatchObject({ kind: "lesson", lessonId: opening?.id, status: "todo" });
+
+      await expect(
+        prisma.lesson.findUnique({ where: { id: opening?.id ?? "" } }),
+      ).resolves.toMatchObject({ contentStatus: "pending", ownerId: userId });
+    });
+
     it.each(STUDY_CLOCKS)(
       "rewinds a persona to the day its plan was made, before anything after placement (at %s)",
       (clock) =>

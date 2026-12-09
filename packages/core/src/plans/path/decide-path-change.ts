@@ -1,9 +1,13 @@
 import "server-only";
 import { type PlanChange, prisma } from "@zoonk/db";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
+import { keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
+import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
+import { getPathQuote } from "../_utils/plan-change-quote";
 import { canUndoChange } from "../_utils/plan-change-view";
 import { type PlanContext } from "../_utils/plan-context";
 import { writePlanMetadata } from "../_utils/plan-metadata-write";
@@ -15,7 +19,6 @@ import { type PlanChangeDecision } from "../plan-decision-contract";
 import { commitPath } from "./commit-path";
 import { evaluatePathEdit, loadPathEditResult } from "./edit-path";
 import { type OnPathLessonStates } from "./open-lesson-states";
-import { getPathQuote } from "./path-change-view";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { undoPathChange } from "./undo-path-change";
 
@@ -102,7 +105,27 @@ async function acceptChange({
         tx,
       });
 
-      await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
+      const { id: goalId, userId } = context.goal;
+      const deepen = prepared.operations.find((operation) => operation.kind === "deepenTopic");
+
+      if (deepen?.write) {
+        await oweFollowUps({
+          db: tx,
+          followUps: [{ input: { deepeningChangeId: change.id, goalId }, kind: "writeLesson" }],
+          userId,
+        });
+      } else if (!deepen) {
+        await oweGoalLessons({ db: tx, goalId, userId });
+      }
+
+      if (payload.source === FOCUS_TEST_SOURCE) {
+        await keepTestFocus({
+          areas: prepared.computed.state.settings.focusAreas,
+          goalId,
+          tx,
+          userId,
+        });
+      }
     },
     onLessonStates,
   });
@@ -132,6 +155,10 @@ async function answerPathChange({
 
     if (!undoable) {
       return { status: "gone" as const };
+    }
+
+    if ((payload.versionAfter ?? 0) > context.plan.version) {
+      throw new PlanConflictError();
     }
 
     return canUndoChange({ change, planVersion: context.plan.version }) &&

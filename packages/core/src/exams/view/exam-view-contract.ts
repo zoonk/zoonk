@@ -24,12 +24,7 @@ export type DayBeforePlan = (typeof DAY_BEFORE_PLANS)[number];
 
 export type ExamDay = { date: string; label: string | null; startTime: string | null };
 
-export type ExamNextMock = {
-  date: string | null;
-  fullLength: boolean;
-  planItemId: string;
-  questions: number;
-};
+export type ExamNextMock = { fullLength: boolean; planItemId: string; questions: number };
 
 export type ExamRunningMock = {
   answered: number;
@@ -105,7 +100,6 @@ export type ExamView = {
     | (Omit<ExamMockProgress, "subjects"> & { subjects: ColoredExamArea<ExamSubjectTrend>[] })
     | null;
   passMarks: PassMarks | null;
-  remainingPlannedMocks?: number | null;
   result: ExamResultView | null;
   runningMocks: ExamRunningMock[];
   scoring: {

@@ -8,7 +8,8 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import * as announcements from "../../plans/announce-tested-out-items";
 import { createGoalPlan } from "../../plans/create-goal-plan";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { decidePathChange, decidePlanChange } from "../../plans/decide-plan-change";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import * as settlement from "../../stats/_utils/settle-answered-activity";
 import { placementItemBank } from "../_test-utils/placement-tap-items";
@@ -417,6 +418,44 @@ describe("a chapter test-out sent and read back", () => {
     await expect(
       getRecordedTestOut({ chapterId: chapterIds[1] ?? "", goalId: goal.id, requestId: second }),
     ).resolves.toMatchObject({ result: { canUndo: true, changeId, undone: false, week: null } });
+  });
+
+  it("keeps the recorded Undo after the path refreshes for other lesson progress", async () => {
+    const { chapterId, goal, send } = await setup();
+    await refreshGoalPath({ goalId: goal.id });
+
+    const requestId = randomUUID();
+    const sent = await send({ requestId });
+    const changeId = sent.status === "ready" && sent.outcome.changeId;
+
+    if (!changeId) {
+      throw new Error("Expected a test-out to skip lessons");
+    }
+
+    const other = await prisma.planItem.findFirstOrThrow({
+      where: { kind: "lesson", plan: { goalId: goal.id }, status: "todo" },
+    });
+
+    await prisma.planItem.update({
+      data: { completedAt: NOW, status: "done" },
+      where: { id: other.id },
+    });
+
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
+      status: "refreshed",
+    });
+
+    await expect(
+      getRecordedTestOut({ chapterId, goalId: goal.id, requestId }),
+    ).resolves.toMatchObject({ result: { canUndo: true, changeId }, status: "ready" });
+
+    await expect(
+      decidePathChange({ changeId, decision: { status: "undone" }, goalId: goal.id }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    await expect(prisma.planItem.findUnique({ where: { id: other.id } })).resolves.toMatchObject({
+      status: "done",
+    });
   });
 
   it("finds no result for a test never sent, another chapter's or another learner's", async () => {
