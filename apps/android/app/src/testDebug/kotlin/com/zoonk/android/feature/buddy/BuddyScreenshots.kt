@@ -5,7 +5,6 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -18,6 +17,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
@@ -30,6 +30,7 @@ import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.settings.BuddyEditor
 import com.zoonk.android.feature.today.GoalMistakes
 import com.zoonk.android.feature.tutor.BuddyConversation
 import com.zoonk.android.feature.tutor.BuddyConversationList
@@ -41,10 +42,8 @@ import com.zoonk.android.feature.tutor.turn
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyGlasses
-import com.zoonk.android.ui.characters.BuddyGlassesPicker
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LocalClock
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -95,16 +94,24 @@ class BuddyScreenshots {
     fun phone() = capture("buddy-phone", dark = false)
 
     @Test
-    @OptIn(ExperimentalMaterial3Api::class)
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
     fun ownedGlassesPhone() {
         compose.setContent {
             ZoonkTheme {
-                ModalBottomSheet(onDismissRequest = {}) {
-                    BuddyGlassesPicker(BuddyLook(), setOf(BuddyGlasses.Round, BuddyGlasses.Star), BuddyGlasses.Round, onSelect = {})
-                }
+                BuddyEditor(
+                    look = BuddyLook(),
+                    name = "",
+                    isSaving = false,
+                    saveFailed = false,
+                    onClose = {},
+                    onSave = { _, _, _ -> },
+                    knownKind = true,
+                    knownGlasses = true,
+                    ownedGlasses = setOf(BuddyGlasses.Round, BuddyGlasses.Star),
+                )
             }
         }
+        compose.onNodeWithText(appString(R.string.buddy_glasses_star)).performScrollTo()
         val file = File(folder, "buddy-owned-glasses-phone.png").apply { parentFile?.mkdirs() }
         writeRender(file, compose.onNode(isDialog()).captureRender().asAndroidBitmap())
     }
