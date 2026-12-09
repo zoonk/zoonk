@@ -64,7 +64,7 @@ When the report says the machine was busy, measure on a runner of its own: `gh w
 - **Cut off, horizontal overflow**: The learner may need what's hidden: let it wrap, give it room or show it elsewhere. Overflow names the outermost elements sticking out: a fixed width, a long unbroken word, a row that doesn't wrap.
 - **Neutral text contrast**: Neutral text meets AA in every look; colored marks are soft by design and strict only with more contrast. Never darken a soft color to pass.
 - **Slow query, repeated query, large result, no index**: A scan, sort or join over more rows than the page needs (read its plan with `EXPLAIN ANALYZE`), one read per item or a fact not shared within the request (React `cache`, one capability), an unbounded list, or a filter with no index whose leading columns match it. Plans are read with sequential scans off, so they hold on a small local database.
-- **Accessibility**: The same axe rules the player's browser tests apply (`packages/testing/src/accessibility`), plus a 44 px tap target, on a device asking for more contrast. Today's day bar is a [granted exception](../../zoonk-design/references/craft.md#exceptions-the-user-granted).
+- **Accessibility**: The same axe rules the player's browser tests apply (`packages/testing/src/accessibility`), plus a 44 px tap target, on a device asking for more contrast.
 
 ## Alignment
 
@@ -107,6 +107,7 @@ These hold on every capture, declared pieces or not, and fail like a relationshi
 `pnpm verify:scenarios --help` reaches named states on `pnpm start` and judges them. The list is `scripts/verify/scenarios/scenarios.mts`: an id the three platforms share (`session.lesson-wait.failed`), its screen, who sees it, its steps in the words a learner sees, the words that prove the state, and its sizes (with a `locale` or a `textScale` where that size matters).
 
 - When you add a branch to a screen (a gate, a limit, a notice, a wait), add its scenario. Choose proof text specific to the state, and set `proofWithin` when the same words appear elsewhere.
+- [Scenario fixtures](scenario-fixtures.md) describes how to reach the study-set states without AI.
 - A scenario the run asks for and doesn't reach fails as missing, at each size on its own; one the web can't reach yet (`reach: null`, with the seed it needs) fails the same way, so it can't be skipped unnoticed.
 - A **state pair** (`pair`) names two scenarios of one screen whose shared anchors keep their place and size within half a pixel. A placeholder paired with its page (`firstPaint`) keeps what it drew where it was, as [X3](../../zoonk-design/references/craft.md#x3-a-state-change-moves-nothing) asks.
 

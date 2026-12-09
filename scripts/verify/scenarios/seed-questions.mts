@@ -1,36 +1,9 @@
 import { parsePlanGraph } from "../../../packages/core/src/plans/path/plan-state.ts";
 import { prisma } from "../../../packages/db/src/index.ts";
-import {
-  choiceItemContent,
-  itemFixture,
-  skillFixture,
-} from "../../../packages/testing/src/fixtures/skills.ts";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "../../../packages/testing/src/fixtures/study-sessions.ts";
+import { itemFixture, skillFixture } from "../../../packages/testing/src/fixtures/skills.ts";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { COURSE_MATCH_PROOF } from "./placement.mts";
 import { type SeedContext } from "./seed.mts";
-
-export async function seedLessonLimit({ goal }: SeedContext) {
-  const { lesson } = await prisma.planItem.findFirstOrThrow({
-    orderBy: { position: "asc" },
-    select: { lesson: { select: { id: true } } },
-    where: {
-      kind: "lesson",
-      lesson: { contentStatus: "completed", visibility: "public" },
-      plan: { goalId: goal.id },
-      status: "todo",
-    },
-  });
-
-  if (!lesson) {
-    throw new Error("Expected an unopened written lesson for the lesson limit");
-  }
-
-  return `/learn/${lesson.id}`;
-}
 
 function findMatchQuestion({ language, question }: { language: string; question: string }) {
   return prisma.item.findFirstOrThrow({
@@ -121,31 +94,4 @@ export async function seedFocusMatch({ goal }: SeedContext) {
   ]);
 
   return "/focus-test";
-}
-
-export async function seedNumberedPractice({ goal, localDate, userId }: SeedContext) {
-  await prisma.studySession.deleteMany({ where: { localDate, userId } });
-
-  const session = await studySessionFixture({ goalId: goal.id, localDate, userId });
-
-  const skill = await skillFixture({ name: "Mental arithmetic" });
-
-  const items = await Promise.all([
-    itemFixture({ content: choiceItemContent("What is 12 multiplied by 5?"), skillId: skill.id }),
-    itemFixture({ content: choiceItemContent("What is half of 42?"), skillId: skill.id }),
-  ]);
-
-  await Promise.all(
-    items.map(({ id }, position) =>
-      studySessionBlockFixture({
-        estimatedMinutes: 3,
-        kind: "practice",
-        payload: { goalId: goal.id, itemIds: [id], skillIds: [skill.id] },
-        position,
-        sessionId: session.id,
-      }),
-    ),
-  );
-
-  return "/today";
 }

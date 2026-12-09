@@ -104,14 +104,6 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     sizes: PHONE_AND_LAPTOP,
   },
   seeded({
-    evidence: ['[data-slot=today-list] :text-is("Practice 1")'],
-    fixture: "numbered-practice",
-    id: "today.two-practice",
-    proof: "Practice 2",
-    proofWithin: "[data-slot=today-list]",
-    screen: "/today",
-  }),
-  seeded({
     fixture: "suggested",
     id: "today.no-goal.suggested",
     proof: "Build a plan in 1 minute.",
@@ -119,10 +111,11 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     screen: "/today",
   }),
   seeded({
-    evidence: ["text=/Rematch tomorrow/"],
+    evidence: ['h1:text-is("Beat the Trickster")'],
     fixture: "lost",
     id: "challenge.lost",
-    proof: "See result",
+    proof: "Rematch",
+    proofWithin: "[data-slot=bottom-bar]",
     screen: "/challenge/[challenge]",
   }),
   seeded({

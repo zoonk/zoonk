@@ -2,6 +2,7 @@ import { PLACEMENT_SCENARIOS } from "./placement.mts";
 import { SEEDED_SCREEN_SCENARIOS } from "./seeded-screens.mts";
 import { type Anchor, PHONE_AND_LAPTOP, PINNED_ACTION, type Scenario } from "./shape.mts";
 import { STATE_SCENARIOS } from "./states.mts";
+import { STUDY_SET_SCENARIOS } from "./study-sets.mts";
 
 export type { Prerequisites, Scenario } from "./shape.mts";
 
@@ -49,15 +50,14 @@ export const SCENARIOS: Scenario[] = [
     screen: "/plan",
     sizes: PHONE_AND_LAPTOP,
   },
-  // The "Your path" sheet a phone opens from the roadmap: the exam's row with its date (#1).
   {
     anchors: [SHEET_FRAME],
     id: "plan.path.sheet",
-    prerequisites: { persona: { name: "ana" } },
+    prerequisites: { persona: { name: "maya" }, state: "reveal" },
     proof: "Your path",
     proofWithin: SHEET_FRAME.web,
     reach: [{ click: "Your path" }],
-    screen: "/plan",
+    screen: "/today",
     sizes: [{ pointer: "touch", size: "phone" }],
   },
   {
@@ -115,113 +115,72 @@ export const SCENARIOS: Scenario[] = [
     anchors: [],
     id: "mock.chooser",
     prerequisites: { persona: { name: "ana" } },
-    proof: "Half of day 1",
+    proof: "One subject",
     reach: [],
     screen: "/mock/new",
     sizes: PHONE_AND_LAPTOP,
   },
-  // A sheet keeps its frame when a tap inside it shows more (case 11's shape).
   {
     anchors: [SHEET_FRAME],
     id: "plan.adjust",
-    prerequisites: { persona: { flags: ["--free"], name: "pedro" } },
+    prerequisites: { persona: { name: "ana" } },
     proof: "Adjust plan",
     proofWithin: SHEET_FRAME.web,
-    reach: [{ click: "Adjust plan" }, { wait: "Adjust plan" }],
+    reach: [{ click: "Adjust plan" }],
     screen: "/plan",
     sizes: [{ pointer: "touch", size: "phone" }],
   },
   {
     anchors: [SHEET_FRAME],
-    id: "plan.adjust.weekends",
-    pair: { change: [], with: "plan.adjust" },
-    prerequisites: { persona: { flags: ["--free"], name: "pedro" } },
-    proof: "Weekend time",
-    proofWithin: SHEET_FRAME.web,
-    reach: [
-      { click: "Adjust plan" },
-      { wait: "Adjust plan" },
-      { click: "Different time on weekends" },
-    ],
+    evidence: ['[data-slot=drawer-title]:text-is("Exam date")'],
+    id: "plan.adjust.exam-date",
+    prerequisites: { persona: { name: "ana" } },
+    proof: "Save",
+    proofWithin: "[data-slot=drawer-popup]:has(input[type=date]) [data-slot=drawer-footer]",
+    reach: [{ click: "Adjust plan" }, { click: "Exam date" }],
     screen: "/plan",
-    sizes: [{ pointer: "touch", size: "phone" }],
-  },
-  // A limit's action takes the main action's place on the call sheet and course start (cases 9
-  // and 11, 00340a206a): reached only from a learner at a limit.
-  {
-    anchors: [SHEET_FRAME, PINNED_ACTION],
-    id: "practice.call-sheet.limit",
-    pair: { change: [], with: "practice.call-sheet" },
-    prerequisites: {
-      persona: { flags: ["--free"], name: "pedro" },
-      seed: "the free call time used up",
-    },
-    proof: "Subscribe",
-    proofWithin: SHEET_FRAME.web,
-    reach: null,
-    screen: "/today",
-    sizes: PHONE_AND_LAPTOP,
-  },
-  {
-    anchors: [SHEET_FRAME, PINNED_ACTION],
-    id: "practice.call-sheet",
-    prerequisites: {
-      persona: { flags: ["--free"], name: "pedro" },
-      seed: "a language goal with a call to practice",
-    },
-    proof: "Start",
-    proofWithin: SHEET_FRAME.web,
-    reach: null,
-    screen: "/today",
     sizes: PHONE_AND_LAPTOP,
   },
   // A notice under a pinned action (case 9), and a failed lesson's two actions (case 12): reached
   // from a state written on the copy, or listed by what it needs so a run can't skip it unnoticed.
   {
     anchors: [PINNED_ACTION],
+    from: "/today",
     id: "lesson.limit-notice",
     prerequisites: {
-      fixture: "lesson-limit",
-      persona: { flags: ["--free"], name: "maya" },
+      persona: { flags: ["--free", "--day", "1"], name: "maya" },
       state: "lessons-used-up",
     },
     proof: "You've used your free lessons",
     reach: [{ click: "Start" }],
-    screen: "/learn/[lesson]",
+    screen: "/session",
     sizes: PHONE_AND_LAPTOP,
     writes: true,
   },
   {
     anchors: [PINNED_ACTION],
+    evidence: [
+      '[data-slot=today-set] [data-slot=day-meter][aria-label="0 of 3 done"]',
+      "[data-slot=today-set] [data-slot=stop-row][aria-current=step]",
+    ],
     id: "today.start",
-    prerequisites: { fixture: "numbered-practice", persona: { name: "maya" } },
+    prerequisites: { persona: { flags: ["--day", "1"], name: "maya" } },
     proof: "Start",
-    proofWithin: "[data-slot=bottom-bar] [aria-describedby=today-next-title]",
+    proofWithin: "[data-slot=bottom-bar]",
     reach: [],
     screen: "/today",
     sizes: [...PHONE_AND_LAPTOP, LAPTOP_TEXT_2X],
   },
   {
     anchors: [PINNED_ACTION],
+    evidence: ["[data-slot=stops-line-next][data-state=failed]"],
     id: "session.lesson-wait.failed",
-    prerequisites: { persona: { name: "maya" }, seed: "the next lesson's writing failed" },
+    prerequisites: { fixture: "failed-lesson", persona: { flags: ["--day", "1"], name: "maya" } },
     proof: "Try again",
-    proofWithin: "[role=alert]",
-    reach: null,
-    screen: "/today",
+    proofWithin: "[data-slot=bottom-bar]",
+    reach: [],
+    screen: "/session",
     sizes: PHONE_AND_LAPTOP,
-  },
-  {
-    anchors: [],
-    id: "today.insight",
-    prerequisites: {
-      persona: { name: "maya" },
-      seed: "a plan-change insight the learner hasn't answered",
-    },
-    proof: "Move it",
-    reach: null,
-    screen: "/today",
-    sizes: [{ pointer: "keys", size: "laptop" }],
   },
   {
     anchors: [],
@@ -237,6 +196,7 @@ export const SCENARIOS: Scenario[] = [
   },
   ...STATE_SCENARIOS,
   ...SEEDED_SCREEN_SCENARIOS,
+  ...STUDY_SET_SCENARIOS,
   ...PLACEMENT_SCENARIOS,
   {
     anchors: [],
