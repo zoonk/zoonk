@@ -10,6 +10,9 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   case milestone(MilestoneBeat)
   case certificate(CertificateBeat)
   case chapter(Chapter)
+  case week(Week)
+  case setDone(SetDone)
+  case nextLevel(NextLevel)
 
   enum TaskKind: String, Decodable, Sendable {
     case learn, review, practice, produce, checkpoint
@@ -100,23 +103,16 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   }
 
   struct Missions: Decodable, Hashable, Sendable {
-    struct Bonus: Decodable, Hashable, Sendable {
-      let amount: Int
-      let paid: Bool
-    }
-
     let id: String
-    let bonus: Bonus
     let completed: [StudyMission.Kind]
     let offered: [StudyMission]
 
     private enum CodingKeys: String, CodingKey {
-      case id, bonus, completed, offered
+      case id, completed, offered
     }
 
-    init(id: String, bonus: Bonus, completed: [StudyMission.Kind], offered: [StudyMission]) {
+    init(id: String, completed: [StudyMission.Kind], offered: [StudyMission]) {
       self.id = id
-      self.bonus = bonus
       self.completed = completed
       self.offered = offered
     }
@@ -124,16 +120,10 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     init(from decoder: any Decoder) throws {
       let fields = try decoder.container(keyedBy: CodingKeys.self)
       id = try fields.decode(String.self, forKey: .id)
-      bonus = try fields.decode(Bonus.self, forKey: .bonus)
       completed = try fields.decode([String].self, forKey: .completed)
         .compactMap(StudyMission.Kind.init(rawValue:))
       offered = try fields.decode([Lossy<StudyMission>].self, forKey: .offered)
         .compactMap(\.value)
-    }
-
-    /// The day's last mission landing, which is a peak of its own.
-    var isEveryMissionDone: Bool {
-      bonus.paid && offered.allSatisfy(\.isDone)
     }
 
     var justDone: [StudyMission] {
@@ -167,6 +157,45 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     var lessons: Int?
   }
 
+  /// The week's rings, once a day after the first thing finished.
+  struct Week: Decodable, Hashable, Sendable {
+    struct Reminder: Decodable, Hashable, Sendable {
+      /// "HH:MM" in `timeZone`.
+      let time: String
+      let timeZone: String
+    }
+
+    let id: String
+    let days: [StudiedWeek.Day]
+    /// What this learner can be asked about, once.
+    let reminder: Reminder?
+    let today: String
+
+    var week: StudiedWeek { StudiedWeek(days: days, today: today) }
+  }
+
+  struct SetDone: Decodable, Hashable, Sendable {
+    struct Stop: Decodable, Hashable, Sendable {
+      enum Status: String, Decodable, Sendable { case done, skipped, known }
+
+      let kind: GoalStop.Kind
+      let status: Status
+    }
+
+    let id: String
+    let brainPower: Int
+    let lessonsDone: Int
+    /// The stop that comes next; nil when none is ready.
+    let nextKind: GoalStop.Kind?
+    let stops: [Stop]
+    let title: String?
+  }
+
+  struct NextLevel: Decodable, Hashable, Sendable {
+    let id: String
+    let offer: NextLevelOffer
+  }
+
   var id: String {
     switch self {
     case .done(let beat): beat.id
@@ -177,6 +206,9 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case .milestone(let beat): beat.id
     case .certificate(let beat): beat.id
     case .chapter(let beat): beat.id
+    case .week(let beat): beat.id
+    case .setDone(let beat): beat.id
+    case .nextLevel(let beat): beat.id
     }
   }
 
@@ -191,6 +223,9 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case .milestone: "milestone"
     case .certificate: "certificate"
     case .chapter: "chapter"
+    case .week: "week"
+    case .setDone: "setDone"
+    case .nextLevel: "nextLevel"
     }
   }
 
@@ -198,10 +233,10 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   var sound: SoundCue? {
     switch self {
     case .done: .done
-    case .duelOutcome: nil
-    case .level, .chapter: .level
-    case .energy: .mission
-    case .missions(let beat): beat.isEveryMissionDone ? .level : .mission
+    case .duelOutcome, .nextLevel: nil
+    case .level, .chapter, .setDone: .level
+    case .energy, .missions: .mission
+    case .week: .day
     case .milestone, .certificate: .fanfare
     }
   }
@@ -224,6 +259,9 @@ extension StoryBeat: Decodable {
     case "milestone": self = .milestone(try MilestoneBeat(from: decoder))
     case "certificate": self = .certificate(try CertificateBeat(from: decoder))
     case "chapter": self = .chapter(try Chapter(from: decoder))
+    case "week": self = .week(try Week(from: decoder))
+    case "setDone": self = .setDone(try SetDone(from: decoder))
+    case "nextLevel": self = .nextLevel(try NextLevel(from: decoder))
     default:
       throw DecodingError.dataCorruptedError(
         forKey: .kind, in: try decoder.container(keyedBy: KindKey.self),
@@ -310,13 +348,11 @@ extension StoryBeat {
       beats.append(.energy(Energy(id: "energy:\(id)", reached: energy)))
     }
 
-    if let missions = day?.missionMoment, !missions.completed.isEmpty || missions.fullMeal.paid {
+    if let missions = day?.missionMoment, !missions.completed.isEmpty {
       beats.append(
         .missions(
           Missions(
-            id: "missions:\(id)",
-            bonus: Missions.Bonus(amount: missions.fullMeal.bonus, paid: missions.fullMeal.paid),
-            completed: missions.completed, offered: missions.missions)))
+            id: "missions:\(id)", completed: missions.completed, offered: missions.missions)))
     }
 
     if let ceremony = day?.ceremony, ["belt", "buddyStage", "glasses"].contains(ceremony.kind) {

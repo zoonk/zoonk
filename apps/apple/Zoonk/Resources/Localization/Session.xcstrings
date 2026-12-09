@@ -1585,7 +1585,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "[assessment-count] The week's questions answered, as a big number, such as “106 questions”.",
+      "comment" : "[assessment-count] How many questions a mock exam or a test asks\n[assessment-count] The week's questions answered, as a big number, such as “106 questions”.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -2418,7 +2418,7 @@
       }
     },
     "Brain Power" : {
-      "comment" : "Beside the Brain Power a task earned\nBeside the day's bonus",
+      "comment" : "Beside the Brain Power a task earned",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4187,7 +4187,7 @@
       }
     },
     "Mission done" : {
-      "comment" : "A story screen's title: the task just finished one mission.",
+      "comment" : "Under the name of the mission the task just finished.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4659,7 +4659,7 @@
       }
     },
     "Not now" : {
-      "comment" : "Moves on from new glasses without putting them on the buddy",
+      "comment" : "Moves on from an offer after a task: new glasses for the buddy, a daily reminder or the next level of a finished goal.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6688,65 +6688,6 @@
         }
       }
     },
-    "Today's missions done" : {
-      "comment" : "A story screen's title: the task finished the day's last mission.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heutige Missionen abgeschlossen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Misiones de hoy completadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missions du jour terminées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missioni di oggi completate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日のミッション完了"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘의 미션 완료"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dzisiejsze misje ukończone"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missões de hoje concluídas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugünkü görevler tamamlandı"
-          }
-        }
-      }
-    },
     "Tomorrow" : {
       "comment" : "Tomorrow's lesson",
       "localizations" : {
@@ -8216,6 +8157,153 @@
           }
         }
       }
+    },
+    "%lld days this week" : {
+      "comment" : "How many days the learner studied this week, beside a ring for each day.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld day this week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld days this week"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld lessons" : {
+      "comment" : "How many lessons the next part of the plan holds",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lesson"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lessons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld done" : {
+      "comment" : "[session-progress] How far the learner is in a few lessons and their practice",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg of %2$lld done"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg of %2$lld done"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "**%lld** lessons done" : {
+      "comment" : "What the learner just finished: the number in bold is drawn large, with the words small under it, like “3 lessons done”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "**%lld** lesson done"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "**%lld** lessons done"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    ", getting ready" : {
+      "comment" : "Said after the title of a lesson that is being made ready"
+    },
+    ", you already know it" : {
+      "comment" : "Said after the title of a lesson a test found the learner already knows"
+    },
+    "Aim for %@" : {
+      "comment" : "Title of the offer to go on to a language's next level once the learner finished one. The argument is a level, like B2."
+    },
+    "Daily push reminder" : {
+      "comment" : "Under a time of day: what the learner gets at that time, every day, as a notification on their phone."
+    },
+    "Go deeper into %@" : {
+      "comment" : "Title of the offer to study the next level of what the learner just finished. The argument is the goal's name, like \"Living on dividends\"."
+    },
+    "Keep going" : {
+      "comment" : "Starts the next level of a goal the learner finished."
+    },
+    "Mock exam %lld" : {
+      "comment" : "The name of a study step: one of the goal's mock exams, numbered in the order the learner gets them, like \"Mock exam 2\"."
+    },
+    "Next level" : {
+      "comment" : "Over the title of an offer to study the next level of a finished goal."
+    },
+    "Related courses" : {
+      "comment" : "Title over a few courses the learner could study after finishing their goal."
+    },
+    "Remind me" : {
+      "comment" : "Turns on a daily study reminder at the time shown above."
+    },
+    "Same time tomorrow?" : {
+      "comment" : "Title of the offer of a daily study reminder, after the learner's first lesson. Under it, the time of day they just studied."
+    },
+    "Starts where you finished." : {
+      "comment" : "Under the title of an offer to study the next level of a finished goal."
+    },
+    "Test on every topic" : {
+      "comment" : "A kind of study step"
+    },
+    "The real paper" : {
+      "comment" : "On a mock exam, beside its number of questions: it has as many questions, the same parts and the same time as the real exam."
+    },
+    "Then: %@" : {
+      "comment" : "Last row of a short list of lessons: what comes after them. The argument is a chapter's or a topic's title, like \"Then: Picking dividend payers\"."
     }
   },
   "version" : "1.0"

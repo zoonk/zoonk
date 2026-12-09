@@ -1,0 +1,86 @@
+import SwiftUI
+
+/// Up next's line: the set with the day's review where it comes, the next stop large and how it
+/// stands.
+struct UpNextLine: View {
+  let next: NextSet
+  var state = StopsLine.NextState.ready
+  var arrives = false
+
+  var body: some View {
+    let stops = next.stops
+
+    StopsLine(
+      stops: stops.map(\.lineStop), next: stops.firstIndex { $0.key == next.nextKey }, state: state,
+      runsOn: next.following != nil,
+      label: Text(
+        "\(stops.count { $0.status == .done || $0.status == .known }) of \(stops.count { $0.status != .skipped }) done",
+        tableName: "Session",
+        comment: "[session-progress] How far the learner is in a few lessons and their practice"),
+      arrives: arrives
+    )
+    .stageStartRoom()
+  }
+}
+
+/// Up next's words: the stop's kind (unless its title says it) beside its minutes, its title and its
+/// one line.
+struct UpNextWords: View {
+  let stop: GoalStop
+  /// In the stop's title's place, such as the words of a cap that holds it, with that cap's line.
+  /// Held, the kind and minutes would belong to a lesson the screen doesn't offer.
+  var held: (title: String, line: String?)?
+
+  var body: some View {
+    if let held {
+      StageStartWords(title: held.title, line: held.line)
+    } else {
+      VStack(alignment: .leading, spacing: 12) {
+        StageStartWords(
+          chip: stop.title == nil ? nil : Text(verbatim: stop.kind.name),
+          value: stop.minutes.map { Text(studyDuration(minutes: $0)) },
+          title: stop.displayTitle, line: stop.summary)
+
+        StopFacts(stop: stop)
+      }
+    }
+  }
+}
+
+/// Up next's bar: the way back to the story it ends, then Start, or Continue once the stop began.
+struct UpNextActions: View {
+  let stop: GoalStop
+  var back: (() -> Void)?
+  var isBusy = false
+  let start: () -> Void
+
+  var body: some View {
+    if let back {
+      StepBackButton(
+        label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),
+        action: back
+      )
+      .disabled(isBusy)
+    }
+
+    BusyButton(isBusy: isBusy, action: start) {
+      stop.status == .active
+        ? Text("Continue", tableName: "Session", comment: "Opens the session's next block")
+        : Text(
+          "Start", tableName: "Session",
+          comment: "[start-button] Opens the session's next block, not begun yet")
+    }
+    .buttonStyle(.mainAction)
+  }
+}
+
+extension GoalStop {
+  var lineStop: StopsLine.Stop {
+    switch status {
+    case .done: StopsLine.Stop(.done, kind: learnKind)
+    case .known: StopsLine.Stop(.known, kind: learnKind)
+    case .skipped: StopsLine.Stop(.skipped, kind: learnKind)
+    case .active, .later, .todo: StopsLine.Stop(.later, kind: learnKind)
+    }
+  }
+}

@@ -134,9 +134,7 @@ struct BlockMoment: Decodable, Hashable, Sendable {
       missionMoment: completedMissions.isEmpty
         ? nil
         : DayResult.MissionMoment(
-          completed: completedMissions,
-          fullMeal: DayResult.MissionMoment.FullMeal(bonus: fullMeal.bonus, paid: fullMeal.paid),
-          missions: missions),
+          completed: completedMissions, missions: missions),
       reached: reached)
   }
 }

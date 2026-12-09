@@ -291,10 +291,6 @@ private struct TodayWeekSheet: View {
       .padding(.vertical, 4)
       .accessibilityElement(children: .contain)
       .accessibilityLabel(Text("This week", tableName: "Today", comment: "The week's header"))
-
-      if week.days.contains(where: { $0.isMissed(on: localDate) }) {
-        MissedDayKey()
-      }
     }
     .listRowBackground(Color.clear)
 
@@ -339,21 +335,6 @@ private struct TodayWeekSheet: View {
       TodayAdjustPlanSheet(goalID: view.goal.id, section: .time)
         .zoonkSheet()
     }
-  }
-}
-
-/// Main's key under the week: the one day drawing a reader can't guess, a missed study day.
-private struct MissedDayKey: View {
-  var body: some View {
-    HStack(spacing: 6) {
-      GoalRing(share: 0, track: .missed, size: 14) {}
-        .accessibilityHidden(true)
-
-      Text("Not studied", tableName: "Today", comment: "Under the week: what a dashed ring means")
-    }
-    .typeStyle(.meta)
-    .foregroundStyle(.mutedForeground)
-    .rowSeparatorHiddenBelow()
   }
 }
 

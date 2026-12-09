@@ -103,8 +103,8 @@ const OWNERS: Record<string, string> = {
     "The next stop, above the split NextStopWait draws.",
   "Features/Session/SessionSummaryView.swift: action, visit":
     "The session's summary owns the visit and its study actions, above its PaneSplit.",
-  "Features/Session/Story/Story.swift: wearing":
-    "The story owns the glasses choice above the beat's layout.",
+  "Features/Session/Story/Story.swift: keepingGoing, reminding, wearing":
+    "The story owns its screens' choices (glasses, the reminder, the next level) above the beat's layout.",
   "Features/Settings/MemoryView.swift: changes":
     "Memory, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PreferencesView.swift: buddySave, homeSave, soundsSave":

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Main's `BrainPowerAmount`: the Brain Power a task or the day's missions give, its mark and
 /// number in Brain Power's violet, then its short form; earned, the number is a chip. VoiceOver
-/// hears it through `BrainPowerReward`'s label or the row it sits in.
+/// hears it through the row it sits in.
 struct BrainPowerAmount: View {
   let points: Int
   let earned: Bool
@@ -45,36 +45,6 @@ struct BrainPowerAmount: View {
   }
 }
 
-/// Main's `BrainPowerReward`: the day's missions bonus as `BrainPowerAmount`. Tapping it says what
-/// Brain Power is.
-struct BrainPowerReward: View {
-  let points: Int
-  let earned: Bool
-
-  @Environment(AppRouter.self) private var router
-
-  var body: some View {
-    Button {
-      router.open(.statistics(section: .level))
-    } label: {
-      BrainPowerAmount(points: points, earned: earned)
-    }
-    .buttonStyle(.plain)
-    .help(
-      Text("Brain Power", tableName: "Session", comment: "Beside the Brain Power a task earned")
-    )
-    .accessibilityLabel(
-      earned
-        ? Text(
-          "\(points) Brain Power earned for today's missions", tableName: "Today",
-          comment: "The missions' bonus, earned")
-        : Text(
-          "\(points) Brain Power for finishing them", tableName: "Today",
-          comment: "The missions' reward")
-    )
-  }
-}
-
 /// What a task's end earned, under its title: "+12 Brain Power". One sentence, so a translation
 /// puts the counting number where its language does.
 struct EarnedBrainPower: View {
@@ -86,7 +56,7 @@ struct EarnedBrainPower: View {
       comment:
         "What a task earned, under its title: the number in bold is drawn large and counts up, the words small beside it, like “+12 Brain Power”."
     )
-    let parts = Self.parts(line)
+    let parts = line.beforeAndAfterStrong
 
     HStack(alignment: .firstTextBaseline, spacing: 0) {
       if !parts.before.isEmpty {
@@ -112,20 +82,27 @@ struct EarnedBrainPower: View {
       .typeStyle(.body)
       .foregroundStyle(.mutedForeground)
   }
+}
 
-  /// The words before and after the bold number.
-  static func parts(_ line: AttributedString) -> (before: String, after: String) {
+extension AttributedString {
+  /// The words before and after the bold part, each left out when it has none.
+  var aroundStrong: [String] {
+    let parts = beforeAndAfterStrong
+    return [parts.before, parts.after].filter { !$0.isEmpty }
+  }
+
+  var beforeAndAfterStrong: (before: String, after: String) {
     var before = ""
     var after = ""
-    var passedNumber = false
+    var passedStrong = false
 
-    for run in line.runs {
+    for run in runs {
       if run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
-        passedNumber = true
-      } else if passedNumber {
-        after += String(line[run.range].characters)
+        passedStrong = true
+      } else if passedStrong {
+        after += String(self[run.range].characters)
       } else {
-        before += String(line[run.range].characters)
+        before += String(self[run.range].characters)
       }
     }
 

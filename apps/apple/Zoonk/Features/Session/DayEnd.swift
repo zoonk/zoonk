@@ -220,8 +220,10 @@ struct DayLine: View {
     let next = next ?? day.nextBlock
 
     StopsLine(
-      stops: shown.map { StopsLine.Stop(done: $0.status == .completed, kind: $0.learnKind) },
-      next: shown.firstIndex { $0.position == next?.position } ?? -1,
+      stops: shown.map {
+        StopsLine.Stop($0.status == .completed ? .done : .later, kind: $0.learnKind)
+      },
+      next: shown.firstIndex { $0.position == next?.position },
       state: state,
       label: Text(
         "\(done) of \(shown.count) done today", tableName: "Session",
@@ -229,27 +231,6 @@ struct DayLine: View {
       arrives: arrives
     )
     .stageStartRoom()
-  }
-}
-
-/// Main's `start` stage (Up next, Done for now, Tomorrow): the line stands a set distance under the
-/// header, in a room of its own, so the title under it holds its place; a short window keeps only a
-/// little of it.
-private struct StageStartRoom: ViewModifier {
-  @Environment(\.windowHeight) private var windowHeight
-
-  func body(content: Content) -> some View {
-    content
-      .frame(minHeight: isShort ? 96 : 160)
-      .padding(.top, isShort ? 8 : min(max(32, windowHeight * 0.14), 144))
-  }
-
-  private var isShort: Bool { windowHeight > 0 && windowHeight < 36 * 16 }
-}
-
-extension View {
-  fileprivate func stageStartRoom() -> some View {
-    modifier(StageStartRoom())
   }
 }
 
@@ -439,7 +420,7 @@ private struct Tomorrow: View {
     VStack(alignment: .leading, spacing: 16) {
       HStack(spacing: 0) {
         StopsLine(
-          stops: [StopsLine.Stop(done: false, kind: .lesson)], next: 0, state: .later,
+          stops: [StopsLine.Stop(.later)], next: 0, state: .later,
           label: Text("Tomorrow", tableName: "Session", comment: "Tomorrow's lesson")
         )
         .fixedSize()

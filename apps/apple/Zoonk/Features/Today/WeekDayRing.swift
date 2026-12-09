@@ -52,18 +52,6 @@ extension StudyWeek.Day {
       ? String(localized: "planned", table: "Today", comment: "A day's status")
       : String(localized: "not studied", table: "Today", comment: "A day's status")
   }
-
-  fileprivate func track(on localDate: String) -> GoalRingTrack {
-    if isToday {
-      return .today
-    }
-
-    if isMissed(on: localDate) {
-      return .missed
-    }
-
-    return kind == "rest" ? .rest : .standard
-  }
 }
 
 /// Main's `WeekDayRing`: one day of a week, the same on Today, the Plan and the weekly summary. A
@@ -72,7 +60,6 @@ extension StudyWeek.Day {
 /// the caller's `mark`.
 struct WeekDayRing<Mark: View>: View {
   let day: StudyWeek.Day
-  /// The learner's calendar day, `YYYY-MM-DD`, which decides a missed day.
   let localDate: String
   let size: CGFloat
   var isKey = false
@@ -85,7 +72,9 @@ struct WeekDayRing<Mark: View>: View {
         .frame(width: size * (isKey ? 0.57 : 0.4), height: 2)
         .frame(width: size, height: size)
     } else {
-      GoalRing(share: day.share, track: day.track(on: localDate), size: size, isKey: isKey) {
+      GoalRing(
+        share: day.share, track: day.isToday ? .today : .standard, size: size, isKey: isKey
+      ) {
         if isKey {
           mark
         } else if day.hitGoal {
@@ -105,5 +94,33 @@ struct WeekDayRing<Mark: View>: View {
 extension WeekDayRing where Mark == EmptyView {
   init(day: StudyWeek.Day, localDate: String, size: CGFloat, isKey: Bool = false) {
     self.init(day: day, localDate: localDate, size: size, isKey: isKey) { EmptyView() }
+  }
+}
+
+/// A day of the learner's week: the full ring with a check once it's studied, else the plain one,
+/// with the caller's `mark` inside. As a `key`, the mark in a row, it holds only the caller's `mark`.
+struct StudiedDayRing<Mark: View>: View {
+  let studied: Bool
+  var isToday = false
+  let size: CGFloat
+  var isKey = false
+  @ViewBuilder var mark: Mark
+
+  var body: some View {
+    GoalRing(share: studied ? 1 : 0, track: isToday ? .today : .standard, size: size, isKey: isKey)
+    {
+      if studied, !isKey {
+        Image(systemName: "checkmark")
+          .foregroundStyle(.success)
+      } else {
+        mark
+      }
+    }
+  }
+}
+
+extension StudiedDayRing where Mark == EmptyView {
+  init(studied: Bool, isToday: Bool = false, size: CGFloat, isKey: Bool = false) {
+    self.init(studied: studied, isToday: isToday, size: size, isKey: isKey) { EmptyView() }
   }
 }

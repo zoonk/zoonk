@@ -23,7 +23,8 @@ struct StudyMission: OmittableAPIContent, Hashable, Sendable {
     let title: String?
   }
 
-  /// A block by id, or by its place on a day not opened yet.
+  /// A stop of a goal's path by its key, a block by id, or a block by its place on a day not opened
+  /// yet.
   struct Opens: OmittableAPIContent, Hashable, Sendable {
     struct Ref: Decodable, Hashable, Sendable {
       let position: Int
@@ -33,7 +34,10 @@ struct StudyMission: OmittableAPIContent, Hashable, Sendable {
     let areaId: String?
     let blockId: String?
     let chapterId: String?
+    let goalId: String?
     let ref: Ref?
+    let setId: String?
+    let stopKey: String?
   }
 
   let detail: Detail?

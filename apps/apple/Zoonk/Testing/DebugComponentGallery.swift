@@ -5,7 +5,8 @@
   /// of main's `/design` and Android's `GalleryActivity`, to check light, dark, more contrast,
   /// accessibility sizes and right to left in a few screenshots. `=buttons`, `=lists` and the other
   /// section names open at that section; `=challenge` plays a case with a chart; `=composer` opens
-  /// the buddy's composer, ready to type in; `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves
+  /// the buddy's composer, ready to type in; `=today` a goal's set, its review, the missions and the
+  /// week as Today lists them; `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves
   /// lessons out (one of them done).
   struct DebugComponentGallery: ViewModifier {
     /// Also a launch argument (`-ZOONK_DEBUG_GALLERY lists`), which device tools can pass.
@@ -29,6 +30,8 @@
               DebugDuelAnswer(hit: section == "duelHit")
             } else if section == "composer" {
               DebugComposer()
+            } else if section == "today" {
+              DebugTodaySet()
             } else if section == "lessonBar" {
               DebugLessonBar()
             } else if section == "pronunciation" {
@@ -75,6 +78,7 @@
           GallerySection(id: "rowLine", title: "Row line") { RowLine() }
           GallerySection(id: "panels", title: "Panels and tiles") { Panels() }
           GallerySection(id: "meters", title: "Meters") { Meters() }
+          DebugSetSections()
           GallerySection(id: "waits", title: "Waits") { Waits() }
           GallerySection(id: "recordCue", title: "Record cue") { RecordCues() }
           GallerySection(id: "marks", title: "Marks, kinds and belts") { Marks() }
@@ -1306,10 +1310,6 @@
       VStack(alignment: .leading, spacing: 12) {
         Meter(value: 0.36)
         Meter(value: 0.7, fill: .brain)
-        HStack(spacing: 24) {
-          BrainPowerReward(points: 50, earned: false)
-          BrainPowerReward(points: 50, earned: true)
-        }
         Meter(value: 40, total: 100, fill: .energy)
         MeterParts(parts: [
           .init(fill: .color(.success)), .init(weight: 2, fill: .current),
@@ -1334,8 +1334,7 @@
             Image(systemName: "checkmark").foregroundStyle(.success)
           }
           GoalRing(share: 0.4, track: .today, size: 26) {}
-          GoalRing(share: 0, track: .missed, size: 26) {}
-          GoalRing(share: 0, track: .rest, size: 26) {}
+          GoalRing(share: 0, size: 26) {}
         }
       }
       .padding(.vertical, 8)

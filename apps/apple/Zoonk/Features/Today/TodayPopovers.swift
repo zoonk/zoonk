@@ -235,7 +235,7 @@ extension LearnKind {
       String(
         localized: "You put what you learned into your own words.", table: "Today",
         comment: "What a writing block in the day's session is for")
-    case .conversation, .lesson, .mindMap:
+    case .conversation, .lesson, .mindMap, .test:
       nil
     }
   }

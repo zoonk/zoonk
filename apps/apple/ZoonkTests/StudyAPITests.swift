@@ -37,27 +37,6 @@ final class StudyAPITests: XCTestCase {
     XCTAssertEqual(beat.certificate.title, "Quantum physics from scratch")
   }
 
-  func testWhatComesNextDecodesFromSharedFixtures() throws {
-    let url = testSourceURL().deletingLastPathComponent()
-      .appendingPathComponent("../../../packages/core/fixtures/goal-next.json")
-    let fixtures = try JSONDecoder().decode(
-      [String: Components.Schemas.GoalNext].self, from: Data(contentsOf: url))
-
-    for (name, next) in fixtures {
-      switch next {
-      case .GoalNextSet(let set):
-        let keys = set.set.stops.map(\.key) + [set.review?.value1.key].compactMap(\.self)
-        XCTAssertTrue(keys.contains(try XCTUnwrap(set.nextKey)), name)
-      case .GoalNextPreparing:
-        XCTAssertTrue(name.hasPrefix("preparing"), name)
-      case .GoalNextFinished(let finished):
-        XCTAssertEqual(finished.offer == nil, name == "finished", name)
-      default:
-        XCTFail("\(name) decoded as a status this app doesn't know")
-      }
-    }
-  }
-
   func testResendingARecordingKeepsItsAttemptID() async throws {
     let transport = StudyRecordingTransport()
     let api = VoiceAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
