@@ -599,13 +599,14 @@ private struct PlanReveal: View {
           VStack(alignment: .leading, spacing: 24) {
             if let first {
               UpNextLine(next: first.next, state: first.stop.wait == .writing ? .waiting : .ready)
+                .revealLineRoom()
             } else if case .preparing = next.value {
               StopsLine(
                 stops: [.init(.later), .init(.later), .init(.later)], next: 0, state: .waiting,
                 runsOn: true, label: Text(verbatim: "")
               )
               .accessibilityHidden(true)
-              .stageStartRoom()
+              .revealLineRoom()
             }
 
             RevealHeading(
@@ -751,5 +752,12 @@ extension GoalOnboarding {
       targetDate: summaryGoal?.targetDate,
       displayName: goal.displayName, title: goal.title,
       audience: audience)
+  }
+}
+
+extension View {
+  /// Main's reveal holds its line of stops in a room of its own height, right under the header.
+  fileprivate func revealLineRoom() -> some View {
+    frame(minHeight: 160)
   }
 }

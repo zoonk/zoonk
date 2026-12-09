@@ -250,6 +250,7 @@
       return ZoonkList {
         Section {
           UpNextLine(next: next, arrives: end.arrives)
+            .stageStartRoom()
         }
         .listRowBackground(Color.clear)
 

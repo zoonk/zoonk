@@ -24,7 +24,7 @@ struct RevealHeading: View {
           comment: "The plan's first screen while its first lessons are being chosen")
         : Text(.planReady),
       description: goalLine.map { Text(verbatim: $0) },
-      linesUpWithSteps: false, buddy: .cheer)
+      linesUpWithSteps: false)
   }
 }
 
@@ -60,7 +60,7 @@ struct RevealFirstSetSection: View {
       ForEach(first.next.set.stops) { stop in
         if stop.key == first.stop.key {
           Button(action: start) {
-            StopTile(stop: stop, isBusy: isBusy)
+            StopTile(stop: stop, isBusy: isBusy, showsSummary: false)
               .contentShape(.rect)
           }
           .tint(.primary)

@@ -110,7 +110,9 @@ struct UpNextScreen: View {
       Section {
         UpNextLine(
           next: next, stopKey: stop.key, state: lineState(stop, readiness: readiness),
-          arrives: story?.arrives ?? false)
+          arrives: story?.arrives ?? false
+        )
+        .stageStartRoom()
       }
       .listRowBackground(Color.clear)
     } upNext: {
