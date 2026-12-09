@@ -14523,7 +14523,7 @@
     },
     "/files/{folder}/{ownerId}/{name}": {
       "get": {
-        "description": "One of the signed-in learner's own private files: a picture on one of their private lessons' screens (its image URL points here) or an upload. Another learner's file answers 404. Responses are `Cache-Control: private, no-cache` with an `ETag`: send it back as `If-None-Match` to get a 304 while the file is unchanged.",
+        "description": "One of the signed-in learner's own private files: a picture on one of their private lessons' screens (its image URL points here) or an upload. Another learner's file answers 404. Responses are `Cache-Control: private, no-cache` with an `ETag`: send it back as `If-None-Match` to get a 304 while the file is unchanged. A `Range` of bytes answers 206 with that part, as a media player asks for a clip.",
         "operationId": "getOwnFile",
         "security": [
           {
@@ -14546,6 +14546,15 @@
               "type": "string"
             },
             "description": "The ETag of the copy you have"
+          },
+          {
+            "in": "header",
+            "name": "range",
+            "schema": {
+              "description": "One byte range, such as `bytes=0-1`",
+              "type": "string"
+            },
+            "description": "One byte range, such as `bytes=0-1`"
           },
           {
             "in": "path",
@@ -14599,6 +14608,18 @@
               }
             }
           },
+          "206": {
+            "description": "The part of the file the `Range` asked for",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "contentEncoding": "binary"
+                }
+              }
+            }
+          },
           "304": {
             "description": "Your copy is current"
           },
@@ -14631,6 +14652,9 @@
                 }
               }
             }
+          },
+          "416": {
+            "description": "The `Range` starts past the end of the file"
           },
           "500": {
             "description": "Internal server error",
