@@ -59,12 +59,13 @@ export function listSettledAreaNames({
     return new Map();
   }
 
-  const areaOf = new Map(storedSkills(after).map((skill) => [skill.key, skill.area]));
-  const kept = new Set(areaOf.values());
+  const settled = storedSkills(after);
+  const areaOf = new Map(settled.map((skill) => [`${skill.group}:${skill.key}`, skill.area]));
+  const kept = new Set(settled.map((skill) => skill.area));
 
   const moves = Map.groupBy(
-    storedSkills(before).flatMap(({ area, key }) => {
-      const next = areaOf.get(key);
+    storedSkills(before).flatMap(({ area, group, key }) => {
+      const next = areaOf.get(`${group}:${key}`);
       return area && next && !kept.has(area) ? [{ area, next }] : [];
     }),
     (move) => move.area,
