@@ -7,6 +7,9 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -64,6 +67,31 @@ class PlanSheetsTest {
         answer(PathChangeResult(change = null, status = PathChangeResult.Status.APPLIED))
 
         compose.onNodeWithText(appString(R.string.plan_save)).assertIsDisplayed()
+        assertEquals(0, done)
+    }
+
+    @Test
+    fun aFocusThePlanRefusedShowsThePlanAsItIsNow() {
+        val summary = learnerSummary()
+
+        fun page(areas: String) = PlanPageState(summary.goals.first(), plan(""""areas":[$areas]"""), summary).editorState()
+        var shown by mutableStateOf(page("${area("Algebra", focused = true)},${area("Geometry")}"))
+        var edits by mutableStateOf(PlanEdits(change = { _, _, asked -> asker = asked }))
+        compose.setContent {
+            ZoonkTheme { Column { ChooseFocusBody(shown, edits, onFocusTest = {}, onDone = { done++ }) } }
+        }
+        compose.onNodeWithText("Geometry").performClick()
+        compose.onNodeWithText(appString(R.string.plan_save)).performClick()
+
+        val opening = (asker as PlanAsker.Sheet).opening
+        shown = page("${area("Algebra and functions", focused = true)},${area("Geometry and measures")}")
+        edits = edits.copy(failed = setOf(PlanPart.Focus), sheetAnswers = mapOf(opening to null), sheetRefusals = setOf(opening))
+
+        compose.onNodeWithText(appString(R.string.plan_focus_refused)).assertIsDisplayed()
+        compose.onNodeWithText("Algebra and functions").assertIsOn()
+        compose.onNodeWithText("Geometry and measures").assertIsOff()
+        compose.onNodeWithText(appString(R.string.plan_save)).assertIsNotEnabled()
+        compose.onNodeWithText(appString(R.string.plan_save_failed)).assertDoesNotExist()
         assertEquals(0, done)
     }
 

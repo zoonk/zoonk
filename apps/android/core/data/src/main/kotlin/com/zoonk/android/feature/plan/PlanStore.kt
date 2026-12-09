@@ -569,6 +569,13 @@ class PlanStore(
         }
     }
 
+    /** A change the plan refused: core expired the plan reads that offered it, so the plan shown is read again. */
+    suspend fun readAgain(goalId: UUID) {
+        val shown = plan[goalId]
+        shown.refresh()
+        shown.isRefreshing.first { !it }
+    }
+
     private fun Resource<PlanRead>.writesShown() = state.value.value?.writes ?: 0
 
     /** Counted before the write's invalidation reads the plan again, so that read counts it. */

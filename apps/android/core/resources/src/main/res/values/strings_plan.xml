@@ -388,11 +388,14 @@
     <string name="plan_sheet_done">Done</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
     <string name="plan_where_to_focus">Where to focus</string>
-    <string name="plan_where_to_focus_description">The subjects you pick get more of your time.</string>
+    <!-- Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others. -->
+    <string name="plan_where_to_focus_description">The subjects you pick come first.</string>
     <string name="plan_choose_focus_yourself">Or choose them yourself</string>
     <string name="plan_focus_includes">Includes %1$s</string>
     <string name="plan_focus_only">Only %1$s</string>
     <string name="plan_focus_already_in">Nothing changed. Your plan already puts %1$s as early as it can.</string>
+    <!-- Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds. -->
+    <string name="plan_focus_refused">Your plan changed while this was open, so nothing was saved. Here it is now.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Remove focus</string>
     <string name="plan_couldnt_check_changes">We couldn\'t check what changes.</string>

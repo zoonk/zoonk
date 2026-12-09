@@ -164,6 +164,18 @@ class PlanViewModelTest {
         }
 
     @Test
+    fun aChangeThePlanRefusedReadsThePlanAgainAndTellsItsSheet() =
+        runTest {
+            api.changeFailure = ApiException(ApiError.Unavailable, code = "PLAN_CHANGE_INVALID", status = 422)
+
+            viewModel.change(PlanPart.Focus, listOf(PlanOp.FocusAreas(listOf("Algebra"))), PlanAsker.Sheet(opening))
+
+            assertEquals(1, api.plans)
+            assertEquals(setOf(opening), viewModel.sheetRefusals.value)
+            assertEquals(mapOf(opening to null), viewModel.sheetAnswers.value)
+        }
+
+    @Test
     fun undoingTheLatestChangeShowsItUndone() =
         runTest {
             viewModel.change(PlanPart.Date, listOf(PlanOp.TargetDate(LocalDate.parse("2027-06-12"))))

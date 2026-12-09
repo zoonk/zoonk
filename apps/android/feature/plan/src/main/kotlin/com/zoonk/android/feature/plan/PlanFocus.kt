@@ -102,9 +102,12 @@ internal fun ColumnScope.ChooseFocusBody(
 
     val areas = focusChoices(page.plan.areas)
     val current = areas.filter { it.area.focused }.map { it.area.name }
-    var chosen by rememberSaveable { mutableStateOf(current) }
+    var picked by rememberSaveable { mutableStateOf<List<String>?>(null) }
     val answer = save?.let(edits::sheetAnswer)
     val unchanged = answer?.status == PathChangeResult.Status.UNCHANGED
+    // Main's `onRefused`: the plan changed while the sheet was open, so the picks start again from the plan as it is now.
+    val refused = save != null && edits.sheetRefused(save)
+    val chosen = picked?.takeUnless { refused } ?: current
     val pending = edits.isPending(PlanPart.Focus)
     val focusTest = page.plan.focusTest
     val removes = chosen.isEmpty() && current.isNotEmpty()
@@ -119,7 +122,6 @@ internal fun ColumnScope.ChooseFocusBody(
         title = title,
         description = description,
         body = {
-            if (unchanged && chosen.isNotEmpty()) FocusUnchanged(joinList(chosen))
             focusTest?.let { FocusTestLink(it, onFocusTest) }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (focusTest != null) {
@@ -138,30 +140,33 @@ internal fun ColumnScope.ChooseFocusBody(
                         enabled = !pending,
                         onCheckedChange = { checked ->
                             saved = null
-                            chosen = if (checked) chosen + name else chosen - name
+                            picked = if (checked) chosen + name else chosen - name
                         },
                     )
                 }
             }
         },
         actions = {
+            if (unchanged && chosen.isNotEmpty()) FocusNote(stringResource(R.string.plan_focus_already_in, joinList(chosen)))
+            if (refused) FocusNote(stringResource(R.string.plan_focus_refused))
             Button(
                 busy = pending,
                 onClick = { save() },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = chosen.toSet() != current.toSet() && !unchanged,
             ) { Text(stringResource(if (removes) R.string.plan_remove_focus else R.string.plan_save)) }
-            if (save != null && edits.sheetFailed(PlanPart.Focus, save)) SaveFailedText()
+            if (save != null && !refused && edits.sheetFailed(PlanPart.Focus, save)) SaveFailedText()
         },
     )
 }
 
+/** Main's note above Save: a focus that moves nothing, or a save the plan refused because it changed meanwhile. */
 @Composable
-private fun FocusUnchanged(areas: String) {
+private fun FocusNote(text: String) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = MaterialTheme.shapes.medium) {
         Text(
-            text = stringResource(R.string.plan_focus_already_in, areas),
-            modifier = Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            text = text,
+            modifier = Modifier.fillMaxWidth().padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyMedium,
         )
     }

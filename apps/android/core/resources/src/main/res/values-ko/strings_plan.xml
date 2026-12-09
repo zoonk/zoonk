@@ -178,6 +178,7 @@
   "plan_focus_conversation_line_free": "f50cc6e08f72716ecf61ccdd6ccb0a1d01e1ea454ad6e0eace2df8364b1934b8",
   "plan_focus_includes": "0f6abf754838dc8a7a41be5ca8e79c7353af4c8532339640ec4d9d9dfd217b57",
   "plan_focus_only": "80abbba76eb392d599f81283cca6d15a36c739e87e7b9e8be5ca5c91a98bb8a8",
+  "plan_focus_refused": "a58f7f6017f6ca4fa62e3e318315a3930dd53a06c547b70e914f2137ef5012c5",
   "plan_focus_title": "db9bbca70473c2da3ff82371d4cf4d560f80a2973e5476c73e34f3af5198b9d1",
   "plan_full_course": "07d9f9670334a535868a19cd1170f8c7a86232758359f827b792c939a0055274",
   "plan_full_course_switch": "8b66f991102d00d0a31ff2a9cfcb4f63182f4c52b7d298e4edc2c3c66449410e",
@@ -316,7 +317,7 @@
   "plan_what_you_practice": "5046589509720517cc427b6da26d5adf77cf6c65620549e72c3252eb6ce1a9f1",
   "plan_when_to_practice_writing": "91ded6171426b7469c444b3a83197a69b0fea8643796346843027051f9561c03",
   "plan_where_to_focus": "c0e56ec18a5c415d50d59e8db7f8f5517465795ad0d3702cefa0ee43f404ceaf",
-  "plan_where_to_focus_description": "626c19da7b64e5d35820c87a26fe6ea21f7e06e6369496b0f03de84cee356070",
+  "plan_where_to_focus_description": "95e6ee5b1f3827443650bb10651d11b3ece4589d78114235d0be207ec1763ad0",
   "plan_written_above_minimum": "53c2e54f48ecaeacb44d61efa52270906b2311a87ea7458fb11ec80705c63361",
   "plan_written_asks_for": "d4793b8fe5ca789b2184c44916d50a4af0f7d7b98e5097b2d1263ed8d9e10559",
   "plan_written_asks_for_share": "12879f5387b72f104765923ee5a723b5ff665e93847518743dfd48ad942e9887",
@@ -678,11 +679,14 @@
     <string name="plan_sheet_done">완료</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
     <string name="plan_where_to_focus">집중할 과목</string>
-    <string name="plan_where_to_focus_description">선택한 과목에 학습 시간을 더 배정해요.</string>
+    <!-- Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others. -->
+    <string name="plan_where_to_focus_description">고른 과목을 먼저 공부해요.</string>
     <string name="plan_choose_focus_yourself">또는 직접 고르기</string>
     <string name="plan_focus_includes">%1$s 포함</string>
     <string name="plan_focus_only">%1$s만</string>
     <string name="plan_focus_already_in">변경 사항이 없어요. 계획에서 %1$s의 순서는 이미 가장 앞당길 수 있는 만큼 앞당겨져 있어요.</string>
+    <!-- Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds. -->
+    <string name="plan_focus_refused">이 화면을 열어 둔 사이 계획이 바뀌어 저장되지 않았어요. 현재 계획 내용을 보여드릴게요.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">집중 과목 해제하기</string>
     <string name="plan_couldnt_check_changes">변경 내용을 확인하지 못했어요.</string>

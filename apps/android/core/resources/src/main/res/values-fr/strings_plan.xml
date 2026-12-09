@@ -178,6 +178,7 @@
   "plan_focus_conversation_line_free": "b7affab1344e65931cb4a958d2c8807a0784ae754eced9a9bafe24c1054cd628",
   "plan_focus_includes": "ef2c498b433225eaaa495164b69ce8a131c151722411bef8f5097388c5949cc0",
   "plan_focus_only": "28defa2d9e0e9aa761934a608999e636ff68e18dc9f2848d0f53e3df4602021b",
+  "plan_focus_refused": "57cf3a3b2241a1b4fdd42735c41b69fde7dd780dd0fc6ede255b760b18eac4e2",
   "plan_focus_title": "598b2c1c15622dfbafe26a69ecab5cd3fb9b0e65d5d748d721dbf02d7f906b37",
   "plan_full_course": "e7d390b198af96d80034ebbdc05dd93bf7125293603683f5c219ad049b2ddbfe",
   "plan_full_course_switch": "f66ca292fb18836cb4c37f032bf32b15bb0495fdd3d6900992c1fba093af9f24",
@@ -316,7 +317,7 @@
   "plan_what_you_practice": "7ca3e03e273e90c6eeb3efd58cb8d17e01751c822b013f2c43eb83344786bc83",
   "plan_when_to_practice_writing": "de21b47137b0dadc074504d3cf912838b95dc10e4ffbb1f3c80494e437142620",
   "plan_where_to_focus": "51e96e2d8188c901c67bd4083171e1e1d27666c088dc8e72a98b5b8d2ef2db17",
-  "plan_where_to_focus_description": "6a3e5633307ac4a9036f7a72485be4301a46f1a1efab36c7960d7e99fdfc733f",
+  "plan_where_to_focus_description": "d6171bb9c310ecbe491b5edf3cb9e7d3e8cfa7230d41fbd4fa834608860a1ea1",
   "plan_written_above_minimum": "7f56ef5fe4f3db54eef38db077dd1a55894d45f49ac402fda482adfcb80cecea",
   "plan_written_asks_for": "28011ab17fb6fe35696681cabd5560399391fb6bb21d24350510a35ee3bb568d",
   "plan_written_asks_for_share": "48e5bfc721044f2fee365cff0b07294616235c2c578de34354824ae309418008",
@@ -736,11 +737,14 @@
     <string name="plan_sheet_done">Terminé</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
     <string name="plan_where_to_focus">Matières à privilégier</string>
-    <string name="plan_where_to_focus_description">Tu consacres plus de temps aux matières que tu choisis.</string>
+    <!-- Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others. -->
+    <string name="plan_where_to_focus_description">Les matières que tu choisis passent en premier.</string>
     <string name="plan_choose_focus_yourself">Ou choisis-les toi-même</string>
     <string name="plan_focus_includes">Comprend %1$s</string>
     <string name="plan_focus_only">%1$s uniquement</string>
     <string name="plan_focus_already_in">Rien n’a changé. Ton plan place déjà %1$s le plus tôt possible.</string>
+    <!-- Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds. -->
+    <string name="plan_focus_refused">Ton plan a changé pendant que cette fenêtre était ouverte, donc rien n’a été enregistré. Voici ce qu’il contient maintenant.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Supprimer les priorités</string>
     <string name="plan_couldnt_check_changes">Impossible de vérifier les changements.</string>

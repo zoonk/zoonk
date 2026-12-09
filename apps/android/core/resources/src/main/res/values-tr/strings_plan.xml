@@ -178,6 +178,7 @@
   "plan_focus_conversation_line_free": "de78d2c9e3893c6d1642d3ad1af486d4ca2025dad8dcb205a4f15effaed27126",
   "plan_focus_includes": "bf38051401a7c4863ac74d0d6822cdcfe9973983393148f3662099b2567dcd34",
   "plan_focus_only": "1d8c7a7745d0fbd6fa933eb9befb8d4dac8145e583cd61140ec1623971a30f1c",
+  "plan_focus_refused": "9612472a8ead260752d4c975905ffa6678b59a6f78e256faa00379a3fb4f4969",
   "plan_focus_title": "79690255902b1d236b227e24599bca64c4b138104a79ed8fe0477da899b90ea7",
   "plan_full_course": "c7b0949576fbcb2f03b77df21b910de64e1495f07db5a7e087e7c460e0ae91db",
   "plan_full_course_switch": "a3a827a7496044525df043b081ebee1dfaf2b82e0793f1cae076118c797e8943",
@@ -316,7 +317,7 @@
   "plan_what_you_practice": "95cbe27875a5c92f17674656a73c9cf0299ca09cd28cafde9deba88cfbcb9b30",
   "plan_when_to_practice_writing": "8da241fc47025167c41f540ca9c166b69e6fe5f636dff200dbedd92645f6c6c1",
   "plan_where_to_focus": "4cb357e1f8edf3cda6b70d18e3776edca973af5d9f32219512d69e52a8c72b3a",
-  "plan_where_to_focus_description": "0a9b58af62171faaf20fb143b3f581a1eb342a1222a11964a79132f08e778b99",
+  "plan_where_to_focus_description": "51c014ab9e3f80e5aecd160f16009881e92da14c34823948487a76c81259d5c5",
   "plan_written_above_minimum": "bc578055dd791c2c2347b65a33f375f389bef7a634d72e8407efa29f839d53e4",
   "plan_written_asks_for": "447cd2d1b956e81c0fcae2d427827cdacad30978f61c5afa202b266a26a34522",
   "plan_written_asks_for_share": "55b9fa92cc5141a4531a7c8c7767e1d622aafd3e0bd11d267179cae534926be6",
@@ -707,11 +708,14 @@
     <string name="plan_sheet_done">Tamam</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
     <string name="plan_where_to_focus">Odaklanacağın alanlar</string>
-    <string name="plan_where_to_focus_description">Seçtiğin branşlara daha fazla zaman ayrılır.</string>
+    <!-- Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others. -->
+    <string name="plan_where_to_focus_description">Seçtiğin branşlar önce çalışılır.</string>
     <string name="plan_choose_focus_yourself">Ya da kendin seç</string>
     <string name="plan_focus_includes">%1$s dahil</string>
     <string name="plan_focus_only">Yalnızca %1$s</string>
     <string name="plan_focus_already_in">Hiçbir şey değişmedi. Planında %1$s zaten olabilecek en erken yerde.</string>
+    <!-- Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds. -->
+    <string name="plan_focus_refused">Bu ekran açıkken planın değişti, bu yüzden hiçbir şey kaydedilmedi. Güncel hali burada.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Odağı kaldır</string>
     <string name="plan_couldnt_check_changes">Nelerin değişeceğini kontrol edemedik.</string>

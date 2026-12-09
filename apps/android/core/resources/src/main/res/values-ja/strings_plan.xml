@@ -178,6 +178,7 @@
   "plan_focus_conversation_line_free": "fdab7170f17487d0a956fa0038d41a44b4093065a7912663ba5a57b7277211c8",
   "plan_focus_includes": "a60559d327d3df15792509da558a8dc6b8ac82294bbcd5d87f3129308470b676",
   "plan_focus_only": "a3e24dedb6733b940d541b36a852121ffbf73c39d34eee7d212fa2baa4b15c87",
+  "plan_focus_refused": "62b6a46a30c06bad275705f73c700ba9540252a6a2f7959986a895d03d345def",
   "plan_focus_title": "a49a71b1ad235b033ea5e9b47b4355d628c8ec252d61bb352623b90d518fce0d",
   "plan_full_course": "8c9b172a4bdff7bb62395347fa9d5d5be3131c67add484ff5c8f71556725992c",
   "plan_full_course_switch": "2ebef4584c23c7f1bf358133ba5935261d8154d5f81c650dc4bd40bbb8a55444",
@@ -316,7 +317,7 @@
   "plan_what_you_practice": "9c8504139742c75c4ba140e37eff772d6c8943821cf112a558149953cb712ada",
   "plan_when_to_practice_writing": "7b7b26a8355bbbbe1265bec2a2ecf4a120981b390732beba8570a5d535382560",
   "plan_where_to_focus": "5e9d24cdd46a2406bab1d5cbb6a3ecce915d9546d612436e54ed843dc4730c19",
-  "plan_where_to_focus_description": "9159eb447097fe91e106b2ebc6a924d4649aefb86e6853924509db25d8e634d3",
+  "plan_where_to_focus_description": "72af8b7a07e4da5984bda2e98ed72d44498141345cc219a94b46642f7fff3fea",
   "plan_written_above_minimum": "dd37a990f91f47d07880ec80512774fdfcedb8712381872b3126d0e03ca103d2",
   "plan_written_asks_for": "7176bc445a48b4d1039132656c0475b05529c9f73ac11511516ef52d26274a5c",
   "plan_written_asks_for_share": "df154ff12b9d9526bb76aca18a01d110e1845c739dc1ed72d28b558a29b09f41",
@@ -678,11 +679,14 @@
     <string name="plan_sheet_done">完了</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
     <string name="plan_where_to_focus">重点的に学ぶ科目</string>
-    <string name="plan_where_to_focus_description">選んだ科目を学ぶ時間が多くなります。</string>
+    <!-- Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others. -->
+    <string name="plan_where_to_focus_description">選んだ科目から先に学びます。</string>
     <string name="plan_choose_focus_yourself">または自分で選ぶ</string>
     <string name="plan_focus_includes">%1$sを含みます</string>
     <string name="plan_focus_only">%1$sのみ</string>
     <string name="plan_focus_already_in">変更はありません。学習計画では、%1$sはすでにできるだけ早く配置されています。</string>
+    <!-- Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds. -->
+    <string name="plan_focus_refused">この画面を開いている間に学習計画が変更されたため、保存されませんでした。現在の内容はこちらです。</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">重点科目の指定を解除する</string>
     <string name="plan_couldnt_check_changes">変更内容を確認できませんでした。</string>
