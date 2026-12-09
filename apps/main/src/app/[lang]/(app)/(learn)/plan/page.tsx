@@ -11,12 +11,13 @@ import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
 import { getLanguageUnitsView } from "@zoonk/core/view-models/language/get-language-units-view";
-import { getFieldPathMapView } from "@zoonk/core/view-models/map/get-field-map-view";
+import { getPlanCertificates } from "@zoonk/core/view-models/map/get-field-map-view";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { hasOnboardingQuestions } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import { getPathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
 import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
@@ -60,8 +61,7 @@ async function loadCertificates({
     return null;
   }
 
-  const result = await getFieldPathMapView({ goalId: goal.id });
-  return result.status === "ready" ? result.map.certificates : null;
+  return getPlanCertificates(goal.id);
 }
 
 function getGoalStatus(goal: { status: string } | null) {
@@ -232,6 +232,16 @@ async function JourneyContent() {
   const { goal, plan } = result.view;
 
   const goalStatus = getGoalStatus(activeGoal);
+  const readySyllabus = syllabus.status === "ready" ? syllabus.syllabus : null;
+
+  const subjects =
+    readySyllabus && hasSubjectPages({ goalKind: readySyllabus.goal.kind, syllabus: readySyllabus })
+      ? toSyllabusSection(readySyllabus)
+      : null;
+
+  const outliningNext = plan.phases.some((phase) =>
+    phase.chapters.some((chapter) => chapter.state === "current" && chapter.writing),
+  );
 
   const [certificates, completedLessons, savedLessons] = await Promise.all([
     loadCertificates({ finished: plan.state === "finished", goal }),
@@ -270,7 +280,12 @@ async function JourneyContent() {
       goalStatus={goalStatus}
       hasMindMaps={hasMindMapsPage(goal.kind)}
       language={language.status === "ready" ? language.progress : null}
-      plan={plan}
+      outliningNext={outliningNext}
+      plan={
+        subjects
+          ? { ...plan, phases: plan.phases.map((phase) => ({ ...phase, chapters: [] })) }
+          : plan
+      }
       readAt={readAt}
       savedLessons={savedLessons}
       preparation={getPreparation({ forExam: goal.kind === "exam", standing, syllabus })}
@@ -279,7 +294,7 @@ async function JourneyContent() {
         locale: getSupportedLocaleFromLanguage(locale),
       })}
       startNextLevel={continueNextLevelAction.bind(null, goal.id)}
-      syllabus={syllabus.status === "ready" ? toSyllabusSection(syllabus.syllabus) : null}
+      syllabus={subjects}
     />
   );
 }
