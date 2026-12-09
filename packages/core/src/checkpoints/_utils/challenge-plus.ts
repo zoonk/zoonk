@@ -5,7 +5,7 @@ import { arePhaseChallengesRequired, isPhaseChallengeLocked } from "./phase-chal
 export async function needsPlus(challenge: OwnedChallenge): Promise<boolean> {
   const { goal, userId } = challenge;
 
-  if (!isChallengeCall(challenge)) {
+  if (!isChallengeCall(challenge) || challenge.item.status !== "todo") {
     return false;
   }
 
