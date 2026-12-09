@@ -255,7 +255,7 @@ struct ConversationTitle {
 
   static func checkpoint(weekly: Bool) -> Text {
     weekly
-      ? Text("Conversation", tableName: "Voice", comment: "A weekly practice call's title")
+      ? Text("Conversation", tableName: "Voice", comment: "A practice call's title")
       : Text("Unit challenge", tableName: "Voice")
   }
 }
