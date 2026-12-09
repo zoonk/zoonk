@@ -119,7 +119,8 @@ private struct EditTextSheet: View {
   private var field: some View {
     if editing.multiline {
       MultilineTextField(
-        text: $editing.text, limit: editing.limit, label: editing.label, onSubmit: save
+        text: $editing.text, limit: editing.limit, label: editing.label, opensWithCaretAtEnd: true,
+        onSubmit: save
       )
       .lineLimit(3...8)
     } else {

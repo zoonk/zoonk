@@ -5,6 +5,32 @@ import XCTest
 
 @MainActor
 final class FittedTextInputTypingTests: XCTestCase {
+  func testTypingInAPrefilledSheetAppendsToTheDraft() async throws {
+    try await readsWhatVoiceOverReads()
+
+    let editing = TextEditing(
+      title: Text(verbatim: "Edit memory"), label: Text(verbatim: "Memory"), limit: 80,
+      multiline: true, value: "I sketch on weekends.\nI use ink and watercolor.",
+      save: { _ in true }
+    )
+    let window = try show(EditSheetHost(editing: editing))
+    try await activate("Edit", in: window)
+    try await waitForTestCondition("The text in the sheet did not take focus") {
+      self.requestViews(UITextView.self, in: window).contains { $0.isFirstResponder }
+    }
+    let field = try XCTUnwrap(
+      requestViews(UITextView.self, in: window).first { $0.isFirstResponder })
+
+    field.insertText(" Again.")
+
+    XCTAssertEqual(editing.text, editing.value + " Again.")
+
+    field.selectedRange = NSRange(location: 1, length: 0)
+    field.insertText(" still")
+
+    XCTAssertEqual(editing.text, "I still sketch on weekends.\nI use ink and watercolor. Again.")
+  }
+
   /// Keys typed past a full field, at a typist's pace and faster, as the keyboard sends them. About
   /// one run in ten used to leave refused characters in the field, the text behind it at the limit.
   func testTypingPastTheLimitLeavesNoRefusedCharacterInTheField() async throws {
@@ -50,6 +76,16 @@ final class FittedTextInputTypingTests: XCTestCase {
     }
 
     XCTAssertEqual(misses, [])
+  }
+}
+
+private struct EditSheetHost: View {
+  let editing: TextEditing
+  @State private var presented: TextEditing?
+
+  var body: some View {
+    Button("Edit") { presented = editing }
+      .editTextSheet($presented)
   }
 }
 

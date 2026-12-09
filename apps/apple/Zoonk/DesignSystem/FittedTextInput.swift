@@ -96,15 +96,24 @@ struct FittedTextInput<Content: View>: View {
   let limit: Int
   var digitsOnly = false
   var axis: Axis = .horizontal
+  var opensWithCaretAtEnd = false
   @ViewBuilder let content: (Binding<String>, Binding<TextSelection?>) -> Content
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
   @State private var selection: TextSelection?
+  @State private var placedOpeningCaret = false
   @State private var pending: String?
 
   var body: some View {
     let field = content(typed, $selection)
+      .onChange(of: selection) { _, next in
+        guard opensWithCaretAtEnd, !placedOpeningCaret, next?.isInsertion == true else { return }
+
+        // A growing field publishes its own caret as it takes focus, replacing an earlier one.
+        placedOpeningCaret = true
+        selection = TextSelection(insertionPoint: text.endIndex)
+      }
 
     if digitsOnly {
       field

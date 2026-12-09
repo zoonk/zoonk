@@ -9,6 +9,7 @@ struct MultilineTextField: View {
   var selection: Binding<TextSelection?>?
   var prompt: Text?
   let label: Text
+  var opensWithCaretAtEnd = false
   var onSubmit: (@MainActor () -> Void)?
 
   var body: some View {
@@ -19,7 +20,9 @@ struct MultilineTextField: View {
   @ViewBuilder
   private var field: some View {
     if let limit {
-      FittedTextInput(text: $text, limit: limit, axis: .vertical) { text, selection in
+      FittedTextInput(
+        text: $text, limit: limit, axis: .vertical, opensWithCaretAtEnd: opensWithCaretAtEnd
+      ) { text, selection in
         TextField(
           text: submitting(text), selection: selection, prompt: prompt?.fieldPrompt(),
           axis: .vertical
