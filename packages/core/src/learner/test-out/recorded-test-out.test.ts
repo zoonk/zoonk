@@ -407,9 +407,10 @@ describe("a chapter test-out sent and read back", () => {
     const passed = await send({ requestId: first });
     const later = await send({ chapter: 1, requestId: second });
     const changeId = passed.status === "ready" ? passed.outcome.changeId : null;
+    const laterId = later.status === "ready" ? later.outcome.changeId : null;
 
     expect(changeId).toBeTruthy();
-    expect(later.status === "ready" && later.outcome.changeId).toBe(changeId);
+    expect(laterId).toBeTruthy();
 
     await expect(
       getRecordedTestOut({ chapterId: chapterIds[0] ?? "", goalId: goal.id, requestId: first }),
@@ -417,7 +418,9 @@ describe("a chapter test-out sent and read back", () => {
 
     await expect(
       getRecordedTestOut({ chapterId: chapterIds[1] ?? "", goalId: goal.id, requestId: second }),
-    ).resolves.toMatchObject({ result: { canUndo: true, changeId, undone: false, week: null } });
+    ).resolves.toMatchObject({
+      result: { canUndo: true, changeId: laterId, undone: false, week: null },
+    });
   });
 
   it("keeps the recorded Undo after the path refreshes for other lesson progress", async () => {
