@@ -29,7 +29,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -324,15 +323,15 @@ class OnboardingScreenshots {
         write("start-composer-empty-phone-screen", compose.onRoot().captureRender(scenario = "composer-empty").asAndroidBitmap())
     }
 
-    /** Start opened from a paperclip outside it: the ways to add material, open. */
+    /** Start opened from a paperclip outside it: the paperclip's menu opens over the box. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun composerAttachOpen() {
         compose.setContent { ZoonkTheme { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal(attach = true)) } } }
         compose.waitForIdle()
-        write("start-composer-attach-phone-screen", compose.onRoot().captureRender(scenario = "composer-attach").asAndroidBitmap())
-        val menu = compose.onNode(isPopup())
-        write("start-composer-attach-menu-phone-screen", menu.captureRender(scenario = "composer-attach-menu").asAndroidBitmap())
+        // The menu is a window of its own, which a JVM capture can't draw over the page; the emulator shows it.
+        val page = compose.onAllNodes(isRoot()).onFirst()
+        write("start-composer-attach-phone-screen", page.captureRender(scenario = "composer-attach").asAndroidBitmap())
     }
 
     /** The box with a pasted syllabus, a photo and a link under the words, and the one upload left under it. */
