@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -1320,7 +1321,9 @@ class PlanScreenshots {
             }
         capture(name, exam = original.copy(plan = original.plan.copy(phases = phases)))
         compose.onNodeWithText(appString(R.string.plan_trickster_not_in_plan)).assertExists()
-        if (outsideReason == "known") compose.onNodeWithText(appString(R.string.plan_skipped_known)).assertExists()
+        if (outsideReason == "known") {
+            compose.onNode(hasContentDescription(appString(R.string.plan_skipped_known), substring = true)).assertExists()
+        }
     }
 
     private fun capture(
