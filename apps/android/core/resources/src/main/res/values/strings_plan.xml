@@ -468,7 +468,6 @@
     <string name="plan_course_complete">Course complete</string>
     <!-- A Plan suggestion's title once every lesson and challenge of a course level is done, such as “Beginner complete”, before the plan's end -->
     <string name="plan_level_complete">%1$s complete</string>
-    <string name="plan_effect_see_all">All changes</string>
     <string name="plan_effect_numbers_different">Your plan changed since you saw this. Here\'s what it does now.</string>
     <string name="plan_change_aim">You now study up to %1$s.</string>
     <!-- Says the goal's lessons are now written for people who work in its field, such as doctors -->
