@@ -32,6 +32,8 @@
               DebugComposer()
             } else if section == "today" {
               DebugTodaySet()
+            } else if DebugPlanStates.sections.contains(section) {
+              DebugPlanStates.view(section)
             } else if section == "lessonBar" {
               DebugLessonBar()
             } else if section == "pronunciation" {
