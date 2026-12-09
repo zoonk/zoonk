@@ -48,6 +48,7 @@ export function Paperclip({
       aria-label={label}
       className={PAPERCLIP_CLASS}
       disabled={full}
+      edge="start"
       multiple
       onChange={(event) => {
         const files = [...(event.target.files ?? [])];

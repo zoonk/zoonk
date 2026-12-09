@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useSpendAllowance } from "../../_components/allowance-context";
 import {
   type AttachOutcome,
   type AttachedSource,
@@ -44,6 +45,7 @@ export function useMaterialAdding({
 }) {
   const pending = useRef(new Map<string, Promise<StartAttachment | null>>());
   const gone = useRef(false);
+  const spend = useSpendAllowance();
 
   useEffect(
     () => () => {
@@ -68,6 +70,12 @@ export function useMaterialAdding({
     }
 
     const added = { ...outcome.source, kind: item.kind, preview: item.preview, text: item.text };
+
+    // A file or a link takes one of the learner's uploads; pasted text takes none.
+    if (item.kind !== "text") {
+      spend("upload");
+    }
+
     setItems((current) => replaceItem({ id: item.id, item: added, items: current }));
     onAdded(outcome.source);
     return added;

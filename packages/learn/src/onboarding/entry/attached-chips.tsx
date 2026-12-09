@@ -103,7 +103,7 @@ function ChipName({
   if (item.text && onOpen) {
     return (
       <button
-        className={cn("flex min-w-0 items-center gap-1.5 text-left", CHIP_FOCUS_CLASS)}
+        className={cn("flex h-7 min-w-0 items-center gap-1.5 text-left", CHIP_FOCUS_CLASS)}
         onClick={() => onOpen(item.id)}
         type="button"
       >

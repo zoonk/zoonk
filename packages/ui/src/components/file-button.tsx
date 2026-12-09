@@ -9,15 +9,16 @@ import { buttonVariants } from "./button";
 function FileButton({
   children,
   className,
+  edge,
   size,
   variant = "outline",
   ...props
 }: Omit<React.ComponentProps<"input">, "size" | "type"> &
-  Pick<VariantProps<typeof buttonVariants>, "size" | "variant">) {
+  Pick<VariantProps<typeof buttonVariants>, "edge" | "size" | "variant">) {
   return (
     <label
       className={cn(
-        buttonVariants({ size, variant }),
+        buttonVariants({ edge, size, variant }),
         "has-focus-visible:border-ring has-focus-visible:ring-ring/50 cursor-pointer has-focus-visible:ring-[3px]",
         className,
       )}
