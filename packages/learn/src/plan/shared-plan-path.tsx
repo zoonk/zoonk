@@ -40,7 +40,7 @@ function SharedPhaseRow({
   const columns = (
     <>
       <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-        <PhaseNode state="upcoming" />
+        <PhaseNode mark="untouched" />
       </span>
       <PathRowBody
         value={

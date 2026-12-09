@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findOwnChapter } from "./path-phases";
+import { findOwnChapter, getPhaseMark } from "./path-phases";
 
 function chapter(title: string) {
   return { chapterId: `id-${title}`, title };
@@ -26,5 +26,23 @@ describe(findOwnChapter, () => {
     const chapters = [chapter("Inside the atom"), chapter("Ions")];
 
     expect(findOwnChapter({ name: "Inside the atom", phase: { chapters } })).toBeNull();
+  });
+});
+
+describe(getPhaseMark, () => {
+  it("marks a phase the learner left with lessons done as started, though the plan moved on", () => {
+    expect(getPhaseMark({ lessonsDone: 3, state: "upcoming" })).toBe("started");
+  });
+
+  it("marks a phase with no lesson done as untouched", () => {
+    expect(getPhaseMark({ lessonsDone: 0, state: "upcoming" })).toBe("untouched");
+  });
+
+  it("marks the learner's place as started before they do a lesson there", () => {
+    expect(getPhaseMark({ lessonsDone: 0, state: "current" })).toBe("started");
+  });
+
+  it("marks a phase with every lesson done or known as finished", () => {
+    expect(getPhaseMark({ lessonsDone: 5, state: "done" })).toBe("finished");
   });
 });

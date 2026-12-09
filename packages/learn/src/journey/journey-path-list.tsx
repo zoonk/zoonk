@@ -28,6 +28,7 @@ import {
   type PathChapterView,
   type PathPhaseView,
   findOwnChapter,
+  getPhaseMark,
   isNamedLikeAChapter,
   listWalkedPhases,
 } from "./path-phases";
@@ -59,7 +60,11 @@ function ChapterPhase({
         {...railProps(passed ? "walked" : rail, edge)}
       >
         <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-          {isNext ? <ChapterMark chapter={chapter} isNext /> : <PhaseNode state={phase.state} />}
+          {isNext ? (
+            <ChapterMark chapter={chapter} isNext />
+          ) : (
+            <PhaseNode mark={getPhaseMark(phase)} />
+          )}
         </span>
         <PathRowBody value={chapter.cells && <ChapterCells cells={chapter.cells} />}>
           <PhaseName phase={phase} />
@@ -87,7 +92,7 @@ function ChaptersPhase({ byPlace, edge, links, phase }: PhaseItemProps & { byPla
           {...railProps(rail === "place" ? "walked" : rail, edge)}
         >
           <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-            <PhaseNode state={phase.state} />
+            <PhaseNode mark={getPhaseMark(phase)} />
           </span>
           <PathRowBody>
             <PhaseName byPlace={byPlace} phase={phase} />

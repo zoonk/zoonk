@@ -4827,6 +4827,12 @@ msgctxt "q1Nj4k"
 msgid ", you are here"
 msgstr ", você está aqui"
 
+#: src/journey/path-phase-row.tsx
+#: src/syllabus/subject-topics.tsx
+msgctxt "RkCPHH"
+msgid ", in progress"
+msgstr ", em andamento"
+
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
 #: src/journey/plan-sections.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -12480,11 +12486,6 @@ msgstr ", estudado"
 msgctxt "_qm4nt"
 msgid ", you know this"
 msgstr ", você já sabia"
-
-#: src/syllabus/subject-topics.tsx
-msgctxt "RkCPHH"
-msgid ", in progress"
-msgstr ", em andamento"
 
 #: src/syllabus/subject-topics.tsx
 msgctxt "2kewAV"

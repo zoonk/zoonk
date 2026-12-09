@@ -3,17 +3,23 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { usePhaseName } from "../plan/use-phase-name";
-import { type PathPhaseView } from "./path-phases";
+import { type PathPhaseView, getPhaseMark } from "./path-phases";
 
 function usePhaseState() {
   const t = useExtracted();
 
-  return (state: PathPhaseView["state"]): string => {
-    if (state === "current") {
+  return (phase: Pick<PathPhaseView, "lessonsDone" | "state">): string => {
+    if (phase.state === "current") {
       return t(", you are here");
     }
 
-    return state === "done" ? t(", done") : "";
+    const mark = getPhaseMark(phase);
+
+    if (mark === "finished") {
+      return t(", done");
+    }
+
+    return mark === "started" ? t(", in progress") : "";
   };
 }
 
@@ -52,11 +58,11 @@ export function PhaseName({
   phase,
 }: {
   byPlace?: boolean;
-  phase: Pick<PathPhaseView, "index" | "kind" | "milestone" | "name" | "state">;
+  phase: Pick<PathPhaseView, "index" | "kind" | "lessonsDone" | "milestone" | "name" | "state">;
 }) {
   const phaseName = usePhaseName();
   const name = usePhaseRowName()(phase);
-  const state = usePhaseState()(phase.state);
+  const state = usePhaseState()(phase);
 
   return (
     <span

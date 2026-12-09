@@ -45,3 +45,17 @@ export function listWalkedPhases<Phase extends Pick<PathPhaseView, "checkpoint" 
 ): Phase[] {
   return phases.filter((phase) => phase.lessonsTotal > 0 || phase.checkpoint !== null);
 }
+
+export type PhaseMark = "finished" | "started" | "untouched";
+
+/**
+ * A phase's mark says its own progress, so one the learner started stays marked after the plan's
+ * place moves on, and the learner's place is marked before they've done a lesson there.
+ */
+export function getPhaseMark(phase: Pick<PathPhaseView, "lessonsDone" | "state">): PhaseMark {
+  if (phase.state === "done") {
+    return "finished";
+  }
+
+  return phase.state === "current" || phase.lessonsDone > 0 ? "started" : "untouched";
+}

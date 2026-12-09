@@ -3,7 +3,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { createContext, use } from "react";
-import { type PathPhaseView } from "./path-phases";
+import { type PathPhaseView, type PhaseMark } from "./path-phases";
 
 /**
  * Where a row sits against the learner's place on the path: `walked` is behind it (the line blue
@@ -46,9 +46,9 @@ export function railProps(state: RailState | null, edge?: "end" | "start") {
   return { "data-rail": state ?? undefined, "data-rail-edge": state ? edge : undefined };
 }
 
-/** A phase's node: a blue check once done, a blue ring while the learner is in it, a gray ring after. */
-export function PhaseNode({ state }: { state: PathPhaseView["state"] }) {
-  if (state === "done") {
+/** A phase's node: a blue check once finished, a blue ring once started, a gray ring before. */
+export function PhaseNode({ mark }: { mark: PhaseMark }) {
+  if (mark === "finished") {
     return (
       <span
         aria-hidden="true"
@@ -65,7 +65,7 @@ export function PhaseNode({ state }: { state: PathPhaseView["state"] }) {
       aria-hidden="true"
       className={cn(
         "bg-background size-3.5 rounded-full border-[2.5px]",
-        state === "current" ? "border-success" : "border-surface-3",
+        mark === "started" ? "border-success" : "border-surface-3",
       )}
       data-slot="phase-node"
     />
