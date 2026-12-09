@@ -18,7 +18,6 @@
   "profile_questions_how_learn": "98c0aa531886e68a66d93a0b9f5812a93124d446a83873e29479169bebfa4882",
   "profile_questions_job": "a38d95668feb07cf25c3cf7f01cdbb221aace29c58636878744f41eae03649f3",
   "profile_questions_job_placeholder": "1f957070696742590beaf4ddc299f6a6f2d024e51b3bd1e8feacb9d754b1bd27",
-  "profile_questions_lesson_ready": "9fc5707cc19883fb0506fa6cd14d763abd4bfd6215423c2eac4bd14ddd8856b3",
   "profile_questions_listen_favorites": "6849842debd517de973b9b7537f8067dbbc79ddadecaf086b53ae48fe09202f7",
   "profile_questions_listen_placeholder": "d9d14c1342b111235fad1885a8a5f1e3e7fb3b36c2c6517f0760020eb0dd2082",
   "profile_questions_listen_title": "bea2fab51c57221c8d06345a84d8776d8a2a031b0badae5cf74b771f38a79066",
@@ -46,12 +45,10 @@
   "profile_questions_row_tools": "bd01562de639c51bcc493cf8d177d4dcf2df87c08effb6c04bb1f4765a811930",
   "profile_questions_row_watch": "029e14bc6147d5f5c1e178779ecf1eae4e85cfdf1703f04a5c926e41705911cb",
   "profile_questions_row_work": "8216538de5864ac32d57b8844a15aa6de21236cb428c805898247a8366718e67",
-  "profile_questions_save_start_lesson": "411f4b27ebede921f5929ebc2acec40d2943c9bcdfe6daec29ec8034667e18cf",
   "profile_questions_saved": "654bceab1cfb640acff02676ccf4eee517af1001dde8d4c10b9acb0edcd33f1a",
   "profile_questions_skip_all": "3018d5643221ee1033aaa6972659db44a0fb8fa85c12ba8ba50c5fc3dbafb19e",
   "profile_questions_skip_all_label": "847f375964bc518d9fa5243d31ef79e5677c5ca5573cb95800c8703c99f88917",
   "profile_questions_something_else": "29e0ea51f42396998530ce10fc3e7af02b46909b0586f49e140e1aaf556db85e",
-  "profile_questions_start_lesson": "fed500bc49d61c5b992739082b450e06e7eab9189c162f47d5637c550150b1ae",
   "profile_questions_studies_description": "321bc9358b7c441ea82f519f344e2b45812178c06226172750ea3b2be619156d",
   "profile_questions_studies_title": "bf1932f73c2f35a632104da8dde23b0ee1592bc3d475530e6cf083a2b05998fc",
   "profile_questions_subject": "c437180ffa3329dada1124d7c689b44e5d134f6c3a62bbe3c1f87d2c26b54483",
@@ -127,10 +124,6 @@
     <string name="profile_questions_support_placeholder">例：文章より図のほうがわかりやすいです</string>
     <string name="profile_questions_support_note_help">この内容を覚えておきます。設定でいつでも削除できます。</string>
     <string name="profile_questions_support_note_help_settings">この内容を覚えておきます。いつでも削除できます。</string>
-    <string name="profile_questions_lesson_ready">レッスン1の準備ができました。</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="profile_questions_start_lesson">始める</string>
-    <string name="profile_questions_save_start_lesson">保存してレッスン1を始める</string>
     <string name="profile_questions_your_day">普段の生活</string>
     <string name="profile_questions_for_fun">趣味や好きなこと</string>
     <string name="profile_questions_how_learn">学び方</string>
