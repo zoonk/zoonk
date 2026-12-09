@@ -120,6 +120,20 @@ function getLongTask({
   });
 }
 
+/**
+ * A set of challenges the goal needs won to finish, which no skip takes away. A goal that stopped
+ * needing them, such as a language goal whose Plus ended, can skip a set it opened while it did.
+ */
+export function isRequiredSet({
+  phaseChallengesRequired,
+  stops,
+}: {
+  phaseChallengesRequired: boolean;
+  stops: readonly Pick<PlannedStop, "kind">[];
+}): boolean {
+  return phaseChallengesRequired && stops.every((stop) => stop.kind === "phaseEvent");
+}
+
 /** The challenges a goal still needs won once its lessons are over, as one last set. */
 function planChallengesLeft({
   items,

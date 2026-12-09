@@ -28,7 +28,7 @@ describe(getToday, () => {
       exam: null,
       goal: { id: goal.id, kind: "learn" },
       lessonStatus: Object.fromEntries(lessons.slice(0, 3).map((lesson) => [lesson.id, "ready"])),
-      next: { nextKey: `lesson:${pick(lessons, 0).id}`, set: { id: null }, status: "set" },
+      next: { nextKey: `lesson:${pick(lessons, 0).id}`, status: "set" },
       notice: null,
       progress: { lessons: { done: 0, total: 9 }, measure: "lessons", value: 0 },
       week: { daysStudied: 0, today: "2026-09-30" },

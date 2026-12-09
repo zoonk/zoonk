@@ -53,7 +53,7 @@ export const stopSchema = z
       .nullable()
       .meta({
         description:
-          "About how many minutes it takes; a mock's and a test's full length. Null when unknown",
+          "About how many minutes it takes; a mock's, a test's and an essay's full length. Null when unknown",
       }),
     number: z
       .int()
@@ -102,7 +102,10 @@ const goalSetSchema = z
   .object({
     id: uuidSchema()
       .nullable()
-      .meta({ description: "Null until starting or skipping one of its stops opens it" }),
+      .meta({
+        description:
+          "The same before and after starting or skipping one of its stops opens it, so a request read before it opened still names it",
+      }),
     kind: z
       .enum(GoalSetKind)
       .meta({

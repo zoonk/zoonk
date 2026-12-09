@@ -137,12 +137,15 @@ async function readNext(goalId: string) {
 }
 
 describe("an essay between two sets", () => {
-  it("asks for its prompt before anything is opened, then starts as the exam's written task", async () => {
+  it("shows the written task's length before Start, asks for its prompt, then starts that task", async () => {
     const { goal, user } = await essayGoalFixture({ writes: true });
     const next = await readNext(goal.id);
 
-    expect(next).toMatchObject({ nextKey: "essay", set: { id: null, kind: "essay" } });
-    expect(next.set.stops).toMatchObject([{ canSkip: true, key: "essay", kind: "essay" }]);
+    expect(next).toMatchObject({ nextKey: "essay", set: { kind: "essay" } });
+
+    expect(next.set.stops).toMatchObject([
+      { canSkip: true, key: "essay", kind: "essay", minutes: written.minutes },
+    ]);
 
     const input = { count: 1, goalId: goal.id, taskKey: "short", unit: "answer", userId: user.id };
     const start = { goalId: goal.id, setId: null, stopKey: "essay", timeZone: SET_ZONE };
@@ -165,7 +168,13 @@ describe("an essay between two sets", () => {
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
 
     expect(stop).toMatchObject({ kind: "essay", status: "active" });
-    expect(block).toMatchObject({ kind: "produce", status: "active" });
+
+    expect(block).toMatchObject({
+      estimatedMinutes: written.minutes,
+      kind: "produce",
+      status: "active",
+    });
+
     expect(readBlockPayload(block).writing).toMatchObject({ taskKey: "short", unit: "answer" });
   });
 

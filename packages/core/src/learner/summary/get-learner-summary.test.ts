@@ -67,11 +67,13 @@ describe(getLearnerSummary, () => {
       kind: "lesson",
       minutes: 4,
       number: null,
-      setId: null,
+      setId: expect.any(String),
       title: lessons[0]?.title,
     });
 
     const { next } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+
+    expect(next.set.id).toBe(before?.next?.setId);
 
     await expect(getLearnerSummary()).resolves.toMatchObject({
       next: { key: stopKey, setId: next.set.id },

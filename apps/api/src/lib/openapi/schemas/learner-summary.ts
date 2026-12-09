@@ -158,7 +158,7 @@ const learnerSummarySchema = z
           .nullable()
           .meta({
             description:
-              "The open set holding it, for `POST /goals/{goalId}/stops`; null while the set opens with the stop's start",
+              "The set holding it, for `POST /goals/{goalId}/stops`, the same before and after the set opens",
           }),
       })
       .nullable()

@@ -42,9 +42,20 @@ export async function startedStop({
 
 type Step = { id: string; kind: string };
 
-/** Plays a started lesson through the player to its end. */
-export async function playLesson({ lessonId, steps }: { lessonId: string; steps: Step[] }) {
-  const started = await startLibraryLesson({ input: { timeZone: SET_ZONE }, lessonId });
+type LessonPlay = {
+  lessonId: string;
+  /** The study session the lesson's block belongs to, which Main's start sends with it. */
+  sessionId?: string;
+  steps: Step[];
+};
+
+/** Opens a lesson in the player and answers its check, leaving the run open. */
+export async function answerLessonCheck({ lessonId, sessionId, steps }: LessonPlay) {
+  const started = await startLibraryLesson({
+    input: { studySessionId: sessionId, timeZone: SET_ZONE },
+    lessonId,
+  });
+
   const runId = started.status === "started" ? started.run.runId : "";
 
   await checkLessonStep({
@@ -57,7 +68,14 @@ export async function playLesson({ lessonId, steps }: { lessonId: string; steps:
     stepId: stepOfKind(steps, "check").id,
   });
 
-  return completeLibraryLesson({ input: { runId, timeZone: SET_ZONE }, lessonId });
+  return runId;
+}
+
+/** Plays a started lesson through the player to its end. */
+export async function playLesson(play: LessonPlay) {
+  const runId = await answerLessonCheck(play);
+
+  return completeLibraryLesson({ input: { runId, timeZone: SET_ZONE }, lessonId: play.lessonId });
 }
 
 /** Answers every question of a started block, right unless told otherwise, then finishes it as its screen does. */

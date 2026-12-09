@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
-import { expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
+import { isAnswerableStep } from "../lesson-player/lesson-run";
+import { answerLessonCheck, expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
 import {
   SET_NOW,
   SET_TODAY,
@@ -26,7 +27,9 @@ describe(startStop, () => {
     setClock();
     const { goal, lessons } = await setGoalFixture();
     const stopKey = `lesson:${lessons[0]?.id}`;
-    const start = () => startStop({ goalId: goal.id, setId: null, stopKey, timeZone: SET_ZONE });
+    const read = await getGoalNext({ goalId: goal.id });
+    const setId = expectSet(read.status === "ready" ? read.next : undefined).set.id;
+    const start = () => startStop({ goalId: goal.id, setId, stopKey, timeZone: SET_ZONE });
     const results = await Promise.all([start(), start()]);
     const sets = await prisma.goalSet.findMany({ where: { goalId: goal.id } });
 
@@ -87,7 +90,7 @@ describe(startStop, () => {
     const stale = { goalId: goal.id, setId: crypto.randomUUID(), stopKey, timeZone: SET_ZONE };
 
     await expect(startStop(stale)).resolves.toMatchObject({
-      next: { nextKey: stopKey, set: { id: null } },
+      next: { nextKey: stopKey },
       status: "changed",
     });
 
@@ -149,6 +152,37 @@ describe(startStop, () => {
 
     await expect(startStop(input)).resolves.toStrictEqual({ status: "goalNotActive" });
     await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+  });
+});
+
+describe("a lesson's ring", () => {
+  it("fills with the answers of the lesson's own run, never with another lesson's from the same session", async () => {
+    setClock();
+    const { chapters, goal, lessons } = await setGoalFixture();
+    const [first, second] = [pick(lessons, 0), pick(lessons, 1)];
+    const read = await getGoalNext({ goalId: goal.id });
+    const setId = expectSet(read.status === "ready" ? read.next : undefined).set.id;
+    const steps = (index: number) => pick(pick(chapters, 0).rows, index).steps;
+
+    const started = await startedStop({ goalId: goal.id, setId, stopKey: `lesson:${first.id}` });
+    const sessionId = started.opening.kind === "lesson" ? started.opening.sessionId : undefined;
+
+    await playLesson({ lessonId: first.id, sessionId, steps: steps(0) });
+    await startedStop({ goalId: goal.id, setId, stopKey: `lesson:${second.id}` });
+
+    const ring = async () => {
+      const next = await getGoalNext({ goalId: goal.id });
+      const shown = expectSet(next.status === "ready" ? next.next : undefined);
+      return shown.set.stops.find((stop) => stop.lessonId === second.id)?.answeredShare;
+    };
+
+    await expect(ring()).resolves.toBe(0);
+
+    await answerLessonCheck({ lessonId: second.id, sessionId, steps: steps(1) });
+
+    const answerable = steps(1).filter((step) => isAnswerableStep(step)).length;
+
+    await expect(ring()).resolves.toBe(1 / answerable);
   });
 });
 
@@ -293,6 +327,27 @@ describe("a lesson withdrawn after its set opened", () => {
       },
       status: "changed",
     });
+  });
+
+  it("leaves the path with its stop, so the next set never offers it again", async () => {
+    setClock();
+
+    const { goal, lessons } = await setGoalFixture({ chapters: [{ lessons: 1, title: "One" }] });
+    const lessonId = pick(lessons, 0).id;
+
+    await prisma.lesson.update({
+      data: { contentStatus: "failed", setAsideAt: SET_NOW },
+      where: { id: lessonId },
+    });
+
+    await expect(
+      startStop({
+        goalId: goal.id,
+        setId: null,
+        stopKey: `lesson:${lessonId}`,
+        timeZone: SET_ZONE,
+      }),
+    ).resolves.toMatchObject({ next: { nextKey: "boss:0" }, status: "changed" });
   });
 });
 

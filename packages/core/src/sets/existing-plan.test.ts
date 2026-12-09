@@ -98,7 +98,7 @@ describe("a plan the previous release laid out on dates", () => {
 
     expect(counts.writes).toBe(0);
     expect(next).toMatchObject({ exam: null, nextKey: `lesson:${pick(lessons, 0).id}` });
-    expect(next.set).toMatchObject({ id: null, title: "How shares work" });
+    expect(next.set).toMatchObject({ title: "How shares work" });
 
     expect(next.set.stops.map((stop) => [stop.lessonId, stop.status, stop.blockId])).toStrictEqual([
       [pick(lessons, 0).id, "active", active.id],

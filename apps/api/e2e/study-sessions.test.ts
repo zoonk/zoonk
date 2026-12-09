@@ -73,7 +73,7 @@ test.describe("Study sessions API", () => {
 
     expect(next).toMatchObject({
       nextKey: `lesson:${lesson.id}`,
-      set: { id: null, stops: [{ lessonId: lesson.id, title: "Compare two ratios" }] },
+      set: { stops: [{ lessonId: lesson.id, title: "Compare two ratios" }] },
       status: "set",
     });
 
@@ -82,7 +82,11 @@ test.describe("Study sessions API", () => {
     const open = async () =>
       readBody({
         response: await api.post(`${path}/stops`, {
-          data: { setId: null, stopKey: `lesson:${lesson.id}`, timeZone: "UTC" },
+          data: {
+            setId: next.status === "set" ? next.set.id : null,
+            stopKey: `lesson:${lesson.id}`,
+            timeZone: "UTC",
+          },
         }),
         schema: startedStopSchema,
       });
@@ -96,7 +100,9 @@ test.describe("Study sessions API", () => {
 
     expect(starts[0]).toStrictEqual(starts[1]);
 
-    await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(1);
+    await expect(prisma.goalSet.findMany({ where: { goalId: goal.id } })).resolves.toMatchObject([
+      { id: next.status === "set" ? next.set.id : "" },
+    ]);
 
     await api.dispose();
   });
