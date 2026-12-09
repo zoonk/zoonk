@@ -1,10 +1,16 @@
+import { MAX_GOAL_TITLE_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { readingScriptSchema } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { MAX_ONBOARDING_ANSWER_LENGTH } from "@zoonk/core/view-models/onboarding/onboarding-limits";
 import { isLanguageFocus } from "@zoonk/utils/language-focus";
 import { type EditableField, type UnderstoodRow } from "./use-understood-rows";
 
 type GoalDraft = UnderstoodGoalView["draft"];
+
+export function readEditLimit(field: EditableField): number {
+  return field.key === "displayName" ? MAX_GOAL_TITLE_LENGTH : MAX_ONBOARDING_ANSWER_LENGTH;
+}
 
 export function readEditValue({ draft, row }: { draft: GoalDraft; row: UnderstoodRow }): string {
   const field = row.editable;
