@@ -513,7 +513,7 @@ describe(registerSourceUpload, () => {
     const otherResult = await registerSourceUpload({ kind: "text", language: "pt", text });
 
     expect(ownerResult).toMatchObject({ status: "ready" });
-    expect(otherResult).toMatchObject({ checkVisibility: true, status: "ready" });
+    expect(otherResult).toMatchObject({ status: "ready" });
 
     if (ownerResult.status !== "ready" || otherResult.status !== "ready") {
       throw new Error("Both uploads should be stored.");
@@ -772,10 +772,6 @@ describe(registerSourceUpload, () => {
     await expect(
       answerGoalUploadRequest({ goalId: goal.id, sourceIds: [first.source.id] }),
     ).resolves.toStrictEqual({ status: "alreadyAnswered" });
-
-    await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
-    ).resolves.toBe(1);
   });
 
   it("links the upload to the learner's goal but not to someone else's", async () => {
@@ -966,13 +962,42 @@ describe(registerSourceUpload, () => {
     await expect(countUploads()).resolves.toBe(3);
   });
 
-  it("doesn't let guests upload", async () => {
+  it("keeps no pasted text for a guest", async () => {
     const guest = await userFixture();
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
     mockGuestSession(guest.id);
 
     await expect(
       registerSourceUpload({ kind: "text", language: "pt", text: uniqueText() }),
-    ).resolves.toMatchObject({ status: "limitReached" });
+    ).resolves.toStrictEqual({ status: "unauthorized" });
+
+    await expect(prisma.source.count({ where: { ownerId: guest.id } })).resolves.toBe(0);
+  });
+
+  it("keeps pasted text past the day's uploads, takes none and owes no visibility check", async () => {
+    const user = await userFixture();
+    await usageRecordsFixture({ count: 3, kind: "upload", userId: user.id });
+    mockSession(user.id);
+
+    await expect(
+      registerSourceUpload({ kind: "text", language: "pt", text: uniqueText() }),
+    ).resolves.toMatchObject({ checkVisibility: false, status: "ready" });
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
+    ).resolves.toBe(3);
+
+    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("refuses pasted text past its limit whole instead of keeping a cut copy", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    await expect(
+      registerSourceUpload({ kind: "text", language: "pt", text: "a".repeat(200_001) }),
+    ).resolves.toStrictEqual({ status: "unsupported" });
+
+    await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
   });
 });

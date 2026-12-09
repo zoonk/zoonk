@@ -130,7 +130,15 @@ export const createUploadRequestSchema = z
     z.object({
       ...uploadOptionsSchema,
       kind: z.literal("text"),
-      text: z.string().trim().min(1).max(MAX_PASTED_TEXT_LENGTH),
+      text: z
+        .string()
+        .trim()
+        .min(1)
+        .max(MAX_PASTED_TEXT_LENGTH)
+        .meta({
+          description:
+            "Text the learner pasted, kept whole: a longer one is refused, never cut. It needs an account but takes none of the learner's uploads, and it stays private",
+        }),
     }),
   ])
   .meta({ id: "CreateUploadRequest" });
