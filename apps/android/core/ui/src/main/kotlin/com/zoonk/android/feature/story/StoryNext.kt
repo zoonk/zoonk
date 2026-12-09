@@ -5,6 +5,8 @@ import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.afterTask
 import com.zoonk.android.feature.session.toView
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.reached
 import com.zoonk.api.models.StudyBlockCompletion
 import java.util.UUID
 
@@ -15,6 +17,8 @@ data class StoryNext(
     val next: GoalNextView?,
     /** A chapter core offers to test out of, after a run of easy lessons. */
     val testOutChapterId: UUID? = null,
+    /** The lesson-start cap holding the next stop, a lesson the learner can't start yet. */
+    val held: Limit.Reached? = null,
 ) {
     /** Up next ends the story only for a stop with nothing to wait for; one still being written waits on its own screen. */
     val ready: GoalNextView.OnSet? get() = (next as? GoalNextView.OnSet)?.takeIf { goalId != null && it.next?.writing == false }
@@ -24,4 +28,4 @@ data class StoryNext(
 }
 
 val StudyBlockCompletion.storyNext: StoryNext
-    get() = StoryNext(goalId ?: finishedChapter?.goalId, goalNext?.toView(), testOutOffer?.chapterId)
+    get() = StoryNext(goalId ?: finishedChapter?.goalId, goalNext?.toView(), testOutOffer?.chapterId, held?.reached())
