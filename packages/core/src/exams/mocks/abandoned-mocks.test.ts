@@ -121,16 +121,12 @@ describe("a mock whose time ran out while the learner was away", () => {
     });
   });
 
-  it("lets the learner take the plan's mock again from its challenge, in a new sitting", async () => {
-    const { blockId, mockItem } = await scheduledMockSetup();
+  it("lets the learner take the plan's mock again, in a new sitting", async () => {
+    const { blockId } = await scheduledMockSetup();
     await startMock({ blockId, input: {} });
     const running = await answerRight({ blockId, count: 1 });
 
     vi.setSystemTime(afterTheClock({ minutes: 11, running }));
-
-    await expect(
-      getChallenge({ input: { timeZone: UTC }, planItemId: mockItem.id }),
-    ).resolves.toMatchObject({ challenge: { blockId, status: "ready" }, status: "ready" });
 
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
 

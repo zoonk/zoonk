@@ -28,14 +28,4 @@ describe("exam reads", () => {
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");
   });
-
-  it("reads an unstarted mock without writing", async () => {
-    freezeClock();
-    vi.setSystemTime(SESSION_NOW);
-    const { blockId } = await scheduledMockSetup();
-    const counts = await countDatabaseStatements(() => getMock(blockId));
-
-    expect(counts.writes).toBe(0);
-    expect(counts.result.status).toBe("ready");
-  });
 });

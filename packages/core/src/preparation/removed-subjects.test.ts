@@ -62,6 +62,8 @@ describe("preparation after taking a subject out", () => {
                 },
               ],
             },
+            // Laid out before paths: the subject cut for time comes back with the path it becomes.
+            inputsKey: null,
             settings: {
               baseChoices: [{ choice: "skip", skillId: skills[4]!.id }],
               pastBasicsAreas: ["Past basics"],
