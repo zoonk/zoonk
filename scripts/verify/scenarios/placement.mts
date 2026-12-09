@@ -56,7 +56,7 @@ export const PLACEMENT_SCENARIOS: Scenario[] = [
     screen: "/today",
   }),
   question({
-    evidence: [ORDER],
+    evidence: [MATCH],
     id: "placement-test.question",
     prerequisites: { persona: PEDRO },
     proof: "I don't know yet",
@@ -66,9 +66,9 @@ export const PLACEMENT_SCENARIOS: Scenario[] = [
   question({
     evidence: [SELECT_ALL],
     id: "focus-test.select-all",
-    prerequisites: { persona: ANA },
+    prerequisites: { fixture: "focus-select-all", persona: ANA },
     proof: "I don't know yet",
-    reach: [{ click: "More questions" }, { click: "Answer more questions" }],
+    reach: [{ click: "Start" }],
     screen: "/focus-test",
   }),
   question({

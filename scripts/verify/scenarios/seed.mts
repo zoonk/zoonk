@@ -25,7 +25,7 @@ import { userFixture } from "../../../packages/testing/src/fixtures/users.ts";
 import { MS_PER_DAY } from "../../../packages/utils/src/date.ts";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { seedClock } from "./seed-clock.mts";
-import { seedCourseMatch, seedFocusMatch } from "./seed-questions.mts";
+import { seedCourseMatch, seedFocusQuestion } from "./seed-questions.mts";
 import { seedFinishedGoal, seedFirstSet } from "./seed-sets.mts";
 
 async function seed(state: string, email: string) {
@@ -261,7 +261,8 @@ const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
   "failed-plan": seedFailedPlan,
   "finished-goal": seedFinishedGoal,
   "first-set": seedFirstSet,
-  "focus-match": seedFocusMatch,
+  "focus-match": seedFocusQuestion,
+  "focus-select-all": seedFocusQuestion,
   "goal-limit": seedGoalLimit,
   lost: seedChallenge,
   mistakes: seedMistakes,

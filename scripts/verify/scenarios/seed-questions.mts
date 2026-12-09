@@ -1,17 +1,25 @@
 import { parsePlanGraph } from "../../../packages/core/src/plans/path/plan-state.ts";
-import { prisma } from "../../../packages/db/src/index.ts";
+import { type ItemFormat, prisma } from "../../../packages/db/src/index.ts";
 import { itemFixture, skillFixture } from "../../../packages/testing/src/fixtures/skills.ts";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { COURSE_MATCH_PROOF } from "./placement.mts";
 import { type SeedContext } from "./seed.mts";
 
-function findMatchQuestion({ language, question }: { language: string; question: string }) {
+function findBankQuestion({
+  format,
+  language,
+  question,
+}: {
+  format: ItemFormat;
+  language: string;
+  question: string;
+}) {
   return prisma.item.findFirstOrThrow({
     orderBy: { id: "asc" },
     where: {
       content: { equals: question, path: ["question"] },
       examBlueprintId: null,
-      format: "matchPairs",
+      format,
       language,
       retiredAt: null,
     },
@@ -19,7 +27,12 @@ function findMatchQuestion({ language, question }: { language: string; question:
 }
 
 export async function seedCourseMatch({ goal, now }: SeedContext) {
-  const item = await findMatchQuestion({ language: goal.language, question: COURSE_MATCH_PROOF });
+  const item = await findBankQuestion({
+    format: "matchPairs",
+    language: goal.language,
+    question: COURSE_MATCH_PROOF,
+  });
+
   const { skills } = parsePlanGraph(goal.plan?.graph);
   const index = skills.findIndex(({ skillId }) => skillId === item.skillId);
 
@@ -61,17 +74,22 @@ export async function seedCourseMatch({ goal, now }: SeedContext) {
   return "/today";
 }
 
-export async function seedFocusMatch({ goal }: SeedContext) {
-  const item = await findMatchQuestion({
+export async function seedFocusQuestion({ goal, state }: SeedContext) {
+  const selectAll = state === "focus-select-all";
+
+  const item = await findBankQuestion({
+    format: selectAll ? "multipleChoice" : "matchPairs",
     language: goal.language,
-    question: "Match each way of producing to the labor relation it relied on.",
+    question: selectAll
+      ? "Which of these speeds are the same as 72 km/h?"
+      : "Match each way of producing to the labor relation it relied on.",
   });
 
   const graph = parsePlanGraph(goal.plan?.graph);
   const topic = graph.skills.find(({ skillId }) => skillId === item.skillId);
 
   if (!topic || !goal.plan || !isJsonObject(item.content)) {
-    throw new Error("Expected the production and labor match question in Ana's plan");
+    throw new Error(`Expected the ${state} question in Ana's plan`);
   }
 
   const skill = await skillFixture({ language: goal.language, name: topic.name });
