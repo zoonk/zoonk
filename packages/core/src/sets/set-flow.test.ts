@@ -255,6 +255,31 @@ describe(skipStop, () => {
   });
 });
 
+/** Finishes a block that asked one Focus test question and reads what its finish owed the plan. */
+async function settleTestBlock({ goal, skills, user }: Fixture) {
+  mockSession(user.id);
+
+  const [item, session] = await Promise.all([
+    prisma.item.findFirstOrThrow({ where: { skillId: skills[0]?.id } }),
+    studySessionFixture({ goalId: goal.id, localDate: SET_TODAY, userId: user.id }),
+  ]);
+
+  const block = await studySessionBlockFixture({
+    kind: "review",
+    payload: { placementItemIds: [item.id] },
+    sessionId: session.id,
+    startedAt: SET_NOW,
+    status: "active",
+  });
+
+  await playBlock({ blockId: block.id, sessionId: session.id });
+
+  return prisma.followUp.findMany({
+    select: { input: true },
+    where: { key: session.id, kind: "settleSessionPlan", userId: user.id },
+  });
+}
+
 describe("a block that asked an exam goal's Focus test questions", () => {
   it("owes the test's settlement when it's finished, on a path and without a rebalance", async () => {
     setClock();
@@ -264,35 +289,11 @@ describe("a block that asked an exam goal's Focus test questions", () => {
       setGoalFixture({ goal: { kind: "exam" }, inputsKey: null, signIn: false }),
     ]);
 
-    const settle = async ({ goal, skills, user }: Awaited<ReturnType<typeof setGoalFixture>>) => {
-      mockSession(user.id);
-
-      const [item, session] = await Promise.all([
-        prisma.item.findFirstOrThrow({ where: { skillId: skills[0]?.id } }),
-        studySessionFixture({ goalId: goal.id, localDate: SET_TODAY, userId: user.id }),
-      ]);
-
-      const block = await studySessionBlockFixture({
-        kind: "review",
-        payload: { placementItemIds: [item.id] },
-        sessionId: session.id,
-        startedAt: SET_NOW,
-        status: "active",
-      });
-
-      await playBlock({ blockId: block.id, sessionId: session.id });
-
-      return prisma.followUp.findMany({
-        select: { input: true },
-        where: { key: session.id, kind: "settleSessionPlan", userId: user.id },
-      });
-    };
-
-    const owed = await settle(path);
+    const owed = await settleTestBlock(path);
 
     expect(owed).toMatchObject([{ input: { goalId: path.goal.id, rebalance: false } }]);
 
-    const old = await settle(dated);
+    const old = await settleTestBlock(dated);
 
     expect(old.every(({ input }) => !JSON.stringify(input).includes('"rebalance":false'))).toBe(
       true,
