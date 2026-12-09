@@ -135,7 +135,7 @@ export function pathPhasesView({
     items.filter((item) => item.kind === "boss").map((item) => [item.phase, item]),
   );
 
-  const remaining = [...bosses.values()].filter((item) => item.status !== "done");
+  const remaining = [...bosses.values()].filter((item) => !isPathLessonFinished(item));
 
   const views = phases.map((phase, index): Phase => {
     const teaching = lessons.filter((item) => item.phase === index);
@@ -156,8 +156,8 @@ export function pathPhasesView({
         ? {
             locked,
             planItemId: boss.id,
-            startable: boss.status !== "done" && lessonsDone === counts.total,
-            state: boss.status === "done" ? "done" : "upcoming",
+            startable: !isPathLessonFinished(boss) && lessonsDone === counts.total,
+            state: isPathLessonFinished(boss) ? "done" : "upcoming",
           }
         : null,
       index,
