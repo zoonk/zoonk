@@ -84,28 +84,24 @@ test.describe("Written exam practice", () => {
       await waiting.goto("/today");
       await waiting.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
 
-      await expect(waiting).toHaveURL(/\/session\?.*stop=essay/u);
+      await expect(waiting).toHaveURL(/\/session\?.*writing=essay/u);
 
-      await expect(
-        waiting.getByRole("heading", { level: 1, name: "Writing your question…" }),
-      ).toBeVisible();
+      const steps = waiting.getByRole("list", { name: "Writing your question" });
 
-      // The run belongs to the tap, not the address: a reload shows the task and starts nothing.
+      await expect(steps).toBeVisible();
+
+      // The run belongs to the tap, not the address: a reload follows it and starts nothing.
       const starts: string[] = [];
 
       waiting.on("request", (request) => {
-        if (request.method() === "POST" && request.url().endsWith("/starts")) {
+        if (request.method() === "POST" && request.headers()["next-action"]) {
           starts.push(request.url());
         }
       });
 
       await waiting.reload();
 
-      await expect(
-        waiting.getByRole("heading", { name: "Write the 30-line question" }),
-      ).toBeVisible();
-
-      await expect(waiting.getByRole("button", { exact: true, name: "Write" })).toBeVisible();
+      await expect(steps).toBeVisible();
       expect(starts).toHaveLength(0);
     } finally {
       await waiting.context().close();

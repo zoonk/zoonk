@@ -283,7 +283,10 @@ test("a skip that doesn't save says so on the wait for questions, and the same b
   await allowCompletion();
   await skip.click();
 
+  // The skip saved, so onboarding goes on to the plan, whose setup run is the one that failed.
   await expect(
-    page.getByRole("heading", { level: 1, name: "Choosing your first lessons" }),
+    page.getByRole("heading", { level: 1, name: "Building your plan stopped" }),
   ).toBeVisible();
+
+  await expect(page.getByRole("button", { exact: true, name: "Try again" })).toBeVisible();
 });
