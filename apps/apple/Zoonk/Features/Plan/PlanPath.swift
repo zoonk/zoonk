@@ -398,7 +398,7 @@ struct PlanChapterRow: View {
   }
 
   private var content: some View {
-    ListRow(title) {
+    ListRow(title, valuePart: chapter.cells?.isEmpty == false ? .glyphs : .inferred) {
       PlanChapterMark(chapter: chapter, status: mark, isNode: isNode)
     } trailing: {
       if let cells = chapter.cells, !cells.isEmpty {
