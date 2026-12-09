@@ -190,7 +190,6 @@ describe("persona command", () => {
       const stop = next?.status === "set" && next.set.stops.find(({ key }) => key === next.nextKey);
 
       expect(plan.inputsKey).toMatch(/^path:/u);
-      expect(plan.items.every((item) => item.scheduledFor === null)).toBe(true);
       expect(opening).toMatchObject({ id: expect.any(String), kind: "lesson-writing" });
       expect(next).toMatchObject({ set: { id: expect.any(String) }, status: "set" });
       expect(stop).toMatchObject({ kind: "lesson", lessonId: opening?.id, status: "todo" });

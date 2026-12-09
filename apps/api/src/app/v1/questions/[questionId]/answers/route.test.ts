@@ -699,8 +699,8 @@ describe("lesson question answer route", () => {
     expect(modelRead).toStrictEqual([
       {
         cautions: [],
-        changes: "Saturday: rest day, nothing planned",
-        effect: { endDateAfter: "2026-12-01", endDateBefore: "2026-11-20" },
+        changes: "Redação left out of the plan",
+        effect: { lessonCount: { count: 4, kind: "fewer" }, topics: ["Redação"] },
         leftOut: [],
         officialExamDate: null,
         status: "proposed",

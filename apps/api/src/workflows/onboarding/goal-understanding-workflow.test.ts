@@ -138,13 +138,12 @@ describe(goalUnderstandingWorkflow, () => {
         goals: [
           {
             draft: {
-              details: { answered: ["schedule"], onboardingId: draft.id, subject: "Welding" },
+              details: { answered: [], onboardingId: draft.id, subject: "Welding" },
               kind: "learn",
               title: "Learn to weld",
             },
           },
         ],
-        schedule: { dailyMinutes: 20 },
         status: "goals",
       },
     });
