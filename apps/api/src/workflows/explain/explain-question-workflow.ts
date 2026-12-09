@@ -3,6 +3,7 @@ import { EXPLANATION_READY_STEP } from "@zoonk/core/library/generation/generatio
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
 import { start } from "workflow/api";
+import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { getImageScope } from "../_shared/image-scope";
 import { repeatUntil } from "../_shared/repeat-until";
@@ -51,13 +52,9 @@ async function saveAndDraw({
   written,
   ...context
 }: WriteContext & { skill: QuestionSkill; written: Awaited<ReturnType<typeof writeChecked>> }) {
-  const saved = await saveExplanationStep({
-    ...written,
-    goal,
-    ownerId,
-    skill,
-    workflowRunId: context.workflowRunId,
-  });
+  const saved = await deliverCourseContent(
+    saveExplanationStep({ ...written, goal, ownerId, skill, workflowRunId: context.workflowRunId }),
+  );
 
   const imageScope = getImageScope({
     owner: ownerId ? { isAnonymous: goal.isGuest } : null,

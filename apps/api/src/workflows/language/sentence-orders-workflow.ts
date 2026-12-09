@@ -1,6 +1,7 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type OwedSentenceOrdersStatus } from "@zoonk/core/library/language/write-owed-sentence-orders";
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { deliverCourseContent } from "../_shared/course-content-notification";
 import {
   generateSentenceOrdersStep,
   saveLessonTileWordsStep,
@@ -35,5 +36,7 @@ export async function sentenceOrdersWorkflow({
   const silent = await saveLessonTileWordsStep({ lessonId });
   await voiceSilentRows({ ...(analytics ? { analytics } : {}), items: silent });
 
-  return writeSentenceOrdersStep({ analytics, candidates: generated.candidates, lessonId, wait });
+  return deliverCourseContent(
+    writeSentenceOrdersStep({ analytics, candidates: generated.candidates, lessonId, wait }),
+  );
 }

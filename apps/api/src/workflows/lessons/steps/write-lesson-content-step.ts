@@ -7,6 +7,10 @@ import {
   chooseServiceTier,
 } from "@zoonk/ai/provider-options";
 import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-schema";
+import {
+  type CourseContentWrite,
+  collectCourseContentTags,
+} from "@zoonk/core/cache/revalidate-course-content";
 import { loadChallengeLessonDraft } from "@zoonk/core/library/challenges/challenge-lesson-draft";
 import { parseChallengeLessonSpec } from "@zoonk/core/library/challenges/challenge-lesson-spec";
 import {
@@ -142,55 +146,59 @@ async function write({
   return toOutcome(result.status);
 }
 
-export async function writeLessonContentStep(input: WriteInput): Promise<LessonWriteStage> {
+export async function writeLessonContentStep(
+  input: WriteInput,
+): Promise<CourseContentWrite<LessonWriteStage>> {
   "use step";
 
-  const lesson = await prisma.lesson.findUnique({
-    select: {
-      owner: { select: { isAnonymous: true } },
-      ownerId: true,
-      spec: true,
-      targetLanguage: true,
-    },
-    where: { id: input.lessonId },
-  });
+  return collectCourseContentTags(async () => {
+    const lesson = await prisma.lesson.findUnique({
+      select: {
+        owner: { select: { isAnonymous: true } },
+        ownerId: true,
+        spec: true,
+        targetLanguage: true,
+      },
+      where: { id: input.lessonId },
+    });
 
-  if (!lesson) {
-    return { status: "notWritten" };
-  }
+    if (!lesson) {
+      return { status: "notWritten" };
+    }
 
-  // The runtime runs a step's body again when its result was lost after the body ended, so a lesson
-  // this run already saved isn't written again.
-  if (await isLessonSavedByRun(input)) {
+    // The runtime runs a step's body again when its result was lost after the body ended, so a lesson
+    // this run already saved isn't written again.
+    if (await isLessonSavedByRun(input)) {
+      return {
+        check: null,
+        imageScope: getPublishedImageScope(lesson),
+        isLanguage: Boolean(lesson.targetLanguage),
+        status: "published",
+      };
+    }
+
+    await using stream = createStepStream<LessonStreamStep>();
+    await stream.status({ entityId: input.lessonId, status: "started", step: "writeLesson" });
+
+    const written = await write({ input, lesson });
+
+    if (
+      written.status === "drafted" ||
+      written.status === "languageDrafted" ||
+      written.status === "challengeDraft"
+    ) {
+      return written;
+    }
+
+    if (written.status !== "heldBack") {
+      return written;
+    }
+
     return {
-      check: null,
-      imageScope: getPublishedImageScope(lesson),
-      isLanguage: Boolean(lesson.targetLanguage),
-      status: "published",
+      redraft: canRedraftLesson(await getLessonGenerationState(input.lessonId)),
+      status: "heldBack",
     };
-  }
-
-  await using stream = createStepStream<LessonStreamStep>();
-  await stream.status({ entityId: input.lessonId, status: "started", step: "writeLesson" });
-
-  const written = await write({ input, lesson });
-
-  if (
-    written.status === "drafted" ||
-    written.status === "languageDrafted" ||
-    written.status === "challengeDraft"
-  ) {
-    return written;
-  }
-
-  if (written.status !== "heldBack") {
-    return written;
-  }
-
-  return {
-    redraft: canRedraftLesson(await getLessonGenerationState(input.lessonId)),
-    status: "heldBack",
-  };
+  });
 }
 
 export async function fixLessonContentStep(draft: LessonDraftToFix): Promise<LessonDraftState> {
@@ -206,29 +214,31 @@ export async function checkLessonContentStep({
   draft: LessonDraftState;
   imageScope: ImageScope;
   input: WriteInput;
-}): Promise<LessonWriteOutcome | LessonDraftToFix> {
+}): Promise<CourseContentWrite<LessonWriteOutcome | LessonDraftToFix>> {
   "use step";
 
-  if (await isLessonSavedByRun(input)) {
-    return { check: null, imageScope, isLanguage: false, status: "published" };
-  }
+  return collectCourseContentTags(async () => {
+    if (await isLessonSavedByRun(input)) {
+      return { check: null, imageScope, isLanguage: false, status: "published" };
+    }
 
-  const checked = await checkLessonContent({ ...input, draft });
+    const checked = await checkLessonContent({ ...input, draft });
 
-  if (checked.status === "needsFix") {
-    return checked;
-  }
+    if (checked.status === "needsFix") {
+      return checked;
+    }
 
-  if (checked.status === "published") {
-    await using stream = createStepStream<LessonStreamStep>();
-    await stream.status({ entityId: input.lessonId, status: "completed", step: "writeLesson" });
-    return { check: checked.check, imageScope, isLanguage: false, status: "published" };
-  }
+    if (checked.status === "published") {
+      await using stream = createStepStream<LessonStreamStep>();
+      await stream.status({ entityId: input.lessonId, status: "completed", step: "writeLesson" });
+      return { check: checked.check, imageScope, isLanguage: false, status: "published" };
+    }
 
-  return checked.status === "heldBack"
-    ? {
-        redraft: canRedraftLesson(await getLessonGenerationState(input.lessonId)),
-        status: "heldBack",
-      }
-    : { status: "notWritten" };
+    return checked.status === "heldBack"
+      ? {
+          redraft: canRedraftLesson(await getLessonGenerationState(input.lessonId)),
+          status: "heldBack",
+        }
+      : { status: "notWritten" };
+  });
 }

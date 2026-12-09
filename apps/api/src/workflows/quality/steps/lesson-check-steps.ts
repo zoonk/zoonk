@@ -1,3 +1,7 @@
+import {
+  type CourseContentWrite,
+  collectCourseContentTags,
+} from "@zoonk/core/cache/revalidate-course-content";
 import { type HeldBackDraft } from "@zoonk/core/library/generation/held-back-drafts";
 import { type LessonCheckPlan } from "@zoonk/core/library/lessons/write-lesson-content";
 import { citePublishedLesson } from "@zoonk/core/library/quality/cite-published-lesson";
@@ -41,10 +45,10 @@ export async function redraftPublishedLessonStep(
 
 export async function citePublishedLessonStep(
   input: CheckStepInput & { plan: Pick<LessonCheckPlan, "lesson" | "version"> },
-): Promise<number> {
+): Promise<CourseContentWrite<number>> {
   "use step";
 
-  return citePublishedLesson(input);
+  return collectCourseContentTags(() => citePublishedLesson(input));
 }
 
 export async function setAsidePublishedLessonStep(input: {

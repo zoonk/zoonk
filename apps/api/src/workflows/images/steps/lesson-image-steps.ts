@@ -1,4 +1,8 @@
 import {
+  type CourseContentWrite,
+  collectCourseContentTags,
+} from "@zoonk/core/cache/revalidate-course-content";
+import {
   type OptionPictureTarget,
   type StepImageOutcome,
   createStepImage,
@@ -23,10 +27,10 @@ export async function createStepImageStep({
 }: {
   analytics?: ImageAnalytics;
   stepId: string;
-}): Promise<StepImageOutcome> {
+}): Promise<CourseContentWrite<StepImageOutcome>> {
   "use step";
 
-  return createStepImage({ analytics, stepId });
+  return collectCourseContentTags(() => createStepImage({ analytics, stepId }));
 }
 
 export async function showCheckedStepImageStep(input: {
@@ -51,8 +55,10 @@ export async function createStepOptionPictureStep({
   analytics,
   optionId,
   stepId,
-}: OptionPictureTarget & { analytics?: ImageAnalytics }): Promise<StepImageOutcome> {
+}: OptionPictureTarget & { analytics?: ImageAnalytics }): Promise<
+  CourseContentWrite<StepImageOutcome>
+> {
   "use step";
 
-  return createStepOptionPicture({ analytics, optionId, stepId });
+  return collectCourseContentTags(() => createStepOptionPicture({ analytics, optionId, stepId }));
 }

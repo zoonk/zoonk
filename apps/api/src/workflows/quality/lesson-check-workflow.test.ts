@@ -334,11 +334,11 @@ describe(lessonCheckWorkflow, () => {
       taskResult({ changedScreens: [2], lesson: fixedDraft }),
     );
 
-    const citing = Promise.withResolvers<number>();
+    const citing = Promise.withResolvers<{ tags: string[]; value: number }>();
     vi.mocked(citePublishedLessonStep).mockReturnValue(citing.promise);
 
     getStartMock().mockImplementation(async () => {
-      citing.resolve(0);
+      citing.resolve({ tags: [], value: 0 });
       return { returnValue: Promise.resolve(null), runId: "started-run" } as never;
     });
 

@@ -1,4 +1,5 @@
 import { getWorkflowMetadata } from "workflow";
+import { deliverCourseContent } from "../_shared/course-content-notification";
 import { waitForRunToken } from "../_shared/run-token";
 import { checkPicture } from "./check-picture";
 import {
@@ -14,7 +15,7 @@ export type LessonImagesInput = { lessonId: string; analytics?: ImageAnalytics }
 
 export type LessonImagesResult = { failed: number; generated: number; reused: number };
 
-type StepImageOutcome = Awaited<ReturnType<typeof createStepImageStep>>;
+type StepImageOutcome = Awaited<ReturnType<typeof createStepImageStep>>["value"];
 type DrawnPicture = { checked: boolean; outcome: StepImageOutcome };
 
 function countOutcomes(outcomes: PromiseSettledResult<DrawnPicture>[]): LessonImagesResult {
@@ -41,7 +42,7 @@ async function drawStepPicture({
   analytics: ImageAnalytics;
   stepId: string;
 }): Promise<DrawnPicture> {
-  const outcome = await createStepImageStep({ analytics, stepId });
+  const outcome = await deliverCourseContent(createStepImageStep({ analytics, stepId }));
 
   if (!("heldForCheck" in outcome && outcome.heldForCheck)) {
     return { checked: false, outcome };
@@ -73,7 +74,9 @@ export async function lessonImagesWorkflow({
     ...stepIds.map((stepId) => drawStepPicture({ analytics: context, stepId })),
     ...options.map(async (option) => ({
       checked: false,
-      outcome: await createStepOptionPictureStep({ analytics: context, ...option }),
+      outcome: await deliverCourseContent(
+        createStepOptionPictureStep({ analytics: context, ...option }),
+      ),
     })),
   ]);
 
