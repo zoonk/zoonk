@@ -76,7 +76,7 @@ describe("a plan whose subjects take the exam's own names", () => {
         ({
           data: {
             placements: skills.map(({ key, topics }) => ({
-              area: topics.includes("Векторы") ? "Geometry" : "Algebra",
+              area: topics?.includes("Векторы") ? "Geometry" : "Algebra",
               key,
               topics,
             })),

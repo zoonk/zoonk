@@ -26,7 +26,7 @@ import { isPathOperation } from "./path-operations";
 import { asksClosedBaseChoice } from "./plan-bases";
 import { type UnchangedPath, readUnchangedPath } from "./unchanged-path";
 
-type PathEditInput = {
+export type PathEditInput = {
   goalId: string;
   input: { operations: readonly PlanOperation[]; timeZone?: string | null };
 };
@@ -158,7 +158,7 @@ async function commitPathEdit({
   });
 }
 
-type AppliedEdit =
+export type AppliedEdit =
   | InvalidEdit
   | { change: PathChangeView; changeId: string; status: "applied" }
   | (UnchangedPath & { status: "unchanged" })
@@ -210,35 +210,6 @@ export async function applyPathEdit({
 
   const change = await loadPathEditResult({ changeId, context, readLatest: true });
   return change ? { change, changeId, status: "applied" } : { status: "notFound" };
-}
-
-export async function changeGoalPath({
-  goalId,
-  input,
-  onLessonStates,
-}: PathEditInput & { onLessonStates?: OnPathLessonStates }): Promise<
-  AppliedEdit | { status: "unauthorized" }
-> {
-  return withPlanRetry(async () => {
-    const owned = await findOwnedPlan({ goalId, timeZone: input.timeZone });
-
-    if (owned.status !== "ready") {
-      return owned;
-    }
-
-    const result = await applyPathEdit({
-      context: owned.context,
-      onLessonStates,
-      operations: input.operations,
-    });
-
-    // The screen asked from a read the plan no longer matches, such as one another app's write left cached.
-    if (result.status === "invalid") {
-      revalidatePlanTags(owned.context.goal.userId);
-    }
-
-    return result;
-  });
 }
 
 export async function proposePathChange({

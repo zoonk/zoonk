@@ -11,6 +11,7 @@ import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-li
 import { readPathEditResult } from "../_test-utils/read-path-edit-result";
 import { parsePlanChangePayload } from "../_utils/plan-change-payload";
 import { getPathQuote } from "../_utils/plan-change-quote";
+import { changeGoalPath } from "../change-goal-plan";
 import { createGoalPath } from "../create-goal-plan";
 import { getPathBasesAdvice } from "../get-bases-advice";
 import { pathChangeInputSchema } from "../path-plan-contract";
@@ -20,7 +21,7 @@ import { pathChangeViewSchema } from "../plan-path-view-contract";
 import { recordTestOutChange } from "../record-test-out-change";
 import { refreshGoalPath } from "../refresh-goal-path";
 import { decidePathChange } from "./decide-path-change";
-import { changeGoalPath, previewPathChange, proposePathChange } from "./edit-path";
+import { previewPathChange, proposePathChange } from "./edit-path";
 import { getItemKey } from "./path-item";
 
 describe("path content changes", () => {
