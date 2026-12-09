@@ -1,13 +1,19 @@
 "use client";
 
 import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
-import { Button } from "@zoonk/ui/components/button";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
 import { ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { EnterButton } from "../_components/enter-button";
 import {
   ListRowBody,
   ListRowButton,
@@ -27,11 +33,12 @@ import { usePlanChange } from "./use-plan-change";
 type ExamDate = NonNullable<ReturnType<typeof usePlanScreen>["plan"]["examDate"]>;
 
 /**
- * A field and its Save. A month the learner named stays a month until they pick its day, so the
- * field starts empty instead of showing a day they never chose.
+ * A field, with Save as the sheet's main action. A month the learner named stays a month until they
+ * pick its day, so the field starts empty instead of showing a day they never chose.
  */
 function ExamDateForm({ examDate, onSaved }: { examDate: ExamDate; onSaved: () => void }) {
   const t = useExtracted();
+  const formId = useId();
   const inputId = useId();
   const noteId = useId();
   const today = usePlanToday();
@@ -53,60 +60,58 @@ function ExamDateForm({ examDate, onSaved }: { examDate: ExamDate; onSaved: () =
     });
 
   return (
-    <div className="flex flex-col gap-3">
-      <label className="sr-only" htmlFor={inputId}>
-        {t("Exam date")}
-      </label>
+    <>
+      <DrawerContent className="flex flex-col gap-3 pt-2">
+        <label className="sr-only" htmlFor={inputId}>
+          {t("Exam date")}
+        </label>
 
-      {namedMonth && (
-        <p className="text-muted-foreground text-sm" id={noteId}>
-          {t("{month} for now. Pick the day when you know it.", {
-            month: formatDate(date, "sentenceMonth", { year: "always" }),
-          })}
-        </p>
-      )}
+        {namedMonth && (
+          <p className="text-muted-foreground text-sm" id={noteId}>
+            {t("{month} for now. Pick the day when you know it.", {
+              month: formatDate(date, "sentenceMonth", { year: "always" }),
+            })}
+          </p>
+        )}
 
-      <form
-        className="flex gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
+        <form
+          id={formId}
+          onSubmit={(event) => {
+            event.preventDefault();
 
-          if (canSave && !isPending) {
-            save(value);
-          }
-        }}
-      >
-        <Input
-          aria-describedby={namedMonth ? noteId : undefined}
-          className="min-w-0 flex-1"
-          id={inputId}
-          max={bounds.max}
-          min={bounds.min}
-          onChange={(event) => setValue(event.target.value)}
-          onKeyDown={ignoreHeldEnter}
-          readOnly={isPending}
-          type="date"
-          value={value}
-        />
-        {/* There before a date is typed, so the row keeps one end edge and the field never narrows. */}
-        <Button
-          busy={isPending}
-          disabled={!canSave && !isPending}
-          focusableWhenDisabled
-          size="lg"
-          type="submit"
+            if (canSave && !isPending) {
+              save(value);
+            }
+          }}
         >
-          {t("Save")}
-        </Button>
-      </form>
+          <Input
+            aria-describedby={namedMonth ? noteId : undefined}
+            className="w-full"
+            id={inputId}
+            max={bounds.max}
+            min={bounds.min}
+            onChange={(event) => setValue(event.target.value)}
+            onKeyDown={ignoreHeldEnter}
+            readOnly={isPending}
+            type="date"
+            value={value}
+          />
+        </form>
 
-      {noticeDay && (
-        <div className="flex flex-col items-start gap-2 text-sm">
-          <p className="text-muted-foreground">{noticeDayText(noticeDay)}</p>
-          <UseDateButton disabled={isPending} onUse={() => save(noticeDay.date)} />
-        </div>
-      )}
-    </div>
+        {noticeDay && (
+          <div className="flex flex-col items-start gap-2 text-sm">
+            <p className="text-muted-foreground">{noticeDayText(noticeDay)}</p>
+            <UseDateButton disabled={isPending} onUse={() => save(noticeDay.date)} />
+          </div>
+        )}
+      </DrawerContent>
+
+      <DrawerFooter>
+        <EnterButton busy={isPending} disabled={!canSave} form={formId} size="lg" type="submit">
+          {t("Save")}
+        </EnterButton>
+      </DrawerFooter>
+    </>
   );
 }
 
@@ -127,11 +132,9 @@ export function ExamDateSheet({
         <SheetHeader>
           <DrawerTitle>{t("Exam date")}</DrawerTitle>
         </SheetHeader>
-        <DrawerContent className="pt-2">
-          {open && examDate && (
-            <ExamDateForm examDate={examDate} onSaved={() => onOpenChange(false)} />
-          )}
-        </DrawerContent>
+        {open && examDate && (
+          <ExamDateForm examDate={examDate} onSaved={() => onOpenChange(false)} />
+        )}
       </DrawerPopup>
     </Drawer>
   );

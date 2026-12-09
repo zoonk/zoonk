@@ -36,7 +36,7 @@ import {
   chooseExamOptionAction,
   choosePlanToolsAction,
   continueNextLevelAction,
-  decidePlanChangeAction,
+  decidePlanAction,
   previewPlanChangeAction,
 } from "./journey-actions";
 import { JourneyBuildingClient, JourneyClient, JourneySetupClient } from "./journey-client";
@@ -248,7 +248,7 @@ async function JourneyContent() {
         change: changePlanAction.bind(null, goal.id),
         chooseExamOption: chooseExamOptionAction.bind(null, goal.id),
         chooseTools: choosePlanToolsAction.bind(null, goal.id),
-        decide: decidePlanChangeAction.bind(null, goal.id),
+        decide: decidePlanAction.bind(null, goal.id),
         preview: previewPlanChangeAction.bind(null, goal.id),
       }}
       alphabet={

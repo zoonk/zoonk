@@ -43,6 +43,7 @@ export type {
   PathChangePreview,
   PlanActions,
   PlanChangeReply,
+  PlanDecideReply,
   PlanTutor,
 } from "../plan/plan-context";
 export type { JourneyStanding } from "./standing-sheet";

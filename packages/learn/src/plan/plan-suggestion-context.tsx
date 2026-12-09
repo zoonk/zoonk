@@ -9,6 +9,7 @@ import { useExtracted } from "next-intl";
 import { createContext, use } from "react";
 import { SuggestionAction, SuggestionContent } from "../_components/suggestion";
 import { type PlanCertificates } from "../journey/course-certificate";
+import { UndoRefusedNote } from "./undo-refused-note";
 import { useUndoChange } from "./use-undo-change";
 
 export type SlotItem =
@@ -95,13 +96,17 @@ export function SlotUndo({ item }: { item: SlotItem }) {
   const { setResult } = usePlanSuggestionSlot();
   const change = useSlotAnswer(item)?.change ?? null;
 
-  const { isPending, undo } = useUndoChange({
+  const { isPending, refused, undo } = useUndoChange({
     change: { id: change?.id ?? "" },
     onUndone: () => setResult(null),
   });
 
   if (!change?.canUndo) {
     return null;
+  }
+
+  if (refused) {
+    return <UndoRefusedNote />;
   }
 
   return (

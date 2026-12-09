@@ -24,6 +24,9 @@ export type PlanChangeOutcome =
 /** `refused`: the plan as it now is doesn't allow it, and the page reads the plan again. */
 export type PlanChangeReply = PlanChangeOutcome | { status: "refused" };
 
+/** `refused`: the plan moved on since the change, so the answer no longer applies; null when it didn't save. */
+export type PlanDecideReply = "refused" | "saved" | null;
+
 /** What a change would do to the plan's lessons; `effect` is null while the plan is being built. */
 export type PathChangePreview = {
   effect: PathChangeView["effect"];
@@ -37,7 +40,7 @@ export type PlanActions = {
   /** Nothing is saved. */
   preview: (operations: LearnerPlanOperation[]) => Promise<PathChangePreview | null>;
   adviseOnBases: () => Promise<PlanBasesAdvice | null>;
-  decide: (answer: PlanChangeAnswer) => Promise<boolean>;
+  decide: (answer: PlanChangeAnswer) => Promise<PlanDecideReply>;
   /** The change it made: null when the pick changed nothing or the plan isn't built yet. */
   chooseExamOption: (input: {
     group: string;

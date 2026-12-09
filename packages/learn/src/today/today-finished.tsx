@@ -9,7 +9,7 @@ import { useTodayScreen } from "./today-context";
 import { TodayHeading } from "./today-heading";
 import { TodayStatusLine, TodayStatusSentence } from "./today-status-line";
 
-/** A finished goal's Today: the way on is the page, as the story of its last stop offered it. */
+/** A finished goal's Today: under its title, the way on as the story of its last stop offered it. */
 export function TodayFinished({ offer }: { offer: NextLevelOffer | null }) {
   const t = useExtracted();
   const { actions } = useTodayScreen();
@@ -28,12 +28,15 @@ export function TodayFinished({ offer }: { offer: NextLevelOffer | null }) {
   }
 
   return (
-    <Stage
-      align="start"
-      className="mx-0 max-w-none overflow-visible px-0 pb-0"
-      data-slot="today-finished"
-    >
-      <NextLevelScreen courseHref={actions.courseHref} offer={offer} />
-    </Stage>
+    <>
+      <TodayHeading />
+      <Stage
+        align="start"
+        className="mx-0 max-w-none grid-rows-[0_auto_auto_auto_auto_1fr] overflow-visible px-0 pb-0"
+        data-slot="today-finished"
+      >
+        <NextLevelScreen courseHref={actions.courseHref} offer={offer} titleLevel="h2" />
+      </Stage>
+    </>
   );
 }

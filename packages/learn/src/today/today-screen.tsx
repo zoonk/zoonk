@@ -42,6 +42,14 @@ const NOTICE_CLASS = "max-[72rem]:-mt-4";
 
 const ASIDE_LEAD_CLASS = "min-[72rem]:order-first";
 
+/** A mock that's the next stop is the tile itself, so "Practice anytime" doesn't offer another. */
+function isMockNext(next: GoalNext): boolean {
+  return (
+    next.status === "set" &&
+    next.set.stops.some((stop) => stop.key === next.nextKey && stop.kind === "mock")
+  );
+}
+
 function getLessonsBeingWritten(next: GoalNext): string[] {
   return next.status === "set"
     ? next.set.stops.flatMap((stop) => (stop.wait === "writing" && stop.lessonId) || [])
@@ -207,7 +215,7 @@ export function TodayScreen({
               completedLessonsHref={actions.completedLessonsHref}
               mistakes={mistakes}
               mistakesHref={actions.mistakesHref}
-              mockEntry={mockEntry}
+              mockEntry={isMockNext(today.next) ? null : mockEntry}
               savedLessons={savedLessons}
               savedLessonsHref={actions.savedLessonsHref}
               speakingEntry={speakingEntry}

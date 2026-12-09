@@ -6,6 +6,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { Eyebrow } from "../_components/eyebrow";
 import { DoneMark } from "../_components/status-mark";
 import {
   Suggestion,
@@ -21,7 +22,11 @@ import {
 import { useSharedRequest, useSharedState } from "../plan/layout-shared";
 import { usePlanScreen } from "../plan/plan-context";
 import { type PlanSuggestionHost, SlotContent } from "../plan/plan-suggestion-context";
-import { type NextLevel, useNextLevelTitle } from "../session/story/story-next-level";
+import {
+  type NextLevel,
+  useNextLevelChip,
+  useNextLevelTitle,
+} from "../session/story/story-next-level";
 import { CertificateAction, useCertificateClaimFailed } from "./course-certificate";
 import { RelatedCourses } from "./related-courses";
 
@@ -78,6 +83,20 @@ function useOfferTitle(offer: NextLevelOffer | null): string {
   return offer.kind === "related" ? t("Related courses") : levelTitle(offer);
 }
 
+function NextLevelChip() {
+  return <Eyebrow>{useNextLevelChip()}</Eyebrow>;
+}
+
+/** The offer in the line: the next level under its chip, else what the finished plan leads to. */
+function OfferSummary({ offer, title }: { offer: NextLevelOffer | null; title: string }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+      {offer && offer.kind !== "related" && <NextLevelChip />}
+      <SuggestionSummary>{title}</SuggestionSummary>
+    </div>
+  );
+}
+
 /** A finished goal's way on, the offer Today leads with, beside the certificate it earned. */
 export function StudyNextSuggestion({
   certificates,
@@ -98,7 +117,7 @@ export function StudyNextSuggestion({
         {claimFailed ? (
           <SuggestionSaveError className="min-w-0 flex-1" />
         ) : (
-          <SuggestionSummary>{title}</SuggestionSummary>
+          <OfferSummary offer={offer} title={title} />
         )}
         <SuggestionActions>
           {offer && <SuggestionOpen />}
@@ -109,6 +128,7 @@ export function StudyNextSuggestion({
       </SuggestionLine>
 
       <SlotContent>
+        {level && <NextLevelChip />}
         <SuggestionHeader>{title}</SuggestionHeader>
         {level && (
           <SuggestionDescription>

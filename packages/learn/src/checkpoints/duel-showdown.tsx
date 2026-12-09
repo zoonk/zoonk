@@ -13,7 +13,6 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { LearnLink } from "../learn-link";
 import { getEndingBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
-import { TricksterShieldPlates } from "./trickster-shield";
 
 /** `href` opens the fight again; null once the rematch was won. */
 export type DuelRematch = { href: string | null; title: string };
@@ -153,19 +152,14 @@ function Lost({ arrives, facts }: { arrives: boolean; facts: DuelShowdownFacts }
 
       <StageReadouts>
         {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
-        <Readout
-          label={t("{count, plural, one {# right to win} other {# right to win}}", {
+        <p
+          className="text-muted-foreground basis-full text-sm lg:text-base"
+          data-slot="duel-pass-mark"
+        >
+          {t("{count, plural, one {# right to win} other {# right to win}}", {
             count: facts.passMark,
           })}
-          size="stage"
-        >
-          <TricksterShieldPlates
-            broken={facts.correct}
-            className="w-36"
-            segments={facts.passMark}
-            size="band"
-          />
-        </Readout>
+        </p>
         {facts.rematch && <Rematch rematch={facts.rematch} />}
       </StageReadouts>
     </>
