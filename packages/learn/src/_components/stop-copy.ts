@@ -1,0 +1,79 @@
+"use client";
+
+import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { useExtracted } from "next-intl";
+
+type NamedStop = Pick<GoalStop, "kind" | "number" | "title">;
+
+/** What a stop is called wherever it's drawn: its own title, else what the learner does in it. */
+export function useStopTitle() {
+  const t = useExtracted();
+  // Elsewhere "Practice" and "Review" name actions; here they name a step.
+  const tStop = useExtracted("stepKinds");
+
+  return ({ kind, number, title }: NamedStop): string => {
+    if (title) {
+      return title;
+    }
+
+    switch (kind) {
+      case "lesson":
+        return t("New lesson");
+      case "practice":
+        return tStop({
+          description: "[noun] Names the practice kind of study step.",
+          message: "Practice",
+        });
+      case "review":
+        return tStop({
+          description: "[noun] Title or type label for a review activity.",
+          message: "Review",
+        });
+      case "trickster":
+        return t("The Trickster");
+      case "call":
+        return t({
+          description: "The name of a study step: a live voice call in the language being learned.",
+          message: "Call",
+        });
+      case "mock":
+        return number ? t("Mock exam {number}", { number: String(number) }) : t("Mock exam");
+      case "essay":
+        return tStop("Writing");
+      case "test":
+        return t({
+          description:
+            "The name of a study step: a long test with questions on every topic of the learner's exam.",
+          message: "Test on every topic",
+        });
+      default:
+        return kind satisfies never;
+    }
+  };
+}
+
+export function useQuestionCount() {
+  const t = useExtracted();
+
+  return (count: number): string =>
+    t({
+      description:
+        "[assessment-count] Number of questions in an assessment or practice activity, including questions answered.",
+      message: "{count, plural, one {# question} other {# questions}}",
+      values: { count },
+    });
+}
+
+/** A long task says its size as chips before it starts; every other stop has one quiet line. */
+export function isLongStop({ kind }: Pick<GoalStop, "kind">): boolean {
+  return kind === "essay" || kind === "mock" || kind === "test";
+}
+
+/** A stop's one quiet line: what a lesson teaches, or how many questions the others ask. */
+export function useStopLine() {
+  const questionCount = useQuestionCount();
+
+  return function stopLine(stop: Pick<GoalStop, "questions" | "summary">): string | null {
+    return stop.summary ?? (stop.questions ? questionCount(stop.questions) : null);
+  };
+}

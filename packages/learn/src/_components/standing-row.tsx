@@ -31,19 +31,10 @@ function isSameDay(left: Date, right: Date | null | undefined): boolean {
 }
 
 /**
- * A week as seven small rings: a studied day full, today as far as its list is done with a dot
- * under it, a missed day dashed, a day outside the plan a dash. `markedDate` is a day that holds
- * something of its own, such as the week's Trickster: a dot in its ring.
+ * A week as seven small rings: a studied day full, today with a dot under it. `markedDate` is a day
+ * that holds something of its own, such as the week's Trickster: a dot in its ring.
  */
-function WeekRings({
-  days,
-  localDate,
-  markedDate,
-}: {
-  days: readonly WeekDay[];
-  localDate: Date;
-  markedDate?: Date | null;
-}) {
+function WeekRings({ days, markedDate }: { days: readonly WeekDay[]; markedDate?: Date | null }) {
   return (
     <span
       aria-hidden="true"
@@ -52,7 +43,7 @@ function WeekRings({
     >
       {days.map((day) => (
         <span className="relative flex" key={day.date.toISOString()}>
-          <WeekDayRing day={day} localDate={localDate} size="key">
+          <WeekDayRing isToday={day.isToday} size="key" studied={day.studied}>
             {isSameDay(day.date, markedDate) && (
               <span className="bg-kind-mock size-1 rounded-full" data-slot="week-rings-mark" />
             )}
@@ -83,18 +74,16 @@ function StandingMark({ standing = "onTrack" }: { standing?: Standing }) {
 /** The week at the row's end; a screen reader gets it as a count of the days studied. */
 function StandingRings({
   days,
-  localDate,
   markedDate,
 }: {
   days: readonly WeekDay[];
-  localDate: Date;
   markedDate?: Date | null;
 }) {
   const t = useExtracted();
 
   return (
     <>
-      <WeekRings days={days} localDate={localDate} markedDate={markedDate} />
+      <WeekRings days={days} markedDate={markedDate} />
       <span className="sr-only">
         {t("{count, plural, one {# day studied this week} other {# days studied this week}}", {
           count: days.filter((day) => day.studied).length,
@@ -108,13 +97,11 @@ function StandingRings({
 export function StandingRowContent({
   children,
   days,
-  localDate,
   markedDate,
   standing,
 }: {
   children: React.ReactNode;
   days: readonly WeekDay[];
-  localDate: Date;
   markedDate?: Date | null;
   standing: Standing;
 }) {
@@ -128,7 +115,7 @@ export function StandingRowContent({
           <ListRowTitle>{children}</ListRowTitle>
         </ListRowContent>
         <ListRowTrailing>
-          <StandingRings days={days} localDate={localDate} markedDate={markedDate} />
+          <StandingRings days={days} markedDate={markedDate} />
         </ListRowTrailing>
       </ListRowBody>
     </>

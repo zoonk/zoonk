@@ -35,10 +35,8 @@ function readStarts(goalId: string): number {
   return Number(deviceStorage.get(getStartsKey(goalId))) || 0;
 }
 
-export function noteReviewStart({ block, goalId }: { block: DayStep; goalId: string }): void {
-  if (hasCapsules(block)) {
-    deviceStorage.set(getStartsKey(goalId), String(readStarts(goalId) + 1));
-  }
+export function noteReviewStart(goalId: string): void {
+  deviceStorage.set(getStartsKey(goalId), String(readStarts(goalId) + 1));
 }
 
 function useIsNewToReviews(goalId: string): boolean {
@@ -47,6 +45,15 @@ function useIsNewToReviews(goalId: string): boolean {
     () => readStarts(goalId) < INTRO_FOR_STARTS,
     () => true,
   );
+}
+
+/** What a review is, for a learner who has started only a few; null once they know. */
+export function useNewToReviewsLine(goalId: string): string | null {
+  const t = useExtracted();
+
+  return useIsNewToReviews(goalId)
+    ? t("Questions on what you studied before, so it stays with you.")
+    : null;
 }
 
 /**
@@ -63,7 +70,7 @@ export function useReviewLine({
   goalId: string;
 }): string | null {
   const t = useExtracted();
-  const isNew = useIsNewToReviews(goalId);
+  const newToReviews = useNewToReviewsLine(goalId);
 
   if (block.kind !== "review" || block.maps) {
     return detail;
@@ -73,7 +80,7 @@ export function useReviewLine({
     return t("A short test, so your plan skips what you know.");
   }
 
-  return isNew ? t("Questions on what you studied before, so it stays with you.") : detail;
+  return newToReviews ?? detail;
 }
 
 function IntroRow({
@@ -123,12 +130,8 @@ function WhyRow({ weakest }: { weakest: boolean }) {
 }
 
 /** How a review picks its questions, behind one row, for the learner who asks. */
-export function ReviewIntro({ block }: { block: DayStep }) {
+export function ReviewIntro({ weakest = false }: { weakest?: boolean }) {
   const t = useExtracted();
-
-  if (!hasCapsules(block)) {
-    return null;
-  }
 
   return (
     <ListGroup>
@@ -141,7 +144,7 @@ export function ReviewIntro({ block }: { block: DayStep }) {
         title={t("How reviews work")}
       >
         <ListGroup>
-          <WhyRow weakest={block.weakest} />
+          <WhyRow weakest={weakest} />
           <IntroRow
             description={t(
               "Get it right and it returns in days, then weeks, then months. Miss it and it's back sooner.",
@@ -150,11 +153,9 @@ export function ReviewIntro({ block }: { block: DayStep }) {
             title={t("Right answers wait longer")}
           />
           <IntroRow
-            description={t(
-              "Reviews open your session and take a small part of it, even after days away.",
-            )}
+            description={t("Ten questions at most, even after days away.")}
             icon={<TimerIcon />}
-            title={t("First, and always short")}
+            title={t("Always short")}
           />
         </ListGroup>
       </Disclosure>

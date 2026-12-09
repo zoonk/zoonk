@@ -102,16 +102,11 @@ function PlanStanding({ onOpen, status }: { onOpen: () => void; status: PlanStat
   const statusText = usePlanStatusText();
   const { paused = false, plan } = usePlanScreen();
   const days = plan.week.days.map((day) => ({ ...day.study, date: isoDateToUtc(day.study.date) }));
-  const localDate = days.find((day) => day.isToday)?.date ?? isoDateToUtc(plan.week.startDate);
   const showsPaused = showsPausedSchedule({ paused, status });
 
   return (
     <ListRowButton aria-haspopup="dialog" onClick={onOpen}>
-      <StandingRowContent
-        days={days}
-        localDate={localDate}
-        standing={showsPaused ? "onTrack" : getStanding(status)}
-      >
+      <StandingRowContent days={days} standing={showsPaused ? "onTrack" : getStanding(status)}>
         {showsPaused
           ? t({
               description: "[status] The plan's schedule while the learner has paused the goal.",

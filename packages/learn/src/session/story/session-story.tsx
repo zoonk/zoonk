@@ -1,14 +1,16 @@
 "use client";
 
+import { type StopKind } from "@zoonk/core/sets/set-contract";
 import { type ReactNode } from "react";
 import { type TestOutStart, TestOutStartLink } from "../../_components/test-out-start-link";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
 import { getQueuedLesson } from "../queued-lesson";
 import { type StoryMoment, type StudyBlock } from "../session-types";
+import { type GoalNextSet, getSetRows } from "../set-stops";
 import { Story, type StoryEnd, type StoryOpening } from "./story";
 import { type StoryBeat, getShownBeats } from "./story-beats";
-import { useStoryHost } from "./story-host";
+import { type StoryHost, useStoryHost } from "./story-host";
 import { type StoryScreenFacts } from "./story-screens";
 
 const OWN_START_SCREENS: ReadonlySet<StudyBlock["screen"]> = new Set([
@@ -32,8 +34,41 @@ function opensElsewhere({ availability, block }: NonNullable<StoryMoment["next"]
   return availability?.status !== "limitReached" && getQueuedLesson(block) !== "ready";
 }
 
+const OWN_START_STOPS: ReadonlySet<StopKind> = new Set(["call", "essay", "mock", "trickster"]);
+
+/** What's next in the goal, when its stop starts from Up next and has nothing to wait for. */
+function getGoalNext({ goalNext }: StoryMoment): GoalNextSet | null {
+  if (goalNext?.status !== "set") {
+    return null;
+  }
+
+  const stop = getSetRows(goalNext).find(({ key }) => key === goalNext.nextKey);
+  return stop && !stop.wait && !OWN_START_STOPS.has(stop.kind) ? goalNext : null;
+}
+
 function getNext(moment: StoryMoment) {
   return moment.sessionCompleted ? null : moment.next;
+}
+
+type RenderUpNext = NonNullable<StoryHost["renderUpNext"]>;
+
+/** Up next drawn in place, or undefined where the last Continue goes to a screen of its own. */
+function getUpNext({
+  host,
+  moment,
+}: {
+  host: StoryHost | null;
+  moment: StoryMoment;
+}): RenderUpNext | undefined {
+  const renderGoalNext = host?.renderGoalNext;
+
+  if (renderGoalNext) {
+    const goalNext = getGoalNext(moment);
+    return goalNext ? (input) => renderGoalNext({ ...input, next: goalNext }) : undefined;
+  }
+
+  const next = getNext(moment);
+  return next && !opensElsewhere(next) ? host?.renderUpNext : undefined;
 }
 
 /**
@@ -94,8 +129,7 @@ export function SessionStory({
 }) {
   const host = useStoryHost();
   const { track } = useLearnAnalytics();
-  const next = getNext(moment);
-  const upNext = next && !opensElsewhere(next) ? host?.renderUpNext : undefined;
+  const upNext = getUpNext({ host, moment });
 
   const testChapterId =
     onStartTestOut && (upNext || moment.testOutOffer) ? getTestChapterId(moment) : null;

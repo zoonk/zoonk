@@ -15,7 +15,6 @@ import {
   WeekDayLetterSkeleton,
   WeekDayRing,
 } from "../_components/week-row";
-import { useMomentDays } from "../_utils/iso-date";
 import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration } from "../_utils/time-format";
 import { getRowClass } from "../today/today-block-row";
@@ -24,7 +23,6 @@ import { useLogbook } from "./logbook-context";
 
 export function WeekRings() {
   const t = useExtracted();
-  const { today } = useMomentDays();
   const { recap } = useLogbook();
   const studied = recap.days.filter((day) => day.studied).length;
 
@@ -40,7 +38,7 @@ export function WeekRings() {
     >
       {recap.days.map((day) => (
         <span className={WEEK_DAY_CLASS} key={day.date.toISOString()}>
-          <WeekDayRing day={day} localDate={new Date(`${today}T00:00:00Z`)} />
+          <WeekDayRing isToday={day.isToday} studied={day.studied} />
           <WeekDayLetter date={day.date} isToday={day.isToday} />
         </span>
       ))}

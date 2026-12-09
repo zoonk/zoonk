@@ -30,12 +30,11 @@ describe(getDayStops, () => {
 
     expect(day).toStrictEqual({
       done: 2,
-      next: 2,
       stops: [
-        { done: true, kind: "review" },
-        { done: true, kind: "lesson" },
-        { done: false, kind: "lesson" },
-        { done: false, kind: "practice" },
+        { kind: "review", state: "done" },
+        { kind: "lesson", state: "done" },
+        { kind: "lesson", state: "next" },
+        { kind: "practice", state: "later" },
       ],
     });
   });
@@ -50,7 +49,6 @@ describe(getDayStops, () => {
       nextPosition: 2,
     });
 
-    expect(day.stops).toHaveLength(2);
-    expect(day.next).toBe(1);
+    expect(day.stops.map(({ state }) => state)).toStrictEqual(["done", "next"]);
   });
 });

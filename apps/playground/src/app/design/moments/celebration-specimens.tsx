@@ -20,8 +20,6 @@ export const BUDDY: LearnBuddy = {
   studiedToday: true,
 };
 
-const BONUS = 50;
-
 export function ignore() {
   // Nothing to record.
 }
@@ -41,12 +39,6 @@ const ONE_DONE: Missions = [
   { done: 1, kind: "review", status: "done", total: 1 },
   { done: 1, kind: "somethingNew", status: "done", total: 1 },
   { done: 0, kind: "practice", minutes: 6, status: "todo", total: 1 },
-];
-
-const ALL_DONE: Missions = [
-  { done: 1, kind: "review", status: "done", total: 1 },
-  { done: 1, kind: "somethingNew", status: "done", total: 1 },
-  { done: 1, kind: "practice", status: "done", total: 1 },
 ];
 
 function Variant({ children }: { children: React.ReactNode }) {
@@ -85,25 +77,7 @@ export function MissionDoneSpecimen() {
   return (
     <LearnProvider adapters={ADAPTERS}>
       <div className="max-w-column">
-        <MissionMoment
-          completed={["somethingNew"]}
-          fullMeal={{ bonus: BONUS, paid: false }}
-          missions={ONE_DONE}
-        />
-      </div>
-    </LearnProvider>
-  );
-}
-
-export function MissionsCompleteSpecimen() {
-  return (
-    <LearnProvider adapters={ADAPTERS}>
-      <div className="max-w-column">
-        <MissionMoment
-          completed={["practice"]}
-          fullMeal={{ bonus: BONUS, paid: true }}
-          missions={ALL_DONE}
-        />
+        <MissionMoment completed={["somethingNew"]} missions={ONE_DONE} />
       </div>
     </LearnProvider>
   );

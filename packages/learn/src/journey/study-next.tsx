@@ -69,7 +69,7 @@ function ContinueAtNextLevel({
   );
 }
 
-function RelatedCourses({
+export function RelatedCourses({
   courseHref,
   related,
 }: {

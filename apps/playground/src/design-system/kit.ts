@@ -75,7 +75,7 @@ export const KIT_PIECES = [
     id: "story",
     states: STORY_STATES,
     summary:
-      "What a finished task earned, one screen per thing in the order core sends: Done, a level, Energy, missions, a milestone, a certificate, a chapter, then Up next or the day's end. Each screen plays once as Continue opens it; Back and a later read are still.",
+      "What a finished task earned, one screen per thing in the order core sends: Done, the week's rings once a day, a level, Energy, missions, a milestone, a certificate, a chapter, a finished set, the next level, then Up next. Each screen plays once as Continue opens it; Back and a later read are still.",
     title: "Story",
   },
   {
@@ -90,12 +90,12 @@ export const KIT_PIECES = [
       { id: "waiting", label: "Waiting" },
       { id: "failed", label: "Failed" },
       { id: "locked", label: "Locked" },
-      { id: "later", label: "Another day" },
+      { id: "marks", label: "Known and skipped" },
+      { id: "onward", label: "A plan's first set" },
       { id: "many", label: "Many stops" },
-      { id: "stopped", label: "Stopped early" },
     ],
     summary:
-      "Up next: the day as a line of stops. Done stops are blue checks, the next one is large with its kind's mark, later ones are small outlines.",
+      "A set as a line of stops. Done stops are blue checks, a known one a pale check, a skipped one a hollow ring, the next one is large with its kind's mark and later ones are small outlines. With no next stop, the finished ones are large.",
     title: "Line of stops",
   },
   {
@@ -169,20 +169,49 @@ export const KIT_PIECES = [
     title: "The bar's second choice",
   },
   {
-    file: "packages/learn/src/_components/standing-row.tsx",
-    id: "standing-row",
+    file: "packages/learn/src/_components/set-meter.tsx",
+    id: "set",
     states: [
-      { id: "on-track", label: "Up to date" },
-      { id: "behind", label: "Behind" },
-      { id: "ahead", label: "Ahead" },
-      { id: "first", label: "Day 1" },
-      { id: "rest", label: "Day off" },
-      { id: "long", label: "Long words" },
-      { id: "sheet", label: "Its sheet's week" },
+      { id: "mid", label: "Mid-set" },
+      { id: "first", label: "A goal's first set" },
+      { id: "review", label: "The review next" },
+      { id: "active", label: "Under way" },
+      { id: "writing", label: "Being written" },
+      { id: "skipped", label: "One skipped" },
+      { id: "capped", label: "Free lessons used" },
+      { id: "mock", label: "A mock next" },
+      { id: "test", label: "A test next" },
+      { id: "call", label: "Ends in a call" },
+      { id: "challenges", label: "Challenges left" },
     ],
     summary:
-      "Where the learner stands, as one row on Today and the Plan: a calendar mark, the standing as its words and the week as seven rings, today marked by a dot.",
-    title: "Standing row",
+      "The learner's next few lessons: a meter with one part per stop, the next stop as the large tile, the rest as rows with their kind and minutes, and what comes after them. Then the missions and the week as rows.",
+    title: "A set",
+  },
+  {
+    file: "packages/learn/src/_components/week-days-row.tsx",
+    id: "week-row",
+    states: [
+      { id: "some", label: "Some days" },
+      { id: "first", label: "The first day" },
+      { id: "back", label: "None yet" },
+      { id: "every", label: "Every day" },
+    ],
+    summary:
+      "How many days the learner studied this week, with the week as seven rings: a day studied closes its ring, every other day is the same plain ring, and a dot marks today.",
+    title: "Week row",
+  },
+  {
+    file: "packages/learn/src/_components/exam-date.tsx",
+    id: "exam-date",
+    states: [
+      { id: "confirmed", label: "Confirmed" },
+      { id: "estimated", label: "Estimated" },
+      { id: "month", label: "A month" },
+    ],
+    summary:
+      "An exam's day as the Plan's second readout: a flag, the day and month, the year small. A date that isn't confirmed is gray behind a \"~\".",
+    title: "Exam date",
   },
   {
     file: "packages/learn/src/_components/phases-meter.tsx",
@@ -190,12 +219,11 @@ export const KIT_PIECES = [
     states: [
       { id: "plan", label: "A plan" },
       { id: "exam", label: "Mid-plan" },
-      { id: "short", label: "Short on time" },
       { id: "done", label: "Done" },
       { id: "many", label: "Many phases" },
     ],
     summary:
-      "A plan's phases as one meter: a part per phase, sized by its days and filled as far as it's done, and dashed where the time left can't cover it.",
+      "A plan's phases as one meter: a part per phase, sized by its lessons and filled as far as it's done.",
     title: "Phases meter",
   },
   {

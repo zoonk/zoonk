@@ -54,23 +54,16 @@ export function MeterParts({
   );
 }
 
-/** `dashed` is a part with nothing behind it yet, such as a phase the time left can't cover. */
 export function MeterPart({
   as: Element = "div",
   className,
-  dashed = false,
   style,
   weight = 1,
   ...props
-}: React.HTMLAttributes<HTMLElement> & { as?: MeterElement; dashed?: boolean; weight?: number }) {
+}: React.HTMLAttributes<HTMLElement> & { as?: MeterElement; weight?: number }) {
   return (
     <Element
-      className={cn(
-        "rounded-meter block h-full min-w-1 basis-0",
-        dashed ? "border-foreground/35 border border-dashed" : "bg-surface-3",
-        className,
-      )}
-      data-dashed={dashed || undefined}
+      className={cn("bg-surface-3 rounded-meter block h-full min-w-1 basis-0", className)}
       data-slot="meter-part"
       style={{ ...style, flexGrow: Math.max(0, weight) }}
       {...props}

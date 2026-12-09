@@ -3,6 +3,7 @@
 import { wearBuddyGlassesAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
 import { markCertificateShownAction } from "@/components/learn/certificate-actions";
 import { markMilestoneShownAction } from "@/components/learn/milestone-actions";
+import { getCourseHref } from "@/data/courses/course-href";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type StoryHost, StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
@@ -20,6 +21,7 @@ export function MainStoryHost({
 }) {
   const host: StoryHost = {
     certificatePath: getCertificatePath,
+    courseHref: getCourseHref,
     markCertificateShown: (code) => void markCertificateShownAction(code),
     markMilestoneShown: (milestoneId) => void markMilestoneShownAction(milestoneId),
     renderUpNext: (input) => <StoryUpNext {...input} />,

@@ -51,7 +51,7 @@ export type StoryMoment = Pick<
   | "sessionCompleted"
   | "sessionId"
 > &
-  Partial<Pick<StudyMomentView, "finishedChapter" | "testOutOffer">>;
+  Partial<Pick<StudyMomentView, "finishedChapter" | "goalNext" | "testOutOffer">>;
 
 /** Whether the queue's next start is admitted, said with the result before it. */
 export type NextStartAvailability = NonNullable<NonNullable<StoryMoment["next"]>["availability"]>;

@@ -59,15 +59,9 @@ export const CHARACTER_MOMENTS: readonly CharacterMoment[] = [
   },
   {
     act: "Cheer",
-    beat: "As the bonus lands, two beats in, stretching up as the burst flies",
-    character: "The whole buddy",
-    moment: "Today's missions all done",
-  },
-  {
-    act: "Proud",
-    beat: "A beat after the day's Brain Power starts counting up",
-    character: "The buddy",
-    moment: "The session's summary",
+    beat: "As Done opens",
+    character: "The buddy, large on its stage",
+    moment: "Every task's Done, whatever the score",
   },
   {
     act: "Cheer",

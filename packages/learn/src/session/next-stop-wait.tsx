@@ -1,9 +1,7 @@
 "use client";
 
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
-import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { EnterButton } from "../_components/enter-button";
 import {
   type LessonNotWritten,
   LessonNotWrittenNotice,
@@ -16,10 +14,8 @@ import { useReportStopped } from "../generation/use-report-stopped";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { WaitContent } from "../wait/wait-screen";
-import { type NextStopActions, type NextStopLesson, type NextStopTap } from "./next-stop";
+import { type NextStopLesson, type NextStopTap } from "./next-stop-screen";
 import { WritingSteps } from "./next-stop-steps";
-import { type DayStep } from "./session-types";
-import { useBlockTitle } from "./use-block-copy";
 
 /** A run is followed inside a render callback, so the report is a component of its own. */
 function ReportStopped(props: { onStopped: () => void; run: GenerationRun }) {
@@ -40,25 +36,25 @@ function useHeldRunId({ generationId, held }: { generationId: string | null; hel
 
 /** The lesson's writing as Up next shows it: its steps on one line, over the wait's quiz when it has one. */
 export function Waiting({
-  actions,
   barHasMainAction,
-  block,
   failed,
   generationId,
   kind,
   lesson,
   onInterrupted,
+  onReady,
   onRunStopped,
+  start,
 }: {
-  actions: NextStopActions;
   barHasMainAction: boolean;
-  block: DayStep;
   failed: boolean;
   generationId: string | null;
   kind: LessonKind;
   lesson: NextStopLesson;
   onInterrupted: () => void;
+  onReady: () => void;
   onRunStopped: () => void;
+  start: () => Promise<boolean>;
 }) {
   const held = lesson === "ready";
   const runId = useHeldRunId({ generationId, held });
@@ -68,7 +64,7 @@ export function Waiting({
       <GenerationFailureNotice
         barHasMainAction={barHasMainAction}
         failure="generation"
-        retry={() => void actions.start(block)}
+        retry={() => void start()}
       />
     );
 
@@ -107,8 +103,8 @@ export function Waiting({
       key={runId}
       kind={kind}
       onInterrupted={onInterrupted}
-      onReady={actions.refresh}
-      restart={async () => ((await actions.start(block)) ? undefined : null)}
+      onReady={onReady}
+      restart={async () => ((await start()) ? undefined : null)}
     >
       {content}
     </FollowedRun>
@@ -116,66 +112,21 @@ export function Waiting({
 }
 
 export function NotWritten({
-  actions,
-  block,
   reason,
+  start,
 }: {
-  actions: NextStopActions;
-  block: DayStep;
   reason: LessonNotWritten;
+  start: () => Promise<boolean>;
 }) {
   const routes = useLearnRoutes();
 
   return (
     <LessonNotWrittenNotice
       linkComponent={LearnLink}
-      onRetry={() => void actions.start(block)}
+      onRetry={() => void start()}
       reason={reason}
       routes={routes}
     />
-  );
-}
-
-/** A verb for what the learner can do meanwhile; only an unusual step needs its name. */
-function useAlternativeLabel() {
-  const t = useExtracted();
-  const title = useBlockTitle();
-
-  return (alternative: DayStep): string => {
-    if (alternative.checkpoint) {
-      return t({
-        description:
-          '[challenge-button] {title} is the name of one of the day\'s challenges, such as "The Trickster", never a course.',
-        message: "Start {title}",
-        values: { title: title(alternative) },
-      });
-    }
-
-    if (alternative.kind === "review") {
-      return t("Review now");
-    }
-
-    return t("Practice now");
-  };
-}
-
-export function AlternativeButton({
-  alternative,
-  busy,
-  disabled,
-  onStart,
-}: {
-  alternative: DayStep;
-  busy: boolean;
-  disabled: boolean;
-  onStart: () => void;
-}) {
-  const label = useAlternativeLabel();
-
-  return (
-    <EnterButton busy={busy} disabled={disabled} enter="host" onClick={onStart}>
-      {label(alternative)}
-    </EnterButton>
   );
 }
 
@@ -195,20 +146,20 @@ export function getDrawnLesson({
  * reading, or doing what "While you wait" offered.
  */
 export function useWrittenWhileWaiting({
-  block,
   lesson,
+  stopId,
 }: {
-  block: DayStep;
   lesson: NextStopLesson;
+  stopId: number | string;
 }): boolean {
   const ready = lesson === "ready";
-  const [waitedFor, setWaitedFor] = useState(ready ? null : block.position);
+  const [waitedFor, setWaitedFor] = useState(ready ? null : stopId);
 
-  if (!ready && waitedFor !== block.position) {
-    setWaitedFor(block.position);
+  if (!ready && waitedFor !== stopId) {
+    setWaitedFor(stopId);
   }
 
-  return ready && waitedFor === block.position;
+  return ready && waitedFor === stopId;
 }
 
 /**

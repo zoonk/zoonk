@@ -1,0 +1,349 @@
+"use client";
+
+import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { Spinner } from "@zoonk/ui/components/spinner";
+import { Trickster } from "@zoonk/ui/components/trickster";
+import { cn } from "@zoonk/ui/lib/utils";
+import { safeAsync } from "@zoonk/utils/error";
+import { Loader2Icon, LockIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState, useTransition } from "react";
+import { useFormatDuration } from "../_utils/time-format";
+import { LearnLink } from "../learn-link";
+import { getStopKind } from "../session/set-stops";
+import { CHIP_CLASS } from "./chip";
+import { KindMark } from "./kind-tile";
+import { DoneMark, SkippedMark, StatusMark } from "./status-mark";
+import { StepOpenFailed } from "./step-open-failed";
+import { isLongStop, useQuestionCount, useStopLine, useStopTitle } from "./stop-copy";
+import { TITLE_ROW_CLASS } from "./title-row";
+
+const ROW_CLASS = cn(
+  "group/stop relative isolate flex min-h-11 items-center gap-3 border-b py-2.75 last:border-b-0 has-[+[data-current=tile]]:border-b-0",
+  "before:-inset-x-bleed before:pointer-events-none before:absolute before:inset-y-0.5 before:-z-10 before:rounded-lg before:transition-colors",
+);
+
+const PRESSABLE_ROW_CLASS =
+  "[@media(hover:hover)]:has-[[data-slot=stop-open]:hover]:before:bg-muted/70";
+
+const TILE_CLASS = cn(
+  "group/stop relative isolate flex flex-col gap-2 py-3.5",
+  "before:-inset-x-bleed before:bg-muted before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:rounded-xl",
+);
+
+/** Its `::after` covers the whole row, so the row is one target with its focus ring there. */
+const OPEN_CLASS =
+  "after:-inset-x-bleed focus-visible:after:ring-ring/50 flex min-w-0 text-left outline-none after:absolute after:inset-y-0 after:rounded-lg focus-visible:after:ring-[3px] focus-visible:after:ring-inset aria-disabled:cursor-default group-data-[current=tile]/stop:after:rounded-xl";
+
+const VALUE_CLASS = "text-muted-foreground flex items-center font-mono text-xs tabular-nums";
+
+/** What a press on the row does: a page to open, or a start that resolves to false only for a failure to show. */
+export type StopOpen =
+  | { href: string; lessonWritten?: boolean }
+  | { start: () => Promise<boolean> };
+
+export function StopRows({ className, ...props }: React.ComponentProps<"ol">) {
+  return <ol className={cn("flex flex-col", className)} data-slot="stop-rows" {...props} />;
+}
+
+function isOver({ status }: Pick<GoalStop, "status">): boolean {
+  return status === "done" || status === "known" || status === "skipped";
+}
+
+/** The stop's mark: a check once it's done, its kind until then, the wait while it's written. */
+export function StopMark({ className, stop }: { className?: string; stop: GoalStop }) {
+  const t = useExtracted();
+
+  if (stop.status === "done" || stop.status === "known") {
+    return <DoneMark className={cn("size-3.5", className)} />;
+  }
+
+  if (stop.status === "skipped") {
+    return <SkippedMark className={className} />;
+  }
+
+  if (stop.wait === "writing") {
+    return (
+      <Spinner
+        aria-label={t("Getting ready…")}
+        className={cn("text-muted-foreground size-3.5", className)}
+      />
+    );
+  }
+
+  return stop.kind === "trickster" ? (
+    <Trickster className={cn("size-4", className)} view="face" />
+  ) : (
+    <KindMark className={className} kind={getStopKind(stop)} />
+  );
+}
+
+function useStatusText() {
+  const t = useExtracted();
+
+  return ({ locked, stop }: { locked: boolean; stop: GoalStop }): string => {
+    switch (stop.status) {
+      case "done":
+        return t(", done");
+      case "known":
+        return t({
+          description:
+            "Read aloud after a lesson's title in today's list: a test showed the learner already knows it.",
+          message: ", already known",
+        });
+      case "skipped":
+        return t(", skipped");
+      case "active":
+      case "later":
+      case "todo":
+        return locked ? t(", locked until more free lessons come back") : "";
+      default:
+        return stop.status satisfies never;
+    }
+  };
+}
+
+function OpenButton({
+  children,
+  start,
+}: {
+  children: React.ReactNode;
+  start: () => Promise<boolean>;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+
+  const open = () => {
+    setFailed(false);
+
+    startTransition(async () => {
+      const { data: opened } = await safeAsync(start);
+      setFailed(!opened);
+    });
+  };
+
+  return (
+    <span className="flex min-w-0 flex-col">
+      <button
+        aria-busy={pending || undefined}
+        aria-disabled={pending || undefined}
+        className={OPEN_CLASS}
+        data-slot="stop-open"
+        onClick={pending ? undefined : open}
+        type="button"
+      >
+        {children}
+      </button>
+      {failed && <StepOpenFailed />}
+    </span>
+  );
+}
+
+function Open({ children, open }: { children: React.ReactNode; open: StopOpen | undefined }) {
+  if (!open) {
+    return children;
+  }
+
+  return "href" in open ? (
+    <LearnLink
+      className={OPEN_CLASS}
+      data-slot="stop-open"
+      href={open.href}
+      lessonWritten={open.lessonWritten}
+    >
+      {children}
+    </LearnLink>
+  ) : (
+    <OpenButton start={open.start}>{children}</OpenButton>
+  );
+}
+
+/** The minutes, which a press on the row turns into its spinner; a lock where it can't start. */
+function StopValue({ isTile, locked, stop }: { isTile: boolean; locked: boolean; stop: GoalStop }) {
+  const formatDuration = useFormatDuration();
+  const valueClass = cn(VALUE_CLASS, isTile ? "h-6" : "h-5");
+
+  if (isOver(stop)) {
+    return null;
+  }
+
+  if (locked) {
+    return (
+      <span className={valueClass}>
+        <LockIcon aria-hidden="true" className="size-4" data-slot="stop-lock" />
+      </span>
+    );
+  }
+
+  return (
+    stop.minutes && (
+      <span className={cn(valueClass, "relative")}>
+        <span className="group-has-[[data-slot=stop-open][aria-busy=true]]/stop:invisible">
+          {formatDuration(stop.minutes)}
+        </span>
+        <Loader2Icon
+          aria-hidden="true"
+          className="absolute inset-y-0 right-0 my-auto hidden size-3.5 animate-spin group-has-[[data-slot=stop-open][aria-busy=true]]/stop:block"
+        />
+      </span>
+    )
+  );
+}
+
+function StopName({ isTile, locked, stop }: { isTile: boolean; locked: boolean; stop: GoalStop }) {
+  const title = useStopTitle();
+  const statusText = useStatusText();
+
+  return (
+    <span
+      className={cn(
+        "text-balance",
+        isTile ? "text-lg leading-6 font-semibold tracking-tight" : "text-sm leading-5 font-medium",
+        isOver(stop) && "font-normal",
+        (isOver(stop) || locked) && "text-muted-foreground",
+      )}
+    >
+      {title(stop)}
+      <span className="sr-only">{statusText({ locked, stop })}</span>
+    </span>
+  );
+}
+
+function LongStopChips({ stop }: { stop: GoalStop }) {
+  const t = useExtracted();
+  const questionCount = useQuestionCount();
+
+  if (!stop.questions && !stop.fullPaper) {
+    return null;
+  }
+
+  return (
+    <span className="flex flex-wrap gap-1.5 ps-7">
+      {stop.questions && <span className={CHIP_CLASS}>{questionCount(stop.questions)}</span>}
+      {stop.fullPaper && (
+        <span className={CHIP_CLASS}>
+          {t({
+            description:
+              "A chip on a mock exam: it has the real exam's questions, length and clock.",
+            message: "The real paper",
+          })}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function TileDetail({ stop }: { stop: GoalStop }) {
+  const line = useStopLine()(stop);
+
+  if (isLongStop(stop)) {
+    return <LongStopChips stop={stop} />;
+  }
+
+  return line && <p className="text-muted-foreground ps-7 text-xs text-pretty">{line}</p>;
+}
+
+type StopLineProps = {
+  /** The row's own control, such as its menu, after the minutes. */
+  end?: React.ReactNode;
+  /** A lesson past the free ones. */
+  locked?: boolean;
+  /** Left out, the row can't be pressed. */
+  open?: StopOpen;
+  stop: GoalStop;
+};
+
+/** On the tile, whose title can wrap over its line, everything sits on the title's first line. */
+function StopLine({
+  end,
+  isTile,
+  locked = false,
+  open,
+  stop,
+}: StopLineProps & { isTile: boolean }) {
+  return (
+    <>
+      <span className={cn("flex w-4 shrink-0 items-center justify-center", isTile ? "h-6" : "h-5")}>
+        <StopMark stop={stop} />
+      </span>
+      <span className={cn(TITLE_ROW_CLASS, "flex-1", isTile && "items-start")}>
+        <Open open={open}>
+          <StopName isTile={isTile} locked={locked} stop={stop} />
+        </Open>
+        <StopValue isTile={isTile} locked={locked} stop={stop} />
+      </span>
+      {end && <span className="relative z-1 -my-2.75 flex shrink-0 items-center">{end}</span>}
+    </>
+  );
+}
+
+/**
+ * One stop of a set: its kind's mark, its title and its minutes; once it's over, its mark and a
+ * muted title. `current` is the stop that comes next: the large tile a screen leads with, or the
+ * highlighted row of a list beside the stop itself.
+ */
+export function StopRow({
+  children,
+  current,
+  ...line
+}: StopLineProps & {
+  /** More on the tile, under its line, such as a test that can replace the lesson. */
+  children?: React.ReactNode;
+  current?: "row" | "tile";
+}) {
+  const { open, stop } = line;
+
+  if (current === "tile") {
+    return (
+      <li
+        aria-current="step"
+        className={TILE_CLASS}
+        data-current={current}
+        data-slot="stop-row"
+        data-status={stop.status}
+      >
+        <div className="flex items-start gap-3">
+          <StopLine isTile {...line} />
+        </div>
+        <TileDetail stop={stop} />
+        {children && <div className="relative z-1 ps-7 empty:hidden">{children}</div>}
+      </li>
+    );
+  }
+
+  return (
+    <li
+      aria-current={current ? "step" : undefined}
+      className={cn(ROW_CLASS, open && PRESSABLE_ROW_CLASS, current && "before:bg-muted")}
+      data-current={current}
+      data-slot="stop-row"
+      data-status={stop.status}
+    >
+      <StopLine isTile={false} {...line} />
+    </li>
+  );
+}
+
+/** What the set after this one teaches, as the list's last row. */
+export function FollowingSetRow({ following }: { following: { lessons: number; title: string } }) {
+  const t = useExtracted();
+
+  return (
+    <li className={ROW_CLASS} data-slot="following-set">
+      <StatusMark status="todo" />
+      <span className={cn(TITLE_ROW_CLASS, "flex-1")}>
+        <span className="text-muted-foreground text-sm leading-5 text-balance">
+          {t({
+            description:
+              "The last row of the learner's list of lessons: what they study after these. {title} names a chapter or a topic.",
+            message: "Then: {title}",
+            values: { title: following.title },
+          })}
+        </span>
+        <span className={VALUE_CLASS}>
+          {t("{count, plural, one {# lesson} other {# lessons}}", { count: following.lessons })}
+        </span>
+      </span>
+    </li>
+  );
+}

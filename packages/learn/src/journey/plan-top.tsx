@@ -75,7 +75,7 @@ function isDrawn(phase: PlanPhaseView): boolean {
   return phase.state !== "leftOut" || phase.notPlannedReason === "time";
 }
 
-/** The phases the meter draws: the ones the plan holds, and the ones its time can't reach dashed. */
+/** The phases the meter draws: the ones the plan holds, and the ones its time can't reach. */
 function usePhaseParts(): { current: PlanPhaseView | null; parts: PhasePart[] } {
   const { plan } = usePlanScreen();
   const phases = plan.phases.filter((phase) => phase.kind !== "afterExam" && isDrawn(phase));
@@ -83,10 +83,8 @@ function usePhaseParts(): { current: PlanPhaseView | null; parts: PhasePart[] } 
   return {
     current: phases.find((phase) => phase.state === "current") ?? null,
     parts: phases.map((phase) => ({
-      current: phase.state === "current",
       key: phase.index,
       share: getLessonShare(phase),
-      uncovered: phase.state === "leftOut",
       weight: getPhaseWeight(phase),
     })),
   };
@@ -143,7 +141,7 @@ export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
   const t = useExtracted();
   const phaseRowName = usePhaseRowName();
   const { current, parts } = usePhaseParts();
-  const currentNumber = current ? parts.findIndex((part) => part.current) + 1 : 0;
+  const currentNumber = current ? parts.findIndex((part) => part.key === current.index) + 1 : 0;
 
   if (parts.length === 0) {
     return null;
