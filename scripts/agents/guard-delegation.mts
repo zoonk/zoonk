@@ -1,0 +1,39 @@
+import { readFileSync } from "node:fs";
+
+const BUILDING_ROLES = new Set(["implementation", "test"]);
+const TOP_MODEL = /fable|astra/iu;
+
+const REASON =
+  "Lanes that write, land, fix or port code run on the latest Opus or Sol at high, however big the task and whichever model leads it; Fable and Astra plan, debate and review (.agents/guides/models.md). Name the model in `target.model`, since a child without one runs on yours. If the user asked for this model, dispatch with role `general` and say so in the brief.";
+
+type Delegation = { role?: unknown; target?: { model?: unknown } };
+
+export function blockedReason({ role, target }: Delegation): string | null {
+  if (typeof role !== "string" || !BUILDING_ROLES.has(role)) {
+    return null;
+  }
+
+  const model = target?.model;
+
+  return typeof model === "string" && model !== "" && !TOP_MODEL.test(model) ? null : REASON;
+}
+
+function readDelegation(): Delegation {
+  const input: unknown = JSON.parse(readFileSync(0, "utf8"));
+
+  if (typeof input !== "object" || input === null || !("tool_input" in input)) {
+    return {};
+  }
+
+  const toolInput: unknown = input.tool_input;
+  return typeof toolInput === "object" && toolInput !== null ? toolInput : {};
+}
+
+if (import.meta.main) {
+  const reason = blockedReason(readDelegation());
+
+  if (reason !== null) {
+    process.stderr.write(`Blocked by the repository's model rules. ${reason}\n`);
+    process.exitCode = 2;
+  }
+}
