@@ -8,6 +8,7 @@ import {
 import { studyCompletionQueueSchema } from "@zoonk/core/sessions/completion-queue-contract";
 import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
+import { goalNextSchema } from "@zoonk/core/sets/set-contract";
 import { CourseLevel, MistakeCause, MistakeStatus } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -146,6 +147,7 @@ export { mistakePracticeFeedbackSchema } from "@zoonk/core/mistakes/practice-fee
 
 export const mistakePracticeCompletionSchema = z
   .object({
+    goalNext: goalNextSchema.optional(),
     ...progressCelebrationShape,
     brainPower: activityBrainPowerSchema,
     correct: z.number().int().min(0),

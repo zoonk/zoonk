@@ -11,6 +11,7 @@ import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { requestGuestLessonStep } from "./steps/preparation-decision-step";
 import {
   createSessionGenerationManifestStep,
+  ensureOpenSetStep,
   listGoalPreparationStep,
 } from "./steps/session-preparation-steps";
 
@@ -196,6 +197,8 @@ export async function outlineAndReselect({
       }
     }),
   );
+
+  await ensureOpenSetStep({ goalId: input.goalId, userId: input.userId });
 
   return retryPlanConflicts(startLessonWork, { analytics, input, previous: preparation });
 }

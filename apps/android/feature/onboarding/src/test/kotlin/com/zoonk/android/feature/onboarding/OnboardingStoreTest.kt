@@ -252,7 +252,7 @@ class OnboardingStoreTest {
 
             val (planId, start) = api.fromPlans.single()
             assertEquals("plan-1", planId)
-            assertEquals(PlanLinkStartInput(studyTime = "07:00", title = "Pass the bar exam"), start)
+            assertEquals(PlanLinkStartInput(title = "Pass the bar exam"), start)
             assertTrue(api.created.isEmpty())
         }
 

@@ -10,7 +10,7 @@ import {
   getOnboarding,
   getPathOnboarding,
 } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { onboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { pathOnboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -19,22 +19,13 @@ async function createOnboardingAnswer(
   context: RouteContext<"/v1/goals/[goalId]/onboarding/answers">,
 ) {
   const [body, path] = await Promise.all([
-    readBody(request, onboardingAnswerInputSchema),
+    readBody(request, pathOnboardingAnswerInputSchema),
     readPathParams(context, goalPathParamsSchema),
   ]);
 
-  const input =
-    body.question === "targetDate"
-      ? body.targetDate && { question: body.question, targetDate: body.targetDate }
-      : body;
-
-  if (!input || input.question === "schedule") {
-    return errors.unprocessableEntity("This answer can't be applied to the goal");
-  }
-
   const result = await answerPathOnboardingQuestion({
     goalId: path.goalId,
-    input,
+    input: body,
     locale: getLocaleFromRequest({ acceptLanguage: request.headers.get("accept-language") }),
   });
 

@@ -1,7 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { goalSchema } from "@zoonk/core/goals/goal-view-schema";
-import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { planChangedSinceSchema } from "@zoonk/core/plans/plan-changed-since-contract";
 import {
   planTimeAdviceSchema,
@@ -29,9 +27,9 @@ import { z } from "zod";
 import {
   goalCreateResponseSchema,
   goalListResponseSchema,
+  goalResponseSchema,
   goalUpdateResponseSchema,
 } from "../src/lib/openapi/schemas/goals";
-import { planChangeResultSchema } from "../src/lib/openapi/schemas/plan-change-results";
 import { planLinkResponseSchema, planResponseSchema } from "../src/lib/openapi/schemas/plans";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
@@ -151,12 +149,12 @@ test.describe("Goals and plans API", () => {
       apiContext.get(`/v1/goals/${goalId}/plan/resume-preview`),
       apiContext.get(`/v1/goals/${goalId}/plan/changed-since?since=${new Date().toISOString()}`),
       apiContext.post(`/v1/goals/${goalId}/plan/changes`, {
-        data: { operations: [{ kind: "setDailyMinutes", minutes: 20 }] },
+        data: { operations: [{ bias: "morePractice", kind: "setPracticeBias" }] },
       }),
       apiContext.post(`/v1/goals/${goalId}/plan/changes/${randomUUID()}`, {
         data: { status: "undone" },
       }),
-      apiContext.post(`/v1/plan-links/${randomUUID()}/goals`, { data: { dailyMinutes: 20 } }),
+      apiContext.post(`/v1/plan-links/${randomUUID()}/goals`, { data: {} }),
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
@@ -164,7 +162,7 @@ test.describe("Goals and plans API", () => {
     await apiContext.dispose();
   });
 
-  test("refuses weekly moves before next Monday through changes and previews", async () => {
+  test("refuses calendar moves through path changes and previews", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "move-date",
@@ -179,15 +177,9 @@ test.describe("Goals and plans API", () => {
       ["changes", "change-previews"].map(async (endpoint) => {
         const response = await apiContext.post(`/v1/goals/${goal.id}/plan/${endpoint}`, { data });
 
-        expect(response.status()).toBe(422);
+        expect(response.status()).toBe(400);
 
-        expect(await response.json()).toMatchObject({
-          error: {
-            code: "PLAN_CHANGE_INVALID",
-            details: { reason: "moveBeforeNextMonday" },
-            message: "Pick a day on or after next Monday to move a weekly challenge or mock exam.",
-          },
-        });
+        expect(await response.json()).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
       }),
     );
 
@@ -200,7 +192,7 @@ test.describe("Goals and plans API", () => {
     await apiContext.dispose();
   });
 
-  test("refuses to create any goals when an explicit allocation exhausts the shared day", async () => {
+  test("starts goals even when an old client sends a full day allocation", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "shared-day-overflow",
@@ -216,18 +208,14 @@ test.describe("Goals and plans API", () => {
       },
     });
 
-    expect(response.status()).toBe(422);
+    expect(response.status()).toBe(201);
 
-    await expect(response.json()).resolves.toMatchObject({
-      error: { code: "DAY_TOO_SHORT", details: { goals: 2, minutes: 485 } },
-    });
-
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
 
     await apiContext.dispose();
   });
 
-  test("creates goals that share the day's time and lists them with the main goal first", async () => {
+  test("creates a goal and lists it as the main goal", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "goals-create",
@@ -255,7 +243,7 @@ test.describe("Goals and plans API", () => {
     });
 
     expect(created).toMatchObject({
-      goals: [{ dailyMinutes: 30, isActive: true, kind: "language", studyDays: [1, 2, 3, 4, 5] }],
+      goals: [{ examDate: null, isActive: true, kind: "language" }],
       refused: [],
       research: [],
     });
@@ -265,7 +253,7 @@ test.describe("Goals and plans API", () => {
       schema: goalListResponseSchema,
     });
 
-    expect(list).toMatchObject({ activeGoalId: created.goals[0]?.id, dailyMinutes: 30 });
+    expect(list).toMatchObject({ activeGoalId: created.goals[0]?.id });
 
     await Promise.all([goalFixture({ userId: user.id }), goalFixture({ userId: user.id })]);
 
@@ -286,117 +274,64 @@ test.describe("Goals and plans API", () => {
     await apiContext.dispose();
   });
 
-  test("reads and edits a plan, and undoes the change", async () => {
+  test("applies a content edit and undoes the same change only once", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
-      prefix: "plans-edit",
+      prefix: "path-edit",
     });
 
-    const { goal } = await createPlannedGoal(user.id);
+    const { goal, plan } = await createPlannedGoal(user.id);
+    const path = `/v1/goals/${goal.id}/plan`;
+    const data = { operations: [{ bias: "morePractice", kind: "setPracticeBias" }] };
 
-    const before = await readBody({
-      response: await apiContext.get(`/v1/goals/${goal.id}/plan`),
-      schema: planResponseSchema,
-    });
+    const preview = await apiContext.post(`${path}/change-previews`, { data });
 
-    expect(before).toMatchObject({
+    expect(preview.status()).toBe(200);
+
+    await expect(preview.json()).resolves.toMatchObject({
+      effect: {
+        lessonsAdded: expect.any(Number),
+        lessonsRemoved: expect.any(Number),
+        topics: expect.any(Array),
+      },
       ready: true,
-      schedule: { dailyMinutes: 12 },
-      weekTime: { studiedMinutes: 0 },
+      unchanged: false,
     });
 
-    expect(before.feasibility).toBeNull();
+    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
 
-    const changed = await readBody({
-      response: await apiContext.post(`/v1/goals/${goal.id}/plan/changes`, {
-        data: { operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0, 6] }] },
-      }),
-      schema: planChangeResultSchema,
-    });
+    const changeResult = await apiContext.post(`${path}/changes`, { data });
+
+    expect(changeResult.status()).toBe(200);
+
+    const changed = await changeResult.json();
 
     expect(changed).toMatchObject({
-      change: { canUndo: true, kind: "edited", status: "applied" },
+      change: {
+        canUndo: true,
+        effect: { lessonsAdded: 0, lessonsRemoved: 0, topics: [] },
+        kind: "edited",
+        lessonsKnown: 0,
+        status: "applied",
+      },
       status: "applied",
     });
 
-    const after = await readBody({
-      response: await apiContext.get(`/v1/goals/${goal.id}/plan`),
-      schema: planResponseSchema,
-    });
+    const changePath = `${path}/changes/${changed.change.id}`;
+    const undone = await apiContext.post(changePath, { data: { status: "undone" } });
 
-    expect(after.schedule).toMatchObject({
-      studyDays: 5,
-      weekdayMinutes: [0, 12, 12, 12, 12, 12, 0],
-    });
+    expect(undone.status()).toBe(200);
 
-    expect(after.feasibility?.fits).toBe(true);
+    await expect(undone.json()).resolves.toMatchObject({ canUndo: false, status: "undone" });
 
-    expect(after.changes[0]).toMatchObject({ id: changed.change?.id, seen: false });
+    const repeated = await apiContext.post(changePath, { data: { status: "undone" } });
 
-    const savedChange = await prisma.planChange.findUniqueOrThrow({
-      where: { id: changed.change?.id },
-    });
-
-    const [readDecision, oldDecision] = await Promise.all([
-      apiContext.get(`/v1/goals/${goal.id}/plan/changes/${changed.change?.id}`),
-      apiContext.patch(`/v1/goals/${goal.id}/plan/changes/${changed.change?.id}`, {
-        data: { status: "undone" },
-      }),
-    ]);
-
-    expect([readDecision.status(), oldDecision.status()]).toStrictEqual([405, 405]);
-
-    const untouched = await prisma.planChange.findUniqueOrThrow({
-      where: { id: changed.change?.id },
-    });
-
-    expect(untouched).toStrictEqual(savedChange);
-
-    const seen = await readBody({
-      response: await apiContext.post(`/v1/goals/${goal.id}/plan/changes/${changed.change?.id}`, {
-        data: { status: "seen" },
-      }),
-      schema: planChangeSchema,
-    });
-
-    expect(seen).toMatchObject({ canUndo: true, seen: true, status: "applied" });
-
-    const undone = await readBody({
-      response: await apiContext.post(`/v1/goals/${goal.id}/plan/changes/${changed.change?.id}`, {
-        data: { status: "undone" },
-      }),
-      schema: planChangeSchema,
-    });
-
-    expect(undone).toMatchObject({ canUndo: false, status: "undone" });
-
-    const again = await apiContext.post(`/v1/goals/${goal.id}/plan/changes/${changed.change?.id}`, {
-      data: { status: "undone" },
-    });
-
-    expect(again.status()).toBe(409);
-
-    const seenAfterUndo = await apiContext.post(
-      `/v1/goals/${goal.id}/plan/changes/${changed.change?.id}`,
-      { data: { status: "seen" } },
-    );
-
-    expect(seenAfterUndo.status()).toBe(409);
-
-    const unknownArea = await apiContext.post(`/v1/goals/${goal.id}/plan/changes`, {
-      data: { operations: [{ areas: ["History"], kind: "focusAreas" }] },
-    });
-
-    expect(unknownArea.status()).toBe(422);
-
-    await expect(unknownArea.json()).resolves.toMatchObject({
-      error: { code: "PLAN_CHANGE_INVALID", details: { reason: "unknownArea" } },
-    });
+    expect(repeated.status()).toBe(409);
 
     await apiContext.dispose();
   });
 
-  test("keeps a saved long schedule readable and caps newly chosen time", async () => {
+  test("keeps a saved long schedule readable and refuses calendar edits on the path", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "plans-daily-limit",
@@ -434,7 +369,7 @@ test.describe("Goals and plans API", () => {
 
     expect(saved.schedule.dailyMinutes).toBe(600);
     expect(saved.schedule.dailyTimes.at(-1)).toBe(480);
-    expect(saved.changes).toContainEqual(expect.objectContaining({ id: proposal.id, operations }));
+    expect(saved.changes).not.toContainEqual(expect.objectContaining({ id: proposal.id }));
 
     await expect(
       readBody({ response: advice, schema: planTimeAdviceSchema }),
@@ -443,13 +378,6 @@ test.describe("Goals and plans API", () => {
     expect([update.status(), change.status(), preview.status(), accept.status()]).toStrictEqual([
       400, 400, 400, 409,
     ]);
-
-    await expect(
-      readBody({
-        response: await apiContext.patch(path, { data: { dailyMinutes: 480 } }),
-        schema: goalUpdateResponseSchema,
-      }),
-    ).resolves.toMatchObject({ goal: { dailyMinutes: 480 } });
 
     await apiContext.dispose();
   });
@@ -561,20 +489,6 @@ test.describe("Goals and plans API", () => {
       }),
     ).resolves.toMatchObject({ coveredShare: advice.coveredShare });
 
-    await readBody({
-      response: await apiContext.post(`/v1/goals/${goal.id}/plan/changes`, {
-        data: { operations: [{ kind: "setDailyMinutes", minutes: time.recommendedMinutes }] },
-      }),
-      schema: planChangeResultSchema,
-    });
-
-    await expect(
-      readBody({
-        response: await apiContext.get(`/v1/goals/${goal.id}/plan`),
-        schema: planResponseSchema,
-      }),
-    ).resolves.toMatchObject({ feasibility: { coreFits: true, fits: true } });
-
     await apiContext.dispose();
   });
 
@@ -623,7 +537,7 @@ test.describe("Goals and plans API", () => {
     await apiContext.dispose();
   });
 
-  test("renames a goal without changing its internal summary or plan", async () => {
+  test("renames a goal while keeping its curriculum", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "goal-rename",
@@ -649,17 +563,21 @@ test.describe("Goals and plans API", () => {
     expect(blank.status()).toBe(400);
 
     await expect(
-      readBody({ response: await apiContext.get(`/v1/goals/${goal.id}`), schema: goalSchema }),
+      readBody({
+        response: await apiContext.get(`/v1/goals/${goal.id}`),
+        schema: goalResponseSchema,
+      }),
     ).resolves.toMatchObject({ displayName: "My markets", title: goal.title });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toEqual(
-      before,
-    );
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      goalId: before.goalId,
+      graph: before.graph,
+    });
 
     await apiContext.dispose();
   });
 
-  test("updates a goal's time, which re-plans, and hides other learners' goals", async () => {
+  test("edits goal metadata, leaves timing intact, and hides other learners’ goals", async () => {
     const [{ apiContext, user }, stranger] = await Promise.all([
       createAuthenticatedApiContext({ baseURL, prefix: "goals-update" }),
       userFixture(),
@@ -671,16 +589,11 @@ test.describe("Goals and plans API", () => {
     ]);
 
     const updated = await readBody({
-      response: await apiContext.patch(`/v1/goals/${goal.id}`, {
-        data: { dailyMinutes: 30, title: "Markets" },
-      }),
+      response: await apiContext.patch(`/v1/goals/${goal.id}`, { data: { title: "Markets" } }),
       schema: goalUpdateResponseSchema,
     });
 
-    expect(updated).toMatchObject({
-      change: { kind: "edited" },
-      goal: { dailyMinutes: 30, title: "Markets" },
-    });
+    expect(updated).toMatchObject({ change: null, goal: { dailyMinutes: 12, title: "Markets" } });
 
     // A plan reaches 3,650 days ahead: eleven years is past it.
     const tooFar = `${new Date().getUTCFullYear() + 11}-01-01`;
@@ -693,7 +606,7 @@ test.describe("Goals and plans API", () => {
       apiContext.patch(`/v1/goals/${goal.id}`, { data: { targetDate: tooFar } }),
     ]);
 
-    await expect(readBody({ response: read, schema: goalSchema })).resolves.toMatchObject({
+    await expect(readBody({ response: read, schema: goalResponseSchema })).resolves.toMatchObject({
       title: "Markets",
     });
 
@@ -703,10 +616,7 @@ test.describe("Goals and plans API", () => {
     expect(farDate.status()).toBe(422);
 
     await expect(farDate.json()).resolves.toMatchObject({
-      error: {
-        code: "TARGET_DATE_OUT_OF_RANGE",
-        details: [{ bound: "latest", path: ["targetDate"] }],
-      },
+      error: { code: "PLAN_CHANGE_INVALID", details: { reason: "notExam" } },
     });
 
     await apiContext.dispose();
@@ -753,7 +663,7 @@ test.describe("Goals and plans API", () => {
 
     await expect(
       readBody({ response: resumed, schema: goalUpdateResponseSchema }),
-    ).resolves.toMatchObject({ change: { kind: "resumed" }, goal: { status: "active" } });
+    ).resolves.toMatchObject({ change: null, goal: { status: "active" } });
 
     expect(hidden.status()).toBe(404);
 
@@ -786,15 +696,12 @@ test.describe("Goals and plans API", () => {
     expect(JSON.stringify(outline)).not.toContain(goal.id);
 
     const started = await readBody({
-      response: await visitor.post(`/v1/plan-links/${plan.id}/goals`, {
-        data: { dailyMinutes: 20 },
-      }),
-      schema: goalSchema,
+      response: await visitor.post(`/v1/plan-links/${plan.id}/goals`, { data: {} }),
+      schema: goalResponseSchema,
       status: 201,
     });
 
     expect(started).toMatchObject({
-      dailyMinutes: 20,
       isActive: true,
       primaryCourseId: course.id,
       title: course.title,

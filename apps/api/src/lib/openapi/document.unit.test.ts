@@ -308,6 +308,26 @@ describe("OpenAPI document", () => {
     expect(JSON.stringify(openAPIDocument)).not.toContain("removeCurrentUserStudyReminderPhone");
   });
 
+  it.each([
+    ["/goal-understandings/{understandingId}", "patch", "PathOnboardingDraftEdit"],
+    ["/goals/{goalId}/onboarding/answers", "post", "PathOnboardingAnswerInput"],
+    ["/goals/{goalId}/plan/changes", "post", "PathPlanChangeInput"],
+    ["/goals/{goalId}/plan/change-previews", "post", "PathPlanChangeInput"],
+    ["/goals/{goalId}/plan/changes/{changeId}", "post", "PathPlanChangeDecisionInput"],
+  ] as const)("publishes the path request for %s (%s)", (path, method, schema) => {
+    expect(openAPIDocument.paths?.[path]?.[method]?.requestBody).toMatchObject({
+      content: { "application/json": { schema: { $ref: `#/components/schemas/${schema}` } } },
+    });
+  });
+
+  it("publishes the notebook’s next stop and the week beat from studying", () => {
+    const schemas = openAPIDocument.components?.schemas;
+
+    expect(schemas?.MistakePracticeCompletion).toHaveProperty("properties.goalNext");
+    expect(schemas?.PronunciationRoundResult).toHaveProperty("properties.week");
+    expect(schemas?.ChapterTestOutRecord).toHaveProperty("properties.week");
+  });
+
   it("creates an OpenAPI 3.0 compatibility document for Swift generation", () => {
     const swiftDocument = createOpenAPIDocument({
       cookieName: "__Secure-better-auth.session_token",

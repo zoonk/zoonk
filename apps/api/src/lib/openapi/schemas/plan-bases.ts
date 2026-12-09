@@ -3,7 +3,7 @@ import { type PlanBasesView } from "@zoonk/core/plans/plan-view-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-const minutesSchema = z.int().min(1);
+const minutesSchema = z.int().nonnegative();
 
 export const planBasesSchema = z
   .object({
@@ -32,7 +32,10 @@ export const planBasesSchema = z
             .shape.items.element.shape.lessons.optional(),
           minutes: z
             .object({ deep: minutesSchema, essential: minutesSchema, quick: minutesSchema })
-            .meta({ description: "What each way of studying it takes at the learner's pace" }),
+            .meta({
+              description:
+                "What each choice takes at the learner's pace. Zero when no estimate is available",
+            }),
           name: z.string(),
           neededFor: z
             .array(z.string())
