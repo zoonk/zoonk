@@ -72,7 +72,6 @@ describe("a plan whose subjects take the exam's own names", () => {
 
     vi.mocked(checkCoverage).mockImplementation(
       async ({ skills }) =>
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The placement reads only `placements`.
         ({
           data: {
             placements: skills.map(({ key, topics }) => ({
