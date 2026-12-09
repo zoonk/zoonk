@@ -134,7 +134,7 @@ export function PlanSummary({
       className={cn("flex flex-col", className)}
       data-slot="plan-summary"
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+      <div className="flex flex-wrap items-stretch justify-between gap-x-3 gap-y-2">
         {standing && <StandingReadout onOpen={() => setOpen(true)} standing={standing} />}
         <PlanTopEnd standing={standing} />
       </div>
