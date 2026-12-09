@@ -39,6 +39,25 @@ describe(keepLoggedErrorsAnonymous, () => {
     });
   });
 
+  it("keeps only the line of each console breadcrumb, on every event", () => {
+    const event = keepLoggedErrorsAnonymous({
+      breadcrumbs: [
+        {
+          category: "console",
+          data: { arguments: [`Saved for ${LEARNER}`, "learner@example.com"], logger: "console" },
+          message: `Saved for ${LEARNER} learner@example.com`,
+        },
+        { category: "http", data: { url: "/v1/goals" } },
+      ],
+      exception: { values: [{ value: "boom" }] },
+    });
+
+    expect(event.breadcrumbs).toStrictEqual([
+      { category: "console", data: { logger: "console" }, message: "Saved for :id" },
+      { category: "http", data: { url: "/v1/goals" } },
+    ]);
+  });
+
   it("leaves an error reported on purpose as it was sent", () => {
     const event = {
       exception: { values: [{ value: `Run ${LEARNER} failed` }] },

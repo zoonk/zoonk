@@ -24,7 +24,10 @@ export function getSentryDataCollection() {
 
 const ID_PATTERN = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
 
+type Breadcrumb = { category?: string; data?: Record<string, unknown>; message?: string };
+
 type ConsoleEvent = {
+  breadcrumbs?: Breadcrumb[];
   exception?: { values?: { value?: string }[] };
   extra?: Record<string, unknown>;
   logger?: string;
@@ -35,24 +38,41 @@ function withoutIds(text: string): string {
   return text.replaceAll(ID_PATTERN, ":id");
 }
 
+function readLine(logged: unknown, fallback: string): string {
+  const first: unknown = Array.isArray(logged) ? logged.at(0) : undefined;
+  return typeof first === "string" ? withoutIds(first) : fallback;
+}
+
+/** Each console call is a breadcrumb on every event, so it keeps its line and drops its values. */
+function withoutLoggedValues(crumb: Breadcrumb): Breadcrumb {
+  if (crumb.category !== "console") {
+    return crumb;
+  }
+
+  const { arguments: logged, ...data } = crumb.data ?? {};
+  return { ...crumb, data, message: readLine(logged, "A log") };
+}
+
 /**
- * An event from a logged error keeps its log line, never the values logged beside it, which can
- * name a learner or hold their words: a log without an Error is titled by its line alone. Ids in
- * the line become `:id`, so one failure is one issue. A logged Error keeps its own message, as an
- * uncaught one does.
+ * What was logged reaches Sentry as its line, never the values logged beside it, which can name a
+ * learner or hold their words: a log without an Error is titled by its line alone, and console
+ * breadcrumbs keep only theirs. Ids in a line become `:id`, so one failure is one issue. A logged
+ * Error keeps its own message, as an uncaught one does.
  */
 export function keepLoggedErrorsAnonymous<Event extends ConsoleEvent>(event: Event): Event {
+  const breadcrumbs = event.breadcrumbs?.map(withoutLoggedValues);
+
   if (event.logger !== "console") {
-    return event;
+    return breadcrumbs ? { ...event, breadcrumbs } : event;
   }
 
   const { arguments: logged, ...extra } = event.extra ?? {};
-  const first: unknown = Array.isArray(logged) ? logged.at(0) : undefined;
-  const line = typeof first === "string" ? withoutIds(first) : "A logged error";
+  const line = readLine(logged, "A logged error");
   const joined = event.message;
 
   return {
     ...event,
+    ...(breadcrumbs && { breadcrumbs }),
     exception: event.exception && {
       ...event.exception,
       values: event.exception.values?.map((value) => ({
