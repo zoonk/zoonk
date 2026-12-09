@@ -4819,7 +4819,7 @@
       }
     },
     "%lld of %lld lessons done" : {
-      "comment" : "Spoken beside the plan's share done: lessons done of the plan's lessons\nSpoken for a chapter's or a unit's lessons meter\nSpoken for the current chapter's cells: lessons done of its lessons\nSpoken on a started chapter, before its title",
+      "comment" : "Spoken for a chapter's or a unit's lessons meter\nSpoken for the current chapter's cells: lessons done of its lessons\nSpoken on a started chapter, before its title\nSpoken with the plan's share done: lessons done of the plan's lessons",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -13,8 +13,8 @@ struct PhasesMeter: View {
   }
 }
 
-/// Main's `PlanSummary`: the goal's measure as the readout, with an exam's day or the lessons it
-/// counts beside it, over the plan's meter. Each readout opens what it sums up.
+/// Main's `PlanSummary`: the goal's measure as the readout, with an exam's day beside it, over the
+/// plan's meter. Each readout opens what it sums up.
 struct PlanSummary: View {
   @Environment(PlanStore.self) private var store
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -57,7 +57,18 @@ struct PlanSummary: View {
           .fixedSize(horizontal: false, vertical: true)
       }
       .buttonStyle(.plain)
+      .accessibilityValue(lessonsDone ?? Text(verbatim: ""))
     }
+  }
+
+  /// What VoiceOver hears with a learning goal's share done: its lessons done of the plan's.
+  private var lessonsDone: Text? {
+    let numbers = context.plan.numbers
+    guard context.goal.kind == .learn, numbers.done > 0 else { return nil }
+
+    return Text(
+      "\(numbers.done) of \(numbers.total) lessons done", tableName: "Plan",
+      comment: "Spoken with the plan's share done: lessons done of the plan's lessons")
   }
 
   private var preparation: GoalStanding.Preparation? {
@@ -113,7 +124,7 @@ struct PlanSummary: View {
 
   // MARK: Beside it
 
-  /// An exam's day, or the way to add it while nobody knows it; any other goal's lessons done.
+  /// An exam's day, or the way to add it while nobody knows it.
   @ViewBuilder private var topEnd: some View {
     if context.goal.kind == .exam, let examDate = context.plan.examDate {
       if examDate.date != nil {
@@ -137,17 +148,6 @@ struct PlanSummary: View {
         .buttonStyle(.outline)
         .controlSize(.small)
       }
-    } else if context.goal.kind == .learn, context.plan.numbers.done > 0 {
-      let numbers = context.plan.numbers
-
-      Text(verbatim: planLessonCount(numbers.done))
-        .typeStyle(.data)
-        .monospacedDigit()
-        .foregroundStyle(.mutedForeground)
-        .accessibilityLabel(
-          Text(
-            "\(numbers.done) of \(numbers.total) lessons done", tableName: "Plan",
-            comment: "Spoken beside the plan's share done: lessons done of the plan's lessons"))
     }
   }
 
