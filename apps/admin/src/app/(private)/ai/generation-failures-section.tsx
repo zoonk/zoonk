@@ -17,23 +17,40 @@ import { generationWorkflowLabels, getGenerationFailureHref } from "./_utils/ai-
 
 const columns: AdminTableColumn[] = [
   { label: "What was being written" },
-  { label: "Kind", size: "wide" },
-  { label: "State", size: "wide" },
-  { align: "right", label: "Updated", size: "text" },
+  { label: "Kind", phone: "hide", size: "wide" },
+  { label: "State", phone: "fact", size: "wide" },
+  { align: "right", label: "Updated", phone: "hide", size: "text" },
 ];
 
-function FailureLabel({ failure }: { failure: GenerationFailure }) {
-  const href = getGenerationFailureHref(failure);
-  const label = failure.label || "Untitled";
-
-  if (!href) {
-    return label;
+/** A buddy answer that failed has no text, so its row names the question it answers. */
+function failureTitle(failure: GenerationFailure): string {
+  if (failure.workflow === "lessonQuestion") {
+    return `Answer to “${failure.label}”`;
   }
 
+  return failure.label || "Untitled";
+}
+
+/** On a phone the Kind column folds under the name, so rows with one title still tell apart. */
+function FailureLabel({ failure }: { failure: GenerationFailure }) {
+  const href = getGenerationFailureHref(failure);
+  const title = failureTitle(failure);
+
   return (
-    <AdminTableRowLink href={href} prefetch>
-      {label}
-    </AdminTableRowLink>
+    <>
+      <span className="line-clamp-2 whitespace-normal">
+        {href ? (
+          <AdminTableRowLink href={href} prefetch>
+            {title}
+          </AdminTableRowLink>
+        ) : (
+          title
+        )}
+      </span>
+      <span className="text-muted-foreground block text-xs font-normal md:hidden">
+        {generationWorkflowLabels[failure.workflow]}
+      </span>
+    </>
   );
 }
 
@@ -76,7 +93,7 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
         <AdminTabs
           label="Kind"
           options={[
-            { count: all, href: "/ai?tab=failed", isActive: !current, label: "All" },
+            { href: "/ai?tab=failed", isActive: !current, label: "All" },
             ...kinds.map((row) => ({
               count: row.failed + row.stuck,
               href: `/ai?tab=failed&kind=${row.workflow}`,

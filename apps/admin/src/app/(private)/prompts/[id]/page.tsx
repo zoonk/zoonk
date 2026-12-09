@@ -87,7 +87,7 @@ async function PromptDetail({ id }: { id: string }) {
   return (
     <>
       <AdminDetailHeader
-        alert={failed ? promptOutcomeLabels.failed : null}
+        alert={failed ? { children: promptOutcomeLabels.failed, state: "failed" } : null}
         facts={[
           !failed && promptOutcomeLabels[prompt.outcome],
           languageName(prompt.language),

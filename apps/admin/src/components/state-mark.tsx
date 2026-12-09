@@ -75,6 +75,7 @@ const STATE_TONES: Record<string, StateTone> = {
   running: "going",
   skipped: "off",
   solid: "done",
+  stale: "attention",
   stuck: "attention",
   superseded: "off",
   trialing: "going",
