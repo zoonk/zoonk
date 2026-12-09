@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Main's `StopsLine`: a set as a line of stops. A done one is a blue check, a lesson found known a
-/// quiet check, a skipped one an open ring, a finished goal its flag; the next one is large with its
+/// pale-blue check, a skipped one an open ring, a finished goal its flag; the next one is large with its
 /// kind's mark, and later ones are small outlines. `arrives` plays the one beat, once: the stop just
 /// finished lands and the track fills to what follows it.
 struct StopsLine: View {
@@ -139,11 +139,12 @@ struct StopsLine: View {
 
   private func dot(_ stop: Stop) -> some View {
     let isFilled = stop.mark == .done || stop.mark == .flag
+    let isKnown = stop.mark == .known
 
     return Circle()
-      .fill(isFilled ? Color.success : .clear)
+      .fill(isFilled ? Color.success : isKnown ? Color.success.opacity(0.4) : .clear)
       .overlay {
-        if !isFilled {
+        if !isFilled && !isKnown {
           Circle().strokeBorder(Color.border)
         }
       }
@@ -169,14 +170,15 @@ private struct SmallStop: View {
         .foregroundStyle(Color(.systemBackground))
         .background(.success, in: .circle)
         .settles()
+    } else if stop.mark == .known {
+      glyph
+        .foregroundStyle(Color.successText)
+        .background(Color.success.opacity(0.15), in: .circle)
     } else {
       glyph
         .foregroundStyle(.mutedForeground)
-        .background(stop.mark == .known ? Color.surface3 : .clear, in: .circle)
         .overlay {
-          if stop.mark != .known {
-            Circle().strokeBorder(Color.border, lineWidth: size > 28 ? 2 : 1)
-          }
+          Circle().strokeBorder(Color.border, lineWidth: size > 28 ? 2 : 1)
         }
     }
   }

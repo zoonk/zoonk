@@ -17,15 +17,25 @@ extension GoalStop {
     return kind.name
   }
 
+  /// How many questions it asks: a long task's chip, a Review's line.
+  fileprivate var questionCount: String? {
+    questions.map {
+      String(
+        localized: "\($0) questions", table: "Session", locale: .appLanguage,
+        comment: "[assessment-count] How many questions a mock exam, a test or a review asks")
+    }
+  }
+
+  /// The tile's one muted line: what a lesson teaches, or how many questions a Review asks.
+  fileprivate var tileLine: String? {
+    summary ?? (kind == .review ? questionCount : nil)
+  }
+
   fileprivate var facts: [String] {
     guard kind == .mock || kind == .test else { return [] }
 
     return [
-      questions.map {
-        String(
-          localized: "\($0) questions", table: "Session", locale: .appLanguage,
-          comment: "[assessment-count] How many questions a mock exam or a test asks")
-      },
+      questionCount,
       fullPaper
         ? String(
           localized: "The real paper", table: "Session",
@@ -264,8 +274,8 @@ struct StopTile: View {
           value
         }
 
-        if showsSummary, let summary = stop.summary {
-          Text(verbatim: summary)
+        if showsSummary, let line = stop.tileLine {
+          Text(verbatim: line)
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
         }
@@ -288,7 +298,7 @@ struct StopTile: View {
       Text(
         verbatim: ([stop.spoken(isLocked: isLocked)] + stop.facts).joinedFacts())
     )
-    .accessibilityHint(Text(verbatim: showsSummary ? stop.summary ?? "" : ""))
+    .accessibilityHint(Text(verbatim: showsSummary ? stop.tileLine ?? "" : ""))
     .accessibilityValue(
       Text("Next", tableName: "Today", comment: "[schedule-label] The day's next block"))
   }

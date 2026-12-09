@@ -26,8 +26,8 @@ struct UpNextLine: View {
   }
 }
 
-/// Up next's words: the stop's kind (unless its title says it) beside its minutes, its title and its
-/// one line.
+/// Up next's words: the stop's kind beside its minutes, so the minutes never sit alone, its title
+/// and its one line.
 struct UpNextWords: View {
   let stop: GoalStop
   /// In place of what the stop says of itself, such as what a review is.
@@ -43,7 +43,7 @@ struct UpNextWords: View {
     } else {
       VStack(alignment: .leading, spacing: 12) {
         StageStartWords(
-          chip: stop.title == nil ? nil : Text(verbatim: stop.kind.name),
+          chip: Text(verbatim: stop.kind.name),
           value: stop.minutes.map { Text(studyDuration(minutes: $0)) },
           title: stop.displayTitle, line: line ?? (isReady ? stop.summary : nil))
 
