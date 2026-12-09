@@ -39,37 +39,40 @@ export const EGE_PHYSICS = {
   topicFrequency: [],
 };
 
-/** The paper's timed parts, the second written in full: a plan's written part takes its name. */
-export const EGE_PHYSICS_WRITTEN_MOCK = {
-  adaptive: false,
-  citations: [],
-  order: null,
-  scoring: {
-    description: "",
-    method: "raw",
-    parts: [
-      { citation, maxPoints: 23, minimum: null, name: "Часть 1", qualifying: false, questions: 20 },
-      {
-        citation,
-        maxPoints: 22,
-        minimum: null,
-        name: "Часть 2",
-        qualifying: false,
-        questions: null,
-      },
-    ],
-  },
-  sections: [
-    { day: null, kind: "objective", minutes: 120, name: "Часть 1", questions: 20 },
+const PAPER = "Экзаменационная работа";
+const PAPER_MINUTES = 235;
+
+/** Its questions and its written tasks share the paper's time, so the documents give both its name. */
+export const EGE_PHYSICS_SHARED_PAPER = {
+  formats: [
     {
-      day: null,
-      kind: "written",
-      minutes: 115,
-      name: "Часть 2",
-      questions: null,
-      tasks: [{ count: 6, description: "Задача с развёрнутым ответом", key: "long", points: 3 }],
+      citation: {
+        passage:
+          "Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+        sourceId: "notice",
+      },
+      description: "",
+      kind: "essay",
+      options: null,
     },
   ],
-  timeLimitMinutes: 235,
-  totalQuestions: 26,
+  mock: {
+    adaptive: false,
+    citations: [],
+    order: null,
+    scoring: { description: "", method: "raw" },
+    sections: [
+      { day: null, kind: "objective", minutes: PAPER_MINUTES, name: PAPER, questions: 20 },
+      {
+        day: null,
+        kind: "written",
+        minutes: PAPER_MINUTES,
+        name: PAPER,
+        questions: null,
+        tasks: [{ count: 6, description: "Задача с развёрнутым ответом", key: "long", points: 3 }],
+      },
+    ],
+    timeLimitMinutes: PAPER_MINUTES,
+    totalQuestions: 20,
+  },
 };

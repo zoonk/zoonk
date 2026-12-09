@@ -215,13 +215,16 @@ export async function loadWrittenPracticeView({
   ]);
 
   const points = projectWrittenParts({ mocks, samples, structure: chosen, tasks });
-  const byPart = Map.groupBy(samples, (sample) => sample.prompt.part);
 
   return {
     ...base,
     subjects: points.map((part) => {
-      const own = byPart.get(part.name) ?? [];
       const ownTasks = tasks.filter((task) => task.section === part.name);
+
+      const own = samples.filter(
+        ({ prompt }) =>
+          prompt.part === part.name || ownTasks.some((task) => task.key === prompt.taskKey),
+      );
 
       const share = getWrittenPartShare({ part: part.name, structure: chosen ?? structure });
 

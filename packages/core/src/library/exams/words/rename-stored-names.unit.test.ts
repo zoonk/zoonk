@@ -44,7 +44,7 @@ describe(renameGraphNames, () => {
     };
 
     expect(
-      renameGraphNames(graph, { names: NAMES, topics: new Map([["Алгебра", NAMES]]) }),
+      renameGraphNames(graph, { areas: NAMES, topics: new Map([["Алгебра", NAMES]]) }),
     ).toStrictEqual({
       extraSkills: [{ ...renamed, skillId: "skill-3" }],
       optionSkills: [{ ...renamed, after: null, skillId: "skill-2" }],
@@ -57,10 +57,10 @@ describe(renameGraphNames, () => {
     const graph = { skills: [{ area: null, lessons: 1, name: "Read", skillId: "skill-1" }] };
 
     expect(
-      renameGraphNames(graph, { names: NAMES, topics: new Map([["Алгебра", NAMES]]) }),
+      renameGraphNames(graph, { areas: NAMES, topics: new Map([["Алгебра", NAMES]]) }),
     ).toStrictEqual(graph);
 
-    expect(renameGraphNames(null, { names: NAMES, topics: new Map() })).toBeNull();
+    expect(renameGraphNames(null, { areas: NAMES, topics: new Map() })).toBeNull();
   });
 });
 
@@ -153,7 +153,7 @@ describe(renameWritingNames, () => {
       },
     };
 
-    expect(renameWritingNames(content, NAMES)).toStrictEqual({
+    expect(renameWritingNames(content, { names: NAMES, written: new Map() })).toStrictEqual({
       ...content,
       rubric: [{ criterion: "Equations", description: "Equations", points: 2 }],
       writing: {

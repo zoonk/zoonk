@@ -17,6 +17,8 @@ import {
 import {
   type WritingRange,
   type WrittenTask,
+  listScoringNames,
+  nameForScoring,
   scaleWritingRange,
   scoreWrittenParts,
   sumRanges,
@@ -289,8 +291,10 @@ export function projectWritten({
 
   const scoring = structure.mock?.scoring;
 
+  const scoringNames = listScoringNames(structure);
+
   const writtenNames = [
-    ...parts.map((part) => part.name),
+    ...nameForScoring({ names: scoringNames.parts, parts, structure }).map(({ name }) => name),
     ...structure.subjects
       .filter((subject) => isWrittenSubject({ structure, subject }))
       .map((subject) => subject.name),
@@ -319,7 +323,7 @@ export function projectWritten({
       : combine({
           objective: objectiveMax === null ? null : objectiveRange,
           objectives: objectives.map((part) => ({ max: part.maxPoints, name: part.name })),
-          parts,
+          parts: nameForScoring({ names: scoringNames.shares, parts, structure }),
           structure,
         });
 

@@ -110,7 +110,7 @@ async function renamePlans(
         });
       }
 
-      const settings = renameSettingNames(plan.settings, names.names);
+      const settings = renameSettingNames(plan.settings, names.areas);
 
       if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
         // A new version retires the Undo of the change before, whose snapshot keeps the old names.
@@ -135,7 +135,7 @@ async function renamePlans(
 
   await Promise.all(
     changes.flatMap((change) => {
-      const payload = renamePlanChangeNames(change.payload, names.names);
+      const payload = renamePlanChangeNames(change.payload, names.areas);
 
       return isDeepStrictEqual(payload, change.payload)
         ? []
@@ -178,7 +178,7 @@ async function renameWritingItems(
   });
 
   for (const item of items) {
-    const content = renameWritingNames(item.content, names.names);
+    const content = renameWritingNames(item.content, names);
 
     if (!isDeepStrictEqual(content, item.content)) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
@@ -232,8 +232,8 @@ async function renameHistories(
 
   await Promise.all(
     mocks.flatMap((mock) => {
-      const result = renameMockNames(mock.result, names.names);
-      const conditions = renameMockNames(mock.conditions, names.names);
+      const result = renameMockNames(mock.result, names);
+      const conditions = renameMockNames(mock.conditions, names);
       const resultChanged = !isDeepStrictEqual(result, mock.result);
       const conditionsChanged = !isDeepStrictEqual(conditions, mock.conditions);
 
@@ -285,11 +285,11 @@ export async function renameExamNames(
     changed.plans && renameSharedGraphs(tx, input),
     changed.writing && renameWritingItems(tx, input),
     changed.writing && renameListeningSets(tx, input),
-    changed.writing && renameWritingAttempts(tx, { ...input, names: names.names }),
+    changed.writing && renameWritingAttempts(tx, input),
     changed.plans && renamePlans(tx, input),
     changed.results && renameResults(tx, input),
     changed.histories && renameHistories(tx, input),
     (changed.plans || changed.histories || changed.writing) &&
-      renameLearnerRecords(tx, { ...input, names: names.names }),
+      renameLearnerRecords(tx, { ...input, names: names.areas }),
   ]);
 }

@@ -9,7 +9,14 @@ export type ExamWordOutput = { translations: { id: number; text: string }[] };
 const NUMBER_KINDS = new Set(["award", "format", "gradingRule", "rule", "scoringNote"]);
 
 /** Names the app tells an exam's parts apart by, so two of one kind can't read the same. */
-const KEY_KINDS = new Set(["choiceGroup", "group", "part", "section", "subject"]);
+const KEY_KINDS = new Map([
+  ["choiceGroup", "choiceGroup"],
+  ["group", "group"],
+  ["part", "part"],
+  ["section", "section"],
+  ["subject", "subject"],
+  ["writtenPart", "section"],
+]);
 
 const NUMBER_PATTERN = /\d+/gu;
 
@@ -162,7 +169,7 @@ function findSharedNames(read: readonly ReadLine[]): string[] {
 
   const groups = Map.groupBy(
     named,
-    ({ line, translation }) => `${line.kind}:${translation?.toLowerCase()}`,
+    ({ line, translation }) => `${KEY_KINDS.get(line.kind)}:${translation?.toLowerCase()}`,
   );
 
   return [...groups.values()].flatMap(([first, second]) =>

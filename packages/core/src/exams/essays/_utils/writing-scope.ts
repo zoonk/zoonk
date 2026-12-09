@@ -8,10 +8,7 @@ import { type WritingNeedsChoice } from "../writing-contract";
 
 type Subject = ExamStructure["subjects"][number];
 
-type Task = Pick<
-  ReturnType<typeof listWrittenTasks>[number],
-  "description" | "section" | "subjects"
->;
+type Task = Pick<ReturnType<typeof listWrittenTasks>[number], "description" | "paper" | "subjects">;
 
 export type WritingChoice = { group: string; subject: string };
 
@@ -34,7 +31,7 @@ export function writingNeedsChoice(groups: Iterable<string>): WritingNeedsChoice
 function findNamedSubjects({ structure, task }: { structure: ExamStructure; task: Task }) {
   return structure.subjects.filter(({ group, name, partOf }) =>
     [name, group, partOf].some(
-      (label) => label && (namesMatch(label, task.section) || namesMatch(label, task.description)),
+      (label) => label && (namesMatch(label, task.paper) || namesMatch(label, task.description)),
     ),
   );
 }
@@ -44,7 +41,7 @@ function findNamedTaskGroups({ structure, task }: { structure: ExamStructure; ta
 
   return structure.subjects.filter(({ choiceGroup, group }) =>
     [choiceGroup, group].some((label) => {
-      if (!label || namesMatch(label, task.section)) {
+      if (!label || namesMatch(label, task.paper)) {
         return false;
       }
 

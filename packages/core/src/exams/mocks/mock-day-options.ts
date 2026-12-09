@@ -1,4 +1,5 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { getSectionName } from "../../library/exams/written-tasks";
 import { listAreaSections } from "./exam-parts";
 import { type MockOptionView } from "./mock-contract";
 import { estimateMockMinutes } from "./mock-estimate";
@@ -93,7 +94,7 @@ function listOptionSections({
       session: part.tasks[0]?.session ?? null,
     }));
 
-  const order = new Map(sections.map((section, index) => [section.name, index]));
+  const order = new Map(sections.map((section, index) => [getSectionName(section), index]));
 
   const covered = [...running, ...written].toSorted(
     (a, b) => (order.get(a.name) ?? sections.length) - (order.get(b.name) ?? sections.length),
