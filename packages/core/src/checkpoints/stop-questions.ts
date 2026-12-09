@@ -1,17 +1,18 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
+import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { loadCheckpointCandidates } from "./_utils/checkpoint-candidates";
 import {
   type ChallengeQuestionsRequest,
   claimWriting,
-  loadAskedSkillIds,
   loadChallengeContext,
   toSkillsKey,
 } from "./challenge-questions";
-import { planChallengeWrites } from "./checkpoint-rules";
+import { getBossQuestionSkills } from "./checkpoint-minutes";
+import { getBossSkillIds, planChallengeWrites } from "./checkpoint-rules";
 
 /** The skills a phase's challenge asks about, for one started as a stop of its goal's set. */
 export async function loadBossSkillIds({
@@ -32,8 +33,15 @@ export async function loadBossSkillIds({
     return [];
   }
 
-  const context = await loadChallengeContext({ goal, items });
-  return loadAskedSkillIds({ context, item });
+  const { graphSkills, itemSkillIds, listeningSkillIds, skills } = await loadChallengeContext({
+    goal,
+    items,
+  });
+
+  return getBossQuestionSkills({
+    listeningSkillIds,
+    skillIds: getBossSkillIds({ boss: item, graphSkills, itemSkillIds, items, skills }),
+  }).skillIds;
 }
 
 /**
@@ -59,16 +67,23 @@ export async function requestStopQuestions({
     return null;
   }
 
+  const listening = await loadListeningSkillIds(goal.id);
+  const written = skillIds.filter((skillId) => !listening.has(skillId));
+
+  if (written.length === 0) {
+    return null;
+  }
+
   const { userId } = goal;
 
   const candidates = await loadCheckpointCandidates({
     examBlueprintId: goal.examBlueprintId,
-    skillIds,
+    skillIds: written,
     userId,
   });
 
   const writes = planChallengeWrites(
-    skillIds.map((skillId) => ({
+    written.map((skillId) => ({
       questions: candidates.filter((candidate) => candidate.skillId === skillId).length,
       skillId,
     })),
@@ -81,7 +96,7 @@ export async function requestStopQuestions({
 
   return {
     analytics: { distinctId: userId, goalId: goal.id, platform },
-    key: toSkillsKey(skillIds),
+    key: toSkillsKey(written),
     quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
     status: "start",
     writes,

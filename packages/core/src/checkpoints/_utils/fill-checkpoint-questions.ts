@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
 import {
@@ -36,7 +37,7 @@ export async function fillCheckpointQuestions({
 }: {
   afterWriting?: boolean;
   block: Pick<StudySessionBlock, "id" | "payload" | "startedAt">;
-  goal: Pick<Goal, "examBlueprintId" | "kind"> | null;
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind"> | null;
   tx?: TransactionClient;
   userId: string;
 }): Promise<boolean> {
@@ -58,7 +59,7 @@ export async function fillCheckpointQuestions({
 
   const selection = await loadBossQuestions({
     examBlueprintId,
-    listeningSkillIds: new Set(),
+    listeningSkillIds: goal ? await loadListeningSkillIds(goal.id, tx) : new Set(),
     skillIds,
     tx,
     userId,
