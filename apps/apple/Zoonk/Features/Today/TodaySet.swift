@@ -108,21 +108,24 @@ struct TodayNextWait: View {
   }
 }
 
+/// Under Today's title, as main's: the way on the story of the goal's last stop offered, else that the
+/// plan is finished.
 struct TodayFinished: View {
   let offer: NextLevelOffer?
 
   var body: some View {
     Section {
       if let offer, !offer.isEmpty {
-        NextLevelStage(offer: offer)
+        NextLevelStage(offer: offer, isUnderTitle: true)
       } else {
-        VStack(alignment: .leading, spacing: 6) {
-          TitleBuddy(expression: .happy)
-
-          PageHeader(
-            LocalizedStringResource(
-              "You finished your plan", table: "Today",
-              comment: "Today's title once a goal's every lesson is done and nothing follows it"))
+        ListRow(
+          Text(
+            "You finished your plan.", tableName: "Today",
+            comment:
+              "On Today, under its title, once a goal's every lesson is done and nothing follows it"
+          )
+        ) {
+          Image(systemName: "party.popper")
         }
       }
     }

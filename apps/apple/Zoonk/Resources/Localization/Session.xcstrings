@@ -1247,7 +1247,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "[assessment-count] How many questions a mock exam or a test asks\n[assessment-count] The week's questions answered, as a big number, such as “106 questions”.",
+      "comment" : "[assessment-count] How many questions a mock exam, a test or a review asks\n[assessment-count] The week's questions answered, as a big number, such as “106 questions”.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -6558,9 +6558,6 @@
     },
     "Daily push reminder" : {
       "comment" : "Under a time of day: what the learner gets at that time, every day, as a notification on their phone."
-    },
-    "Go deeper into %@" : {
-      "comment" : "Title of the offer to study the next level of what the learner just finished. The argument is the goal's name, like \"Living on dividends\"."
     },
     "Keep going" : {
       "comment" : "Starts the next level of a goal the learner finished."

@@ -6421,8 +6421,8 @@
     "Skip this writing" : {
       "comment" : "A menu item that skips a writing exercise, or an exam's written answer."
     },
-    "You finished your plan" : {
-      "comment" : "Today's title once a goal's every lesson is done and nothing follows it"
+    "You finished your plan." : {
+      "comment" : "On Today, under its title, once a goal's every lesson is done and nothing follows it"
     }
   },
   "version" : "1.0"

@@ -264,7 +264,7 @@ struct StageStartWords: View {
 
       title
         .typeStyle(.heroTitle)
-        .wholeWords(titleWords, in: .heroTitle)
+        .wholeWords(titleWords, in: .heroTitle, balanced: true)
         .accessibilityAddTraits(.isHeader)
 
       if let line {

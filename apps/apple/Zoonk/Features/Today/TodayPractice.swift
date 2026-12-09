@@ -28,12 +28,13 @@ struct TodayPracticeSection: View {
 
   let goalID: String
   var language: LanguageTodayView?
+  var mockIsNext = false
 
   var body: some View {
     let places = learner.summary.value?.places
 
     PageSection {
-      if places?.exam == true {
+      if places?.exam == true, !mockIsNext {
         TodayMockRow(options: exam.mockOptions(goalId: goalID))
       }
 
