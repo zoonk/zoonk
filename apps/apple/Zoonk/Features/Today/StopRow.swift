@@ -251,15 +251,15 @@ struct StopTile: View {
 
   var body: some View {
     let capHeight = style.uiFont(dynamicTypeSize, legibility: legibility).capHeight
-    let value = valuePart.report(StopValue(stop: stop, isLocked: isLocked, isBusy: isBusy))
+    let value = StopValue(stop: stop, isLocked: isLocked, isBusy: isBusy)
 
-    HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
-      StopMark(stop: stop)
-        .markColumn()
-        .layoutPart(.mark)
-        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
+        StopMark(stop: stop)
+          .markColumn()
+          .layoutPart(.mark)
+          .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
 
-      VStack(alignment: .leading, spacing: 8) {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
           Text(verbatim: stop.displayTitle)
             .layoutPart(.label, text: Text(verbatim: stop.displayTitle))
@@ -269,38 +269,26 @@ struct StopTile: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
           if !isStacked {
-            value
+            valuePart.report(value)
               .capitalsLevel(.data, with: style)
               .fixedSize()
           }
         }
-
-        if isStacked {
-          value
-        }
-
-        if showsSummary, let line = stop.tileLine {
-          Text(verbatim: line)
-            .layoutPart(.note, text: Text(verbatim: line))
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-
-        StopFacts(stop: stop)
-
-        if failed {
-          StopFailure()
-            .layoutPart(.note)
-        }
       }
-      .multilineTextAlignment(.leading)
-      .fixedSize(horizontal: false, vertical: true)
+      // The tile's row is its line, as Android's footer row: what sits under it runs past the
+      // line's value, which stays level with the title's first line.
+      .layoutRow(.listGroup)
+
+      Group {
+        footer(value: value)
+      }
+      .padding(.leading, markWidth + MarkColumnMetrics.gap)
     }
+    .multilineTextAlignment(.leading)
+    .fixedSize(horizontal: false, vertical: true)
     .padding(.vertical, 4)
     .frame(maxWidth: .infinity, alignment: .leading)
     .contentShape(.rect)
-    .layoutStacks(isStacked)
-    .layoutRow(.listGroup)
     .currentRow()
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
@@ -314,6 +302,26 @@ struct StopTile: View {
 
   private var valuePart: RowValuePart {
     isLocked ? .glyphs : stop.minutes.map { .text(Text(studyDuration(minutes: $0))) } ?? .inferred
+  }
+
+  /// Under the line, from where the title starts: the minutes once content stacks, then the one
+  /// line on what it teaches, a long task's facts and a failed open.
+  @ViewBuilder private func footer(value: StopValue) -> some View {
+    if isStacked {
+      value
+    }
+
+    if showsSummary, let line = stop.tileLine {
+      Text(verbatim: line)
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+    }
+
+    StopFacts(stop: stop)
+
+    if failed {
+      StopFailure()
+    }
   }
 }
 
