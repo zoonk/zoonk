@@ -324,7 +324,6 @@ class LessonPlayerViewModel(
      */
     val lessonSaved: Boolean? get() = runSaved?.invoke()
     private var exampleLinesWrite: Job? = null
-    private var writingExampleLines by mutableStateOf(false)
     private var sceneRecorded = false
     private var answerRecorded = false
 
@@ -396,7 +395,6 @@ class LessonPlayerViewModel(
         resending = null
         hasUnsent = false
         exampleLinesWrite = null
-        writingExampleLines = false
         heldTake = null
         disputes = PendingTakeDisputes()
         mutableEnding.value = LessonEnding(inSession = studySessionId != null)
@@ -948,8 +946,7 @@ class LessonPlayerViewModel(
         work.launch { held.dispute.sendRecording(takes) }
     }
 
-    /** Null while the lesson's example lines are being written, so a screen reads its line once they're in. */
-    fun exampleLine(stepId: String): Resource<String>? = store.exampleLine(stepId).takeUnless { writingExampleLines }
+    fun exampleLine(stepId: String): Resource<String> = store.exampleLine(stepId)
 
     /**
      * Main's: the learner's first move writes the lesson's example lines, never its opening, and a
@@ -961,14 +958,12 @@ class LessonPlayerViewModel(
 
         if (exampleLinesWrite != null) return
 
-        writingExampleLines = true
         exampleLinesWrite =
             work.launch {
                 cache.mutate(invalidating = setOf(DataDomain.Allowance)) { session ->
                     if (session == owner) store.api.writeExampleLines(session, first)
                 }
                 exampleLines().forEach { (_, line) -> line.invalidate() }
-                writingExampleLines = false
                 readExampleLines()
             }
     }

@@ -39,6 +39,7 @@ export function useExampleLines({
 }): { lines: ExampleLines; write: () => void } {
   const [lines, setLines] = useState(NO_EXAMPLE_LINES);
   const isStartedRef = useRef(false);
+  const isWrittenRef = useRef(false);
   const { getExampleLine, requestExampleLine } = adapters;
 
   const slots = steps
@@ -58,8 +59,9 @@ export function useExampleLines({
     const reading = { isCurrent: true };
 
     void read().then((ready) => {
-      if (reading.isCurrent) {
-        setLines((current) => new Map([...ready, ...current]));
+      // What the learner shared can change while the lesson is open, so the read after the write wins.
+      if (reading.isCurrent && !isWrittenRef.current) {
+        setLines(ready);
       }
     });
 
@@ -79,7 +81,10 @@ export function useExampleLines({
 
     void safeAsync(() => requestExampleLine({ stepId: first }))
       .then(read)
-      .then((written) => setLines((current) => new Map([...current, ...written])));
+      .then((written) => {
+        isWrittenRef.current = true;
+        setLines(written);
+      });
   }, [read, requestExampleLine, slots]);
 
   return { lines, write };

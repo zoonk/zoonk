@@ -11,11 +11,14 @@ import { repairMarkdown, repairTerminalPunctuation } from "@zoonk/utils/text-rep
 import { dropEquivalentOptions } from "../_utils/option-checks";
 import { getQuotableTexts, holdsQuote } from "../steps/question-bases";
 import { findArithmeticErrors } from "./_utils/arithmetic";
+import { findLessonPhrases } from "./_utils/lesson-phrases";
 import { findTextFlaws } from "./_utils/screen-flaws";
 import { mapScreenTexts } from "./_utils/screen-texts";
+import { getVisualProblems } from "./_utils/visual-references";
 import { normalizeMapVisual } from "./map-visuals";
 
 const MIN_OPTIONS = 2;
+const SHOWS_NOTHING = { explores: false, hasImage: false, visual: null };
 
 /** Every text gets the same repairs, so a quote still matches the sentence it cites. */
 function repairProse({ layout, text }: { layout: TextLayout; text: string }): string {
@@ -109,8 +112,8 @@ function repairMap({
 }
 
 /**
- * The everyday example helps a screen that already teaches its idea without it, so one with a flaw
- * code can see is left out instead of sending the lesson to be fixed.
+ * The everyday example helps a screen that already teaches its idea without it, so one that would
+ * fail the lesson's checks is left out instead of sending the lesson to a paid fix.
  */
 function dropFlawedExample({
   language,
@@ -125,12 +128,16 @@ function dropFlawedExample({
 
   const text = screen.everydayExample;
 
-  const flaws = [
-    ...findTextFlaws({ layout: "blocks", text }),
-    ...findArithmeticErrors({ language, text }),
-  ];
+  const phrases = findLessonPhrases({ language, text });
 
-  return flaws.length > 0 ? { ...screen, everydayExample: null } : screen;
+  const isFlawed =
+    phrases.filler.length > 0 ||
+    phrases.framing.length > 0 ||
+    findTextFlaws({ layout: "blocks", text }).length > 0 ||
+    findArithmeticErrors({ language, text }).length > 0 ||
+    getVisualProblems({ language, shown: { ...SHOWS_NOTHING, texts: [text] } }).length > 0;
+
+  return isFlawed ? { ...screen, everydayExample: null } : screen;
 }
 
 type PictureRequest = { alt: string; prompt: string };

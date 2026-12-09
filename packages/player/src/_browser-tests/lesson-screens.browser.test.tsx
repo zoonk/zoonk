@@ -294,6 +294,56 @@ describe("lesson screens", () => {
     await expect.element(everyday).not.toBeInTheDocument();
   });
 
+  it("drops an example of their own that the learner's memory no longer supports", async () => {
+    const everydayLine = "Cut a pizza in four, and a 25% discount is one slice you keep.";
+    const intro = explanationStep({ text: "A percent is a part of a hundred.", title: "Percents" });
+    const middle = explanationStep({ text: "A quarter is 25%.", title: "Quarters" });
+
+    const discount = explanationStep({
+      exampleLineSlot: { line: everydayLine },
+      text: "A 25% discount takes a quarter off the price.",
+      title: "Discounts",
+    });
+
+    const lesson = buildLesson([intro, middle, discount]);
+
+    const memory = { erased: false };
+    const readAfterErasing = vi.fn();
+
+    const getExampleLine: LessonPlayerAdapters["getExampleLine"] = () => {
+      if (memory.erased) {
+        readAfterErasing();
+      }
+
+      return Promise.resolve({
+        line: memory.erased ? null : "At the pharmacy where you work, 25% off saves $10.",
+      });
+    };
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson, {
+        getExampleLine,
+        requestExampleLine: () => {
+          memory.erased = true;
+          return Promise.resolve({ line: null });
+        },
+      }),
+      lesson,
+    });
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByText("Quarters", { exact: true })).toBeVisible();
+
+    await vi.waitFor(() => expect(readAfterErasing).toHaveBeenCalledWith());
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect
+      .element(page.getByRole("complementary", { name: "Everyday example" }))
+      .toHaveTextContent(everydayLine);
+  });
+
   it("shows nothing when the background write doesn't go through, without asking again", async () => {
     const intro = explanationStep({ text: "A percent is a part of a hundred.", title: "Percents" });
 

@@ -59,6 +59,8 @@ describe(repairWrittenLesson, () => {
     { everydayExample: "Two coffees at 3 and one at 4 cost 3 + 3 + 4 = 10.", kept: true },
     { everydayExample: "Two coffees at 3 and one at 4 cost 3 + 3 + 4 = 12.", kept: false },
     { everydayExample: "Like your commute, [insert example].", kept: false },
+    { everydayExample: "Needless to say, one slice of four is a quarter.", kept: false },
+    { everydayExample: "The friend in the picture pays a quarter of the bill.", kept: false },
   ])(
     "keeps an everyday example only when code finds no flaw in it: $everydayExample",
     (example) => {

@@ -156,7 +156,7 @@ function buildSystemPrompt(params: LessonSpecParams): string {
 
 function selectSystemPrompt(params: LessonSpecParams): string {
   const prompt = selectPromptVariants({
-    template: systemPrompt,
+    template: params.secondTake ? `${systemPrompt}\n${secondTakePrompt}` : systemPrompt,
     variants: {
       ...getNoviceVariants(params),
       data: Boolean(params.data?.length),
@@ -176,7 +176,7 @@ function selectSystemPrompt(params: LessonSpecParams): string {
 
   if (params.secondTake) {
     const screens = `${SECOND_TAKE_SCREENS.min} to ${SECOND_TAKE_SCREENS.max}`;
-    return `${prompt}\n${secondTakePrompt.replaceAll("{{SECOND_TAKE_SCREENS}}", screens)}`;
+    return prompt.replaceAll("{{SECOND_TAKE_SCREENS}}", screens);
   }
 
   return params.quick ? `${prompt}\n${quickLessonPrompt}` : prompt;
