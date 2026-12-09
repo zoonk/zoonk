@@ -103,13 +103,18 @@ async function loadReviewAudience({ goal, items }: ReviewDay): Promise<ReviewAud
 async function loadClaimGroups({
   audience,
   goal,
+  readClaims,
   reserved,
 }: {
   audience: ReviewAudience;
   goal: Goal;
+  readClaims?: () => Promise<string[]>;
   reserved: ReadonlySet<string>;
 }): Promise<BlockCapsule[]> {
-  const claimSkillIds = await loadSkillsToConfirm({ goalId: goal.id, userId: goal.userId });
+  const claimSkillIds = await (readClaims
+    ? readClaims()
+    : loadSkillsToConfirm({ goalId: goal.id, userId: goal.userId }));
+
   return loadClaimCapsules({ ...audience, claimSkillIds, reserved });
 }
 
@@ -145,7 +150,7 @@ function countQuestions(groups: readonly { itemIds: readonly string[] }[]): numb
  * left where it was, for the notebook or a later day.
  */
 export async function buildDailyReview(
-  day: ReviewDay & { readPlan?: () => Promise<GoalPlan> },
+  day: ReviewDay & { readClaims?: () => Promise<string[]>; readPlan?: () => Promise<GoalPlan> },
 ): Promise<DailyReview | null> {
   const [plan, audience] = await Promise.all([
     day.readPlan ? day.readPlan() : loadGoalPlan(day.goal.id),
@@ -159,7 +164,13 @@ export async function buildDailyReview(
   }
 
   const drilled = new Set(drills.flatMap((drill) => drill.itemIds));
-  const claims = await loadClaimGroups({ audience, goal: day.goal, reserved: drilled });
+
+  const claims = await loadClaimGroups({
+    audience,
+    goal: day.goal,
+    readClaims: day.readClaims,
+    reserved: drilled,
+  });
 
   const claimed = new Set(claims.flatMap((capsule) => capsule.skillIds));
 

@@ -104,6 +104,7 @@ export async function loadReviewStop({
   facts,
   goal,
   longTask,
+  readReviewClaims,
   readReviewPlan,
   stops,
 }: Omit<NextContext, "now"> & {
@@ -152,6 +153,7 @@ export async function loadReviewStop({
   const review = await buildDailyReview({
     goal,
     items: facts.items,
+    readClaims: readReviewClaims,
     readPlan: readReviewPlan,
     timeZone: facts.timeZone,
     today: facts.today,

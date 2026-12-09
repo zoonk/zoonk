@@ -6,7 +6,7 @@ import { FINAL_STRETCH_DAYS, getDaysToExam } from "../../exams/final-stretch/fin
 import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
-import { type GoalNext, type GoalStop } from "../set-contract";
+import { type GoalAgenda, type GoalNext, type GoalStop } from "../set-contract";
 import { cutSet, withoutCut } from "./cut-set";
 import { type PlannedStop, planNextSet } from "./planned-set";
 import { loadReviewStop } from "./review-stop";
@@ -25,6 +25,7 @@ export type NextContext = {
   facts: SetFacts;
   goal: Goal;
   now: Date;
+  readReviewClaims?: () => Promise<string[]>;
   readReviewPlan?: () => Promise<GoalPlan>;
 };
 
@@ -115,10 +116,7 @@ function getNextKey({
   return reviewNext ? review.key : (open?.key ?? null);
 }
 
-async function toShownSet({
-  client,
-  facts,
-}: Pick<NextContext, "client" | "facts">): Promise<ShownSet | "finished" | "preparing"> {
+function toShownSet({ facts }: Pick<NextContext, "facts">): ShownSet | "finished" | "preparing" {
   const { openSet } = facts;
 
   if (openSet) {
@@ -136,29 +134,61 @@ async function toShownSet({
     sets: facts.sets,
   });
 
-  return plan.status === "set"
-    ? { ...plan.set, id: null, title: await loadSetTitle({ client, facts, set: plan.set }) }
-    : plan.status;
+  return plan.status === "set" ? { ...plan.set, id: null, title: null } : plan.status;
 }
 
-/** What comes next in a goal, from facts already loaded. It writes nothing. */
-export async function buildGoalNext({
+type SetAgenda =
+  | (Extract<GoalAgenda, { status: "set" }> & { shown: ShownSet })
+  | { status: "finished" }
+  | { status: "preparing" };
+
+export async function loadSetAgenda({
   client,
   facts,
   goal,
   now,
+  readReviewClaims,
   readReviewPlan,
-}: NextContext): Promise<GoalNext> {
-  const [set, exam] = await Promise.all([
-    toShownSet({ client, facts }),
-    loadExamLine({ facts, goal }),
-  ]);
+}: NextContext): Promise<SetAgenda> {
+  const set = toShownSet({ facts });
 
-  if (set === "preparing") {
+  if (typeof set === "string") {
+    return { status: set };
+  }
+
+  const stops = await toStopViews({ client, facts, goal, now, set });
+
+  const review = await loadReviewStop({
+    client,
+    facts,
+    goal,
+    longTask: set.kind !== "lessons",
+    readReviewClaims,
+    readReviewPlan,
+    stops,
+  });
+
+  return {
+    nextKey: getNextKey({ review, stops }),
+    review,
+    set: { id: set.id, stops },
+    shown: set,
+    status: "set",
+  };
+}
+
+/** Adds the context shown around the current stops on Today. */
+export async function completeGoalNext(
+  { client, facts, goal }: NextContext,
+  pendingAgenda: SetAgenda | Promise<SetAgenda>,
+): Promise<GoalNext> {
+  const [agenda, exam] = await Promise.all([pendingAgenda, loadExamLine({ facts, goal })]);
+
+  if (agenda.status === "preparing") {
     return { exam, status: "preparing", writing: facts.lessonsAskedAt !== null };
   }
 
-  if (set === "finished") {
+  if (agenda.status === "finished") {
     return {
       exam,
       offer: await getNextLevelOffer({
@@ -170,28 +200,26 @@ export async function buildGoalNext({
     };
   }
 
-  const stops = await toStopViews({ client, facts, goal, now, set });
+  const { nextKey, review, set, shown } = agenda;
 
-  const [review, following] = await Promise.all([
-    loadReviewStop({
-      client,
-      facts,
-      goal,
-      longTask: set.kind !== "lessons",
-      readReviewPlan,
-      stops,
-    }),
-    loadFollowing({ client, facts, set }),
+  const [following, title] = await Promise.all([
+    loadFollowing({ client, facts, set: shown }),
+    shown.id ? shown.title : loadSetTitle({ client, facts, set: shown }),
   ]);
 
   return {
     exam,
     following,
-    nextKey: getNextKey({ review, stops }),
+    nextKey,
     review,
-    set: { id: set.id, kind: set.kind, stops, title: set.title },
+    set: { ...set, kind: shown.kind, title },
     status: "set",
   };
+}
+
+/** What comes next in a goal, from facts already loaded. It writes nothing. */
+export async function buildGoalNext(context: NextContext): Promise<GoalNext> {
+  return completeGoalNext(context, loadSetAgenda(context));
 }
 
 /**

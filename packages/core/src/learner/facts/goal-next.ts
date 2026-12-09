@@ -7,11 +7,15 @@ import {
   getUserProgressCacheTag,
   getUserSubscriptionCacheTag,
 } from "../../cache/tags";
+import { toIdKey } from "../../library/_utils/shared-rows";
 import { readPathItems } from "../../plans/path/path-items";
+import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { loadGoalMissions } from "../../sessions/missions/goal-missions";
-import { buildGoalNext } from "../../sets/_utils/load-goal-next";
+import { completeGoalNext, loadSetAgenda } from "../../sets/_utils/load-goal-next";
 import { loadSetFacts } from "../../sets/_utils/set-facts";
 import { readGoalPlan } from "../_utils/read-goal-plan";
+import { listToConfirm } from "../_utils/skill-claims";
+import { readClaimEvents } from "./claim-events";
 import { readOwnedGoal } from "./owned-goal";
 import { readPreparationInputs } from "./preparation-inputs";
 import { getRequestInstant } from "./request-instant";
@@ -19,15 +23,19 @@ import { readSavedPlan } from "./saved-plan";
 import { readActiveSubscription } from "./subscription";
 import { readUsageTotals } from "./usage-totals";
 
-export async function readGoalNext(userId: string, goalId: string, timeZone: string) {
-  "use cache: private";
-
+function tagGoalDay(userId: string) {
   cacheTag(
     getGoalsCacheTag(userId),
     getLearnerModelCacheTag(userId),
     getUserProgressCacheTag(userId),
     getUserSubscriptionCacheTag(userId),
   );
+}
+
+async function readGoalSetContext(userId: string, goalId: string, timeZone: string) {
+  "use cache: private";
+
+  tagGoalDay(userId);
 
   const [goal, now, plan] = await Promise.all([
     readOwnedGoal(userId, goalId),
@@ -51,26 +59,53 @@ export async function readGoalNext(userId: string, goalId: string, timeZone: str
     timeZone,
   });
 
-  return (
-    facts &&
-    buildGoalNext({ client: prisma, facts, goal, now, readReviewPlan: () => readGoalPlan(goalId) })
-  );
+  return facts ? { facts, goal, now } : null;
+}
+
+export async function readGoalAgenda(userId: string, goalId: string, timeZone: string) {
+  "use cache: private";
+
+  tagGoalDay(userId);
+
+  const context = await readGoalSetContext(userId, goalId, timeZone);
+
+  if (!context) {
+    return null;
+  }
+
+  return loadSetAgenda({
+    ...context,
+    client: prisma,
+    readReviewClaims: async () => {
+      const skills = toIdKey(getPlanSkillIds(context.facts));
+      return skills.length > 0 ? listToConfirm(await readClaimEvents(userId, goalId, skills)) : [];
+    },
+    readReviewPlan: () => readGoalPlan(goalId),
+  });
+}
+
+export async function readGoalNext(userId: string, goalId: string, timeZone: string) {
+  "use cache: private";
+
+  tagGoalDay(userId);
+
+  const [context, agenda] = await Promise.all([
+    readGoalSetContext(userId, goalId, timeZone),
+    readGoalAgenda(userId, goalId, timeZone),
+  ]);
+
+  return context && agenda ? completeGoalNext({ ...context, client: prisma }, agenda) : null;
 }
 
 export async function readGoalMissions(userId: string, goalId: string, timeZone: string) {
   "use cache: private";
 
-  cacheTag(
-    getGoalsCacheTag(userId),
-    getLearnerModelCacheTag(userId),
-    getUserProgressCacheTag(userId),
-    getUserSubscriptionCacheTag(userId),
-  );
+  tagGoalDay(userId);
 
   const [goal, now, next] = await Promise.all([
     readOwnedGoal(userId, goalId),
     getRequestInstant(),
-    readGoalNext(userId, goalId, timeZone),
+    readGoalAgenda(userId, goalId, timeZone),
   ]);
 
   if (!goal || !next) {

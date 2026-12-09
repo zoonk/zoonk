@@ -23,11 +23,11 @@ import {
 import { countReadyMistakes } from "../../mistakes/mistake-availability";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { countMissions } from "../../sessions/missions";
-import { type GoalNext } from "../../sets/set-contract";
+import { type GoalAgenda } from "../../sets/set-contract";
 import { getSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
-import { readGoalMissions, readGoalNext } from "../facts/goal-next";
+import { readGoalAgenda, readGoalMissions } from "../facts/goal-next";
 import { readLearningProfile } from "../facts/learning-profile";
 import { readReadingScripts } from "../facts/reading-scripts";
 import { readRecentCountries } from "../facts/recent-countries";
@@ -94,7 +94,7 @@ function getAnalyticsGoal({
   return { kind: goal.kind, phase };
 }
 
-function toSummaryNext(next: GoalNext | null): LearnerSummaryNext | null {
+function toSummaryNext(next: GoalAgenda | null): LearnerSummaryNext | null {
   if (next?.status !== "set") {
     return null;
   }
@@ -121,7 +121,7 @@ async function loadSummaryDay({ goal, timeZone }: { goal: Goal | null; timeZone:
 
   const [missions, next] = await Promise.all([
     readGoalMissions(goal.userId, goal.id, timeZone),
-    readGoalNext(goal.userId, goal.id, timeZone),
+    readGoalAgenda(goal.userId, goal.id, timeZone),
   ]);
 
   return { missions, next: toSummaryNext(next) };
