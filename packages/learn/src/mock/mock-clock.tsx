@@ -77,7 +77,7 @@ export function SectionClock({
       onPace: t({
         description:
           "Under a mock exam's countdown, in place of \"time left\": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English.",
-        message: "on pace",
+        message: "on time",
       }),
       speedUp: t({
         description:
@@ -103,7 +103,6 @@ export function SectionClock({
           "text-muted-foreground text-2xs leading-3.5",
           pace?.verdict === "speedUp" && "text-warning-text font-medium",
         )}
-        suppressHydrationWarning
       >
         {paceLine ?? t("time left")}
       </p>

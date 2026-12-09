@@ -394,7 +394,7 @@ internal fun SectionClock(
     val text = formatClock(remaining)
     val reading = pace?.value
     val paceLine =
-        reading?.let { stringResource(if (it.speedUp) R.string.mock_pace_speed_up else R.string.mock_pace_on_pace) }
+        reading?.let { stringResource(if (it.speedUp) R.string.mock_pace_speed_up else R.string.mock_pace_on_time) }
 
     Box {
         Column(

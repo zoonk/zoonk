@@ -48,7 +48,7 @@
   "mock_not_sure_tip": "40a551d0fe5141a7c258eff2a541b104c356b406b796d2cb785d4f81f97b73e5",
   "mock_not_sure_tip_forward_only": "0374bd374ab58e18d38e49bdd23644d2dbecb8bb649e95adcde99f42cac10fa3",
   "mock_opens_at": "68d464e4a7e22d1dd8c310ff1598e366aabd9a1c4c9f5d7eca3a02b757a28449",
-  "mock_pace_on_pace": "bc4a326036adc99a18e33d983fdee4e11b097cd5f3ac916e809ff8136e9351cc",
+  "mock_pace_on_time": "c6c875c09b895e57e196f4ac4e96f1a3a06ee88a21b9a95859205ce5c1554312",
   "mock_pace_speed_up": "596bcfbf8a90482660bbd0d393ba6272a1cd734ceded5d96f4926b46f141f242",
   "mock_place": "089768c25bc94c1248db53f6a8dbd8b81ce638e615f069d13f562f505527a20c",
   "mock_points_of": "7ee7c2b96463f0b561165232cbccfaee0f65d1c4533122e72340302edb835f49",
@@ -150,7 +150,7 @@
     <!-- Under the section's countdown, such as "1:24:09". -->
     <string name="mock_time_left_caption">残り時間</string>
     <!-- Under a mock exam's countdown, in place of "time left": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English. -->
-    <string name="mock_pace_on_pace">間に合うペース</string>
+    <string name="mock_pace_on_time">時間内</string>
     <!-- Under a mock exam's countdown, in place of "time left": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English. -->
     <string name="mock_pace_speed_up">ペースアップ</string>
     <string name="mock_time_left_question">この問題の残り時間</string>
