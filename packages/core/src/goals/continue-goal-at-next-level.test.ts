@@ -78,7 +78,6 @@ describe(continueGoalAtNextLevel, () => {
       kind: "learn",
       primaryCourseId: course.id,
       prompt: goal.prompt,
-      studyDays: [1, 2, 3, 4, 5],
       title: "Quantum physics",
     });
 
@@ -101,8 +100,14 @@ describe(continueGoalAtNextLevel, () => {
       { replacesGoalId: goal.id },
     );
 
-    await expect(continueGoalAtNextLevel(goal.id)).resolves.toStrictEqual({
-      status: "noNextLevel",
+    await prisma.userLearningProfile.update({
+      data: { activeGoalId: goal.id },
+      where: { userId: user.id },
+    });
+
+    await expect(continueGoalAtNextLevel(goal.id)).resolves.toMatchObject({
+      goal: { id: next?.id, isActive: true },
+      status: "existing",
     });
 
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
@@ -163,8 +168,9 @@ describe(continueGoalAtNextLevel, () => {
 
     await prisma.goal.update({ data: { details: {} }, where: { id: next?.id } });
 
-    await expect(continueGoalAtNextLevel(goal.id)).resolves.toStrictEqual({
-      status: "noNextLevel",
+    await expect(continueGoalAtNextLevel(goal.id)).resolves.toMatchObject({
+      goal: { id: next?.id },
+      status: "existing",
     });
 
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
@@ -180,8 +186,10 @@ describe(continueGoalAtNextLevel, () => {
 
     expect(results.map((result) => result.status).toSorted()).toStrictEqual([
       "created",
-      "noNextLevel",
+      "existing",
     ]);
+
+    expect(new Set(results.map((result) => "goal" in result && result.goal.id)).size).toBe(1);
 
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
 
