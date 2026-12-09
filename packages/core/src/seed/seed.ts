@@ -118,7 +118,6 @@ export async function seedPath() {
   return { learners };
 }
 
-/** A persona's copy on a path, in a named state when one is asked. Run seed first: copies reference its shared Library content. @internal */
 /**
  * A goal still in onboarding, at its level check or its plan's reveal, has studied nothing yet, so
  * its copy is on its plan's first day.
@@ -138,6 +137,7 @@ function onFirstDayFor(
   return { ...options, day: 1 };
 }
 
+/** A persona's copy on a path, in a named state when one is asked. Run seed first: copies reference its shared Library content. @internal */
 export async function seedPathPersonaCopy({
   state,
   ...options
