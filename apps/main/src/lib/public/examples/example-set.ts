@@ -23,7 +23,7 @@ type UndatedExamGoal = { goal: string };
 /** One country's exam, written in the page's language, since only that page shows it. */
 type ExamExample = (DatedExamGoal | UndatedExamGoal) & {
   day: readonly [ExamDayRow, ExamDayRow, ExamDayRow, ExamDayRow];
-  /** How people there say they want it, such as "Passar no concurso": the headline's first goal and the example plan's name. */
+  /** How people there say they want it, such as "Passar no concurso": the example plan's name. */
   headline: string;
   mock: {
     firm: readonly string[];
