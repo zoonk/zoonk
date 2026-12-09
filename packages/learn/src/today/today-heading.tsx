@@ -11,7 +11,7 @@ const LAST_COUNTED_DAY = 2;
 function ExamLine() {
   const t = useExtracted();
   const { next } = useTodayScreen().today;
-  const exam = next.status === "set" ? next.exam : null;
+  const exam = next.exam ?? null;
 
   if (!exam || exam.daysLeft < LAST_COUNTED_DAY) {
     return null;
