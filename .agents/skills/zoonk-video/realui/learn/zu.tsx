@@ -1,6 +1,6 @@
 import { type LessonQuestionResource } from "@repo/packages/core/src/lesson-questions/contract.ts";
 import { getGlassesProgress } from "@repo/packages/core/src/milestones/milestone-rules.ts";
-// The buddy tab (/buddy) on a phone: Zu's conversation with "I want to study less this week",
+// The buddy tab (/buddy) on a phone: Zu's conversation with "I already use spreadsheets every day at work",
 // Zu's answer, and the real "Change to your plan" card (proposed, or applied with Undo).
 import { type PlanChangeView } from "@repo/packages/core/src/plans/plan-view-contract.ts";
 import {
@@ -14,7 +14,6 @@ import { type LessonTutorConfig } from "@repo/packages/player/src/lesson/tutor/l
 import { TutorConversation } from "@repo/packages/player/src/questions/tutor-conversation.tsx";
 import { useEffect, useMemo } from "react";
 import { buddyGrowth } from "../goals/buddy-energy";
-import { daysLeft } from "../story";
 import { CAREER_GOAL_ID, S, TabShell, actions, type ViewProps } from "./common";
 
 const TODAY_ISO = "2026-11-03";
@@ -23,18 +22,24 @@ const CONVERSATION_ID = "2c9d1a7e-7a0b-4f43-b0a8-8d7b5e7f9a11";
 
 /** Zu's own words: the reply the tutor model writes before its proposal card. */
 const REPLY = {
-  en: "Sure, a lighter week is a good way to keep going without burning out. I can make this a light week: half your daily time, about 30 minutes a day, through next Monday. Nothing is skipped, so your plan just ends a few days later. It changes only once you confirm it on the card below.",
-  pt: "Claro, uma semana mais leve ajuda a manter o ritmo sem se cansar. Posso deixar esta semana leve: metade do seu tempo por dia, uns 30 minutos, até a próxima segunda. Nada fica de fora, então o plano só termina alguns dias depois. Ele só muda quando você confirmar no cartão abaixo.",
+  en: "Then you don't need the spreadsheet basics. I can take the Spreadsheets lessons out of your plan, so you go straight to SQL. It changes only once you confirm it on the card below.",
+  pt: "Então você não precisa do básico de planilhas. Posso tirar as aulas de Planilhas do seu plano, e você vai direto para SQL. Ele só muda quando você confirmar no cartão abaixo.",
 } as const;
 
 const BRAIN_POWER = 410;
 
+const MISSIONS: BuddyStatusView["goalMissions"] = [
+  { done: 1, kind: "somethingNew", status: "done", total: 1 },
+  { done: 0, kind: "review", status: "todo", total: 1 },
+  { done: 0, kind: "askBuddy", opens: { kind: "buddy" }, status: "todo", total: 1 },
+];
+
 function buddyStatus(): BuddyStatusView {
   return {
+    goalMissions: MISSIONS,
     ...buddyGrowth(BRAIN_POWER),
     buddy: { glasses: "round", kind: "zu", name: null, picked: true },
     energy: { current: 72, state: "awake", studiedToday: false },
-    firstSteps: null,
     glasses: getGlassesProgress({
       bigChallenges: 0,
       bossesWon: 0,
@@ -43,43 +48,28 @@ function buddyStatus(): BuddyStatusView {
       daysStudied: 2,
     }),
     thisWeek: { fixes: 0, newIdeas: 6, reviews: 2 },
-    today: {
-      goalId: CAREER_GOAL_ID,
-      localDate: TODAY_ISO,
-      missions: [
-        { done: 1, kind: "somethingNew", status: "done", total: 1 },
-        { done: 0, kind: "review", minutes: 5, status: "todo", total: 1 },
-        { done: 0, kind: "askBuddy", opens: { kind: "buddy" }, status: "todo", total: 1 },
-      ],
-    },
+    today: { goalId: CAREER_GOAL_ID, localDate: TODAY_ISO, missions: MISSIONS },
   };
 }
 
-function planChange(applied: boolean): PlanChangeView {
+function planChange(lang: "en" | "pt", applied: boolean): PlanChangeView {
+  const spreadsheets = S(lang).career.modules[1]!.name;
+
   return {
-    behind: null,
     canApply: true,
     canUndo: applied,
     createdAt: new Date(Date.now() - 60_000).toISOString(),
-    days: null,
-    effect: {
-      endDateAfter: "2027-05-07",
-      endDateBefore: "2027-05-03",
-      lessonsAdded: 0,
-      lessonsRemoved: 0,
-    },
+    effect: { lessonsAdded: 0, lessonsRemoved: 14, topics: [spreadsheets] },
     examDocument: "notice",
     id: "6f1c2a4e-1b7d-4c55-9a51-3f0f2a9c7d10",
     kind: "edited",
-    lessonsSkipped: 0,
+    lessonsKnown: 0,
     officialDate: null,
-    operations: [{ kind: "addLightWeek", startDate: TODAY_ISO }],
-    quote: "light-week-2026-11-03",
+    operations: [{ areas: [spreadsheets], kind: "skipAreas" }],
+    quote: null,
     reason: null,
-    seen: false,
     source: "tutor",
     status: applied ? "applied" : "proposed",
-    todaySession: applied ? "changed" : null,
   };
 }
 
@@ -91,7 +81,7 @@ function question(lang: "en" | "pt", applied: boolean): LessonQuestionResource {
     context: { kind: "plan" },
     createdAt: at,
     id: "0b6f8f62-5f0e-4f8e-8f7a-6a3f0e1c2d34",
-    planChange: planChange(applied),
+    planChange: planChange(lang, applied),
     question: S(lang).zuAsk,
     status: "completed",
     toolOffer: null,
@@ -193,22 +183,16 @@ function ZuTab({ lang, q, state }: ViewProps) {
         name: null,
         studiedToday: false,
       }}
-      goal={{
-        dailyMinutes: 60,
-        id: CAREER_GOAL_ID,
-        kind: "learn",
-        daysLeft: daysLeft(career.date),
-        displayName: career.title,
-      }}
+      goal={{ daysLeft: null, displayName: career.title, id: CAREER_GOAL_ID, kind: "learn" }}
       missions={{ done: 1, total: 3 }}
       tab="buddy"
     >
       <BuddyScreen
         actions={{
-          decidePlanChange: async ({ status: decided }) => {
-            const change = planChange(decided === "applied");
-            return decided === "seen" ? { ...change, seen: true } : { ...change, status: decided };
-          },
+          decidePlanChange: async ({ status: decided }) => ({
+            ...planChange(lang, decided === "applied"),
+            status: decided,
+          }),
           saveBuddy: async () => true,
           tools: actions<TutorToolActions>({
             hrefs: {
@@ -219,7 +203,6 @@ function ZuTab({ lang, q, state }: ViewProps) {
               memory: "/settings/memory",
               mistakes: "/mistakes",
               pronunciation: "/speaking",
-              startGoal: noopHref,
               stats: "/stats",
               subject: noopHref,
             },

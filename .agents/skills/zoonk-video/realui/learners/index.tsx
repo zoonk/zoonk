@@ -4,22 +4,12 @@ import { type OnboardingActions } from "@repo/packages/learn/src/onboarding/onbo
 import { OnboardingFrame } from "@repo/packages/learn/src/onboarding/onboarding-frame.tsx";
 import { OnboardingRailProvider } from "@repo/packages/learn/src/onboarding/onboarding-rail.tsx";
 import { PlanReveal } from "@repo/packages/learn/src/onboarding/steps/plan-reveal.tsx";
-import { ScheduleStep } from "@repo/packages/learn/src/onboarding/steps/schedule-step.tsx";
-import { type PlanActions } from "@repo/packages/learn/src/plan/plan-context.tsx";
 import { type TodayActions } from "@repo/packages/learn/src/today/today-context.tsx";
 import { TodayScreen } from "@repo/packages/learn/src/today/today-screen.tsx";
 import { OnboardingShell, TabShell, actions, noop, type ViewProps } from "../learn/common";
 import { daysLeft } from "../story";
 import { getLearner } from "./learners";
-import {
-  goalView,
-  planView,
-  syllabusView,
-  timeAdvice,
-  timeToCover,
-  todayView,
-  firstDay,
-} from "./view-models";
+import { revealedPlan, todayView } from "./view-models";
 
 /** The goal box with the first `typed` characters of the learner's sentence (all of it by default). */
 function GoalScreen({ q }: ViewProps) {
@@ -42,50 +32,10 @@ function GoalScreen({ q }: ViewProps) {
   );
 }
 
-/** "How much time can you study each day?" at the learner's time, or at `minutes`. */
-function TimeScreen({ q }: ViewProps) {
-  const learner = getLearner(q.get("learner"));
-  const picked = Number(q.get("minutes") ?? learner.minutesPerDay);
-  const cover = timeToCover(learner);
-
-  return (
-    <OnboardingShell>
-      <OnboardingFrame bar={{ onBack: noop }}>
-        <ScheduleStep
-          dated
-          draft={{ days: [1, 2, 3, 4, 5], picked, weekendOn: false, weekendPicked: null }}
-          exam={learner.goal.kind === "exam"}
-          findTimeToCover={async () => cover}
-          firstLesson={null}
-          getTimeAdvice={async (week) => timeAdvice(learner, week.dailyMinutes ?? picked)}
-          goal={goalView(learner, picked)}
-          languageAim={null}
-          lessonHref={(id) => `/learn/${id}`}
-          library={null}
-          onAnswer={noop}
-          onChangeAim={async () => true}
-          onChangeDate={noop}
-          pending={false}
-          planReadiness={{ readingNotice: false, ready: true }}
-          readWarmUp={async () => null}
-          recommendedMinutes={cover.recommendedMinutes}
-          run={null}
-          startsOnRecommended={false}
-          together={{ count: 1, place: 0 }}
-        />
-      </OnboardingFrame>
-    </OnboardingShell>
-  );
-}
-
-/** "Your plan is ready": the readouts, what the time covers, and the path or the exam's subjects. */
+/** "Your plan is ready": the first set as a line of stops, its lessons, and the path or the exam's subjects. */
 function RevealScreen({ q }: ViewProps) {
   const learner = getLearner(q.get("learner"));
-  const revealed = {
-    plan: planView(learner),
-    reveal: { today: firstDay(learner) },
-    syllabus: syllabusView(learner),
-  };
+  const revealed = revealedPlan(learner);
 
   return (
     <OnboardingShell>
@@ -98,17 +48,13 @@ function RevealScreen({ q }: ViewProps) {
               readWarmUp: async () => null,
             })}
             firstLesson={null}
-            focusTestHref="/focus-test"
-            goal={{ displayName: learner.goal.displayName, kind: learner.goal.kind }}
             goalId={learner.goalId}
+            goalName={learner.goal.displayName}
             initialPlan={revealed}
-            isGuest={false}
-            lessonHref={(id) => `/learn/${id}`}
+            lessonHref={(id: string) => `/learn/${id}`}
             library={null}
-            planActions={actions<PlanActions>({})}
-            planLinkHref={(id) => `/plans/${id}`}
+            openStop={async () => true}
             run={null}
-            signUpHref="/login"
             toToday={noop}
           />
         </OnboardingFrame>
@@ -118,20 +64,11 @@ function RevealScreen({ q }: ViewProps) {
 }
 
 const TODAY_ACTIONS = actions<TodayActions>({
-  adjustTimeHref: "/plan?focus=time",
-  buddyHref: "/buddy",
-  challengeHref: (id) => `/challenge/${id}`,
-  chooseFocusHref: "/plan?focus=choose",
   completedLessonsHref: "/completed-lessons",
-  continueHref: null,
   examHref: "/exam",
-  lessonAgainHref: (id) => `/learn/${id}`,
-  lessonHref: () => null,
   mistakesHref: "/mistakes",
-  plusHref: "/subscription",
-  refresh: noop,
-  studyEverythingHref: "/plan?focus=everything",
-  summaryHref: "/session",
+  savedLessonsHref: "/saved-lessons",
+  weekSummaryHref: "/logbook",
 });
 
 /** Today on the plan's first day, before any lesson. */
@@ -141,16 +78,15 @@ function TodayTab({ q }: ViewProps) {
   return (
     <TabShell
       goal={{
-        dailyMinutes: learner.minutesPerDay,
         id: learner.goalId,
         kind: learner.goal.kind,
         languageFlag: learner.goal.languageFlag,
-        daysLeft: daysLeft(learner.goal.targetDate),
+        daysLeft: daysLeft(learner.goal.examDate),
         targetLanguage: learner.goal.targetLanguage,
         targetRegion: learner.goal.targetRegion,
         displayName: learner.goal.displayName,
       }}
-      missions={{ done: 0, total: 3 }}
+      missions={{ done: 0, total: 2 }}
       tab="today"
     >
       <TodayScreen actions={TODAY_ACTIONS} buddy={null} readAt={0} today={todayView(learner)} />
@@ -161,6 +97,5 @@ function TodayTab({ q }: ViewProps) {
 export const views = {
   "learner-goal": GoalScreen,
   "learner-reveal": RevealScreen,
-  "learner-time": TimeScreen,
   "learner-today": TodayTab,
 };

@@ -9,10 +9,6 @@ import {
 import { LearnProvider } from "@repo/packages/learn/src/learn-provider.tsx";
 import { type MissionLinks } from "@repo/packages/learn/src/missions/mission-links.ts";
 import { OnboardingPage } from "@repo/packages/learn/src/onboarding/onboarding-host.tsx";
-import {
-  type DayStepOpenerProps,
-  DayStepOpenerProvider,
-} from "@repo/packages/learn/src/session/day-step-opener.tsx";
 import { GoalSwitcher } from "@repo/packages/learn/src/shell/goal-switcher.tsx";
 import {
   LearnBottomNavigation,
@@ -70,8 +66,7 @@ export const MISSION_LINKS: MissionLinks = {
     mockChooser: "/mock/new",
     pronunciation: "/pronunciation",
   },
-  openBlock: async () => true,
-  openStep: async () => true,
+  openStop: async () => true,
 };
 
 /** Actions are behavior, not data: a still screen never calls them, so each is a no-op unless given. */
@@ -100,11 +95,6 @@ export function S(lang: "en" | "pt") {
   return story[lang];
 }
 
-/** A still screen opens nothing; Main's WebDayStepOpenerProvider routes to the step. */
-function StillOpener({ children }: DayStepOpenerProps) {
-  return children(async () => true);
-}
-
 /** The learn frame on a phone during onboarding: no top bar, no tab bar. */
 export function OnboardingShell({
   children,
@@ -115,15 +105,13 @@ export function OnboardingShell({
 }) {
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <DayStepOpenerProvider opener={StillOpener}>
-        <LearnShell className="overflow-x-clip">
-          <LearnShellContent>
-            <LearnShellMain>
-              <OnboardingPage backHref={backHref}>{children}</OnboardingPage>
-            </LearnShellMain>
-          </LearnShellContent>
-        </LearnShell>
-      </DayStepOpenerProvider>
+      <LearnShell className="overflow-x-clip">
+        <LearnShellContent>
+          <LearnShellMain>
+            <OnboardingPage backHref={backHref}>{children}</OnboardingPage>
+          </LearnShellMain>
+        </LearnShellContent>
+      </LearnShell>
     </LearnProvider>
   );
 }
@@ -225,20 +213,18 @@ export function TabShell({
 }) {
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <DayStepOpenerProvider opener={StillOpener}>
-        <LearnShell className="overflow-x-clip">
-          <LearnShellContent>
-            <TopBar goal={goal} />
-            <LearnShellMain>{children}</LearnShellMain>
-            <LearnBottomNavigation
-              activeTab={tab}
-              buddy={buddy}
-              missions={missions}
-              onSearch={() => {}}
-            />
-          </LearnShellContent>
-        </LearnShell>
-      </DayStepOpenerProvider>
+      <LearnShell className="overflow-x-clip">
+        <LearnShellContent>
+          <TopBar goal={goal} />
+          <LearnShellMain>{children}</LearnShellMain>
+          <LearnBottomNavigation
+            activeTab={tab}
+            buddy={buddy}
+            missions={missions}
+            onSearch={() => {}}
+          />
+        </LearnShellContent>
+      </LearnShell>
     </LearnProvider>
   );
 }

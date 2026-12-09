@@ -3,7 +3,7 @@
 // the product doesn't. Add a learner by capturing the screens first, then copying what they show.
 import { type Lang } from "../story";
 
-type Phase = { name: string; milestone: string; startDate: string; endDate: string };
+type Phase = { name: string; milestone: string };
 
 /** An exam subject as the notice lists it: its topics are the notice's, so their count is too. */
 type Subject = { name: string; shortName: string; topics: number; questions: number | null };
@@ -20,25 +20,23 @@ export type SampleLearner = {
     text: string;
     title: string;
     displayName: string;
-    targetDate: string;
-    /** The learner named only a month ("in May"), so dates read as a month. */
-    namedMonth: boolean;
+    /** An exam's date, a fact about the exam; null for every other goal. */
+    examDate: string | null;
     targetLanguage: string | null;
     targetRegion: string | null;
     languageFlag: string | null;
   };
-  minutesPerDay: number;
-  /** The goal's share the daily time covers by the date. */
-  coverage: number;
-  /** The daily time that covers everything, which the time question offers; null until that screen is captured. */
-  everythingMinutes: number | null;
   /** A language goal's path; an exam's plan shows its subjects instead. */
   phases: Phase[];
   subjects: Subject[];
   /** An exam option the learner picked, such as ENEM's foreign language. */
   choice: { group: string; options: string[]; picked: string } | null;
-  /** The first day's lessons, in order. */
+  /** The path's first lessons, in order; the first three are the first set. */
   lessons: Lesson[];
+  /** The first set's name: what its lessons share, else its first lesson's chapter. */
+  set: string;
+  /** The next set's name and size, the muted row under the first set. */
+  following: { lessons: number; title: string } | null;
 };
 
 /** "I want to speak Spanish before I move to Madrid in June.", the onboarded Madrid learner. */
@@ -51,41 +49,29 @@ const madrid: SampleLearner = {
     text: "speak Spanish before I move to Madrid in June.",
     title: "Speak Spanish before moving to Madrid",
     displayName: "Spanish",
-    targetDate: "2027-06-14",
-    namedMonth: false,
+    examDate: null,
     targetLanguage: "es",
     targetRegion: "ES",
     languageFlag: "es",
   },
-  minutesPerDay: 45,
-  coverage: 0.31,
-  everythingMinutes: null,
   // The captured first phase ends "in Mexican Spanish", a variety the Madrid goal doesn't ask for.
   phases: [
     {
       name: "Making a first connection",
       milestone: "Handle simple introductions and immediate everyday needs.",
-      startDate: "2026-11-03",
-      endDate: "2027-01-11",
     },
     {
       name: "Getting by independently",
       milestone: "Manage familiar daily situations and exchange simple personal information.",
-      startDate: "2027-01-12",
-      endDate: "2027-03-20",
     },
     {
       name: "Joining the conversation",
       milestone:
         "Navigate less predictable situations and sustain conversations about familiar topics.",
-      startDate: "2027-03-21",
-      endDate: "2027-05-18",
     },
     {
       name: "Taking part with confidence",
       milestone: "Communicate with detail and flexibility across a range of everyday situations.",
-      startDate: "2027-05-19",
-      endDate: "2027-06-14",
     },
   ],
   subjects: [],
@@ -97,31 +83,8 @@ const madrid: SampleLearner = {
     { title: "Requests for repetition and slower speech", minutes: 3 },
     { title: "Spelling and meaning questions", minutes: 3 },
   ],
-};
-
-/** The onboarded-sat-may persona on the daily time question. */
-const sat: SampleLearner = {
-  lang: "en",
-  goalId: "3d1f6f0e-8a52-4d6b-9c1e-5f2a7b8c9d10",
-  planId: "6b2e8f31-7d5c-4a19-9f24-0c3d5e7f8a91",
-  goal: {
-    kind: "exam",
-    text: "pass the SAT in May",
-    title: "SAT",
-    displayName: "SAT",
-    targetDate: "2027-05-01",
-    namedMonth: true,
-    targetLanguage: null,
-    targetRegion: null,
-    languageFlag: null,
-  },
-  minutesPerDay: 60,
-  coverage: 0.49,
-  everythingMinutes: 155,
-  phases: [],
-  subjects: [],
-  choice: null,
-  lessons: [],
+  set: "Making a first connection",
+  following: { lessons: 2, title: "Asking to repeat and spell" },
 };
 
 /**
@@ -137,15 +100,11 @@ const ana: SampleLearner = {
     text: "passar no Enem em novembro e entrar em Medicina na USP.",
     title: "ENEM 2027",
     displayName: "ENEM 2027",
-    targetDate: "2027-11-14",
-    namedMonth: false,
+    examDate: "2027-11-14",
     targetLanguage: null,
     targetRegion: null,
     languageFlag: null,
   },
-  minutesPerDay: 60,
-  coverage: 0.41,
-  everythingMinutes: 150,
   phases: [],
   subjects: [
     {
@@ -178,9 +137,11 @@ const ana: SampleLearner = {
     { title: "Mapas temáticos e legendas", minutes: 4 },
     { title: "Gráficos combinados em painéis", minutes: 3 },
   ],
+  set: "Porcentagem",
+  following: { lessons: 3, title: "Leitura de mapas e gráficos" },
 };
 
-export const LEARNERS = { ana, madrid, sat };
+export const LEARNERS = { ana, madrid };
 
 export type LearnerId = keyof typeof LEARNERS;
 
