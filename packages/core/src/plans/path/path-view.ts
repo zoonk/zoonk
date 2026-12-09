@@ -37,7 +37,7 @@ import { getNoticeWaitState } from "../notice-wait";
 import { getBaseChoices } from "../path/plan-bases";
 import { toIsoDate } from "../path/plan-date";
 import { type PlanPathView } from "../plan-path-view-contract";
-import { loadPathInputs } from "./load-path-inputs";
+import { loadSavedPathBases } from "./load-path-inputs";
 import { readPathChangeViews } from "./path-change-view";
 import { loadPlanPathData } from "./path-items";
 import { pathPhasesView } from "./path-phases-view";
@@ -118,14 +118,9 @@ async function readPathBases({
 }: {
   context: PlanContext;
   now: Date;
-  projectedBases?: Awaited<ReturnType<typeof loadPathInputs>>["bases"];
+  projectedBases?: Awaited<ReturnType<typeof loadSavedPathBases>>;
 }): Promise<PlanPathView["bases"]> {
-  const loaded =
-    projectedBases === undefined
-      ? await loadPathInputs({ context, now, state: context.state, wording: "read" })
-      : null;
-
-  const bases = projectedBases ?? loaded?.bases ?? [];
+  const bases = projectedBases ?? (await loadSavedPathBases({ context, now }));
 
   if (bases.length === 0) {
     return null;
