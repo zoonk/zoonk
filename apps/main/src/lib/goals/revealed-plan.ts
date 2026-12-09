@@ -1,25 +1,49 @@
 import "server-only";
-import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
-import { getPlanRevealToday } from "@zoonk/core/view-models/today/get-plan-reveal-today";
+import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
+import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
+import { type PathSyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
-import { toSyllabusOutline } from "@zoonk/learn/syllabus/syllabus-section-view";
 
-/** Null when the plan can't be read. */
-export async function readRevealedPlan(goalId: string): Promise<RevealedPlan | null> {
-  const [plan, today, syllabus] = await Promise.all([
-    getGoalPlan(goalId),
-    getPlanRevealToday(goalId),
-    getSyllabusView({ goalId }),
-  ]);
-
-  if (plan.status !== "ready") {
+/** Only an exam's plan is drawn by its subjects, and only by the ones it studies. */
+function toRevealedSubjects({
+  goal,
+  ...syllabus
+}: PathSyllabusView): RevealedPlan["subjects"] | null {
+  if (goal.kind !== "exam" || !hasSubjectPages({ goalKind: goal.kind, syllabus })) {
     return null;
   }
 
+  return syllabus.subjects
+    .filter(({ notPlannedReason }) => notPlannedReason === null || notPlannedReason === "missing")
+    .map(({ chapters, key, name, shortName, topics }) => ({
+      key,
+      name: shortName ?? name,
+      topics:
+        topics.length > 0
+          ? topics.map((topic) => topic.name)
+          : chapters.map((chapter) => chapter.title),
+    }));
+}
+
+/** Null when the plan can't be read. */
+export async function readRevealedPlan(goalId: string): Promise<RevealedPlan | null> {
+  const [path, next, syllabus] = await Promise.all([
+    getGoalPath(goalId),
+    getGoalNext({ goalId }),
+    getPathSyllabusView({ goalId }),
+  ]);
+
+  if (path.status !== "ready") {
+    return null;
+  }
+
+  const { examDate, examDocument, notice, phases, ready } = path.plan;
+
   return {
-    plan: plan.plan,
-    reveal: today.status === "ready" ? today.reveal : null,
-    syllabus: syllabus.status === "ready" ? toSyllabusOutline(syllabus.syllabus) : null,
+    next: next.status === "ready" ? next.next : null,
+    plan: { examDate, examDocument, notice, phases, ready },
+    subjects: syllabus.status === "ready" ? toRevealedSubjects(syllabus.syllabus) : null,
   };
 }

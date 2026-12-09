@@ -1,9 +1,7 @@
-import {
-  type OnboardingAnswerInput,
-  type OnboardingStep,
-  type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { describe, expect, it } from "vitest";
+import { type OnboardingAnswer } from "../onboarding-actions";
 import {
   EMPTY_QUEUE,
   type FlowState,
@@ -14,28 +12,27 @@ import {
   goBack,
   isWaitingForAnswers,
   markSending,
-  openStep,
   refuseAnswer,
   retryAnswers,
   saveAnswer,
 } from "./answered-step";
 
-function viewWith(steps: OnboardingStep[], goalId = "goal"): OnboardingView {
-  return { goal: { id: goalId }, steps } as unknown as OnboardingView;
+function viewWith(steps: PathOnboardingStep[], goalId = "goal"): PathOnboardingView {
+  return { goal: { id: goalId }, steps } as unknown as PathOnboardingView;
 }
 
-function start(steps: OnboardingStep[]): FlowState {
+function start(steps: PathOnboardingStep[]): FlowState {
   return { current: steps[0] ?? "plan", history: [], queue: EMPTY_QUEUE, view: viewWith(steps) };
 }
 
-const SKIP: OnboardingAnswerInput = { forever: false, question: "skipProfile" };
+const SKIP: OnboardingAnswer = { forever: false, question: "skipProfile" };
 
-function answer(state: FlowState, input: OnboardingAnswerInput, waits = false): FlowState {
+function answer(state: FlowState, input: OnboardingAnswer, waits = false): FlowState {
   return answerStep({ input, state, step: state.current, waits });
 }
 
 /** Sends the oldest answer and saves it with the steps the server would list after it. */
-function saveNext(state: FlowState, steps: OnboardingStep[], goalId = "goal"): FlowState {
+function saveNext(state: FlowState, steps: PathOnboardingStep[], goalId = "goal"): FlowState {
   const next = findAnswerToSend(state.queue);
 
   if (!next) {
@@ -49,16 +46,28 @@ function saveNext(state: FlowState, steps: OnboardingStep[], goalId = "goal"): F
   });
 }
 
+function refuseNext(state: FlowState): FlowState {
+  const next = findAnswerToSend(state.queue);
+
+  if (!next) {
+    throw new Error("Nothing to send");
+  }
+
+  return refuseAnswer({ id: next.id, state: markSending({ id: next.id, state }) });
+}
+
 const level = { level: "basic", question: "level" } as const;
+
+const FAR_DATE = { question: "targetDate", targetDate: "2199-01-01" } as const;
 
 describe("answering moves on before the answer is saved", () => {
   it("shows the next question at once and keeps the answer on its way", () => {
-    const answered = answer(start(["level", "studies", "watch", "schedule"]), level);
+    const answered = answer(start(["level", "studies", "watch", "plan"]), level);
 
     expect(answered.current).toBe("studies");
     expect(answered.history).toStrictEqual(["level"]);
     expect(answered.queue.answers.map((queued) => queued.step)).toStrictEqual(["level"]);
-    expect(getStepsAhead(answered)).toStrictEqual(["studies", "watch", "schedule"]);
+    expect(getStepsAhead(answered)).toStrictEqual(["studies", "watch", "plan"]);
   });
 
   it("sends one answer at a time, in the order they were given", () => {
@@ -85,7 +94,7 @@ describe("answering moves on before the answer is saved", () => {
   });
 
   it("skips every question about the learner with Skip all", () => {
-    const skipped = answer(start(["studies", "watch", "listen", "buddy", "schedule"]), SKIP);
+    const skipped = answer(start(["studies", "watch", "listen", "buddy", "plan"]), SKIP);
 
     expect(skipped.current).toBe("buddy");
   });
@@ -94,14 +103,14 @@ describe("answering moves on before the answer is saved", () => {
 describe("answers that change the questions ahead", () => {
   it("asks the role a work purpose adds, at the first move after its reply lists it", () => {
     const work = { purpose: "work", question: "purpose" } as const;
-    const onLevel = answer(start(["purpose", "level", "targetDate", "schedule"]), work);
-    const saved = saveNext(onLevel, ["level", "role", "targetDate", "schedule"]);
+    const onLevel = answer(start(["purpose", "level", "targetDate", "plan"]), work);
+    const saved = saveNext(onLevel, ["level", "role", "targetDate", "plan"]);
 
     expect(answer(saved, level).current).toBe("role");
   });
 
   it("keeps a gate waiting while answers before it are on their way, then opens where the steps say", () => {
-    const onPlacement = answer(start(["level", "placement", "schedule"]), {
+    const onPlacement = answer(start(["level", "placement", "plan"]), {
       level: "none",
       question: "level",
     });
@@ -109,20 +118,20 @@ describe("answers that change the questions ahead", () => {
     expect(onPlacement.current).toBe("placement");
     expect(isWaitingForAnswers(onPlacement)).toBe(true);
 
-    const saved = saveNext(onPlacement, ["schedule"]);
+    const saved = saveNext(onPlacement, ["plan"]);
 
-    expect(saved.current).toBe("schedule");
+    expect(saved.current).toBe("plan");
     expect(isWaitingForAnswers(saved)).toBe(false);
   });
 
   it("keeps an answer that decides what follows on its screen until it's saved", () => {
     const reason = { question: "reason", reason: "certificate" } as const;
-    const waiting = answer(start(["reason", "level", "schedule"]), reason, true);
+    const waiting = answer(start(["reason", "level", "plan"]), reason, true);
 
     expect(waiting.current).toBe("reason");
     expect(answer(waiting, level)).toStrictEqual(waiting);
 
-    const saved = saveNext(waiting, ["level", "schedule"]);
+    const saved = saveNext(waiting, ["level", "plan"]);
 
     expect(saved.current).toBe("level");
     expect(saved.history).toStrictEqual(["reason"]);
@@ -130,8 +139,8 @@ describe("answers that change the questions ahead", () => {
 
   it("goes on at the other goal when the answer moved the goal", () => {
     const reason = { question: "reason", reason: "certificate" } as const;
-    const waiting = answer(start(["reason", "level", "schedule"]), reason, true);
-    const moved = saveNext(waiting, ["target", "level", "schedule"], "exam");
+    const waiting = answer(start(["reason", "level", "plan"]), reason, true);
+    const moved = saveNext(waiting, ["target", "level", "plan"], "exam");
 
     expect(moved.current).toBe("target");
     expect(moved.history).toStrictEqual([]);
@@ -142,7 +151,7 @@ describe("answers that change the questions ahead", () => {
 describe("a save that doesn't land", () => {
   it("replaces a failed waiting answer with the correction and waits for that to save", () => {
     const reason = { question: "reason", reason: "certificate" } as const;
-    const waiting = answer(start(["reason", "level", "schedule"]), reason, true);
+    const waiting = answer(start(["reason", "level", "plan"]), reason, true);
     const sent = findAnswerToSend(waiting.queue);
     const failed = failAnswer(markSending({ id: sent?.id ?? 0, state: waiting }));
     const correction = { question: "reason", reason: "travel" } as const;
@@ -154,12 +163,12 @@ describe("a save that doesn't land", () => {
     expect(next?.input).toStrictEqual(correction);
     expect(corrected.queue.answers).toHaveLength(1);
     expect(corrected.queue.waitingOn).toBe(next?.id);
-    expect(saveNext(corrected, ["level", "schedule"]).current).toBe("level");
+    expect(saveNext(corrected, ["level", "plan"]).current).toBe("level");
   });
 
   it("lets the learner go Back from a failed waiting answer and answer there", () => {
     const choice = { choices: null, question: "examChoice" } as const;
-    const onChoice = answer(start(["level", "examChoice", "schedule"]), level);
+    const onChoice = answer(start(["level", "examChoice", "plan"]), level);
     const waiting = answer(onChoice, choice, true);
     const sent = findAnswerToSend(waiting.queue);
     const failed = failAnswer(markSending({ id: sent?.id ?? 0, state: waiting }));
@@ -170,7 +179,7 @@ describe("a save that doesn't land", () => {
 
     expect(back.current).toBe("level");
     expect(back.queue.waitingOn).toBeNull();
-    expect(corrected.current).toBe("schedule");
+    expect(corrected.current).toBe("plan");
     expect(corrected.queue.answers.map((queued) => queued.input)).toStrictEqual([choice, advanced]);
   });
 
@@ -194,75 +203,44 @@ describe("a save that doesn't land", () => {
   });
 
   it("brings a refused answer's question back, and holds the answers after it until it's answered again", () => {
-    const schedule = { dailyMinutes: 5, question: "schedule" } as const;
-    const onPlan = answer(start(["schedule"]), schedule);
-    const sent = findAnswerToSend(onPlan.queue);
+    const onStudies = answer(start(["targetDate", "studies", "plan"]), FAR_DATE);
+    const behind = answer(onStudies, SKIP);
+    const refused = refuseNext(behind);
 
-    const refused = refuseAnswer({
-      dayTooShort: { goals: 2, minutes: 10 },
-      id: sent?.id ?? 0,
-      state: markSending({ id: sent?.id ?? 0, state: onPlan }),
-    });
+    expect(refused.current).toBe("targetDate");
+    expect(refused.queue.refused).toMatchObject({ input: FAR_DATE });
+    expect(refused.queue.answers).toHaveLength(1);
+    expect(findAnswerToSend(refused.queue)).toBeNull();
 
-    expect(refused.current).toBe("schedule");
-
-    expect(refused.queue.refused).toMatchObject({
-      dayTooShort: { goals: 2, minutes: 10 },
-      input: schedule,
-    });
-
-    const fixed = answer(refused, { dailyMinutes: 20, question: "schedule" });
+    const fixed = answer(refused, { question: "targetDate", targetDate: null });
 
     expect(fixed.current).toBe("plan");
     expect(fixed.queue.refused).toBeNull();
+    expect(findAnswerToSend(fixed.queue)?.step).toBe("targetDate");
   });
 
-  it("sends a purpose the learner went Back to past a refused time, and moves on once it saves", () => {
-    const work = { purpose: "work", question: "purpose" } as const;
-    const onSchedule = saveNext(answer(start(["purpose", "schedule"]), work, true), ["schedule"]);
-    const out = answer(onSchedule, { dailyMinutes: 5, question: "schedule" });
-    const sent = findAnswerToSend(out.queue);
+  it("sends a country the learner went Back to past a refused date, and moves on once it saves", () => {
+    const brazil = { country: "BR", question: "contentCountry" } as const;
+    const portugal = { country: "PT", question: "contentCountry" } as const;
 
-    const refused = refuseAnswer({
-      dayTooShort: { goals: 2, minutes: 10 },
-      id: sent?.id ?? 0,
-      state: markSending({ id: sent?.id ?? 0, state: out }),
-    });
+    const onDate = saveNext(answer(start(["contentCountry", "targetDate"]), brazil, true), [
+      "targetDate",
+    ]);
 
-    const overview = { purpose: "overview", question: "purpose" } as const;
-    const purposeAgain = answer(goBack(refused), overview, true);
+    const refused = refuseNext(answer(onDate, FAR_DATE));
+    const countryAgain = answer(goBack(refused), portugal, true);
 
-    expect(purposeAgain.current).toBe("purpose");
-    expect(findAnswerToSend(purposeAgain.queue)?.input).toStrictEqual(overview);
-    expect(saveNext(purposeAgain, ["schedule"]).current).toBe("schedule");
-  });
-
-  it("shows a refused time question again while an answer after it waits", () => {
-    const schedule = { dailyMinutes: 5, question: "schedule" } as const;
-    const onTarget = answer(start(["schedule", "targetDate"]), schedule);
-    const behind = answer(onTarget, { question: "targetDate", targetDate: null });
-    const sent = findAnswerToSend(behind.queue);
-
-    const refused = refuseAnswer({
-      dayTooShort: { goals: 2, minutes: 10 },
-      id: sent?.id ?? 0,
-      state: markSending({ id: sent?.id ?? 0, state: behind }),
-    });
-
-    expect(refused.current).toBe("schedule");
-    expect(refused.queue.answers).toHaveLength(1);
-    expect(isWaitingForAnswers(refused)).toBe(false);
+    expect(countryAgain.current).toBe("contentCountry");
+    expect(findAnswerToSend(countryAgain.queue)?.input).toStrictEqual(portugal);
+    expect(saveNext(countryAgain, ["targetDate"]).current).toBe("targetDate");
   });
 
   it("asks a refused question again after Back, and sends nothing after it until it's answered", () => {
     const overview = { purpose: "overview", question: "purpose" } as const;
 
-    const onBuddy = answer(
-      answer(start(["purpose", "level", "buddy", "schedule"]), overview),
-      level,
-    );
+    const onBuddy = answer(answer(start(["purpose", "level", "buddy", "plan"]), overview), level);
 
-    const savedPurpose = saveNext(onBuddy, ["level", "buddy", "schedule"]);
+    const savedPurpose = saveNext(onBuddy, ["level", "buddy", "plan"]);
     const sent = findAnswerToSend(savedPurpose.queue);
 
     const refused = refuseAnswer({
@@ -307,20 +285,5 @@ describe("going back", () => {
       level,
       { level: "advanced", question: "level" },
     ]);
-  });
-
-  it("returns to the time question after a date opened from it, without adding to Back", () => {
-    const onSchedule: FlowState = {
-      current: "schedule",
-      history: ["targetDate", "level"],
-      queue: EMPTY_QUEUE,
-      view: viewWith(["schedule"]),
-    };
-
-    const opened = openStep({ state: onSchedule, step: "targetDate" });
-    const answered = answer(opened, { question: "targetDate", targetDate: null });
-
-    expect(answered.current).toBe("schedule");
-    expect(answered.history).toStrictEqual(["targetDate", "level"]);
   });
 });
