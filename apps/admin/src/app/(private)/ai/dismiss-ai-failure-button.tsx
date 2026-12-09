@@ -2,7 +2,7 @@ import { AdminActionSubmitButton } from "@/components/admin-action-submit-button
 import { type GenerationWorkflow } from "@/data/ai/get-generation-failures";
 import { ROW_BUTTON_CLASS } from "@/lib/row-button-class";
 import { CheckIcon } from "lucide-react";
-import { dismissGenerationFailuresAction } from "./_actions/dismiss-generation-failures";
+import { dismissGenerationFailureAction } from "./_actions/dismiss-generation-failures";
 
 /**
  * Takes one failed or stuck AI run off the failures list and Home's alert once staff looked at it.
@@ -24,7 +24,7 @@ export function DismissAiFailureButton({
   workflow: GenerationWorkflow;
 }) {
   return (
-    <form action={dismissGenerationFailuresAction}>
+    <form action={dismissGenerationFailureAction}>
       <input name="workflow" type="hidden" value={workflow} />
       <input name="targetId" type="hidden" value={targetId} />
       <input name="run" type="hidden" value={run} />

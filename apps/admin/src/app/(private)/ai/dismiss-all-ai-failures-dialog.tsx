@@ -6,19 +6,22 @@ import { formatCount } from "@/lib/format";
 import { ROW_BUTTON_CLASS } from "@/lib/row-button-class";
 import { Button } from "@zoonk/ui/components/button";
 import { CheckIcon } from "lucide-react";
-import { dismissGenerationFailuresAction } from "./_actions/dismiss-generation-failures";
+import { dismissAllGenerationFailuresAction } from "./_actions/dismiss-generation-failures";
 
 /** For a batch that failed for one cause staff already looked at, such as a model that was down. */
 export function DismissAllAiFailuresDialog({
   count,
+  shownAt,
   workflow,
 }: {
   count: number;
+  /** When the list was read: a run that failed after it, which staff haven't seen, stays. */
+  shownAt: string;
   workflow: GenerationWorkflow | undefined;
 }) {
   return (
     <AdminConfirmDialog
-      action={dismissGenerationFailuresAction}
+      action={dismissAllGenerationFailuresAction}
       confirmLabel="Dismiss"
       description="They leave this list and Home's alert. Anything that fails again shows here again."
       title={`Dismiss ${formatCount(count, "failed or stuck run")}?`}
@@ -33,6 +36,7 @@ export function DismissAllAiFailuresDialog({
         </Button>
       }
     >
+      <input name="shownAt" type="hidden" value={shownAt} />
       {workflow ? <input name="workflow" type="hidden" value={workflow} /> : null}
     </AdminConfirmDialog>
   );

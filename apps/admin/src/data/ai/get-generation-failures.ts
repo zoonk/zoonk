@@ -133,30 +133,32 @@ function listLatestFailures() {
   );
 }
 
+type FailureDismissal =
+  | { attempt: { run: string; targetId: string; workflow: GenerationWorkflow } }
+  /** Everything open in these kinds that was already failing when staff saw the list. */
+  | { shownAt: Date; workflows: readonly GenerationWorkflow[] };
+
 /**
- * Dismisses what failed or got stuck in these kinds, or only one record's attempt. The server reads
- * what is still failing, so an attempt that already finished, or a newer one, stays.
+ * The server reads what is still failing, so an attempt that already finished, or a newer one that
+ * staff haven't seen, stays.
  */
-export async function dismissGenerationFailures({
-  only,
-  workflows,
-}: {
-  only?: { run: string; targetId: string };
-  workflows: readonly GenerationWorkflow[];
-}): Promise<void> {
+export async function dismissGenerationFailures(dismissal: FailureDismissal): Promise<void> {
+  const workflows = "attempt" in dismissal ? [dismissal.attempt.workflow] : dismissal.workflows;
+
   await Promise.all(
     workflows.map((workflow) => {
       const source = FAILURE_SOURCES[workflow];
 
-      const target = only
-        ? sql`AND id = ${only.targetId}::uuid AND ${source.run} = ${only.run}`
-        : sql``;
+      const which =
+        "attempt" in dismissal
+          ? sql`AND id = ${dismissal.attempt.targetId}::uuid AND ${source.run} = ${dismissal.attempt.run}`
+          : sql`AND updated_at <= ${dismissal.shownAt.toISOString()}::timestamptz AT TIME ZONE 'UTC'`;
 
       return prisma.$executeRaw`
         INSERT INTO ai_failure_dismissals (workflow, target_id, run, dismissed_at)
         SELECT ${workflow}::text, id, ${source.run}, NOW() AT TIME ZONE 'UTC'
         FROM ${source.table}
-        WHERE ${openFailureSql(workflow)} ${target}
+        WHERE ${openFailureSql(workflow)} ${which}
         ON CONFLICT DO NOTHING
       `;
     }),

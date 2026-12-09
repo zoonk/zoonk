@@ -1,36 +1,56 @@
 "use server";
 
-import { GENERATION_WORKFLOWS, dismissGenerationFailures } from "@/data/ai/get-generation-failures";
+import {
+  GENERATION_WORKFLOWS,
+  type GenerationWorkflow,
+  dismissGenerationFailures,
+} from "@/data/ai/get-generation-failures";
 import { assertAdmin } from "@/lib/admin-guard";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidatePath } from "next/cache";
 
-/**
- * One record's failed attempt when the form names it (`targetId`, `run`), else everything open in
- * its kind, or in every kind when it names none.
- */
-export async function dismissGenerationFailuresAction(formData: FormData): Promise<void> {
+function parseWorkflow(value: string | null): GenerationWorkflow | undefined {
+  return GENERATION_WORKFLOWS.find((workflow) => workflow === value);
+}
+
+function revalidateFailures() {
+  // Home's card, the AI page and the record's own page all count it.
+  revalidatePath("/", "layout");
+}
+
+/** One record's attempt, as the row or the record's page showed it. */
+export async function dismissGenerationFailureAction(formData: FormData): Promise<void> {
   await assertAdmin();
 
-  const kind = parseFormField(formData, "workflow");
+  const workflow = parseWorkflow(parseFormField(formData, "workflow"));
   const targetId = parseFormField(formData, "targetId");
   const run = parseFormField(formData, "run");
-  const workflow = GENERATION_WORKFLOWS.find((item) => item === kind);
 
-  if (kind && !workflow) {
-    throw new Error("Invalid kind");
-  }
-
-  if (targetId !== null && !(workflow && isUuid(targetId) && run !== null)) {
+  if (!workflow || !isUuid(targetId) || run === null) {
     throw new Error("Invalid failure");
   }
 
+  await dismissGenerationFailures({ attempt: { run, targetId, workflow } });
+  revalidateFailures();
+}
+
+/** Everything open in the kind on screen, or in every kind, that the list already showed. */
+export async function dismissAllGenerationFailuresAction(formData: FormData): Promise<void> {
+  await assertAdmin();
+
+  const kind = parseFormField(formData, "workflow");
+  const workflow = parseWorkflow(kind);
+  const shownAt = new Date(parseFormField(formData, "shownAt") ?? "");
+
+  if ((kind && !workflow) || Number.isNaN(shownAt.getTime())) {
+    throw new Error("Invalid failures");
+  }
+
   await dismissGenerationFailures({
-    only: targetId !== null && run !== null ? { run, targetId } : undefined,
+    shownAt,
     workflows: workflow ? [workflow] : GENERATION_WORKFLOWS,
   });
 
-  // Home's alert, the AI page and the record's own page all count it.
-  revalidatePath("/", "layout");
+  revalidateFailures();
 }
