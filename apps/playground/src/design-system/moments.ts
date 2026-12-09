@@ -4,7 +4,7 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "story",
     summary:
-      "A lesson, a session's block and a notebook practice end on a story: one screen for each thing the work earned, in the order core sends them. Done comes first (\"Lesson complete\" over Brain Power in violet, the score as marks and the time it took), then the week's rings once a day (with the one ask about a daily reminder), a level, Energy, a mission, a new belt, stage or glasses, a certificate, a finished chapter, a finished set and the next level, each as one object with its title and at most one line. A screen plays its beat (motion, sound, haptic) once, when Continue first opens it; Back, a reload and another device show it still and silent. The last screen is Up next: the set as a line of stops, the next one large, its bar holding Back and Start and its skip in the header menu. A wait, a write that failed and the free limit are that same screen, shown before any tap.",
+      "A lesson, a set's stop and a notebook practice end on a story: one screen for each thing the work earned, in the order core sends them. Done comes first (\"Lesson complete\" over Brain Power in violet, the score as marks and the time it took, the buddy cheering whatever the score), then the week's rings once a day (with the one ask about a daily reminder), a level, Energy, a mission, a new belt, stage or glasses, a certificate, a finished chapter, a finished set and the next level, each as one object with its title and at most one line. A screen plays its beat (motion, sound, haptic) once, when Continue first opens it; Back, a reload and another device show it still and silent. The last screen is Up next: the set as a line of stops, the next one large, its bar holding Back and Start and its skip in the header menu. A wait, a write that failed and the free limit are that same screen, shown before any tap.",
     title: "A task's story",
     where:
       "`Story` (`BeatScreen`, `StoryFrame`, the kit's `Stage`), then `UpNext`; `PracticeDone` and the lesson's `LessonCompletionMoment` tell it too, and `ResultStory` tells it after a result's own page. Every screen and state: `/kit/show?piece=story`.",
@@ -35,7 +35,7 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "challenge",
     summary:
-      "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him, the prize counts up, with a mark for each answer and the badge beside it. A loss: his laugh, what the learner got right as the title, how many it takes to win as one quiet line, and the rematch. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the day earned (missions, a level, a belt) comes on the screens after it.",
+      "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him, the prize counts up, with a mark for each answer and the badge beside it. A loss: his laugh, what the learner got right as the title, how many it takes to win as one quiet line, and the rematch. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the fight earned (missions, a level, a belt) comes on the screens after it.",
     title: "A duel's showdown",
     where:
       "`DuelShowdown` as the story's `duelOutcome` screen (`BeatScreen`), from `CheckpointResultView`.",

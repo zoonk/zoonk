@@ -12,9 +12,9 @@ export const PATTERNS: readonly Pattern[] = [
       "A second paragraph, or the same fact twice on a screen.",
       "How Zoonk picks, counts, saves or schedules, where the learner needs what they get.",
       "A caveat on the screen where the learner decides to start: say it where and when it applies.",
-      "A button that names the next screen, a duration or a consequence (Continue to daily time).",
+      "A button that names the next screen, a duration or a consequence (Continue to reminders).",
       "A count or a system state shown because we have it (Questions on 2 of 18 subjects).",
-      "A word no earlier screen taught (sitting, checked, daily time).",
+      "A word no earlier screen taught (sitting, checked, capsule).",
     ],
     follow: [
       "The title says the screen's one message: what the learner gets or does here. One thing leads; everything else supports it or leaves.",
