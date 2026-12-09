@@ -1,10 +1,13 @@
 "use client";
 
 import { type ExamMomentView } from "@zoonk/core/exams/view/exam-view-contract";
-import { CalendarHeartIcon, FlagIcon, MessageCircleQuestionIcon, MoonIcon } from "lucide-react";
+import {
+  CalendarHeartIcon,
+  type LucideIcon,
+  MessageCircleQuestionIcon,
+  MoonIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
-import { PAGE_SECTION_TITLE_CLASS } from "../_components/page";
-import { ExamChecklist } from "./exam-checklist";
 import { useExamDayText } from "./exam-labels";
 
 type Moment = Pick<
@@ -20,13 +23,6 @@ type Moment = Pick<
   | "tools"
 >;
 
-export const EXAM_MOMENT_ICONS = {
-  afterExam: MessageCircleQuestionIcon,
-  dayBefore: MoonIcon,
-  examDay: CalendarHeartIcon,
-  finalStretch: FlagIcon,
-} as const;
-
 function useWorkLine(moment: Moment): string {
   const t = useExtracted();
 
@@ -40,24 +36,24 @@ function useWorkLine(moment: Moment): string {
       });
 }
 
-type MomentCopy = { body: string; lead: string | null; title: string };
+type MomentCopy = { body: string; icon: LucideIcon; lead: string | null; title: string };
 
 export function useExamMomentCopy(moment: Moment): MomentCopy | null {
   const t = useExtracted();
   const work = useWorkLine(moment);
 
   switch (moment.stage) {
-    case "finalStretch":
-      return {
-        body: t("From now on, review and mock exams."),
-        lead: null,
-        title: t("The final stretch"),
-      };
     case "dayBefore":
-      return { body: work, lead: null, title: t("{exam} is tomorrow", { exam: moment.examName }) };
+      return {
+        body: work,
+        icon: MoonIcon,
+        lead: null,
+        title: t("{exam} is tomorrow", { exam: moment.examName }),
+      };
     case "examDay":
       return {
         body: work,
+        icon: CalendarHeartIcon,
         lead: moment.prepared ? t("You've prepared for this.") : null,
         title: t("{exam} is today", { exam: moment.examName }),
       };
@@ -66,11 +62,14 @@ export function useExamMomentCopy(moment: Moment): MomentCopy | null {
         ? null
         : {
             body: t("Add your official result when it comes out."),
+            icon: MessageCircleQuestionIcon,
             lead: null,
             title: t("How did it go?"),
           };
-    default:
+    case "finalStretch":
       return null;
+    default:
+      return moment.stage satisfies never;
   }
 }
 
@@ -88,34 +87,5 @@ export function ExamMomentBody({ copy }: { copy: MomentCopy }) {
       {copy.lead && <span className="text-foreground">{copy.lead} </span>}
       {copy.body}
     </>
-  );
-}
-
-export function ExamMomentCard({ moment }: { moment: Moment }) {
-  const copy = useExamMomentCopy(moment);
-
-  if (!copy) {
-    return null;
-  }
-
-  const Icon = EXAM_MOMENT_ICONS[moment.stage];
-
-  return (
-    <section aria-label={copy.title} className="flex flex-col gap-8" data-slot="exam-moment">
-      <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="flex h-5 shrink-0 items-center">
-          <Icon className="text-muted-foreground size-4" />
-        </span>
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className={PAGE_SECTION_TITLE_CLASS}>{copy.title}</h2>
-          <ExamMomentDay moment={moment} />
-          <p className="text-muted-foreground text-compact leading-snug">
-            <ExamMomentBody copy={copy} />
-          </p>
-        </div>
-      </div>
-
-      <ExamChecklist items={moment.checklist} tools={moment.tools} />
-    </section>
   );
 }
