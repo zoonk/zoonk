@@ -16,9 +16,11 @@ import promptTemplate from "./conversation-scenario.prompt.md";
  * Cached per chapter, level and country and shared, so it runs rarely. On 15 cases (11 Nov 2026), Luna
  * scored 9.34 at $1.63/1k and Muse Ember 9.24 at $3.74/1k (it reasons longer); Ember won a blind
  * read 12 to 1 against Flash Lite (8.60), whose phone calls asked for a table and the bill.
+ * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: 8.71 against 8.54 on 18 cases for $3.58 against
+ * $4.05/1k at list price.
  */
 const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["meta/muse-ember", "google/gemini-3.5-flash-lite"] as const;
+const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.5-flash-lite"] as const;
 
 export type GenerateConversationScenarioSchema = z.infer<typeof scenarioSchema>;
 

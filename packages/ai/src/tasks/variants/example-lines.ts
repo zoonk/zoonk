@@ -23,9 +23,11 @@ import promptTemplate from "./example-lines.prompt.md";
  * to 7 against Luna (6 to 5 against Muse Ember on the prompt before), with Terra winning the coding
  * cases. At priority tier Terra scored 9.54 with a 4.9s p95 at $3.23/1k; without it, a few calls
  * queued for 30 to 80 seconds.
+ * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: 9.35 against 8.99 on 33 cases at about the same
+ * cost ($1.03 against $1.02/1k at list price).
  */
 const defaultModel = "openai/gpt-6.1-terra";
-const fallbackModels = ["meta/muse-ember", "google/gemini-3.5-flash-lite"] as const;
+const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.5-flash-lite"] as const;
 
 const schema = z.object({
   lines: z.array(z.object({ line: z.string().nullable(), screen: z.number().int() })),

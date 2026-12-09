@@ -11,8 +11,10 @@ import systemPrompt from "./image-scene.prompt.md";
  * The scene decides whether the picture teaches, and costs little next to the image itself. On 18
  * cases (11 Nov 2026), Muse Ember scored 9.62 at 3.9 s p50 for $1.17/1k and Gemini 3.8 Flash 9.60
  * at 6.5 s for $3.34/1k; a blind Claude read split them 6 wins each with 6 ties.
+ * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: 9.39 against 9.44 on 20 cases at 7.7 s against
+ * 10.5 s p50 for $0.95 against $1.09/1k at list price.
  */
-const defaultModel = "meta/muse-ember";
+const defaultModel = "meta/muse-ember-1.1";
 const fallbackModels = ["google/gemini-3.8-flash", "openai/gpt-6-luna"] as const;
 
 export type ImageSceneInput = {
