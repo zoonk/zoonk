@@ -239,7 +239,7 @@ internal fun rememberRevealShown(
     isGuest: Boolean,
     navigator: AppNavigator,
 ): RevealShown {
-    rememberRevealRebuild(goal, plans, stops)
+    FollowRevealRebuild(goal, plans, stops)
     // Without the goal's sets (a host with none), Start leads to Today.
     val resource = stops?.next?.get(goal.id)
     val nextState = resource?.collectShown()?.value ?: LoadState.Empty
@@ -265,7 +265,7 @@ internal fun rememberRevealShown(
 
 /** A goal whose lessons are being written for another audience reads its plan and first set again once they're ready. */
 @Composable
-private fun rememberRevealRebuild(
+private fun FollowRevealRebuild(
     goal: PathGoal,
     plans: PlanStore,
     stops: GoalStopStore?,
