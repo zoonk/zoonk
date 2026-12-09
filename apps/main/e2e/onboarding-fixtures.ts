@@ -149,7 +149,6 @@ export async function createMappedGoal(userId: string, { exam = false } = {}) {
   const blueprint = exam ? await examBlueprintFixture() : null;
 
   const goal = await goalFixture({
-    dailyMinutes: 30,
     details: { answered: ANSWERED, subject: "algebra" },
     ...(blueprint && { examBlueprintId: blueprint.id, kind: "exam" }),
     planRevealedAt: null,

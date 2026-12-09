@@ -2,6 +2,7 @@ import { type Request, type Route } from "@playwright/test";
 import { playMock, readRunningMock } from "./exam-fixtures";
 import { type Page, expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
+import { findTodayStart } from "./study-set";
 
 const NOT_THROUGH = "That didn't go through. Your answers are saved. Try again in a moment.";
 
@@ -47,77 +48,75 @@ test.describe("Exam goal", () => {
   }) => {
     test.slow();
 
-    await asPersona(
-      browser,
-      { persona: "exam", state: "mock-in-progress" },
-      async ({ page, user }) => {
-        const mock = await readRunningMock({ goalId: user.goalId, userId: user.id });
+    await asPersona(browser, { persona: "exam", state: "mock-ready" }, async ({ page, user }) => {
+      await page.goto("/today");
+      await findTodayStart(page).click();
 
-        const isHandIn = (body: string) => body.includes(mock.blockId) && !body.includes("itemId");
+      await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
 
-        await page.clock.install();
-        await page.goto(`/mock/${mock.blockId}`);
+      const mock = await readRunningMock({ goalId: user.goalId, userId: user.id });
 
-        await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
+      const isHandIn = (body: string) => body.includes(mock.blockId) && !body.includes("itemId");
 
-        const handingIn = await holdServerActions(page, isHandIn);
-        await playMock({ answers: mock.answers, page });
+      await page.clock.install();
 
-        const handIn = page
-          .getByRole("complementary", { name: "Answer sheet" })
-          .getByRole("button", { name: "Hand in" });
+      const handingIn = await holdServerActions(page, isHandIn);
+      await playMock({ answers: mock.answers, page });
 
-        await expect(handIn).toBeDisabled();
+      const handIn = page
+        .getByRole("complementary", { name: "Answer sheet" })
+        .getByRole("button", { name: "Hand in" });
 
-        const heldHandIn = await handingIn.intercepted;
-        await page.clock.fastForward(11_000);
+      await expect(handIn).toBeDisabled();
 
-        await expect(
-          page.getByText("Still handing it in. This is taking longer than usual."),
-        ).toBeVisible();
+      const heldHandIn = await handingIn.intercepted;
+      await page.clock.fastForward(11_000);
 
-        await page.clock.fastForward(35_000);
+      await expect(
+        page.getByText("Still handing it in. This is taking longer than usual."),
+      ).toBeVisible();
 
-        await expect(page.getByText(NOT_THROUGH)).toBeVisible();
+      await page.clock.fastForward(35_000);
 
-        await handingIn.release();
+      await expect(page.getByText(NOT_THROUGH)).toBeVisible();
 
-        await handIn.click();
+      await handingIn.release();
 
-        const submitted = page.waitForResponse((response) => {
-          const request = response.request();
+      await handIn.click();
 
-          return (
-            request.method() === "POST" &&
-            request.headers()["next-action"] === heldHandIn.headers()["next-action"] &&
-            isHandIn(request.postData() ?? "")
-          );
-        });
+      const submitted = page.waitForResponse((response) => {
+        const request = response.request();
 
-        await page
-          .getByRole("alertdialog", { name: "Hand in the mock exam?" })
-          .getByRole("button", { name: "Hand in" })
-          .click();
+        return (
+          request.method() === "POST" &&
+          request.headers()["next-action"] === heldHandIn.headers()["next-action"] &&
+          isHandIn(request.postData() ?? "")
+        );
+      });
 
-        const response = await submitted;
+      await page
+        .getByRole("alertdialog", { name: "Hand in the mock exam?" })
+        .getByRole("button", { name: "Hand in" })
+        .click();
 
-        expect(response.ok()).toBe(true);
-        expect(await response.finished()).toBeNull();
+      const response = await submitted;
 
-        await expect(
-          page.getByRole("heading", { level: 1, name: /^Mock exam \d+\s*\d+–\d+ estimated$/u }),
-        ).toBeVisible();
+      expect(response.ok()).toBe(true);
+      expect(await response.finished()).toBeNull();
 
-        const review = page.getByRole("region", { name: "To review" });
+      await expect(
+        page.getByRole("heading", { level: 1, name: /^Mock exam \d+\s*\d+–\d+ estimated$/u }),
+      ).toBeVisible();
 
-        await expect(
-          review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u }),
-        ).toBeVisible();
+      const review = page.getByRole("region", { name: "To review" });
 
-        await expect(
-          review.getByRole("button", { name: /Question 2\b.+Right.+Not sure$/u }),
-        ).toBeVisible();
-      },
-    );
+      await expect(
+        review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u }),
+      ).toBeVisible();
+
+      await expect(
+        review.getByRole("button", { name: /Question 2\b.+Right.+Not sure$/u }),
+      ).toBeVisible();
+    });
   });
 });

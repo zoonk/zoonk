@@ -7,7 +7,7 @@ import { captureAnalytics } from "./analytics";
 import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, confirmLessonWriter, followRun } from "./generation-run";
 import { mapGoalSkills } from "./onboarding-fixtures";
-import { openAs, writeStudyLesson } from "./study-day";
+import { openAs, writeStudyLesson } from "./study-flow";
 import { createStudySet } from "./study-set";
 
 /** The wait asks the plan every 3 s while it's being built. */
@@ -50,9 +50,7 @@ async function openPlanWait({
   ]);
 
   // As creating the goal does: an empty plan its build replaces.
-  await prisma.plan.create({
-    data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
-  });
+  await prisma.plan.create({ data: { goalId: goal.id } });
 
   await followRun({
     events: [

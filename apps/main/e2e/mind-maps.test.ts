@@ -11,7 +11,7 @@ import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixture
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 /** A one-pixel picture, so the map has a thumbnail without a file to serve. */
 const PICTURE =

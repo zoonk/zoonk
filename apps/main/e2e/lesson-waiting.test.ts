@@ -12,7 +12,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { expect, test } from "./fixtures";
 import { confirmLessonWriter } from "./generation-run";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 /** Another local server may be listening on the E2E API port, so the request fails on purpose. */
 async function failLessonWriting(page: Page) {

@@ -2,7 +2,7 @@ import { instant } from "@next/playwright";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { expect, test } from "./fixtures";
 import { waitForFullPrefetch } from "./full-prefetch";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 import { createStudySet } from "./study-set";
 
 /**

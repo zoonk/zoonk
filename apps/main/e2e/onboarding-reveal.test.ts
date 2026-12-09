@@ -1,6 +1,5 @@
 import { prisma } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
-import { isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import {
@@ -12,7 +11,8 @@ import {
   testLeave,
   testQuestion,
 } from "./onboarding-fixtures";
-import { createStudyDay, openAs } from "./study-day";
+import { goOnTo, openAs, playStudyLesson, pressThrough } from "./study-flow";
+import { CHAPTERS, createStudySet } from "./study-set";
 
 function inMinutes(minutes: number): Date {
   return new Date(Date.now() + minutes * 60_000);
@@ -110,21 +110,28 @@ test.describe("Placement and the plan", () => {
     expect(saved.planRevealedAt).not.toBeNull();
   });
 
-  test("Start pressed before the page hydrates opens the plan's first lesson, not Today", async ({
+  test("Start before hydration opens the first set's lesson, then Done and the first reminder", async ({
     browser,
   }) => {
-    const { goal, lesson, user } = await createStudyDay();
-    const details = isJsonObject(goal.details) ? goal.details : {};
-    const setup = Array.isArray(details.answered) ? details.answered : [];
-
-    await prisma.goal.update({
-      data: { details: { ...details, answered: [...setup, ...ANSWERED] }, planRevealedAt: null },
-      where: { id: goal.id },
+    const { goal, lesson, user } = await createStudySet({
+      goal: { details: { answered: [...ANSWERED, "placement"] }, planRevealedAt: null },
     });
 
     const page = await openAs(browser, user);
     const release = await holdScripts(page);
     await page.goto(`/start/${goal.id}`, { waitUntil: "domcontentloaded" });
+
+    await expect(
+      page.getByRole("heading", { exact: true, name: "Your plan is ready" }),
+    ).toBeVisible();
+
+    const initialSet = page.getByRole("main");
+
+    for (const title of CHAPTERS[0].lessons) {
+      // oxlint-disable-next-line no-await-in-loop -- Each lesson in the reveal must be visible.
+      await expect(initialSet.getByText(title, { exact: true })).toBeVisible();
+    }
+
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await release();
 
@@ -133,20 +140,30 @@ test.describe("Placement and the plan", () => {
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
 
     expect(saved.planRevealedAt).not.toBeNull();
+
+    await playStudyLesson(page);
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+    await expect(page.getByRole("heading", { name: "Same time tomorrow?" })).toBeVisible();
+    await expect(page.getByText("Daily email reminder")).toBeVisible();
+
+    await page.getByRole("button", { name: "Not now" }).click();
+    await goOnTo(page, "Finding the new price");
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
+
+    await playStudyLesson(page);
+
+    await pressThrough(
+      page,
+      () => page.getByRole("button", { exact: true, name: "Continue" }).click(),
+      page.getByRole("heading", { level: 1, name: "Comparing discounts" }),
+    );
   });
 
   test("two taps on the first lesson row mark the plan revealed once", async ({ browser }) => {
-    const { goal, lesson, session, user } = await createStudyDay();
-    const details = isJsonObject(goal.details) ? goal.details : {};
-    const setup = Array.isArray(details.answered) ? details.answered : [];
-
-    await Promise.all([
-      prisma.goal.update({
-        data: { details: { ...details, answered: [...setup, ...ANSWERED] }, planRevealedAt: null },
-        where: { id: goal.id },
-      }),
-      prisma.studySessionBlock.deleteMany({ where: { kind: "review", sessionId: session.id } }),
-    ]);
+    const { goal, lesson, user } = await createStudySet({
+      goal: { details: { answered: [...ANSWERED, "placement"] }, planRevealedAt: null },
+    });
 
     const page = await openAs(browser, user);
 

@@ -1,25 +1,29 @@
+import { prisma } from "@zoonk/db";
+import { daysAfterLearnerToday } from "@zoonk/testing/fixtures/goals";
 import { expect, test } from "./fixtures";
-import { countSetAside, createPastDateGoal } from "./past-date";
-import { REPLAN_TIMEOUT_MS } from "./plan-timeouts";
-import { openAs } from "./study-day";
+import { openAs, playStudyLesson } from "./study-flow";
+import { createStudySet, findTodayStart } from "./study-set";
 
-test.describe("After an exam's date, with lessons left", () => {
-  test("Keep studying puts the lessons back on the plan", async ({ browser }) => {
-    const { goalId, setAside, user } = await createPastDateGoal("exam");
-    const page = await openAs(browser, user);
+test("after the exam, Keep studying opens the existing next lesson", async ({ browser }) => {
+  const targetDate = daysAfterLearnerToday({ days: -3, timeZone: "UTC" });
+  const { goal, lesson, user } = await createStudySet({ goal: { kind: "exam", targetDate } });
+  const page = await openAs(browser, user);
+  await page.goto("/today");
 
-    expect(setAside).toBeGreaterThan(0);
+  await expect(
+    page.getByText("Your exam is over. Keep studying, or archive this goal?"),
+  ).toBeVisible();
 
-    await page.goto("/today");
+  const keepStudying = page.getByRole("button", { exact: true, name: "Keep studying" });
+  await keepStudying.click();
 
-    await expect(
-      page.getByText("Your exam is over. Keep studying, or archive this goal?"),
-    ).toBeVisible();
+  await expect(keepStudying).toBeHidden();
+  await expect(page.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
 
-    const keepStudying = page.getByRole("button", { exact: true, name: "Keep studying" });
-    await keepStudying.click();
-
-    await expect(keepStudying).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
-    expect(await countSetAside(goalId)).toBe(0);
+  await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+    targetDate,
   });
+
+  await findTodayStart(page).click();
+  await playStudyLesson(page);
 });

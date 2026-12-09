@@ -16,7 +16,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { startCourseWithLevel } from "./course-start";
 import { expect, test } from "./fixtures";
-import { pressThrough, storyOnward } from "./study-day";
+import { pressThrough, storyOnward } from "./study-flow";
 
 async function createPublicLesson() {
   const id = uniqueTag();

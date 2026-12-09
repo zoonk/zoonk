@@ -8,7 +8,7 @@ import { TEST_LIVE_SDP_ANSWER } from "../../../packages/e2e/src/live-call-provid
 import { test as base, expect } from "./fixtures";
 import { createLanguageLearner } from "./language-learner";
 import { quietMicrophone } from "./live-peer";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 const NATIVE_SETUP_TIMEOUT_MS = 8000;
 const NATIVE_TEARDOWN_TIMEOUT_MS = 30_000;

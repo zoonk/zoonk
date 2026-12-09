@@ -1,7 +1,7 @@
 import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 import {
   POINTS_GRADE,
   SHORT_TITLES,

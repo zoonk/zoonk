@@ -6,7 +6,7 @@ import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
 import { allowPronunciationRecording } from "./pronunciation-recording";
-import { pressThrough, saveMissions, storyOnward } from "./study-day";
+import { pressThrough, saveMissions, storyOnward } from "./study-flow";
 
 async function seedDueWords(userId: string) {
   const organization = await aiOrganizationFixture();

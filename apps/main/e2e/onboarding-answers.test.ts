@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { daysAfterLearnerToday, goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
@@ -12,7 +12,6 @@ const BEFORE_ABOUT_YOU = ["purpose", "level", "buddy"];
 
 async function createGoalAtAboutYou(userId: string) {
   const goal = await goalFixture({
-    dailyMinutes: 30,
     details: { answered: BEFORE_ABOUT_YOU, level: "none" },
     planRevealedAt: null,
     prompt: `learn algebra ${randomUUID()}`,
@@ -267,7 +266,7 @@ test("a school exam keeps the date picked, and today's counts as none", async ({
       targetDate: null,
     });
 
-  const examDay = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+  const examDay = daysAfterLearnerToday({ days: 30, timeZone: "UTC" }).toISOString().slice(0, 10);
 
   await page.getByRole("button", { exact: true, name: "Back" }).click();
   await date.fill(examDay);
@@ -423,7 +422,6 @@ test("starting lesson 1 from an About-you question opens it once the answers bef
   const lesson = await libraryLessonFixture({ contentStatus: "completed", title: "Solving for x" });
 
   const goal = await goalFixture({
-    dailyMinutes: 30,
     details: { answered: BEFORE_ABOUT_YOU, level: "none" },
     openingLessonId: lesson.id,
     planRevealedAt: null,

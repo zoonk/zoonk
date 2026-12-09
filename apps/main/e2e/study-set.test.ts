@@ -2,117 +2,93 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
-import { pressAnswerKey } from "./answer-key";
+import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, confirmLessonWriter, followRun } from "./generation-run";
 import {
-  answerRight,
+  LESSON_QUESTION,
+  goOnTo,
   openAs,
-  pressThrough,
-  pressUntil,
-  storyOnward,
+  playStudyLesson,
+  storyTitle,
   waitForLessonStart,
   writeStudyLesson,
-} from "./study-day";
-import { createStudySet } from "./study-set";
+} from "./study-flow";
+import { createStudySet, findTodayStart, seedPracticeStop } from "./study-set";
 
-const LESSON_QUESTION = 'What does the electron "cloud" show?';
-
-function storyTitle(page: Page, title: string) {
-  return page.getByRole("heading", { exact: true, level: 1, name: title });
-}
-
-/** A finished task's story up to the screen named `title`. */
-async function goOnTo(page: Page, title: string) {
-  await pressThrough(
-    page,
-    () => storyOnward(page).click({ timeout: 1000 }),
-    storyTitle(page, title),
-  );
-}
-
-/** Enter is a page shortcut, whose listener attaches only after the screen hydrates. */
-async function startWithEnter(page: Page, question: RegExp | string) {
-  await pressUntil(() => page.keyboard.press("Enter"), page.getByText(question));
-}
-
-async function playLesson(page: Page, started: Promise<unknown>) {
-  const right = page.getByRole("radio", { name: "Where the electron is most likely to be found" });
-  await pressAnswerKey(page, right);
-
-  await expect(right).toBeChecked();
-
-  await page.keyboard.press("Enter");
-
-  await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-
-  await started;
-  await page.keyboard.press("Enter");
-
-  await expect(storyTitle(page, "Lesson complete")).toBeVisible();
-}
-
-async function readRunId(lessonId: string) {
-  const { contentRunId } = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
-  return contentRunId;
-}
-
-/** The learner's goal with its first set done, so the second set's practice is what a test reaches. */
-async function finishFirstSet(page: Page, lessonId: string) {
-  const started = waitForLessonStart(page, lessonId);
-  await page.goto("/today");
-  await startWithEnter(page, LESSON_QUESTION);
-  await playLesson(page, started);
-  await goOnTo(page, "Percentages");
-  await goOnTo(page, "Reading a ratio");
-}
-
-async function reachPractice(page: Page, lessonId: string) {
-  const started = waitForLessonStart(page, lessonId);
-  await startWithEnter(page, LESSON_QUESTION);
-  await playLesson(page, started);
-  await goOnTo(page, "Practice");
+function todayMeter(page: Page, name: string) {
+  return page.getByRole("region", { name }).getByRole("img", { name: /of \d+ done/u });
 }
 
 test.describe("A set of lessons", () => {
-  test("plays by keyboard from Today through two sets, and Today opens on the third", async ({
+  test("starts and resumes a lesson from Today, then finishing the three opens the next set", async ({
     browser,
   }) => {
-    const { lesson, secondLesson, user } = await createStudySet();
+    const { lesson, user } = await createStudySet();
     const page = await openAs(browser, user);
+    await page.goto("/today");
 
-    await finishFirstSet(page, lesson.id);
-    await reachPractice(page, secondLesson.id);
+    await expect(todayMeter(page, "Percentages")).toHaveAccessibleName("0 of 3 done");
 
-    await startWithEnter(page, /^Ratios: /u);
-    await answerRight(page, /^Ratios: /u);
-    await answerRight(page, /^Ratios: /u);
+    const started = waitForLessonStart(page, lesson.id);
+    await expectHydrated(findTodayStart(page));
+    await page.keyboard.press("Enter");
 
-    await expect(storyTitle(page, "Practice complete")).toBeVisible();
+    await expect(page.getByText(LESSON_QUESTION)).toBeVisible();
 
-    await goOnTo(page, "Ratios");
-    await goOnTo(page, "Finding the average");
+    const response = await started;
+
+    expect(response.ok()).toBe(true);
+
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(page).toHaveURL(/\/today$/u);
-    await expect(page.getByRole("heading", { level: 2, name: "Averages" })).toBeVisible();
+    await expect(findTodayStart(page)).toHaveAccessibleName("Continue");
 
-    await page.context().close();
+    await findTodayStart(page).click();
+    await playStudyLesson(page);
+
+    await goOnTo(page, "Finding the new price");
+    await page.getByRole("link", { name: "Leave" }).click();
+
+    await expect(todayMeter(page, "Percentages")).toHaveAccessibleName("1 of 3 done");
+
+    await findTodayStart(page).click();
+    await playStudyLesson(page);
+    await goOnTo(page, "Comparing discounts");
+
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
+    await playStudyLesson(page);
+    await goOnTo(page, "Percentages");
+
+    await expect(page.getByRole("img", { name: "3 of 3 done" })).toBeVisible();
+
+    await goOnTo(page, "Reading a ratio");
+    await page.getByRole("link", { name: "Leave" }).click();
+
+    await expect(todayMeter(page, "Ratios")).toHaveAccessibleName("0 of 4 done");
+    await expect(page.getByRole("link", { exact: true, name: "Reading a ratio" })).toBeVisible();
   });
 
   test("a reload keeps an answered practice waiting for Finish", async ({ browser }) => {
-    const { goal, lesson, secondLesson, user } = await createStudySet();
+    const { goal, user } = await createStudySet();
+    await seedPracticeStop(goal.id);
     const page = await openAs(browser, user);
+    await page.goto("/session");
 
-    await finishFirstSet(page, lesson.id);
-    await reachPractice(page, secondLesson.id);
-    await startWithEnter(page, /^Ratios: /u);
+    await expect(storyTitle(page, "Practice")).toBeVisible();
 
-    const block = await prisma.studySessionBlock.findFirstOrThrow({
-      where: { kind: "practice", session: { goalId: goal.id } },
-    });
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
+    await page.waitForURL((url) => url.searchParams.has("block"));
 
-    const { itemIds } = block.payload as { itemIds: string[] };
+    const blockWhere = { kind: "practice" as const, session: { goalId: goal.id } };
+
+    await expect.poll(() => prisma.studySessionBlock.count({ where: blockWhere })).toBe(1);
+
+    const block = await prisma.studySessionBlock.findFirstOrThrow({ where: blockWhere });
+    const rawIds = isJsonObject(block.payload) ? block.payload.itemIds : null;
+    const itemIds = Array.isArray(rawIds) ? rawIds.filter((id) => typeof id === "string") : [];
+
+    expect(itemIds.length).toBeGreaterThan(0);
 
     await Promise.all(
       itemIds.map((itemId) =>
@@ -121,7 +97,6 @@ test.describe("A set of lessons", () => {
     );
 
     await page.reload();
-
     const finish = page.getByRole("button", { exact: true, name: "Finish" });
 
     await expect(finish).toBeVisible();
@@ -133,34 +108,37 @@ test.describe("A set of lessons", () => {
 
     expect(await readStatus()).toBe("active");
 
-    await pressUntil(() => page.keyboard.press("Enter"), finish, { visible: false });
+    await finish.click();
 
     await expect.poll(readStatus).toBe("completed");
+    await expect(storyTitle(page, "Practice complete")).toBeVisible();
 
-    await page.context().close();
+    await goOnTo(page, "Ratios");
+    await goOnTo(page, "Finding the average");
   });
 
   test("a tap on a stop another device already skipped draws what's next", async ({ browser }) => {
-    const { lesson, user } = await createStudySet();
+    const { user } = await createStudySet();
     const [page, other] = await Promise.all([openAs(browser, user), openAs(browser, user)]);
+    await Promise.all([page.goto("/session"), other.goto("/session")]);
 
-    await finishFirstSet(page, lesson.id);
-    await other.goto("/session");
+    await expect(storyTitle(other, "Discounts in your head")).toBeVisible();
 
-    await expect(storyTitle(other, "Reading a ratio")).toBeVisible();
+    await page.getByRole("button", { name: "More options for Discounts in your head" }).click();
+    await page.getByRole("menuitem", { name: "Skip this lesson" }).click();
 
-    await page.getByRole("button", { name: /^More options for/u }).click();
-    await page.getByRole("menuitem", { name: /^Skip/u }).click();
-
-    await expect(storyTitle(page, "Practice")).toBeVisible();
+    await expect(storyTitle(page, "Finding the new price")).toBeVisible();
 
     await other.getByRole("button", { exact: true, name: "Start" }).click();
 
-    await expect(storyTitle(other, "Practice")).toBeVisible();
-
-    await Promise.all([page.context().close(), other.context().close()]);
+    await expect(storyTitle(other, "Finding the new price")).toBeVisible();
   });
 });
+
+async function readRunId(lessonId: string) {
+  const { contentRunId } = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+  return contentRunId;
+}
 
 test.describe("A lesson that isn't written yet", () => {
   test("is written only once the learner taps Start, and a reload follows the same run", async ({

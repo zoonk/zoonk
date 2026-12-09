@@ -2,9 +2,9 @@ import { createHmac } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
-import { expectHydrated } from "@zoonk/e2e/hydration";
+import { centerOf, expectHydrated } from "@zoonk/e2e/hydration";
 import { expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 import { createStudySet, findTodayStart } from "./study-set";
 
 /** Core signs links with this key wherever no secret is set, these servers included. */
@@ -95,6 +95,7 @@ test.describe("Study reminders", () => {
     await expect(page).toHaveURL(/\/today$/u);
     await expect.poll(() => readActiveGoalId(learner.user.id)).toBe(other.id);
     await expect(switchGoal).toBeHidden();
+    await expect(findTodayStart(page)).toHaveAttribute("href", new RegExp(`goal=${other.id}`, "u"));
 
     await page.context().close();
   });
@@ -132,7 +133,7 @@ test.describe("Study reminders", () => {
     await page.goto(`/today?goal=${other.id}`);
 
     const switchGoal = page.getByRole("button", { exact: true, name: "Switch" });
-    const start = findTodayStart(page);
+    const start = await centerOf(findTodayStart(page));
     await expectHydrated(switchGoal);
 
     const held = Promise.withResolvers<null>();
@@ -149,11 +150,16 @@ test.describe("Study reminders", () => {
       await route.continue();
     });
 
-    await switchGoal.click();
-    await sent.promise;
-    await start.click({ force: true });
-    await page.keyboard.press("Enter");
-    held.resolve(null);
+    try {
+      await switchGoal.click();
+      await sent.promise;
+      await page.mouse.click(start.x, start.y);
+      await page.keyboard.press("Enter");
+
+      await expect(page).toHaveURL(/\/today\?goal=/u);
+    } finally {
+      held.resolve(null);
+    }
 
     await expect(page).toHaveURL(/\/today$/u);
     await expect.poll(() => readActiveGoalId(learner.user.id)).toBe(other.id);

@@ -40,7 +40,6 @@ async function mapExamGoal({
   );
 
   const plan = await planFixture({
-    coveredShare: null,
     goalId,
     graph: {
       phases: [{ milestone: null, name: "Foundations" }],
