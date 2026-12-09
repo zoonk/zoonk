@@ -97,7 +97,6 @@ export async function createWrittenExamGoal({
   ]);
 
   const goal = await goalFixture({
-    dailyMinutes: 240,
     examBlueprintId: blueprint.id,
     kind: "exam",
     targetDate: new Date(toUTCMidnight(new Date()).getTime() + DAYS_TO_EXAM * MS_PER_DAY),

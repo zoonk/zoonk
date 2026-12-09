@@ -3,7 +3,7 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { expect, test } from "./fixtures";
 import { createLanguageChallenge } from "./language-challenge-fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 async function readLearnerState(userId: string) {
   const [sessions, conversations, aiCalls, usage, items] = await Promise.all([

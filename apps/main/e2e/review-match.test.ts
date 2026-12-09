@@ -10,11 +10,9 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { type Page, expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
-const DAYS_TO_EXAM = 32;
 const REASON = "Martedì is Tuesday and giovedì is Thursday.";
 
 const PAIRS = [
@@ -40,19 +38,12 @@ async function createReviewMatch() {
       format: "matchPairs",
       skillId: skill.id,
     }),
-    goalFixture({
-      dailyMinutes: 10,
-      kind: "exam",
-      targetDate: new Date(toUTCMidnight(new Date()).getTime() + DAYS_TO_EXAM * MS_PER_DAY),
-      timezone: "UTC",
-      title: `E2E Italian ${uniqueTag(6)}`,
-      userId: user.id,
-    }),
+    goalFixture({ timezone: "UTC", title: `E2E Italian ${uniqueTag(6)}`, userId: user.id }),
   ]);
 
   const [, session] = await Promise.all([
     planFixture({ goalId: goal.id }),
-    studySessionFixture({ goalId: goal.id, plannedMinutes: 5, userId: user.id }),
+    studySessionFixture({ goalId: goal.id, userId: user.id }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);
 

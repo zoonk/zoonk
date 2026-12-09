@@ -10,7 +10,7 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { type Page, expect, test } from "./fixtures";
-import { openAs, waitForLessonStart } from "./study-day";
+import { openAs, waitForLessonStart } from "./study-flow";
 
 /** A learner whose plan has two one-screen lessons in one chapter, the first already finished. */
 async function createLearner() {

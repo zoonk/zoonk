@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { prisma } from "@zoonk/db";
 import { type Page, expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 import { createStudySet, findTodayStart } from "./study-set";
 
 async function useUpFreeLessons(userId: string) {

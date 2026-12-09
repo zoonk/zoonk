@@ -1,3 +1,4 @@
+import { prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import {
   CHECKPOINT_QUESTIONS,
@@ -7,23 +8,43 @@ import {
 } from "./checkpoint-fixtures";
 import { expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
-import { openAs, pressThrough } from "./study-day";
+import { openAs, pressThrough } from "./study-flow";
+import { findTodayStart } from "./study-set";
 
 const question = (number: number) => `Question ${number} of ${CHECKPOINT_QUESTIONS}`;
 
 test.describe("A phase's challenge", () => {
-  test("plays by keyboard, and the story of the plan's last challenge ends on Today", async ({
+  test("Today starts the phase's challenge, and the last challenge's story ends on Today", async ({
     browser,
   }) => {
-    const { block, boss, user } = await createCheckpointLearner();
+    const { block, boss, goal, user } = await createCheckpointLearner();
+
+    await prisma.goalSet.create({
+      data: {
+        goalId: goal.id,
+        number: 2,
+        phase: boss.phase,
+        stops: {
+          create: {
+            blockId: block.id,
+            key: `boss:${boss.phase}`,
+            kind: "phaseEvent",
+            planItemId: boss.id,
+            position: 0,
+            titleSnapshot: boss.titleSnapshot,
+          },
+        },
+      },
+    });
+
     const page = await openAs(browser, user);
+    await page.goto("/today");
 
-    await page.goto(`/challenge/${boss.id}`);
-
-    await expectHydrated(page.getByRole("button", { exact: true, name: "Start" }));
+    const start = findTodayStart(page);
+    await expectHydrated(start);
     await page.keyboard.press("Enter");
 
-    await expect(page).toHaveURL(new RegExp(`/checkpoint/${block.id}`, "u"));
+    await expect(page).toHaveURL((url) => url.pathname === `/checkpoint/${block.id}`);
 
     await playDuel(page);
 
@@ -45,11 +66,9 @@ test.describe("A phase's challenge", () => {
       page.getByRole("heading", { level: 1, name: "Course complete!" }),
     );
 
-    // The plan is finished with nothing to offer after it, so the story ends on Today.
-    await enter();
+    await pressThrough(page, enter, page.getByText("You finished your plan.", { exact: true }));
 
     await expect(page).toHaveURL(/\/today$/u);
-    await expect(page.getByText("You finished your plan.")).toBeVisible();
 
     await page.context().close();
   });

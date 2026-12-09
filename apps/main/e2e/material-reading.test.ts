@@ -77,7 +77,6 @@ async function addUnderstoodDraft({ sourceIds, userId }: { sourceIds: string[]; 
             subjectIsDiscipline: false,
           },
         ],
-        schedule: { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null },
         status: "goals",
       },
     },

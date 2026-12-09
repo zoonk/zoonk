@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 import { SHORT_TITLES, createWrittenExamGoal, startWrittenQuestion } from "./written-exam-fixtures";
 
 const DRAFT = "Internal control is done by each branch over its own acts.";

@@ -4,7 +4,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { type Page, expect, test } from "./fixtures";
 import { createMistakeLearner } from "./mistake-drill-days";
-import { openAs, pressThrough, storyOnward } from "./study-day";
+import { openAs, pressThrough, storyOnward } from "./study-flow";
 
 /** The readout over the tabs, such as "2 to fix" or "1 fixed". */
 function tally(page: Page, text: string) {

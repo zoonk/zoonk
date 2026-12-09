@@ -2,16 +2,30 @@ import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
-import { REPLAN_TIMEOUT_MS } from "./plan-timeouts";
+import { openAs } from "./study-flow";
 
 async function openEditor(page: Page) {
   await page.goto("/plan");
 
-  await expect(page.locator('[data-slot="journey"]')).toBeVisible();
-
   await page.getByRole("button", { name: "Adjust plan" }).click();
 
   return page.getByRole("dialog", { name: "Adjust plan" });
+}
+
+async function lessonOrder(goalId: string) {
+  const items = await prisma.planItem.findMany({
+    orderBy: { position: "asc" },
+    select: { lessonId: true, skillId: true },
+    where: { kind: "lesson", plan: { goalId } },
+  });
+
+  return items;
+}
+
+async function openFocus(page: Page) {
+  const editor = await openEditor(page);
+  await editor.getByRole("button", { name: /^Where to focus/u }).click();
+  return page.getByRole("dialog", { name: "Where to focus" });
 }
 
 async function loadFocusAreas(goalId: string): Promise<unknown> {
@@ -22,7 +36,11 @@ async function loadFocusAreas(goalId: string): Promise<unknown> {
 test.describe("Journey", () => {
   test("the subject the learner picks comes first, and Undo takes it back", async ({ browser }) => {
     await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
-      const before = await loadFocusAreas(user.goalId);
+      const [before, path] = await Promise.all([
+        loadFocusAreas(user.goalId),
+        lessonOrder(user.goalId),
+      ]);
+
       const editor = await openEditor(page);
       const focusRow = editor.getByRole("button", { name: /^Where to focus/u });
       const rowBefore = await focusRow.innerText();
@@ -35,13 +53,15 @@ test.describe("Journey", () => {
 
       const undo = focus.getByRole("button", { name: "Undo" });
 
-      await expect(undo).toBeVisible({ timeout: REPLAN_TIMEOUT_MS });
+      await expect(undo).toBeVisible();
       await expect.poll(() => loadFocusAreas(user.goalId)).not.toStrictEqual(before);
+      await expect.poll(() => lessonOrder(user.goalId)).not.toStrictEqual(path);
 
       await undo.click();
 
-      await expect(undo).toHaveCount(0, { timeout: REPLAN_TIMEOUT_MS });
+      await expect(undo).toHaveCount(0);
       await expect.poll(() => loadFocusAreas(user.goalId)).toStrictEqual(before);
+      await expect.poll(() => lessonOrder(user.goalId)).toStrictEqual(path);
 
       await page.reload();
       await page.getByRole("button", { name: "Adjust plan" }).click();
@@ -86,5 +106,38 @@ test.describe("Journey", () => {
 
       await expect(keepStudying).not.toBeChecked();
     });
+  });
+});
+
+test("Undo explains why an earlier change cannot be undone after another device changes the plan", async ({
+  browser,
+}) => {
+  await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
+    const focus = await openFocus(page);
+    await focus.getByRole("checkbox", { checked: false }).last().click();
+    await focus.getByRole("button", { exact: true, name: "Save" }).click();
+
+    const undo = focus.getByRole("button", { name: "Undo" });
+
+    await expect(undo).toBeVisible();
+
+    const other = await openAs(browser, user);
+    const otherFocus = await openFocus(other);
+    await otherFocus.getByRole("checkbox", { checked: false }).last().click();
+    await otherFocus.getByRole("button", { exact: true, name: "Save" }).click();
+
+    await expect(otherFocus.getByRole("button", { name: "Undo" })).toBeVisible();
+
+    const changed = await lessonOrder(user.goalId);
+    await undo.click();
+
+    await expect(
+      focus.getByText(
+        "Your plan changed after this, so it can't be undone. Adjust it again instead.",
+      ),
+    ).toBeVisible();
+
+    await expect(undo).toBeHidden();
+    await expect(lessonOrder(user.goalId)).resolves.toStrictEqual(changed);
   });
 });

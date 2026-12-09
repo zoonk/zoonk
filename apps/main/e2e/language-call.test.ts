@@ -6,7 +6,6 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
 import { createLanguageLearner } from "./language-learner";
@@ -17,12 +16,11 @@ import {
   blockMicrophone,
 } from "./live-peer";
 import { stopTest, testLeave, testQuestion } from "./onboarding-fixtures";
-import { openAs, pressThrough } from "./study-day";
+import { openAs, pressThrough } from "./study-flow";
 import { stubBuddy } from "./tutor-answer";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
-const GOAL_DAYS_AHEAD = 90;
-const ANSWERED = ["reason", "targetDate", "level", "schedule", "buddy", "followUps"];
+const ANSWERED = ["reason", "level", "buddy", "followUps"];
 /** No run voices this bank's clips, so it's dated long ago: a missing clip is asked for on Play. */
 const BANK_WRITTEN_AT = new Date("2026-01-01T00:00:00.000Z");
 
@@ -115,7 +113,6 @@ function onboardingGoal({
     details: { answered: [...ANSWERED, ...PROFILE_QUESTIONS], level: "A2", ...details },
     kind: "language",
     planRevealedAt: null,
-    targetDate: new Date(Date.now() + GOAL_DAYS_AHEAD * MS_PER_DAY),
     ...goal,
   });
 }

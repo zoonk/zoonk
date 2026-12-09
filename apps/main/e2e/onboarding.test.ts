@@ -11,7 +11,7 @@ import { getString } from "@zoonk/utils/json";
 import { captureAnalytics } from "./analytics";
 import { type Page, expect, test } from "./fixtures";
 import { addOrderQuestions, mapGoalSkills, planReveal } from "./onboarding-fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 type Understanding = Parameters<typeof goalUnderstandingFixture>[0]["result"];
 

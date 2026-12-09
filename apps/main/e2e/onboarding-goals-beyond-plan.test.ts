@@ -7,7 +7,7 @@ import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understan
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 const ENGLISH = {
   kind: "language",
@@ -45,7 +45,6 @@ async function typeCard({ page, userId }: { page: Page; userId: string }) {
   await goalUnderstandingFixture({
     goal: words,
     result: {
-      dailyMinutes: 30,
       followUps: [],
       goals: [
         {
@@ -99,11 +98,7 @@ async function createLearnerWithWaitingGoal() {
 
   await prisma.onboardingDraft.update({
     data: {
-      understanding: {
-        goals: [toCardGoal(ENGLISH), toCardGoal(STATISTICS)],
-        schedule: { dailyMinutes: 30, studyDays: null, studyTime: null, studyTimeNote: null },
-        status: "goals",
-      },
+      understanding: { goals: [toCardGoal(ENGLISH), toCardGoal(STATISTICS)], status: "goals" },
     },
     where: { id: draft.id },
   });

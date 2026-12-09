@@ -25,7 +25,7 @@ import {
 import { type Page, expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import { sortSteps } from "./onboarding-fixtures";
-import { openAs, pressThrough } from "./study-day";
+import { openAs, pressThrough } from "./study-flow";
 
 const CHAPTERS = ["Percent basics", "Discounts"];
 const QUESTION = "What is 10% of 50?";
