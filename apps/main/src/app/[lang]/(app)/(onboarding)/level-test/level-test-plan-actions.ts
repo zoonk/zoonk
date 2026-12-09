@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { finishLanguageLevelTest } from "@zoonk/core/language/level-test/finish-language-level-test";
 import { finishLanguageLevelTestOut } from "@zoonk/core/language/level-test/finish-language-level-test-out";
 import {
@@ -71,6 +72,7 @@ export async function startLevelTestOutAction(
   const parsed = levelTestOutLevelSchema.safeParse(level);
 
   if (!parsed.success || !isUuid(goalId)) {
+    logRefusedInput("startLevelTestOutAction", parsed.error);
     return null;
   }
 
@@ -96,6 +98,7 @@ export async function answerLevelTestOutAction(
   const parsed = levelTestOutAnswerSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
+    logRefusedInput("answerLevelTestOutAction", parsed.error);
     return null;
   }
 

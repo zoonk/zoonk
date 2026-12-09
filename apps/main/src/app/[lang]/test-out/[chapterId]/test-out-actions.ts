@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { submitChapterTestOut } from "@zoonk/core/learner/test-out/submit-chapter-test-out";
 import { chapterTestOutInputSchema } from "@zoonk/core/learner/test-out/test-out-contract";
 import { type TestOutOutcome } from "@zoonk/learn/questions/test-out-run";
@@ -12,6 +13,7 @@ export async function submitTestOutAction(
   const parsed = chapterTestOutInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("submitTestOutAction", parsed.error);
     return null;
   }
 
