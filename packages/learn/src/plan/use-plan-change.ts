@@ -11,7 +11,7 @@ import { useReportEditorChange } from "./plan-editor-change-context";
 
 type PlanChangeAnswer = (outcome: PlanChangeOutcome | null) => void;
 
-/** A refused change reaches `answer` as one that didn't save. */
+/** A refused change reaches `answer` as one that didn't save, unless `onRefused` shows the plan as it now is. */
 export function usePlanChange() {
   const { actions, keepFocus } = usePlanScreen();
   const editor = useReportEditorChange();
@@ -28,6 +28,7 @@ export function usePlanChange() {
   const change = (
     operations: PathLearnerOperation[],
     answer?: PlanChangeAnswer,
+    { onRefused }: { onRefused?: () => void } = {},
   ): Promise<PlanChangeOutcome | null> => {
     keepFocus();
     const done = Promise.withResolvers<PlanChangeOutcome | null>();
@@ -39,6 +40,14 @@ export function usePlanChange() {
 
       // Updates after an `await` join the transition only when started in one again.
       startTransition(() => {
+        if (reply?.status === "refused" && onRefused) {
+          if (isMounted()) {
+            onRefused();
+          }
+
+          return;
+        }
+
         if (!outcome) {
           saveFailed();
         }

@@ -34,14 +34,15 @@ export async function changePlanAction(
 
   const result = await changeGoalPath({ goalId, input: input.data });
 
-  // Such as a choice another device already made, or one the plan no longer allows: the page reads
-  // the plan again, so it offers only what the plan still allows.
-  if (result.status === "unchanged" || result.status === "invalid") {
+  // A choice another device already made: the page reads the plan again.
+  if (result.status === "unchanged") {
     refresh();
+    return { reason: result.reason ?? null, status: "unchanged" };
+  }
 
-    return result.status === "unchanged"
-      ? { reason: result.reason ?? null, status: "unchanged" }
-      : { status: "refused" };
+  // One the plan no longer allows: core expires the reads that offered it, which re-renders the page.
+  if (result.status === "invalid") {
+    return { status: "refused" };
   }
 
   return result.status === "applied" ? { change: result.change, status: "applied" } : null;
