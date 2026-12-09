@@ -215,7 +215,7 @@ describe("the buddy's conversation", () => {
     second.part(LESSON_QUESTION_PLAN_CHANGE_PART, {
       ...PROPOSED_CHANGE,
       id: "01a11014-0000-7000-8000-000000000003",
-      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }],
+      operations: [{ areas: ["Essay"], kind: "skipAreas" }],
       reason: "Sundays are off.",
     });
 
