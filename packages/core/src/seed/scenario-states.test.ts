@@ -88,6 +88,34 @@ describe("a persona's copy in a named scenario state", () => {
     await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
   });
 
+  it.each(["reveal", "placement"] as const)(
+    "puts a goal at its %s before any study, so its first set comes next with no Review",
+    async (state) => {
+      const { goalId, userId } = await seedPathPersonaCopy({
+        copyKey: crypto.randomUUID().slice(0, 8),
+        email: `${state}-${crypto.randomUUID()}@zoonk.test`,
+        persona: "stocks",
+        state,
+      });
+
+      mockSession(userId);
+
+      const next = await readSet(goalId);
+
+      expect(next.review).toBeNull();
+      expect(next.set.stops.every((stop) => stop.kind === "lesson")).toBe(true);
+      expect(next.set.stops.map((stop) => stop.status)).toStrictEqual(["todo", "todo", "todo"]);
+
+      await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject(
+        { planRevealedAt: null },
+      );
+
+      await expect(
+        prisma.goalSet.count({ where: { finishedAt: { not: null }, goalId } }),
+      ).resolves.toBe(0);
+    },
+  );
+
   it("asks one narrow question, its lessons saying what they settle in it", async () => {
     const { goalId, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),

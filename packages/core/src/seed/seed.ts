@@ -119,13 +119,35 @@ export async function seedPath() {
 }
 
 /** A persona's copy on a path, in a named state when one is asked. Run seed first: copies reference its shared Library content. @internal */
+/**
+ * A goal still in onboarding, at its level check or its plan's reveal, has studied nothing yet, so
+ * its copy is on its plan's first day.
+ */
+function onFirstDayFor(
+  state: ScenarioState | undefined,
+  options: Omit<Parameters<typeof writeSeedPersonaCopy>[1], "studiedToday">,
+) {
+  if (state !== "reveal" && state !== "placement") {
+    return options;
+  }
+
+  if ((options.day ?? 1) !== 1 || options.awayDays !== undefined) {
+    throw new Error(`A goal at its ${state} has studied nothing yet, so it's on day 1.`);
+  }
+
+  return { ...options, day: 1 };
+}
+
 export async function seedPathPersonaCopy({
   state,
   ...options
 }: Omit<Parameters<typeof writeSeedPersonaCopy>[1], "studiedToday"> & {
   state?: ScenarioState;
 }): Promise<SeededCopy> {
-  const { now, past, today, ...copy } = await writeSeedPersonaCopy(prisma, options);
+  const { now, past, today, ...copy } = await writeSeedPersonaCopy(
+    prisma,
+    onFirstDayFor(state, options),
+  );
   const opening = await pathSeededLearner({ ...copy, now, past, state, today });
 
   if (isMockState(state) || state === "lesson-writing") {
