@@ -11,7 +11,7 @@ export type OwnFile =
   | { status: "unauthorized" }
   | { status: "notFound" }
   | { etag: string; status: "notModified" }
-  | { body: Uint8Array<ArrayBuffer>; contentType: string; etag: string; status: "ready" };
+  | { contentType: string; etag: string; status: "ready"; stream: ReadableStream<Uint8Array> };
 
 type ServedOwnFile = Extract<OwnFile, { status: "notModified" | "ready" }>;
 
@@ -102,10 +102,10 @@ export async function readOwnFile({
   }
 
   return {
-    body: await new Response(result.stream).bytes(),
     contentType: result.blob.contentType,
     etag: result.blob.etag,
     status: "ready",
+    stream: result.stream,
   };
 }
 
@@ -116,7 +116,7 @@ export function toOwnFileResponse({
 }: {
   file: ServedOwnFile;
   range: string | null;
-}): Response {
+}): Promise<Response> | Response {
   if (file.status === "notModified") {
     return new Response(null, {
       headers: { "Cache-Control": OWN_FILE_CACHE_CONTROL, ETag: file.etag },
@@ -125,7 +125,6 @@ export function toOwnFileResponse({
   }
 
   return mediaResponse({
-    body: file.body,
     contentType: file.contentType,
     headers: {
       "Cache-Control": OWN_FILE_CACHE_CONTROL,
@@ -133,5 +132,6 @@ export function toOwnFileResponse({
       "X-Content-Type-Options": "nosniff",
     },
     range,
+    stream: file.stream,
   });
 }

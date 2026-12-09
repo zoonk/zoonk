@@ -4,11 +4,13 @@ const RANGE_NOT_SATISFIABLE = 416;
 type ByteRange = { end: number; start: number } | "unsatisfiable" | null;
 
 /** One `bytes=` range, as media players ask for it; null serves the whole file, as RFC 9110 allows. */
-function readByteRange({ range, size }: { range: string | null; size: number }): ByteRange {
-  const { first, last } = /^bytes=(?<first>\d*)-(?<last>\d*)$/u.exec(range?.trim() ?? "")
-    ?.groups ?? { first: "", last: "" };
+function readByteRange({ range, size }: { range: string; size: number }): ByteRange {
+  const { first, last } = /^bytes=(?<first>\d*)-(?<last>\d*)$/u.exec(range.trim())?.groups ?? {
+    first: "",
+    last: "",
+  };
 
-  if (!first && !last) {
+  if (size === 0 || (!first && !last)) {
     return null;
   }
 
@@ -24,23 +26,30 @@ function readByteRange({ range, size }: { range: string | null; size: number }):
 }
 
 /**
- * A stored clip for an `<audio>` element. Safari opens media with `Range: bytes=0-1` and won't
- * play an MP4 sent without its length, so the file goes whole with `Content-Length` or as the
- * range asked for.
+ * A stored file, answering a `Range` with only that part. Safari opens an `<audio>` source with
+ * `Range: bytes=0-1` and won't play an MP4 streamed whole, since Next.js drops a streamed
+ * response's `Content-Length`. Only a range request reads the file before answering; the rest
+ * stream.
  */
-export function mediaResponse({
-  body,
+export async function mediaResponse({
   contentType,
   headers,
   range,
+  stream,
 }: {
-  body: Uint8Array<ArrayBuffer>;
   contentType: string;
   headers: Record<string, string>;
   range: string | null;
-}): Response {
-  const size = body.byteLength;
+  stream: ReadableStream<Uint8Array>;
+}): Promise<Response> {
   const common = { ...headers, "accept-ranges": "bytes", "content-type": contentType };
+
+  if (!range) {
+    return new Response(stream, { headers: common });
+  }
+
+  const body = await new Response(stream).bytes();
+  const size = body.byteLength;
   const byteRange = readByteRange({ range, size });
 
   if (byteRange === "unsatisfiable") {

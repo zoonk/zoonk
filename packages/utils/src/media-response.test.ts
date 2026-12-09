@@ -3,16 +3,18 @@ import { mediaResponse } from "./media-response";
 
 const BODY = new Uint8Array([10, 11, 12, 13, 14]);
 
-function serve(range: string | null) {
+function serve(range: string | null, body = BODY) {
   return mediaResponse({
-    body: BODY,
     contentType: "audio/mp4",
     headers: { "cache-control": "private, no-store" },
     range,
+    stream: new Response(body).body!,
   });
 }
 
-async function read(response: Response) {
+async function read(serving: Promise<Response>) {
+  const response = await serving;
+
   return {
     bytes: [...new Uint8Array(await response.arrayBuffer())],
     contentLength: response.headers.get("content-length"),
@@ -22,12 +24,12 @@ async function read(response: Response) {
 }
 
 describe(mediaResponse, () => {
-  it("sends the whole file with its length when no range is asked", async () => {
-    const response = serve(null);
+  it("streams the whole file when no range is asked", async () => {
+    const response = await serve(null);
 
-    await expect(read(response)).resolves.toStrictEqual({
+    await expect(read(Promise.resolve(response))).resolves.toStrictEqual({
       bytes: [10, 11, 12, 13, 14],
-      contentLength: "5",
+      contentLength: null,
       contentRange: null,
       status: 200,
     });
@@ -75,9 +77,20 @@ describe(mediaResponse, () => {
     });
   });
 
-  it("sends the whole file for a range it doesn't read", async () => {
-    await expect(read(serve("bytes=0-1,3-4"))).resolves.toMatchObject({
+  it("sends the whole file with its length for a range it doesn't read", async () => {
+    await expect(read(serve("bytes=0-1,3-4"))).resolves.toStrictEqual({
       bytes: [10, 11, 12, 13, 14],
+      contentLength: "5",
+      contentRange: null,
+      status: 200,
+    });
+  });
+
+  it("sends an empty file whole whatever range is asked", async () => {
+    await expect(read(serve("bytes=-2", new Uint8Array()))).resolves.toStrictEqual({
+      bytes: [],
+      contentLength: "0",
+      contentRange: null,
       status: 200,
     });
   });

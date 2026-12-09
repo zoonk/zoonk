@@ -17,9 +17,9 @@ export async function GET(
   }
 
   return mediaResponse({
-    body: await new Response(result.stream).bytes(),
     contentType: result.contentType,
     headers: { "cache-control": PRIVATE, "x-content-type-options": "nosniff" },
     range: request.headers.get("range"),
+    stream: result.stream,
   });
 }
