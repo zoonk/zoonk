@@ -27,9 +27,9 @@ function mockStructure(
       citations: [],
       order: null,
       scoring: { description: "How it's scored", method },
-      sections: [{ day: null, kind: "objective", minutes, name: "Math", questions: 18 }],
+      sections: [{ day: null, kind: "objective", minutes, name: "Math", questions: 9 }],
       timeLimitMinutes: minutes,
-      totalQuestions: 18,
+      totalQuestions: 9,
     },
     rules: [],
     subjects: [],
@@ -38,7 +38,7 @@ function mockStructure(
 
 export async function scheduledMockSetup(
   method: Parameters<typeof mockStructure>[0] = "raw",
-  minutes = 30,
+  minutes = 15,
 ) {
   const user = await userFixture();
 

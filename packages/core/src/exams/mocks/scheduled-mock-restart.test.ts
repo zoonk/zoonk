@@ -66,7 +66,7 @@ describe("starting a mock linked to a study block", () => {
       .parse(sitting.conditions)
       .sections.flatMap((part) => part.itemIds);
 
-    expect(picked).toHaveLength(18);
+    expect(picked).toHaveLength(9);
     expect(picked).not.toStrictEqual(expect.arrayContaining(legacy.map((item) => item.id)));
 
     await answerRight({ blockId, count: picked.length });
