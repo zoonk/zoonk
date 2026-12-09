@@ -114,7 +114,15 @@ function withSetStudied({ facts, set }: { facts: SetFacts; set: OpenSet }): SetF
       studied.has(item.key) && item.status === "todo" ? { ...item, status: "done" } : item,
     ),
     openSet: null,
-    sets: facts.sets.map((past) => (past.id === set.id ? { ...past, ...set } : past)),
+    sets: facts.sets.map((past) =>
+      past.id === set.id
+        ? {
+            ...past,
+            ...set,
+            studied: set.stops.some((stop) => stop.kind === "lesson" && stop.status === "done"),
+          }
+        : past,
+    ),
   };
 }
 

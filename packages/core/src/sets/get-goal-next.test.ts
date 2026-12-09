@@ -4,7 +4,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { SET_NOW, setGoalFixture } from "./_test-utils/set-goal";
+import { SET_NOW, finishedSets, setGoalFixture } from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { type GoalNext, goalNextSchema } from "./set-contract";
 
@@ -116,9 +116,7 @@ describe(getGoalNext, () => {
       ],
     });
 
-    await prisma.goalSet.create({
-      data: { finishedAt: SET_NOW, goalId: goal.id, number: 1, phase: 0, title: "Earlier" },
-    });
+    await finishedSets({ count: 1, goalId: goal.id });
 
     const first = await readNext(goal.id);
 

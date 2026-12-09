@@ -1,21 +1,15 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, prisma } from "@zoonk/db";
-import { findLastCheckpointResult } from "../../checkpoints/_utils/checkpoint-results";
+import { type Goal, type GoalSetStop, type StudySessionBlock, prisma } from "@zoonk/db";
 import { getCheckpointMinutes } from "../../checkpoints/checkpoint-minutes";
-import {
-  CHECKPOINT_QUESTIONS,
-  WEEKLY_TRICKSTER_QUESTIONS,
-  getPassMark,
-} from "../../checkpoints/checkpoint-rules";
-import { loadBossSkillIds } from "../../checkpoints/stop-questions";
+import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "../../checkpoints/checkpoint-rules";
 import { loadSessionProduce } from "../../exams/essays/_utils/load-produce";
 import { toProduceBlock } from "../../exams/essays/produce-block";
-import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
+import { planPhaseEvent } from "./event-block";
 import { loadMockPaper } from "./long-task-size";
 import { type PlannedStop } from "./planned-set";
 import { type SetFacts } from "./set-facts";
@@ -45,10 +39,12 @@ export type StopSet = {
   id: string | null;
   number: number;
   phase: number;
-  stops: readonly Pick<PlannedStop, "key" | "kind" | "lessonId">[];
+  stops: readonly (Pick<PlannedStop, "key" | "kind" | "lessonId"> & {
+    status?: GoalSetStop["status"];
+  })[];
 };
 
-type StopInput = { facts: SetFacts; goal: Goal; now: Date; set: StopSet; stop: PlannedStop };
+export type StopInput = { facts: SetFacts; goal: Goal; now: Date; set: StopSet; stop: PlannedStop };
 
 async function planLesson({ facts, goal, stop }: StopInput): Promise<StopBlockPlan> {
   const lessonId = stop.lessonId ?? "";
@@ -97,9 +93,12 @@ async function planLesson({ facts, goal, stop }: StopInput): Promise<StopBlockPl
   };
 }
 
+/** The set's lessons the learner studied or already knew: a skipped one taught nothing to ask about. */
 function getSetLessonIds(set: StopSet): string[] {
   return set.stops.flatMap((stop) =>
-    stop.kind === "lesson" && stop.lessonId ? [stop.lessonId] : [],
+    stop.kind === "lesson" && stop.lessonId && (stop.status === "done" || stop.status === "known")
+      ? [stop.lessonId]
+      : [],
   );
 }
 
@@ -168,50 +167,6 @@ async function planTrickster({ goal, set }: StopInput): Promise<StopBlockPlan> {
       }),
     },
     starts: true,
-    status: "ready",
-  };
-}
-
-async function planPhaseEvent({ facts, goal, stop }: StopInput): Promise<StopBlockPlan> {
-  const boss = facts.items.find((item) => item.key === stop.key && item.kind === "boss");
-  const planItemId = stop.planItemId ?? boss?.id ?? null;
-
-  if (!boss || !planItemId) {
-    return { status: "nothing" };
-  }
-
-  const bosses = facts.items.filter((item) => item.kind === "boss");
-  const isCall = goal.kind === "language";
-
-  const [skillIds, last] = await Promise.all([
-    isCall ? [] : loadBossSkillIds({ goal, planItemId }),
-    findLastCheckpointResult({ planItemId, userId: goal.userId }),
-  ]);
-
-  return {
-    block: {
-      canDo: null,
-      estimatedMinutes: isCall
-        ? CHECKPOINT_CALL_BLOCK_MINUTES
-        : getCheckpointMinutes(CHECKPOINT_QUESTIONS),
-      kind: "checkpoint",
-      lessonId: null,
-      payload: toBlockPayload({
-        checkpoint: {
-          kind: bosses.at(-1)?.key === boss.key ? "finalBoss" : "boss",
-          mock: false,
-          passMark: isCall ? 0 : getPassMark(CHECKPOINT_QUESTIONS),
-          phase: boss.phase,
-          rematch: Boolean(last && !last.passed),
-          timeLimitMinutes: null,
-        },
-        planItemId,
-        planItemKey: boss.key,
-        skillIds,
-        title: boss.title,
-      }),
-    },
-    starts: !isCall,
     status: "ready",
   };
 }

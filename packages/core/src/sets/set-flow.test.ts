@@ -191,7 +191,8 @@ describe(skipStop, () => {
 
     const third = await findOpenSet(goal.id);
 
-    expect(third?.stops.map((saved) => saved.key)).toStrictEqual([...keys, "trickster"]);
+    // The set skipped whole brought the Trickster no closer: the third set closes as the second did.
+    expect(third?.stops.map((saved) => saved.key)).toStrictEqual([...keys, "practice"]);
     expect(third?.stops.every((saved) => saved.status === "todo")).toBe(true);
 
     await expect(

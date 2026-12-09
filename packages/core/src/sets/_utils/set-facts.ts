@@ -45,7 +45,8 @@ export type SetFacts = {
   phaseNames: string[];
   planId: string;
   prerequisites: Map<string, string[]>;
-  sets: GoalSet[];
+  /** Every set the goal has had, oldest first, each with whether the learner studied a lesson in it. */
+  sets: (GoalSet & { studied: boolean })[];
   settings: PlanSettings;
   subscribed: boolean;
   timeZone: string;
@@ -163,12 +164,20 @@ export async function loadSetFacts({
 
   const items = path ? [...path] : [];
 
-  const sets = await client.goalSet.findMany({
+  const rows = await client.goalSet.findMany({
     orderBy: { openedAt: "asc" },
     where: { goalId: goal.id },
   });
 
-  const open = sets.find((set) => set.finishedAt === null);
+  const studied = await client.goalSetStop.findMany({
+    distinct: ["setId"],
+    select: { setId: true },
+    where: { kind: "lesson", set: { goalId: goal.id }, status: "done" },
+  });
+
+  const studiedIds = new Set(studied.map((stop) => stop.setId));
+  const sets = rows.map((set) => ({ ...set, studied: studiedIds.has(set.id) }));
+  const open = rows.find((set) => set.finishedAt === null);
 
   const stops = open
     ? await client.goalSetStop.findMany({ orderBy: { position: "asc" }, where: { setId: open.id } })

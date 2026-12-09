@@ -25,7 +25,10 @@ export type SetPlan =
   | { status: "preparing" }
   | { status: "finished" };
 
-export type SetHistory = readonly Pick<GoalSet, "finishedAt" | "kind" | "number" | "openedAt">[];
+export type SetHistory = readonly (Pick<GoalSet, "finishedAt" | "kind" | "number" | "openedAt"> & {
+  /** The learner studied a lesson in it. A set skipped whole brings no fight or long task closer. */
+  studied: boolean;
+})[];
 
 const LONG_TASK_KINDS: Record<LongTask, GoalSet["kind"]> = {
   essay: "essay",
@@ -43,8 +46,8 @@ function toLessonStop(item: PathItem): PlannedStop {
   };
 }
 
-function toEventStop(boss: PathItem): PlannedStop {
-  return { key: boss.key, kind: "phaseEvent", lessonId: null, planItemId: boss.id, title: null };
+function toEventStop(event: PathItem): PlannedStop {
+  return { key: event.key, kind: "phaseEvent", lessonId: null, planItemId: event.id, title: null };
 }
 
 function toKindStop(kind: Exclude<GoalSetStop["kind"], "lesson" | "phaseEvent">): PlannedStop {
@@ -53,6 +56,12 @@ function toKindStop(kind: Exclude<GoalSetStop["kind"], "lesson" | "phaseEvent">)
 
 function countLessonSets(sets: SetHistory): number {
   return Math.max(0, ...sets.flatMap((set) => (set.kind === "lessons" ? [set.number] : [])));
+}
+
+/** How many sets of lessons the learner studied, up to the one numbered `through`. */
+function countStudiedSets(sets: SetHistory, through = Infinity): number {
+  return sets.filter((set) => set.kind === "lessons" && set.studied && set.number <= through)
+    .length;
 }
 
 export type LongTaskFacts = {
@@ -76,8 +85,11 @@ function getHistory({
 }) {
   const opened = sets.filter((set) => kinds.includes(set.kind));
 
+  // A long task carries the number of the lesson set it follows.
+  const lastFollowed = Math.max(...opened.map((set) => set.number));
+
   return {
-    lastAfterSets: opened.length > 0 ? Math.max(...opened.map((set) => set.number)) : null,
+    lastAfterSets: opened.length > 0 ? countStudiedSets(sets, lastFollowed) : null,
     openedThisWeek: opened.some((set) => set.openedAt.getTime() >= weekStart.getTime()),
   };
 }
@@ -92,7 +104,7 @@ function getLongTask({
 }): LongTask | null {
   const last = sets.toSorted((a, b) => a.openedAt.getTime() - b.openedAt.getTime()).at(-1);
 
-  if (!facts || last?.kind !== "lessons") {
+  if (!facts || last?.kind !== "lessons" || !last.studied) {
     return null;
   }
 
@@ -102,7 +114,7 @@ function getLongTask({
     daysToExam: facts.daysToExam,
     essayCadence: facts.essayCadence,
     essays: getHistory({ kinds: ["essay"], sets, weekStart }),
-    finishedLessonSets: countLessonSets(sets),
+    finishedLessonSets: countStudiedSets(sets),
     mocks: getHistory({ kinds: ["mock", "test"], sets, weekStart }),
     mocksAllowed: facts.mocksAllowed,
   });
@@ -180,11 +192,18 @@ export function planNextSet({
   }
 
   const { cut } = result;
-  const closing = getClosingStop({ cut, items, number, phaseChallengesRequired });
+
+  const closing = getClosingStop({
+    cut,
+    items,
+    number,
+    phaseChallengesRequired,
+    studiedSets: countStudiedSets(sets),
+  });
 
   const closingStops =
     closing?.kind === "phaseEvent"
-      ? [toEventStop(closing.boss)]
+      ? [toEventStop(closing.event)]
       : (closing && [toKindStop(closing.kind)]) || [];
 
   return {
