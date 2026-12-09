@@ -66,6 +66,7 @@ describe(buildPath, () => {
 
   it("places a phase challenge after the final lesson when placement marked it known", () => {
     const known = { ...savedLesson("a", 0), status: "testedOut" as const };
+
     const input = pathInput({
       graph: { phases: [{ milestone: null, name: "Foundations" }], skills: [skill("a")] },
       items: [known],

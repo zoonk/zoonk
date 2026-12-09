@@ -131,7 +131,7 @@ export async function insertGoalWithPlan(
       prompt: draft.prompt,
       replacesGoalId,
       sourceCourseId: courseStart?.sourceCourseId,
-      studyTime: input.studyTime,
+      ...(dailyMinutes !== undefined && { studyTime: input.studyTime }),
       subjectIsDiscipline,
       targetDate: draft.targetDate ? fromIsoDate(draft.targetDate) : null,
       targetLanguage:

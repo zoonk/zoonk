@@ -97,6 +97,7 @@ describe(seedPathPersonaCopy, () => {
     const lessons = plan.items.filter(({ kind }) => kind === "lesson");
 
     expect(lessons.length).toBeGreaterThan(0);
+
     expect(lessons.some(({ status }) => status === (persona === "explain" ? "todo" : "done"))).toBe(
       true,
     );

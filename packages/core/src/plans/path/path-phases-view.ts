@@ -8,7 +8,7 @@ type Phase = PlanPathFields["phases"][number];
 type Chapter = Phase["chapters"][number];
 type Call = Omit<PlanUnitCallView, "locked">;
 
-export function countPathLessons(items: readonly BuiltPathItem[]) {
+function countPathLessons(items: readonly BuiltPathItem[]) {
   return items.reduce(
     (counts, item) => {
       const count = item.lessons ?? 1;

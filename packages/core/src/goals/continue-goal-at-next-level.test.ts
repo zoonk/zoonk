@@ -49,8 +49,8 @@ describe(continueGoalAtNextLevel, () => {
     await expect(continueGoalAtNextLevel(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 
-  it("completes the finished goal and starts the course's next level in its place", async () => {
-    const { course, goal, user } = await setup({
+  it("starts the course's next level without copying the finished goal's schedule", async () => {
+    const { course, goal, plan, user } = await setup({
       details: {
         level: "none",
         onboardingId: "onboarding-1",
@@ -59,6 +59,13 @@ describe(continueGoalAtNextLevel, () => {
       },
       statuses: [...FINISHED],
     });
+
+    await prisma.plan.update({
+      data: { settings: { weekdayMinutes: [0, 20, 20, 20, 20, 20, 0] } },
+      where: { id: plan.id },
+    });
+
+    await prisma.goal.update({ data: { studyTime: "09:00" }, where: { id: goal.id } });
 
     const flush = runDeferredWork();
 
@@ -98,9 +105,13 @@ describe(continueGoalAtNextLevel, () => {
     expect(finished.status).toBe("completed");
     expect(profile.activeGoalId).toBe(next?.id);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: next?.id } })).resolves.toMatchObject(
-      { replacesGoalId: goal.id },
-    );
+    await expect(
+      prisma.goal.findUniqueOrThrow({ include: { plan: true }, where: { id: next?.id } }),
+    ).resolves.toMatchObject({
+      plan: { settings: expect.not.objectContaining({ weekdayMinutes: expect.anything() }) },
+      replacesGoalId: goal.id,
+      studyTime: null,
+    });
 
     await prisma.userLearningProfile.update({
       data: { activeGoalId: goal.id },
