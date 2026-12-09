@@ -17,7 +17,7 @@ export const READOUT_CLASS = "text-readout text-4xl leading-none";
 
 /** A readout that opens its own sheet, its ink on the column's edges. */
 export const READOUT_BUTTON_CLASS =
-  "hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -m-2 min-w-0 rounded-lg p-2 text-left transition-colors outline-none focus-visible:ring-[3px]";
+  "hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -m-2 min-h-11 min-w-0 rounded-lg p-2 text-left transition-colors outline-none focus-visible:ring-[3px]";
 
 /** The exam's day, or the way to add it while nobody knows it. Both open the date's sheet. */
 function ExamDay() {
