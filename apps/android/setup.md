@@ -17,22 +17,23 @@ After the first Debug build creates your debug keystore, run `pnpm db:setup` to 
 
 Run from the repository root:
 
-| Command                        | Purpose                                                           |
-| ------------------------------ | ----------------------------------------------------------------- |
-| `pnpm android:phone`           | Build, install, and launch on a phone emulator.                   |
-| `pnpm android:tablet`          | Build, install, and launch on a tablet emulator.                  |
-| `pnpm android:build`           | Build the Release APK.                                            |
-| `pnpm android:release`         | Build the Release bundle and upload its R8 mapping to Sentry.     |
-| `pnpm android:check`           | Run translation checks, tests, and formatting.                    |
-| `make -C apps/android lint`    | Check formatting, Android Lint, and the custom lint rules' tests. |
-| `make -C apps/android test`    | Run JVM unit tests.                                               |
-| `make -C apps/android format`  | Format Kotlin and Gradle files.                                   |
-| `make -C apps/android ui-test` | Run instrumented tests on connected devices.                      |
+| Command                        | Purpose                                                                                       |
+| ------------------------------ | --------------------------------------------------------------------------------------------- |
+| `pnpm android:phone`           | Build, install, and launch on a phone emulator.                                               |
+| `pnpm android:tablet`          | Build, install, and launch on a tablet emulator.                                              |
+| `pnpm android:build`           | Build the Release APK.                                                                        |
+| `pnpm android:release`         | Build the Release bundle and upload its R8 mapping to Sentry.                                 |
+| `pnpm android:check`           | Run translation checks, tests, and formatting.                                                |
+| `make -C apps/android lint`    | Check formatting, Android Lint, and the custom lint rules' tests.                             |
+| `make -C apps/android test`    | Run JVM unit tests.                                                                           |
+| `make -C apps/android format`  | Format Kotlin and Gradle files.                                                               |
+| `make -C apps/android ui-test` | Build APKs and run instrumented tests on an isolated headless emulator (or `ANDROID_SERIAL`). |
 
-The launcher prefers a running compatible emulator. Pass an exact Device Manager name to select another AVD:
+The launcher builds before booting and prefers an unclaimed running compatible emulator (pass `-- --headless` for a `-read-only` headless agent instance that can coexist with `make ui-test`). Pass an exact Device Manager name to select another AVD:
 
 ```sh
 pnpm android:phone -- Medium_Phone
+pnpm android:phone -- --headless Medium_Phone
 pnpm android:tablet -- Pixel_Tablet
 ```
 

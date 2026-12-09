@@ -1,5 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getGuestIdleMs, parseElapsedMs, prepareEmulatorForLaunch } from "./emulators.mts";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  emulatorLaunchArguments,
+  formatTestEmulatorId,
+  getGuestIdleMs,
+  parseElapsedMs,
+  parseTestEmulatorOwnerPid,
+  prepareEmulatorForLaunch,
+  reclaimOrphanedTestEmulators,
+} from "./emulators.mts";
 
 const adb = vi.hoisted(() =>
   vi.fn<(file: string, args: string[]) => { status: number; stdout: string }>(),
@@ -118,5 +129,137 @@ describe(parseElapsedMs, () => {
     expect(parseElapsedMs(`0${days}-0${hours}:${minutes}:${seconds}`)).toBe(
       days * DAY_MS + hours * HOUR_MS + minutes * MINUTE_MS + seconds * SECOND_MS,
     );
+  });
+});
+
+describe(emulatorLaunchArguments, () => {
+  it("uses -gpu host and -no-snapstorage on Apple Silicon windowed boots", () => {
+    expect(
+      emulatorLaunchArguments({
+        avdName: "Medium_Phone",
+        environment: {},
+        headless: false,
+        osArch: "arm64",
+        osPlatform: "darwin",
+      }),
+    ).toStrictEqual([
+      "-avd",
+      "Medium_Phone",
+      "-no-snapstorage",
+      "-no-boot-anim",
+      "-no-metrics",
+      "-cores",
+      "2",
+      "-gpu",
+      "host",
+    ]);
+  });
+
+  it("uses -read-only headless profile with -id and -report-console for headless & test boots", () => {
+    expect(
+      emulatorLaunchArguments({
+        avdName: "Medium_Phone",
+        environment: {},
+        headless: true,
+        id: formatTestEmulatorId(4242),
+        osArch: "arm64",
+        osPlatform: "darwin",
+        reportConsolePort: 61_234,
+      }),
+    ).toStrictEqual([
+      "-avd",
+      "Medium_Phone",
+      "-read-only",
+      "-no-snapshot-load",
+      "-no-window",
+      "-no-audio",
+      "-no-boot-anim",
+      "-no-metrics",
+      "-cores",
+      "2",
+      "-gpu",
+      "host",
+      "-id",
+      "zoonk-test-4242",
+      "-report-console",
+      "tcp:61234,max=30",
+    ]);
+  });
+
+  it("omits -gpu on non-Apple-Silicon platforms unless ZOONK_EMULATOR_GPU is set", () => {
+    expect(
+      emulatorLaunchArguments({
+        avdName: "Medium_Phone",
+        environment: {},
+        osArch: "x64",
+        osPlatform: "linux",
+      }),
+    ).not.toContain("-gpu");
+
+    expect(
+      emulatorLaunchArguments({
+        avdName: "Medium_Phone",
+        environment: { ZOONK_EMULATOR_GPU: "auto" },
+        osArch: "arm64",
+        osPlatform: "darwin",
+      }),
+    ).toContain("auto");
+  });
+});
+
+describe(reclaimOrphanedTestEmulators, () => {
+  const temporaryDirectories: string[] = [];
+
+  afterEach(() => {
+    for (const directory of temporaryDirectories.splice(0)) {
+      rmSync(directory, { force: true, recursive: true });
+    }
+  });
+
+  it("kills only zoonk-test-<pid> emulators whose owner PID is no longer alive", () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "zoonk-emulators-"));
+    temporaryDirectories.push(directory);
+    const fakeAdb = path.join(directory, "adb");
+    writeFileSync(fakeAdb, "");
+    const reports: string[] = [];
+
+    expect(parseTestEmulatorOwnerPid("zoonk-test-4242")).toBe(4242);
+    expect(parseTestEmulatorOwnerPid("Medium_Phone")).toBeUndefined();
+
+    adb.mockImplementation((_file, args) => {
+      if (args[0] === "devices") {
+        return {
+          status: 0,
+          stdout:
+            "List of devices attached\nemulator-5554\tdevice\nemulator-5556\tdevice\nemulator-5558\tdevice\n",
+        };
+      }
+
+      if (args[1] === "emulator-5554" && args[4] === "id") {
+        return { status: 0, stdout: "zoonk-test-99999999\nOK\n" };
+      }
+
+      if (args[1] === "emulator-5556" && args[4] === "id") {
+        return { status: 0, stdout: `zoonk-test-${process.pid}\nOK\n` };
+      }
+
+      if (args[1] === "emulator-5558" && args[4] === "id") {
+        return { status: 0, stdout: "Medium_Phone\nOK\n" };
+      }
+
+      return { status: 0, stdout: "OK\n" };
+    });
+
+    reclaimOrphanedTestEmulators({
+      adb: fakeAdb,
+      dryRun: false,
+      report: (line) => {
+        reports.push(line);
+      },
+    });
+
+    expect(reports).toStrictEqual([
+      "Shut down orphaned test emulator emulator-5554 (owner PID 99999999)",
+    ]);
   });
 });

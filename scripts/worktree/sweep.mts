@@ -18,7 +18,10 @@ import {
 } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import path from "node:path";
-import { shutDownIdleEmulators } from "../../apps/android/scripts/emulators.mts";
+import {
+  reclaimOrphanedTestEmulators,
+  shutDownIdleEmulators,
+} from "../../apps/android/scripts/emulators.mts";
 import { READY_FILE, swiftPackagesDirectory } from "../../apps/apple/scripts/swift-packages.mts";
 import {
   reclaimOrphanedTestSimulators,
@@ -357,6 +360,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     trimSimulators(remove, { dryRun });
   }
 
+  reclaimOrphanedTestEmulators({ dryRun, report });
   shutDownIdleEmulators({ dryRun, report });
 
   if (!dryRun) {
