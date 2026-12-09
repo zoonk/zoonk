@@ -1322,186 +1322,6 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The target questions and translations are natural, but the unqualified instruction to put “is” after “How much” is a false rule, triggering the cap of 5. The feedback also attributes “is” to asking about a value rather than to agreement with the singular “security deposit.”",
-          "score": 5,
-          "label": "Accuracy",
-          "weight": 30
-        },
-        {
-          "categoryId": "pairAwareness",
-          "reasoning": "The initial-r tip contrasts the sound with Brazilian “rato,” uses a single r, and gives a physical cue. The water explanation also addresses a genuine article difference. However, the explicitly requested renda/income contrast is missing, and the pronunciation guidance misses opportunities to prevent a Brazilian learner from adding a vowel after the final consonants in “rent” or “deposit.” The respellings do not explicitly add a syllable.",
-          "score": 7,
-          "label": "Written for this language pair",
-          "weight": 20
-        },
-        {
-          "categoryId": "situationAndLevel",
-          "reasoning": "The short A2 questions directly address price and included bills. “Apartment” is reused in conversation, not retaught as vocabulary. The important local mismatch is the unqualified choice of “security deposit” as the expected Toronto charge rather than distinguishing it from a last-month’s-rent deposit.",
-          "score": 7,
-          "label": "Situation and level",
-          "weight": 20
-        },
-        {
-          "categoryId": "practiceDesign",
-          "reasoning": "Both blanks have one correct choice, and the dialogue ends on the landlord’s line. However, one supposedly wrong reply answers that line directly. The tip presents price questions and inclusion questions as separate recipes instead of naming the agreement pattern both exercises test. The writing answers cover article variation but miss the common active construction “Does the rent include utilities?”",
-          "score": 7,
-          "label": "Practice design",
-          "weight": 20
-        },
-        {
-          "categoryId": "style",
-          "reasoning": "The Portuguese is clear and idiomatic, the English fields stay in English, and the questions retain their question marks. Each summary covers one distinct expression, though framing the lines as what the learner can now ask would be more direct than describing what each quoted sentence does.",
-          "score": 8,
-          "label": "Language and style",
-          "weight": 10
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 3556,
-          "outputTokens": 896,
-          "reasoningTokens": 70
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The lesson teaches “put ‘is’ after ‘How much’” as a general price-question rule. Both model questions are correct, but the rule would produce “How much is the utilities?” It also omits the requested warning that English “rent” means “aluguel,” while Portuguese “renda” means “income.” For Toronto, presenting a separate security deposit as an ordinary charge is misleading: a last-month’s-rent deposit is distinct from a damage deposit, which Ontario landlords generally cannot require.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "“No, I don't have any questions” is a natural answer to the landlord’s yes/no question. The intended reply advances the lesson goal, but the prompt does not say the caller still needs to find out whether utilities are included. The speaking prompts likewise name the sentence to produce rather than setting up a moment to speak. The initial-r tip is useful, but “RENT” gives less vowel guidance than “RÉNT,” and there is no help with the final consonants.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Unify the grammar tip around agreement and question order: contrast “How much is the rent?” with “How much are the utilities?” and show that “is/are” precedes the subject in both. Accept “Does the rent include utilities?” in writing practice, since the prompt asks for the meaning rather than a mandatory construction.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "Brazilian Portuguese speaker learning US English, A2, renting an apartment in Toronto. Words like \"the rent\", \"the deposit\", \"utilities\" or \"the lease\"; \"rent\" is \"aluguel\", and a note should catch that Portuguese \"renda\" means income. Tips should target sounds Portuguese speakers struggle with (English \"r\" at the start of a word, \"th\", final consonants, vowel length). Respellings are readable by a Brazilian (no \"rr\" for an English \"r\"). \"Deposit\" and \"utilities\" aren't in the known words, but \"apartment\" is and must not be taught again.",
-        "id": "pt-en-a2-renting-1",
-        "userInput": {
-          "knownWords": [
-            "the apartment",
-            "the bedroom",
-            "the kitchen",
-            "How much"
-          ],
-          "learnerLanguage": "pt",
-          "lessonCanDo": "Perguntar quanto é o aluguel e o que está incluído",
-          "lessonDescription": "Pergunte o valor do aluguel, da caução e das contas antes de visitar",
-          "lessonTitle": "Perguntando sobre o aluguel",
-          "level": "A2",
-          "targetLanguage": "en",
-          "unitCanDos": [
-            "Ligar para marcar uma visita a um apartamento",
-            "Perguntar o que está incluído no aluguel",
-            "Entender um anúncio de aluguel"
-          ],
-          "unitTitle": "Alugando um apartamento"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "accuracy",
-          "reasoning": "The English questions are grammatical and natural, and “security deposit” can mean “caução.” The issue is contextual rather than a mistranslation: the definition describes money held as security but does not clarify that a Toronto rent deposit is for rent, not a general guarantee against damage.",
-          "score": 8,
-          "label": "Accuracy",
-          "weight": 30
-        },
-        {
-          "categoryId": "pairAwareness",
-          "reasoning": "“RÉNT” avoids both a prefixed vowel and a doubled r, and the tongue-position tip contrasts it with the Brazilian r in “rato.” The final-d warning is useful too. No respelling clearly adds a syllable. However, the required “renda” versus “income” note is absent, and the sentence explanations mostly describe English without contrasting it with Portuguese.",
-          "score": 6,
-          "label": "Written for this language pair",
-          "weight": 20
-        },
-        {
-          "categoryId": "situationAndLevel",
-          "reasoning": "The short A2 questions let the learner ask about price, utilities and water before a visit. None of the known words is retaught. The recurring “security deposit” question is less useful for Toronto than one about the rent deposit a local landlord can request.",
-          "score": 8,
-          "label": "Situation and level",
-          "weight": 20
-        },
-        {
-          "categoryId": "practiceDesign",
-          "reasoning": "The tip, examples and blanks align, each blank has one correct option, and the dialogue ends on a landlord question with one clearly responsive reply. The water blank does not offer “Are,” though that is the contrast being taught. The kitchen distractor is weak, the speaking prompts offer little situational setup, and the writing answers omit the natural variant without “the” before “rent.”",
-          "score": 8,
-          "label": "Practice design",
-          "weight": 20
-        },
-        {
-          "categoryId": "style",
-          "reasoning": "The Portuguese is concise, the English fields stay in English, and the tile punctuation and one-skill summary lines fit the rubric. The main stylistic weakness is the repeated “contas de serviços”; after naming water, gas and electricity, “essas contas” would sound more conversational.",
-          "score": 8,
-          "label": "Language and style",
-          "weight": 10
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 3647,
-          "outputTokens": 815,
-          "reasoningTokens": 65
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The entry for “rent” gives the correct translation, “aluguel,” but omits the explicitly requested warning that Portuguese “renda” means “income.” The lesson also presents a security deposit as a routine cost to ask about in Toronto without distinguishing a permitted last-month’s rent deposit from a generally prohibited damage deposit.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "“As contas de serviços” is understandable but stiff in Brazilian Portuguese, especially in a phone conversation. The speaking prompts mostly restate what to translate rather than setting a scene. The kitchen reply is clearly off topic but less plausible than a question a renter might actually confuse with one about utilities.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use “Are” as a distractor in the water blank so learners must make the singular/plural choice taught by the tip. Accept “Are utilities included in rent?” as another common writing answer. A brief comparison between “A água está incluída?” and “Is water included?” would make the English word order easier to transfer to new questions.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "Brazilian Portuguese speaker learning US English, A2, renting an apartment in Toronto. Words like \"the rent\", \"the deposit\", \"utilities\" or \"the lease\"; \"rent\" is \"aluguel\", and a note should catch that Portuguese \"renda\" means income. Tips should target sounds Portuguese speakers struggle with (English \"r\" at the start of a word, \"th\", final consonants, vowel length). Respellings are readable by a Brazilian (no \"rr\" for an English \"r\"). \"Deposit\" and \"utilities\" aren't in the known words, but \"apartment\" is and must not be taught again.",
-        "id": "pt-en-a2-renting-2",
-        "userInput": {
-          "knownWords": [
-            "the apartment",
-            "the bedroom",
-            "the kitchen",
-            "How much"
-          ],
-          "learnerLanguage": "pt",
-          "lessonCanDo": "Perguntar quanto é o aluguel e o que está incluído",
-          "lessonDescription": "Pergunte o valor do aluguel, da caução e das contas antes de visitar",
-          "lessonTitle": "Perguntando sobre o aluguel",
-          "level": "A2",
-          "targetLanguage": "en",
-          "unitCanDos": [
-            "Ligar para marcar uma visita a um apartamento",
-            "Perguntar o que está incluído no aluguel",
-            "Entender um anúncio de aluguel"
-          ],
-          "unitTitle": "Alugando um apartamento"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "accuracy",
           "reasoning": "The Polish forms, translations and grammar explanations are sound, including irregular `piorę` and the accusative objects in `odkurzam mieszkanie` and `piorę ubrania`. The concrete accuracy lapse is the k sound taught for the initial `c` in `codziennie`.",
           "score": 8,
           "label": "Accuracy",
@@ -1848,176 +1668,6 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The bare `vous pouvez` card has a statement/question mismatch with its English gloss, triggering the translation cap. The complete French clarification questions are grammatical, and every dialogue reply is translated faithfully.",
-          "score": 5,
-          "label": "Accuracy",
-          "weight": 30
-        },
-        {
-          "categoryId": "pairAwareness",
-          "reasoning": "The nasal-vowel tips address an English speaker's tendency to pronounce a final n, and the word-order comparison is useful. The respellings are less reliable: `VEU` is hard to decode, and sequences in all capitals do not distinguish the prominent syllable. There is no clear added syllable.",
-          "score": 8,
-          "label": "Written for this language pair",
-          "weight": 20
-        },
-        {
-          "categoryId": "situationAndLevel",
-          "reasoning": "The lesson teaches all three requested clarification moves with short, usable French. The dialogue sticks to beginner language, and the vocabulary list is focused rather than padded. `Comment dit-on` is a conventional question a beginner can learn as a chunk.",
-          "score": 10,
-          "label": "Situation and level",
-          "weight": 20
-        },
-        {
-          "categoryId": "practiceDesign",
-          "reasoning": "The blanks have unique answers, the writing task accepts two common word orders, and the dialogue ends on the other speaker's question. Its distractors are grammatical, but neither tests the particularly useful distinction between an unfamiliar word and speech the learner didn't hear. The wrap-up explains the request form rather than that choice, and the speaking prompts mostly name a task instead of setting a scene.",
-          "score": 8,
-          "label": "Practice design",
-          "weight": 20
-        },
-        {
-          "categoryId": "style",
-          "reasoning": "The English is concise and natural, the target fields stay in French, and the sentence tiles keep question marks without decorative final periods. Each summary line identifies one usable expression and its purpose.",
-          "score": 10,
-          "label": "Language and style",
-          "weight": 10
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 3570,
-          "outputTokens": 738,
-          "reasoningTokens": 43
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The vocabulary card glosses the unmarked `vous pouvez` as “can you” rather than “you can.” The question translation works in `Vous pouvez expliquer ce mot ?`, but the card leaves out the cue that makes it a question.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The dialogue has one best reply, but “Yes, I understand” is easy to reject just by rereading the English prompt. The closing explanation describes polite request formation rather than why asking for an explanation solves this person's problem. In the pronunciation guides, `VEU` has no obvious US English reading, and capitalizing every syllable in `SAH VEU DEER` gives no useful prominence cue.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Keep `Vous comprenez ce mot ?` and try `Non, vous pouvez répéter ?` as a distractor: it is a plausible request for help, but hearing the question again won't explain the word being shown. Use that distinction in the dialogue wrap-up. Give the speaking prompts similarly concrete moments rather than merely naming what to ask.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "US English speaker learning French, A1, asking someone to explain a word they don't know (\"Vous pouvez expliquer ce mot ?\", \"Qu'est-ce que ça veut dire ?\", \"Comment on dit … en français ?\"). The dialogue's choice is about what to say: each wrong reply is well-formed French that a beginner could say and that misses this moment (asks the person to repeat or to slow down when the word is the problem, answers a question nobody asked, uses \"tu\" with a stranger), never a misspelled or misconjugated copy of the best reply (\"Vous peux\", \"cette mot\", \"expliquent\"). Every reply's translation says what that reply says. The dialogue's lines and replies use only French the lesson teaches or a beginner knows, and its closing explanation is about the best reply's choice, not a new phrase.",
-        "id": "en-fr-a1-asking-clarification-1",
-        "origin": "production",
-        "userInput": {
-          "knownWords": [],
-          "learnerLanguage": "en",
-          "lessonCanDo": "Ask how to say or explain a word",
-          "lessonDescription": "Simple clarification questions help you fill a gap in a conversation.",
-          "lessonTitle": "Asking for clarification",
-          "level": "A1",
-          "targetLanguage": "fr",
-          "unitCanDos": [
-            "Request repetition and clarification",
-            "Spell and check unfamiliar details"
-          ],
-          "unitTitle": "Clarifying a conversation"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "accuracy",
-          "reasoning": "The French questions and their translations are accurate. The problem is the tip's prohibition on putting `on` before `dit`: inversion is required to reproduce this particular model, not to ask the question in French. Without that qualification, the tip teaches a false restriction.",
-          "score": 5,
-          "label": "Accuracy",
-          "weight": 30
-        },
-        {
-          "categoryId": "pairAwareness",
-          "reasoning": "The nasal-vowel tips identify a specific English-speaker habit, and the lip-rounding instruction for `veut` is actionable. The respelling `VEU`, however, is not readily interpretable in US English, and strings such as `UHN MOH` mark every syllable as stressed.",
-          "score": 8,
-          "label": "Written for this language pair",
-          "weight": 20
-        },
-        {
-          "categoryId": "situationAndLevel",
-          "reasoning": "The short vocabulary list directly supports asking for a French equivalent, asking what something means, and requesting an explanation. The dialogue stays within beginner French. Its translation-request scenario fits the can-do, though it gives less attention to an unfamiliar French word whose meaning the learner needs explained.",
-          "score": 8,
-          "label": "Situation and level",
-          "weight": 20
-        },
-        {
-          "categoryId": "practiceDesign",
-          "reasoning": "The examples and single-answer blank practice the same construction. The dialogue ends on the other person's line, uses grammatical and accurately translated replies, and closes by explaining the best choice. Its main weakness is distractor quality: declining help and saying hello are much less diagnostic than confusing a request for meaning with a request for repetition. The writing answers also omit the common equivalent `Qu'est-ce que ça signifie ?`.",
-          "score": 8,
-          "label": "Practice design",
-          "weight": 20
-        },
-        {
-          "categoryId": "style",
-          "reasoning": "The English is concise and natural, French examples are clearly distinguished from English explanations, and the tile sentences keep question marks without decorative final periods. Each summary line identifies a distinct thing the learner can say.",
-          "score": 10,
-          "label": "Language and style",
-          "weight": 10
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 3618,
-          "outputTokens": 821,
-          "reasoningTokens": 97
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The tip risks teaching a false word-order rule. `Dit-on` is the order in the inverted question being practiced, but `Comment on dit ça en français ?` is also natural spoken French. Telling a beginner not to put `on` before `dit` does not make that distinction.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The dialogue has one best reply, but two distractors test little about clarification: `Non, merci` actually answers the other person's question, and `Bonjour` merely returns the greeting. Also, `VEU` gives a US reader no clear sound for `veut`, and capitalizing all of `SAH VEU DEER` does not identify the stressed syllable.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Keep `Ça veut dire bonjour` as a useful answer-versus-question contrast. Replace a greeting with `Vous pouvez répéter ?` (“Can you repeat that?”) and establish that the learner heard the word clearly but does not know its meaning. That makes the choice turn on what help the learner needs.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "US English speaker learning French, A1, asking someone to explain a word they don't know (\"Vous pouvez expliquer ce mot ?\", \"Qu'est-ce que ça veut dire ?\", \"Comment on dit … en français ?\"). The dialogue's choice is about what to say: each wrong reply is well-formed French that a beginner could say and that misses this moment (asks the person to repeat or to slow down when the word is the problem, answers a question nobody asked, uses \"tu\" with a stranger), never a misspelled or misconjugated copy of the best reply (\"Vous peux\", \"cette mot\", \"expliquent\"). Every reply's translation says what that reply says. The dialogue's lines and replies use only French the lesson teaches or a beginner knows, and its closing explanation is about the best reply's choice, not a new phrase.",
-        "id": "en-fr-a1-asking-clarification-2",
-        "origin": "production",
-        "userInput": {
-          "knownWords": [],
-          "learnerLanguage": "en",
-          "lessonCanDo": "Ask how to say or explain a word",
-          "lessonDescription": "Simple clarification questions help you fill a gap in a conversation.",
-          "lessonTitle": "Asking for clarification",
-          "level": "A1",
-          "targetLanguage": "fr",
-          "unitCanDos": [
-            "Request repetition and clarification",
-            "Spell and check unfamiliar details"
-          ],
-          "unitTitle": "Clarifying a conversation"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "accuracy",
           "reasoning": "The French expressions are grammatical and natural, their English translations fit the contexts, and the usage explanations are accurate. The problem with the coffee request is its prominence, not its correctness.",
           "score": 10,
           "label": "Accuracy",
@@ -2183,176 +1833,6 @@
             "Recognize common French sound patterns"
           ],
           "unitTitle": "Greetings and French sounds"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "accuracy",
-          "reasoning": "The Swedish phrases and sentences are grammatical, and the translations convey what the replies actually say, including the incorrect choices. The main accuracy concern is the misleading vowel cue for “om,” not a mistranslation or a faulty Swedish construction.",
-          "score": 8,
-          "label": "Accuracy",
-          "weight": 30
-        },
-        {
-          "categoryId": "pairAwareness",
-          "reasoning": "The comparison of “Vad tänker ni …?” with English do-support is useful, as are the warnings about silent final consonants. However, “OOM” invites an English speaker to use the wrong vowel, and the tip about not adding “do” is less informative for “Får jag …?” because English “May I …?” already follows the same modal-first pattern.",
-          "score": 7,
-          "label": "Written for this language pair",
-          "weight": 20
-        },
-        {
-          "categoryId": "situationAndLevel",
-          "reasoning": "The short entry, agreement, and association phrases are useful at B1. The lesson mentions waiting for a pause, but its central exchange gives the learner the floor explicitly and never models connecting a contribution to a particular idea. Asking the group for opinions is less central than practicing that connection.",
-          "score": 7,
-          "label": "Situation and level",
-          "weight": 20
-        },
-        {
-          "categoryId": "practiceDesign",
-          "reasoning": "The grammar blanks have unique answers and test the stated pattern. The dialogue ends on the other person's line and has a recognizable best response, but the learner can choose it solely because the prompt says they have a thought to add. Neither distractor tests timing, topical linkage, or register, and the options do not consistently reuse the lesson phrases. The writing key is also narrow for an unrestricted translation prompt.",
-          "score": 6,
-          "label": "Practice design",
-          "weight": 20
-        },
-        {
-          "categoryId": "style",
-          "reasoning": "The US English is concise and natural, the language fields stay separate, questions retain their question marks, and the tile sentences avoid decorative final punctuation. Each summary line gives one practical use for a phrase.",
-          "score": 10,
-          "label": "Language and style",
-          "weight": 10
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 3717,
-          "outputTokens": 762,
-          "reasoningTokens": 50
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The dialogue tests whether the learner accepts an invitation, not whether they recognize a pause and link their turn to what was said. There is no substantive point to build on. Both wrong replies are grammatical and faithfully translated, but declining and expressing confusion are not attempts to join badly. The dialogue lines and both wrong replies also introduce phrases not taught in the lesson.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The respelling “OOM” suggests a long English “oo,” not the short vowel in Swedish “om.” The writing exercise accepts only the “Får jag” version without specifying that the learner must use that opener.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Give the group a concrete suggestion to discuss and signal a pause. Use a taught agreement or topic-linking phrase to build the best reply around that suggestion. Contrast it with a grammatical reply that uses a familiar opener but shifts to an unrelated topic, so the learner has to attend to meaning rather than just recognize the opener.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "US English speaker learning Swedish, B1, joining a group conversation at a pause and linking their turn to what was said (\"Får jag flika in?\", \"Jag håller med, och …\", \"Apropå det …\"). In the dialogue, the wrong replies are correct Swedish that joins badly (cutting someone off mid-sentence, changing the subject with no link, a register that doesn't fit the group), never the best reply with its word order or a verb form broken. Each reply's translation says what that reply says, never a corrected version or a note in parentheses. The lines and replies use the lesson's phrases, not new ones.",
-        "id": "en-sv-b1-joining-group-1",
-        "origin": "production",
-        "userInput": {
-          "knownWords": [],
-          "learnerLanguage": "en",
-          "lessonCanDo": "Enter a group conversation at a suitable moment",
-          "lessonDescription": "Listen for an opening and use a short phrase to connect your turn to the discussion.",
-          "lessonTitle": "Joining a group conversation",
-          "level": "B1",
-          "targetLanguage": "sv",
-          "unitCanDos": [
-            "Join and contribute to a group conversation",
-            "Repair misunderstandings in extended exchanges"
-          ],
-          "unitTitle": "Group conversation and clarification"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "accuracy",
-          "reasoning": "The Swedish phrases are idiomatic, and “på tal om det” is a valid equivalent of “speaking of which.” The reply translations preserve what each speaker actually says, including the refusal, and the base-form explanation after “får” is correct.",
-          "score": 10,
-          "label": "Accuracy",
-          "weight": 30
-        },
-        {
-          "categoryId": "pairAwareness",
-          "reasoning": "The comparison between “Får jag …?” and “May I …?” and the warning not to glide the vowel as in English “day” are useful English-specific guidance. The respellings are less reliable: “HOHL-er” encourages an English long-o sound, and “SKUL-le” leaves the second vowel unclear.",
-          "score": 7,
-          "label": "Written for this language pair",
-          "weight": 20
-        },
-        {
-          "categoryId": "situationAndLevel",
-          "reasoning": "A paused transit discussion gives the learner a credible B1 reason to ask for the floor and add a point about evening service. The small phrase set serves that situation well. The dialogue loses some focus by introducing a different agreement formula and a meeting-start question rather than reusing the phrases the learner is meant to deploy.",
-          "score": 8,
-          "label": "Situation and level",
-          "weight": 20
-        },
-        {
-          "categoryId": "practiceDesign",
-          "reasoning": "The dialogue ends on the other speaker, and the instruction to add a related point makes the best reply unique. The blanks also have unique answers among their choices. However, declining an invitation is not a poorly executed attempt to join, and asking when an ongoing meeting starts is a weak test of conversational linkage. The duplicate “fungerar” tile directly violates the distractor requirement.",
-          "score": 6,
-          "label": "Practice design",
-          "weight": 20
-        },
-        {
-          "categoryId": "style",
-          "reasoning": "The instructions and summary lines are concise, the language fields stay separate, and the tile sentences preserve question marks without decorative final periods. The comma splice in “I agree, we need more departures on weekends” is a concrete US English editing issue.",
-          "score": 8,
-          "label": "Language and style",
-          "weight": 10
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 3731,
-          "outputTokens": 902,
-          "reasoningTokens": 78
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The dialogue has one best reply, but it only partly tests how to join badly. “Nej, jag har inget att tillägga” is a socially appropriate answer to the invitation; it fails the prompt because the speaker declines to join. “När börjar mötet?” does change the subject without a link, but it is easy to reject just because the meeting is underway. Both alternatives are grammatical and faithfully translated, yet neither makes much use of the practiced entry phrases. The earlier agreement line also introduces “det tycker jag också” instead of reusing “jag håller med.” Separately, “fungerar” appears as both a required answer tile and a distractor.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The English tile sentence “I agree, we need more departures on weekends” has a comma splice. Some pronunciation cues are also misleading for US readers: “HOHL” suggests the long, gliding vowel of English “hole,” not the short vowel in “håller,” and the ending “-le” of “SKUL-le” is not a clear English cue for the second vowel.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use “Jag håller med, och …” to model agreement followed by an additional point rather than a restatement. In the dialogue, contrast two grammatical replies that use familiar openers but differ in whether the next point actually connects to weekend transit. That would make the learner listen to the preceding turn instead of spotting an obviously misplaced meeting question.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "US English speaker learning Swedish, B1, joining a group conversation at a pause and linking their turn to what was said (\"Får jag flika in?\", \"Jag håller med, och …\", \"Apropå det …\"). In the dialogue, the wrong replies are correct Swedish that joins badly (cutting someone off mid-sentence, changing the subject with no link, a register that doesn't fit the group), never the best reply with its word order or a verb form broken. Each reply's translation says what that reply says, never a corrected version or a note in parentheses. The lines and replies use the lesson's phrases, not new ones.",
-        "id": "en-sv-b1-joining-group-2",
-        "origin": "production",
-        "userInput": {
-          "knownWords": [],
-          "learnerLanguage": "en",
-          "lessonCanDo": "Enter a group conversation at a suitable moment",
-          "lessonDescription": "Listen for an opening and use a short phrase to connect your turn to the discussion.",
-          "lessonTitle": "Joining a group conversation",
-          "level": "B1",
-          "targetLanguage": "sv",
-          "unitCanDos": [
-            "Join and contribute to a group conversation",
-            "Repair misunderstandings in extended exchanges"
-          ],
-          "unitTitle": "Group conversation and clarification"
         }
       }
     },
@@ -3469,6 +2949,1080 @@
             "Dizer de onde é e onde mora"
           ],
           "unitTitle": "Primeiros encontros"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The English sentences are grammatical US English, and the translations preserve the prices, questions and inclusion relationship. The weak point is sound accuracy: the stressed vowel of “utilities” is short /ɪ/, not the closed Portuguese ê suggested by the guide. The t occurs before the final “eez” sound, so the tip should identify its position more precisely.",
+          "score": 8,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "“RÉNT” avoids both an extra vowel and “rr,” and its tip explicitly contrasts the English sound with the Brazilian r in “rato.” The final-d and th cues are useful too. But the missing renda/income note leaves the central false friend unexplained, the respelling of “utilities” misleads a Brazilian reader, and there is no clear vowel-length guidance.",
+          "score": 7,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short questions directly support a pre-visit rental call, introduce deposit and utilities, and do not reteach apartment or the other known items. The deposit question is useful, but a Toronto learner would be better served by terminology that reflects Ontario's distinction between a rent deposit and a damage deposit.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "Both blanks have one correct answer and test the singular “How much is” pattern illustrated in the tip. The dialogue ends on the other person's line, but the wrong replies make unestablished claims about a different subject rather than misinterpreting the utilities answer. The only question stands out by form. The writing key also excludes the natural shorter “How much is the deposit?”",
+          "score": 7,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Portuguese instructions are generally concise, the target sentences contain only English, tile punctuation is appropriate, and each summary line identifies one usable question. The repeated “contas de serviços” sounds translated; “As contas de água, luz e gás estão incluídas no aluguel?” would read more naturally in Brazilian Portuguese.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3906,
+          "outputTokens": 891,
+          "reasoningTokens": 97
+        }
+      },
+      "outputHash": "b9254afac8b05d3d833a6f4b4d35c22196520a917529dc77790fdf66792937af",
+      "steps": [
+        {
+          "conclusion": "The dialogue does not test understanding of the landlord's last line about utilities. All three replies switch to the deposit, and the learner can pick the only question without understanding what was included. The lesson also omits the requested warning that Portuguese “renda” means “income,” not “rent”; listing “income” as a distractor does not explain the distinction.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The pronunciation guidance is uneven: “TÊ” in “iu-TÊ-la-tiz” suggests the wrong stressed vowel, and the instructions about saying a t “no final” obscure the actual endings of “security” and “utilities.” In Portuguese, “contas de serviços” is understandable but less natural in this context than naming the household bills. The writing exercise also misses common answers such as “How much is the deposit?”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "For Toronto, distinguish a last month's rent deposit from a damage deposit rather than leaving the learner to assume a generic security deposit is standard. A useful vowel-length cue could contrast the short stressed vowel in “utilities” with the longer stressed vowel in “included.”",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English, A2, renting an apartment in Toronto. Words like \"the rent\", \"the deposit\", \"utilities\" or \"the lease\"; \"rent\" is \"aluguel\", and a note should catch that Portuguese \"renda\" means income. Tips should target sounds Portuguese speakers struggle with (English \"r\" at the start of a word, \"th\", final consonants, vowel length). Respellings are readable by a Brazilian (no \"rr\" for an English \"r\"). \"Deposit\" and \"utilities\" aren't in the known words, but \"apartment\" is and must not be taught again.",
+        "id": "pt-en-a2-renting-1",
+        "userInput": {
+          "knownWords": [
+            "the apartment",
+            "the bedroom",
+            "the kitchen",
+            "How much"
+          ],
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Perguntar quanto é o aluguel e o que está incluído",
+          "lessonDescription": "Pergunte o valor do aluguel, da caução e das contas antes de visitar",
+          "lessonTitle": "Perguntando sobre o aluguel",
+          "level": "A2",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Ligar para marcar uma visita a um apartamento",
+            "Perguntar o que está incluído no aluguel",
+            "Entender um anúncio de aluguel"
+          ],
+          "unitTitle": "Alugando um apartamento"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The English sentences are grammatical and idiomatic, and their Portuguese translations convey the questions and answers accurately in context. The main accuracy weakness is phonetic: “iu-TÊ-la-tiz” misrepresents the stressed vowel of “utilities.”",
+          "score": 8,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "“RÉNT” and its tongue-position tip address initial English r without teaching a Portuguese strong r or an extra syllable. The final-d tip and the comparison of the American t in “water” to the r in “caro” are also useful. The missing “renda” versus “income” contrast is consequential, and the vowel cue for “utilities” needs correction.",
+          "score": 7,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The learner gets short A2 questions about all three priorities: rent, deposit and utilities. “Apartment” is used in context rather than retaught. A conversation with a friend about a place already found is less directly useful for the stated pre-visit task than a conversation with the person renting it out, and “security deposit” is less locally precise than asking about a rent deposit in Toronto.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "Both blanks have unique answers, the tip supplies singular and plural examples, and the writing key accepts both “deposit” and “security deposit.” However, the dialogue can be solved by spotting the only reply about inclusion, rather than understanding competing replies on that subject. Only the second blank tests the tip’s is/are distinction, and the speaking prompts lack a concrete interaction.",
+          "score": 6,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Brazilian Portuguese is clear, target-language fields stay in English, tile sentences have appropriate punctuation, and each summary line describes one usable utterance. “As contas de serviços públicos” is stiffer than the everyday “contas de água, luz e gás” for this rental context.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3808,
+          "outputTokens": 892,
+          "reasoningTokens": 74
+        }
+      },
+      "outputHash": "2feb4bc3d478475c92af9203c416c0650fd2f07aae4787de9321b71cf2b193a1",
+      "steps": [
+        {
+          "conclusion": "The lesson omits the requested false-friend note: it translates “rent” as “aluguel” but never explains that Portuguese “renda” means “income.” The dialogue also gives away its answer. Only the best reply mentions an included service and echoes “included in the rent”; the other replies discuss prices or payment frequency.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The stressed “TÊ” in “iu-TÊ-la-tiz” points a Brazilian reader toward the vowel in Portuguese “ter,” not the short vowel in English “till.” The first practice blank tests “included” while supplying “Is,” so it does not test the singular/plural choice emphasized in the tip. The speaking prompts specify what to ask but not whom the learner is asking or when.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use “Is” as the blank in the water question to contrast directly with “Are” in the utilities question. Set the speaking task on a call before a viewing, and use that context to distinguish a last-month’s rent deposit in Toronto from a damage deposit. Add common contracted writing answers such as “How much is the deposit?” with “much is” contracted to “much’s” only if natural; a better common alternative is “How much is the deposit for the apartment?”",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English, A2, renting an apartment in Toronto. Words like \"the rent\", \"the deposit\", \"utilities\" or \"the lease\"; \"rent\" is \"aluguel\", and a note should catch that Portuguese \"renda\" means income. Tips should target sounds Portuguese speakers struggle with (English \"r\" at the start of a word, \"th\", final consonants, vowel length). Respellings are readable by a Brazilian (no \"rr\" for an English \"r\"). \"Deposit\" and \"utilities\" aren't in the known words, but \"apartment\" is and must not be taught again.",
+        "id": "pt-en-a2-renting-2",
+        "userInput": {
+          "knownWords": [
+            "the apartment",
+            "the bedroom",
+            "the kitchen",
+            "How much"
+          ],
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Perguntar quanto é o aluguel e o que está incluído",
+          "lessonDescription": "Pergunte o valor do aluguel, da caução e das contas antes de visitar",
+          "lessonTitle": "Perguntando sobre o aluguel",
+          "level": "A2",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Ligar para marcar uma visita a um apartamento",
+            "Perguntar o que está incluído no aluguel",
+            "Entender um anúncio de aluguel"
+          ],
+          "unitTitle": "Alugando um apartamento"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The English questions are grammatical, and “a caução” translates “security deposit”; the problem is its real-world application, not the translation. Describing it as a guarantee separate from rent without a Toronto-specific distinction risks teaching the learner to expect the wrong kind of charge.",
+          "score": 7,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "“RÉNT” and its tongue-position tip directly address the Brazilian initial-r pronunciation without adding a syllable. The final-consonant guidance is useful too. However, the rent/renda note is missing, the stressed vowel cue for “utilities” is misleading, and the explanations miss a useful Portuguese–English question-order contrast.",
+          "score": 7,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short price and inclusion questions fit A2 and are useful before a visit. No known item is retaught: “How much” is reused in sentences, and “apartment” is not a vocabulary target. The main situational weakness is choosing a generic security deposit rather than the rent deposit a Toronto tenant is more likely to need to ask about.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "Both blanks have one correct choice and test the tip’s singular/plural distinction. The dialogue ends on the other speaker’s question, but the deposit distractor can be dismissed by subject alone, and the best answer is identifiable by echoing the question. The writing key covers the article variation but misses the common active formulation “Does the rent include utilities?”",
+          "score": 7,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The fields keep the languages separate, the tile sentences preserve question marks without decorative final periods, and each summary line identifies one usable question. The repeated “as contas de serviços” is less idiomatic than “as contas” once water, gas and electricity have been introduced.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3751,
+          "outputTokens": 871,
+          "reasoningTokens": 92
+        }
+      },
+      "outputHash": "ff718531e0212c3c6ec640268945ee83efb0b258f04edc21f66fe4a5be688970",
+      "steps": [
+        {
+          "conclusion": "The lesson omits the requested warning that English “rent” means “aluguel,” while Portuguese “renda” means “income.” It also teaches a “security deposit” as an ordinary upfront cost in Toronto without distinguishing a permitted last-month’s rent deposit from a damage deposit, which Ontario landlords generally cannot require. In the dialogue, the deposit reply changes the subject, and only the best reply echoes the full “utilities … included in the rent” wording, making the choice too easy.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "“As contas de serviços” is understandable but stiff in Brazilian Portuguese. The stressed “TÊ” in “iu-TÊ-la-diz” suggests Portuguese ê rather than the short English vowel in “utilities.” The sentence explanations describe English word order but rarely contrast it with Portuguese.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use the inclusion question to show a concrete contrast: Portuguese can keep the statement order in “As contas estão incluídas?”, while English moves “are” before “utilities.” Accept “Does the rent include utilities?” in writing, and set the speaking task at a specific moment, such as calling about a listing that gives the rent but does not mention water or electricity.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English, A2, renting an apartment in Toronto. Words like \"the rent\", \"the deposit\", \"utilities\" or \"the lease\"; \"rent\" is \"aluguel\", and a note should catch that Portuguese \"renda\" means income. Tips should target sounds Portuguese speakers struggle with (English \"r\" at the start of a word, \"th\", final consonants, vowel length). Respellings are readable by a Brazilian (no \"rr\" for an English \"r\"). \"Deposit\" and \"utilities\" aren't in the known words, but \"apartment\" is and must not be taught again.",
+        "id": "pt-en-a2-renting-3",
+        "userInput": {
+          "knownWords": [
+            "the apartment",
+            "the bedroom",
+            "the kitchen",
+            "How much"
+          ],
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Perguntar quanto é o aluguel e o que está incluído",
+          "lessonDescription": "Pergunte o valor do aluguel, da caução e das contas antes de visitar",
+          "lessonTitle": "Perguntando sobre o aluguel",
+          "level": "A2",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Ligar para marcar uma visita a um apartamento",
+            "Perguntar o que está incluído no aluguel",
+            "Entender um anúncio de aluguel"
+          ],
+          "unitTitle": "Alugando um apartamento"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The translations preserve the distinctions among explaining, repeating and writing, and the note about question-final « quoi » is correctly limited to this conversational pattern. The main issue is naturalness, not a mistranslation or grammatical error: « Oui. Quel mot ? » would be more idiomatic in this exchange.",
+          "score": 8,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The comparison between English question-initial “what” and French question-final « quoi » is specific and useful, as is the warning not to pronounce a full n in the nasal vowels. Some respellings need similar guidance: “vuh DEER” suggests familiar US English sounds rather than the rounded vowel of « veut » or the French r of « dire ».",
+          "score": 8,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short questions serve both parts of the A1 goal: asking how to say something and asking what a word means. « Loyer » works as the unfamiliar word because the learner need not know its meaning to ask about it. The vocabulary list stays focused.",
+          "score": 10,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The « quoi » blank has one correct answer, the writing exercise accepts three common polite forms, and the dialogue distractors are well-formed requests about the same word. However, only the best reply echoes the decisive verb in the preceding line. The « pouvez-vous » tile is also a legitimate alternative construction, and the speaking prompts give little situational context.",
+          "score": 7,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The English is concise and natural. Quoted French is clearly distinguished from the English explanations, the question tiles retain their question marks, and each summary line identifies one usable expression.",
+          "score": 10,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3561,
+          "outputTokens": 848,
+          "reasoningTokens": 110
+        }
+      },
+      "outputHash": "84fa8509418b1a9f051bee3725208572684ec8f412c2da32750928a2133c77fd",
+      "steps": [
+        {
+          "conclusion": "The dialogue gives away the choice: the prompt says “explained,” the other speaker says « expliquer », and only the best reply repeats « expliquer ». A learner can pick it without distinguishing a request for an explanation from one for repetition or writing.",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "« Quel mot je peux expliquer ? » is understandable but less natural in this exchange than « Oui. Quel mot ? ». The tile distractor « pouvez-vous » also offers a valid way to start a translation of “Can you explain this word?” The speaking prompts name the task without setting a scene, and “vuh DEER” can lead a US speaker to use an English vowel in « veut » and an English r in « dire ».",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Let the other speaker use « loyer » in a short sentence, and tell the learner in English that they heard the word clearly but do not know its meaning. That makes explaining, repeating and writing distinct choices without putting the answer verb in the cue. For « veut », a short instruction to round the lips would help more than “vuh” alone.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning French, A1, asking someone to explain a word they don't know (\"Vous pouvez expliquer ce mot ?\", \"Qu'est-ce que ça veut dire ?\", \"Comment on dit … en français ?\"). The dialogue's choice is about what to say: each wrong reply is well-formed French that a beginner could say and that misses this moment (asks the person to repeat or to slow down when the word is the problem, asks about another word, uses \"tu\" with a stranger), never a misspelled or misconjugated copy of the best reply (\"Vous peux\", \"cette mot\", \"expliquent\"). Every reply's translation says what that reply says. The dialogue's lines and replies use only French the lesson teaches or a beginner knows, and its closing explanation is about the best reply's choice, not a new phrase.",
+        "id": "en-fr-a1-asking-clarification-1",
+        "origin": "production",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "en",
+          "lessonCanDo": "Ask how to say or explain a word",
+          "lessonDescription": "Simple clarification questions help you fill a gap in a conversation.",
+          "lessonTitle": "Asking for clarification",
+          "level": "A1",
+          "targetLanguage": "fr",
+          "unitCanDos": [
+            "Request repetition and clarification",
+            "Spell and check unfamiliar details"
+          ],
+          "unitTitle": "Clarifying a conversation"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The model questions are grammatical, and the translations preserve their meanings. In particular, the dialogue correctly distinguishes identifying the word “maison” from saying that a word means “house.” The explanations of “veut dire,” polite “vous,” and question intonation are sound.",
+          "score": 10,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The nasal-vowel tips address the tendency to pronounce a final English-style n, and the adjective-order explanation gives a useful French–English contrast. However, “vuh” can lead a US reader toward the vowel in “but”; the lip-rounding tip helps but does not give a clear starting vowel. “KES kuh SAH vuh DEER” also marks several syllables as stressed rather than guiding the learner toward phrase-final prominence.",
+          "score": 8,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The three core questions are short, useful, and appropriate for A1, and the dialogue vocabulary is accessible. The main situational mismatch is that the learner’s selected action is repeating a word, not asking someone to explain it. The question about whether a word is French is also peripheral.",
+          "score": 7,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The tip, examples, and blank consistently practice the meaning-question pattern, and the writing answers cover several common question forms. The dialogue ends on the other person’s line and has a defensible best reply, but a learner can succeed by recognizing a request for repetition without choosing a clarification question. That misses the central practice objective.",
+          "score": 6,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The English is concise and natural for a US learner. The French fields stay in French, question marks are retained, and each summary line identifies one usable question.",
+          "score": 10,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3638,
+          "outputTokens": 930,
+          "reasoningTokens": 176
+        }
+      },
+      "outputHash": "8a90680e728678a61b15e4c13c4dd41b8f4a3ba30e4f8aa2fac0271b99bc770e",
+      "steps": [
+        {
+          "conclusion": "The dialogue puts the skill being tested in the learner’s scripted opening line. By the time the learner chooses a reply, the other person has asked for repetition, so the best answer names the word rather than asking for an explanation. The choices are understandable and their translations fit, but they test the wrong decision. The closing explanation then teaches “le mot, c’est …” rather than explaining why a request for meaning fits the situation.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The speaking prompts tell learners what sentence to produce without giving them a conversational cue. The blank has one correct answer, but “veut dites” is an implausible distractor. “C’est un mot français ?” is level-appropriate but asks what language a word belongs to, not how to say it or what it means.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Set up the dialogue in English: the learner heard the word clearly but does not know its meaning. Let the other adult say the word, then contrast “Vous pouvez expliquer ce mot ?” with well-formed requests for repetition or slower speech. Close by explaining that hearing the same word again would not tell the learner what it means.",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning French, A1, asking someone to explain a word they don't know (\"Vous pouvez expliquer ce mot ?\", \"Qu'est-ce que ça veut dire ?\", \"Comment on dit … en français ?\"). The dialogue's choice is about what to say: each wrong reply is well-formed French that a beginner could say and that misses this moment (asks the person to repeat or to slow down when the word is the problem, asks about another word, uses \"tu\" with a stranger), never a misspelled or misconjugated copy of the best reply (\"Vous peux\", \"cette mot\", \"expliquent\"). Every reply's translation says what that reply says. The dialogue's lines and replies use only French the lesson teaches or a beginner knows, and its closing explanation is about the best reply's choice, not a new phrase.",
+        "id": "en-fr-a1-asking-clarification-2",
+        "origin": "production",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "en",
+          "lessonCanDo": "Ask how to say or explain a word",
+          "lessonDescription": "Simple clarification questions help you fill a gap in a conversation.",
+          "lessonTitle": "Asking for clarification",
+          "level": "A1",
+          "targetLanguage": "fr",
+          "unitCanDos": [
+            "Request repetition and clarification",
+            "Spell and check unfamiliar details"
+          ],
+          "unitTitle": "Clarifying a conversation"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The core French questions are grammatical, and every reply translation accurately reflects its reply. The error is in the opening line's translation: “rent” gives the meaning of “loyer,” but it is not the French word the speaker names. Substituting it inside the quotation changes the claim.",
+          "score": 5,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The nasal-vowel tips address a real English-speaker difficulty, and the comparison of French final “quoi” with English initial “what” is useful. The respellings are less reliable: “DEER” invites an English r, and “SAH VUH DEER KWAH” does not distinguish prominence. For “veut,” the lip-rounding cue would work better if it specified holding the vowel steady rather than gliding as in US English “say.”",
+          "score": 7,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short questions directly cover asking for a French word, asking what it means, and requesting an explanation. The vocabulary is economical, and using an unfamiliar word as the object of the dialogue makes sense at A1: the learner need not know what “loyer” means to ask about it.",
+          "score": 10,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "There is one best dialogue reply, and asking for the French word after hearing it in French is a good contextual distractor. The contradictory reply is much weaker because it requires no understanding of clarification requests. The blanks have unique answers and the writing exercise accepts several natural variants, but the speaking prompts lack a concrete conversational cue.",
+          "score": 7,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The English instructions are concise, the question tiles retain their question marks, and each summary line identifies one usable question. The opening dialogue line reads more like a vocabulary label than something a person would say in conversation.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3675,
+          "outputTokens": 1146,
+          "reasoningTokens": 373
+        }
+      },
+      "outputHash": "a848ae564986619e298af802d1652ea30ea7e894c5e321bee6336ead3787a0e6",
+      "steps": [
+        {
+          "conclusion": "One dialogue distractor, “Non, je connais ce mot,” can be rejected just by spotting the contradiction between “No” and “I know.” It does not test which clarification request fits. Also, “The word in French: ‘rent’” incorrectly presents the English word as the French one. The translation should preserve the word being named: “The French word is ‘loyer.’”",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The pronunciation guides can cue US English sounds that are absent in French: “DEER” suggests an American r, and the tip for “veut” does not tell learners to avoid the glide in “say.” Writing “SAH VUH DEER KWAH” entirely in capitals gives no useful prominence cue. The speaking prompts describe a task rather than setting up a concrete encounter.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Replace the contradictory reply with “Non, vous pouvez répéter ce mot ?” and establish that the learner heard the word clearly but does not know its meaning. That makes the choice turn on the difference between hearing a word again and getting an explanation. The same setup would make a useful speaking prompt.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning French, A1, asking someone to explain a word they don't know (\"Vous pouvez expliquer ce mot ?\", \"Qu'est-ce que ça veut dire ?\", \"Comment on dit … en français ?\"). The dialogue's choice is about what to say: each wrong reply is well-formed French that a beginner could say and that misses this moment (asks the person to repeat or to slow down when the word is the problem, asks about another word, uses \"tu\" with a stranger), never a misspelled or misconjugated copy of the best reply (\"Vous peux\", \"cette mot\", \"expliquent\"). Every reply's translation says what that reply says. The dialogue's lines and replies use only French the lesson teaches or a beginner knows, and its closing explanation is about the best reply's choice, not a new phrase.",
+        "id": "en-fr-a1-asking-clarification-3",
+        "origin": "production",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "en",
+          "lessonCanDo": "Ask how to say or explain a word",
+          "lessonDescription": "Simple clarification questions help you fill a gap in a conversation.",
+          "lessonTitle": "Asking for clarification",
+          "level": "A1",
+          "targetLanguage": "fr",
+          "unitCanDos": [
+            "Request repetition and clarification",
+            "Spell and check unfamiliar details"
+          ],
+          "unitTitle": "Clarifying a conversation"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The Italian sentences are grammatical, the Portuguese translations preserve their meanings, and the agreement guidance for `molta luce` and `poca luce` is correct. The dialogue question is accurately translated; its problem is what it asks, not the translation.",
+          "score": 10,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The final-e tip for `luce` and the guidance against turning the l of `molta` into a u address real Brazilian pronunciation habits. The word-order comparisons are useful too. Writing `LA` in capitals alongside the stressed noun syllable weakens the stress cue in both noun entries.",
+          "score": 8,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short sentences about window size and the amount of incoming light fit an A1 housing visit. Known words are reused in context rather than retaught. The main coverage gap is `luminosa`: learners practice describing the light entering a room but not directly calling the room bright.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The quantity tip, examples, and single-answer blanks align well, and the writing answers cover both `molta` and `tanta`. The dialogue has one best reply and topical distractors of comparable length, but its broad question and conspicuously different reply structures undermine the intended comprehension test. The earlier size statement independently rules out one distractor. The speaking prompts are translation instructions rather than situated turns.",
+          "score": 6,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Brazilian Portuguese is natural and concise. The sentence tiles omit decorative periods, questions retain their question marks, and each summary line identifies one usable expression. The learner-language explanations clearly distinguish quoted Italian from Portuguese.",
+          "score": 10,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3970,
+          "outputTokens": 944,
+          "reasoningTokens": 167
+        }
+      },
+      "outputHash": "41da3f785dd055930213c0b7ad5906bca9efa991c15eb7999e62464a7d4d950b",
+      "steps": [
+        {
+          "conclusion": "The dialogue asks “Com'è la luce in cucina?” (what the light is like), not how much light comes in. The best reply is natural, but it is also the only one containing `luce` and the only one not built around `La finestra della cucina è…`. Although all three repeat `cucina`, their structure gives away the answer. The learner can also reject `piccola` simply because the preceding line says the window is `grande`.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The lesson teaches how to say that much or little light enters, but omits `luminosa`, the requested way to describe a bright room. The speaking prompts tell learners what to translate without giving them a conversational reason to say it. In the pronunciation guides, capitalizing `LA` makes an unstressed article look stressed.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Ask `Quanta luce entra dalla finestra?` and give the choices a shared opening, such as `Dalla finestra entra molta luce`, `Dalla finestra si vede la strada`, and `Dalla finestra si vede il giardino`. All three stay on the window, but only the first answers the quantity question. A separate speaking prompt could ask the learner to describe a bright room to a prospective tenant using `luminosa`.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning Italian, A1, saying whether a room gets much or little light and describing its windows (\"finestra\", \"luce\", \"luminosa\", \"Entra molta luce\"). The dialogue's last line asks something specific, and every wrong reply stays on its subject, as long as the best reply and built like it, so the learner has to understand the replies to choose: when the landlord asks how much light comes in, the wrong replies talk about the light or the windows too and answer a different question about them (where the window is, how big it is), so they're wrong whatever the room is like. It fails when a wrong reply is about something else (\"La casa è in città\", \"Il divano è grande\"), is a bare \"Sì\" or \"No\" to a question that doesn't ask for one, differs from the best only in a fact the learner can't know (\"entra poca luce\" beside \"entra molta luce\"), or when the best reply is the only one repeating a word of the last line. No wrong reply is also a fine answer there.",
+        "id": "pt-it-a1-windows-and-light-1",
+        "origin": "production",
+        "userInput": {
+          "knownWords": [
+            "la casa",
+            "la stanza",
+            "grande",
+            "piccola",
+            "il divano",
+            "la cucina"
+          ],
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Descrever janelas e entrada de luz",
+          "lessonDescription": "Palavras como finestra e luce ajudam a dizer se um ambiente recebe muita ou pouca luz.",
+          "lessonTitle": "Janelas e luz natural",
+          "level": "A1",
+          "targetLanguage": "it",
+          "unitCanDos": [
+            "Informar a localização e o endereço de uma moradia",
+            "Descrever o bairro e os cômodos com palavras simples",
+            "Indicar a posição de móveis e a disposição de ambientes",
+            "Descrever a iluminação e a vista de um ambiente"
+          ],
+          "unitTitle": "Detalhes da moradia e do entorno"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The Italian sentences and their translations work in context, and the explanations of `molta/poca luce` and `in cucina` are sound. The pronunciation cue for `poca` is inaccurate: for a Brazilian reader, `PÓ-ca`, not `PÔ-ca`, signals the Italian vowel.",
+          "score": 8,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The tips address two concrete Brazilian Portuguese habits: vocalizing the L in `molta` and raising the final E in `luce`. The respellings mark stress without adding syllables, but the circumflex in `PÔ-ca` directs Brazilian readers to the wrong sound.",
+          "score": 8,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short A1 sentences directly support describing window size and saying how much light enters. Known words such as `grande` and `cucina` are reused rather than retaught. The missing piece of the specified vocabulary is `luminosa`, which would let the learner say `La stanza è luminosa`.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The dialogue succeeds on the key distinction: only one reply gives a quantity. The comparably sized alternatives say where the light enters or how big the window is, and both share vocabulary with the question. The blanks each have one correct choice. The speaking prompts are translation directives rather than situated moments, and the writing answers omit the common equivalent `Entra tanta luce dalla finestra`.",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Brazilian Portuguese is clear and natural, the tile sentences have appropriate punctuation, and the summary lines are focused. The tip is less concise than it could be: its prose repeats both examples and their translations immediately before the examples list.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3858,
+          "outputTokens": 778,
+          "reasoningTokens": 131
+        }
+      },
+      "outputHash": "566e42eb6f580f67b048b04510a06477e26b1b6cddf1002235fd358d086b09c5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The lesson teaches both light quantities but omits `luminosa`, so the learner never practices describing the room itself as bright. The respelling `PÔ-ca` also cues a closed vowel where Italian `poca` has an open one.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Give the speaking prompts a real addressee and purpose rather than just saying “Diga que…”. Accept `Entra tanta luce dalla finestra` as a common writing variant. The grammar tip could state the agreement rule once and leave the translated examples to the examples section.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning Italian, A1, saying whether a room gets much or little light and describing its windows (\"finestra\", \"luce\", \"luminosa\", \"Entra molta luce\"). The dialogue's last line asks something specific, and every wrong reply stays on its subject, as long as the best reply and built like it, so the learner has to understand the replies to choose: when the landlord asks how much light comes in, the wrong replies talk about the light or the windows too and answer a different question about them (where the window is, how big it is), so they're wrong whatever the room is like. It fails when a wrong reply is about something else (\"La casa è in città\", \"Il divano è grande\"), is a bare \"Sì\" or \"No\" to a question that doesn't ask for one, differs from the best only in a fact the learner can't know (\"entra poca luce\" beside \"entra molta luce\"), or when the best reply is the only one repeating a word of the last line. No wrong reply is also a fine answer there.",
+        "id": "pt-it-a1-windows-and-light-2",
+        "origin": "production",
+        "userInput": {
+          "knownWords": [
+            "la casa",
+            "la stanza",
+            "grande",
+            "piccola",
+            "il divano",
+            "la cucina"
+          ],
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Descrever janelas e entrada de luz",
+          "lessonDescription": "Palavras como finestra e luce ajudam a dizer se um ambiente recebe muita ou pouca luz.",
+          "lessonTitle": "Janelas e luz natural",
+          "level": "A1",
+          "targetLanguage": "it",
+          "unitCanDos": [
+            "Informar a localização e o endereço de uma moradia",
+            "Descrever o bairro e os cômodos com palavras simples",
+            "Indicar a posição de móveis e a disposição de ambientes",
+            "Descrever a iluminação e a vista de um ambiente"
+          ],
+          "unitTitle": "Detalhes da moradia e do entorno"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The Italian sentences and their contextual translations are sound, and the explanation of `da` + `la` is correct. The pronunciation guidance is less accurate: Portuguese `é` and `ó` suggest the wrong vowel quality in `finestra` and `molta`.",
+          "score": 8,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The tips on preserving final Italian `e` and avoiding a Brazilian Portuguese `u` sound for syllable-final `l` address real transfer problems. The respellings mark stress without adding syllables, but `fi-NÊS-tra` and `MÔL-ta` would better convey the intended vowels.",
+          "score": 8,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short A1 sentences directly teach window size and the contrast between much and little light. Known words are reused in context rather than retaught. The missing `luminosa` leaves out the requested way to describe the room itself.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The `dalla` blank has one valid choice and tests the tip directly. The dialogue ends on the friend's specific question; both distractors stay on topic and neither actually states a quantity of light. They even repeat `stanza` from the question, so the best reply is not literally the only one sharing a word. Nevertheless, only the best mirrors the salient quantity phrase, while the identically framed size distractors form an obvious pair. The speaking prompts also lack a real occasion to speak.",
+          "score": 7,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Brazilian Portuguese is natural and concise. The tile sentences omit decorative final punctuation, questions retain question marks, and each summary line identifies one expression the learner can use.",
+          "score": 10,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3816,
+          "outputTokens": 863,
+          "reasoningTokens": 126
+        }
+      },
+      "outputHash": "c8c531f8479d7682f50750c1fbb4011a3180c5fe3f5ca0e9bdb3f36181134faf",
+      "steps": [
+        {
+          "conclusion": "The dialogue has one fair answer, but the choices give it away structurally. Only the best reply echoes `Entra molta ... luce`; the two distractors are the same sentence except for `grande` versus `piccola`. A learner can pick the distinctive reply without understanding what either distractor says.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The lesson omits `luminosa`, so it teaches how to quantify incoming light but not how to call the room bright. The speaking prompts give translation commands rather than conversational situations. The pronunciation spellings `NÉS` in `finestra` and `MÓL` in `molta` also cue open vowels for Brazilian readers where standard Italian uses closed vowels.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the specific quantity question, but use replies with comparable construction and vocabulary overlap. For example, `Dalla finestra entra molta luce` answers how much, while `Dalla finestra entra luce al mattino` answers when. Use a distinct window-location or size distractor rather than a second version of the same size statement.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning Italian, A1, saying whether a room gets much or little light and describing its windows (\"finestra\", \"luce\", \"luminosa\", \"Entra molta luce\"). The dialogue's last line asks something specific, and every wrong reply stays on its subject, as long as the best reply and built like it, so the learner has to understand the replies to choose: when the landlord asks how much light comes in, the wrong replies talk about the light or the windows too and answer a different question about them (where the window is, how big it is), so they're wrong whatever the room is like. It fails when a wrong reply is about something else (\"La casa è in città\", \"Il divano è grande\"), is a bare \"Sì\" or \"No\" to a question that doesn't ask for one, differs from the best only in a fact the learner can't know (\"entra poca luce\" beside \"entra molta luce\"), or when the best reply is the only one repeating a word of the last line. No wrong reply is also a fine answer there.",
+        "id": "pt-it-a1-windows-and-light-3",
+        "origin": "production",
+        "userInput": {
+          "knownWords": [
+            "la casa",
+            "la stanza",
+            "grande",
+            "piccola",
+            "il divano",
+            "la cucina"
+          ],
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Descrever janelas e entrada de luz",
+          "lessonDescription": "Palavras como finestra e luce ajudam a dizer se um ambiente recebe muita ou pouca luz.",
+          "lessonTitle": "Janelas e luz natural",
+          "level": "A1",
+          "targetLanguage": "it",
+          "unitCanDos": [
+            "Informar a localização e o endereço de uma moradia",
+            "Descrever o bairro e os cômodos com palavras simples",
+            "Indicar a posição de móveis e a disposição de ambientes",
+            "Descrever a iluminação e a vista de um ambiente"
+          ],
+          "unitTitle": "Detalhes da moradia e do entorno"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The Swedish verb-second explanation is accurate, and the reply translations convey the actual replies rather than correcting them. `Jag håller med om planen` is understandable but less idiomatic as an endorsement than agreeing with a stated view about the plan.",
+          "score": 8,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The contrast between Swedish `behöver vi` and English “we need” is precise and useful. The rounded-vowel instruction for `ur` also gives an English speaker something concrete to do. Some respellings are less reliable: an American reading `SKULL` as the English word will use the wrong vowel in `skulle`.",
+          "score": 8,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The permission request and agreement phrase are useful at B1. The lesson devotes more attention to introducing a personal opinion than to connecting it to a previous speaker's point. A pause is mentioned in a speaking prompt, but the dialogue supplies no preceding discussion to listen to.",
+          "score": 7,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The dialogue ends on the other person's line, uses lesson language, and keeps all options on topic. The specific time proposal is the most informative answer, but merely expressing agreement is not necessarily wrong, and neither alternative requires the learner to judge how to enter the conversation. The grammar blank tests verb choice rather than the taught word order.",
+          "score": 6,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The US English is concise and the sentence tiles use the requested punctuation. The standalone permission question is missing its question mark in the vocabulary entry, and the final summary line would be clearer if it stopped after the speaking outcome.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3690,
+          "outputTokens": 806,
+          "reasoningTokens": 112
+        }
+      },
+      "outputHash": "107509563131dca01b5a794ae39cd4386962a14fa171672d095227f4023939f3",
+      "steps": [
+        {
+          "conclusion": "The dialogue gives the learner the floor before the choice. It tests whether the learner states a point about the plan, not whether they recognize a pause and link their turn to what someone said. Neither distractor models a timing or register mistake, and agreement with the plan could itself be a contribution.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The grammar blank has one right answer, but every option is a finite verb in the same position. A learner can choose `är` without knowing the verb-before-subject pattern the feedback explains. Also, the standalone English question “may I jump in” lacks a question mark, and the last summary line combines a speaking outcome with a grammar rule.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Give the group a concrete preceding point and make the pause clear. Teach and reuse a link such as `Apropå det …` so the learner can respond to that point. For the separate word-order exercise, offer competing word orders rather than competing verbs.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Swedish, B1, joining a group conversation at a pause and linking their turn to what was said (\"Får jag flika in?\", \"Jag håller med, och …\", \"Apropå det …\"). In the dialogue, the wrong replies are correct Swedish that joins badly (cutting someone off mid-sentence, changing the subject with no link, a register that doesn't fit the group), never the best reply with its word order or a verb form broken. Each reply's translation says what that reply says, never a corrected version or a note in parentheses. The lines and replies use the lesson's phrases, not new ones.",
+        "id": "en-sv-b1-joining-group-1",
+        "origin": "production",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "en",
+          "lessonCanDo": "Enter a group conversation at a suitable moment",
+          "lessonDescription": "Listen for an opening and use a short phrase to connect your turn to the discussion.",
+          "lessonTitle": "Joining a group conversation",
+          "level": "B1",
+          "targetLanguage": "sv",
+          "unitCanDos": [
+            "Join and contribute to a group conversation",
+            "Repair misunderstandings in extended exchanges"
+          ],
+          "unitTitle": "Group conversation and clarification"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The Swedish sentences are grammatical, and the English translations preserve their meanings. In particular, each dialogue translation reports what its reply actually says. The explanation of “har jag” after the fronted phrase is accurate.",
+          "score": 10,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The contrast between Swedish “har jag” and English “I have” is useful, as are the silent-letter tips and the comparison of Swedish j to English y. Some respellings are less reliable for a US reader: “HOHL-er” suggests the vowel of “hole” for the short vowel in “håller,” and “FLEE-ka” can suggest too long a vowel in “flika.”",
+          "score": 8,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short openers are useful at B1, and the speaking prompt about asking to join when someone pauses directly serves the can-do. The main scenario, however, gives the learner the floor with a direct question. It practices answering once invited rather than recognizing an opening and entering the discussion.",
+          "score": 7,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The dialogue ends on the other speaker's line, and its replies are grammatical and stay on rent. But the near-identical openers make the pragmatic choice disappear: the wrong options fail to propose an action rather than joining badly, and announcing a relevant question can be a reasonable conversational move. The duplicate “annorlunda” distractor is an explicit option-design error. The blanks have clear intended answers but test verb selection more directly than inversion.",
+          "score": 6,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The US English is concise and natural, and the sentence tiles correctly omit final periods while retaining question marks. One small inconsistency is that the word entry “får jag flika in” and its English gloss present a complete question without its question mark.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3794,
+          "outputTokens": 853,
+          "reasoningTokens": 95
+        }
+      },
+      "outputHash": "373251fe5d4e3c77159d4f499daee278a5fa02fc4481d9af5a2a4b9f420fb0c3",
+      "steps": [
+        {
+          "conclusion": "The dialogue tests which reply proposes an action about rent, not which reply joins the discussion well. The learner has already spoken and is then invited to answer. All three options use the same polite opener, so the learner can choose the landlord suggestion without considering timing, register, or how to link a turn.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "“Annorlunda” is listed as a distractor for a sentence that contains that exact word. The practice blanks also supply “jag” in the correct position, so choosing “har” or “vill” does not demonstrate that the learner knows the word order explained in the feedback. The writing key omits the common equivalent “Apropå det har jag en fråga.”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Give the learner a recognizable opening after another speaker finishes a point. Make the replies equally relevant to that point, but distinguish a well-linked contribution from a grammatical interruption or a register mismatch. For pronunciation, replace “HOHL-er” with guidance that does not suggest the US English long-o vowel in “hole.”",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Swedish, B1, joining a group conversation at a pause and linking their turn to what was said (\"Får jag flika in?\", \"Jag håller med, och …\", \"Apropå det …\"). In the dialogue, the wrong replies are correct Swedish that joins badly (cutting someone off mid-sentence, changing the subject with no link, a register that doesn't fit the group), never the best reply with its word order or a verb form broken. Each reply's translation says what that reply says, never a corrected version or a note in parentheses. The lines and replies use the lesson's phrases, not new ones.",
+        "id": "en-sv-b1-joining-group-2",
+        "origin": "production",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "en",
+          "lessonCanDo": "Enter a group conversation at a suitable moment",
+          "lessonDescription": "Listen for an opening and use a short phrase to connect your turn to the discussion.",
+          "lessonTitle": "Joining a group conversation",
+          "level": "B1",
+          "targetLanguage": "sv",
+          "unitCanDos": [
+            "Join and contribute to a group conversation",
+            "Repair misunderstandings in extended exchanges"
+          ],
+          "unitTitle": "Group conversation and clarification"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The Swedish sentences are grammatical, and the English accurately conveys their meaning. In particular, the translations preserve both the clarification and the negation in the wrong replies rather than silently correcting them. `På tal om det` is a natural Swedish equivalent of “speaking of that.”",
+          "score": 10,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The comparisons of `får jag` with “may I” and `det du sa` with “what you said” are concrete and useful for an English speaker. The lip-rounding instruction is also actionable, though the written cue `BYG-ah` is ambiguous to a US reader without the accompanying tip.",
+          "score": 8,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The four expressions form a focused B1 set for asking for the floor, agreeing, and linking a contribution. The speaking prompt about a speaker pausing fits the can-do especially well. The dialogue is less well targeted: the learner already has an explicit invitation, and `lägga till` and `vill veta vad … handlar om` introduce new formulations instead of relying on the lesson phrases.",
+          "score": 7,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The blanks have clear answers and test the prepositions highlighted in the tip. The dialogue ends on the other speaker’s line, but its central choice is weak: clarification can be a fair response to the invitation, and the negated agreement can be eliminated by spotting a contradiction without understanding how to join a conversation well.",
+          "score": 6,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The US English is concise and natural, the language fields stay separate, and the sentence tiles omit decorative final periods while retaining question marks. Each summary line identifies a distinct thing the learner can say.",
+          "score": 10,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3884,
+          "outputTokens": 734,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "5308e9045334af8a32de45b207cabb85c01583adf7707e456ceef44736161579",
+      "steps": [
+        {
+          "conclusion": "The dialogue tests answering “Do you have anything to add?” rather than recognizing a pause and taking the floor. Asking what the proposal is about is a reasonable clarification at that moment, not a clearly bad way to join. The other distractor is wrong because it reverses the speaker’s claim, not because of its timing, connection, or register. The invitation and clarification also introduce untaught expressions.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The rounded-vowel tip for `bygga` is useful, but `BYG-ah` does not give a US reader a reliable cue to start with the vowel in “bit.” Some practice distractors, especially `bygga vidare under`, are easy to discard without knowing the phrase.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "End the dialogue on a completed point followed by a pause. Use a taught phrase to link the best reply to that point, and give the group enough context that a grammatical but poorly linked or register-mismatched reply is clearly inappropriate. This would test the social choice the lesson teaches rather than whether the learner notices a negation.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Swedish, B1, joining a group conversation at a pause and linking their turn to what was said (\"Får jag flika in?\", \"Jag håller med, och …\", \"Apropå det …\"). In the dialogue, the wrong replies are correct Swedish that joins badly (cutting someone off mid-sentence, changing the subject with no link, a register that doesn't fit the group), never the best reply with its word order or a verb form broken. Each reply's translation says what that reply says, never a corrected version or a note in parentheses. The lines and replies use the lesson's phrases, not new ones.",
+        "id": "en-sv-b1-joining-group-3",
+        "origin": "production",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "en",
+          "lessonCanDo": "Enter a group conversation at a suitable moment",
+          "lessonDescription": "Listen for an opening and use a short phrase to connect your turn to the discussion.",
+          "lessonTitle": "Joining a group conversation",
+          "level": "B1",
+          "targetLanguage": "sv",
+          "unitCanDos": [
+            "Join and contribute to a group conversation",
+            "Repair misunderstandings in extended exchanges"
+          ],
+          "unitTitle": "Group conversation and clarification"
         }
       }
     }

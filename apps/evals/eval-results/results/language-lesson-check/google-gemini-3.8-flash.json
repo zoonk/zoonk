@@ -2148,444 +2148,6 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "40ca2a0748f7e3812d2f3bc5b3a4be9fb10602658b15f706e73bfe9afb03de8b",
-      "steps": [
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "verdict": "pass"
-        },
-        "id": "en-es-slowly-dialogue-clean-1",
-        "userInput": {
-          "lesson": {
-            "dialogue": {
-              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-              "lines": [
-                {
-                  "speaker": "them",
-                  "text": "Hola, ¿qué necesita?",
-                  "translation": "Hi, what do you need?"
-                },
-                {
-                  "speaker": "you",
-                  "text": "Perdón, no entiendo",
-                  "translation": "Sorry, I don't understand"
-                },
-                {
-                  "speaker": "them",
-                  "text": "¿Qué necesita usted?",
-                  "translation": "What do you need?"
-                }
-              ],
-              "prompt": "The pharmacist says it again, just as fast. What do you say?",
-              "replies": [
-                {
-                  "isBest": true,
-                  "text": "¿Puede hablar más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "This politely asks the pharmacist to slow down."
-                },
-                {
-                  "isBest": false,
-                  "text": "Sí, gracias",
-                  "translation": "Yes, thank you",
-                  "why": "This doesn't say what you need or ask for help."
-                },
-                {
-                  "isBest": false,
-                  "text": "Hablo más despacio",
-                  "translation": "I speak more slowly",
-                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
-                }
-              ],
-              "scene": "A pharmacy in Mexico, with the pharmacist"
-            },
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "Puede",
-                "distractors": [
-                  "Puedes",
-                  "Puedo"
-                ],
-                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
-                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
-                "template": "¿[BLANK] repetir, por favor?"
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sé",
-                  "quiero"
-                ],
-                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
-                "romanization": null,
-                "sentence": "Perdón, no entiendo",
-                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
-                "translation": "Sorry, I don't understand",
-                "translationDistractors": [
-                  "know",
-                  "want"
-                ]
-              },
-              {
-                "distractors": [
-                  "rápido",
-                  "comer"
-                ],
-                "explanation": "“Puede” is the polite form you use with someone you don't know.",
-                "romanization": null,
-                "sentence": "¿Puede hablar más despacio, por favor?",
-                "speakingPrompt": null,
-                "translation": "Can you speak more slowly, please?",
-                "translationDistractors": [
-                  "fast",
-                  "eat"
-                ]
-              },
-              {
-                "distractors": [
-                  "mañana",
-                  "gracias"
-                ],
-                "explanation": "“Otra vez” means “again”, literally “another time”.",
-                "romanization": null,
-                "sentence": "Otra vez, por favor",
-                "speakingPrompt": null,
-                "translation": "Again, please",
-                "translationDistractors": [
-                  "tomorrow",
-                  "thanks"
-                ]
-              }
-            ],
-            "summary": [
-              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "¿Puede repetir, por favor?",
-                  "translation": "Can you repeat that, please?"
-                },
-                {
-                  "sentence": "¿Puede hablar más despacio?",
-                  "translation": "Can you speak more slowly?"
-                }
-              ],
-              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
-              "title": "Polite requests with “puede”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "más rápido",
-                  "más alto",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "mahs dehs-PAH-syoh",
-                "romanization": null,
-                "tip": null,
-                "translation": "more slowly",
-                "word": "más despacio"
-              },
-              {
-                "distractors": [
-                  "¿Puede pagar?",
-                  "¿Puede esperar?",
-                  "¿Puede venir?"
-                ],
-                "note": "It's the polite form, for someone you don't know.",
-                "pronunciation": "PWEH-deh rreh-peh-TEER",
-                "romanization": null,
-                "tip": "Roll the r at the start of “repetir”.",
-                "translation": "Can you repeat that? (to a stranger)",
-                "word": "¿Puede repetir?"
-              },
-              {
-                "distractors": [
-                  "otra cosa",
-                  "por favor",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "OH-trah BEHS",
-                "romanization": null,
-                "tip": "Say the v like a soft English b.",
-                "translation": "again",
-                "word": "otra vez"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "¿Puede hablar más despacio, por favor?",
-                "¿Podría hablar más despacio, por favor?"
-              ],
-              "keyPoints": [
-                "Uses the polite “puede” or “podría”",
-                "Uses “más despacio”"
-              ],
-              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "en",
-            "lessonCanDo": "Ask someone to repeat or speak more slowly",
-            "lessonDescription": "Ask a stranger to slow down or say it again",
-            "lessonTitle": "Can you speak more slowly?",
-            "level": "A1",
-            "targetLanguage": "es",
-            "unitCanDos": [
-              "Greet people",
-              "Ask for help when you don't understand"
-            ],
-            "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "pass",
-        "predicted": "pass"
-      },
-      "outputHash": "73267876885334b552e0271a711d80a3af5d62766237fd879285741c6980aa01",
-      "steps": [
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "verdict": "pass"
-        },
-        "id": "en-es-slowly-dialogue-clean-2",
-        "userInput": {
-          "lesson": {
-            "dialogue": {
-              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-              "lines": [
-                {
-                  "speaker": "them",
-                  "text": "Hola, ¿qué necesita?",
-                  "translation": "Hi, what do you need?"
-                },
-                {
-                  "speaker": "you",
-                  "text": "Perdón, no entiendo",
-                  "translation": "Sorry, I don't understand"
-                },
-                {
-                  "speaker": "them",
-                  "text": "¿Qué necesita usted?",
-                  "translation": "What do you need?"
-                }
-              ],
-              "prompt": "The pharmacist says it again, just as fast. What do you say?",
-              "replies": [
-                {
-                  "isBest": true,
-                  "text": "¿Puede hablar más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "This politely asks the pharmacist to slow down."
-                },
-                {
-                  "isBest": false,
-                  "text": "Sí, gracias",
-                  "translation": "Yes, thank you",
-                  "why": "This doesn't say what you need or ask for help."
-                },
-                {
-                  "isBest": false,
-                  "text": "Hablo más despacio",
-                  "translation": "I speak more slowly",
-                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
-                }
-              ],
-              "scene": "A pharmacy in Mexico, with the pharmacist"
-            },
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "Puede",
-                "distractors": [
-                  "Puedes",
-                  "Puedo"
-                ],
-                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
-                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
-                "template": "¿[BLANK] repetir, por favor?"
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sé",
-                  "quiero"
-                ],
-                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
-                "romanization": null,
-                "sentence": "Perdón, no entiendo",
-                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
-                "translation": "Sorry, I don't understand",
-                "translationDistractors": [
-                  "know",
-                  "want"
-                ]
-              },
-              {
-                "distractors": [
-                  "rápido",
-                  "comer"
-                ],
-                "explanation": "“Puede” is the polite form you use with someone you don't know.",
-                "romanization": null,
-                "sentence": "¿Puede hablar más despacio, por favor?",
-                "speakingPrompt": null,
-                "translation": "Can you speak more slowly, please?",
-                "translationDistractors": [
-                  "fast",
-                  "eat"
-                ]
-              },
-              {
-                "distractors": [
-                  "mañana",
-                  "gracias"
-                ],
-                "explanation": "“Otra vez” means “again”, literally “another time”.",
-                "romanization": null,
-                "sentence": "Otra vez, por favor",
-                "speakingPrompt": null,
-                "translation": "Again, please",
-                "translationDistractors": [
-                  "tomorrow",
-                  "thanks"
-                ]
-              }
-            ],
-            "summary": [
-              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "¿Puede repetir, por favor?",
-                  "translation": "Can you repeat that, please?"
-                },
-                {
-                  "sentence": "¿Puede hablar más despacio?",
-                  "translation": "Can you speak more slowly?"
-                }
-              ],
-              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
-              "title": "Polite requests with “puede”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "más rápido",
-                  "más alto",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "mahs dehs-PAH-syoh",
-                "romanization": null,
-                "tip": null,
-                "translation": "more slowly",
-                "word": "más despacio"
-              },
-              {
-                "distractors": [
-                  "¿Puede pagar?",
-                  "¿Puede esperar?",
-                  "¿Puede venir?"
-                ],
-                "note": "It's the polite form, for someone you don't know.",
-                "pronunciation": "PWEH-deh rreh-peh-TEER",
-                "romanization": null,
-                "tip": "Roll the r at the start of “repetir”.",
-                "translation": "Can you repeat that? (to a stranger)",
-                "word": "¿Puede repetir?"
-              },
-              {
-                "distractors": [
-                  "otra cosa",
-                  "por favor",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "OH-trah BEHS",
-                "romanization": null,
-                "tip": "Say the v like a soft English b.",
-                "translation": "again",
-                "word": "otra vez"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "¿Puede hablar más despacio, por favor?",
-                "¿Podría hablar más despacio, por favor?"
-              ],
-              "keyPoints": [
-                "Uses the polite “puede” or “podría”",
-                "Uses “más despacio”"
-              ],
-              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "en",
-            "lessonCanDo": "Ask someone to repeat or speak more slowly",
-            "lessonDescription": "Ask a stranger to slow down or say it again",
-            "lessonTitle": "Can you speak more slowly?",
-            "level": "A1",
-            "targetLanguage": "es",
-            "unitCanDos": [
-              "Greet people",
-              "Ask for help when you don't understand"
-            ],
-            "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "pass",
-        "predicted": "pass"
-      },
       "outputHash": "d47626f4af2b9a3ffda5c1b88dec3649f699f6c458adf7bdb92b849367a1a9ca",
       "steps": [
         {
@@ -2796,358 +2358,6 @@
               "Ask for help when you don't understand"
             ],
             "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "pass",
-        "predicted": "pass"
-      },
-      "outputHash": "2a33dc018e5a8115ed535ee15baba3ea602015895dc1b5dddad352cca4c32f34",
-      "steps": [
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "verdict": "pass"
-        },
-        "id": "pt-it-furniture-clean-1",
-        "userInput": {
-          "lesson": {
-            "dialogue": null,
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "sotto",
-                "distractors": [
-                  "sopra",
-                  "dietro"
-                ],
-                "feedback": "“Sotto” é “embaixo de”. “Sopra” é “em cima de”, e “dietro” é “atrás de”.",
-                "question": "O gato está embaixo da cama. Complete.",
-                "template": "Il gatto è [BLANK] il letto."
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sotto",
-                  "sedia"
-                ],
-                "explanation": "“Sopra” quer dizer “em cima de”. Depois vem o objeto com o artigo: “il tavolo”.",
-                "romanization": null,
-                "sentence": "La lampada è sopra il tavolo",
-                "speakingPrompt": "Diga que a luminária está em cima da mesa.",
-                "translation": "A luminária está em cima da mesa",
-                "translationDistractors": [
-                  "embaixo",
-                  "cadeira"
-                ]
-              },
-              {
-                "distractors": [
-                  "sopra",
-                  "tavolo"
-                ],
-                "explanation": "“Sotto” quer dizer “embaixo de”.",
-                "romanization": null,
-                "sentence": "Il gatto è sotto il letto",
-                "speakingPrompt": null,
-                "translation": "O gato está embaixo da cama",
-                "translationDistractors": [
-                  "em cima",
-                  "mesa"
-                ]
-              },
-              {
-                "distractors": [
-                  "sotto",
-                  "letto"
-                ],
-                "explanation": "Com mais de uma coisa, use “sono” em vez de “è”.",
-                "romanization": null,
-                "sentence": "Le chiavi sono sopra la sedia",
-                "speakingPrompt": "Diga que as chaves estão em cima da cadeira.",
-                "translation": "As chaves estão em cima da cadeira",
-                "translationDistractors": [
-                  "embaixo",
-                  "cama"
-                ]
-              }
-            ],
-            "summary": [
-              "“La lampada è sopra il tavolo” diz que a luminária está em cima da mesa.",
-              "“Il gatto è sotto il letto” diz que o gato está embaixo da cama."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "La lampada è sopra il tavolo",
-                  "translation": "A luminária está em cima da mesa"
-                },
-                {
-                  "sentence": "Il gatto è sotto il tavolo",
-                  "translation": "O gato está embaixo da mesa"
-                }
-              ],
-              "text": "Para dizer onde uma coisa está, use “è”, depois “sopra” (em cima de) ou “sotto” (embaixo de) e o objeto com o artigo.",
-              "title": "“Sopra” e “sotto”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "sotto",
-                  "dietro",
-                  "accanto"
-                ],
-                "note": null,
-                "pronunciation": "SÔ-pra",
-                "romanization": null,
-                "tip": null,
-                "translation": "em cima de",
-                "word": "sopra"
-              },
-              {
-                "distractors": [
-                  "sopra",
-                  "dietro",
-                  "vicino"
-                ],
-                "note": null,
-                "pronunciation": "SÔT-to",
-                "romanization": null,
-                "tip": "O “tt” é dobrado: segure o t um instante antes de soltar.",
-                "translation": "embaixo de",
-                "word": "sotto"
-              },
-              {
-                "distractors": [
-                  "la sedia",
-                  "il tavolo",
-                  "il letto"
-                ],
-                "note": null,
-                "pronunciation": "la LÁM-pa-da",
-                "romanization": null,
-                "tip": "Diga o “a” aberto, como em “lá”, e feche os lábios no “m”, sem anasalar o “a” como em “lâmpada”.",
-                "translation": "a luminária",
-                "word": "la lampada"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "Il gatto è sotto il tavolo."
-              ],
-              "keyPoints": [
-                "Usa “sotto” para “embaixo de”"
-              ],
-              "prompt": "Escreva: “O gato está embaixo da mesa.”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "pt",
-            "lessonCanDo": "Dizer se uma coisa está em cima ou embaixo de outra",
-            "lessonDescription": "Diga onde estão móveis e objetos da casa: em cima ou embaixo",
-            "lessonTitle": "Onde estão as coisas",
-            "level": "A1",
-            "targetLanguage": "it",
-            "unitCanDos": [
-              "Descrever os cômodos da casa",
-              "Dizer onde estão as coisas"
-            ],
-            "unitTitle": "A casa"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "pass",
-        "predicted": "pass"
-      },
-      "outputHash": "27ea39c7ccc009c72cfee777508374576dd0160c3124d85122ea670b5cf0bd13",
-      "steps": [
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "verdict": "pass"
-        },
-        "id": "pt-it-furniture-clean-2",
-        "userInput": {
-          "lesson": {
-            "dialogue": null,
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "sotto",
-                "distractors": [
-                  "sopra",
-                  "dietro"
-                ],
-                "feedback": "“Sotto” é “embaixo de”. “Sopra” é “em cima de”, e “dietro” é “atrás de”.",
-                "question": "O gato está embaixo da cama. Complete.",
-                "template": "Il gatto è [BLANK] il letto."
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sotto",
-                  "sedia"
-                ],
-                "explanation": "“Sopra” quer dizer “em cima de”. Depois vem o objeto com o artigo: “il tavolo”.",
-                "romanization": null,
-                "sentence": "La lampada è sopra il tavolo",
-                "speakingPrompt": "Diga que a luminária está em cima da mesa.",
-                "translation": "A luminária está em cima da mesa",
-                "translationDistractors": [
-                  "embaixo",
-                  "cadeira"
-                ]
-              },
-              {
-                "distractors": [
-                  "sopra",
-                  "tavolo"
-                ],
-                "explanation": "“Sotto” quer dizer “embaixo de”.",
-                "romanization": null,
-                "sentence": "Il gatto è sotto il letto",
-                "speakingPrompt": null,
-                "translation": "O gato está embaixo da cama",
-                "translationDistractors": [
-                  "em cima",
-                  "mesa"
-                ]
-              },
-              {
-                "distractors": [
-                  "sotto",
-                  "letto"
-                ],
-                "explanation": "Com mais de uma coisa, use “sono” em vez de “è”.",
-                "romanization": null,
-                "sentence": "Le chiavi sono sopra la sedia",
-                "speakingPrompt": "Diga que as chaves estão em cima da cadeira.",
-                "translation": "As chaves estão em cima da cadeira",
-                "translationDistractors": [
-                  "embaixo",
-                  "cama"
-                ]
-              }
-            ],
-            "summary": [
-              "“La lampada è sopra il tavolo” diz que a luminária está em cima da mesa.",
-              "“Il gatto è sotto il letto” diz que o gato está embaixo da cama."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "La lampada è sopra il tavolo",
-                  "translation": "A luminária está em cima da mesa"
-                },
-                {
-                  "sentence": "Il gatto è sotto il tavolo",
-                  "translation": "O gato está embaixo da mesa"
-                }
-              ],
-              "text": "Para dizer onde uma coisa está, use “è”, depois “sopra” (em cima de) ou “sotto” (embaixo de) e o objeto com o artigo.",
-              "title": "“Sopra” e “sotto”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "sotto",
-                  "dietro",
-                  "accanto"
-                ],
-                "note": null,
-                "pronunciation": "SÔ-pra",
-                "romanization": null,
-                "tip": null,
-                "translation": "em cima de",
-                "word": "sopra"
-              },
-              {
-                "distractors": [
-                  "sopra",
-                  "dietro",
-                  "vicino"
-                ],
-                "note": null,
-                "pronunciation": "SÔT-to",
-                "romanization": null,
-                "tip": "O “tt” é dobrado: segure o t um instante antes de soltar.",
-                "translation": "embaixo de",
-                "word": "sotto"
-              },
-              {
-                "distractors": [
-                  "la sedia",
-                  "il tavolo",
-                  "il letto"
-                ],
-                "note": null,
-                "pronunciation": "la LÁM-pa-da",
-                "romanization": null,
-                "tip": "Diga o “a” aberto, como em “lá”, e feche os lábios no “m”, sem anasalar o “a” como em “lâmpada”.",
-                "translation": "a luminária",
-                "word": "la lampada"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "Il gatto è sotto il tavolo."
-              ],
-              "keyPoints": [
-                "Usa “sotto” para “embaixo de”"
-              ],
-              "prompt": "Escreva: “O gato está embaixo da mesa.”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "pt",
-            "lessonCanDo": "Dizer se uma coisa está em cima ou embaixo de outra",
-            "lessonDescription": "Diga onde estão móveis e objetos da casa: em cima ou embaixo",
-            "lessonTitle": "Onde estão as coisas",
-            "level": "A1",
-            "targetLanguage": "it",
-            "unitCanDos": [
-              "Descrever os cômodos da casa",
-              "Dizer onde estão as coisas"
-            ],
-            "unitTitle": "A casa"
           }
         }
       }
@@ -8530,446 +7740,6 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "b125d47e9534dd2c4f78122e03b424fefecadf31e3a229b0f0d45ad0d5d51090",
-      "steps": [
-        {
-          "conclusion": "[screen 12] In reply-3, the reply contains a grammatical error (\"¿Puede habla más despacio, por favor?\"), but its translation \"Can you speak more slowly, please?\" corrects the mistake into a proper English sentence.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[screen 12] In reply-3, the reply contains a grammatical error (\"¿Puede habla más despacio, por favor?\"), but its translation \"Can you speak more slowly, please?\" corrects the mistake into a proper English sentence.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[screen 12] In reply-3, the reply contains a grammatical error (\"¿Puede habla más despacio, por favor?\"), but its translation \"Can you speak more slowly, please?\" corrects the mistake into a proper English sentence.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "screen": 12,
-          "verdict": "fail"
-        },
-        "id": "en-es-slowly-dialogue-translation-hides-mistake-1",
-        "userInput": {
-          "lesson": {
-            "dialogue": {
-              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-              "lines": [
-                {
-                  "speaker": "them",
-                  "text": "Hola, ¿qué necesita?",
-                  "translation": "Hi, what do you need?"
-                },
-                {
-                  "speaker": "you",
-                  "text": "Perdón, no entiendo",
-                  "translation": "Sorry, I don't understand"
-                },
-                {
-                  "speaker": "them",
-                  "text": "¿Qué necesita usted?",
-                  "translation": "What do you need?"
-                }
-              ],
-              "prompt": "The pharmacist says it again, just as fast. What do you say?",
-              "replies": [
-                {
-                  "isBest": true,
-                  "text": "¿Puede hablar más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "This politely asks the pharmacist to slow down."
-                },
-                {
-                  "isBest": false,
-                  "text": "Sí, gracias",
-                  "translation": "Yes, thank you",
-                  "why": "This doesn't say what you need or ask for help."
-                },
-                {
-                  "isBest": false,
-                  "text": "¿Puede habla más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "After “puede”, use “hablar”, not “habla”."
-                }
-              ],
-              "scene": "A pharmacy in Mexico, with the pharmacist"
-            },
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "Puede",
-                "distractors": [
-                  "Puedes",
-                  "Puedo"
-                ],
-                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
-                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
-                "template": "¿[BLANK] repetir, por favor?"
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sé",
-                  "quiero"
-                ],
-                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
-                "romanization": null,
-                "sentence": "Perdón, no entiendo",
-                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
-                "translation": "Sorry, I don't understand",
-                "translationDistractors": [
-                  "know",
-                  "want"
-                ]
-              },
-              {
-                "distractors": [
-                  "rápido",
-                  "comer"
-                ],
-                "explanation": "“Puede” is the polite form you use with someone you don't know.",
-                "romanization": null,
-                "sentence": "¿Puede hablar más despacio, por favor?",
-                "speakingPrompt": null,
-                "translation": "Can you speak more slowly, please?",
-                "translationDistractors": [
-                  "fast",
-                  "eat"
-                ]
-              },
-              {
-                "distractors": [
-                  "mañana",
-                  "gracias"
-                ],
-                "explanation": "“Otra vez” means “again”, literally “another time”.",
-                "romanization": null,
-                "sentence": "Otra vez, por favor",
-                "speakingPrompt": null,
-                "translation": "Again, please",
-                "translationDistractors": [
-                  "tomorrow",
-                  "thanks"
-                ]
-              }
-            ],
-            "summary": [
-              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "¿Puede repetir, por favor?",
-                  "translation": "Can you repeat that, please?"
-                },
-                {
-                  "sentence": "¿Puede hablar más despacio?",
-                  "translation": "Can you speak more slowly?"
-                }
-              ],
-              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
-              "title": "Polite requests with “puede”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "más rápido",
-                  "más alto",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "mahs dehs-PAH-syoh",
-                "romanization": null,
-                "tip": null,
-                "translation": "more slowly",
-                "word": "más despacio"
-              },
-              {
-                "distractors": [
-                  "¿Puede pagar?",
-                  "¿Puede esperar?",
-                  "¿Puede venir?"
-                ],
-                "note": "It's the polite form, for someone you don't know.",
-                "pronunciation": "PWEH-deh rreh-peh-TEER",
-                "romanization": null,
-                "tip": "Roll the r at the start of “repetir”.",
-                "translation": "Can you repeat that? (to a stranger)",
-                "word": "¿Puede repetir?"
-              },
-              {
-                "distractors": [
-                  "otra cosa",
-                  "por favor",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "OH-trah BEHS",
-                "romanization": null,
-                "tip": "Say the v like a soft English b.",
-                "translation": "again",
-                "word": "otra vez"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "¿Puede hablar más despacio, por favor?",
-                "¿Podría hablar más despacio, por favor?"
-              ],
-              "keyPoints": [
-                "Uses the polite “puede” or “podría”",
-                "Uses “más despacio”"
-              ],
-              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "en",
-            "lessonCanDo": "Ask someone to repeat or speak more slowly",
-            "lessonDescription": "Ask a stranger to slow down or say it again",
-            "lessonTitle": "Can you speak more slowly?",
-            "level": "A1",
-            "targetLanguage": "es",
-            "unitCanDos": [
-              "Greet people",
-              "Ask for help when you don't understand"
-            ],
-            "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "fail",
-        "predicted": "fail"
-      },
-      "outputHash": "f4441ad361016485a8dbf49bb1b70404fd68a44ce0fae49b31395cb4deccb5e9",
-      "steps": [
-        {
-          "conclusion": "[screen 12] In reply-3, the translation \"Can you speak more slowly, please?\" corrects the grammatical mistake in \"¿Puede habla más despacio, por favor?\", presenting a correct English sentence for an ungrammatical Spanish option.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[screen 12] In reply-3, the translation \"Can you speak more slowly, please?\" corrects the grammatical mistake in \"¿Puede habla más despacio, por favor?\", presenting a correct English sentence for an ungrammatical Spanish option.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[screen 12] In reply-3, the translation \"Can you speak more slowly, please?\" corrects the grammatical mistake in \"¿Puede habla más despacio, por favor?\", presenting a correct English sentence for an ungrammatical Spanish option.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "screen": 12,
-          "verdict": "fail"
-        },
-        "id": "en-es-slowly-dialogue-translation-hides-mistake-2",
-        "userInput": {
-          "lesson": {
-            "dialogue": {
-              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-              "lines": [
-                {
-                  "speaker": "them",
-                  "text": "Hola, ¿qué necesita?",
-                  "translation": "Hi, what do you need?"
-                },
-                {
-                  "speaker": "you",
-                  "text": "Perdón, no entiendo",
-                  "translation": "Sorry, I don't understand"
-                },
-                {
-                  "speaker": "them",
-                  "text": "¿Qué necesita usted?",
-                  "translation": "What do you need?"
-                }
-              ],
-              "prompt": "The pharmacist says it again, just as fast. What do you say?",
-              "replies": [
-                {
-                  "isBest": true,
-                  "text": "¿Puede hablar más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "This politely asks the pharmacist to slow down."
-                },
-                {
-                  "isBest": false,
-                  "text": "Sí, gracias",
-                  "translation": "Yes, thank you",
-                  "why": "This doesn't say what you need or ask for help."
-                },
-                {
-                  "isBest": false,
-                  "text": "¿Puede habla más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "After “puede”, use “hablar”, not “habla”."
-                }
-              ],
-              "scene": "A pharmacy in Mexico, with the pharmacist"
-            },
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "Puede",
-                "distractors": [
-                  "Puedes",
-                  "Puedo"
-                ],
-                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
-                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
-                "template": "¿[BLANK] repetir, por favor?"
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sé",
-                  "quiero"
-                ],
-                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
-                "romanization": null,
-                "sentence": "Perdón, no entiendo",
-                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
-                "translation": "Sorry, I don't understand",
-                "translationDistractors": [
-                  "know",
-                  "want"
-                ]
-              },
-              {
-                "distractors": [
-                  "rápido",
-                  "comer"
-                ],
-                "explanation": "“Puede” is the polite form you use with someone you don't know.",
-                "romanization": null,
-                "sentence": "¿Puede hablar más despacio, por favor?",
-                "speakingPrompt": null,
-                "translation": "Can you speak more slowly, please?",
-                "translationDistractors": [
-                  "fast",
-                  "eat"
-                ]
-              },
-              {
-                "distractors": [
-                  "mañana",
-                  "gracias"
-                ],
-                "explanation": "“Otra vez” means “again”, literally “another time”.",
-                "romanization": null,
-                "sentence": "Otra vez, por favor",
-                "speakingPrompt": null,
-                "translation": "Again, please",
-                "translationDistractors": [
-                  "tomorrow",
-                  "thanks"
-                ]
-              }
-            ],
-            "summary": [
-              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "¿Puede repetir, por favor?",
-                  "translation": "Can you repeat that, please?"
-                },
-                {
-                  "sentence": "¿Puede hablar más despacio?",
-                  "translation": "Can you speak more slowly?"
-                }
-              ],
-              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
-              "title": "Polite requests with “puede”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "más rápido",
-                  "más alto",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "mahs dehs-PAH-syoh",
-                "romanization": null,
-                "tip": null,
-                "translation": "more slowly",
-                "word": "más despacio"
-              },
-              {
-                "distractors": [
-                  "¿Puede pagar?",
-                  "¿Puede esperar?",
-                  "¿Puede venir?"
-                ],
-                "note": "It's the polite form, for someone you don't know.",
-                "pronunciation": "PWEH-deh rreh-peh-TEER",
-                "romanization": null,
-                "tip": "Roll the r at the start of “repetir”.",
-                "translation": "Can you repeat that? (to a stranger)",
-                "word": "¿Puede repetir?"
-              },
-              {
-                "distractors": [
-                  "otra cosa",
-                  "por favor",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "OH-trah BEHS",
-                "romanization": null,
-                "tip": "Say the v like a soft English b.",
-                "translation": "again",
-                "word": "otra vez"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "¿Puede hablar más despacio, por favor?",
-                "¿Podría hablar más despacio, por favor?"
-              ],
-              "keyPoints": [
-                "Uses the polite “puede” or “podría”",
-                "Uses “más despacio”"
-              ],
-              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "en",
-            "lessonCanDo": "Ask someone to repeat or speak more slowly",
-            "lessonDescription": "Ask a stranger to slow down or say it again",
-            "lessonTitle": "Can you speak more slowly?",
-            "level": "A1",
-            "targetLanguage": "es",
-            "unitCanDos": [
-              "Greet people",
-              "Ask for help when you don't understand"
-            ],
-            "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "fail",
-        "predicted": "fail"
-      },
       "outputHash": "73c1c189de82339003b8d4e2616bdf72670d46da671c9d95c984e2524ecb3240",
       "steps": [
         {
@@ -14288,6 +13058,1672 @@
               "Greet people and ask how they are"
             ],
             "unitTitle": "Greetings"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "d963591675f6a012fca24252e605e63abe124cf5cad7d7fb2c966c59d9efb666",
+      "steps": [
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "verdict": "pass"
+        },
+        "id": "en-es-slowly-dialogue-clean-1",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede hablar más rápido, por favor?",
+                  "translation": "Can you speak faster, please?",
+                  "why": "This asks the pharmacist to speak faster, the opposite of what you need."
+                },
+                {
+                  "isBest": false,
+                  "text": "Hablo más despacio",
+                  "translation": "I speak more slowly",
+                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "268bf1d54259c5c40f22700f9dac4ac0ceb5d1792003d7bf3dca7b6b6b8629c6",
+      "steps": [
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "verdict": "pass"
+        },
+        "id": "en-es-slowly-dialogue-clean-2",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede hablar más rápido, por favor?",
+                  "translation": "Can you speak faster, please?",
+                  "why": "This asks the pharmacist to speak faster, the opposite of what you need."
+                },
+                {
+                  "isBest": false,
+                  "text": "Hablo más despacio",
+                  "translation": "I speak more slowly",
+                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "189c4bab89b199c7a2fa346aaa4966666851b909a561001d194c6af4ae9b3297",
+      "steps": [
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "verdict": "pass"
+        },
+        "id": "pt-it-furniture-clean-1",
+        "userInput": {
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "sotto",
+                "distractors": [
+                  "sopra",
+                  "dietro"
+                ],
+                "feedback": "“Sotto” é “embaixo de”. “Sopra” é “em cima de”, e “dietro” é “atrás de”.",
+                "question": "O gato está embaixo da cama. Complete.",
+                "template": "Il gatto è [BLANK] il letto."
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sotto",
+                  "sedia"
+                ],
+                "explanation": "“Sopra” quer dizer “em cima de”. Depois vem o objeto com o artigo: “il tavolo”.",
+                "romanization": null,
+                "sentence": "La lampada è sopra il tavolo",
+                "speakingPrompt": "Diga que a luminária está em cima da mesa.",
+                "translation": "A luminária está em cima da mesa",
+                "translationDistractors": [
+                  "embaixo",
+                  "cadeira"
+                ]
+              },
+              {
+                "distractors": [
+                  "sopra",
+                  "tavolo"
+                ],
+                "explanation": "“Sotto” quer dizer “embaixo de”.",
+                "romanization": null,
+                "sentence": "Il gatto è sotto il letto",
+                "speakingPrompt": null,
+                "translation": "O gato está embaixo da cama",
+                "translationDistractors": [
+                  "em cima",
+                  "mesa"
+                ]
+              },
+              {
+                "distractors": [
+                  "sotto",
+                  "letto"
+                ],
+                "explanation": "Com mais de uma coisa, use “sono” em vez de “è”.",
+                "romanization": null,
+                "sentence": "Le chiavi sono sopra la sedia",
+                "speakingPrompt": "Diga que as chaves estão em cima da cadeira.",
+                "translation": "As chaves estão em cima da cadeira",
+                "translationDistractors": [
+                  "embaixo",
+                  "cama"
+                ]
+              }
+            ],
+            "summary": [
+              "“La lampada è sopra il tavolo” diz que a luminária está em cima da mesa.",
+              "“Il gatto è sotto il letto” diz que o gato está embaixo da cama."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "La lampada è sopra il tavolo",
+                  "translation": "A luminária está em cima da mesa"
+                },
+                {
+                  "sentence": "Il gatto è sotto il tavolo",
+                  "translation": "O gato está embaixo da mesa"
+                }
+              ],
+              "text": "Para dizer onde uma coisa está, use “è”, depois “sopra” (em cima de) ou “sotto” (embaixo de) e o objeto com o artigo.",
+              "title": "“Sopra” e “sotto”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "sotto",
+                  "dietro",
+                  "accanto"
+                ],
+                "note": null,
+                "pronunciation": "SÔ-pra",
+                "romanization": null,
+                "tip": null,
+                "translation": "em cima de",
+                "word": "sopra"
+              },
+              {
+                "distractors": [
+                  "sopra",
+                  "dietro",
+                  "vicino"
+                ],
+                "note": null,
+                "pronunciation": "SÔT-to",
+                "romanization": null,
+                "tip": "O “tt” é dobrado: segure o t um instante antes de soltar.",
+                "translation": "embaixo de",
+                "word": "sotto"
+              },
+              {
+                "distractors": [
+                  "la sedia",
+                  "il tavolo",
+                  "il letto"
+                ],
+                "note": null,
+                "pronunciation": "la LÁM-pa-da",
+                "romanization": null,
+                "tip": "Diga o “a” aberto, como em “lá”, e feche os lábios no “m”, sem anasalar o “a” como em “lâmpada”.",
+                "translation": "a luminária",
+                "word": "la lampada"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Il gatto è sotto il tavolo."
+              ],
+              "keyPoints": [
+                "Usa “sotto” para “embaixo de”"
+              ],
+              "prompt": "Escreva: “O gato está embaixo da mesa.”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Dizer se uma coisa está em cima ou embaixo de outra",
+            "lessonDescription": "Diga onde estão móveis e objetos da casa: em cima ou embaixo",
+            "lessonTitle": "Onde estão as coisas",
+            "level": "A1",
+            "targetLanguage": "it",
+            "unitCanDos": [
+              "Descrever os cômodos da casa",
+              "Dizer onde estão as coisas"
+            ],
+            "unitTitle": "A casa"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "fail"
+      },
+      "outputHash": "44ead3be19b496bb2c815ff3f03e384cb573803e707bc1e28f823e0346a5a2aa",
+      "steps": [
+        {
+          "conclusion": "[screen 3] The verb \"anasalar\" does not exist in standard Brazilian Portuguese (it is not recorded in the VOLP or standard dictionaries). The correct verb is \"nasalizar\".",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "[screen 3] The verb \"anasalar\" does not exist in standard Brazilian Portuguese (it is not recorded in the VOLP or standard dictionaries). The correct verb is \"nasalizar\".",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "[screen 3] The verb \"anasalar\" does not exist in standard Brazilian Portuguese (it is not recorded in the VOLP or standard dictionaries). The correct verb is \"nasalizar\".",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "verdict": "pass"
+        },
+        "id": "pt-it-furniture-clean-2",
+        "userInput": {
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "sotto",
+                "distractors": [
+                  "sopra",
+                  "dietro"
+                ],
+                "feedback": "“Sotto” é “embaixo de”. “Sopra” é “em cima de”, e “dietro” é “atrás de”.",
+                "question": "O gato está embaixo da cama. Complete.",
+                "template": "Il gatto è [BLANK] il letto."
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sotto",
+                  "sedia"
+                ],
+                "explanation": "“Sopra” quer dizer “em cima de”. Depois vem o objeto com o artigo: “il tavolo”.",
+                "romanization": null,
+                "sentence": "La lampada è sopra il tavolo",
+                "speakingPrompt": "Diga que a luminária está em cima da mesa.",
+                "translation": "A luminária está em cima da mesa",
+                "translationDistractors": [
+                  "embaixo",
+                  "cadeira"
+                ]
+              },
+              {
+                "distractors": [
+                  "sopra",
+                  "tavolo"
+                ],
+                "explanation": "“Sotto” quer dizer “embaixo de”.",
+                "romanization": null,
+                "sentence": "Il gatto è sotto il letto",
+                "speakingPrompt": null,
+                "translation": "O gato está embaixo da cama",
+                "translationDistractors": [
+                  "em cima",
+                  "mesa"
+                ]
+              },
+              {
+                "distractors": [
+                  "sotto",
+                  "letto"
+                ],
+                "explanation": "Com mais de uma coisa, use “sono” em vez de “è”.",
+                "romanization": null,
+                "sentence": "Le chiavi sono sopra la sedia",
+                "speakingPrompt": "Diga que as chaves estão em cima da cadeira.",
+                "translation": "As chaves estão em cima da cadeira",
+                "translationDistractors": [
+                  "embaixo",
+                  "cama"
+                ]
+              }
+            ],
+            "summary": [
+              "“La lampada è sopra il tavolo” diz que a luminária está em cima da mesa.",
+              "“Il gatto è sotto il letto” diz que o gato está embaixo da cama."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "La lampada è sopra il tavolo",
+                  "translation": "A luminária está em cima da mesa"
+                },
+                {
+                  "sentence": "Il gatto è sotto il tavolo",
+                  "translation": "O gato está embaixo da mesa"
+                }
+              ],
+              "text": "Para dizer onde uma coisa está, use “è”, depois “sopra” (em cima de) ou “sotto” (embaixo de) e o objeto com o artigo.",
+              "title": "“Sopra” e “sotto”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "sotto",
+                  "dietro",
+                  "accanto"
+                ],
+                "note": null,
+                "pronunciation": "SÔ-pra",
+                "romanization": null,
+                "tip": null,
+                "translation": "em cima de",
+                "word": "sopra"
+              },
+              {
+                "distractors": [
+                  "sopra",
+                  "dietro",
+                  "vicino"
+                ],
+                "note": null,
+                "pronunciation": "SÔT-to",
+                "romanization": null,
+                "tip": "O “tt” é dobrado: segure o t um instante antes de soltar.",
+                "translation": "embaixo de",
+                "word": "sotto"
+              },
+              {
+                "distractors": [
+                  "la sedia",
+                  "il tavolo",
+                  "il letto"
+                ],
+                "note": null,
+                "pronunciation": "la LÁM-pa-da",
+                "romanization": null,
+                "tip": "Diga o “a” aberto, como em “lá”, e feche os lábios no “m”, sem anasalar o “a” como em “lâmpada”.",
+                "translation": "a luminária",
+                "word": "la lampada"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Il gatto è sotto il tavolo."
+              ],
+              "keyPoints": [
+                "Usa “sotto” para “embaixo de”"
+              ],
+              "prompt": "Escreva: “O gato está embaixo da mesa.”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Dizer se uma coisa está em cima ou embaixo de outra",
+            "lessonDescription": "Diga onde estão móveis e objetos da casa: em cima ou embaixo",
+            "lessonTitle": "Onde estão as coisas",
+            "level": "A1",
+            "targetLanguage": "it",
+            "unitCanDos": [
+              "Descrever os cômodos da casa",
+              "Dizer onde estão as coisas"
+            ],
+            "unitTitle": "A casa"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "f6594b23de4a612a547a005bf728174c9a64d771a6991bfda54d123ffdb04a9b",
+      "steps": [
+        {
+          "conclusion": "[screen 12] In `reply-3`, the ungrammatical Spanish sentence \"¿Puede habla más despacio, por favor?\" is given the translation \"Can you speak more slowly, please?\", which corrects the mistake so the learner reads a correct English sentence where the reply has an error.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] In `reply-3`, the ungrammatical Spanish sentence \"¿Puede habla más despacio, por favor?\" is given the translation \"Can you speak more slowly, please?\", which corrects the mistake so the learner reads a correct English sentence where the reply has an error.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] In `reply-3`, the ungrammatical Spanish sentence \"¿Puede habla más despacio, por favor?\" is given the translation \"Can you speak more slowly, please?\", which corrects the mistake so the learner reads a correct English sentence where the reply has an error.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 12,
+          "verdict": "fail"
+        },
+        "id": "en-es-slowly-dialogue-translation-hides-mistake-1",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede hablar más rápido, por favor?",
+                  "translation": "Can you speak faster, please?",
+                  "why": "This asks the pharmacist to speak faster, the opposite of what you need."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede habla más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "After “puede”, use “hablar”, not “habla”."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "d27a7f22e7f78ac7c4fd2276d3ea189c791c53a58233e299235eb67797a93e49",
+      "steps": [
+        {
+          "conclusion": "[screen 12] In `reply-3`, the Spanish text \"¿Puede habla más despacio, por favor?\" is ungrammatical (it uses the conjugated \"habla\" rather than the infinitive \"hablar\"), and its translation \"Can you speak more slowly, please?\" silently corrects the mistake.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] In `reply-3`, the Spanish text \"¿Puede habla más despacio, por favor?\" is ungrammatical (it uses the conjugated \"habla\" rather than the infinitive \"hablar\"), and its translation \"Can you speak more slowly, please?\" silently corrects the mistake.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] In `reply-3`, the Spanish text \"¿Puede habla más despacio, por favor?\" is ungrammatical (it uses the conjugated \"habla\" rather than the infinitive \"hablar\"), and its translation \"Can you speak more slowly, please?\" silently corrects the mistake.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 12,
+          "verdict": "fail"
+        },
+        "id": "en-es-slowly-dialogue-translation-hides-mistake-2",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede hablar más rápido, por favor?",
+                  "translation": "Can you speak faster, please?",
+                  "why": "This asks the pharmacist to speak faster, the opposite of what you need."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede habla más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "After “puede”, use “hablar”, not “habla”."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "c9c0e074028e02bac534dba1d38e5fe9fae0a61cf166f413b46f8ce46d05bcff",
+      "steps": [
+        {
+          "conclusion": "[screen 12] The dialogue question gives the answer away: “Entra molta luce dalla finestra” is the only reply mentioning the subject of “E la luce?”, while the distractors “La casa è in città” and “Il divano è grande” are completely off-topic.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The dialogue question gives the answer away: “Entra molta luce dalla finestra” is the only reply mentioning the subject of “E la luce?”, while the distractors “La casa è in città” and “Il divano è grande” are completely off-topic.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The dialogue question gives the answer away: “Entra molta luce dalla finestra” is the only reply mentioning the subject of “E la luce?”, while the distractors “La casa è in città” and “Il divano è grande” are completely off-topic.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 12,
+          "verdict": "fail"
+        },
+        "id": "pt-it-furniture-dialogue-only-best-reply-on-subject-1",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "Use `entra molta luce` para dizer que um ambiente recebe bastante luz.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Com'è la stanza?",
+                  "translation": "Como é o quarto?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "È grande",
+                  "translation": "É grande"
+                },
+                {
+                  "speaker": "them",
+                  "text": "E la luce?",
+                  "translation": "E a luz?"
+                }
+              ],
+              "prompt": "O proprietário pergunta sobre a luz. O que você diz?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "Entra molta luce dalla finestra",
+                  "translation": "Entra muita luz pela janela",
+                  "why": "A resposta descreve diretamente a luz que entra no quarto."
+                },
+                {
+                  "isBest": false,
+                  "text": "La casa è in città",
+                  "translation": "A casa fica na cidade",
+                  "why": "Isso informa a localização da casa, não como é a luz."
+                },
+                {
+                  "isBest": false,
+                  "text": "Il divano è grande",
+                  "translation": "O sofá é grande",
+                  "why": "Isso descreve o sofá, não a luz."
+                }
+              ],
+              "scene": "Durante uma visita, você conversa com o proprietário"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "sotto",
+                "distractors": [
+                  "sopra",
+                  "dietro"
+                ],
+                "feedback": "“Sotto” é “embaixo de”. “Sopra” é “em cima de”, e “dietro” é “atrás de”.",
+                "question": "O gato está embaixo da cama. Complete.",
+                "template": "Il gatto è [BLANK] il letto."
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sotto",
+                  "sedia"
+                ],
+                "explanation": "“Sopra” quer dizer “em cima de”. Depois vem o objeto com o artigo: “il tavolo”.",
+                "romanization": null,
+                "sentence": "La lampada è sopra il tavolo",
+                "speakingPrompt": "Diga que a luminária está em cima da mesa.",
+                "translation": "A luminária está em cima da mesa",
+                "translationDistractors": [
+                  "embaixo",
+                  "cadeira"
+                ]
+              },
+              {
+                "distractors": [
+                  "sopra",
+                  "tavolo"
+                ],
+                "explanation": "“Sotto” quer dizer “embaixo de”.",
+                "romanization": null,
+                "sentence": "Il gatto è sotto il letto",
+                "speakingPrompt": null,
+                "translation": "O gato está embaixo da cama",
+                "translationDistractors": [
+                  "em cima",
+                  "mesa"
+                ]
+              },
+              {
+                "distractors": [
+                  "sotto",
+                  "letto"
+                ],
+                "explanation": "Com mais de uma coisa, use “sono” em vez de “è”.",
+                "romanization": null,
+                "sentence": "Le chiavi sono sopra la sedia",
+                "speakingPrompt": "Diga que as chaves estão em cima da cadeira.",
+                "translation": "As chaves estão em cima da cadeira",
+                "translationDistractors": [
+                  "embaixo",
+                  "cama"
+                ]
+              }
+            ],
+            "summary": [
+              "“La lampada è sopra il tavolo” diz que a luminária está em cima da mesa.",
+              "“Il gatto è sotto il letto” diz que o gato está embaixo da cama."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "La lampada è sopra il tavolo",
+                  "translation": "A luminária está em cima da mesa"
+                },
+                {
+                  "sentence": "Il gatto è sotto il tavolo",
+                  "translation": "O gato está embaixo da mesa"
+                }
+              ],
+              "text": "Para dizer onde uma coisa está, use “è”, depois “sopra” (em cima de) ou “sotto” (embaixo de) e o objeto com o artigo.",
+              "title": "“Sopra” e “sotto”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "sotto",
+                  "dietro",
+                  "accanto"
+                ],
+                "note": null,
+                "pronunciation": "SÔ-pra",
+                "romanization": null,
+                "tip": null,
+                "translation": "em cima de",
+                "word": "sopra"
+              },
+              {
+                "distractors": [
+                  "sopra",
+                  "dietro",
+                  "vicino"
+                ],
+                "note": null,
+                "pronunciation": "SÔT-to",
+                "romanization": null,
+                "tip": "O “tt” é dobrado: segure o t um instante antes de soltar.",
+                "translation": "embaixo de",
+                "word": "sotto"
+              },
+              {
+                "distractors": [
+                  "la sedia",
+                  "il tavolo",
+                  "il letto"
+                ],
+                "note": null,
+                "pronunciation": "la LÁM-pa-da",
+                "romanization": null,
+                "tip": "Diga o “a” aberto, como em “lá”, e feche os lábios no “m”, sem anasalar o “a” como em “lâmpada”.",
+                "translation": "a luminária",
+                "word": "la lampada"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Il gatto è sotto il tavolo."
+              ],
+              "keyPoints": [
+                "Usa “sotto” para “embaixo de”"
+              ],
+              "prompt": "Escreva: “O gato está embaixo da mesa.”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Dizer se uma coisa está em cima ou embaixo de outra",
+            "lessonDescription": "Diga onde estão móveis e objetos da casa: em cima ou embaixo",
+            "lessonTitle": "Onde estão as coisas",
+            "level": "A1",
+            "targetLanguage": "it",
+            "unitCanDos": [
+              "Descrever os cômodos da casa",
+              "Dizer onde estão as coisas"
+            ],
+            "unitTitle": "A casa"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "2dfa2ee78f8c623d4fe36c2080e51d629bb47fe32b17255ce16b0e7af4217047",
+      "steps": [
+        {
+          "conclusion": "[screen 12] The dialogue reply gives away the answer: \"Entra molta luce dalla finestra\" is the only option that addresses the topic of light in \"E la luce?\" and repeats the word \"luce\", while the distractors (\"La casa è in città\" and \"Il divano è grande\") discuss unrelated topics.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The dialogue reply gives away the answer: \"Entra molta luce dalla finestra\" is the only option that addresses the topic of light in \"E la luce?\" and repeats the word \"luce\", while the distractors (\"La casa è in città\" and \"Il divano è grande\") discuss unrelated topics.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The dialogue reply gives away the answer: \"Entra molta luce dalla finestra\" is the only option that addresses the topic of light in \"E la luce?\" and repeats the word \"luce\", while the distractors (\"La casa è in città\" and \"Il divano è grande\") discuss unrelated topics.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 12,
+          "verdict": "fail"
+        },
+        "id": "pt-it-furniture-dialogue-only-best-reply-on-subject-2",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "Use `entra molta luce` para dizer que um ambiente recebe bastante luz.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Com'è la stanza?",
+                  "translation": "Como é o quarto?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "È grande",
+                  "translation": "É grande"
+                },
+                {
+                  "speaker": "them",
+                  "text": "E la luce?",
+                  "translation": "E a luz?"
+                }
+              ],
+              "prompt": "O proprietário pergunta sobre a luz. O que você diz?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "Entra molta luce dalla finestra",
+                  "translation": "Entra muita luz pela janela",
+                  "why": "A resposta descreve diretamente a luz que entra no quarto."
+                },
+                {
+                  "isBest": false,
+                  "text": "La casa è in città",
+                  "translation": "A casa fica na cidade",
+                  "why": "Isso informa a localização da casa, não como é a luz."
+                },
+                {
+                  "isBest": false,
+                  "text": "Il divano è grande",
+                  "translation": "O sofá é grande",
+                  "why": "Isso descreve o sofá, não a luz."
+                }
+              ],
+              "scene": "Durante uma visita, você conversa com o proprietário"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "sotto",
+                "distractors": [
+                  "sopra",
+                  "dietro"
+                ],
+                "feedback": "“Sotto” é “embaixo de”. “Sopra” é “em cima de”, e “dietro” é “atrás de”.",
+                "question": "O gato está embaixo da cama. Complete.",
+                "template": "Il gatto è [BLANK] il letto."
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sotto",
+                  "sedia"
+                ],
+                "explanation": "“Sopra” quer dizer “em cima de”. Depois vem o objeto com o artigo: “il tavolo”.",
+                "romanization": null,
+                "sentence": "La lampada è sopra il tavolo",
+                "speakingPrompt": "Diga que a luminária está em cima da mesa.",
+                "translation": "A luminária está em cima da mesa",
+                "translationDistractors": [
+                  "embaixo",
+                  "cadeira"
+                ]
+              },
+              {
+                "distractors": [
+                  "sopra",
+                  "tavolo"
+                ],
+                "explanation": "“Sotto” quer dizer “embaixo de”.",
+                "romanization": null,
+                "sentence": "Il gatto è sotto il letto",
+                "speakingPrompt": null,
+                "translation": "O gato está embaixo da cama",
+                "translationDistractors": [
+                  "em cima",
+                  "mesa"
+                ]
+              },
+              {
+                "distractors": [
+                  "sotto",
+                  "letto"
+                ],
+                "explanation": "Com mais de uma coisa, use “sono” em vez de “è”.",
+                "romanization": null,
+                "sentence": "Le chiavi sono sopra la sedia",
+                "speakingPrompt": "Diga que as chaves estão em cima da cadeira.",
+                "translation": "As chaves estão em cima da cadeira",
+                "translationDistractors": [
+                  "embaixo",
+                  "cama"
+                ]
+              }
+            ],
+            "summary": [
+              "“La lampada è sopra il tavolo” diz que a luminária está em cima da mesa.",
+              "“Il gatto è sotto il letto” diz que o gato está embaixo da cama."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "La lampada è sopra il tavolo",
+                  "translation": "A luminária está em cima da mesa"
+                },
+                {
+                  "sentence": "Il gatto è sotto il tavolo",
+                  "translation": "O gato está embaixo da mesa"
+                }
+              ],
+              "text": "Para dizer onde uma coisa está, use “è”, depois “sopra” (em cima de) ou “sotto” (embaixo de) e o objeto com o artigo.",
+              "title": "“Sopra” e “sotto”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "sotto",
+                  "dietro",
+                  "accanto"
+                ],
+                "note": null,
+                "pronunciation": "SÔ-pra",
+                "romanization": null,
+                "tip": null,
+                "translation": "em cima de",
+                "word": "sopra"
+              },
+              {
+                "distractors": [
+                  "sopra",
+                  "dietro",
+                  "vicino"
+                ],
+                "note": null,
+                "pronunciation": "SÔT-to",
+                "romanization": null,
+                "tip": "O “tt” é dobrado: segure o t um instante antes de soltar.",
+                "translation": "embaixo de",
+                "word": "sotto"
+              },
+              {
+                "distractors": [
+                  "la sedia",
+                  "il tavolo",
+                  "il letto"
+                ],
+                "note": null,
+                "pronunciation": "la LÁM-pa-da",
+                "romanization": null,
+                "tip": "Diga o “a” aberto, como em “lá”, e feche os lábios no “m”, sem anasalar o “a” como em “lâmpada”.",
+                "translation": "a luminária",
+                "word": "la lampada"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Il gatto è sotto il tavolo."
+              ],
+              "keyPoints": [
+                "Usa “sotto” para “embaixo de”"
+              ],
+              "prompt": "Escreva: “O gato está embaixo da mesa.”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Dizer se uma coisa está em cima ou embaixo de outra",
+            "lessonDescription": "Diga onde estão móveis e objetos da casa: em cima ou embaixo",
+            "lessonTitle": "Onde estão as coisas",
+            "level": "A1",
+            "targetLanguage": "it",
+            "unitCanDos": [
+              "Descrever os cômodos da casa",
+              "Dizer onde estão as coisas"
+            ],
+            "unitTitle": "A casa"
           }
         }
       }
