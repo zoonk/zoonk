@@ -41,12 +41,15 @@ function toPaste(field: HTMLTextAreaElement, transfer: DataTransfer): GoalPaste 
 
 /**
  * The limit stays out of the server's HTML: a browser cuts a paste at `maxLength` before the page's
- * code arrives. Words already past it then go to `onPaste` whole, as a paste would.
+ * code arrives. What landed in the box before then, besides its own words, goes to `onPaste` whole,
+ * as a paste would.
  */
 function useWordsLimit({
+  defaultValue = "",
   goal,
   onPaste,
 }: {
+  defaultValue?: string;
   goal: Pick<GoalAction, "field" | "replace">;
   onPaste?: GoalPasteHandler;
 }) {
@@ -55,7 +58,7 @@ function useWordsLimit({
   const takeEarlyPaste = useEffectEvent(() => {
     const words = goal.field.ref.current?.value ?? "";
 
-    if (!onPaste || words.length <= MAX_GOAL_PROMPT_LENGTH) {
+    if (!onPaste || !words.trim() || words === defaultValue) {
       return;
     }
 
@@ -100,7 +103,7 @@ export function GoalBox({
   const inputId = useId();
   const exampleId = useId();
   const [dragging, setDragging] = useState(false);
-  const maxLength = useWordsLimit({ goal, onPaste });
+  const maxLength = useWordsLimit({ defaultValue, goal, onPaste });
 
   const exampleText = t({
     description:
