@@ -100,7 +100,7 @@ function GoalField({ action, example, lead }: { action: string; example: string;
         <span
           style={{
             alignItems: "center",
-            border: "1.5px solid rgba(255, 255, 255, 0.35)",
+            border: `1.5px solid ${PAPER_COLORS.muted}`,
             borderRadius: 9,
             display: "flex",
             height: 36,

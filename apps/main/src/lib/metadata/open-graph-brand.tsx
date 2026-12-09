@@ -39,7 +39,6 @@ export function Brand({
   );
 }
 
-/** The brand line that opens every share card. */
 export function OpenGraphBrand({ size }: { size: number }) {
   return (
     <Brand

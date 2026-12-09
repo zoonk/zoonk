@@ -2,7 +2,6 @@ import { type LucideIcon } from "lucide-react";
 import { createElement } from "react";
 import { getLucideIconNodes } from "./lucide-icon-nodes";
 
-/** A lucide icon as Satori draws it, with lucide's own defaults. */
 export function ShareCardIcon({
   color,
   icon,

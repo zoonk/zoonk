@@ -1,6 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { countEms } from "@/lib/certificates/certificate-layout";
 import { optimizeImage } from "@zoonk/core/images/optimize-image";
 import { safeAsync } from "@zoonk/utils/error";
 import { ImageResponse } from "next/og";
@@ -18,8 +19,7 @@ const ART_SIZE = 420;
 const CARD_INSET = 64;
 const ART_GAP = 56;
 
-/** The tile stands on the baseline of the text column's last line. */
-const ART_BOTTOM = 64;
+const ART_BOTTOM_ON_TEXT_BASELINE = 64;
 const TITLE_WIDTH = SHARE_CARD_SIZE.width - CARD_INSET * 2 - ART_GAP - ART_SIZE;
 
 /**
@@ -34,10 +34,8 @@ const TITLE_STEPS = [
 
 const SMALLEST_TITLE_SIZE = 62;
 
-/** Geist's average advance at the title's weight and tracking, and a CJK character's. */
+/** Geist's average advance at the title's weight and tracking. */
 const NARROW_EM = 0.55;
-const WIDE_EM = 1;
-const WIDE_CHARACTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
 /** Balanced lines on several rows don't fill each one, so they hold this much of their width. */
 const WRAPPED_FILL = 0.85;
@@ -71,11 +69,7 @@ export async function createCatalogOpenGraphImage(params: CatalogOpenGraphImageP
 }
 
 function getEmWidth(text: string): number {
-  const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text);
-
-  return Array.from(graphemes, ({ segment }) =>
-    WIDE_CHARACTER.test(segment) ? WIDE_EM : NARROW_EM,
-  ).reduce((sum, width) => sum + width, 0);
+  return countEms({ narrow: NARROW_EM, text });
 }
 
 /** A wide script fills the title's lines with fewer characters, so it's cut sooner. */
@@ -314,7 +308,7 @@ function CatalogOpenGraphImage({
           alignItems: "flex-end",
           display: "flex",
           flexShrink: 0,
-          padding: `0 ${CARD_INSET}px ${ART_BOTTOM}px ${ART_GAP}px`,
+          padding: `0 ${CARD_INSET}px ${ART_BOTTOM_ON_TEXT_BASELINE}px ${ART_GAP}px`,
         }}
       >
         <ArtTile imageSrc={imageSrc} />

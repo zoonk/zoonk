@@ -33,7 +33,6 @@ export async function canViewLibraryRow(row: VisibleRow): Promise<boolean> {
   return isVisibleTo({ row, viewerId: await getViewerId() });
 }
 
-/** What anyone sees, for a read that has no viewer to ask about. */
 export function filterPublicLibraryRows<T extends VisibleRow>(rows: readonly T[]): Promise<T[]> {
   return Promise.resolve(rows.filter((row) => row.visibility === "public"));
 }

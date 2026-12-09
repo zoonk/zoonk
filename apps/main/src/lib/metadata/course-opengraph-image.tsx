@@ -15,7 +15,6 @@ import { SUBJECT_COLORS } from "./paper-palette";
 type CourseRoute = { brandSlug: string; courseSlug: string };
 type Course = NonNullable<Awaited<ReturnType<typeof getCourse>>>;
 
-/** The subject as the course page's label names it, in the course's language, unless the title already says it. */
 async function getSubjectChip({
   course,
   locale,
@@ -36,7 +35,6 @@ async function getSubjectChip({
   return label && !repeatsTitle ? { label, ...SUBJECT_COLORS[subject] } : null;
 }
 
-/** The course outline's own count line, read as anyone sees the course. */
 async function getFacts({ course, locale }: { course: Course; locale: string }) {
   const [t, outline] = await Promise.all([
     getExtracted({ locale }),
