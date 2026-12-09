@@ -111,8 +111,15 @@ export const lucasBuddy: SeedLearner = {
   history: {
     accuracy: 0.8,
     checkpoints: [
-      { correct: 8, day: -13, title: SMALL_WORLD_CHALLENGE, total: 10 },
-      { correct: 7, day: -4, title: TRICKSTER_DUEL, total: 10 },
+      { correct: 8, day: -13, title: SMALL_WORLD_CHALLENGE, total: 10, win: "boss" },
+      { correct: 7, day: -4, title: TRICKSTER_DUEL, total: 10, win: "boss" },
+      ...[-20, -16, -8, -2].map((day) => ({
+        correct: 5,
+        day,
+        title: TRICKSTER_DUEL,
+        total: 6,
+        win: { weeklyPlanItemId: seedId(`lucas-collection-win:${day}`) },
+      })),
     ],
     days: 18,
     energy: 68,
@@ -137,15 +144,7 @@ export const lucasBuddy: SeedLearner = {
   ],
   milestones: [
     { day: -13, key: "star", kind: "glasses", shown: true },
-    { bossDay: -13, day: -13, key: "trapHunter", kind: "badge", shown: true },
-    { bossDay: -4, day: -4, key: "trapHunter", kind: "badge", shown: true },
     { day: -10, key: "diamond", kind: "glasses", shown: true },
-    ...[-20, -16, -8, -2].map((day) => ({
-      day,
-      key: `trapHunter:${seedId(`lucas-collection-win:${day}`)}`,
-      kind: "badge" as const,
-      shown: true,
-    })),
   ],
   name: "Lucas Pereira",
   session: { finished: 0, started: true },

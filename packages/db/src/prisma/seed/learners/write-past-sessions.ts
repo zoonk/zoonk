@@ -3,7 +3,13 @@ import { Prisma, type StudyBlockKind } from "../../../generated/prisma/client";
 import { localTimeFields } from "../_utils/dates";
 import { seedId } from "../_utils/seed-id";
 import { type LearnerScope, scopeDay } from "./write-goal";
-import { type HistoryEvent, type StudyDay, getBrainPower, listStudyDays } from "./write-history";
+import {
+  type HistoryEvent,
+  LEDGER_KINDS,
+  type StudyDay,
+  getBrainPower,
+  listStudyDays,
+} from "./write-history";
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -71,18 +77,20 @@ function toBlock(
   }
 
   const mock = event.kind === "mock";
+  const weekly = event.lessonKind === LEDGER_KINDS.weeklyTrickster;
 
   return {
     kind: "checkpoint",
     lessonId: null,
     payload: {
       checkpoint: {
-        kind: mock ? "weekly" : "boss",
+        kind: mock || weekly ? "weekly" : "boss",
         mock,
         passMark: 0,
         phase: findItemPhase(scope, event),
         rematch: false,
         timeLimitMinutes: null,
+        ...(weekly && { weeklyActivity: "trickster" }),
       },
       planItemId,
       title,
@@ -98,7 +106,10 @@ function toPastCheckpoint(
     event,
   }: { block: { id: string; sessionId: string }; day: number; event: TimedEvent },
 ): PastCheckpoint[] {
-  if (event.kind !== "mock" && event.kind !== "checkpoint") {
+  if (
+    (event.kind !== "mock" && event.kind !== "checkpoint") ||
+    event.lessonKind === LEDGER_KINDS.weeklyTrickster
+  ) {
     return [];
   }
 
