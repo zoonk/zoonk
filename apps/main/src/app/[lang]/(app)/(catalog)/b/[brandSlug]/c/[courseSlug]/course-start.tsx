@@ -5,12 +5,12 @@ import { StartPlanLink } from "@/components/public/start-plan-link";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 
-function CoursePlanLink({ courseId, pace }: { courseId: string; pace: number | null }) {
+function CoursePlanLink({ courseId }: { courseId: string }) {
   return (
     <CourseGoalSwitch
       continueLink={<CourseContinueLink courseId={courseId} />}
       courseId={courseId}
-      startLinks={<StartPlanLink courseId={courseId} minutes={pace ?? undefined} />}
+      startLinks={<StartPlanLink courseId={courseId} />}
     />
   );
 }
@@ -19,13 +19,11 @@ function CoursePlanLink({ courseId, pace }: { courseId: string; pace: number | n
 export async function CourseStart({
   className,
   courseId,
-  pace,
   pricing = false,
   tryId = null,
 }: {
   className?: string;
   courseId: string;
-  pace: number | null;
   pricing?: boolean;
   tryId?: string | null;
 }) {
@@ -41,13 +39,13 @@ export async function CourseStart({
     >
       {tryId ? (
         <div className="flex flex-col gap-3 sm:flex-row">
-          <CoursePlanLink courseId={courseId} pace={pace} />
+          <CoursePlanLink courseId={courseId} />
           <a className={cn(getSecondaryStartControlClassName(), "xl:hidden")} href={`#${tryId}`}>
             {t("Try a lesson")}
           </a>
         </div>
       ) : (
-        <CoursePlanLink courseId={courseId} pace={pace} />
+        <CoursePlanLink courseId={courseId} />
       )}
     </StartBlock>
   );

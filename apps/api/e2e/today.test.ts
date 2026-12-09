@@ -192,6 +192,14 @@ test.describe("Today API", () => {
 
     expect(today.goal).toMatchObject({ id: goal.id, kind: "exam", title: "Test exam" });
 
+    expect(today.next).toMatchObject({
+      nextKey: `lesson:${lesson.id}`,
+      set: { id: null },
+      status: "set",
+    });
+
+    expect(today.week).toMatchObject({ daysStudied: 0 });
+    expect(today.week?.days).toHaveLength(7);
     expect(today.session.goalId).toBe(goal.id);
     expect(today.session.blocks.map((block) => block.lessonId)).toContain(lesson.id);
     expect(today.insight?.id).toBe(insight.id);

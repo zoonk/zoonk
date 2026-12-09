@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/memory/memory-contract";
 import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { createContext, use } from "react";
@@ -35,11 +36,11 @@ export type TodayActions = {
   buddyHref: string;
   catchUp: () => Promise<boolean>;
   challengeHref: (planItemId: string) => string;
-  changePlan: (operations: PlanOperation[]) => Promise<PlanChangeView | null>;
+  changePlan: (operations: PlanOperation[]) => Promise<PathChangeView | null>;
   chooseExamOption: (input: {
     group: string;
     subjects: string[];
-  }) => Promise<PlanChangeView | null>;
+  }) => Promise<PathChangeView | null>;
   adjustTimeHref: string;
   chooseFocusHref: string;
   completedLessonsHref: string;

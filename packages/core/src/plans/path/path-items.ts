@@ -53,7 +53,7 @@ function getPathStatus({
   return item.status === "skipped" && isLesson && !isWithdrawn ? "todo" : item.status;
 }
 
-function toPathItems({
+export function toPathItems({
   items,
   withdrawnLessonIds,
 }: {

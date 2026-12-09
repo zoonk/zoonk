@@ -7,8 +7,7 @@ import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronDownIcon, RotateCcwIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { ExampleDayCard } from "../example-card";
-import { toExampleSteps } from "../example-steps";
+import { ExampleLessonsCard } from "../example-card";
 import {
   Mono,
   SceneBar,
@@ -22,44 +21,34 @@ import {
   getSceneCalendar,
 } from "./scene-kit";
 
-async function ExamCountdown({ size = "text-5xl" }: { size?: string }) {
-  const [t, locale, examDate, { exam }] = await Promise.all([
+/** How prepared an example learner is, with the exam's day beside it, as the app's Plan leads. */
+async function ExamPreparation() {
+  const [t, locale, examDate] = await Promise.all([
     getExtracted("marketing"),
     getAppLocale(),
     getExampleExamDate(),
-    getExampleSet(),
   ]);
-
-  if (!examDate) {
-    return (
-      <BigQuantity className={size}>
-        {t({
-          description: "How many topics an exam covers: the number drawn large.",
-          message: "{count, plural, one {# topic} other {# topics}}",
-          values: { count: exam.topics.length },
-        })}
-      </BigQuantity>
-    );
-  }
 
   return (
     <div className="flex items-end justify-between gap-4">
-      <BigQuantity className={size}>
+      <BigQuantity className="text-5xl">
         {t({
-          description: "The days until an exam: the number drawn large.",
-          message: "{days, plural, one {# day left} other {# days left}}",
-          values: { days: examDate.daysLeft },
+          description: "How ready someone is for an exam: the number drawn large.",
+          message: "{percent}% prepared",
+          values: { percent: String(PREPARED_PERCENT) },
         })}
       </BigQuantity>
-      <DateLeaf isoDate={examDate.isoDate} locale={locale} />
+      {examDate && <DateLeaf isoDate={examDate.isoDate} locale={locale} />}
     </div>
   );
 }
 
-export async function ExamDay() {
+export async function ExamLessons() {
   const { exam } = await getExampleSet();
-  return <ExampleDayCard steps={toExampleSteps(exam.day)} title={exam.headline} />;
+  return <ExampleLessonsCard lessons={exam.lessons} title={exam.headline} />;
 }
+
+const PREPARED_PERCENT = 39;
 
 /** How much of each subject an example plan has studied, 0 to 1. */
 const SUBJECT_SHARES = [{ share: 0.38 }, { share: 0.52 }, { share: 0.27 }];
@@ -97,7 +86,7 @@ export async function ExamSubjects() {
     <ProductWindow>
       <SceneHead title={exam.headline} />
       <SceneBody>
-        <ExamCountdown />
+        <ExamPreparation />
         <div className="mt-7">
           <SceneTitle
             trail={
@@ -192,7 +181,7 @@ export async function MistakeNotebook({ rows }: { rows?: readonly string[] }) {
             label={t({
               description:
                 "[wrong-answer] An incorrectly answered question in the mistakes notebook timeline.",
-              message: "Missed",
+              message: "Mistake",
             })}
             mark={<WrongMark className="size-5" />}
             ring="ring-destructive/60"

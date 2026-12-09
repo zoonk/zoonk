@@ -35,7 +35,7 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "challenge",
     summary:
-      "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him, the prize counts up, the shield's plates are all blue and the badge sits beside them. A loss: his laugh, what the learner still earned, how close they came (\"5 of 7 to win\") and when the rematch is. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the day earned (missions, a level, a belt) comes on the screens after it.",
+      "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him, the prize counts up, the shield's plates are all blue and the badge sits beside them. A loss: his laugh, what the learner still earned, the plates it takes to win, blue as far as they came, and the rematch. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the day earned (missions, a level, a belt) comes on the screens after it.",
     title: "A duel's showdown",
     where:
       "`DuelShowdown` as the story's `duelOutcome` screen (`BeatScreen`), from `CheckpointResultView`.",

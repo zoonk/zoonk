@@ -1,5 +1,4 @@
-import { OUTLINE_AHEAD_DAYS } from "@zoonk/core/lookahead/outline-ahead";
-import { type SessionPreparation } from "@zoonk/core/lookahead/session-preparation";
+import { type GoalPreparation } from "@zoonk/core/lookahead/goal-preparation";
 import { type PlanGenerationManifest } from "@zoonk/core/lookahead/speculative-lessons";
 import { getRun, start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
@@ -7,13 +6,12 @@ import { type PlanStepOutcome, retryPlanConflicts } from "../_shared/plan-confli
 import { claimRunToken, startOnce, waitForRun } from "../_shared/run-token";
 import { type CourseOutlineResult } from "../courses/course-outline-workflow";
 import { listPlanOutlines, startAll, startPlanOutline } from "../goals/goal-outlines";
-import { readGoalLookaheadStep } from "../goals/steps/goal-lookahead-steps";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { requestGuestLessonStep } from "./steps/preparation-decision-step";
 import {
   createSessionGenerationManifestStep,
-  listSessionPreparationStep,
+  listGoalPreparationStep,
 } from "./steps/session-preparation-steps";
 
 export type PlanLessonPreparationInput = {
@@ -64,8 +62,8 @@ async function startLessonWork({
 }: {
   analytics: ContentAnalytics;
   input: PlanLessonPreparationInput;
-  previous?: SessionPreparation;
-}): Promise<PlanStepOutcome<SessionPreparation | null>> {
+  previous?: GoalPreparation;
+}): Promise<PlanStepOutcome<GoalPreparation | null>> {
   using claim = await claimRunToken(`session-prep:${input.userId}`);
 
   // The learner's ask and the continuation of its outline wait their turn to select current lessons.
@@ -73,7 +71,7 @@ async function startLessonWork({
     return input.lessonsAskedAt || previous ? { conflict: true } : { conflict: false, value: null };
   }
 
-  const preparation = await listSessionPreparationStep({ ...input, dates: previous?.dates });
+  const preparation = await listGoalPreparationStep({ goalId: input.goalId, userId: input.userId });
   const { guestSessionLessonId } = preparation;
   const started = new Set([...(previous?.lessonIds ?? []), ...(previous?.laterLessonIds ?? [])]);
   const lessonIds = preparation.lessonIds.filter((id) => !started.has(id));
@@ -159,7 +157,7 @@ export function selectPlanLessons({
 }: {
   analytics: ContentAnalytics;
   input: PlanLessonPreparationInput;
-}): Promise<SessionPreparation | null> {
+}): Promise<GoalPreparation | null> {
   return retryPlanConflicts(startLessonWork, { analytics, input });
 }
 
@@ -171,13 +169,16 @@ export async function outlineAndReselect({
 }: {
   analytics: ContentAnalytics;
   input: PlanLessonPreparationInput;
-  preparation: SessionPreparation;
+  preparation: GoalPreparation;
   started: string[];
-}): Promise<SessionPreparation | null> {
-  const lookahead = input.guest ? await readGoalLookaheadStep(input.goalId) : null;
-  const days = lookahead?.outlineDays ?? OUTLINE_AHEAD_DAYS;
+}): Promise<GoalPreparation | null> {
   const skillIds = preparation.standInSkillIds;
-  const outlines = await listPlanOutlines({ days, goalId: input.goalId, skillIds });
+
+  if (skillIds.length === 0) {
+    return preparation;
+  }
+
+  const outlines = await listPlanOutlines({ goalId: input.goalId, skillIds });
   const needed = new Set(skillIds);
 
   await startAll(
@@ -196,8 +197,5 @@ export async function outlineAndReselect({
     }),
   );
 
-  // The second pass reads the landed plan for the same dates and starts only its lesson children.
-  return skillIds.length > 0
-    ? retryPlanConflicts(startLessonWork, { analytics, input, previous: preparation })
-    : preparation;
+  return retryPlanConflicts(startLessonWork, { analytics, input, previous: preparation });
 }

@@ -2,8 +2,8 @@ import { type ExampleSet } from "../example-set";
 
 export const ja: ExampleSet = {
   career: {
-    goal: "半年でデータアナリストになる",
-    name: "半年でデータアナリストに",
+    goal: "データアナリストになる",
+    name: "データアナリストになる",
     skipped: "SQLの基礎",
     topics: [
       { lessons: 6, title: "SQLのJOIN" },
@@ -14,14 +14,13 @@ export const ja: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      { detail: "復習", kind: "review", minutes: 6, title: "2次関数" },
-      { detail: "英語", kind: "practice", minutes: 7, title: "リーディングの演習" },
-      { detail: "国語", kind: "lesson", minutes: 8, title: "古文の助動詞" },
-      { detail: "復習", kind: "review", minutes: 4, title: "化学平衡" },
-    ],
     goal: (month) => `${month}の共通テストに備える`,
     headline: "共通テスト対策",
+    lessons: {
+      next: "図形と計量",
+      title: "2次関数",
+      titles: ["グラフと頂点", "最大値と最小値", "2次不等式の解き方"],
+    },
     mock: {
       firm: ["図形と計量", "データの分析"],
       minutes: 70,

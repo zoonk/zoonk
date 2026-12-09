@@ -1,7 +1,5 @@
 "use client";
 
-import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
-import { type PlanBaseView, type PlanBasesView } from "@zoonk/core/plans/plan-view-contract";
 import {
   Drawer,
   DrawerContent,
@@ -12,14 +10,13 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { LayersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { QUIET_ACTION_CLASS } from "../_components/quiet-disclosure";
 import { SheetHeader } from "../_components/sheet-header";
 import { PlanEffectDiff, PlanEffectNote } from "../plan-diff/plan-effect-diff";
 import {
   AllBasesChoice,
-  type BaseChoice,
   BasesBySubject,
   chooseFor,
   getSharedChoice,
@@ -27,72 +24,28 @@ import {
 } from "./plan-bases-choices";
 import { PlanChangeApplied } from "./plan-change-applied";
 import { type PlanChangeOutcome, usePlanScreen } from "./plan-context";
-import { type PlanPreviewState, currentPlanPreview } from "./plan-preview-state";
-import { usePlanDateKind } from "./use-change-sentence";
+import { type BasesPreview, useBasesPreview } from "./use-bases-preview";
+import { type BaseChoice, type PlanBase, type PlanBases } from "./use-bases-texts";
 import { usePlanChange } from "./use-plan-change";
-import { usePlanPreview, usePreviewBase } from "./use-plan-preview";
 
 type Choices = ReadonlyMap<string, BaseChoice>;
 
-const PREVIEW_DELAY_MS = 300;
-
-function toChoices(items: readonly PlanBaseView[]): Map<string, BaseChoice> {
+function toChoices(items: readonly PlanBase[]): Map<string, BaseChoice> {
   return new Map(items.map((item) => [item.skillId, item.choice]));
 }
 
-/**
- * Keyed by the choices and the plan's content, so a refresh with the same plan neither cancels the
- * preview nor starts it over.
- */
-function usePreview(changed: { choice: BaseChoice; skillId: string }[]) {
-  const { plan } = usePlanScreen();
-  const base = usePreviewBase();
-  const { preview, requestPreview, setPreview } = usePlanPreview();
-  const operations: LearnerPlanOperation[] = [{ choices: changed, kind: "setBaseChoices" }];
-  const key = JSON.stringify(changed);
-
-  const load = useEffectEvent((revision: object) => {
-    if (revision === base) {
-      return requestPreview(operations);
-    }
-  });
-
-  const cancel = useEffectEvent(setPreview);
-
-  useEffect(() => {
-    if (key === "[]") {
-      return;
-    }
-
-    const timer = setTimeout(() => void load(base), PREVIEW_DELAY_MS);
-
-    return () => {
-      clearTimeout(timer);
-      cancel();
-    };
-  }, [key, base]);
-
-  return {
-    preview: currentPlanPreview({ operations, plan, state: preview }),
-    retry: () => void requestPreview(operations),
-  };
-}
-
 function BasesFooter({
-  changed,
   isPending,
   onSave,
   onRetry,
   preview,
 }: {
-  changed: { choice: BaseChoice; skillId: string }[];
   isPending: boolean;
   onSave: () => void;
   onRetry: () => void;
-  preview: PlanPreviewState;
+  preview: BasesPreview;
 }) {
   const t = useExtracted();
-  const dateKind = usePlanDateKind();
   const saveButton = useRef<HTMLButtonElement>(null);
 
   // Try again gives way to the check: the keyboard waits on Save, which opens once it's done.
@@ -101,12 +54,10 @@ function BasesFooter({
     saveButton.current?.focus();
   };
 
-  const changes = preview.status === "ready" && !preview.preview.unchanged ? preview.preview : null;
-
   // The note's room is there before a pick, so picking, checking and the answer move nothing.
   const note = () => {
-    if (changed.length === 0 || (preview.status === "ready" && preview.preview.unchanged)) {
-      return <PlanEffectNote>{t("Your plan stays as it is.")}</PlanEffectNote>;
+    if (preview.status === "ready" && preview.effect) {
+      return <PlanEffectDiff effect={preview.effect} />;
     }
 
     if (preview.status === "failed") {
@@ -123,10 +74,10 @@ function BasesFooter({
       );
     }
 
-    return changes ? (
-      <PlanEffectDiff dateKind={dateKind} effect={changes.effect} />
-    ) : (
+    return preview.status === "loading" ? (
       <PlanEffectNote busy>{t("Checking what changes…")}</PlanEffectNote>
+    ) : (
+      <PlanEffectNote>{t("Your plan stays as it is.")}</PlanEffectNote>
     );
   };
 
@@ -134,7 +85,7 @@ function BasesFooter({
     <DrawerFooter note={<div aria-live="polite">{note()}</div>}>
       <EnterButton
         busy={isPending}
-        disabled={changed.length === 0 || preview.status !== "ready"}
+        disabled={preview.status !== "ready"}
         onClick={onSave}
         ref={saveButton}
         size="lg"
@@ -145,19 +96,19 @@ function BasesFooter({
   );
 }
 
-function BasesChoices({ bases, onDone }: { bases: PlanBasesView; onDone: () => void }) {
+function BasesChoices({ bases, onDone }: { bases: PlanBases; onDone: () => void }) {
   const { basesAdvice } = usePlanScreen();
   const { change, isPending } = usePlanChange();
   const [draft, setDraft] = useState<Choices>(() => toChoices(bases.items));
   const [outcome, setOutcome] = useState<PlanChangeOutcome | null>(null);
-  const choiceOf = (item: PlanBaseView) => draft.get(item.skillId) ?? item.choice;
+  const choiceOf = (item: PlanBase) => draft.get(item.skillId) ?? item.choice;
 
   const changed = bases.items.flatMap((item) => {
     const choice = choiceOf(item);
     return choice === item.choice ? [] : [{ choice, skillId: item.skillId }];
   });
 
-  const { preview, retry } = usePreview(changed);
+  const { preview, retry } = useBasesPreview(changed);
 
   if (outcome?.status === "applied" && outcome.change) {
     return <PlanChangeApplied change={outcome.change} icon={LayersIcon} onDone={onDone} />;
@@ -167,17 +118,16 @@ function BasesChoices({ bases, onDone }: { bases: PlanBasesView; onDone: () => v
   const shared = getSharedChoice(listOpen(bases.items), choiceOf);
 
   const save = () => {
-    if (isPending || preview.status !== "ready" || changed.length === 0) {
+    if (isPending || preview.status !== "ready") {
       return;
     }
 
-    void change(preview.operations, (saved) => {
-      if (saved?.status === "applied" && !saved.change) {
+    void change([{ choices: changed, kind: "setBaseChoices" }], (saved) => {
+      if (saved?.status === "applied" && saved.change) {
+        setOutcome(saved);
+      } else if (saved) {
         onDone();
-        return;
       }
-
-      setOutcome(saved);
     });
   };
 
@@ -218,13 +168,7 @@ function BasesChoices({ bases, onDone }: { bases: PlanBasesView; onDone: () => v
         )}
       </DrawerContent>
 
-      <BasesFooter
-        changed={changed}
-        isPending={isPending}
-        onRetry={retry}
-        onSave={save}
-        preview={preview}
-      />
+      <BasesFooter isPending={isPending} onRetry={retry} onSave={save} preview={preview} />
     </>
   );
 }
@@ -247,7 +191,7 @@ export function PlanBasesSheet({
   onOpenChange,
   open,
 }: {
-  bases: PlanBasesView;
+  bases: PlanBases;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) {

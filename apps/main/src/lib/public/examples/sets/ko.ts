@@ -2,8 +2,8 @@ import { type ExampleSet } from "../example-set";
 
 export const ko: ExampleSet = {
   career: {
-    goal: "6개월 안에 데이터 분석가 되기",
-    name: "6개월 안에 데이터 분석가 되기",
+    goal: "데이터 분석가 되기",
+    name: "데이터 분석가 되기",
     skipped: "SQL 기초",
     topics: [
       { lessons: 6, title: "SQL JOIN" },
@@ -14,14 +14,13 @@ export const ko: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      { detail: "자주 나오는 내용 복습", kind: "review", minutes: 6, title: "미분" },
-      { detail: "영어", kind: "practice", minutes: 7, title: "빈칸 추론 문제" },
-      { detail: "자주 나오는 내용 복습", kind: "review", minutes: 4, title: "근현대사" },
-      { detail: "국어", kind: "lesson", minutes: 8, title: "현대시 감상" },
-    ],
     goal: (month) => `${month} 수능 준비하기`,
     headline: "수능 준비",
+    lessons: {
+      next: "적분",
+      title: "미분",
+      titles: ["미분계수의 뜻", "다항함수의 도함수", "접선의 방정식"],
+    },
     mock: {
       firm: ["지수와 로그", "적분"],
       minutes: 100,

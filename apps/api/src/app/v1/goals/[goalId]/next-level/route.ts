@@ -8,7 +8,10 @@ import { NextResponse } from "next/server";
 
 const CREATED = 201;
 
-type Refusal = Exclude<Awaited<ReturnType<typeof continueGoalAtNextLevel>>, { status: "created" }>;
+type Refusal = Exclude<
+  Awaited<ReturnType<typeof continueGoalAtNextLevel>>,
+  { status: "created" | "existing" }
+>;
 
 function refuse({ status }: Refusal) {
   if (status === "unauthorized") {
@@ -32,13 +35,19 @@ async function postNextLevel(
 
   const result = await continueGoalAtNextLevel(path.goalId);
 
-  if (result.status !== "created") {
+  if (!("goal" in result)) {
     return refuse(result);
+  }
+
+  const goal = { ...result.goal, examDate: null };
+
+  if (result.status === "existing") {
+    return NextResponse.json({ generations: [], goal, research: [] });
   }
 
   const { generations, research } = await startGoalWork([result.goal]);
 
-  return NextResponse.json({ generations, goal: result.goal, research }, { status: CREATED });
+  return NextResponse.json({ generations, goal, research }, { status: CREATED });
 }
 
 export const POST = withApiErrorBoundary(postNextLevel);

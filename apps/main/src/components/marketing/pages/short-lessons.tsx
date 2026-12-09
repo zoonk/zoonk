@@ -2,7 +2,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { ExamDay } from "../scenes/exam-scenes";
+import { ExamLessons } from "../scenes/exam-scenes";
 import { LessonStep } from "../scenes/lesson-step-scenes";
 import { MindMap } from "../scenes/mind-map-scenes";
 import { SavedMiss } from "../scenes/practice-scenes";
@@ -30,11 +30,11 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
         pain: t("I never know if I got it."),
       },
       {
-        art: <ExamDay />,
+        art: <ExamLessons />,
         body: t(
-          "Your plan puts a few lessons in each day, with the minutes each one takes, so you know before you start.",
+          "Your plan gives you about three lessons at a time, with the minutes each one takes, so you know before you start.",
         ),
-        fix: t("A few lessons make a day."),
+        fix: t("Do one, or a few."),
         link: { label: t("How the study plan works"), slug: "study-plan" },
         pain: t("I can't fit a course into my day."),
       },
@@ -47,7 +47,7 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Zoonk lessons take a few minutes and give you something to do on every screen, with each answer checked as you go. A few of them make your day. Start free.",
+      "Zoonk lessons take a few minutes and give you something to do on every screen, with each answer checked as you go. Do one, or keep going. Start free.",
     ),
     example: goals["exam-prep"],
     lead: t(
@@ -93,6 +93,6 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
       ],
       title: t("What short lessons work with"),
     },
-    title: t("Short lessons: learn in a few minutes a day | Zoonk"),
+    title: t("Short lessons: learn a few minutes at a time | Zoonk"),
   };
 }

@@ -9,6 +9,7 @@ import {
   addOrderQuestions,
   createMappedGoal,
   mapGoalSkills,
+  planReveal,
   testQuestion,
 } from "./onboarding-fixtures";
 
@@ -170,7 +171,7 @@ test.describe("When a wait can't go on", () => {
     const failed = page.getByRole("heading", { name: "Building your plan stopped" });
 
     await expect(failed).toBeVisible();
-    await expect(page.getByRole("button", { name: "Adjust plan" })).toBeHidden();
+    await expect(planReveal(page)).toBeHidden();
 
     await page.getByRole("button", { name: /^Try again/u }).click();
 
@@ -182,7 +183,7 @@ test.describe("When a wait can't go on", () => {
       .not.toBe(runId);
 
     await expect(failed).toBeVisible();
-    await expect(page.getByRole("button", { name: "Adjust plan" })).toBeHidden();
+    await expect(planReveal(page)).toBeHidden();
   });
 
   test("a run that never starts is offered again while the learner is still answering", async ({

@@ -3,7 +3,9 @@ import { type WeeklyRecapResult } from "@zoonk/core/milestones/get-weekly-recap"
 import { serializeMilestone } from "@zoonk/core/sessions/completion-contract";
 import { type StudySessionResult } from "@zoonk/core/sessions/get-study-session";
 import { type StudySessionSummaryResult } from "@zoonk/core/sessions/get-study-session-summary";
+import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type TodayViewResult } from "@zoonk/core/view-models/today/get-today-view";
+import { todayViewResponseSchema } from "./openapi/schemas/today";
 
 const LOGICAL_DATE_LENGTH = 10;
 
@@ -32,19 +34,49 @@ export function serializeStudySession(session: StudySessionView | TodayView["ses
 
 type TodayView = Extract<TodayViewResult, { status: "ready" }>["today"];
 
-export function serializeToday(today: TodayView) {
-  return {
-    ...today,
-    ...(today.allowance && {
-      allowance: {
-        ...today.allowance,
-        items: today.allowance.items.map((item) => ({
+function serializeAllowance(allowance: TodayView["allowance"]) {
+  return allowance
+    ? {
+        ...allowance,
+        items: allowance.items.map((item) => ({
           ...item,
           availableAt: item.availableAt?.toISOString() ?? null,
         })),
-        resets: { day: today.allowance.resets.day.toISOString() },
-      },
-    }),
+        resets: { day: allowance.resets.day.toISOString() },
+      }
+    : null;
+}
+
+export function serializePathToday(today: GoalTodayView) {
+  return todayViewResponseSchema.parse({
+    ...today,
+    allowance: serializeAllowance(today.allowance),
+    insight: today.insight
+      ? { ...today.insight, createdAt: today.insight.createdAt.toISOString() }
+      : null,
+  });
+}
+
+export function mergeTodayProgress({
+  legacy,
+  path,
+}: {
+  legacy: TodayViewResult;
+  path: GoalTodayView["progress"];
+}) {
+  const progress = legacy.status === "ready" ? legacy.today.progress : null;
+
+  if (progress?.measure === "lessons" && path?.measure === "lessons") {
+    return { ...progress, ...path, lessons: { ...progress.lessons, ...path.lessons } };
+  }
+
+  return progress && progress.measure === path?.measure ? { ...progress, ...path } : path;
+}
+
+export function serializeToday(today: TodayView) {
+  return {
+    ...today,
+    ...(today.allowance && { allowance: serializeAllowance(today.allowance) }),
     goal: { ...today.goal, targetDate: toOptionalLogicalDate(today.goal.targetDate) },
     session: serializeStudySession(today.session),
     shortPlan: today.shortPlan

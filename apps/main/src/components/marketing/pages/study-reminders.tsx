@@ -1,8 +1,8 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { MissedDay, ReminderScene } from "../scenes/day-scenes";
-import { ExamDay } from "../scenes/exam-scenes";
+import { ReminderScene, WeekScene } from "../scenes/day-scenes";
+import { ExamLessons } from "../scenes/exam-scenes";
 import { LessonStep } from "../scenes/lesson-step-scenes";
 
 export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
@@ -12,11 +12,9 @@ export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
     art: <ReminderScene />,
     beats: [
       {
-        art: <ExamDay />,
-        body: t(
-          "Open Zoonk and today's lessons are already there, with the minutes each one takes.",
-        ),
-        fix: t("Today is already planned."),
+        art: <ExamLessons />,
+        body: t("Open Zoonk and your next lessons are there, with the minutes each one takes."),
+        fix: t("Your next lesson is ready."),
         link: { label: t("How the study plan works"), slug: "study-plan" },
         pain: t("When I sit down, I don't know where to start."),
       },
@@ -28,20 +26,18 @@ export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
         pain: t("I only have a few minutes here and there."),
       },
       {
-        art: <MissedDay plan="exam" />,
-        body: t(
-          "What's left comes first the next day. Fall behind, and you choose whether to add time or keep yours.",
-        ),
-        fix: t("Miss a day and the plan moves with you."),
-        pain: t("I skip one day and feel too far behind to come back."),
+        art: <WeekScene plan="exam" />,
+        body: t("Nothing piles up while you're away. The lesson you left is still the next one."),
+        fix: t("Come back to the same lesson."),
+        pain: t("I stop for a few days, and starting again feels like too much."),
       },
     ],
     description: t(
-      "Pick a time and Zoonk emails you when it's time to study, with your day already planned. Start free.",
+      "Pick a time and Zoonk emails you each day with what comes next in your study plan. Start free.",
     ),
     example: goals["exam-prep"],
     lead: t(
-      "Pick a time and we email you when it's time to study. When you open Zoonk, today is already planned.",
+      "Pick a time and we email you each day with what comes next in your plan. On a day you've already studied, we don't.",
     ),
     pain: t("I mean to study. Then the day is over."),
     promise: t("Study reminders at the time you pick."),
@@ -55,7 +51,7 @@ export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "At the time you pick, in steps of 15 minutes. After a week without studying, they pause until you're back.",
+          "Once a day at most, at the time you pick. After a week without studying, they pause until you're back.",
         ),
         id: "often",
         question: t("How often will you email me?"),

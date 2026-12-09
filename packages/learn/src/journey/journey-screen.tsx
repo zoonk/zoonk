@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useState } from "react";
 import { Page } from "../_components/page";
@@ -14,13 +14,14 @@ import {
   PlanScreenProvider,
   type PlanTutor,
   usePlanScreen,
+  usePlanToday,
 } from "../plan/plan-context";
 import { PlanEditor } from "../plan/plan-editor";
-import { type PlanEditorSection } from "../plan/plan-editor-sections";
+import { type PlanEditorSection, hasPlanChoices } from "../plan/plan-editor-sections";
+import { ArrivalFocusSheet } from "../plan/plan-focus";
 import { PlanFocusTest } from "../plan/plan-focus-test";
-import { PlanPlacementTest } from "../plan/plan-placement-test";
+import { PlanPlacementTest, usePlacementTestRow } from "../plan/plan-placement-test";
 import { PlanRebuildNotice } from "../plan/plan-rebuild-notice";
-import { PlanSheetHosts } from "../plan/plan-sheet-hosts";
 import { PlanSuggestionProvider, PlanSuggestionSlot } from "../plan/plan-suggestion";
 import { type PlanEnd } from "../plan/plan-suggestion-context";
 import { PlanTestedOutChange } from "../plan/tested-out-change-card";
@@ -32,18 +33,22 @@ import { type JourneyPathLinks, getPlanLibraryCourse } from "./journey-links";
 import { AdjustPlanButton, JourneyMenu } from "./journey-menu";
 import { PendingRedoSection } from "./journey-phase-events";
 import { PlanHeader } from "./plan-header";
-import { MoreSection, PathSection, PhasesSheet } from "./plan-sections";
+import { MoreSection, PathSection } from "./plan-sections";
 import { PlanSummary } from "./plan-summary";
 import { ResumeGoalBar } from "./resume-goal-bar";
 import { type JourneyStanding } from "./standing-sheet";
 
 export type { PlanEnd } from "../plan/plan-suggestion-context";
-export type { PlanActions, PlanChangeReply, PlanTutor } from "../plan/plan-context";
+export type {
+  PathChangePreview,
+  PlanActions,
+  PlanChangeReply,
+  PlanTutor,
+} from "../plan/plan-context";
 export type { JourneyStanding } from "./standing-sheet";
 export type { GoalStatusControl, GoalStatusOutcome } from "./goal-actions";
-export type { StudyNext } from "./study-next";
 
-const WRITING_REFRESH_MS = 10_000;
+const OUTLINE_REFRESH_MS = 10_000;
 
 const IN_ASIDE_CLASS = "hidden min-[72rem]:flex";
 
@@ -52,7 +57,6 @@ export type JourneyLinks = JourneyPathLinks & {
   course: (course: { brandSlug: string; courseSlug: string }) => string;
   focusTest: string;
   levelTest: string;
-  logbook: string | null;
   placementTest: string;
   mindMaps: string | null;
   mocks: string | null;
@@ -62,12 +66,10 @@ export type JourneyLinks = JourneyPathLinks & {
 
 type JourneyAlphabet = { link: AlphabetLink; onSkip: () => Promise<boolean> };
 
-/** Far topics aren't being written, so reading them again would change nothing. */
-function isPhaseBeingWritten(plan: PlanView): boolean {
-  return plan.phases.some(
-    (phase) =>
-      phase.state === "current" &&
-      phase.chapters.some((chapter) => chapter.writing && !chapter.far),
+/** The chapter that comes next is being outlined, so reading the plan again shows its lessons. */
+function isNextBeingOutlined(plan: PlanPathView): boolean {
+  return plan.phases.some((phase) =>
+    phase.chapters.some((chapter) => chapter.state === "current" && chapter.writing),
   );
 }
 
@@ -84,6 +86,15 @@ function usePlanEditor(arrival: boolean | PlanEditorSection) {
     open: (section: PlanEditorSection | null = null) => setEditor({ open: true, section }),
     setOpen: (open: boolean) => setEditor({ open, section: (editor ?? arrived).section }),
   };
+}
+
+/** The exam's day passed and the learner hasn't said whether the plan goes on. */
+function useExamOver(): boolean {
+  const { plan } = usePlanScreen();
+  const today = usePlanToday();
+  const date = plan.examDate?.date ?? null;
+
+  return plan.state === null && !plan.keepsStudying && date !== null && date < today;
 }
 
 function JourneyBody({
@@ -104,17 +115,18 @@ function JourneyBody({
   syllabus: SyllabusSectionView | null;
 }) {
   const t = useExtracted();
-  const { goal, paused, plan } = usePlanScreen();
+  const { goal, plan } = usePlanScreen();
+  const examOver = useExamOver();
+  const canAdjust = hasPlanChoices({ goal, plan });
   const editor = usePlanEditor(openAdjust);
-  const [phasesOpen, setPhasesOpen] = useState(false);
   const goalMenu = useGoalMenu(goalStatus);
   const course = getPlanLibraryCourse(plan);
   const courseHref = course && links.course(course);
   const structure = hasSyllabusSection(syllabus) ? syllabus : null;
 
-  const hasTestRow = Boolean(plan.focusTest || plan.placementTest);
+  const hasTestRow = usePlacementTestRow() !== null || plan.focusTest !== null;
 
-  const focusTest = (
+  const tests = (
     <>
       <PlanFocusTest />
       <PlanPlacementTest levelTestHref={links.levelTest} placementTestHref={links.placementTest} />
@@ -125,28 +137,17 @@ function JourneyBody({
     <PlanSummary
       className={className}
       examHref={links.exam}
-      logbookHref={links.logbook}
       onAdjust={editor.open}
-      onOpenPath={structure ? () => setPhasesOpen(true) : null}
       standing={standing}
       suggestion={suggestion}
     />
   );
 
-  const examOver = goal.kind === "exam" && plan.status?.kind === "pastDate";
   // The bottom bar is the page's own main action; without it, a suggestion's answer is the one.
   const hasMainAction = goalStatus !== null && (goalStatus.status === "paused" || examOver);
 
   return (
-    <PlanSuggestionProvider
-      host={{
-        ...end,
-        courseHref: links.course,
-        goalStatus,
-        onAdjust: () => editor.open(),
-        onEdit: editor.open,
-      }}
-    >
+    <PlanSuggestionProvider host={{ ...end, courseHref: links.course }}>
       <PageWithAside
         aside={
           <>
@@ -154,8 +155,8 @@ function JourneyBody({
             <PageHasMainAction value={hasMainAction}>
               <PlanSuggestionSlot className="hidden min-[72rem]:block" />
             </PageHasMainAction>
-            <MoreSection hasChildren={structure !== null && hasTestRow} links={links}>
-              {structure && focusTest}
+            <MoreSection hasChildren={hasTestRow} links={links}>
+              {tests}
             </MoreSection>
           </>
         }
@@ -165,7 +166,7 @@ function JourneyBody({
       >
         <Page data-slot="journey">
           <PlanHeader>
-            <AdjustPlanButton onAdjust={() => editor.open()} />
+            {canAdjust && <AdjustPlanButton onAdjust={() => editor.open()} />}
             <JourneyMenu courseHref={courseHref} examHref={links.exam} goal={goalMenu} />
           </PlanHeader>
 
@@ -176,27 +177,21 @@ function JourneyBody({
             {summary("", <PlanSuggestionSlot />)}
           </div>
 
-          {!structure && <PendingRedoSection />}
+          <PendingRedoSection />
 
           {structure ? (
-            <>
-              <PendingRedoSection />
-              <SyllabusSection subjectHref={links.subject} syllabus={structure} />
-            </>
+            <SyllabusSection subjectHref={links.subject} syllabus={structure} />
           ) : (
-            <PathSection alphabet={alphabet} courseHref={courseHref} links={links}>
-              {focusTest}
-            </PathSection>
+            <PathSection alphabet={alphabet} courseHref={courseHref} links={links} />
           )}
         </Page>
 
-        <PlanEditor
-          onOpenChange={editor.setOpen}
-          open={editor.editor.open}
-          section={editor.editor.section}
-        />
-        {structure && !paused && (
-          <PhasesSheet links={links} onOpenChange={setPhasesOpen} open={phasesOpen} />
+        {canAdjust && (
+          <PlanEditor
+            onOpenChange={editor.setOpen}
+            open={editor.editor.open}
+            section={editor.editor.section}
+          />
         )}
         <GoalMenuDialogs goalTitle={goal.displayName} menu={goalMenu} />
       </PageWithAside>
@@ -213,7 +208,6 @@ export function JourneyScreen({
   links,
   openAdjust = false,
   openFocus = false,
-  openFullCourse = false,
   plan,
   refresh,
   shareHref,
@@ -229,8 +223,7 @@ export function JourneyScreen({
   links: JourneyLinks;
   openAdjust?: boolean | PlanEditorSection;
   openFocus?: boolean;
-  openFullCourse?: boolean;
-  plan: PlanView;
+  plan: PlanPathView;
   refresh: () => unknown;
   shareHref: string;
   standing: JourneyStanding | null;
@@ -238,8 +231,8 @@ export function JourneyScreen({
   tutor?: PlanTutor;
 }) {
   usePoll({
-    active: isPhaseBeingWritten(plan),
-    intervalMs: WRITING_REFRESH_MS,
+    active: isNextBeingOutlined(plan),
+    intervalMs: OUTLINE_REFRESH_MS,
     onPoll: refresh,
     startNow: false,
   });
@@ -250,24 +243,22 @@ export function JourneyScreen({
         actions,
         focusTestHref: links.focusTest,
         goal,
-        openFocus,
         paused: goalStatus?.status === "paused",
         plan,
         shareHref,
         tutor,
       }}
     >
-      <PlanSheetHosts openFullCourse={openFullCourse}>
-        <JourneyBody
-          alphabet={alphabet}
-          end={end}
-          goalStatus={goalStatus}
-          links={links}
-          openAdjust={openAdjust}
-          standing={standing}
-          syllabus={syllabus}
-        />
-      </PlanSheetHosts>
+      <JourneyBody
+        alphabet={alphabet}
+        end={end}
+        goalStatus={goalStatus}
+        links={links}
+        openAdjust={openAdjust}
+        standing={standing}
+        syllabus={syllabus}
+      />
+      {openFocus && <ArrivalFocusSheet />}
     </PlanScreenProvider>
   );
 }

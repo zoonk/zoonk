@@ -47,12 +47,7 @@ export function ExamScreenClient({
 
   const mockAction =
     mocks && getMockEntryTarget({ hrefs: MOCK_ENTRY_HREFS, runningId, view: mocks }) ? (
-      <MockEntryButton
-        extra={exam.nextMock !== null}
-        hrefs={MOCK_ENTRY_HREFS}
-        runningId={runningId}
-        view={mocks}
-      />
+      <MockEntryButton hrefs={MOCK_ENTRY_HREFS} runningId={runningId} view={mocks} />
     ) : null;
 
   return (

@@ -25,11 +25,7 @@ import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
 import { TestedOutChangeCard } from "../plan/tested-out-change-card";
 import { useAppliedLine, useOfficialDateLine } from "../plan/use-change-sentence";
 import { getChangeMark } from "./today-change-mark";
-import {
-  useTodayChangeWords,
-  useTodayCountsByDate,
-  useTodayDateKind,
-} from "./today-change-sentence";
+import { useTodayChangeWords } from "./today-change-sentence";
 import { useTodayScreen } from "./today-context";
 import { FallingBehindNotice } from "./today-falling-behind";
 import { NoticeFollowedNotice } from "./today-notice-followed";
@@ -56,7 +52,7 @@ function useAnsweredText() {
 
     switch (answer) {
       case "applied":
-        return appliedLine(answered.todaySession, answered.effect) ?? t("Done.");
+        return appliedLine(answered.effect) ?? t("Done.");
       case "declined":
         return t("Your plan stays as it was.");
       case "undone":
@@ -223,8 +219,6 @@ function PlanChangeNotice({
   const words = useTodayChangeWords()(change);
   const answeredText = useAnsweredText();
   const officialDate = useOfficialDateLine()(change);
-  const byDate = useTodayCountsByDate()(change);
-  const dateKind = useTodayDateKind();
   const result = answered ? answeredText(answered) : null;
   const switched = answered?.answered.status === "applied" && Boolean(change.effect?.audience);
 
@@ -255,12 +249,7 @@ function PlanChangeNotice({
         {words.why && (
           <SuggestionDescription>{keepHyphenatedWords(words.why)}</SuggestionDescription>
         )}
-        <PlanEffectDiff
-          byDate={byDate}
-          dateKind={dateKind}
-          effect={change.effect}
-          repriced={repriced}
-        />
+        <PlanEffectDiff effect={change.effect} repriced={repriced} />
         {officialDate && <SuggestionDescription>{officialDate}</SuggestionDescription>}
 
         {result ? (
@@ -284,7 +273,6 @@ function PlanChangeNotice({
  */
 export function TodayPlanChange() {
   const { actions, today } = useTodayScreen();
-  const dateKind = useTodayDateKind();
   const { current: change, hold, showNext, swapped } = useShownChange(today.planChange);
 
   if (!change) {
@@ -294,8 +282,7 @@ export function TodayPlanChange() {
   if (change.kind === "testedOut" && change.status === "applied" && change.canUndo) {
     return (
       <TestedOutChangeCard
-        change={change}
-        dateKind={dateKind}
+        change={{ ...change, lessonsKnown: change.lessonsSkipped }}
         key={change.id}
         onUndo={async (changeId) => {
           hold(true);

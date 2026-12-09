@@ -2,16 +2,14 @@ import {
   getActiveLearnerAverages,
   getActiveLearnerRhythmTrend,
 } from "@/data/stats/get-active-learner-rhythm";
-import { getStudySessionTrend } from "@/data/stats/get-study-session-trend";
+import { getDaysStudiedTrend } from "@/data/stats/get-days-studied-trend";
 import { formatChartValue } from "@/lib/chart-format";
-import { formatPercent } from "@/lib/format";
 import { AdminAnalysisTrend } from "../_components/admin-analysis-trend";
 import { AdminMetricTrendChart } from "../_components/admin-metric-trend-chart";
-import { buildMetricTrend, sumRows, toPercent, toRatePoints } from "../_utils/metric-trend";
+import { buildMetricTrend, sumRows } from "../_utils/metric-trend";
 import { type LearningAnalysisView } from "../_utils/stats-analysis";
 import { type StatsPeriod } from "../_utils/stats-period";
 import { MasteryAnalysis } from "./mastery-analysis";
-import { MinutesVsGoalAnalysis } from "./minutes-vs-goal-analysis";
 import { RetentionAnalysis } from "./retention-analysis";
 
 type Rhythm = "daily" | "weekly";
@@ -41,12 +39,8 @@ export async function LearningMetrics({
     return <ActiveLearnerRhythmAnalysis rhythm="weekly" statsPeriod={statsPeriod} />;
   }
 
-  if (view.id === "sessions-finished") {
-    return <SessionsAnalysis statsPeriod={statsPeriod} />;
-  }
-
-  if (view.id === "minutes-vs-goal") {
-    return <MinutesVsGoalAnalysis statsPeriod={statsPeriod} />;
+  if (view.id === "days-studied") {
+    return <DaysStudiedAnalysis statsPeriod={statsPeriod} />;
   }
 
   if (view.id === "retention") {
@@ -98,44 +92,33 @@ async function ActiveLearnerRhythmAnalysis({
   );
 }
 
-async function SessionsAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
+async function DaysStudiedAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
   const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentRows, previousRows] = await Promise.all([
-    getStudySessionTrend(current.start, current.end, chartPeriod),
-    getStudySessionTrend(previous.start, previous.end, chartPeriod),
+    getDaysStudiedTrend(current.start, current.end, chartPeriod),
+    getDaysStudiedTrend(previous.start, previous.end, chartPeriod),
   ]);
 
-  const started = sumRows({ rows: currentRows, value: (row) => row.started });
-  const completed = sumRows({ rows: currentRows, value: (row) => row.completed });
-  const rate = toPercent({ denominator: started, numerator: completed });
-
-  const previousRate = toPercent({
-    denominator: sumRows({ rows: previousRows, value: (row) => row.started }),
-    numerator: sumRows({ rows: previousRows, value: (row) => row.completed }),
-  });
+  const days = sumRows({ rows: currentRows, value: (row) => row.days });
 
   const dataPoints = buildMetricTrend({
-    emptyValue: null,
-    points: toRatePoints({
-      denominator: (row) => row.started,
-      numerator: (row) => row.completed,
-      rows: currentRows,
-    }),
+    emptyValue: 0,
+    points: currentRows.map((row) => ({ count: row.days, date: row.date })),
     statsPeriod,
   });
 
   return (
     <AdminAnalysisTrend
-      comparison={{ comparisonLabel, current: rate ?? 0, previous: previousRate ?? 0 }}
-      description={`${completed.toLocaleString()} of ${started.toLocaleString()} started study sessions were finished (every block done or skipped), by the learner's local date.`}
-      value={formatPercent(rate)}
+      comparison={{
+        comparisonLabel,
+        current: days,
+        previous: sumRows({ rows: previousRows, value: (row) => row.days }),
+      }}
+      description="Every learner's days with at least one finished activity, added up. A day counts once, whatever they finished, by the learner's local date."
+      value={formatChartValue({ format: "number", value: days })}
     >
-      <AdminMetricTrendChart
-        dataPoints={dataPoints}
-        label="Sessions finished"
-        valueFormat="percent"
-      />
+      <AdminMetricTrendChart dataPoints={dataPoints} label="Days studied" valueFormat="number" />
     </AdminAnalysisTrend>
   );
 }

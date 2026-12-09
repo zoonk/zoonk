@@ -6,18 +6,17 @@ import { hasSavedLessons } from "@/lib/learn/has-saved-lessons";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
-import { getGoalResumePreview } from "@zoonk/core/plans/get-goal-resume-preview";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
 import { getLanguageUnitsView } from "@zoonk/core/view-models/language/get-language-units-view";
-import { getFieldMapView } from "@zoonk/core/view-models/map/get-field-map-view";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { getFieldPathMapView } from "@zoonk/core/view-models/map/get-field-map-view";
+import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { hasOnboardingQuestions } from "@zoonk/core/view-models/onboarding/onboarding-steps";
-import { getPlanTabView } from "@zoonk/core/view-models/plan/get-plan-view";
-import { getProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
+import { getPathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
 import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
@@ -49,36 +48,27 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Plan") };
 }
 
-/** An exam's course can finish before its plan does: its exam-day mocks come after. */
-async function loadGoalMapEnd({
+/** An exam's course can finish before its plan does, so its certificate is read before the end. */
+async function loadCertificates({
+  finished,
   goal,
-  over,
 }: {
+  finished: boolean;
   goal: { id: string; kind: string };
-  over: boolean;
 }) {
-  if (!over && goal.kind !== "exam") {
+  if (!finished && goal.kind !== "exam") {
     return null;
   }
 
-  const result = await getFieldMapView({ goalId: goal.id });
-  return result.status === "ready" ? result.map : null;
+  const result = await getFieldPathMapView({ goalId: goal.id });
+  return result.status === "ready" ? result.map.certificates : null;
 }
 
 function getGoalStatus(goal: { status: string } | null) {
   return goal?.status === "paused" || goal?.status === "completed" ? goal.status : "active";
 }
 
-async function loadResumePreview({ goalId, paused }: { goalId: string; paused: boolean }) {
-  if (!paused) {
-    return false;
-  }
-
-  const result = await getGoalResumePreview(goalId);
-  return result.status === "ready" ? result.preview : false;
-}
-
-function findActiveGoal(list: Awaited<ReturnType<typeof listCurrentUserGoals>>) {
+function findActiveGoal(list: Awaited<ReturnType<typeof listCurrentUserGoalPaths>>) {
   return list?.goals.find((candidate) => candidate.id === list.activeGoalId) ?? null;
 }
 
@@ -141,6 +131,7 @@ function getPlanGoal({
     examplesCountry: activeGoal?.examplesCountry ?? null,
     kind: goal.kind,
     readingScript: getGoalReadingScript(activeGoal),
+    timeZone: activeGoal?.timezone ?? null,
   };
 }
 
@@ -156,7 +147,7 @@ async function loadPlanlessStage(goalId: string): Promise<"building" | "setup" |
 
   cacheTag(getGoalsCacheTag(session.user.id), getLearningProfileCacheTag(session.user.id));
 
-  const onboarding = await getOnboarding({ goalId });
+  const onboarding = await getPathOnboarding({ goalId });
   const steps = onboarding.status === "ready" ? onboarding.onboarding.steps : [];
 
   return hasOnboardingQuestions(steps) ? "setup" : "building";
@@ -188,9 +179,9 @@ function getPreparation({
 }: {
   forExam: boolean;
   standing:
-    | Extract<Awaited<ReturnType<typeof getProgressView>>, { status: "ready" }>["progress"]
+    | Extract<Awaited<ReturnType<typeof getPathProgressView>>, { status: "ready" }>["progress"]
     | null;
-  syllabus: Awaited<ReturnType<typeof getSyllabusView>>;
+  syllabus: Awaited<ReturnType<typeof getPathSyllabusView>>;
 }) {
   if (!standing?.preparation) {
     return null;
@@ -213,14 +204,14 @@ async function JourneyContent() {
   const [readAt, result, progress, language, units, syllabus, buddy, locale, goals] =
     await Promise.all([
       getReadAt(),
-      getPlanTabView(),
-      getProgressView(),
+      getPlanTabPathView(),
+      getPathProgressView(),
       getLanguageProgressView(),
       getLanguageUnitsView(),
-      getSyllabusView(),
+      getPathSyllabusView(),
       getLearnerBuddy(),
       lang(),
-      listCurrentUserGoals(),
+      listCurrentUserGoalPaths(),
     ]);
 
   const activeGoal = findActiveGoal(goals);
@@ -242,9 +233,8 @@ async function JourneyContent() {
 
   const goalStatus = getGoalStatus(activeGoal);
 
-  const [end, resume, completedLessons, savedLessons] = await Promise.all([
-    loadGoalMapEnd({ goal, over: plan.end !== null }),
-    loadResumePreview({ goalId: goal.id, paused: goalStatus === "paused" }),
+  const [certificates, completedLessons, savedLessons] = await Promise.all([
+    loadCertificates({ finished: plan.state === "finished", goal }),
     hasCompletedLessons(goal.id),
     hasSavedLessons(goal.id),
   ]);
@@ -273,27 +263,22 @@ async function JourneyContent() {
         }
       }
       buddy={buddy}
-      certificates={end?.certificates ?? null}
+      certificates={certificates}
       completedLessons={completedLessons}
       goal={getPlanGoal({ activeGoal, goal })}
       goalId={goal.id}
       goalStatus={goalStatus}
       hasMindMaps={hasMindMapsPage(goal.kind)}
       language={language.status === "ready" ? language.progress : null}
-      next={
-        end?.next
-          ? { onContinue: continueNextLevelAction.bind(null, goal.id), view: end.next }
-          : null
-      }
       plan={plan}
       readAt={readAt}
-      resume={resume}
       savedLessons={savedLessons}
       preparation={getPreparation({ forExam: goal.kind === "exam", standing, syllabus })}
       shareHref={getPathname({
         href: `/plan-link/${plan.planId}`,
         locale: getSupportedLocaleFromLanguage(locale),
       })}
+      startNextLevel={continueNextLevelAction.bind(null, goal.id)}
       syllabus={syllabus.status === "ready" ? toSyllabusSection(syllabus.syllabus) : null}
     />
   );

@@ -37,7 +37,7 @@ export async function getCategoryMeta(params: { category: CourseCategory }) {
 
   return {
     description: t(
-      "Online {category} courses with short interactive lessons and a study plan for each day that starts from what you already know. Start free.",
+      "Online {category} courses with short interactive lessons and a study plan that starts from what you already know. Start free.",
       { category: label },
     ),
     title: t({

@@ -164,11 +164,6 @@ export function useMainActionVariant(): "default" | "outline" {
   return inPanel && pageHasMainAction ? "outline" : "default";
 }
 
-export function useCloseSuggestionSheet(): () => void {
-  const { setOpen } = useSuggestion();
-  return () => setOpen(false);
-}
-
 /**
  * The suggestion as one row in a list of rows (Today's status rows): its mark, its words and a
  * chevron, the whole row opening its sheet. With an `action`, the row says it all and is answered

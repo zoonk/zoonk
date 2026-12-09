@@ -37,24 +37,24 @@ export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
         pain: t("Sometimes I only want to understand one thing."),
       },
       {
-        art: <ChallengeScene fight="week" />,
+        art: <ChallengeScene fight="short" />,
         body: t(
-          "Each week brings a short challenge against a rival on what you studied, and each part of your plan ends with a bigger one. Lose, and you can try again the same week.",
+          "Every few topics, you face a rival in a short challenge on what you studied, and each part of your plan ends with a bigger one. Lose, and you can try again.",
         ),
-        fix: t("A rival to beat every week."),
+        fix: t("A rival to beat along the way."),
         link: { label: t("How challenges work"), slug: "challenges" },
         pain: t("I finish a chapter and can't tell if I learned it."),
       },
     ],
     description: t(
-      "Tell Zoonk what you're curious about. You get a course from scratch in lessons of a few minutes a day, or a short answer you can read in five. Start free.",
+      "Tell Zoonk what you're curious about. You get a course from scratch in lessons of a few minutes, or a short answer you can read in five. Start free.",
     ),
     example: goals["learn-anything"],
     lead: t(
       "Tell us what you're curious about. You get a course from scratch in lessons of a few minutes, or a short answer you can read in five.",
     ),
     pain: t("I've always wanted to learn this. I never get past week one."),
-    promise: t("Learn any subject, a few minutes a day."),
+    promise: t("Learn any subject, a few minutes at a time."),
     questions: [
       {
         answer: t(
@@ -64,7 +64,9 @@ export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
         question: t("What can I learn?"),
       },
       {
-        answer: t("You pick the minutes a day. Each lesson takes a few minutes."),
+        answer: t(
+          "As much as you like. Each lesson takes a few minutes, and one is enough for a day.",
+        ),
         id: "time",
         question: t("How much time does it take?"),
       },
@@ -92,6 +94,6 @@ export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
       ],
       title: t("Everything your plan comes with"),
     },
-    title: t("Learn anything: a course from scratch, a few minutes a day | Zoonk"),
+    title: t("Learn anything: a course from scratch, a few minutes at a time | Zoonk"),
   };
 }

@@ -3,7 +3,7 @@ import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -14,7 +14,7 @@ import { SubjectScreenClient } from "./subject-screen-client";
 type Props = PageProps<"/[lang]/plan/[subject]">;
 
 async function findSubject(key: string) {
-  const result = await getSyllabusView();
+  const result = await getPathSyllabusView();
 
   if (result.status !== "ready") {
     return { result, subject: null };
@@ -44,7 +44,7 @@ async function SubjectBody({ params }: Props) {
     return (
       <LearnNoGoal
         bar={<JourneyPageBar />}
-        description={t("What you'll study each day until your goal, and what it covers.")}
+        description={t("What you'll study until your goal, and what it covers.")}
         next={`/plan/${key}`}
         title={t("Plan")}
       />
