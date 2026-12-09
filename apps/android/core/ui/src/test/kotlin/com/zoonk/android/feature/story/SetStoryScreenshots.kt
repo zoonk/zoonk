@@ -171,7 +171,8 @@ private fun StoryAt(
     patch: Pair<String, JsonObject>? = null,
 ) {
     val json = scenario("zoonk.completionStories", name).jsonObject
-    val completion = ApiJson.decodeFromJsonElement<StudyBlockCompletion>(patch?.let { (kind, fields) -> json.withBeat(kind, fields) } ?: json)
+    val completion =
+        ApiJson.decodeFromJsonElement<StudyBlockCompletion>(patch?.let { (kind, fields) -> json.withBeat(kind, fields) } ?: json)
     val beats = completion.storyBeats(StoryTask.Learn).dropLast(back).takeLast(1)
     CompositionLocalProvider(LocalStoryHost provides StoryHost(reminders = reminders, keepGoing = { true })) {
         Story(beats, live = true, onClose = {}, navigate = {})
@@ -233,7 +234,9 @@ private val NEXT_SET = JsonObject(mapOf("nextKind" to JsonPrimitive("lesson")))
 
 /** The day's three missions, the practice just done among them. */
 private val DAY_MISSIONS =
-    ApiJson.parseToJsonElement(
-        """{"offered":[{"kind":"somethingNew","done":1,"total":1,"status":"done"},{"kind":"practice","done":1,"total":1,"status":"done"},""" +
-            """{"kind":"review","done":0,"total":1,"status":"todo"}]}""",
-    ).jsonObject
+    ApiJson
+        .parseToJsonElement(
+            """{"offered":[{"kind":"somethingNew","done":1,"total":1,"status":"done"},""" +
+                """{"kind":"practice","done":1,"total":1,"status":"done"},""" +
+                """{"kind":"review","done":0,"total":1,"status":"todo"}]}""",
+        ).jsonObject
