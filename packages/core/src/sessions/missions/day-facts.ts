@@ -20,38 +20,12 @@ import { type SelectedDayPlan } from "../_utils/selected-day-plan";
 import { type MissionFactBlock, blockCandidates, finishChapterCandidate } from "./block-candidates";
 import { hasMissionAllowance } from "./candidate-allowance";
 import { type MissionKind, type MissionPick, readMissionDocument } from "./catalog";
+import { withChapterTitles } from "./chapter-titles";
 import { type FirstSteps, loadFirstSteps } from "./first-steps";
 import { languageCandidates } from "./language-candidates";
 import { weakSpotCandidate } from "./weak-spot";
 
 const RECENT_SESSIONS = 7;
-
-/** Language unit titles may require the library because their plan skills do not carry them. */
-async function withChapterTitles(picks: readonly MissionPick[]): Promise<MissionPick[]> {
-  const ids = [
-    ...new Set(
-      picks.flatMap((pick) =>
-        pick.anchor.chapterId && !pick.detail?.chapterTitle ? [pick.anchor.chapterId] : [],
-      ),
-    ),
-  ];
-
-  const chapters =
-    ids.length > 0
-      ? await prisma.chapter.findMany({
-          select: { id: true, title: true },
-          where: { id: { in: ids } },
-        })
-      : [];
-
-  return picks.map((pick) => {
-    const title = pick.detail?.chapterTitle
-      ? undefined
-      : chapters.find((chapter) => chapter.id === pick.anchor.chapterId)?.title;
-
-    return title ? { ...pick, detail: { ...pick.detail, chapterTitle: title } } : pick;
-  });
-}
 
 export type DayMissionFacts = {
   available: boolean;

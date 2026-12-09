@@ -22,7 +22,7 @@ export async function languageCandidates({
 }: {
   blocks: readonly MissionFactBlock[];
   goal: Goal;
-  items: readonly SessionPlanItem[];
+  items: readonly Pick<SessionPlanItem, "chapterId" | "kind" | "status" | "titleSnapshot">[];
   now: Date;
   tier: EntitlementTier;
   usage: UsageTotals;

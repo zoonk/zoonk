@@ -1,0 +1,220 @@
+import "server-only";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type findActiveSubscription } from "../../auth/subscription";
+import {
+  type UsageTotals,
+  getUsageCounts,
+  loadUsageTotals,
+} from "../../entitlements/_utils/usage-counts";
+import { getActivityDay } from "../../learner/_utils/activity-day";
+import { getLearnerTier } from "../../lookahead/learner-lookahead";
+import { type PathItem, loadPathItems } from "../../plans/path/path-items";
+import { type loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
+import { type GoalNext } from "../../sets/set-contract";
+import { type Mission } from "../missions";
+import { hasMissionAllowance } from "./candidate-allowance";
+import {
+  FIRST_STEP_KINDS,
+  type FirstStepKind,
+  type MissionDocument,
+  type MissionPick,
+  readMissionDocument,
+} from "./catalog";
+import { withChapterTitles } from "./chapter-titles";
+import { loadFirstStepHistory } from "./first-step-history";
+import { countMissionDone, loadDayActivity } from "./goal-mission-activity";
+import { type GoalMission, toGoalMission } from "./goal-mission-view";
+import { languageCandidates } from "./language-candidates";
+import { pickGoalMissions } from "./pick-goal-missions";
+import { weakAreaCandidate } from "./weak-area";
+
+const RECENT_SESSIONS = 7;
+const OUTSIDE_KINDS = ["askBuddy", "call", "pronunciation"] as const;
+
+/** Facts a GET already read for its page; without them, they're read fresh. */
+type MissionReads = {
+  readPreparation?: () => ReturnType<typeof loadPreparationInputs>;
+  readSubscription?: typeof findActiveSubscription;
+  readUsage?: () => Promise<UsageTotals>;
+};
+
+type GoalMissionInput = MissionReads & {
+  goal: Goal;
+  items?: readonly PathItem[];
+  next: GoalNext;
+  now: Date;
+};
+
+/** First steps not taken when the day began: one taken today keeps its place among the picks. */
+async function loadFirstStepsLeft({
+  goal,
+  now,
+}: Pick<GoalMissionInput, "goal" | "now">): Promise<FirstStepKind[]> {
+  const history = await loadFirstStepHistory(goal.userId);
+
+  if (history.retired || history.firstGoalId !== goal.id || goal.kind === "explain") {
+    return [];
+  }
+
+  const today = getActivityDay({ finishedAt: now, goal });
+
+  return FIRST_STEP_KINDS.filter((kind) => {
+    const doneAt = history.doneAt[kind];
+    return !doneAt || getActivityDay({ finishedAt: doneAt, goal }) >= today;
+  });
+}
+
+async function listDoneOutside({ goal, now }: { goal: Goal; now: Date }): Promise<MissionPick[]> {
+  const picks = OUTSIDE_KINDS.map((kind) => ({ anchor: {}, kind, total: 1 }));
+  const localDate = getActivityDay({ finishedAt: now, goal });
+  const activity = await loadDayActivity({ goal, localDate, picks });
+
+  return picks.filter((pick) => countMissionDone({ activity, pick }) > 0);
+}
+
+async function loadOutsideCandidates({
+  goal,
+  items,
+  now,
+  readPreparation,
+  readSubscription,
+  readUsage,
+}: Omit<GoalMissionInput, "items" | "next"> & { items: readonly PathItem[] }): Promise<
+  MissionPick[]
+> {
+  const { userId } = goal;
+
+  const [tier, usage, weakArea] = await Promise.all([
+    getLearnerTier(userId, readSubscription),
+    readUsage ? readUsage() : loadUsageTotals({ client: prisma, now, userId }),
+    weakAreaCandidate({ goal, now, readPreparation }),
+  ]);
+
+  const language = await languageCandidates({
+    blocks: [],
+    goal,
+    items: items.map((item) => ({ ...item, titleSnapshot: item.title })),
+    now,
+    tier,
+    usage,
+    userId,
+  });
+
+  const canAsk = hasMissionAllowance({
+    counts: tier === "guest" ? null : getUsageCounts(usage, "tutorMessage"),
+    kind: "tutorMessage",
+    now,
+    tier,
+  });
+
+  const open: MissionPick[] = [
+    ...language,
+    ...(canAsk
+      ? [{ anchor: {}, kind: "askBuddy" as const, opens: { kind: "buddy" as const }, total: 1 }]
+      : []),
+    ...(weakArea ? [weakArea] : []),
+  ];
+
+  // Doing one can use up what offered it, such as the day's last question to the buddy.
+  const done = await listDoneOutside({ goal, now });
+  return [...open, ...done.filter((pick) => !open.some(({ kind }) => kind === pick.kind))];
+}
+
+/**
+ * Internal. The day's three missions for the write that creates the goal's record of `now`'s day,
+ * saved as its `missions`. Load them before the write's transaction.
+ */
+export async function loadMissionDocument({
+  items: knownItems,
+  ...input
+}: GoalMissionInput): Promise<MissionDocument> {
+  const { goal, next, now } = input;
+
+  if (goal.status !== "active" || next.status === "finished") {
+    return { picks: [], source: "path", version: 1 };
+  }
+
+  const items = knownItems ?? (await loadPathItems({ goalId: goal.id })) ?? [];
+
+  const [firstStepsLeft, outside, recent] = await Promise.all([
+    loadFirstStepsLeft(input),
+    loadOutsideCandidates({ ...input, items }),
+    prisma.studySession.findMany({
+      orderBy: { localDate: "desc" },
+      select: { missions: true },
+      take: RECENT_SESSIONS,
+      where: {
+        goalId: goal.id,
+        localDate: { lt: getActivityDay({ finishedAt: now, goal }) },
+        userId: goal.userId,
+      },
+    }),
+  ]);
+
+  const picks = pickGoalMissions({
+    firstStepsLeft,
+    items,
+    next,
+    outside,
+    recentPicks: recent.map(
+      ({ missions }) => readMissionDocument(missions)?.picks.map((pick) => pick.kind) ?? [],
+    ),
+  });
+
+  return { picks: await withChapterTitles(picks), source: "path", version: 1 };
+}
+
+/** Internal. The goal's missions on `now`'s day, the same before and after its first write saves them. */
+export async function loadGoalMissions(input: GoalMissionInput): Promise<GoalMission[]> {
+  const { goal, next, now } = input;
+  const localDate = getActivityDay({ finishedAt: now, goal });
+
+  const record = await prisma.studySession.findUnique({
+    select: { missions: true },
+    where: { userGoalDate: { goalId: goal.id, localDate, userId: goal.userId } },
+  });
+
+  const { picks } = readMissionDocument(record?.missions) ?? (await loadMissionDocument(input));
+
+  if (picks.length === 0) {
+    return [];
+  }
+
+  const activity = await loadDayActivity({ goal, localDate, picks });
+
+  return picks.flatMap(
+    (pick) =>
+      toGoalMission({ done: countMissionDone({ activity, pick }), goalId: goal.id, next, pick }) ??
+      [],
+  );
+}
+
+/** Each saved pick with how much of it was done that day, for settling and for what a finish says. */
+export async function loadMissionCounts({
+  client,
+  goal,
+  localDate,
+  picks,
+}: {
+  client: TransactionClient;
+  goal: Goal;
+  localDate: Date;
+  picks: readonly MissionPick[];
+}): Promise<Mission[]> {
+  const activity = await loadDayActivity({ client, goal, localDate, picks });
+
+  return picks.map((pick) => {
+    const counted = Math.max(pick.done ?? 0, countMissionDone({ activity, pick }));
+    const done = Math.min(pick.total, counted);
+
+    return {
+      ...(pick.detail && { detail: pick.detail }),
+      done,
+      ...(pick.firstStep && { firstStep: true }),
+      kind: pick.kind,
+      ...(pick.opens && { opens: pick.opens }),
+      status: done >= pick.total ? "done" : "todo",
+      total: pick.total,
+    };
+  });
+}
