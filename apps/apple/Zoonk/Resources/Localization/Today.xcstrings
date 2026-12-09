@@ -17175,6 +17175,9 @@
           }
         }
       }
+    },
+    "Type or paste the topics, or attach a file" : {
+      "comment" : "Placeholder of the box that answers an ask for a goal's material"
     }
   },
   "version" : "1.0"

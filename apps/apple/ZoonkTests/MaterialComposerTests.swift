@@ -1,0 +1,178 @@
+import Foundation
+import HTTPTypes
+import OpenAPIRuntime
+import XCTest
+
+@testable import Zoonk
+
+/// Main's paste rule: what a paste into the goal's words becomes.
+final class PastedMaterialTests: XCTestCase {
+  func testAPasteOfAThousandUnitsIsMaterialAndOneLessStaysInTheWords() {
+    let long = String(repeating: "a", count: 1_000)
+
+    XCTAssertEqual(paste(long, into: ""), .text(long))
+    XCTAssertEqual(paste(String(long.dropLast()), into: ""), .inline)
+  }
+
+  /// Nothing is cut at the words' limit: a paste that would pass it, after what it replaces, is
+  /// material whole.
+  func testAPastePastTheWordsLimitIsMaterialCountingWhatItReplaces() {
+    let words = String(repeating: "w", count: 1_900)
+    let pasted = String(repeating: "p", count: 150)
+
+    XCTAssertEqual(paste(pasted, into: words), .text(pasted))
+    XCTAssertEqual(paste(pasted, into: words, replacing: 100), .inline)
+  }
+
+  /// Typing one character is never a paste, even at the limit, which the field then holds.
+  func testTypingOneCharacterAtTheLimitStaysTyping() {
+    XCTAssertEqual(paste("x", into: String(repeating: "w", count: 2_000)), .inline)
+  }
+
+  /// Counted in UTF-16 units, as the field's limit counts them.
+  func testLengthsCountUTF16Units() {
+    let emoji = String(repeating: "📚", count: 500)
+
+    XCTAssertEqual(paste(emoji, into: ""), .text(emoji))
+  }
+
+  func testALoneWebLinkIsALinkKeptWholeAndAnyOtherStaysInTheWords() {
+    let url = "https://openstax.org/books/biology-2e/pages/1-introduction?utm=1#top"
+
+    XCTAssertEqual(paste("  \(url)\n", into: "learn "), .link(url))
+    XCTAssertEqual(paste("read \(url) first", into: ""), .inline)
+    XCTAssertEqual(paste("ftp://example.com/notes", into: ""), .inline)
+    XCTAssertEqual(paste("https://", into: ""), .inline)
+  }
+
+  func testAPastedTextIsNamedByItsFirstLineWithWords() {
+    XCTAssertEqual(
+      PastedMaterial.title(of: "\n  \n  BIO 110 — Syllabus  \nWeek 1"), "BIO 110 — Syllabus")
+  }
+
+  func testALongFirstLineIsCutAtAWord() {
+    let line = String(repeating: "mitosis ", count: 20)
+    let title = PastedMaterial.title(of: line + "\nWeek 1")
+
+    XCTAssertLessThanOrEqual(title.count, PastedMaterial.titleLength)
+    XCTAssertTrue(title.hasSuffix("mitosis…"), title)
+  }
+
+  private func paste(_ pasted: String, into words: String, replacing: Int = 0) -> PastedMaterial {
+    let kept = String(words.dropLast(replacing))
+    return PastedMaterial(TextEdit(from: words, to: kept + pasted), limit: SentGoal.promptLimit)
+  }
+}
+
+/// Pasted text stays on the device until the learner sends; then it's added first, and the goal
+/// goes only once it is.
+@MainActor
+final class MaterialComposerTests: XCTestCase {
+  func testHeldTextIsAddedBeforeTheGoalGoesWithIt() async throws {
+    let server = UploadServer()
+    let onboarding = makeStore(server)
+    let composer = MaterialComposer()
+    let syllabus = "BIO 110 syllabus\n" + String(repeating: "Cell cycle. ", count: 100)
+
+    XCTAssertTrue(paste(syllabus, into: composer, onboarding: onboarding))
+    let uploadsWhileHeld = await server.uploads
+    XCTAssertTrue(uploadsWhileHeld.isEmpty, "nothing leaves the device before the send")
+
+    var sent: [AttachedSource]?
+    composer.send(onboarding: onboarding) { sent = $0 }
+    try await waitForTestCondition { !composer.isSending }
+
+    let uploads = await server.uploads
+    XCTAssertNil(composer.failure)
+    XCTAssertEqual(uploads.map(\.kind), ["text"])
+    XCTAssertEqual(uploads.first?.text, syllabus.trimmingCharacters(in: .whitespacesAndNewlines))
+    XCTAssertEqual(uploads.first?.title, "BIO 110 syllabus", "named as its chip is")
+    XCTAssertEqual(sent?.map(\.id), [UploadServer.sourceID])
+    XCTAssertEqual(composer.items.first?.source?.id, UploadServer.sourceID)
+  }
+
+  func testAFailedAddSendsNothingAndKeepsTheChip() async throws {
+    let server = UploadServer(fails: true)
+    let onboarding = makeStore(server)
+    let composer = MaterialComposer()
+
+    XCTAssertTrue(
+      paste(String(repeating: "Notes. ", count: 200), into: composer, onboarding: onboarding))
+
+    var sent = false
+    composer.send(onboarding: onboarding) { _ in sent = true }
+    try await waitForTestCondition { !composer.isSending }
+
+    XCTAssertFalse(sent)
+    XCTAssertEqual(composer.items.count, 1)
+    XCTAssertTrue(composer.items.first?.isHeld == true, "the chip stays, to send again")
+    XCTAssertNotNil(composer.failure)
+  }
+
+  /// At the most a goal holds, a long paste is refused whole: nothing goes into the words, and no
+  /// sixth piece is held.
+  func testALongPasteAtTheMostAGoalHoldsIsRefusedWhole() {
+    let onboarding = makeStore(UploadServer())
+    let composer = MaterialComposer(
+      items: (0..<AttachedSource.maxPerGoal).map { BoxMaterial(kind: .text, value: "Notes \($0)") })
+
+    XCTAssertTrue(
+      paste(String(repeating: "a", count: 1_500), into: composer, onboarding: onboarding))
+    XCTAssertEqual(composer.items.count, AttachedSource.maxPerGoal)
+  }
+
+  private func paste(
+    _ pasted: String, into composer: MaterialComposer, onboarding: OnboardingStore
+  ) -> Bool {
+    composer.paste(
+      TextEdit(from: "", to: pasted), limit: SentGoal.promptLimit, isGuest: false,
+      atUploadsLimit: false, onboarding: onboarding)
+  }
+
+  private func makeStore(_ server: UploadServer) -> OnboardingStore {
+    let session = SessionStore.preview(account: .onboardingStoreTest)
+    return OnboardingStore(
+      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
+      cache: AppCache(session: session), session: session)
+  }
+}
+
+/// Answers `POST /v1/uploads` with one source, or fails it, and keeps what it was sent.
+private actor UploadServer: ClientTransport {
+  struct Upload: Decodable {
+    let kind: String
+    let text: String?
+    let title: String?
+  }
+
+  static let sourceID = "00000000-0000-4000-8000-0000000000e1"
+
+  private let fails: Bool
+  private(set) var uploads: [Upload] = []
+
+  init(fails: Bool = false) {
+    self.fails = fails
+  }
+
+  func send(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    guard operationID == "createUpload", let body else {
+      return (HTTPResponse(status: .notFound), nil)
+    }
+
+    uploads.append(
+      try JSONDecoder().decode(Upload.self, from: try await Data(collecting: body, upTo: .max)))
+
+    if fails {
+      return (HTTPResponse(status: .internalServerError), nil)
+    }
+
+    return (
+      HTTPResponse(status: .created, headerFields: [.contentType: "application/json"]),
+      HTTPBody(
+        #"{"checkingVisibility":false,"source":{"fetchedAt":"2026-12-09T12:00:00.000Z","id":"\#(Self.sourceID)","kind":"upload","language":"en","mimeType":"text/plain","publisher":null,"readStatus":"readable","reusePolicy":null,"title":"BIO 110 syllabus","url":null,"validUntil":null,"visibility":"private"}}"#
+      )
+    )
+  }
+}

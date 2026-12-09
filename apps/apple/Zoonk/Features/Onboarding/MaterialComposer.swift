@@ -1,0 +1,403 @@
+import Foundation
+import Observation
+
+/// One piece of material in a composer, as its chip shows it. Pasted text, and a guest's link,
+/// stay on the device until the learner sends; a file, a photo and an account's link are added as
+/// they come in.
+struct BoxMaterial: Identifiable, Equatable {
+  enum Kind: Equatable {
+    case file
+    case photo
+    case link
+    case text
+    /// Brought back from a goal sent before, with only its title.
+    case sent
+  }
+
+  let id: String
+  let kind: Kind
+  /// A file's name, a link's address or the pasted text.
+  var value: String
+  /// A photo's small picture for its chip.
+  var thumbnail: Data?
+  /// Once added; nil while it's held on the device or still being added.
+  var source: AttachedSource?
+  var isAdding = false
+
+  init(kind: Kind, value: String, thumbnail: Data? = nil, isAdding: Bool = false) {
+    id = UUID().uuidString
+    self.kind = kind
+    self.value = value
+    self.thumbnail = thumbnail
+    self.isAdding = isAdding
+  }
+
+  init(sent source: AttachedSource) {
+    id = source.id
+    kind = .sent
+    value = source.title ?? ""
+    self.source = source
+  }
+
+  /// Held on the device until the learner sends.
+  var isHeld: Bool { source == nil && !isAdding }
+
+  /// What the chip names it by.
+  var title: String {
+    switch kind {
+    case .text:
+      PastedMaterial.title(of: value).nonEmpty ?? AttachedSource.untitled
+    case .link:
+      // Until the page is read, its title is its address.
+      source?.title.flatMap { value.contains($0) ? nil : $0.nonEmpty } ?? Self.host(of: value)
+    case .file, .photo:
+      value.nonEmpty ?? source?.shownTitle ?? ""
+    case .sent:
+      source?.shownTitle ?? AttachedSource.untitled
+    }
+  }
+
+  private static func host(of address: String) -> String {
+    guard let host = URLComponents(string: address)?.host, !host.isEmpty else {
+      return address
+    }
+
+    return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+  }
+
+  fileprivate func input(goal: (id: String, language: String)?) -> MaterialInput {
+    kind == .link ? .link(value, goal: goal) : .text(value, goal: goal)
+  }
+}
+
+/// What a composer holds and how adding to it goes: its material, what adding or sending said,
+/// and a send waiting for material still being added. The screen keeps it above its panes, so
+/// folding or rotating keeps it, and leaves it as the screen's visit ends.
+@MainActor
+@Observable
+final class MaterialComposer {
+  enum Focus: Equatable {
+    case paperclip
+    case words
+  }
+
+  /// Core's `MAX_GOAL_SOURCES` for a goal; one for an answer to an ask.
+  let capacity: Int
+  var items: [BoxMaterial]
+  /// Words typed where the words are the material, as an answer to an ask.
+  var words = ""
+  private(set) var failure: MaterialFailure?
+  var showsSignUp = false
+  private(set) var isSending = false
+  /// The pasted text whose sheet is open.
+  var openedID: String?
+  /// Where focus goes next, once the view takes it.
+  var focus: Focus?
+
+  @ObservationIgnored private var adding: [String: Task<Void, Never>] = [:]
+  @ObservationIgnored private var sending: Task<Void, Never>?
+  /// Each visit's number: what a visit started says nothing once it's left.
+  @ObservationIgnored private var visit = 0
+
+  init(capacity: Int = AttachedSource.maxPerGoal, items: [BoxMaterial] = []) {
+    self.capacity = capacity
+    self.items = items
+  }
+
+  var hasRoom: Bool { items.count < capacity }
+  var isAdding: Bool { items.contains(where: \.isAdding) }
+
+  var opened: BoxMaterial? {
+    items.first { $0.id == openedID && $0.kind == .text }
+  }
+
+  /// Takes a paste that's a lone link or too long for the words as material, and refuses whole a
+  /// text too long to read or one past the material a goal holds. False leaves it in the words.
+  func paste(
+    _ edit: TextEdit, limit: Int, isGuest: Bool, atUploadsLimit: Bool,
+    goal: (id: String, language: String)? = nil, onboarding: OnboardingStore
+  ) -> Bool {
+    switch PastedMaterial(edit, limit: limit) {
+    case .inline:
+      return false
+    case .link(let url):
+      // At the limit a link stays as words: the limit is already on screen.
+      guard hasRoom, isGuest || !atUploadsLimit else {
+        return false
+      }
+
+      if isGuest {
+        hold(BoxMaterial(kind: .link, value: url))
+        showsSignUp = true
+      } else {
+        add(BoxMaterial(kind: .link, value: url, isAdding: true)) {
+          try await onboarding.attach(.link(url, goal: goal))
+        }
+      }
+
+      return true
+    case .text(let text):
+      failure = nil
+
+      guard text.utf16.count <= PastedMaterial.maxTextLength else {
+        failure = .line(
+          LocalizedStringResource(
+            "This text is too long to add. Save it as a file and attach that instead.",
+            table: "Onboarding",
+            comment:
+              "Under the goal box when the learner pasted more text than can be read; nothing was added"
+          ))
+        return true
+      }
+
+      guard hasRoom else {
+        if let full = fullLine {
+          announcePolitely(String(localized: full))
+        }
+        return true
+      }
+
+      hold(BoxMaterial(kind: .text, value: text))
+
+      if isGuest {
+        showsSignUp = true
+      }
+
+      return true
+    }
+  }
+
+  /// A file, a photo or a link, added as it comes in: its chip reads until it's added, and a
+  /// failure takes the chip away and says why.
+  func add(_ item: BoxMaterial, read: @escaping () async throws -> AttachedSource) {
+    guard hasRoom else {
+      return
+    }
+
+    failure = nil
+    items.append(item)
+    let visit = self.visit
+
+    adding[item.id] = Task { [weak self] in
+      do {
+        let source = try await read()
+        self?.added(item.id, source)
+      } catch is CancellationError {
+        self?.items.removeAll { $0.id == item.id }
+      } catch {
+        self?.failed(item.id, error, visit: visit)
+      }
+    }
+  }
+
+  /// Focus goes to the paperclip, or to the words where it isn't.
+  func remove(_ id: String) {
+    items.removeAll { $0.id == id }
+    adding[id] = nil
+    focus = .paperclip
+
+    if openedID == id {
+      openedID = nil
+    }
+  }
+
+  /// Sends once every piece is added: a file still being added is waited for, held text is added
+  /// now, and the words go only once all of it is in. A failure says why and sends nothing.
+  /// `wordsAreMaterial` sends typed words as text, for an answer to an ask.
+  func send(
+    words typed: String = "", wordsAreMaterial: Bool = false,
+    goal: (id: String, language: String)? = nil, onboarding: OnboardingStore,
+    submit: @escaping @MainActor ([AttachedSource]) async throws -> Void
+  ) {
+    guard !isSending else {
+      return
+    }
+
+    isSending = true
+    failure = nil
+    let visit = self.visit
+
+    sending = Task { [weak self] in
+      guard let self else {
+        return
+      }
+
+      for task in Array(adding.values) {
+        await task.value
+      }
+
+      guard visit == self.visit, failure == nil else {
+        isSending = false
+        return
+      }
+
+      do {
+        for item in items where item.isHeld {
+          let source = try await onboarding.attach(item.input(goal: goal))
+          items.update(item.id) { $0.source = source }
+        }
+
+        var sources = items.compactMap(\.source)
+        let words = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if wordsAreMaterial, sources.isEmpty, !words.isEmpty {
+          sources = [try await onboarding.attach(.text(words, goal: goal))]
+        }
+
+        guard visit == self.visit else {
+          return
+        }
+
+        try await submit(sources)
+      } catch is CancellationError {
+      } catch {
+        if visit == self.visit {
+          failure = MaterialFailure(error) { MaterialComposer.message(for: $0) }
+        }
+      }
+
+      if visit == self.visit {
+        isSending = false
+      }
+    }
+  }
+
+  /// What was added stays, and a file still being added still lands in its chip; what was said,
+  /// a send waiting and the sign-up prompt go.
+  func leave() {
+    visit += 1
+    sending?.cancel()
+    sending = nil
+    isSending = false
+    failure = nil
+    showsSignUp = false
+  }
+
+  func clear() {
+    items = []
+    words = ""
+    failure = nil
+  }
+
+  /// Why the paperclip is off once the goal holds all the material it can use.
+  var fullLine: LocalizedStringResource? {
+    hasRoom || capacity < AttachedSource.maxPerGoal
+      ? nil
+      : LocalizedStringResource(
+        "\(AttachedSource.maxPerGoal) files is the most for one goal. Remove one to add another.",
+        table: "Onboarding",
+        comment:
+          "Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5."
+      )
+  }
+
+  private func hold(_ item: BoxMaterial) {
+    items.append(item)
+    announce(item)
+  }
+
+  private func added(_ id: String, _ source: AttachedSource) {
+    adding[id] = nil
+
+    guard let index = items.firstIndex(where: { $0.id == id }) else {
+      return
+    }
+
+    items[index].source = source
+    items[index].isAdding = false
+    announce(items[index])
+  }
+
+  private func failed(_ id: String, _ error: Error, visit: Int) {
+    adding[id] = nil
+    items.removeAll { $0.id == id }
+
+    if visit == self.visit {
+      failure = MaterialFailure(error) { MaterialComposer.message(for: $0) }
+    }
+  }
+
+  /// Main's keyed status, so a second “Your text” is read too.
+  private func announce(_ item: BoxMaterial) {
+    announcePolitely(
+      String(
+        localized: LocalizedStringResource(
+          "Added to your material: \(item.title)", table: "Onboarding",
+          comment:
+            "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”."
+        )))
+  }
+}
+
+extension MaterialComposer {
+  nonisolated static func message(for error: Error) -> LocalizedStringResource {
+    switch error as? OnboardingError {
+    case .limit(let limit) where limit.tier == "plus":
+      LocalizedStringResource(
+        "No more material today. More tomorrow.",
+        table: "Onboarding", comment: "A subscriber added as much material as allowed today")
+    case .limit:
+      LocalizedStringResource(
+        "No more material today. More tomorrow, or subscribe to keep going.",
+        table: "Onboarding", comment: "A free learner added as much material as allowed today")
+    case .slowDown:
+      LocalizedStringResource(
+        "You're adding material quickly. Try again in a few minutes.", table: "Onboarding",
+        comment: "Material is added too quickly")
+    case .unsupported:
+      LocalizedStringResource(
+        "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.",
+        table: "Onboarding", comment: "A file of a kind that can't be read")
+    case .signUpRequired:
+      LocalizedStringResource(
+        "Create an account to add your own material.", table: "Onboarding",
+        comment: "Only accounts add material")
+    case .unreadable(let title):
+      .unreadableMaterial(title: title)
+    case .alreadyRead:
+      LocalizedStringResource(
+        "We already read this document. Upload a different one.", table: "Onboarding",
+        comment: "The learner sent again a document research already read for an earlier ask")
+    default:
+      LocalizedStringResource(
+        "We couldn't add that. Try again in a moment.", table: "Onboarding",
+        comment: "Adding material failed")
+    }
+  }
+}
+
+extension AttachedSource {
+  /// Core's `MAX_GOAL_SOURCES`: a goal is sent with this many at most.
+  static let maxPerGoal = 5
+
+  nonisolated static var untitled: String {
+    String(localized: "Your text", table: "Onboarding", comment: "Pasted material without a title")
+  }
+
+  /// Pasted text has no title, so it's named as its chip is.
+  var shownTitle: String {
+    title.flatMap(\.nonEmpty) ?? Self.untitled
+  }
+}
+
+extension [BoxMaterial] {
+  /// Marks the sources a goal found gone, by id, for the learner to remove.
+  func marking(unavailable ids: [String]) -> [BoxMaterial] {
+    map { item in
+      var item = item
+      let isUnavailable = item.source.map { ids.contains($0.id) } ?? false
+      item.source?.isUnavailable = isUnavailable
+      return item
+    }
+  }
+
+  mutating func update(_ id: String, _ change: (inout BoxMaterial) -> Void) {
+    if let index = firstIndex(where: { $0.id == id }) {
+      change(&self[index])
+    }
+  }
+}
+
+extension String {
+  fileprivate var nonEmpty: String? { isEmpty ? nil : self }
+}

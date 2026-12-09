@@ -291,7 +291,8 @@ struct TodayUploadRequestSection: View {
   /// Answered here, it thanks the learner while they stay and it's being read, whatever Today
   /// reads since.
   let answer: AnsweredUpload?
-  @Binding var draft: MaterialDraft
+  /// Today's, with room for one piece: typed words, or one file, photo, link or long paste.
+  let composer: MaterialComposer
   /// Today's, ended as its visit ends; true once Not now saved.
   let dismissal: VisitRequest<Bool>
   let onAnswered: (AttachedSource) -> Void
@@ -322,7 +323,7 @@ struct TodayUploadRequestSection: View {
             SuggestionDescription(Text(description))
 
             // A newer upload's failure takes its place.
-            if !answered, draft.error == nil, let unreadableTitle {
+            if !answered, composer.failure == nil, let unreadableTitle {
               let line = LocalizedStringResource.unreadableMaterial(title: unreadableTitle)
 
               SuggestionDescription(Text(line), color: .destructiveText)
@@ -348,22 +349,33 @@ struct TodayUploadRequestSection: View {
     }
   }
 
-  /// The ways to add the document and Not now, then what adding it said, under them as main's.
+  /// The composer whose words or one piece are the answer, then what adding it said, the card's
+  /// action and Not now.
   @ViewBuilder private var actions: some View {
+    let words = Binding {
+      composer.words
+    } set: {
+      composer.words = $0
+    }
+
+    MaterialBox(
+      words: words, composer: composer, goal: goal,
+      prompt: Text(
+        "Type or paste the topics, or attach a file", tableName: "Today",
+        comment: "Placeholder of the box that answers an ask for a goal's material"),
+      label: Text(action), style: .body, submitLabel: .send, onSubmit: send
+    ) {
+      EmptyView()
+    }
+
+    MaterialBoxNotes(composer: composer)
+
     ButtonRow(wraps: true) {
-      MaterialAttachMenu(goal: (request.goalId, request.language), draft: $draft) {
-        Label {
-          Text(action)
-        } icon: {
-          Image(systemName: "arrow.up.doc")
-        }
-      } save: { source in
-        try await answer(with: source)
-      } onAttached: { source in
-        onAnswered(source)
+      BusyButton(isBusy: composer.isSending, action: send) {
+        Text(action)
       }
-      .menuStyle(.button)
       .buttonStyle(.outline)
+      .disabled(!canSend)
 
       BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
         Text("Not now", tableName: "Today", comment: "Dismisses the ask for a document")
@@ -372,12 +384,6 @@ struct TodayUploadRequestSection: View {
     }
     .controlSize(.small)
 
-    MaterialAttachProgress(goal: (request.goalId, request.language), draft: $draft) { source in
-      try await answer(with: source)
-    } onAttached: { source in
-      onAnswered(source)
-    }
-
     if dismissal.outcome == false {
       FailureLine(
         message: LocalizedStringResource(
@@ -385,6 +391,30 @@ struct TodayUploadRequestSection: View {
           comment: "A change couldn't be saved")
       )
       .typeStyle(.note)
+    }
+  }
+
+  private var goal: (id: String, language: String) { (request.goalId, request.language) }
+
+  private var canSend: Bool {
+    !composer.items.isEmpty || !composer.words.trimmingCharacters(in: .whitespaces).isEmpty
+  }
+
+  /// The words or the one piece answer the ask once added.
+  private func send() {
+    guard canSend else {
+      return
+    }
+
+    composer.send(words: composer.words, wordsAreMaterial: true, goal: goal, onboarding: onboarding)
+    { sources in
+      guard let source = sources.first else {
+        return
+      }
+
+      try await answer(with: source)
+      composer.clear()
+      onAnswered(source)
     }
   }
 

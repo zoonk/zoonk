@@ -111,6 +111,9 @@ struct FittedTextInput<Content: View>: View {
   var axis: Axis = .horizontal
   var growsWithText = false
   var opensWithCaretAtEnd = false
+  /// Sees each edit before the limit does; true keeps it out of the field, as the goal box takes a
+  /// long paste as material instead of cutting it at the limit.
+  var takes: ((TextEdit) -> Bool)?
   @ViewBuilder let content: (Binding<String>, Binding<TextSelection?>) -> Content
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -221,7 +224,13 @@ struct FittedTextInput<Content: View>: View {
     Binding {
       pending ?? text
     } set: { next in
-      if next.utf16.count <= limit, !digitsOnly || next.allSatisfy(TextEdit.isDigit) {
+      if takes != nil, next == pending {
+        // The field says the edit it was refused again before it's redrawn.
+      } else if let takes, next != text, takes(TextEdit(from: text, to: next)) {
+        // Redrawn as it was on the next turn, as a refused edit is.
+        pending = next
+        Task { keep(TextEdit(from: text, to: next)) }
+      } else if next.utf16.count <= limit, !digitsOnly || next.allSatisfy(TextEdit.isDigit) {
         pending = nil
         text = next
       } else {
@@ -232,6 +241,15 @@ struct FittedTextInput<Content: View>: View {
         Task { correct() }
       }
     }
+  }
+
+  /// Puts the field back as it was, with the caret after what the edit replaced.
+  private func keep(_ edit: TextEdit) {
+    pending = nil
+    selection = TextSelection(
+      insertionPoint: String.Index(
+        utf16Offset: min(text.utf16.count, edit.before.utf16.count + edit.removed.utf16.count),
+        in: text))
   }
 
   private func correct() {

@@ -86,9 +86,13 @@ struct MaterialInput: Encodable, Sendable {
   var url: String?
   var pathname: String?
   var fileName: String?
+  var title: String?
 
+  /// Named as its chip is, so the added source and a draft opened again keep that name.
   static func text(_ text: String, goal: (id: String, language: String)? = nil) -> MaterialInput {
-    MaterialInput(kind: "text", text: text).attached(to: goal)
+    let title = PastedMaterial.title(of: text)
+    return MaterialInput(kind: "text", text: text, title: title.isEmpty ? nil : title)
+      .attached(to: goal)
   }
 
   static func link(_ url: String, goal: (id: String, language: String)? = nil) -> MaterialInput {
@@ -817,7 +821,9 @@ struct OnboardingAPI: Sendable {
     let request = try PracticeJSON.recode(
       BlobPresignRequest(payload: .init(pathname: pathname)),
       as: Components.Schemas.UploadTokenRequest.self)
-    let output = try await clients.perform(token: token) { client in
+    // The route requires `clientPayload`, which the generated client would leave out as nil.
+    let output = try await clients.perform(token: token, sendingNull: ["payload.clientPayload"]) {
+      client in
       try await client.createUploadToken(body: .json(request))
     }
 

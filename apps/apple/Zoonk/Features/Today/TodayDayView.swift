@@ -34,7 +34,7 @@ struct TodayDayView: View {
   @State private var insightAnswers: [String: Bool] = [:]
   @State private var repricedInsights: [String: MemoryInsight] = [:]
   @State private var insightAnswer = VisitRequest<InsightAnswer>()
-  @State private var uploadDraft = MaterialDraft()
+  @State private var uploadComposer = MaterialComposer(capacity: 1)
   @State private var suggestedGoalAnswer = SuggestedGoalAnswer()
   /// The moment of the next free lesson that Today already read the day again for.
   @State private var rereadForLessonsAt: Date?
@@ -150,7 +150,7 @@ struct TodayDayView: View {
       insightAnswer.leave()
       suggestedGoalAnswer.leave()
       uploadDismissal.leave()
-      uploadDraft.leave()
+      uploadComposer.leave()
     }
   }
 
@@ -415,7 +415,7 @@ struct TodayDayView: View {
     case .uploadRequest:
       if let request = answeredUpload?.request ?? view.uploadRequest {
         TodayUploadRequestSection(
-          request: request, answer: answeredUpload, draft: $uploadDraft,
+          request: request, answer: answeredUpload, composer: uploadComposer,
           dismissal: uploadDismissal
         ) { source in
           holdShownNotice()

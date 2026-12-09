@@ -210,7 +210,8 @@ final class OnboardingStoreTests: XCTestCase {
   }
 
   /// A draft opened again later still has the material it was sent with, a photo with nothing to
-  /// read on it included, so new words on it start with that material and what it's for.
+  /// read on it included, so new words on it start with that material. What it was for isn't sent
+  /// back: the new words say it.
   func testNewWordsOnAReopenedDraftStartWithItsMaterial() async throws {
     var reopened = Self.draft(prompt: "test on Friday", goalsLeft: 2)
     reopened.materialIntent = .exam
@@ -231,7 +232,7 @@ final class OnboardingStoreTests: XCTestCase {
 
     XCTAssertEqual(start.goal, "biology test on Friday")
     XCTAssertEqual(start.sourceIds, [Self.sourceID, Self.otherSourceID])
-    XCTAssertEqual(start.materialIntent, .exam)
+    XCTAssertNil(start.materialIntent)
   }
 
   /// A start refused for material that's gone names it by id, so the box marks just that.

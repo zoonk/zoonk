@@ -4,6 +4,8 @@ import SwiftUI
 /// press, so goal setup opens already reading their words.
 struct BuddyGoalStart: View {
   @Environment(\.tutorPlaces) private var places
+  @Environment(AppRouter.self) private var router
+  @Environment(OnboardingStore.self) private var onboarding
   @Environment(\.stacksContent) private var isStacked
 
   let name: String
@@ -49,6 +51,7 @@ struct BuddyGoalStart: View {
               "What you want to learn", tableName: "Buddy", comment: "Placeholder of the goal field"
             ),
             label: Text("Your goal", tableName: "Buddy", comment: "The goal field for VoiceOver"),
+            takes: { router.carriesPaste($0, words: goal, onboarding: onboarding) },
             onSubmit: start
           )
           .lineLimit(1...4)
