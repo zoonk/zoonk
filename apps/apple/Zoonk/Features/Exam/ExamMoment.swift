@@ -7,7 +7,6 @@ struct ExamMoment: Hashable, OmittableAPIContent, Sendable {
   var day: ExamView.Day?
   var examName: String
   var mocksTaken: Int
-  var prepared: Bool
   var resultReported: Bool
   var sessionsDone: Int
   var stage: ExamView.Stage
@@ -19,7 +18,7 @@ extension ExamView {
   var moment: ExamMoment {
     ExamMoment(
       checklist: stage == .dayBefore || stage == .examDay ? checklist : [], day: days.first,
-      examName: examName, mocksTaken: mocks.count, prepared: prepared,
+      examName: examName, mocksTaken: mocks.count,
       resultReported: true, sessionsDone: sessionsDone, stage: stage, tools: tools)
   }
 }
@@ -144,8 +143,6 @@ extension ExamMoment {
   /// Nil while it says nothing: before the day before, and once the result is in.
   struct Words {
     let title: String
-    /// What the learner did shows first, in the text color, when they did the work.
-    var lead: String?
     var body: String?
   }
 
@@ -155,11 +152,11 @@ extension ExamMoment {
       Words(
         title: String(
           localized: "\(examName) is tomorrow", table: "Exam", comment: "The day before"),
-        lead: nil, body: work)
+        body: work)
     case .examDay:
       Words(
         title: String(localized: "\(examName) is today", table: "Exam", comment: "Exam day"),
-        lead: preparedLine, body: work)
+        body: work)
     case .afterExam where !resultReported:
       Words(
         title: String(
@@ -171,11 +168,6 @@ extension ExamMoment {
     case .preparing, .finalStretch, .afterExam:
       nil
     }
-  }
-
-  private var preparedLine: String? {
-    prepared
-      ? String(localized: "You've prepared for this.", table: "Exam", comment: "Prepared") : nil
   }
 
   /// Today's list shows today's work, so the day before and exam day say only what was done.
@@ -234,21 +226,14 @@ func examTimeOfDay(_ text: String) -> String? {
   return PlanDate.timeOfDay(minutes: parts[0] * 60 + parts[1])
 }
 
-/// Main's `ExamMomentBody`: the lead in the text color, then what the learner did, muted, as one
-/// paragraph.
+/// Main's `ExamMomentBody`: what the learner did, muted.
 struct ExamMomentBody: View {
   let words: ExamMoment.Words
 
   var body: some View {
-    if words.lead != nil || words.body != nil {
-      Text(paragraph)
+    if let body = words.body {
+      Text(body)
         .foregroundStyle(.mutedForeground)
     }
-  }
-
-  private var paragraph: AttributedString {
-    var lead = AttributedString(words.lead.map { "\($0) " } ?? "")
-    lead.foregroundColor = Color(.foreground)
-    return lead + AttributedString(words.body ?? "")
   }
 }
