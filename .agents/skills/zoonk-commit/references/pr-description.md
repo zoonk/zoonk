@@ -6,11 +6,7 @@ For each piece the PR adds or redraws (a component, a part of a screen, a rule),
 
 List under **Judgment calls** every call you made instead of asking (what you chose, in a line, and why) and every departure from a rule (the screen or code, the rule, what shipped instead and why), so the user can keep or overrule each one ([make the call](../../../../AGENTS.md#scope-and-completion), [when a rule looks wrong](../../../guides/exceptions.md)).
 
-End with a short **Verification** section that tells the reviewer what was proven and what wasn't, in plain language rather than command lists or logs:
-
-- For user-facing changes, the [persona walkthroughs](../../zoonk-persona-walkthrough/SKILL.md): which personas, which journeys including bad-day paths, what they exposed and what changed.
-- The regression tests added for problems found, and the suites that matter for the change, with their results.
-- What remains unverified.
+Leave out a section on how the change was checked (the tests, walks, reviews and commands you ran): verify and CI hold the branch to them, and they go in your handoff, not the body.
 
 For multiline bodies, use a structured tool argument or write the exact text to a temporary file and pass `gh ... --body-file <path>`.
 
@@ -24,4 +20,4 @@ A reviewer sees what the change did without running it, from evidence of both si
 
 ## New commits on an open PR
 
-After pushing commits to a PR that already exists, read its live title and body and update them in the same step when the new commits change what a reviewer would read there: the behavior or scope, what must happen before merging, open decisions, the verification (new results, or results the change made stale), or what the before and after show (capture the after side again). Edit the live text rather than an earlier copy, so others' edits survive. Keep the description about the PR as it now stands, not a log of commits. Leave it alone when a commit changes none of that, such as a typo or lint fix.
+After pushing commits to a PR that already exists, read its live title and body and update them in the same step when the new commits change what a reviewer would read there: the behavior or scope, what must happen before merging, open decisions, or what the before and after show (capture the after side again). Edit the live text rather than an earlier copy, so others' edits survive. Keep the description about the PR as it now stands, not a log of commits. Leave it alone when a commit changes none of that, such as a typo or lint fix.
