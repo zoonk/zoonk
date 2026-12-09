@@ -77,6 +77,7 @@ async function datedPlanFixture() {
       payload: { planItemId: pick(items, 1).id },
       position: 1,
       sessionId: session.id,
+      status: "pending",
     }),
     planChangeFixture({
       kind: "edited",

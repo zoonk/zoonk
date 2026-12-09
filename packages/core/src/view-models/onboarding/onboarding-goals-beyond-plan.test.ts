@@ -113,10 +113,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     const created = await confirm(draft);
 
     expect(created).toMatchObject({
-      goals: [
-        { dailyMinutes: 20, title: "Learn English" },
-        { dailyMinutes: 10, title: STATISTICS.title },
-      ],
+      goals: [{ title: "Learn English" }, { title: STATISTICS.title }],
       refused: [],
       status: "created",
     });

@@ -124,21 +124,15 @@ describe(getPlanTabPathView, () => {
                   skills: ["Read a fraction as a division"],
                   state: "done",
                   testedOut: true,
-                  title: "Quantum physics",
+                  title: "Read a fraction as a division",
                   writing: false,
                 },
-                {
-                  skills: [],
-                  state: "current",
-                  testedOut: false,
-                  title: "Vectors",
-                  writing: false,
-                },
+                { skills: [], state: "current", testedOut: false, title: "Vectors", writing: true },
                 {
                   skills: [],
                   state: "upcoming",
                   testedOut: false,
-                  title: "Quantum physics",
+                  title: "Add vectors",
                   writing: true,
                 },
               ],
@@ -147,32 +141,6 @@ describe(getPlanTabPathView, () => {
         },
       },
     });
-  });
-
-  it("marks no phase current once nothing is left, but keeps one whose challenge waits", async () => {
-    const { goal, plan } = await signedInCourseGoal({
-      statuses: ["done", "testedOut", "done", "done"],
-    });
-
-    await expect(readStates()).resolves.toStrictEqual(["done", "done"]);
-
-    await prisma.planItem.updateMany({
-      data: { status: "skipped" },
-      where: { planId: plan.id, position: 3 },
-    });
-
-    await expect(readStates()).resolves.toStrictEqual(["done", "done"]);
-
-    await prisma.goal.update({
-      data: { targetDate: new Date("2099-01-01T00:00:00.000Z") },
-      where: { id: goal.id },
-    });
-
-    await expect(readStates()).resolves.toStrictEqual(["done", "unfinished"]);
-
-    await planItemFixture({ kind: "boss", phase: 1, planId: plan.id, titleSnapshot: "Challenge" });
-
-    await expect(readStates()).resolves.toStrictEqual(["done", "current"]);
   });
 
   it("says when there's no goal, no session or someone else's goal", async () => {

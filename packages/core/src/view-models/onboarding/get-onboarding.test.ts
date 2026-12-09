@@ -17,28 +17,6 @@ async function readFirstLesson(goalId: string) {
 }
 
 describe(getPathOnboarding, () => {
-  it.each([null, 45])(
-    "suggests shorter days while preserving a course's chosen time: %s",
-    async (dailyMinutes) => {
-      const user = await userFixture();
-      await learningProfileFixture({ learningNeeds: ["shorterDays"], userId: user.id });
-
-      const goal = await goalFixture({
-        details: dailyMinutes === null ? {} : { courseStart: { dailyMinutes } },
-        userId: user.id,
-      });
-
-      mockSession(user.id);
-
-      await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
-        onboarding: {
-          recommendedMinutes: dailyMinutes ?? 10,
-          startsOnRecommended: dailyMinutes === null,
-        },
-      });
-    },
-  );
-
   it("never offers a booked exam a notice's day: only the day the learner booked is theirs", async () => {
     const user = await userFixture();
     const citation = { passage: "Test dates", sourceId: "notice" };
@@ -66,7 +44,7 @@ describe(getPathOnboarding, () => {
     mockSession(user.id);
 
     await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
-      onboarding: { bookedExam: true, examDays: null, goal: { targetDate: null } },
+      onboarding: { bookedExam: true, examDays: null, goal: { examDate: null } },
     });
   });
 

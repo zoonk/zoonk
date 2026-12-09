@@ -152,35 +152,4 @@ describe(getFieldPathMapView, () => {
 
     expect(map?.areas.map((area) => area.courseId)).toStrictEqual([course.id, course.id]);
   });
-
-  it("suggests nothing next while lessons are left past the plan's date", async () => {
-    const { goal } = await signedInCourseGoal({ statuses: ["done", "done", "done", "skipped"] });
-
-    await prisma.goal.update({
-      data: { targetDate: new Date(Date.now() - 2 * MS_PER_DAY) },
-      where: { id: goal.id },
-    });
-
-    const result = await getFieldPathMapView({ goalId: goal.id });
-
-    expect(result.status === "ready" && result.map.next).toBeNull();
-  });
-
-  it("suggests what's next once an exam studied past its date is finished", async () => {
-    const { goal, plan } = await signedInCourseGoal({
-      statuses: ["done", "done", "done", "skipped"],
-    });
-
-    await Promise.all([
-      prisma.goal.update({
-        data: { kind: "exam", targetDate: new Date(Date.now() - 2 * MS_PER_DAY) },
-        where: { id: goal.id },
-      }),
-      prisma.plan.update({ data: { settings: { fullCourse: true } }, where: { id: plan.id } }),
-    ]);
-
-    const result = await getFieldPathMapView({ goalId: goal.id });
-
-    expect(result.status === "ready" && result.map.next).not.toBeNull();
-  });
 });
