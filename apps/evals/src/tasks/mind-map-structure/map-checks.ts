@@ -105,6 +105,13 @@ function isTitleCase(words: readonly string[]): boolean {
 }
 
 /** "IDs" is the plural of an "ID" a lesson names. */
+/** Whole numbers, so a map's "$33" doesn't pass on a lesson's "$1,331". */
+function numbersIn(text: string): Set<string> {
+  return new Set(
+    (text.match(/\p{N}+(?:[.,]\p{N}+)*/gu) ?? []).map((number) => number.replaceAll(/[.,]/gu, "")),
+  );
+}
+
 function toTerm(word: string): string {
   return /^\p{Lu}{2,}s$/u.test(word) ? word.slice(0, -1) : word;
 }
@@ -121,7 +128,13 @@ function findUngroundedTerms({
   chapter: MindMapChapter;
   labels: Label[];
 }): Problem[] {
-  const source = compact([chapter.title, ...chapter.lessons.map(lessonText)].join(" "));
+  const text = [chapter.title, ...chapter.lessons.map(lessonText)].join(" ");
+  const source = compact(text);
+  const sourceNumbers = numbersIn(text);
+
+  const grounded = (term: string) =>
+    source.includes(compact(toTerm(term))) &&
+    [...numbersIn(term)].every((number) => sourceNumbers.has(number));
 
   return labels.flatMap((label) => {
     const raw = label.text.split(/\s+/u);
@@ -139,7 +152,7 @@ function findUngroundedTerms({
     });
 
     return terms
-      .filter((term) => !source.includes(compact(toTerm(term))))
+      .filter((term) => !grounded(term))
       .map((term) => ({
         criterion: "faithful" as const,
         text: `${label.where} has '${term}', which no lesson says.`,

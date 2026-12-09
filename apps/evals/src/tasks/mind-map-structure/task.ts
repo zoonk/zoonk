@@ -1,5 +1,6 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
+import { DEFAULT_REASONING } from "@/lib/models";
 import { defineScoreCategories } from "@/lib/score-categories";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
@@ -42,7 +43,13 @@ export const mindMapStructureTask: Task<MindMapStructureInput, MindMapStructure>
   criteria: readCriteria(scoreCategories),
   description:
     "Write a chapter's mind map from its lessons: code checks names, numbers, left-out lessons and label length, then a judge reads the rest",
-  generate: async ({ chapter, model, useFallback }) => {
+  generate: async ({ chapter, model, reasoning, useFallback }) => {
+    if (reasoning && reasoning !== DEFAULT_REASONING) {
+      throw new Error(
+        "The mind-map structure runs at its model's default reasoning; pick a plain model id.",
+      );
+    }
+
     const { data, provenance, systemPrompt, userPrompt } = await generateMindMapStructure({
       chapter,
       model,
