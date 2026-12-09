@@ -8,7 +8,6 @@ struct AdjustPlanSheet: View {
     case audience
     /// One of the exam's choices, by its group.
     case choice(String)
-    case focus
     /// A language plan's activities.
     case practice
     case top
@@ -52,18 +51,9 @@ struct AdjustPlanSheet: View {
             focusSection(focus)
           }
 
-          if goal.kind == .exam, let examDate = plan.examDate {
-            SwiftUI.Section {
-              ExamDateRow(examDate: examDate) { isPickingExamDate = true }
-
-              SettingToggle(
-                isOn: Binding(
-                  get: { plan.keepsStudying },
-                  set: { on in editor.run { await editor.change([.fullCourse(on)]) } }),
-                title: Text(
-                  "Keep studying after the exam", tableName: "Plan",
-                  comment: "Setting: the plan goes on after the exam"),
-                systemImage: "figure.walk")
+          if goal.kind == .exam {
+            PlanExamSettings(editor: editor, goal: goal, plan: plan, store: plans) {
+              isPickingExamDate = true
             }
           }
 

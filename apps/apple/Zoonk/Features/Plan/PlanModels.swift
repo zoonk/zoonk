@@ -232,6 +232,9 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
     /// `weekly`, `biweekly` or `finalWeeks`.
     let cadence: String
+    /// The final weeks' first day; nil when the plan has no date or is all final weeks, so
+    /// `finalWeeks` isn't offered.
+    let finalWeeksFrom: String?
     let parts: [String]
     let subjects: [Subject]?
 

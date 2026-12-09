@@ -46,7 +46,7 @@ struct FocusTestScreen: View {
     .loads(plan, refreshable: false)
     .sheet(isPresented: $choosesFocus) {
       if let goal, let read = plan.value {
-        AdjustPlanSheet(goal: goal, plan: read.plan, section: .focus, store: plans)
+        PlanFocusSheet(goal: goal, plan: read.plan, store: plans, showsTest: false)
           .zoonkSheet()
       }
     }
