@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -333,5 +334,36 @@ describe("a plan the previous release laid out on dates", () => {
     ).toStrictEqual(lessons.map((lesson) => lesson.id));
 
     expect(items).toHaveLength(saved.items.length);
+  });
+
+  it("reads an exam's plan before the exam has words in the learner's language", async () => {
+    setClock();
+    const citation = { passage: "Língua Estrangeira", sourceId: "notice" };
+    const option = { choiceGroup: "Língua Estrangeira", citation, questions: 5, topics: [] };
+
+    const blueprint = await examBlueprintFixture({
+      language: "pt",
+      structure: {
+        formats: [],
+        mock: null,
+        rules: [],
+        subjects: [
+          { ...option, name: "Língua Inglesa", weight: null },
+          { ...option, name: "Língua Espanhola", weight: null },
+        ],
+      },
+    });
+
+    const { goal } = await setGoalFixture({
+      goal: { examBlueprintId: blueprint.id, kind: "exam", language: "en" },
+      inputsKey: null,
+    });
+
+    const read = await getGoalPath(goal.id);
+
+    expect(read.status === "ready" ? read.plan.examChoices[0]?.options : null).toMatchObject([
+      { name: "Língua Inglesa" },
+      { name: "Língua Espanhola" },
+    ]);
   });
 });
