@@ -4,9 +4,9 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { searchCourses } from "../../courses/search-courses";
-import { findActiveGoalId, loadGoalViews, toGoalPathView } from "../../goals/_utils/goal-view";
+import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
 import { readCourseStart } from "../../goals/course-start-details";
-import { type GoalPathView, type GoalView } from "../../goals/goal-contract";
+import { type GoalView } from "../../goals/goal-contract";
 import { readGoalOpening } from "../../goals/goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
 import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -33,6 +33,7 @@ import {
   readQuickTestMinutes,
 } from "./_utils/onboarding-placement";
 import { toOnboardingRoutine } from "./_utils/onboarding-routine";
+import { type PathOnboardingView, toPathOnboardingView } from "./_utils/path-onboarding-view";
 import {
   type OnboardingDateProblem,
   type OnboardingLibraryCourse,
@@ -40,7 +41,6 @@ import {
   type OnboardingView,
 } from "./onboarding-contract";
 import {
-  type PathOnboardingStep,
   getFollowUpQuestions,
   getOnboardingSteps,
   getPathOnboardingSteps,
@@ -48,6 +48,8 @@ import {
   isBookedExam,
   isPlanRevealOwed,
 } from "./onboarding-steps";
+
+export { type PathOnboardingView } from "./_utils/path-onboarding-view";
 
 export type OnboardingResult =
   | { onboarding: OnboardingView; status: "ready" }
@@ -302,16 +304,6 @@ async function readOnboarding({
 
 type OnboardingRequest = Omit<Parameters<typeof readOnboarding>[0], "ordered">;
 
-export type PathOnboardingView = Omit<
-  OnboardingView,
-  | "decidesWhatFollows"
-  | "goal"
-  | "recommendedMinutes"
-  | "startsOnRecommended"
-  | "steps"
-  | "timeChoices"
-> & { decidesWhatFollows: PathOnboardingStep[]; goal: GoalPathView; steps: PathOnboardingStep[] };
-
 export function getOnboarding(input: OnboardingRequest): Promise<OnboardingResult> {
   return readOnboarding(input);
 }
@@ -327,21 +319,5 @@ export async function getPathOnboarding(
     return result;
   }
 
-  const {
-    goal,
-    recommendedMinutes: _recommendedMinutes,
-    startsOnRecommended: _startsOnRecommended,
-    timeChoices: _timeChoices,
-    ...onboarding
-  } = result.onboarding;
-
-  return {
-    onboarding: {
-      ...onboarding,
-      decidesWhatFollows: onboarding.decidesWhatFollows.filter((step) => step !== "schedule"),
-      goal: toGoalPathView(goal),
-      steps: onboarding.steps.filter((step) => step !== "schedule"),
-    },
-    status: "ready",
-  };
+  return { onboarding: toPathOnboardingView(result.onboarding), status: "ready" };
 }
