@@ -142,6 +142,7 @@ export async function buildPathView({
     phaseChallengesRequired,
     phases: phases.length,
   });
+
   const finished = isPathFinished({ items, phaseChallengesRequired });
   const chapterIds = [...new Set(items.flatMap((item) => item.chapterId ?? []))];
 
