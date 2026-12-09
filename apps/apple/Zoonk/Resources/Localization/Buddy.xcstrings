@@ -119,130 +119,6 @@
         }
       }
     },
-    "%@'s glasses" : {
-      "comment" : "Names the glasses the learner has collected for their study buddy, as a row and a menu item that opens them; %@ is the buddy's name. A name, not an action.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brillen von %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lentes de %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lunettes de %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gli occhiali di %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@のメガネ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@의 안경"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okulary: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Óculos de %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ için topladığın gözlükler"
-          }
-        }
-      }
-    },
-    "%lld of %lld" : {
-      "comment" : "Glasses earned of all of them",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld von %2$lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld sur %2$lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld su %2$lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld/%2$lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld/%2$lld"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld z %2$lld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld / %2$lld"
-          }
-        }
-      }
-    },
     "%lld of %lld days with every mission done" : {
       "comment" : "Progress toward the cat-eye glasses",
       "localizations" : {
@@ -712,65 +588,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İstediğini sor"
-          }
-        }
-      }
-    },
-    "Ask your buddy your first question" : {
-      "comment" : "How the diamond glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stell deinem Buddy deine erste Frage"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hazle tu primera pregunta a tu compa"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pose ta première question à ton binôme"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fai la tua prima domanda al tuo socio"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "相棒に初めて質問する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "짝꿍에게 처음 질문하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zadaj Kumpelowi pierwsze pytanie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fazer sua primeira pergunta para seu colega"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ders arkadaşına ilk sorunu sor"
           }
         }
       }
@@ -1423,67 +1240,8 @@
         }
       }
     },
-    "Diamond" : {
-      "comment" : "A pair of the buddy's glasses",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diamant"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diamante"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diamant"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diamante"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ダイヤモンド"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다이아몬드"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diament"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diamante"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elmas"
-          }
-        }
-      }
-    },
-    "Do well on the Common Test" : {
-      "comment" : "An example goal: Japan's Common Test for University Admissions",
+    "Do well on the CSAT" : {
+      "comment" : "An example goal: South Korea's college entrance exam (수능)",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1541,8 +1299,8 @@
         }
       }
     },
-    "Do well on the CSAT" : {
-      "comment" : "An example goal: South Korea's college entrance exam (수능)",
+    "Do well on the Common Test" : {
+      "comment" : "An example goal: Japan's Common Test for University Admissions",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1895,183 +1653,6 @@
         }
       }
     },
-    "Finish your first call" : {
-      "comment" : "How the heart glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Führ dein erstes Gespräch zu Ende"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa tu primera llamada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termine ton premier appel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa la tua prima conversazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初めての会話を終える"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 대화 완료하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończ pierwszą rozmowę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concluir sua primeira conversa"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk sohbetini tamamla"
-          }
-        }
-      }
-    },
-    "Finish your first mock exam" : {
-      "comment" : "How the goggles are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schließ deine erste Probeprüfung ab"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa tu primer simulacro"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termine ton premier examen blanc"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa la tua prima simulazione d’esame"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初めての模試を終える"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 모의고사 완료하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończ pierwszy egzamin próbny"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concluir seu primeiro simulado"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk deneme sınavını tamamla"
-          }
-        }
-      }
-    },
-    "Finish your first pronunciation practice" : {
-      "comment" : "How the shutter glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schließ deine erste Ausspracheübung ab"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa tu primera práctica de pronunciación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termine ta première séance de prononciation"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa la tua prima esercitazione di pronuncia"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初めての発音練習を終える"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 발음 연습 완료하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończ pierwsze ćwiczenie wymowy"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concluir sua primeira prática de pronúncia"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk telaffuz çalışmanı tamamla"
-          }
-        }
-      }
-    },
     "Finish your first weekly Trickster fight" : {
       "comment" : "How the aviator glasses are earned",
       "localizations" : {
@@ -2127,124 +1708,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlk haftalık Hilebaz savaşını tamamla"
-          }
-        }
-      }
-    },
-    "Finish your first writing task" : {
-      "comment" : "How the half-moon glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schließ deine erste Schreibaufgabe ab"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa tu primera tarea de expresión escrita"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termine ta première tâche d’écriture"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa il tuo primo compito di scrittura"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初めてのライティングタスクを終える"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 글쓰기 과제 완료하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończ pierwsze zadanie pisemne"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concluir sua primeira tarefa de escrita"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk yazma bölümünü tamamla"
-          }
-        }
-      }
-    },
-    "Flip-up" : {
-      "comment" : "Glasses with tinted lenses that flip up above the clear ones",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klappbrille"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lentes abatibles"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Relevables"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ribaltabili"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跳ね上げ式"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "플립업"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podnoszone"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basculante"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Açılır gözlük"
           }
         }
       }
@@ -2367,65 +1830,6 @@
         }
       }
     },
-    "Get a past mistake right on a later day" : {
-      "comment" : "How the flip-up glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beantworte einen früheren Fehler an einem späteren Tag richtig"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acierta una respuesta que antes fallaste otro día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réponds correctement à une ancienne erreur un autre jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rispondi correttamente a una domanda che avevi sbagliato in un altro giorno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "後日、以前間違えた問題に正解する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전에 틀린 문제를 다른 날에 맞히기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odpowiedz poprawnie na wcześniejszy błąd w innym dniu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acertar em outro dia uma questão que você errou antes"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha önce yanlış yaptığın bir soruyu başka bir gün doğru cevapla"
-          }
-        }
-      }
-    },
     "Glasses" : {
       "comment" : "Opens the buddy's glasses\nTitle of the buddy's glasses",
       "localizations" : {
@@ -2481,65 +1885,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gözlük"
-          }
-        }
-      }
-    },
-    "Goggles" : {
-      "comment" : "A pair of the buddy's glasses",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schutzbrille"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lentes de protección"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lunettes de protection"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Occhialoni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ゴーグル"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "고글"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gogle"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Óculos de proteção"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kayak gözlüğü"
           }
         }
       }
@@ -2658,183 +2003,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ kazandığında büyür"
-          }
-        }
-      }
-    },
-    "Half-moon" : {
-      "comment" : "Reading glasses with low half-circle lenses",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halbmondbrille"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Media luna"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demi-lune"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mezzaluna"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "半月型"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "반달형"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Półksiężyc"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meia-lua"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yarım ay"
-          }
-        }
-      }
-    },
-    "Heart" : {
-      "comment" : "A pair of the buddy's glasses",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Herz"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corazón"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cœur"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuore"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ハート"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하트"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serce"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coração"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalp"
-          }
-        }
-      }
-    },
-    "Hexagon" : {
-      "comment" : "A pair of the buddy's glasses",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sechseck"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hexágono"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hexagone"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esagono"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "六角形"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "육각형"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sześciokąt"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hexágono"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altıgen"
           }
         }
       }
@@ -3488,65 +2656,6 @@
         }
       }
     },
-    "Pass the bac" : {
-      "comment" : "An example goal: France's school-leaving exam",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Abitur bestehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprobar el EXANI-II"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réussir le bac"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superare la Maturità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大学入学共通テストで目標点を取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수능 목표 점수 달성하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zdać maturę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passar no vestibular"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YKS’de başarılı olmak"
-          }
-        }
-      }
-    },
     "Pass the ENEM" : {
       "comment" : "An example goal: Brazil's national exam",
       "localizations" : {
@@ -3655,6 +2764,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passar no Enem"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS’de başarılı olmak"
+          }
+        }
+      }
+    },
+    "Pass the SAT" : {
+      "comment" : "[sat-goal] An example goal: the US college entrance exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Abitur bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el EXANI-II"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le bac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare il test di ammissione all’università"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大学入学共通テストで目標点を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수능 목표 점수 달성하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no vestibular"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS’de başarılı olmak"
+          }
+        }
+      }
+    },
+    "Pass the bac" : {
+      "comment" : "An example goal: France's school-leaving exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Abitur bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el EXANI-II"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le bac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare la Maturità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大学入学共通テストで目標点を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수능 목표 점수 달성하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no vestibular"
           }
         },
         "tr" : {
@@ -3783,65 +3010,6 @@
         }
       }
     },
-    "Pass the SAT" : {
-      "comment" : "[sat-goal] An example goal: the US college entrance exam",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Abitur bestehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprobar el EXANI-II"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réussir le bac"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superare il test di ammissione all’università"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大学入学共通テストで目標点を取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수능 목표 점수 달성하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zdać maturę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passar no vestibular"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YKS’de başarılı olmak"
-          }
-        }
-      }
-    },
     "Past conversations" : {
       "comment" : "Opens the list of the learner's earlier conversations with their buddy",
       "localizations" : {
@@ -3897,65 +3065,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geçmiş yazışmalar"
-          }
-        }
-      }
-    },
-    "Pick a pair you've earned." : {
-      "comment" : "What the glasses list does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähl eine Brille aus, die du dir verdient hast."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un par que hayas ganado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisis une paire que tu as gagnée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli un paio tra quelli che hai conquistato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "獲得したメガネから選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "얻은 안경 중에서 하나를 골라 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz jedną ze zdobytych par."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha um par que você já ganhou."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kazandığın gözlüklerden birini seç."
           }
         }
       }
@@ -4078,65 +3187,6 @@
         }
       }
     },
-    "Save your first mind map" : {
-      "comment" : "How the hexagon glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speichere deine erste Mindmap"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guarda tu primer mapa mental"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistre ta première carte mentale"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salva la tua prima mappa mentale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初めてのマインドマップを保存する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 마인드맵 저장하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapisz pierwszą mapę myśli"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salvar seu primeiro mapa mental"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk zihin haritanı kaydet"
-          }
-        }
-      }
-    },
     "Show more" : {
       "comment" : "A button under a list that loads more of its rows.",
       "localizations" : {
@@ -4196,67 +3246,8 @@
         }
       }
     },
-    "Shutter" : {
-      "comment" : "Glasses with horizontal slats across the lenses (shutter shades)",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jalousiebrille"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lentes de rejilla"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Persiennes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Persiana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "シャッターサングラス"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "셔터 셰이드"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Żaluzje"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Persiana"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jaluzi"
-          }
-        }
-      }
-    },
     "Something went wrong. Try again." : {
-      "comment" : "The buddy conversations couldn't be read\nThe buddy's day couldn't be read",
+      "comment" : "The buddy conversations couldn't be read\nThe buddy's day couldn't be read\nThe collection couldn't be read",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5611,6 +4602,117 @@
           }
         }
       }
+    },
+    "Ask your buddy your first question" : {
+      "comment" : "How the diamond glasses are earned"
+    },
+    "Diamond" : {
+      "comment" : "A pair of the buddy's glasses"
+    },
+    "Finish your first call" : {
+      "comment" : "How the heart glasses are earned"
+    },
+    "Finish your first mock exam" : {
+      "comment" : "How the goggles are earned"
+    },
+    "Finish your first pronunciation practice" : {
+      "comment" : "How the shutter glasses are earned"
+    },
+    "Finish your first writing task" : {
+      "comment" : "How the half-moon glasses are earned"
+    },
+    "Flip-up" : {
+      "comment" : "Glasses with tinted lenses that flip up above the clear ones"
+    },
+    "Get a past mistake right on a later day" : {
+      "comment" : "How the flip-up glasses are earned"
+    },
+    "Goggles" : {
+      "comment" : "A pair of the buddy's glasses"
+    },
+    "Half-moon" : {
+      "comment" : "Reading glasses with low half-circle lenses"
+    },
+    "Heart" : {
+      "comment" : "A pair of the buddy's glasses"
+    },
+    "Hexagon" : {
+      "comment" : "A pair of the buddy's glasses"
+    },
+    "Save your first mind map" : {
+      "comment" : "How the hexagon glasses are earned"
+    },
+    "Shutter" : {
+      "comment" : "Glasses with horizontal slats across the lenses (shutter shades)"
+    },
+    "%lld wins" : {
+      "comment" : "A medal of the Challenge wins trophy not reached yet, with the wins it needs."
+    },
+    "Ask %@ a question" : {
+      "comment" : "Opens the buddy's conversation; the argument is its name"
+    },
+    "Beat the Trickster" : {
+      "comment" : "Opens the week's Trickster fight"
+    },
+    "Challenge" : {
+      "comment" : "A challenge win's row: a challenge"
+    },
+    "Challenge wins" : {
+      "comment" : "The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count."
+    },
+    "Collection" : {
+      "comment" : "The page with the buddy's glasses and the Challenge wins trophy, and the button and menu item that open it"
+    },
+    "Continue" : {
+      "comment" : "Opens what the learner does next"
+    },
+    "Couldn't load more wins. Try again." : {
+      "comment" : "Earlier challenge wins didn't load"
+    },
+    "Do today's missions" : {
+      "comment" : "Opens Today, with its missions"
+    },
+    "Glasses for your buddy and a medal for every challenge you win." : {
+      "comment" : "What the collection page shows, under its title until someone logs in"
+    },
+    "Last challenge" : {
+      "comment" : "The plan's last and biggest challenge, a fight with the Trickster."
+    },
+    "Open mind maps" : {
+      "comment" : "Opens the mind maps page"
+    },
+    "Practice mistakes" : {
+      "comment" : "Opens mistake practice"
+    },
+    "Practice pronunciation" : {
+      "comment" : "Opens pronunciation practice"
+    },
+    "Practice writing" : {
+      "comment" : "A mission to practice an essay."
+    },
+    "Preview %@" : {
+      "comment" : "A pair of the buddy's glasses not earned yet; tapping it shows the pair on the buddy and how to earn it. The argument is the pair's name."
+    },
+    "Review" : {
+      "comment" : "[action] Opens today's review, where the learner reviews what they studied."
+    },
+    "Show earlier wins" : {
+      "comment" : "A button under the list of challenge wins that loads older wins."
+    },
+    "Start a call" : {
+      "comment" : "Opens a unit's call"
+    },
+    "Start the challenge" : {
+      "comment" : "Opens the plan's next challenge"
+    },
+    "Start the last challenge" : {
+      "comment" : "Opens the plan's last and biggest challenge"
+    },
+    "Take a mock exam" : {
+      "comment" : "Opens the mock chooser"
+    },
+    "The Trickster" : {
+      "comment" : "A challenge win's row: the weekly fight"
     }
   },
   "version" : "1.0"

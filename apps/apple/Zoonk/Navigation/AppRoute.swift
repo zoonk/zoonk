@@ -22,6 +22,8 @@ enum AppRoute: Hashable, Identifiable {
   case session
   case sessionSummary(sessionId: String)
   case logbook
+  /// The buddy's glasses and Challenge wins, pushed over the buddy.
+  case collection
   /// `fromCatalog`: started from a public catalog page (its Library page, or "Try a lesson" on a
   /// course or chapter), where main asks its first question.
   case lesson(
@@ -82,7 +84,7 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .completedLessons, .savedLessons, .speaking, .statistics, .certificates, .certificate,
-      .catalog, .course:
+      .catalog, .course, .collection:
       .push
     default:
       .task
@@ -96,7 +98,7 @@ enum AppRoute: Hashable, Identifiable {
     case .subject, .mindMaps, .exam, .mockChooser, .mistakes, .completedLessons, .savedLessons,
       .speaking:
       .goal
-    case .chapter, .languageUnit, .statistics, .certificates, .certificate:
+    case .chapter, .languageUnit, .statistics, .certificates, .certificate, .collection:
       .account
     default:
       .none

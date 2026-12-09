@@ -69,7 +69,7 @@ struct StoryBeatScreen: View {
         facts: DuelShowdownFacts(
           answered: duel.answered, badge: duel.badgeId != nil, brainPower: duel.brainPower,
           correct: duel.correct, outcome: duel.won ? .won : .lost, passMark: duel.passMark,
-          rematch: duel.won ? nil : facts.rematch),
+          rematch: duel.won ? nil : facts.rematch, wins: duel.wins),
         buddy: facts.buddy, arrives: arrives, soundsEnabled: facts.soundsEnabled)
     case .level(let level):
       StoryLevelScreen(level: level)
