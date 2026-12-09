@@ -15,11 +15,14 @@ import { TableCell } from "@zoonk/ui/components/table";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { sumOf } from "@zoonk/utils/number";
 import { generationWorkflowLabels, getGenerationFailureHref } from "./_utils/ai-labels";
+import { DismissAiFailureButton } from "./dismiss-ai-failure-button";
+import { DismissAllAiFailuresDialog } from "./dismiss-all-ai-failures-dialog";
 
 const columns: AdminTableColumn[] = [
   { label: "What was being written", twoLines: true },
   { label: "State", phone: "fact", size: "wide" },
   { align: "right", label: "Updated", phone: "hide", size: "text" },
+  { align: "right", label: "", size: "wide" },
 ];
 
 function failureTitle(failure: GenerationFailure): string {
@@ -45,8 +48,8 @@ function FailureState({ failure, now }: { failure: GenerationFailure; now: numbe
 }
 
 /**
- * What failed to be written, or started and never finished, newest first. A kind's view keeps its
- * count; a kind with nothing wrong has no view.
+ * What failed to be written, or started and never finished, newest first, until staff dismiss it.
+ * A kind's view keeps its count; a kind with nothing wrong has no view.
  */
 export async function GenerationFailuresSection({ kind }: { kind: string | undefined }) {
   "use cache: private";
@@ -78,6 +81,9 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
             })),
           ]}
         />
+        <div className="ml-auto">
+          <DismissAllAiFailuresDialog count={total} workflow={current?.workflow} />
+        </div>
       </AdminToolbar>
 
       <div className="flex flex-col gap-3">
@@ -93,6 +99,13 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
                 <FailureState failure={failure} now={now} />
               </TableCell>
               <TableCell>{formatDateTime(failure.updatedAt)}</TableCell>
+              <TableCell className="text-right">
+                <DismissAiFailureButton
+                  run={failure.run}
+                  targetId={failure.id}
+                  workflow={failure.workflow}
+                />
+              </TableCell>
             </AdminTableRow>
           ))}
         </AdminTableColumns>
