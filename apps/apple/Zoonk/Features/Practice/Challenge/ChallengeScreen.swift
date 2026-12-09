@@ -218,7 +218,7 @@ struct ChallengeScreen: View {
 
     if !challenge.isDuelIntro {
       return LocalizedStringResource(
-        "This week's topics", table: "Practice", comment: "Opens a weekly question set's topics.")
+        "Topics", table: "Practice", comment: "Opens what a question set asks about.")
     }
 
     return challenge.status == .done
@@ -439,8 +439,8 @@ struct ChallengeScreen: View {
 
     if challenge.kind == .weekly {
       return String(
-        localized: "Questions on what you studied this week.", table: "Practice",
-        comment: "What a weekly set of questions asks.")
+        localized: "Questions on what you studied.", table: "Practice",
+        comment: "What a set of questions asks.")
     }
 
     let count = challenge.questions.flatMap { $0 > 0 ? $0 : nil }

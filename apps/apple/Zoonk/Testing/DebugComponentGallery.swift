@@ -1189,6 +1189,7 @@
           label: Text(verbatim: "Lesson progress"))
 
         BigQuantity("38 min left")
+        FigureLine((try? AttributedString(markdown: "**14%** prepared")) ?? AttributedString())
 
         LessonReadouts(correct: 1, answered: 1, brainPower: 12)
         LessonReadouts(correct: 3, answered: 4, brainPower: 30)

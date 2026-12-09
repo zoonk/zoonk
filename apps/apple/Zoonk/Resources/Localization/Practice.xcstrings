@@ -10767,65 +10767,6 @@
         }
       }
     },
-    "Questions on what you studied this week." : {
-      "comment" : "What a weekly set of questions asks.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fragen zu dem, was du diese Woche gelernt hast."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preguntas sobre lo que estudiaste esta semana."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des questions sur ce que tu as étudié cette semaine."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Domande su quello che hai studiato questa settimana."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今週学んだ内容から出題されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 주에 공부한 내용을 다루는 문제예요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pytania z materiału przerobionego w tym tygodniu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perguntas sobre o que você estudou nesta semana."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu hafta çalıştıklarınla ilgili sorular."
-          }
-        }
-      }
-    },
     "Ran out of time" : {
       "comment" : "Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time.",
       "localizations" : {
@@ -13507,65 +13448,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Emin olmak için bu soru başka bir gün tekrar karşına çıkacak."
-          }
-        }
-      }
-    },
-    "This week's topics" : {
-      "comment" : "Opens a weekly question set's topics.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Themen dieser Woche"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temas de esta semana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sujets de la semaine"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Argomenti di questa settimana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今週のトピック"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 주 주제"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tematy tego tygodnia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tópicos desta semana"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu haftanın konuları"
           }
         }
       }
@@ -16495,6 +16377,12 @@
     },
     "Right answers" : {
       "comment" : "Under the checks of the right answers in a quiz duel the learner didn't win."
+    },
+    "Questions on what you studied." : {
+      "comment" : "What a set of questions asks."
+    },
+    "Topics" : {
+      "comment" : "Opens what a question set asks about."
     }
   },
   "version" : "1.0"
