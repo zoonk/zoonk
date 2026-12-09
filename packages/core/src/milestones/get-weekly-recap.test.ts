@@ -1,5 +1,6 @@
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -12,6 +13,30 @@ const MONDAY = new Date("2026-10-12T00:00:00Z");
 
 describe(getWeeklyRecap, () => {
   afterEach(() => vi.useRealTimers());
+
+  it("counts the challenges won by the week's end, never a later win, for the week's medal", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const win = (earnedAt: string, key = `trapHunter:${crypto.randomUUID()}`) =>
+      milestoneFixture({ earnedAt: new Date(earnedAt), key, userId: user.id });
+
+    await Promise.all([
+      win("2026-10-01T12:00:00Z"),
+      win("2026-10-14T12:00:00Z"),
+      win("2026-10-18T23:59:00Z"),
+      win("2026-10-19T00:00:00Z"),
+      win("2026-10-14T12:00:00Z", `other-badge-${crypto.randomUUID()}`),
+    ]);
+
+    const result = await getWeeklyRecap({ timeZone: "UTC", weekStart: "2026-10-12" });
+
+    if (result.status !== "ready") {
+      throw new Error(result.status);
+    }
+
+    expect(result.recap.challengeWins).toBe(3);
+  });
 
   it.each([
     { minutes: 10, seconds: 630, withGoal: true },

@@ -22,3 +22,10 @@ export function countChallengeWins(
     },
   });
 }
+
+/** Wins earned before `before`, such as by a week's end, so a past week shows the tier it had. */
+export function countChallengeWinsBefore(userId: string, before: Date): Promise<number> {
+  return prisma.milestone.count({
+    where: { ...challengeWinFilter, earnedAt: { lt: before }, userId },
+  });
+}

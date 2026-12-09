@@ -1,14 +1,18 @@
 "use client";
 
 import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
+import { TROPHY_TIERS, getTrophy } from "@zoonk/core/milestones/milestone-rules";
+import { ChallengeMedal } from "@zoonk/ui/components/challenge-medal";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
-import { CheckIcon, RotateCcwIcon, SearchCheckIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { cn } from "@zoonk/ui/lib/utils";
+import { CheckIcon, RotateCcwIcon } from "lucide-react";
+import { useExtracted, useFormatter } from "next-intl";
 import { Readout } from "../_components/finish-readout";
 import { StageObject, StageReadouts, StageTitle } from "../_components/stage";
 import { type AnswerMark, AnswerMarks, StageBrainPower } from "../_components/stage-readouts";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { useChallengeWinsLabel } from "../collection/collection-labels";
 import { getEndingBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
 
@@ -23,6 +27,8 @@ export type DuelShowdownFacts = {
   outcome: DuelDecision;
   passMark: number;
   rematch: DuelRematch | null;
+  /** The challenges won once this win counted; absent from a story told before they were counted. */
+  wins?: number;
 };
 
 const BUDDY_CLASS =
@@ -49,19 +55,28 @@ function DuelAnswers({
   );
 }
 
-function Badge() {
-  const t = useExtracted();
+/** A win that reaches a new rim, which lands as this readout's beat. */
+function reachesRim(wins: number): boolean {
+  return TROPHY_TIERS.some(({ at }) => at > 1 && at === wins);
+}
+
+/** The Challenge wins medal at the tier this win reached, with the count it reached. */
+function ChallengeWins({ arrives, wins }: { arrives: boolean; wins: number | undefined }) {
+  const format = useFormatter();
+  const label = useChallengeWinsLabel();
+  const trophy = getTrophy(wins ?? 1);
+  const lands = arrives && wins !== undefined && reachesRim(wins);
 
   return (
-    <Readout
-      label={t({
-        description: "A badge for catching the Trickster's traps.",
-        message: "Trap hunter badge",
-      })}
-      size="stage"
-    >
-      <span className="bg-warning/25 text-warning-text flex size-11 items-center justify-center rounded-full">
-        <SearchCheckIcon aria-hidden="true" className="size-5" />
+    <Readout label={label} size="stage">
+      <span className="flex items-center gap-2.5">
+        <span
+          className={cn("flex", lands && "animate-settle [--settle-from:0.6]")}
+          style={lands ? { animationDelay: `${BEAT_MS * 2}ms` } : undefined}
+        >
+          <ChallengeMedal className="size-11 lg:size-14" tier={trophy?.tier ?? "bronze"} />
+        </span>
+        {wins !== undefined && format.number(wins)}
       </span>
     </Readout>
   );
@@ -124,7 +139,7 @@ function Won({
             { correct: facts.correct, total: String(facts.answered) },
           )}
         />
-        {facts.badge && <Badge />}
+        {facts.badge && <ChallengeWins arrives={arrives} wins={facts.wins} />}
       </StageReadouts>
     </>
   );

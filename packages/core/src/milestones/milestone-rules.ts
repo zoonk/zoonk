@@ -65,21 +65,26 @@ export function getEarnedGlasses(counts: MilestoneCounts): MilestoneAward[] {
   );
 }
 
-export type Trophy = { count: number; tier: "bronze" | "silver" | "gold"; nextAt: number | null };
+export type TrophyTier = "bronze" | "silver" | "gold";
 
-const SILVER_WINS = 5;
-const GOLD_WINS = 25;
+export type Trophy = { count: number; tier: TrophyTier; nextAt: number | null };
+
+/** The wins each rim needs, in order: the trophy's ladder. */
+export const TROPHY_TIERS: readonly { at: number; tier: TrophyTier }[] = [
+  { at: 1, tier: "bronze" },
+  { at: 5, tier: "silver" },
+  { at: 25, tier: "gold" },
+];
 
 export function getTrophy(count: number): Trophy | null {
-  if (count >= GOLD_WINS) {
-    return { count, nextAt: null, tier: "gold" };
+  const reached = TROPHY_TIERS.findLast(({ at }) => count >= at);
+
+  if (!reached) {
+    return null;
   }
 
-  if (count >= SILVER_WINS) {
-    return { count, nextAt: GOLD_WINS, tier: "silver" };
-  }
-
-  return count > 0 ? { count, nextAt: SILVER_WINS, tier: "bronze" } : null;
+  const next = TROPHY_TIERS.find(({ at }) => count < at);
+  return { count, nextAt: next?.at ?? null, tier: reached.tier };
 }
 
 /** Counts only crossings in this interval, never retroactive ceremonies for an existing balance. */
