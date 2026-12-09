@@ -189,13 +189,21 @@ export function BuddyFigure({
 }
 
 /**
- * One box for every pair alone, temples included: x 15 to 105 and y 29 to 79 of the face, so pairs
- * side by side share a size. The monocle sits over the right eye with its chain beside it, so its box
- * moves to center them.
+ * One size of box for every pair alone, temples included: 90 by 50 units of the face, so pairs side
+ * by side share a size. Each box centers on its pair's ink, so a pair sits on the middle of its row
+ * or tile: most pairs on the eyes (x 60, y 58), the monocle on its lens and chain, the flip-up's
+ * raised shades and the half-moon's low lenses on what they draw.
  */
-const GLASSES_BOX = { height: 50, width: 90, x: 15, y: 29 } as const;
+const GLASSES_BOX = { height: 50, width: 90 } as const;
 
-const GLASSES_SHIFT: Partial<Record<BuddyGlasses, number>> = { monocle: 20 };
+const GLASSES_MIDDLE: Partial<Record<BuddyGlasses, { x?: number; y: number }>> = {
+  aviator: { y: 59 },
+  catEye: { y: 57 },
+  flipUp: { y: 51.7 },
+  halfMoon: { y: 63.1 },
+  monocle: { x: 80, y: 60.3 },
+  star: { y: 57 },
+};
 
 /**
  * A pair of glasses alone, drawn as the buddy wears it. `outline` is the same frame in the text
@@ -214,7 +222,10 @@ function BuddyGlassesArt({
   tone?: GlassesTone;
 }) {
   const uid = useId().replaceAll(/[^\w-]/gu, "");
-  const { height, width, x, y } = GLASSES_BOX;
+  const { height, width } = GLASSES_BOX;
+  const middle = GLASSES_MIDDLE[glasses];
+  const x = (middle?.x ?? 60) - width / 2;
+  const y = (middle?.y ?? 58) - height / 2;
 
   return (
     <svg
@@ -229,7 +240,7 @@ function BuddyGlassesArt({
       data-tone={tone}
       focusable="false"
       role={label ? "img" : undefined}
-      viewBox={`${x + (GLASSES_SHIFT[glasses] ?? 0)} ${y} ${width} ${height}`}
+      viewBox={`${x} ${y} ${width} ${height}`}
       {...props}
     >
       <BuddyGlassesFrame chain="short" glasses={glasses} tone={tone} uid={uid} />

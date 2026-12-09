@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
@@ -71,8 +72,9 @@ internal fun ArtPainter.drawGlasses(
 
 /**
  * One pair alone, drawn as the buddy wears it, for the collection: main's `BuddyGlassesArt`. Every
- * pair shares one box (x 15 to 105, y 29 to 79 of the face), so pairs side by side share a size; the
- * monocle's moves to center its lens and chain. Give it a width; its height follows.
+ * pair's box is 90 by 50 units of the face, so pairs side by side share a size, and centers on the
+ * pair's ink, so it sits on the middle of its row or tile: most pairs on the eyes (x 60, y 58). Give
+ * it a width; its height follows.
  */
 @Composable
 fun BuddyGlassesMark(
@@ -83,9 +85,9 @@ fun BuddyGlassesMark(
     val colors = MaterialTheme.colorScheme
     val ink = if (colors.surface.luminance() < DARK_SURFACE) colors.onSurface else GlassesInk
     val outline = colors.onSurfaceVariant.takeIf { tone == GlassesTone.Outline }
-    val box = if (glasses == BuddyGlasses.Monocle) GlassesBox.translate(MONOCLE_SHIFT, 0f) else GlassesBox
+    val box = Rect(glasses.inkMiddle - GlassesBoxSize.center, GlassesBoxSize)
 
-    Canvas(modifier.aspectRatio(GlassesBox.width / GlassesBox.height)) {
+    Canvas(modifier.aspectRatio(GlassesBoxSize.width / GlassesBoxSize.height)) {
         val scale = min(size.width / box.width, size.height / box.height)
 
         withTransform({
@@ -449,7 +451,21 @@ private fun sparkAt(
 /** The ink frames' color on the buddy's face. */
 internal val GlassesInk = Color(0xFF221B52)
 
-private val GlassesBox = Rect(Offset(15f, 29f), Size(90f, 50f))
-private const val MONOCLE_SHIFT = 20f
+private val GlassesBoxSize = Size(90f, 50f)
+
+/**
+ * The middle of what a pair draws alone: main's `GLASSES_MIDDLE`. The monocle's lens and chain sit
+ * right of the eyes, the flip-up's raised shades above them, the half-moon's lenses below.
+ */
+private val BuddyGlasses.inkMiddle: Offset
+    get() =
+        when (this) {
+            BuddyGlasses.Aviator -> Offset(60f, 59f)
+            BuddyGlasses.CatEye, BuddyGlasses.Star -> Offset(60f, 57f)
+            BuddyGlasses.FlipUp -> Offset(60f, 51.7f)
+            BuddyGlasses.HalfMoon -> Offset(60f, 63.1f)
+            BuddyGlasses.Monocle -> Offset(80f, 60.3f)
+            else -> Offset(60f, 58f)
+        }
 private const val DARK_SURFACE = 0.5f
 private const val SPARK_BOX = 24f

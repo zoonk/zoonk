@@ -16,6 +16,19 @@ enum GlassesPair: String, CaseIterable, Sendable {
   init(_ glasses: BuddyGlasses) {
     self = GlassesPair(rawValue: glasses.rawValue) ?? .round
   }
+
+  /// The middle of what the pair draws alone: main's `GLASSES_MIDDLE`. The monocle's lens and chain
+  /// sit right of the eyes, the flip-up's raised shades above them, the half-moon's lenses below.
+  var inkMiddle: CGPoint {
+    switch self {
+    case .aviator: CGPoint(x: 60, y: 59)
+    case .catEye, .star: CGPoint(x: 60, y: 57)
+    case .flipUp: CGPoint(x: 60, y: 51.7)
+    case .halfMoon: CGPoint(x: 60, y: 63.1)
+    case .monocle: CGPoint(x: 80, y: 60.3)
+    default: CGPoint(x: 60, y: 58)
+    }
+  }
 }
 
 /// `color` is the pair as worn. `outline` is the same paths stroked in one neutral color with no
@@ -348,18 +361,22 @@ struct BuddyGlassesArt {
 }
 
 /// One pair alone, drawn as the buddy wears it, for the collection: main's `BuddyGlassesArt`. Every
-/// pair shares one box (x 15 to 105, y 29 to 79 of the face), so pairs side by side share a size;
-/// the monocle's moves to center its lens and chain. Give it a width; its height follows.
+/// pair's box is 90 by 50 units of the face, so pairs side by side share a size, and centers on the
+/// pair's ink, so it sits on the middle of its row or tile: most pairs on the eyes (x 60, y 58).
+/// Give it a width; its height follows.
 struct GlassesMark: View {
   let pair: GlassesPair
   var tone = GlassesTone.color
 
   @Environment(\.colorScheme) private var colorScheme
 
-  static let box = CGRect(x: 15, y: 29, width: 90, height: 50)
+  static let size = CGSize(width: 90, height: 50)
 
   private var box: CGRect {
-    Self.box.offsetBy(dx: pair == .monocle ? 20 : 0, dy: 0)
+    let middle = pair.inkMiddle
+    return CGRect(
+      x: middle.x - Self.size.width / 2, y: middle.y - Self.size.height / 2,
+      width: Self.size.width, height: Self.size.height)
   }
 
   var body: some View {
@@ -377,7 +394,7 @@ struct GlassesMark: View {
       )
       .draw(ArtPainter(context: context, poses: [:]))
     }
-    .aspectRatio(Self.box.width / Self.box.height, contentMode: .fit)
+    .aspectRatio(Self.size.width / Self.size.height, contentMode: .fit)
     .accessibilityHidden(true)
   }
 }
