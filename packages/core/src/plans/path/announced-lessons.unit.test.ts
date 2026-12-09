@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { listAnnouncedQuestions } from "../../library/exams/material-formats";
-import { findAnnouncedSkillIds, markAnnouncedUnits } from "./announced-lessons";
+import { markAnnouncedUnits } from "./announced-lessons";
 import { type QueueUnit } from "./plan-units";
 
 const ANNOUNCEMENT =
@@ -60,20 +60,6 @@ describe("what a class test's material announces", () => {
       "Questão dissertativa.",
       "Dissertativa sobre osmose",
     ]);
-  });
-
-  it("finds the skills practicing each announced format, whatever the reading kept", () => {
-    const announcements = FORMATS.map((format) => format.description);
-
-    expect(findAnnouncedSkillIds({ announcements, skills: SKILLS })).toStrictEqual(
-      new Set(["table", "essay"]),
-    );
-  });
-
-  it("finds no skill for an announcement that names no format or topic of one skill", () => {
-    expect(
-      findAnnouncedSkillIds({ announcements: ["Vai cair organelas"], skills: SKILLS }),
-    ).toStrictEqual(new Set());
   });
 
   it("marks the lessons on an announced topic and every lesson practicing an announced format", () => {

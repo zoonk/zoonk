@@ -18,19 +18,3 @@ export function getSkippedSkillIds({
 }
 
 /** Includes plan skills outside the lessons the learner has studied. Excludes areas they removed. */
-export function getTestSkillIds({
-  graph,
-  planSkillIds,
-  settings,
-}: {
-  graph: PlanGraph;
-  planSkillIds: readonly string[];
-  settings: unknown;
-}): string[] {
-  const skipped = getSkippedSkillIds({ graph, settings });
-  const graphSkillIds = graph.skills.map((skill) => skill.skillId);
-
-  return [...new Set([...planSkillIds, ...graphSkillIds])].filter(
-    (skillId) => !skipped.has(skillId),
-  );
-}

@@ -19,7 +19,7 @@ import { refreshGoalPath } from "../refresh-goal-path";
 import { decidePathChange } from "./decide-path-change";
 import { changeGoalPath, previewPathChange, proposePathChange } from "./edit-path";
 import { getItemKey } from "./path-item";
-import { readPathEditResult } from "./read-path-edit-result";
+import { readPathEditResult } from "../_test-utils/read-path-edit-result";
 
 describe("path content changes", () => {
   it("previews lesson counts without a write, saves a content choice, and undoes it to a path", async () => {

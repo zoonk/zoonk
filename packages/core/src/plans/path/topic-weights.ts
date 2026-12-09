@@ -18,10 +18,6 @@ function listSkillTopicKeys(skill: PlanGraphSkill): string[] {
 
 export type ScoredTopic = { key: string; score: number };
 
-function isMostAsked(topic: ScoredTopic): boolean {
-  return topic.score === LEVEL_SCORES.high;
-}
-
 export function scoreSkillTopics({
   graph,
   levels,
@@ -48,22 +44,6 @@ export function getAskedScore(
     const scores = (topics.get(skillId ?? "") ?? []).map((topic) => topic.score);
     return scores.length > 0 ? Math.max(...scores) : NOT_ASKED_SCORE;
   };
-}
-
-export function findFrequentSkillIds({
-  graph,
-  levels,
-}: {
-  graph: PlanGraph;
-  levels: readonly TopicLevel[];
-}): Set<string> {
-  const scored = scoreSkillTopics({ graph, levels });
-
-  return new Set(
-    [...scored]
-      .filter(([, topics]) => topics.some((topic) => isMostAsked(topic)))
-      .map(([skillId]) => skillId),
-  );
 }
 
 function scoreSkill({

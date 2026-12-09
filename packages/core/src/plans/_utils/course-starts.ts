@@ -41,30 +41,3 @@ export async function loadCourseStarts(goalId: string, tx: TransactionClient = p
   return starts;
 }
 
-export async function priorityCourseStarts(
-  goalId: string,
-  starts: ReadonlyMap<string, { at: Date }>,
-  tx: TransactionClient = prisma,
-) {
-  if (starts.size === 0) {
-    return [];
-  }
-
-  const next = await tx.planItem.findFirst({
-    orderBy: { position: "asc" },
-    select: { lesson: { select: { skills: { select: { skillId: true } } } }, skillId: true },
-    where: { kind: "lesson", plan: { goalId }, status: "todo" },
-  });
-
-  const skillIds = (next ? [next] : []).flatMap((row) => [
-    ...(row.skillId ? [row.skillId] : []),
-    ...(row.lesson?.skills.map((skill) => skill.skillId) ?? []),
-  ]);
-
-  const edges = await tx.skillPrerequisite.findMany({
-    select: { prerequisiteId: true },
-    where: { prerequisiteId: { in: [...starts.keys()] }, skillId: { in: skillIds } },
-  });
-
-  return [...new Set(edges.map((edge) => edge.prerequisiteId))];
-}

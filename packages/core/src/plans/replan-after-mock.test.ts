@@ -9,11 +9,12 @@ import { mockSession } from "../_test-utils/mock-session";
 import { mockConditionsSchema, mockResultSchema } from "../exams/mocks/mock-contract";
 import { PLAN_SHOWN } from "../learner/_test-utils/exam-test-goal";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { loadMockMisses, loadPlanMockMisses } from "./_utils/mock-misses";
+import { loadPlanMockMisses } from "./_utils/mock-misses";
 import { createGoalPath } from "./create-goal-plan";
 import { parsePlanSettings } from "./path/plan-state";
+import { replanPathAfterMock } from "./path/replan-path-after-mock";
 import { refreshGoalPath } from "./refresh-goal-path";
-import { catchUpMockReplan, replanPathAfterMock } from "./replan-after-mock";
+import { catchUpMockReplan } from "./replan-after-mock";
 
 /** A Wednesday, so the plan's first days teach (see `shortPlanExamGoalFixture`). */
 const START = new Date("2026-11-11T12:00:00Z");
@@ -373,7 +374,7 @@ describe(loadPlanMockMisses, () => {
   });
 });
 
-describe(loadMockMisses, () => {
+describe("a mock's misses the plan follows", () => {
   it("reads answered misses, a part under its minimum apart, and never a blank", async () => {
     const fixture = await setup();
     const [first, second] = fixture.library.skills;
@@ -399,7 +400,13 @@ describe(loadMockMisses, () => {
       },
     });
 
-    await expect(loadMockMisses(mock.id)).resolves.toStrictEqual(
+    await expect(
+      loadPlanMockMisses({
+        goalId: fixture.goal.id,
+        mockReplan: { applied: true, mockId: mock.id },
+        now: new Date(),
+      }),
+    ).resolves.toStrictEqual(
       new Map([
         [first!.id, "missed"],
         [short.id, "shortPart"],

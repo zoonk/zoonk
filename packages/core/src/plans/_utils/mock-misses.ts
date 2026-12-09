@@ -53,7 +53,7 @@ export function findMockToFollow({
  * topic's numbers in the result count its blanks too. A miss in a part that fell under its
  * minimum is a `shortPart` miss.
  */
-export async function loadMockMisses(mockId: string): Promise<Map<string, MockMiss>> {
+async function loadMockMisses(mockId: string): Promise<Map<string, MockMiss>> {
   const mock = await prisma.mockExam.findUnique({
     select: {
       answers: { select: { answer: true, itemId: true } },
