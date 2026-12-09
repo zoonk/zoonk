@@ -52,7 +52,7 @@ type BuddyStatus = {
   buddy: ResolvedBuddy;
   stage: BuddyStage;
   thisWeek: BuddyDiet;
-  /** Null until today's session exists: reading the buddy never builds one. */
+  /** The active goal's day and its missions; null without an active goal. */
   today: BuddyToday | null;
 };
 
