@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "collection_cat_eye_count": "b1c5d29629aead5b112edf40ab0d34b50c9de50e1d6cc11f1e556e114b73b8b7",
+  "collection_challenge_wins": "bc4969717d5e64d1bc9c1be27d2a31c145ee5884f385670ef5bf5316aadfe522",
+  "collection_do_aviator": "fbdc7d8d8331198401853ddc9b1b2ae552da666ec48d059e04b405537864ef7d",
+  "collection_do_cat_eye": "6c680ec1e54630713f4b6398c8c509c406e6cb138d855ca104a7c5abfb2e5523",
+  "collection_do_diamond": "998e330addcdbbd37efb989024f7ff221c441391eb228f9a642a790c38aea83f",
+  "collection_do_flip_up": "b93f38ec34cfc7402f14af49b95c8ffc13723f705552c84659290d6eed1b8785",
+  "collection_do_goggles": "c04c6350f2e5aeaf949daa6040cf8220b835c7d045a958c17dd665052ba56c39",
+  "collection_do_half_moon": "be8e3f3d5fc4b6ccfc7f8f61be35e15271de92933146be241de2f598a8437b9d",
+  "collection_do_heart": "9e8ab368f1036a4acab8212c2c83049c641d72ce60e2b8d68b8893c8bc971508",
+  "collection_do_hexagon": "a795469ef67a89d144d240ca9ceb4bcb42bfa14e4be87215e720685efb87057a",
+  "collection_do_monocle": "c8b3d31ac45d331179cb8300f683605c09f1ab78889f63c2cb2655415dcbd843",
+  "collection_do_retro": "524ad256c28c0fbd57b253ea22adcdc5ec5c77212baded20c94a4697f69bcc6e",
+  "collection_do_round": "dd60e3f81f4f13ba90c280a496825e02f70970bc49bb29fa6d925eae8e26c5d1",
+  "collection_do_shutter": "e080be7f62810cb44343fbbe81c18e710dd737451880cb4ce6bd1418d5860af3",
+  "collection_do_star": "bd21ab2e71f445aee0ae8ec28c009c21a15234164c8dfee1c3f7c59a50b91c4f",
+  "collection_kind_boss": "a0e86cc508f82e9dddadd1fdfb74ff0ca779febb8b2b43de53eaf4a75d9a6a4c",
+  "collection_kind_final_boss": "4ccb834659d591c830e0c700f14ffd3623cfb800522ed02abff11e1f1ea9c826",
+  "collection_kind_trickster": "abc89007084dee661a11326eb4c2dacf8000acd5448343b089b3fede303e04bc",
+  "collection_more_wins_failed": "fbfcfef1cfb620ac3b7161ec31049d4c7a6721e20da9a35e7defd17db5d8a7f9",
+  "collection_open_failed": "470bf44a3ea365b1ce0cba2b3faec4fa9b12d76d35f865615ee835798fe6ddcf",
+  "collection_preview": "cdabd307529c54c5ef592b28304c6ea0ad1e1d74a71c7f755159e686f0be692c",
+  "collection_retro_count": "4d328a93ba39fec341e22fcd7694c45af86a86132d4ab531fffc532edb271b23",
+  "collection_save_failed": "caf6488ee655bdbb9d308f7effa957f8a5c2dbb2d7c6e71061d6d55f0a26560f",
+  "collection_show_earlier_wins": "e52edf8dd44357e6dbfd86621fceebeaadc8109f6bea0bda0f305da9f3f612e5",
+  "collection_title": "326e4bf559eb06afc9cf16767d541e86ad407b2ca213b534ee1f30547ea26e75",
+  "collection_wins_needed": "847ac27bcf19c70d1fb7c4d6ccdabd89b08c1422395a418b99948ab12abf9f43"
+}
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
+    <string name="collection_title">Koleksiyon</string>
+    <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
+    <string name="collection_preview">Önizle: %1$s</string>
+    <!-- The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count. -->
+    <string name="collection_challenge_wins">Kazanılan meydan okumalar</string>
+    <!-- A medal of the Challenge wins trophy not reached yet, with the wins it needs. -->
+    <plurals name="collection_wins_needed">
+        <item quantity="one">%1$s galibiyet</item>
+        <item quantity="other">%1$s galibiyet</item>
+    </plurals>
+    <string name="collection_kind_trickster">Hilebaz</string>
+    <string name="collection_kind_boss">Meydan okuma</string>
+    <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
+    <string name="collection_kind_final_boss">Son meydan okuma</string>
+    <!-- A button under the list of challenge wins that loads older wins. -->
+    <string name="collection_show_earlier_wins">Önceki galibiyetleri göster</string>
+    <string name="collection_more_wins_failed">Daha fazla galibiyet yüklenemedi. Yeniden dene.</string>
+    <string name="collection_save_failed">Kaydedilemedi. Tekrar dene.</string>
+    <string name="collection_open_failed">Bu adımı açamadık. Tekrar dene.</string>
+    <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->
+    <plurals name="collection_cat_eye_count" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Tüm görevlerin tamamlandığı gün: %1$s / %2$s</item>
+        <item quantity="other">Tüm görevlerin tamamlandığı gün: %1$s / %2$s</item>
+    </plurals>
+    <string name="collection_retro_count">%1$s / %2$s tekrar</string>
+    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
+    <string name="collection_do_star">Meydan okumayı başlat</string>
+    <string name="collection_do_aviator">Hilebaz’ı yen</string>
+    <string name="collection_do_cat_eye">Bugünkü görevleri yap</string>
+    <!-- [action] Opens today's review, where the learner reviews what they studied. -->
+    <string name="collection_do_retro">Tekrar</string>
+    <string name="collection_do_monocle">Son meydan okumayı başlat</string>
+    <!-- %1$s is the buddy's name. -->
+    <string name="collection_do_diamond">%1$s ile bir soru konuş</string>
+    <string name="collection_do_heart">Sohbet başlat</string>
+    <string name="collection_do_shutter">Telaffuz alıştırması yap</string>
+    <!-- A mission to practice an essay. -->
+    <string name="collection_do_half_moon">Yazma alıştırması yap</string>
+    <string name="collection_do_goggles">Deneme sınavına gir</string>
+    <string name="collection_do_hexagon">Zihin haritalarını aç</string>
+    <string name="collection_do_flip_up">Yanlışlarına çalış</string>
+    <string name="collection_do_round">Devam et</string>
+</resources>

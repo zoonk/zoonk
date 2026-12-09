@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "collection_cat_eye_count": "c845fbcefd0f8c524c27cf7b378f09aa21426cd0774b0800a82bd75afffb79b4",
+  "collection_challenge_wins": "06440f2c8cf68fa7bcf839af752deff074bda0226a10e88a8c78bb0ea53437f2",
+  "collection_do_aviator": "9f1127aae0b49d85728275fc1e4f2a989d515608af71fd60f279bc189334a2dc",
+  "collection_do_cat_eye": "210a12ffc3f81905492d663c214e851631d8ab4a1f4384a6fe25fe8ef3cbe9c7",
+  "collection_do_diamond": "6c4ef1bd9e9ab31bf58a9ac4b630241afc5fd2c7e3cc3367ce34d06bd971008f",
+  "collection_do_flip_up": "b4286f8a1b3e8eb59cced4450b53717c75817d4c61f107c6089d8a4ae4f73e86",
+  "collection_do_goggles": "b9cde527e35520e31505fe6cfa999b1b9729128db45ca7d4cdf140c69d6abcda",
+  "collection_do_half_moon": "8efa3c450eccd8be7abab6162d0d9b59cd8b919acc6a1089ac95a7cb5fe09258",
+  "collection_do_heart": "57a79dd0a4d31a8ae3741c3bfce262693f15aa91338d235d1482ef035b1d5b14",
+  "collection_do_hexagon": "56a71b94ac058a78c5eb693de7516b7ee6fd76ad292277d7fd7b9a21568f2d90",
+  "collection_do_monocle": "a28a0bed4e28f58f8abc4d466047c847122811a2484b1f24f657b30d96827b30",
+  "collection_do_retro": "c221284e6d974d87d31b7cac185b36a8838a16bd96118cf6f0a8340777c387b5",
+  "collection_do_round": "88ef077b41a0d43de926fb1945b0d3a03c4cf214d1abacb2a96f5fded4500630",
+  "collection_do_shutter": "aa9fc7406fedcb7c360596bc33b1e0c7a00817c3245cf1b6f2082473a20b1a2a",
+  "collection_do_star": "13a0b2f9d8fda16c7ab7dd8b24784415d62768380479df5da8c45e96ef212c48",
+  "collection_kind_boss": "6fd51dcc7bc0ef8a7e20b2177e8221eb3eaadebe8272b50906d974667510124d",
+  "collection_kind_final_boss": "1da1c2891171ad02c10a313171ae8c64d541df77fd81fcd1f2a11d845a00bbe0",
+  "collection_kind_trickster": "13a7d8bdb60477311052c9e730b7a09b64faeff1bb65a36a729c8de4c003f374",
+  "collection_more_wins_failed": "c8542875cbe0a32a291ffd4a2258912034f38b24645bda7ef862f0f62c795378",
+  "collection_open_failed": "730ee9f5d9bd1793599892aee5d3d79b58cdb824f7e2adaec6d25a4359e83426",
+  "collection_preview": "1e2414cfecd54845de6aa182b40b6884e5a5cf73691860bb4caa246c1a4edeb2",
+  "collection_retro_count": "88c176491701ed4982112b45f09f35648f2a6f934fa02f8ee8adacf2736b9b9f",
+  "collection_save_failed": "8a1d5df10c2c65904cc1e3289b3fc43fd0e40fc0a923f55bc409fca89fc9398e",
+  "collection_show_earlier_wins": "c97a30e27b085ec83fa3ee710b3f137a583f7d9374e194ddd18dbbe67d43b81a",
+  "collection_title": "91d856cfbfeaf91f34e3864c946f595ee9def07c0249d02944c2d042ff123f8f",
+  "collection_wins_needed": "b051b77fc9182be3333681f90c403e6e2916d94b43707e2d6c8beb4be6f87c15"
+}
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
+    <string name="collection_title">컬렉션</string>
+    <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
+    <string name="collection_preview">%1$s 미리 보기</string>
+    <!-- The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count. -->
+    <string name="collection_challenge_wins">챌린지 승리 횟수</string>
+    <!-- A medal of the Challenge wins trophy not reached yet, with the wins it needs. -->
+    <plurals name="collection_wins_needed">
+        <item quantity="other">%1$s회 승리</item>
+    </plurals>
+    <string name="collection_kind_trickster">트릭스터</string>
+    <string name="collection_kind_boss">챌린지</string>
+    <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
+    <string name="collection_kind_final_boss">마지막 챌린지</string>
+    <!-- A button under the list of challenge wins that loads older wins. -->
+    <string name="collection_show_earlier_wins">이전 우승 기록 보기</string>
+    <string name="collection_more_wins_failed">우승 기록을 더 불러오지 못했어요. 다시 시도해 보세요.</string>
+    <string name="collection_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
+    <string name="collection_open_failed">이 단계를 열지 못했어요. 다시 시도해 보세요.</string>
+    <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->
+    <plurals name="collection_cat_eye_count" tools:ignore="ImpliedQuantity">
+        <item quantity="other">모든 미션을 완료한 날 %1$s/%2$s일</item>
+    </plurals>
+    <string name="collection_retro_count">복습 %1$s/%2$s회</string>
+    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
+    <string name="collection_do_star">챌린지 시작하기</string>
+    <string name="collection_do_aviator">트릭스터 이기기</string>
+    <string name="collection_do_cat_eye">오늘의 미션 하기</string>
+    <!-- [action] Opens today's review, where the learner reviews what they studied. -->
+    <string name="collection_do_retro">복습</string>
+    <string name="collection_do_monocle">마지막 챌린지 시작하기</string>
+    <!-- %1$s is the buddy's name. -->
+    <string name="collection_do_diamond">%1$s에게 질문하기</string>
+    <string name="collection_do_heart">대화 시작하기</string>
+    <string name="collection_do_shutter">발음 연습하기</string>
+    <!-- A mission to practice an essay. -->
+    <string name="collection_do_half_moon">글쓰기 연습하기</string>
+    <string name="collection_do_goggles">모의고사 보기</string>
+    <string name="collection_do_hexagon">마인드맵 열기</string>
+    <string name="collection_do_flip_up">틀린 문제 연습</string>
+    <string name="collection_do_round">계속하기</string>
+</resources>

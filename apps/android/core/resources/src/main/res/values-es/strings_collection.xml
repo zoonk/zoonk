@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "collection_cat_eye_count": "fe13c7118843bbffb9d31cbc10c6e8f08dc95adcaf94fa3db9753de5883e9f9b",
+  "collection_challenge_wins": "b70280dc536561a361db40312ad38f3553280de1792a9fd1b24ce5f620e596a4",
+  "collection_do_aviator": "f50f5ff7bc4d6003536faf9575d8dd01028dfaced413587cdcbbf50be7b5a138",
+  "collection_do_cat_eye": "9b1477a77f4c3021e1fb49d967280a6481364fe46c9f752ac222471c435e9d59",
+  "collection_do_diamond": "cc1e7646f1aa27ea44f4d6e8dc7b5c54264c0d1f49518a6599eb1859fd5f14a3",
+  "collection_do_flip_up": "08a2fb55c5a47bda0ae31bdcab30cd2e3b42c37ff67ef5ef89d12ea3e468778b",
+  "collection_do_goggles": "58a4bc28cdedf6f0dd6ea6aff2a46c3ad6e3d7120b1a9f829cedcf3dfcf82272",
+  "collection_do_half_moon": "84ad724b179da7e38fd5f201790d9ba4bfe528fc550061306d2301102d32b6a6",
+  "collection_do_heart": "5667a4ff472b1e378ceba5fb0edb93d753e45652f77b03f06961a2acdaf9eaca",
+  "collection_do_hexagon": "e5e5427a1e1da832e8c06751c581ac0737261e32c9ea303e9cfbd279133ad626",
+  "collection_do_monocle": "5cbd7c8d27e3b2969c45d72a979bd05cb905e47c5c1c149228b122eecf059776",
+  "collection_do_retro": "8889544a6876d1338d8f335d2e9db5f145221c537cd19997e1c170b0e7938605",
+  "collection_do_round": "d7c6e1878513df2e253552ddcba01fe68f47f987db9dae445eeff4f34d27c5a2",
+  "collection_do_shutter": "6ddd621fbf17f315fdea2eddd1f1479a8630b2f3fa9e2d238cbaccbeb5bdf1c1",
+  "collection_do_star": "6c126953eb5349e2a09f6e96f888f84690932869bffb0a6afed1697280577553",
+  "collection_kind_boss": "5c0d104c18f59a5c5c1cf948e5fb126cd2e87ebcaa28901c52aa7d88f5b20be3",
+  "collection_kind_final_boss": "c727096a531de4aa4d4e1b6e366d713c6ea7c7b25cd8154b23bc0335c28afbd5",
+  "collection_kind_trickster": "5b5047e2bf0d0510af3d821d94fd8f258f7e4de5f88c00c42bb0e4d94667590b",
+  "collection_more_wins_failed": "eb5abc8c5bfe61e1b2aee17c0611554c01b606c0e351ce2e231a3f375e69e10a",
+  "collection_open_failed": "cf4a5f1973aafe6e514d324e0c90621cc19f5d1f140c9b9431a4a42c52299eda",
+  "collection_preview": "55b68507711b3c693d0dccf3772839f0a887c4d373fb8ca8212375ec04b79e9e",
+  "collection_retro_count": "96f92c5689a27c919460c34d138bcac88d64f65cc8f27e1f994454847136aed2",
+  "collection_save_failed": "bc4d5de1999cf704176f7b5d6b681e5112fb5d2f61fd16f529d7c9d6cebe15ea",
+  "collection_show_earlier_wins": "1eb5a1fc20d330d2f6cf519cf3c27f226e62bc300e78914297810f7026d6a4b0",
+  "collection_title": "b0fa0a3eaa2801d1e34e5e8f750894c47a9b3a0b5aa91ad3171b269039f37570",
+  "collection_wins_needed": "aa0837f64438150e541630448e7430355c1e0ea09ce8773a9efcdf4e621fda4f"
+}
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
+    <string name="collection_title">Colección</string>
+    <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
+    <string name="collection_preview">Ver %1$s</string>
+    <!-- The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count. -->
+    <string name="collection_challenge_wins">Victorias en desafíos</string>
+    <!-- A medal of the Challenge wins trophy not reached yet, with the wins it needs. -->
+    <plurals name="collection_wins_needed">
+        <item quantity="one">Se necesita %1$s victoria</item>
+        <item quantity="many">Se necesitan %1$s victorias</item>
+        <item quantity="other">Se necesitan %1$s victorias</item>
+    </plurals>
+    <string name="collection_kind_trickster">El Tramposo</string>
+    <string name="collection_kind_boss">Desafío</string>
+    <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
+    <string name="collection_kind_final_boss">Último desafío</string>
+    <!-- A button under the list of challenge wins that loads older wins. -->
+    <string name="collection_show_earlier_wins">Mostrar victorias anteriores</string>
+    <string name="collection_more_wins_failed">No se pudieron cargar más victorias. Inténtalo de nuevo.</string>
+    <string name="collection_save_failed">No se guardó. Inténtalo de nuevo.</string>
+    <string name="collection_open_failed">No pudimos abrir este paso. Inténtalo de nuevo.</string>
+    <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->
+    <plurals name="collection_cat_eye_count" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%1$s de %2$s días con todas las misiones completadas</item>
+        <item quantity="many">%1$s de %2$s días con todas las misiones completadas</item>
+        <item quantity="other">%1$s de %2$s días con todas las misiones completadas</item>
+    </plurals>
+    <string name="collection_retro_count">%1$s de %2$s repasos</string>
+    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
+    <string name="collection_do_star">Iniciar el desafío</string>
+    <string name="collection_do_aviator">Vence al Tramposo</string>
+    <string name="collection_do_cat_eye">Hacer las misiones de hoy</string>
+    <!-- [action] Opens today's review, where the learner reviews what they studied. -->
+    <string name="collection_do_retro">Repaso</string>
+    <string name="collection_do_monocle">Iniciar el último desafío</string>
+    <!-- %1$s is the buddy's name. -->
+    <string name="collection_do_diamond">Hacerle una pregunta a %1$s</string>
+    <string name="collection_do_heart">Iniciar una llamada</string>
+    <string name="collection_do_shutter">Practica la pronunciación</string>
+    <!-- A mission to practice an essay. -->
+    <string name="collection_do_half_moon">Practica la redacción</string>
+    <string name="collection_do_goggles">Hacer un simulacro</string>
+    <string name="collection_do_hexagon">Abrir mapas mentales</string>
+    <string name="collection_do_flip_up">Practicar errores</string>
+    <string name="collection_do_round">Continuar</string>
+</resources>
