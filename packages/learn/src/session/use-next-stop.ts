@@ -1,19 +1,20 @@
 "use client";
 
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { type HeldStart } from "@zoonk/core/sessions/completion-queue-contract";
 import { type LessonLimit } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { type NextStopState } from "../_components/stops-line";
 import { useVisibleWait } from "../generation/use-visible-wait";
 import { useLearnAnalytics } from "../learn-context";
 import { useReadyHold } from "../wait/use-ready-hold";
-import { type NextStopLesson, type NextStopTap, type NextStopView } from "./next-stop-screen";
-import { getDrawnLesson, useKeptDeck, useWrittenWhileWaiting } from "./next-stop-wait";
-import { type LessonReadiness, type NextStartAvailability } from "./session-types";
+import { type NextStopLesson, type NextStopView } from "./next-stop-screen";
+import { useKeptDeck, useWrittenWhileWaiting } from "./next-stop-wait";
+import { type LessonReadiness } from "./session-types";
 import { useLessonReadiness } from "./use-lesson-readiness";
 
-function toLessonLimit(availability: NextStartAvailability | null): LessonLimit | null {
-  if (availability?.status !== "limitReached") {
+function toLessonLimit(availability: HeldStart | null): LessonLimit | null {
+  if (!availability) {
     return null;
   }
 
@@ -28,7 +29,7 @@ function getLimit({
   availability,
   refused,
 }: {
-  availability: NextStartAvailability | null;
+  availability: HeldStart | null;
   refused: LessonNotWritten | null;
 }): LessonLimit | null {
   return (refused?.status === "refused" ? refused.limit : null) ?? toLessonLimit(availability);
@@ -56,7 +57,7 @@ function getStopState({
 
 /**
  * How the next stop stands: ready, waiting for its lesson, failed, or held by a cap, which the
- * queue said with the result before it (`availability`) or a refused start says now.
+ * screen read before any tap (`availability`) or a refused start says now.
  */
 export function useNextStop({
   actions,
@@ -66,20 +67,18 @@ export function useNextStop({
   lesson,
   notWritten,
   stop,
-  tap,
   warmUp,
 }: {
   actions: {
     readLesson?: (lessonId: string) => Promise<LessonReadiness | null>;
     refresh: () => void;
   };
-  availability: NextStartAvailability | null;
+  availability: HeldStart | null;
   generationId: string | null;
   goalId: string;
   lesson: NextStopLesson;
   notWritten: LessonNotWritten | null;
   stop: Pick<NextStopView, "id" | "lessonId">;
-  tap: NextStopTap | null;
   warmUp: WarmUpDeck | null;
 }) {
   const { track } = useLearnAnalytics();
@@ -92,7 +91,7 @@ export function useNextStop({
     lessonId: stop.lessonId,
   });
 
-  const shown = getDrawnLesson({ lesson: readiness.lesson, tap });
+  const shown = readiness.lesson;
   const refused: LessonNotWritten | null = readiness.setAside ? { status: "setAside" } : notWritten;
   const limit = getLimit({ availability, refused });
   const isReady = shown === "ready" && !limit;

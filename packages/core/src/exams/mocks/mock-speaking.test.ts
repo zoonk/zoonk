@@ -198,13 +198,14 @@ describe(startMockSpeaking, () => {
     expect(new Set(calls.map((call) => call.sectionId))).toStrictEqual(new Set([sectionId]));
   });
 
-  it("sits the paper written ahead in the mock, shown once the learner reaches it", async () => {
+  it("sits the paper written ahead in a full mock only, shown once the learner reaches it", async () => {
     const { goal } = await speakingSetup();
     const options = await getMockOptions({ goalId: goal.id });
     const listed = options.status === "ready" ? options.view.options : [];
     const full = listed.find((option) => option.kind === "full");
 
     expect(full?.leftOut.map((part) => part.part)).not.toContain("speaking");
+    expect(listed.map((option) => option.kind)).not.toContain("half");
 
     const mockId = await startFullMock(goal.id);
     await writeTestCall({ kind: "speakingPaper", mockId, userId: goal.userId });

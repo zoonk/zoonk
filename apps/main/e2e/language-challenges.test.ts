@@ -1,64 +1,10 @@
 import { type Page, type Request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
-import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
 import { createLanguageChallenge, createWeeklyConversation } from "./language-challenge-fixtures";
 import { answerLiveCalls } from "./live-peer";
 import { openAs } from "./study-day";
-
-const EXHAUSTED_CALL_SECONDS = 120;
-
-async function expectNoChallengeSpend(userId: string) {
-  const [conversations, calls, usage] = await Promise.all([
-    prisma.languageConversation.count({ where: { userId } }),
-    prisma.aiCall.count({ where: { userId } }),
-    prisma.usageRecord.findMany({ where: { userId } }),
-  ]);
-
-  expect(conversations).toBe(0);
-  expect(calls).toBe(0);
-  expect(usage.reduce((total, record) => total + record.seconds, 0)).toBe(EXHAUSTED_CALL_SECONDS);
-  expect(usage.every((record) => record.costMicros === 0 && !record.generated)).toBe(true);
-  expect(usage.every((record) => ["conversation", "lessonStart"].includes(record.kind))).toBe(true);
-}
-
-test("a Free learner can open the next lesson while the earlier call challenge stays locked", async ({
-  browser,
-}) => {
-  const { block, nextBlock, nextLesson, user } = await createLanguageChallenge({
-    nextLessonTodo: true,
-  });
-
-  await usageRecordsFixture({
-    count: 1,
-    kind: "conversation",
-    seconds: EXHAUSTED_CALL_SECONDS,
-    userId: user.id,
-  });
-
-  const page = await openAs(browser, user);
-  await page.goto("/today");
-  const today = page.getByRole("region", { name: "Today's lessons" });
-
-  await expect(today.getByRole("link", { exact: true, name: nextLesson?.title })).toBeVisible();
-
-  await page.getByRole("link", { name: /^Start$/u }).click();
-
-  await expect(page).toHaveURL(new RegExp(`/learn/${nextLesson?.id}\\?session=`, "u"));
-  await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
-
-  await expect
-    .poll(() => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: nextBlock?.id } }))
-    .toMatchObject({ status: "active" });
-
-  await expect(
-    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-  ).resolves.toMatchObject({ startedAt: null, status: "pending" });
-
-  await expectNoChallengeSpend(user.id);
-  await page.context().close();
-});
 
 test("a Plus learner opens and finishes the week's Conversation independently of the Trickster", async ({
   browser,

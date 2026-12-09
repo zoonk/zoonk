@@ -3,11 +3,9 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
-import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
-import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
 import { mistakePracticeInputSchema } from "@zoonk/core/mistakes/contract";
 import { getMistakePractice } from "@zoonk/core/mistakes/get-mistake-practice";
 import { getSession } from "@zoonk/core/users/get-session";
@@ -100,17 +98,14 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
     return null;
   }
 
-  const [result, skip] = await Promise.all([
-    getMistakePractice({
-      blockId: scope.blockId,
-      // A mock's run follows the sitting's goal, which may not be the current one.
-      goalId: scope.mockId ? undefined : goal.id,
-      includeAllFormats: true,
-      mockId: scope.mockId,
-      skillId: scope.skillId,
-    }),
-    readStudyBlockSkip(scope.blockId, (block) => block.mistakesPractice),
-  ]);
+  const result = await getMistakePractice({
+    blockId: scope.blockId,
+    // A mock's run follows the sitting's goal, which may not be the current one.
+    goalId: scope.mockId ? undefined : goal.id,
+    includeAllFormats: true,
+    mockId: scope.mockId,
+    skillId: scope.skillId,
+  });
 
   if (result.status !== "ready") {
     return (
@@ -122,21 +117,19 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <PracticeMain>
-      <TaskStudyBlockSkip offer={skip}>
-        <DrawnMath content={result.practice}>
-          <StoryHostView>
-            <MistakePracticeClient
-              backHref={getBackHref(scope)}
-              doneHref={scope.blockId ? "/session" : undefined}
-              goalId={goal.id}
-              practice={result.practice}
-              scope={{ blockId: scope.blockId, mockId: scope.mockId, skillId: scope.skillId }}
-              trueFalseLabels={result.trueFalseLabels}
-              tutor={tutor}
-            />
-          </StoryHostView>
-        </DrawnMath>
-      </TaskStudyBlockSkip>
+      <DrawnMath content={result.practice}>
+        <StoryHostView>
+          <MistakePracticeClient
+            backHref={getBackHref(scope)}
+            doneHref={scope.blockId ? "/session" : undefined}
+            goalId={goal.id}
+            practice={result.practice}
+            scope={{ blockId: scope.blockId, mockId: scope.mockId, skillId: scope.skillId }}
+            trueFalseLabels={result.trueFalseLabels}
+            tutor={tutor}
+          />
+        </StoryHostView>
+      </DrawnMath>
     </PracticeMain>
   );
 }

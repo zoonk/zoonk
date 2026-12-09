@@ -3,20 +3,14 @@
 import { type Mission } from "@zoonk/core/sessions/missions";
 import { useExtracted } from "next-intl";
 import { type LearnBuddy, useBuddyName } from "../buddies/use-buddy-name";
-import { type MissionView } from "./mission-links";
+import { type GoalMission } from "./mission-links";
 
-type MissionOpens = NonNullable<MissionView["opens"]>;
+type MissionOpens = NonNullable<GoalMission["opens"]>;
 type MissionKind = Mission["kind"];
 type MissionDetail = Mission["detail"];
 
-/**
- * Its own namespace keeps the verb "Practice" apart from the noun elsewhere. The week's item is a
- * conversation when it's a call (`weeklyCall`), and a fight with the Trickster otherwise.
- */
-export function useMissionName(
-  buddy: Pick<LearnBuddy, "kind" | "name"> | null,
-  { weeklyCall = false }: { weeklyCall?: boolean } = {},
-) {
+/** Its own namespace keeps the verb "Practice" apart from the noun elsewhere. */
+export function useMissionName(buddy: Pick<LearnBuddy, "kind" | "name"> | null) {
   const t = useExtracted("missions");
   const buddyName = useBuddyName(buddy);
 
@@ -54,13 +48,7 @@ export function useMissionName(
       case "challenge":
         return challenge(detail);
       case "weeklyChallenge":
-        return weeklyCall
-          ? t({
-              description:
-                "A mission: have this week's speaking practice call, not a written chat with the buddy.",
-              message: "Have the conversation",
-            })
-          : t("Beat the Trickster");
+        return t("Beat the Trickster");
       case "mock":
         return t("Take the mock exam");
       case "essay":
@@ -84,13 +72,7 @@ export function useMissionName(
   };
 }
 
-type MissionState = {
-  asks: boolean;
-  done: boolean;
-  kind: MissionKind;
-  opens?: MissionOpens;
-  waitReason?: Mission["waitReason"];
-};
+type MissionState = { asks: boolean; done: boolean; kind: MissionKind; opens?: MissionOpens };
 
 function useOpensLabel(buddy: LearnBuddy | null) {
   const t = useExtracted();
@@ -141,22 +123,6 @@ export function useMissionStateLabel(buddy: LearnBuddy | null) {
       return t(", done");
     }
 
-    if (state.waitReason) {
-      return t(", after today's lessons");
-    }
-
     return state.opens ? opensLabel(state) : undefined;
   };
-}
-
-/** Only a challenge waits, for the lessons before it in the day. */
-function useWaitLine() {
-  const t = useExtracted();
-  return (): string => t("After today's lessons");
-}
-
-/** A mission is its name; only one that waits says why it can't be opened yet. */
-export function MissionStepLine({ waits }: { waits: boolean }) {
-  const waitLine = useWaitLine();
-  return waits ? waitLine() : null;
 }

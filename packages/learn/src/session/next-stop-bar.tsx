@@ -1,7 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { type LessonLimit, LimitMainLink } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
@@ -12,12 +12,11 @@ import { TaskActionBar } from "../_components/task-layout";
 import { isFocusLost } from "../_utils/is-focus-lost";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { WaitSlot, useWaitScreen } from "../wait/wait-screen";
-import { StopFailed } from "./action-failed";
-import { type NextStopAlternative, type NextStopTap, type NextStopView } from "./next-stop-screen";
+import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
 import { type StoryEnd } from "./story/story";
 import { useSessionAction } from "./use-session-action";
 
-function useTapFocus(focus: boolean) {
+function useFocusWhenWritten(focus: boolean) {
   const ref = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
@@ -46,38 +45,25 @@ function useStartLabel({ failed, started }: { failed: boolean; started: boolean 
 
 function StartButton({
   busy,
-  disabled,
   failed,
   focus,
   onStart,
   started,
 }: {
   busy: boolean;
-  disabled: boolean;
   failed: boolean;
   focus: boolean;
   onStart: () => void;
   started: boolean;
 }) {
   const label = useStartLabel({ failed, started });
-  const ref = useTapFocus(focus);
+  const ref = useFocusWhenWritten(focus);
 
   return (
-    <QuestionMainAction
-      action="start"
-      busy={busy}
-      disabled={disabled}
-      enter="host"
-      onPress={onStart}
-      ref={ref}
-    >
+    <QuestionMainAction action="start" busy={busy} enter="host" onPress={onStart} ref={ref}>
       {label}
     </QuestionMainAction>
   );
-}
-
-function ignore() {
-  return false;
 }
 
 export function useNextStopStart({
@@ -85,50 +71,28 @@ export function useNextStopStart({
   limited,
   state,
   stop,
-  stopping,
-  tap,
 }: {
   alternative: NextStopAlternative | null;
   limited: boolean;
   state: "failed" | "ready" | "waiting";
   stop: NextStopView;
-  /** "Stop for today" is on its way, so Start no longer answers: the bar takes the learner one way. */
-  stopping: boolean;
-  tap: NextStopTap | null;
 }) {
-  const opening = tap?.state === "opening";
   const shown = state === "waiting" ? (alternative ?? stop) : stop;
 
   const start = useSessionAction({
     action: () => shown.start(),
-    enterKey: !limited && !opening && !stopping && (state !== "waiting" || alternative !== null),
+    enterKey: !limited && (state !== "waiting" || alternative !== null),
   });
 
-  const busy = start.isPending || opening;
-  const failed = start.failed || (tap?.state === "failed" && !start.isPending && !opening);
-
-  // The tap's wait goes on through what opens the step after it, so its line neither starts over
-  // nor blinks when the tap hands over.
-  const [tappedAt, setTappedAt] = useState<number>();
-
-  if (opening && tappedAt !== tap.tappedAt) {
-    setTappedAt(tap.tappedAt);
-  } else if (!busy && tappedAt !== undefined) {
-    setTappedAt(undefined);
-  }
-
-  const wait = useSlowWait(busy, { since: opening ? tap.tappedAt : tappedAt });
-
-  return { busy, failed, run: opening || stopping ? ignore : start.run, stopping, wait };
+  const wait = useSlowWait(start.isPending);
+  return { busy: start.isPending, failed: start.failed, run: start.run, wait };
 }
 
 function BarNote({
   startFailed,
-  stopFailed,
   wait,
 }: {
   startFailed: boolean;
-  stopFailed: boolean;
   wait: React.ComponentProps<typeof OpeningWaitLine>["wait"];
 }) {
   const t = useExtracted();
@@ -138,7 +102,6 @@ function BarNote({
       {startFailed && (
         <ChangeSaveError>{t("We couldn't open this step. Try again.")}</ChangeSaveError>
       )}
-      {stopFailed && <StopFailed />}
       <OpeningWaitLine wait={wait} />
     </>
   );
@@ -170,7 +133,6 @@ function MainPlace({
     return (
       <StartButton
         busy={start.busy}
-        disabled={start.stopping}
         failed={state === "failed"}
         focus={focus}
         onStart={start.run}
@@ -180,7 +142,7 @@ function MainPlace({
   }
 
   return alternative ? (
-    <EnterButton busy={start.busy} disabled={start.stopping} enter="host" onClick={start.run}>
+    <EnterButton busy={start.busy} enter="host" onClick={start.run}>
       {alternative.action}
     </EnterButton>
   ) : (
@@ -188,10 +150,7 @@ function MainPlace({
   );
 }
 
-/**
- * Up next's bar: back into the story and one way on. "Stop for today" is the old day's menu item,
- * so the bar only says when it failed (`stopFailed`) and holds Start while it runs.
- */
+/** Up next's bar: back into the story and one way on. */
 export function NextStopActionBar({
   alternative,
   limit,
@@ -199,9 +158,7 @@ export function NextStopActionBar({
   start,
   started,
   state,
-  stopFailed,
   story,
-  tap,
   written,
 }: {
   alternative: NextStopAlternative | null;
@@ -210,9 +167,7 @@ export function NextStopActionBar({
   start: ReturnType<typeof useNextStopStart>;
   started: boolean;
   state: "failed" | "ready" | "waiting";
-  stopFailed: boolean;
   story: StoryEnd | null;
-  tap: NextStopTap | null;
   written: boolean;
 }) {
   const { slotShown } = useWaitScreen();
@@ -221,14 +176,10 @@ export function NextStopActionBar({
     <WaitSlot enterKey={!alternative} />
   );
 
-  const hasNote = start.failed || stopFailed || start.wait !== "none";
+  const hasNote = start.failed || start.wait !== "none";
 
   return (
-    <TaskActionBar
-      note={
-        hasNote && <BarNote startFailed={start.failed} stopFailed={stopFailed} wait={start.wait} />
-      }
-    >
+    <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
       <QuestionActions
         back={story?.back && <QuestionBack onClick={story.back} />}
         secondary={alternative && quiz}
@@ -236,7 +187,7 @@ export function NextStopActionBar({
       >
         <MainPlace
           alternative={alternative}
-          focus={Boolean(tap?.focus) || written}
+          focus={written}
           limit={limit}
           quiz={quiz}
           start={start}

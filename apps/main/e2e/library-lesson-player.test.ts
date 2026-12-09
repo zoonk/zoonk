@@ -13,7 +13,7 @@ import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { captureAnalytics } from "./analytics";
 import { pressAnswerKey } from "./answer-key";
 import { type Page, expect, test } from "./fixtures";
-import { waitForLessonStart } from "./study-day";
+import { pressThrough, storyOnward, waitForLessonStart } from "./study-day";
 
 const RIGHT_TYPED = "It shows where the electron is likely to be";
 
@@ -243,7 +243,9 @@ test.describe("Library lesson player", () => {
         )
         .toStrictEqual({ status: "done" });
 
-      await page.getByRole("link", { name: "Back to chapter" }).click();
+      const back = page.getByRole("link", { name: "Back to chapter" });
+      await pressThrough(page, () => storyOnward(page).click({ timeout: 1000 }), back);
+      await back.click();
 
       await expect(page).toHaveURL(new RegExp(`/content/chapters/${chapterId}$`, "u"));
       await expect(page.getByRole("img", { name: "1 of 2 lessons done" })).toBeVisible();

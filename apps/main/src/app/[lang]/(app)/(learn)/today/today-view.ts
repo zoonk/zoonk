@@ -3,52 +3,38 @@ import { hasCompletedLessons } from "@/lib/learn/has-completed-lessons";
 import { hasSavedLessons } from "@/lib/learn/has-saved-lessons";
 import { type LearnerBuddy, getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
-import { toStudyDayDate } from "@/lib/learn/tab-missions";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
 import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
 import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
-import { getBeltLevel } from "@zoonk/core/progress/get-belt-level";
-import {
-  type DayBlockRef,
-  type DayBlockScreen,
-  toDayBlockRef,
-} from "@zoonk/core/sessions/day-block";
 import { getLanguageTodayView } from "@zoonk/core/view-models/language/get-language-today-view";
 import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
-import { getPlanTabView } from "@zoonk/core/view-models/plan/get-plan-view";
+import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import {
-  type TodayView,
-  type TodayViewResult,
-  getTodayView,
-} from "@zoonk/core/view-models/today/get-today-view";
-
-/** Worked out here with core's rules, so the browser carries them with the step instead of building refs. */
-type TodayStep = { ref: DayBlockRef; screen: DayBlockScreen };
+  type GoalTodayResult,
+  type GoalTodayView,
+  getToday,
+} from "@zoonk/core/view-models/today/get-today";
+import { type ExamOver } from "@zoonk/learn/today/today-context";
 
 export type TodayScreenData = {
-  brainPower: number | null;
   buddy: LearnerBuddy;
   completedLessons: boolean;
+  examOver: ExamOver | null;
   language: LanguageTodayView | null;
   mistakes: MistakeAvailability;
   mocks: MockOptionsView | null;
-  planEnd: string | null;
   savedLessons: boolean;
-  steps: TodayStep[];
-  today: TodayView;
+  today: GoalTodayView;
 };
 
 export type TodayScreenResult =
-  | Exclude<TodayViewResult, { status: "ready" }>
-  | { data: TodayScreenData; day: string; readAt: number; status: "ready"; userId: string };
+  | Exclude<GoalTodayResult, { status: "ready" }>
+  | { data: TodayScreenData; readAt: number; status: "ready" };
 
-/** As the learner summary names it: `goalId:YYYY-MM-DD`. */
-function getTodayDayKey(today: TodayView): string {
-  return `${today.session.goalId ?? today.goal.id}:${toStudyDayDate(today.session.localDate)}`;
-}
+type Goal = GoalTodayView["goal"];
 
-async function loadLanguageToday(goal: TodayView["goal"]) {
+async function loadLanguageToday(goal: Goal) {
   if (goal.kind !== "language") {
     return null;
   }
@@ -57,20 +43,8 @@ async function loadLanguageToday(goal: TodayView["goal"]) {
   return result.status === "ready" ? result.today : null;
 }
 
-async function loadPlanEnd(today: TodayView): Promise<string | null> {
-  const proposed =
-    today.insight?.planChange?.status === "proposed" || today.planChange?.status === "proposed";
-
-  if (!proposed || today.goal.targetDate) {
-    return null;
-  }
-
-  const result = await getPlanTabView({ goalId: today.goal.id });
-  return result.status === "ready" ? result.view.plan.estimate.endDate : null;
-}
-
 /** Offered to every learner: the chooser says what a subscription unlocks. */
-async function loadTodayMocks(goal: TodayView["goal"]) {
+async function loadTodayMocks(goal: Goal) {
   if (goal.kind !== "exam") {
     return null;
   }
@@ -81,7 +55,22 @@ async function loadTodayMocks(goal: TodayView["goal"]) {
   return view && (view.running || view.options.length > 0) ? view : null;
 }
 
-/** Lessons the plan skipped because the learner already knew them, for Today's progress cells. */
+/** After the exam's day Today asks whether the learner goes on, until they say they do. */
+async function loadExamOver({ exam, goal }: GoalTodayView): Promise<ExamOver | null> {
+  if (exam?.stage !== "afterExam") {
+    return null;
+  }
+
+  const result = await getPlanTabPathView({ goalId: goal.id });
+
+  if (result.status !== "ready" || result.view.plan.keepsStudying) {
+    return null;
+  }
+
+  const { known, studied, total } = result.view.plan.numbers;
+  return { lessons: Math.max(0, total - known - studied) };
+}
+
 async function countOpenMistakes(goalId: string): Promise<MistakeAvailability> {
   const result = await listCurrentUserMistakes({ goalId, limit: 1, offset: 0, status: "open" });
   return result.status === "ready" ? result.availability : { ready: 0 };
@@ -97,9 +86,9 @@ export async function loadTodayPractice(goalId: string) {
   return { completedLessons, mistakes, savedLessons };
 }
 
-/** Only reads: a day not opened yet is shown as it will open, and opening it is the learner's own tap. */
+/** Only reads: a set that isn't open yet is shown as it will open, and opening it is the learner's own tap. */
 export async function loadTodayScreen(): Promise<TodayScreenResult> {
-  const result = await getTodayView({ showsMapReview: true });
+  const result = await getToday({});
 
   if (result.status !== "ready") {
     return result;
@@ -107,35 +96,18 @@ export async function loadTodayScreen(): Promise<TodayScreenResult> {
 
   const { today } = result;
 
-  const [buddy, planEnd, readAt, mocks, practice, language, belt] = await Promise.all([
+  const [buddy, readAt, mocks, practice, language, examOver] = await Promise.all([
     getLearnerBuddy(),
-    loadPlanEnd(today),
     getReadAt(),
     loadTodayMocks(today.goal),
     loadTodayPractice(today.goal.id),
     loadLanguageToday(today.goal),
-    getBeltLevel(),
+    loadExamOver(today),
   ]);
 
-  const steps = today.session.blocks.map((block) => ({
-    ref: toDayBlockRef(block),
-    screen: block.screen,
-  }));
-
   return {
-    data: {
-      brainPower: belt?.totalBrainPower ?? 0,
-      buddy,
-      ...practice,
-      language,
-      mocks,
-      planEnd,
-      steps,
-      today,
-    },
-    day: getTodayDayKey(today),
+    data: { buddy, ...practice, examOver, language, mocks, today },
     readAt,
     status: "ready",
-    userId: today.userId,
   };
 }

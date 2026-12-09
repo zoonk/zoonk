@@ -4,7 +4,6 @@ import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-p
 import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { ReadAgainAtDayEnd } from "@/lib/learn/read-again-at-day-end";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
 import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
@@ -171,7 +170,7 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
 async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "searchParams">) {
   const { goal } = await searchParams;
 
-  // Read beside the day, but the day never waits for it.
+  // Read beside Today, which never waits for it.
   const unfinishedGoal = getUnfinishedOnboardingDraft();
   const [result, reminderGoal] = await Promise.all([loadTodayScreen(), findReminderGoal(goal)]);
 
@@ -183,7 +182,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
     </Suspense>
   );
 
-  // With no day to show, the card leads the page.
+  // With no set to show, the card leads the page.
   const banner = (
     <>
       {reminder}
@@ -226,17 +225,13 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   }
 
   return (
-    <>
-      <ReadAgainAtDayEnd dayEndsAt={result.data.today.session.dayEndsAt} readAt={result.readAt} />
-      <TodayClient
-        data={result.data}
-        key={result.day}
-        banner={reminder}
-        readAt={result.readAt}
-        unfinishedGoal={unfinished}
-        userId={result.userId}
-      />
-    </>
+    <TodayClient
+      banner={reminder}
+      data={result.data}
+      key={result.data.today.goal.id}
+      readAt={result.readAt}
+      unfinishedGoal={unfinished}
+    />
   );
 }
 

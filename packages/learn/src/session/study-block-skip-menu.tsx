@@ -3,12 +3,10 @@
 import { type GoalStop, type StopKind } from "@zoonk/core/sets/set-contract";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { safeAsync } from "@zoonk/utils/error";
-import { CalendarPlusIcon, CircleStopIcon, FastForwardIcon } from "lucide-react";
+import { FastForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useTransition } from "react";
 import { TaskHeaderMenu } from "../_components/task-header";
-import { type DayStep, type StudyBlock } from "./session-types";
-import { useBlockTitle } from "./use-block-copy";
 
 type SkipStudyBlock = (beforeSkip?: () => Promise<boolean>) => Promise<void>;
 
@@ -31,14 +29,6 @@ export function useStudyBlockSkip() {
   return use(StudyBlockSkipContext);
 }
 
-const NOUN_BY_KIND: Readonly<Record<StudyBlock["kind"], SkipNoun>> = {
-  checkpoint: "challenge",
-  learn: "lesson",
-  practice: "practice",
-  produce: "writing",
-  review: "review",
-};
-
 const NOUN_BY_STOP: Readonly<Record<StopKind, SkipNoun>> = {
   call: "call",
   essay: "writing",
@@ -50,19 +40,8 @@ const NOUN_BY_STOP: Readonly<Record<StopKind, SkipNoun>> = {
   trickster: "challenge",
 };
 
-/** A block's noun from its kind alone, for a task that knows no more of it. */
-export function getSkipNounOfKind(kind: StudyBlock["kind"]): SkipNoun {
-  return NOUN_BY_KIND[kind];
-}
-
-export function getSkipNoun(
-  block: Pick<StudyBlock, "checkpoint" | "fullReview" | "kind">,
-): SkipNoun {
-  if (block.checkpoint?.call) {
-    return "call";
-  }
-
-  return block.fullReview ? "review" : getSkipNounOfKind(block.kind);
+export function getSkipNoun({ kind }: Pick<GoalStop, "kind">): SkipNoun {
+  return NOUN_BY_STOP[kind];
 }
 
 function useSkipLabels(): Readonly<Record<SkipNoun, string>> {
@@ -92,13 +71,10 @@ function useSkipLabels(): Readonly<Record<SkipNoun, string>> {
 export function StudyBlockSkipItem({
   noun,
   onSelect,
-  putBack = false,
 }: {
   noun: SkipNoun;
   onSelect: () => Promise<void>;
-  putBack?: boolean;
 }) {
-  const t = useExtracted();
   const skipLabels = useSkipLabels();
   const [pending, startTransition] = useTransition();
 
@@ -111,34 +87,8 @@ export function StudyBlockSkipItem({
         })
       }
     >
-      {putBack ? <CalendarPlusIcon aria-hidden="true" /> : <FastForwardIcon aria-hidden="true" />}
-      {putBack ? t("Put back today") : skipLabels[noun]}
-    </DropdownMenuItem>
-  );
-}
-
-/** Only the old day's Up next has it: the day ends here, and what's left waits on Today. */
-function StopForTodayItem({
-  disabled = false,
-  onSelect,
-}: {
-  disabled?: boolean;
-  onSelect: () => Promise<void>;
-}) {
-  const t = useExtracted();
-  const [pending, startTransition] = useTransition();
-
-  return (
-    <DropdownMenuItem
-      disabled={disabled || pending}
-      onClick={() =>
-        startTransition(async () => {
-          await safeAsync(onSelect);
-        })
-      }
-    >
-      <CircleStopIcon aria-hidden="true" />
-      {t("Stop for today")}
+      <FastForwardIcon aria-hidden="true" />
+      {skipLabels[noun]}
     </DropdownMenuItem>
   );
 }
@@ -186,43 +136,6 @@ export function TaskStudyBlockSkipMenu({
   );
 }
 
-/** A step's own menu: its skip, and on Up next the day's stop once the day has begun. */
-export function NamedStudyBlockSkipMenu({
-  block,
-  onSelect,
-  onStop,
-  row = false,
-  stopDisabled = false,
-}: {
-  block: DayStep;
-  onSelect: ((block: DayStep) => Promise<void>) | undefined;
-  onStop?: () => void;
-  row?: boolean;
-  stopDisabled?: boolean;
-}) {
-  const t = useExtracted();
-  const title = useBlockTitle();
-  const skips = Boolean(block.skip && onSelect);
-
-  if (!skips && !onStop) {
-    return null;
-  }
-
-  return (
-    <TaskHeaderMenu label={t("More options for {title}", { title: title(block) })} row={row}>
-      {skips && onSelect && (
-        <StudyBlockSkipItem
-          noun={getSkipNoun(block)}
-          onSelect={() => onSelect(block)}
-          putBack={block.skip === "putBack"}
-        />
-      )}
-
-      {onStop && <StopForTodayItem disabled={stopDisabled} onSelect={async () => onStop()} />}
-    </TaskHeaderMenu>
-  );
-}
-
 /** A stop's own menu, which holds its skip; nothing for a stop that can't be skipped. */
 export function StopSkipMenu({
   onSkip,
@@ -241,7 +154,7 @@ export function StopSkipMenu({
     stop.canSkip &&
     onSkip && (
       <TaskHeaderMenu label={t("More options for {title}", { title })} row={row}>
-        <StudyBlockSkipItem noun={NOUN_BY_STOP[stop.kind]} onSelect={() => onSkip(stop)} />
+        <StudyBlockSkipItem noun={getSkipNoun(stop)} onSelect={() => onSkip(stop)} />
       </TaskHeaderMenu>
     )
   );

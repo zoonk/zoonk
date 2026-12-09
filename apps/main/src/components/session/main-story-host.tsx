@@ -4,6 +4,8 @@ import { wearBuddyGlassesAction } from "@/app/[lang]/(app)/(settings)/settings/a
 import { markCertificateShownAction } from "@/components/learn/certificate-actions";
 import { markMilestoneShownAction } from "@/components/learn/milestone-actions";
 import { getCourseHref } from "@/data/courses/course-href";
+import { useReminderAskActions } from "@/lib/reminders/use-reminder-ask-actions";
+import { useAcceptNextLevel } from "@/lib/session/use-accept-next-level";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type StoryHost, StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
@@ -19,11 +21,16 @@ export function MainStoryHost({
   children: React.ReactNode;
   soundsEnabled: boolean;
 }) {
+  const acceptNextLevel = useAcceptNextLevel();
+  const reminder = useReminderAskActions();
+
   const host: StoryHost = {
+    acceptNextLevel,
     certificatePath: getCertificatePath,
     courseHref: getCourseHref,
     markCertificateShown: (code) => void markCertificateShownAction(code),
     markMilestoneShown: (milestoneId) => void markMilestoneShownAction(milestoneId),
+    reminder,
     renderUpNext: (input) => <StoryUpNext {...input} />,
     soundsEnabled,
     wearGlasses: buddy ? wearBuddyGlassesAction : undefined,

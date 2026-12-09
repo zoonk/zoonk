@@ -6,7 +6,7 @@ import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
 import { allowPronunciationRecording } from "./pronunciation-recording";
-import { pressThrough, saveMissions } from "./study-day";
+import { pressThrough, saveMissions, storyOnward } from "./study-day";
 
 async function seedDueWords(userId: string) {
   const organization = await aiOrganizationFixture();
@@ -155,17 +155,18 @@ test.describe("Pronunciation reviews", () => {
         }),
       ).resolves.toStrictEqual([{ isCorrect: true }, { isCorrect: true }]);
 
-      // The mission the round finished is the result's next screen, and the way on waits there.
-      await expect(page.getByRole("img", { name: "Step 1 of 2" })).toBeVisible();
-      await expect(page.getByRole("link", { name: /^Done/u })).toBeHidden();
+      // The mission the round finished is one of the result's next screens, and the way on waits there.
+      const done = page.getByRole("link", { name: /^Done/u });
+
+      await expect(done).toBeHidden();
 
       await pressThrough(
         page,
-        () => page.keyboard.press("Enter"),
-        page.getByRole("heading", { level: 1, name: "Today's missions done" }),
+        () => storyOnward(page).click({ timeout: 1000 }),
+        page.getByText("Mission done", { exact: true }),
       );
 
-      await expect(page.getByRole("link", { name: /^Done/u })).toBeVisible();
+      await pressThrough(page, () => storyOnward(page).click({ timeout: 1000 }), done);
     });
   });
 });
