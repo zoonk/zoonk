@@ -90,6 +90,7 @@ import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathBase
 import com.zoonk.api.models.PathChangeResult
@@ -171,12 +172,8 @@ internal class EditorDrafts(
     picking: PlanPicker? = null,
     countryAsked: CountryAsked? = null,
     audienceAsked: AudienceAsked? = null,
-    choice: String? = null,
 ) {
     var datePicking by mutableStateOf(datePicking)
-
-    /** The group of the exam choice whose sheet is open. */
-    var choice by mutableStateOf(choice)
 
     /** The language's or content country's picker while it's open. */
     var picking by mutableStateOf(picking)
@@ -195,7 +192,7 @@ internal class EditorDrafts(
     companion object {
         val Saver =
             listSaver<EditorDrafts, Any?>(
-                save = { listOf(it.datePicking, it.bases, it.tool, it.picking, it.countryAsked, it.audienceAsked, it.choice) },
+                save = { listOf(it.datePicking, it.bases, it.tool, it.picking, it.countryAsked, it.audienceAsked) },
                 restore = {
                     EditorDrafts(
                         it[0] as Boolean,
@@ -204,7 +201,6 @@ internal class EditorDrafts(
                         it[3] as PlanPicker?,
                         it[4] as CountryAsked?,
                         it[5] as AudienceAsked?,
-                        it[6] as String?,
                     )
                 },
             )
@@ -554,8 +550,8 @@ internal fun hasPlanChoices(page: PlanEditorState): Boolean =
 
 /**
  * Main's `PlanExam`: an exam's own settings as one list of rows, each opening its own sheet or options: the exam's day,
- * where to focus, its choices, when to practice writing and whether the plan goes on after the exam. [section] marks a
- * row as the place Adjust plan opens on.
+ * where to focus, its choices of one, when to practice writing and whether the plan goes on after the exam. Then each
+ * choice of several as its own section, its options in sight. [section] marks a row as the place Adjust plan opens on.
  */
 @Composable
 private fun PlanExamSettings(
@@ -565,13 +561,17 @@ private fun PlanExamSettings(
     section: (PlanSection) -> Modifier,
 ) {
     if (!page.isExam) return
+    val (several, ofOne) = page.plan.examChoices.partition { it.take > 1 }
+    val firstChoice =
+        page.plan.examChoices
+            .firstOrNull()
+            ?.group
+    val choiceModifier = { choice: ExamChoice -> if (choice.group == firstChoice) section(PlanSection.Choices) else Modifier }
     val rows =
         buildList<@Composable () -> Unit> {
             if (page.plan.examDate != null) add { PlanExamDate(page, edits, drafts, section(PlanSection.Date)) }
             if (canChooseFocus(page.plan)) add { FocusRow(page, edits) }
-            page.plan.examChoices.forEach { choice ->
-                add { key(choice.group) { ExamChoiceRow(choice, edits, drafts, section(PlanSection.Choices)) } }
-            }
+            ofOne.forEach { choice -> add { key(choice.group) { ExamChoiceRow(choice, edits, choiceModifier(choice)) } } }
             if (page.plan.writtenPractice != null) add { PlanWrittenPractice(page, edits) }
             add { KeepStudyingRow(page, edits, Modifier) }
         }
@@ -583,9 +583,11 @@ private fun PlanExamSettings(
                 row()
             }
         }
-        if (edits.hasFailed(PlanPart.ExamChoices) && drafts.choice == null) SaveFailedText()
+        if (edits.hasFailed(PlanPart.ExamChoices) && several.isEmpty()) SaveFailedText()
         if (edits.hasFailed(PlanPart.Writing)) SaveFailedText()
     }
+    several.forEach { choice -> key(choice.group) { ExamChoiceSection(choice, edits, choiceModifier(choice)) } }
+    if (edits.hasFailed(PlanPart.ExamChoices) && several.isNotEmpty()) SaveFailedText()
 }
 
 /** Main's `FocusRow`: the subjects the plan puts first, which open their own sheet. */
