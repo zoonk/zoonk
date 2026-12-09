@@ -11,7 +11,7 @@
   "checkpoint_finishing": "82c95546b48eeae2df3d607ed9aa2b89d5537f82b80f1a9481e7002108171fdd",
   "checkpoint_he_won": "46104cdd440dde132efdf3e99c90e354a493726c0e7bcce43d96fcd6fa9c9b6a",
   "checkpoint_hit": "993d0936c8ba641052bf8c91cc7fbce6864c878f71420717b81a86c9eb558c22",
-  "checkpoint_lost_right": "e40f9ead8a5703045353dd3e9b7ece77a3748d3e9cd6436ab5dbe432678093a9",
+  "checkpoint_lost_right": "d017e75f3dd650f92842665f485aa1b5e82b491f35eb5981cc6631affd3d0f8a",
   "checkpoint_misses": "48274c5b4459d2ab34bf3b64103747301acde599f705621239f90d03b47058bf",
   "checkpoint_misses_value": "10c6a66dc986d1250d86b5a97fca9a3c01044d4ce651b643d45f70e4f433d586",
   "checkpoint_more_and_he_wins": "a2e46dab7c3348eebeaddcb68c0ad7f930f74f7305a63f802c6111b679daec95",
@@ -30,8 +30,6 @@
   "checkpoint_rematch_won": "914acd7540a6fcb167938c1864350fa9b3833ee457d4933433044fa477a1fb93",
   "checkpoint_removed_detail": "3cc1033f1ee2c1e31a2075f2cbaff0bb09acd7c6fafb5fb81b2180164ba08cbd",
   "checkpoint_removed_title": "3207b4d02e5695e39d7de11b3d6d0c429811d26275e62fc91d9b7903d738921c",
-  "checkpoint_retry_after_lessons": "ccd828d34d2a88d0e0dbf50418df4939ab482913cc8df5b08d7c5e416757035d",
-  "checkpoint_retry_tomorrow": "48488bb58ce71dddea5f32acd0269fe656b719cdf0b7ab8ebcbb7a94c856a0fd",
   "checkpoint_rewards": "2192af6a53970dc6bd45cf06f50042c6627f1f4d2b640a4b956740260f5e7361",
   "checkpoint_right_of": "72d4f72ea59009f54b814cf9b99d83756bdd0c6c69d1063c5a038f29782fee14",
   "checkpoint_right_to_win": "be9d54beee9a95b3d2526371fd48693c6dff8dfd0753d20ec4c5cb00d0d7377a",
@@ -53,11 +51,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">%1$s. aşama meydan okuması</string>
     <string name="checkpoint_phase_plain">Aşama meydan okuması</string>
-    <string name="checkpoint_retry_tomorrow">Rövanş yarın.</string>
-    <plurals name="checkpoint_retry_after_lessons">
-        <item quantity="one">Yarın %d kısa dersten sonra rövanş var.</item>
-        <item quantity="other">Yarın %d kısa dersten sonra rövanş var.</item>
-    </plurals>
     <string name="checkpoint_every_answered">Tüm sorular cevaplandı.</string>
     <string name="checkpoint_shield">Hilebaz’ın kalkanı</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->
@@ -133,8 +126,8 @@
     </plurals>
     <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
     <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d doğru</item>
-        <item quantity="other">%d doğru</item>
+        <item quantity="one">%d doğru cevap</item>
+        <item quantity="other">%d doğru cevap</item>
     </plurals>
     <string name="checkpoint_rematch_won">Rövanşı kazandın</string>
 </resources>

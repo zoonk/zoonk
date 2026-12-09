@@ -3,7 +3,7 @@
 {
   "mock_chooser_all_tests": "446f5e7529c2a2800b13a844d08e5a920ffa3866e6f89351fcd709520bba437e",
   "mock_chooser_an_essay": "b0908ddd4c534fa37282da19596a7acce9b00f2814e9b72a30b1ff4f3518c721",
-  "mock_chooser_bar_title": "4b92f040f5d73b84a88d8b75603b456e07197458f8aa59afbb83c73890e8f6c9",
+  "mock_chooser_bar_title": "156473a70a2c2668c94cc7adbeb9bfb5add78929cb4088eff40ab22cbe6f1280",
   "mock_chooser_both_tests": "97e4928f6b72953b85b8d74bd09923e0d295a07d256fd43bc35beca3caf47f70",
   "mock_chooser_day": "b9992d4c90acd9e43bcfdd06258b5bd8742e6748510727923ce6d989b36bd094",
   "mock_chooser_day_without": "588b35bf9ea0138ba23407e2e71a627ec5cfdf2490037a3d7978963cbe217f2e",
@@ -13,11 +13,8 @@
   "mock_chooser_failed": "b4796a9ed1ef0dc0477e806daa3605dca6aa9835c8a3468589f544fdd3733187",
   "mock_chooser_full_exam": "5e4e5a0d4704e7dfbf6c3cf12bb311e6267956926e88cfc6fde9cb501d62ac9a",
   "mock_chooser_full_exam_without": "9b94f1c7291c3d1e85d44c2727ab75a44f6ae121b116dd89ce03a6df1019ef20",
-  "mock_chooser_half_day": "38e5212bc5de64512b0bb4b7ffb81d9125a883b07805c370bfad53e72a33dddf",
-  "mock_chooser_half_exam": "b2fbfa47531f8a0dde0a6694bba5593ac20d4bae9b8e64f973cf1320b46eef32",
   "mock_chooser_last_mock": "891cd274ee03dc3675921d13a62271cba3b7a16a9ed2b91f0545b89614b3db5c",
   "mock_chooser_line": "bb3b6d0dfc2af895677b320b00bbc9c415e961a7add557fd0a24843c41350129",
-  "mock_chooser_objective_only": "eb59ae0640bc731318da4ba750ad53d46db8a3118f9cb702f2bf3c47e2531225",
   "mock_chooser_one_subject": "7a32d5dafda1a1dae2d31075aab2e60e8066856c8f2faaab2336934bf80d7a81",
   "mock_chooser_start": "c1f87f1be888a3c40b1bd8ab7bf91c09639baa563d65041f7d854d1fdebd0ea7",
   "mock_chooser_the_exam": "ed675343269a8d5188b4f851c5c3ce94961c626bd81f4fc54836db6ba671f884",
@@ -25,7 +22,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="mock_chooser_bar_title">Un simulacro de examen extra</string>
+    <string name="mock_chooser_bar_title">Simulacros de examen</string>
     <string name="mock_chooser_title">Hacer un simulacro</string>
     <string name="mock_chooser_line">Con límite de tiempo, como en el examen real. Verás tu resultado al final.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -39,7 +36,6 @@
         <item quantity="many">Tu examen tiene %d pruebas</item>
         <item quantity="other">Tu examen tiene %d pruebas</item>
     </plurals>
-    <string name="mock_chooser_objective_only">Solo preguntas más cortas y de opción múltiple</string>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">Ambas pruebas</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
@@ -50,10 +46,7 @@
     </plurals>
     <!-- An option for one exam day, on an exam held over several days. -->
     <string name="mock_chooser_day">Día %1$d</string>
-    <!-- An option for half of one exam day, on an exam held over several days. -->
-    <string name="mock_chooser_half_day">La mitad del día %1$d</string>
     <string name="mock_chooser_full_exam">El examen completo</string>
-    <string name="mock_chooser_half_exam">La mitad del examen</string>
     <!-- An exam day's option that leaves out tests the learner hasn't picked an option for yet. %1$d is the day's number; %2$s lists the tests, such as "Foreign language". -->
     <string name="mock_chooser_day_without">Día %1$d, sin %2$s</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->

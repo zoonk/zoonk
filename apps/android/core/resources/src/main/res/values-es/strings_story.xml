@@ -3,6 +3,7 @@
 {
   "story_answers_right": "58d770e8518e8a7005ec2cae8e6695f11951be1c55d73f7b90c2c04c34450adb",
   "story_certificate_kind": "661b9200eddb6774c6c6c4ec54e030183ffb15de40db32c5565b6eae02bd3f00",
+  "story_days_this_week": "2bb2f87d4cc1bd60342374598c538824e2afd4afc6833cb620bea8000c73272f",
   "story_kind_call": "f7e13179038c5aa734179aa278e0680f7e7437fc8a9ec3859af18546a07dee64",
   "story_kind_challenge": "4c08d6f9c6ebbb864debad4d0cd5992d0bded6ab6bd8ca11cf13f2f331614c90",
   "story_kind_lesson": "f1045a02e3cbfb353040b3650ae527cf05209971aa3627dc9a3e834babf292f1",
@@ -12,11 +13,20 @@
   "story_kind_practice": "e498e049f19dcc23958c515feaf1f211cbae2bfffb2a4f575a572528ce46773f",
   "story_kind_review": "95b8d84be722d4b43c33af811078a169ecd6d2155590ff84d234c63f99598b37",
   "story_kind_writing": "2fcf6492d11f6c111b88f32438499809a314ade66893e18c28f5aded3e63b693",
+  "story_lessons_done": "6466911f8d8317d61d1b9c9ee94a70e9372b89051a5f0e0efbf706970762a522",
   "story_level_brain_power": "74227146f07f07411ffebfed4252aac69de2d4322ab2add3bbdf0e79fabdff56",
   "story_mission_done": "4d1a8916c2019b12fb79cafb6c0888a8c8875738e53622d2d062683d44df41b7",
   "story_missions_done": "49570f2aae998fe6f4249c260911d19ab2ebfab0a8730eb258eb2003965276c3",
   "story_mistakes_fixed": "6ffd81f7fce560454a160f46f49cdc849726921aeeb68a321e906df9dc69522a",
+  "story_next_level": "8557c40f1c0a05bfac9a200b9d0902e767d03106f76b7f6e4e64beb5a2f45d87",
+  "story_next_level_aim": "df7a0363bf01860362a0387a97ffdbe086ca20f83a2f287131d1909bec24d0ca",
+  "story_next_level_keep_going": "afc9ba47a3a96128cdbe1993dbeb8c48add50abb922d4102d44a9fc526db8da6",
+  "story_next_level_line": "3de3a5ace20d6b4cb1cfea0e3d0c0d545eb97085316fbce3a68574e97a291737",
+  "story_next_level_related": "09f7619b150d170465572b9e2705095841669f80a6514c32dfc4611539e0311b",
   "story_practice_complete": "57f4aaefab57df6d4766ff0c8d2bdd43ea31868f46e7d2ef28ae55a6113e3f6f",
+  "story_reminder_day": "0dbe25c445164af0777492f1ef5cdddbf1747f316182aed7aab36161e534141c",
+  "story_reminder_push": "106162af3dfbd226a8f38798ba8b3697d036239634754b22f6ae931d03c36f59",
+  "story_reminder_title": "008cbad318fb499e11c3a739f7fcbc2013486c7d49b5e2a5aeede4eaa8f24a5f",
   "story_review_complete": "76d1ba781a98ca03cec51d6d8272da9c84f27916e9c507ba81b2cef7944d8525",
   "story_score": "bd0b645b7a70c0c22b4a35da299f8c30f90bdcd120bcae17a20f62427721fe1e",
   "story_time": "19d91d7d0abdbe5cc025c30457d6eb982ba47153df0691124b6ddfc229d86038",
@@ -71,13 +81,30 @@
     <string name="story_kind_call">Llamada</string>
     <string name="story_kind_mind_maps">Mapas mentales</string>
     <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->
+    <plurals name="story_days_this_week">
+        <item quantity="one">%1$d día esta semana</item>
+        <item quantity="many">%1$d días esta semana</item>
+        <item quantity="other">%1$d días esta semana</item>
+    </plurals>
     <!-- A story screen's title after the learner's first lesson, over a time of day: it offers a daily reminder at that time. -->
+    <string name="story_reminder_title">¿Mañana a la misma hora?</string>
     <!-- Under a time of day: what "Remind me" turns on, a notification on this phone every day. -->
+    <string name="story_reminder_push">Recordatorio diario por notificación</string>
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
+    <string name="story_reminder_day">recordatorio</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
+    <plurals name="story_lessons_done">
+        <item quantity="one">lección completada</item>
+        <item quantity="many">lecciones completadas</item>
+        <item quantity="other">lecciones completadas</item>
+    </plurals>
     <!-- A small chip over the title of an offer to go on with a finished subject at a harder level. -->
-    <!-- %1$s is what the learner just finished studying, such as "Living on dividends". -->
+    <string name="story_next_level">Siguiente nivel</string>
     <!-- Offers a learner who finished a language plan the next level up. %1$s is a language level, such as "B2". -->
+    <string name="story_next_level_aim">Apunta a %1$s</string>
+    <string name="story_next_level_line">Empieza donde terminaste.</string>
     <!-- A title over courses related to a subject the learner just finished. -->
+    <string name="story_next_level_related">Cursos relacionados</string>
     <!-- [next-level-button] Goes on with the finished subject at its next level. -->
+    <string name="story_next_level_keep_going">Seguir</string>
 </resources>

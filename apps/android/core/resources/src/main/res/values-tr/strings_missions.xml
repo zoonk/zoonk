@@ -6,6 +6,7 @@
   "missions_brain_power_short": "c717674d841f3bea2d6eed3ec628d721308e93c45b9b2349db58a3931d2129b5",
   "missions_call": "93dd78fd39fcbd203b93ed97f4d1abb3f3994f49f12f5c2a6de50d62ffdab09b",
   "missions_challenge": "d85836f8048ffd3e5c3e4cff33b292b0ecffe28a5b422c302e936a62b4c5faed",
+  "missions_done_of": "672c72248974d103acc9eb40beb55d262c74f7267b0dfee09e26b462320c6d07",
   "missions_essay": "fc27b4d32081c37b09cae3e16750d1f7d06197e4d1e29336446f373c4e3fabac",
   "missions_finish_chapter": "9f1aa4eb930014d22f454846985e47b81badf97bebe8d794ac11136bb46aecd6",
   "missions_finish_chapter_named": "0b21678041d6cdc876e492b67e4d0b40662b77f560c5a4e72e997532303a0ea9",
@@ -31,6 +32,8 @@
 }
 -->
 <resources>
+    <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
+    <string name="missions_done_of">%1$s / %2$s</string>
     <string name="missions_brain_power">Beyin Gücü</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">BG</string>
@@ -67,5 +70,4 @@
     <string name="missions_open_call">Sohbet seç</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_open_buddy">%1$s sayfasına git</string>
-    <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
 </resources>

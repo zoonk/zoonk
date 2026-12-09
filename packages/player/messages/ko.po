@@ -4256,11 +4256,6 @@ msgid "Why did I miss these questions?"
 msgstr "이 문제들을 왜 틀렸을까요?"
 
 #: src/questions/use-tutor-suggestions.ts
-msgctxt "pSjxNB"
-msgid "Why am I studying this today?"
-msgstr "오늘은 왜 이걸 공부하나요?"
-
-#: src/questions/use-tutor-suggestions.ts
 msgctxt "jbL50j"
 msgid "What comes next?"
 msgstr "다음에는 뭘 하나요?"

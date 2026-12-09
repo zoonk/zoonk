@@ -420,6 +420,65 @@
         }
       }
     },
+    "Couldn't open your next step. Try again." : {
+      "comment" : "Continue from search couldn't start the goal's next step",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein nächster Schritt konnte nicht geöffnet werden. Versuch es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos abrir tu siguiente paso. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ouvrir ta prochaine étape. Réessaie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti ad aprire il passaggio successivo. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のステップを開けませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 단계를 열지 못했어요. 다시 시도해 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się przejść do kolejnego kroku. Spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir seu próximo passo. Tente de novo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki adımını açamadık. Tekrar dene."
+          }
+        }
+      }
+    },
     "Explore courses" : {
       "comment" : "Search row for the catalog",
       "localizations" : {
@@ -2012,9 +2071,6 @@
           }
         }
       }
-    },
-    "Couldn't open your next step. Try again." : {
-      "comment" : "Continue from search couldn't start the goal's next step"
     }
   },
   "version" : "1.0"

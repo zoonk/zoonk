@@ -1,18 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mock_schedule_change": "efcfc4c8b24c7391a825500601a31f60f2afac8d5741cec301300551c4365373",
-  "mock_schedule_moved": "db2967ef59ffd452c537ac9b56ecb1d501aea6a5e76ea1495eaf4d48df2e30df",
-  "mock_schedule_skip": "ed68bb09c9f0d85fe735a76c8ce3fc1d51bb5250f4a2b464862bf54fbc06181a",
-  "mock_schedule_skipped": "6ebeae5772c40171c7ce05476b23b2eb58e22f5e409cbc3655fb0bacc841e4fc",
-  "mock_schedule_title": "9f4c7d130781b67ce4843ea959a2c32329d767d6b8e7fbc38d179c69c6c1c365",
-  "standing_days_studied": "d07a015faa724f08d2575d11dcc9d2cb2d2534daeac096994ab8f2157bc8384f",
-  "study_block_skip_call": "f68ff8c1cecaf231c8c114898cad03c420ee71926688c6e4f105fb9ca472f1c3",
-  "study_block_skip_challenge": "8334e01358873d98264ced5965fd2744e50a40d5bd2ca6b82e4522f1109cb732",
-  "study_block_skip_lesson": "faa13d4d239157132bd3912a9280d72960d93d0f2c1ef9d807dc9dc5abfbab48",
-  "study_block_skip_practice": "153d30824a8e7147e0e3637da629d8cd5122738613b4df8d3d38a37546c16652",
-  "study_block_skip_review": "641b5eb44d31d6eb9ed8f867444ddcb9035f4545054e415e39ee510311197bfd",
-  "study_block_skip_writing": "6cc0749b9737c870dee23e5d836a0acd3d84fdc3357dc82585656d1a35bd2d0f",
+  "study_block_skip_call": "1f066ad60a76080bb5cb3be0097b4a02e614925a28483f607051513ad4a7b008",
+  "study_block_skip_challenge": "4805fa1995810654ad6314e6ede504acd244a8141f82d748a3c5399bdd6cc1cd",
+  "study_block_skip_lesson": "aa8df85bfa51a829a5c56733b628aafa8989cfe91cea68c3fbdf6ba386a6504c",
+  "study_block_skip_mock": "d45d8bea8bec6e33104bff2e8a974cd08161748c205441ddf14a20fdfe45ca5f",
+  "study_block_skip_practice": "051c4de1c1db9e1e0d5d550fe36cfb3e26819938631b46bce6f0dc0e838c526d",
+  "study_block_skip_review": "b734d8a0eff702598e2875a3f3293ea4f9fe0f5d54bfa8543e9df01713f21be9",
+  "study_block_skip_test": "31d456651c1b79ad5c8b4de06fccd00bf422f3cd383031888f8f0ff267cad2b3",
+  "study_block_skip_writing": "d8a1f9d165578e0c229eb591e80b25ad10e4518f4b6f0a67132244d6efa1e120",
   "today_almost_there": "3548b7abd47ed7ae6c24ad07fbf594b6a9ee9684c8f88044deb50da7e76dc401",
   "today_building_plan_detail": "123b639ea35d7d172b505630ebad06d1e458ec27d25e79846bbf66145fbe253b",
   "today_building_plan_goal": "fe5bae3ef0de0849a08cf89c683c2eda6a63645dd66587702b79786d4f7828c8",
@@ -20,6 +16,7 @@
   "today_continue_mock": "f9e1967605fc30916fe310803cad07a2d1966d71f2b4d3f50f4027374c069681",
   "today_continue_session": "929c54aeeaa3022e0068dda88e94d5b11b294d68031d71ccae19ffcb7da95766",
   "today_exam_choice_choose": "e1b551fcfd26ad668e24233a0ddbb5d4a4208455c39975c9663903570a74be73",
+  "today_exam_choice_made": "cb9e1bc95161e263427d94692cdd5167b36204618bb6a462d4f618fbde86e41d",
   "today_exam_in_days": "d351b553238f87c66eb1fedf0f3e30f4c8d5daf09bb7d14e8cafff88ec3f81f7",
   "today_exam_in_days_estimate": "812731a8c9cfe929826d787dea7a28a1eb8fdfb0fd1d753c03078fe12b4c1b98",
   "today_finished_goal": "08dc5d52ba7f1b4258cec9d2b09c99380b0104d1c4ecc10aedb926f66b135635",
@@ -29,6 +26,8 @@
   "today_missions_row": "332bda8275d10f93d8dc18092149db89f54ad3af609cad5d05a5954703892904",
   "today_mistakes_notebook": "7b4022c4bb3a9e6a20a1844fcef3431fcd7e10009de031e5e2ff2f2941713e1c",
   "today_mistakes_ready": "924867ab1d5c7f2b7c229ab1e49a1bfd250047c83a1b108e057e6ab50998f91a",
+  "today_next_lessons": "c6b7860437d72568ea562bab04bbe736e917afe43d5c485efb04b7f6d2fdc61c",
+  "today_next_preparing": "5b648aed276e57be98ea69b75055cb17f1704ce88fda0141a56f57aa5e7f336a",
   "today_not_now": "878178c5920f2e53739829dd2f78a21f3b5af405b0b9cfbcb180c7eaadc317ce",
   "today_noted": "f9bf94c45eb561a89bb8abcc32ee4a945a551955f26b69d43c6b76998b6c74c2",
   "today_notice_exam": "b6820b957d154c80c6d4c86e1b4a939798c5024088a1fedde48f1c10c7c3a64d",
@@ -44,6 +43,7 @@
   "today_quick_explanation": "1b0c7639e5d108584fe559606cd0fceb3d6a2102f3c8a30d4266f29c78ad32af",
   "today_resume": "86777ddd59b4426bc804091d67466763e3fdbf6ebf7aeb7d1f802f31e1f84e16",
   "today_save_failed": "9ca8b48792f3149522121de8fda9dd639a8d815c70f66f616169ee00673289fb",
+  "today_skip": "03012c24426828b53605457e0d12f175bcb7fab5ba3abcebabbe6d4abb636076",
   "today_start_goal": "1ffcb281caf1d25a4a930fae206f82adfcc7f3769bad309229c6f10530f82282",
   "today_start_session": "a0b58bc91b36e1609d6481af287ad5a909b4dadcf0db1a362b24f1411bb0337e",
   "today_step_being_written": "67bd90f0891a9796820f7115ad8fec57500eb442b5212dad5170ff32dafbd4ce",
@@ -60,23 +60,13 @@
   "today_title": "d8f7aac5bb2369a2f312cf6fc6cf5520e028200c66c6af1a9de23d173abe6487",
   "today_undo": "63e71378700e3c60337ae425af5bade128e57ea74c1389f0e5c742a634a5335f",
   "today_unfinished_setup": "f4a63a9ac218ce6559b5ce339d20a6e2e4b465bd2c70c0a405da9d54db82a12c",
-  "today_week_after_date": "6dc58b4355d4c3e6b7fa48d9a9d3bb09c5ec8461034507b94aa3e6edb21f749d",
-  "today_week_after_exam": "a00998f3470d7794eb6612020a14fda7f53edf24bea6022aea959b3ecd842e03",
-  "today_week_before_plan": "3a896d8ab5aeb99fcc9adbde7572dfce990603518f596dc31c777687bd0ef0b8",
   "today_week_day": "07cb4580fddb251554ac06653adad6e06a1338f0b3df4c31280f7266f1639a26",
-  "today_week_deadline": "49cc57995bc6628f47210d747fec3f7eaa45b167f5a3abf61b3f920663a51db0",
-  "today_week_exam_day": "5cd8711c81b1346b6c3967f00108a1c87d59caee990c8f2525f0fa00ea42eb98",
   "today_week_gain": "6c1bf8b254c8ee055f7ef84013f70d9d5b03ab49fdf4012469300b302c936498",
-  "today_week_goal_reached": "528975aa5898942b03ff987352af89493a6b26040ed34063c3c84803c573018d",
   "today_week_loss": "6c62dbf5757d7fb90d02f034103a64bcd7797eb5d00745ffce82519832bc2347",
-  "today_week_not_studied": "bc71795decb40ca11f755da203bcd8ee5289167334a390d006bca5ff4b2a56af",
-  "today_week_planned": "9d50a0537b698ba73454ef4009f40dd540b2612bb610134cfa618b54ee07df38",
-  "today_week_rest_day": "165d3bc7c7bb69550e9f51959394b03bd7854f13640ebc9bdfe15676c555ef0c",
   "today_week_studied": "043c7ae15e2217cd30fdae9efa747ae97e7b585af36388cac595d1b3363f7bdc",
   "today_week_title": "4bd06d97edaca527869b96565709b74ac199dd7ab54b4c65cf9e67a08635e964",
   "today_week_today": "1cb132c6224ec1f80eb4a5068d6f35bae083f00ebf7c32f59d8eedec3753a069",
-  "today_weekly_summary": "304d29d98ae0063cefd3b3bd98339f25adace2ef3f518d6cb9fe57ccec7ca61c",
-  "today_welcome_back": "69ce3615e04782deb3a5ccfd6e3ac8fb823455d660df0b515528ff6f2e91f16f"
+  "today_weekly_summary": "304d29d98ae0063cefd3b3bd98339f25adace2ef3f518d6cb9fe57ccec7ca61c"
 }
 -->
 <resources>
@@ -106,10 +96,14 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_start_session">Zacznij</string>
     <string name="today_continue_session">Kontynuuj</string>
+    <string name="today_next_preparing">Przygotowujemy twoje kolejne lekcje…</string>
+    <!-- On Today, over the button that makes them ready: the lessons the learner studies next. -->
+    <string name="today_next_lessons">Twoje kolejne lekcje</string>
+    <!-- [skip-button] Beside Start on a mock exam, an essay or a long test: goes on without it. -->
+    <string name="today_skip">Pomiń</string>
     <string name="today_get_lessons">Przygotuj lekcje</string>
     <string name="today_open_failed">Nie udało nam się otworzyć kolejnego kroku. Spróbuj ponownie.</string>
     <string name="today_step_open_failed">Nie udało się przejść do tego kroku. Spróbuj ponownie.</string>
-    <string name="today_welcome_back">Witaj ponownie</string>
     <!-- %1$s is a course's title. -->
     <string name="today_suggested_goal_question">Kontynuować naukę: %1$s?</string>
     <string name="today_suggested_goal_detail">Ułóż plan w 1 minutę.</string>
@@ -127,17 +121,9 @@
     <string name="today_week_title">W tym tygodniu</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s: %2$s</string>
-    <string name="today_week_goal_reached">gotowe</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="today_week_studied">była nauka</string>
-    <string name="today_week_exam_day">dzień egzaminu</string>
-    <string name="today_week_deadline">data zakończenia</string>
-    <string name="today_week_before_plan">przed rozpoczęciem planu</string>
-    <string name="today_week_after_date">po terminie zakończenia</string>
-    <string name="today_week_rest_day">dzień odpoczynku</string>
     <string name="today_week_today">dziś</string>
-    <string name="today_week_planned">zaplanowany</string>
-    <string name="today_week_not_studied">bez nauki</string>
     <string name="today_practice_anytime">Ćwiczenia w dowolnej chwili</string>
     <string name="today_mistakes_notebook">Zeszyt błędów</string>
     <plurals name="today_mistakes_ready">
@@ -155,6 +141,8 @@
     <string name="today_noted">Jasne.</string>
     <string name="today_undo">Cofnij</string>
     <string name="today_notice_exam_choice">Wybór egzaminu</string>
+    <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
+    <string name="today_exam_choice_made">%1$s jest w twoim planie.</string>
     <string name="today_exam_choice_choose">Wybierz</string>
     <string name="today_plan_use_my_date">Ustaw mój termin</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
@@ -162,23 +150,19 @@
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
     <string name="today_week_loss">%1$s w tym tygodniu</string>
     <string name="today_plan_finished">Udało ci się ukończyć plan.</string>
-    <string name="today_week_after_exam">po egzaminie</string>
     <string name="today_resume">Wznów</string>
     <string name="today_unfinished_setup">Ten cel czeka jeszcze na potwierdzenie.</string>
-    <string name="mock_schedule_title">Zmień termin egzaminu próbnego</string>
-    <string name="mock_schedule_change">Zmień termin</string>
-    <string name="mock_schedule_skip">Pomiń ten egzamin próbny</string>
-    <string name="mock_schedule_skipped">Pominięto egzamin próbny</string>
-    <string name="mock_schedule_moved">Nowy termin: %1$s</string>
-    <string name="study_block_skip_call">Pomiń tę rozmowę na dziś</string>
-    <string name="study_block_skip_challenge">Pomiń to wyzwanie na dziś</string>
-    <string name="study_block_skip_lesson">Pomiń tę lekcję na dziś</string>
+    <string name="study_block_skip_call">Pomiń tę rozmowę</string>
+    <string name="study_block_skip_challenge">Pomiń to wyzwanie</string>
+    <string name="study_block_skip_lesson">Pomiń tę lekcję</string>
+    <string name="study_block_skip_mock">Pomiń ten egzamin próbny</string>
     <!-- A menu item that skips a set of practice questions. -->
-    <string name="study_block_skip_practice">Pomiń te ćwiczenia na dziś</string>
+    <string name="study_block_skip_practice">Pomiń te ćwiczenia</string>
     <!-- A menu item that skips a review of what the learner studied before. -->
-    <string name="study_block_skip_review">Pomiń tę powtórkę na dziś</string>
+    <string name="study_block_skip_review">Pomiń tę powtórkę</string>
+    <string name="study_block_skip_test">Pomiń ten test</string>
     <!-- A menu item that skips a writing exercise, or an exam's written answer. -->
-    <string name="study_block_skip_writing">Pomiń pisanie na dziś</string>
+    <string name="study_block_skip_writing">Pomiń to zadanie pisemne</string>
     <string name="today_step_more_options">Więcej opcji: %1$s</string>
     <!-- A row on Today that opens the day's missions. -->
     <string name="today_missions_row">Misje</string>
@@ -197,14 +181,4 @@
         <item quantity="many">%1$d pytań pozostało</item>
         <item quantity="other">%1$d pytania pozostało</item>
     </plurals>
-    <!-- What TalkBack hears after the week's rings on the standing row. -->
-    <plurals name="standing_days_studied">
-        <item quantity="one">%1$d dzień nauki w tym tygodniu</item>
-        <item quantity="few">%1$d dni nauki w tym tygodniu</item>
-        <item quantity="many">%1$d dni nauki w tym tygodniu</item>
-        <item quantity="other">%1$d dnia nauki w tym tygodniu</item>
-    </plurals>
-    <!-- On Today, over the button that makes them ready: the lessons the learner studies next. -->
-    <!-- [skip-button] Beside Start on a mock exam, an essay or a long test: goes on without it. -->
-    <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
 </resources>

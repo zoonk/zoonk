@@ -4,11 +4,8 @@
   "planlink_eyebrow": "cdf987ad44df289cdeadcfbe1a216c604b92dd390f7c24dca9ae611173f067d6",
   "planlink_failed": "f37e3bc145e7d8b9cda478aa144e530ded4507a635d9658f65bcdcf8cf5abf2a",
   "planlink_goals_held": "a86b9e80679b7365093271ff34f407a16df9b9bb45d6c6e589d9aae72461e022",
-  "planlink_hours_of_study": "bd377c13a78ac56033fc46bd603e37d4863504d2f38af6827ba21c4ae54229d6",
   "planlink_make_it_yours": "a9cc8a6c80f60607ece1dc9d94b3d542eaa3c65e6dc671164921506cccca6f9c",
   "planlink_make_room": "ba4154d360211876382fcd3568edbd1e31c2d435bfedbeb96581b8bde4887d28",
-  "planlink_minutes_label": "bccf9c84f430472820a1b48d9f8f5a60d0525a62f615a94627da528db31ada6c",
-  "planlink_minutes_of_study": "9a582576a8bcf3c20d08d36636872bd38edbf588f0b4fdb9936629ceb8729ca8",
   "planlink_phases": "5d5677ae64667800561865916b9380f56c0b4a36178dca9b4cbc73cffae991df",
   "planlink_refused": "2c2d5d1320e01f491793d779c91c861b7cc469a9823e103905aa03f9dfc95647",
   "planlink_signed_out": "5027068b50775a3e74e0400e3afc4abee8d83479bfe7af3a59e1b7367785b296",
@@ -23,7 +20,6 @@
     <string name="planlink_eyebrow">Piano condiviso</string>
     <!-- A shared plan without a subject. -->
     <string name="planlink_study_plan">Un piano di studio</string>
-    <string name="planlink_minutes_label">Quanto tempo al giorno?</string>
     <!-- Starts the learner's own plan from a shared one. -->
     <string name="planlink_start">Inizia un piano tutto tuo</string>
     <string name="planlink_make_it_yours">Avrai un piano tutto tuo per lo stesso obiettivo. Partirà da ciò che sai già.</string>
@@ -31,10 +27,6 @@
     <string name="planlink_signed_out">Creiamo un piano di studio tutto tuo per lo stesso obiettivo, in base al tempo che hai ogni giorno. Inizia gratis, senza bisogno di un account.</string>
     <string name="planlink_refused">Al momento non puoi iniziare un altro obiettivo. Prima completane uno o mettilo in pausa.</string>
     <string name="planlink_failed">Non ha funzionato. Riprova tra poco.</string>
-    <!-- A shared plan's size under an hour, its number big: "45 min of study". -->
-    <string name="planlink_minutes_of_study">%1$s min di studio</string>
-    <!-- A shared plan's size in whole hours, its number big: "40 hr of study". -->
-    <string name="planlink_hours_of_study">%1$s h di studio</string>
     <plurals name="planlink_phases">
         <item quantity="one">%d fase</item>
         <item quantity="many">%d fasi</item>

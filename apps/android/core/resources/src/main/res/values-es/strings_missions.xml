@@ -6,6 +6,7 @@
   "missions_brain_power_short": "360ced8cd072f243f6593e2ae6561c19a693360092fa83ab137941916b5c29ad",
   "missions_call": "2db600170eb71614feb9b77259d74445fce2c3cf54023fe8021defa43a9b8b84",
   "missions_challenge": "c67b34d96441ce1ffd88f669f8df767e1c50ed799320df1d9f88700fe8f93057",
+  "missions_done_of": "6c927272de49b336ebc6656c8cd578e8c80fd99e060eb9ccf7bcfcaa7e96b63d",
   "missions_essay": "c2f68d9ca71e3b357df8c0a506c3474bca7f208a80f1d0a0ee00c8d78c1d07a8",
   "missions_finish_chapter": "7f77bed01caa3d5255c88a5c639fa54012404a4771a94b7e50e4388baf83dca2",
   "missions_finish_chapter_named": "a41e36113eb21cf0f8b5d5911277097e5ac4db91960f9e2c47d8ce34f288b006",
@@ -31,6 +32,8 @@
 }
 -->
 <resources>
+    <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
+    <string name="missions_done_of">%1$s de %2$s</string>
     <string name="missions_brain_power">Poder Mental</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">PM</string>
@@ -67,5 +70,4 @@
     <string name="missions_open_call">Elegir una llamada</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_open_buddy">Ir con %1$s</string>
-    <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
 </resources>

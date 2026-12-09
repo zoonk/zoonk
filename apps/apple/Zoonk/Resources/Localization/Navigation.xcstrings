@@ -2831,6 +2831,65 @@
         }
       }
     },
+    "What you'll study to reach your goal, and what it covers." : {
+      "comment" : "What the plan shows, under its title until it can open",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du lernst, um dein Ziel zu erreichen, und welche Inhalte dazugehören."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que estudiarás para alcanzar tu objetivo y lo que incluye."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que tu étudieras pour atteindre ton objectif et ce que ça comprend."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa studierai per raggiungere il tuo obiettivo e quali argomenti comprende."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標に向けて学ぶ内容と、その範囲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표를 이루기 위해 배울 내용과 그 범위예요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czego się nauczysz, aby osiągnąć swój cel, i co obejmuje plan."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que você vai estudar para alcançar seu objetivo e o que ele inclui."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefine ulaşmak için neler çalışacağını ve planın neleri kapsadığını burada görebilirsin."
+          }
+        }
+      }
+    },
     "You've been logged out" : {
       "comment" : "Title shown instead of a page that needs an account, to someone whose session ended",
       "localizations" : {
@@ -3125,9 +3184,6 @@
           }
         }
       }
-    },
-    "What you'll study to reach your goal, and what it covers." : {
-      "comment" : "What the plan shows, under its title until it can open"
     }
   },
   "version" : "1.0"

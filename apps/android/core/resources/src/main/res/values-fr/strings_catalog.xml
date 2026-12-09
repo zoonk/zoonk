@@ -28,7 +28,7 @@
   "catalog_exam_around_today": "4fe4d6990b1e8e741ed8ccd015336674b8edd80b5cd26ad026e9722ab3f6566f",
   "catalog_exam_on": "d5a91ca64a8874b1f65bc2e77402b8c855222bef5eca0e67ffb5129284638f4e",
   "catalog_exam_on_today": "67abb4db87bf630ceb521f55fec53c862bc2c9e07a4177580b4fcff0909465c7",
-  "catalog_example_plan": "e2a22b97ab19216aba893ace64280fcdc7821204c535dbd06ade1017e782d80d",
+  "catalog_example_plan": "e3a7b6c6cb4ae57a0fcb88ce8aa29526805a5fe14e3c9c2df2f45cd0ab10e7ab",
   "catalog_expand": "64721faeb3011ab9296571eba5329b3ddec6736e8f05427e3b47aa7b20ecad44",
   "catalog_for_everyone": "28d458b3f0f100bcf3b169352bac734e3db9168c1a98f8172149591d918dd2e5",
   "catalog_for_professionals": "31fe2f0e67387fdcd8e1ee45d92ff49b5359627008afef528d15882129ee1c67",
@@ -54,14 +54,12 @@
   "catalog_outcomes": "bcc308f747e08ac3d7970bf6cc7640395fccd1bfa07b21c29fdb69f4265c59f2",
   "catalog_outline": "aab7123a4cbd14672682debae88355b1f57b4bfb7e1b7a2dfc68bea6155773c0",
   "catalog_outline_unwritten": "eb0d7ddf4b60fcc54437b574fb228df664b9369812c69b9b9611a5a18b500d3d",
+  "catalog_plan_first_lessons": "cf9444718580160a4fc6e98d09df11720285f8a2636f3909af065e5cc7fa1e0e",
+  "catalog_plan_how": "d67ae6d2022a317d54c324f14859f466b81305a2a27ecef45728dbfa9feeb380",
   "catalog_plan_lessons": "bedb10c484c618ac14ee01d9c95fdf6eb0f20c3d7bb5aaadc4dc97b62dceb0dc",
-  "catalog_plan_line": "77bc3697dc83431b269e1d9a298f408ebdba2f87c5f471b3fc51f4c1acd8c42c",
-  "catalog_plan_line_chapter": "6a9b60ba37c35ac25a5a93ce24cd5504faec8a3c0cd174553e3b6518aaff3500",
-  "catalog_plan_line_exam": "94b1d74acf17d03c4eb3c3aeca4d4680face7f94dfbc49508973d6daeeb2e009",
-  "catalog_plan_more_lessons": "a66542313f0cc39eeaf0ab6172a91629a4db0a8f2080463fbe347a19cd6cb8ef",
-  "catalog_plan_today": "f47d3051b861ca2a0addbba183f23697d7847fc3708f99079ce992a78b4c56cf",
-  "catalog_plan_weeks": "2ad22ec4fc0a51f827ca6748a2b8808488875461bf62db0ce102429b672a7518",
-  "catalog_plan_whole_course": "250ba5851c2e23478a27425e9737db51e7252c6bbca5f993b8bff1b5752fd388",
+  "catalog_plan_line": "d6d18e6fa11c346e0d1f0a577ffc1b47f88f3dc976811fa76516fedb006bb65b",
+  "catalog_plan_line_chapter": "de9722b852078d6ba71364f1d666b69fcfcc89d355ac23969cee8539c764c0ff",
+  "catalog_plan_line_exam": "0b95f0016211d14634c04c0157a07c5b8857717cd1239c4c2c16d981ed20ca24",
   "catalog_quick_question": "3774a91bf1228336be9744dd3b014159ad5f967e375bafbd9f32ad0e7540f1fb",
   "catalog_show_fewer_chapters": "43ac2f64d0192ee19cc6b37f437340da24104a0964382095044dccc3d5fe740b",
   "catalog_show_more_chapters": "91e15a44e775b905d8cb3772ac5b0882ebde589a31dfe385b34cb5fd6ae2c3ee",
@@ -143,9 +141,9 @@
         <item quantity="many">Examen vers le %1$s · environ %2$d jours restants</item>
         <item quantity="other">Examen vers le %1$s · environ %2$d jours restants</item>
     </plurals>
-    <string name="catalog_plan_line">Nous te créons un plan d’étude pour chaque jour. Il s’adapte au temps dont tu disposes et part de ce que tu connais déjà.</string>
-    <string name="catalog_plan_line_chapter">Nous te créons un plan d’étude pour chaque jour. Il s’adapte au temps dont tu disposes et commence à ce chapitre.</string>
-    <string name="catalog_plan_line_exam">Nous te créons un plan d’étude pour chaque jour jusqu’à ton examen. Il s’adapte au temps dont tu disposes et part de ce que tu connais déjà.</string>
+    <string name="catalog_plan_line">Nous préparons un plan d’étude qui commence par ce que tu connais déjà, avec quelques leçons à la fois.</string>
+    <string name="catalog_plan_line_chapter">Nous préparons un plan d’étude qui commence à ce chapitre, avec quelques leçons à la fois.</string>
+    <string name="catalog_plan_line_exam">Nous préparons un plan d’étude pour ton examen. Il commence par ce que tu connais déjà, avec quelques leçons à la fois.</string>
     <string name="catalog_build_plan">Créer mon plan</string>
     <string name="catalog_continue_plan">Continuer ton plan</string>
     <string name="catalog_try_lesson">Essayer une leçon</string>
@@ -156,27 +154,15 @@
     <string name="catalog_guess_chip">Tente une réponse, ça ne compte pas</string>
     <string name="catalog_quick_question">Petite question</string>
     <string name="catalog_guess_note">Ta réponse lance la leçon de %1$s min.</string>
-    <string name="catalog_example_plan">Durée du cours</string>
-    <plurals name="catalog_plan_weeks">
-        <item quantity="one">~%1$s semaine</item>
-        <item quantity="many">~%1$s semaines</item>
-        <item quantity="other">~%1$s semaines</item>
-    </plurals>
-    <plurals name="catalog_plan_whole_course">
-        <item quantity="one">Avec %1$d minute d’étude par jour. Ton plan saute ce que tu sais déjà, donc tu peux finir plus vite.</item>
-        <item quantity="many">Avec %1$d minutes d’étude par jour. Ton plan saute ce que tu sais déjà, donc tu peux finir plus vite.</item>
-        <item quantity="other">Avec %1$d minutes d’étude par jour. Ton plan saute ce que tu sais déjà, donc tu peux finir plus vite.</item>
-    </plurals>
-    <string name="catalog_plan_today">Ton premier jour</string>
+    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
+    <string name="catalog_example_plan">Quelques leçons à la fois</string>
+    <string name="catalog_plan_how">Tu étudies les prochaines leçons, puis tu fais un petit exercice dessus. Ton plan écarte ce que tu connais déjà.</string>
+    <!-- Heading over the first few lessons a new learner of this course studies. -->
+    <string name="catalog_plan_first_lessons">Tes premières leçons</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="one">%1$d leçon</item>
         <item quantity="many">%1$d leçons</item>
         <item quantity="other">%1$d leçons</item>
-    </plurals>
-    <plurals name="catalog_plan_more_lessons">
-        <item quantity="one">+ %1$d leçon de plus</item>
-        <item quantity="many">+ %1$d leçons de plus</item>
-        <item quantity="other">+ %1$d leçons de plus</item>
     </plurals>
     <string name="catalog_audience">À qui s’adresse ce cours</string>
     <string name="catalog_outcomes">Ce que tu sauras faire</string>

@@ -11,7 +11,7 @@
   "checkpoint_finishing": "19de422bf3fdcd16d57adcd21ee7424a087d4c0dd28c40cb5fa742c0fcc1d306",
   "checkpoint_he_won": "2fd556dbdbddac99d13c94b310223e83c3241b8b2ff38be6f08740d52715b8f0",
   "checkpoint_hit": "b6881a0513422047d617d0ef4fa76a0a2b7c08cbc3a68df64a04827b0a6a7949",
-  "checkpoint_lost_right": "3b8993f53c24edc8619b103e887b5280e8bb2f4d0cfab82a65e0d444b69c18ee",
+  "checkpoint_lost_right": "317d019193a6a677b033dc07e85476fc64cf363b89d185ae84f1f56e9fd3f31d",
   "checkpoint_misses": "977f4c602b55322e618ed09f436c746b7cfd23cbb8d6c177e1b5b1bf16fcbe08",
   "checkpoint_misses_value": "cc8405952983fe79692b87f243b5965cb663d39263fc123c376634f631aa11df",
   "checkpoint_more_and_he_wins": "7c6ba97863fd90e00a6ee6d5150572cddbb54b54860c728f36f43dcbf3740165",
@@ -30,8 +30,6 @@
   "checkpoint_rematch_won": "8e85473fdbd4244197525f67a59520fafb4ed94b4b611521b84f21d8c9b9a172",
   "checkpoint_removed_detail": "23dcf6157adacbcd6da48fca13f876a527c224a908b48f38d7d591713834a0e0",
   "checkpoint_removed_title": "4892474d796daca70911e33c324f4d62358d095eeb4a5104e052e49aff8b4df5",
-  "checkpoint_retry_after_lessons": "9bac391f93a2ed18c5119bb876ddb31a29a346d9c6a0e02c56004dc01d6b56b4",
-  "checkpoint_retry_tomorrow": "6f920c0f18d92ed25d7ae4b2100032936727679bdf23eed6d2047be86c730d22",
   "checkpoint_rewards": "98cb8dc69e3c5b003344abf539ffe374242f0b299b227a16be5f351f77ffdebe",
   "checkpoint_right_of": "4ced48c4921c1bb9d827e4401ebcc5733e04e50655003c6de37a9709f9e2197f",
   "checkpoint_right_to_win": "75b559cb7c2c3e24a205b8631f9561a4a89e28d5983d1ce254096d54090d62a8",
@@ -53,10 +51,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">%1$s단계 챌린지</string>
     <string name="checkpoint_phase_plain">단계 챌린지</string>
-    <string name="checkpoint_retry_tomorrow">내일 재대결해요.</string>
-    <plurals name="checkpoint_retry_after_lessons">
-        <item quantity="other">내일 짧은 레슨 %d개를 마치면 재대결할 수 있어요.</item>
-    </plurals>
     <string name="checkpoint_every_answered">모든 문제에 답했어요.</string>
     <string name="checkpoint_shield">트릭스터의 방패</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->
@@ -125,7 +119,7 @@
     </plurals>
     <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
     <plurals name="checkpoint_lost_right">
-        <item quantity="other">정답 %d개</item>
+        <item quantity="other">%d개 정답 획득</item>
     </plurals>
     <string name="checkpoint_rematch_won">재대결에서 이겼어요</string>
 </resources>

@@ -28,7 +28,7 @@
   "catalog_exam_around_today": "bd9910be73e8c371ebb519ba07a98c0dbdb365984af819a436c1bbbf0b91ccbb",
   "catalog_exam_on": "9ae79ad7970bc8ef2879c4345a05c82f108f6bcc037a839d6bcd87c87c2bf9d2",
   "catalog_exam_on_today": "fe24866aca1372b2eb3b08a527d4a5dfba1a01a7812f4b7e8b15847ee2932431",
-  "catalog_example_plan": "c6c5764843f27a77e1b6ee7cbe5462bc7f7a7bec3a68b0405938e27f49e47386",
+  "catalog_example_plan": "57be7d169a19a2a3f460826d97428b0abd1a97bd1b96ecb8e4d97e7ad35349e6",
   "catalog_expand": "af1fa2c715a6bd10d9f63e9f12aa12b18a77c9cef51e819f722f0b8c86996358",
   "catalog_for_everyone": "1b97cc924d0b7b0f0715c6684d2fadc3c250947062c04fd3a2062ce5214c3298",
   "catalog_for_professionals": "e0d9f656d0f63794f1921b344a49224d82b0aa56619a4176eb3215971e3ca79c",
@@ -54,14 +54,12 @@
   "catalog_outcomes": "88049953b795e25861e9b673adfa24f88d395816d62dbe05d1b2b22dfd03789b",
   "catalog_outline": "64aeb4ff81b23d7e9c0d781d73873c9e25e72536f22bcc61baa8a8e69cc64b6d",
   "catalog_outline_unwritten": "6fbfd539a387d3673ca364543d27ea92306c2557bd0bca9f9a46aa832820f5d2",
+  "catalog_plan_first_lessons": "76256a8875a426be56277393f06680edb385021b8ab3c1be334ba44f2dbd9098",
+  "catalog_plan_how": "26be0e0b0cff400245ba01b4a970de0150781a0aa5067ace36c1fe484e05dfb2",
   "catalog_plan_lessons": "13db56a2a8bcc1ac336504890a23935cb07d2695a2aefed09eb97954a414b396",
-  "catalog_plan_line": "785a3189f9a22f7708a37d27f5105e67bb7a179cd5acd2d6764f25677f34f722",
-  "catalog_plan_line_chapter": "7c96b570bf0d3ae7d7c29ab171ba53c5e3eb3429350a55eef8a8b5e3978e8202",
-  "catalog_plan_line_exam": "702a7278f9c04aafcce8deb3d6101b27b5449f32319891a4dad79192e9a58cf7",
-  "catalog_plan_more_lessons": "c420485668796028c16e5dfe106709afd739f29db621054990be6368ab08113a",
-  "catalog_plan_today": "82e923bcfc6457a8987e6e5f185dcf9062f80e280c6ae280f5cef13e9de2ecac",
-  "catalog_plan_weeks": "5825440bd51baffbb82ad812f7085ad56634bf74bee31a977f17e108a2cf790a",
-  "catalog_plan_whole_course": "994407435a840a941225c39459885c94a0434db362b4c1a05deaffbd26c2e0a6",
+  "catalog_plan_line": "f6fe2cfd2e9708c47ef072e217aface715bab3dce0066988c1ffc225cee2b2fe",
+  "catalog_plan_line_chapter": "e49bd4fb0cf884df79966029567b96659b9f99a7c77fbd50bf5e98ba4ed15c50",
+  "catalog_plan_line_exam": "dfee000fcf5125584873da5c9e7072d573454badc6ec80afb5fad5497a1f0b2d",
   "catalog_quick_question": "a42de0c2b91fca06a2a357f2caf7a7ff82bdc4c8afe760ae68cde3ef7bb746bd",
   "catalog_show_fewer_chapters": "f13c04678ccc679e5915b7ddb6aa95eca14918ed94aa868f418a8b9f41d2181e",
   "catalog_show_more_chapters": "41ce82227a7942a06498bbb3b571e5e958b3292de1fa57cd28f3ddc3f74a04d9",
@@ -140,9 +138,9 @@
         <item quantity="one">Sınav %1$s civarında · yaklaşık %2$d gün kaldı</item>
         <item quantity="other">Sınav %1$s civarında · yaklaşık %2$d gün kaldı</item>
     </plurals>
-    <string name="catalog_plan_line">Her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve zaten bildiklerinden başlıyor.</string>
-    <string name="catalog_plan_line_chapter">Her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve bu üniteden başlıyor.</string>
-    <string name="catalog_plan_line_exam">Sınavına kadar her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve zaten bildiklerinden başlıyor.</string>
+    <string name="catalog_plan_line">Zaten bildiklerinden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz.</string>
+    <string name="catalog_plan_line_chapter">Bu üniteden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz.</string>
+    <string name="catalog_plan_line_exam">Sınavın için bir çalışma planı hazırlıyoruz. Plan zaten bildiklerinden başlıyor ve sana her seferinde birkaç ders sunuyor.</string>
     <string name="catalog_build_plan">Planımı oluştur</string>
     <string name="catalog_continue_plan">Planına devam et</string>
     <string name="catalog_try_lesson">Bir ders dene</string>
@@ -153,23 +151,14 @@
     <string name="catalog_guess_chip">Sadece bir tahmin, puanlanmaz</string>
     <string name="catalog_quick_question">Kısa bir soru</string>
     <string name="catalog_guess_note">Cevabın %1$s dakikalık dersi başlatır.</string>
-    <string name="catalog_example_plan">Ne kadar sürer</string>
-    <plurals name="catalog_plan_weeks">
-        <item quantity="one">~%1$s hafta</item>
-        <item quantity="other">~%1$s hafta</item>
-    </plurals>
-    <plurals name="catalog_plan_whole_course">
-        <item quantity="one">Günde %1$d dakika çalışmaya göre hesaplandı. Planın zaten bildiklerini atlar, bu yüzden daha kısa sürebilir.</item>
-        <item quantity="other">Günde %1$d dakika çalışmaya göre hesaplandı. Planın zaten bildiklerini atlar, bu yüzden daha kısa sürebilir.</item>
-    </plurals>
-    <string name="catalog_plan_today">İlk günün</string>
+    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
+    <string name="catalog_example_plan">Her seferinde birkaç ders</string>
+    <string name="catalog_plan_how">Sonraki birkaç dersi çalışırsın, ardından bunlarla ilgili kısa bir alıştırma yaparsın. Planın zaten bildiklerini atlar.</string>
+    <!-- Heading over the first few lessons a new learner of this course studies. -->
+    <string name="catalog_plan_first_lessons">İlk derslerin</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="one">%1$d ders</item>
         <item quantity="other">%1$d ders</item>
-    </plurals>
-    <plurals name="catalog_plan_more_lessons">
-        <item quantity="one">+ %1$d ders daha</item>
-        <item quantity="other">+ %1$d ders daha</item>
     </plurals>
     <string name="catalog_audience">Kimler için</string>
     <string name="catalog_outcomes">Yapabileceklerin</string>

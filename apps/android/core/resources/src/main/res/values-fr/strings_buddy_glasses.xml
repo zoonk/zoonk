@@ -4,8 +4,8 @@
   "buddy_glasses": "34b12559d54e858170be7b3a357f91e30281ba9bfaaea68328adac37001cbf62",
   "buddy_glasses_aviator": "94cac9dab5af6944734ccf5c5d2e946fc4ba914c4423e3511327d3aae67450dc",
   "buddy_glasses_cat_eye": "0673eeefdeea1ffd80cc785245e2c9acfbf235796e424562f93a78c85d5ea2ab",
-  "buddy_glasses_earn_aviator": "27a5edf68bc4f17168e9e8b60be810471bd224f78e6ce28fc02103c709de695b",
-  "buddy_glasses_earn_cat_eye": "23eb4cb95e8069c545176f5df8d07f6f52713b645cce8a72e2f051d1751e0f00",
+  "buddy_glasses_earn_aviator": "7ae05dc1419ee921a0261ebcaa1b1e836d749c918d0478c96854f9d43b64082c",
+  "buddy_glasses_earn_cat_eye": "e02525203d22b3658e8f0789ae3eb0647e796f5cb14b800f4b53ab24262afa1c",
   "buddy_glasses_earn_monocle": "2bf8f89645e9726e35e099b37ccdbee499edd3fee378b3e52857091242d7f5a9",
   "buddy_glasses_earn_retro": "9ca9de799037ecdebaf92bbb850ecd5388e7d9b433866597f5136809218c89e8",
   "buddy_glasses_earn_round": "5ebc1626500c1b2dcd625087c6a9906589b11b4444839c1552eee1605d2020b1",
@@ -41,8 +41,8 @@
     <string name="buddy_glasses_worn_monocle">Un monocle</string>
     <string name="buddy_glasses_earn_round">Incluses avec ton binôme</string>
     <string name="buddy_glasses_earn_star">Gagner ton premier défi</string>
-    <string name="buddy_glasses_earn_aviator">Terminer ton premier combat hebdomadaire contre le Farceur</string>
-    <string name="buddy_glasses_earn_cat_eye">Terminer toutes les missions pendant 7 jours différents</string>
+    <string name="buddy_glasses_earn_aviator">Terminer ton premier combat contre le Farceur</string>
+    <string name="buddy_glasses_earn_cat_eye">Étudier 7 jours différents</string>
     <string name="buddy_glasses_earn_retro">Terminer 50 révisions</string>
     <string name="buddy_glasses_earn_monocle">Gagner le dernier défi de ton plan</string>
     <string name="buddy_stage_baby">Bébé</string>

@@ -10,7 +10,6 @@
   "mock_break_time_left": "c242660b660cd52ce630a0983d01149f104f45ee1ffaf62624ed12d07a9e0b81",
   "mock_cell_answered": "104bdd3ddf561f40b8299398f49ded7effef14828ed816aa146b7579fb9857d3",
   "mock_cell_unsure": "1d24ccb1bcb6ce992d7262c7e085fddad8b4c50f4cdcd43b75e9c7f7bd025760",
-  "mock_change_date": "31ca3b4991ae31a62244500169d00cf3fcb5bae5bf7600cc1a0dba3dbe366586",
   "mock_continue": "d1eed4bd1214e1028b8fa6e5ca751d7782d93a8ff8c852df2f0960293f592731",
   "mock_continue_section": "b756f1009d5558f0fa38b9c2972ed8a7e14d8ad928bfcd6e9e1dd126af55be97",
   "mock_every_answered": "8bcdc71e7406b5b1b75248772891005be0b24493905662c5b70b7e268d89c2a1",
@@ -47,7 +46,6 @@
   "mock_not_sure": "fccbba6168dfddb0ce4cba512a29760a519a2ac13f414d4f73954d426e5d4d3b",
   "mock_not_sure_tip": "40a551d0fe5141a7c258eff2a541b104c356b406b796d2cb785d4f81f97b73e5",
   "mock_not_sure_tip_forward_only": "0374bd374ab58e18d38e49bdd23644d2dbecb8bb649e95adcde99f42cac10fa3",
-  "mock_opens_at": "68d464e4a7e22d1dd8c310ff1598e366aabd9a1c4c9f5d7eca3a02b757a28449",
   "mock_place": "089768c25bc94c1248db53f6a8dbd8b81ce638e615f069d13f562f505527a20c",
   "mock_points_of": "7ee7c2b96463f0b561165232cbccfaee0f65d1c4533122e72340302edb835f49",
   "mock_preparing_chooser_title": "2e6f7188487d2da5a3a389ff44e944a84e4631a4406849105c6cb024c22a3db7",
@@ -59,6 +57,7 @@
   "mock_question_place": "2ddf739eb171b40e01f681f9a597b99be6da6788fbec25c5e463f8993384ad6d",
   "mock_question_place_area": "10eab42b3612c8161eec94dcbb257edce8013a349f94448c84cf27960938a8c0",
   "mock_questions": "efe9a4c3e6fd3dcdee2798114618f7dc4523d507d0d88900316e37e76c8d08e5",
+  "mock_result_minimum": "50ad3712202c0a4ef7d7977bff0c2e2e8cb9e5678660a9737eebad2da8f29528",
   "mock_right_answers": "ffbe85c15885808a4d6c56a9f13661fdf95017038793d185b03c174ab79594d5",
   "mock_row_detail": "df355725732040f47e518f43fcdcd121d1d1191737f327a2ba41474f6d2d21e9",
   "mock_save_retry": "6fc08c1777468f09d104db4a9f01d0d20dc037a3e11e5e2cfad98895d8b82199",
@@ -115,14 +114,10 @@
 -->
 <resources>
     <string name="mock_title">模試%1$d</string>
-    <!-- A scheduled mock's start time, before it opens: "Opens 1:30 PM". -->
-    <string name="mock_opens_at">%1$sに開始</string>
     <!-- A scheduled mock that is as long as the real exam. -->
     <string name="mock_full_length">全範囲</string>
     <!-- A scheduled mock that is half as long as the real exam. -->
     <string name="mock_half_length">半分の範囲</string>
-    <!-- A row on a scheduled mock's page that opens the sheet to move it to another day. -->
-    <string name="mock_change_date">日付を変更</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">減点後のスコア %1$s／%2$d</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
@@ -291,4 +286,6 @@
     <string name="mock_writing_time_left">残り約%1$s</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="mock_writing_done">完了</string>
+    <!-- On a mock exam's result: the least points, like "60", or share, like "40%", an exam or one of its tests asks for to pass. -->
+    <string name="mock_result_minimum">最低：%1$s</string>
 </resources>

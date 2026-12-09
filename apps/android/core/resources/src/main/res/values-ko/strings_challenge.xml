@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "challenge_after_todays_lessons": "0d29a12416f3f1b87698aa3f64efd9b1d243dac6ffed2305a47f2b1ea887ca62",
-  "challenge_back_to_today": "32e8b7c00a7d08115d094648891085d68d785dbd01b2a2da48dab189cb29a31f",
   "challenge_beat_trickster": "d75a7e8f11d4495fb61bb72b9621833e1300a538a40ae80ce4e51154698ffe8a",
   "challenge_call_detail": "8b7a3a35fba96b4d2e527bf8cf7d488f26e6bb710660b0df1fc06aa96612c499",
   "challenge_call_gate": "8993c53322363daac7da98d87838a897822a142655306c3c0120d17db2fc7ffc",
@@ -14,23 +12,11 @@
   "challenge_call_result": "c1405120388d9a441ad562b2da304dab86a6e9a394c14e3e41b4d49234b25155",
   "challenge_call_title": "907329e904d2d5af1aac6196cdd18dee9606044f29341b47af4505f68f1da176",
   "challenge_call_to_win": "745f9bc31c9ab6143d84e3673fb356e551bd5922d42ec09d76a10915635eb6ea",
-  "challenge_change_failed": "f96887e425c9064b20476810f0dd843dd6692f43c3b9e37a20f98b66d8380aba",
   "challenge_continue": "04c8ecb517b8af4543060ede133a168dbb0e38a17e1151392f93ec26749eb2bb",
-  "challenge_day_time": "e59ebe3b774399a6b3d172d7a398e2d62461053a6761ac046df7ed075134a36e",
   "challenge_mock_gate": "2eff569650928353cf683c5c154d05c59515250afade6d9f886a61d2fdc8ef45",
   "challenge_mock_start": "77301a7dfb6f73ddeb6da3be97e659ba26e837fc02f60f5497887bca79731f94",
-  "challenge_move": "ca6bfd3ade7fc9a8e41fa3a980256ddcce0e915d4ca070c01136f25d5aa58a53",
-  "challenge_move_before_monday": "0d5a285da531cec3f20b0c5b6a29b2f0c94b1c9860f66f327061416a9378e49e",
-  "challenge_move_collision": "7722f56fd4340a7a52cdc68dc04fcf2c7eb38cf84c863ec1f7a6ab089c32b729",
-  "challenge_move_no_room": "3d6b77468979994afca63586c764b3d7b4a7841b01abf8956685df7ce0c03958",
-  "challenge_move_unfunded": "0c0444dbb9259077156cf99e51c7178dedc5907704b9d0e00b587adeb182e44f",
-  "challenge_moved_detail": "31fc52e8771437e61733b6b703eb1a9ec3906184f5fc60a84f9a88ea32d427a0",
-  "challenge_moved_title": "4dc86f2a66532c2030171b9ecf1b3c2e929026b721d980e708ef8fca7f46deed",
-  "challenge_next_session": "5051ffd3b413aa56ddbcb61e68d17ad05de4bf80110d680db2e975bbb5b8fdf5",
   "challenge_not_ready": "571939d0a0021e01f45e3b294089d0f6b6ef40636c153dab4b7de9d48004c301",
   "challenge_opens_after_lessons": "691ef1647e1c5e91b5571a95483e18c57d3b2c66e97114c3ac6f901e21944c2d",
-  "challenge_opens_in": "aa59ec419abb96564beba739fcc2a3d9b1304d5c25ed32518edf45ed8e6d8b03",
-  "challenge_opens_tomorrow": "9ccc584234d953a0edfba1b9e24ec914fc4a1ca7efd57828b956d7456dac556b",
   "challenge_penalty_cancels": "4f2a927a5b6e5edd1ed12160f55b76ae3d66d286c7aeb6a16e8c7cc670d88aef",
   "challenge_penalty_costs": "d7dc6d43793e7c1fcd251461e1d89f8f466366394634635f9fce341ed45ffd42",
   "challenge_prize": "ac56a9f65c1ada5cd0ce55feed897ed5d1f1ea2c6176c18930f4b165675944d6",
@@ -42,13 +28,10 @@
   "challenge_start": "ce14ec73fa20c26a1350ca33ab56ec8cdb554900d6207f51827a0d6a2fbcbfe4",
   "challenge_start_failed": "2bdf6a415bfb9631af8d973525aa9ad3d0bba27e3faad9faa64a8d3ba2c2058a",
   "challenge_start_slow": "a549d3f1f569259be481bb393f0b5ce374670f2002e58c232025a675dae47e3e",
-  "challenge_today": "f3ac16a35863b7ae309558be8e27e0957b820d4f5c1bf47fe01ec440ed9b0131",
-  "challenge_tomorrow": "069f78c85148769e18888e5fdfb290176268fe2066cce7c4a2713a0f9e687425",
   "challenge_topics_asked": "21411311bab2d5a01a8236133bec79e7bdd25cab47f877559f8fd97690a26669",
-  "challenge_topics_weekly": "e3d27d990e145d333e414938a34ab23bbd63821433652bf6c8b7ee5723ba3a8e",
+  "challenge_topics_weekly": "66dd853bb7254881aef4e0cb6eb8fb02f046dd78fbf72dae259eaa2c2c87c14b",
   "challenge_topics_will_ask": "2b2ce60de406700615c51bbeb40cdc33799e362be654cd2c6aac0579ba1220f2",
-  "challenge_undo": "17f4a348cc6de7111f94f6cdfbd5625a483a14a112144677ce25719d7fc91b93",
-  "challenge_weekly_detail": "8790f234993ef25b2aadb431ecfe583b0be60e5b5bcffd9233309242358251cd",
+  "challenge_weekly_detail": "b5039b189a9205193eb92bdad3f00e53de26794ac228f29740efe73c4af25fb7",
   "challenge_win_line": "cbe107957a590e860035252561c7bd872966ac20945444e34619100e1552ae11",
   "challenge_win_line_misses": "998e9124430d5822ef7c1b8f5dba6505dfbe9141044f9c46c06c4bfb53456a14",
   "challenge_win_line_recordings": "97373b1331ce12315193ceea704270bb67dd8c709b9e3d90cf4f9800465bfeec",
@@ -68,7 +51,7 @@
     <string name="challenge_writing_detail">준비되면 여기서 시작돼요.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">트릭스터 이기기</string>
-    <string name="challenge_weekly_detail">이번 주에 공부한 내용을 다루는 문제예요.</string>
+    <string name="challenge_weekly_detail">학습한 내용에 관한 문제.</string>
     <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="challenge_questions">
         <item quantity="other">문제 %d개</item>
@@ -87,15 +70,11 @@
     <string name="challenge_win_line_recordings">%1$s, %2$s, 녹음 문제</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s 두뇌력</string>
-    <string name="challenge_topics_weekly">이번 주 주제</string>
+    <string name="challenge_topics_weekly">주제</string>
     <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_asked">나왔던 주제</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_will_ask">나올 주제</string>
-    <string name="challenge_today">오늘</string>
-    <string name="challenge_tomorrow">내일</string>
-    <!-- %1$s is the day; %2$s is the time it starts, like 9:00 AM. -->
-    <string name="challenge_day_time">%1$s · %2$s</string>
     <string name="challenge_mock_start">모의고사 시작하기</string>
     <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
     <string name="challenge_section_questions">문제</string>
@@ -131,24 +110,6 @@
     <string name="challenge_start_slow">아직 시작을 준비하고 있어요. 평소보다 오래 걸리고 있어요.</string>
     <string name="challenge_continue">계속하기</string>
     <string name="challenge_see_result">결과 보기</string>
-    <string name="challenge_opens_tomorrow">내일 열려요</string>
-    <plurals name="challenge_opens_in">
-        <item quantity="other">%d일 후에 열려요</item>
-    </plurals>
     <string name="challenge_opens_after_lessons">앞에 있는 레슨을 마치면 열려요</string>
-    <string name="challenge_after_todays_lessons">오늘 레슨을 마친 뒤</string>
     <string name="challenge_not_ready">이 챌린지는 아직 준비되지 않았어요.</string>
-    <string name="challenge_next_session">다음 학습 때</string>
-    <string name="challenge_back_to_today">오늘</string>
-    <string name="challenge_move">월요일로 옮기기</string>
-    <!-- %1$s is a weekday and day, like Monday, Nov 3. -->
-    <string name="challenge_moved_title">%1$s로 옮겼어요</string>
-    <string name="challenge_moved_detail">챌린지를 넣을 수 있게 이후 레슨 일정을 옮겼어요.</string>
-    <string name="challenge_undo">실행 취소</string>
-    <string name="challenge_move_before_monday">다음 주 월요일이나 그 이후 날짜로만 옮길 수 있어요. 현재 날짜에 그대로 있어요.</string>
-    <string name="challenge_move_collision">그날에는 이미 트릭스터, 대화 또는 모의고사가 있어서 이 일정은 그대로예요.</string>
-    <string name="challenge_move_no_room">월요일 계획에 이 챌린지를 넣을 여유가 없어요. 챌린지 일정은 그대로예요.</string>
-    <!-- %1$s is the mock's length, like 5 hr, describing the mock as in "a 5-hour mock exam"; %2$s is the day it would move to, like Nov 3 ("on Nov 3"). -->
-    <string name="challenge_move_unfunded">이 %1$s 모의고사를 %2$s 계획에 넣을 시간이 없어요. 원래 일정대로 진행해요.</string>
-    <string name="challenge_change_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
 </resources>

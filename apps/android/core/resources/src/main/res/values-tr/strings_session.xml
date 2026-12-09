@@ -8,7 +8,6 @@
   "session_block_new_lesson": "58856249e2f03d803085ca9a23d02f3f05e4b72185dc2edb18e5b9b5a9580f9a",
   "session_block_practice": "a89e2ed969584e0bf299e50039b9854a06c692f7ef7c98ee05aefad884303300",
   "session_block_practice_mistakes": "6524d90127d8cada2fb7c902691a7d971884b4552e52f746181f5103d2878bb7",
-  "session_block_practice_number": "4402b2f707a5122e71465faba4c008d4751ec596dfcd9a295fd08821bc4ec267",
   "session_block_practice_pattern": "64adbfe00c70fbc5ef82a2866f97288263fe0d3fcf15a53fbe3f42e42362bb81",
   "session_block_practice_subject": "19b3ea8e889c556d6cdf1f3d1b723cd2ed1f66cd37381385d0613481a711331d",
   "session_block_questions": "5e6e40a7b318dbddd4629890da4baa6ecfdbe565509edb62acd2a5ab711a3169",
@@ -26,11 +25,18 @@
   "session_review_intro_early": "8f3d55b25ea88d9950dde0d752edbdcf27df5ca97c044e2a1a5f2ab010813b40",
   "session_review_intro_forget": "cf08805b69b50a6d424a7528ec6a56b71e93f03aaf7e715b03fd91d080cf9b29",
   "session_review_intro_forget_title": "3a8efdbec903124e15cc08bfa779a98e4cb8f5b7a50e16e6f70cf49c5c39253e",
-  "session_review_intro_short": "a7218a48c39aeb70aeacbeb1c95b2dc0a467002a69f7f7456105d67d4d0b1a69",
-  "session_review_intro_short_title": "18c039b4c59c25c0523a848e349e54e2e5cbec6b178e7acb480487ac7946337b",
+  "session_review_intro_short": "4717042b4effca9f88923053e6e926be21bcad2b87b5bb605e7762ab77e1d85a",
+  "session_review_intro_short_title": "0b16a8756192701a920ea1e5851e1dadbf1169007e2866a88a08be1fdd5f2ef1",
   "session_review_intro_spacing": "ae81673982ed060c067c30520e0de3b97766cd507ae54ae0603e864897c5e672",
   "session_review_intro_spacing_title": "cfc1e84352c3b201e46bae77e88e10cafd3c75103bab919963bdfdb700b16129",
   "session_review_intro_title": "2d860fd9e12b60f300d7c99855001470ec94526e4da2216e142afb305943cd99",
+  "session_set_lessons": "2028efd19fe5cbc2b5a6ae604061209541b3dc00ffa8f5dca2eaed6a95d7e6d2",
+  "session_set_then": "a8c1dff11ebe3274ebe5056c6d46d9930a3d760d4e5f8828172b71e3cf4dc64e",
+  "session_stop_known": "af35756bbfa40fdf98d283f0599947f90716429c547c9c13e77eeae33b357326",
+  "session_stop_mock_number": "1a4bc7a321b6560013846a1f4050dbdf7894d55ffd1b7ec353fa6ceb24460ed4",
+  "session_stop_real_paper": "6617e84abb18a290f6f5679b947d48ab7864bcbe6092ab2bfb44e65a5abc37d9",
+  "session_stop_test": "159b305fb6b10c4cd7ee55f2ef817b9dd9ace7204eae3e3fa76b992ebd10aafa",
+  "session_stop_test_every_topic": "a707558140951eb83b7977481d65d09aef3bdc42d7047cbfcbfff639dbca743e",
   "session_summary_tomorrow": "9076007757c181efe94f1b57d6c5d221a14738817320dc4d3217bd9e49e7e0c2",
   "session_test_out_this_chapter": "e7eed6620339399ae25cf7f3d444065b3417ce0d4b3f8672a8fc08380cdbcb0b"
 }
@@ -51,8 +57,6 @@
     <string name="session_block_practice_mistakes">Yanlışlarına çalış</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->
     <string name="session_block_practice">Alıştırma</string>
-    <!-- [block-label] One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2". -->
-    <string name="session_block_practice_number">Alıştırma %1$d</string>
     <!-- A block practising one subject the learner chose. {subject} names it, like "Percentages". -->
     <string name="session_block_practice_subject">Alıştırma: %1$s</string>
     <plurals name="session_block_fix_mistakes">
@@ -77,8 +81,8 @@
     <string name="session_review_intro_forget">Çalıştığın her kavram, tam unutmaya başlayacakken tekrar karşına çıkar.</string>
     <string name="session_review_intro_spacing_title">Doğru cevapladıkların daha geç tekrarlanır</string>
     <string name="session_review_intro_spacing">Doğru cevapladıkça tekrarlar arasındaki süre günlerden haftalara, sonra aylara uzar. Yanlış cevaplarsan daha erken karşına çıkar.</string>
-    <string name="session_review_intro_short_title">En başta ve her zaman kısa</string>
-    <string name="session_review_intro_short">Günlerce ara versen bile tekrarlar çalışmanın başında yer alır ve yalnızca küçük bir kısmını kaplar.</string>
+    <string name="session_review_intro_short_title">Her zaman kısa</string>
+    <string name="session_review_intro_short">Aradan günler geçse bile en fazla 10 soru.</string>
     <string name="session_review_intro_early">Öğrendiklerini unutmaman için daha önce çalıştığın konulardan sorular.</string>
     <string name="session_next_writing_note">Dersin genellikle birkaç dakika içinde hazır olur.</string>
     <string name="session_next_lesson_ready">Dersin hazır.</string>
@@ -92,10 +96,20 @@
         <item quantity="other">%1$s / %2$s tamamlandı</item>
     </plurals>
     <!-- A full-length practice run of the learner's exam, numbered in the order they come, as in "Mock exam 2". -->
+    <string name="session_stop_mock_number">Deneme sınavı %1$d</string>
     <!-- [noun] Names the kind of study step that is a test on every topic, as a small chip. -->
+    <string name="session_stop_test">Test</string>
     <!-- The name of a study step: a long test with questions on every topic of the learner's exam. -->
+    <string name="session_stop_test_every_topic">Her konudan test</string>
     <!-- A small chip beside "120 questions" on a mock exam: it has the real exam's questions and time. -->
+    <string name="session_stop_real_paper">Gerçek sınav kitapçığı</string>
     <!-- What TalkBack says for a lesson a test found the learner already knows. -->
+    <string name="session_stop_known">Bunu zaten biliyorsun</string>
     <!-- The last, quiet row of a list of lessons: %1$s names what the lessons after these teach. -->
+    <string name="session_set_then">Sonra: %1$s</string>
     <!-- Ends the row "Then: Picking dividend payers": how many lessons it has. -->
+    <plurals name="session_set_lessons">
+        <item quantity="one">%1$s ders</item>
+        <item quantity="other">%1$s ders</item>
+    </plurals>
 </resources>

@@ -9,7 +9,6 @@
   "search_buddy_keyword": "a1aedc0d51b97744794cabc2afe6fadaff3b9aa152ec7a78a40b30980c70bd0f",
   "search_clear": "17588a4f854f7c8407524c98eda7cbb0831757b4551c76984e2d908781690315",
   "search_close": "e08c920606e81ba11c358d4817623c68e752e84c3cc104db1cfc767c9b15d938",
-  "search_continue": "025d3b25b9c841c9a680e672ac5fe598057dd30b88668085d384c535295b82ba",
   "search_continue_failed": "1c338b05168b861e61257ce1ccdcbe78fafc41287f23a01517e46dd9ad0b684c",
   "search_group_account": "efeb3ec04bce136c4ced94d0926173208f055f10f2b01e69266deb1dba880d8c",
   "search_group_actions": "67382377c894073bf3b3ecda8f3fd7ccfa8fa53ac3c600ead1f14ab1a4b708a3",
@@ -26,7 +25,7 @@
   "search_language": "5c410d61cca1bafbb650f51bc5415d3856b1aaa6a555f33910f8af667749f805",
   "search_log_in": "5c95c0355b3187f66e47c87fad815fced6c79120830b1d67ad1fd82c72b4d718",
   "search_log_out": "4d6253604bca79745a0ed7b8b0192716db44f1037f2f826b475657aa1c7030ab",
-  "search_logbook": "babb2db9466fb0ecd3affd1bfb9b2247e299b68662ae8779155be693df2891df",
+  "search_logbook": "52110a20fee2c2453d9d71302f702fb24833075dee95d003c2759dc890233a17",
   "search_memory": "eb17045bd8fe49153fa663eb86a435ebdf678ce72d6550398b9bacb53826ce9f",
   "search_mistakes_notebook": "be5822f43ac7293403013be718998b013928f731ae2a0eb48ce4ae3d7a2abd16",
   "search_mock_exam": "82e11a238cb3a7d7ea52db141d9d73fec29e1438e2a087d991c7dd0dd7c50eee",
@@ -45,7 +44,7 @@
   "search_subscription": "1a925ab2b2ffa6ecccd8b70a5006d3382025cd8c3037d777d8aedc273f776df5",
   "search_switch_goal": "21499b25af70cb3d7035716a6deda180a4056070b21ede772e63a79a84d6ba44",
   "search_take_mock": "f4c8565cf19cca3ead0a5bb9809e5bba2caeec54e074c20829d4887f8b681e1b",
-  "search_take_mock_detail": "d6377b415f0322af115deb8f61724d6a92f5ee30551acef4a2cc01ec713854b9"
+  "search_take_mock_detail": "0fe6ef578561e94d00cae20db4a66ba16e103cf2c801cc18d0b833b7d3e3f348"
 }
 -->
 <resources>
@@ -65,16 +64,15 @@
     <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">도움 요청</string>
     <string name="search_group_ask">물어보기</string>
-    <string name="search_continue">오늘의 학습 이어가기</string>
     <string name="search_take_mock">모의고사 보기</string>
-    <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
-    <string name="search_take_mock_detail">하루치, 반나절치 또는 한 과목</string>
+    <!-- Under "Take a mock exam": the sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject. -->
+    <string name="search_take_mock_detail">시험 전체 또는 과목 하나</string>
     <string name="search_practice_mistakes">틀린 문제 다시 풀기</string>
     <string name="search_ask_buddy">%1$s에게 물어보기…</string>
     <string name="search_start_new_goal">새 목표 시작하기</string>
     <string name="search_buddy_keyword">짝꿍</string>
     <string name="search_mistakes_notebook">오답 노트</string>
-    <string name="search_logbook">학습 일지</string>
+    <string name="search_logbook">주간 요약</string>
     <string name="search_switch_goal">%1$s(으)로 전환하기</string>
     <string name="search_mock_exam">%1$s회 모의고사</string>
     <string name="search_home">홈</string>

@@ -4256,11 +4256,6 @@ msgid "Why did I miss these questions?"
 msgstr "¿Por qué me equivoqué en estas preguntas?"
 
 #: src/questions/use-tutor-suggestions.ts
-msgctxt "pSjxNB"
-msgid "Why am I studying this today?"
-msgstr "¿Por qué estudio esto hoy?"
-
-#: src/questions/use-tutor-suggestions.ts
 msgctxt "jbL50j"
 msgid "What comes next?"
 msgstr "¿Qué sigue?"

@@ -11,7 +11,7 @@
   "checkpoint_finishing": "06a326da61b879a40470cb4e458ddac98d3dcfb3268785b61a8c3a644af21d82",
   "checkpoint_he_won": "c8c4cd1ea7ccc4665d07fd054c94caf9067f271a7fafb7948fcee1672c38bc15",
   "checkpoint_hit": "327d3e4eefbbe3329f72e0616dfe124703f0a82c52e1e37ce5184adf94ea2710",
-  "checkpoint_lost_right": "fd1c704d909baa061986b223380266465fd37cc988e2bed93fe8aa15e5ee493e",
+  "checkpoint_lost_right": "6a1b63d5fb2ffc65c0008af85ae9698d99535a352a5b7ebaf7e0983b3ee8604d",
   "checkpoint_misses": "1f380796421fce3ce216bee7c177abea1c1c9113b0286fd9f9762144b1e1f700",
   "checkpoint_misses_value": "9383e8e478196c311a96af60e6c9a0e64238fadd765c225d7330585fc2112150",
   "checkpoint_more_and_he_wins": "02ee433c798f2e29344f72133596d95fb71e9a86088fc32a9bd2316915144a29",
@@ -30,8 +30,6 @@
   "checkpoint_rematch_won": "cb479cee23363eb3908761fa4f943a2a0d3242a2131f599b35a3fc8e6414733b",
   "checkpoint_removed_detail": "ee0fcc35cf157ad6e50115ac91b96171cfc5e79aedc10825f66598efc9904577",
   "checkpoint_removed_title": "d75b825848fd9876c82a5bb03ee5de076f0b4c7b19f26141295d05b2e0982e23",
-  "checkpoint_retry_after_lessons": "bf36e435b09462f4a726d6ab90c6ffad80ec977ab22e3e147e708f6226ec2980",
-  "checkpoint_retry_tomorrow": "edf6d5b61f9d64795a57f04f7fccbdc47151b39bc22f5462284d1d4b28b76f26",
   "checkpoint_rewards": "284e88905170e98451fa4bca5cc6ff191d702b0a9a32a3b32fb4e44ef6a283bb",
   "checkpoint_right_of": "aacaf4a9906d0adce7585ca5d184f14dc7aec8010f2ef97e1cbca863696e6a57",
   "checkpoint_right_to_win": "7c78200d030e22e1d012cd133ba25fb6bfb0dbf52947e056ec89b3145dacf604",
@@ -53,12 +51,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">Desafio da fase %1$s</string>
     <string name="checkpoint_phase_plain">Desafio da fase</string>
-    <string name="checkpoint_retry_tomorrow">Revanche amanhã.</string>
-    <plurals name="checkpoint_retry_after_lessons">
-        <item quantity="one">Revanche amanhã, depois de %d aula curta.</item>
-        <item quantity="many">Revanche amanhã, depois de %d aulas curtas.</item>
-        <item quantity="other">Revanche amanhã, depois de %d aulas curtas.</item>
-    </plurals>
     <string name="checkpoint_every_answered">Todas as perguntas foram respondidas.</string>
     <string name="checkpoint_shield">Escudo do Pegadinha</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->
@@ -141,9 +133,9 @@
     </plurals>
     <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
     <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d acerto</item>
-        <item quantity="many">%d acertos</item>
-        <item quantity="other">%d acertos</item>
+        <item quantity="one">%d resposta certa</item>
+        <item quantity="many">%d respostas certas</item>
+        <item quantity="other">%d respostas certas</item>
     </plurals>
     <string name="checkpoint_rematch_won">Você venceu a revanche</string>
 </resources>

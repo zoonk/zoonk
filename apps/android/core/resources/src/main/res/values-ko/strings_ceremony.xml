@@ -5,9 +5,9 @@
   "ceremony_belt_detail": "54c46b76fa2bb61fa4ffe6f46c17c041f9bce92270db29af448e5164320ce474",
   "ceremony_belt_reached": "94edde116352eb076291ac125a86941a4858a1f086c74ccf7ee645128e8af7da",
   "ceremony_glasses_aviator": "fa8bc02a1757a8ffe2bcd0151bc85f63611ab880222e85fc587f0730443f18b9",
-  "ceremony_glasses_aviator_detail": "98ce9332e29cb2d7918bb04c3b7f8f7542e1182ec3d919be0e1cf092f9e25db9",
+  "ceremony_glasses_aviator_detail": "e24cb7f513d324389d84aed47b767d403b3b18ac48f75159c0a9cd385aa680c9",
   "ceremony_glasses_cat_eye": "c9b58e9f19662e182a2dff5732f6beea3e12742873d95af74e76575edcf99e82",
-  "ceremony_glasses_cat_eye_detail": "58f261401aaac8ab96190962c504a5e43c257bd36f7824564d58ccec1da8b43d",
+  "ceremony_glasses_cat_eye_detail": "f1175816254239363b7fa993bb3aca430f2f382580e68e63cc08dcf78e7d03c1",
   "ceremony_glasses_monocle": "bba9d880855c12207deeab3748a49e4f8eda58d2e96b7882467a7b23e14ddbd2",
   "ceremony_glasses_monocle_detail": "72b20e7d857b74a241780f62f1dcb52da51c8e43df5b25800451851e201370a5",
   "ceremony_glasses_new": "32da88657fe739c8ae29b930f26867bc29f478d35284d8c9393d03d5199f871a",
@@ -41,9 +41,9 @@
     <string name="ceremony_glasses_star">별 모양 안경!</string>
     <string name="ceremony_glasses_star_detail">첫 챌린지에서 이겨서 받았어요.</string>
     <string name="ceremony_glasses_aviator">파일럿 안경!</string>
-    <string name="ceremony_glasses_aviator_detail">첫 주간 트릭스터 대결을 마쳐서 받았어요.</string>
+    <string name="ceremony_glasses_aviator_detail">첫 트릭스터 대결을 완료하면 받을 수 있어요.</string>
     <string name="ceremony_glasses_cat_eye">캣아이 안경!</string>
-    <string name="ceremony_glasses_cat_eye_detail">모든 미션을 마친 날이 7일이 돼서 받았어요.</string>
+    <string name="ceremony_glasses_cat_eye_detail">서로 다른 날에 7일 학습하면 받을 수 있어요.</string>
     <string name="ceremony_glasses_retro">복고풍 안경!</string>
     <string name="ceremony_glasses_retro_detail">복습을 50번 마쳐서 받았어요.</string>
     <string name="ceremony_glasses_monocle">외알안경!</string>

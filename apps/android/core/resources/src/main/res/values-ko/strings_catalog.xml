@@ -28,7 +28,7 @@
   "catalog_exam_around_today": "3fe3c872f3f2af6bcf92f4067e4f9ef2db7bfea2227d678c55f7da363653d2ff",
   "catalog_exam_on": "08fa7560734212732b22b240754090d2a118c0b8bdc82d9eaf1065b033c9b67d",
   "catalog_exam_on_today": "1e1cfbc5774eabd5a96db31f8cacc4962dbcb8b9356f335579523240337509ea",
-  "catalog_example_plan": "0d3eb3171356964826c6f086d5a9693c4f640b381df648b342344f46667639ca",
+  "catalog_example_plan": "b1beaae0688c5b1add511a2a2a55cab09908143cf5d79eec33e898bf0c2c6fbe",
   "catalog_expand": "5a379811e2914ad5372d8a6f1bd55824059f1f486b1345aa9a4131de258138c9",
   "catalog_for_everyone": "95fee8da4ee2b19a7811089aecd3924838bf74936d65b7a876dac2899cbb461e",
   "catalog_for_professionals": "2a8088d7870abcd4825ebc931d591cb92ac76602689faccb704aa2c1f385ac2b",
@@ -54,14 +54,12 @@
   "catalog_outcomes": "110032a5aaa6aea620d01d7005594c7b07c91cc4baa356876c7ab9a503182fcd",
   "catalog_outline": "9c4de5447d05c85acce8e0ca483a6add9cef1b49ca3290a9f575b97fc651c310",
   "catalog_outline_unwritten": "37a79f68f1c60b381af3fe709c95e8e7369805c65da1aaa4fb804f84182d761c",
+  "catalog_plan_first_lessons": "25a3a898a525d9823aad891b871b4c56ca501947917dfcbc84340179aff09066",
+  "catalog_plan_how": "01822befc8362298023e226901244170b5a5a2437347005f29302f1306743419",
   "catalog_plan_lessons": "1a0e321284460467751346473d226c75047e7db6c5881c79ec6e4565ff8770c7",
-  "catalog_plan_line": "7a01ad8b9c016f5b39bb483ed0d6379a1467276425dccb96eba742a452477560",
-  "catalog_plan_line_chapter": "5608cce1fd2ccf0bc70cb0516d7c54116347a282bfafb0ab91280529447fe259",
-  "catalog_plan_line_exam": "f8722c109590c8d4ecb7fdd807a8132fd3e0abec953343014706f999073a95a6",
-  "catalog_plan_more_lessons": "ebd1adc3531701e7cdf4a0eadf42251dc879bdbc904f3d9d46e4861fdd84e4fb",
-  "catalog_plan_today": "15b7a60ffc77a66ced84467dc597646f9a6bd37ff0ceaa374eddb0fc7ad203bd",
-  "catalog_plan_weeks": "5fa6b88401093ba74aafdef4dca6f3863fd7227a8e032fc36237eb6a2fd06dc9",
-  "catalog_plan_whole_course": "2bb4d5a2f708a639ad429bec246b8a854076289a3f3502e3c447768fe86b7572",
+  "catalog_plan_line": "39b31ae2823a5328213b6e7cd6006158d6db29112725ee4d9d01f86b9c86eff0",
+  "catalog_plan_line_chapter": "b115929e0e87eec2811494cf82a88df783f4c52f093958a45470098867e728cb",
+  "catalog_plan_line_exam": "caf47eac835534b0f15c2212aa5d169bea263aa28aa916f3c7ab61b43842d2c5",
   "catalog_quick_question": "c48ef591d968fe2ee43ce4f198e48e6085b6e63da2dc016f1c8f18b90228f070",
   "catalog_show_fewer_chapters": "81ba706eeb778fd818a8bde019746bec27cc837a0dde1a4cec039385d9cd9326",
   "catalog_show_more_chapters": "86f305e17de85046b64e038195c66ed6257535e43fad2a9b7e6e31e0f38ea2f1",
@@ -137,9 +135,9 @@
     <plurals name="catalog_exam_around">
         <item quantity="other">%1$s쯤 시험 · 약 %2$d일 남음</item>
     </plurals>
-    <string name="catalog_plan_line">매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이미 아는 내용부터 시작해요.</string>
-    <string name="catalog_plan_line_chapter">매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이 챕터부터 시작해요.</string>
-    <string name="catalog_plan_line_exam">시험일까지 매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이미 아는 내용부터 시작해요.</string>
+    <string name="catalog_plan_line">이미 아는 내용부터 시작하는 학습 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요.</string>
+    <string name="catalog_plan_line_chapter">이 챕터부터 시작하는 학습 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요.</string>
+    <string name="catalog_plan_line_exam">시험에 맞는 학습 계획을 세워 드려요. 이미 아는 내용부터 시작해 레슨을 한 번에 몇 개씩 공부해요.</string>
     <string name="catalog_build_plan">내 계획 만들기</string>
     <string name="catalog_continue_plan">계획 이어가기</string>
     <string name="catalog_try_lesson">레슨 체험하기</string>
@@ -150,19 +148,13 @@
     <string name="catalog_guess_chip">예상일 뿐, 점수에는 반영되지 않아요</string>
     <string name="catalog_quick_question">간단한 문제</string>
     <string name="catalog_guess_note">답을 고르면 %1$s분 레슨이 시작돼요.</string>
-    <string name="catalog_example_plan">완료까지 걸리는 시간</string>
-    <plurals name="catalog_plan_weeks">
-        <item quantity="other">약 %1$s주</item>
-    </plurals>
-    <plurals name="catalog_plan_whole_course">
-        <item quantity="other">하루 %1$d분 학습 기준이에요. 이미 아는 내용은 계획에서 건너뛰니 더 빨리 마칠 수도 있어요.</item>
-    </plurals>
-    <string name="catalog_plan_today">첫날 배울 내용</string>
+    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
+    <string name="catalog_example_plan">한 번에 몇 개씩 레슨</string>
+    <string name="catalog_plan_how">다음 레슨 몇 개를 공부한 뒤 짧은 연습을 해요. 이미 아는 내용은 계획에서 건너뛰어요.</string>
+    <!-- Heading over the first few lessons a new learner of this course studies. -->
+    <string name="catalog_plan_first_lessons">초반 레슨</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="other">레슨 %1$d개</item>
-    </plurals>
-    <plurals name="catalog_plan_more_lessons">
-        <item quantity="other">+ 레슨 %1$d개 더</item>
     </plurals>
     <string name="catalog_audience">이런 분을 위한 코스예요</string>
     <string name="catalog_outcomes">배우고 나면 할 수 있는 것</string>

@@ -11,7 +11,7 @@
   "checkpoint_finishing": "44d748c2fd627f17e1d12d07c9c253a8204e9ccec1c697d7b030a1fe294ab3d9",
   "checkpoint_he_won": "3db15a23c8421ed364de317a034db2ab2d561b1c2bf4b698c9af832c9c87cd96",
   "checkpoint_hit": "4a76708d4f34cd63c4bb0c0f56e0303c740d702c47c4fe5fb10b0e724d239809",
-  "checkpoint_lost_right": "d17c827180fb74eab6d18150102b4642f540501d9521cfcb1066ddf57b873689",
+  "checkpoint_lost_right": "44bccdb1a73a5ed055eb717deb51b2489d42e0a267d512b3e5f8ab99851e5b8e",
   "checkpoint_misses": "e51d077c4ce364751aa9923de54f925594596c0d10fb6706eb7a548257f1d4d1",
   "checkpoint_misses_value": "849c4deb76e790a6dfc3afdecdbf1aea4858a69840d7686a6a7f291993e564dd",
   "checkpoint_more_and_he_wins": "2c0c96554d9e29bc723636fde9fd7c49a9f29546e03fc12973b2596947eb610d",
@@ -30,8 +30,6 @@
   "checkpoint_rematch_won": "e9ff407c9f246bc4be5e07157752d59c21f04591b64d9d1d8d0c3cf75a9efecb",
   "checkpoint_removed_detail": "1dada9360c040f6c66bad0823d7816fb9fd648100c864cbc3ed2bfed6e13d6a6",
   "checkpoint_removed_title": "54786d87a99a39dcf91952688ec862f65704e972559c718ec5b682668681b32f",
-  "checkpoint_retry_after_lessons": "e8d5a508c809ed896ed04154ccda8f09ed0bdeeda4d450703def43d8f11c649b",
-  "checkpoint_retry_tomorrow": "f0920e59ff92d4bbb21186b227e6b380649dfb4a98d3376d5baf60368bd55644",
   "checkpoint_rewards": "02f04ebf1fba86fbba5e736b13d8510808cef28ed7316e6c0988073a67992303",
   "checkpoint_right_of": "ce0fc7f795172ddc582fd1860d994d1080de10297d5acad03079a5902aec2eed",
   "checkpoint_right_to_win": "ce40b357c66a7be0d5d5e5b54183c23d17ec206a19e104cba98d9141858f5aaf",
@@ -53,12 +51,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">Défi de la phase %1$s</string>
     <string name="checkpoint_phase_plain">Défi de la phase</string>
-    <string name="checkpoint_retry_tomorrow">Revanche demain.</string>
-    <plurals name="checkpoint_retry_after_lessons">
-        <item quantity="one">Revanche demain, après %d courte leçon.</item>
-        <item quantity="many">Revanche demain, après %d courtes leçons.</item>
-        <item quantity="other">Revanche demain, après %d courtes leçons.</item>
-    </plurals>
     <string name="checkpoint_every_answered">Tu as répondu à toutes les questions.</string>
     <string name="checkpoint_shield">Le bouclier du Farceur</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->
