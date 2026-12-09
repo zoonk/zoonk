@@ -57,6 +57,16 @@ class CharactersLeftScreenshots {
         }
     }
 
+    /** The buddy page's box, Build my plan at the end of the words: the number centers on it. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun buddyGoalBoxNearLimit() {
+        val state = TextFieldState(text(MAX_GOAL_LENGTH - 137))
+        typed("buddy-goal-box-near-limit-phone", state, MAX_GOAL_LENGTH - 37) {
+            GoalBox(state = state, onSubmit = {}, hiddenLabel = "What do you want to learn?")
+        }
+    }
+
     @Test
     @Config(qualifiers = PHONE)
     fun questionPanelNearLimit() {

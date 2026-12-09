@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import com.zoonk.android.R
@@ -75,7 +76,8 @@ private fun charactersLeftSaid(left: Int): String =
  * under their last line, [padding] up from the box's bottom: when it comes while the field is on screen, the box
  * keeps the height it had and the words scroll up by that row inside it, so nothing around the field moves; a field
  * that opens with it showing lays the row out from the start. [lineStyle] is the words' style, whose line height
- * keeps at least one line readable over the row.
+ * keeps at least one line readable over the row. When an action sits at the end of that row, as a panel's send
+ * does, [row] is the height whose middle is the action's, above [padding], and the number is centered in it.
  */
 @Composable
 internal fun CharactersLeftBeside(
@@ -83,6 +85,7 @@ internal fun CharactersLeftBeside(
     singleLine: Boolean,
     lineStyle: TextStyle,
     padding: PaddingValues = PaddingValues(0.dp),
+    row: Dp = 0.dp,
     words: @Composable () -> Unit,
 ) {
     val style = MaterialTheme.zoonkType.data
@@ -154,7 +157,7 @@ internal fun CharactersLeftBeside(
             }
         }
 
-        val row = count?.height ?: 0
+        val countRow = count?.let { maxOf(it.height, row.roundToPx()) } ?: 0
         val wordsConstraints =
             when {
                 count == null -> {
@@ -163,10 +166,10 @@ internal fun CharactersLeftBeside(
 
                 opened || !constraints.hasBoundedWidth -> {
                     constraints.copy(
-                        minHeight = (constraints.minHeight - row).coerceAtLeast(0),
+                        minHeight = (constraints.minHeight - countRow).coerceAtLeast(0),
                         maxHeight =
                             if (constraints.hasBoundedHeight) {
-                                (constraints.maxHeight - row).coerceAtLeast(
+                                (constraints.maxHeight - countRow).coerceAtLeast(
                                     0,
                                 )
                             } else {
@@ -177,21 +180,21 @@ internal fun CharactersLeftBeside(
 
                 else -> {
                     val line = if (lineStyle.lineHeight.isSpecified) lineStyle.lineHeight.roundToPx() else 0
-                    val oneLine = padding.calculateTopPadding().roundToPx() + line + bottom + row
+                    val oneLine = padding.calculateTopPadding().roundToPx() + line + bottom + countRow
                     val held =
                         maxOf(wordsMeasurable.minIntrinsicHeight(constraints.maxWidth), oneLine)
                             .coerceIn(constraints.minHeight, constraints.maxHeight)
-                    val shown = (held - row).coerceAtLeast(0)
+                    val shown = (held - countRow).coerceAtLeast(0)
                     constraints.copy(minHeight = shown, maxHeight = shown)
                 }
             }
         val wordsPlaceable = wordsMeasurable.measure(wordsConstraints)
         val width = wordsPlaceable.width
-        val height = wordsPlaceable.height + row
+        val height = wordsPlaceable.height + countRow
 
         layout(width, height) {
             wordsPlaceable.placeRelative(0, 0)
-            count?.placeRelative(width - end - count.width, height - bottom - count.height)
+            count?.placeRelative(width - end - count.width, height - bottom - (countRow + count.height) / 2)
             announcer.placeRelative(0, 0)
         }
     }
