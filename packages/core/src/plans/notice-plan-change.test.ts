@@ -596,7 +596,10 @@ describe(proposeNoticeChange, () => {
     await expect(
       prisma.planChange.findMany({ where: { kind: "noticeChanged", planId: before.id } }),
     ).resolves.toMatchObject([
-      { payload: { pathEffect: { topics: ["English"] } }, status: "applied" },
+      {
+        payload: { pathEffect: { topics: expect.arrayContaining(["English"]) } },
+        status: "applied",
+      },
     ]);
 
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-20");

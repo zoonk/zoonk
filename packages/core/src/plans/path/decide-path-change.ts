@@ -6,6 +6,7 @@ import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
 import { acceptAudience, findAudienceOperation } from "../_utils/audience-change";
+import { proposesNoticeGraph } from "../_utils/notice-graph-proposal";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
 import { getPathQuote } from "../_utils/plan-change-quote";
@@ -43,6 +44,11 @@ async function acceptChange({
   quote: string | null;
 }) {
   const payload = parsePlanChangePayload(change.payload);
+
+  if (proposesNoticeGraph(payload.operations)) {
+    return { status: "conflict" as const };
+  }
+
   const edit = await evaluatePathEdit({ context, operations: payload.operations, writes: false });
 
   if (edit.status === "invalid") {

@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { proposesNoticeGraph } from "../_utils/notice-graph-proposal";
 import { parsePlanChangePayload, readChangeEffect } from "../_utils/plan-change-payload";
 import { getPathQuote } from "../_utils/plan-change-quote";
 import { canUndoChange, toPlanChangeView } from "../_utils/plan-change-view";
@@ -56,7 +57,10 @@ export function isVisiblePathChange(change: PlanChangeRow, context: PlanContext)
   const goalKind = context.goal.kind;
 
   if (change.status === "proposed") {
-    return isPathProposal({ goalKind, kind: change.kind, operations });
+    return (
+      !proposesNoticeGraph(operations) &&
+      isPathProposal({ goalKind, kind: change.kind, operations })
+    );
   }
 
   return operations.length > 0
