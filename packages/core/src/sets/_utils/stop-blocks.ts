@@ -12,6 +12,7 @@ import { planEssay } from "./essay-block";
 import { planPhaseEvent } from "./event-block";
 import { loadMockPaper } from "./long-task-size";
 import { type PlannedStop } from "./planned-set";
+import { isReturningDue, readReturningKey, toReturningPayload } from "./returning-lesson";
 import { type SetFacts } from "./set-facts";
 import { buildSetPractice, buildTopicTest, loadLessonSkillIds } from "./set-practice";
 
@@ -49,6 +50,11 @@ export type StopInput = { facts: SetFacts; goal: Goal; now: Date; set: StopSet; 
 
 async function planLesson({ facts, goal, stop }: StopInput): Promise<StopBlockPlan> {
   const lessonId = stop.lessonId ?? "";
+  const returning = readReturningKey(stop.key);
+
+  if (returning && !isReturningDue({ facts, returning })) {
+    return { status: "nothing" };
+  }
 
   const lesson = await prisma.lesson.findFirst({
     select: {
@@ -80,14 +86,16 @@ async function planLesson({ facts, goal, stop }: StopInput): Promise<StopBlockPl
       estimatedMinutes: Math.max(1, lesson.estimatedMinutes || DEFAULT_LESSON_MINUTES),
       kind: "learn",
       lessonId,
-      payload: toBlockPayload({
-        chapterId: item?.chapterId ?? null,
-        planItemId: stop.planItemId,
-        planItemKey: stop.key,
-        planSkillId: item?.skillId ?? null,
-        skillIds: lesson.skills.map((skill) => skill.skillId),
-        title: lesson.title,
-      }),
+      payload: returning
+        ? toReturningPayload({ lesson, returning })
+        : toBlockPayload({
+            chapterId: item?.chapterId ?? null,
+            planItemId: stop.planItemId,
+            planItemKey: stop.key,
+            planSkillId: item?.skillId ?? null,
+            skillIds: lesson.skills.map((skill) => skill.skillId),
+            title: lesson.title,
+          }),
     },
     starts: true,
     status: "ready",

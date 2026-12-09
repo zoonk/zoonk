@@ -5,6 +5,7 @@ import { getActivityDay } from "../../learner/_utils/activity-day";
 import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { ensureOpenSet } from "./open-set";
+import { readReturningKey } from "./returning-lesson";
 import { type OpenSet, type SetFacts, loadSetFacts } from "./set-facts";
 
 type StopStatus = GoalSetStop["status"];
@@ -52,7 +53,10 @@ async function loadStopChanges(
 ): Promise<StopChange[]> {
   const blockIds = set.stops.flatMap((stop) => stop.blockId ?? []);
   const itemIds = set.stops.flatMap((stop) => stop.planItemId ?? []);
-  const lessonIds = set.stops.flatMap((stop) => (stop.planItemId ? [] : (stop.lessonId ?? [])));
+  // A lesson that came back has its item done already, so only its block says when it's done again.
+  const lessonIds = set.stops.flatMap((stop) =>
+    stop.planItemId || readReturningKey(stop.key) ? [] : (stop.lessonId ?? []),
+  );
 
   const blocks: StopBlock[] =
     blockIds.length > 0
@@ -78,7 +82,9 @@ async function loadStopChanges(
     const block = blocks.find((row) => row.id === stop.blockId);
 
     const itemStatus = items.find((row) =>
-      stop.planItemId ? row.id === stop.planItemId : row.lessonId === stop.lessonId,
+      stop.planItemId
+        ? row.id === stop.planItemId
+        : lessonIds.includes(stop.lessonId ?? "") && row.lessonId === stop.lessonId,
     )?.status;
 
     const status = readStopStatus({ block, itemStatus, stop });
