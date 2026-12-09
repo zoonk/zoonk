@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -71,15 +72,17 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         com.zoonk.android.ui.components
             .rememberGenerationProgress(kind, run)
     val shownProgress: @Composable () -> Unit = {
-        progress(share)
-        first?.let { FirstLessonRow(it) }
+        Column(verticalArrangement = Arrangement.spacedBy(WAIT_GAP)) {
+            progress(share)
+            first?.let { FirstLessonRow(it) }
+        }
     }
     val layout = LocalSetupLayout.current
     val aside: (@Composable () -> Unit)? =
         if (canShowAside && layout != null) {
             {
                 Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) { shownProgress() }
+                    Box(Modifier.padding(16.dp)) { shownProgress() }
                     layout.aside()
                 }
             }
@@ -198,3 +201,5 @@ private fun FirstLessonRow(lesson: GenerationFirstLesson) {
         },
     )
 }
+
+private val WAIT_GAP = 24.dp
