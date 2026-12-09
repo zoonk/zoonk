@@ -31406,6 +31406,9 @@
     },
     "When to practice writing" : {
       "comment" : "Setting: how often the exam's written parts are practiced"
+    },
+    "This change can't be undone any more." : {
+      "comment" : "After Undo on a plan change: the plan changed since, so this change stays"
     }
   },
   "version" : "1.0"

@@ -218,6 +218,10 @@ struct PlanEditorLatestSection: View {
               Text("Undo", tableName: "Plan", comment: "Undoes the latest plan change")
             }
           }
+
+          if editor.undoRefused {
+            UndoRefusedLine()
+          }
         } else if let line = Self.line(of: latest) {
           Text(line)
         }

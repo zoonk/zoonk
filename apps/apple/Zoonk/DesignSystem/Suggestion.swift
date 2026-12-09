@@ -554,6 +554,20 @@ extension EnvironmentValues {
 
 /// Main's `SuggestionSaveError`: an answer or its Undo didn't save. It sits with the buttons that
 /// made it, in the sheet when they're there, and VoiceOver hears it as it appears.
+/// An Undo the plan refused because it moved on since the change: no retry would help.
+struct UndoRefusedLine: View {
+  static let message = LocalizedStringResource(
+    "This change can't be undone any more.", table: "Plan",
+    comment: "After Undo on a plan change: the plan changed since, so this change stays")
+
+  var body: some View {
+    Text(Self.message)
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+      .announcesStatus(String(localized: Self.message))
+  }
+}
+
 struct SuggestionSaveError: View {
   static let message = LocalizedStringResource(
     "That didn't save. Try again.", table: "Plan",

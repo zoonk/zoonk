@@ -18,6 +18,9 @@ final class PlanEditor {
   private(set) var latest: Latest?
   private(set) var isSaving = false
   var failed = false
+  /// The plan moved on, so its latest change can't be undone any more: said as that, never as a
+  /// save that didn't go through.
+  private(set) var undoRefused = false
 
   private let goalId: String
   private let store: PlanStore
@@ -98,6 +101,7 @@ final class PlanEditor {
 
     isSaving = true
     failed = false
+    undoRefused = false
     defer { isSaving = false }
 
     switch await store.change(request) {
@@ -141,11 +145,17 @@ final class PlanEditor {
 
     isSaving = true
     failed = false
+    undoRefused = false
     defer { isSaving = false }
 
     switch await store.undo(goalId: goalId, changeId: change.id) {
     case .done(.some): latest = .undone
-    case .done(nil), .failed: failed = true
+    case .done(nil):
+      if case .applied(_, let sentence) = latest {
+        latest = .applied(change.withoutUndo, sentence: sentence)
+      }
+      undoRefused = true
+    case .failed: failed = true
     case .obsolete: break
     }
   }
