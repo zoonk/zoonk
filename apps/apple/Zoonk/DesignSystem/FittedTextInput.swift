@@ -105,11 +105,6 @@ struct FittedTextInput<Content: View>: View {
 
   var body: some View {
     let field = content(typed, $selection)
-      .onChange(of: pending) {
-        if let pending {
-          correct(pending)
-        }
-      }
 
     if digitsOnly {
       field
@@ -171,13 +166,20 @@ struct FittedTextInput<Content: View>: View {
         pending = nil
         text = next
       } else {
-        // SwiftUI must see the proposed value before a correction can redraw a refused edit.
+        // SwiftUI must draw the refused edit before a correction can redraw it, so the correction
+        // runs on the next turn. An `onChange` of `pending` can't run it: after a text field's own
+        // edit SwiftUI sometimes never calls it, leaving the refused characters in the field.
         pending = next
+        Task { correct() }
       }
     }
   }
 
-  private func correct(_ proposed: String) {
+  private func correct() {
+    guard let proposed = pending else {
+      return
+    }
+
     let insertionEnd: String.Index?
     if case .selection(let range) = selection?.indices, range.isEmpty,
       range.upperBound <= proposed.endIndex
@@ -196,15 +198,5 @@ struct FittedTextInput<Content: View>: View {
     pending = nil
     selection = TextSelection(
       insertionPoint: String.Index(utf16Offset: fitted.caret, in: fitted.text))
-  }
-}
-
-extension View {
-  func fitsAlertText(_ text: Binding<String>, limit: Int) -> some View {
-    onChange(of: text.wrappedValue) { old, proposed in
-      if proposed.utf16.count > limit {
-        text.wrappedValue = TextEdit(from: old, to: proposed).fitted(to: limit).text
-      }
-    }
   }
 }

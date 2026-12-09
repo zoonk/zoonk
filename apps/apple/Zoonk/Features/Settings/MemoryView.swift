@@ -6,8 +6,7 @@ struct MemoryView: View {
   let openAboutYou: () -> Void
 
   @Environment(SettingsStore.self) private var settings
-  @State private var editing: MemoryFact?
-  @State private var statement = ""
+  @State private var editing: TextEditing?
   @State private var changes = MemoryChanges()
 
   var body: some View {
@@ -89,51 +88,7 @@ struct MemoryView: View {
     }
     .loads(settings.memory)
     .onDisappear { changes.leave() }
-    .alert(
-      Text(
-        "Edit memory", tableName: "Settings",
-        comment:
-          "A memory is one fact Zoonk remembers about the learner."),
-      isPresented: isEditingBinding,
-      presenting: editing
-    ) { fact in
-      TextField(text: $statement) {
-        Text(
-          "What Zoonk remembers", tableName: "Settings")
-      }
-      .fitsAlertText($statement, limit: MemoryFact.statementLimit)
-
-      Button(role: .cancel) {}
-
-      Button(role: .confirm) {
-        let trimmed = statement.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard !trimmed.isEmpty, trimmed != fact.statement else {
-          return
-        }
-
-        changes.save(.edit(fact.id)) {
-          await settings.updateMemoryFact(id: fact.id, statement: trimmed)
-        }
-      } label: {
-        Text("Save", tableName: "Settings")
-      }
-    } message: { _ in
-      Text(
-        "Say it the way it's true for you.", tableName: "Settings",
-        comment:
-          "\"It\" is the note Zoonk keeps about the learner, edited in this dialog.")
-    }
-  }
-
-  private var isEditingBinding: Binding<Bool> {
-    Binding(
-      get: { editing != nil },
-      set: { isPresented in
-        if !isPresented {
-          editing = nil
-        }
-      })
+    .editTextSheet($editing)
   }
 
   private func edit(_ fact: MemoryFact, memoryEnabled: Bool) {
@@ -145,8 +100,18 @@ struct MemoryView: View {
         openAboutYou()
       }
     } else {
-      statement = fact.statement
-      editing = fact
+      editing = TextEditing(
+        title: Text(
+          "Edit memory", tableName: "Settings",
+          comment: "A memory is one fact Zoonk remembers about the learner."),
+        description: Text(
+          "Say it the way it's true for you.", tableName: "Settings",
+          comment: "\"It\" is the note Zoonk keeps about the learner, edited in this dialog."),
+        label: Text("What Zoonk remembers", tableName: "Settings"),
+        limit: MemoryFact.statementLimit, multiline: true, value: fact.statement
+      ) { [settings] statement in
+        await settings.updateMemoryFact(id: fact.id, statement: statement)
+      }
     }
   }
 
@@ -169,7 +134,6 @@ final class MemoryChanges {
   /// another's failure.
   enum Control: Hashable {
     case memorySwitch
-    case edit(String)
     case deletion(String)
   }
 
@@ -214,9 +178,6 @@ final class MemoryChanges {
         self.deletedFact = deleted
         self.undoStatus = nil
         self.end(control, run: run, saved: true)
-        // The fact and its retry are gone. Its edits and its deletion take turns in the memory's
-        // saves, so an edit has always landed before its fact's deletion does.
-        self.failed.remove(.edit(id))
       case .failed?, nil:
         self.end(control, run: run, saved: false)
       case .obsolete?:

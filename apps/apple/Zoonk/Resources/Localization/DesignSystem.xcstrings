@@ -2205,6 +2205,15 @@
           }
         }
       }
+    },
+    "Cancel" : {
+      "comment" : "Closes a sheet that edits a text, without saving it"
+    },
+    "Save" : {
+      "comment" : "Saves the text edited in a sheet"
+    },
+    "That didn't save. Try again." : {
+      "comment" : "Under a field in a sheet: the text edited there didn't save"
     }
   },
   "version" : "1.0"
