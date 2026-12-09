@@ -4,6 +4,7 @@ import { type NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  env: { ZOONK_APP: "admin" },
   experimental: {
     agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
