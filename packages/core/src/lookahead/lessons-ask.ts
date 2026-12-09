@@ -10,6 +10,7 @@ import {
 } from "../sessions/_utils/outlining-stand-ins";
 import { followSavedDay } from "../sessions/_utils/refresh-study-day-selection";
 import { findSavedDaySession } from "../sessions/_utils/saved-day-session";
+import { markLessonsAsked } from "./_utils/lessons-asked";
 import { getOutlineStaleBefore } from "./outline-ahead";
 
 /**
@@ -26,9 +27,7 @@ export async function askForLessons({
   goalId: string;
   now?: Date;
 }): Promise<number | null> {
-  const { count } = await db.plan.updateMany({ data: { lessonsAskedAt: now }, where: { goalId } });
-
-  return count > 0 ? now.getTime() : null;
+  return markLessonsAsked(db, { goalId, now });
 }
 
 async function clearLessonsAsk({ askedAt, goalId }: { askedAt: number; goalId: string }) {

@@ -1,0 +1,266 @@
+import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
+import { describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../_test-utils/frozen-clock";
+import { mockSession } from "../_test-utils/mock-session";
+import { SET_NOW, setGoalFixture } from "./_test-utils/set-goal";
+import { getGoalNext } from "./get-goal-next";
+import { type GoalNext, goalNextSchema } from "./set-contract";
+
+async function readNext(goalId: string): Promise<Extract<GoalNext, { status: "set" }>> {
+  const result = await getGoalNext({ goalId });
+
+  if (result.status !== "ready" || result.next.status !== "set") {
+    throw new Error(`Expected a set, got ${JSON.stringify(result)}`);
+  }
+
+  return result.next;
+}
+
+function inDays(days: number): Date {
+  return new Date(SET_NOW.getTime() + days * 24 * 60 * 60 * 1000);
+}
+
+function setClock() {
+  freezeClock();
+  vi.setSystemTime(SET_NOW);
+}
+
+describe(getGoalNext, () => {
+  it("reads a goal's first set from its path before any set is opened, without writing", async () => {
+    setClock();
+    const { goal, lessons } = await setGoalFixture();
+    const counts = await countDatabaseStatements(() => getGoalNext({ goalId: goal.id }));
+    const next = await readNext(goal.id);
+
+    expect(counts.writes).toBe(0);
+    expect(goalNextSchema.parse(next)).toStrictEqual(next);
+
+    expect(next).toMatchObject({
+      exam: null,
+      following: { lessons: 3, title: "How shares work" },
+      nextKey: `lesson:${lessons[0]?.id}`,
+      review: null,
+      set: { id: null, kind: "lessons", title: "How shares work" },
+    });
+
+    expect(next.set.stops).toMatchObject(
+      lessons
+        .slice(0, 3)
+        .map((lesson) => ({
+          answeredShare: 0,
+          blockId: null,
+          canSkip: true,
+          key: `lesson:${lesson.id}`,
+          kind: "lesson",
+          lessonId: lesson.id,
+          minutes: 4,
+          status: "todo",
+          summary: lesson.description,
+          title: lesson.title,
+          wait: null,
+        })),
+    );
+
+    await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+  });
+
+  it("reads an open set from its saved stops, without writing", async () => {
+    setClock();
+    const { goal, items, lessons } = await setGoalFixture();
+
+    await prisma.goalSet.create({
+      data: {
+        goalId: goal.id,
+        number: 1,
+        phase: 0,
+        stops: {
+          create: lessons
+            .slice(0, 3)
+            .map((lesson, position) => ({
+              finishedAt: position === 0 ? SET_NOW : null,
+              key: `lesson:${lesson.id}`,
+              kind: "lesson" as const,
+              lessonId: lesson.id,
+              planItemId: items[position]?.id,
+              position,
+              status: position === 0 ? ("done" as const) : ("todo" as const),
+              titleSnapshot: lesson.title,
+            })),
+        },
+        title: "How shares work",
+      },
+    });
+
+    await prisma.planItem.update({ data: { status: "done" }, where: { id: items[0]?.id } });
+
+    const counts = await countDatabaseStatements(() => getGoalNext({ goalId: goal.id }));
+    const next = await readNext(goal.id);
+
+    expect(counts.writes).toBe(0);
+    expect(next.nextKey).toBe(`lesson:${lessons[1]?.id}`);
+    expect(next.set.stops.map((stop) => stop.status)).toStrictEqual(["done", "todo", "todo"]);
+    expect(next.set.stops[0]).toMatchObject({ answeredShare: 1, canSkip: false });
+    expect(next.following).toStrictEqual({ lessons: 3, title: "How shares work" });
+  });
+
+  it("closes a later set with its practice and names the set that follows", async () => {
+    setClock();
+
+    const { goal, items } = await setGoalFixture({
+      chapters: [
+        { lessons: 4, title: "How shares work" },
+        { lessons: 3, title: "Picking dividend payers" },
+        { lessons: 3, phase: 1, title: "Living on dividends" },
+      ],
+    });
+
+    await prisma.goalSet.create({
+      data: { finishedAt: SET_NOW, goalId: goal.id, number: 1, phase: 0, title: "Earlier" },
+    });
+
+    const first = await readNext(goal.id);
+
+    expect(first.set.stops.map((stop) => stop.kind)).toStrictEqual([
+      "lesson",
+      "lesson",
+      "lesson",
+      "lesson",
+      "practice",
+    ]);
+
+    expect(first.set.stops.at(-1)).toMatchObject({ key: "practice", minutes: 9, questions: 6 });
+    expect(first.following).toStrictEqual({ lessons: 3, title: "Picking dividend payers" });
+
+    await prisma.planItem.updateMany({
+      data: { status: "done" },
+      where: { id: { in: items.slice(0, 4).map((item) => item.id) } },
+    });
+
+    const second = await readNext(goal.id);
+
+    expect(second.set.title).toBe("Picking dividend payers");
+    expect(second.following).toStrictEqual({ lessons: 3, title: "Living on dividends" });
+
+    expect(second.set.stops.at(-1)).toMatchObject({
+      big: true,
+      canSkip: true,
+      key: "boss:0",
+      kind: "trickster",
+      planItemId: items.find((item) => item.kind === "boss" && item.phase === 0)?.id,
+    });
+  });
+
+  it("reads preparing while the next lesson isn't outlined, and finished with its offer", async () => {
+    setClock();
+
+    const { goal, items, plan } = await setGoalFixture({
+      chapters: [{ lessons: 2, title: "One" }],
+    });
+
+    await prisma.planItem.update({ data: { lessonId: null }, where: { id: items[0]?.id } });
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({
+      next: { status: "preparing", writing: false },
+      status: "ready",
+    });
+
+    await prisma.plan.update({ data: { lessonsAskedAt: SET_NOW }, where: { id: plan.id } });
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
+      next: { status: "preparing", writing: true },
+    });
+
+    await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
+
+    const counts = await countDatabaseStatements(() => getGoalNext({ goalId: goal.id }));
+
+    expect(counts.writes).toBe(0);
+
+    expect(counts.result).toStrictEqual({
+      next: { offer: null, status: "finished" },
+      status: "ready",
+    });
+  });
+
+  it("holds the challenges a goal has left as its last set, which no skip takes away", async () => {
+    setClock();
+
+    const { goal, items, plan } = await setGoalFixture({
+      chapters: [
+        { lessons: 1, title: "One" },
+        { lessons: 1, phase: 1, title: "Two" },
+      ],
+    });
+
+    await prisma.planItem.updateMany({
+      data: { status: "done" },
+      where: { kind: "lesson", planId: plan.id },
+    });
+
+    const next = await readNext(goal.id);
+    const bosses = items.filter((item) => item.kind === "boss");
+
+    expect(next.set).toMatchObject({ id: null, kind: "lessons", title: "Phase 1" });
+    expect(next.following).toBeNull();
+
+    expect(next.set.stops).toMatchObject(
+      bosses.map((boss) => ({
+        big: true,
+        canSkip: false,
+        key: `boss:${boss.phase}`,
+        kind: "trickster",
+        planItemId: boss.id,
+      })),
+    );
+  });
+
+  it("shows an exam's name and days left only in its last 30 days", async () => {
+    setClock();
+    const exam = { kind: "exam" as const, title: "Bar exam" };
+
+    const [far, near, learn] = await Promise.all([
+      setGoalFixture({ goal: { ...exam, targetDate: inDays(31) }, signIn: false }),
+      setGoalFixture({ goal: { ...exam, targetDate: inDays(30) }, signIn: false }),
+      setGoalFixture({ goal: { targetDate: inDays(5) }, signIn: false }),
+    ]);
+
+    mockSession(far.user.id);
+
+    await expect(readNext(far.goal.id)).resolves.toMatchObject({ exam: null });
+
+    mockSession(near.user.id);
+
+    await expect(readNext(near.goal.id)).resolves.toMatchObject({
+      exam: { daysLeft: 30, estimated: false, name: "Bar exam" },
+    });
+
+    mockSession(learn.user.id);
+
+    await expect(readNext(learn.goal.id)).resolves.toMatchObject({ exam: null });
+  });
+
+  it("answers only the goal's own learner, and only for an active goal with a plan", async () => {
+    setClock();
+    const { goal, plan } = await setGoalFixture();
+    const other = await userFixture();
+
+    mockSession(other.id);
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({ status: "notFound" });
+
+    mockSession(goal.userId);
+    await prisma.planItem.deleteMany({ where: { planId: plan.id } });
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({
+      status: "planNotReady",
+    });
+
+    await prisma.goal.update({ data: { status: "paused" }, where: { id: goal.id } });
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({
+      status: "goalNotActive",
+    });
+  });
+});

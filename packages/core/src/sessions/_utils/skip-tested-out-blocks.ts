@@ -1,5 +1,6 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { settleLessonSets } from "../../sets/_utils/settle-stop";
 import { readBlockPayload } from "../block-payload";
 import { isOutsidePlanLesson } from "../day-block";
 import { oweStartedDaySettlements } from "./owe-started-day-settlements";
@@ -12,6 +13,8 @@ export async function skipSettledLessonBlocks(
   if (lessonIds.length === 0) {
     return;
   }
+
+  await settleLessonSets(tx, { lessonIds, userId });
 
   // Match queue writers' block-lock order rather than relying on UPDATE scan order.
   const candidates = await tx.$queryRaw<Pick<StudySessionBlock, "id" | "payload" | "sessionId">[]>`

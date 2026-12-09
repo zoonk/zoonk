@@ -195,8 +195,9 @@ function pickCapsuleRecordings({
 
 /** At most the daily review cap; listening skills require whole voiced recordings and unaskable capsules remain sealed. */
 export async function loadReviewCapsules({
+  cap: skillCap,
   confirmSkillIds = [],
-  dailyMinutes,
+  dailyMinutes = 0,
   examBlueprintId,
   field,
   horizon,
@@ -210,9 +211,11 @@ export async function loadReviewCapsules({
   userId,
   weakest = false,
 }: {
+  /** How many skills to review at most; without it, the share of `dailyMinutes` a dated day gave. */
+  cap?: number;
   /** Priority confirmations remain within skillIds and the normal daily cap. */
   confirmSkillIds?: readonly string[];
-  dailyMinutes: number;
+  dailyMinutes?: number;
   /** The goal's exam: other exams' questions never come up in a review. */
   examBlueprintId: string | null;
   /** The goal's field: its questions come first, other fields' never. */
@@ -231,7 +234,7 @@ export async function loadReviewCapsules({
   /** If nothing is due, select weakest studied skills instead. */
   weakest?: boolean;
 }): Promise<BlockCapsule[]> {
-  const cap = getDailyReviewCap({ dailyMinutes });
+  const cap = skillCap ?? getDailyReviewCap({ dailyMinutes });
 
   const dueSkillIds = weakest
     ? await loadWeakestSkills({ cap, horizon, skillIds, userId })

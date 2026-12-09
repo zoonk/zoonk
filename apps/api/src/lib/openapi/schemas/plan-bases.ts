@@ -1,3 +1,4 @@
+import { planPathFieldsSchema } from "@zoonk/core/plans/plan-path-view-contract";
 import { type PlanBasesView } from "@zoonk/core/plans/plan-view-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -26,6 +27,9 @@ export const planBasesSchema = z
               description:
                 "The choices it is open to, the only ones setBaseChoices accepts for it (others are refused with baseChoiceClosed): only deep once its core is studied (studied), and only when it has more than its core; every choice otherwise",
             }),
+          lessons: planPathFieldsSchema.shape.bases
+            .unwrap()
+            .shape.items.element.shape.lessons.optional(),
           minutes: z
             .object({ deep: minutesSchema, essential: minutesSchema, quick: minutesSchema })
             .meta({ description: "What each way of studying it takes at the learner's pace" }),

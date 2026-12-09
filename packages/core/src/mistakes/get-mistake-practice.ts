@@ -9,6 +9,7 @@ import { type ItemSetView } from "../library/items/item-set-view";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { type SessionQuestion } from "../sessions/_utils/session-items";
 import { getUnservedMistakeIds, readBlockPayload } from "../sessions/block-payload";
+import { QUESTION_CAP } from "../sessions/question-cap";
 import { getSession } from "../users/get-session";
 import { narrowToSkill } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
@@ -16,7 +17,7 @@ import { findPracticeMock } from "./_utils/mock-practice";
 import { findPracticeBlock, loadPendingBlockMistakes } from "./_utils/practice-block";
 import { loadPracticeEntries } from "./_utils/practice-entries";
 import { resolvePracticeScope } from "./_utils/practice-scope";
-import { MAX_PRACTICE_ANSWERS, type MistakePracticeInput } from "./contract";
+import { type MistakePracticeInput } from "./contract";
 import { findTeachingLessonIds, loadDrillLessons, toDrillView } from "./drill-lessons";
 import { getPracticeTimeZone, listReadyMistakes } from "./mistake-availability";
 import { type DrillView, getDrillKind, selectMistakesToPractice } from "./mistake-drills";
@@ -208,14 +209,15 @@ function orderPractice<TEntry extends Mistake>({
   const earlierIds = new Set(earlier.map((mistake) => mistake.id));
   const today = mistakes.filter((mistake) => !earlierIds.has(mistake.id));
 
+  // A run holds ten questions at most; what's left stays in the notebook for the next run.
   if (mockId) {
-    return [...earlier, ...today];
+    return [...earlier, ...today].slice(0, QUESTION_CAP);
   }
 
-  const first = selectMistakesToPractice({ limit: MAX_PRACTICE_ANSWERS, mistakes: earlier });
+  const first = selectMistakesToPractice({ limit: QUESTION_CAP, mistakes: earlier });
 
   return [
     ...first,
-    ...selectMistakesToPractice({ limit: MAX_PRACTICE_ANSWERS - first.length, mistakes: today }),
+    ...selectMistakesToPractice({ limit: QUESTION_CAP - first.length, mistakes: today }),
   ];
 }

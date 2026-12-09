@@ -67,7 +67,7 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "findMistakePattern":
       return followUp.input.language;
     case "checkDailyInsight":
-      return followUp.input.date;
+      return followUp.input.setId ?? followUp.input.date;
     case "checkFactSensitivity": {
       const wording = createHash("sha1").update(followUp.input.statement).digest("hex");
       return `${followUp.input.factId}:${wording}`;

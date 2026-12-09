@@ -4,10 +4,12 @@ import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
 import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
+import { loadBlockGoalNext } from "../../sets/_utils/block-goal-next";
+import { openFinishDay } from "../../sets/_utils/day-record";
 import { type BlockPayload } from "../block-payload";
 import { isTricksterDuel } from "../brain-power";
 import { type StudyBlockCompletion } from "../completion-contract";
-import { type MissionCompletionSource } from "../missions/settle-missions";
+import { type MissionCompletionSource, settleMissions } from "../missions/settle-missions";
 import { NOTHING_REACHED, getReached } from "../reached";
 import { basicStory, doneBeat } from "../story-facts";
 import { loadCompletionQueue } from "./completion-queue";
@@ -53,6 +55,25 @@ export function getBlockMilestoneAwards({
   };
 }
 
+type BlockDay = Parameters<typeof settleSessionDay>[0] & { blockId: string };
+
+/**
+ * A block's missions belong to the day it was finished on. One finished on the day it started
+ * settles with its own record, as every block did; one finished on a later day settles the missions
+ * of that day's record of the goal.
+ */
+async function settleBlockDay(day: BlockDay) {
+  const { blockId, sessionId, userId } = day;
+  const finishDayId = await openFinishDay({ blockId, userId });
+
+  if (!finishDayId || finishDayId === sessionId) {
+    return settleSessionDay(day);
+  }
+
+  const settled = await settleMissions({ ...day, revalidation: "skip", sessionId: finishDayId });
+  return { missionResult: settled.blockResult ?? { completed: [] }, missions: settled.missions };
+}
+
 /** Retries replay missions without celebrating the same answer rewards again. */
 export async function completeBlockMoment({
   blockId,
@@ -78,8 +99,7 @@ export async function completeBlockMoment({
   timeZone: string;
   userId: string;
 }): Promise<StudyBlockCompletion> {
-  const settled = await settleSessionDay({ blockId, sessionId, source, timeZone, userId });
-
+  const settled = await settleBlockDay({ blockId, sessionId, source, timeZone, userId });
   const { missionResult } = settled;
 
   const bossWon =
@@ -115,6 +135,7 @@ export async function completeBlockMoment({
       }));
 
   const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
+  const goalNext = await loadBlockGoalNext({ blockId, timeZone });
 
   return {
     ...queue,
@@ -127,6 +148,7 @@ export async function completeBlockMoment({
     milestones,
     missions: settled.missions,
     ...(story && { story }),
+    ...(goalNext && { goalNext }),
     reached: energy ? getReached({ brainPower: reward.brainPower, energy }) : NOTHING_REACHED,
   };
 }

@@ -26,8 +26,8 @@ import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
 import { recordLearnerAnswer } from "../learner/record-learner-answer";
+import { QUESTION_CAP } from "../sessions/question-cap";
 import { answerMistakePractice } from "./answer-mistake-practice";
-import { MAX_PRACTICE_ANSWERS } from "./contract";
 import { getMistakePractice } from "./get-mistake-practice";
 import { getMistakeShowing } from "./mistake-item";
 
@@ -234,12 +234,12 @@ describe(getMistakePractice, () => {
     expect(outsideGoal.status === "ready" && outsideGoal.practice).toStrictEqual([]);
   });
 
-  it("stops a run at what its answers can hold, leaving the rest for the next", async () => {
+  it("stops a run at ten questions, leaving the rest for the next", async () => {
     const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
     mockSession(user.id);
 
     await Promise.all(
-      Array.from({ length: MAX_PRACTICE_ANSWERS + 1 }, async () => {
+      Array.from({ length: QUESTION_CAP + 1 }, async () => {
         const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
         return mistakeFixture({
@@ -253,7 +253,7 @@ describe(getMistakePractice, () => {
 
     const result = await getMistakePractice({ timeZone: "UTC" });
 
-    expect(result.status === "ready" && result.practice).toHaveLength(MAX_PRACTICE_ANSWERS);
+    expect(result.status === "ready" && result.practice).toHaveLength(QUESTION_CAP);
   });
 
   it("keeps a mistake's options in one order until its next miss, grades a retry in that order, and shows a new one after the miss", async () => {

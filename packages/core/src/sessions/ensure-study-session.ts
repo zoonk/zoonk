@@ -6,7 +6,9 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { loadPlanAtToken } from "../plans/_utils/plan-token";
+import { hasSavedPath } from "../plans/path/compute-path";
 import { PlanConflictError, withPlanRetry } from "../plans/plan-conflict";
+import { openGoalDay } from "../sets/_utils/day-record";
 import { getGoalDayMinutes } from "./_utils/day-minutes";
 import { openPlannedDay } from "./_utils/open-planned-day";
 import { findSavedDaySession } from "./_utils/saved-day-session";
@@ -101,9 +103,15 @@ export async function saveDayBeforeActivity({
     const localDate = getDateInTimeZone({ date: now, timeZone: zone });
 
     const plan = await prisma.plan.findUnique({
-      select: { settings: true },
+      select: { inputsKey: true, settings: true },
       where: { goalId: goal.id },
     });
+
+    // A plan saved as a path has no day to lay out: its record of the day keeps the day's missions.
+    if (hasSavedPath(plan?.inputsKey ?? null)) {
+      await openGoalDay({ goal, localDate, now });
+      return;
+    }
 
     // Empty rest days offer no missions, so repeated activity requests must not keep planning them.
     if (getGoalDayMinutes({ date: localDate, goal, planSettings: plan?.settings }) === 0) {

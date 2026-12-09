@@ -243,6 +243,7 @@ export async function settleMistakePracticeBlock(
     storyFacts: {
       brainPower: { after: 0, before: 0 },
       energy: { after: 0, before: 0 },
+      eventId: settled.runId ?? undefined,
       opening: getPracticeStoryOpening({ answers, completionId: block.id, settled }),
       progress: settled.storyProgress,
     },
