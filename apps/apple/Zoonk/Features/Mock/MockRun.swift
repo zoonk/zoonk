@@ -474,6 +474,15 @@ final class MockRun {
     }
   }
 
+  /// A question's time so far: what its draft saved, and the current visit while it's on screen.
+  func timeOnQuestion(_ itemId: String, at instant: ContinuousClock.Instant = .now) -> Duration {
+    let saved = Duration.milliseconds(drafts[itemId]?.durationMs ?? 0)
+
+    guard let shown, shown.itemId == itemId else { return saved }
+
+    return saved + max(.zero, instant - shown.at)
+  }
+
   private func withTimeSpent(_ itemId: String) -> MockDraft {
     var draft = drafts[itemId] ?? .empty(itemId)
     let instant = ContinuousClock.now

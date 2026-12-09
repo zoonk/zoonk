@@ -1,10 +1,3 @@
-{
-  "caseId": "en-es-a1-weekday-verbs",
-  "costUsd": 0.020503999999999998,
-  "name": "answer keys",
-  "passed": 11,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:cb4103c9af5ef00e105d673ead750955fa6ab91ae6042f5ddf40fbcc4f20e303
+size 185

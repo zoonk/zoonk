@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { examResultInputSchema } from "@zoonk/core/exams/results/exam-result-contract";
 import { reportExamResult } from "@zoonk/core/exams/results/report-exam-result";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
@@ -20,6 +21,7 @@ export async function reportExamResultAction(
   const zone = timeZoneSchema.safeParse(timeZone);
 
   if (!id.success || !body.success || !zone.success) {
+    logRefusedInput("reportExamResultAction", id.error ?? body.error ?? zone.error);
     return false;
   }
 

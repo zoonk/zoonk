@@ -1,14 +1,20 @@
+import { getAppLocale } from "@/i18n/locale";
 import {
   type FeatureGroupId,
   type FeatureSlug,
+  type MarketingSlug,
   type SolutionSlug,
 } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
 
 type PageName = { line: string; name: string };
 
-export async function getSolutionNames(): Promise<Record<SolutionSlug, PageName>> {
-  const t = await getExtracted("marketing");
+/** Takes the locale, so the index page's share card, which can't read root params, names them too. */
+export async function getSolutionNames(locale?: string): Promise<Record<SolutionSlug, PageName>> {
+  const t = await getExtracted({
+    locale: locale ?? (await getAppLocale()),
+    namespace: "marketing",
+  });
 
   return {
     "career-change": {
@@ -47,21 +53,121 @@ export async function getSolutionNames(): Promise<Record<SolutionSlug, PageName>
   };
 }
 
-export async function getSolutionPains(): Promise<Record<SolutionSlug, string>> {
-  const t = await getExtracted("marketing");
+type MarketingHero = { pain: string; promise: string };
+
+/**
+ * What a page's first screen says: the worry in a visitor's words, then the page's name and promise.
+ * Takes the locale, so the page's share card, which can't read root params, says it too.
+ */
+export async function getMarketingHeroes(
+  locale: string,
+): Promise<Record<MarketingSlug, MarketingHero>> {
+  const t = await getExtracted({ locale, namespace: "marketing" });
 
   return {
-    "career-change": t("I want a new career. I don't know what to study first."),
-    "exam-prep": t("So much to study. Where do I start?"),
-    "grow-your-business": t("I need customers, and I'm guessing at how to get them."),
-    "language-learning": t("I know the words. Then someone talks to me."),
-    "learn-anything": t("I've always wanted to learn this. I never get past week one."),
-    "school-and-college": t("I'm lost in class and the exam is in two weeks."),
+    "career-change": {
+      pain: t("I want a new career. I don't know what to study first."),
+      promise: t("Career change: what the job asks for, in order."),
+    },
+    certificates: {
+      pain: t("I learned it, and I have nothing to show for it."),
+      promise: t("Certificates for each course and level you finish."),
+    },
+    challenges: {
+      pain: t("I study all week and can't tell if it stuck."),
+      promise: t("Challenges along the way, against a rival."),
+    },
+    "conversation-practice": {
+      pain: t("I freeze when I have to speak."),
+      promise: t("Conversation practice, out loud, before the real one."),
+    },
+    "exam-prep": {
+      pain: t("So much to study. Where do I start?"),
+      promise: t("Exam prep, a few lessons at a time."),
+    },
+    "grow-your-business": {
+      pain: t("I need customers, and I'm guessing at how to get them."),
+      promise: t("Grow your business: learn what each step takes."),
+    },
+    "language-learning": {
+      pain: t("I know the words. Then someone talks to me."),
+      promise: t("Language learning for the conversations you'll have."),
+    },
+    "learn-anything": {
+      pain: t("I've always wanted to learn this. I never get past week one."),
+      promise: t("Learn any subject, a few minutes at a time."),
+    },
+    "mind-maps": {
+      pain: t("I can't see how it all fits together."),
+      promise: t("Mind maps of every lesson and chapter."),
+    },
+    "mistake-review": {
+      pain: t("I keep making the same mistake."),
+      promise: t("Review each mistake until it's fixed."),
+    },
+    "mock-exams": {
+      pain: t("I'll find out if I'm ready on exam day."),
+      promise: t("Mock exams timed like the real one."),
+    },
+    "personal-tutor": {
+      pain: t("I'm stuck, and there's nobody to ask."),
+      promise: t({
+        description:
+          "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
+        message: "A personal tutor for the question you're on.",
+      }),
+    },
+    "school-and-college": {
+      pain: t("I'm lost in class and the exam is in two weeks."),
+      promise: t("School and college, with a plan from your own class material."),
+    },
+    "short-lessons": {
+      pain: t("I don't have an hour to study."),
+      promise: t("Short lessons, a few minutes each."),
+    },
+    "skip-what-you-know": {
+      pain: t("Every course makes me start from chapter one."),
+      promise: t("Skip what you know with a short test."),
+    },
+    "spaced-review": {
+      pain: t("I learn it on Monday. By Friday it's gone."),
+      promise: t("Spaced review, right before you'd forget."),
+    },
+    "study-plan": {
+      pain: t("I make a study plan on Sunday. By Wednesday it's dead."),
+      promise: t("A study plan that goes at your pace."),
+    },
+    "study-reminders": {
+      pain: t("I mean to study. Then the day is over."),
+      promise: t("Study reminders at the time you pick."),
+    },
+    "writing-feedback": {
+      pain: t("I write essays and nobody marks them."),
+      promise: t("Writing feedback by your exam's own criteria."),
+    },
+    "your-own-material": {
+      pain: t("What's on my test is in my teacher's slides."),
+      promise: t("A study plan from your own material."),
+    },
   };
 }
 
-export async function getFeatureNames(): Promise<Record<FeatureSlug, PageName>> {
-  const t = await getExtracted("marketing");
+/** Each index page's heading, which its share card shows too. */
+export async function getMarketingIndexTitles(locale: string) {
+  const t = await getExtracted({ locale, namespace: "marketing" });
+
+  return {
+    features: t("Everything your plan does for you."),
+    solutions: t("One plan for whatever you're learning."),
+  };
+}
+
+/** Takes the locale, so the index page's share card, which can't read root params, names them too. */
+export async function getFeatureNames(locale?: string): Promise<Record<FeatureSlug, PageName>> {
+  const t = await getExtracted({
+    locale: locale ?? (await getAppLocale()),
+    namespace: "marketing",
+  });
 
   return {
     certificates: { line: t("One for each course or level you finish"), name: t("Certificates") },

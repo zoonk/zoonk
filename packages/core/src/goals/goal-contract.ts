@@ -15,7 +15,7 @@ import {
   MAX_GOAL_DETAILS_LENGTH,
   MAX_GOAL_PROMPT_LENGTH,
   MAX_GOAL_SOURCES,
-  MAX_GOAL_TITLE_LENGTH,
+  MAX_SAVED_GOAL_TITLE_LENGTH,
 } from "./goal-input-limits";
 
 export const MAX_GOALS_AT_ONCE = 3;
@@ -135,7 +135,7 @@ export const goalDraftFields = z
         description:
           "A language goal's country, as an ISO 3166-1 alpha-2 code: the buddy and practice calls use its variety, while lessons and their audio stay those of the language. One the language doesn't list, or that contradicts the country in `targetLanguage`, is refused as invalid",
       }),
-    title: z.string().trim().min(1).max(MAX_GOAL_TITLE_LENGTH),
+    title: z.string().trim().min(1).max(MAX_SAVED_GOAL_TITLE_LENGTH),
   })
   .strict();
 
@@ -194,7 +194,7 @@ export const goalUpdateInputSchema = z
           "The content country for a non-exam, non-language goal, or null for its language’s own country. Changing a country-dependent goal rebuilds the same goal, keeps finished lessons, and leaves its current plan usable until the new graph saves. Refused for exam and language goals.",
       }),
     details: detailsSchema.optional(),
-    displayName: z.string().trim().min(1).max(MAX_GOAL_TITLE_LENGTH).optional(),
+    displayName: z.string().trim().min(1).max(MAX_SAVED_GOAL_TITLE_LENGTH).optional(),
     status: z
       .enum(["active", "paused", "archived", "completed"])
       .optional()
@@ -215,7 +215,7 @@ export const goalUpdateInputSchema = z
           "A language goal's country from its `regionChoices`, or null for none. Lessons and the plan don't change. Another country, or one on a goal that isn't a language goal, is refused with 422 TARGET_REGION_NOT_OFFERED",
       }),
     timeZone: timeZoneSchema.optional(),
-    title: z.string().trim().min(1).max(MAX_GOAL_TITLE_LENGTH).optional(),
+    title: z.string().trim().min(1).max(MAX_SAVED_GOAL_TITLE_LENGTH).optional(),
   })
   .strict()
   .refine((input) => Object.values(input).some((value) => value !== undefined), {

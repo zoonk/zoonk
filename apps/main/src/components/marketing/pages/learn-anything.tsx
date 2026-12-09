@@ -53,8 +53,6 @@ export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
     lead: t(
       "Tell us what you're curious about. You get a course from scratch in lessons of a few minutes, or a short answer you can read in five.",
     ),
-    pain: t("I've always wanted to learn this. I never get past week one."),
-    promise: t("Learn any subject, a few minutes at a time."),
     questions: [
       {
         answer: t(

@@ -4,11 +4,13 @@ import { getExamCalendar, getGoalDateKind } from "../../exams/_utils/exam-calend
 import { getExamName } from "../../exams/exam-name";
 import { FINAL_STRETCH_DAYS, getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
+import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
-import { type GoalNext, type GoalStop } from "../set-contract";
+import { type GoalAgenda, type GoalNext, type GoalStop } from "../set-contract";
 import { cutSet, withoutCut } from "./cut-set";
 import { type PlannedStop, planNextSet } from "./planned-set";
-import { loadReviewStop } from "./review-stop";
+import { loadReviewStop, sizeReviewStop } from "./review-stop";
 import { type SetClient, type SetFacts, loadSetFacts } from "./set-facts";
 import { loadSetTitle } from "./set-title";
 import { toStopViews } from "./stop-views";
@@ -19,7 +21,15 @@ export type ShownSet = Pick<GoalSet, "chapterId" | "kind" | "phase" | "skillId">
   title: string | null;
 };
 
-export type NextContext = { client: SetClient; facts: SetFacts; goal: Goal; now: Date };
+export type NextContext = {
+  client: SetClient;
+  facts: SetFacts;
+  goal: Goal;
+  now: Date;
+  readReviewClaims?: () => Promise<string[]>;
+  readReviewPlan?: () => Promise<GoalPlan>;
+  readReviewStructure?: () => Promise<ExamStructure | null>;
+};
 
 /**
  * What the next set of lessons teaches and how many it holds, worked out as if this set's lessons
@@ -108,10 +118,7 @@ function getNextKey({
   return reviewNext ? review.key : (open?.key ?? null);
 }
 
-async function toShownSet({
-  client,
-  facts,
-}: Pick<NextContext, "client" | "facts">): Promise<ShownSet | "finished" | "preparing"> {
+function toShownSet({ facts }: Pick<NextContext, "facts">): ShownSet | "finished" | "preparing" {
   const { openSet } = facts;
 
   if (openSet) {
@@ -129,23 +136,72 @@ async function toShownSet({
     sets: facts.sets,
   });
 
-  return plan.status === "set"
-    ? { ...plan.set, id: null, title: await loadSetTitle({ client, facts, set: plan.set }) }
-    : plan.status;
+  return plan.status === "set" ? { ...plan.set, id: null, title: null } : plan.status;
 }
 
-/** What comes next in a goal, from facts already loaded. It writes nothing. */
-export async function buildGoalNext({ client, facts, goal, now }: NextContext): Promise<GoalNext> {
-  const set = await toShownSet({ client, facts });
+type SetAgenda =
+  | (Extract<GoalAgenda, { status: "set" }> & { shown: ShownSet })
+  | { status: "finished" }
+  | { status: "preparing" };
 
-  // The exam's days are told whatever comes next, so its line never drops out of Today.
-  const exam = await loadExamLine({ facts, goal });
+export async function loadSetAgenda({
+  client,
+  facts,
+  goal,
+  now,
+  readReviewClaims,
+  readReviewPlan,
+  readReviewStructure,
+  sized,
+}: NextContext & { sized?: boolean }): Promise<SetAgenda> {
+  const set = toShownSet({ facts });
 
-  if (set === "preparing") {
+  if (typeof set === "string") {
+    return { status: set };
+  }
+
+  const stops = await toStopViews({ client, facts, goal, now, set });
+
+  const review = await loadReviewStop({
+    client,
+    facts,
+    goal,
+    longTask: set.kind !== "lessons",
+    readReviewClaims,
+    readReviewPlan,
+    readReviewStructure,
+    sized,
+    stops,
+  });
+
+  return {
+    nextKey: getNextKey({ review, stops }),
+    review,
+    set: { id: set.id, stops },
+    shown: set,
+    status: "set",
+  };
+}
+
+/** Chooses the questions of a Review `loadSetAgenda` left unsized. */
+export async function sizeSetAgenda(context: NextContext, agenda: SetAgenda): Promise<SetAgenda> {
+  return agenda.status === "set"
+    ? { ...agenda, review: await sizeReviewStop({ ...context, stop: agenda.review }) }
+    : agenda;
+}
+
+/** Adds the context shown around the current stops on Today. */
+export async function completeGoalNext(
+  { client, facts, goal }: NextContext,
+  pendingAgenda: SetAgenda | Promise<SetAgenda>,
+): Promise<GoalNext> {
+  const [agenda, exam] = await Promise.all([pendingAgenda, loadExamLine({ facts, goal })]);
+
+  if (agenda.status === "preparing") {
     return { exam, status: "preparing", writing: facts.lessonsAskedAt !== null };
   }
 
-  if (set === "finished") {
+  if (agenda.status === "finished") {
     return {
       exam,
       offer: await getNextLevelOffer({
@@ -157,21 +213,26 @@ export async function buildGoalNext({ client, facts, goal, now }: NextContext): 
     };
   }
 
-  const stops = await toStopViews({ client, facts, goal, now, set });
+  const { nextKey, review, set, shown } = agenda;
 
-  const [review, following] = await Promise.all([
-    loadReviewStop({ client, facts, goal, longTask: set.kind !== "lessons", stops }),
-    loadFollowing({ client, facts, set }),
+  const [following, title] = await Promise.all([
+    loadFollowing({ client, facts, set: shown }),
+    shown.id ? shown.title : loadSetTitle({ client, facts, set: shown }),
   ]);
 
   return {
     exam,
     following,
-    nextKey: getNextKey({ review, stops }),
+    nextKey,
     review,
-    set: { id: set.id, kind: set.kind, stops, title: set.title },
+    set: { ...set, kind: shown.kind, title },
     status: "set",
   };
+}
+
+/** What comes next in a goal, from facts already loaded. It writes nothing. */
+export async function buildGoalNext(context: NextContext): Promise<GoalNext> {
+  return completeGoalNext(context, loadSetAgenda(context));
 }
 
 /**

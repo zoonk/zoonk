@@ -1,13 +1,3 @@
-{
-  "caseId": "en-particle-in-a-box-advanced",
-  "costUsd": 0.099992,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [
-    "{\"itemLocator\":\"screens[9]\",\"keyedAnswer\":\"1.504 eV at L = 0.50 nm; the feedback explains the result as a fourfold increase.\",\"kind\":\"factualError\",\"workedAnswer\":\"The numeric key is correct, but the fourfold increase applies only at 0.50 nm. At another permitted width, 0.25 nm, the energy is 0.376/(0.25)² = 6.016 eV, a sixteenfold increase over the 1 nm value.\"}",
-    "{\"itemLocator\":\"screens[10]\",\"keyedAnswer\":\"The confinement term quadruples and the wavelength gets shorter; the image alt describes a shift from red to blue.\",\"kind\":\"factualError\",\"workedAnswer\":\"The selected option correctly predicts a shift toward blue. Only the confinement term quadruples: if it starts at a and the material contribution is G, the wavelength ratio is (G+a)/(G+4a). Without those energies, the image cannot identify red and blue as the actual starting and ending colors.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b253f4df536641c05456a959d5b5a9a5f642832c724ad8de8c574ae83b989d13
+size 1089

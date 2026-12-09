@@ -1,14 +1,3 @@
-{
-  "lesson-spec": {
-    "carbon": 3,
-    "openai-gpt-6.1-sol": 1
-  },
-  "challenge-case": {
-    "openai-gpt-6.1-sol": 1,
-    "carbon": 5
-  },
-  "lesson-fix": {
-    "tie": 4,
-    "carbon": 2
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:586fa982ca23dc718e3127049a44b457f9e5125befac2fdb7b22839f371ba781
+size 197

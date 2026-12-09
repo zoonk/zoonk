@@ -281,3 +281,30 @@ private fun Modifier.meterSemantics(contentDescription: String?): Modifier =
     }
 
 private const val HALF_PERCENT = 0.005f
+
+/**
+ * Main's `MeterTick`: a notch across a bar at [share] (0 to 1) of its width, standing [TICK_OVERHANG] past it on
+ * each side. Lay it over the bar at the bar's size.
+ */
+@Composable
+fun MeterTick(
+    share: Float,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    Canvas(modifier) {
+        val width = TICK_WIDTH.toPx()
+        val overhang = TICK_OVERHANG.toPx()
+        val along = size.width * share.coerceIn(0f, 1f)
+        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - along else along
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(x - width / 2, -overhang),
+            size = Size(width, size.height + 2 * overhang),
+            cornerRadius = CornerRadius(width / 2),
+        )
+    }
+}
+
+private val TICK_WIDTH = 2.dp
+private val TICK_OVERHANG = 4.dp

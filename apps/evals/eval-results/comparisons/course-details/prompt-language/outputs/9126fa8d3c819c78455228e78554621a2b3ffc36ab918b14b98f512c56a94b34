@@ -1,20 +1,3 @@
-{
-  "categories": [
-    "law"
-  ],
-  "description": "Prawo pracy określa prawa i obowiązki pracowników oraz pracodawców w Polsce. Obejmuje rodzaje umów, wynagrodzenie, czas pracy, urlopy, chorobę, bezpieczeństwo, równe traktowanie i zakończenie zatrudnienia, by łatwiej było sprawdzać, co przysługuje ci w typowych sytuacjach zawodowych.",
-  "landingPage": {
-    "audience": [
-      "Osoby zaczynające pierwszą pracę",
-      "Pracownicy na umowach cywilnoprawnych",
-      "Osoby zmieniające lub kończące pracę"
-    ],
-    "outcomes": [
-      "Porównywać umowę o pracę, zlecenie i o dzieło",
-      "Sprawdzać limit czasu pracy i dodatki za nadgodziny",
-      "Liczyć przysługujący urlop i wynagrodzenie za chorobę",
-      "Odbierać świadectwo pracy po zakończeniu zatrudnienia"
-    ],
-    "valueProposition": "Sprawdzać, co przysługuje ci w pracy i co zawiera twoja umowa"
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:9126fa8d3c819c78455228e78554621a2b3ffc36ab918b14b98f512c56a94b34
+size 912

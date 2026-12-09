@@ -102,7 +102,10 @@ describe("undoing an applied content suggestion", () => {
     const skillId = library.skills[0]!.id;
     const lesson = await libraryLessonFixture();
     await lessonSkillFixture({ lessonId: lesson.id, skillId });
-    await refreshGoalPath({ goalId: goal.id, keepsOpenUndo: true });
+
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
+      status: "refreshed",
+    });
 
     await expect(undo(goal.id, changeId)).resolves.toMatchObject({
       change: { status: "proposed" },

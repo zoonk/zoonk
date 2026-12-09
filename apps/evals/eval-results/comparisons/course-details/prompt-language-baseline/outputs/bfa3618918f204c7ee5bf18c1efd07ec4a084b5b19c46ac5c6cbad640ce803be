@@ -1,21 +1,3 @@
-{
-  "categories": [
-    "society",
-    "math"
-  ],
-  "description": "A preparação para o ENEM cobre Linguagens, Ciências Humanas, Matemática, Ciências da Natureza e redação. Começa com porcentagens, proporções, funções, estatística, leitura de textos e gráficos, ecologia e ondas, e avança pelas demais habilidades cobradas na prova.",
-  "landingPage": {
-    "audience": [
-      "Estudantes do ensino médio",
-      "Quem vai prestar o ENEM",
-      "Candidatos a vagas em universidades públicas"
-    ],
-    "outcomes": [
-      "Responder questões de Linguagens e Ciências Humanas",
-      "Resolver problemas de Matemática com dados do enunciado",
-      "Responder questões de Ciências da Natureza",
-      "Planejar e escrever a redação do ENEM"
-    ],
-    "valueProposition": "Resolver questões do ENEM e escrever uma redação com argumentos bem organizados"
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:bfa3618918f204c7ee5bf18c1efd07ec4a084b5b19c46ac5c6cbad640ce803be
+size 889

@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { followGoalTimeZone } from "@zoonk/core/learner/follow-goal-time-zone";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
@@ -16,6 +17,7 @@ export async function followTimeZoneAction(input: { goalId: string; timeZone: st
   const parsed = followInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("followTimeZoneAction", parsed.error);
     return;
   }
 

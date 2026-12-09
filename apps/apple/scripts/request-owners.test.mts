@@ -89,7 +89,8 @@ const OWNERS: Record<string, string> = {
     "Reminders, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Saving/SaveControls.swift: visit":
     "A screen's save visit (lessonSaveVisit, mindMapSaveVisit), attached where each screen holds its split or has none; the write itself goes on in Saves.",
-  "Features/Search/SearchScreen.swift: continuing, goalSwitch": "Search, which holds its PaneSplit.",
+  "Features/Search/SearchScreen.swift: continuing, goalSwitch":
+    "Search, which holds its PaneSplit.",
   "Features/Session/SessionScreen.swift: playback": "The session's screen, which has no split.",
   "Features/Session/Story/Story.swift: keepingGoing, reminding, wearing":
     "The story owns its screens' choices (glasses, the reminder, the next level) above the beat's layout.",

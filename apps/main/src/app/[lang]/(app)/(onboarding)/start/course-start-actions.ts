@@ -5,6 +5,7 @@ import { postAsLearner } from "@/lib/api/learner-api";
 import { loginHref } from "@/lib/auth/login-href";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import { CHAPTER_PARAM, LOCALE_FIELD, getCourseStartHref } from "@/lib/public/public-hrefs";
+import { logRefusedInput } from "@/lib/refused-input";
 import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
 import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
@@ -58,6 +59,7 @@ export async function startCourseAction({
   });
 
   if (!input.success || !isUuid(courseId)) {
+    logRefusedInput("startCourseAction", input.error);
     return { status: "failed" };
   }
 

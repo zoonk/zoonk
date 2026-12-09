@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-pt-partes-da-flor",
-  "costUsd": 0.064944,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:6802fa9cad722ddbef9c54d8a0b1f47432a9d2f0cb64b8ab5e2fed076ffb81c0
+size 173

@@ -1,6 +1,5 @@
 "use client";
 
-import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CoverageBar, CoverageLegend } from "../_components/coverage-bar";
@@ -23,12 +22,6 @@ import { type SyllabusView } from "./syllabus-types";
 import { getSubjectShare, useSubjectProgress } from "./use-subject-progress";
 
 const SECTION_TITLE_ID = "journey-syllabus-title";
-
-export function hasSyllabusSection<Syllabus extends SyllabusSectionView>(
-  syllabus: Syllabus | null,
-): syllabus is Syllabus {
-  return syllabus !== null && hasSubjectPages({ goalKind: syllabus.goal.kind, syllabus });
-}
 
 function useSectionTitle(syllabus: SyllabusSectionView): string {
   const t = useExtracted();

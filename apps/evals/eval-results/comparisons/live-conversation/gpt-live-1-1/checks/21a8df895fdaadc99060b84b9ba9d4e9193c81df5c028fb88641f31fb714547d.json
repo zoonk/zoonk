@@ -1,15 +1,3 @@
-{
-  "caseId": "pt-en-a2-renting",
-  "costUsd": 0,
-  "criteria": [
-    "level"
-  ],
-  "name": "code checks",
-  "passed": 9,
-  "problems": [
-    "Sentences too long for A2: \"É quando você paga o primeiro e o último mês de aluguel de uma vez.\""
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1b0f5b441635aedc0a6e2e0f30111d6c5d38aeaea9fa50729ca63d755c6e1a95
+size 305

@@ -25,7 +25,7 @@ import { ExamChoiceStep } from "./steps/exam-choice-step";
 import { readLevelChoice } from "./steps/level-choices";
 import { PlacementStepScreen } from "./steps/placement-step-screen";
 import { PlanReveal } from "./steps/plan-reveal";
-import { type LessonOpening, ProfileStepScreen, type ProfileStepState } from "./steps/profile-step";
+import { ProfileStepScreen, type ProfileStepState } from "./steps/profile-step";
 import { FollowUpsStep, LevelStep, PurposeStep, TextStep } from "./steps/question-steps";
 import { ReasonStep } from "./steps/reason-step";
 import { RoleStep } from "./steps/role-step";
@@ -175,7 +175,7 @@ function StepScreen({
     buddy?: LearnBuddy | null;
     initialPlan: RevealedPlan | null;
   };
-  profile: ProfileStepState & { lessonOpening: LessonOpening };
+  profile: ProfileStepState;
   routes: OnboardingRoutes;
   run: GenerationRun | null;
   step: PathOnboardingStep;
@@ -208,9 +208,6 @@ function StepScreen({
       <ProfileStepScreen
         {...profile}
         key={step}
-        lessonHref={
-          wait.firstLesson?.status === "ready" ? routes.lesson(wait.firstLesson.id) : null
-        }
         onAnswer={onAnswer}
         pending={pending}
         step={step}

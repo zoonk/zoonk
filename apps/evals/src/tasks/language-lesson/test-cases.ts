@@ -341,7 +341,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `US English speaker learning French, A1, asking someone to explain a word they don't know ("Vous pouvez expliquer ce mot ?", "Qu'est-ce que ça veut dire ?", "Comment on dit … en français ?"). The dialogue's choice is about what to say: each wrong reply is well-formed French that a beginner could say and that misses this moment (asks the person to repeat or to slow down when the word is the problem, answers a question nobody asked, uses "tu" with a stranger), never a misspelled or misconjugated copy of the best reply ("Vous peux", "cette mot", "expliquent"). Every reply's translation says what that reply says. The dialogue's lines and replies use only French the lesson teaches or a beginner knows, and its closing explanation is about the best reply's choice, not a new phrase.`,
+    expectations: `US English speaker learning French, A1, asking someone to explain a word they don't know ("Vous pouvez expliquer ce mot ?", "Qu'est-ce que ça veut dire ?", "Comment on dit … en français ?"). The dialogue's choice is about what to say: each wrong reply is well-formed French that a beginner could say and that misses this moment (asks the person to repeat or to slow down when the word is the problem, asks about another word, uses "tu" with a stranger), never a misspelled or misconjugated copy of the best reply ("Vous peux", "cette mot", "expliquent"). Every reply's translation says what that reply says. The dialogue's lines and replies use only French the lesson teaches or a beginner knows, and its closing explanation is about the best reply's choice, not a new phrase.`,
     id: "en-fr-a1-asking-clarification",
     origin: "production",
     userInput: {
@@ -375,6 +375,28 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
         "Recognize common French sound patterns",
       ],
       unitTitle: "Greetings and French sounds",
+    },
+  },
+  {
+    expectations: `Brazilian Portuguese speaker learning Italian, A1, saying whether a room gets much or little light and describing its windows ("finestra", "luce", "luminosa", "Entra molta luce"). The dialogue's last line asks something specific, and every wrong reply stays on its subject, as long as the best reply and built like it, so the learner has to understand the replies to choose: when the landlord asks how much light comes in, the wrong replies talk about the light or the windows too and answer a different question about them (where the window is, how big it is), so they're wrong whatever the room is like. It fails when a wrong reply is about something else ("La casa è in città", "Il divano è grande"), is a bare "Sì" or "No" to a question that doesn't ask for one, differs from the best only in a fact the learner can't know ("entra poca luce" beside "entra molta luce"), or when the best reply is the only one repeating the last line's words ("Entra molta luce" beside replies that only talk about the window). No wrong reply is also a fine answer there.`,
+    id: "pt-it-a1-windows-and-light",
+    origin: "production",
+    userInput: {
+      knownWords: ["la casa", "la stanza", "grande", "piccola", "il divano", "la cucina"],
+      learnerLanguage: "pt",
+      lessonCanDo: "Descrever janelas e entrada de luz",
+      lessonDescription:
+        "Palavras como finestra e luce ajudam a dizer se um ambiente recebe muita ou pouca luz.",
+      lessonTitle: "Janelas e luz natural",
+      level: "A1",
+      targetLanguage: "it",
+      unitCanDos: [
+        "Informar a localização e o endereço de uma moradia",
+        "Descrever o bairro e os cômodos com palavras simples",
+        "Indicar a posição de móveis e a disposição de ambientes",
+        "Descrever a iluminação e a vista de um ambiente",
+      ],
+      unitTitle: "Detalhes da moradia e do entorno",
     },
   },
   {

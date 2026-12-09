@@ -80,6 +80,7 @@ const nextConfig: NextConfig = {
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,
     requestInsights: true,
+    turbopackFileSystemCacheForBuild: !process.env.VERCEL,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },

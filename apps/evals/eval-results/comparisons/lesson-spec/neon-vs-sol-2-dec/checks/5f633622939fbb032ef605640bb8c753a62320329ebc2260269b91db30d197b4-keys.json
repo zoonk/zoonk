@@ -1,14 +1,3 @@
-{
-  "caseId": "visual-pt-partes-da-flor",
-  "costUsd": 0.085256,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[2]\",\"keyedAnswer\":\"A parte bem no centro.\",\"kind\":\"factualError\",\"workedAnswer\":\"The central ovary does develop into the orange, so the selection is correct. The item mislabels the blossom’s white petals as “folhas brancas”; their floral part name is “pétalas.”\"}",
-    "{\"itemLocator\":\"lessons[0].screens[9]\",\"keyedAnswer\":\"Pistilo — receber o pólen e guardar o ovário que vira fruto.\",\"kind\":\"factualError\",\"workedAnswer\":\"The stigma receives pollen. The ovary is the basal part of the pistil, not something the pistil stores. It is the ovary that contains the ovules and develops into the fruit.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[14]\",\"keyedAnswer\":\"Apenas a árvore da Flor 2 pode dar mamões porque tem pistilo com ovário, mas precisa receber pólen da Flor 1.\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"Of the two flowers shown, only Flower 2 has an ovary capable of developing into a papaya. Flower 1 is a possible pollen donor, not a required one: another compatible flower could supply pollen. The other options also misidentify which flower can form fruit.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:61ed995ec9020677e8bfea6069b036e42803c4e6d2e883829c7aed42277fc350
+size 1360

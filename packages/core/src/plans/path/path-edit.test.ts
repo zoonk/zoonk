@@ -1,14 +1,17 @@
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
+import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { analytics, session as sessionBoundary } from "../../_test-utils/test-boundaries";
+import { getGoalsCacheTag } from "../../cache/tags";
 import { seedPathPersonaCopy } from "../../seed/seed";
 import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-library";
 import { readPathEditResult } from "../_test-utils/read-path-edit-result";
 import { parsePlanChangePayload } from "../_utils/plan-change-payload";
 import { getPathQuote } from "../_utils/plan-change-quote";
+import { changeGoalPath } from "../change-goal-plan";
 import { createGoalPath } from "../create-goal-plan";
 import { getPathBasesAdvice } from "../get-bases-advice";
 import { pathChangeInputSchema } from "../path-plan-contract";
@@ -18,7 +21,7 @@ import { pathChangeViewSchema } from "../plan-path-view-contract";
 import { recordTestOutChange } from "../record-test-out-change";
 import { refreshGoalPath } from "../refresh-goal-path";
 import { decidePathChange } from "./decide-path-change";
-import { changeGoalPath, previewPathChange, proposePathChange } from "./edit-path";
+import { previewPathChange, proposePathChange } from "./edit-path";
 import { getItemKey } from "./path-item";
 
 describe("path content changes", () => {
@@ -168,6 +171,33 @@ describe("path content changes", () => {
 
     expect(events).toHaveLength(1);
     expect(events[0]?.[0].properties).toMatchObject({ lessons: 2 });
+  });
+
+  it("refuses a focus on a subject the plan no longer has and expires the reads that offered it", async () => {
+    const { goalId, userId } = await seedPathPersonaCopy({
+      copyKey: "refused-focus",
+      email: "refused-focus@zoonk.test",
+      persona: "stocks",
+    });
+
+    sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
+    vi.mocked(revalidateTag).mockClear();
+
+    const before = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+
+    await expect(
+      changeGoalPath({
+        goalId,
+        input: { operations: [{ areas: ["A subject renamed since"], kind: "focusAreas" }] },
+      }),
+    ).resolves.toStrictEqual({ error: "unknownArea", status: "invalid" });
+
+    expect(revalidateTag).toHaveBeenCalledWith(getGoalsCacheTag(userId), { expire: 0 });
+
+    await expect(prisma.plan.findUniqueOrThrow({ where: { goalId } })).resolves.toMatchObject({
+      settings: before.settings,
+      version: before.version,
+    });
   });
 
   it("rejects dated operations in the path edit input", () => {

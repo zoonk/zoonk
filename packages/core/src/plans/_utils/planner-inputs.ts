@@ -41,6 +41,20 @@ export async function resolveMergedSkills(graph: PlanGraph): Promise<PlanGraph> 
 
 type SkillBands = { bands: Map<string, CourseLevel>; spokenSkillIds?: Set<string> };
 
+export function loadPlannerExamFacts({
+  goal,
+  graph,
+  picks,
+}: Pick<Parameters<typeof loadExamFacts>[0], "goal" | "graph" | "picks">) {
+  return Promise.resolve(
+    loadExamFacts({
+      goal,
+      graph: { ...graph, skills: graph.skills.filter((skill) => !skill.extra) },
+      picks,
+    }),
+  );
+}
+
 async function loadSkillBands({
   languageFocus,
   skillIds,
@@ -109,6 +123,7 @@ export async function loadPlannerInputs({
   languageFocus,
   mockReplan,
   now,
+  sources,
   userId,
 }: {
   difficultyBias: DifficultyBias;
@@ -128,18 +143,18 @@ export async function loadPlannerInputs({
   languageFocus: LanguageFocus;
   mockReplan: PlanSettings["mockReplan"];
   now: Date;
+  sources?: {
+    exam: Awaited<ReturnType<typeof loadPlannerExamFacts>>;
+    prerequisites: Awaited<ReturnType<typeof loadSkillPrerequisites>>;
+  };
   userId: string;
 }) {
   const skillIds = graph.skills.map((skill) => skill.skillId);
   const isExam = goal.kind === "exam";
 
-  const examFactsRead = Promise.resolve(
-    loadExamFacts({
-      goal,
-      graph: { ...graph, skills: graph.skills.filter((skill) => !skill.extra) },
-      picks: examPicks,
-    }),
-  );
+  const examFactsRead = sources
+    ? Promise.resolve(sources.exam)
+    : loadPlannerExamFacts({ goal, graph, picks: examPicks });
 
   const [
     lessons,
@@ -153,7 +168,7 @@ export async function loadPlannerInputs({
     mockMisses,
   ] = await Promise.all([
     loadGoalPlannerLessons({ goal, graph, userId }),
-    loadSkillPrerequisites(skillIds),
+    sources?.prerequisites ?? loadSkillPrerequisites(skillIds),
     loadReadiness({ skillIds, targetDate: isExam ? now : null, userId }),
     examFactsRead,
     examFactsRead.then(({ writtenSkillIds }) =>

@@ -7,9 +7,13 @@ import {
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { mockAccountSession } from "../_test-utils/mock-session";
 import { lowGuessOrderItems } from "../learner/_test-utils/placement-tap-items";
+import { getLearnerSummary } from "../learner/summary/get-learner-summary";
 import { daysAgo, dueSkillFixture } from "../sessions/_test-utils/session-goal";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
+import { countMissions } from "../sessions/missions";
+import { getToday } from "../view-models/today/get-today";
 import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/play-stop";
 import {
   SET_NOW,
@@ -210,6 +214,38 @@ describe("the day's Review", () => {
     await expect(
       skipStop({ goalId: goal.id, setId: null, stopKey: REVIEW_KEY, timeZone: SET_ZONE }),
     ).resolves.toMatchObject({ next: { review: { status: "later" } }, status: "changed" });
+  });
+
+  it("waits behind the day's lesson with its questions on Today, and the summary counts the same missions", async () => {
+    setClock();
+    const fixture = await reviewFixture();
+    const { goal, lessons, user } = fixture;
+
+    await finishFirstLesson(fixture);
+    vi.setSystemTime(new Date(SET_NOW.getTime() + MS_PER_DAY));
+
+    const today = await getToday({ goalId: goal.id });
+
+    if (today.status !== "ready") {
+      throw new Error(`Expected Today, got ${today.status}`);
+    }
+
+    const { missions, next } = today.today;
+    const review = next.status === "set" ? next.review : null;
+
+    expect(review).toMatchObject({ minutes: expect.any(Number), status: "later" });
+    expect(review?.questions).toBeGreaterThan(0);
+
+    expect(missions).toContainEqual(
+      expect.objectContaining({ detail: { count: review?.questions }, kind: "review" }),
+    );
+
+    mockAccountSession({ user });
+
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      missions: countMissions(missions),
+      next: { key: `lesson:${lessons[1]?.id}`, kind: "lesson" },
+    });
   });
 
   it("never holds more than ten questions, and leaves what didn't fit where it was", async () => {

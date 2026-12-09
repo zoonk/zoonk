@@ -538,12 +538,9 @@ enum ProfileCopy {
 /// An About you question during onboarding: Skip declines it, so the next goal doesn't ask it again,
 /// and lesson 1 can start from it once it's ready.
 struct ProfileStep: View {
-  let view: GoalOnboarding
   let question: ProfileQuestionView
   let context: ProfileScreenContext
   let onAnswer: ([String: Any]) -> Void
-  /// Opens lesson 1, the answer on its way; nil starts it with none.
-  let onStartLesson: ([String: Any]?) -> Void
   /// The conditions Continue leaves for the screen after to check what helps.
   let onPickConditions: ([String]) -> Void
 
@@ -551,17 +548,13 @@ struct ProfileStep: View {
   @State private var draft: ProfileDraft
 
   init(
-    view: GoalOnboarding, question: ProfileQuestionView, context: ProfileScreenContext,
-    draft: ProfileDraft,
+    question: ProfileQuestionView, context: ProfileScreenContext, draft: ProfileDraft,
     onAnswer: @escaping ([String: Any]) -> Void,
-    onStartLesson: @escaping ([String: Any]?) -> Void,
     onPickConditions: @escaping ([String]) -> Void
   ) {
-    self.view = view
     self.question = question
     self.context = context
     self.onAnswer = onAnswer
-    self.onStartLesson = onStartLesson
     self.onPickConditions = onPickConditions
     _draft = State(initialValue: draft)
   }
@@ -587,38 +580,6 @@ struct ProfileStep: View {
           }
         }
 
-      if view.firstLesson?.status == .ready {
-        FlowLayout(spacing: 8, alignment: .firstTextBaseline) {
-          Text("Lesson 1 is ready.", tableName: "AboutYou", comment: "Over an About you question")
-            .foregroundStyle(.mutedForeground)
-
-          Button {
-            if hasAnswer {
-              keepConditions()
-            }
-
-            onStartLesson(hasAnswer ? draft.input : nil)
-          } label: {
-            Label {
-              Text(
-                "Start", tableName: "AboutYou",
-                comment: "[start-button] Opens the goal's first lesson from an About you question"
-              )
-              .underline()
-            } icon: {
-              Image(systemName: "chevron.forward")
-            }
-            .labelStyle(.trailingIcon)
-          }
-          .buttonStyle(.plain)
-          .controlSize(.small)
-          .foregroundStyle(Color(.foreground))
-          .disabled(isSaving)
-        }
-        .typeStyle(.note)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .listRowSeparator(.hidden)
-      }
     } buttons: {
       StepButtons(
         canContinue: hasAnswer,

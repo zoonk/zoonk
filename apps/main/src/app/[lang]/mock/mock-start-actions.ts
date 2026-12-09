@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { anytimeMockInputSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import {
   type StartAnytimeMockResult,
@@ -22,6 +23,7 @@ export async function startAnytimeMockAction(
   const body = anytimeMockInputSchema.safeParse(input);
 
   if (!id.success || !body.success) {
+    logRefusedInput("startAnytimeMockAction", id.error ?? body.error);
     return { status: "failed" };
   }
 

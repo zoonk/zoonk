@@ -318,7 +318,6 @@ msgstr "Continuar"
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
-#: src/onboarding/steps/profile-step.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/placement-test/test-offer.tsx
@@ -7734,6 +7733,18 @@ msgctxt "t16ngm"
 msgid "One subject"
 msgstr "Uma matéria"
 
+#. Under a mock exam's countdown, in place of "time left": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English.
+#: src/mock/mock-clock.tsx
+msgctxt "vmP-PL"
+msgid "on time"
+msgstr "a tempo"
+
+#. Under a mock exam's countdown, in place of "time left": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English.
+#: src/mock/mock-clock.tsx
+msgctxt "S6gY8E"
+msgid "speed up"
+msgstr "acelere"
+
 #: src/mock/mock-clock.tsx
 msgctxt "nKFjcP"
 msgid "Time left"
@@ -9474,11 +9485,6 @@ msgctxt "z2snrT"
 msgid "Start lesson 1"
 msgstr "Começar a aula 1"
 
-#: src/onboarding/steps/profile-step.tsx
-msgctxt "5o1SSN"
-msgid "Lesson 1 is ready."
-msgstr "A aula 1 está pronta."
-
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "SNyNNm"
 msgid "I want a quick look at the big ideas"
@@ -10196,11 +10202,6 @@ msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Só {part}"
 
-#: src/plan/plan-focus.tsx
-msgctxt "Z_NglA"
-msgid "Nothing changed. Your plan already puts {areas} as early as it can."
-msgstr "Nada mudou. Seu plano já coloca {areas} o mais cedo possível."
-
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx
 msgctxt "chooseFocusSubjectsManually"
@@ -10211,6 +10212,17 @@ msgstr "Ou escolha por conta própria"
 msgctxt "JLgN5q"
 msgid "Subjects to focus on"
 msgstr "Matérias para focar"
+
+#: src/plan/plan-focus.tsx
+msgctxt "Z_NglA"
+msgid "Nothing changed. Your plan already puts {areas} as early as it can."
+msgstr "Nada mudou. Seu plano já coloca {areas} o mais cedo possível."
+
+#. Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds.
+#: src/plan/plan-focus.tsx
+msgctxt "eIg8H0"
+msgid "Your plan changed while this was open, so nothing was saved. Here it is now."
+msgstr ""
 
 #: src/plan/plan-focus.tsx
 msgctxt "gRHXuD"

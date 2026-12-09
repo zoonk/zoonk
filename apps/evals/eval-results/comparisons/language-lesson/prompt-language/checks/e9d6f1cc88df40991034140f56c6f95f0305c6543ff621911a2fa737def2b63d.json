@@ -1,10 +1,3 @@
-{
-  "caseId": "en-pl-a1-household-chores",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:d5ee42a8aa968a20d0da4b566e2651aa0d720e54fc2bf729a9b108a6387de2f2
+size 168

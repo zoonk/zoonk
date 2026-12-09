@@ -1,11 +1,3 @@
-{
-  "costUsd": 0.064832,
-  "keyFlaws": [
-    {
-      "itemLocator": "lessons[0].screens[10]",
-      "keyedAnswer": "Request Form 4868 and pay by April 15, then file when ready in June; reject waiting until October unnecessarily.",
-      "kind": "twoDefensible",
-      "workedAnswer": "If Maya files Form 4868 and pays the $1,100 by April 15, 2026, filing her return in June and filing it on October 15, 2026, are both workable plans. October 15 is the filing deadline; having the paperwork ready in June does not make filing in October late."
-    }
-  ]
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f03fcc11b1a182bc10a66a89791df49aca7b8c585bc6484cb612f99b35b44781
+size 555

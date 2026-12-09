@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-cambridge-first-part-2-sentence-completion",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 7,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 7
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:9281401eade2c909956e693538bedef39e9eb44c574d30fe90b55a0573ba6124
+size 214

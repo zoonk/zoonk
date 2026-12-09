@@ -20,7 +20,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { FeatureTile, SolutionTile } from "./marketing-marks";
-import { getFeatureNames, getSolutionNames } from "./marketing-names";
+import { getFeatureNames, getMarketingHeroes, getSolutionNames } from "./marketing-names";
 
 type MarketingBeat = {
   art: ReactNode;
@@ -39,9 +39,6 @@ export type MarketingPageContent = {
   description: string;
   example: string;
   lead: string;
-  /** The page's name and promise in ink, with the words people search for. */
-  promise: string;
-  pain: string;
   questions: readonly MarketingQuestion[];
   siblings: { slugs: readonly MarketingSlug[]; title: string };
   /** The search result's and the browser tab's title, whole. */
@@ -251,6 +248,9 @@ export async function MarketingPage({
     getMarketingName(slug),
   ]);
 
+  const heroes = await getMarketingHeroes(locale);
+  const hero = heroes[slug];
+
   const solution = isSolutionSlug(slug);
   const pathname = getMarketingHref(slug);
   const space = getSentenceSpace(locale);
@@ -279,8 +279,8 @@ export async function MarketingPage({
       >
         <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
           <Breadcrumb name={page.name} slug={slug} />
-          <PainQuote className="mt-6 lg:mt-8" pain={content.pain} size="lg" />
-          <h1 className={cn(PROMISE_TITLE_CLASS, "mt-4 lg:mt-5")}>{content.promise}</h1>
+          <PainQuote className="mt-6 lg:mt-8" pain={hero.pain} size="lg" />
+          <h1 className={cn(PROMISE_TITLE_CLASS, "mt-4 lg:mt-5")}>{hero.promise}</h1>
         </div>
 
         <Art className="order-last mt-14 lg:order-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">

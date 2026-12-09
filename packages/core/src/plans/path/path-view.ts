@@ -10,9 +10,13 @@ import { toLanguageAimView } from "../../language/aims/language-aims";
 import { readGoalLanguageFocus } from "../../language/aims/language-focus";
 import { readOpenSetLessonKey } from "../../learner/facts/open-set-lesson";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
-import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
-import { readSyllabusInput } from "../../view-models/syllabus/_utils/read-syllabus-input";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../library/exams/words/learner-exam";
 import { hasSyllabusNotice } from "../../view-models/syllabus/_utils/syllabus-input";
+import { loadNotice } from "../../view-models/syllabus/_utils/syllabus-notice";
 import { loadLessonRedoLessons } from "../_utils/load-lesson-redo-lessons";
 import { loadGraphPartAreas } from "../_utils/part-areas";
 import { getPlanAccess } from "../_utils/plan-access";
@@ -28,12 +32,12 @@ import {
   readPhaseChallengeAccess,
   readPlanFocusTest,
 } from "../_utils/plan-view";
-import { getWrittenPracticeView } from "../_utils/written-practice-view";
+import { getWrittenPracticeView, loadWrittenPracticeView } from "../_utils/written-practice-view";
 import { getNoticeWaitState } from "../notice-wait";
 import { getBaseChoices } from "../path/plan-bases";
 import { toIsoDate } from "../path/plan-date";
 import { type PlanPathView } from "../plan-path-view-contract";
-import { loadPathInputs } from "./load-path-inputs";
+import { loadSavedPathBases } from "./load-path-inputs";
 import { readPathChangeViews } from "./path-change-view";
 import { loadPlanPathData } from "./path-items";
 import { pathPhasesView } from "./path-phases-view";
@@ -71,6 +75,29 @@ async function readExamDate(context: PlanContext): Promise<PlanPathView["examDat
   };
 }
 
+/** Whether the exam has a notice the Plan can open, and the written practice it asks for. */
+async function readNoticeFacts({ goal, state: { graph, settings } }: PlanContext) {
+  const blueprint =
+    goal.kind === "exam" && goal.examBlueprintId
+      ? await readLearnerExamBlueprint({
+          blueprintId: goal.examBlueprintId,
+          language: goal.language,
+        })
+      : null;
+
+  const [notice, writtenPractice] = await Promise.all([
+    loadNotice(goal, blueprint, settings),
+    loadWrittenPracticeView({
+      goal,
+      graph,
+      settings,
+      structure: blueprint ? readLearnerExamContent(blueprint).structure : null,
+    }),
+  ]);
+
+  return { hasNotice: hasSyllabusNotice(notice), writtenPractice };
+}
+
 async function readPendingRedos(context: PlanContext): Promise<PlanPathView["pendingRedos"]> {
   const pending =
     context.state.settings.lessonRedos?.filter((redo) => redo.status === "pending") ?? [];
@@ -91,14 +118,9 @@ async function readPathBases({
 }: {
   context: PlanContext;
   now: Date;
-  projectedBases?: Awaited<ReturnType<typeof loadPathInputs>>["bases"];
+  projectedBases?: Awaited<ReturnType<typeof loadSavedPathBases>>;
 }): Promise<PlanPathView["bases"]> {
-  const loaded =
-    projectedBases === undefined
-      ? await loadPathInputs({ context, now, state: context.state, wording: "read" })
-      : null;
-
-  const bases = projectedBases ?? loaded?.bases ?? [];
+  const bases = projectedBases ?? (await loadSavedPathBases({ context, now }));
 
   if (bases.length === 0) {
     return null;
@@ -159,7 +181,7 @@ export async function buildPathView({
     partAreas,
     pendingRedos,
     placementTest,
-    syllabus,
+    noticeFacts,
     tools,
   ] = await Promise.all([
     getPlanAccess({ goalKind: goal.kind, phaseChallengesRequired }),
@@ -174,7 +196,7 @@ export async function buildPathView({
     loadGraphPartAreas({ goal, graph }),
     readPendingRedos(context),
     readPlanPlacementTest(context, now),
-    readSyllabusInput(goal.userId, goal.id),
+    readNoticeFacts(context),
     loadPlanTools({ currentPhase: current, goal, items }),
   ]);
 
@@ -203,7 +225,7 @@ export async function buildPathView({
     examDocument: getExamDocument(goal),
     focusTest: readPlanFocusTest(context),
     goalId: goal.id,
-    hasNotice: hasSyllabusNotice(syllabus?.notice),
+    hasNotice: noticeFacts.hasNotice,
     keepsStudying: goal.kind === "exam" && settings.fullCourse,
     languageAim:
       goal.kind === "language" && isJsonObject(goal.details)
@@ -220,6 +242,7 @@ export async function buildPathView({
     state: finished ? "finished" : state,
     steering: buildSteeringView({ items, settings }),
     tools: toPlanToolViews({ settings, tools }),
-    writtenPractice: syllabus?.writtenPractice ?? getWrittenPracticeView({ goal, graph, settings }),
+    writtenPractice:
+      noticeFacts.writtenPractice ?? getWrittenPracticeView({ goal, graph, settings }),
   };
 }

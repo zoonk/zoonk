@@ -46,6 +46,8 @@
   "mock_not_sure": "75c2dd39d3af6c2dd3819d2c609ada353f82c67e50b67325647251e9758d886b",
   "mock_not_sure_tip": "9320c0a795dd1ad8bc6d6459dd1733268a64cb0ca223c933264a3fc000da2130",
   "mock_not_sure_tip_forward_only": "96d62b2f734d00ba6feb5d53c87bfd1c521c354d78071e852589578731f05a93",
+  "mock_pace_on_time": "d7e951cacb3c8dcfc9a9308685dff3eb89df1128a063c9445e3f1996e11486a1",
+  "mock_pace_speed_up": "a5af93308883ba34264ffb9276349cae5754568491294c2119d9a24a69e56adb",
   "mock_place": "6f4f79b8300799bfe604a1ac1c9ac4be246b1a501af1209a3eb14e629789f985",
   "mock_points_of": "ef001a020a1c9e8b03410ca6db37efc54b63b3386d11d16bd0a07b08efeb7537",
   "mock_preparing_chooser_title": "4a5341d166eeaaff147ce06bf89f74251dabbf9d62e5d83f27dd9c9db6b4b79a",
@@ -144,6 +146,10 @@
     <string name="mock_time_left_label">Kalan süre</string>
     <!-- Under the section's countdown, such as "1:24:09". -->
     <string name="mock_time_left_caption">kalan süre</string>
+    <!-- Under a mock exam's countdown, in place of "time left": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English. -->
+    <string name="mock_pace_on_time">zamanında</string>
+    <!-- Under a mock exam's countdown, in place of "time left": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English. -->
+    <string name="mock_pace_speed_up">hızlan</string>
     <string name="mock_time_left_question">Bu soru için kalan süre</string>
     <string name="mock_progress_label">Bu oturumda cevaplanan sorular</string>
     <!-- Where the learner is among a section's questions: "12 of 45". -->

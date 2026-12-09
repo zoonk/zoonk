@@ -50,8 +50,6 @@ export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
     lead: t(
       "What you learn comes back in days, then weeks, then months, and sooner when you miss it. It's already in your plan.",
     ),
-    pain: t("I learn it on Monday. By Friday it's gone."),
-    promise: t("Spaced review, right before you'd forget."),
     questions: [
       {
         answer: t(

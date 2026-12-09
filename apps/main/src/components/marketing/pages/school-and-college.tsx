@@ -58,8 +58,6 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
     lead: t(
       "Upload your slides, notes or syllabus. We build a plan from them and teach what your exam covers, a few short lessons at a time.",
     ),
-    pain: t("I'm lost in class and the exam is in two weeks."),
-    promise: t("School and college, with a plan from your own class material."),
     questions: [
       {
         answer: t(

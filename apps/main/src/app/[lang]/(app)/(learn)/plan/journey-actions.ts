@@ -1,6 +1,7 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
+import { logRefusedInput } from "@/lib/refused-input";
 import { choosePathExamOption } from "@zoonk/core/exams/choices/choose-exam-option";
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { changeGoalPath } from "@zoonk/core/plans/change-goal-plan";
@@ -29,19 +30,21 @@ export async function changePlanAction(
   const input = pathChangeInputSchema.safeParse({ operations });
 
   if (!input.success) {
+    logRefusedInput("changePlanAction", input.error);
     return null;
   }
 
   const result = await changeGoalPath({ goalId, input: input.data });
 
-  // Such as a choice another device already made, or one the plan no longer allows: the page reads
-  // the plan again, so it offers only what the plan still allows.
-  if (result.status === "unchanged" || result.status === "invalid") {
+  // A choice another device already made: the page reads the plan again.
+  if (result.status === "unchanged") {
     refresh();
+    return { reason: result.reason ?? null, status: "unchanged" };
+  }
 
-    return result.status === "unchanged"
-      ? { reason: result.reason ?? null, status: "unchanged" }
-      : { status: "refused" };
+  // One the plan no longer allows: core expires the reads that offered it, which re-renders the page.
+  if (result.status === "invalid") {
+    return { status: "refused" };
   }
 
   return result.status === "applied" ? { change: result.change, status: "applied" } : null;
@@ -55,6 +58,7 @@ export async function previewPlanChangeAction(
   const input = pathChangeInputSchema.safeParse({ operations });
 
   if (!input.success) {
+    logRefusedInput("previewPlanChangeAction", input.error);
     return null;
   }
 
@@ -64,7 +68,13 @@ export async function previewPlanChangeAction(
 
 async function answerPlanChange(goalId: string, { changeId, quote, status }: PlanChangeAnswer) {
   const input = pathChangeDecisionInputSchema.safeParse({ quote: quote ?? null, status });
-  return input.success ? decidePathChange({ changeId, decision: input.data, goalId }) : null;
+
+  if (!input.success) {
+    logRefusedInput("answerPlanChange", input.error);
+    return null;
+  }
+
+  return decidePathChange({ changeId, decision: input.data, goalId });
 }
 
 /** The change as it stands after the answer; null when it wasn't saved. */
@@ -107,6 +117,7 @@ export async function choosePlanToolsAction(
   const parsed = planToolChoiceInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("choosePlanToolsAction", parsed.error);
     return false;
   }
 
@@ -125,6 +136,7 @@ export async function chooseExamOptionAction(
   const parsed = examChoiceInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("chooseExamOptionAction", parsed.error);
     return null;
   }
 

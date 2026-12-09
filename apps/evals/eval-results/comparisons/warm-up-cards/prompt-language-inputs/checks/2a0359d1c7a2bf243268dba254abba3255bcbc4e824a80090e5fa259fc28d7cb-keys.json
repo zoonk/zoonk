@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-reforma-tributaria",
-  "costUsd": 0.016616,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2a558dc16552cd16afde2a050de22201b3212c8c41483b5bc84ac4c4bab8df34
+size 172

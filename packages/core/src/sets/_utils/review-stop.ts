@@ -1,34 +1,32 @@
 import "server-only";
-import { type StudySession } from "@zoonk/db";
 import { getBlockFinishDay } from "../../learner/_utils/activity-day";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalNext, type GoalStop, getReviewKey } from "../set-contract";
-import { type DailyReview, buildDailyReview, getReviewMinutes } from "./daily-review";
+import { buildDailyReview, findDailyReview, getReviewMinutes } from "./daily-review";
 import { type NextContext } from "./load-goal-next";
 import { type StopBlock } from "./stop-view";
 
 /** Enough of the goal's latest finished lessons to tell whether one was finished today. */
 const RECENT_LESSONS = 5;
 
-type ReviewDay = Pick<StudySession, "id" | "reviewClaimedAt"> | null;
-
 /**
  * The day's record of the goal, whether a lesson of the goal was finished on that day, and whether
  * the goal has a finished lesson at all.
  */
 async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) {
-  const record: ReviewDay = await client.studySession.findUnique({
-    select: { id: true, reviewClaimedAt: true },
-    where: { userGoalDate: { goalId: goal.id, localDate: facts.today, userId: goal.userId } },
-  });
-
-  const lessons = await client.studySessionBlock.findMany({
-    orderBy: { completedAt: "desc" },
-    select: { completedAt: true, finishedOn: true, status: true },
-    take: RECENT_LESSONS,
-    where: { kind: "learn", session: { goalId: goal.id }, status: "completed" },
-  });
+  const [record, lessons] = await Promise.all([
+    client.studySession.findUnique({
+      select: { id: true, reviewClaimedAt: true },
+      where: { userGoalDate: { goalId: goal.id, localDate: facts.today, userId: goal.userId } },
+    }),
+    client.studySessionBlock.findMany({
+      orderBy: { completedAt: "desc" },
+      select: { completedAt: true, finishedOn: true, status: true },
+      take: RECENT_LESSONS,
+      where: { kind: "learn", session: { goalId: goal.id }, status: "completed" },
+    }),
+  ]);
 
   const lessonDone = lessons.some(
     (block) => getBlockFinishDay({ block, goal })?.getTime() === facts.today.getTime(),
@@ -68,9 +66,10 @@ function toReviewStop({
   afterKey: string | null;
   block: StopBlock | null;
   key: string;
-  review: Pick<DailyReview, "questions">;
+  /** Null for a Review whose questions aren't chosen yet. */
+  review: { questions: number | null };
   status: GoalStop["status"];
-}): NonNullable<Extract<GoalNext, { status: "set" }>["review"]> {
+}): ReviewStop {
   const open = status === "todo" || status === "active" || status === "later";
 
   return {
@@ -83,7 +82,7 @@ function toReviewStop({
     key,
     kind: "review",
     lessonId: null,
-    minutes: getReviewMinutes(review.questions),
+    minutes: review.questions === null ? null : getReviewMinutes(review.questions),
     number: null,
     planItemId: null,
     questions: review.questions,
@@ -92,6 +91,31 @@ function toReviewStop({
     summary: null,
     title: null,
     wait: null,
+  };
+}
+
+type ReviewStop = NonNullable<Extract<GoalNext, { status: "set" }>["review"]>;
+
+type ReviewInput = Pick<
+  NextContext,
+  "facts" | "goal" | "readReviewClaims" | "readReviewPlan" | "readReviewStructure"
+>;
+
+function toReviewDay({
+  facts,
+  goal,
+  readReviewClaims,
+  readReviewPlan,
+  readReviewStructure,
+}: ReviewInput) {
+  return {
+    goal,
+    items: facts.items,
+    readClaims: readReviewClaims,
+    readPlan: readReviewPlan,
+    readStructure: readReviewStructure,
+    timeZone: facts.timeZone,
+    today: facts.today,
   };
 }
 
@@ -104,12 +128,21 @@ export async function loadReviewStop({
   facts,
   goal,
   longTask,
+  readReviewClaims,
+  readReviewPlan,
+  readReviewStructure,
+  sized = true,
   stops,
 }: Omit<NextContext, "now"> & {
   /** The open stop is a mock, an essay or a test, which the Review has no place beside. */
   longTask: boolean;
+  /**
+   * False when only whether there's a Review matters while it waits for the day's lesson: its
+   * questions are then left unchosen when a mistake already makes one (`sizeReviewStop`).
+   */
+  sized?: boolean;
   stops: readonly GoalStop[];
-}) {
+}): Promise<ReviewStop | null> {
   const { lessonDone, record, studied } = await loadReviewDay({ client, facts, goal });
   const key = getReviewKey(toIsoDate(facts.today));
   const afterKey = getAfterKey({ lessonDone, stops });
@@ -148,25 +181,44 @@ export async function loadReviewStop({
     return null;
   }
 
-  const review = await buildDailyReview({
-    goal,
-    items: facts.items,
-    timeZone: facts.timeZone,
-    today: facts.today,
-  });
-
   const hasLessonAhead = stops.some(
     (stop) => stop.kind === "lesson" && (stop.status === "todo" || stop.status === "active"),
   );
 
+  const status = lessonDone || !hasLessonAhead ? "todo" : "later";
+  const day = toReviewDay({ facts, goal, readReviewClaims, readReviewPlan, readReviewStructure });
+
+  if (!sized && status === "later") {
+    const presence = await findDailyReview(day);
+
+    return presence
+      ? toReviewStop({
+          afterKey,
+          block: null,
+          key,
+          review: { questions: presence === true ? null : presence.questions },
+          status,
+        })
+      : null;
+  }
+
+  const review = await buildDailyReview(day);
+  return review && toReviewStop({ afterKey, block: null, key, review, status });
+}
+
+/** Chooses the questions of a Review `loadReviewStop` left unsized, for a screen that shows them. */
+export async function sizeReviewStop(
+  input: ReviewInput & { stop: ReviewStop | null },
+): Promise<ReviewStop | null> {
+  const { stop } = input;
+
+  if (stop?.questions !== null) {
+    return stop;
+  }
+
+  const review = await buildDailyReview(toReviewDay(input));
+
   return (
-    review &&
-    toReviewStop({
-      afterKey,
-      block: null,
-      key,
-      review,
-      status: lessonDone || !hasLessonAhead ? "todo" : "later",
-    })
+    review && { ...stop, minutes: getReviewMinutes(review.questions), questions: review.questions }
   );
 }

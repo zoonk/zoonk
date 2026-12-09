@@ -49,6 +49,11 @@ const KIND_MARKS = {
   test: { fill: "bg-kind-mock", icon: ListChecksIcon, text: "text-kind-mock" },
 } as const satisfies Readonly<Record<LearnKind, KindMarks>>;
 
+/** For a picture drawn outside the DOM, such as a share card, which colors it itself. */
+export function getKindIcon(kind: LearnKind): LucideIcon {
+  return KIND_MARKS[kind].icon;
+}
+
 export function kindFillClass(kind: LearnKind): string {
   return KIND_MARKS[kind].fill;
 }

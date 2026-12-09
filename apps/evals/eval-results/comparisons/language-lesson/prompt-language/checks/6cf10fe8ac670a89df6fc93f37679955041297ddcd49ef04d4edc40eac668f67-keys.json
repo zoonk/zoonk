@@ -1,12 +1,3 @@
-{
-  "caseId": "en-pl-a1-household-chores",
-  "costUsd": 0.040776,
-  "name": "answer keys",
-  "passed": 9,
-  "problems": [
-    "{\"itemLocator\":\"practice[0]\",\"keyedAnswer\":\"co tydzień\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"“Co tydzień” is the usual modern phrase, but the less common “co tygodnia” also means “every week.” The question asks for the meaning, not the most common form.\"}"
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ee967ff58b30f0d6fe441bcada442cedab446b1230dd21148725098d47734f3a
+size 472

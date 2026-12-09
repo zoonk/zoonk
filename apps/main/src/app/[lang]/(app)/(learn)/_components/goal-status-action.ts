@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { pathGoalUpdateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
@@ -17,6 +18,7 @@ export async function setGoalStatusAction(
   const input = pathGoalUpdateInputSchema.safeParse({ status });
 
   if (!input.success) {
+    logRefusedInput("setGoalStatusAction", input.error);
     return "failed";
   }
 
@@ -33,6 +35,7 @@ async function saveGoalUpdate(goalId: string, update: unknown): Promise<boolean>
   const input = pathGoalUpdateInputSchema.safeParse(update);
 
   if (!input.success) {
+    logRefusedInput("saveGoalUpdate", input.error);
     return false;
   }
 
@@ -73,6 +76,7 @@ export async function setGoalAudienceAction(goalId: string, audience: unknown): 
   const input = ownLevelChangeInputSchema.safeParse({ audience });
 
   if (!input.success) {
+    logRefusedInput("setGoalAudienceAction", input.error);
     return false;
   }
 
@@ -89,6 +93,7 @@ export async function renameGoalAction(goalId: string, displayName: unknown): Pr
   const input = pathGoalUpdateInputSchema.safeParse({ displayName });
 
   if (!input.success) {
+    logRefusedInput("renameGoalAction", input.error);
     return false;
   }
 

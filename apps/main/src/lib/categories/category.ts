@@ -49,9 +49,15 @@ export async function getCategoryMeta(params: { category: CourseCategory }) {
   };
 }
 
-export async function getCategoryTitles(): Promise<Record<string, string>> {
-  const t = await getExtracted();
-  const categories = await getCategories();
+/** The catalog's heading above every course, which its share card shows too. */
+export async function getCatalogTitle(locale?: string): Promise<string> {
+  const t = await getExtracted(locale === undefined ? undefined : { locale });
+  return t("Explore courses");
+}
+
+export async function getCategoryTitles(locale?: string): Promise<Record<string, string>> {
+  const t = await getExtracted(locale === undefined ? undefined : { locale });
+  const categories = await getCategories(locale);
 
   return Object.fromEntries(
     categories.map(({ key, label }) => [key, t("Courses in {category}", { category: label })]),

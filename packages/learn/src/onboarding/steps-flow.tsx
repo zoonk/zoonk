@@ -258,7 +258,7 @@ export function StepsFlow({
               openStop={openStop}
               pending={pending}
               plan={{ audience: summaryAudience, buddy, initialPlan: pagePlan }}
-              profile={{ ...profile, lessonOpening: queue.lessonOpening }}
+              profile={profile}
               routes={routes}
               run={generation}
               step={state.current}

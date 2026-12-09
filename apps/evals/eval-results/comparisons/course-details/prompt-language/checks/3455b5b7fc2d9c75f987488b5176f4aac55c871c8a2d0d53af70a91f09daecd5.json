@@ -1,11 +1,3 @@
-{
-  "caseId": "it-finanza-personale-beginner",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:90a9bf71f450bcf4d5478ed5100e4eaec8ad1820cb46f433bece6448c8a6e6ae
+size 190

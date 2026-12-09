@@ -88,7 +88,16 @@ const untracked: ChangedFile[] = lines(git(["ls-files", "--others", "--exclude-s
 const files = [
   // A rename counts as a new file, so `.env.example` renamed to `.env` meets the same checks.
   ...parseDiff(
-    git(["diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-renames", base, "--"]),
+    git([
+      "diff",
+      "--unified=0",
+      "--no-color",
+      "--no-ext-diff",
+      "--no-renames",
+      base,
+      "--",
+      ":(exclude)apps/evals/eval-results",
+    ]),
   ),
   ...untracked,
 ];

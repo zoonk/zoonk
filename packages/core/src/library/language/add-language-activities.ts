@@ -15,15 +15,14 @@ import { cleanLanguageActivities } from "./_utils/clean-language-lesson";
 import { buildLanguageActivities } from "./_utils/language-lesson-activities";
 import { readLanguageLessonInputs } from "./_utils/language-lesson-inputs";
 import { listStoredLanguageReviewScreens } from "./_utils/language-review-screens";
-import { type Template, placeActivities } from "./_utils/place-language-activities";
+import {
+  describeLanguageDraft,
+  placeLanguageDraft,
+  readActivityTemplate,
+} from "./_utils/place-language-activities";
 import { ALPHABET_IDENTITY_PREFIX } from "./alphabet/alphabet-identity";
 
 type Analytics = Parameters<typeof generateLanguageLessonActivities>[0]["analytics"];
-
-const TEMPLATE_NAMES: Record<Template, string> = {
-  dialogue: "a dialogue",
-  patternTable: "a pattern table",
-};
 
 type StoredLesson = NonNullable<Awaited<ReturnType<typeof findLesson>>>;
 type StoredStep = StoredLesson["steps"][number];
@@ -86,7 +85,7 @@ function findSkipReason(lesson: StoredLesson | null): string | null {
     return "Not written yet.";
   }
 
-  if (lesson.steps.some((step) => step.kind === "activity")) {
+  if (lesson.steps.some((step) => step.kind === "activity" && !readActivityTemplate(step))) {
     return "Already has an activity screen.";
   }
 
@@ -105,7 +104,7 @@ function toReviewScreens({
   placed,
 }: {
   lesson: StoredLesson;
-  placed: ReturnType<typeof placeActivities<StoredStep>>;
+  placed: ReturnType<typeof placeLanguageDraft<StoredStep>>["placed"];
 }) {
   const words = new Map(lesson.words.map((row) => [row.wordId, row]));
   const sentences = new Map(lesson.sentences.map((row) => [row.sentenceId, row]));
@@ -127,11 +126,6 @@ function toReviewScreens({
       };
     }),
   );
-}
-
-function describeReason(added: readonly Template[]): string {
-  const names = added.map((template) => TEMPLATE_NAMES[template]).join(" and ");
-  return `Adds ${names} to a language lesson written before language lessons had them, keeping every screen it has.`;
 }
 
 /** A word or sentence fix changes the lesson's rows, not its screens, and the draft reads both. */
@@ -211,7 +205,10 @@ async function readDraftable(lessonId: string) {
   return read;
 }
 
-/** Writes the pattern table and dialogue a published language lesson lacks. One model call. */
+/**
+ * Writes the pattern table and dialogue for a published language lesson: the ones it lacks, and a
+ * new dialogue for one it has. One model call.
+ */
 export async function writeLanguageDraft({
   analytics,
   state,
@@ -244,8 +241,9 @@ export async function writeLanguageDraft({
 }
 
 /**
- * Places the written screens where new lessons have them, checks them with the language lesson
- * check, and returns the `setScreens` fix that adds the ones it doesn't flag. The check also reads
+ * Places the written screens where new lessons have them, a new dialogue in place of the one the
+ * lesson has, checks them with the language lesson check, and returns the `setScreens` fix that
+ * makes the ones it doesn't flag. A flagged dialogue keeps the lesson's own. The check also reads
  * the published lesson when neither activity fits.
  */
 export async function checkLanguageDraft({
@@ -282,7 +280,10 @@ export async function checkLanguageDraft({
     ...(built?.patternTable.content ? { patternTable: built.patternTable.content } : {}),
   };
 
-  const placed = placeActivities({ activities, steps: lesson.steps });
+  const { keep, placed, replacesDialogue } = placeLanguageDraft({
+    activities,
+    steps: lesson.steps,
+  });
 
   const { data, provenance } = await checkLanguageLesson({
     ...inputs.writerInput,
@@ -311,9 +312,7 @@ export async function checkLanguageDraft({
 
   const flaggedTemplates = new Set(flagged.map(({ template }) => template));
 
-  const kept = placed.filter(
-    (entry) => !("template" in entry) || !flaggedTemplates.has(entry.template),
-  );
+  const kept = keep(flaggedTemplates);
 
   const added = kept.flatMap((entry, index) =>
     "template" in entry ? [{ screen: index + 1, template: entry.template }] : [],
@@ -344,7 +343,10 @@ export async function checkLanguageDraft({
       dropped: [...dropped, ...checkDropped],
       findings,
       lessonId,
-      reason: describeReason(added.map(({ template }) => template)),
+      reason: describeLanguageDraft({
+        added: added.map(({ template }) => template),
+        replaced: replacesDialogue && added.some(({ template }) => template === "dialogue"),
+      }),
       setScreens: {
         screens: kept.map((entry) =>
           "step" in entry

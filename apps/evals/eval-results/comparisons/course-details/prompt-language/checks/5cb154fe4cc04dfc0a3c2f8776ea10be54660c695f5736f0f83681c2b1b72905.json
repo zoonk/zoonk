@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-farmacologia-beginner",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:0538e96ad8091266beb4101ff5fd39f6e18f8cd020b78713eb7d73d033b05534
+size 185
