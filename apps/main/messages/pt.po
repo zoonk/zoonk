@@ -6989,6 +6989,11 @@ msgctxt "iES0bT"
 msgid "See prices"
 msgstr "Ver preços"
 
+#: src/i18n/characters-left-text.tsx
+msgctxt "shell.GgsIdU"
+msgid "{count, plural, =0 {No characters left} one {# character left} other {# characters left}}"
+msgstr "{count, plural, =0 {Não restam caracteres} one {Resta # caractere} other {Restam # caracteres}}"
+
 #: src/lib/belt-colors.ts
 #: src/lib/belt-label.ts
 msgctxt "_6Vlf7"

@@ -1,3 +1,5 @@
 # A find from another task
 
 A thread started for a find outside someone's task ([scope](../../../../AGENTS.md#scope-and-completion)) confirms it first: reproduce a bug, check a suspected one, or work out what the improvement is and why it matters. Ask whether it is a symptom of a design that should change ([question it](../../zoonk-address-issue/SKILL.md#5-question-them)). Then follow [related issues](../SKILL.md#related-issues): update an existing open issue when one already covers the problem, its component, its cause or an active redesign of that screen, and file a new issue only when none does, opening with the [disclosure](../../zoonk-post-on-behalf/SKILL.md#the-disclosure). A security hole gets a [private advisory](security-advisory.md) instead. Pre-existing `pnpm audit` advisories and finds that don't hold up get no issue: the weekly dependency update handles `pnpm audit` advisories, so say why and stop.
+
+When the user then asks the thread to fix the find, its brief to file and not open a PR is over: the thread is a task like any other, and what it finds inside that task goes in its PR, unfiled.

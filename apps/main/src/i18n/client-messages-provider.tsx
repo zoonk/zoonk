@@ -1,6 +1,7 @@
 import { getAppLocale } from "@/i18n/locale";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { NextIntlClientProvider } from "next-intl";
+import { CharactersLeftWords } from "./characters-left-words";
 import { InlineMessagesProvider } from "./inline-messages-provider";
 import { LearnMessages } from "./learn-messages/learn-messages";
 import { type ClientMessageScope, getClientMessages } from "./messages";
@@ -23,7 +24,15 @@ export async function ClientMessagesProvider({
 
   const messages = await getClientMessages(locale, scope);
 
-  if (scope === "shell" || scope === "notFound") {
+  if (scope === "shell") {
+    return (
+      <NextIntlClientProvider messages={messages}>
+        <CharactersLeftWords>{children}</CharactersLeftWords>
+      </NextIntlClientProvider>
+    );
+  }
+
+  if (scope === "notFound") {
     return <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>;
   }
 

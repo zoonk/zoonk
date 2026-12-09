@@ -291,6 +291,7 @@
   --page-bottom: 0px;
   --page-dock: 0px;
   --page-safe-bottom: env(safe-area-inset-bottom);
+  --tab-bar-height: calc(4rem + 1px + env(safe-area-inset-bottom));
 
   /*
    * A field, a select, a chip, a row and the button beside them are 44px where a finger presses
@@ -746,6 +747,15 @@
    */
   :root:has([data-slot="bottom-bar"]):not(:has([data-slot="bottom-bar"]:focus-within)) {
     scroll-padding-bottom: calc(2.75rem + 3 * var(--spacing-frame) + var(--page-safe-bottom));
+  }
+
+  /* On a phone the bar rests on the tab bar, which the shell docks below the root's reach. */
+  @media (width < 64rem) {
+    :root:has([data-slot="bottom-bar"]):has([data-slot="learn-bottom-navigation"]):not(
+        :has([data-slot="bottom-bar"]:focus-within)
+      ) {
+      scroll-padding-bottom: calc(2.75rem + 3 * var(--spacing-frame) + var(--tab-bar-height));
+    }
   }
 
   * {

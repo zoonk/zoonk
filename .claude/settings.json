@@ -65,6 +65,16 @@
         ]
       },
       {
+        "matcher": "mcp__.*create_issue",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/agents/guard-command.mts"]
+          }
+        ]
+      },
+      {
         "matcher": "mcp__t3-code__delegate_task",
         "hooks": [
           {

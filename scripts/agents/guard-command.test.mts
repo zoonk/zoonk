@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { blockedReason } from "./guard-command.mts";
+import { blockedReason, issueReason } from "./guard-command.mts";
 
 const GUARD = join(import.meta.dirname, "guard-command.mts");
 
@@ -72,4 +72,46 @@ test.each([
 
   expect(result.status).toBe(status);
   expect(result.stderr.startsWith("Blocked")).toBe(status === 2);
+});
+
+const onTask = () => true;
+const onMain = () => false;
+
+test.each([
+  ["gh issue create --title 'x' --body-file body.md", ""],
+  ["gh issue create -R zoonk/zoonk --title 'x'", ""],
+  ["gh issue create --repo https://github.com/zoonk/zoonk --title 'x'", ""],
+  ['gh issue create --repo "zoonk/zoonk" --title x', ""],
+  ["gh --repo zoonk/zoonk issue create --title x --body-file body.md", ""],
+  ["gh issue new --title x --body-file body.md", ""],
+  ["", "mcp__t3-code__create_issue"],
+  ["", "mcp__t3_code__create_issue"],
+  ["", "mcp__codex_apps__github_create_issue"],
+])("stops filing from a task's checkout: %s %s", (command, tool) => {
+  expect(issueReason({ command, tool }, onTask)).toContain("part of the task");
+});
+
+test.each([
+  ["gh issue create --title 'x'", "", onMain],
+  ["ZOONK_FIND_OUTSIDE_TASK=1 gh issue create --title 'x'", "", onTask],
+  ["gh issue create --repo vercel/next.js --title 'x'", "", onTask],
+  ["gh issue comment 42 --body 'more'", "", onTask],
+  ["git commit -m 'never gh issue create mid-task'", "", onTask],
+  ["gh issue create --help", "", onTask],
+  ["gh -R vercel/next.js issue create --title x", "", onTask],
+  ["gh issue list --search 'issue create'", "", onTask],
+  ['gh issue create -R "vercel/next.js" --title x', "", onTask],
+  ["", "mcp__t3-code__create_issue", onMain],
+])("lets %s %s through", (command, tool, holdsTask) => {
+  expect(issueReason({ command, tool }, holdsTask)).toBeNull();
+});
+
+test("lets an issue tool file in another repository", () => {
+  const filing = {
+    command: "",
+    repo: "vercel/next.js",
+    tool: "mcp__codex_apps__github_create_issue",
+  };
+
+  expect(issueReason(filing, onTask)).toBeNull();
 });

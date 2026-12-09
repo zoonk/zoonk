@@ -33,6 +33,8 @@
   "exam_choice_left_out": "3dfebf1bc6b2fa174e349b917b439d58fcfac8ef1034261d34c1d8d484958f44",
   "exam_choice_left_out_several": "8eaee408e526826474dba14b36ac772ffc78a23fa49729de82d3ad92067e8f94",
   "exam_choice_pick_up_to": "db02897bdfa1be40fdf24d28b2f46747c570d7223739814eb8a48d4b1ffc3894",
+  "field_characters_left": "6ae3bf43c1f9a6b790afb5688559e4fdb9989dfc2e74e447ba0542d89d4f89f4",
+  "field_no_characters_left": "cecdaaccf377f456b3802d1d7cab544ef31f10d2bdc053246871868de873e9f7",
   "gate_build_plan": "62546d6629f0e7651930a9664f83d1a126fa4b6ad2f8b89cc9b5fa88923c11e8",
   "gate_log_in": "2be55c412a383b70cf84eed736fba6b2744b6863fc6f6a2ca5e4b63a96ffd2c7",
   "gate_session_ended_description": "e1bdd1b9885c82e9ee364548e3071c47e918e49fd36b70691762330b0b78f0bd",
@@ -214,4 +216,12 @@ Title of the panel that explains a checked answer in full. -->
         <item quantity="many">%d bonnes réponses d’affilée</item>
         <item quantity="other">%d bonnes réponses d’affilée</item>
     </plurals>
+    <!-- What TalkBack reads with a text field near its length limit: how many more characters the learner can type. -->
+    <plurals name="field_characters_left">
+        <item quantity="one">%d caractère restant</item>
+        <item quantity="many">%d caractères restants</item>
+        <item quantity="other">%d caractères restants</item>
+    </plurals>
+    <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
+    <string name="field_no_characters_left">Plus aucun caractère</string>
 </resources>

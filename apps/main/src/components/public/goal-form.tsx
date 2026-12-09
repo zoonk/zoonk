@@ -4,6 +4,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
+import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import {
   GOAL_FIELD_STACKED_CLASS,
   GoalField,
@@ -103,6 +104,7 @@ export function GoalForm({
     }
 
     field.value = choice.words;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
     field.focus();
     field.setSelectionRange(choice.words.length, choice.words.length);
     setHasGoal(true);
@@ -142,6 +144,7 @@ export function GoalForm({
               aria-describedby={note ? `${exampleId} ${lineId}` : exampleId}
               className="col-start-1 row-start-1 contain-inline-size"
               id={fieldId}
+              maxLength={MAX_GOAL_PROMPT_LENGTH}
               name={GOAL_PARAM}
               onFocus={() => router.prefetch("/start")}
               onInput={(event) => {

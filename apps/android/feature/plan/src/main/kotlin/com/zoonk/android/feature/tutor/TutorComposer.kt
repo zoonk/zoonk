@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +41,6 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.composerColors
 import com.zoonk.android.ui.components.composerFocusThickness
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.sendButtonColors
 import com.zoonk.android.ui.components.submitOnEnter
@@ -104,7 +102,7 @@ internal fun TutorComposer(
                     .focusRequester(focus)
                     .submitOnEnter(vm.draft, sendByKey),
             placeholder = { Text(placeholder) },
-            inputTransformation = InputTransformation.fitTo(MAX_QUESTION_LENGTH),
+            maxLength = MAX_QUESTION_LENGTH,
             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = MAX_LINES),
             colors = composerColors(),
             focusedBorderThickness = composerFocusThickness(),

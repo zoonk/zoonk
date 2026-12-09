@@ -19,7 +19,7 @@ If the issue is closed, read why. If the problem came back after a fix, reopen i
 
 Read every issue already linked (parent, sub-issues, blocked by or blocking, duplicates, issues and PRs that mention it) and the issues its body and comments name. Links miss what other agents filed at the same time, so also [search](references/commands.md#search-issues-and-prs), open and closed, with a few phrasings (a learner's and an engineer's) and with the names of the screen, flow and code it touches. Search can take minutes to include a new issue, so also read the newest open ones, as [zoonk-github-issues](../zoonk-github-issues/SKILL.md#check-again-right-before-filing) lists them.
 
-An issue is related when it shares this one's cause, or when its fix would change the same code and behavior, so separate PRs would conflict or redo each other's work. Address those here, in the same task and PR. One that's only in the same area and needs a fix of its own stays separate: link it if it isn't linked yet ([linking](../zoonk-github-issues/references/linking.md)).
+An issue is related when it shares this one's cause, when its fix would change the same code and behavior, so separate PRs would conflict or redo each other's work, or when it's the kind of problem the user asked you to cover too ("similar issues", "every task like this"). Address those here, in the same task and PR. One that's only in the same area, outside what the user asked for, and needs a fix of its own stays separate: link it if it isn't linked yet ([linking](../zoonk-github-issues/references/linking.md)).
 
 When an open issue describes the same problem, or only a closed issue matches, follow [duplicates](references/duplicates.md) before you go on.
 
@@ -47,7 +47,7 @@ An issue describes a problem as someone saw it on the day they filed it. Questio
 
 If it doesn't reproduce, find out why: a change since it was filed may have fixed it, or the issue may lack what you need ([when information is missing](references/missing-information.md)).
 
-Then judge whether it's worth addressing, as a review finding is [weighed](../zoonk-code-review/SKILL.md#weigh-a-finding). A problem nothing reaches, or a rare one with a harmless result, gets a comment with what you checked and is closed as not planned. A related issue that turns out to need a fix of its own goes back to Todo, still linked. Set a missing or changed type, priority or label following [zoonk-github-issues](../zoonk-github-issues/SKILL.md).
+Then judge whether it's worth addressing, as a review finding is [weighed](../zoonk-code-review/SKILL.md#weigh-a-finding). A problem nothing reaches, or a rare one with a harmless result, gets a comment with what you checked and is closed as not planned. A related issue the user's request doesn't cover that turns out to need a fix of its own goes back to Todo, still linked. Set a missing or changed type, priority or label following [zoonk-github-issues](../zoonk-github-issues/SKILL.md).
 
 A valid issue doesn't always need a PR:
 

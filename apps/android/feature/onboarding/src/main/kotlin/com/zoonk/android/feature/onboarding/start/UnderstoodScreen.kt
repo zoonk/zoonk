@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -74,7 +73,6 @@ import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TimeOfDayDialog
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.format.DateStyle
@@ -323,7 +321,7 @@ private fun RewriteWords(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             state = valueField,
-            inputTransformation = InputTransformation.fitTo(MAX_GOAL_LENGTH),
+            maxLength = MAX_GOAL_LENGTH,
             modifier = Modifier.fillMaxWidth().focusRequester(focus).submitOnEnter(valueField) { submit() },
             label = stringResource(R.string.onboarding_what_you_wrote),
             supportingText = { Text(stringResource(R.string.onboarding_rewrite_hint)) },
@@ -553,7 +551,7 @@ private fun TextEditor(
     OutlinedTextField(
         state = state,
         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label },
-        inputTransformation = InputTransformation.fitTo(maxLength),
+        maxLength = maxLength,
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         onKeyboardAction = { onSubmit() },
