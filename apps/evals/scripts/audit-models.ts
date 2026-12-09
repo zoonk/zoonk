@@ -190,10 +190,36 @@ function describe(scored: Scored): string {
   return `${scored.modelId}: ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatSeconds(latencyP50)} p50`;
 }
 
+/** What the task's comparison trade takes from a rival whose verdicts were checked by code. */
+function tradeTakes({
+  ours,
+  task,
+  theirs,
+}: {
+  ours: TaskStats;
+  task: RegisteredTask;
+  theirs: TaskStats;
+}): boolean {
+  const accuracyGap = (theirs.classification?.accuracy ?? 0) - (ours.classification?.accuracy ?? 0);
+  const trade = COMPARISON_TRADES[task.priorities?.distribution ?? "shared"];
+  const costShareSaved = 1 - (theirs.costPer1000Runs ?? Infinity) / (ours.costPer1000Runs ?? 0);
+
+  if (accuracyGap !== 0) {
+    const worthIt = task.priorities?.first === "quality" || costShareSaved >= 0;
+    return accuracyGap > 0 && (worthIt || accuracyGap * 100 > trade.majorIncreasePer100);
+  }
+
+  if (task.priorities?.first === "latency" && trade.saveSeconds !== null) {
+    return (ours.latencyP50 ?? 0) - (theirs.latencyP50 ?? Infinity) >= trade.saveSeconds;
+  }
+
+  return costShareSaved >= trade.saveCostShare;
+}
+
 /**
- * A code-checked rival of the same kind, run at least twice per case, that was more right than the
- * default by more than the task's trade lets a cheaper model miss (any gain when quality comes first
- * or the rival costs no more), or as right and saved what the trade asks: its share of the cost, or
+ * A code-checked rival of the same kind, run at least twice per case, that the trade takes: more
+ * right than the default by more than the trade lets a cheaper model miss (any gain when quality
+ * comes first or the rival costs no more), or as right and saving the trade's share of the cost, or
  * its seconds when the learner waits. Judge scores never decide, so other tasks get no such lead.
  */
 function isLead({
@@ -205,41 +231,12 @@ function isLead({
   rival: Scored;
   task: RegisteredTask;
 }): boolean {
-  const ours = defaultModel.stats;
-  const theirs = rival.stats;
+  const comparable =
+    Boolean(defaultModel.stats.classification) &&
+    rival.kind === defaultModel.kind &&
+    (rival.stats.classification?.total ?? 0) >= task.testCases.length * 2;
 
-  if (
-    !ours.classification ||
-    !theirs.classification ||
-    rival.kind !== defaultModel.kind ||
-    theirs.classification.total < task.testCases.length * 2
-  ) {
-    return false;
-  }
-
-  const accuracyGap = theirs.classification.accuracy - ours.classification.accuracy;
-  const trade = COMPARISON_TRADES[task.priorities?.distribution ?? "shared"];
-  const pricier = (theirs.costPer1000Runs ?? Infinity) > (ours.costPer1000Runs ?? 0);
-
-  if (accuracyGap < 0) {
-    return false;
-  }
-
-  if (accuracyGap > 0) {
-    return (
-      !pricier ||
-      task.priorities?.first === "quality" ||
-      accuracyGap * 100 > trade.majorIncreasePer100
-    );
-  }
-
-  if (task.priorities?.first === "latency" && trade.saveSeconds !== null) {
-    const savedSeconds = (ours.latencyP50 ?? 0) - (theirs.latencyP50 ?? Infinity);
-    return savedSeconds >= trade.saveSeconds;
-  }
-
-  const savedCost = 1 - (theirs.costPer1000Runs ?? Infinity) / (ours.costPer1000Runs ?? 0);
-  return savedCost >= trade.saveCostShare;
+  return comparable && tradeTakes({ ours: defaultModel.stats, task, theirs: rival.stats });
 }
 
 function auditChain({
@@ -314,9 +311,8 @@ function isOwnChain({
 }
 
 async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
-  const chains = (await readChains(task.id)).filter((chain) =>
-    isOwnChain({ chain, evalIds, task }),
-  );
+  const imported = await readChains(task.id);
+  const chains = imported.filter((chain) => isOwnChain({ chain, evalIds, task }));
 
   if (chains.length === 0) {
     return { aiTasks: [], oneRunDefault: false, report: null, taskId: task.id };
