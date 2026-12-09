@@ -178,7 +178,7 @@
   "plan_focus_conversation_line_free": "fc5164b4454b405c959f3d597cd5fe9de98609ccdb54b0104d727b3a65336cf9",
   "plan_focus_includes": "6aa8972ef920ccbf73e7aab2940bef14f949f9d8899c5a09b41cb24082a0ada2",
   "plan_focus_only": "5fefa1bf8577518b89fd8ee26b163611f7597dd49161a982afa71b7577fc6d92",
-  "plan_focus_refused": "b233286aca9b921076a7c28fa46c925a341fe894af26279e888ed10db0b4e4aa",
+  "plan_focus_refused": "f2e624acf1160085a632a00aa2364879838cc71f235db9c04f4eb9857b8a037d",
   "plan_focus_title": "f360df1a45b673e0951cb7d1edcd2dab1ca31fee15a84d72c2ca953fbfc098a8",
   "plan_full_course": "f17cc996d2d2d708bdd47add7da72e74410087dd8797f26e7f549e3b8bfb8672",
   "plan_full_course_switch": "5c89bc65448653c973b6b5143b679111909534a32f99e79ac1a03e5e54d3f2be",
@@ -744,7 +744,7 @@
     <string name="plan_focus_only">Solo %1$s</string>
     <string name="plan_focus_already_in">No hubo cambios. Tu plan ya pone %1$s lo antes posible.</string>
     <!-- Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds. -->
-    <string name="plan_focus_refused">Tu plan cambió mientras esta pantalla estaba abierta, así que no se guardó nada. Así está ahora.</string>
+    <string name="plan_focus_refused">Tu plan cambió mientras tenías esto abierto, así que no se guardó nada. Esto es lo que incluye ahora.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Dejar de priorizar</string>
     <string name="plan_couldnt_check_changes">No pudimos ver qué cambia.</string>

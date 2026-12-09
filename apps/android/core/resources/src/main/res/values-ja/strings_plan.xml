@@ -178,7 +178,7 @@
   "plan_focus_conversation_line_free": "fdab7170f17487d0a956fa0038d41a44b4093065a7912663ba5a57b7277211c8",
   "plan_focus_includes": "a60559d327d3df15792509da558a8dc6b8ac82294bbcd5d87f3129308470b676",
   "plan_focus_only": "a3e24dedb6733b940d541b36a852121ffbf73c39d34eee7d212fa2baa4b15c87",
-  "plan_focus_refused": "62b6a46a30c06bad275705f73c700ba9540252a6a2f7959986a895d03d345def",
+  "plan_focus_refused": "67a007d955026bfcfbae1fc36d62b2fce81af6802f7d1f46aeb53ba5e90f2f5d",
   "plan_focus_title": "a49a71b1ad235b033ea5e9b47b4355d628c8ec252d61bb352623b90d518fce0d",
   "plan_full_course": "8c9b172a4bdff7bb62395347fa9d5d5be3131c67add484ff5c8f71556725992c",
   "plan_full_course_switch": "2ebef4584c23c7f1bf358133ba5935261d8154d5f81c650dc4bd40bbb8a55444",
@@ -686,7 +686,7 @@
     <string name="plan_focus_only">%1$sのみ</string>
     <string name="plan_focus_already_in">変更はありません。学習計画では、%1$sはすでにできるだけ早く配置されています。</string>
     <!-- Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds. -->
-    <string name="plan_focus_refused">この画面を開いている間に学習計画が変更されたため、保存されませんでした。現在の内容はこちらです。</string>
+    <string name="plan_focus_refused">この画面を開いている間に学習計画が変更されたため、保存されませんでした。現在の内容を表示しています。</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">重点科目の指定を解除する</string>
     <string name="plan_couldnt_check_changes">変更内容を確認できませんでした。</string>
