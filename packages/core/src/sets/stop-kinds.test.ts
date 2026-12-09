@@ -234,7 +234,15 @@ describe("a set's fight", () => {
   });
 });
 
-async function examGoalFixture({ plus, sets = 5 }: { plus: boolean; sets?: number }) {
+async function examGoalFixture({
+  lessons = 9,
+  plus,
+  sets = 5,
+}: {
+  lessons?: number;
+  plus: boolean;
+  sets?: number;
+}) {
   const blueprint = await examBlueprintFixture({
     structure: {
       formats: [],
@@ -253,7 +261,7 @@ async function examGoalFixture({ plus, sets = 5 }: { plus: boolean; sets?: numbe
   });
 
   const fixture = await setGoalFixture({
-    chapters: [{ lessons: 9, title: "Algebra" }],
+    chapters: [{ lessons, title: "Algebra" }],
     goal: { examBlueprintId: blueprint.id, kind: "exam" },
   });
 
@@ -383,6 +391,28 @@ describe("a long task between two sets", () => {
     expect(payload.itemIds.length).toBeGreaterThan(10);
     expect(stop.questions).toBe(payload.itemIds.length);
     expect(next.set.stops[0]?.questions).toBe(payload.itemIds.length);
+  });
+
+  it("asks the all-topic test about every topic before a second question on any, however many topics", async () => {
+    setClock();
+    const { goal, skills } = await examGoalFixture({ lessons: 31, plus: false });
+    const next = await readNext(goal.id);
+    const { opening, stop } = await startedStop({ goalId: goal.id, setId: null, stopKey: "test" });
+
+    const block = await prisma.studySessionBlock.findUniqueOrThrow({
+      where: { id: opening.kind === "session" ? (opening.blockId ?? "") : "" },
+    });
+
+    const payload = readBlockPayload(block);
+    const items = await prisma.item.findMany({ where: { id: { in: payload.itemIds } } });
+    const skillOf = new Map(items.map((item) => [item.id, item.skillId]));
+    const firstRound = payload.itemIds.slice(0, skills.length).map((id) => skillOf.get(id));
+
+    expect(new Set(firstRound).size).toBe(skills.length);
+    expect(payload.fullReview).toBe(true);
+    expect(payload.skillIds.toSorted()).toStrictEqual(skills.map((skill) => skill.id).toSorted());
+    expect(stop.questions).toBe(payload.itemIds.length);
+    expect(next.set.stops[0]).toMatchObject({ minutes: stop.minutes, questions: stop.questions });
   });
 });
 

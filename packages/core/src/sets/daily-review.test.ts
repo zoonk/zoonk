@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -314,6 +315,63 @@ describe("the day's Review", () => {
 
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: inherited.id } }),
+    ).resolves.toMatchObject({ status: "open" });
+  });
+
+  it("leaves out a mistake made in another goal on a topic both goals teach", async () => {
+    setClock();
+    const fixture = await setGoalFixture();
+    const { goal, skills, user } = fixture;
+
+    const items = await prisma.item.findMany({
+      orderBy: { id: "asc" },
+      where: { skillId: pick(skills, 1).id },
+    });
+
+    const other = await goalFixture({ createdAt: goal.createdAt, userId: user.id });
+
+    const [elsewhere, here] = await Promise.all(
+      [other.id, goal.id].map((goalId) =>
+        studySessionFixture({ goalId, localDate: daysAgo(1), userId: user.id }),
+      ),
+    );
+
+    // An answer from before sessions named their goal stays the learner's mistake on the topic.
+    const [foreign, own, unscoped] = await Promise.all(
+      [elsewhere?.id, here?.id, null].map(async (studySessionId, index) => {
+        const item = pick(items, index);
+
+        const attempt = await attemptFixture({
+          answeredAt: daysAgo(1),
+          isCorrect: false,
+          itemId: item.id,
+          skillId: item.skillId,
+          studySessionId,
+          userId: user.id,
+        });
+
+        return mistakeFixture({
+          attemptId: attempt.id,
+          createdAt: daysAgo(3 - index),
+          itemId: item.id,
+          skillId: item.skillId,
+          userId: user.id,
+        });
+      }),
+    );
+
+    await finishFirstLesson(fixture);
+
+    const { review, set } = await readNext(goal.id);
+
+    expect(review).toMatchObject({ questions: 2, status: "todo" });
+
+    const payload = await startedReview({ goalId: goal.id, setId: set.id });
+
+    expect(payload.drills.map((drill) => drill.mistakeId)).toStrictEqual([own?.id, unscoped?.id]);
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: foreign?.id } }),
     ).resolves.toMatchObject({ status: "open" });
   });
 

@@ -17,7 +17,7 @@ import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
 import { type SetFacts } from "./set-facts";
 import { SET_PRACTICE_QUESTIONS } from "./set-practice-rules";
 
-/** As many as a full review asks, so the test reaches every topic in one sitting. */
+/** The all-topic test's length when the goal has fewer topics; with more, it asks one group on each. */
 const TOPIC_TEST_QUESTIONS = 30;
 
 export type PracticeBlock = { estimatedMinutes: number; payload: BlockPayload };
@@ -139,8 +139,9 @@ export async function buildSetPractice({
 }
 
 /**
- * A free learner's all-topic test: questions across every topic of the goal, in one sitting. It
- * stands where a mock would, so the ten-question cap doesn't hold it.
+ * A free learner's all-topic test: one whole group of questions on every topic of the goal before
+ * a second on any, in one sitting, so it counts as a full review. It stands where a mock would, so
+ * the ten-question cap doesn't hold it.
  */
 export async function buildTopicTest({
   facts,
@@ -162,15 +163,13 @@ export async function buildTopicTest({
     return null;
   }
 
-  const asked = [...new Set(items.map((item) => item.skillId))];
-
   return {
     estimatedMinutes: toMinutes(items.length * PRACTICE_MINUTES_PER_QUESTION),
     payload: toBlockPayload({
-      fullReview: skillIds.every((skillId) => asked.includes(skillId)),
+      fullReview: true,
       itemIds: items.map((item) => item.itemId),
       netScored: isNetScored(structure),
-      skillIds: asked,
+      skillIds: [...new Set(items.map((item) => item.skillId))],
       ...getPracticeLabels({ items, topics: getPlanTopics({ goal, graph: facts.graph }) }),
     }),
   };

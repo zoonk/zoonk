@@ -17,9 +17,6 @@ import { NO_PRACTICE_CLAIMS, type PracticeClaims } from "./practice-claims";
 import { listAskedSets, takePracticeQuestions, toSetUnits } from "./practice-sets";
 import { getPracticeItemFilter } from "./session-items";
 
-/** A full review stands in for a mock, so it may run past a short day to reach every topic, up to this many questions. */
-const FULL_REVIEW_QUESTIONS = 30;
-
 const FOCUS_TURNS = 2;
 
 /** Recent answers test short-term recognition, so wait a full day before repeating them in practice. */
@@ -207,7 +204,7 @@ export async function loadPracticeItems({
   /** Include unconfirmed claims even when their lessons are absent from the plan. */
   claims?: PracticeClaims;
   difficultyBias: DifficultyBias;
-  /** Include every goal topic, even unstudied ones, in full reviews. */
+  /** Ask every goal topic, studied or not, one whole group each before any second one, past `maxMinutes` when the topics need it. */
   everySkill?: boolean;
   includeUnstudied?: boolean;
   /** Reserve priority practice for subjects whose written lessons are not ready. */
@@ -337,10 +334,11 @@ export async function loadPracticeItems({
     })),
   );
 
-  const room = Math.max(
-    Math.floor(maxMinutes / PRACTICE_MINUTES_PER_QUESTION),
-    everySkill ? FULL_REVIEW_QUESTIONS : 0,
-  );
+  const coverage = everySkill
+    ? perSkill.reduce((sum, [first]) => sum + (first?.questions.length ?? 0), 0)
+    : 0;
+
+  const room = Math.max(Math.floor(maxMinutes / PRACTICE_MINUTES_PER_QUESTION), coverage);
 
   const practice = mixCourseStartPractice({
     courseStarts: claims.courseStarts ?? [],
