@@ -13,7 +13,7 @@ import {
 import { useId } from "react";
 import { BeepBody } from "./_buddy/beep";
 import { type BuddyExpression, BuddyFace, SLEEPY_EYES_OFFSET } from "./_buddy/buddy-face";
-import { BuddyGlassesFrame } from "./_buddy/buddy-glasses";
+import { BuddyGlassesFrame, type GlassesTone } from "./_buddy/buddy-glasses";
 import { type BuddyBodyProps } from "./_buddy/buddy-parts";
 import { NoodleBody } from "./_buddy/noodle";
 import { OttoBody } from "./_buddy/otto";
@@ -22,6 +22,7 @@ import { type CharacterView, Part } from "./_character/part";
 
 export type { BuddyExpression } from "./_buddy/buddy-face";
 export type { CharacterView } from "./_character/part";
+export type { GlassesTone } from "./_buddy/buddy-glasses";
 
 const STAGE_SCALE: Record<BuddyStage, number> = { adult: 1, baby: 0.7, young: 0.85 };
 
@@ -187,9 +188,57 @@ export function BuddyFigure({
   );
 }
 
+/**
+ * One box for every pair alone, temples included: x 15 to 105 and y 29 to 79 of the face, so pairs
+ * side by side share a size. The monocle sits over the right eye, so its box moves to center it.
+ */
+const GLASSES_BOX = { height: 50, width: 90, x: 15, y: 29 } as const;
+
+const GLASSES_SHIFT: Partial<Record<BuddyGlasses, number>> = { monocle: 15 };
+
+/**
+ * A pair of glasses alone, drawn as the buddy wears it. `outline` is the same frame in the text
+ * color with no lens or shine, for a pair the learner hasn't earned yet. Omit `label` only when
+ * adjacent text already names the pair.
+ */
+function BuddyGlassesArt({
+  className,
+  glasses,
+  label,
+  tone = "color",
+  ...props
+}: Omit<React.ComponentProps<"svg">, "children" | "viewBox"> & {
+  glasses: BuddyGlasses;
+  label?: string;
+  tone?: GlassesTone;
+}) {
+  const uid = useId().replaceAll(/[^\w-]/gu, "");
+  const { height, width, x, y } = GLASSES_BOX;
+
+  return (
+    <svg
+      aria-hidden={label ? undefined : true}
+      aria-label={label}
+      className={cn(
+        "h-auto w-16 shrink-0 overflow-visible dark:[--glasses-ink:var(--color-foreground)]",
+        className,
+      )}
+      data-glasses={glasses}
+      data-slot="buddy-glasses"
+      data-tone={tone}
+      focusable="false"
+      role={label ? "img" : undefined}
+      viewBox={`${x + (GLASSES_SHIFT[glasses] ?? 0)} ${y} ${width} ${height}`}
+      {...props}
+    >
+      <BuddyGlassesFrame chain={false} glasses={glasses} tone={tone} uid={uid} />
+    </svg>
+  );
+}
+
 /** Omit `label` only when adjacent text already names the buddy. */
 function Buddy(props: BuddyProps) {
   return <BuddyFigure {...props} />;
 }
 
-export { Buddy };
+export { Buddy, BuddyGlassesArt };
