@@ -10,7 +10,7 @@ import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../set-contract";
 import { cutSet, withoutCut } from "./cut-set";
 import { type PlannedStop, planNextSet } from "./planned-set";
-import { loadReviewStop } from "./review-stop";
+import { loadReviewStop, sizeReviewStop } from "./review-stop";
 import { type SetClient, type SetFacts, loadSetFacts } from "./set-facts";
 import { loadSetTitle } from "./set-title";
 import { toStopViews } from "./stop-views";
@@ -152,7 +152,8 @@ export async function loadSetAgenda({
   readReviewClaims,
   readReviewPlan,
   readReviewStructure,
-}: NextContext): Promise<SetAgenda> {
+  sized,
+}: NextContext & { sized?: boolean }): Promise<SetAgenda> {
   const set = toShownSet({ facts });
 
   if (typeof set === "string") {
@@ -169,6 +170,7 @@ export async function loadSetAgenda({
     readReviewClaims,
     readReviewPlan,
     readReviewStructure,
+    sized,
     stops,
   });
 
@@ -179,6 +181,13 @@ export async function loadSetAgenda({
     shown: set,
     status: "set",
   };
+}
+
+/** Chooses the questions of a Review `loadSetAgenda` left unsized. */
+export async function sizeSetAgenda(context: NextContext, agenda: SetAgenda): Promise<SetAgenda> {
+  return agenda.status === "set"
+    ? { ...agenda, review: await sizeReviewStop({ ...context, stop: agenda.review }) }
+    : agenda;
 }
 
 /** Adds the context shown around the current stops on Today. */

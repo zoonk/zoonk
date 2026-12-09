@@ -167,9 +167,15 @@ export async function loadMissionDocument({
   return { picks: await withChapterTitles(picks), source: "path", version: 1 };
 }
 
-/** Internal. The goal's missions on `now`'s day, the same before and after its first write saves them. */
-export async function loadGoalMissions(input: GoalMissionInput): Promise<GoalMission[]> {
-  const { goal, next, now } = input;
+export type DayMissionPick = { done: number; pick: MissionPick };
+
+/**
+ * Internal. The goal's picks on `now`'s day with how much of each was done, the same before and
+ * after its first write saves them. They rest only on which stops are left, so `next` may hold an
+ * unsized Review.
+ */
+export async function loadGoalMissionPicks(input: GoalMissionInput): Promise<DayMissionPick[]> {
+  const { goal, now } = input;
   const localDate = getActivityDay({ finishedAt: now, goal });
 
   const record = await prisma.studySession.findUnique({
@@ -184,12 +190,26 @@ export async function loadGoalMissions(input: GoalMissionInput): Promise<GoalMis
   }
 
   const activity = await loadDayActivity({ goal, localDate, picks });
+  return picks.map((pick) => ({ done: countMissionDone({ activity, pick }), pick }));
+}
 
-  return picks.flatMap(
-    (pick) =>
-      toGoalMission({ done: countMissionDone({ activity, pick }), goalId: goal.id, next, pick }) ??
-      [],
-  );
+/** The picks as missions, opened from the stops in `next`. */
+export function toGoalMissions({
+  goalId,
+  next,
+  picks,
+}: {
+  goalId: string;
+  next: GoalAgenda;
+  picks: readonly DayMissionPick[];
+}): GoalMission[] {
+  return picks.flatMap(({ done, pick }) => toGoalMission({ done, goalId, next, pick }) ?? []);
+}
+
+/** Internal. The goal's missions on `now`'s day, the same before and after its first write saves them. */
+export async function loadGoalMissions(input: GoalMissionInput): Promise<GoalMission[]> {
+  const picks = await loadGoalMissionPicks(input);
+  return toGoalMissions({ goalId: input.goal.id, next: input.next, picks });
 }
 
 /** Each saved pick with how much of it was done that day, for settling and for what a finish says. */

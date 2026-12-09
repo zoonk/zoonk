@@ -13,8 +13,8 @@ import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprin
 import { readPathItems } from "../../plans/path/path-items";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
-import { loadGoalMissions } from "../../sessions/missions/goal-missions";
-import { completeGoalNext, loadSetAgenda } from "../../sets/_utils/load-goal-next";
+import { loadGoalMissionPicks, toGoalMissions } from "../../sessions/missions/goal-missions";
+import { completeGoalNext, loadSetAgenda, sizeSetAgenda } from "../../sets/_utils/load-goal-next";
 import { loadSetFacts } from "../../sets/_utils/set-facts";
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { listToConfirm } from "../_utils/skill-claims";
@@ -79,18 +79,12 @@ async function readGoalSetContext(userId: string, goalId: string, timeZone: stri
   return facts ? { examPicks: readExamPicks(plan.settings), facts, goal, now } : null;
 }
 
-export async function readGoalAgenda(userId: string, goalId: string, timeZone: string) {
-  "use cache: private";
-
-  tagGoalDay(userId);
-
-  const context = await readGoalSetContext(userId, goalId, timeZone);
-
-  if (!context) {
-    return null;
-  }
-
-  return loadSetAgenda({
+function toAgendaContext(
+  userId: string,
+  goalId: string,
+  context: NonNullable<Awaited<ReturnType<typeof readGoalSetContext>>>,
+) {
+  return {
     ...context,
     client: prisma,
     readReviewClaims: async () => {
@@ -103,7 +97,37 @@ export async function readGoalAgenda(userId: string, goalId: string, timeZone: s
         blueprint: readGoalBlueprint(context.goal),
         picks: context.examPicks,
       }),
-  });
+  };
+}
+
+/**
+ * The goal's current stops for a read that only counts on the day's Review being there, such as the
+ * missions and the learner summary: a Review waiting for the day's lesson may be left unsized.
+ */
+export async function readGoalStops(userId: string, goalId: string, timeZone: string) {
+  "use cache: private";
+
+  tagGoalDay(userId);
+
+  const context = await readGoalSetContext(userId, goalId, timeZone);
+
+  return context
+    ? loadSetAgenda({ ...toAgendaContext(userId, goalId, context), sized: false })
+    : null;
+}
+
+/** The goal's current stops with the day's Review sized, for a screen that shows its questions. */
+export async function readGoalAgenda(userId: string, goalId: string, timeZone: string) {
+  "use cache: private";
+
+  tagGoalDay(userId);
+
+  const [context, stops] = await Promise.all([
+    readGoalSetContext(userId, goalId, timeZone),
+    readGoalStops(userId, goalId, timeZone),
+  ]);
+
+  return context && stops ? sizeSetAgenda(toAgendaContext(userId, goalId, context), stops) : null;
 }
 
 export async function readGoalNext(userId: string, goalId: string, timeZone: string) {
@@ -119,7 +143,8 @@ export async function readGoalNext(userId: string, goalId: string, timeZone: str
   return context && agenda ? completeGoalNext({ ...context, client: prisma }, agenda) : null;
 }
 
-export async function readGoalMissions(userId: string, goalId: string, timeZone: string) {
+/** The day's mission picks with how much of each was done; they rest only on which stops are left. */
+export async function readGoalMissionPicks(userId: string, goalId: string, timeZone: string) {
   "use cache: private";
 
   tagGoalDay(userId);
@@ -127,14 +152,14 @@ export async function readGoalMissions(userId: string, goalId: string, timeZone:
   const [goal, now, next] = await Promise.all([
     readOwnedGoal(userId, goalId),
     getRequestInstant(),
-    readGoalAgenda(userId, goalId, timeZone),
+    readGoalStops(userId, goalId, timeZone),
   ]);
 
   if (!goal || !next) {
     return [];
   }
 
-  return loadGoalMissions({
+  return loadGoalMissionPicks({
     goal,
     next,
     now,
@@ -143,4 +168,18 @@ export async function readGoalMissions(userId: string, goalId: string, timeZone:
     readSubscription: () => readActiveSubscription(userId),
     readUsage: () => readUsageTotals(userId),
   });
+}
+
+/** The day's missions as Today shows them, the Review's questions included. */
+export async function readGoalMissions(userId: string, goalId: string, timeZone: string) {
+  "use cache: private";
+
+  tagGoalDay(userId);
+
+  const [picks, next] = await Promise.all([
+    readGoalMissionPicks(userId, goalId, timeZone),
+    readGoalAgenda(userId, goalId, timeZone),
+  ]);
+
+  return next ? toGoalMissions({ goalId, next, picks }) : [];
 }
