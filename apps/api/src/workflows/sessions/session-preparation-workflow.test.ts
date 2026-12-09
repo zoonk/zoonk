@@ -270,13 +270,14 @@ describe("session preparation records admission for its children", () => {
         userId: user.id,
       });
 
+      const preparedIds =
+        prepared.status === "prepared" ? [...prepared.lessonIds, ...prepared.laterLessonIds] : [];
+
       expect(prepared.status).toBe(guest ? "guest" : "prepared");
 
-      if (prepared.status === "prepared") {
-        expect([...prepared.lessonIds, ...prepared.laterLessonIds]).toStrictEqual(
-          expect.arrayContaining(lands ? [first.id, later.id] : [later.id]),
-        );
-      }
+      const landed = lands ? [first.id, later.id] : [later.id];
+
+      expect(preparedIds).toStrictEqual(expect.arrayContaining(guest ? [] : landed));
 
       expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
         expect.objectContaining({ courseId: course.id, forGuest: guest }),
@@ -288,6 +289,7 @@ describe("session preparation records admission for its children", () => {
 
       const calls: readonly unknown[][] = vi.mocked(start).mock.calls;
       const children = calls.filter(([workflow]) => workflow === lessonContentWorkflow);
+
       const started = children.flatMap(([, args]) =>
         Array.isArray(args) ? args.map((arg: { lessonId: string }) => arg.lessonId) : [],
       );
