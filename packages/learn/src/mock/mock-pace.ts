@@ -3,6 +3,9 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 
 export type MockPaceVerdict = "onPace" | "speedUp";
 
+/** The question on screen and when it appeared, whose time isn't in its draft until the learner leaves it. */
+export type MockShownQuestion = { at: number; itemId: string };
+
 /** `mark` is where an even pace would have the answered bar by now, from 0 to 1. */
 export type MockPaceReading = { mark: number; verdict: MockPaceVerdict };
 
@@ -61,4 +64,19 @@ export function readMockPace({
     mark: Math.min(1, Math.max(0, (answered + behind / pace.questionSeconds) / total)),
     verdict: speedUp ? "speedUp" : "onPace",
   };
+}
+
+/** A question's time so far: what its draft saved, and the current visit while it's on screen. */
+export function timeOnQuestionMs({
+  durationMs,
+  itemId,
+  now,
+  shown,
+}: {
+  durationMs: number;
+  itemId: string;
+  now: number;
+  shown: MockShownQuestion | null;
+}): number {
+  return shown?.itemId === itemId ? durationMs + Math.max(0, now - shown.at) : durationMs;
 }

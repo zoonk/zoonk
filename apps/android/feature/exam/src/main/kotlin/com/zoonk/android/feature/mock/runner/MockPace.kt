@@ -53,6 +53,7 @@ fun readMockPace(
 fun MockRun.paceAt(
     now: Instant,
     previous: MockPaceReading?,
+    timeOnQuestionMs: (String) -> Long,
 ): MockPaceReading? {
     val current = view.current ?: return null
     val pace = current.pace ?: return null
@@ -62,7 +63,7 @@ fun MockRun.paceAt(
         answered = counts.answered,
         answeredQuestions = counts.answered - (counts.essays - counts.blankEssays),
         total = counts.total,
-        essaySecondsSpent = questions.filter { it.essay }.map { (drafts[it.itemId]?.durationMs ?: 0L) / MS_PER_SECOND },
+        essaySecondsSpent = questions.filter { it.essay }.map { timeOnQuestionMs(it.itemId) / MS_PER_SECOND },
         questionSeconds = pace.questionSeconds,
         essaySeconds = pace.essaySeconds,
         elapsedSeconds = (now - pace.startedAt).toDouble(DurationUnit.SECONDS),

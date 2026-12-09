@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readMockPace } from "./mock-pace";
+import { readMockPace, timeOnQuestionMs } from "./mock-pace";
 
 const MINUTE = 60_000;
 const pace = { essaySeconds: 0, questionSeconds: 200 };
@@ -58,6 +58,29 @@ describe(readMockPace, () => {
     expect(readMockPace({ ...essay, essayMs: [30 * MINUTE] })?.verdict).toBe("onPace");
     expect(readMockPace({ ...essay, essayMs: [1000] })?.verdict).toBe("speedUp");
     expect(readMockPace(overran)?.verdict).toBe("speedUp");
+  });
+
+  it("counts the minutes of an essay still on screen", () => {
+    const shown = { at: 0, itemId: "essay" };
+    const writing = timeOnQuestionMs({ durationMs: 0, itemId: "essay", now: 30 * MINUTE, shown });
+
+    const other = timeOnQuestionMs({ durationMs: 5000, itemId: "other", now: 30 * MINUTE, shown });
+
+    expect(writing).toBe(30 * MINUTE);
+    expect(other).toBe(5000);
+
+    expect(
+      readMockPace({
+        answered: 1,
+        answeredQuestions: 0,
+        elapsedMs: 30 * MINUTE,
+        essayMs: [writing],
+        leftMs: 300 * MINUTE,
+        pace: { essaySeconds: 3600, questionSeconds: 180 },
+        previous: null,
+        total: 91,
+      })?.verdict,
+    ).toBe("onPace");
   });
 
   it("says nothing once every question is answered", () => {

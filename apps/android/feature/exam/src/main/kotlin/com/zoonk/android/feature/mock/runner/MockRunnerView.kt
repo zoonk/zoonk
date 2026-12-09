@@ -120,7 +120,7 @@ internal fun MockRunnerView(
     onClose: () -> Unit,
 ) {
     val question = run.question ?: return
-    val pace = rememberMockPace(run)
+    val pace = rememberMockPace(run, viewModel::timeOnQuestionMs)
     var confirming by rememberSaveable { mutableStateOf(false) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     val handIn = { confirming = true }
@@ -430,11 +430,14 @@ internal fun SectionClock(
 
 /** Read again each second and after every answer, keeping "speed up" until the learner is within a question. */
 @Composable
-private fun rememberMockPace(run: MockRun): State<MockPaceReading?> {
+private fun rememberMockPace(
+    run: MockRun,
+    timeOnQuestionMs: (String) -> Long,
+): State<MockPaceReading?> {
     val latest = rememberUpdatedState(run)
     val now = rememberNow(1.seconds)
     return produceState<MockPaceReading?>(null) {
-        snapshotFlow { latest.value to now.value }.collect { (run, at) -> value = run.paceAt(at, previous = value) }
+        snapshotFlow { latest.value to now.value }.collect { (run, at) -> value = run.paceAt(at, previous = value, timeOnQuestionMs) }
     }
 }
 
