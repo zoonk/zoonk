@@ -13,6 +13,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
 import { safeAsync } from "@zoonk/utils/error";
+import { CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useId, useOptimistic, useState, useTransition } from "react";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
@@ -21,6 +22,7 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowLeading,
+  ListRowLink,
   ListRowTitle,
 } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
@@ -31,7 +33,7 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnRoutes } from "../learn-context";
 import { LearnPageBar } from "../shell/learn-bar";
 import { useChallengeWinsLabel, useGlassesActionLabel } from "./collection-labels";
-import { type CollectionLinks } from "./collection-open";
+import { type CollectionLinks, useCollectionOpen } from "./collection-open";
 import { GlassesPreviewSheet } from "./glasses-preview-sheet";
 import { TrophySheet } from "./trophy-sheet";
 import { useWinList } from "./use-win-list";
@@ -80,6 +82,19 @@ function useWornGlasses({
   };
 
   return { put, worn };
+}
+
+/** The pair the buddy wears: an ink check in the tile's corner, never mistaken for keyboard focus's soft ring. */
+function WornMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="bg-foreground text-background absolute inset-e-2 top-2 flex size-5 items-center justify-center rounded-full"
+      data-slot="worn-mark"
+    >
+      <CheckIcon className="size-3" strokeWidth={3} />
+    </span>
+  );
 }
 
 function GlassesTile({
@@ -136,36 +151,59 @@ function GlassesTile({
       type="button"
     >
       <BuddyGlassesArt className="w-3/5" glasses={pair.glasses} />
+      {worn && <WornMark />}
     </button>
   );
 }
 
-/** One pair to go for next, as the action that earns it, opening that pair's sheet. */
+/**
+ * One pair to go for next, as the action that earns it: the feature's own door, the one its sheet's
+ * button opens. Trying the pair on stays on its tile.
+ */
 function NextRow({
   buddy,
-  onOpen,
+  links,
   pair,
 }: {
   buddy: LearnBuddy;
-  onOpen: () => void;
+  links: CollectionLinks;
   pair: CollectionGlasses;
 }) {
   const label = useGlassesActionLabel(buddy);
+  const door = useCollectionOpen({ links, opens: pair.opens });
+
+  if (!door) {
+    return null;
+  }
+
+  const content = (
+    <>
+      <ListRowLeading className="w-10">
+        <BuddyGlassesArt
+          className="text-muted-foreground w-10"
+          glasses={pair.glasses}
+          tone="outline"
+        />
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle>{label(pair.glasses)}</ListRowTitle>
+      </ListRowContent>
+    </>
+  );
 
   return (
     <ListGroup>
-      <ListRowButton aria-haspopup="dialog" data-next-glasses={pair.glasses} onClick={onOpen}>
-        <ListRowLeading className="w-10">
-          <BuddyGlassesArt
-            className="text-muted-foreground w-10"
-            glasses={pair.glasses}
-            tone="outline"
-          />
-        </ListRowLeading>
-        <ListRowContent>
-          <ListRowTitle>{label(pair.glasses)}</ListRowTitle>
-        </ListRowContent>
-      </ListRowButton>
+      {"href" in door ? (
+        <ListRowLink href={door.href}>{content}</ListRowLink>
+      ) : (
+        <ListRowButton
+          aria-busy={door.pending || undefined}
+          disabled={door.pending}
+          onClick={door.open}
+        >
+          {content}
+        </ListRowButton>
+      )}
     </ListGroup>
   );
 }
@@ -178,14 +216,14 @@ function TrophyButton({ onOpen, trophy }: { onOpen: () => void; trophy: Trophy }
   return (
     <button
       aria-haspopup="dialog"
-      className="press focus-visible:ring-ring/50 hover:bg-muted/50 flex flex-col items-center gap-1 rounded-xl px-3 py-2 outline-none select-none [--press-scale:0.97] focus-visible:ring-[3px]"
+      className="press focus-visible:ring-ring/50 hover:bg-muted/50 flex max-w-full flex-col items-center gap-1 rounded-xl px-3 py-2 outline-none select-none [--press-scale:0.97] focus-visible:ring-[3px]"
       data-slot="collection-trophy"
       onClick={onOpen}
       type="button"
     >
       <ChallengeMedal className="mb-1 size-10" tier={trophy.tier} />
       <BigQuantity className="text-2xl">{format.number(trophy.count)}</BigQuantity>
-      <span className="text-muted-foreground text-sm">{label}</span>
+      <span className="text-muted-foreground text-center text-sm text-balance">{label}</span>
     </button>
   );
 }
@@ -244,8 +282,8 @@ export function CollectionScreen({
       <DetailContent>
         <div
           className={cn(
-            "flex items-center gap-6",
-            collection.trophy ? "justify-around" : "justify-center",
+            "items-center gap-6",
+            collection.trophy ? "grid grid-cols-2 justify-items-center" : "flex justify-center",
           )}
           data-slot="collection-hero"
         >
@@ -273,7 +311,7 @@ export function CollectionScreen({
           </div>
         </PageSection>
 
-        {next && <NextRow buddy={buddy} onOpen={() => preview(next.glasses)} pair={next} />}
+        {next && <NextRow buddy={buddy} links={actions.links} pair={next} />}
       </DetailContent>
 
       <GlassesPreviewSheet

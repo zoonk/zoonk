@@ -103,7 +103,7 @@ val BuddyGlasses.worn: Int
             BuddyGlasses.FlipUp -> R.string.buddy_glasses_worn_flip_up
         }
 
-/** How the learner earns a pair, as the collection's sheet says it ("Finish your first call"). */
+/** How the learner earns a pair, as the collection's sheet says it ("Finish your first call"); the diamond's takes the buddy's name. */
 val BuddyGlasses.howToEarn: Int
     get() =
         when (this) {

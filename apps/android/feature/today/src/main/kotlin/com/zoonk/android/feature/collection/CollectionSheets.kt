@@ -115,7 +115,7 @@ internal fun PairSheet(
             },
     ) {
         Text(
-            stringResource(glasses.howToEarn),
+            stringResource(glasses.howToEarn, buddyName),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
         )

@@ -86,7 +86,7 @@ extension BuddyChoice {
 extension BuddyGlasses {
   var name: Text { pair?.name ?? Text(verbatim: "") }
   var worn: Text { pair?.worn ?? Text(verbatim: "") }
-  var howToEarn: Text { pair?.howToEarn ?? Text(verbatim: "") }
+  func howToEarn(buddy: String) -> Text { pair?.howToEarn(buddy: buddy) ?? Text(verbatim: "") }
 
   private var pair: GlassesPair? { self == .unrecognized ? nil : GlassesPair(self) }
 }
@@ -156,7 +156,8 @@ extension GlassesPair {
     }
   }
 
-  var howToEarn: Text {
+  /// How the learner earns the pair, naming their buddy where the rule involves it.
+  func howToEarn(buddy: String) -> Text {
     switch self {
     case .round:
       Text("Comes with your buddy", tableName: "Buddy", comment: "How the round glasses are earned")
@@ -178,8 +179,8 @@ extension GlassesPair {
         "Win your plan's last challenge", tableName: "Buddy", comment: "How the monocle is earned")
     case .diamond:
       Text(
-        "Ask your buddy your first question", tableName: "Buddy",
-        comment: "How the diamond glasses are earned")
+        "Ask \(buddy) your first question", tableName: "Buddy",
+        comment: "How the diamond glasses are earned; the argument is the buddy's name")
     case .heart:
       Text(
         "Finish your first call", tableName: "Buddy", comment: "How the heart glasses are earned")

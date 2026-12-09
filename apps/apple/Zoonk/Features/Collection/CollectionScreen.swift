@@ -117,10 +117,10 @@ private struct CollectionContent: View {
         SectionTitle(Text("Glasses", tableName: "Buddy", comment: "Title of the buddy's glasses"))
       }
 
-      if let next {
+      if let next, let opens = next.item.opens?.value1 {
         Section {
           Button {
-            previewing = PreviewedPair(pair: next.pair)
+            open(opens)
           } label: {
             ListRow(next.pair.action(buddy: name)) {
               GlassesMark(pair: next.pair, tone: .outline)
@@ -174,11 +174,15 @@ private struct CollectionContent: View {
     }
   }
 
-  /// What a pair's sheet started opens over the page once the sheet is gone, as its normal door.
+  /// What a pair's sheet started opens over the page once the sheet is gone.
   private func openPending() {
     guard let opens = pendingOpen else { return }
     pendingOpen = nil
+    open(opens)
+  }
 
+  /// The feature that earns a pair, by its normal door: the next row's and its sheet's start.
+  private func open(_ opens: CollectionOpens) {
     switch opens {
     case .CollectionOpensBlock(let block):
       opening.run { [router] in
@@ -226,17 +230,13 @@ private struct CollectionHero: View {
   @ScaledMetric(relativeTo: .largeTitle) private var medal = 40.0
 
   var body: some View {
+    // Two equal halves, so a long label wraps in its own and the buddy keeps the middle of its.
     HStack(spacing: 16) {
-      if trophy != nil {
-        Spacer(minLength: 0)
-      }
-
       BuddyFigure(look: look, height: height, expression: .happy)
         .accessibilityHidden(true)
+        .frame(maxWidth: trophy == nil ? nil : .infinity)
 
       if let trophy {
-        Spacer(minLength: 0)
-
         Button(action: openTrophy) {
           VStack(spacing: 4) {
             ChallengeMedal(tier: MedalTier(trophy.tier))
@@ -258,8 +258,7 @@ private struct CollectionHero: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(CollectionCopy.challengeWins))
         .accessibilityValue(Text(trophy.count, format: .number))
-
-        Spacer(minLength: 0)
+        .frame(maxWidth: .infinity)
       }
     }
     .frame(maxWidth: .infinity)
@@ -293,6 +292,22 @@ private struct GlassesGrid: View {
   }
 }
 
+/// Main's `WornMark`: the pair the buddy wears, an ink check in the tile's corner, never mistaken for
+/// keyboard focus.
+private struct WornMark: View {
+  @ScaledMetric(relativeTo: .caption) private var size = 20.0
+
+  var body: some View {
+    Image(systemName: "checkmark")
+      .font(.system(size: size * 0.5, weight: .bold))
+      .foregroundStyle(Color(.background))
+      .frame(width: size, height: size)
+      .background(Color(.foreground), in: .circle)
+      .padding(8)
+      .accessibilityHidden(true)
+  }
+}
+
 private struct GlassesTile: View {
   let pair: GlassesPair
   let owned: Bool
@@ -317,6 +332,11 @@ private struct GlassesTile: View {
             shape.strokeBorder(Color(.foreground), lineWidth: 2)
           } else if !owned {
             shape.strokeBorder(Color.input, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+          }
+        }
+        .overlay(alignment: .topTrailing) {
+          if worn {
+            WornMark()
           }
         }
         .contentShape(shape)

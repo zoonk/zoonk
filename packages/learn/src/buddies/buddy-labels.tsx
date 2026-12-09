@@ -93,8 +93,15 @@ export function BuddyGlassesName({ glasses }: { glasses: BuddyGlasses }) {
   return useBuddyGlassesName()(glasses);
 }
 
-export function BuddyGlassesHowToEarn({ glasses }: { glasses: BuddyGlasses }) {
+export function BuddyGlassesHowToEarn({
+  buddy,
+  glasses,
+}: {
+  buddy: LearnBuddy;
+  glasses: BuddyGlasses;
+}) {
   const t = useExtracted();
+  const buddyName = useBuddyName(buddy);
 
   switch (glasses) {
     case "star":
@@ -108,7 +115,7 @@ export function BuddyGlassesHowToEarn({ glasses }: { glasses: BuddyGlasses }) {
     case "monocle":
       return t("Win your plan's last challenge");
     case "diamond":
-      return t("Ask your buddy your first question");
+      return t("Ask {buddy} your first question", { buddy: buddyName });
     case "heart":
       return t("Finish your first call");
     case "shutter":

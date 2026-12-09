@@ -216,7 +216,8 @@ function ChallengeWinsRow({ count }: { count: number }) {
         data-slot="logbook-challenge-wins"
         href={hrefs.collection}
       >
-        <ChallengeMedal className="size-4" tier={trophy.tier} />
+        {/* Wider than the other rows' 16px marks so its rim shows the tier; it keeps their slot, so labels share one edge. */}
+        <ChallengeMedal className="-mx-0.5 size-5 shrink-0" tier={trophy.tier} />
         <span className="min-w-0 flex-1 font-medium">{label}</span>
         <span className="shrink-0 font-mono font-medium tabular-nums">{format.number(count)}</span>
         <RowChevron />

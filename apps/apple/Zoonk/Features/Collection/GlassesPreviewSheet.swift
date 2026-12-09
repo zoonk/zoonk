@@ -5,7 +5,7 @@ import SwiftUI
 /// shows only when the learner tries it.
 struct GlassesPreviewSheet: View {
   let look: BuddyLook
-  /// The buddy's name, for the start that asks it a question.
+  /// The buddy's name, for the rule and the start that ask it a question.
   let buddy: String
   let pair: GlassesPair
   let item: CollectionPair
@@ -24,7 +24,7 @@ struct GlassesPreviewSheet: View {
     DetailsSheet(title: pair.name) {
       Section {
         VStack(spacing: 24) {
-          pair.howToEarn
+          pair.howToEarn(buddy: buddy)
             .typeStyle(.reading)
             .foregroundStyle(.mutedForeground)
             .multilineTextAlignment(.center)
