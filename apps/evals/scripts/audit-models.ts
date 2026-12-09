@@ -42,8 +42,8 @@ type Scored = {
 type Evidence = { compared: string[]; saved: string[]; scored: Scored[] };
 
 /**
- * A chain as its AI task declares it (`defaultModel`, `defaultReasoning`, `fallbackModels`). A
- * fallback runs at the call's reasoning unless the chain gives it its own.
+ * A chain as its AI task declares it (`defaultModel`, `defaultReasoning`, and `fallbackModels` or
+ * `defaultFallbackModels`). A fallback runs at the call's reasoning unless the chain gives it its own.
  */
 function readChain(source: string): ChainModel[] | null {
   const defaultModel = /const defaultModel\b[^=]*=\s*"(?<id>[^"]+)"/u.exec(source)?.groups?.id;
@@ -57,7 +57,8 @@ function readChain(source: string): ChainModel[] | null {
     DEFAULT_REASONING;
 
   const fallbacks =
-    /const fallbackModels\b[^=]*=\s*\[(?<list>[\s\S]*?)\]/u.exec(source)?.groups?.list ?? "";
+    /const (?:fallbackModels|defaultFallbackModels)\b[^=]*=\s*\[(?<list>[\s\S]*?)\]/u.exec(source)
+      ?.groups?.list ?? "";
 
   const entries = [...fallbacks.matchAll(/\{[^}]*\}|"[^"]+"/gu)].map(([entry]) => ({
     model: /"(?<id>[\w.-]+\/[\w.-]+)"/u.exec(entry)?.groups?.id ?? "",
@@ -261,6 +262,13 @@ function auditChain({
       : [`never evaluated here: ${model}`];
   });
 
+  const providers = new Set(chain.models.map(({ model }) => model.split("/")[0]));
+
+  const oneProvider =
+    !task.output && providers.size === 1
+      ? [`every model in the chain is from ${[...providers].join("")}: an outage stops the task`]
+      : [];
+
   const missingFamilies = task.output
     ? []
     : FAMILIES.filter((family) => ![...current].some((model) => model.startsWith(`${family}/`)));
@@ -283,6 +291,7 @@ function auditChain({
 
   return {
     findings: [
+      ...oneProvider,
       ...unevaluated,
       ...(missingFamilies.length > 0
         ? [`no current scores from ${missingFamilies.join(", ")}`]
