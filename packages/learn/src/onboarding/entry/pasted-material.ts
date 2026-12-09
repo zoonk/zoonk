@@ -49,12 +49,22 @@ export function toPastedMaterial({
   return { kind: "inline" };
 }
 
-/** A pasted text's chip shows its first line that has words. */
+/** What a title can hold where it's stored; a longer first line is cut at a word. */
+const MAX_PASTED_TITLE_LENGTH = 120;
+
+/** A pasted text is named by its first line that has words, as its chip shows it. */
 export function getPastedTitle(text: string): string {
-  return (
+  const line =
     text
       .split("\n")
-      .find((line) => line.trim())
-      ?.trim() ?? ""
-  );
+      .find((current) => current.trim())
+      ?.trim() ?? "";
+
+  if (line.length <= MAX_PASTED_TITLE_LENGTH) {
+    return line;
+  }
+
+  const cut = line.slice(0, MAX_PASTED_TITLE_LENGTH);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${lastSpace > 0 ? cut.slice(0, lastSpace) : cut}…`;
 }

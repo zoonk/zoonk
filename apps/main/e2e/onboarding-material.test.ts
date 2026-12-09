@@ -49,7 +49,7 @@ test.describe("A goal sent with the learner's material", () => {
     await expect(attached).toContainText(NOTES_TITLE);
     await expect(goalBox).toHaveValue(words);
 
-    await attached.getByRole("button", { name: NOTES_TITLE }).click();
+    await attached.getByRole("button", { exact: true, name: NOTES_TITLE }).click();
 
     await expect(page.getByRole("dialog", { name: "Your text" })).toContainText("Week 24");
 

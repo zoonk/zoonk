@@ -92,7 +92,7 @@ export function useMaterialAdding({
       run: () =>
         item.url
           ? attach.link({ language, url: item.url })
-          : attach.text({ language, text: item.text ?? "" }),
+          : attach.text({ language, text: item.text ?? "", title: item.title }),
     });
 
   const ready = (item: StartAttachment): Promise<StartAttachment | null> => {

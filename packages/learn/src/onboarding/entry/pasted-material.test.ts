@@ -61,4 +61,11 @@ describe(getPastedTitle, () => {
   it("names a paste by its first line with words", () => {
     expect(getPastedTitle("\n\n  BIO 110 syllabus  \nWeek 1")).toBe("BIO 110 syllabus");
   });
+
+  it("cuts a long first line at a word", () => {
+    const title = getPastedTitle(`${"word ".repeat(40)}\nWeek 1`);
+
+    expect(title.length).toBeLessThanOrEqual(121);
+    expect(title).toMatch(/word…$/u);
+  });
 });
