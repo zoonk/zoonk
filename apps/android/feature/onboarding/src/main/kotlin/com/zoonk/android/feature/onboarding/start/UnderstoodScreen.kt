@@ -65,14 +65,12 @@ import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.MAX_GOAL_LENGTH
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.TimeOfDayDialog
 import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.submitOnEnter
@@ -94,7 +92,6 @@ import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.UnderstoodGoal
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
-import java.time.LocalTime
 
 @Composable
 internal fun ColumnScope.UnderstoodScreen(

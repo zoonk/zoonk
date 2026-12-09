@@ -22,7 +22,6 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.ui.components.ModalBottomSheet
-import com.zoonk.android.ui.format.factsLine
 
 /** What a language plan gives the most time to: speaking with people, or every skill evenly. */
 const val CONVERSATION = "conversation"

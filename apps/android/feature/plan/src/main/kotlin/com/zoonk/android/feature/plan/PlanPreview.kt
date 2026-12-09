@@ -25,7 +25,6 @@ import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChangePreview
-import java.time.LocalDate
 
 /**
  * Main's `PlanPreviewState`: a preview belongs to the operations it asked about and the plan it

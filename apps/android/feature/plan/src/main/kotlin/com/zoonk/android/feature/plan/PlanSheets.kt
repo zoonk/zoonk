@@ -25,7 +25,6 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
-import kotlinx.datetime.toJavaLocalDate
 
 /** A sheet the Plan opens over the editor or the page, as main's plan drawers. */
 @OptIn(ExperimentalMaterial3Api::class)

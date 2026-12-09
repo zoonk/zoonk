@@ -8,9 +8,7 @@ import com.zoonk.android.feature.plan.varietyNote
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.api.models.Goal
@@ -26,7 +24,6 @@ import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TargetCutoff
 import com.zoonk.api.models.UnderstoodGoal
 import kotlinx.datetime.toJavaLocalDate
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull

@@ -35,20 +35,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.controlInk
 import com.zoonk.android.ui.components.pickedBorder
-import com.zoonk.android.ui.format.DateStyle
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.disabledEmphasis
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.FocusTestSummary
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanAreasInner
 import com.zoonk.api.models.PlanChangeResult
-import kotlinx.datetime.toJavaLocalDate
 import java.util.UUID
 
 /** An area the learner can put depth on, with the options the exam counts inside it. */

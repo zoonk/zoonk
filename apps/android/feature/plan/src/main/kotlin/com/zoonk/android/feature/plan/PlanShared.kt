@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,13 +27,9 @@ import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.listRowWordsStart
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.PlanLinkOutline
 import com.zoonk.api.models.PlanLinkOutlinePhasesInner
 import com.zoonk.api.models.PlanPhase
-import kotlin.math.roundToInt
 
 /** How many lessons a shared plan holds and its phases, drawn: the figures over a meter with a part per phase, sized by its lessons. */
 @OptIn(ExperimentalLayoutApi::class)

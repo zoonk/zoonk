@@ -74,7 +74,6 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.format.spaceAfterSentence
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.Syllabus
 import com.zoonk.api.models.SyllabusChapter
 import com.zoonk.api.models.SyllabusSubject
@@ -82,7 +81,6 @@ import com.zoonk.api.models.SyllabusTopic
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
-import kotlinx.datetime.LocalDate as KotlinLocalDate
 
 /**
  * Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40% done" where nothing is

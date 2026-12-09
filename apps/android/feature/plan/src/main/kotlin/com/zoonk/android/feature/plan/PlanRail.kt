@@ -21,7 +21,6 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.api.models.PlanPhase
 import com.zoonk.api.models.PlanPhaseChaptersInner
-import com.zoonk.api.models.PlanPhaseCheckpoint
 
 /**
  * Where a row sits against the learner's place on the path: [Walked] is behind it (the line blue above and below),

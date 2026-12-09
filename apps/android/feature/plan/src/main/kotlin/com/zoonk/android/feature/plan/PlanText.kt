@@ -3,17 +3,10 @@ package com.zoonk.android.feature.plan
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.theme.GeistMono
-import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanPhase
 import com.zoonk.api.models.PlanPhaseChaptersInner
-import com.zoonk.api.models.ShortExamFocus
-import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 
 /**

@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.goalcontent
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,23 +16,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.FoldedNames
-import com.zoonk.android.feature.plan.PhaseRow
-import com.zoonk.android.feature.plan.RailEdge
-import com.zoonk.android.feature.plan.RailState
-import com.zoonk.android.feature.plan.chapterTitle
-import com.zoonk.android.feature.plan.findPlacePhase
-import com.zoonk.android.feature.plan.isWritingAhead
 import com.zoonk.android.feature.plan.optionalStudyLabel
-import com.zoonk.android.feature.plan.phaseRail
 import com.zoonk.android.feature.plan.phaseRowName
-import com.zoonk.android.feature.plan.railLine
-import com.zoonk.android.feature.plan.under
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow

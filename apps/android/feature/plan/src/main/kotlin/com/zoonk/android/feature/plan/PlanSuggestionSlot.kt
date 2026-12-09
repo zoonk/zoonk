@@ -41,13 +41,8 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
-import com.zoonk.android.ui.components.SuggestionContentScope
-import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionFrame
-import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
-import com.zoonk.android.ui.components.SuggestionMark
-import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionResult
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.rememberMoveFocus
@@ -58,7 +53,6 @@ import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeResult
 import kotlinx.coroutines.delay
 
 /** One thing to know or decide about the plan, in the order main's slot gives them. */

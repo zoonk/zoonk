@@ -5,23 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
-import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.joinSentences
-import com.zoonk.android.ui.format.planWeekday
-import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanEffect
-import com.zoonk.api.models.PlanFinishPrecision
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
-import java.time.YearMonth
-import java.time.temporal.ChronoUnit
-import kotlin.math.abs
 
 /*
  * What a plan change says, as main's `use-change-sentence`, `use-effect-text` and their helpers

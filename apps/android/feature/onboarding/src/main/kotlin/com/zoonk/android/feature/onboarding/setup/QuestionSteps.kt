@@ -84,7 +84,6 @@ import com.zoonk.api.models.OnboardingAnswerInputExamChoice
 import com.zoonk.api.models.OnboardingAnswerInputFollowUps
 import com.zoonk.api.models.OnboardingAnswerInputLevel
 import com.zoonk.api.models.OnboardingAnswerInputPurpose
-import com.zoonk.api.models.OnboardingAnswerInputReason
 import com.zoonk.api.models.OnboardingAnswerInputRole
 import com.zoonk.api.models.OnboardingAnswerInputTarget
 import com.zoonk.api.models.OnboardingAnswerInputTargetDate
