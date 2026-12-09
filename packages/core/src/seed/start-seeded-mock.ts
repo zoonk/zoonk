@@ -99,6 +99,31 @@ export async function writeOwnQuestions({
   return questions.map((question) => question.id);
 }
 
+/**
+ * Sits a mock from questions written for one copy alone. They're written, drawn by `start` and
+ * retired in the caller's transaction, so no other learner's mock, or another test, ever sees
+ * them: a retired question stays with the sitting that holds it.
+ */
+export async function sitOwnQuestions<Started>({
+  goal,
+  perArea,
+  start,
+  tx,
+}: {
+  goal: Pick<Goal, "examBlueprintId" | "id" | "language">;
+  perArea: number;
+  start: () => Promise<Started>;
+  tx: TransactionClient;
+}): Promise<Started> {
+  const questions = await writeOwnQuestions({ goal, perArea, tx });
+  const started = await start();
+
+  await tx.item.deleteMany({ where: { id: { in: questions }, mockUses: { none: {} } } });
+  await tx.item.updateMany({ data: { retiredAt: new Date() }, where: { id: { in: questions } } });
+
+  return started;
+}
+
 async function findTodayMock({ goalId, userId }: { goalId: string; userId: string }) {
   const today = await prisma.studySession.findFirstOrThrow({
     orderBy: { localDate: "desc" },
@@ -143,11 +168,7 @@ export async function writeSeededMockPaper(copy: {
   return planItemId;
 }
 
-/**
- * Starts today's mock through core, from questions written for this copy alone. They're written,
- * drawn and retired in the start's own transaction, so no other learner's mock, or another test,
- * ever sees them: a retired question stays with the sitting that holds it.
- */
+/** Starts today's mock through core, from questions written for this copy alone. */
 export async function startSeededMock({
   goalId,
   userId,
@@ -161,31 +182,29 @@ export async function startSeededMock({
   const perArea = readBlockPayload(block).checkpoint?.mockQuestions ?? 0;
 
   const { error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      const questions = await writeOwnQuestions({ goal, perArea, tx });
+    prisma.$transaction((tx) =>
+      sitOwnQuestions({
+        goal,
+        perArea,
+        start: async () => {
+          const started = await startBlockInTransaction({
+            blockId: block.id,
+            input: {},
+            owe: recordFollowUps,
+            session,
+            snapshot,
+            timeZone,
+            tx,
+            userId,
+          });
 
-      const started = await startBlockInTransaction({
-        blockId: block.id,
-        input: {},
-        owe: recordFollowUps,
-        session,
-        snapshot,
-        timeZone,
+          if (started.status !== "ready") {
+            throw new StudyBlockStartUnchangedError(started);
+          }
+        },
         tx,
-        userId,
-      });
-
-      if (started.status !== "ready") {
-        throw new StudyBlockStartUnchangedError(started);
-      }
-
-      await tx.item.deleteMany({ where: { id: { in: questions }, mockUses: { none: {} } } });
-
-      await tx.item.updateMany({
-        data: { retiredAt: new Date() },
-        where: { id: { in: questions } },
-      });
-    }),
+      }),
+    ),
   );
 
   const refused = error instanceof StudyBlockStartUnchangedError ? error.result.status : null;

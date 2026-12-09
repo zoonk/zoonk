@@ -9,7 +9,7 @@ import {
 import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../sets/_utils/day-record";
 import { loadSetFacts } from "../sets/_utils/set-facts";
 import { planStopBlock } from "../sets/_utils/stop-blocks";
-import { answerSeededMock, writeOwnQuestions } from "./start-seeded-mock";
+import { answerSeededMock, sitOwnQuestions, writeOwnQuestions } from "./start-seeded-mock";
 
 type MockStopState = "mock-answered" | "mock-in-progress" | "mock-ready";
 
@@ -32,52 +32,47 @@ async function loadMockStop({ goalId, now }: { goalId: string; now: Date }) {
   return { block: plan.block, facts, goal, set, stop };
 }
 
-/**
- * Starts the mock stop as a learner's Start does, from questions written for this copy alone. They
- * are written, drawn and retired in the start's own transaction, so no other learner's mock, or
- * another test, ever sees them.
- */
+/** Starts the mock stop as a learner's Start does, from questions written for this copy alone. */
 async function startMockStop({ goalId, now }: { goalId: string; now: Date }): Promise<string> {
   const { block, facts, goal, stop } = await loadMockStop({ goalId, now });
   const missions = await loadNewDayMissions({ facts, goal, now });
   const perArea = block.payload.checkpoint?.mockQuestions ?? 0;
 
   const { data: blockId, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      const questions = await writeOwnQuestions({ goal, perArea, tx });
-      const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
-      const record = await appendBlock(tx, { block, record: day });
-      const id = record.blocks.at(-1)?.id ?? "";
+    prisma.$transaction((tx) =>
+      sitOwnQuestions({
+        goal,
+        perArea,
+        start: async () => {
+          const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
+          const record = await appendBlock(tx, { block, record: day });
+          const id = record.blocks.at(-1)?.id ?? "";
 
-      await tx.goalSetStop.update({
-        data: { blockId: id, minutes: block.estimatedMinutes },
-        where: { id: stop.id },
-      });
+          await tx.goalSetStop.update({
+            data: { blockId: id, minutes: block.estimatedMinutes },
+            where: { id: stop.id },
+          });
 
-      const started = await startBlockInTransaction({
-        blockId: id,
-        input: {},
-        owe: recordFollowUps,
-        session: record,
-        snapshot: null,
-        timeZone: facts.timeZone,
+          const started = await startBlockInTransaction({
+            blockId: id,
+            input: {},
+            owe: recordFollowUps,
+            session: record,
+            snapshot: null,
+            timeZone: facts.timeZone,
+            tx,
+            userId: goal.userId,
+          });
+
+          if (started.status !== "ready") {
+            throw new StudyBlockStartUnchangedError(started);
+          }
+
+          return id;
+        },
         tx,
-        userId: goal.userId,
-      });
-
-      if (started.status !== "ready") {
-        throw new StudyBlockStartUnchangedError(started);
-      }
-
-      await tx.item.deleteMany({ where: { id: { in: questions }, mockUses: { none: {} } } });
-
-      await tx.item.updateMany({
-        data: { retiredAt: new Date() },
-        where: { id: { in: questions } },
-      });
-
-      return id;
-    }),
+      }),
+    ),
   );
 
   const refused = error instanceof StudyBlockStartUnchangedError ? error.result.status : null;
