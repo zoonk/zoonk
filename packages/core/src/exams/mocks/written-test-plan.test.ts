@@ -24,7 +24,7 @@ function candidate(index: number): MockCandidate {
 describe("written mock options", () => {
   it("keeps the existing objective counts and clocks and names both CGU sittings before prompts exist", () => {
     const options = listMockOptions({ goalAreas: ["Control", "Writing"], structure: CGU });
-    const [objective, written, full, half] = options;
+    const [objective, written, full] = options;
 
     const objectiveSection = {
       kind: "objective",
@@ -42,7 +42,7 @@ describe("written mock options", () => {
       session: "Afternoon",
     };
 
-    expect(options).toHaveLength(4);
+    expect(options).toHaveLength(3);
 
     expect(objective).toMatchObject({
       kind: "objective",
@@ -67,8 +67,6 @@ describe("written mock options", () => {
       sections: [objectiveSection, writtenSection],
     });
 
-    expect(half).toMatchObject({ kind: "half", minutes: 150, objectiveOnly: true, questions: 85 });
-
     const candidates = Array.from({ length: 170 }, (_, index) => candidate(index));
 
     const essays = [
@@ -78,7 +76,7 @@ describe("written mock options", () => {
 
     for (const option of options) {
       const plan = planOptionMock({ candidates, essays, option, structure: CGU });
-      const previous = outlineMock({ fullLength: option.kind !== "half", structure: CGU });
+      const previous = outlineMock({ fullLength: true, structure: CGU });
       const expectedObjective = option.kind === "written" ? [] : previous.sections;
       const actualObjective = plan.sections.filter((section) => section.questions > 0);
 
