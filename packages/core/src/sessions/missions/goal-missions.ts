@@ -10,7 +10,7 @@ import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getLearnerTier } from "../../lookahead/learner-lookahead";
 import { type PathItem, loadPathItems } from "../../plans/path/path-items";
 import { type loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
-import { type GoalNext } from "../../sets/set-contract";
+import { type GoalAgenda } from "../../sets/set-contract";
 import { type Mission } from "../missions";
 import { hasMissionAllowance } from "./candidate-allowance";
 import {
@@ -33,6 +33,7 @@ const OUTSIDE_KINDS = ["askBuddy", "call", "pronunciation"] as const;
 
 /** Facts a GET already read for its page; without them, they're read fresh. */
 type MissionReads = {
+  readItems?: () => Promise<readonly PathItem[] | null>;
   readPreparation?: () => ReturnType<typeof loadPreparationInputs>;
   readSubscription?: typeof findActiveSubscription;
   readUsage?: () => Promise<UsageTotals>;
@@ -41,7 +42,7 @@ type MissionReads = {
 type GoalMissionInput = MissionReads & {
   goal: Goal;
   items?: readonly PathItem[];
-  next: GoalNext;
+  next: GoalAgenda;
   now: Date;
 };
 
@@ -133,7 +134,10 @@ export async function loadMissionDocument({
     return { picks: [], source: "path", version: 1 };
   }
 
-  const items = knownItems ?? (await loadPathItems({ goalId: goal.id })) ?? [];
+  const items =
+    knownItems ??
+    (input.readItems ? await input.readItems() : await loadPathItems({ goalId: goal.id })) ??
+    [];
 
   const [firstStepsLeft, outside, recent] = await Promise.all([
     loadFirstStepsLeft(input),

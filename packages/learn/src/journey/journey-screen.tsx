@@ -26,7 +26,7 @@ import { PlanSuggestionProvider, PlanSuggestionSlot } from "../plan/plan-suggest
 import { type PlanEnd } from "../plan/plan-suggestion-context";
 import { PlanTestedOutChange } from "../plan/tested-out-change-card";
 import { PageWithAside } from "../shell/learn-shell";
-import { SyllabusSection, hasSyllabusSection } from "../syllabus/syllabus-section";
+import { SyllabusSection } from "../syllabus/syllabus-section";
 import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
 import { GoalMenuDialogs, type GoalStatusControl, useGoalMenu } from "./goal-actions";
 import { type JourneyPathLinks, getPlanLibraryCourse } from "./journey-links";
@@ -66,13 +66,6 @@ export type JourneyLinks = JourneyPathLinks & {
 };
 
 type JourneyAlphabet = { link: AlphabetLink; onSkip: () => Promise<boolean> };
-
-/** The chapter that comes next is being outlined, so reading the plan again shows its lessons. */
-function isNextBeingOutlined(plan: PlanPathView): boolean {
-  return plan.phases.some((phase) =>
-    phase.chapters.some((chapter) => chapter.state === "current" && chapter.writing),
-  );
-}
 
 function usePlanEditor(arrival: boolean | PlanEditorSection) {
   const at = typeof arrival === "string" ? arrival : null;
@@ -123,7 +116,6 @@ function JourneyBody({
   const goalMenu = useGoalMenu(goalStatus);
   const course = getPlanLibraryCourse(plan);
   const courseHref = course && links.course(course);
-  const structure = hasSyllabusSection(syllabus) ? syllabus : null;
 
   const hasTestRow = usePlacementTestRow() !== null || plan.focusTest !== null;
 
@@ -180,8 +172,8 @@ function JourneyBody({
 
           <PendingRedoSection />
 
-          {structure ? (
-            <SyllabusSection subjectHref={links.subject} syllabus={structure} />
+          {syllabus ? (
+            <SyllabusSection subjectHref={links.subject} syllabus={syllabus} />
           ) : (
             <PathSection alphabet={alphabet} courseHref={courseHref} links={links} />
           )}
@@ -209,6 +201,7 @@ export function JourneyScreen({
   links,
   openAdjust = false,
   openFocus = false,
+  outliningNext,
   plan,
   refresh,
   shareHref,
@@ -224,6 +217,7 @@ export function JourneyScreen({
   links: JourneyLinks;
   openAdjust?: boolean | PlanEditorSection;
   openFocus?: boolean;
+  outliningNext: boolean;
   plan: PlanPathView;
   refresh: () => unknown;
   shareHref: string;
@@ -232,7 +226,7 @@ export function JourneyScreen({
   tutor?: PlanTutor;
 }) {
   usePoll({
-    active: isNextBeingOutlined(plan),
+    active: outliningNext,
     intervalMs: OUTLINE_REFRESH_MS,
     onPoll: refresh,
     startNow: false,

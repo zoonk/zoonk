@@ -25,6 +25,21 @@ export type DayActivity = {
 
 type ActivityGoal = Pick<Goal, "id" | "timezone" | "userId">;
 
+const BLOCK_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
+  "challenge",
+  "essay",
+  "practice",
+  "review",
+  "weakSpot",
+  "weeklyChallenge",
+]);
+
+const OUTSIDE_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
+  "askBuddy",
+  "call",
+  "pronunciation",
+]);
+
 async function loadFinishedBlocks({
   client,
   from,
@@ -77,30 +92,42 @@ export async function loadDayActivity({
   const kinds = [...new Set(picks.map((pick) => pick.kind))].toSorted();
   const lessonIds = picks.flatMap((pick) => pick.anchor.lessonIds ?? []);
 
+  const countsLessons = kinds.includes("finishChapter") || kinds.includes("somethingNew");
+
   const [blocks, items, mocks, progress] = await readDatabaseFacts(
     client,
-    () => loadFinishedBlocks({ client, from, goal, localDate, to }),
     () =>
-      client.planItem.findMany({
-        select: { completedAt: true, lessonId: true, status: true },
-        where: {
-          OR: [{ completedAt: { gte: from, lt: to } }, { lessonId: { in: lessonIds } }],
-          kind: { in: [...LEARN_KINDS] },
-          plan: { goalId },
-        },
-      }),
+      kinds.some((kind) => BLOCK_MISSIONS.has(kind))
+        ? loadFinishedBlocks({ client, from, goal, localDate, to })
+        : [],
     () =>
-      client.mockExam.count({
-        where: {
-          OR: [
-            { finishedAt: { gte: from, lt: to }, status: "finished" },
-            { handInClaimedAt: { gte: from, lt: to }, status: "active" },
-          ],
-          goalId,
-          userId,
-        },
-      }),
-    () => queryDayProgress(client, { from, goalId, kinds, to, userId }),
+      countsLessons
+        ? client.planItem.findMany({
+            select: { completedAt: true, lessonId: true, status: true },
+            where: {
+              OR: [{ completedAt: { gte: from, lt: to } }, { lessonId: { in: lessonIds } }],
+              kind: { in: [...LEARN_KINDS] },
+              plan: { goalId },
+            },
+          })
+        : [],
+    () =>
+      kinds.includes("mock")
+        ? client.mockExam.count({
+            where: {
+              OR: [
+                { finishedAt: { gte: from, lt: to }, status: "finished" },
+                { handInClaimedAt: { gte: from, lt: to }, status: "active" },
+              ],
+              goalId,
+              userId,
+            },
+          })
+        : 0,
+    () =>
+      kinds.some((kind) => OUTSIDE_MISSIONS.has(kind))
+        ? queryDayProgress(client, { from, goalId, kinds, to, userId })
+        : undefined,
   );
 
   return {

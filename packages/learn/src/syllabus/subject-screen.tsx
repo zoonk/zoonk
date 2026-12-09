@@ -121,7 +121,7 @@ function SubjectFacts({
 }) {
   const subjectFacts = useSubjectFacts({ subject, syllabus });
   const writtenFacts = useWrittenFacts(written ?? {});
-  const known = useKnownLine()(subject);
+  const known = useKnownLine()({ subject, topicCount: subject.topics.length });
   const alsoIn = useAlsoIn({ sharedExams: syllabus.sharedExams, sharedWith: subject.sharedWith });
   const facts = written ? writtenFacts : subjectFacts;
 
