@@ -98,7 +98,6 @@ export async function updatePathGoal({
     input.details !== undefined ||
     input.status !== undefined ||
     input.targetDate !== undefined ||
-    input.targetRegion !== undefined ||
     input.timeZone !== undefined;
 
   const saved = await savePathGoalMetadata({ goal, input: parsed.data, planInputs }).catch(
