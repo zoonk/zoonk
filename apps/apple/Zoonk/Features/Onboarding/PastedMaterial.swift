@@ -29,14 +29,17 @@ nonisolated enum PastedMaterial: Equatable {
     }
 
     let text = pasted.trimmingCharacters(in: .whitespacesAndNewlines)
-    let words = edit.before.utf16.count + edit.removed.utf16.count + edit.after.utf16.count
-    let after = words - edit.removed.utf16.count + pasted.utf16.count
 
-    if !text.isEmpty, text.utf16.count >= Self.asMaterialLength || after > limit {
+    if !text.isEmpty, text.utf16.count >= Self.asMaterialLength || !Self.fits(edit, limit: limit) {
       self = .text(text)
     } else {
       self = .inline
     }
+  }
+
+  /// Whether the words still fit their limit with the paste in place of what it replaces.
+  static func fits(_ edit: TextEdit, limit: Int) -> Bool {
+    edit.before.utf16.count + edit.inserted.utf16.count + edit.after.utf16.count <= limit
   }
 
   /// Main's longest title for pasted text, as its chip and its upload name it.

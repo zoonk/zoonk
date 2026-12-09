@@ -9,14 +9,15 @@ enum MaterialIntent: Hashable {
 }
 
 /// Main's composer: the words, then the material as chips under them, then the paperclip and the
-/// send. A long paste or a lone link becomes a chip instead of words; a file dropped on it is
-/// added. With room for one piece, as an answer to an ask, the words give way to its chip.
+/// send. A long paste or a lone link becomes a chip instead of words, and a pasted or dropped file
+/// or photo is added. With room for one piece, as an answer to an ask, the words give way to its
+/// chip.
 struct MaterialBox<Send: View>: View {
   @Binding var words: String
   /// Without one, the box takes only words.
   let composer: MaterialComposer?
-  /// Where added material is read and kept: a goal's, or none before one exists.
-  var goal: (id: String, language: String)?
+  /// The language added material is read in, where the box's own isn't the app's.
+  var language: String?
   /// Before the words, as "I want to".
   var lead: Text?
   let prompt: Text
@@ -24,7 +25,7 @@ struct MaterialBox<Send: View>: View {
   var limit = SentGoal.promptLimit
   /// The goal box's words are its lead; a card's box takes the card's body.
   var style = TypeStyle.lead
-  var submitLabel = SubmitLabel.go
+  var returnKey = UIReturnKeyType.go
   /// Without a composer: takes a paste elsewhere, as a box that carries it to Start.
   var carries: ((TextEdit) -> Bool)?
   let onSubmit: () -> Void
@@ -33,15 +34,14 @@ struct MaterialBox<Send: View>: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SettingsStore.self) private var settings
-  @FocusState private var isFocused: Bool
+  @State private var isFocused = false
   @AccessibilityFocusState private var paperclipFocused: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       if showsWords {
-        // Tops rather than first baselines: a vertical `TextField` reports its baseline above its
-        // first line, which dropped the hint under "I want to". Both are the lead role, so their
-        // first lines still share a baseline.
+        // Tops rather than first baselines, as the field reports no baseline of its own. Both are
+        // the same role, so their first lines still share a baseline.
         AccessibilityStack(alignment: .top, spacing: 8) {
           if let lead {
             lead
@@ -51,14 +51,7 @@ struct MaterialBox<Send: View>: View {
               .onTapGesture { isFocused = true }
           }
 
-          MultilineTextField(
-            text: $words, limit: limit, prompt: prompt, label: label, takes: takes,
-            onSubmit: onSubmit
-          )
-          .typeStyle(style)
-          .lineLimit(1...6)
-          .focused($isFocused)
-          .submitLabel(submitLabel)
+          wordsField
         }
       }
 
@@ -67,8 +60,8 @@ struct MaterialBox<Send: View>: View {
       }
 
       HStack(alignment: .bottom, spacing: 4) {
-        if let composer {
-          MaterialPaperclip(composer: composer, goal: goal)
+        if let composer, showsPaperclip(composer) {
+          MaterialPaperclip(composer: composer, language: language)
             .accessibilityFocused($paperclipFocused)
         }
 
@@ -85,7 +78,7 @@ struct MaterialBox<Send: View>: View {
       }
 
       return MaterialDrop.take(
-        providers, into: composer, goal: goal, canAttach: learner.canAttachMaterial,
+        providers, into: composer, language: language, canAttach: learner.canAttachMaterial,
         atLimit: atUploadsLimit, onboarding: onboarding)
     }
     .onChange(of: composer?.focus) { _, focus in
@@ -95,7 +88,7 @@ struct MaterialBox<Send: View>: View {
 
       composer.focus = nil
 
-      if focus == .paperclip, showsPaperclip {
+      if focus == .paperclip, showsPaperclip(composer) {
         paperclipFocused = true
       } else {
         isFocused = true
@@ -104,6 +97,7 @@ struct MaterialBox<Send: View>: View {
     .sheet(item: opened) { item in
       MaterialTextSheet(item: item, fits: fits(item)) {
         let separator = words.isEmpty ? "" : " "
+        // Set from outside, the words put the caret after the text put back.
         words += separator + item.value
         composer?.remove(item.id)
         composer?.focus = .words
@@ -111,6 +105,13 @@ struct MaterialBox<Send: View>: View {
         composer?.remove(item.id)
       }
     }
+  }
+
+  private var wordsField: some View {
+    MaterialWords(
+      text: $words, isFocused: $isFocused, limit: limit, prompt: prompt, label: label,
+      style: style, returnKey: returnKey, paste: takes,
+      pasteImages: takesImages, onSubmit: onSubmit)
   }
 
   /// The words give way to the one piece a box with room for one holds.
@@ -122,8 +123,10 @@ struct MaterialBox<Send: View>: View {
     return composer.items.isEmpty
   }
 
-  private var showsPaperclip: Bool {
-    !(learner.canAttachMaterial && atUploadsLimit)
+  /// At the uploads limit it leaves the box, and so does a box with room for one once that one is
+  /// in it; a goal at the most it holds keeps it, off, with the line that says why.
+  private func showsPaperclip(_ composer: MaterialComposer) -> Bool {
+    !(learner.canAttachMaterial && atUploadsLimit) && (composer.capacity > 1 || composer.hasRoom)
   }
 
   private var atUploadsLimit: Bool {
@@ -137,7 +140,20 @@ struct MaterialBox<Send: View>: View {
 
     return composer.paste(
       edit, limit: limit, isGuest: !learner.canAttachMaterial, atUploadsLimit: atUploadsLimit,
-      goal: goal, onboarding: onboarding)
+      language: language, onboarding: onboarding)
+  }
+
+  /// A pasted photo is added as a dropped one is.
+  private var takesImages: (([NSItemProvider]) -> Bool)? {
+    guard let composer else {
+      return nil
+    }
+
+    return { [onboarding, learner, language, atUploadsLimit] providers in
+      MaterialDrop.take(
+        providers, into: composer, language: language, canAttach: learner.canAttachMaterial,
+        atLimit: atUploadsLimit, onboarding: onboarding)
+    }
   }
 
   private var opened: Binding<BoxMaterial?> {
@@ -345,14 +361,13 @@ private struct MaterialChip: View {
 }
 
 /// Main's paperclip: for an account, the ways to add a photo or a file; for a guest, how to get
-/// an account. At the upload limit it leaves the box, and the limit shows under it untapped.
+/// an account.
 private struct MaterialPaperclip: View {
   let composer: MaterialComposer
-  let goal: (id: String, language: String)?
+  let language: String?
 
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(SettingsStore.self) private var settings
   @State private var way: Way?
   @State private var pickedPhotos: [PhotosPickerItem] = []
 
@@ -366,9 +381,7 @@ private struct MaterialPaperclip: View {
 
   var body: some View {
     Group {
-      if learner.canAttachMaterial, settings.allowance.value?.shownUploads?.limit != nil {
-        EmptyView()
-      } else if learner.canAttachMaterial {
+      if learner.canAttachMaterial {
         Menu {
           if UIImagePickerController.isSourceTypeAvailable(.camera) {
             Button {
@@ -472,7 +485,7 @@ private struct MaterialPaperclip: View {
 
   private func addFile(_ file: URL, scoped: Bool) {
     composer.add(BoxMaterial(kind: .file, value: file.lastPathComponent, isAdding: true)) {
-      [onboarding, goal] in
+      [onboarding, language] in
       let isScoped = scoped && file.startAccessingSecurityScopedResource()
       defer {
         if isScoped {
@@ -480,14 +493,15 @@ private struct MaterialPaperclip: View {
         }
       }
 
-      return try await onboarding.attachFile(file, goal: goal)
+      return try await onboarding.attachFile(file, language: language)
     }
   }
 
   private func addPhoto(
     named name: String = "", load: @escaping () async throws -> PickedImage?
   ) {
-    MaterialPhoto.add(name: name, to: composer, goal: goal, onboarding: onboarding, load: load)
+    MaterialPhoto.add(
+      name: name, to: composer, language: language, onboarding: onboarding, load: load)
   }
 }
 
@@ -537,7 +551,7 @@ private enum MaterialPhoto {
 
   @MainActor
   static func add(
-    name: String, to composer: MaterialComposer, goal: (id: String, language: String)?,
+    name: String, to composer: MaterialComposer, language: String?,
     onboarding: OnboardingStore, load: @escaping () async throws -> PickedImage?
   ) {
     let item = BoxMaterial(kind: .photo, value: name, isAdding: true)
@@ -554,7 +568,7 @@ private enum MaterialPhoto {
         $0.thumbnail = prepared.thumbnail
       }
 
-      return try await onboarding.attachFile(prepared.file)
+      return try await onboarding.attachFile(prepared.file, language: language)
     }
   }
 
@@ -619,7 +633,7 @@ private enum MaterialDrop {
   @MainActor
   static func take(
     _ providers: [NSItemProvider], into composer: MaterialComposer,
-    goal: (id: String, language: String)?, canAttach: Bool, atLimit: Bool,
+    language: String?, canAttach: Bool, atLimit: Bool,
     onboarding: OnboardingStore
   ) -> Bool {
     guard canAttach else {
@@ -638,13 +652,16 @@ private enum MaterialDrop {
         $0 != .jpeg && $0 != .png && $0 != .webP
           && provider.hasItemConformingToTypeIdentifier($0.identifier)
       }) {
-        composer.add(BoxMaterial(kind: .file, value: dropped.name(as: type) ?? "", isAdding: true))
-        {
+        let item = BoxMaterial(kind: .file, value: dropped.name(as: type) ?? "", isAdding: true)
+
+        composer.add(item) {
           let file = try await dropped.copy(as: type)
-          return try await onboarding.attachFile(file, goal: goal)
+          // Named as it was copied, so the chip keeps that name once added.
+          composer.items.update(item.id) { $0.value = file.lastPathComponent }
+          return try await onboarding.attachFile(file, language: language)
         }
       } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-        MaterialPhoto.add(name: "", to: composer, goal: goal, onboarding: onboarding) {
+        MaterialPhoto.add(name: "", to: composer, language: language, onboarding: onboarding) {
           try await dropped.image()
         }
       }
@@ -775,7 +792,8 @@ private struct MaterialTextSheet: View {
         Text(
           "Remove", tableName: "Onboarding",
           comment:
-            "[material] On the sheet that shows a pasted text: takes it out of the goal's material.")
+            "[material] On the sheet that shows a pasted text: takes it out of the goal's material."
+        )
       }
       .buttonStyle(.outline)
 
@@ -799,6 +817,7 @@ private struct MaterialTextSheet: View {
 struct MaterialBoxNotes: View {
   let composer: MaterialComposer
 
+  @Environment(\.legibilityWeight) private var legibility
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SettingsStore.self) private var settings
@@ -846,6 +865,11 @@ struct MaterialBoxNotes: View {
   }
 
   private var showsSignUp: Bool {
+    Self.showsSignUp(composer, learner: learner)
+  }
+
+  /// A guest who reached for the paperclip, or holds material.
+  static func showsSignUp(_ composer: MaterialComposer, learner: LearnerSummaryStore) -> Bool {
     !learner.canAttachMaterial && (composer.showsSignUp || !composer.items.isEmpty)
   }
 
@@ -867,22 +891,34 @@ struct MaterialBoxNotes: View {
     .typeStyle(.body.weight(.semibold))
   }
 
+  /// One sentence, whose bold words read as main's link: the whole line opens sign-up.
   private var signUp: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(
-        "Create a free account to add a PDF, a photo of your notes or any text to your goal.",
-        tableName: "Onboarding", comment: "Why a guest can't add material yet"
-      )
-      .foregroundStyle(.mutedForeground)
-
-      Button {
-        router.present(.signIn)
-      } label: {
-        Text(
-          "Create a free account", tableName: "Onboarding",
-          comment: "Opens sign-up to add material")
-      }
+    Button {
+      router.present(.signIn)
+    } label: {
+      Text(Self.signUpLine, strong: .medium, legibility: legibility)
+        .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
+        .multilineTextAlignment(.leading)
     }
+    .buttonStyle(.plain)
+  }
+
+  private static var signUpLine: AttributedString {
+    var line = AttributedString(
+      localized:
+        "**Create a free account** to add a PDF, a photo of your notes or any text to your goal.",
+      table: "Onboarding",
+      comment:
+        "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it."
+    )
+
+    for run in line.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
+      line[run.range].foregroundColor = Color(.foreground)
+      line[run.range].underlineStyle = .single
+    }
+
+    return line
   }
 }
 

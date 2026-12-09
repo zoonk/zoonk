@@ -45,6 +45,19 @@ final class PastedMaterialTests: XCTestCase {
     XCTAssertEqual(paste("https://", into: ""), .inline)
   }
 
+  /// Classified by what was pasted and what it replaced, never by a diff: a syllabus pasted over
+  /// words it starts with keeps its start.
+  func testAPasteOverASelectionKeepsWhatItStartsWith() {
+    let words = "Biology: "
+    let syllabus = "Biology: course notes\n" + String(repeating: "Cell cycle. ", count: 100)
+    let edit = TextEdit(words, replacing: words.startIndex..<words.endIndex, with: syllabus)
+
+    XCTAssertEqual(String(edit.inserted), syllabus)
+    XCTAssertEqual(
+      PastedMaterial(edit, limit: SentGoal.promptLimit),
+      .text(syllabus.trimmingCharacters(in: .whitespacesAndNewlines)))
+  }
+
   func testAPastedTextIsNamedByItsFirstLineWithWords() {
     XCTAssertEqual(
       PastedMaterial.title(of: "\n  \n  BIO 110 — Syllabus  \nWeek 1"), "BIO 110 — Syllabus")
@@ -59,8 +72,9 @@ final class PastedMaterialTests: XCTestCase {
   }
 
   private func paste(_ pasted: String, into words: String, replacing: Int = 0) -> PastedMaterial {
-    let kept = String(words.dropLast(replacing))
-    return PastedMaterial(TextEdit(from: words, to: kept + pasted), limit: SentGoal.promptLimit)
+    let start = words.index(words.endIndex, offsetBy: -replacing)
+    return PastedMaterial(
+      TextEdit(words, replacing: start..<words.endIndex, with: pasted), limit: SentGoal.promptLimit)
   }
 }
 
@@ -121,12 +135,49 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.items.count, AttachedSource.maxPerGoal)
   }
 
+  /// At the uploads limit a lone link that fits stays in the words; one that doesn't is held as
+  /// text, whole, rather than cut.
+  func testACappedLinkThatDoesNotFitIsHeldAsText() {
+    let onboarding = makeStore(UploadServer())
+    let composer = MaterialComposer()
+    let url = "https://example.com/syllabus"
+
+    XCTAssertFalse(paste(url, into: composer, atUploadsLimit: true, onboarding: onboarding))
+    XCTAssertTrue(composer.items.isEmpty)
+
+    let words = String(repeating: "w", count: SentGoal.promptLimit - 10)
+    XCTAssertTrue(
+      paste(url, into: composer, words: words, atUploadsLimit: true, onboarding: onboarding))
+    XCTAssertEqual(composer.items.map(\.kind), [.text])
+    XCTAssertEqual(composer.items.first?.value, url)
+  }
+
+  /// An answer's material is added in its language with no goal: the answer links it, so removing
+  /// it first leaves nothing linked.
+  func testMaterialIsAddedWithNoGoal() async throws {
+    let server = UploadServer()
+    let onboarding = makeStore(server)
+    let composer = MaterialComposer(capacity: 1)
+    composer.words = "Chapters 1 to 4"
+
+    composer.send(
+      words: composer.words, wordsAreMaterial: true, language: "pt", onboarding: onboarding
+    ) { _ in }
+    try await waitForTestCondition { !composer.isSending }
+
+    let uploads = await server.uploads
+    XCTAssertEqual(uploads.map(\.language), ["pt"])
+    XCTAssertEqual(uploads.map(\.goalId), [nil])
+  }
+
   private func paste(
-    _ pasted: String, into composer: MaterialComposer, onboarding: OnboardingStore
+    _ pasted: String, into composer: MaterialComposer, words: String = "",
+    atUploadsLimit: Bool = false, onboarding: OnboardingStore
   ) -> Bool {
     composer.paste(
-      TextEdit(from: "", to: pasted), limit: SentGoal.promptLimit, isGuest: false,
-      atUploadsLimit: false, onboarding: onboarding)
+      TextEdit(words, replacing: words.endIndex..<words.endIndex, with: pasted),
+      limit: SentGoal.promptLimit, isGuest: false, atUploadsLimit: atUploadsLimit,
+      onboarding: onboarding)
   }
 
   private func makeStore(_ server: UploadServer) -> OnboardingStore {
@@ -143,6 +194,8 @@ private actor UploadServer: ClientTransport {
     let kind: String
     let text: String?
     let title: String?
+    let language: String?
+    let goalId: String?
   }
 
   static let sourceID = "00000000-0000-4000-8000-0000000000e1"

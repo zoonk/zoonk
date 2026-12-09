@@ -10,8 +10,6 @@ struct MultilineTextField: View {
   var prompt: Text?
   let label: Text
   var opensWithCaretAtEnd = false
-  /// With a `limit`: sees each edit before the limit does, and true keeps it out of the field.
-  var takes: ((TextEdit) -> Bool)?
   var onSubmit: (@MainActor () -> Void)?
 
   var body: some View {
@@ -24,7 +22,7 @@ struct MultilineTextField: View {
     if let limit {
       FittedTextInput(
         text: $text, limit: limit, axis: .vertical, growsWithText: true,
-        opensWithCaretAtEnd: opensWithCaretAtEnd, takes: takes
+        opensWithCaretAtEnd: opensWithCaretAtEnd
       ) { text, selection in
         TextField(
           text: submitting(text), selection: selection, prompt: prompt?.fieldPrompt(),
