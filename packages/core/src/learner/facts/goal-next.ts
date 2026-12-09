@@ -2,6 +2,7 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import {
+  getAllowanceCacheTag,
   getGoalsCacheTag,
   getLearnerModelCacheTag,
   getUserProgressCacheTag,
@@ -28,6 +29,7 @@ import { readUsageTotals } from "./usage-totals";
 
 function tagGoalDay(userId: string) {
   cacheTag(
+    getAllowanceCacheTag(userId),
     getGoalsCacheTag(userId),
     getLearnerModelCacheTag(userId),
     getUserProgressCacheTag(userId),

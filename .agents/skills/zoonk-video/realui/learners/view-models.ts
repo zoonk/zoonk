@@ -68,6 +68,7 @@ export function firstSet(learner: SampleLearner): GoalNextSet {
       blockId: null,
       canSkip: true,
       fullPaper: false,
+      hold: null,
       key: `lesson:${uuid(`${learner.goalId}-lesson-${position}`)}`,
       kind: "lesson",
       lessonId: uuid(`${learner.goalId}-lesson-${position}`),

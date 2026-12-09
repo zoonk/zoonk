@@ -4,8 +4,9 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { parsePlanGraph } from "../plans/path/plan-state";
-import { SET_NOW, finishedSets, setGoalFixture } from "./_test-utils/set-goal";
+import { SET_NOW, finishedSets, pick, setGoalFixture } from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { type GoalNext, goalNextSchema } from "./set-contract";
 
@@ -401,6 +402,36 @@ describe(getGoalNext, () => {
 
     // The phase's last four lessons span two chapters with no subject in common.
     expect(first.following).toStrictEqual({ lessons: 4, title: "What a bond is" });
+  });
+
+  it("holds a new lesson once the free lesson starts are used up, never one already started", async () => {
+    setClock();
+    const { lessons, goal, user } = await setGoalFixture();
+    const started = pick(lessons, 0);
+
+    await prisma.usageRecord.createMany({
+      data: Array.from({ length: FREE_LESSON_LIMIT }, (_, index) => ({
+        countedAt: SET_NOW,
+        createdAt: SET_NOW,
+        kind: "lessonStart" as const,
+        targetId: index === 0 ? started.id : crypto.randomUUID(),
+        userId: user.id,
+      })),
+    });
+
+    const next = await readNext(goal.id);
+
+    expect(next.set.stops.slice(0, 2)).toMatchObject([
+      { hold: null, lessonId: started.id, status: "todo" },
+      {
+        hold: {
+          limit: { limit: FREE_LESSON_LIMIT, resource: "lessonStart", tier: "free" },
+          status: "limitReached",
+        },
+        lessonId: pick(lessons, 1).id,
+        status: "todo",
+      },
+    ]);
   });
 
   it("answers only the goal's own learner, and only for an active goal with a plan", async () => {

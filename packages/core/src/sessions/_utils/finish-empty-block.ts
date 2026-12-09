@@ -3,7 +3,7 @@ import { type StudySessionBlock, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { loadBlockGoalNext } from "../../sets/_utils/block-goal-next";
-import { loadNextHold } from "../../sets/_utils/next-hold";
+import { getNextHold } from "../../sets/_utils/next-hold";
 import { readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
 import { getDayMissions } from "../missions/get-day-missions";
@@ -102,7 +102,7 @@ export async function finishNeutralMoment({
   ]);
 
   const goalNext = goal.next;
-  const held = goalNext ? await loadNextHold({ next: goalNext, userId }) : null;
+  const held = goalNext ? getNextHold(goalNext) : null;
 
   const story = await withLiveAwards({
     completedAt: stored.completedAt,

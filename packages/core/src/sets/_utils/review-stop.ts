@@ -79,6 +79,7 @@ function toReviewStop({
     blockId: block?.id ?? null,
     canSkip: open,
     fullPaper: false,
+    hold: null,
     key,
     kind: "review",
     lessonId: null,

@@ -9,6 +9,7 @@ export const LESSON_STOP: GoalNextSet["set"]["stops"][number] = {
   blockId: null,
   canSkip: true,
   fullPaper: false,
+  hold: null,
   key: `lesson:${LESSON_ID}`,
   kind: "lesson",
   lessonId: LESSON_ID,

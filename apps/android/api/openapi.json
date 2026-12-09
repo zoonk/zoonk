@@ -46502,6 +46502,9 @@
             "type": "boolean",
             "description": "A mock with the exam's real paper and clock; false for other stops"
           },
+          "hold": {
+            "$ref": "#/components/schemas/StudyNextHold"
+          },
           "key": {
             "type": "string",
             "minLength": 1,
@@ -46596,6 +46599,7 @@
           "blockId",
           "canSkip",
           "fullPaper",
+          "hold",
           "key",
           "kind",
           "lessonId",
@@ -46609,6 +46613,70 @@
           "title",
           "wait",
           "afterKey"
+        ],
+        "additionalProperties": false
+      },
+      "StudyNextHold": {
+        "nullable": true,
+        "description": "The lesson-start cap holding a lesson the learner hasn't started: their lesson starts are used up. Null when nothing holds it, such as a lesson already started from the Library.",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "object",
+            "properties": {
+              "availableAt": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "period": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "rolling30Days",
+                  "total"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "enum": [
+                  "lessonStart"
+                ]
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "free",
+                  "guest",
+                  "plus"
+                ]
+              }
+            },
+            "required": [
+              "availableAt",
+              "limit",
+              "period",
+              "resource",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "limitReached"
+            ]
+          }
+        },
+        "required": [
+          "limit",
+          "status"
         ],
         "additionalProperties": false
       },
@@ -46681,6 +46749,9 @@
           "fullPaper": {
             "type": "boolean",
             "description": "A mock with the exam's real paper and clock; false for other stops"
+          },
+          "hold": {
+            "$ref": "#/components/schemas/StudyNextHold"
           },
           "key": {
             "type": "string",
@@ -46771,6 +46842,7 @@
           "blockId",
           "canSkip",
           "fullPaper",
+          "hold",
           "key",
           "kind",
           "lessonId",
@@ -46885,70 +46957,6 @@
         ],
         "additionalProperties": false,
         "description": "Every lesson is studied or known and every challenge the goal needs is won"
-      },
-      "StudyNextHold": {
-        "nullable": true,
-        "description": "The lesson-start cap holding the selected next block, or null when it is not held by that cap or there is no next block.",
-        "type": "object",
-        "properties": {
-          "limit": {
-            "type": "object",
-            "properties": {
-              "availableAt": {
-                "nullable": true,
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-              },
-              "limit": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "period": {
-                "type": "string",
-                "enum": [
-                  "day",
-                  "rolling30Days",
-                  "total"
-                ]
-              },
-              "resource": {
-                "type": "string",
-                "enum": [
-                  "lessonStart"
-                ]
-              },
-              "tier": {
-                "type": "string",
-                "enum": [
-                  "free",
-                  "guest",
-                  "plus"
-                ]
-              }
-            },
-            "required": [
-              "availableAt",
-              "limit",
-              "period",
-              "resource",
-              "tier"
-            ],
-            "additionalProperties": false
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "limitReached"
-            ]
-          }
-        },
-        "required": [
-          "limit",
-          "status"
-        ],
-        "additionalProperties": false
       },
       "LessonFit": {
         "type": "object",
