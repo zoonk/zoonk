@@ -323,17 +323,6 @@ class OnboardingScreenshots {
         write("start-composer-empty-phone-screen", compose.onRoot().captureRender(scenario = "composer-empty").asAndroidBitmap())
     }
 
-    /** Start opened from a paperclip outside it: the paperclip's menu opens over the box. */
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun composerAttachOpen() {
-        compose.setContent { ZoonkTheme { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal(attach = true)) } } }
-        compose.waitForIdle()
-        // The menu is a window of its own, which a JVM capture can't draw over the page; the emulator shows it.
-        val page = compose.onAllNodes(isRoot()).onFirst()
-        write("start-composer-attach-phone-screen", page.captureRender(scenario = "composer-attach").asAndroidBitmap())
-    }
-
     /** The box with a pasted syllabus, a photo and a link under the words, and the one upload left under it. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")

@@ -30,6 +30,21 @@ class PastedMaterialTest {
     }
 
     @Test
+    fun aLinkSaysWhetherItFitsTheWordsWhole() {
+        val url = "https://openstax.org/books/biology-2e"
+        assertEquals(
+            PastedMaterial.Link(url, fits = true),
+            pastedMaterial(
+                url,
+                selectionLength = 0,
+                wordsLength =
+                    MAX_GOAL_LENGTH - url.length,
+            ),
+        )
+        assertEquals(PastedMaterial.Link(url, fits = false), pastedMaterial(url, selectionLength = 0, wordsLength = MAX_GOAL_LENGTH - 2))
+    }
+
+    @Test
     fun anAddressInASentenceOrNotOnTheWebStaysWords() {
         assertEquals(PastedMaterial.Inline, pastedMaterial("read https://openstax.org first", selectionLength = 0, wordsLength = 0))
         assertEquals(PastedMaterial.Inline, pastedMaterial("ftp://files.example.com/notes", selectionLength = 0, wordsLength = 0))

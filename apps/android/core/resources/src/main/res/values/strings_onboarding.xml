@@ -158,7 +158,8 @@
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">musicianship</string>
 
-    <string name="onboarding_material_sign_up">Create a free account to add a PDF, a photo of your notes or any text to your goal.</string>
+    <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up">%1$s to add a PDF, a photo of your notes or any text to your goal.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">Add a file or a photo</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->
@@ -197,8 +198,8 @@
     <string name="onboarding_material_gone_state">Can\'t be read anymore</string>
     <!-- Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read. -->
     <string name="onboarding_material_reading_state">Being read</string>
-    <!-- Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5. -->
-    <string name="onboarding_material_limit">%1$s files is the most for one goal. Remove one to add another.</string>
+    <!-- Under the goal box when the learner has added as much material as a goal can use (files, photos, links and texts), so the paperclip is off. %1$s is that limit, like 5. -->
+    <string name="onboarding_material_limit">%1$s is the most for one goal. Remove one to add another.</string>
     <string name="onboarding_intent_title">What do you want to do?</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">Prepare for an exam</string>

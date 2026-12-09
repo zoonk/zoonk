@@ -124,6 +124,8 @@ fun StartGoalScreen(
     val upFront = caps.value?.goalStartLimit()
     val language = currentLocale().language
     val screen = vm.flow.screen
+    // While the sign-up line shows under the box, it's the one line about accounts: the free-start note gives way.
+    val signUpShown = !canAttach && screen == StartScreen.Entry && (vm.signUpAsked || vm.composer.chips.isNotEmpty())
     val actions =
         StartActions(
             createAccount = { navigator.open(AppRoute.Login) },
@@ -188,7 +190,7 @@ fun StartGoalScreen(
                     .value.value
             }
         PageWithSupportingPane(
-            supportingPane = if (showsHowItWorks(upFront, draft)) ({ HowItWorks(hasAccount = canAttach) }) else null,
+            supportingPane = if (showsHowItWorks(upFront, draft)) ({ HowItWorks(freeNote = !canAttach && !signUpShown) }) else null,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) { paneBeside ->
             SetupColumn {
@@ -209,7 +211,7 @@ fun StartGoalScreen(
                             canAttach,
                             language,
                             actions,
-                            freeNote = !canAttach && !paneBeside,
+                            freeNote = !canAttach && !paneBeside && !signUpShown,
                             uploads = caps.value.shownAllowance(AllowanceItem.Kind.UPLOAD),
                         )
                     }
@@ -371,8 +373,8 @@ private fun ColumnScope.Entry(
     if (openText != null && open == null) LaunchedEffect(openText) { openText = null }
     open?.let { chip ->
         val text = requireNotNull(chip.text)
-        val current = vm.words.text.trim()
-        val fits = current.length + (if (current.isEmpty()) 0 else 1) + text.length <= MAX_GOAL_LENGTH
+        val current = vm.words.text.trimEnd()
+        val fits = (if (current.isBlank()) 0 else current.length + 1) + text.length <= MAX_GOAL_LENGTH
         HeldTextSheet(
             text = text,
             canPutBack = fits,
@@ -718,7 +720,7 @@ private fun ColumnScope.MaterialQuestions(
 }
 
 @Composable
-private fun HowItWorks(hasAccount: Boolean) {
+private fun HowItWorks(freeNote: Boolean) {
     val steps =
         listOf(
             R.string.onboarding_how_it_works_say,
@@ -737,7 +739,7 @@ private fun HowItWorks(hasAccount: Boolean) {
                 lead = { Text((index + 1).toString(), style = MaterialTheme.typography.labelMedium.withTabularFigures()) },
             )
         }
-        if (!hasAccount) StartFreeNote()
+        if (freeNote) StartFreeNote()
     }
 }
 
