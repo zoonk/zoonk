@@ -51607,6 +51607,31 @@
       "GoalNextPreparing": {
         "type": "object",
         "properties": {
+          "exam": {
+            "nullable": true,
+            "description": "The goal's exam in its last 30 days; null outside them",
+            "type": "object",
+            "properties": {
+              "daysLeft": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Whole days until it, in the learner's zone; 0 on the day"
+              },
+              "estimated": {
+                "type": "boolean",
+                "description": "The date is the exam's likely day, not a confirmed one"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "daysLeft",
+              "estimated",
+              "name"
+            ]
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -51627,6 +51652,31 @@
       "GoalNextFinished": {
         "type": "object",
         "properties": {
+          "exam": {
+            "nullable": true,
+            "description": "The goal's exam in its last 30 days; null outside them",
+            "type": "object",
+            "properties": {
+              "daysLeft": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Whole days until it, in the learner's zone; 0 on the day"
+              },
+              "estimated": {
+                "type": "boolean",
+                "description": "The date is the exam's likely day, not a confirmed one"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "daysLeft",
+              "estimated",
+              "name"
+            ]
+          },
           "offer": {
             "nullable": true,
             "allOf": [
@@ -58330,7 +58380,7 @@
           },
           "story": {
             "nullable": true,
-            "description": "What skipping the set's last stop finished; its `completionId` is the set's id. Null while the set has stops left, and for a review",
+            "description": "What skipping the set's last stop finished; its `completionId` is the set's id. Null while the set has stops left, for a review, and for a set in which nothing was done",
             "allOf": [
               {
                 "$ref": "#/components/schemas/StudyCompletionStory"
