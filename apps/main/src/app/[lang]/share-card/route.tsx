@@ -1,6 +1,6 @@
 import { routing } from "@/i18n/routing";
-import { FONT_WEIGHTS } from "@/lib/certificates/certificate-spec";
 import { OpenGraphBrand } from "@/lib/metadata/open-graph-brand";
+import { getOpenGraphTitleWeight } from "@/lib/metadata/open-graph-title-weight";
 import { getOpenGraphWordBreak } from "@/lib/metadata/open-graph-word-break";
 import { PAPER_COLORS, SUBJECT_COLORS } from "@/lib/metadata/paper-palette";
 import { shareCardFonts } from "@/lib/metadata/share-card-fonts";
@@ -48,7 +48,7 @@ function GoalField({ action, example, lead }: { action: string; example: string;
         style={{
           flexShrink: 0,
           fontSize: 34,
-          fontWeight: FONT_WEIGHTS.brand,
+          fontWeight: getOpenGraphTitleWeight(lead),
           letterSpacing: "-0.02em",
           whiteSpace: "nowrap",
         }}
@@ -128,6 +128,11 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
   const [t, goals] = await Promise.all([getExtracted({ locale }), getLocaleExampleGoals(locale)]);
   const lead = t("I want to");
 
+  const question = t({
+    description: "The home page's one question. Portuguese says “objetivo” for goal.",
+    message: "What's your goal?",
+  });
+
   const examples = SOLUTION_SLUGS.slice(0, EXAMPLE_FADES.length).map((slug, index) => ({
     ...EXAMPLE_FADES[index],
     slug,
@@ -155,7 +160,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
         style={{
           display: "flex",
           fontSize: 92,
-          fontWeight: FONT_WEIGHTS.brand,
+          fontWeight: getOpenGraphTitleWeight(question),
           justifyContent: "center",
           letterSpacing: "-0.045em",
           lineHeight: 1,
@@ -164,10 +169,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
           whiteSpace: "nowrap",
         }}
       >
-        {t({
-          description: "The home page's one question. Portuguese says “objetivo” for goal.",
-          message: "What's your goal?",
-        })}
+        {question}
       </div>
 
       <GoalField

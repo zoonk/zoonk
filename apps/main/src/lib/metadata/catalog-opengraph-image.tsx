@@ -1,12 +1,12 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { FONT_WEIGHTS } from "@/lib/certificates/certificate-spec";
 import { optimizeImage } from "@zoonk/core/images/optimize-image";
 import { safeAsync } from "@zoonk/utils/error";
 import { ImageResponse } from "next/og";
 import { truncateCatalogImageText } from "./catalog-opengraph-description";
 import { OpenGraphBrand } from "./open-graph-brand";
+import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { getOpenGraphWordBreak } from "./open-graph-word-break";
 import { PAPER_COLORS } from "./paper-palette";
 import { shareCardFonts } from "./share-card-fonts";
@@ -273,7 +273,7 @@ function CatalogOpenGraphImage({
             style={{
               display: "flex",
               fontSize: getTitleFontSize({ language, title: safeTitle }),
-              fontWeight: FONT_WEIGHTS.brand,
+              fontWeight: getOpenGraphTitleWeight(safeTitle),
               letterSpacing: "-0.04em",
               lineHeight: 1.02,
               textWrap: "balance",
