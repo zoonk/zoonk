@@ -63,7 +63,6 @@ export const studyAnswerFeedbackResponseSchema = z
     hyperdrive: z.object({ level: z.int().min(1), streak: z.int().min(0) }),
     isCorrect: z.boolean(),
     mistakeFixed: z.boolean(),
-    pauseSuggested: z.boolean(),
     reinforcementLessons: z
       .number()
       .int()

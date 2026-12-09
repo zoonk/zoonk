@@ -187,7 +187,6 @@ export const challengeResponseSchema = z
       description:
         "Estimated completion time from the learner's pace, capped at the mock's clock; minutes otherwise, null while its size is unknown. A mock's real time limit, as the plan funds it, is `minutes`.",
     }),
-    examName: z.string().nullable(),
     fullLength: z
       .boolean()
       .meta({
@@ -250,17 +249,12 @@ export const challengeResponseSchema = z
           .meta({ description: "What may be used or is given in it, in the learner's language" }),
       }),
     ),
-    startTime: z
-      .string()
-      .nullable()
-      .meta({ description: 'When the real exam starts, "HH:MM" in timeZone' }),
     status: z
       .enum(CHALLENGE_STATUSES)
       .meta({
         description:
           "upcoming before its preceding lessons finish, while a reached phase challenge with an established offer waits for a day with room, or before a weekly challenge or mock's calendar date; ready or started when offered; tried after a loss today; done once won; plusRequired while locked; waiting when reached but its offer is not yet established, or while its goal is paused. queued is retained for older clients and is never returned",
       }),
-    timeZone: z.string().nullable(),
     title: z.string(),
     topics: z
       .array(
@@ -287,6 +281,4 @@ export const challengeResponseSchema = z
           "The share of a right answer each wrong one takes away (1: a wrong answer cancels a right one); 0 when wrong answers cost nothing",
       }),
   })
-  .meta({ id: "Challenge" }) satisfies z.ZodType<
-  Omit<ChallengeView, "canMove" | "date" | "today" | "waitReason">
->;
+  .meta({ id: "Challenge" }) satisfies z.ZodType<ChallengeView>;

@@ -119,7 +119,6 @@ export const mockViewResponseSchema = z
         description:
           "On the break the notice gives between two sections: when the next one's clock starts on its own. `current` is null meanwhile; POST /v1/mocks/{blockId}/break-ends starts it earlier",
       }),
-    canMove: z.boolean().meta({ description: '"Move to Monday" is possible before it starts' }),
     ceremony: milestoneSchema
       .nullable()
       .meta({
