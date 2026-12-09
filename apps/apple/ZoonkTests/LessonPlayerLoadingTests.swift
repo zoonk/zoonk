@@ -264,6 +264,23 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(clocks.map(\.state), ["paused", "running", "paused", "paused"])
   }
 
+  /// A set's lesson tells its block's story, whose week brings the reminder ask.
+  func testASetsLessonEndsOnItsBlocksStoryWithTheWeekAndTheReminderAsk() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let store = try openingPlayer(markedLesson(), transport: transport)
+    await store.load()
+    store.continueLesson()
+    store.continueLesson()
+    await waitUntil { store.state?.completion?.status == .saved }
+
+    let beats = try XCTUnwrap(store.state?.completion?.summary?.story).beats
+    guard case .week(let week) = beats.last else {
+      return XCTFail("The week was left out: \(beats)")
+    }
+
+    XCTAssertEqual(week.reminder?.time, "07:15")
+  }
+
   func testAFinishedLessonSendsNothingMoreOnItsClock() async throws {
     let transport = OpeningStartTransport(
       holds: false, clockIds: [UUID().uuidString], clockStatus: "ignored")
@@ -1937,19 +1954,27 @@ private struct JSONTransport: ClientTransport {
 
 private let sessionLessonCompletion = #"""
   {"brainPower": 62, "ceremony": null, "certificates": [], "correctCount": 1, "energyDelta": 0.5, "incorrectCount": 0,
-   "isFirstCompletion": true, "seconds": 120, "totalBrainPower": 3501,
+   "isFirstCompletion": true, "seconds": 120, "totalBrainPower": 3501, "finishedChapter": null, "planReveal": null,
    "reached": {"energy": null, "level": {"brainPower": 3501, "color": "yellow", "level": 3}},
    "studyBlock": {
      "blockId": "0192f8a4-3c2b-7d1e-8f00-000000000001", "brainPower": 62, "capsulesOpened": 0,
-     "ceremony": null, "certificates": [], "checkpoint": null,
-     "blocks":[],"dayProgress":{"catchUp":{"doneToday":2,"lessonsLeft":5},"lead":"done","lessonsComing":false,"percent":33},"sessionId":"s1","localDate":"2026-09-30","goalId":null,"finishedChapterId":null,"alternativePosition":null,"held":null,"deferredLessonsCount":0,"minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},"next":null,"completedMissions": ["somethingNew"],
-     "correct": 1, "fullMeal": {"bonus": 0, "paid": false}, "milestones": [],
+     "ceremony": null, "certificates": [], "checkpoint": null, "sessionId": "s1", "goalId": null,
+     "finishedChapter": null, "held": null, "completedMissions": ["somethingNew"],
+     "correct": 1, "milestones": [],
      "missions": [{"kind": "somethingNew", "status": "done", "done": 1, "total": 1}],
-     "netScore": null, "nextBlockId": null,
+     "netScore": null,
      "reached": {"energy": null, "level": {"brainPower": 3501, "color": "yellow", "level": 3}},
-     "reminderOffer": null, "sessionBar": {"completed": 1, "total": 3}, "sessionCompleted": false,
-     "testOutOffer": null,
-     "topHyperdrive": 0, "total": 1}}
+     "story": {"completionId": "0192f8a4-3c2b-7d1e-8f00-000000000001", "version": 1, "beats": [
+       {"id": "done:b", "brainPower": 62, "correct": 1, "kind": "done", "netScore": null,
+        "seconds": 120, "taskKind": "learn", "total": 1},
+       {"id": "week:b", "kind": "week", "today": "2026-09-30",
+        "reminder": {"channel": "push", "time": "07:15", "timeZone": "America/Sao_Paulo"},
+        "days": [
+          {"date": "2026-09-28", "studied": false}, {"date": "2026-09-29", "studied": false},
+          {"date": "2026-09-30", "studied": true}, {"date": "2026-10-01", "studied": false},
+          {"date": "2026-10-02", "studied": false}, {"date": "2026-10-03", "studied": false},
+          {"date": "2026-10-04", "studied": false}]}]},
+     "testOutOffer": null, "topHyperdrive": 0, "total": 1}}
   """#
 
 private actor OpeningStartTransport: ClientTransport {

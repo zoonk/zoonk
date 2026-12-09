@@ -306,7 +306,8 @@ struct LessonPlayerAPI: Sendable {
               nil
             }
           },
-          story: completion.story.flatMap { CompletionStory($0) }))
+          // A set's lesson tells its block's story, which brings the week and the reminder ask.
+          story: completion.story.flatMap { CompletionStory($0) } ?? block?.story))
     case .unprocessableContent:
       return .incomplete
     case .unauthorized:
