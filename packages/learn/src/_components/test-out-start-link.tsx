@@ -69,17 +69,12 @@ export function TestOutStartStatus({
   );
 }
 
-/**
- * Always a chapter's test, so it says so wherever it shows. Where nothing on screen names the
- * chapter the next lesson starts, `nextChapter` says it's that one.
- */
+/** Always a chapter's test, so it says so wherever it shows. */
 export function TestOutStartLink({
   compact = false,
-  nextChapter = false,
   onStart,
 }: {
   compact?: boolean;
-  nextChapter?: boolean;
   onStart: () => Promise<TestOutStart>;
 }) {
   const t = useExtracted();
@@ -95,7 +90,7 @@ export function TestOutStartLink({
           SENTENCE_WITH_ACTION_CLASS,
         )}
       >
-        {nextChapter ? t("Already know the next chapter?") : t("Already know this chapter?")}
+        {t("Already know this chapter?")}
         {space}
         <Button busy={opening} className="text-[length:inherit]" onClick={start} variant="link">
           {t("Take the test")}

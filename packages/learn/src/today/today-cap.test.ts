@@ -1,16 +1,8 @@
 import { type Allowance } from "@zoonk/core/entitlements/contract";
-import { type HeldStart } from "@zoonk/core/sessions/completion-queue-contract";
 import { describe, expect, it } from "vitest";
-import { type DayStep } from "../session/session-types";
-import { getCappedPositions } from "./today-cap";
+import { getLessonHold } from "./today-cap";
 
-function step(
-  position: number,
-  kind: DayStep["kind"],
-  status: DayStep["status"] = "pending",
-): DayStep {
-  return { estimatedMinutes: 5, extra: false, kind, position, status } as DayStep;
-}
+const RETURNS_AT = new Date("2026-12-20T12:00:00Z");
 
 function lessonsLeft(remaining: number): Allowance {
   return {
@@ -19,7 +11,7 @@ function lessonsLeft(remaining: number): Allowance {
     generatedLessons: null,
     items: [
       {
-        availableAt: null,
+        availableAt: remaining === 0 ? RETURNS_AT : null,
         dailyLimit: null,
         fairUseDailyLimit: null,
         kind: "lessonStart",
@@ -36,73 +28,28 @@ function lessonsLeft(remaining: number): Allowance {
   };
 }
 
-const lessonCap: HeldStart = {
-  limit: {
-    availableAt: null,
-    limit: 20,
-    period: "rolling30Days",
-    resource: "lessonStart",
-    tier: "free",
-  },
-  status: "limitReached",
-};
-
-describe(getCappedPositions, () => {
-  const blocks = [
-    step(0, "learn", "completed"),
-    step(1, "review"),
-    step(2, "learn"),
-    step(3, "learn"),
-  ];
-
-  it("caps nothing while lessons are left", () => {
+describe(getLessonHold, () => {
+  it("holds a new lesson at the limit, with the moment one comes back", () => {
     expect(
-      getCappedPositions({
-        allowance: lessonsLeft(2),
-        session: { blocks, held: null, nextPosition: 1 },
-      }),
-    ).toStrictEqual(new Set());
+      getLessonHold({ allowance: lessonsLeft(0), stop: { kind: "lesson", status: "todo" } }),
+    ).toStrictEqual({
+      limit: {
+        availableAt: RETURNS_AT.toISOString(),
+        limit: 20,
+        period: "rolling30Days",
+        resource: "lessonStart",
+        tier: "free",
+      },
+      status: "limitReached",
+    });
   });
 
-  it("caps the new lessons at the limit and leaves the rest to start", () => {
-    expect(
-      getCappedPositions({
-        allowance: lessonsLeft(0),
-        session: { blocks, held: null, nextPosition: 1 },
-      }),
-    ).toStrictEqual(new Set([2, 3]));
-  });
-
-  it("caps the next lesson too when nothing else is left", () => {
-    const onlyLessons = [step(0, "review", "completed"), step(1, "learn"), step(2, "learn")];
-
-    expect(
-      getCappedPositions({
-        allowance: lessonsLeft(0),
-        session: { blocks: onlyLessons, held: lessonCap, nextPosition: 1 },
-      }),
-    ).toStrictEqual(new Set([1, 2]));
-  });
-
-  it("caps the next lesson when the only other stop waits for it", () => {
-    const lessonThenChallenge = [step(0, "learn"), step(1, "checkpoint")];
-
-    expect(
-      getCappedPositions({
-        allowance: lessonsLeft(0),
-        session: { blocks: lessonThenChallenge, held: lessonCap, nextPosition: 0 },
-      }),
-    ).toStrictEqual(new Set([0]));
-  });
-
-  it("leaves a lesson the learner already claimed free to start", () => {
-    const claimedThenNew = [step(0, "learn"), step(1, "learn")];
-
-    expect(
-      getCappedPositions({
-        allowance: lessonsLeft(0),
-        session: { blocks: claimedThenNew, held: null, nextPosition: 0 },
-      }),
-    ).toStrictEqual(new Set([1]));
+  it.each([
+    { left: 1, stop: { kind: "lesson", status: "todo" } as const },
+    { left: 0, stop: { kind: "lesson", status: "active" } as const },
+    { left: 0, stop: { kind: "practice", status: "todo" } as const },
+    { left: 0, stop: { kind: "review", status: "todo" } as const },
+  ])("leaves a $stop.status $stop.kind free to start with $left left", ({ left, stop }) => {
+    expect(getLessonHold({ allowance: lessonsLeft(left), stop })).toBeNull();
   });
 });

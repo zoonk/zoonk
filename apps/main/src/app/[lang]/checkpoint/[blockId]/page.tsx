@@ -6,7 +6,7 @@ import { MainStoryHost } from "@/components/session/main-story-host";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { redirect } from "@/i18n/navigation";
 import { getTutorAsker } from "@/lib/learn/tutor-viewer";
-import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
+import { readBlockSkip } from "@/lib/session/read-stop-skip";
 import { getSessionBlockReturn } from "@/lib/session/session-block-return";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
@@ -14,7 +14,6 @@ import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/s
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
@@ -51,7 +50,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
     openLanguageCheckpointCall(blockId),
     getTutorAsker(),
     getSession(),
-    readStudyBlockSkip(isUuid(blockId) ? blockId : null, (block) => block.kind === "checkpoint"),
+    readBlockSkip(blockId),
   ]);
 
   if (call.status === "earlierFirst") {
@@ -65,7 +64,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
   if (call.status === "notStarted" && session) {
     return (
       <MainLearnProvider>
-        <TaskStudyBlockSkip noun="call" offer={skip}>
+        <TaskStudyBlockSkip offer={skip}>
           <CheckpointCallPreviewClient
             blockId={blockId}
             intro={call.intro}
@@ -80,7 +79,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
   if (call.status === "preparing") {
     return (
       <MainLearnProvider>
-        <TaskStudyBlockSkip noun="call" offer={skip}>
+        <TaskStudyBlockSkip offer={skip}>
           <CheckpointCallClient
             blockId={blockId}
             challenge={call.challenge}

@@ -19,19 +19,7 @@ const DONE: StoryBeat = {
   total: 10,
 };
 
-const ENDED: StoryMoment = {
-  alternativePosition: null,
-  blocks: [],
-  finishedChapterId: null,
-  goalId: "goal",
-  held: null,
-  localDate: "2026-12-01",
-  minutes: { dailyGoal: 15, done: 15, left: 0, planned: 15 },
-  next: null,
-  sessionBar: { completed: 2, total: 2 },
-  sessionCompleted: true,
-  sessionId: "session",
-};
+const ENDED: StoryMoment = { goalId: "goal", goalNext: { status: "preparing", writing: false } };
 
 const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   analytics: { track: vi.fn() },
@@ -46,8 +34,8 @@ const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   },
 };
 
-describe("a session lesson's story", () => {
-  it("offers the earned level check even when the day has no next stop", async () => {
+describe("a lesson's story", () => {
+  it("offers the earned level check even when nothing is ready next", async () => {
     const dismiss = vi.fn(() => Promise.resolve(true));
     const next = vi.fn(() => Promise.resolve(true));
 

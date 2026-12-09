@@ -1,18 +1,31 @@
 "use client";
 
+import { useExtracted } from "next-intl";
+import { TaskClose } from "../_components/task-close";
+import {
+  TaskHeader,
+  TaskHeaderBar,
+  TaskHeaderSide,
+  TaskHeaderTitle,
+} from "../_components/task-header";
 import { TaskBody } from "../_components/task-layout";
 import { SessionFrame } from "./session-frame";
-import { SessionHeader } from "./session-header";
-import { useSessionQueueAside } from "./session-queue";
 
-const NO_QUEUE = { left: 0, rows: [] };
-
+/** The session's frame while what's next loads: what it holds depends on the learner's set. */
 export function SessionShell({ exitHref }: { exitHref: string }) {
-  const aside = useSessionQueueAside(NO_QUEUE);
+  const t = useExtracted();
 
   return (
-    <SessionFrame aside={aside}>
-      <SessionHeader exitHref={exitHref} />
+    <SessionFrame aside={{ children: null, label: t("Up next") }}>
+      <TaskHeader className="bg-background sticky top-0" data-slot="session-header">
+        <TaskHeaderBar>
+          <TaskHeaderSide align="start">
+            <TaskClose href={exitHref} />
+          </TaskHeaderSide>
+          <TaskHeaderTitle title={t("Today")} />
+          <TaskHeaderSide align="end" />
+        </TaskHeaderBar>
+      </TaskHeader>
       <TaskBody />
     </SessionFrame>
   );

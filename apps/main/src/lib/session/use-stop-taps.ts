@@ -1,0 +1,213 @@
+"use client";
+
+import { useRouter } from "@/i18n/navigation";
+import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
+import { trackEvent } from "@zoonk/core/analytics/client";
+import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/sets/set-contract";
+import { type StudyBlockKind } from "@zoonk/db/enums";
+import { getLocalTimeZone } from "@zoonk/utils/time-zone";
+import { useCallback, useMemo } from "react";
+import { type StopWait } from "./session-stop-param";
+import {
+  type StopStartOutcome,
+  type StopWritingKind,
+  prepareGoalNextAction,
+  skipStopAction,
+  startStopAction,
+} from "./stop-actions";
+import { answerHere, openingHere, stayingHere } from "./tap-answer";
+import { useGoToStudyDestination, useOpenSession } from "./use-study-navigation";
+import { useTellStory } from "./use-tell-story";
+
+type TappedStop = { goalId: string; setId: string | null; stopKey: string };
+
+const STOP_WAITS: Readonly<Partial<Record<StopWritingKind, StopWait>>> = {
+  mock: "mockPaper",
+  questions: "questions",
+};
+
+/**
+ * Starts a stop and opens the screen that plays it. One that isn't written yet waits on the
+ * session's screen, which follows its run, and one a limit holds says so there. `onNext` draws what
+ * came back when the stop the learner saw is gone. Resolves to false only for a failure to show.
+ */
+export function useStartStop({
+  learner,
+  onNext,
+}: {
+  /** The learner the page was drawn for, so a tap made for someone who left does nothing. */
+  learner?: string;
+  onNext: (next: GoalNext) => void;
+}) {
+  const router = useRouter();
+  const go = useGoToStudyDestination();
+  const openSession = useOpenSession();
+
+  const apply = useCallback(
+    (outcome: StopStartOutcome, tapped: TappedStop, here: () => Promise<boolean>) => {
+      const { goalId, stopKey } = tapped;
+
+      switch (outcome.status) {
+        case "started":
+          return go(outcome.opening, { here });
+        case "changed":
+          onNext(outcome.next);
+          return true;
+        case "writing":
+          openSession({
+            generationId: outcome.generationId ?? undefined,
+            goalId,
+            limit: null,
+            stopKey,
+            wait: STOP_WAITS[outcome.kind],
+          });
+
+          return true;
+        case "refused":
+          openSession({ goalId, limit: outcome.limit, stopKey });
+          return true;
+        case "setAside":
+          openSession({ goalId, limit: null, reason: outcome.status, stopKey });
+          return true;
+        case "plusRequired":
+          router.push("/subscription");
+          return true;
+        case "needsChoice":
+          router.push(MOCK_ENTRY_HREFS.choose);
+          return true;
+        case "failed":
+          return false;
+        default:
+          return outcome satisfies never;
+      }
+    },
+    [go, onNext, openSession, router],
+  );
+
+  return useCallback(
+    async (tapped: TappedStop, { afterWriting }: { afterWriting?: boolean } = {}) => {
+      const here = openingHere(learner);
+
+      const answered = await answerHere(
+        noteAppWrite(startStopAction({ ...tapped, afterWriting, timeZone: getLocalTimeZone() })),
+        here,
+      );
+
+      return typeof answered === "string"
+        ? answered === "left"
+        : apply(answered.answer, tapped, here);
+    },
+    [apply, learner],
+  );
+}
+
+const BLOCK_KINDS: Readonly<Record<StopKind, StudyBlockKind>> = {
+  call: "checkpoint",
+  essay: "produce",
+  lesson: "learn",
+  mock: "checkpoint",
+  practice: "practice",
+  review: "review",
+  test: "practice",
+  trickster: "checkpoint",
+};
+
+/**
+ * Skips a stop. One that ended its set tells that set's story; otherwise `onNext` draws what's next.
+ * Resolves to false only for a failure to show.
+ */
+export function useSkipStop({
+  onNext,
+  surface,
+}: {
+  onNext: (next: GoalNext) => void;
+  surface: "nextStop" | "task" | "today";
+}) {
+  const tellStory = useTellStory();
+
+  return useCallback(
+    async ({
+      goalId,
+      setId,
+      stop,
+    }: {
+      goalId: string;
+      setId: string | null;
+      stop: Pick<GoalStop, "key" | "kind">;
+    }): Promise<boolean> => {
+      const answered = await answerHere(
+        noteAppWrite(
+          skipStopAction({ goalId, setId, stopKey: stop.key, timeZone: getLocalTimeZone() }),
+        ),
+        stayingHere(),
+      );
+
+      if (typeof answered === "string") {
+        return answered === "left";
+      }
+
+      const { answer } = answered;
+
+      if (!answer) {
+        return false;
+      }
+
+      if (answer.status === "skipped") {
+        trackEvent({
+          name: "Study Block Skipped",
+          properties: { block_kind: BLOCK_KINDS[stop.kind], surface },
+        });
+      }
+
+      if (answer.status === "skipped" && answer.story) {
+        return tellStory({ goalId, goalNext: answer.next, story: answer.story });
+      }
+
+      onNext(answer.next);
+      return true;
+    },
+    [onNext, surface, tellStory],
+  );
+}
+
+/** Every tap a goal's set takes on Today: start a stop, skip one, or ask for what's next. */
+export function useStopTaps({
+  goalId,
+  learner,
+  onNext,
+  setId,
+}: {
+  goalId: string;
+  learner: string;
+  onNext: (next: GoalNext) => void;
+  setId: string | null;
+}) {
+  const startStop = useStartStop({ learner, onNext });
+  const skipStop = useSkipStop({ onNext, surface: "today" });
+
+  return useMemo(
+    () => ({
+      prepare: async (): Promise<boolean> => {
+        const prepared = await answerHere(
+          noteAppWrite(prepareGoalNextAction({ goalId, timeZone: getLocalTimeZone() })),
+          stayingHere(learner),
+        );
+
+        if (typeof prepared === "string") {
+          return prepared === "left";
+        }
+
+        if (prepared.answer) {
+          onNext(prepared.answer);
+        }
+
+        return prepared.answer !== null;
+      },
+      skip: (stop: GoalStop) => skipStop({ goalId, setId, stop }),
+      start: (stop: GoalStop) => startStop({ goalId, setId, stopKey: stop.key }),
+      startStop,
+    }),
+    [goalId, learner, onNext, setId, skipStop, startStop],
+  );
+}
