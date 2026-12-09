@@ -200,7 +200,6 @@ function StopName({ isTile, locked, stop }: { isTile: boolean; locked: boolean; 
       className={cn(
         "text-balance",
         isTile ? "text-lg leading-6 font-semibold tracking-tight" : "text-sm leading-5 font-medium",
-        isOver(stop) && "font-normal",
         (isOver(stop) || locked) && "text-muted-foreground",
       )}
     >
@@ -333,7 +332,7 @@ export function FollowingSetRow({ following }: { following: { lessons: number; t
     <li className={ROW_CLASS} data-slot="following-set">
       <StatusMark status="todo" />
       <span className={cn(TITLE_ROW_CLASS, "flex-1")}>
-        <span className="text-muted-foreground text-sm leading-5 text-balance">
+        <span className="text-muted-foreground text-sm leading-5 font-medium text-balance">
           {t({
             description:
               "The last row of the learner's list of lessons: what they study after these. {title} names a chapter or a topic.",
