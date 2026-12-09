@@ -19,11 +19,15 @@ import { formatUsedSituations, getSituationSeed } from "./used-situations";
 /**
  * Placement questions are kept per skill and reused, so right keys outweigh a longer first wait: on
  * 10 cases (8 Nov 2026), Terra at high reasoning scored 8.86 (EN 9.38, PT 8.73) at $25.52/1k
- * against Luna's 8.34, but still keyed one energy bill wrong. Opus hasn't run the current prompt.
+ * against Luna's 8.34, but still keyed one energy bill wrong. On 17 cases × 2 runs (9 Dec 2026),
+ * Terra scored 8.38 with 14 of 210 keys flagged at $26/1k. Opus 5.5, the old fallback, answered
+ * only 8 of 34: Anthropic refused the rest as too large to compile. Gemini 3.8 Flash at high wrote
+ * all 34 (7.47, 74 of 204 keys flagged, which the key check drops) at $57/1k; Gemini 4 Neon keyed
+ * better (20 of 106) but cost $337/1k and took 137 s p50, too much for an outage route.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "high";
-const fallbackModels = ["anthropic/claude-opus-5.5"] as const;
+const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
 const DEFAULT_OPTION_COUNT = 4;
 

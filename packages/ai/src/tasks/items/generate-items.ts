@@ -38,7 +38,14 @@ const defaultModel = "openai/gpt-6.1-terra";
  * Gemini 4 Hydrogen (6 of 8, 92% of keys) cost $96/1k.
  */
 const mockModel = "openai/gpt-6.2-sol";
-const fallbackModels = ["anthropic/claude-opus-5.5"] as const;
+
+/**
+ * Opus 5.5, the old fallback, can't take today's item schemas: Anthropic refused 5 of 8 cases as
+ * too large to compile (9 Dec 2026). Gemini 3.8 Flash wrote valid items on every run, twice per
+ * case, scoring 7.96 to Terra's 9.01 with 35% of keys flagged (the key check drops those) at
+ * $27/1k, and 7.30 on mocks. Gemini 4 Neon keyed placement items better but cost 13 times as much.
+ */
+const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
 const DEFAULT_COUNT = 4;
 const MAX_COUNT = 10;
