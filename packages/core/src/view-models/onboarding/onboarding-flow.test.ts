@@ -19,6 +19,7 @@ import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type GoalDraft } from "../../goals/goal-contract";
+import { markPlanRevealed } from "../../goals/mark-plan-revealed";
 import { examTestGoalFixture } from "../../learner/_test-utils/exam-test-goal";
 import { lowGuessTapItems } from "../../learner/_test-utils/placement-tap-items";
 import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
@@ -169,7 +170,7 @@ describe("onboarding a new goal", () => {
     ).resolves.toMatchObject({ revision: owed.revision });
   });
 
-  it("owes learning who the learner is and their first lessons once the schedule is answered", async () => {
+  it("owes learning who the learner is once the plan is revealed", async () => {
     const user = await useLearner();
     mockWorkFact("Works as a data analyst");
 
@@ -186,12 +187,13 @@ describe("onboarding a new goal", () => {
     expect(goal?.title).toBe("Get better at SQL");
     await expect(getCurrentUserMemory()).resolves.toMatchObject({ enabled: true });
 
-    await answerPathOnboardingQuestion({ goalId, input: { purpose: "work", question: "purpose" } });
+    await markPlanRevealed(goalId);
 
-    await expect(listOwed(user.id)).resolves.toMatchObject([
-      { key: goalId, kind: "prepareGoalLessons" },
-      { input: { goalId }, key: goalId, kind: "rememberOnboarding" },
-    ]);
+    await expect(listOwed(user.id)).resolves.toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ input: { goalId }, key: goalId, kind: "rememberOnboarding" }),
+      ]),
+    );
 
     const proposed = await proposeOnboardingMemory({ goalId, userId: user.id });
     const candidate = proposed?.candidates[0];
@@ -239,7 +241,7 @@ describe("onboarding a new goal", () => {
     ).resolves.toStrictEqual([{ sourceId: notes.id }]);
   });
 
-  it("lists only what's still missing, then the profile, the time and the plan while placement is cold", async () => {
+  it("lists only what's still missing, then the profile and the plan while placement is cold", async () => {
     await useLearner();
     const [goal] = await createGoal();
     const result = await getPathOnboarding({ goalId: goal?.id ?? "" });
@@ -250,16 +252,7 @@ describe("onboarding a new goal", () => {
         generationId: null,
         goal: { id: goal?.id },
         goalIds: [goal?.id],
-        steps: [
-          "purpose",
-          "level",
-          "targetDate",
-          ...ENGLISH_PROFILE_STEPS,
-          "buddy",
-          "schedule",
-          "plan",
-        ],
-        timeChoices: expect.arrayContaining([{ minutes: 60, split: null }]),
+        steps: ["purpose", "level", ...ENGLISH_PROFILE_STEPS, "buddy", "plan"],
       },
       status: "ready",
     });
@@ -502,11 +495,6 @@ describe("onboarding a new goal", () => {
       input: { purpose: "overview", question: "purpose" },
     });
 
-    await answerPathOnboardingQuestion({
-      goalId,
-      input: { question: "targetDate", targetDate: null },
-    });
-
     await answerPathOnboardingQuestion({ goalId, input: { level: "none", question: "level" } });
 
     await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
@@ -534,24 +522,18 @@ describe("onboarding a new goal", () => {
 
     await answerPathOnboardingQuestion({ goalId, input: { question: "role", role: null } });
 
-    await answerPathOnboardingQuestion({
-      goalId,
-      input: { question: "targetDate", targetDate: null },
-    });
-
     await answerPathOnboardingQuestion({ goalId, input: { level: "basic", question: "level" } });
 
     await expect(getSteps(goalId)).resolves.toStrictEqual([
       ...ENGLISH_PROFILE_STEPS,
       "buddy",
-      "schedule",
       "plan",
     ]);
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
 
     expect(saved.details).toMatchObject({
-      answered: ["purpose", "role", "targetDate", "level"],
+      answered: ["purpose", "role", "level"],
       level: "basic",
       purpose: "work",
     });
@@ -729,7 +711,6 @@ describe("onboarding a new goal", () => {
       "target",
       "level",
       ...ENGLISH_PROFILE_STEPS,
-      "schedule",
       "plan",
     ]);
   });
