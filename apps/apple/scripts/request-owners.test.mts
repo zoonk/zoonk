@@ -60,6 +60,8 @@ const OWNERS: Record<string, string> = {
     "A sheet of the Adjust plan sheet, presented above the Plan's split.",
   "Features/Plan/AdjustPlanSheet.swift: audience, editor, scriptSave":
     "The Adjust plan sheet, presented above the Plan's split.",
+  "Features/Plan/ExamDateSheet.swift: editor":
+    "The exam date's own sheet, presented above the Plan's split or Adjust plan: closing it is leaving.",
   "Features/Plan/GoalOptionsToolbar.swift: changes": "The Plan's options, applied above its split.",
   "Features/Plan/GoalOptionsToolbar.swift: saving": "The Plan's bar, outside its split.",
   "Features/Plan/PlanBasesView.swift: saving":
@@ -77,10 +79,6 @@ const OWNERS: Record<string, string> = {
     "Playback of the spoken words, not a request.",
   "Features/Practice/Challenge/ChallengeScreen.swift: action":
     "The challenge's action, owned above its layout.",
-  "Features/Practice/Challenge/MockScheduleSheet.swift: request":
-    "The mock schedule sheet owns the request from opening to dismissal.",
-  "Features/Practice/Challenge/MockScheduleSheet.swift: request #2":
-    "Today shows the undo for this change; leaving its notice ends the request feedback.",
   "Features/Practice/Mistakes/MistakePracticeScreen.swift: again":
     "Mistake practice is a task with no split; closing it is leaving the run.",
   "Features/Practice/Mistakes/MistakesScreen.swift: lesson":
