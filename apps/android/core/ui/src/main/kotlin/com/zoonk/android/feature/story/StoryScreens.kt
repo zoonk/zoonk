@@ -223,13 +223,18 @@ internal fun ColumnScope.MissionsScreen(
             .map { missionName(it, buddy.name) }
     StageObject { MissionDiscs(beat, buddy, if (beat.offered.size > ROOMY_MISSIONS) DiscSize.Tight else DiscSize.Roomy) }
     val done = beat.completed.size
-    val title =
+    val label =
         when (done) {
             1 -> stringResource(R.string.story_mission_done)
             else -> pluralStringResource(R.plurals.story_missions_done, done, done)
         }
-    StageTitle(title)
-    if (names.isNotEmpty()) StageText(formatList(names, locale))
+    // Titled by the mission a task completed, as main's; the count is the label under it.
+    StageTitle(if (names.isNotEmpty()) formatList(names, locale) else label)
+    if (names.isNotEmpty()) {
+        StageLabel {
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+        }
+    }
 }
 
 private enum class DiscSize(

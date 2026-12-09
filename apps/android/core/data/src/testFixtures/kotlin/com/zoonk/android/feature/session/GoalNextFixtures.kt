@@ -14,6 +14,9 @@ import java.util.UUID
 private fun scenarios(property: String): JsonObject =
     ApiJson.parseToJsonElement(File(System.getProperty(property).orEmpty()).readText()).jsonObject
 
+/** Core's `today.json` scenario [name] as it's written. */
+fun todayJson(name: String): JsonObject = scenarios("zoonk.todayFixtures").getValue(name).jsonObject
+
 fun goalNextJson(name: String): JsonObject = scenarios("zoonk.goalNextFixtures").getValue(name).jsonObject
 
 /** Core's `goal-next.json` scenario [name], as the app reads it. */

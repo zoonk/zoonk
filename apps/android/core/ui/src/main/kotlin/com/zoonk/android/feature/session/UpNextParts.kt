@@ -41,7 +41,7 @@ fun UpNextStop(
     // Held, its kind and minutes would belong to a lesson the screen doesn't offer.
     if (state != NextStopState.Locked) {
         StageKicker(
-            chip = kindName(stop.kind.learnKind).takeUnless { stop.title == null },
+            chip = kindName(stop.kind.learnKind),
             detail = stop.minutes?.let { formatMinutes(it, currentLocale()) },
         )
     }

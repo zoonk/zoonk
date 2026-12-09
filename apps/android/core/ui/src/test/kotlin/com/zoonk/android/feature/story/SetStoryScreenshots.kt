@@ -52,7 +52,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -117,6 +121,7 @@ class SetStoryScreenshots {
                 "week-ask" to { StoryAt("reminder-ask", reminders = FakeReminders().store(CoroutineScope(Dispatchers.Main))) },
                 "set-done" to { StoryAt("set-done") },
                 "set-done-skipped-and-known" to { StoryAt("set-done-skipped-and-known") },
+                "set-done-skipped-then-next" to { StoryAt("set-done-skipped-and-known", nextKind = "lesson") },
                 "set-done-challenge" to { StoryAt("next-level", back = 1) },
                 "missions" to { StoryAt("all-missions") },
                 "next-level" to { StoryAt("next-level") },
@@ -162,8 +167,10 @@ private fun StoryAt(
     name: String,
     back: Int = 0,
     reminders: StudyReminderStore? = null,
+    nextKind: String? = null,
 ) {
-    val completion = ApiJson.decodeFromJsonElement<StudyBlockCompletion>(scenario("zoonk.completionStories", name))
+    val json = scenario("zoonk.completionStories", name).jsonObject
+    val completion = ApiJson.decodeFromJsonElement<StudyBlockCompletion>(nextKind?.let { json.withNextSet(it) } ?: json)
     val beats = completion.storyBeats(StoryTask.Learn).dropLast(back).takeLast(1)
     CompositionLocalProvider(LocalStoryHost provides StoryHost(reminders = reminders, keepGoing = { true })) {
         Story(beats, live = true, onClose = {}, navigate = {})
@@ -205,4 +212,15 @@ private fun Rows(name: String) {
 @Composable
 private fun Page(content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxSize()) { content() }
+}
+
+/** The scenario with a set opened after its finished one, whose first stop is [kind]: the line runs on to it. */
+private fun JsonObject.withNextSet(kind: String): JsonObject {
+    val story = getValue("story").jsonObject
+    val beats =
+        story.getValue("beats").jsonArray.map { beat ->
+            val fields = beat.jsonObject
+            if (fields["kind"] == JsonPrimitive("setDone")) JsonObject(fields + ("nextKind" to JsonPrimitive(kind))) else beat
+        }
+    return JsonObject(this + ("story" to JsonObject(story + ("beats" to JsonArray(beats)))))
 }

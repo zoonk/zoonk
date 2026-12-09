@@ -42,6 +42,8 @@ internal fun LazyListScope.todayNext(
     val next = model.read.next
     val offer = (next as? GoalNextView.Finished)?.offer
 
+    item(key = "heading", contentType = "heading") { TodayHeading(model, Modifier.pageItem()) }
+
     if (offer != null) {
         item(key = "offer", contentType = "offer") {
             PageStage(Modifier.pageItem()) {
@@ -50,8 +52,6 @@ internal fun LazyListScope.todayNext(
         }
         return
     }
-
-    item(key = "heading", contentType = "heading") { TodayHeading(model, Modifier.pageItem()) }
 
     when (next) {
         is GoalNextView.OnSet -> {

@@ -58,6 +58,8 @@ import com.zoonk.android.feature.onboarding.start.MaterialButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
+import com.zoonk.android.feature.session.GoalNextView
+import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -236,6 +238,7 @@ private fun TodayRead(
                                 isLanguage = read.today.goal.kind == TodayGoal.Kind.LANGUAGE,
                                 completedLessons = summary.value?.places?.completedLessons == true,
                                 savedLessons = summary.value?.places?.savedLessons == true,
+                                mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
                         },
@@ -251,7 +254,7 @@ private fun TodayRead(
                 is TodayRead.NoGoal -> {
                     val suggestion = read.suggestedGoal
                     if (suggestion != null) {
-                        WelcomeBack(suggestion, viewModel, padding, summary.value?.buddy?.look() ?: BuddyLook())
+                        SuggestedGoalToday(suggestion, viewModel, padding, summary.value?.buddy?.look() ?: BuddyLook())
                     } else {
                         FirstGoal(summary.value, app, navigator, padding)
                     }
@@ -288,7 +291,7 @@ private fun examOver(
 }
 
 @Composable
-internal fun WelcomeBack(
+internal fun SuggestedGoalToday(
     suggestion: SuggestedGoal,
     viewModel: TodayViewModel,
     padding: PaddingValues,
@@ -318,7 +321,7 @@ internal fun WelcomeBack(
             }
         },
     ) {
-        TodayPageHeader(stringResource(R.string.today_welcome_back), buddy = buddy)
+        TodayPageHeader(stringResource(R.string.today_title), buddy = buddy)
         TodayStatusLine(
             icon = R.drawable.ic_explore,
             sentence = stringResource(R.string.today_suggested_goal_question, suggestion.title),

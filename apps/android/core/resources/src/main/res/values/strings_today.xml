@@ -33,7 +33,6 @@
     <string name="today_open_failed">We couldn\'t open the next step. Try again.</string>
     <string name="today_step_open_failed">We couldn\'t open this step. Try again.</string>
 
-    <string name="today_welcome_back">Welcome back</string>
     <!-- %1$s is a course's title. -->
     <string name="today_suggested_goal_question">Continue %1$s?</string>
     <string name="today_suggested_goal_detail">Build a plan in 1 minute.</string>

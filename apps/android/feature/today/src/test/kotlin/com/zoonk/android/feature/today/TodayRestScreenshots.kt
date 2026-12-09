@@ -173,7 +173,7 @@ class TodayRestScreenshots {
         val viewModel =
             todayViewModel(cache, store)
         val suggestion = decodeFixture<SuggestedGoal>("suggested-goal", "title" to "Spanish for travel")
-        render("today-suggested-goal-phone") { WelcomeBack(suggestion, viewModel, PaddingValues()) }
+        render("today-suggested-goal-phone") { SuggestedGoalToday(suggestion, viewModel, PaddingValues()) }
     }
 
     @Test
