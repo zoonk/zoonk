@@ -141,7 +141,7 @@ describe(generateLevelTestBankPart, () => {
 
       const fallbacks = confirmations
         ? ["anthropic/claude-fable-5.2"]
-        : ["anthropic/claude-sonnet-5.5", "anthropic/claude-opus-5.5"];
+        : ["anthropic/claude-opus-5.5", "anthropic/claude-sonnet-5.5"];
 
       expect(options.providerOptions?.gateway).toMatchObject({
         models: fallbacks,

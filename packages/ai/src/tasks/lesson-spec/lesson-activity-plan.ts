@@ -21,10 +21,11 @@ const systemPrompt = promptTemplate.replace("{{ACTIVITIES}}", () => activityRule
 /**
  * The planner's own chain: these are its activity rules, applied to a plan it once wrote. On 11
  * cases × 2 runs (9 Dec 2026), Sol scored 9.63 at $20/1k, Terra 9.23 at $10, Gemini 3.8 Flash 8.87
- * at $26 and Opus 5.5 8.70 at $70, every plan valid, so the route off OpenAI is Flash.
+ * at $26 and Opus 5.5 8.70 at $70, every plan valid. Opus stays the route off OpenAI until a blind
+ * read shows Flash as good.
  */
 const defaultModel = "openai/gpt-6.1-sol";
-const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-3.8-flash"] as const;
+const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as const;
 
 const schema = z.object({
   screens: z.array(

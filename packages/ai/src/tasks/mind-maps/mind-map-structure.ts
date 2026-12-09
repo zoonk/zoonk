@@ -17,9 +17,10 @@ import systemPrompt from "./mind-map-structure.prompt.md";
  * $1.28 per 1k, p50 9.6s. Luna passed 18 of 18 at $1.59, p50 5.9s, and the judge scored it a little
  * higher (7.97 to 7.74), which alone doesn't switch shared content. Gemini 3.8 Flash passed 18 of
  * 18 at $16.66, p50 16.6s; Gemini 3.5 Flash Lite, at $2.99, drew 4 of 18 maps with three branches.
+ * Both fallbacks hold up, so their order stays until a blind read compares them.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
-const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.8-flash"] as const;
+const fallbackModels = ["google/gemini-3.8-flash", "openai/gpt-6-luna"] as const;
 
 export type MindMapLesson = {
   canDo: string | null;
