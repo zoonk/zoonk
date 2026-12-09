@@ -574,7 +574,7 @@ private enum MaterialPhoto {
 
     let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let file = folder.appending(path: name)
+    let file = folder.appending(path: MaterialDrop.fileName(name) ?? "Photo.jpg")
     try data.write(to: file)
 
     let side: CGFloat = 96
@@ -608,6 +608,13 @@ private enum MaterialDrop {
   ].compactMap { $0 }
 
   static let types: [UTType] = [.image] + readableTypes
+
+  /// A name another app gave a file, as one file's name in a folder of ours: never a path.
+  nonisolated static func fileName(_ name: String) -> String? {
+    let last = name.split(separator: "/").last.map(String.init) ?? ""
+    let trimmed = last.trimmingCharacters(in: .whitespacesAndNewlines)
+    return trimmed.isEmpty || trimmed.allSatisfy({ $0 == "." }) ? nil : trimmed
+  }
 
   @MainActor
   static func take(
@@ -651,7 +658,9 @@ private enum MaterialDrop {
     let provider: NSItemProvider
 
     func name(as type: UTType) -> String? {
-      provider.suggestedName.map { "\($0).\(type.preferredFilenameExtension ?? "")" }
+      provider.suggestedName.flatMap {
+        MaterialDrop.fileName("\($0).\(type.preferredFilenameExtension ?? "")")
+      }
     }
 
     func image() async throws -> PickedImage {
@@ -683,7 +692,8 @@ private enum MaterialDrop {
           do {
             let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let copy = folder.appending(path: name ?? url.lastPathComponent)
+            let copy = folder.appending(
+              path: name ?? MaterialDrop.fileName(url.lastPathComponent) ?? UUID().uuidString)
             try FileManager.default.copyItem(at: url, to: copy)
             continuation.resume(returning: copy)
           } catch {
