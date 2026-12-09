@@ -43,10 +43,11 @@ import {
  * the cost (5 Dec 2026). Gemini 3.8 Flash kept 71 of 96 with an unsolvable item, and Fable at low
  * reasoning kept a factual flaw. Opus and Sonnet back Sol up: on 8 banks (11 Nov 2026) a blind
  * read preferred Fable to Opus on 6 and Opus left two keys ambiguous, and on 11 banks (8 Nov 2026)
- * Opus beat Sonnet by 0.58.
+ * Opus beat Sonnet by 0.58. On today's 23 banks (9 Dec 2026), both still wrote every bank, Sonnet
+ * scoring 7.11 at $588/1k to Opus's 7.01 at $955/1k, so Sonnet backs Sol up first.
  */
 const defaultModel = "openai/gpt-6.2-sol";
-const fallbackModels = ["anthropic/claude-opus-5.5", "anthropic/claude-sonnet-5.5"] as const;
+const fallbackModels = ["anthropic/claude-sonnet-5.5", "anthropic/claude-opus-5.5"] as const;
 
 /** The test's scoring counts on a one-in-four guess, so every question shows four options. */
 const WRONG_OPTIONS = 3;
