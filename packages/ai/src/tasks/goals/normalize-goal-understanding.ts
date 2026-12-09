@@ -1,5 +1,4 @@
 import { isCountryCode } from "@zoonk/utils/countries";
-import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";
 import {
@@ -17,7 +16,6 @@ const MAX_TITLE_LENGTH = 120;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2200;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
-const STUDY_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 
 function cleanText(value: string | null): string | undefined {
   const text = value?.trim();
@@ -33,32 +31,6 @@ function cleanCourseName(value: string | null): string | undefined {
 function cleanTexts(values: string[] | null): string[] | undefined {
   const texts = [...new Set((values ?? []).flatMap((value) => cleanText(value) ?? []))];
   return texts.length > 0 ? texts : undefined;
-}
-
-function cleanDailyMinutes({
-  limits,
-  value,
-}: {
-  limits: { min: number; max: number };
-  value: number | null;
-}): number | undefined {
-  if (value === null || !Number.isFinite(value)) {
-    return undefined;
-  }
-
-  return Math.min(limits.max, Math.max(limits.min, Math.round(value)));
-}
-
-function cleanStudyDays(days: number[] | null): number[] | undefined {
-  if (!days) {
-    return undefined;
-  }
-
-  const valid = [...new Set(days)]
-    .filter((day) => Number.isInteger(day) && day >= 0 && day < DAYS_PER_WEEK)
-    .toSorted((a, b) => a - b);
-
-  return valid.length > 0 ? valid : undefined;
 }
 
 function cleanTargetDate({ date, today }: { date: string | null; today: string }) {
@@ -272,12 +244,10 @@ function withChosenKind({
 }
 
 function normalizeGoals({
-  dailyMinutesLimits,
   materialIntent,
   raw,
   today,
 }: {
-  dailyMinutesLimits: { min: number; max: number };
   materialIntent: MaterialIntent;
   raw: RawGoalUnderstanding;
   today: string;
@@ -295,20 +265,13 @@ function normalizeGoals({
     return { route: "unclear" };
   }
 
-  const studyTime =
-    raw.studyTime && STUDY_TIME_PATTERN.test(raw.studyTime) ? raw.studyTime : undefined;
-
   return {
-    dailyMinutes: cleanDailyMinutes({ limits: dailyMinutesLimits, value: raw.dailyMinutes }),
     // Onboarding asks these while setting up the main goal, so another goal's would land on it.
     followUps: main.followUps
       .flatMap((question) => cleanText(question) ?? [])
       .slice(0, MAX_FOLLOW_UPS),
     goals: kept.map(({ goal }) => goal),
     route: "goals",
-    studyDays: cleanStudyDays(raw.studyDays),
-    studyTime,
-    studyTimeNote: cleanText(raw.studyTimeNote),
   };
 }
 
@@ -317,12 +280,10 @@ function normalizeGoals({
  * getting a broken plan.
  */
 export function normalizeGoalUnderstanding({
-  dailyMinutesLimits,
   materialIntent = null,
   raw,
   today,
 }: {
-  dailyMinutesLimits: { min: number; max: number };
   /** What the learner chose to do with the material they attached, which sets the main goal's kind. */
   materialIntent?: MaterialIntent;
   raw: RawGoalUnderstanding;
@@ -338,7 +299,7 @@ export function normalizeGoalUnderstanding({
       return instrument ? { instrument, route: "instrument" } : { route: "unclear" };
     }
     case "goals":
-      return normalizeGoals({ dailyMinutesLimits, materialIntent, raw, today });
+      return normalizeGoals({ materialIntent, raw, today });
     case "unclear":
     case "unsafe":
       return { route: raw.route };

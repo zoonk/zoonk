@@ -223,7 +223,6 @@ export async function interpretPlanWords({
     skills.length > 0 ? { kind: "setExtras" as const, skillIds: skills } : undefined;
 
   const edit = await interpretPlanEdit({
-    dailyMinutesLimits: { max: 0, min: 0 },
     examStrategyOffered: examStrategy !== undefined,
     ...toPlanEditInput({ context, headings, lesson, open }),
     memory,

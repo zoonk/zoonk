@@ -68,7 +68,6 @@ export function toPlanEditInput({
     ...(openProposal && { openProposal }),
     analytics: { contentScope: "personal", distinctId: goal.userId, goalId: goal.id },
     areas: getAreas(context),
-    dailyMinutes: 0,
     goalKind: goal.kind,
     language: goal.language,
     ...(state.goal.languageFocus && { languageFocus: state.goal.languageFocus }),
@@ -84,7 +83,6 @@ export function toPlanEditInput({
     }),
     targetDate: state.goal.targetDate,
     today: toIsoDate(context.today),
-    weekdayMinutes: [],
     writtenParts:
       goal.kind === "exam"
         ? [...getWrittenTestAreas(state.graph)].filter(keptWritingArea(state.settings.skippedAreas))

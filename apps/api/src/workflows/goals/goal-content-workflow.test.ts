@@ -26,7 +26,6 @@ import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { type WrittenItemSet, writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/plan-routine-fit";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { checkWarmUpCards } from "@zoonk/ai/tasks/warm-up/check-warm-up-cards";
@@ -1347,8 +1346,6 @@ describe(goalContentWorkflow, () => {
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
     ).resolves.toMatchObject({ inputsKey: expect.stringMatching(/^path:/u), setupTasks: [] });
-
-    expect(fitPlanToRoutineFacts).not.toHaveBeenCalled();
   });
 
   it("reports a goal that no longer exists without building anything", async () => {

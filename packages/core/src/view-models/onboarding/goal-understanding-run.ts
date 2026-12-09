@@ -164,7 +164,6 @@ async function readMaterial(draft: UnderstandingRunDraft) {
 export async function understandGoalWords(draft: UnderstandingRunDraft): Promise<UnderstoodWords> {
   const understood = await understandGoal({
     analytics: { contentScope: "personal", distinctId: draft.userId },
-    dailyMinutesLimits: { max: 0, min: 0 },
     goal: draft.prompt,
     language: draft.language,
     material: hasMaterial(draft) ? await readMaterial(draft) : null,

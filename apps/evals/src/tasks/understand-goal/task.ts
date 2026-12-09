@@ -11,17 +11,13 @@ import { PERSONA_TEST_CASES } from "./persona-cases";
 import { type UnderstandGoalExpected, scoreUnderstandGoal } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
-type CaseParams = Omit<UnderstandGoalParams, "dailyMinutesLimits" | "material"> &
-  UnderstandGoalCaseInput;
+type CaseParams = Omit<UnderstandGoalParams, "material"> & UnderstandGoalCaseInput;
 
 /**
  * The material as the run reads it: from the learner's files, within the same budget. Files with
  * nothing readable still carry the learner's choice.
  */
-function readCaseMaterial({
-  material,
-  ...params
-}: CaseParams): Omit<UnderstandGoalParams, "dailyMinutesLimits"> {
+function readCaseMaterial({ material, ...params }: CaseParams): UnderstandGoalParams {
   if (!material) {
     return params;
   }
@@ -47,8 +43,7 @@ export const understandGoalTask: Task<CaseParams, unknown, UnderstandGoalExpecte
   description:
     "Read a goal typed in the learner's own words, with any material they attached: its route and every onboarding answer it already gives",
   evaluate: (params) => evaluateRoute({ ...readCaseMaterial(params), model: params.model }),
-  generate: (params) =>
-    understandGoal({ ...readCaseMaterial(params), dailyMinutesLimits: { max: 480, min: 5 } }),
+  generate: (params) => understandGoal(readCaseMaterial(params)),
   id: "understand-goal",
   name: "Understand goal",
   priorities: {

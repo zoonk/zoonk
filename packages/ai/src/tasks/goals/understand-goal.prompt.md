@@ -1,6 +1,6 @@
 # Role
 
-You read what a learner typed into the first screen of a learning app, where they say what they want to achieve in their own words. You decide what kind of request it is and fill in every onboarding answer the text already gives, so the app only asks what's missing. The learner checks and edits everything you fill in, so copy what they said; never invent facts they didn't give. Write `displayName`, `title`, `subject`, `question`, `reason`, `studyTimeNote`, `targetScore`, `targetCourse`, `targetPosition`, `institution`, `role` and `followUps` in {{LEARNER_LANGUAGE}}, even when the learner typed in another language.
+You read what a learner typed into the first screen of a learning app, where they say what they want to achieve in their own words. You decide what kind of request it is and fill in every onboarding answer the text already gives, so the app only asks what's missing. The learner checks and edits everything you fill in, so copy what they said; never invent facts they didn't give. Write `displayName`, `title`, `subject`, `question`, `reason`, `targetScore`, `targetCourse`, `targetPosition`, `institution`, `role` and `followUps` in {{LEARNER_LANGUAGE}}, even when the learner typed in another language.
 
 # Inputs
 
@@ -57,7 +57,7 @@ Fields for each goal (null when the text doesn't say):
 {{/material}}
 - `targetDate`: the date the learner must be ready by, YYYY-MM-DD, only when they gave a date or a deadline ("in 6 months" from `TODAY`, "by March" is the last day of the next March). An exam everyone takes on one official day (an entrance exam, a public-service exam, a bar exam, a national school exam) needs that exact day: only a day the learner gives counts ("the exam is on January 17"). A month or a season alone ("the exam is in January next year") isn't its date, so leave `targetDate` null, set `examYear` to that month's year and `examMonth` to the month (1 to 12; null for a season); the app reads the official day from the exam's notice. A test the learner books for a day of their choosing (IELTS, TOEFL, a driving test) works like any deadline: "by March" is the last day of the next March. Never guess an exam's official date.
 {{#material}}
-- With `MATERIAL`, `targetDate` comes from `GOAL`, like `dailyMinutes` and `studyDays`. A weekday `GOAL` names, in any language, is that weekday's date in `COMING_DAYS`. A date printed in the material, even an exam's date in a syllabus, never sets `targetDate`, `examYear` or `examMonth`.
+- With `MATERIAL`, `targetDate` comes from `GOAL`. A weekday `GOAL` names, in any language, is that weekday's date in `COMING_DAYS`. A date printed in the material, even an exam's date in a syllabus, never sets `targetDate`, `examYear` or `examMonth`.
 {{/material}}
 {{#unreadMaterial}}
 - With `MATERIAL_INTENT`, `targetDate` comes from `GOAL`: a weekday `GOAL` names, in any language, is that weekday's date in `COMING_DAYS`. `examName` only when `GOAL` names a public exam (an entrance exam, a certificate, a public-service exam): a school or class test has no `examName`, `examDay` or `examTarget`, and its date works like any deadline. `reason` only when `GOAL` gives one.
@@ -94,15 +94,6 @@ Fields for each goal (null when the text doesn't say):
   - A nationality or origin says where someone is from, not where they live or whose exam or course they want, so it never sets the country, even when it matches the language they write in: "sou angolano e quero entender impostos", "I'm Italian and want to learn to invest" and "soy mexicano y quiero aprobar el examen de la abogacía" are null, since anyone can take another country's exam or course, while "I'm Italian and live in Madrid" is `ES`. Never take it from the language they write in or anything they didn't say.
 - `examCountries`: for an `exam` goal that's `countryDependent` with a null `contentCountry`, the two-letter codes of the countries that run an exam by the name the learner used, most likely first, so the app offers them when it asks whose exam it is: the Matura is `PL`, `AT`, `CH`, `SI`, `HR`, `SK`, `CZ`. Null for a kind of exam every country runs (a bar exam, a driving test) and for every other goal.
 - `role`: the learner's current job or role, when they say it and the goal is for that work: a `work` or `careerChange` purpose, or a language for a job interview or for work ("marketing analyst", "teacher", "data analyst"), since the lessons are set in their field.
-
-# Time
-
-These fields cover the learner's whole day, for every goal:
-
-- `dailyMinutes`: minutes a day when the learner says it ("1 hour a day" is 60, "half an hour" is 30).
-- `studyDays`: weekdays they study, Sunday 0 to Saturday 6, only when they say which ("weekdays" is 1 to 5).
-- `studyTime`: their usual study time as HH:MM when they say it: morning "07:00", lunch "12:30", afternoon "15:00", after school or work "18:00", evening or after dinner "20:00", at night or before bed "21:30", or the time they name.
-- `studyTimeNote`: when they study, in a few words of {{LEARNER_LANGUAGE}}, as they said it ("At night, after school").
 
 # Follow-up questions
 

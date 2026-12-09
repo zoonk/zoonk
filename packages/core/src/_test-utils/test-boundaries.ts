@@ -133,7 +133,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/mind-maps/mind-map-structure": { generateMindMapStructure: vi.fn() },
   "@zoonk/ai/tasks/mistakes/mistake-cause": { classifyMistakeCause: vi.fn() },
   "@zoonk/ai/tasks/plans/plan-edit-intent": { interpretPlanEdit: vi.fn() },
-  "@zoonk/ai/tasks/plans/plan-routine-fit": { fitPlanToRoutineFacts: vi.fn() },
   "@zoonk/ai/tasks/plans/topic-skill-names": { nameTopicSkills: vi.fn() },
   "@zoonk/ai/tasks/profile/background-placement": { judgeBackgroundPlacement: vi.fn() },
   "@zoonk/ai/tasks/profile/practitioner-audience": { judgePractitionerAudience: vi.fn() },

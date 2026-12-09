@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import { normalizeGoalUnderstanding } from "./normalize-goal-understanding";
 import { type RawGoalUnderstanding } from "./understood-goal";
 
-const DAILY_MINUTES_LIMITS = { max: 1440, min: 5 };
-
 type RawUnderstoodGoal = RawGoalUnderstanding["goals"][number];
 
 const TODAY = "2026-09-26";
@@ -46,25 +44,11 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
 }
 
 function raw(overrides: Partial<RawGoalUnderstanding> = {}): RawGoalUnderstanding {
-  return {
-    dailyMinutes: null,
-    goals: [rawGoal()],
-    instrument: null,
-    question: null,
-    route: "goals",
-    studyDays: null,
-    studyTime: null,
-    studyTimeNote: null,
-    ...overrides,
-  };
+  return { goals: [rawGoal()], instrument: null, question: null, route: "goals", ...overrides };
 }
 
 function readGoals(goals: RawUnderstoodGoal[]) {
-  return normalizeGoalUnderstanding({
-    dailyMinutesLimits: DAILY_MINUTES_LIMITS,
-    raw: raw({ goals }),
-    today: TODAY,
-  });
+  return normalizeGoalUnderstanding({ raw: raw({ goals }), today: TODAY });
 }
 
 function readWithIntent(
@@ -72,7 +56,6 @@ function readWithIntent(
   kind: "exam" | "language" | "learn",
 ) {
   return normalizeGoalUnderstanding({
-    dailyMinutesLimits: DAILY_MINUTES_LIMITS,
     materialIntent,
     raw: raw({
       goals: [rawGoal({ examName: "Unit test", kind, targetLanguage: "es" }), rawGoal()],
@@ -84,7 +67,6 @@ function readWithIntent(
 describe(normalizeGoalUnderstanding, () => {
   it("keeps the exam subjects a goal names and drops them from other goals", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
@@ -130,27 +112,8 @@ describe(normalizeGoalUnderstanding, () => {
     });
   });
 
-  it("uses the caller's daily time limits", () => {
-    expect(
-      normalizeGoalUnderstanding({
-        dailyMinutesLimits: { max: 90, min: 10 },
-        raw: raw({ dailyMinutes: 2 }),
-        today: TODAY,
-      }),
-    ).toMatchObject({ dailyMinutes: 10 });
-
-    expect(
-      normalizeGoalUnderstanding({
-        dailyMinutesLimits: { max: 90, min: 10 },
-        raw: raw({ dailyMinutes: 200 }),
-        today: TODAY,
-      }),
-    ).toMatchObject({ dailyMinutes: 90 });
-  });
-
   it("keeps what an exam goal said and leaves the rest undefined", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
@@ -163,14 +126,11 @@ describe(normalizeGoalUnderstanding, () => {
             title: "Pass the 2026 ENEM",
           }),
         ],
-        studyTime: "21:30",
-        studyTimeNote: "At night, after school",
       }),
       today: TODAY,
     });
 
     expect(result).toStrictEqual({
-      dailyMinutes: undefined,
       followUps: [],
       goals: [
         expect.objectContaining({
@@ -184,15 +144,11 @@ describe(normalizeGoalUnderstanding, () => {
         }),
       ],
       route: "goals",
-      studyDays: undefined,
-      studyTime: "21:30",
-      studyTimeNote: "At night, after school",
     });
   });
 
   it("keeps how much a learn goal asks for, and no other goal's", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({ breadth: "bounded", kind: "learn" }),
@@ -210,7 +166,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("keeps whether a language goal asks to speak with people, and no other goal's", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
@@ -232,7 +187,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("keeps the month the learner named for an exam, only a real one, and only for exams", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({ examMonth: 3, examName: "OAB", examYear: 2027, kind: "exam" }),
@@ -250,7 +204,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("keeps what an exam's learner aims for beyond passing and how its day is set, only for exams", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({ examDay: "booked", examName: "GMAT", examTarget: "score", kind: "exam" }),
@@ -274,7 +227,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("never names a class test as a public exam, so nothing treats a school term's name as one", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
@@ -307,18 +259,13 @@ describe(normalizeGoalUnderstanding, () => {
     });
   });
 
-  it("drops past or invalid dates, invalid times and out-of-range weekdays", () => {
+  it("drops past or invalid dates", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [rawGoal({ targetDate: "2026-01-10" }), rawGoal({ targetDate: "2027-13-45" })],
-        studyDays: [1, 3, 3, 9, -1],
-        studyTime: "25:00",
       }),
       today: TODAY,
     });
-
-    expect(result).toMatchObject({ route: "goals", studyDays: [1, 3], studyTime: undefined });
 
     expect(result.route === "goals" && result.goals.map((goal) => goal.targetDate)).toStrictEqual([
       undefined,
@@ -342,7 +289,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("drops language goals without a language and keeps at most three goals", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({ kind: "language", targetLanguage: null, title: "Speak better" }),
@@ -368,7 +314,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("stores Mandarin under the same code as Chinese", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [rawGoal({ kind: "language", nativeLanguage: "pt-BR", targetLanguage: "cmn" })],
       }),
@@ -380,7 +325,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("keeps the country a language goal names, and drops one its language doesn't list", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({ kind: "language", targetLanguage: "es-AR", title: "Argentine Spanish" }),
@@ -402,7 +346,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("keeps the script a Serbian goal names, so creating the goal saves it", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({ kind: "language", targetLanguage: "sr-Latn", title: "Serbian" }),
@@ -419,7 +362,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("keeps a learn or exam goal's country only as a real code", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({ contentCountry: " de ", countryDependent: true, title: "Impostos" }),
@@ -447,7 +389,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("offers an exam's likely countries only while the app still asks whose it is", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
@@ -482,7 +423,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("keeps one listed country as a choice to offer, never as the exam's country", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
@@ -504,7 +444,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("never asks whose a test the learner's own teacher sets is", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [rawGoal({ classTest: true, countryDependent: true, kind: "exam", title: "Quiz" })],
       }),
@@ -516,7 +455,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("keeps the discipline mark only on learn goals", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({ subjectIsDiscipline: true, title: "Hipofertilidade" }),
@@ -538,7 +476,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("drops the country named with an exam that is the same everywhere", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
@@ -560,7 +497,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("never gives a language a country or marks it as waiting for one", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
@@ -582,7 +518,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("keeps an exam's stated option and not-booked reading only on exam goals", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
@@ -609,7 +544,6 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("reads a booked exam with a date, or an official one, as not waiting for a booking", () => {
     const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
@@ -639,26 +573,17 @@ describe(normalizeGoalUnderstanding, () => {
 
   it("asks for more when nothing usable is left", () => {
     expect(
-      normalizeGoalUnderstanding({
-        dailyMinutesLimits: DAILY_MINUTES_LIMITS,
-        raw: raw({ goals: [rawGoal({ title: "  " })] }),
-        today: TODAY,
-      }),
+      normalizeGoalUnderstanding({ raw: raw({ goals: [rawGoal({ title: "  " })] }), today: TODAY }),
     ).toStrictEqual({ route: "unclear" });
 
     expect(
-      normalizeGoalUnderstanding({
-        dailyMinutesLimits: DAILY_MINUTES_LIMITS,
-        raw: raw({ question: null, route: "explain" }),
-        today: TODAY,
-      }),
+      normalizeGoalUnderstanding({ raw: raw({ question: null, route: "explain" }), today: TODAY }),
     ).toStrictEqual({ route: "unclear" });
   });
 
   it("returns only what each other route needs", () => {
     expect(
       normalizeGoalUnderstanding({
-        dailyMinutesLimits: DAILY_MINUTES_LIMITS,
         raw: raw({ question: "How a microwave works", route: "explain" }),
         today: TODAY,
       }),
@@ -666,18 +591,13 @@ describe(normalizeGoalUnderstanding, () => {
 
     expect(
       normalizeGoalUnderstanding({
-        dailyMinutesLimits: DAILY_MINUTES_LIMITS,
         raw: raw({ instrument: "guitar", route: "instrument" }),
         today: TODAY,
       }),
     ).toStrictEqual({ instrument: "guitar", route: "instrument" });
 
     expect(
-      normalizeGoalUnderstanding({
-        dailyMinutesLimits: DAILY_MINUTES_LIMITS,
-        raw: raw({ route: "unsafe" }),
-        today: TODAY,
-      }),
+      normalizeGoalUnderstanding({ raw: raw({ route: "unsafe" }), today: TODAY }),
     ).toStrictEqual({ route: "unsafe" });
   });
 });

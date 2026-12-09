@@ -257,11 +257,7 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     mockPlanWords([
-      {
-        kind: "addTopics",
-        startDate: null,
-        topics: [{ area: DEVELOPMENT, description: TITLE, name: TITLE }],
-      },
+      { kind: "addTopics", topics: [{ area: DEVELOPMENT, description: TITLE, name: TITLE }] },
     ]);
 
     const otherCard = await proposeTutorPlanChange(
@@ -378,10 +374,9 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     mockPlanWords([
-      { kind: "setDailyMinutes", minutes: 60 },
+      { bias: "harder", kind: "setDifficultyBias" },
       {
         kind: "addTopics",
-        startDate: null,
         topics: [
           { area: DEVELOPMENT, description: TITLE, name: TITLE },
           { area: DEVELOPMENT, description: "Directed graphs", name: "Grafos dirigidos" },
@@ -393,7 +388,7 @@ describe("deepening the topic in a lesson thread", () => {
       proposeTutorPlanChange(
         await asking({
           goalId: goal.id,
-          request: `60 minutos por dia e mais aulas sobre ${TITLE} e grafos dirigidos`,
+          request: `Aulas mais difíceis e mais aulas sobre ${TITLE} e grafos dirigidos`,
           threadId: thread.id,
         }),
       ),
@@ -406,11 +401,7 @@ describe("deepening the topic in a lesson thread", () => {
   });
 
   it("explains when an unwritten topic is already scheduled", async () => {
-    const { anchor, goal, plan, user } = await setup(40, { finished: false });
-
-    const item = await prisma.planItem.findFirstOrThrow({
-      where: { lessonId: anchor.id, planId: plan.id, status: "todo" },
-    });
+    const { anchor, goal, user } = await setup(40, { finished: false });
 
     await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: anchor.id } });
 
@@ -419,11 +410,7 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     mockPlanWords([
-      {
-        kind: "addTopics",
-        startDate: null,
-        topics: [{ area: DEVELOPMENT, description: TITLE, name: TITLE }],
-      },
+      { kind: "addTopics", topics: [{ area: DEVELOPMENT, description: TITLE, name: TITLE }] },
     ]);
 
     await expect(
@@ -435,7 +422,7 @@ describe("deepening the topic in a lesson thread", () => {
         }),
       ),
     ).resolves.toMatchObject({
-      plannedTopic: { date: item.scheduledFor?.toISOString().slice(0, 10), title: TITLE },
+      plannedTopic: { title: TITLE },
       reason: "alreadyIn",
       status: "unchanged",
     });
@@ -460,7 +447,7 @@ describe("deepening the topic in a lesson thread", () => {
     await expect(
       changeGoalPath({
         goalId: goal.id,
-        input: { operations: [{ kind: "setDailyMinutes", minutes: 45 }], timeZone: "UTC" },
+        input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }], timeZone: "UTC" },
       }),
     ).resolves.toMatchObject({ status: "applied" });
 

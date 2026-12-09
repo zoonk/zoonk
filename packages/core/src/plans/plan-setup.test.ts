@@ -1,5 +1,4 @@
 import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
-import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/plan-routine-fit";
 import { prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -146,7 +145,6 @@ describe(runPlanSetupTask, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    vi.mocked(fitPlanToRoutineFacts).mockReset();
 
     vi.mocked(getRequestProgressDateContext).mockResolvedValue({
       currentDate: new Date(`${TODAY}T00:00:00Z`),
@@ -170,7 +168,6 @@ describe(runPlanSetupTask, () => {
     await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement"]);
     await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
     expect(selectRelevantMemoryFacts).not.toHaveBeenCalled();
-    expect(fitPlanToRoutineFacts).not.toHaveBeenCalled();
   });
 
   it("tests out what placement settled once: a failed announcement is retried with what the failed attempt tested out", async () => {

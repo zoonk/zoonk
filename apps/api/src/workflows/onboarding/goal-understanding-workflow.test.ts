@@ -19,7 +19,6 @@ import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
 
 const LEARN: GoalUnderstanding = {
-  dailyMinutes: 20,
   followUps: [],
   goals: [
     {

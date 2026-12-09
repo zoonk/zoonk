@@ -279,7 +279,6 @@ export const TEST_CASES: UnderstandGoalCase[] = [
           kind: "exam",
         },
       ],
-      hasStudyTime: true,
       route: "goals",
     },
     goal: "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
@@ -600,7 +599,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "en",
   }),
   testCase("en-learn-work-minutes", {
-    expected: { dailyMinutes: 20, goals: [{ kind: "learn", purpose: "work" }], route: "goals" },
+    expected: { goals: [{ kind: "learn", purpose: "work" }], route: "goals" },
     goal: "statistics for making marketing decisions at work, I have 20 min a day",
     language: "en",
   }),
@@ -626,12 +625,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "pt",
   }),
   testCase("en-learn-refresh-weekdays", {
-    expected: {
-      goals: [{ kind: "learn", purpose: "refresh" }],
-      hasStudyTime: true,
-      route: "goals",
-      studyDays: [1, 2, 3, 4, 5],
-    },
+    expected: { goals: [{ kind: "learn", purpose: "refresh" }], route: "goals" },
     goal: "refresh the calculus I studied in college, on weekdays after dinner",
     language: "en",
   }),
