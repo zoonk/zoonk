@@ -1,0 +1,334 @@
+import { prisma } from "@zoonk/db";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../_test-utils/frozen-clock";
+import { readBlockPayload } from "../sessions/block-payload";
+import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/play-stop";
+import { SET_NOW, SET_ZONE, findOpenSet, pick, setGoalFixture } from "./_test-utils/set-goal";
+import { settleOpenSet } from "./_utils/settle-stop";
+import { getGoalNext } from "./get-goal-next";
+import { skipStop } from "./skip-stop";
+import { startStop } from "./start-stop";
+
+function setClock() {
+  freezeClock();
+  vi.setSystemTime(SET_NOW);
+}
+
+async function readNext(goalId: string) {
+  const result = await getGoalNext({ goalId });
+  return expectSet(result.status === "ready" ? result.next : undefined);
+}
+
+/** Sets a goal has already finished, so its next one is the set after them. */
+function finishedSets({ count, goalId }: { count: number; goalId: string }) {
+  return prisma.goalSet.createMany({
+    data: Array.from({ length: count }, (_, index) => ({
+      finishedAt: new Date(SET_NOW.getTime() - (count - index) * 60_000),
+      goalId,
+      number: index + 1,
+      openedAt: new Date(SET_NOW.getTime() - (count - index + 1) * 60_000),
+      phase: 0,
+      title: "Earlier",
+    })),
+  });
+}
+
+/** A plan write that marks lessons known, or brings them back, settles the open set with it. */
+function writePlanItem({
+  goalId,
+  id,
+  status,
+}: {
+  goalId: string;
+  id: string;
+  status: "testedOut" | "todo";
+}) {
+  return prisma.$transaction(async (tx) => {
+    await tx.planItem.update({ data: { status }, where: { id } });
+    await settleOpenSet(tx, { goalId, now: new Date() });
+  });
+}
+
+function readLessonStory(finished: Awaited<ReturnType<typeof playLesson>>) {
+  const story = finished.status === "completed" ? finished.completion.studyBlock?.story : undefined;
+
+  if (!story) {
+    throw new Error("Expected the lesson's completion to carry its story");
+  }
+
+  return story;
+}
+
+describe("a lesson a test finds known", () => {
+  it("leaves the open set as known, counts for its meter and nothing else, and comes back on undo", async () => {
+    setClock();
+    const { chapters, goal, items, lessons } = await setGoalFixture();
+    const rows = pick(chapters, 0).rows;
+    const [first, second, third] = lessons.slice(0, 3).map((lesson) => lesson.id);
+    const known = { goalId: goal.id, id: pick(items, 1).id };
+    const opened = await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${first}` });
+    const setId = opened.next.set.id;
+
+    await playLesson({ lessonId: pick(lessons, 0).id, steps: pick(rows, 0).steps });
+    await writePlanItem({ ...known, status: "testedOut" });
+
+    const marked = await readNext(goal.id);
+
+    expect(marked.set.stops.map((stop) => stop.status)).toStrictEqual(["done", "known", "todo"]);
+    expect(marked.set.stops[1]).toMatchObject({ answeredShare: 1, blockId: null, canSkip: false });
+    expect(marked.nextKey).toBe(`lesson:${third}`);
+
+    await writePlanItem({ ...known, status: "todo" });
+
+    const undone = await readNext(goal.id);
+
+    expect(undone.set.stops.map((stop) => stop.status)).toStrictEqual(["done", "todo", "todo"]);
+    expect(undone.nextKey).toBe(`lesson:${second}`);
+
+    await writePlanItem({ ...known, status: "testedOut" });
+    await startedStop({ goalId: goal.id, setId, stopKey: `lesson:${third}` });
+
+    const finished = await playLesson({
+      lessonId: pick(lessons, 2).id,
+      steps: pick(rows, 2).steps,
+    });
+
+    const earned = await prisma.studySessionBlock.aggregate({
+      _sum: { brainPower: true },
+      where: { session: { goalId: goal.id } },
+    });
+
+    expect(readLessonStory(finished).beats.at(-1)).toMatchObject({
+      brainPower: earned._sum.brainPower,
+      kind: "setDone",
+      lessonsDone: 2,
+      stops: [
+        { kind: "lesson", status: "done" },
+        { kind: "lesson", status: "known" },
+        { kind: "lesson", status: "done" },
+      ],
+    });
+
+    await expect(findOpenSet(goal.id)).resolves.toMatchObject({ number: 2 });
+  });
+});
+
+describe("a set's fight", () => {
+  it("builds the Trickster's short fight from what the last sets taught when its stop starts", async () => {
+    setClock();
+    const fixture = await setGoalFixture({ chapters: [{ lessons: 7, title: "How shares work" }] });
+    const { goal, lessons, skills } = fixture;
+
+    await finishedSets({ count: 2, goalId: goal.id });
+
+    const next = await readNext(goal.id);
+    const keys = lessons.slice(0, 3).map((lesson) => `lesson:${lesson.id}`);
+
+    expect(next.set.stops.map((stop) => stop.key)).toStrictEqual([...keys, "trickster"]);
+    expect(next.set.stops.at(-1)).toMatchObject({ big: false, kind: "trickster", questions: 5 });
+
+    for (const stopKey of keys) {
+      // One skip at a time, as a learner taps them.
+      // oxlint-disable-next-line no-await-in-loop
+      await skipStop({ goalId: goal.id, setId: null, stopKey, timeZone: SET_ZONE });
+    }
+
+    const { opening, stop } = await startedStop({
+      goalId: goal.id,
+      setId: null,
+      stopKey: "trickster",
+    });
+
+    const block = await prisma.studySessionBlock.findUniqueOrThrow({
+      where: { id: opening.kind === "checkpoint" ? opening.blockId : "" },
+    });
+
+    const payload = readBlockPayload(block);
+
+    expect(block).toMatchObject({ kind: "checkpoint", status: "active" });
+    expect(stop).toMatchObject({ kind: "trickster", questions: 5, status: "active" });
+    expect(payload.checkpoint).toMatchObject({ kind: "weekly", weeklyActivity: "trickster" });
+    expect(payload.planItemId).toBeNull();
+    expect(payload.itemIds).toHaveLength(5);
+
+    expect(payload.skillIds.toSorted()).toStrictEqual(
+      skills
+        .slice(0, 3)
+        .map((skill) => skill.id)
+        .toSorted(),
+    );
+
+    await playBlock({ blockId: block.id, sessionId: block.sessionId });
+
+    await expect(findOpenSet(goal.id)).resolves.toMatchObject({ number: 4 });
+  });
+
+  it("serves a phase's challenge as its plan item, and keeps one that wasn't won for the goal's last set", async () => {
+    setClock();
+
+    const { goal, items, lessons } = await setGoalFixture({
+      chapters: [
+        { lessons: 1, title: "One" },
+        { lessons: 1, phase: 1, title: "Two" },
+      ],
+    });
+
+    await finishedSets({ count: 1, goalId: goal.id });
+
+    const boss = items.find((item) => item.kind === "boss" && item.phase === 0);
+    const { set } = await readNext(goal.id);
+
+    expect(set.stops.map((stop) => stop.key)).toStrictEqual([`lesson:${lessons[0]?.id}`, "boss:0"]);
+
+    await skipStop({
+      goalId: goal.id,
+      setId: null,
+      stopKey: `lesson:${lessons[0]?.id}`,
+      timeZone: SET_ZONE,
+    });
+
+    const started = await startStop({
+      goalId: goal.id,
+      setId: null,
+      stopKey: "boss:0",
+      timeZone: SET_ZONE,
+    });
+
+    expect(started).toMatchObject({ status: "writingNeeded", writing: { kind: "questions" } });
+
+    await expect(
+      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
+    ).resolves.toBe(0);
+
+    const open = await findOpenSet(goal.id);
+
+    await expect(
+      skipStop({ goalId: goal.id, setId: open?.id ?? null, stopKey: "boss:0", timeZone: SET_ZONE }),
+    ).resolves.toMatchObject({ status: "skipped" });
+
+    await expect(
+      prisma.planItem.findUniqueOrThrow({ where: { id: boss?.id } }),
+    ).resolves.toMatchObject({ status: "todo" });
+
+    await expect(findOpenSet(goal.id)).resolves.toMatchObject({ number: 3 });
+  });
+});
+
+async function examGoalFixture({ plus }: { plus: boolean }) {
+  const blueprint = await examBlueprintFixture({
+    structure: {
+      formats: [],
+      mock: {
+        adaptive: false,
+        citations: [],
+        order: null,
+        scoring: { description: "How it's scored", method: "raw" },
+        sections: [{ day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 }],
+        timeLimitMinutes: 30,
+        totalQuestions: 18,
+      },
+      rules: [],
+      subjects: [],
+    },
+  });
+
+  const fixture = await setGoalFixture({
+    chapters: [{ lessons: 9, title: "Algebra" }],
+    goal: { examBlueprintId: blueprint.id, kind: "exam" },
+  });
+
+  await prisma.item.updateMany({
+    data: { examBlueprintId: blueprint.id, mockOnly: plus },
+    where: { skillId: { in: fixture.skills.map((skill) => skill.id) } },
+  });
+
+  if (plus) {
+    await prisma.subscription.create({
+      data: { plan: "plus", provider: "zoonk", referenceId: fixture.user.id, status: "active" },
+    });
+  }
+
+  await finishedSets({ count: 5, goalId: fixture.goal.id });
+
+  return fixture;
+}
+
+describe("a long task between two sets", () => {
+  it("offers the mock as a stop of its own that a skip passes without blocking the next set", async () => {
+    setClock();
+    const { goal, lessons } = await examGoalFixture({ plus: true });
+    const next = await readNext(goal.id);
+
+    expect(next).toMatchObject({
+      following: { lessons: 3, title: "Algebra" },
+      nextKey: "mock",
+      set: { id: null, kind: "mock", title: null },
+    });
+
+    expect(next.set.stops).toMatchObject([
+      {
+        canSkip: true,
+        fullPaper: true,
+        key: "mock",
+        kind: "mock",
+        minutes: 30,
+        number: 1,
+        questions: 18,
+      },
+    ]);
+
+    await expect(
+      skipStop({ goalId: goal.id, setId: null, stopKey: "mock", timeZone: SET_ZONE }),
+    ).resolves.toMatchObject({
+      next: { nextKey: `lesson:${lessons[0]?.id}`, set: { kind: "lessons" } },
+      status: "skipped",
+    });
+
+    await expect(findOpenSet(goal.id)).resolves.toMatchObject({ kind: "lessons", number: 6 });
+    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+  });
+
+  it("starts the mock as the exam's whole paper with its real clock", async () => {
+    setClock();
+    const { goal } = await examGoalFixture({ plus: true });
+    const { opening, stop } = await startedStop({ goalId: goal.id, setId: null, stopKey: "mock" });
+
+    const mock = await prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } });
+
+    expect(opening).toMatchObject({ blockId: mock.blockId, kind: "mock" });
+    expect(stop).toMatchObject({ fullPaper: true, kind: "mock", status: "active" });
+
+    expect(mock.conditions).toMatchObject({
+      fullLength: true,
+      sections: [{ minutes: 30, name: "Math", questions: 18 }],
+    });
+  });
+
+  it("gives a learner without mock exams the all-topic test at the same stop", async () => {
+    setClock();
+    const { goal, skills } = await examGoalFixture({ plus: false });
+    const next = await readNext(goal.id);
+
+    expect(next.set).toMatchObject({ kind: "test" });
+
+    expect(next.set.stops).toMatchObject([
+      { canSkip: true, fullPaper: false, key: "test", kind: "test", number: 1 },
+    ]);
+
+    const { opening, stop } = await startedStop({ goalId: goal.id, setId: null, stopKey: "test" });
+
+    const block = await prisma.studySessionBlock.findUniqueOrThrow({
+      where: { id: opening.kind === "session" ? (opening.blockId ?? "") : "" },
+    });
+
+    const payload = readBlockPayload(block);
+
+    expect(block).toMatchObject({ kind: "practice", status: "active" });
+    expect(payload.fullReview).toBe(true);
+    expect(payload.skillIds.toSorted()).toStrictEqual(skills.map((skill) => skill.id).toSorted());
+    expect(payload.itemIds.length).toBeGreaterThan(10);
+    expect(stop.questions).toBe(payload.itemIds.length);
+    expect(next.set.stops[0]?.questions).toBe(payload.itemIds.length);
+  });
+});

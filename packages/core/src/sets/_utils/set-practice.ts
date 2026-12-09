@@ -17,6 +17,9 @@ import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
 import { type SetFacts } from "./set-facts";
 import { SET_PRACTICE_QUESTIONS } from "./set-practice-rules";
 
+/** As many as a full review asks, so the test reaches every topic in one sitting. */
+const TOPIC_TEST_QUESTIONS = 30;
+
 export type PracticeBlock = { estimatedMinutes: number; payload: BlockPayload };
 
 type PracticeInput = {
@@ -143,8 +146,7 @@ export async function buildTopicTest({
   facts,
   goal,
   now,
-  questions,
-}: PracticeInput & { questions: number }): Promise<PracticeBlock | null> {
+}: PracticeInput): Promise<PracticeBlock | null> {
   const skillIds = facts.graph.skills.map((skill) => skill.skillId);
 
   const { items, structure } = await loadQuestions({
@@ -152,7 +154,7 @@ export async function buildTopicTest({
     facts,
     goal,
     now,
-    questions,
+    questions: TOPIC_TEST_QUESTIONS,
     skillIds,
   });
 

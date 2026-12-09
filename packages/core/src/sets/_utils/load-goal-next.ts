@@ -115,11 +115,7 @@ async function toShownSet({
 }
 
 /** What comes next in a goal, from facts already loaded. It writes nothing. */
-export async function buildGoalNext({
-  client,
-  facts,
-  goal,
-}: Omit<NextContext, "now">): Promise<GoalNext> {
+export async function buildGoalNext({ client, facts, goal, now }: NextContext): Promise<GoalNext> {
   const set = await toShownSet({ client, facts });
 
   if (set === "preparing") {
@@ -137,7 +133,7 @@ export async function buildGoalNext({
     };
   }
 
-  const stops = await toStopViews({ client, facts, goal, set });
+  const stops = await toStopViews({ client, facts, goal, now, set });
 
   const [review, following, exam] = await Promise.all([
     loadReviewStop({ client, facts, goal, stops }),
@@ -173,5 +169,5 @@ export async function loadGoalNext({
   timeZone?: string;
 }): Promise<GoalNext | null> {
   const facts = await loadSetFacts({ client, goal, now, timeZone });
-  return facts && buildGoalNext({ client, facts, goal });
+  return facts && buildGoalNext({ client, facts, goal, now });
 }

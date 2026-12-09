@@ -143,3 +143,14 @@ export function findOpenSet(goalId: string) {
     where: { finishedAt: null, goalId },
   });
 }
+
+/** The element a test's fixture is known to hold, so the test reads without a fallback. */
+export function pick<Row>(rows: readonly Row[], index: number): Row {
+  const row = rows[index];
+
+  if (row === undefined) {
+    throw new Error(`The fixture has no element ${index}`);
+  }
+
+  return row;
+}

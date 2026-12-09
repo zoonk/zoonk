@@ -16,7 +16,7 @@ import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
 import { type BlockPayload, readBlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { type StudyBlockOpening } from "../../sessions/open-block-contract";
 import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
-import { getTestSize, loadMockPaper } from "./long-task-size";
+import { loadMockPaper } from "./long-task-size";
 import { type PlannedStop } from "./planned-set";
 import { type SetFacts } from "./set-facts";
 import { buildSetPractice, buildTopicTest, loadLessonSkillIds } from "./set-practice";
@@ -238,12 +238,7 @@ async function planMock({ facts, goal }: StopInput): Promise<StopBlockPlan> {
 }
 
 async function planTest({ facts, goal, now }: StopInput): Promise<StopBlockPlan> {
-  const test = await buildTopicTest({
-    facts,
-    goal,
-    now,
-    questions: getTestSize(facts.graph.skills.length).questions,
-  });
+  const test = await buildTopicTest({ facts, goal, now });
 
   return test
     ? {

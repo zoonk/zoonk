@@ -86,7 +86,7 @@ async function planTarget({
       : planStopBlock({ facts, goal, now, set: target.set, stop: target.stop });
   }
 
-  const next = await buildGoalNext({ client: prisma, facts, goal });
+  const next = await buildGoalNext({ client: prisma, facts, goal, now });
   const review = next.status === "set" ? next.review : null;
 
   if (review?.status === "active") {

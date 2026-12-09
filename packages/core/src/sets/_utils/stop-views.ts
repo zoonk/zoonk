@@ -2,8 +2,9 @@ import "server-only";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalStop } from "../set-contract";
 import { type NextContext, type ShownSet } from "./load-goal-next";
-import { getTestSize, loadMockPaper } from "./long-task-size";
+import { loadMockPaper } from "./long-task-size";
 import { type SetClient } from "./set-facts";
+import { buildTopicTest } from "./set-practice";
 import { type StopBlock, type StopContext, type StopLesson, toStopView } from "./stop-view";
 
 async function loadLessons({
@@ -115,8 +116,9 @@ async function countAnswered({
 async function loadSize({
   facts,
   goal,
+  now,
   set,
-}: Pick<NextContext, "facts" | "goal"> & { set: ShownSet }): Promise<StopContext["size"]> {
+}: Pick<NextContext, "facts" | "goal" | "now"> & { set: ShownSet }): Promise<StopContext["size"]> {
   if (set.kind === "mock") {
     const { minutes, number, questions } = await loadMockPaper({ goal, today: facts.today });
     return { minutes, number, questions };
@@ -124,7 +126,13 @@ async function loadSize({
 
   if (set.kind === "test") {
     const tests = facts.sets.filter((past) => past.kind === "test" && past.finishedAt).length;
-    return { ...getTestSize(facts.graph.skills.length), number: tests + 1 };
+    const test = await buildTopicTest({ facts, goal, now });
+
+    return {
+      minutes: test?.estimatedMinutes ?? null,
+      number: tests + 1,
+      questions: test ? getBlockItemIds(test.payload).length : null,
+    };
   }
 
   return null;
@@ -135,12 +143,13 @@ export async function toStopViews({
   client,
   facts,
   goal,
+  now,
   set,
-}: Omit<NextContext, "now"> & { set: ShownSet }): Promise<GoalStop[]> {
+}: NextContext & { set: ShownSet }): Promise<GoalStop[]> {
   const [lessons, blocks, size] = await Promise.all([
     loadLessons({ client, lessonIds: set.stops.flatMap((stop) => stop.lessonId ?? []) }),
     loadStopBlocks({ client, goal, set }),
-    loadSize({ facts, goal, set }),
+    loadSize({ facts, goal, now, set }),
   ]);
 
   const required = set.stops.every((stop) => stop.kind === "phaseEvent");
