@@ -6,28 +6,35 @@ import { type GoalNext } from "../../sets/set-contract";
 
 /**
  * What comes next once a notebook run has ended, for its Up next: in the goal the run was about,
- * or the goal the learner has open when it covered all of them. Null while the run is still going,
- * and for a learner with no active goal.
+ * or the goal the learner has open when it covered all of them. A run that was a day's block
+ * already knows it. Nothing while the run is still going, and for a learner with no active goal.
  */
 export async function loadPracticeUpNext({
-  ended,
+  ended = false,
   goal,
+  known,
   timeZone,
   userId,
 }: {
-  ended: boolean;
+  ended?: boolean;
   goal: Goal | null;
+  known?: GoalNext;
   timeZone: string;
   userId: string;
-}): Promise<GoalNext | null> {
-  if (!ended) {
-    return null;
+}): Promise<{ goalNext?: GoalNext }> {
+  if (known || !ended) {
+    return known ? { goalNext: known } : {};
   }
 
   const activeId = goal ? null : await findActiveGoalId(userId);
 
-  const next =
+  const open =
     goal ?? (activeId ? await prisma.goal.findFirst({ where: { id: activeId, userId } }) : null);
 
-  return next?.status === "active" ? loadGoalNext({ goal: next, now: new Date(), timeZone }) : null;
+  const goalNext =
+    open?.status === "active"
+      ? await loadGoalNext({ goal: open, now: new Date(), timeZone })
+      : null;
+
+  return goalNext ? { goalNext } : {};
 }

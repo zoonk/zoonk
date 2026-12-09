@@ -38,8 +38,8 @@ import { getPracticeTimeZone } from "./mistake-availability";
 type MistakePracticeSummary = ProgressCelebration & {
   brainPower: number;
   correct: number;
-  /** What comes next in the run's goal, or the learner's open goal, once the run has ended; null before, and with no active goal. */
-  goalNext: GoalNext | null;
+  /** What comes next in the run's goal, or the learner's open goal, once the run has ended; absent before, and with no active goal. */
+  goalNext?: GoalNext;
   hasMorePractice: boolean;
   /** The missions the run completed, for the end of its screen; null when it completed none. */
   missionMoment: MissionMomentView | null;
@@ -314,8 +314,7 @@ export async function settleMistakePractice(
   const [hasMorePractice, missionMoment, upNext] = await Promise.all([
     hasPracticeRemaining({ goal, input, timeZone, userId }),
     source ? loadMissionMoment({ source, timeZone, userId }) : null,
-    completion?.goalNext ??
-      loadPracticeUpNext({ ended: input.ended ?? false, goal, timeZone, userId }),
+    loadPracticeUpNext({ ended: input.ended, goal, known: completion?.goalNext, timeZone, userId }),
   ]);
 
   const story =
@@ -324,15 +323,7 @@ export async function settleMistakePractice(
   const queue = completion ? studyCompletionQueueSchema.parse(completion) : null;
 
   return {
-    result: {
-      ...result,
-      ...celebration,
-      goalNext: upNext,
-      hasMorePractice,
-      missionMoment,
-      queue,
-      story,
-    },
+    result: { ...result, ...celebration, ...upNext, hasMorePractice, missionMoment, queue, story },
     status: "ready",
   };
 }

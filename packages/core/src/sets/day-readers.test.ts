@@ -158,10 +158,10 @@ describe("a notebook run's Up next", () => {
     const run = { answerIds: [answered.feedback.answerId], timeZone: SET_ZONE };
     const next = { nextKey: `lesson:${pick(lessons, 0).id}`, status: "set" };
 
-    await expect(finishMistakePractice({ ...run, goalId: goal.id })).resolves.toMatchObject({
-      result: { goalNext: null },
-      status: "ready",
-    });
+    const going = await finishMistakePractice({ ...run, goalId: goal.id });
+
+    expect(going).toMatchObject({ status: "ready" });
+    expect(going).not.toHaveProperty("result.goalNext");
 
     await expect(
       finishMistakePractice({ ...run, ended: true, goalId: goal.id }),
@@ -175,6 +175,6 @@ describe("a notebook run's Up next", () => {
 
     await expect(
       finishMistakePractice({ ...run, ended: true, goalId: goal.id }),
-    ).resolves.toMatchObject({ result: { goalNext: null } });
+    ).resolves.not.toHaveProperty("result.goalNext");
   });
 });
