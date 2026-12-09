@@ -173,6 +173,9 @@ class MistakePracticeViewModel(
 
     val practice get() = store.practices[key]
 
+    /** The goal the run counts toward; null for a mock's run, whose goal core reads from its sitting. */
+    val goalId: UUID? get() = key.goalId
+
     private val closing = MutableStateFlow(false)
     val closed: StateFlow<Boolean> = closing.asStateFlow()
     private var closeWhenEnded = false
