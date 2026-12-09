@@ -119,7 +119,7 @@ internal fun ColumnScope.ChooseFocusBody(
         title = title,
         description = description,
         body = {
-            if (unchanged) FocusUnchanged(joinList(chosen))
+            if (unchanged && chosen.isNotEmpty()) FocusUnchanged(joinList(chosen))
             focusTest?.let { FocusTestLink(it, onFocusTest) }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (focusTest != null) {

@@ -205,7 +205,7 @@
     <string name="plan_next_past_share">Needed to go past %1$s preparation</string>
     <string name="plan_next_review_every_topic">Review every topic once</string>
     <string name="plan_still_first_mock">Take your first mock exam</string>
-    <string name="plan_still_first_challenge">Finish your first weekly Trickster fight</string>
+    <string name="plan_still_first_challenge">Finish your first Trickster fight</string>
 
     <string name="plan_change_from_now_on">Done.</string>
     <string name="plan_change_changed">Your plan changed.</string>
@@ -392,7 +392,7 @@
     <string name="plan_choose_focus_yourself">Or choose them yourself</string>
     <string name="plan_focus_includes">Includes %1$s</string>
     <string name="plan_focus_only">Only %1$s</string>
-    <string name="plan_focus_already_in">Nothing changed. All %1$s lessons are already in your plan.</string>
+    <string name="plan_focus_already_in">Nothing changed. Your plan already puts %1$s as early as it can.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Remove focus</string>
     <string name="plan_couldnt_check_changes">We couldn\'t check what changes.</string>
