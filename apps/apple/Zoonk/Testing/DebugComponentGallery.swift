@@ -32,6 +32,8 @@
               DebugComposer()
             } else if section == "today" {
               DebugTodaySet()
+            } else if section == "iconButtons" {
+              DebugIconButtons()
             } else if DebugPlanStates.sections.contains(section) {
               DebugPlanStates.view(section)
             } else if section == "lessonBar" {
@@ -1448,3 +1450,34 @@
     }
   }
 #endif
+
+/// `ZOONK_DEBUG_GALLERY=iconButtons` draws the buttons that carry an action's icon at rest, small and
+/// regular, so the gap between an icon and its words can be seen.
+private struct DebugIconButtons: View {
+  var body: some View {
+    List {
+      ForEach([ControlSize.small, .regular], id: \.self) { size in
+        Section {
+          VStack(alignment: .leading, spacing: 12) {
+            UseDateButton {}
+
+            ButtonRow {
+              BusyButton(isBusy: false, icon: .undo) {
+              } label: {
+                Text(verbatim: "Undo")
+              }
+              BusyButton(isBusy: false, icon: .retry) {
+              } label: {
+                Text(verbatim: "Try again")
+              }
+            }
+            .buttonStyle(.outline)
+          }
+          .controlSize(size)
+        } header: {
+          Text(verbatim: size == .small ? "Small" : "Regular")
+        }
+      }
+    }
+  }
+}
