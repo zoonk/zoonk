@@ -1,12 +1,70 @@
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { session as sessionBoundary } from "../../_test-utils/test-boundaries";
 import { seedPersonaCopy } from "../../seed/seed";
+import { unplannedGoalFixture } from "../_test-utils/plan-library";
 import { getGoalPath } from "../get-goal-plan";
 import { planPathFieldsSchema } from "../plan-path-view-contract";
 import { refreshGoalPath } from "../refresh-goal-path";
 
 describe(getGoalPath, () => {
+  it("waits until the final day of a confirmed sitting has passed", async () => {
+    const citation = { passage: "", sourceId: "notice" };
+
+    const [user, blueprint] = await Promise.all([
+      userFixture(),
+      examBlueprintFixture({
+        edition: {
+          check: null,
+          citations: [],
+          dates: ["2030-11-03", "2030-11-10"].map((date, index) => ({
+            citation,
+            date,
+            kind: "exam",
+            label: `Day ${index + 1}`,
+            startTime: null,
+          })),
+          noticeUrl: null,
+          questionCount: 90,
+          sourceHash: null,
+          timeZone: "UTC",
+          year: 2030,
+        },
+      }),
+    ]);
+
+    const { goal } = await unplannedGoalFixture({
+      createdAt: new Date("2030-01-01"),
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      targetDate: new Date("2030-11-03"),
+      timezone: "UTC",
+      userId: user.id,
+    });
+
+    sessionBoundary.getSession.mockResolvedValue({ user: { id: user.id } });
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    try {
+      vi.setSystemTime(new Date("2030-11-10T12:00:00Z"));
+
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({
+        plan: { examDate: { date: "2030-11-03", over: false } },
+        status: "ready",
+      });
+
+      vi.setSystemTime(new Date("2030-11-11T12:00:00Z"));
+      const after = await countDatabaseStatements(() => getGoalPath(goal.id));
+
+      expect(after.writes).toBe(0);
+      expect(after.result).toMatchObject({ plan: { examDate: { over: true } }, status: "ready" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("reads the same path lesson totals before and after saving a dated plan's path", async () => {
     const { goalId, userId } = await seedPersonaCopy({
       copyKey: "read-path-view",

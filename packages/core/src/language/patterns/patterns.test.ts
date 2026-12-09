@@ -377,14 +377,15 @@ describe("mistake patterns", () => {
     ).resolves.toMatchObject({
       status: "ready",
       story: {
-        beats: [
-          {
+        beats: expect.arrayContaining([
+          expect.objectContaining({
             brainPower: result.result.brainPower,
             correct: result.result.correct,
             kind: "done",
             total: result.result.total,
-          },
-        ],
+          }),
+          expect.objectContaining({ kind: "week" }),
+        ]),
         completionId: block.id,
       },
     });

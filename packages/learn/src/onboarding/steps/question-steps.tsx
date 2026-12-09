@@ -1,21 +1,15 @@
 "use client";
 
-import {
-  type OnboardingAnswerInput,
-  type OnboardingPurpose,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type OnboardingPurpose } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type Choice, ChoiceList } from "../choice-list";
+import { type OnboardingAnswer } from "../onboarding-actions";
 import { type LevelChoice, LevelChoiceList, toLevelAnswer } from "./level-choices";
 import { StepForm } from "./step-form";
 import { TextField } from "./text-field";
 
-type StepProps = {
-  onAnswer: (input: OnboardingAnswerInput) => void;
-  pending: boolean;
-  subject: string;
-};
+type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean; subject: string };
 
 export function PurposeStep({ onAnswer, pending, subject }: StepProps) {
   const t = useExtracted();
@@ -101,7 +95,7 @@ export function LevelStep({
 
 export type ExamTarget = "admission" | "position" | "score";
 
-function toTextAnswer(value: string | null): OnboardingAnswerInput {
+function toTextAnswer(value: string | null): OnboardingAnswer {
   return { question: "target", target: value };
 }
 

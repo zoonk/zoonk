@@ -56,6 +56,7 @@ export type RecentActivity = {
   studyDays: readonly { localDate: Date; seconds: number }[];
   dailyMinutes: number | null;
   windowDays: number;
+  scope?: "set";
 };
 
 export type ActivitySignals = {
@@ -87,7 +88,9 @@ function percentRight({ correct, total }: Tally): number {
 function describeTotals(activity: RecentActivity): string {
   const totals = tally(activity.attempts);
 
-  return `Answers in the last ${activity.windowDays} days: ${totals.total} on ${countDays(totals.days.size)}, ${percentRight(totals)}% right.`;
+  const scope = activity.scope === "set" ? "this set" : `the last ${activity.windowDays} days`;
+
+  return `Answers in ${scope}: ${totals.total} on ${countDays(totals.days.size)}, ${percentRight(totals)}% right.`;
 }
 
 function getSessionPart({ index, length }: { index: number; length: number }): number {
@@ -215,6 +218,10 @@ function describeStudyTime(activity: RecentActivity): string | null {
   const seconds = studied.reduce((total, day) => total + day.seconds, 0);
   const minutes = Math.round(seconds / studied.length / SECONDS_PER_MINUTE);
   const plan = activity.dailyMinutes ? `; the plan asks for ${activity.dailyMinutes}` : "";
+
+  if (activity.scope === "set") {
+    return `Studied on ${countDays(studied.length)} in this set.`;
+  }
 
   return `Studied on ${studied.length} of the last ${activity.windowDays} days, ${minutes} minutes a day on average${plan}.`;
 }

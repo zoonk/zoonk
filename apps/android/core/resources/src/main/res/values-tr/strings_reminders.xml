@@ -6,7 +6,6 @@
   "reminders_channel_description": "04ec539f9bdb1d0ffa4ac0d2d3cf58539277294a6dbb121bf9fd1b87e188ad1b",
   "reminders_channel_name": "6a17432697e217a52ac214cb4e078e4a4357c7463603ad99c4591b2e9889cb5d",
   "reminders_email": "8d9a99a8c15b98d03e475959b19bcd379ee8dfbe83af35cc54aaf8d16ef52d90",
-  "reminders_email_instead": "b72031fe6916709f11a07b043dcf95005fbbc541484d48e94e2e82123ba5c38b",
   "reminders_email_needs_account": "fcc99fe0add9f8a76ac2a6ce2919c9f3c3693d8d1a6679ec38ec1246190f55f4",
   "reminders_not_now": "0f17a6094c722f37597c4be7b52e874fab30b4009bbaca0d450a1c2179f4017c",
   "reminders_notifications_off": "e8bba6c0ad80bb494c0e4c7069b083c107e257b27a73a56709926f8bf493e055",
@@ -17,7 +16,6 @@
   "reminders_push": "886b3cc3da33430701bb671c6d6e5dcc1d80130512bb272f074f0995d26e4c6a",
   "reminders_quiet": "8fd553c65db141d0eb514460c23f50d5c633f175f35b45a9ce4b7ab46b1c616d",
   "reminders_remind_me": "0afa86587f02b93d695daee48985484dcf4a57197a636f0ec400cf47d9526242",
-  "reminders_row_detail": "e9ee166e8994d0cb172290bb85552ad27b6258f06e8a6546338dc25371486282",
   "reminders_save": "9e604950a370a4c0faef4fe6b10ec17869b682d45306de18547127525a398ddf",
   "reminders_save_failed": "3f258696356444290a1b403aea58187994fa318a43d633ca38884866702e13ad",
   "reminders_study_days_label": "8914c2bbef152990e37f1fa0b4f1a9cb69d9132dbde4cbf63421ae46c96592e1",
@@ -35,14 +33,10 @@
     <!-- Under the channel's name in Android's settings. -->
     <string name="reminders_channel_description">Günlük çalışmanı bitirmediysen çalışma günlerinde bir kez hatırlatırız.</string>
     <string name="reminders_remind_me">Bana hatırlat</string>
-    <!-- Under "Remind me" on the day's end: when the study reminder comes. -->
-    <string name="reminders_row_detail">Çalışma günlerinde</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Zoonk bildirimleri kapalı.</string>
     <!-- [system-settings] Opens Android's notification settings for Zoonk. -->
     <string name="reminders_open_settings">Ayarları aç</string>
-    <!-- Turns on email reminders when the phone's notifications are off. -->
-    <string name="reminders_email_instead">Bunun yerine e-posta gönder</string>
     <!-- Before Android asks to allow notifications again, after the learner said no once. -->
     <string name="reminders_permission_title">Bildirimlere izin verilsin mi?</string>
     <string name="reminders_permission_body">Zoonk, çalışma günlerinde o günkü çalışmanı bitirmediysen tek bir hatırlatma gönderir.</string>

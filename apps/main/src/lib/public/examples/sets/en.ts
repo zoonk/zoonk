@@ -2,8 +2,8 @@ import { type ExampleSet } from "../example-set";
 
 export const en: ExampleSet = {
   career: {
-    goal: "become a data analyst in 6 months",
-    name: "Data analyst in 6 months",
+    goal: "become a data analyst",
+    name: "Data analyst",
     skipped: "SQL basics",
     topics: [
       { lessons: 6, title: "Joins in SQL" },
@@ -14,24 +14,13 @@ export const en: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      {
-        detail: "Review of what comes up most",
-        kind: "review",
-        minutes: 6,
-        title: "Linear equations",
-      },
-      {
-        detail: "Reading and Writing",
-        kind: "practice",
-        minutes: 7,
-        title: "Words in context questions",
-      },
-      { detail: "Review of what comes up most", kind: "review", minutes: 4, title: "Percentages" },
-      { detail: "Reading and Writing", kind: "lesson", minutes: 8, title: "Transitions" },
-    ],
     goal: (month) => `get ready for the SAT in ${month}`,
     headline: "Prep for the SAT",
+    lessons: {
+      next: "Quadratics",
+      title: "Percentages",
+      titles: ["Percent of a number", "Percent change", "Changes in a row multiply"],
+    },
     mock: {
       firm: ["Linear equations", "Words in context", "Percentages"],
       minutes: 134,

@@ -1,65 +1,39 @@
 "use client";
 
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
-import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
-import { type PlanChangePreview } from "@zoonk/core/plans/plan-preview-contract";
-import { type PlanChangeView, type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronRightIcon, Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use } from "react";
-import {
-  Suggestion,
-  SuggestionAction,
-  SuggestionActions,
-  SuggestionContent,
-  SuggestionHeader,
-  SuggestionLine,
-  SuggestionOpen,
-  SuggestionResult,
-  SuggestionSummary,
-} from "../_components/suggestion";
+import { SuggestionAction, SuggestionContent } from "../_components/suggestion";
 import { type PlanCertificates } from "../journey/course-certificate";
-import { type GoalStatusControl } from "../journey/goal-actions";
-import { type StudyNext } from "../journey/study-next";
-import { type PlanEditorSection } from "./plan-editor-sections";
-import { type PlanPreviewState } from "./plan-preview-state";
 import { useUndoChange } from "./use-undo-change";
 
 export type SlotItem =
   | { choice: ExamChoiceView; key: string; kind: "choice" }
-  | { key: string; kind: "courseComplete" | "coverage" | "doesNotFit" | "finished" }
-  /** The offer as shown, so its answer still shows once the plan no longer offers it. */
-  | { key: string; kind: "fitLessons"; offer: NonNullable<PlanView["fitOffer"]> }
-  | { key: string; kind: "extraLessons"; offer: NonNullable<PlanView["extraOffer"]> }
-  | { key: string; kind: "pastDate"; lessons: number };
+  | { key: string; kind: "courseComplete" | "finished" };
 
-export type SlotResult = { change: PlanChangeView | null; item: SlotItem; text: string };
+export type SlotResult = { change: PathChangeView | null; item: SlotItem; text: string };
 
-export type SlotPreview = PlanPreviewState;
-
-/** From the goal map: what to study next once the plan is finished, and its certificates once a level or the plan is. */
-export type PlanEnd = { certificates: PlanCertificates | null; next: StudyNext | null };
+export type PlanEnd = {
+  certificates: PlanCertificates | null;
+  /** Starts the finished goal's next level, or opens the goal that already did. False when it couldn't. */
+  startNextLevel: () => Promise<boolean>;
+};
 
 export type PlanSuggestionHost = PlanEnd & {
   courseHref: (course: { brandSlug: string; courseSlug: string }) => string;
-  goalStatus: GoalStatusControl | null;
-  onAdjust: () => void;
-  onEdit: (section: PlanEditorSection) => void;
 };
 
 type SlotValue = {
   count: number;
-  dismiss: (key: string) => void;
   host: PlanSuggestionHost;
   index: number;
   items: SlotItem[];
   showNext: () => void;
-  preview: SlotPreview;
   result: SlotResult | null;
-  requestPreview: (operations: LearnerPlanOperation[]) => Promise<PlanChangePreview | null>;
-  setPreview: () => void;
   setResult: (result: SlotResult | null) => void;
 };
 
@@ -108,21 +82,9 @@ export function SlotPager({ className }: { className?: string }) {
   );
 }
 
-export function SlotContent({
-  children,
-  everyWidth,
-  statement,
-}: {
-  children: React.ReactNode;
-  everyWidth?: boolean;
-  statement?: boolean;
-}) {
+export function SlotContent({ children }: { children: React.ReactNode }) {
   return (
-    <SuggestionContent
-      className="min-[72rem]:bg-transparent min-[72rem]:ring-0"
-      everyWidth={everyWidth}
-      statement={statement}
-    >
+    <SuggestionContent className="min-[72rem]:bg-transparent min-[72rem]:ring-0">
       {children}
     </SuggestionContent>
   );
@@ -151,59 +113,5 @@ export function SlotUndo({ item }: { item: SlotItem }) {
     >
       {t("Undo")}
     </SuggestionAction>
-  );
-}
-
-/**
- * A change to the plan: on a phone one line that asks it and opens what it changes in a sheet; in
- * the panel beside the page, the whole card. Its answer takes the line's place.
- */
-export function PlanChangeSuggestion({
-  children,
-  item,
-  title,
-}: {
-  children: React.ReactNode;
-  item: SlotItem;
-  title: string;
-}) {
-  const t = useExtracted();
-  const answer = useSlotAnswer(item);
-  const undo = answer && <SlotUndo item={item} />;
-
-  return (
-    <Suggestion answered={answer !== null} label={t("Plan suggestion")}>
-      <SuggestionLine>
-        {answer ? (
-          <>
-            <SuggestionResult>{answer.text}</SuggestionResult>
-            {undo}
-          </>
-        ) : (
-          <>
-            <SuggestionSummary>{title}</SuggestionSummary>
-            <SuggestionOpen>
-              {t({
-                description: "Opens what a suggested change to the plan would change.",
-                message: "See",
-              })}
-            </SuggestionOpen>
-          </>
-        )}
-      </SuggestionLine>
-
-      <SlotContent>
-        <SuggestionHeader>{answer ? t("Plan updated") : title}</SuggestionHeader>
-
-        {answer ? (
-          <>
-            <SuggestionResult>{answer.text}</SuggestionResult>
-            <SuggestionActions>{undo}</SuggestionActions>
-          </>
-        ) : (
-          children
-        )}
-      </SlotContent>
-    </Suggestion>
   );
 }

@@ -1,0 +1,122 @@
+import { prisma } from "@zoonk/db";
+import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
+import { describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../_test-utils/frozen-clock";
+import { createLessonQuestion } from "../lesson-questions/create-lesson-question";
+import { claimStudyReminder, readStudyReminderDelivery } from "../reminders/send-study-reminders";
+import { loadGoalMissions } from "../sessions/missions/goal-missions";
+import { playLesson, startedStop } from "./_test-utils/play-stop";
+import { SET_NOW, SET_TODAY, pick, setGoalFixture } from "./_test-utils/set-goal";
+import { loadGoalNext } from "./_utils/load-goal-next";
+
+const REMINDER_ENDS = new Date(SET_NOW.getTime() + 3 * MS_PER_HOUR);
+
+function setClock() {
+  freezeClock();
+  vi.setSystemTime(SET_NOW);
+}
+
+async function readMissions(goalId: string) {
+  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const next = await loadGoalNext({ goal, now: new Date() });
+
+  if (!next) {
+    throw new Error("Expected the goal to have something next");
+  }
+
+  const missions = await loadGoalMissions({ goal, next, now: new Date() });
+  return missions.map(({ kind, status }) => `${kind}: ${status}`);
+}
+
+describe("the day's missions of a goal on a path", () => {
+  it("are picked from the goal's real set, saved by its first start, and done by the lesson it finishes", async () => {
+    setClock();
+    const { chapters, goal, lessons } = await setGoalFixture();
+    const before = await readMissions(goal.id);
+
+    expect(before).toContain("somethingNew: todo");
+    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+    const first = pick(lessons, 0);
+
+    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${first.id}` });
+
+    await expect(readMissions(goal.id)).resolves.toStrictEqual(before);
+
+    const finished = await playLesson({
+      lessonId: first.id,
+      steps: pick(pick(chapters, 0).rows, 0).steps,
+    });
+
+    expect(finished).toMatchObject({ status: "completed" });
+    await expect(readMissions(goal.id)).resolves.toContain("somethingNew: done");
+  });
+
+  it("save the day when its first activity is a question to the buddy", async () => {
+    // The database's own clock dates a question.
+    const { goal, lessons } = await setGoalFixture();
+
+    const asked = await createLessonQuestion({
+      input: {
+        context: { kind: "lesson" },
+        question: "Why does this work?",
+        requestId: crypto.randomUUID(),
+      },
+      target: { kind: "lesson", lessonId: pick(lessons, 0).id },
+    });
+
+    expect(asked).toMatchObject({ missionMoment: { completed: ["askBuddy"] }, status: "created" });
+    await expect(readMissions(goal.id)).resolves.toContain("askBuddy: done");
+
+    await expect(
+      prisma.studySession.findMany({ where: { goalId: goal.id } }),
+    ).resolves.toMatchObject([{ missions: { source: "path" } }]);
+  });
+});
+
+describe("a study reminder for a goal on a path", () => {
+  it("names the goal's real next stop, says to go on once it's started, and stays quiet after a lesson", async () => {
+    setClock();
+    const { chapters, goal, lessons, user } = await setGoalFixture();
+    const first = pick(lessons, 0);
+    const claim = { endsAt: REMINDER_ENDS, localDate: SET_TODAY };
+
+    await prisma.studyReminder.create({
+      data: {
+        emailOn: true,
+        enabledAt: new Date(SET_NOW.getTime() - MS_PER_DAY),
+        locale: "en",
+        time: "13:00",
+        userId: user.id,
+      },
+    });
+
+    const read = () =>
+      readStudyReminderDelivery({ channel: "email", claim, now: new Date(), userId: user.id });
+
+    await expect(read()).resolves.toMatchObject({
+      message: {
+        goalId: goal.id,
+        next: { kind: "lesson", minutes: 4, title: first.title },
+        situation: "next",
+      },
+    });
+
+    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${first.id}` });
+
+    // A learner who started a moment ago is studying, so the reminder waits; later it says to go on.
+    await expect(read()).resolves.toBeNull();
+
+    vi.setSystemTime(new Date(SET_NOW.getTime() + MS_PER_HOUR));
+
+    await expect(read()).resolves.toMatchObject({
+      message: { next: { kind: "lesson", title: first.title }, situation: "continue" },
+    });
+
+    await playLesson({ lessonId: first.id, steps: pick(pick(chapters, 0).rows, 0).steps });
+
+    await expect(claimStudyReminder({ now: new Date(), userId: user.id })).resolves.toMatchObject({
+      status: "skipped",
+    });
+  });
+});

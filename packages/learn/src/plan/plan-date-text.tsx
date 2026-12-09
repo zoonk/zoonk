@@ -3,7 +3,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { daysBetween, useFormatIsoDate } from "../_utils/iso-date";
-import { type DatePrecision } from "../journey/phase-dates";
+
+type DatePrecision = "day" | "month" | "year";
 
 /** Kept whole on its line, unless it's wider than the whole line. */
 const PLAN_DATE_CLASS = "inline-block whitespace-nowrap tabular-nums";
@@ -29,7 +30,7 @@ export function useFormatPlanDate() {
  * `inWords`, inside a phrase such as "Next Dec 13", it takes the words' face, so the phrase reads in
  * one.
  */
-export function PlanDateText({
+function PlanDateText({
   className,
   estimate = false,
   inWords = false,

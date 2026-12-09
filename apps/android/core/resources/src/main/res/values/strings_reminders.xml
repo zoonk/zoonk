@@ -5,14 +5,10 @@
     <!-- Under the channel's name in Android's settings. -->
     <string name="reminders_channel_description">One reminder on your study days, if you\'re not done for the day.</string>
     <string name="reminders_remind_me">Remind me</string>
-    <!-- Under "Remind me" on the day's end: when the study reminder comes. -->
-    <string name="reminders_row_detail">On your study days</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Notifications are off for Zoonk.</string>
     <!-- [system-settings] Opens Android's notification settings for Zoonk. -->
     <string name="reminders_open_settings">Open Settings</string>
-    <!-- Turns on email reminders when the phone's notifications are off. -->
-    <string name="reminders_email_instead">Email me instead</string>
     <!-- Before Android asks to allow notifications again, after the learner said no once. -->
     <string name="reminders_permission_title">Allow notifications?</string>
     <string name="reminders_permission_body">Zoonk sends one reminder on your study days, if you\'re not done for the day.</string>

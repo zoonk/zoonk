@@ -7,7 +7,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.feature.practice.UnusedSessionSteps
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Essay
 import com.zoonk.api.models.EssaySubmissionInput
@@ -240,7 +240,7 @@ internal fun essayViewModel(
             api.read.sessionId,
             store,
             null,
-            UnusedSessionSteps,
+            { AppRoute.Today },
             CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
         )
     runBlocking { viewModel.essay.refresh() }

@@ -8,7 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as refresh from "../../plans/refresh-goal-plan";
+import * as refresh from "../../plans/refresh-goal-path";
 import { runOwedSettlements } from "../../sessions/_test-utils/owed-settlements";
 import { holdBackLessonDraft } from "./hold-back-lesson";
 import { canRedraftLesson, getLessonGenerationState } from "./lesson-generation-state";
@@ -106,7 +106,7 @@ describe(holdBackLessonDraft, () => {
     let active = 0;
     let peak = 0;
 
-    const renew = vi.spyOn(refresh, "refreshGoalPlan").mockImplementation(async () => {
+    const renew = vi.spyOn(refresh, "refreshGoalPath").mockImplementation(async () => {
       active += 1;
       peak = Math.max(peak, active);
 
@@ -115,7 +115,7 @@ describe(holdBackLessonDraft, () => {
       });
 
       active -= 1;
-      return { plan: null, status: "unchanged" };
+      return { status: "unchanged" };
     });
 
     await holdBackLessonDraft({

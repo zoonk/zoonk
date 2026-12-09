@@ -12,7 +12,6 @@
   "mindmaps_chapter_map": "6e9168e531e859502fdf735ae8d1f41e6464889045ac828078072fe40e94dfdb",
   "mindmaps_chapter_number": "e84ccc4b88f24a70f4922ef06cd482fdbecbdb2fb277de969cde64c7fdd7b6b9",
   "mindmaps_chapters_with_no_map": "50cda2be70f37c6878d5bdf1d4991a9cfe526120a89f9a924e144a365192073e",
-  "mindmaps_count": "1f57dd01a27a82ebbb0de4a9cac856bb38d09fa7024ccfa26f0b848ceb96409f",
   "mindmaps_create": "fcd7663d7e4bea0c517a4b72a630703cfdf4084f98507358f24e957c62829252",
   "mindmaps_create_all": "fecfbf1c8d18681afaf8b5f68355e656f2a22b19855c83c21bddc22be3f3677b",
   "mindmaps_create_spoken": "7a8499c380462bddf7083a49f827093c44e66cd5599dc76cefc9f5d3326f3fef",
@@ -49,7 +48,6 @@
   "mindmaps_remove_map_failed": "b82b87a919f0f876ce3f984060144252816b27febf038308afae4b0c7fad20da",
   "mindmaps_remove_spoken": "3c656d51f3512d668bbba62cb13b922b43acff1bf9f1c58fbfd1753e267461c1",
   "mindmaps_review_empty": "16cb7c463c9e4a373f29a8d4db4a658ae00dabb73476216b6570217dec74499a",
-  "mindmaps_review_offer": "119de03aff02ffcb601c873d5a95bdce7ee539b097ccda5fc2137eb30b818bb7",
   "mindmaps_review_progress": "483c6246cb9a26627f32d1a495db01f1c5d9fd0b06f6ee04d5e491edc4119ea1",
   "mindmaps_row_description_finish": "6054ae4a9276a90edbe98bef6400c3783dbdf20315c0acb311ce0d6bc055f66f",
   "mindmaps_row_title": "4998cf011ea764b08d0d8052f4fb23ea23ee4440aad2855c9faaf6f5c7aefcff",
@@ -86,18 +84,6 @@
 }
 -->
 <resources>
-    <plurals name="mindmaps_count">
-        <item quantity="one">%d mapa</item>
-        <item quantity="few">%d mapy</item>
-        <item quantity="many">%d map</item>
-        <item quantity="other">%d mapy</item>
-    </plurals>
-    <plurals name="mindmaps_review_offer">
-        <item quantity="one">Powtórz %d mapę myśli</item>
-        <item quantity="few">Powtórz %d mapy myśli</item>
-        <item quantity="many">Powtórz %d map myśli</item>
-        <item quantity="other">Powtórz %d mapy myśli</item>
-    </plurals>
     <string name="mindmaps_review_progress">Mapa %1$d z %2$d</string>
     <string name="mindmaps_review_empty">Nie ma tu jeszcze map do nauki.</string>
     <string name="mindmaps_finish_review">Zakończ powtórkę</string>

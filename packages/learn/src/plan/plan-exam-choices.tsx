@@ -1,12 +1,11 @@
 "use client";
 
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { SignpostIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";
-import { ListGroup } from "../_components/list-group";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { SelectRow } from "../_components/select-row";
 import {
@@ -34,7 +33,7 @@ import {
 import { usePlanChangeSentence } from "./use-change-sentence";
 import { useTappedChoice } from "./use-tapped-choice";
 
-function useExamChoice({ onChange }: { onChange?: (change: PlanChangeView) => void } = {}) {
+function useExamChoice({ onChange }: { onChange?: (change: PathChangeView) => void } = {}) {
   const { actions, keepFocus } = usePlanScreen();
   const editor = useReportEditorChange();
   const [isPending, startTransition] = useTransition();
@@ -127,26 +126,22 @@ function ManyOptionsChoice({ choice }: { choice: ExamChoiceView }) {
   );
 }
 
-export function PlanExamChoices() {
+/** The exam's choices of one, as rows for the list they share with its other settings. */
+export function ExamChoiceRows() {
   const { plan } = usePlanScreen();
 
-  const single = plan.examChoices.filter((choice) => choice.take <= 1);
-  const many = plan.examChoices.filter((choice) => choice.take > 1);
+  return plan.examChoices
+    .filter((choice) => choice.take <= 1)
+    .map((choice) => <OneOptionChoice choice={choice} key={choice.group} />);
+}
 
-  return (
-    <>
-      {single.length > 0 && (
-        <ListGroup>
-          {single.map((choice) => (
-            <OneOptionChoice choice={choice} key={choice.group} />
-          ))}
-        </ListGroup>
-      )}
-      {many.map((choice) => (
-        <ManyOptionsChoice choice={choice} key={choice.group} />
-      ))}
-    </>
-  );
+/** The exam's choices of several, each with its options in sight. */
+export function ExamChoiceSections() {
+  const { plan } = usePlanScreen();
+
+  return plan.examChoices
+    .filter((choice) => choice.take > 1)
+    .map((choice) => <ManyOptionsChoice choice={choice} key={choice.group} />);
 }
 
 export function ExamChoiceSuggestion({ item }: { item: Extract<SlotItem, { kind: "choice" }> }) {

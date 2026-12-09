@@ -2,9 +2,10 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getWeeklyRecap } from "./get-weekly-recap";
+import { getStudiedWeeklyRecap, getWeeklyRecap } from "./get-weekly-recap";
 
 const MONDAY = new Date("2026-10-12T00:00:00Z");
 const TUESDAY = new Date("2026-10-13T00:00:00Z");
@@ -83,20 +84,17 @@ describe(getWeeklyRecap, () => {
       { date: TUESDAY, timeSpentSeconds: 600, userId: user.id },
     ]);
 
-    const result = await getWeeklyRecap({ goalId: goal.id, weekStart: "2026-10-12" });
+    const { result, writes } = await countDatabaseStatements(() =>
+      getStudiedWeeklyRecap({ goalId: goal.id, weekStart: "2026-10-12" }),
+    );
+
     const days = result.status === "ready" ? result.recap.days : [];
 
-    expect(days.map((day) => day.studied)).toStrictEqual([
-      true,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-    ]);
-
-    expect(days.every((day) => day.goalMinutes === 0 && day.total === 0)).toBe(true);
+    expect(writes).toBe(0);
+    expect(days).toHaveLength(7);
+    expect(days[0]).toStrictEqual({ date: MONDAY, studied: true });
+    expect(days[1]).toStrictEqual({ date: TUESDAY, studied: false });
+    expect(days.filter((day) => day.studied)).toHaveLength(1);
   });
 
   it("starts on the last finished week only when the learner studied before this one", async () => {

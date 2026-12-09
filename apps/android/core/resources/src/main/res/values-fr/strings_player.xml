@@ -98,7 +98,6 @@
   "player_lesson_ready": "6af5fe19979e5b3c84c2f9d10c57ff24862a60e7db77ceae901a5a0c9be55944",
   "player_listen": "33c25f4330c7d879754a4b64be21df831570adff59c8eed9c194d146ccfb27f9",
   "player_next_lesson": "b00fccbe9c29eda0ceab8b948e61124faa4f9af58d7b524a2308fe1e70986da2",
-  "player_next_step_failed": "d1f777100b36305bacc4330dc1ed5e3cfee66e865e09636d4960db9b71bdb7b2",
   "player_not_found_description": "d1d27b40335119d21104d8254348200acb58d8b5cb8678cb4255c9b51de623b2",
   "player_not_found_title": "1d5c783bd42d90166e73e459fa2b77620a725d55e352de426a5810a96516a5bf",
   "player_not_written_title": "f721b3c07bbea68521b342501f0d6be49828e2869fd27be76c653059639d8ba5",
@@ -150,7 +149,6 @@
   "player_start_this_challenge": "797d1aed0cd78d1c257d6e1490827cb908456a650617d927a0d790979206b3c9",
   "player_start_this_lesson": "b0fc9694e55e46bff32be158bd2241707600674b0caa22bb158c427f7d145e27",
   "player_stated": "202bb44479a500b284d124d697d0ceba6f2dabd50a36fa50f4a954f64bbfd376",
-  "player_stop_failed": "37e13c5d517a50dd17e56ab314497b71722d002ac9bd619e0a17d558e9842b5c",
   "player_summary": "93992c2c4e9242927a420d20eff2d4f1f47c44004fd341682302647cb42c0316",
   "player_summary_ideas": "f52ee79a8c0cb12ab86d298e33084f9f863b7280c7a7033d41417772f4c1e662",
   "player_time_studied": "e3b55502a938d1fc6393370fdd2d53b55918163339f8f08a212337b37ff3bd75",
@@ -410,8 +408,6 @@ Marks the learner's answer as wrong. -->
     <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
     <string name="player_time_studied">%1$s d’étude</string>
     <string name="player_next_lesson">Leçon suivante</string>
-    <string name="player_next_step_failed">Impossible d’ouvrir la prochaine étape. Réessaie.</string>
-    <string name="player_stop_failed">Impossible d’arrêter la séance. Réessaie.</string>
     <string name="player_back_to_chapter">Retour au chapitre</string>
     <string name="player_back_to_unit">Retour à l’unité</string>
     <string name="player_part_of">Fait partie de</string>

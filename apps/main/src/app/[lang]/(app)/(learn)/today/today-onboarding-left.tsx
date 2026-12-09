@@ -1,16 +1,8 @@
-import {
-  changePlanAction,
-  chooseExamOptionAction,
-  choosePlanToolsAction,
-  decidePlanChangeAction,
-  previewPlanChangeAction,
-} from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
 import { getSession } from "@zoonk/core/users/get-session";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { type GoalKind } from "@zoonk/db/enums";
+import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Page } from "@zoonk/learn/_components/page";
 import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
@@ -20,11 +12,11 @@ import { LazyTodayReveal } from "./lazy-today-reveal";
 
 type OnboardingLeft =
   | { kind: "questions"; questions: number }
-  | { goal: { displayName: string; kind: GoalKind }; kind: "reveal" };
+  | { goalName: string; kind: "reveal" };
 
 /** Null while the plan is still being made: Today then follows its build like any other. */
 export async function readOnboardingLeft(goalId: string): Promise<OnboardingLeft | null> {
-  const result = await getOnboarding({ goalId });
+  const result = await getPathOnboarding({ goalId });
 
   if (result.status !== "ready") {
     return null;
@@ -38,46 +30,31 @@ export async function readOnboardingLeft(goalId: string): Promise<OnboardingLeft
   }
 
   return planReadiness.ready && !planRevealed
-    ? { goal: { displayName: goal.displayName, kind: goal.kind }, kind: "reveal" }
+    ? { goalName: goal.displayName, kind: "reveal" }
     : null;
 }
 
 /** The plan's reveal in Today's frame; null when the plan can't be read, so Today keeps its card. */
 async function loadTodayReveal({
   banner,
-  buddy,
-  goal,
   goalId,
+  goalName,
 }: {
   banner: React.ReactNode;
-  buddy: Awaited<ReturnType<typeof getLearnerBuddy>>;
-  goal: { displayName: string; kind: GoalKind };
   goalId: string;
+  goalName: string;
 }) {
   const [initialPlan, session] = await Promise.all([readRevealedPlan(goalId), getSession()]);
 
-  if (!initialPlan || !session) {
-    return null;
-  }
-
-  return (
+  return initialPlan && session ? (
     <LazyTodayReveal
       banner={banner}
-      buddy={buddy}
-      goal={goal}
       goalId={goalId}
+      goalName={goalName}
       initialPlan={initialPlan}
-      isGuest={Boolean(session.user.isAnonymous)}
-      planActions={{
-        change: changePlanAction.bind(null, goalId),
-        chooseExamOption: chooseExamOptionAction.bind(null, goalId),
-        chooseTools: choosePlanToolsAction.bind(null, goalId),
-        decide: decidePlanChangeAction.bind(null, goalId),
-        preview: previewPlanChangeAction.bind(null, goalId),
-      }}
       userId={session.user.id}
     />
-  );
+  ) : null;
 }
 
 /**
@@ -97,7 +74,7 @@ export async function TodayOnboardingLeft({
   const href = `/start/${goal.id}`;
 
   if (left.kind === "reveal") {
-    const reveal = await loadTodayReveal({ banner, buddy, goal: left.goal, goalId: goal.id });
+    const reveal = await loadTodayReveal({ banner, goalId: goal.id, goalName: left.goalName });
 
     if (reveal) {
       return reveal;

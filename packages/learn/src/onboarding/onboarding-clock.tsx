@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { type ReactNode, createContext, use, useEffect, useMemo, useRef } from "react";
 import { type GenerationRun } from "../generation/generation-run";
 import { useVisibleWait } from "../generation/use-visible-wait";
@@ -25,7 +25,7 @@ export function OnboardingClock({
   onboardingId,
   run,
   step,
-}: GoalClock & { children: ReactNode; run: GenerationRun | null; step: OnboardingStep }) {
+}: GoalClock & { children: ReactNode; run: GenerationRun | null; step: PathOnboardingStep }) {
   const { track } = useLearnAnalytics();
   const received = useRef<string | null>(null);
   const value = useMemo(() => ({ goalId, onboardingId }), [goalId, onboardingId]);
@@ -50,13 +50,13 @@ export function OnboardingClock({
 
   return (
     <ClockContext value={value}>
-      {step !== "plan" && step !== "schedule" && <OnboardingQuestionShown step={step} />}
+      {step !== "plan" && <OnboardingQuestionShown step={step} />}
       {children}
     </ClockContext>
   );
 }
 
-export function OnboardingQuestionShown({ step }: { step: OnboardingStep }) {
+function OnboardingQuestionShown({ step }: { step: PathOnboardingStep }) {
   const clock = useOnboardingClock();
   const { track } = useLearnAnalytics();
 

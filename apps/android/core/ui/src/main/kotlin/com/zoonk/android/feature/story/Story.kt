@@ -50,6 +50,7 @@ import com.zoonk.android.data.VisitOutcome
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.reminders.StudyReminderStore
+import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -116,7 +117,6 @@ fun StoryTestOut(
     chapterId: UUID,
     navigate: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
-    nextChapter: Boolean = false,
 ) {
     FlowRow(
         modifier,
@@ -124,7 +124,7 @@ fun StoryTestOut(
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            stringResource(if (nextChapter) R.string.session_test_out_next_chapter else R.string.session_test_out_this_chapter),
+            stringResource(R.string.session_test_out_this_chapter),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -147,8 +147,10 @@ class StoryOpening(
 
 @Immutable
 class UpNextStory(
-    val queue: StoryQueue,
+    val goalId: UUID,
+    val next: GoalNextView.OnSet,
     val end: StoryEnd,
+    /** What the finished task offers beside what's next, such as a chapter's test. */
     val extra: (@Composable () -> Unit)?,
 )
 
@@ -168,7 +170,7 @@ fun Story(
     openingSound: SoundCue? = null,
     headerActions: @Composable RowScope.() -> Unit = {},
     opening: (@Composable (StoryOpening) -> Unit)? = null,
-    queue: StoryQueue? = null,
+    next: StoryNext? = null,
     extra: (@Composable () -> Unit)? = null,
     ending: (@Composable (StoryEnd) -> Unit)? = null,
     fallbackEnding: (@Composable (StoryEnd) -> Unit)? = null,
@@ -188,8 +190,18 @@ fun Story(
     val tracker = LocalEventTracker.current
     val hasOpening = opening != null
     val upNext =
-        queue?.takeIf { it.upNextInPlace }?.let { shown ->
-            host.upNext?.let { draw -> @Composable { story: StoryEnd -> draw(UpNextStory(shown, story, extra)) } }
+        next?.ready?.let { shown ->
+            val goal = next.goalId ?: return@let null
+            val offers =
+                if (extra == null && next.testOutChapterId == null) {
+                    null
+                } else {
+                    @Composable {
+                        extra?.invoke()
+                        if (next.testOutChapterId != null) StoryTestOut(next.testOutChapterId, navigate)
+                    }
+                }
+            host.upNext?.let { draw -> @Composable { story: StoryEnd -> draw(UpNextStory(goal, shown, story, offers)) } }
         }
     val end = ending ?: upNext ?: fallbackEnding
     val hasEnd = end != null
@@ -368,7 +380,7 @@ fun Story(
                                 ChapterScreen(
                                     beat,
                                     arrives,
-                                    (goalId ?: queue?.goalId)?.let { goal ->
+                                    (goalId ?: next?.goalId)?.let { goal ->
                                         host.chapterMap?.let { { it(goal, beat) } }
                                     },
                                 )
@@ -387,7 +399,7 @@ fun Story(
                             }
                         }
                         if (isLast) {
-                            queue?.testOutChapterId?.let { chapterId ->
+                            next?.testOutChapterId?.let { chapterId ->
                                 StoryTestOut(chapterId, navigate, modifier = Modifier.padding(top = 24.dp))
                             }
                         }

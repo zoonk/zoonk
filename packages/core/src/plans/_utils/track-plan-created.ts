@@ -11,12 +11,14 @@ export async function trackPlanCreated({
   estimateHours,
   fromPlanLink,
   goal,
+  lessons,
   phases,
   platform,
 }: {
   estimateHours: number | null;
   fromPlanLink: boolean;
   goal: Pick<Goal, "id" | "kind" | "userId">;
+  lessons?: number;
   phases: number;
   platform?: AnalyticsPlatform | null;
 }): Promise<void> {
@@ -32,6 +34,7 @@ export async function trackPlanCreated({
           estimate_hours: estimateHours,
           from_plan_link: fromPlanLink,
           goal_id: goal.id,
+          ...(lessons === undefined ? {} : { lessons }),
           phases,
         },
       },

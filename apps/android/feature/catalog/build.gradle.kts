@@ -17,3 +17,12 @@ dependencies {
 
     testImplementation(testFixtures(project(":feature:plan")))
 }
+
+val goalNextFixtures = rootProject.file("../../packages/core/fixtures/goal-next.json")
+val todayFixtures = rootProject.file("../../packages/core/fixtures/today.json")
+
+tasks.withType<Test>().configureEach {
+    inputs.files(goalNextFixtures, todayFixtures)
+    systemProperty("zoonk.goalNextFixtures", goalNextFixtures.absolutePath)
+    systemProperty("zoonk.todayFixtures", todayFixtures.absolutePath)
+}

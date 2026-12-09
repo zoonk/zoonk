@@ -1,8 +1,8 @@
 import "server-only";
 import { isPlanReady } from "./_utils/apply-plan-change";
-import { findOwnedPlan } from "./_utils/owned-plan";
+import { findOwnedPlan, loadOwnedPlanContext } from "./_utils/owned-plan";
 import { computePlan } from "./_utils/replan";
-import { type PlanBasesAdvice } from "./plan-bases-advice-contract";
+import { type PathBasesAdvice, type PlanBasesAdvice } from "./plan-bases-advice-contract";
 
 export type PlanBasesAdviceResult =
   | { advice: PlanBasesAdvice; status: "ready" }
@@ -29,4 +29,20 @@ export async function getPlanBasesAdvice(goalId: string): Promise<PlanBasesAdvic
   const { daysLeft, recommended } = computed.bases;
 
   return { advice: { daysLeft, ready: true, recommended }, status: "ready" };
+}
+
+export async function getPathBasesAdvice(
+  goalId: string,
+): Promise<{ advice: PathBasesAdvice; status: "ready" } | { status: "notFound" | "unauthorized" }> {
+  "use cache: private";
+
+  const owned = await loadOwnedPlanContext(goalId);
+
+  if (owned.status !== "ready") {
+    return owned;
+  }
+
+  const ready = owned.context.phases.length > 0 && isPlanReady(owned.context);
+
+  return { advice: { ready, recommended: ready ? "essential" : null }, status: "ready" };
 }

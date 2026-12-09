@@ -505,7 +505,7 @@ describe(getTodayView, () => {
     const { goal, user } = await setup();
 
     await prisma.goal.update({
-      data: { details: { answered: ["target", "level"], level: "basic" } },
+      data: { details: { answered: ["target"] } },
       where: { id: goal.id },
     });
 

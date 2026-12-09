@@ -19,9 +19,7 @@ export { getMockEntryTarget } from "./mock-entry-target";
 export function useMockEntryDescription({ bySubject }: { bySubject: boolean }): string {
   const t = useExtracted();
 
-  return bySubject
-    ? t("The full exam, half of it or one subject")
-    : t("The full exam or half of it");
+  return bySubject ? t("The full exam or one subject") : t("The full exam");
 }
 
 export function MockEntryRow({ hrefs, view }: { hrefs: MockEntryHrefs; view: MockOptionsView }) {
@@ -54,17 +52,12 @@ export function MockEntryRow({ hrefs, view }: { hrefs: MockEntryHrefs; view: Moc
   );
 }
 
-/**
- * `runningId`: a mock the plan started, which the exam page lists and the chooser's view doesn't.
- * `extra`: the plan already has a mock coming, which this one doesn't replace.
- */
+/** `runningId`: a mock the plan started, which the exam page lists and the chooser's view doesn't. */
 export function MockEntryButton({
-  extra = false,
   hrefs,
   runningId,
   view,
 }: {
-  extra?: boolean;
   hrefs: MockEntryHrefs;
   runningId?: string | null;
   view: MockOptionsView;
@@ -76,17 +69,9 @@ export function MockEntryButton({
     return null;
   }
 
-  const startLabel = extra
-    ? t({
-        description:
-          "Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming.",
-        message: "Take an extra mock",
-      })
-    : t("Take a mock exam");
-
   return (
     <EnterLink className={DETAIL_PRIMARY_CLASS} href={target.href} size="lg">
-      {target.resume ? t("Continue") : startLabel}
+      {target.resume ? t("Continue") : t("Take a mock exam")}
     </EnterLink>
   );
 }

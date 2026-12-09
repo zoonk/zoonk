@@ -17,7 +17,7 @@ import { getWaitingTiming } from "./challenge-timing-view";
 import { type CheckpointResult } from "./checkpoint-results";
 import { type ChallengeBlock, type OwnedChallenge, findChallengeBlock } from "./owned-challenge";
 
-function loadResults({ item, items, userId }: OwnedChallenge) {
+export function loadResults({ item, items, userId }: OwnedChallenge) {
   if (item.kind === "boss") {
     return readChallengeResults(
       userId,

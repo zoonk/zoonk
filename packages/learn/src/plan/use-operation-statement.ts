@@ -2,19 +2,16 @@
 
 import { type ExamDocument } from "@zoonk/core/exams/exam-document";
 import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
-import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
-import { useFormatIsoDate, useFormatWeekday } from "../_utils/iso-date";
-import { toLabelCase } from "../_utils/label-case";
-import { useFormatDuration } from "../_utils/time-format";
+import { useFormatIsoDate } from "../_utils/iso-date";
 import { useAudienceSwitchWords } from "./audience-words";
-import { type GoalDateKind } from "./goal-date-kind";
 import { useActivityNames, useAreaNames } from "./use-operation-names";
 import { useShortList } from "./use-short-list";
 import { useToolSentence } from "./use-tool-sentence";
 import { useWrittenCadenceWords } from "./written-cadence";
 
-type DifficultyBias = PlanView["steering"]["difficultyBias"];
+type DifficultyBias = PlanPathView["steering"]["difficultyBias"];
 
 function useDifficultySentence() {
   const t = useExtracted();
@@ -76,7 +73,10 @@ function useAreaStatement() {
           ? t("Your focus: {subjects}.", { subjects })
           : t("Your plan has no focus.");
       case "reduceAreas":
-        return t("Less time for {subjects}.", { subjects });
+        return t(
+          "{count, plural, one {{subjects} comes later in your plan.} other {{subjects} come later in your plan.}}",
+          { count, subjects },
+        );
       case "skipAreas":
         return t(
           "{count, plural, one {{subjects} isn't in your plan.} other {{subjects} aren't in your plan.}}",
@@ -132,55 +132,16 @@ function useBaseChoicesStatement() {
   };
 }
 
-function useTimeStatement() {
-  const t = useExtracted();
-  const format = useFormatter();
-  const formatDate = useFormatIsoDate();
-  const formatDuration = useFormatDuration();
-  const formatWeekday = useFormatWeekday();
-
-  return function timeStatement(operation: PlanOperation): string | null {
-    if (operation.kind === "setDailyMinutes") {
-      return t("You now study {time} a day.", { time: formatDuration(operation.minutes) });
-    }
-
-    if (operation.kind === "setWeekdayMinutes") {
-      const days = toLabelCase(
-        format.list(
-          operation.weekdays.map((weekday) => formatWeekday(weekday)),
-          { type: "conjunction" },
-        ),
-      );
-
-      return operation.minutes === 0
-        ? t("{days}: rest day.", { days })
-        : t("{days}: {time} a day.", { days, time: formatDuration(operation.minutes) });
-    }
-
-    if (operation.kind === "addLightWeek") {
-      return t("A lighter week from {date}, at half the time.", {
-        date: formatDate(operation.startDate, "sentence"),
-      });
-    }
-
-    return operation.kind === "moveWeeklyEvent"
-      ? t("This week's challenge moved to {date}.", { date: formatDate(operation.to, "sentence") })
-      : null;
-  };
-}
-
 function useDateStatement() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
 
-  return function dateStatement(operation: PlanOperation, dateKind: GoalDateKind): string | null {
+  return function dateStatement(operation: PlanOperation): string | null {
     if (operation.kind === "setTargetDate" || operation.kind === "setNoticeDate") {
-      return operation.targetDate
-        ? t(
-            "{dateKind, select, exam {Exam date: {date}.} goal {End date: {date}.} other {Date moved to {date}.}}",
-            { date: formatDate(operation.targetDate, "sentence"), dateKind },
-          )
-        : t("Your plan has no end date.");
+      return (
+        operation.targetDate &&
+        t("Exam date: {date}.", { date: formatDate(operation.targetDate, "sentence") })
+      );
     }
 
     if (operation.kind === "setFullCourse") {
@@ -252,14 +213,6 @@ function useSettingStatement() {
       return toolSentence(operation.tools);
     }
 
-    if (operation.kind === "fitLessons") {
-      return t("Lessons added to your plan.");
-    }
-
-    if (operation.kind === "fitPhaseDates") {
-      return t("Your phase dates moved.");
-    }
-
     if (operation.kind === "setExtras") {
       return operation.skillIds.length > 0
         ? t("Exam strategy added to your plan.")
@@ -278,25 +231,21 @@ function useSettingStatement() {
 export function useOperationStatement() {
   const t = useExtracted();
   const areaStatement = useAreaStatement();
-  const timeStatement = useTimeStatement();
   const dateStatement = useDateStatement();
   const lessonsStatement = useLessonsStatement();
   const settingStatement = useSettingStatement();
   const followsGuide = useFollowsGuideSentence();
 
   return function operationStatement({
-    dateKind,
     document,
     operation,
   }: {
-    dateKind: GoalDateKind;
     document: ExamDocument;
     operation: PlanOperation;
   }): string {
     return (
       areaStatement(operation) ??
-      timeStatement(operation) ??
-      dateStatement(operation, dateKind) ??
+      dateStatement(operation) ??
       lessonsStatement(operation) ??
       settingStatement(operation) ??
       (operation.kind === "followNotice" ? followsGuide(document) : t("Your plan changed."))

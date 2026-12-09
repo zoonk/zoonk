@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import { libraryIds } from "../../../db/src/prisma/seed/library/library-ids";
 import { mockSession } from "../_test-utils/mock-session";
 import { getMock } from "../exams/mocks/get-mock";
+import { getGoalNext } from "../sets/get-goal-next";
+import { startStop } from "../sets/start-stop";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { finishSeededLessonWriting } from "./finish-seeded-lesson-writing";
-import { seedPersonaCopy } from "./seed";
+import { seedPathPersonaCopy, seedPersonaCopy } from "./seed";
 
 describe("a persona's copy in a named scenario state", () => {
   it("puts a private lesson with nothing written yet in the learner's plan, for a real writing run to start", async () => {
@@ -114,5 +116,72 @@ describe("a persona's copy in a named scenario state", () => {
     const blocks = today.status === "ready" ? today.today.session.blocks : [];
 
     expect(blocks.filter((block) => block.goalConnection).length).toBeGreaterThan(0);
+  });
+});
+
+async function readSet(goalId: string) {
+  const result = await getGoalNext({ goalId });
+  const next = result.status === "ready" ? result.next : null;
+
+  if (next?.status !== "set") {
+    throw new Error(`Expected a set, got ${JSON.stringify(next)}`);
+  }
+
+  return next;
+}
+
+describe("a persona's copy on a path in a named scenario state", () => {
+  it("leaves a lesson nobody has written as the next stop of the learner's set", async () => {
+    const { goalId, opening, userId } = await seedPathPersonaCopy({
+      copyKey: crypto.randomUUID().slice(0, 8),
+      email: `path-lesson-${crypto.randomUUID()}@zoonk.test`,
+      persona: "stocks",
+      state: "lesson-writing",
+    });
+
+    mockSession(userId);
+
+    const next = await readSet(goalId);
+    const stop = next.set.stops.find((candidate) => candidate.key === next.nextKey);
+
+    expect(opening).toStrictEqual({ id: stop?.lessonId, kind: "lesson-writing" });
+    expect(stop).toMatchObject({ kind: "lesson", status: "todo" });
+
+    await expect(
+      startStop({ goalId, setId: next.set.id, stopKey: next.nextKey ?? "", timeZone: "UTC" }),
+    ).resolves.toStrictEqual({
+      status: "writingNeeded",
+      writing: { kind: "lesson", lessonId: opening?.id },
+    });
+  });
+
+  it("sits Ana's mock with its timer running, leaving the questions other mocks draw as they were", async () => {
+    const examBlueprintId = libraryIds.blueprint("enem", "pt");
+    const drawable = { examBlueprintId, mockOnly: true, retiredAt: null };
+    const before = await prisma.item.count({ where: drawable });
+
+    const { goalId, opening, userId } = await seedPathPersonaCopy({
+      copyKey: crypto.randomUUID().slice(0, 8),
+      email: `path-mock-${crypto.randomUUID()}@zoonk.test`,
+      persona: "exam",
+      state: "mock-in-progress",
+    });
+
+    mockSession(userId);
+
+    await expect(getMock(opening?.id ?? "")).resolves.toMatchObject({
+      mock: {
+        current: { questions: expect.arrayContaining([expect.anything()]) },
+        status: "running",
+      },
+      status: "ready",
+    });
+
+    const next = await readSet(goalId);
+
+    expect(next.set).toMatchObject({ kind: "mock" });
+    expect(next.set.stops).toMatchObject([{ blockId: opening?.id, status: "active" }]);
+
+    await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
   });
 });

@@ -19,8 +19,6 @@ import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.player.DayChoices
-import com.zoonk.android.feature.player.SessionMover
-import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
@@ -124,7 +122,6 @@ internal sealed interface MapReviewFinish {
 class QuestionBlockViewModel(
     private val key: BlockKey,
     private val store: QuestionBlockStore,
-    steps: SessionSteps,
     private val focusTests: FocusTestStore,
     choices: TodayChoices,
     private val sessions: SessionSource,
@@ -150,8 +147,6 @@ class QuestionBlockViewModel(
     internal val mapReviewFinish = visit.outcome<MapReviewFinish>()
 
     internal val sessionId get() = key.sessionId
-
-    internal val sessionMover = SessionMover(steps, viewModelScope)
 
     private var shownAt = now()
     private val shownRead = MutableStateFlow<BlockQuestions?>(null)
@@ -217,7 +212,7 @@ class QuestionBlockViewModel(
         shownRead.value = read
         if (run.value != null) return
         start(read)
-        if (read.questions.any { it.placement }) viewModelScope.launch { examGoal = focusTests.examGoal(key.sessionId) }
+        if (read.questions.any { it.placement }) viewModelScope.launch { examGoal = focusTests.examGoal() }
     }
 
     private fun start(read: BlockQuestions) {
@@ -270,7 +265,7 @@ class QuestionBlockViewModel(
 
     override fun next(questions: List<Question>) {
         if (run.value?.phase == RunPhase.AlreadyAnswered) return reread()
-        if (run.value?.phase !is RunPhase.Checked || sessionMover.move.busy) return
+        if (run.value?.phase !is RunPhase.Checked) return
         shownAt = now()
         run.update { it?.next(questions) }
         val read = shownRead.value
@@ -438,7 +433,7 @@ class QuestionBlockViewModel(
 
     /** Continue after the say-it's verdict: the block finishes, as after its last question. */
     fun sayItDone() {
-        if (saying.value?.answered != true || sessionMover.move.busy) return
+        if (saying.value?.answered != true) return
         saying.value = null
         shownRead.update { it?.copy(sayItAnswered = true) }
         run.update { it?.finishing() }
@@ -557,10 +552,6 @@ class QuestionBlockViewModel(
             skipping = false
         }
     }
-
-    fun continueSession() = sessionMover.continueSession(key.sessionId)
-
-    fun stopSession() = sessionMover.stop(key.sessionId)
 
     private companion object {
         const val ALREADY_ANSWERED = "ALREADY_ANSWERED"

@@ -17,7 +17,7 @@ import { PageSectionFooter, PageSectionHeader, PageSectionTitle } from "../_comp
 import { SettingRow, SwitchSettingRow } from "../_components/setting-rows";
 import { PageAsideNote } from "../_components/side-detail";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
-import { ReminderTimeReadout, StudyDayMarks } from "./reminder-schedule";
+import { ReminderTimeReadout } from "./reminder-schedule";
 
 export type ReminderChange = Pick<StudyReminderUpdateInput, "emailOn" | "pushOn" | "time">;
 
@@ -56,16 +56,10 @@ export function RemindersScreen({
   reminder,
   save,
   signUpHref,
-  studyDays,
-  studyDaysHref,
 }: {
   reminder: StudyReminderView;
   save: (change: ReminderChange) => Promise<boolean>;
   signUpHref: string;
-  /** The active plan's study days, 0 for Sunday; none without a plan. */
-  studyDays: readonly number[] | null;
-  /** Where the plan's days change. */
-  studyDaysHref: string;
 }) {
   const t = useExtracted();
   const [view, applyOptimistic] = useOptimistic(reminder, applyChange);
@@ -119,7 +113,7 @@ export function RemindersScreen({
         )}
       </div>
 
-      <div className={cn("flex flex-col gap-5 transition-opacity", isOff && "opacity-40")}>
+      <div className={cn("transition-opacity", isOff && "opacity-40")}>
         <ReminderTimeReadout
           disabled={isOff}
           // Nothing is sent to a guest without the phone app, so no clock needs naming.
@@ -128,7 +122,6 @@ export function RemindersScreen({
           time={view.time}
           timeZone={view.timeZone}
         />
-        {studyDays && <StudyDayMarks href={studyDaysHref} studyDays={studyDays} />}
       </div>
 
       {view.quiet && (

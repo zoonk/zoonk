@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "checkpoint_after_lessons": "a6d85f1541cac90f2a0a4b15c51c6ea68e37f396fa5d67bed50859047158d032",
   "checkpoint_answers": "da1cdf6699266d33d54e4308cdda7e7cad8a6dcf972a0fe61934e176f400bec7",
   "checkpoint_answers_button": "01d7964472301f28c881e18afbce5a6571a1e2e708b617a67e2ca6889bc44657",
   "checkpoint_badge": "bc137a7fe3f949ac97952e52977f199accb248b230d24d5fba2b3036414248bf",
@@ -12,36 +11,22 @@
   "checkpoint_finishing": "44d748c2fd627f17e1d12d07c9c253a8204e9ccec1c697d7b030a1fe294ab3d9",
   "checkpoint_he_won": "3db15a23c8421ed364de317a034db2ab2d561b1c2bf4b698c9af832c9c87cd96",
   "checkpoint_hit": "4a76708d4f34cd63c4bb0c0f56e0303c740d702c47c4fe5fb10b0e724d239809",
-  "checkpoint_lost_answers": "b921cf6d6b65331f79af5eb6356c0ab5a2ddafb0824203fa4db7f50d8cf28175",
-  "checkpoint_lost_misses": "c96df4e360f5d102fa1abc4c65085f762c2f137176c1a262cf457016fb7d1db6",
   "checkpoint_lost_right": "d17c827180fb74eab6d18150102b4642f540501d9521cfcb1066ddf57b873689",
   "checkpoint_misses": "e51d077c4ce364751aa9923de54f925594596c0d10fb6706eb7a548257f1d4d1",
   "checkpoint_misses_value": "849c4deb76e790a6dfc3afdecdbf1aea4858a69840d7686a6a7f291993e564dd",
   "checkpoint_more_and_he_wins": "2c0c96554d9e29bc723636fde9fd7c49a9f29546e03fc12973b2596947eb610d",
   "checkpoint_more_to_win": "7d90445b398f9e5510f1c1625256ea53ee4a1a3f4e6f837173fa0b1629070193",
-  "checkpoint_new_try_next": "05b4dd0f51f30e6b75755686d02c2c01eed839e3df1899dbfe504b3fdbb8242b",
-  "checkpoint_new_try_tomorrow": "fc8b04b53e43edc850d91a32e941cc06ed638b007e380d1ac75647617dc55d80",
   "checkpoint_next_phase": "53eedf10789c221eb44d5954793d964c6069a5f1fecc2ce2c89daeb51e703e41",
-  "checkpoint_next_phase_open": "157a2d1947c57fbbc86c74a9ea9a69f5ff39bc2a9424908f8b3bd697db2b202b",
   "checkpoint_no_questions_left": "fcadc8bf1f7a01c99640720fdd1ba8399dc4f29c3367a8f85a3833ab6083dfef",
   "checkpoint_not_this_time": "90c170eb452e87ea7d435141c7bb03041ce1f6c27b924742b96ad46eee2bcb53",
-  "checkpoint_nothing_lost": "215d966b6cc057a39f95054fd84517d0624002ae14f77e0c76dd69529a7dee00",
-  "checkpoint_passed_later": "d1a518705d519cd9882eda3dc711f2c1437c27880a78abcd1b8123b9968a0ae6",
   "checkpoint_phase": "39fa2e9e76cf30be67de8125dbc79be078bfe2c6279bfbb75698a33a317e9d5b",
   "checkpoint_phase_complete": "fe4bb06dad4715ffbf91a399664963ef87dc91d9ac0c10356a105cf9dbf67182",
   "checkpoint_phase_complete_plain": "2107321f09ffc0410b2ba6218c8478c9d86a632974e274ed62cce24e199457fa",
-  "checkpoint_phase_done": "65be8a4b9e3ebb498dd0f22e21262b83c52d9b4aa1dc3d7aacd5082de69b0eb4",
   "checkpoint_phase_name": "d6dee77d3dbef74152b0e185b9fada354fb4f8b4197b0e838199f187c075d5bd",
   "checkpoint_phase_plain": "9b8bf8cb82ecd5d42766e6183cbd1eda54df60216bb53c1a282a645227081f5b",
   "checkpoint_prize": "c96503b80b5e6cb939c34141f3491735ba9bf5111c9392c825ce56f8cc2af75a",
   "checkpoint_prize_phase": "2e04261812cde505123c34c2e41548c1d0be26ffa161a469aba179b57b9d7265",
   "checkpoint_questions_left": "4528d3fa97ebc525eb7bb5a5d0ed695be3ea228742af9133a14d4161c2797387",
-  "checkpoint_rematch_next": "c85f82ff807b88d30a4f413f1565d28d1092fe144962edda289e0af60b12db2c",
-  "checkpoint_rematch_next_after": "527403fe8d8fba6c8f0b6872e2cc6afd706e244fcc985013a82b31045ce7cc3d",
-  "checkpoint_rematch_tomorrow": "2113b81dcde9e14182bdb42ed45120d1c06cdb1a6d0d6082ea5902fb40677b02",
-  "checkpoint_rematch_tomorrow_after": "05130a0b4c1bd5df3249cd781f11a764b010118bead45b0a50e1149f743dc215",
-  "checkpoint_rematch_week": "fe0f3ba62bba96a18d15b782a4ce13a5476083aaa63f1342727c06816debc063",
-  "checkpoint_rematch_week_after": "6fb8cfc4661cae524d9f6a74fd3856c637afa686ae8a349a69e97ccd873cff7e",
   "checkpoint_rematch_won": "e9ff407c9f246bc4be5e07157752d59c21f04591b64d9d1d8d0c3cf75a9efecb",
   "checkpoint_removed_detail": "1dada9360c040f6c66bad0823d7816fb9fd648100c864cbc3ed2bfed6e13d6a6",
   "checkpoint_removed_title": "54786d87a99a39dcf91952688ec862f65704e972559c718ec5b682668681b32f",
@@ -57,7 +42,6 @@
   "checkpoint_trickster": "f086edb05ea7a31557b0c07f8b80b3228b1d4565f19b7a0bbd4a8e4224a562ec",
   "checkpoint_weekly": "d41f51a2ab6f05ce7caeafa1cae01f72bea21d1a39c8117acd229463da9d2d8a",
   "checkpoint_weekly_done": "37a2d1e4ff1b1d218db8d22b175c9ae88f9b08a033d54c918b8085252e570e99",
-  "checkpoint_whats_next": "73acc40ce0970bab4c741ab7d025671d65b25fc33f59302bba72a2462de27ffb",
   "checkpoint_winning": "a4af94133d18d064b2ec314eaf940bb2049036fd5c2c73934578ef2d052d726f",
   "checkpoint_you_won": "4b5639b1a4e9fcaadd48de1c380b1ed093a8080a32c9ca0652fcfac56371c8ef"
 }
@@ -114,19 +98,6 @@
     <string name="checkpoint_next_phase">Phase suivante</string>
     <!-- A phase without a name, by its number. -->
     <string name="checkpoint_phase_name">Phase %1$d</string>
-    <string name="checkpoint_whats_next">La suite</string>
-    <string name="checkpoint_passed_later">Réussi lors d’une tentative suivante</string>
-    <string name="checkpoint_phase_done">Cette phase est terminée.</string>
-    <string name="checkpoint_new_try_tomorrow">Nouvelle tentative demain</string>
-    <string name="checkpoint_new_try_next">Nouvelle tentative à ta prochaine séance</string>
-    <string name="checkpoint_nothing_lost">Rien n’est perdu.</string>
-    <plurals name="checkpoint_after_lessons">
-        <item quantity="one">Après %d courte leçon sur ce qui t’a posé problème. Rien n’est perdu.</item>
-        <item quantity="many">Après %d courtes leçons sur ce qui t’a posé problème. Rien n’est perdu.</item>
-        <item quantity="other">Après %d courtes leçons sur ce qui t’a posé problème. Rien n’est perdu.</item>
-    </plurals>
-    <!-- %1$s is the next phase's name. -->
-    <string name="checkpoint_next_phase_open">La phase suivante, %1$s, est déjà ouverte.</string>
     <string name="checkpoint_answers">Les réponses</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Voir les réponses</string>
@@ -168,37 +139,11 @@
         <item quantity="many">%1$d bonnes réponses sur %2$d</item>
         <item quantity="other">%1$d bonnes réponses sur %2$d</item>
     </plurals>
-    <!-- The first part of checkpoint_lost_answers: how many answers were right in a lost quiz duel. -->
+    <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
     <plurals name="checkpoint_lost_right">
         <item quantity="one">%d bonne réponse</item>
         <item quantity="many">%d bonnes réponses</item>
         <item quantity="other">%d bonnes réponses</item>
     </plurals>
-    <!-- The second part of checkpoint_lost_answers: how many answers were wrong in a lost quiz duel. -->
-    <plurals name="checkpoint_lost_misses">
-        <item quantity="one">%d erreur</item>
-        <item quantity="many">%d erreurs</item>
-        <item quantity="other">%d erreurs</item>
-    </plurals>
-    <!-- Under a lost quiz duel's answer marks, in the words the duel's start used for its rule: %1$s is checkpoint_lost_right, like "1 right"; %2$s is checkpoint_lost_misses, like "2 misses". -->
-    <string name="checkpoint_lost_answers">%1$s, %2$s</string>
     <string name="checkpoint_rematch_won">Tu as gagné la revanche</string>
-    <string name="checkpoint_rematch_tomorrow">Revanche demain</string>
-    <plurals name="checkpoint_rematch_tomorrow_after">
-        <item quantity="one">Revanche demain, après %d courte leçon</item>
-        <item quantity="many">Revanche demain, après %d courtes leçons</item>
-        <item quantity="other">Revanche demain, après %d courtes leçons</item>
-    </plurals>
-    <string name="checkpoint_rematch_week">Revanche cette semaine</string>
-    <plurals name="checkpoint_rematch_week_after">
-        <item quantity="one">Revanche cette semaine, après %d courte leçon</item>
-        <item quantity="many">Revanche cette semaine, après %d courtes leçons</item>
-        <item quantity="other">Revanche cette semaine, après %d courtes leçons</item>
-    </plurals>
-    <string name="checkpoint_rematch_next">Revanche à ta prochaine séance</string>
-    <plurals name="checkpoint_rematch_next_after">
-        <item quantity="one">Revanche à ta prochaine séance, après %d courte leçon</item>
-        <item quantity="many">Revanche à ta prochaine séance, après %d courtes leçons</item>
-        <item quantity="other">Revanche à ta prochaine séance, après %d courtes leçons</item>
-    </plurals>
 </resources>

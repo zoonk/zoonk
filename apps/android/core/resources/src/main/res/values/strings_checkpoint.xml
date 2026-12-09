@@ -47,18 +47,6 @@
     <string name="checkpoint_next_phase">Next phase</string>
     <!-- A phase without a name, by its number. -->
     <string name="checkpoint_phase_name">Phase %1$d</string>
-    <string name="checkpoint_whats_next">What\'s next</string>
-    <string name="checkpoint_passed_later">Passed on a later try</string>
-    <string name="checkpoint_phase_done">This phase is complete.</string>
-    <string name="checkpoint_new_try_tomorrow">New try tomorrow</string>
-    <string name="checkpoint_new_try_next">New try in your next session</string>
-    <string name="checkpoint_nothing_lost">Nothing is lost.</string>
-    <plurals name="checkpoint_after_lessons">
-        <item quantity="one">After %d short lesson on what tripped you up. Nothing is lost.</item>
-        <item quantity="other">After %d short lessons on what tripped you up. Nothing is lost.</item>
-    </plurals>
-    <!-- %1$s is the next phase's name. -->
-    <string name="checkpoint_next_phase_open">The next phase, %1$s, is already open.</string>
     <string name="checkpoint_answers">The answers</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">See answers</string>
@@ -96,32 +84,10 @@
         <item quantity="one">%1$d of %2$d right</item>
         <item quantity="other">%1$d of %2$d right</item>
     </plurals>
-    <!-- The first part of checkpoint_lost_answers: how many answers were right in a lost quiz duel. -->
+    <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
     <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d right</item>
-        <item quantity="other">%d right</item>
+        <item quantity="one">%d right answer</item>
+        <item quantity="other">%d right answers</item>
     </plurals>
-    <!-- The second part of checkpoint_lost_answers: how many answers were wrong in a lost quiz duel. -->
-    <plurals name="checkpoint_lost_misses">
-        <item quantity="one">%d miss</item>
-        <item quantity="other">%d misses</item>
-    </plurals>
-    <!-- Under a lost quiz duel's answer marks, in the words the duel's start used for its rule: %1$s is checkpoint_lost_right, like "1 right"; %2$s is checkpoint_lost_misses, like "2 misses". -->
-    <string name="checkpoint_lost_answers">%1$s, %2$s</string>
     <string name="checkpoint_rematch_won">You won the rematch</string>
-    <string name="checkpoint_rematch_tomorrow">Rematch tomorrow</string>
-    <plurals name="checkpoint_rematch_tomorrow_after">
-        <item quantity="one">Rematch tomorrow, after %d short lesson</item>
-        <item quantity="other">Rematch tomorrow, after %d short lessons</item>
-    </plurals>
-    <string name="checkpoint_rematch_week">Rematch this week</string>
-    <plurals name="checkpoint_rematch_week_after">
-        <item quantity="one">Rematch this week, after %d short lesson</item>
-        <item quantity="other">Rematch this week, after %d short lessons</item>
-    </plurals>
-    <string name="checkpoint_rematch_next">Rematch next time you study</string>
-    <plurals name="checkpoint_rematch_next_after">
-        <item quantity="one">Rematch next time you study, after %d short lesson</item>
-        <item quantity="other">Rematch next time you study, after %d short lessons</item>
-    </plurals>
 </resources>

@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.search
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.TextFieldState
@@ -41,7 +39,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -66,10 +63,12 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.catalog.CatalogQuery
 import com.zoonk.android.feature.exam.ExamStore
 import com.zoonk.android.feature.feedback.rememberSendFeedback
-import com.zoonk.android.feature.session.StudyOpener
+import com.zoonk.android.feature.session.GoalNextView
+import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.session.StopStart
+import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.feature.today.TodayStore
-import com.zoonk.android.feature.today.nextStep
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -88,7 +87,6 @@ import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamMockSummary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
@@ -166,7 +164,7 @@ internal fun SearchPanel(
     val text = rememberTextFieldState()
     val scope = rememberCoroutineScope()
     val switching = viewModel(key = "search-goal-switch") { SearchGoalSwitch(app.scope, app::switchGoal) }
-    val search = viewModel { SearchViewModel(app.today, app.studyOpener) }
+    val search = viewModel { SearchViewModel(app.today, app.goalStops) }
     val expanded = state.currentValue == SearchBarValue.Expanded
     val sendFeedback = rememberSendFeedback(app, "command-palette")
 
@@ -326,7 +324,7 @@ internal sealed interface Continued {
 
 class SearchViewModel(
     private val today: TodayStore,
-    private val opener: StudyOpener,
+    private val stops: GoalStopStore,
 ) : ViewModel() {
     private var opening = false
 
@@ -342,10 +340,11 @@ class SearchViewModel(
     internal fun continueToday() {
         if (opening) return
         val read = today.today.state.value.value as? TodayRead.Day
-        val step = read?.day?.nextStep
+        val next = read?.next as? GoalNextView.OnSet
+        val stop = next?.next
         val started = visit.number
 
-        if (read == null || step == null) {
+        if (stop == null) {
             continued.send(started, Continued.Open(null))
             return
         }
@@ -353,8 +352,8 @@ class SearchViewModel(
         opening = true
         viewModelScope.launch {
             try {
-                when (val result = opener.open(read.day, step, next = true, read.today.goal.id)) {
-                    is MutationResult.Done -> continued.send(started, Continued.Open(result.value))
+                when (val result = stops.start(next.ref(read.today.goal.id, stop))) {
+                    is MutationResult.Done -> continued.send(started, Continued.Open((result.value as? StopStart.Open)?.route))
                     is MutationResult.Failed -> continued.send(started, Continued.Failed)
                     MutationResult.Obsolete -> Unit
                 }

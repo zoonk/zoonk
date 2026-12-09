@@ -12,7 +12,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.LessonGeneration
-import com.zoonk.api.models.LibraryLessonStartInputOpening
 import com.zoonk.api.models.OpenStudyDayRequest
 import com.zoonk.api.models.OpenedStudyDay
 import com.zoonk.api.models.StudyBlock
@@ -66,48 +65,6 @@ class StudyOpenerTest {
             )
             assertEquals(emptyList<OpenStudyDayRequest>(), api.opened)
             assertEquals(emptyList<String>(), api.written)
-        }
-
-    @Test
-    fun aShownWrittenLessonOpensItsOwnPlayerEvenIfTheDayWouldOpenAMock() =
-        runTest {
-            val api =
-                FakeStudyApi().apply {
-                    openings = listOf(opening("mock", "blockId" to blockId(1).toString(), "sessionId" to SESSION.toString()))
-                }
-            val lesson =
-                decodeFixture<StudyBlock>(
-                    "study-block",
-                    "id" to blockId(0).toString(),
-                    "kind" to "learn",
-                    "screen" to "lesson",
-                    "lessonId" to LESSON,
-                    "opensInPlayer" to true,
-                )
-            val localDate = day(listOf(step(0))).localDate
-
-            val route = (opener(api).startShownBlock(SESSION, localDate, lesson) as MutationResult.Done).value as AppRoute.Lesson
-
-            assertEquals(LESSON, route.lessonId)
-            assertEquals(SESSION.toString(), route.sessionId)
-            assertEquals(lesson.id.toString(), route.blockId)
-            val opening =
-                ApiRequestJson.decodeFromString(LibraryLessonStartInputOpening.serializer(), requireNotNull(route.opening))
-                    as LibraryLessonStartInputOpening.StudyBlockOpeningInputValue
-            assertEquals(target("block", "blockId" to lesson.id.toString()), sent(opening.value.target))
-            assertTrue(api.targets.isEmpty())
-        }
-
-    @Test
-    fun aShownBlockThatFinishedElsewhereDoesNotStartTheNewNextBlock() =
-        runTest {
-            val api = FakeStudyApi().apply { openings = listOf(opening("changed")) }
-            val shown = decodeFixture<StudyBlock>("study-block")
-
-            val result = opener(api).startShownBlock(SESSION, day(listOf(step(0))).localDate, shown)
-
-            assertEquals(MutationResult.Done(AppRoute.Today), result)
-            assertEquals(target("block", "blockId" to shown.id.toString()), sent(api.targets.single()))
         }
 
     @Test
@@ -324,34 +281,6 @@ class StudyOpenerTest {
 
             api.openings = listOf(opening("changed"))
             assertEquals(MutationResult.Done(null), opener(api).openMission(blockId(0)))
-        }
-
-    @Test
-    fun extraTimeKeepsADayNotOpenedYetThenOpensTheBlockItAdded() =
-        runTest {
-            val api = FakeStudyApi()
-            val opened = decodeFixture<OpenedStudyDay>("opened-study-day").sessionId
-            api.openings = listOf(opening("session", "blockId" to FakeStudyApi.EXTRA_BLOCK.toString(), "sessionId" to opened.toString()))
-
-            val result = opener(api).addExtraTime(day(saved = false), GOAL)
-
-            assertEquals(MutationResult.Done(AppRoute.QuestionBlock(opened.toString(), FakeStudyApi.EXTRA_BLOCK.toString())), result)
-            assertEquals(true, api.opened.single().keepEmpty)
-            assertEquals(listOf(opened), api.added)
-            assertEquals(target("block", "blockId" to FakeStudyApi.EXTRA_BLOCK.toString()), sent(api.targets.single()))
-        }
-
-    @Test
-    fun continuingAtABlocksEndOpensTheSessionsNextStepWhateverItIs() =
-        runTest {
-            val api = FakeStudyApi()
-            api.openings = listOf(opening("session", "blockId" to blockId(1).toString(), "sessionId" to SESSION.toString()))
-
-            val result = opener(api).continueSession(SESSION)
-
-            assertEquals(MutationResult.Done(AppRoute.QuestionBlock(SESSION.toString(), blockId(1).toString())), result)
-            assertEquals(target("next", "sessionId" to SESSION.toString()), sent(api.targets.single()))
-            assertEquals(0, api.sessionReads)
         }
 
     @Test

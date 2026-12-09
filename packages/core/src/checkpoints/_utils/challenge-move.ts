@@ -16,6 +16,7 @@ import { type PlanChangeRefusal } from "../../plans/planner/plan-operations";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
 import { isWeeklyMoveDateAllowed } from "../../plans/planner/weekly-move-date";
 import { type StudySessionTimeZoneInput } from "../../sessions/contract";
+import { type ChallengeStatus } from "../challenge-contract";
 import { isWeeklyChallengeItem } from "./load-weekly-challenge";
 import { canMoveChallengeBlock } from "./movable-challenge-block";
 import { type ChallengeBlock, type OwnedChallenge } from "./owned-challenge";
@@ -219,4 +220,30 @@ export async function loadMoveEffect({
   const moves = payload?.operations.some((operation) => operation.kind === "moveWeeklyEvent");
 
   return moves ? (payload?.effect ?? null) : null;
+}
+
+/** A path has no day to move a challenge to, so nothing moves it and no move is reported. */
+export async function loadChallengeMove({
+  challenge,
+  movedBy,
+  onPath,
+  status,
+  todayBlock,
+}: {
+  challenge: OwnedChallenge;
+  movedBy?: string | null;
+  onPath: boolean;
+  status: ChallengeStatus;
+  todayBlock: ChallengeBlock | null;
+}) {
+  if (onPath) {
+    return { canMove: false, moved: null };
+  }
+
+  const [canMove, moved] = await Promise.all([
+    status !== "plusRequired" && canMoveChallengeOnMonday({ challenge, todayBlock }),
+    movedBy ? loadMoveEffect({ changeId: movedBy, planId: challenge.item.planId }) : null,
+  ]);
+
+  return { canMove, moved };
 }

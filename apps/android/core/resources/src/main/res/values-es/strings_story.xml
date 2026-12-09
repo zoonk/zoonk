@@ -14,7 +14,6 @@
   "story_kind_writing": "2fcf6492d11f6c111b88f32438499809a314ade66893e18c28f5aded3e63b693",
   "story_level_brain_power": "74227146f07f07411ffebfed4252aac69de2d4322ab2add3bbdf0e79fabdff56",
   "story_mission_done": "4d1a8916c2019b12fb79cafb6c0888a8c8875738e53622d2d062683d44df41b7",
-  "story_missions_all_done": "3127be58072d5e01a0265b4609baa673a9bb6ba9e306d2ce1ee25adf1b0d3915",
   "story_missions_done": "49570f2aae998fe6f4249c260911d19ab2ebfab0a8730eb258eb2003965276c3",
   "story_mistakes_fixed": "6ffd81f7fce560454a160f46f49cdc849726921aeeb68a321e906df9dc69522a",
   "story_practice_complete": "57f4aaefab57df6d4766ff0c8d2bdd43ea31868f46e7d2ef28ae55a6113e3f6f",
@@ -47,7 +46,6 @@
         <item quantity="many">%d errores corregidos</item>
         <item quantity="other">%d errores corregidos</item>
     </plurals>
-    <string name="story_missions_all_done">Misiones de hoy completadas</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">Misión completada</string>
     <!-- A screen's title when a task finished more than one of today's missions. -->
@@ -72,4 +70,14 @@
     <string name="story_kind_writing">Expresión escrita</string>
     <string name="story_kind_call">Llamada</string>
     <string name="story_kind_mind_maps">Mapas mentales</string>
+    <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->
+    <!-- A story screen's title after the learner's first lesson, over a time of day: it offers a daily reminder at that time. -->
+    <!-- Under a time of day: what "Remind me" turns on, a notification on this phone every day. -->
+    <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
+    <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
+    <!-- A small chip over the title of an offer to go on with a finished subject at a harder level. -->
+    <!-- %1$s is what the learner just finished studying, such as "Living on dividends". -->
+    <!-- Offers a learner who finished a language plan the next level up. %1$s is a language level, such as "B2". -->
+    <!-- A title over courses related to a subject the learner just finished. -->
+    <!-- [next-level-button] Goes on with the finished subject at its next level. -->
 </resources>

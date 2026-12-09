@@ -1,23 +1,18 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, prisma } from "@zoonk/db";
-import { findLastCheckpointResult } from "../../checkpoints/_utils/checkpoint-results";
+import { type Goal, type GoalSetStop, type StudySessionBlock, prisma } from "@zoonk/db";
 import { getCheckpointMinutes } from "../../checkpoints/checkpoint-minutes";
-import {
-  CHECKPOINT_QUESTIONS,
-  WEEKLY_TRICKSTER_QUESTIONS,
-  getPassMark,
-} from "../../checkpoints/checkpoint-rules";
-import { loadBossSkillIds } from "../../checkpoints/stop-questions";
-import { loadSessionProduce } from "../../exams/essays/_utils/load-produce";
-import { toProduceBlock } from "../../exams/essays/produce-block";
-import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
+import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "../../checkpoints/checkpoint-rules";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
+import { type WritingSupplyInput } from "../../library/items/writing-prompt-pool";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
+import { planEssay } from "./essay-block";
+import { planPhaseEvent } from "./event-block";
 import { loadMockPaper } from "./long-task-size";
 import { type PlannedStop } from "./planned-set";
+import { isReturningDue, readReturningKey, toReturningPayload } from "./returning-lesson";
 import { type SetFacts } from "./set-facts";
 import { buildSetPractice, buildTopicTest, loadLessonSkillIds } from "./set-practice";
 
@@ -36,6 +31,7 @@ export type StopBlockPlan =
       starts: boolean;
       status: "ready";
     }
+  | { input: WritingSupplyInput; status: "essayNotWritten" }
   | { lessonId: string; status: "lessonNotWritten" }
   /** The stop has nothing to serve, so it's passed over as if skipped. */
   | { status: "nothing" };
@@ -45,13 +41,20 @@ export type StopSet = {
   id: string | null;
   number: number;
   phase: number;
-  stops: readonly Pick<PlannedStop, "key" | "kind" | "lessonId">[];
+  stops: readonly (Pick<PlannedStop, "key" | "kind" | "lessonId"> & {
+    status?: GoalSetStop["status"];
+  })[];
 };
 
-type StopInput = { facts: SetFacts; goal: Goal; now: Date; set: StopSet; stop: PlannedStop };
+export type StopInput = { facts: SetFacts; goal: Goal; now: Date; set: StopSet; stop: PlannedStop };
 
 async function planLesson({ facts, goal, stop }: StopInput): Promise<StopBlockPlan> {
   const lessonId = stop.lessonId ?? "";
+  const returning = readReturningKey(stop.key);
+
+  if (returning && !isReturningDue({ facts, returning })) {
+    return { status: "nothing" };
+  }
 
   const lesson = await prisma.lesson.findFirst({
     select: {
@@ -83,23 +86,28 @@ async function planLesson({ facts, goal, stop }: StopInput): Promise<StopBlockPl
       estimatedMinutes: Math.max(1, lesson.estimatedMinutes || DEFAULT_LESSON_MINUTES),
       kind: "learn",
       lessonId,
-      payload: toBlockPayload({
-        chapterId: item?.chapterId ?? null,
-        planItemId: stop.planItemId,
-        planItemKey: stop.key,
-        planSkillId: item?.skillId ?? null,
-        skillIds: lesson.skills.map((skill) => skill.skillId),
-        title: lesson.title,
-      }),
+      payload: returning
+        ? toReturningPayload({ lesson, returning })
+        : toBlockPayload({
+            chapterId: item?.chapterId ?? null,
+            planItemId: stop.planItemId,
+            planItemKey: stop.key,
+            planSkillId: item?.skillId ?? null,
+            skillIds: lesson.skills.map((skill) => skill.skillId),
+            title: lesson.title,
+          }),
     },
     starts: true,
     status: "ready",
   };
 }
 
+/** The set's lessons the learner studied or already knew: a skipped one taught nothing to ask about. */
 function getSetLessonIds(set: StopSet): string[] {
   return set.stops.flatMap((stop) =>
-    stop.kind === "lesson" && stop.lessonId ? [stop.lessonId] : [],
+    stop.kind === "lesson" && stop.lessonId && (stop.status === "done" || stop.status === "known")
+      ? [stop.lessonId]
+      : [],
   );
 }
 
@@ -172,50 +180,6 @@ async function planTrickster({ goal, set }: StopInput): Promise<StopBlockPlan> {
   };
 }
 
-async function planPhaseEvent({ facts, goal, stop }: StopInput): Promise<StopBlockPlan> {
-  const boss = facts.items.find((item) => item.key === stop.key && item.kind === "boss");
-  const planItemId = stop.planItemId ?? boss?.id ?? null;
-
-  if (!boss || !planItemId) {
-    return { status: "nothing" };
-  }
-
-  const bosses = facts.items.filter((item) => item.kind === "boss");
-  const isCall = goal.kind === "language";
-
-  const [skillIds, last] = await Promise.all([
-    isCall ? [] : loadBossSkillIds({ goal, planItemId }),
-    findLastCheckpointResult({ planItemId, userId: goal.userId }),
-  ]);
-
-  return {
-    block: {
-      canDo: null,
-      estimatedMinutes: isCall
-        ? CHECKPOINT_CALL_BLOCK_MINUTES
-        : getCheckpointMinutes(CHECKPOINT_QUESTIONS),
-      kind: "checkpoint",
-      lessonId: null,
-      payload: toBlockPayload({
-        checkpoint: {
-          kind: bosses.at(-1)?.key === boss.key ? "finalBoss" : "boss",
-          mock: false,
-          passMark: isCall ? 0 : getPassMark(CHECKPOINT_QUESTIONS),
-          phase: boss.phase,
-          rematch: Boolean(last && !last.passed),
-          timeLimitMinutes: null,
-        },
-        planItemId,
-        planItemKey: boss.key,
-        skillIds,
-        title: boss.title,
-      }),
-    },
-    starts: !isCall,
-    status: "ready",
-  };
-}
-
 async function planMock({ facts, goal }: StopInput): Promise<StopBlockPlan> {
   // The sitting reads the exam's words in the learner's language, as any mock's start does.
   await ensureGoalExamWords(goal);
@@ -260,26 +224,13 @@ async function planTest({ facts, goal, now }: StopInput): Promise<StopBlockPlan>
     : { status: "nothing" };
 }
 
-async function planEssay({ facts, goal }: StopInput): Promise<StopBlockPlan> {
-  const produce = await loadSessionProduce({
-    goal,
-    onDemand: true,
-    planGraph: facts.graph,
-    planSettings: facts.settings,
-    today: facts.today,
-    userId: goal.userId,
-  });
-
-  return produce
-    ? { block: toProduceBlock(produce), starts: true, status: "ready" }
-    : { status: "nothing" };
-}
-
 /**
  * The block a stop starts with, built from what's written now. It reads only: nothing is created
  * until the start's transaction saves it.
  */
-export function planStopBlock(input: StopInput): Promise<StopBlockPlan> {
+export function planStopBlock(
+  input: StopInput & { afterWriting?: boolean },
+): Promise<StopBlockPlan> {
   switch (input.stop.kind) {
     case "lesson":
       return planLesson(input);
@@ -294,7 +245,7 @@ export function planStopBlock(input: StopInput): Promise<StopBlockPlan> {
     case "test":
       return planTest(input);
     case "essay":
-      return planEssay(input);
+      return planEssay({ ...input, afterWriting: input.afterWriting ?? false });
     default:
       return input.stop.kind satisfies never;
   }

@@ -12,8 +12,7 @@ import {
 import { type GoalDraft } from "@zoonk/core/goals/goal-contract";
 import { type OnboardingExamDate } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted, useFormatter } from "next-intl";
-import { useDaysLeftText } from "../../_components/days-left";
-import { daysBetween, useFormatIsoDate, useTodayInZone } from "../../_utils/iso-date";
+import { useFormatIsoDate, useTodayInZone } from "../../_utils/iso-date";
 import { toLabelCase } from "../../_utils/label-case";
 import { useNoticeDayText } from "../../plan/notice-day";
 import { type UnderstoodRow } from "./use-understood-rows";
@@ -225,7 +224,6 @@ function findSuggestedDay({
 
 function useOwnDateRow() {
   const t = useExtracted();
-  const daysLeftText = useDaysLeftText();
   const formatDate = useFormatIsoDate();
   const noticeDayText = useNoticeDayText();
 
@@ -246,15 +244,11 @@ function useOwnDateRow() {
 
     const suggested = official ? null : findSuggestedDay({ draft, examDates, today });
 
-    const note = official
-      ? daysLeftText(Math.max(0, daysBetween(today, official.date)))
-      : suggested && noticeDayText({ date: suggested.date, estimated: false });
-
     return {
       editable: { key: "targetDate", kind: "date" },
       id: "targetDate",
-      label: draft.kind === "exam" ? t("Exam date") : t("End date"),
-      note: note ?? undefined,
+      label: t("Exam date"),
+      note: suggested ? noticeDayText({ date: suggested.date, estimated: false }) : undefined,
       source: official?.source ?? suggested?.source ?? null,
       suggestedDate: suggested?.date,
       value: formatDate(targetDate, "row", { year: "always" }),
@@ -264,7 +258,6 @@ function useOwnDateRow() {
 
 export function useDateRow(timeZone: string) {
   const t = useExtracted();
-  const daysLeftText = useDaysLeftText();
   const examDaysValue = useExamDaysValue();
   const toBeConfirmed = useToBeConfirmed();
   const keptMonthRow = useKeptMonthRow();
@@ -296,12 +289,16 @@ export function useDateRow(timeZone: string) {
     draft: GoalDraft;
     examDates: OnboardingExamDate[];
   }): UnderstoodRow | null {
+    if (draft.kind !== "exam") {
+      return null;
+    }
+
     if (draft.targetDate) {
       return ownDateRow({ draft, examDates, targetDate: draft.targetDate, today });
     }
 
     // A booked exam's day is the learner's own booking, which the date question asks.
-    if (draft.kind !== "exam" || draft.details?.examDay === "booked") {
+    if (draft.details?.examDay === "booked") {
       return null;
     }
 
@@ -342,7 +339,7 @@ export function useDateRow(timeZone: string) {
       label: t("{count, plural, one {Exam date} other {Exam dates}}", { count: sitting.length }),
       note: estimated
         ? t("From its usual dates. We'll tell you when the official ones are out.")
-        : daysLeftText(Math.max(0, daysBetween(today, day.date))),
+        : undefined,
       source: estimated ? null : day.source,
       value: examDaysValue(sitting),
     };

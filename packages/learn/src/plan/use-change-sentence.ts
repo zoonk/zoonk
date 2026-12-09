@@ -2,19 +2,15 @@
 
 import { FOCUS_TEST_SOURCE } from "@zoonk/core/learner/placement/focus-test-contract";
 import { OWN_LEVEL_SOURCE } from "@zoonk/core/plans/own-level-contract";
-import {
-  BALANCED_LANGUAGE_SOURCE,
-  PHASE_DATES_SOURCE,
-} from "@zoonk/core/plans/plan-change-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { BALANCED_LANGUAGE_SOURCE } from "@zoonk/core/plans/plan-change-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useSentenceSpace } from "../_utils/locale";
-import { type GoalDateKind, getGoalDateKind } from "./goal-date-kind";
+import { type ChangeEffect } from "../plan-diff/change-names";
 import { usePlanScreen } from "./plan-context";
 import { useOperationQuestion } from "./use-operation-question";
 import { useOperationStatement } from "./use-operation-statement";
-import { usePhaseDatesQuestion } from "./use-phase-dates-sentence";
 import { useShortList } from "./use-short-list";
 import { type PlanChangeContent, useSystemChangeSentence } from "./use-system-change-sentence";
 
@@ -25,7 +21,7 @@ function useEstimatedDateQuestion() {
 
   return function estimatedDateQuestion({
     operations,
-  }: Pick<PlanChangeView, "operations">): string | null {
+  }: Pick<PlanChangeContent, "operations">): string | null {
     const day = operations.find((operation) => operation.kind === "setNoticeDate");
 
     return day?.kind === "setNoticeDate" && day.estimated
@@ -49,27 +45,14 @@ function useSourceReason() {
 }
 
 /**
- * What an applied change did to the learner's days. A switch of whom the lessons are for says
- * nothing here: its new lessons are still being written, and the goal's rebuild says how that goes.
+ * What an applied change says once it's saved. A switch of whom the lessons are for says nothing
+ * here: its new lessons are still being written, and the goal's rebuild says how that goes.
  */
 export function useAppliedLine() {
   const t = useExtracted();
 
-  return function appliedLine(
-    todaySession: PlanChangeView["todaySession"],
-    effect?: PlanChangeView["effect"],
-  ): string | null {
-    if (effect?.audience) {
-      return null;
-    }
-
-    if (todaySession === "changed") {
-      return t("Done. Today's lessons changed too.");
-    }
-
-    return todaySession === "unchanged"
-      ? t("Done. The change starts on your next study day.")
-      : t("Done.");
+  return function appliedLine(effect?: ChangeEffect | null): string | null {
+    return effect?.audience ? null : t("Done.");
   };
 }
 
@@ -82,9 +65,9 @@ type ChangeWords = {
 
 /**
  * A change nobody applied yet asks a question in the learner's words; once applied it says what
- * it did. What it moves is never said here: that's its effect (`PlanEffectDiff`).
+ * it did. The lessons it moves are never said here: that's its effect (`PlanEffectDiff`).
  */
-export function useChangeWords({ dateKind = "unknown" }: { dateKind?: GoalDateKind } = {}) {
+export function useChangeWords() {
   const t = useExtracted();
   const format = useFormatter();
   const shortList = useShortList();
@@ -92,30 +75,23 @@ export function useChangeWords({ dateKind = "unknown" }: { dateKind?: GoalDateKi
   const statement = useOperationStatement();
   const estimatedDateQuestion = useEstimatedDateQuestion();
   const systemSentence = useSystemChangeSentence();
-  const phaseDatesQuestion = usePhaseDatesQuestion();
   const space = useSentenceSpace();
   const sourceReason = useSourceReason();
 
   const statements = (change: PlanChangeContent): string =>
     change.operations
-      .map((operation) => statement({ dateKind, document: change.examDocument, operation }))
+      .map((operation) => statement({ document: change.examDocument, operation }))
       .join(space);
 
   const asked = (change: PlanChangeContent): ChangeWords => {
     const [first, ...others] = change.operations;
-
     const estimated = estimatedDateQuestion(change);
 
     if (estimated) {
       return { title: estimated, why: change.reason };
     }
 
-    if (change.source === PHASE_DATES_SOURCE) {
-      const phaseDates = phaseDatesQuestion(change.effect);
-      return { title: phaseDates.title, why: change.reason ?? phaseDates.why };
-    }
-
-    const own = first && others.length === 0 ? question(first, dateKind) : null;
+    const own = first && others.length === 0 ? question(first) : null;
 
     if (own) {
       return { title: own, why: change.reason ?? sourceReason(change) };
@@ -153,8 +129,11 @@ export function useChangeWords({ dateKind = "unknown" }: { dateKind?: GoalDateKi
       first.areas.length > 0
     ) {
       return {
-        title: t("Your Focus test suggests more time for {subjects}.", {
-          subjects: format.list(first.areas, { type: "conjunction" }),
+        title: t({
+          description:
+            "{subjects} lists exam subjects: the Focus test found the learner should study them before the others.",
+          message: "Your Focus test suggests starting with {subjects}.",
+          values: { subjects: format.list(first.areas, { type: "conjunction" }) },
         }),
         why: null,
       };
@@ -171,19 +150,13 @@ export function useChangeWords({ dateKind = "unknown" }: { dateKind?: GoalDateKi
   };
 }
 
-export function usePlanDateKind(): GoalDateKind {
-  const { goal } = usePlanScreen();
-  return getGoalDateKind(goal.kind);
-}
-
-/** On the Plan, where the goal's kind is known. */
-function usePlanChangeWords() {
-  return useChangeWords({ dateKind: usePlanDateKind() });
-}
-
+/** On the Plan, whose changes follow its own exam document. */
 export function usePlanChangeSentence() {
-  const words = usePlanChangeWords();
-  return (change: PlanChangeContent): string => words(change).title;
+  const { plan } = usePlanScreen();
+  const words = useChangeWords();
+
+  return (change: PathChangeView): string =>
+    words({ ...change, examDocument: plan.examDocument }).title;
 }
 
 export function useOfficialDateLine() {
@@ -191,7 +164,7 @@ export function useOfficialDateLine() {
   const formatDate = useFormatIsoDate();
 
   return function officialDateLine(
-    change: Pick<PlanChangeView, "officialDate" | "status">,
+    change: Pick<PathChangeView, "officialDate" | "status">,
   ): string | null {
     return change.status === "proposed" && change.officialDate
       ? t("The official exam date is {date}.", {

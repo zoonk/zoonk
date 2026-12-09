@@ -1,51 +1,26 @@
 "use client";
 
-import { type PlanChapterView } from "@zoonk/core/plans/plan-view-contract";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChapterMark } from "../_components/chapter-mark";
-import { useWritingLine } from "../topic-outline/use-far-topic-line";
+import { type PathChapterView } from "./path-phases";
 import { ChapterNode } from "./rail";
 
-function isSkipped(chapter: PlanChapterView): boolean {
+function isSkipped(chapter: PathChapterView): boolean {
   return chapter.skills.length > 0 || chapter.testedOut;
 }
 
 /**
- * What a chapter's row says by its mark, where it once said it in a line: being written (a
- * spinner), skipped because the learner knows it, more on an earlier topic (the review mark), and on
- * the rail a dot before it starts and the shared done check once finished.
+ * What a chapter's row says by its mark: skipped because the learner knows it, more on an earlier
+ * topic (the review mark), and on the rail a dot before it starts and the shared done check once
+ * finished.
  */
-export function ChapterRowMark({
-  chapter,
-  isNext,
-  onRail,
-}: {
-  chapter: PlanChapterView;
-  isNext: boolean;
-  onRail: boolean;
-}) {
+export function ChapterRowMark({ chapter, onRail }: { chapter: PathChapterView; onRail: boolean }) {
   const t = useExtracted();
-  const writingLine = useWritingLine();
+  const isNext = chapter.state === "current";
   const inProgress = chapter.state !== "done" && chapter.lessonsDone > 0;
 
-  if (chapter.writing && !isNext) {
-    return (
-      <span className="bg-background flex size-4 items-center justify-center rounded-full">
-        <Spinner className="text-muted-foreground size-3" />
-        <span className="sr-only">
-          {writingLine({
-            far: chapter.far,
-            lessons: chapter.plannedLessons,
-            nextDate: chapter.nextDate,
-          })}
-        </span>
-      </span>
-    );
-  }
-
-  if (chapter.deeper && !isNext && chapter.state !== "done") {
+  if (chapter.deeper && chapter.state === "upcoming") {
     return (
       <span className="bg-background flex size-4 items-center justify-center rounded-full">
         <RotateCcwIcon aria-hidden="true" className="text-kind-review size-3.5" />
@@ -54,7 +29,7 @@ export function ChapterRowMark({
     );
   }
 
-  if (onRail && chapter.state !== "done" && !isNext && !inProgress && !isSkipped(chapter)) {
+  if (onRail && chapter.state === "upcoming" && !inProgress && !isSkipped(chapter)) {
     return <ChapterNode />;
   }
 

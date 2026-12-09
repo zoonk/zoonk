@@ -9,12 +9,11 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
-import { endLessonsAsk } from "../../lookahead/lessons-ask";
+import { replanWaitingGoal } from "../../library/curriculum/replan-waiting-goals";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { decidePlanChange } from "../../plans/decide-plan-change";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
-import { loadDayLessonIds } from "../../sessions/_test-utils/todays-lessons";
 import { openStudyDay } from "../../sessions/open-study-day";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import {
@@ -31,7 +30,11 @@ import {
   choiceBlueprintFixture,
   twoChoiceBlueprintFixture,
 } from "./_test-utils/choice-blueprint";
-import { chooseExamOption } from "./choose-exam-option";
+import {
+  chooseDatedExamOption,
+  chooseExamOption,
+  choosePathExamOption,
+} from "./choose-exam-option";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 const TODAY = "2020-09-28";
@@ -113,7 +116,7 @@ async function writeStandInLessons(
   );
 }
 
-describe(chooseExamOption, () => {
+describe("exam option choices", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
@@ -124,9 +127,37 @@ describe(chooseExamOption, () => {
     vi.useRealTimers();
   });
 
+  it("applies a choice on the path and keeps the next choice off the dated planner", async () => {
+    const { goal, plan } = await setup();
+
+    await expect(chooseExamOption({ goalId: goal.id, input: spanish })).resolves.toMatchObject({
+      change: { status: "applied" },
+      status: "applied",
+    });
+
+    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+      inputsKey: expect.stringMatching(/^path:/u),
+    });
+
+    await expect(
+      choosePathExamOption({ goalId: goal.id, input: { ...spanish, subjects: [ENGLISH] } }),
+    ).resolves.toMatchObject({
+      change: { effect: { lessonsAdded: expect.any(Number) }, status: "applied" },
+      status: "applied",
+    });
+
+    await expect(loadChoices(plan.id)).resolves.toStrictEqual([
+      { group: FOREIGN, subjects: [ENGLISH] },
+    ]);
+
+    await expect(
+      prisma.planItem.count({ where: { planId: plan.id, scheduledFor: { not: null } } }),
+    ).resolves.toBe(0);
+  });
+
   it("replaces today's pending lessons when the learner switches exam options", async () => {
     const { goal, library, plan } = await setup();
-    await chooseExamOption({ goalId: goal.id, input: spanish });
+    await chooseDatedExamOption({ goalId: goal.id, input: spanish });
     const skill = library.graph.skills.find((item) => item.area === SPANISH);
 
     const items = await prisma.planItem.findMany({
@@ -156,7 +187,7 @@ describe(chooseExamOption, () => {
 
     await expect(pending()).resolves.toBeGreaterThan(0);
 
-    await chooseExamOption({ goalId: goal.id, input: { ...spanish, subjects: [ENGLISH] } });
+    await chooseDatedExamOption({ goalId: goal.id, input: { ...spanish, subjects: [ENGLISH] } });
 
     await expect(pending()).resolves.toBe(0);
   });
@@ -164,7 +195,7 @@ describe(chooseExamOption, () => {
   it("keeps the learner's option with their plan, as a change they can undo", async () => {
     const { goal, plan } = await setup();
 
-    const result = await chooseExamOption({ goalId: goal.id, input: spanish });
+    const result = await chooseDatedExamOption({ goalId: goal.id, input: spanish });
 
     expect(result).toMatchObject({ change: { status: "applied" }, status: "applied" });
 
@@ -181,7 +212,7 @@ describe(chooseExamOption, () => {
       source: "learner",
     });
 
-    const english = await chooseExamOption({
+    const english = await chooseDatedExamOption({
       goalId: goal.id,
       input: { ...spanish, subjects: [ENGLISH] },
     });
@@ -208,7 +239,7 @@ describe(chooseExamOption, () => {
       new Error("Connection lost"),
     );
 
-    await expect(chooseExamOption({ goalId: goal.id, input: spanish })).rejects.toThrow(
+    await expect(chooseDatedExamOption({ goalId: goal.id, input: spanish })).rejects.toThrow(
       "Connection lost",
     );
 
@@ -224,8 +255,8 @@ describe(chooseExamOption, () => {
   it("changes nothing when the learner picks the option they already take", async () => {
     const { goal } = await setup();
 
-    await chooseExamOption({ goalId: goal.id, input: spanish });
-    const again = await chooseExamOption({ goalId: goal.id, input: spanish });
+    await chooseDatedExamOption({ goalId: goal.id, input: spanish });
+    const again = await chooseDatedExamOption({ goalId: goal.id, input: spanish });
 
     expect(again).toStrictEqual({ change: null, status: "applied" });
 
@@ -253,11 +284,14 @@ describe(chooseExamOption, () => {
     const { goal, plan } = await setup();
 
     await expect(
-      chooseExamOption({ goalId: goal.id, input: { ...spanish, subjects: ["Língua Francesa"] } }),
+      chooseDatedExamOption({
+        goalId: goal.id,
+        input: { ...spanish, subjects: ["Língua Francesa"] },
+      }),
     ).resolves.toStrictEqual({ error: "unknownOption", status: "invalid" });
 
     await expect(
-      chooseExamOption({ goalId: goal.id, input: { ...spanish, subjects: [LANGUAGES] } }),
+      chooseDatedExamOption({ goalId: goal.id, input: { ...spanish, subjects: [LANGUAGES] } }),
     ).resolves.toStrictEqual({ error: "unknownOption", status: "invalid" });
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
@@ -268,9 +302,9 @@ describe(chooseExamOption, () => {
     const other = await userFixture();
     mockSession(other.id);
 
-    await expect(chooseExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual({
-      status: "notFound",
-    });
+    await expect(chooseDatedExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual(
+      { status: "notFound" },
+    );
   });
 
   it.each([
@@ -303,7 +337,7 @@ describe(chooseExamOption, () => {
       undo: true,
     },
   ])(
-    "keeps newly written lessons and fills only from the current plan: $case",
+    "brings the newly written lessons onto the current path: $case",
     async ({ pickFirst, picks, started, undo }) => {
       const [user, blueprint, course] = await Promise.all([
         userFixture(),
@@ -339,7 +373,7 @@ describe(chooseExamOption, () => {
 
         for (const subject of picks) {
           // oxlint-disable-next-line no-await-in-loop -- The second pick comes while the first one's lessons are pending.
-          const result = await chooseExamOption({
+          const result = await chooseDatedExamOption({
             goalId: goal.id,
             input: { ...spanish, subjects: [subject] },
           });
@@ -374,32 +408,19 @@ describe(chooseExamOption, () => {
 
       const written = await writeStandInLessons(library);
 
-      const { lessonsAskedAt } = await prisma.plan.findUniqueOrThrow({
-        where: { goalId: goal.id },
-      });
-
-      await endLessonsAsk({
-        askedAt: lessonsAskedAt?.getTime() ?? 0,
-        goalId: goal.id,
-        startedCourseIds: [],
-      });
-
-      const day = await openToday(goal.id);
-      const todays = await loadDayLessonIds({ goalId: goal.id, today: TODAY });
-      const lessonIds = day.blocks.flatMap((block) => block.lessonId ?? []);
+      await replanWaitingGoal(goal.id);
 
       const current = await prisma.plan.findUniqueOrThrow({
         include: { items: { orderBy: { position: "asc" }, where: { status: "todo" } } },
         where: { goalId: goal.id },
       });
 
-      const todo = current.items.flatMap((item) => item.lessonId ?? []);
-      const fill = lessonIds.filter((id) => !todays.has(id));
+      expect(current.items.map((item) => item.lessonId)).toStrictEqual(
+        expect.arrayContaining(written),
+      );
 
-      expect(lessonIds).toStrictEqual(expect.arrayContaining(written));
-      expect(lessonIds.filter((id) => !todo.includes(id))).toStrictEqual([]);
-      expect(fill).toHaveLength(2);
-      expect(fill).toStrictEqual(todo.filter((id) => !todays.has(id)).slice(0, 2));
+      expect(current.inputsKey).toMatch(/^path:/u);
+      expect(current.items.every((item) => item.scheduledFor === null)).toBe(true);
     },
   );
 
@@ -417,12 +438,12 @@ describe(chooseExamOption, () => {
 
     mockSession(user.id);
 
-    await chooseExamOption({
+    await chooseDatedExamOption({
       goalId: goal.id,
       input: { group: FOREIGN_LANGUAGE, subjects: [ENGLISH_II], timeZone: TIME_ZONE },
     });
 
-    await chooseExamOption({
+    await chooseDatedExamOption({
       goalId: goal.id,
       input: { group: HISTORY, subjects: [PHILOSOPHY], timeZone: TIME_ZONE },
     });

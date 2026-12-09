@@ -18,10 +18,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.ExamChoiceButtons
 import com.zoonk.android.feature.plan.ExamChoiceDescription
 import com.zoonk.android.feature.plan.ExamChoicePicks
-import com.zoonk.android.feature.plan.PlanEffectDiff
 import com.zoonk.android.feature.plan.examChoiceQuestion
-import com.zoonk.android.feature.plan.planChangeAppliedLine
-import com.zoonk.android.feature.plan.planChangeSentence
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
 import com.zoonk.android.feature.subscription.shownAllowance
@@ -30,7 +27,6 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
-import com.zoonk.android.ui.components.SuggestionCard
 import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
@@ -40,13 +36,13 @@ import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionResult
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.MemoryInsight
-import com.zoonk.api.models.MemoryInsightPlanChange
 import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayFocusTest
@@ -76,7 +72,7 @@ internal fun TodayNotice(
     val viewModel = state.viewModel
     val picked = read.today.notice
     val opens = state.settled || viewModel.isAnsweringNotice
-    LaunchedEffect(read.today.goal.id, read.day.localDate, picked, read.today.insight?.id, opens) {
+    LaunchedEffect(read.today.goal.id, read.week.today, picked, read.today.insight?.id, opens) {
         viewModel.holdNotice(read, picked, opens)
     }
     val hold = viewModel.heldNotice(read)
@@ -90,12 +86,8 @@ internal fun TodayNotice(
             ExamChoiceNotice(state, layout, modifier)
         }
 
-        Today.Notice.PLAN_CHANGE -> {
-            PlanChangeNotice(state, modifier)
-        }
-
         Today.Notice.REBUILD -> {
-            TodayRebuildRow(state, asked = false, modifier)
+            TodayRebuildRow(state, modifier)
         }
 
         Today.Notice.INSIGHT -> {
@@ -138,7 +130,8 @@ internal fun TodayNotice(
             }
         }
 
-        Today.Notice.UNKNOWN_DEFAULT_OPEN_API, null -> {}
+        // A change to the plan is answered on the Plan.
+        Today.Notice.PLAN_CHANGE, Today.Notice.UNKNOWN_DEFAULT_OPEN_API, null -> {}
     }
 }
 
@@ -193,10 +186,9 @@ private fun ExamChoiceNotice(
     val made = viewModel.examChoiceMade?.takeIf { it.visit == state.read.noticeVisit() }
 
     if (made != null) {
-        val sentence =
-            planChangeSentence(made.change, state.read.today.goal.dateKind)
+        val sentence = stringResource(R.string.today_exam_choice_made, formatList(made.subjects, currentLocale()))
         val undo: (@Composable () -> Unit)? =
-            if (made.change.canUndo) {
+            if (made.canUndo) {
                 {
                     SuggestionAction(
                         stringResource(R.string.today_undo),
@@ -220,7 +212,6 @@ private fun ExamChoiceNotice(
             lineAction = undo,
         ) {
             SuggestionResult(sentence)
-            PlanEffectDiff(made.change.effect, dateKind = state.read.today.goal.dateKind)
             undo?.let { SuggestionActions { it() } }
             if (viewModel.examChoiceFailedOn == state.read.noticeVisit()) SuggestionSaveError()
         }
@@ -253,7 +244,7 @@ private fun ExamChoiceNotice(
 }
 
 private fun TodayViewModel.heldNotice(read: TodayRead.Day) =
-    noticeHold?.takeIf { it.goalId == read.today.goal.id && it.date == read.day.localDate }
+    noticeHold?.takeIf { it.goalId == read.today.goal.id && it.date == read.week.today }
 
 /** The notice Today shows, as main counts it: an insight. */
 internal fun TodayViewModel.noticeEvent(read: TodayRead.Day): AnalyticsEvent? {
@@ -347,116 +338,44 @@ private fun FocusTestNotice(
     }
 }
 
-/**
- * Main's `InsightNotice`: a tip is read in its row and answered there with "Got it"; a plan change opens a sheet to
- * show what changes.
- */
+/** A tip from the learner's own answers, read in its row and answered there with "Got it". */
 @Composable
 private fun InsightNotice(
-    opened: MemoryInsight,
+    insight: MemoryInsight,
     state: TodayNoticeState,
     layout: SuggestionLayout,
     modifier: Modifier,
 ) {
+    if (insight.kind != MemoryInsight.Kind.TIP) return
     val viewModel = state.viewModel
-    val repriced = viewModel.repricedInsights[opened.id]
-    val insight = repriced ?: opened
-    if (insight.kind == MemoryInsight.Kind.UNKNOWN_DEFAULT_OPEN_API) return
     val answer = viewModel.insightAnswers[insight.id]
-    val result = answer?.takeIf { it != InsightAnswer.Failed }?.let { insightResult(insight, it) }
+    val result = if (answer == InsightAnswer.Noted) stringResource(R.string.today_noted) else null
     val label = stringResource(R.string.today_insight_label)
-    val proposed = insight.planChange?.status == MemoryInsightPlanChange.Status.PROPOSED
-    val tip = insight.kind == MemoryInsight.Kind.TIP
     val failed = answer == InsightAnswer.Failed
+    // Secondary, so Today's own action stays the screen's one filled button.
+    val gotIt = @Composable {
+        SuggestionAction(
+            stringResource(R.string.today_insight_got_it),
+            { viewModel.noteInsight(insight) },
+            busy = viewModel.isAnsweringInsight,
+            secondary = true,
+        )
+    }
 
     Suggestion(
         label = label,
         summary = result ?: insight.message,
         layout = layout,
         modifier = modifier,
-        mark = insight.mark(),
+        mark = SuggestionMark.Symbol(R.drawable.ic_lightbulb),
         answered = result != null,
         failed = failed,
         row = true,
-        lineAction = if (result == null && tip) ({ InsightActions(insight, viewModel) }) else null,
+        lineAction = if (result == null) ({ SuggestionActions { gotIt() } }) else null,
     ) {
         SuggestionHeader(label)
         SuggestionDescription(insight.message)
-        if (proposed) PlanEffectDiff(insight.planChange?.effect, dateKind = state.read.today.goal.dateKind, repriced = repriced != null)
-        if (result != null) SuggestionResult(result) else InsightActions(insight, viewModel)
+        if (result != null) SuggestionResult(result) else SuggestionActions { gotIt() }
         if (failed) SuggestionSaveError()
-    }
-}
-
-private fun MemoryInsight.mark(): SuggestionMark =
-    when {
-        kind == MemoryInsight.Kind.TIP -> SuggestionMark.Symbol(R.drawable.ic_lightbulb)
-        planChange?.status == MemoryInsightPlanChange.Status.APPLIED -> SuggestionMark.Symbol(R.drawable.ic_playlist_add)
-        else -> SuggestionMark.New
-    }
-
-@Composable
-private fun InsightActions(
-    insight: MemoryInsight,
-    viewModel: TodayViewModel,
-) {
-    val enabled = !viewModel.isAnsweringInsight
-    val applied = insight.planChange?.status == MemoryInsightPlanChange.Status.APPLIED
-    val (accept, dismiss) =
-        when (insight.kind) {
-            MemoryInsight.Kind.UNKNOWN_DEFAULT_OPEN_API -> {
-                return
-            }
-
-            MemoryInsight.Kind.PLAN_CHANGE -> {
-                if (applied) {
-                    stringResource(R.string.today_insight_keep_it) to stringResource(R.string.today_undo)
-                } else {
-                    stringResource(R.string.today_insight_add_it) to stringResource(R.string.today_insight_no_thanks)
-                }
-            }
-
-            MemoryInsight.Kind.TIP -> {
-                stringResource(R.string.today_insight_got_it) to null
-            }
-        }
-    val canAccept = insight.kind != MemoryInsight.Kind.PLAN_CHANGE || applied || insight.planChange?.canApply == true
-
-    SuggestionActions {
-        // A tip's only answer is secondary, so Today's own action stays the screen's one filled button.
-        if (canAccept) {
-            val onAccept = { viewModel.answerInsight(insight, accepted = true) }
-            // Main's accept shows its answer working while either answer saves.
-            val busy = viewModel.isAnsweringInsight
-            if (dismiss ==
-                null
-            ) {
-                SuggestionAction(accept, onAccept, busy = busy, secondary = true)
-            } else {
-                SuggestionMainAction(accept, onAccept, busy = busy)
-            }
-        }
-        dismiss?.let { SuggestionAction(it, { viewModel.answerInsight(insight, accepted = false) }, enabled, secondary = true) }
-    }
-}
-
-@Composable
-private fun insightResult(
-    insight: MemoryInsight,
-    answer: InsightAnswer,
-): String {
-    val accepted = answer == InsightAnswer.Accepted
-    return when (insight.kind) {
-        MemoryInsight.Kind.UNKNOWN_DEFAULT_OPEN_API -> {
-            ""
-        }
-
-        MemoryInsight.Kind.PLAN_CHANGE -> {
-            if (accepted) planChangeAppliedLine(null).orEmpty() else stringResource(R.string.today_plan_stays)
-        }
-
-        MemoryInsight.Kind.TIP -> {
-            stringResource(R.string.today_noted)
-        }
     }
 }

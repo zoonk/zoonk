@@ -27,7 +27,6 @@ import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.audio.SoundCue
-import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.runner.MockRun
 import com.zoonk.android.feature.mock.runner.MockRunStore
@@ -114,6 +113,7 @@ internal fun MockResult(
                         level = view.reached.level,
                         energy = view.reached.energy,
                         missions = view.missionMoment?.storyMissions(blockId),
+                        week = view.week,
                     ),
                 )
             }

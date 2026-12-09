@@ -90,7 +90,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
           {t({
             description: "The home share card's subhead, under a headline listing goals.",
             message:
-              "Tell Zoonk your goal and when you want to be ready. It builds a plan for each day that fits your time and starts from what you already know.",
+              "Tell Zoonk your goal. It builds a plan that starts from what you already know, a few short lessons at a time.",
           })}
         </div>
       </div>

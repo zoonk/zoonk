@@ -4,7 +4,7 @@ import { getGoalPath, getGoalPlan } from "../../plans/get-goal-plan";
 import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { type PlanView } from "../../plans/plan-view-contract";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
-import { isGoalPathSetupLeft, isGoalSetupLeft } from "../onboarding/onboarding-steps";
+import { isGoalPathSetupLeft } from "../onboarding/onboarding-steps";
 
 type PlanTabView<Plan> = {
   goal: { displayName: string; id: string; kind: GoalKind; title: string };
@@ -20,13 +20,11 @@ type TabInput = { goalId?: string };
 async function readPlanTab<Plan>({
   input,
   read,
-  setupLeft,
 }: {
   input: TabInput;
   read: (
     goalId: string,
   ) => Promise<{ plan: Plan; status: "ready" } | { status: "notFound" | "unauthorized" }>;
-  setupLeft: typeof isGoalSetupLeft;
 }): Promise<PlanTabViewResult<Plan>> {
   const resolved = await resolveViewGoal(input.goalId);
 
@@ -36,7 +34,7 @@ async function readPlanTab<Plan>({
 
   const { goal } = resolved;
 
-  if (setupLeft(goal)) {
+  if (isGoalPathSetupLeft(goal)) {
     return { status: "preparing" };
   }
 
@@ -58,7 +56,7 @@ async function readPlanTab<Plan>({
 export async function getPlanTabView(input: TabInput = {}): Promise<PlanTabViewResult> {
   "use cache: private";
 
-  return readPlanTab({ input, read: getGoalPlan, setupLeft: isGoalSetupLeft });
+  return readPlanTab({ input, read: getGoalPlan });
 }
 
 export async function getPlanTabPathView(
@@ -66,5 +64,5 @@ export async function getPlanTabPathView(
 ): Promise<PlanTabViewResult<PlanPathView>> {
   "use cache: private";
 
-  return readPlanTab({ input, read: getGoalPath, setupLeft: isGoalPathSetupLeft });
+  return readPlanTab({ input, read: getGoalPath });
 }

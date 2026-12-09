@@ -7,6 +7,7 @@ import { ensureStudySession } from "../sessions/ensure-study-session";
 import { type StartStudyBlockResult, startStudyBlock } from "../sessions/start-study-block";
 import { needsPlus } from "./_utils/challenge-plus";
 import { findOwnedChallenge } from "./_utils/owned-challenge";
+import { isOnPath, isPathChallenge, startPathChallenge } from "./_utils/path-challenge";
 import { admitWeeklyRematch, findLatestWeeklyBlock } from "./_utils/weekly-rematch";
 import { type ChallengeDestination } from "./challenge-contract";
 
@@ -51,7 +52,11 @@ async function startBlock({
   return start.status === "lessonRefused" ? { status: "notFound" } : start;
 }
 
-/** Creates today's session if absent, then starts or resumes the challenge; refuses challenges outside it. */
+/**
+ * Starts or resumes a challenge. On a path it has no day: it starts while its stop is open, or once
+ * its phase's lessons are done, and a fight that wasn't won can be fought again right away. A plan
+ * still laid out on dates starts it in today's session and refuses one outside it.
+ */
 export async function startChallenge({
   input,
   planItemId,
@@ -71,8 +76,16 @@ export async function startChallenge({
     return { status: "notToday" };
   }
 
+  if (isOnPath(owned.challenge) && !isPathChallenge(owned.challenge)) {
+    return { status: "notFound" };
+  }
+
   if (await needsPlus(owned.challenge)) {
     return { status: "plusRequired" };
+  }
+
+  if (isOnPath(owned.challenge)) {
+    return startPathChallenge({ challenge: owned.challenge, input });
   }
 
   const session = await ensureStudySession({ goal, localDate: today, timeZone, userId });

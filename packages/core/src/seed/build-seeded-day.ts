@@ -44,11 +44,11 @@ function toRightAnswer({
   ];
 }
 
-async function loadRightAnswers({
+export async function loadRightAnswers({
   blocks,
   today,
 }: {
-  blocks: readonly PlannedBlock[];
+  blocks: readonly Pick<PlannedBlock, "payload">[];
   today: SeededToday;
 }) {
   const itemIds = blocks.flatMap((block) => getBlockItemIds(block.payload));

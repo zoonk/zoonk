@@ -2,17 +2,14 @@
 
 import { type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
 import { getBreakEven } from "@zoonk/core/exams/scoring/net-score";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
-import { CalendarCogIcon, EyeOffIcon, ScaleIcon, TimerIcon } from "lucide-react";
+import { EyeOffIcon, ScaleIcon, TimerIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { Callout } from "../_components/callout";
 import {
   ListGroup,
   ListRow,
   ListRowBody,
-  ListRowButton,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
@@ -22,14 +19,11 @@ import {
 } from "../_components/list-group";
 import { SheetRow } from "../_components/sheet-row";
 import { StepCard, StepTitle } from "../_components/step-card";
-import { daysBetween } from "../_utils/iso-date";
-import { useAppLocale } from "../_utils/locale";
 import { useFormatShare } from "../_utils/percent";
-import { useFormatDuration, useFormatTimeOfDay } from "../_utils/time-format";
+import { useFormatDuration } from "../_utils/time-format";
 import { useChallengeScreen } from "../challenge/challenge-context";
 import { useQuestionsFact } from "../challenge/challenge-intro-parts";
 import { DurationBar } from "./duration-bar";
-import { MockSchedule } from "./mock-schedule";
 
 function describeTasks(tasks: ChallengeView["written"][number]["tasks"]): string {
   return tasks
@@ -182,86 +176,6 @@ function ShapeRow() {
   );
 }
 
-function ChangeDateRow() {
-  const t = useExtracted();
-  const { challenge, start } = useChallengeScreen();
-
-  const movable =
-    challenge.access !== "plusRequired" &&
-    challenge.date !== null &&
-    (challenge.status === "ready" ||
-      challenge.status === "upcoming" ||
-      challenge.status === "waiting");
-
-  if (!movable) {
-    return null;
-  }
-
-  return (
-    <MockSchedule
-      disabled={start.busy}
-      planItemId={challenge.planItemId}
-      trigger={<ListRowButton />}
-    >
-      <ListRowLeading>
-        <ListRowIcon>
-          <CalendarCogIcon />
-        </ListRowIcon>
-      </ListRowLeading>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle className="font-normal">{t("Change date")}</ListRowTitle>
-        </ListRowContent>
-      </ListRowBody>
-    </MockSchedule>
-  );
-}
-
-function DaysReadout({ days }: { days: number }) {
-  const t = useExtracted();
-
-  if (days <= 1) {
-    return <p className="text-readout text-4xl">{days === 1 ? t("Tomorrow") : t("Today")}</p>;
-  }
-
-  return (
-    <p>
-      <BigQuantity className="text-6xl">
-        {t("{days, plural, one {# day} other {# days}}", { days })}
-      </BigQuantity>
-    </p>
-  );
-}
-
-function MockWhen() {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const clockTime = useFormatTimeOfDay();
-  const { challenge } = useChallengeScreen();
-  const open = challenge.status === "ready" || challenge.status === "started";
-
-  if (!challenge.date || challenge.status === "done") {
-    return null;
-  }
-
-  const days = Math.max(0, daysBetween(challenge.today, challenge.date));
-  const time = challenge.startTime ? clockTime(challenge.startTime) : null;
-
-  return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3" data-slot="mock-when">
-      <DateLeaf isoDate={challenge.date} locale={locale} size="page" soon={days <= 1} />
-      <div className="flex max-w-full flex-col gap-2 wrap-break-word">
-        <DaysReadout days={days} />
-        {time && (
-          <p className="text-muted-foreground font-mono text-sm tabular-nums">
-            {open ? time : t("Opens {time}", { time })}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function PenaltyRule() {
   const t = useExtracted();
   const formatShare = useFormatShare();
@@ -314,11 +228,9 @@ export function MockIntro() {
 
   return (
     <StepCard className="gap-8">
-      <MockWhen />
       <StepTitle>{t("Mock exam {number}", { number: String(challenge.number ?? 1) })}</StepTitle>
       <ListGroup className="w-full">
         <ShapeRow />
-        <ChangeDateRow />
       </ListGroup>
       <MockRule />
     </StepCard>

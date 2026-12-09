@@ -21,7 +21,6 @@ import {
 import { useLearnAnalytics } from "../learn-context";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
 import { useAppliedLine } from "../plan/use-change-sentence";
-import { useTodayDateKind } from "./today-change-sentence";
 import { useTodayScreen } from "./today-context";
 import { TodaySuggestionCard } from "./today-suggestion-card";
 
@@ -145,7 +144,6 @@ function InsightActions({
 
 function InsightNotice({ insight: opened }: { insight: MemoryInsightView }) {
   const t = useExtracted();
-  const dateKind = useTodayDateKind();
   const { answer, isPending, state } = useInsightAnswer(opened);
   const repriced = state !== null && "repriced" in state;
   const insight = repriced ? state.repriced : opened;
@@ -184,11 +182,7 @@ function InsightNotice({ insight: opened }: { insight: MemoryInsightView }) {
           <SuggestionHeader>{t("From your recent answers")}</SuggestionHeader>
           <SuggestionDescription>{insight.message}</SuggestionDescription>
           {insight.planChange?.status === "proposed" && (
-            <PlanEffectDiff
-              dateKind={dateKind}
-              effect={insight.planChange.effect}
-              repriced={repriced}
-            />
+            <PlanEffectDiff effect={insight.planChange.effect} repriced={repriced} />
           )}
 
           {result ? (

@@ -130,6 +130,6 @@ private val AreaPractice.route: AppRoute
         return when {
             block.kind != StudyBlock.Kind.LEARN -> AppRoute.QuestionBlock(sessionId = sessionId.toString(), blockId = block.id.toString())
             lessonId != null -> AppRoute.Lesson(lessonId = lessonId.toString(), sessionId = sessionId.toString())
-            else -> AppRoute.Session(blockId = block.id.toString())
+            else -> AppRoute.Today
         }
     }

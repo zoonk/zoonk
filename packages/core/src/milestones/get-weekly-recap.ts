@@ -10,6 +10,7 @@ import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK, parseLocalDate } from "@zoonk/u
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getLocalDateInstants, getStartOfLocalDay } from "../learner/_utils/local-time";
 import { findOwnedGoal, getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { getRequestInstant } from "../learner/facts/request-instant";
 import { readPathItems } from "../plans/path/path-items";
 import { addDays, getStartOfWeek } from "../plans/planner/plan-calendar";
 import { LEARN_KINDS } from "../plans/planner/plan-item-rules";
@@ -207,7 +208,7 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
   const userId = session.user.id;
   const goal = owned?.status === "ready" ? owned.goal : null;
   const timeZone = getAnswerTimeZone({ goal, timeZone: input.timeZone });
-  const today = getDateInTimeZone({ date: new Date(), timeZone });
+  const today = getDateInTimeZone({ date: await getRequestInstant(), timeZone });
 
   const weekStart = input.weekStart
     ? getStartOfWeek(parseLocalDate(input.weekStart))
@@ -242,5 +243,20 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
       weekStart,
     },
     status: "ready",
+  };
+}
+
+export async function getStudiedWeeklyRecap(input: WeeklyRecapInput) {
+  const result = await getWeeklyRecap(input);
+
+  if (result.status !== "ready") {
+    return result;
+  }
+
+  const { days, ...recap } = result.recap;
+
+  return {
+    recap: { ...recap, days: days.map(({ date, studied }) => ({ date, studied })) },
+    status: result.status,
   };
 }

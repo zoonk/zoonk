@@ -9,7 +9,7 @@ import {
 
 const examDate = z.iso.date().optional().meta({ description: "The day the exam takes place" });
 
-const pathGoalDraftSchema = goalDraftFields
+export const pathGoalDraftSchema = goalDraftFields
   .omit({ dailyMinutes: true })
   .extend({ targetDate: examDate })
   .refine((goal) => goal.kind === "exam" || goal.targetDate === undefined, {

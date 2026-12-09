@@ -19,7 +19,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
@@ -30,7 +29,6 @@ import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.session.blockId
 import com.zoonk.android.feature.session.fixture
-import com.zoonk.android.feature.session.opening
 import com.zoonk.android.feature.session.studyBlocks
 import com.zoonk.android.feature.story.storyBeats
 import com.zoonk.android.feature.tutor.TutorIdentity
@@ -287,29 +285,10 @@ class LessonEndScreenshots {
             checkTestOut = true,
         )
 
-    @Test
-    @Config(qualifiers = PHONE)
-    fun earnedTestOutBeforeAChallenge() {
-        val next = fixture("study-block", "id" to blockId(1).toString(), "kind" to "checkpoint", "screen" to "challenge")
-        val queue = opening("block", "blockId" to blockId(1).toString())
-        val json =
-            inSession(DAY_BEFORE_MIDPOINT, completed = 1, total = 2)
-                .withTestOut()
-                .replace(""""topHyperdrive":0""", """"next":{"block":$next,"opensInPlayer":false,"target":$queue},"topHyperdrive":0""")
-        capture("test-out-before-challenge", json, IN_SESSION_END, checkTestOut = true)
-    }
-
     private fun captureFinalOffer(name: String) {
         val sessionId = UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5c")
-        val summary = AppRoute.Session(sessionId = sessionId.toString(), summaryRequested = true)
-        val sessionSteps =
-            object : SessionSteps {
-                override suspend fun continueSession(sessionId: UUID) = MutationResult.Done(summary)
-
-                override suspend fun stop(sessionId: UUID) = error("The day finished")
-            }
         val player = LessonPlayerHarness(compose) { temporary.newFolder() }
-        player.play(steps, sessionSteps = sessionSteps) {
+        player.play(steps) {
             runSessionId = sessionId
             completion =
                 inSession(DAY_COMPLETE, completed = 1, total = 1, sessionCompleted = true).replaceFirst(
@@ -331,7 +310,7 @@ class LessonEndScreenshots {
         compose.onNodeWithText(appString(R.string.tutor_offer_take_test)).assertDoesNotExist()
         write("$name-dismissed", compose.onRoot().captureRender().asAndroidBitmap())
         compose.onNodeWithText(appString(R.string.player_action_continue)).tapForRender()
-        compose.runOnIdle { assertEquals(listOf(summary), player.replaced) }
+        compose.runOnIdle { assertEquals(listOf(AppRoute.Today), player.replaced) }
     }
 
     @Test

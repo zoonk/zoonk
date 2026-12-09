@@ -12,6 +12,7 @@ import {
 import { type MemoryInsight, isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
+import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../../cache/tags";
 import { toProvenanceData } from "../../library/_utils/library-rows";
@@ -32,11 +33,12 @@ export type InsightDay = {
   date: string;
   endedAt: string;
   goalId: string;
+  setId?: string;
   timeZone: string;
   userId: string;
 };
 
-export type InsightClaim = { goalId: string; id: string };
+export type InsightClaim = { goalId: string; id: string; setId?: string };
 
 export type WrittenInsight = {
   gap: PrerequisiteGap | null;
@@ -79,12 +81,16 @@ function toPayload({
 }
 
 /** Provenance marks a finished check, including one that found nothing worth saying. */
-function toOpenClaim(row: MemoryInsight): InsightClaim | null {
-  return row.generatedAt === null && row.goalId ? { goalId: row.goalId, id: row.id } : null;
+function toOpenClaim(row: MemoryInsight, setId?: string): InsightClaim | null {
+  const savedSetId = isJsonObject(row.payload) ? row.payload.setId : undefined;
+
+  return row.generatedAt === null && row.goalId && savedSetId === setId
+    ? { goalId: row.goalId, id: row.id, ...(setId && { setId }) }
+    : null;
 }
 
-function loadActivity({ endedAt, goalId, timeZone, userId }: Omit<InsightDay, "date">) {
-  return loadGoalActivity({ goalId, now: new Date(endedAt), timeZone, userId });
+function loadActivity({ endedAt, goalId, setId, timeZone, userId }: Omit<InsightDay, "date">) {
+  return loadGoalActivity({ goalId, now: new Date(endedAt), setId, timeZone, userId });
 }
 
 async function loadCoachContext({ activity, userId }: { activity: GoalActivity; userId: string }) {
@@ -104,10 +110,12 @@ async function loadCoachContext({ activity, userId }: { activity: GoalActivity; 
 async function claimNewDay({
   activity,
   localDate,
+  setId,
   userId,
 }: {
   activity: GoalActivity;
   localDate: Date;
+  setId?: string;
   userId: string;
 }): Promise<InsightClaim | null> {
   const context = await loadCoachContext({ activity, userId });
@@ -123,7 +131,13 @@ async function claimNewDay({
 
   const claim = await safeAsync(() =>
     prisma.memoryInsight.create({
-      data: { goalId: activity.goal.id, inputHash, localDate, userId },
+      data: {
+        goalId: activity.goal.id,
+        inputHash,
+        localDate,
+        ...(setId && { payload: { setId } }),
+        userId,
+      },
     }),
   );
 
@@ -135,7 +149,7 @@ async function claimNewDay({
     throw claim.error;
   }
 
-  return { goalId: activity.goal.id, id: claim.data.id };
+  return { goalId: activity.goal.id, id: claim.data.id, ...(setId && { setId }) };
 }
 
 /**
@@ -143,7 +157,7 @@ async function claimNewDay({
  * never finished is resumed with its own goal. Null when there is nothing to check.
  */
 export async function claimDailyInsight(day: InsightDay): Promise<InsightClaim | null> {
-  const { date, userId } = day;
+  const { date, setId, userId } = day;
   const localDate = parseLocalDate(date);
 
   const [enabled, claimed] = await Promise.all([
@@ -156,16 +170,16 @@ export async function claimDailyInsight(day: InsightDay): Promise<InsightClaim |
   }
 
   if (claimed) {
-    return toOpenClaim(claimed);
+    return toOpenClaim(claimed, setId);
   }
 
   const activity = await loadActivity(day);
 
-  if (!activity || !hasEnoughActivity(activity.signals)) {
+  if (!activity || !hasEnoughActivity(activity.signals, setId)) {
     return null;
   }
 
-  return claimNewDay({ activity, localDate, userId });
+  return claimNewDay({ activity, localDate, setId, userId });
 }
 
 /** The model call; it saves nothing, so a failure throws and its step retries. */
@@ -174,8 +188,16 @@ export async function writeDailyInsight({
   endedAt,
   timeZone,
   userId,
-}: Omit<InsightDay, "date" | "goalId"> & { claim: InsightClaim }): Promise<WrittenInsight | null> {
-  const activity = await loadActivity({ endedAt, goalId: claim.goalId, timeZone, userId });
+}: Omit<InsightDay, "date" | "goalId" | "setId"> & {
+  claim: InsightClaim;
+}): Promise<WrittenInsight | null> {
+  const activity = await loadActivity({
+    endedAt,
+    goalId: claim.goalId,
+    setId: claim.setId,
+    timeZone,
+    userId,
+  });
 
   if (!activity) {
     return null;
@@ -228,7 +250,13 @@ async function findOrProposePlanChange({
     };
   }
 
-  return proposeInsightGap({ gap, goalId: claim.goalId, provenance, reason: proposal.message });
+  return proposeInsightGap({
+    gap,
+    goalId: claim.goalId,
+    provenance,
+    reason: proposal.message,
+    setId: claim.setId,
+  });
 }
 
 /** An insight whose plan change the planner wouldn't make says nothing, as if it had found nothing. */

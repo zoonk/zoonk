@@ -98,7 +98,6 @@
   "player_lesson_ready": "15974cea53a7d6aecba26a37f4a8731a472e446b003ba19c9db942edc32d6a13",
   "player_listen": "3840fbf9176a031dc18f83778aef41d73981c0be9f655fa2db608e3950db06c8",
   "player_next_lesson": "b5d9524a893ec8ebab4fc49d1f0bb49ddbd9024df72f534454f7a57f097fb3dc",
-  "player_next_step_failed": "56042968d7471d3d94379487efa5ed4a37345ebc8ba8b62ceee1b54820f29480",
   "player_not_found_description": "8fd57e8aac9aedac567f162217a14b94c25363a0295a4fde5a2a3cf73f2bc9a4",
   "player_not_found_title": "d6e87de68c4066695e211eb4c9485578244688289171a15b76d105bab45aef8f",
   "player_not_written_title": "c9a6251700c14b30e988b791396def4b89f77d8a85ca1700242156538549a990",
@@ -150,7 +149,6 @@
   "player_start_this_challenge": "39d8e24dc3d5c439c4becf6395f5a09859fa6e7fabf3438766cfdd76f6705bda",
   "player_start_this_lesson": "ceccbf03c1df126837f0265c55cc6777270387692d26d261339c729bffdeddd8",
   "player_stated": "634959477b6b9367a99a96294529d6b0bb21004f8e7fb89fedb1a5953bf2b4a9",
-  "player_stop_failed": "fc9bf7e47ed560aa2afff849c5285273f14a4fe44ee8fdc0c20d93b958bb80d4",
   "player_summary": "b1e7534e6d1b7cd9a4a00a7fd258d05d7d2ba318491faee45ec20ee2333c2ce9",
   "player_summary_ideas": "a6dc0d55f20dbdeca0d505f4f16fc49e09285343be58a38d9fd518ae3e9f93ca",
   "player_time_studied": "8d717833957281ebf127c7c0f566d662795543a96bcf9a0decffa53dbd368118",
@@ -402,8 +400,6 @@ Marks the learner's answer as wrong. -->
     <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
     <string name="player_time_studied">%1$s 학습</string>
     <string name="player_next_lesson">다음 레슨</string>
-    <string name="player_next_step_failed">다음 단계를 열지 못했어요. 다시 시도해 보세요.</string>
-    <string name="player_stop_failed">학습을 중단하지 못했어요. 다시 시도해 보세요.</string>
     <string name="player_back_to_chapter">챕터로 돌아가기</string>
     <string name="player_back_to_unit">단원으로 돌아가기</string>
     <string name="player_part_of">이 레슨이 속한 코스</string>

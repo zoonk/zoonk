@@ -35,7 +35,7 @@ const NO_SOUND_EFFECTS = "noSoundEffects";
 
 /** Which supports often help with each condition, checked when the supports screen follows. */
 const PRECHECKS: Partial<Record<string, string[]>> = {
-  adhd: ["stepByStep", "shortAnswers", "shorterDays"],
+  adhd: ["stepByStep", "shortAnswers"],
   autism: ["plainWords", "stepByStep", NO_SOUND_EFFECTS],
   dyscalculia: ["stepByStep", "examplesFirst"],
   dyslexia: ["shortAnswers"],

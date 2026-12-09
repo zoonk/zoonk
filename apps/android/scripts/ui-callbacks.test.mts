@@ -81,10 +81,6 @@ const REASONS: Record<string, string> = {
     "Private: the view model's own state change.",
   "feature/practice PatternViewModel.change(transform)":
     "Private: the view model's own state change.",
-  "feature/today ReminderOfferViewModel.save(write)": "Private: the view model's own write.",
-  "feature/today SessionViewModel.followLesson(readDay)":
-    "A suspend function the screen's own coroutine awaits: readDay runs in it and ends with it.",
-  "feature/today SessionViewModel.run(write)": "Private: the view model's own write.",
   "feature/today TodayViewModel.answerExamOver(write)": "Private: the view model's own write.",
   "feature/today TodayViewModel.run(write)": "Private: the view model's own write.",
 };

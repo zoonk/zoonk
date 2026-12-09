@@ -4,7 +4,6 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { admitWritingPromptWork } from "../../library/items/_utils/writing-prompt-spend";
@@ -12,7 +11,6 @@ import { getWritingPromptId, writeWritingItem } from "../../library/items/write-
 import { loadWritingSupply } from "../../library/items/writing-prompt-pool";
 import reading from "../choices/_test-utils/cgu-2026-structure.json";
 import { CGU_WRITTEN_GRADING } from "../mocks/_test-utils/cgu-written";
-import { startAnytimeMock } from "../mocks/start-anytime-mock";
 import { writingPromptRunFixture } from "./_test-utils/writing-prompt-run";
 import { findWritingPrompts } from "./writing-supply";
 
@@ -22,7 +20,6 @@ vi.mock("@zoonk/ai/tasks/items/write-writing-prompt", () => ({ writeWritingPromp
 const SPECIALTY = "Especialidade";
 const AUDIT = "Auditoria";
 const SYSTEMS = "Tecnologia da Informação – Desenvolvimento de Sistemas";
-const WRITTEN_TEST = { area: null, day: null, kind: "written" } as const;
 
 const CGU = examStructureSchema.parse(reading);
 
@@ -229,7 +226,7 @@ describe("written tasks scoped to the learner's subjects", () => {
   });
 
   it.each([false, true])(
-    "starts the written test only with an unseen prompt for each task after reread=%s",
+    "finds only an unseen prompt for each task after reread=%s",
     async (reread) => {
       const structure = reread ? cguStructure() : CGU;
       const blueprint = await examBlueprintFixture({ structure });
@@ -269,17 +266,6 @@ describe("written tasks scoped to the learner's subjects", () => {
         status: "ready",
       });
 
-      await prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: developer.userId, status: "active" },
-      });
-
-      mockSession(developer.userId);
-
-      const start = () =>
-        startAnytimeMock({ goalId: developer.goalId, input: { shape: WRITTEN_TEST } });
-
-      await expect(start()).resolves.toStrictEqual({ status: "preparing" });
-
       const systemsCase = await writePrompt(developer, long.key);
 
       expect(lastWriterInput()).toMatchObject({
@@ -306,21 +292,21 @@ describe("written tasks scoped to the learner's subjects", () => {
         },
       });
 
-      await expect(start()).resolves.toStrictEqual({ status: "preparing" });
+      await expect(findPrompt(developer, short.key)).resolves.toMatchObject({ status: "missing" });
 
       const unseen = await writePrompt(developer, short.key);
 
       expect(lastWriterInput()).toMatchObject({ choices: [], subject: { name: COMPLEMENTARY[1] } });
 
-      const result = await start();
+      await expect(findPrompt(developer, short.key)).resolves.toStrictEqual({
+        itemIds: [unseen],
+        status: "ready",
+      });
 
-      if (result.status !== "started") {
-        throw new Error(result.status);
-      }
-
-      await expect(prisma.mockExam.findUnique({ where: { id: result.id } })).resolves.toMatchObject(
-        { conditions: { sections: [{ essays: [unseen, systemsCase], minutes: 210 }] } },
-      );
+      await expect(findPrompt(developer, long.key)).resolves.toStrictEqual({
+        itemIds: [systemsCase],
+        status: "ready",
+      });
     },
   );
 

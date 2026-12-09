@@ -3,7 +3,7 @@ import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { announceTestedOutItems } from "../../../plans/announce-tested-out-items";
-import { refreshGoalPlan } from "../../../plans/refresh-goal-plan";
+import { refreshGoalPath } from "../../../plans/refresh-goal-path";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 
 const pendingPlan = z.object({
@@ -81,7 +81,7 @@ export async function finishTestOutPlans(event: LearningEvent): Promise<Learning
     });
 
   if (plan.itemIds.length === 0) {
-    await refreshGoalPlan({ goalId: plan.goalId });
+    await refreshGoalPath({ goalId: plan.goalId });
     return save(prisma, null);
   }
 

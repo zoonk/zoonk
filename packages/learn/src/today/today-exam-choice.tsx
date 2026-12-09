@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { SignpostIcon, Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -19,7 +19,7 @@ import {
 } from "../_components/suggestion";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
 import { ExamChoiceAnswers, useExamChoiceQuestion } from "../plan/exam-choice-question";
-import { useTodayChangeWords } from "./today-change-sentence";
+import { useChangeWords } from "../plan/use-change-sentence";
 import { useTodayScreen } from "./today-context";
 
 type ExamChoice = NonNullable<ReturnType<typeof useTodayScreen>["today"]["examChoice"]>;
@@ -78,11 +78,11 @@ function ChoiceQuestion({
   );
 }
 
-function ChoicePicked({ change, onUndone }: { change: PlanChangeView; onUndone: () => void }) {
+function ChoicePicked({ change, onUndone }: { change: PathChangeView; onUndone: () => void }) {
   const t = useExtracted();
-  const words = useTodayChangeWords();
-  const sentence = (shown: PlanChangeView) => words(shown).title;
-  const { actions } = useTodayScreen();
+  const words = useChangeWords();
+  const { actions, today } = useTodayScreen();
+  const sentence = words({ ...change, examDocument: today.goal.examDocument }).title;
   const { failed, isPending, save } = useSave();
 
   const undo = () =>
@@ -102,13 +102,13 @@ function ChoicePicked({ change, onUndone }: { change: PlanChangeView; onUndone: 
   return (
     <>
       <SuggestionLine>
-        <SuggestionResult>{sentence(change)}</SuggestionResult>
+        <SuggestionResult>{sentence}</SuggestionResult>
         {undoButton}
       </SuggestionLine>
 
       <SuggestionContent>
-        <SuggestionResult>{sentence(change)}</SuggestionResult>
-        <PlanEffectDiff dateKind="exam" effect={change.effect} />
+        <SuggestionResult>{sentence}</SuggestionResult>
+        <PlanEffectDiff effect={change.effect} />
         {undoButton && <SuggestionActions>{undoButton}</SuggestionActions>}
         {failed && <SuggestionSaveError />}
       </SuggestionContent>
@@ -119,7 +119,7 @@ function ChoicePicked({ change, onUndone }: { change: PlanChangeView; onUndone: 
 export function TodayExamChoice() {
   const t = useExtracted();
   const { actions, today } = useTodayScreen();
-  const [picked, setPicked] = useState<PlanChangeView | null>(null);
+  const [picked, setPicked] = useState<PathChangeView | null>(null);
   const { failed, isPending, save } = useSave();
   const choice = today.examChoice;
 

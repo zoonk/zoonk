@@ -10,8 +10,10 @@ import { MIN_DAILY_MINUTES } from "../plans/daily-minutes";
 import { buildSeededDay } from "./build-seeded-day";
 import { buildSeededPast } from "./build-seeded-past";
 import { buildSeededPastMissions } from "./build-seeded-past-missions";
+import { buildSeededSets } from "./build-seeded-sets";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
 import { createSeededUnwrittenLesson } from "./create-seeded-unwritten-lesson";
+import { openSeededMockStop } from "./open-seeded-mock-stop";
 import { pathSeededGoal, planSeededGoal } from "./plan-seeded-goal";
 import { type ScenarioState, findSeededCallResult, writeScenarioState } from "./scenario-states";
 import {
@@ -113,18 +115,20 @@ function scenarioStudiedToday(state: ScenarioState | undefined): "all" | "none" 
   return isMockState(state) ? "none" : undefined;
 }
 
+type SeededCopy = {
+  email: string;
+  goalId: string;
+  opening?: { id: string; kind: "call-result" | "lesson-writing" | "plan-building" | MockState };
+  userId: string;
+};
+
 /** Run seed first: copies reference its shared Library content. @internal */
 export async function seedPersonaCopy({
   state,
   ...options
 }: Omit<Parameters<typeof writeSeedPersonaCopy>[1], "studiedToday"> & {
   state?: ScenarioState;
-}): Promise<{
-  email: string;
-  goalId: string;
-  opening?: { id: string; kind: "call-result" | "lesson-writing" | "plan-building" | MockState };
-  userId: string;
-}> {
+}): Promise<SeededCopy> {
   const finishToday = state === "day-done";
   const restToday = state === "rest-day";
   const mockToday = isMockState(state);
@@ -156,15 +160,28 @@ export async function seedPersonaCopy({
     return { ...copy, opening: await openSeededMock({ copy, state }) };
   }
 
+  if (state === "lesson-writing") {
+    const id = await createSeededUnwrittenLesson(copy);
+    return { ...copy, opening: { id, kind: state } };
+  }
+
+  return applyGoalState({ copy, state });
+}
+
+type GoalState = Exclude<ScenarioState, MockState | "lesson-writing">;
+
+/** The states that change the goal or the learner and no day or set. */
+async function applyGoalState({
+  copy,
+  state,
+}: {
+  copy: SeededCopy;
+  state: GoalState | undefined;
+}): Promise<SeededCopy> {
   if (state === "onboarding-level" || state === "plan-building") {
     const goalId = await createSeededOnboardingGoal({ sourceId: copy.goalId, state });
     const opening = state === "plan-building" ? { id: goalId, kind: state } : undefined;
     return { ...copy, goalId, opening };
-  }
-
-  if (state === "lesson-writing") {
-    const id = await createSeededUnwrittenLesson(copy);
-    return { ...copy, opening: { id, kind: state } };
   }
 
   if (state === "call-result") {
@@ -183,21 +200,68 @@ export async function seedPersonaCopy({
   return copy;
 }
 
+/** A learner on a path: its lessons in order, its history as sets, and today's record by its open set. */
+async function pathSeededLearner({
+  goalId,
+  now,
+  past,
+  state,
+  today,
+  userId,
+}: {
+  goalId: string;
+  now: Date;
+  past: SeededPast;
+  state?: ScenarioState;
+  today: SeededToday | null;
+  userId: string;
+}): Promise<SeededCopy["opening"]> {
+  await pathSeededGoal({ goalId, now });
+  await buildSeededPast({ goalId, past });
+
+  // The lesson nobody has written takes its place on the path before the set that holds it opens.
+  const unwritten =
+    state === "lesson-writing" ? await createSeededUnwrittenLesson({ goalId, userId }) : null;
+
+  await buildSeededSets({ goalId, mockNext: isMockState(state), now, past, today });
+
+  if (isMockState(state)) {
+    return openSeededMockStop({ copy: { goalId, userId }, now, state });
+  }
+
+  return unwritten ? { id: unwritten, kind: "lesson-writing" } : undefined;
+}
+
 export async function seedPath() {
   const { learners, now } = await writeSeed(prisma);
 
   await Object.values(learners).reduce<Promise<void>>(
-    (previous, { goalId }) => previous.then(() => pathSeededGoal({ goalId, now })),
+    (previous, { goalId, past, today, userId }) =>
+      previous.then(async () => {
+        await pathSeededLearner({ goalId, now, past, today, userId });
+      }),
     Promise.resolve(),
   );
 
   return { learners };
 }
 
-export async function seedPathPersonaCopy(options: Parameters<typeof writeSeedPersonaCopy>[1]) {
-  const copy = await writeSeedPersonaCopy(prisma, options);
+/**
+ * A persona's copy on a path, in a named state when one is asked. A path has no day to finish or
+ * to rest on, so those two states belong to copies laid out on days.
+ */
+export async function seedPathPersonaCopy({
+  state,
+  ...options
+}: Omit<Parameters<typeof writeSeedPersonaCopy>[1], "studiedToday"> & {
+  state?: Exclude<ScenarioState, "day-done" | "rest-day">;
+}): Promise<SeededCopy> {
+  const { now, past, today, ...copy } = await writeSeedPersonaCopy(prisma, options);
+  const opening = await pathSeededLearner({ ...copy, now, past, state, today });
 
-  await pathSeededGoal({ goalId: copy.goalId, now: copy.now });
+  if (isMockState(state) || state === "lesson-writing") {
+    return { ...copy, opening };
+  }
 
-  return copy;
+  return applyGoalState({ copy, state });
 }

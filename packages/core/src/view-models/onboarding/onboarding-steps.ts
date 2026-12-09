@@ -313,8 +313,7 @@ export function getPathOnboardingSteps({
 }): PathOnboardingStep[] {
   const { goal } = options;
 
-  const known =
-    goal.targetDate !== null && getAnsweredQuestions(goal.details).includes("targetDate");
+  const known = getAnsweredQuestions(goal.details).includes("targetDate");
 
   const confirmPublic = publicDate && (!goal.targetDate || publicDate === goal.targetDate);
 

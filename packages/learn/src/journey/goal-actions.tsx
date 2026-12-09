@@ -18,7 +18,6 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useChangeSaveErrorMessage } from "../_components/save-error";
 import { RenameGoalDialog } from "./rename-goal-dialog";
-import { useResumeEffectText } from "./resume-effect";
 import { useGoalLimitText } from "./resume-goal-bar";
 
 type GoalStatusChange = "active" | "archived" | "paused";
@@ -32,7 +31,6 @@ export type GoalStatusOutcome = "failed" | "limitReached" | "saved";
 export type GoalStatusControl = {
   onRename?: (displayName: string) => Promise<boolean>;
   onSetStatus: (status: GoalStatusChange) => Promise<GoalStatusOutcome | null>;
-  resume: boolean;
   status: "active" | "completed" | "paused";
 };
 
@@ -72,17 +70,7 @@ export function useSetGoalStatus(onSetStatus: GoalStatusControl["onSetStatus"] |
 export function useGoalMenu(control: GoalStatusControl | null) {
   const [archiving, setArchiving] = useState(false);
   const [renaming, setRenaming] = useState(false);
-  const [resuming, setResuming] = useState(false);
   const { isPending, setStatus } = useSetGoalStatus(control?.onSetStatus ?? null);
-
-  const onSetStatus = (status: GoalStatusChange) => {
-    if (status === "active" && control?.resume) {
-      setResuming(true);
-      return;
-    }
-
-    setStatus(status);
-  };
 
   return {
     archive: () => {
@@ -92,16 +80,10 @@ export function useGoalMenu(control: GoalStatusControl | null) {
     archiving,
     control,
     isPending,
-    onSetStatus,
     renaming,
-    resume: () => {
-      setResuming(false);
-      setStatus("active");
-    },
-    resuming,
     setArchiving,
     setRenaming,
-    setResuming,
+    setStatus,
   };
 }
 
@@ -125,14 +107,14 @@ export function GoalMenuItems({ menu }: { menu: GoalMenu }) {
       )}
 
       {control.status === "active" && (
-        <DropdownMenuItem onClick={() => menu.onSetStatus("paused")}>
+        <DropdownMenuItem onClick={() => menu.setStatus("paused")}>
           <PauseIcon aria-hidden="true" />
           {t("Pause goal")}
         </DropdownMenuItem>
       )}
 
       {control.status === "paused" && (
-        <DropdownMenuItem onClick={() => menu.onSetStatus("active")}>
+        <DropdownMenuItem onClick={() => menu.setStatus("active")}>
           <PlayIcon aria-hidden="true" />
           {t("Resume goal")}
         </DropdownMenuItem>
@@ -168,44 +150,7 @@ export function GoalMenuDialogs({ goalTitle, menu }: { goalTitle: string; menu: 
         onOpenChange={menu.setArchiving}
         open={menu.archiving}
       />
-
-      {control.resume && (
-        <ResumeGoalDialog
-          onOpenChange={menu.setResuming}
-          onResume={menu.resume}
-          open={menu.resuming}
-        />
-      )}
     </>
-  );
-}
-
-function ResumeGoalDialog({
-  onOpenChange,
-  onResume,
-  open,
-}: {
-  onOpenChange: (open: boolean) => void;
-  onResume: () => void;
-  open: boolean;
-}) {
-  const t = useExtracted();
-  const effectText = useResumeEffectText();
-
-  return (
-    <AlertDialog onOpenChange={onOpenChange} open={open}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("Resume this goal?")}</AlertDialogTitle>
-          <AlertDialogDescription>{effectText}</AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
-          <AlertDialogAction onClick={onResume}>{t("Resume")}</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }
 

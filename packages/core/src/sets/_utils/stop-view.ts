@@ -76,7 +76,12 @@ function sizeLongTask({ context, stop }: { context: StopContext; stop: StopSourc
 
 function sizePhaseEvent({ block, goalKind }: StopContext): StopSize {
   return goalKind === "language"
-    ? { ...PLAIN, kind: "call", minutes: CHECKPOINT_CALL_BLOCK_MINUTES, questions: null }
+    ? {
+        ...PLAIN,
+        kind: "call",
+        minutes: block?.estimatedMinutes ?? CHECKPOINT_CALL_BLOCK_MINUTES,
+        questions: null,
+      }
     : {
         ...sizeQuestions("trickster", getStartedQuestions(block) ?? CHECKPOINT_QUESTIONS),
         big: true,
