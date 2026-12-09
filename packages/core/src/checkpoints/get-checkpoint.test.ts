@@ -1,11 +1,9 @@
 import { prisma } from "@zoonk/db";
-import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
-import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import {
   SESSION_NOW,
   checkpointItemFixture,
@@ -17,6 +15,7 @@ import { finishStudyBlock } from "../sessions/finish-study-block";
 import { startStudyBlock } from "../sessions/start-study-block";
 import { getSession } from "../users/get-session";
 import { getCheckpoint } from "./get-checkpoint";
+import { startChallenge } from "./start-challenge";
 
 async function reachedBoss() {
   const user = await userFixture();
@@ -31,22 +30,23 @@ async function reachedBoss() {
     }),
   ]);
 
-  await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
-  await layOutPlanFixture(fixture.plan.id);
+  const [boss] = await Promise.all([
+    checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 }),
+    checkpointItemFixture({ kind: "boss", phase: 1, planId: fixture.plan.id, position: 6 }),
+  ]);
+
+  await prisma.plan.update({ data: { inputsKey: "path:test" }, where: { id: fixture.plan.id } });
   mockSession(user.id);
 
-  const today = await getTodayStudySession({ goalId: fixture.goal.id });
+  const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 
-  const block =
-    today.status === "ready"
-      ? today.session.blocks.find((candidate) => candidate.kind === "checkpoint")
-      : undefined;
-
-  if (!block || today.status !== "ready") {
-    throw new Error("Expected today's boss");
+  if (started.status !== "ready") {
+    throw new Error(`Expected a started challenge, got ${started.status}`);
   }
 
-  return { block, sessionId: today.session.id, user };
+  const { blockId, sessionId } = started.destination;
+  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  return { block, sessionId, user };
 }
 
 describe(getCheckpoint, () => {
@@ -82,7 +82,6 @@ describe(getCheckpoint, () => {
           phaseComplete: true,
         },
         sessionId,
-        status: "pending",
       },
       status: "ready",
     });
@@ -105,12 +104,12 @@ describe(getCheckpoint, () => {
       throw new Error("Expected the finished duel");
     }
 
-    const { brainPower, fullMeal } = finished.completion;
+    const { brainPower } = finished.completion;
 
     await expect(getCheckpoint(block.id)).resolves.toMatchObject({
       checkpoint: {
         result: { correct: 6, passed: true, total: 6 },
-        reward: { brainPower: brainPower - (fullMeal.paid ? fullMeal.bonus : 0), glasses: null },
+        reward: { brainPower, glasses: null },
         status: "completed",
       },
       status: "ready",

@@ -156,3 +156,21 @@ export async function startGoalWork(goals: readonly GoalRef[], saved: readonly S
 
   return { generations: [...followed, ...started], research };
 }
+
+/**
+ * For a goal an earlier request made: follows the run it saved, and starts its work when that
+ * request ended before any run was saved, so asking again recovers it.
+ */
+export async function resumeGoalWork(goal: GoalRef) {
+  const saved = await getGoalGenerationId({ goalId: goal.id });
+  const generationId = saved.status === "ready" ? saved.generationId : null;
+
+  if (!generationId) {
+    return startGoalWork([goal]);
+  }
+
+  return {
+    generations: [{ generationId, goalId: goal.id, kind: toGenerationKind(goal.kind) }],
+    research: [],
+  };
+}

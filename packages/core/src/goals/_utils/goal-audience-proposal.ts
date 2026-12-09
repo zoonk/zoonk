@@ -10,7 +10,7 @@ import {
   getBuiltAudience,
   writeAudienceProposal,
 } from "../../plans/_utils/audience-change";
-import { addDays, toIsoDate } from "../../plans/planner/plan-calendar";
+import { addDays, toIsoDate } from "../../plans/path/plan-date";
 import { getAudienceVerdictKey } from "./goal-audience-evidence";
 
 export function retireInferredAudienceProposals({

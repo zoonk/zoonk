@@ -1,13 +1,21 @@
 import "server-only";
-import { type Goal, type MasteryState, type Milestone, prisma } from "@zoonk/db";
-import { MS_PER_DAY, MS_PER_WEEK, parseLocalDate } from "@zoonk/utils/date";
+import {
+  type DailyProgress,
+  type Goal,
+  type MasteryState,
+  type Milestone,
+  prisma,
+} from "@zoonk/db";
+import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK, parseLocalDate } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getLocalDateInstants, getStartOfLocalDay } from "../learner/_utils/local-time";
 import { findOwnedGoal, getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { getStartOfWeek } from "../plans/planner/plan-calendar";
-import { type StudyWeek, loadStudyWeekPair } from "../progress/_utils/load-study-week";
-import { loadTomorrow } from "../sessions/_utils/load-summary-parts";
-import { type WeekDay, getWeekDays } from "../sessions/daily-goal";
+import { getRequestInstant } from "../learner/facts/request-instant";
+import { readPathItems } from "../plans/path/path-items";
+import { addDays, getStartOfWeek } from "../plans/path/plan-date";
+import { LEARN_KINDS } from "../plans/path/plan-item-rules";
+import { LEARNING_DAY_WHERE, isLearningDay } from "../progress/progress-metrics";
+import { toStudiedMinutes } from "../progress/studied-minutes";
 import { getSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { loadPhasesFinished } from "./_utils/recap-goal";
@@ -18,16 +26,17 @@ import {
   compareWeeks,
   findBiggestTurnaround,
   summarizeWeek,
-  summarizeWeekTotals,
 } from "./weekly-recap";
 
 const SUNDAY_OFFSET = 6;
 
 type TurnaroundReason = "gold" | "practice" | "solid";
 
+type WeeklyRecapDay = { date: Date; studied: boolean; isToday: boolean; minutes: number };
+
 type WeeklyRecap = {
   badges: Milestone[];
-  days: WeekDay[];
+  days: WeeklyRecapDay[];
   comparison: ReturnType<typeof compareWeeks>;
   lastWeek: WeekNumbers;
   nextFocus: { title: string } | null;
@@ -90,37 +99,38 @@ async function loadTurnaround({ userId, weekStart }: { userId: string; weekStart
   return { ...turnaround, name: skill?.name ?? "", reason: getReason(state), state };
 }
 
-function toWeekNumbers(studyWeek: StudyWeek): WeekNumbers {
-  return summarizeWeekTotals({
-    ...studyWeek.totals,
-    daysStudied: studyWeek.days.filter((day) => day.studied).map((day) => day.date),
+function toRecapDays({
+  days,
+  today,
+  weekStart,
+}: {
+  days: readonly DailyProgress[];
+  today: Date;
+  weekStart: Date;
+}): WeeklyRecapDay[] {
+  return Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
+    const date = addDays(weekStart, index);
+    const day = days.find((row) => row.date.getTime() === date.getTime());
+    const studied = day ? isLearningDay(day) : false;
+
+    return {
+      date,
+      isToday: date.getTime() === today.getTime(),
+      minutes: toStudiedMinutes(day?.timeSpentSeconds ?? 0),
+      studied,
+    };
   });
 }
 
 async function loadWeeks({
-  goal,
+  today,
   userId,
   weekStart,
-  today,
 }: {
-  goal: Goal | null;
+  today: Date;
   userId: string;
   weekStart: Date;
-  today: Date;
 }) {
-  if (goal) {
-    const pair = await loadStudyWeekPair({ goal, localDate: today, weekStart });
-    const week = toWeekNumbers(pair.week);
-    const lastWeek = toWeekNumbers(pair.lastWeek);
-
-    return {
-      comparison: compareWeeks({ current: week, previous: lastWeek }),
-      days: pair.week.days,
-      lastWeek,
-      week,
-    };
-  }
-
   const lastWeekStart = new Date(weekStart.getTime() - MS_PER_WEEK);
 
   const days = await prisma.dailyProgress.findMany({
@@ -130,36 +140,33 @@ async function loadWeeks({
     },
   });
 
-  const recapDays = days.map((day) => ({
-    correct: day.correctAnswers,
-    date: day.date,
-    incorrect: day.incorrectAnswers,
-    seconds: day.timeSpentSeconds,
-  }));
-
-  const week = summarizeWeek({ days: recapDays, weekStart });
-  const lastWeek = summarizeWeek({ days: recapDays, weekStart: lastWeekStart });
+  const week = summarizeWeek({ days, weekStart });
+  const lastWeek = summarizeWeek({ days, weekStart: lastWeekStart });
 
   return {
     comparison: compareWeeks({ current: week, previous: lastWeek }),
-    days: getWeekDays({
-      days: recapDays,
-      getPlanDay: () => ({ goalMinutes: 0, kind: "rest" }),
-      today,
-      weekStart,
-    }),
+    days: toRecapDays({ days, today, weekStart }),
     lastWeek,
     week,
   };
 }
 
+async function loadNextFocus(goal: Goal | null): Promise<{ title: string } | null> {
+  const items = goal && (await readPathItems(goal.userId, goal.id));
+  const next = items?.find((item) => item.status === "todo" && LEARN_KINDS.has(item.kind));
+
+  const lesson = next?.lessonId
+    ? await prisma.lesson.findUnique({ select: { title: true }, where: { id: next.lessonId } })
+    : null;
+
+  return next ? { title: lesson?.title ?? next.title } : null;
+}
+
 /** Before Sunday, default to last week; new learners use their first week, marked not ready until Sunday. */
 async function getDefaultWeekStart({
-  goal,
   today,
   userId,
 }: {
-  goal: Goal | null;
   today: Date;
   userId: string;
 }): Promise<Date> {
@@ -170,28 +177,9 @@ async function getDefaultWeekStart({
     return currentWeekStart;
   }
 
-  if (goal) {
-    const where = { goalId: goal.id, localDate: { lt: currentWeekStart }, userId };
-
-    const [study, finished] = await Promise.all([
-      prisma.learningEvent.findFirst({
-        select: { id: true },
-        where: { ...where, kind: { not: "session" }, seconds: { gt: 0 } },
-      }),
-      prisma.studySession.findFirst({
-        select: { id: true },
-        where: { ...where, endedAt: { not: null } },
-      }),
-    ]);
-
-    return study || finished
-      ? new Date(currentWeekStart.getTime() - MS_PER_WEEK)
-      : currentWeekStart;
-  }
-
   const studiedBefore = await prisma.dailyProgress.findFirst({
     select: { id: true },
-    where: { date: { lt: currentWeekStart }, timeSpentSeconds: { gt: 0 }, userId },
+    where: { ...LEARNING_DAY_WHERE, date: { lt: currentWeekStart }, userId },
   });
 
   return studiedBefore ? new Date(currentWeekStart.getTime() - MS_PER_WEEK) : currentWeekStart;
@@ -216,18 +204,18 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
   const userId = session.user.id;
   const goal = owned?.status === "ready" ? owned.goal : null;
   const timeZone = getAnswerTimeZone({ goal, timeZone: input.timeZone });
-  const today = getDateInTimeZone({ date: new Date(), timeZone });
+  const today = getDateInTimeZone({ date: await getRequestInstant(), timeZone });
 
   const weekStart = input.weekStart
     ? getStartOfWeek(parseLocalDate(input.weekStart))
-    : await getDefaultWeekStart({ goal, today, userId });
+    : await getDefaultWeekStart({ today, userId });
 
   const weekEnd = new Date(weekStart.getTime() + SUNDAY_OFFSET * MS_PER_DAY);
   const from = getStartOfLocalDay({ localDate: weekStart, timeZone });
   const to = getStartOfLocalDay({ localDate: new Date(weekEnd.getTime() + MS_PER_DAY), timeZone });
 
   const [weeks, turnaround, badges, buddyAte, phasesFinished, nextFocus] = await Promise.all([
-    loadWeeks({ goal, today, userId, weekStart }),
+    loadWeeks({ today, userId, weekStart }),
     loadTurnaround({ userId, weekStart }),
     prisma.milestone.findMany({
       orderBy: { earnedAt: "asc" },
@@ -235,7 +223,7 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
     }),
     loadBuddyDiet({ from, to, userId }),
     goal ? loadPhasesFinished({ from, goalId: goal.id, to }) : [],
-    loadTomorrow({ session: { goal, goalId: goal?.id ?? null, localDate: today } }),
+    loadNextFocus(goal),
   ]);
 
   return {
@@ -251,5 +239,20 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
       weekStart,
     },
     status: "ready",
+  };
+}
+
+export async function getStudiedWeeklyRecap(input: WeeklyRecapInput) {
+  const result = await getWeeklyRecap(input);
+
+  if (result.status !== "ready") {
+    return result;
+  }
+
+  const { days, ...recap } = result.recap;
+
+  return {
+    recap: { ...recap, days: days.map(({ date, studied }) => ({ date, studied })) },
+    status: result.status,
   };
 }

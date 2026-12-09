@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { loadPlanChangeView } from "../../../plans/_utils/owned-plan";
-import { proposePlanChange } from "../../../plans/propose-plan-change";
+import { proposePathChange } from "../../../plans/propose-plan-change";
 import { loadPlacementPlan } from "../../_utils/goal-skill-graph";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { FOCUS_TEST_SOURCE } from "../focus-test-contract";
@@ -55,8 +55,7 @@ export async function settleFocusTest({
 
   const areas = focusTest.dueFocus;
 
-  const proposed = await proposePlanChange({
-    approval: "always",
+  const proposed = await proposePathChange({
     goalId,
     operations: [{ areas, kind: "focusAreas" }],
     reason: "",
@@ -68,8 +67,6 @@ export async function settleFocusTest({
     const reread = await loadPlacementState({
       goalId,
       plan: await loadPlacementPlan(goalId),
-      timeZone,
-      today,
       userId,
     });
 

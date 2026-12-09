@@ -10,9 +10,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -21,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -29,7 +32,8 @@ import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
@@ -44,39 +48,12 @@ import com.zoonk.android.ui.components.statusLink
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.GoalAudience
 
-/**
- * Main's `PlanExamChoices`: the choices of one as a list's rows, each opening its options; a choice of several under
- * its group's name, its options saved together.
- */
+/** Main's `OneOptionChoice`: an exam's choice of one as a row of Adjust plan's list, which picks its option from the row. */
 @Composable
-internal fun PlanExamChoices(
-    page: PlanEditorState,
-    edits: PlanEdits,
-    modifier: Modifier = Modifier,
-) {
-    val choices = page.plan.examChoices
-    if (choices.isEmpty()) return
-    val (single, many) = choices.partition { it.take <= 1 }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        if (single.isNotEmpty()) {
-            Column(Modifier.bleed(LIST_ITEM_INSET)) {
-                single.forEachIndexed { index, choice ->
-                    key(choice.group) {
-                        if (index > 0) ListDivider()
-                        OneOptionChoice(choice, edits)
-                    }
-                }
-            }
-        }
-        many.forEach { choice -> key(choice.group) { ManyOptionsChoice(choice, edits) } }
-        if (edits.hasFailed(PlanPart.ExamChoices)) SaveFailedText()
-    }
-}
-
-@Composable
-private fun OneOptionChoice(
+internal fun ExamChoiceRow(
     choice: ExamChoice,
     edits: PlanEdits,
+    modifier: Modifier = Modifier,
 ) {
     val shown = edits.askedExamChoice(choice.group)?.subjects ?: choice.subjects
     val picked = choice.options.firstOrNull { it.name in shown }
@@ -88,27 +65,31 @@ private fun OneOptionChoice(
         options = choice.options,
         optionLabel = { it.shortName ?: it.name },
         onPick = { if (it.name !in shown) edits.chooseExamOption(choice.group, listOf(it.name), null) },
+        modifier = modifier,
         pending = edits.isPending(PlanPart.ExamChoices),
     )
 }
 
+/** Main's `ManyOptionsChoice`: an exam's choice of several as its own section, with its options in sight and one Save. */
 @Composable
-private fun ManyOptionsChoice(
+internal fun ExamChoiceSection(
     choice: ExamChoice,
     edits: PlanEdits,
+    modifier: Modifier = Modifier,
 ) {
-    val pending = edits.isPending(PlanPart.ExamChoices)
     val asked = edits.askedExamChoice(choice.group)
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionLabel(choice.group)
-        ExamPickLimit(choice.take)
-        ExamChoicePicks(
-            choice,
-            saving = asked != null,
-            enabled = !pending || asked != null,
-            onSave = { edits.chooseExamOption(choice.group, it, null) },
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ExamPickLimit(choice.take)
+            ExamChoicePicks(
+                choice,
+                saving = asked != null,
+                enabled = !edits.isPending(PlanPart.ExamChoices) || asked != null,
+                onSave = { edits.chooseExamOption(choice.group, it, null) },
+            )
+        }
     }
 }
 

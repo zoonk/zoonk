@@ -144,7 +144,7 @@ try {
     });
   });
 
-  process.stderr.write(`Added to the learner's latest day, which is ${session.status}.\n`);
+  process.stderr.write("Added to the learner's latest day.\n");
   process.stdout.write(`/v1/study-sessions/${session.id}/blocks/${blockId}/completions\n`);
 } finally {
   await prisma.$disconnect();

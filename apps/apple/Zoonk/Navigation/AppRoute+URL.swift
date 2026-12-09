@@ -64,25 +64,21 @@ enum AppLink: Equatable {
     case (1, "session", _, _): return value("block").map { .block(blockId: $0) } ?? .route(.session)
     case (1, "logbook", _, _): return .route(.logbook)
     case (2, "learn", let lessonId, _):
-      let opening: LessonOpening?
-      if query.contains(where: { $0.name == "block" }) {
-        guard let block = value("block") else { return nil }
-        opening = .block(block)
-      } else if let goal = value("goal"), let day = value("day"), let ref = value("ref"),
-        let data = ref.data(using: .utf8),
-        let reference = try? JSONSerialization.jsonObject(with: data),
-        let input = try? JSONSerialization.data(withJSONObject: [
-          "goalId": goal, "shownDate": day,
-          "target": ["kind": "ref", "ref": reference],
-        ])
-      {
-        opening = LessonOpening(data: input)
-      } else if query.contains(where: { ["goal", "day", "ref"].contains($0.name) }) {
-        return nil
-      } else {
-        opening = nil
+      // A lesson linked as a stop of a set is started with it, never on its own.
+      if let goal = value("goal"), let set = value("set"), let stop = value("stop") {
+        return .route(
+          .lesson(lessonId: lessonId, stop: StopRequest(goalID: goal, setID: set, stopKey: stop)))
       }
-      return .route(.lesson(lessonId: lessonId, sessionId: session, opening: opening))
+
+      guard !query.contains(where: { ["goal", "set", "stop"].contains($0.name) }),
+        value("block") != nil || !query.contains(where: { $0.name == "block" })
+      else {
+        return nil
+      }
+
+      return .route(
+        .lesson(
+          lessonId: lessonId, sessionId: session, blockId: value("block")))
     case (2, "mistakes", "practice", _):
       return .route(
         .mistakePractice(

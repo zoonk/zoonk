@@ -5,15 +5,15 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
-import { createGoalPlan } from "../plans/create-goal-plan";
-import { getGoalPlan } from "../plans/get-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { getGoalPath } from "../plans/get-goal-plan";
 import { lookUpPlanData } from "./_utils/lookups/plan-lookups";
 import { loadPlanDayContext } from "./_utils/plan-day-context";
 
 async function selectedCheckpointFixture() {
   const user = await userFixture();
   const fixture = await unplannedCheckpointFixture({ userId: user.id });
-  await createGoalPlan({ goalId: fixture.goal.id, graph: fixture.graph });
+  await createGoalPath({ goalId: fixture.goal.id, graph: fixture.graph });
   mockSession(user.id);
 
   await prisma.$transaction(async (tx) => {
@@ -21,7 +21,7 @@ async function selectedCheckpointFixture() {
     await tx.planItem.deleteMany({ where: { kind: "boss", planId: fixture.plan.id } });
   });
 
-  const result = await getGoalPlan(fixture.goal.id);
+  const result = await getGoalPath(fixture.goal.id);
 
   if (result.status !== "ready") {
     throw new Error("Expected the actual selected Plan");
@@ -42,25 +42,22 @@ describe("Buddy reads selected items that the next POST has not saved yet", () =
 
   afterEach(() => vi.useRealTimers());
 
-  it("keeps the challenge lookup's actual date with no fabricated link", async () => {
+  it("never fabricates a challenge link", async () => {
     const fixture = await selectedCheckpointFixture();
 
-    const read = await countDatabaseStatements(() =>
-      lookUpPlanData({
-        area: null,
-        goal: fixture.goal,
-        linkScope: { activeGoal: true },
-        query: null,
-        what: "challenges",
-      }),
-    );
+    const read = await countDatabaseStatements(() => lookUpPlanData({ goal: fixture.goal }));
 
     expect(read.writes).toBe(0);
 
-    expect(read.result).toMatchObject({ status: "notFound", what: "challenges" });
+    const challenges =
+      read.result.status === "found" && read.result.what === "challenges"
+        ? read.result.challenges
+        : [];
+
+    expect(challenges.every((challenge) => challenge.link === null)).toBe(true);
   });
 
-  it("keeps the day context's content and challenge date without an unsaved link", async () => {
+  it("describes the open set without an unsaved challenge link", async () => {
     const fixture = await selectedCheckpointFixture();
 
     const read = await countDatabaseStatements(() =>
@@ -69,13 +66,10 @@ describe("Buddy reads selected items that the next POST has not saved yet", () =
 
     expect(read.writes).toBe(0);
 
-    expect(read.result.challenges).toStrictEqual([]);
+    expect(read.result.challenges.every((challenge) => challenge.link === null)).toBe(true);
 
     expect(read.result.today?.items).toContainEqual(
-      expect.objectContaining({
-        kind: "lesson",
-        title: fixture.view.week.days[0]?.items[0]?.title,
-      }),
+      expect.objectContaining({ kind: "learn", title: expect.any(String) }),
     );
   });
 });

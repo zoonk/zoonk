@@ -2,8 +2,8 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { SETUP_SKILL_KEY_PREFIX } from "@zoonk/utils/identity-key";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
-import { type PlanLinkOutline } from "../plan-link-contract";
-import { type PlanGraph } from "../planner/plan-state";
+import { type PlanGraph } from "../path/plan-state";
+import { type PathLinkOutline } from "../plan-link-contract";
 
 /** Never the owner's own answers: a link shows only these fields. */
 export async function loadLinkedPlan({
@@ -38,7 +38,7 @@ type LinkedPlan = NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>;
 
 export async function getLinkSubject(
   goal: LinkedPlan["goal"],
-): Promise<PlanLinkOutline["subject"]> {
+): Promise<PathLinkOutline["subject"]> {
   if (goal.examBlueprint?.visibility === "public") {
     const blueprint = await toLearnerBlueprint({
       blueprint: goal.examBlueprint,

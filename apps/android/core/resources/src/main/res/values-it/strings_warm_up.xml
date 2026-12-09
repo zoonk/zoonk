@@ -8,14 +8,11 @@
   "warm_up_first_lesson_writing": "e78f153089b11373cfe75c864a464cd744f56f6954808f79ea284c8fb532c96e",
   "warm_up_guess_hint": "0eea4442bada9dcf836d39bd256211f5e41427ca8a61cff3a86aba96f12cadfb",
   "warm_up_next": "9b995ce78b78765f93e690a7b080f5ace43a0614a933366da9e9492c893e63b3",
-  "warm_up_one_last_question": "07b58ab9ee8bfe117a1eb5c562655ed11335834ed7dc9fbc9a316eaf9dec7076",
   "warm_up_plan_ready": "d7e16f7bd6a79905d783edeb9510c10d0cde814ed449a5a69030ec807e9f12da",
-  "warm_up_plan_ready_one_question": "7f533c7a4ba8122236aa10c56a3d2b5b9371474eb20a834e2da3552e2d76f4a9",
   "warm_up_plan_ready_whenever": "5f20948e2ada27d9d9fc7b5913543316eecda07b491002e3cbefe6abd9d3cf22",
   "warm_up_plan_waiting": "2d0f69248decf7de8d8cfd7cb29ada1f9a9a44c330c19e7c3e767dc67e30b0f9",
   "warm_up_play_quiz": "7a0096dc5e80734c5afbebd420f2f88b7d82ffa09a1d976aef0d2c4a8187ca98",
   "warm_up_ready_to_start": "66a2d3fb47a832b778e80c6cd35d099a1ffdb3199472f7d5c59d32c5cb5aa5c2",
-  "warm_up_then_see_plan": "e9d2e4854c6e70c1d3c53d4dd99f5d027af8f46c4c028162c5d39b2442064ff9",
   "warm_up_title": "6db3b05c2a7777da7ed369955ab617e84cdda2105ee24c69983d605a8de5e50f",
   "warm_up_title_ready": "e3937897aefa01fea2ad7360f6ddbfe6bf3fa5d3544ee5bf3facd3abcd9d5eee"
 }
@@ -31,12 +28,6 @@
     <!-- Under a warm-up question: a guess never counts -->
     <string name="warm_up_guess_hint">Solo per gioco. Le tue risposte non contano.</string>
     <string name="warm_up_plan_ready">Il tuo piano è pronto</string>
-    <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
-    <string name="warm_up_plan_ready_one_question">Un’ultima domanda, poi lo vedrai.</string>
-    <!-- Title once the plan is built but the daily study time question still comes before it shows. -->
-    <string name="warm_up_one_last_question">Un’ultima domanda</string>
-    <!-- Under "One last question": the plan shows right after the time question. -->
-    <string name="warm_up_then_see_plan">Poi vedrai il tuo piano.</string>
     <!-- Under "Your plan is ready" on the step that shows the plan. -->
     <string name="warm_up_plan_ready_whenever">Guardalo quando vuoi.</string>
     <!-- Title of the wait for a short level test's questions once they're ready and the learner is still guessing. -->

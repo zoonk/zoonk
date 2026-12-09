@@ -55,9 +55,8 @@ struct AppTabView: View {
       } label: {
         TabLabel(tab: .today)
       }
-      // Main counts the day's activities left in the sidebar only, quietly; a tab bar would
-      // show it as an alert.
-      .badge(tabBarPlacement == .sidebar ? learner.summary.value?.todayBlocksLeft ?? 0 : 0)
+      // What comes next, in the sidebar only; a tab bar would show it as an alert.
+      .badge(nextBadge)
 
       Tab(value: AppTab.plan) {
         TabRoot(tab: .plan, tabBarPlacement: $tabBarPlacement)
@@ -136,6 +135,11 @@ struct AppTabView: View {
     }
   }
 
+  private var nextBadge: Text? {
+    tabBarPlacement == .sidebar
+      ? learner.summary.value?.next.map { Text(verbatim: $0.kind.learnKind.name) } : nil
+  }
+
   private var isStudyShown: Bool {
     tabBarPlacement?.listsStudyPlaces == true
   }
@@ -175,7 +179,7 @@ private struct BuddyTabIcon: View {
 
   private var rendered: UIImage? {
     let missions =
-      if case .day(let view) = today.today.value { view.session.missions } else { [StudyMission]() }
+      today.view?.missions ?? []
 
     let renderer = ImageRenderer(
       content: MissionsRing(done: missions.count(where: \.isDone), total: missions.count) {
@@ -225,8 +229,6 @@ struct AppSheetView: View {
         FeedbackSheet(api: FeedbackAPI.live(), context: FeedbackContext(screen: screen))
       case .makeRoom(let waitingGoal):
         WaitingGoalRoomSheet(waitingGoal: waitingGoal)
-      case .mockSchedule(let itemId, let today):
-        MockScheduleSheet(planItemId: itemId, today: today)
       case .signIn:
         AccountSheet(signsIn: true)
       case .subscription:

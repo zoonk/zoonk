@@ -15,7 +15,7 @@ export async function PlusBenefits({ summaryAs }: { summaryAs?: "card" | "sectio
     calls: t("More speaking practice calls"),
     certificates: t("A certificate for every level you finish"),
     mocks: t("Mock exams, timed like the real one"),
-    plan: t("Your whole study plan, every day to your deadline"),
+    plan: t("Your whole study plan, with no monthly limit on lessons"),
   };
 
   return (

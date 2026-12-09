@@ -5,119 +5,78 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.session.decodeFixture
+import com.zoonk.android.feature.session.GoalNextView
+import com.zoonk.android.feature.session.MissionOpens
+import com.zoonk.android.feature.session.StopRef
+import com.zoonk.android.feature.session.TODAY_GOAL
 import com.zoonk.android.feature.session.fixture
-import com.zoonk.api.models.LessonGenerationStatus
+import com.zoonk.android.feature.session.onSet
+import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.api.models.LessonReadiness
-import com.zoonk.api.models.MemoryInsight
-import com.zoonk.api.models.MistakeListAvailability
-import com.zoonk.api.models.StudyBlockLesson
-import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.UUID
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TodayStoreTest {
     private val ana = AuthenticatedSession("ana", "token-a", "local-a")
     private val goal = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d11")
 
     private fun api(answer: suspend () -> Today) =
-        object : TodayApi {
+        object : TodayApi by FakeTodayApi(emptyList()) {
             override suspend fun today(
                 session: AuthenticatedSession,
                 timeZone: String,
             ) = answer()
-
-            override suspend fun todayChanged(
-                session: AuthenticatedSession,
-                goalId: UUID,
-                since: Instant,
-            ) = false
-
-            override suspend fun lessonReadiness(
-                session: AuthenticatedSession,
-                lessonId: UUID,
-            ): com.zoonk.api.models.LessonReadiness = error("Not used")
-
-            override suspend fun brainPower(session: AuthenticatedSession): Long? = null
-
-            override suspend fun mistakes(
-                session: AuthenticatedSession,
-                goalId: UUID,
-            ) = GoalMistakes(MistakeListAvailability(ready = 0), total = 0)
-
-            override suspend fun language(
-                session: AuthenticatedSession,
-                goalId: UUID,
-            ): com.zoonk.api.models.LanguageToday = error("Not used")
-
-            override suspend fun resume(
-                session: AuthenticatedSession,
-                goalId: UUID,
-            ) = Unit
-
-            override suspend fun answerInsight(
-                session: AuthenticatedSession,
-                insightId: UUID,
-                accepted: Boolean,
-                quote: String?,
-            ): MemoryInsight = error("Not used")
-
-            override suspend fun prepareLessons(
-                session: AuthenticatedSession,
-                goalId: UUID,
-            ) = error("Not used")
-
-            override suspend fun answerSuggestedGoal(
-                session: AuthenticatedSession,
-                suggestionId: UUID,
-                accepted: Boolean,
-            ): SuggestedGoal = error("Not used")
         }
 
     @Test
-    fun aDayNotOpenedYetReadsWithoutIdsAndKeepsEachLessonsStatus() =
+    fun everyScenarioCoreSendsReadsWithItsMissionsAndWeek() =
         runTest {
-            val lesson = "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d21"
-            val writing =
-                buildJsonObject {
-                    put("setAside", false)
-                    put("status", "generating")
-                }
-            val block =
-                fixture("unstarted-study-day-blocks-inner", "kind" to "learn", "lessonId" to lesson, "lesson" to writing, "position" to 2)
-            val session =
-                fixture(
-                    "unstarted-study-day",
-                    "blocks" to kotlinx.serialization.json.JsonArray(listOf(block)),
-                    "nextPosition" to 2,
-                    "state" to "underway",
-                )
-            val today = decodeFixture<Today>("today", "session" to session)
+            val read = read(api { todayResponse("mid-set") }, ana, "UTC") as TodayRead.Day
+            assertEquals(onSet("mid-set-review-later").rows.map { it.key }, (read.next as GoalNextView.OnSet).rows.map { it.key })
+            assertEquals(listOf(false, true, false), read.missions.map { it.done })
+            val lesson = StopRef(TODAY_GOAL, (read.next as GoalNextView.OnSet).set.id, (read.next as GoalNextView.OnSet).nextKey!!)
+            assertEquals(MissionOpens.Stop(lesson), read.missions.first().opens)
+            assertEquals(3L, read.week.daysStudied)
 
-            val read = read(api { today }, ana, "UTC") as TodayRead.Day
+            listOf("first-day", "mock-next", "preparing", "finished").forEach { name ->
+                assertTrue(name, read(api { todayResponse(name) }, ana, "UTC") is TodayRead.Day)
+            }
+        }
 
-            assertNull(read.day.sessionId)
-            assertNull(
-                read.day.steps
-                    .single()
-                    .id,
-            )
-            assertEquals(
-                StudyBlockLesson(setAside = false, status = LessonGenerationStatus.GENERATING),
-                read.day.lessonsBeingWritten[UUID.fromString(lesson)],
-            )
+    @Test
+    fun aNewDayReadsTodayAgain() =
+        runTest(UnconfinedTestDispatcher()) {
+            val evening = Instant.parse("2026-12-10T22:00:00Z").toEpochMilliseconds()
+            val api = FakeTodayApi(listOf(todayResponse("mid-set")))
+            val store =
+                TodayStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = {
+                    evening +
+                        currentTime
+                })
+            backgroundScope.launch { store.today.shown.collect {} }
+            assertEquals(1, api.reads)
+
+            advanceTimeBy(1.hours)
+            assertEquals(1, api.reads)
+            advanceTimeBy(2.hours)
+            assertEquals(2, api.reads)
         }
 
     @Test
@@ -162,7 +121,7 @@ class TodayStoreTest {
     @Test
     fun aPollReadsTheDayAgainOnlyWhenItChangedSinceAMinuteBeforeTheLastRead() =
         runTest {
-            val api = FakeTodayApi(listOf(decodeFixture<Today>("today")))
+            val api = FakeTodayApi(listOf(todayResponse("mid-set")))
             val store = TodayStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = { READ_AT })
             store.today.refresh()
             store.refreshIfChanged()
@@ -179,7 +138,7 @@ class TodayStoreTest {
     @Test
     fun aReadOutsideThePollStillCountsAsReadingTheDayAgain() =
         runTest {
-            val api = FakeTodayApi(listOf(decodeFixture<Today>("today")))
+            val api = FakeTodayApi(listOf(todayResponse("mid-set")))
             val store = TodayStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = { READ_AT })
             store.today.refresh()
             store.refreshIfChanged()
@@ -194,8 +153,8 @@ class TodayStoreTest {
     fun aLessonShownAsBeingWrittenReadsTheDayAgainOnlyOnceItsReadinessSaysOtherwise() =
         runTest {
             val lesson = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d21")
-            val shown = mapOf(lesson to StudyBlockLesson(setAside = false, status = LessonGenerationStatus.GENERATING))
-            val api = FakeTodayApi(listOf(decodeFixture<Today>("today")))
+            val shown = setOf(lesson)
+            val api = FakeTodayApi(listOf(todayResponse("mid-set")))
             val store = TodayStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = { READ_AT })
             store.today.refresh()
 

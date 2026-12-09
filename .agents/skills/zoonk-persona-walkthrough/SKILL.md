@@ -11,8 +11,8 @@ Use it for any change a learner can see or feel: screens, flows, copy, plan beha
 
 ## 1. Pick personas from the change's risks
 
-- Start from the [persona catalog](references/personas.md). Pick two to four personas who differ on what the change touches: goal type, plan tier, daily time, device, language, history.
-- At least one must be off the happy path for this change: behind on the plan, free at a limit, back after a week away, changing their mind, on a small phone, using a screen reader.
+- Start from the [persona catalog](references/personas.md). Pick two to four personas who differ on what the change touches: goal type, plan tier, how much they study, device, language, history.
+- At least one must be off the happy path for this change: a mock exam next, free at a limit, back after a week away, changing their mind, on a small phone, using a screen reader.
 
 ## 2. Put each persona in a realistic state, cheaply
 

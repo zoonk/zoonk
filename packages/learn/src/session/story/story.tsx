@@ -12,6 +12,7 @@ import { StoryFrame, type StoryLink } from "./story-frame";
 import { BeatScreen, type StoryScreenFacts } from "./story-screens";
 import { OPENING, useStoryWalk } from "./use-story-walk";
 import { useTitleFocus } from "./use-title-focus";
+import { useWeekAsk } from "./use-week-ask";
 
 /** What the story hands its last screen (Up next, a lesson's own end), which draws its own frame. */
 export type StoryEnd = {
@@ -32,6 +33,11 @@ export type StoryOpening = {
   /** Whether Back brought the learner here, so the page opens on its last screen, still. */
   returned: boolean;
 };
+
+/** The next level goes on as Up next does, from the column's edge. */
+function getStageAlign({ kind }: StoryBeat): "center" | "start" {
+  return kind === "nextLevel" ? "start" : "center";
+}
 
 function LastDetail({ children }: { children: React.ReactNode }) {
   return (
@@ -101,7 +107,8 @@ export function Story({
   const after = beats.length + (renderEnd ? 1 : 0);
   // An opening page counts its own screens, and says how many when Continue leaves it.
   const [lead, setLead] = useState(hasOpening ? 1 : 0);
-  const [worn, setWorn] = useState<Readonly<Record<string, boolean>>>({});
+  const [answers, setAnswers] = useState<Readonly<Record<string, boolean>>>({});
+  const { ask, onOpen } = useWeekAsk({ beats, live });
 
   const { furthest, go, last, position, total } = useStoryWalk({
     beats,
@@ -109,6 +116,7 @@ export function Story({
     hasOpening,
     lead,
     live,
+    onOpen,
     openingSound,
     track,
   });
@@ -151,6 +159,8 @@ export function Story({
     <StoryFrame
       bar={
         <BeatBar
+          answer={answers[beat.id]}
+          ask={ask}
           beat={beat}
           busy={done.isPending}
           canGoBack={index > 0 || hasOpening}
@@ -161,10 +171,9 @@ export function Story({
           lastSecondAction={ending.secondAction}
           link={link}
           onBack={() => go(index - 1)}
-          onChoose={(choice) => setWorn((chosen) => ({ ...chosen, [beat.id]: choice }))}
+          onAnswer={(answer) => setAnswers((given) => ({ ...given, [beat.id]: answer }))}
           onNext={() => (index < last ? go(index + 1) : done.run())}
           secondAction={secondAction?.(beat)}
-          worn={worn[beat.id]}
         />
       }
       dots={dots}
@@ -175,8 +184,14 @@ export function Story({
       link={link}
     >
       <CelebrationScope play={position.arrives}>
-        <Stage data-beat={beat.kind} key={beat.id} ref={stage}>
-          <BeatScreen arrives={position.arrives} beat={beat} facts={facts} worn={worn[beat.id]} />
+        <Stage align={getStageAlign(beat)} data-beat={beat.kind} key={beat.id} ref={stage}>
+          <BeatScreen
+            answer={answers[beat.id]}
+            arrives={position.arrives}
+            ask={ask}
+            beat={beat}
+            facts={facts}
+          />
           <LastDetail>{ending.detail}</LastDetail>
         </Stage>
       </CelebrationScope>

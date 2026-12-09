@@ -151,7 +151,6 @@ describe("exam screen history", () => {
     expect(exam?.mocks.map((mock) => mock.number)).toStrictEqual([12, 11, 10, 9, 8, 7, 6, 5, 4, 3]);
 
     expect(exam?.mocks[0]).toMatchObject({ correct: 16, measure: 12, scoring: "net", total: 20 });
-    expect(exam?.sessionsDone).toBe(2);
 
     expect(exam?.calibration).toMatchObject({
       blankingGain: 11,
@@ -208,7 +207,7 @@ describe("exam screen history", () => {
       })),
     });
 
-    const history = await loadExamHistory({ goalId: goal.id, today: SESSION_NOW });
+    const history = await loadExamHistory({ goalId: goal.id });
 
     expect(history.mocks.map(({ total }) => total)).toStrictEqual([20, 0, 20]);
 
@@ -271,7 +270,7 @@ describe("exam screen history", () => {
     });
 
     try {
-      const history = await loadExamHistory({ goalId: goal.id, today: SESSION_NOW });
+      const history = await loadExamHistory({ goalId: goal.id });
 
       await expect(
         prisma.mockExam.count({ where: { goalId: goal.id, status: "finished" } }),
@@ -294,7 +293,7 @@ describe("exam screen history", () => {
       restore();
     }
 
-    const next = await loadExamHistory({ goalId: goal.id, today: SESSION_NOW });
+    const next = await loadExamHistory({ goalId: goal.id });
 
     expect(next.mocks.map((mock) => mock.number)).toStrictEqual([
       33, 32, 31, 30, 29, 28, 27, 26, 25, 24,
@@ -349,7 +348,7 @@ describe("exam screen history", () => {
       where: { id: latest.id },
     });
 
-    const history = await loadExamHistory({ goalId: goal.id, today: SESSION_NOW });
+    const history = await loadExamHistory({ goalId: goal.id });
 
     expect(history.calibration).toStrictEqual({
       advice: "blankUnsure",

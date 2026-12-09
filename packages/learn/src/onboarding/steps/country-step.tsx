@@ -1,6 +1,5 @@
 "use client";
 
-import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import {
@@ -16,6 +15,7 @@ import {
 } from "../../country/country-choice";
 import { CountryPicker } from "../../country/country-picker";
 import { type Choice, ChoiceList } from "../choice-list";
+import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 
 /** A country picked from the full list comes back as the first row, so the pick stays in view. */
@@ -57,7 +57,7 @@ export function CountryStep({
   /** Another country's exam of the same name is another exam, so the question is whose it is. */
   exam: boolean;
   language: string;
-  onAnswer: (input: OnboardingAnswerInput) => void;
+  onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   subject: string;
   suggested: readonly SuggestedCountry[];

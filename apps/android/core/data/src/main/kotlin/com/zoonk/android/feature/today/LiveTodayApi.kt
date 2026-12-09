@@ -31,9 +31,6 @@ class LiveTodayApi(
         lessonId: UUID,
     ): LessonReadiness = perform { api.clients(session).contentGeneration.getLibraryLessonReadiness(lessonId) }
 
-    override suspend fun brainPower(session: AuthenticatedSession): Long? =
-        perform { api.clients(session).progress.getCurrentUserLevel() }.level?.totalBrainPower
-
     override suspend fun mistakes(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -79,13 +76,6 @@ class LiveTodayApi(
         goalId: UUID,
         since: Instant,
     ) = perform { api.clients(session).plans.getPlanChangedSince(goalId, since, PlanWatch.TODAY) }.changed
-
-    override suspend fun prepareLessons(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ) {
-        perform { api.clients(session).contentGeneration.createGoalLessonPreparation(goalId) }
-    }
 
     override suspend fun answerSuggestedGoal(
         session: AuthenticatedSession,

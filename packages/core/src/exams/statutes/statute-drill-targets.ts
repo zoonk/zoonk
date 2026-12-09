@@ -10,7 +10,7 @@ import {
 } from "../../library/exams/words/learner-exam";
 import { type KeyCheckedItem, checkItemKeys } from "../../library/items/check-item-keys";
 import { createItems } from "../../library/items/create-items";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { namesMatch } from "../_utils/name-match";
 import {
   type StatuteArticleText,

@@ -22,7 +22,6 @@ const FOUND: GoalTutorLookUpResult = {
   lessons: [
     {
       canDo: null,
-      date: "2026-10-15",
       description: "Why atoms are stable",
       done: false,
       ideas: [],
@@ -34,15 +33,15 @@ const FOUND: GoalTutorLookUpResult = {
 };
 
 describe(createLookUpTool, () => {
-  it("looks up the time that covers everything as one more kind of the same tool, for every step", async () => {
+  it("looks up the challenges ahead as one more kind of the same tool, for every step", async () => {
     const lookUp = vi.fn(() => Promise.resolve(FOUND));
     const first = createLookUpTool({ links: TEST_TUTOR_LINKS, lookUp });
     const next = createLookUpTool({ links: TEST_TUTOR_LINKS, lookUp });
-    const request = { area: null, query: null, what: "timeToCover" } as const;
+    const request = { area: null, query: null, what: "challenges" } as const;
 
     // The tool reads the same on every step and for every learner, so it stays cached.
     expect(first.description).toBe(next.description);
-    expect(first.description).toContain("- timeToCover: ");
+    expect(first.description).toContain("- challenges: ");
 
     await first.execute?.(request, { ...CALL, abortSignal: new AbortController().signal });
 
@@ -104,18 +103,8 @@ describe(createLookUpTool, () => {
     const output = await tool.toModelOutput?.({
       input: { area: null, query: null, what: "challenges" },
       output: {
-        challenges: [
-          {
-            date: "2026-10-16",
-            kind: "challenge",
-            link: null,
-            locked: false,
-            phase: null,
-            when: "date",
-          },
-        ],
-        done: { challenges: 0, mocks: 0, weekly: 0 },
-        more: 0,
+        challenges: [{ link: null, locked: false, phase: null }],
+        done: { challenges: 0, mocks: 0 },
         status: "found",
         what: "challenges",
       },
@@ -125,7 +114,7 @@ describe(createLookUpTool, () => {
     expect(toLink).not.toHaveBeenCalled();
 
     expect(output?.type === "text" && JSON.parse(output.value)).toMatchObject({
-      challenges: [{ date: "2026-10-16", kind: "challenge", link: null }],
+      challenges: [{ link: null, locked: false }],
     });
   });
 });

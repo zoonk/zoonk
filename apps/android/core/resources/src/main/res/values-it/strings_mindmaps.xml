@@ -12,7 +12,6 @@
   "mindmaps_chapter_map": "7d5684b7ae9cdb3c047e6991eb72d49b1a3158a3661b2796c64980cb222ba53b",
   "mindmaps_chapter_number": "1a21ebb79a88ab07336bc0ee0d38abe261dfd4d26264be30f6bc68f9c7459af5",
   "mindmaps_chapters_with_no_map": "8eba663aa7f3fb24fd5cbc220916f83fc39ae496c9c562be27fd420f606097c6",
-  "mindmaps_count": "9d999114ea1b2e600a74c1c38d193974f1794852f04320487a63cbefa17d52a6",
   "mindmaps_create": "02356afb9241419c59c24ccde5a83aeaa74555a1888d0ab5dca1fb6dc9d844fb",
   "mindmaps_create_all": "104c7184662a4af3057cb8a384c605818115f059fb64444f9765b61d062a9aef",
   "mindmaps_create_spoken": "a688858d13b80dfd5374873132dbf190563e831a1f634cbaa543e3c5d07c61b4",
@@ -49,7 +48,6 @@
   "mindmaps_remove_map_failed": "98b69e03e47ee1aea67cf62fdfdadec78e8b71410893b16377b9230a760f01ba",
   "mindmaps_remove_spoken": "0c12242bcfb92dc7c1d96151542d4a563a89def6007102a7b1e982b470f4d9a8",
   "mindmaps_review_empty": "4db9ccc0b99f3b7773f65552b79247daeb31d2319c90eb10a466b4beb4c43e66",
-  "mindmaps_review_offer": "bae9499c885aa075645ecdb2c9cf0114b98c27b0721c570ab8118e37a2042e93",
   "mindmaps_review_progress": "794a7b0778f0177c7d3e872d811392fdc4c00c258d5099af2d6d2ccf32940ea9",
   "mindmaps_row_description_finish": "2f521f73af943fe3ac9c379b4ba87bc4576090e672d1fadbf77d1225f6aac770",
   "mindmaps_row_title": "16a68241507345d1bb983cb4d5495d1e5fa59d5cc4a1be7e67bf679d77a056a6",
@@ -86,16 +84,6 @@
 }
 -->
 <resources>
-    <plurals name="mindmaps_count">
-        <item quantity="one">%d mappa mentale</item>
-        <item quantity="many">%d mappe mentali</item>
-        <item quantity="other">%d mappe mentali</item>
-    </plurals>
-    <plurals name="mindmaps_review_offer">
-        <item quantity="one">Ripassa %d mappa mentale</item>
-        <item quantity="many">Ripassa %d mappe mentali</item>
-        <item quantity="other">Ripassa %d mappe mentali</item>
-    </plurals>
     <string name="mindmaps_review_progress">Mappa %1$d di %2$d</string>
     <string name="mindmaps_review_empty">Qui non ci sono ancora mappe da studiare.</string>
     <string name="mindmaps_finish_review">Completa il ripasso</string>

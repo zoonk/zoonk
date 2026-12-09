@@ -48,8 +48,8 @@ final class TutorAnswerLinkTests: XCTestCase {
     try await waitForTestCondition("The old link request did not finish") { tabs.pending == 0 }
     XCTAssertTrue(router.tasks.isEmpty, "A resize that replaces the answer drops its opening")
     try await tapAgain(in: window, api: api, router: router)
-    let opened = await api.openedBlocks
-    XCTAssertEqual(opened, ["mission:b1", "mission:b1"])
+    let started = await api.started
+    XCTAssertEqual(started.count, 2)
   }
 
   private func tapAgain(in window: UIWindow, api: StudyAPIStub, router: AppRouter) async throws {
@@ -64,7 +64,10 @@ final class TutorAnswerLinkTests: XCTestCase {
     let opening = try JSONDecoder().decode(
       StudyBlockOpening.self,
       from: Data(#"{"blockId":"b1","kind":"lesson","lessonId":"l1","sessionId":"s1"}"#.utf8))
-    let api = StudyAPIStub(openings: [opening, opening], holdsOpening: true)
+    let view = try underWay()
+    let start = StopStart.started(opening, next: view.next)
+    let api = StudyAPIStub(
+      today: .goal(view), starts: [.success(start), .success(start)], holdsStarts: true)
     let cache = AppCache(session: .preview(account: .planTestAccount))
     let router = AppRouter(
       openBlock: AppRouter.openingTodayBlocks(today: TodayStore(api: api, cache: cache)))

@@ -19,14 +19,6 @@ enum class SoundCue(
             SoundHapticStep(0, SoundHaptic.Rigid),
         ),
     ),
-    Day(
-        R.raw.sound_day,
-        1010,
-        0f,
-        listOf(
-            SoundHapticStep(0, SoundHaptic.Success),
-        ),
-    ),
     Done(
         R.raw.sound_done,
         805,

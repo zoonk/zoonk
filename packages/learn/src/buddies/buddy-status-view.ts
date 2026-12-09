@@ -5,10 +5,6 @@ export type BuddyStatusView = Extract<BuddyStatusResult, { status: "ready" }>["b
 
 export type BuddyGlassesProgress = BuddyStatusView["glasses"][number];
 
-export type BuddyToday = Pick<NonNullable<BuddyStatusView["today"]>, "fullMeal" | "missions">;
-
-export type BuddyMission = BuddyToday["missions"][number];
-
 export function toLearnBuddy({
   buddy,
   status,

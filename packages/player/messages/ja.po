@@ -4256,11 +4256,6 @@ msgid "Why did I miss these questions?"
 msgstr "なぜこれらの問題を間違えたのですか？"
 
 #: src/questions/use-tutor-suggestions.ts
-msgctxt "pSjxNB"
-msgid "Why am I studying this today?"
-msgstr "今日これを学ぶのはなぜですか？"
-
-#: src/questions/use-tutor-suggestions.ts
 msgctxt "jbL50j"
 msgid "What comes next?"
 msgstr "次は何ですか？"

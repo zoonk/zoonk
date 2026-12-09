@@ -31,11 +31,13 @@ test.describe("lesson visibility clock", () => {
       kind: "learn",
       lessonId: lesson.id,
       sessionId: session.id,
+      startedAt: new Date(),
+      status: "active",
     });
 
     const run = await readBody({
       response: await api.post(`/v1/library/lessons/${lesson.id}/starts`, {
-        data: { opening: { target: { blockId: block.id, kind: "block" } }, timeZone: "UTC" },
+        data: { studySessionId: session.id, timeZone: "UTC" },
       }),
       schema: libraryLessonRunSchema,
       status: 201,

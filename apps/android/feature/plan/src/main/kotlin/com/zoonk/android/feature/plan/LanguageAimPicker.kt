@@ -81,10 +81,8 @@ fun LanguageAimRow(
     modifier: Modifier = Modifier,
     pending: Boolean = false,
     failed: Boolean = false,
-    endDate: PlanForecast? = null,
     description: String? = null,
     note: String? = null,
-    dates: @Composable () -> Map<String, PlanForecast?> = { emptyMap() },
 ) {
     if (choices.isEmpty()) return
     ListRow(
@@ -106,33 +104,11 @@ fun LanguageAimRow(
             onPick = { onPick(it) { onOpenChange(false) } },
             pending,
             failed,
-            endDate,
             description,
-            endDates = dates(),
             label = label,
         )
     }
 }
-
-/** Main's `useAimWords().around`: when an aim is reached at the learner's time; null while that isn't known. */
-@Composable
-fun aimAround(forecast: PlanForecast?): String? =
-    when (forecast) {
-        PlanForecast.Beyond -> {
-            stringResource(R.string.onboarding_aim_beyond)
-        }
-
-        is PlanForecast.On -> {
-            stringResource(
-                if (forecast.year) R.string.onboarding_aim_around_year else R.string.onboarding_aim_around_month,
-                forecastDate(forecast),
-            )
-        }
-
-        null -> {
-            null
-        }
-    }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -143,9 +119,7 @@ fun LanguageAimSheet(
     onPick: (String) -> Unit,
     pending: Boolean = false,
     failed: Boolean = false,
-    endDate: PlanForecast? = null,
     description: String? = null,
-    endDates: Map<String, PlanForecast?> = emptyMap(),
     label: String? = null,
 ) {
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
@@ -169,7 +143,7 @@ fun LanguageAimSheet(
                                 if (choice.aim.value == aim) label ?: aim else choice.aim.value,
                                 languageAimName(choice.aim.value),
                             ).factsLine(),
-                            aimAround(if (choice.aim.value == aim) endDate else endDates[choice.aim.value]),
+                            null,
                         )
                     },
                 value = aim,

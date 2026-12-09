@@ -5,7 +5,6 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
-import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import {
   SESSION_NOW,
   checkpointItemFixture,
@@ -13,7 +12,6 @@ import {
 } from "../sessions/_test-utils/session-goal";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { finishStudyBlock } from "../sessions/finish-study-block";
-import { startStudyBlock } from "../sessions/start-study-block";
 import { getCheckpoint } from "./get-checkpoint";
 import { startChallenge } from "./start-challenge";
 
@@ -28,21 +26,22 @@ async function startedBoss() {
 
   const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
   mockSession(user.id);
-  const today = await getTodayStudySession({ goalId: fixture.goal.id });
+  const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 
-  const block =
-    today.status === "ready"
-      ? today.session.blocks.find((candidate) => candidate.kind === "checkpoint")
-      : null;
-
-  if (!block || today.status !== "ready") {
-    throw new Error("Expected the boss");
+  if (started.status !== "ready") {
+    throw new Error(`Expected a started challenge, got ${started.status}`);
   }
 
-  const ref = { blockId: block.id, sessionId: today.session.id };
-  await startStudyBlock({ ...ref, input: {} });
-  const row = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
-  return { ...fixture, boss, itemIds: getBlockItemIds(readBlockPayload(row)), ref, user };
+  const { blockId, sessionId } = started.destination;
+  const row = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+
+  return {
+    ...fixture,
+    boss,
+    itemIds: getBlockItemIds(readBlockPayload(row)),
+    ref: { blockId, sessionId },
+    user,
+  };
 }
 
 describe("challenge recovery after question removal", () => {
@@ -102,10 +101,6 @@ describe("challenge recovery after question removal", () => {
       status: "ready",
     });
 
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: ref.sessionId } }),
-    ).resolves.toMatchObject({ fullMealAt: null });
-
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + MS_PER_DAY));
 
     await expect(startChallenge({ input: {}, planItemId: boss.id })).resolves.toStrictEqual({
@@ -140,10 +135,6 @@ describe("challenge recovery after question removal", () => {
       completion: { brainPower: 0, checkpoint: null, total: 0 },
       status: "ready",
     });
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: ref.sessionId } }),
-    ).resolves.toMatchObject({ status: "completed" });
   });
 
   it.each([

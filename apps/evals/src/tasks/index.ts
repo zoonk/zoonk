@@ -95,7 +95,6 @@ import { pastQuestionsTask } from "./past-questions/task";
 import { pictureNeedTask } from "./picture-need/task";
 import { placementItemsTask } from "./placement-items/task";
 import { planEditIntentTask } from "./plan-edit-intent/task";
-import { planRoutineFitTask } from "./plan-routine-fit/task";
 import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
@@ -146,7 +145,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       memberCoverageTask,
       topicSkillNamesTask,
       planEditIntentTask,
-      planRoutineFitTask,
       workFieldTask,
       warmUpCardsTask,
       warmUpCheckTask,

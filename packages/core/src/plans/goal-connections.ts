@@ -1,4 +1,4 @@
-import { type PlanGraph, parsePlanGraph } from "./planner/plan-state";
+import { type PlanGraph, parsePlanGraph } from "./path/plan-state";
 
 /** A narrow goal's sentence on what each skill settles in its question, by skill id. */
 export type GoalConnections = ReadonlyMap<string, string>;

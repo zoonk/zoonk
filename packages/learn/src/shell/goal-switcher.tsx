@@ -1,5 +1,6 @@
 "use client";
 
+import { FINAL_STRETCH_DAYS } from "@zoonk/core/exams/final-stretch/final-stretch-rules";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,8 +20,6 @@ import { ChevronDownIcon, LayoutGridIcon, LightbulbIcon, PlusIcon } from "lucide
 import { useExtracted } from "next-intl";
 import { useEffect, useOptimistic, useSyncExternalStore, useTransition } from "react";
 import { DaysLeft } from "../_components/days-left";
-import { FactSegments } from "../_components/task-meta";
-import { useFormatDuration } from "../_utils/time-format";
 import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark, NoGoalMark } from "./goal-mark";
 import { type GoalKind, type WaitingGoal, WaitingOption } from "./goal-menu-row";
@@ -28,7 +27,6 @@ import { hasNothingToSwitch } from "./goal-switch-options";
 import { MakeRoomSheet, type WaitingStart, useMakeRoom } from "./make-room-sheet";
 
 type SwitcherGoal = {
-  dailyMinutes: number;
   daysLeft: number | null;
   id: string;
   kind: GoalKind;
@@ -82,37 +80,29 @@ export function useGoalSwitchPending(): boolean {
   );
 }
 
-function GoalLine({ goal }: { goal: SwitcherGoal }) {
+function useGoalLine(goal: SwitcherGoal): React.ReactNode {
   const t = useExtracted("goalSwitcher");
-  const formatDuration = useFormatDuration();
+  const { daysLeft, kind, status, targetDateEstimated } = goal;
 
-  const facts = {
-    active: [t("{time} a day", { time: formatDuration(goal.dailyMinutes) })],
-    completed: [t("Finished")],
-    paused: [
-      t({
-        description: "[goal-tag] Status beside a paused goal in the goal picker.",
-        message: "Paused",
-      }),
-    ],
-  }[goal.status];
+  if (status === "completed") {
+    return t("Finished");
+  }
 
-  return (
-    <span className="text-muted-foreground text-2xs font-mono tabular-nums">
-      <FactSegments
-        extra={
-          goal.status === "active" &&
-          goal.daysLeft !== null && (
-            <DaysLeft days={goal.daysLeft} estimated={goal.targetDateEstimated} />
-          )
-        }
-        facts={facts}
-      />
-    </span>
-  );
+  if (status === "paused") {
+    return t({
+      description: "[goal-tag] Status beside a paused goal in the goal picker.",
+      message: "Paused",
+    });
+  }
+
+  return kind === "exam" && daysLeft !== null && daysLeft <= FINAL_STRETCH_DAYS ? (
+    <DaysLeft days={daysLeft} estimated={targetDateEstimated} />
+  ) : null;
 }
 
 function GoalOption({ goal }: { goal: SwitcherGoal }) {
+  const line = useGoalLine(goal);
+
   return (
     <DropdownMenuRadioItem closeOnClick value={goal.id}>
       <GoalMark goal={goal} />
@@ -121,7 +111,9 @@ function GoalOption({ goal }: { goal: SwitcherGoal }) {
           {goal.displayName}
           <GoalCountryName goal={goal} />
         </span>
-        <GoalLine goal={goal} />
+        {line && (
+          <span className="text-muted-foreground text-2xs font-mono tabular-nums">{line}</span>
+        )}
       </span>
     </DropdownMenuRadioItem>
   );

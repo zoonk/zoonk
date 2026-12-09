@@ -1,4 +1,5 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
+import { challengeResponseSchema } from "@/lib/openapi/schemas/checkpoints";
 import { challengePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
@@ -20,7 +21,7 @@ async function getChallengeRoute(
     return studySessionError(result);
   }
 
-  return NextResponse.json(result.challenge);
+  return NextResponse.json(challengeResponseSchema.parse(result.challenge));
 }
 
 export const GET = withApiErrorBoundary(getChallengeRoute);

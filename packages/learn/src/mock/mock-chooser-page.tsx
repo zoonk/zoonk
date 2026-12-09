@@ -44,12 +44,11 @@ export function ChooserLayout({
   );
 }
 
-export function ChooserHeader({ detail, title }: { detail: string; title: string }) {
+export function ChooserHeader({ title }: { title: string }) {
   return (
     <DetailHero>
       <DetailHeroText>
         <DetailTitle>{title}</DetailTitle>
-        <p className="text-muted-foreground pt-1 text-sm">{detail}</p>
       </DetailHeroText>
     </DetailHero>
   );

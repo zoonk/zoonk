@@ -1,9 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { FREE_LESSON_LIMIT } from "@zoonk/core/entitlements/limits";
 import { PlanConflictError } from "@zoonk/core/plans/plan-conflict";
-import { refreshPlanSuggestion } from "@zoonk/core/plans/refresh-plan-suggestion";
 import { catchUpMockReplan } from "@zoonk/core/plans/replan-after-mock";
-import { refreshOwedStudyDay } from "@zoonk/core/sessions/refresh-owed-study-day";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
@@ -40,8 +38,6 @@ import { backgroundTaskWorkflow } from "./background-task-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
 // Force a competing plan write after core's quick retry without timing real database writers.
-vi.mock("@zoonk/core/sessions/refresh-owed-study-day", () => ({ refreshOwedStudyDay: vi.fn() }));
-vi.mock("@zoonk/core/plans/refresh-plan-suggestion", () => ({ refreshPlanSuggestion: vi.fn() }));
 vi.mock("@zoonk/core/plans/replan-after-mock", () => ({ catchUpMockReplan: vi.fn() }));
 
 const CAUSE = {
@@ -437,7 +433,7 @@ describe(followUpsWorkflow, () => {
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
-  it("runs and acknowledges a goal's owed time suggestion after a plan conflict", async () => {
+  it("acknowledges an owed time suggestion without running it", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
@@ -450,14 +446,8 @@ describe(followUpsWorkflow, () => {
       },
     });
 
-    vi.mocked(refreshPlanSuggestion)
-      .mockRejectedValueOnce(new PlanConflictError())
-      .mockResolvedValueOnce();
-
     await followUpsWorkflow({ userId: user.id });
 
-    expect(refreshPlanSuggestion).toHaveBeenCalledTimes(2);
-    expect(refreshPlanSuggestion).toHaveBeenLastCalledWith({ goalId: goal.id, userId: user.id });
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
@@ -481,7 +471,7 @@ describe(followUpsWorkflow, () => {
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
-  it("waits out a refresh plan conflict and completes the pass's other owed work", async () => {
+  it("ends calendar-only asks and dispatches other owed work", async () => {
     const user = await userFixture();
     const mistake = await mistakeFixture({ cause: null, userId: user.id });
     const sessionId = crypto.randomUUID();
@@ -494,6 +484,7 @@ describe(followUpsWorkflow, () => {
           kind: "refreshStudyDay",
           userId: user.id,
         },
+        { input: { sessionId }, key: sessionId, kind: "prepareSession", userId: user.id },
         {
           input: { cause: CAUSE, mistakeId: mistake.id },
           key: mistake.id,
@@ -503,20 +494,8 @@ describe(followUpsWorkflow, () => {
       ],
     });
 
-    vi.mocked(refreshOwedStudyDay)
-      .mockRejectedValueOnce(new PlanConflictError())
-      .mockResolvedValueOnce();
-
     await expect(followUpsWorkflow({ userId: user.id })).resolves.toBeUndefined();
-    expect(refreshOwedStudyDay).toHaveBeenCalledTimes(2);
-
-    expect(refreshOwedStudyDay).toHaveBeenLastCalledWith({
-      sessionId,
-      timeZone: "UTC",
-      userId: user.id,
-    });
-
-    expect(sleep).toHaveBeenCalledExactlyOnceWith("5s");
+    expect(sleep).not.toHaveBeenCalled();
     expect(getStartMock()).toHaveBeenCalledOnce();
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });

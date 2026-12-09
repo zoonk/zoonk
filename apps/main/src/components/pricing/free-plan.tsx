@@ -117,7 +117,7 @@ export async function FreePlan({
       <div className="mt-6 border-t pt-5">
         <PlanIncludes
           items={[
-            { id: "plan", text: t("A plan for your goal and your date") },
+            { id: "plan", text: t("A study plan for your goal") },
             { id: "buddy", text: studyBuddy },
             { id: "calls", text: t("Speaking practice calls") },
           ]}

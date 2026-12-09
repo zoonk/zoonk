@@ -17,41 +17,31 @@ async function setup() {
   const session = await studySessionFixture({ userId: user.id });
 
   const blocks = await Promise.all([
-    studySessionBlockFixture({ position: 0, sessionId: session.id }),
-    studySessionBlockFixture({ position: 1, sessionId: session.id }),
+    studySessionBlockFixture({ position: 0, sessionId: session.id, status: "active" }),
+    studySessionBlockFixture({ position: 1, sessionId: session.id, status: "pending" }),
   ]);
 
   mockSession(user.id);
   return { blocks, session, user };
 }
 
-function ledgerCount(sessionId: string) {
-  return prisma.learningEvent.count({
-    where: { contentIds: { equals: sessionId, path: ["studySessionId"] }, kind: "session" },
-  });
-}
-
 describe(startStudyBlock, () => {
-  it("opens one session ledger and snapshot when different blocks start together", async () => {
-    const { blocks, session } = await setup();
+  it("resumes a started block and passes over a pending block from the same record", async () => {
+    const {
+      blocks: [active, pending],
+      session,
+    } = await setup();
 
-    const results = await Promise.all(
-      blocks.map((block) =>
-        startStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId: session.id }),
-      ),
-    );
+    await expect(
+      startStudyBlock({ blockId: pending.id, input: { timeZone: "UTC" }, sessionId: session.id }),
+    ).resolves.toStrictEqual({ status: "notFound" });
 
-    expect(results.map((result) => result.status)).toStrictEqual(["ready", "ready"]);
+    await expect(
+      startStudyBlock({ blockId: active.id, input: { timeZone: "UTC" }, sessionId: session.id }),
+    ).resolves.toMatchObject({ status: "ready" });
 
-    const opened = await prisma.studySession.findUniqueOrThrow({
-      include: { blocks: true },
-      where: { id: session.id },
-    });
-
-    expect(opened.status).toBe("active");
-    expect(opened.startedAt).not.toBeNull();
-    expect(opened.startSnapshot).not.toBeNull();
-    expect(opened.blocks.map((block) => block.status)).toStrictEqual(["active", "active"]);
-    await expect(ledgerCount(session.id)).resolves.toBe(1);
+    await expect(
+      prisma.studySessionBlock.findUnique({ where: { id: active.id } }),
+    ).resolves.toMatchObject({ sessionId: session.id, status: "active" });
   });
 });

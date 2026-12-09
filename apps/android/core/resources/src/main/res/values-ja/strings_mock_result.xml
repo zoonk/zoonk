@@ -5,12 +5,6 @@
   "mock_result_about_title": "534171c5de9e7eb489abf16a6c524b3ca1c701e7bcccfbcc26c30812e0111033",
   "mock_result_after": "03c874f1ce35d9602e164fed5696118abbfc4e6fc991f1fdfa82d8cb397daf50",
   "mock_result_answers": "c3442a794ce7bced72643c13869e7ae1a4628a1128a1e96c86e9073c6a40aa30",
-  "mock_result_below_minimum": "1c00c7a710a49cc839d47fb3da3533b04fdc469deeee6c1cab8fb0b370bb3e93",
-  "mock_result_below_minimum_named": "4c9fd0dd41ff24b6d57ff725db960c1a3e87d1d227376a88b135203e7eae995c",
-  "mock_result_below_minimum_percent": "e62f48ece6680811d52f30991e254a123a1efd63404a8ac1519605ee684fde82",
-  "mock_result_below_minimum_points": "cb8c30e5f0ab83eaccd27c838d08c19e2339a8ee1bc7c5c800ae77aec86fa2f6",
-  "mock_result_below_minimum_points_decimal": "8d4e099a01a60b2ea68c533333e88b05a036b08fe3898b1e9fedc8b6ac003854",
-  "mock_result_below_percent": "67d6df0b39ef7f96f70a124eb2d2da95e397b1a4a8aff63f55467d90c6b5724e",
   "mock_result_blank": "6350b96a106f04f296579721ae7f71fab49df99b9e02c965fa6a277001b4363f",
   "mock_result_blank_gain": "c24a280def52c0ceec1b7727cc6c9adb648fc35bf3f9ef127594afb72d277976",
   "mock_result_blank_wrong": "e33f1eaeb44f9308e623c9b7c6a284d6e199603ff5911067f795a6b396d9761c",
@@ -24,7 +18,6 @@
   "mock_result_count_right": "523dd86ce63282790efaaf5c7b8a07d25b3dd62fffff6f60b4d89025ae5bbe67",
   "mock_result_count_wrong": "664f7d84f2560a4e476091edae405a010a07500a49a51b703e53fa913808b469",
   "mock_result_details": "a6282d97c0a190678d2ae84ae132afa45f6c409535c02f67a339c8e05dde3902",
-  "mock_result_down": "085b308ec5b489f9660c6f0561b0ed279c2125b405b0f365631f6a43b6dadc5f",
   "mock_result_down_from": "870d4c52dbb3cdfe049d8d93ad18b03e0168c6fcf22b5a09f184cb609b3baaac",
   "mock_result_easy_missed": "e97cb246509ce135109cbc8f2bf50dbae11ced1b5d896ecbb4e816073adf8f45",
   "mock_result_easy_questions": "d21d54d83051e0f4dc8944029aec26f21eff50d983780f20015cefaa7c8aec06",
@@ -48,9 +41,6 @@
   "mock_result_left_out_speaking": "56ee2575a766af0df49f413874b90c29d89c3a952b23aba583bbdd92aed91a2e",
   "mock_result_left_out_written_in_full": "efe88e57fcb738e7dbe22087fcc410a1468f2d0da084215eb858a602404556a9",
   "mock_result_more_topics": "695ffed20bb693d7e1989cb84497fbac5f22fbf1bb5def6d86b5111e14c6b197",
-  "mock_result_needs_percent": "22d4fec80d2f28c4c4b8cb02657eff1297c89e2e5d72ea7582ec2d0d95390bd6",
-  "mock_result_needs_points": "966f47c074fc6e5298e8dbb5497b380aa98214a1e1df4732f3363652d7cbd549",
-  "mock_result_needs_points_decimal": "c2c4a9469916dd40c1617d38d0786a5fda2ca2d16f1ab649ba8a6ddbfa0c5ea5",
   "mock_result_net_score": "3d13a43789732d3801c2598e3a4d6d2c5f0c58ffef36da9e7a4e7c395f6634be",
   "mock_result_no_estimate": "84c8ceac9f75cbcb1efcb63d83d68cc613bcc605d89b2c2b8f8bd74b3130ea73",
   "mock_result_not_done": "8e52f2e8c7199936929c5ee3d3c4ba124874486b84d2ce601087b815990b6eb0",
@@ -75,9 +65,6 @@
   "mock_result_range": "45d35bdf1114052dddaaa5ab5044a5e1484514e3f89225a41273cfe52d73dfa9",
   "mock_result_range_estimated": "b821587734da0c84b51e25a66e55c24eadd0dbf6001f85a4ebd532a7940aece0",
   "mock_result_raw_points": "6cf8cd6877f7e4f2ee961b617213ea8dc19bb691adcdc37e8cc02b6b6c55e98e",
-  "mock_result_reached_percent": "2713b1189fde98c4a2d6ca1a0a3df389728e9ab671fb2306c5955753f6922d4a",
-  "mock_result_reached_points": "41e4336ff1079e710ebfe29120699d141a345f4e32b1f55b1ef06bef02358d15",
-  "mock_result_reached_points_decimal": "8e9024ece93a044c929238aec5dd2d01999b8e72828498f710aa72ef0ad90069",
   "mock_result_relative": "f619db7a1bc35869d56e233c196d1d70c0416e0bf5826c5cfd4acbc9e83f02df",
   "mock_result_repeats": "7a278baedd2f97d6058503a52c912010d5cc431d605a989e6be69eca3c371db2",
   "mock_result_review": "d5e25a7c09333715ae8a9d2460016c6cecc1c00ae43fd36ccdfc4eceaf93f092",
@@ -89,8 +76,6 @@
   "mock_result_scale_score": "6b80f0fafd0d3fe539f2dfc1c2452c2ac21802f4df5030e52243b5db0acb7fe8",
   "mock_result_scale_score_named": "7bab2c7b6573bdea335e53b32340d88c15ebec5164d1e8f28433334d086d6276",
   "mock_result_see_feedback": "c7bfac73db08170b9bdc26a8b8972961f5a3618b8b8a1da68e96b4fda06af0f7",
-  "mock_result_short_points": "b46b15d7a777333d9414d082b38f286f01939f6859c3e833a42b2f60da2d4c20",
-  "mock_result_short_points_decimal": "d34261c33a0f531f4bb8a6d86129993fc676f1c2eca202c389f3a49f5849a03e",
   "mock_result_shows_points": "b407fe7a530353f3b09acdc423f869f28bdd7361661912572394ab1d9ded6acc",
   "mock_result_shows_raw_points": "ffa983096c7f31471c987de71b6f50f999452f013630ee5cfeedc385bd11723b",
   "mock_result_shows_right": "c4446eca05dd134874b1ef0b3a000710689015558a2301651022a0ccecadf218",
@@ -137,8 +122,6 @@
     <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
     <string name="mock_result_prepared">準備状況：%1$s</string>
     <string name="mock_result_up">前回から+%1$s</string>
-    <!-- %1$s is the drop with its minus sign, such as "−12". -->
-    <string name="mock_result_down">前回から%1$s</string>
     <string name="mock_result_every_minimum">この模試では、すべての最低基準を満たしました。</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">いちばん得意なのは%1$sです。%2$sに力を入れましょう。</string>
@@ -218,43 +201,7 @@
     <string name="mock_result_tests_together">選択式試験の合計</string>
     <!-- A qualifying test: it only has to reach its minimum, and its points aren't added to the exam's total. -->
     <string name="mock_result_qualifying">合計には加算されません</string>
-    <!-- Under a test that missed its minimum. %1$s is its score as a percent of its points, such as "38%"; %2$s is the percent it needs, such as "40%". -->
-    <string name="mock_result_below_percent">%1$sで、基準の%2$sに届いていません</string>
-    <!-- Under a test that missed its minimum. %1$s is how many points it's short, possibly a decimal; %2$s is the points it needs. -->
-    <plurals name="mock_result_short_points">
-        <item quantity="other">%1$s点不足しています（基準：%2$s点）</item>
-    </plurals>
-    <!-- Under a test that missed its minimum, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is how many points it's short, with decimals; %2$s is the points it needs. -->
-    <string name="mock_result_short_points_decimal">%1$s点不足しています（必要な点数：%2$s点）</string>
-    <!-- Under a test that reached its minimum. %1$s is the percent of its points it needs, such as "40%". -->
-    <string name="mock_result_reached_percent">基準の%1$sに達しています</string>
-    <!-- Under a test that reached its minimum. %1$s is the points it needs, possibly a decimal. -->
-    <plurals name="mock_result_reached_points">
-        <item quantity="other">基準の%1$s点に達しています</item>
-    </plurals>
-    <!-- Under a test that reached its minimum, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is the points it needs, with decimals. -->
-    <string name="mock_result_reached_points_decimal">必要な%1$s点に達しました</string>
-    <!-- Under a test whose minimum this mock can't judge. %1$s is the percent of its points it needs, such as "40%". -->
-    <string name="mock_result_needs_percent">配点の%1$s以上が必要</string>
     <string name="mock_result_written_no_estimate">ポイントの推定はまだありません</string>
-    <!-- Under a test whose minimum this mock can't judge. %1$s is the points it needs, possibly a decimal. -->
-    <plurals name="mock_result_needs_points">
-        <item quantity="other">%1$s点が必要です</item>
-    </plurals>
-    <!-- Under a test whose minimum this mock can't judge, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is the points it needs, with decimals. -->
-    <string name="mock_result_needs_points_decimal">%1$s点が必要です</string>
-    <!-- The result's headline when the objective tests together missed the least they need. -->
-    <string name="mock_result_below_minimum">試験全体の基準点未満</string>
-    <!-- The result's headline when one test missed the least it needs. %1$s is the test, such as "P1". -->
-    <string name="mock_result_below_minimum_named">%1$sの基準点未満</string>
-    <!-- Under mock_result_below_minimum. %1$s is the score as a percent of the points, such as "38%"; %2$s is the percent needed, such as "40%". -->
-    <string name="mock_result_below_minimum_percent">スコアは%1$sでした。最低ラインは%2$sです。</string>
-    <!-- Under mock_result_below_minimum. %1$s is how many points are missing, possibly a decimal; %2$s is the points needed. -->
-    <plurals name="mock_result_below_minimum_points">
-        <item quantity="other">%1$s点足りません。最低ラインは%2$sです。</item>
-    </plurals>
-    <!-- mock_result_below_minimum_points in the form a language gives decimal numbers (Polish "1,5 punktu"). -->
-    <string name="mock_result_below_minimum_points_decimal">最低ラインまであと%1$s点です。最低ラインは%2$sです。</string>
     <!-- A part of the exam's mock, projected onto the whole exam. %1$s is the projected points; %2$s the exam's most points. -->
     <string name="mock_result_projected_total">試験全体では約%1$s点（%2$s点満点）の見込みです。</string>
     <!-- A minimum this mock couldn't check. %1$s is the percent of their points the objective tests need together, such as "50%". -->

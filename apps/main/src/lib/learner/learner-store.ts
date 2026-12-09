@@ -104,7 +104,7 @@ export function getLearnerGeneration(): number {
 }
 
 /** While a check of who holds the session is out, still the learner held before it. */
-export function getLearnerId(): LearnerId {
+function getLearnerId(): LearnerId {
   const held = getHeldIdentity();
   return held ? held.userId : held;
 }

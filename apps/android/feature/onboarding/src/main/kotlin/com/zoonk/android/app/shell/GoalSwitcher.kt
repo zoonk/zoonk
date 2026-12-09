@@ -48,15 +48,16 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.GoalMark
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.goalSpokenName
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearnerSummaryWaitingGoal
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toJavaLocalDate
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /**
@@ -405,7 +406,7 @@ private fun MenuLabel(text: String) {
 
 @Composable
 private fun GoalLine(goal: LearnerSummaryGoal) {
-    val locale = currentLocale()
+    val today = LocalDate.now(LocalClock.current)
     val line =
         when (goal.status) {
             LearnerSummaryGoal.Status.COMPLETED -> {
@@ -417,14 +418,15 @@ private fun GoalLine(goal: LearnerSummaryGoal) {
             }
 
             else -> {
-                val daily = stringResource(R.string.goal_switcher_daily, formatMinutes(goal.dailyMinutes.toInt(), locale))
-                val days = goal.daysLeft?.toInt()
-                listOfNotNull(daily, goalCountdown(days, goal.targetDateEstimated)?.text).factsLine()
+                val days = goal.examDate?.let { ChronoUnit.DAYS.between(today, it.toJavaLocalDate()).toInt() }
+                goalCountdown(days?.takeIf { it <= LAST_DAYS }, false)?.text
             }
-        }
+        } ?: return
 
     Text(text = line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium.withTabularFigures())
 }
 
+/** An exam's last stretch, the only time its days are counted. */
+private const val LAST_DAYS = 30
 private val TITLE_WIDTH = 240.dp
 private val MENU_WIDTH = 320.dp

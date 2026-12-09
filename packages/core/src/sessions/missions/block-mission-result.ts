@@ -1,20 +1,26 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
-import { type Mission, getMissionBonus } from "../missions";
+import { type Mission } from "../missions";
 import { type MissionPick } from "./catalog";
 
 export type BlockMissionResult = NonNullable<BlockPayload["missionResult"]>;
 
-/** Read under the settlement's lock: a kept result means this block's finish already settled. */
-export function readBlockMissionResult({
-  blockId,
-  blocks,
-}: {
-  blockId: string | undefined;
-  blocks: readonly Pick<StudySessionBlock, "id" | "payload">[];
-}): BlockMissionResult | null {
-  const block = blocks.find((row) => row.id === blockId);
+/**
+ * Read under the settlement's lock: a kept result means this block's finish already settled. A block
+ * finished after midnight settles the new day's missions, which its own session doesn't hold.
+ */
+export async function readBlockMissionResult(
+  tx: TransactionClient,
+  { blockId, userId }: { blockId: string | undefined; userId: string },
+): Promise<BlockMissionResult | null> {
+  const block = blockId
+    ? await tx.studySessionBlock.findFirst({
+        select: { id: true, payload: true },
+        where: { id: blockId, session: { userId } },
+      })
+    : null;
+
   return block ? readBlockPayload(block).missionResult : null;
 }
 
@@ -23,17 +29,9 @@ export async function keepBlockMissionResult(
   tx: TransactionClient,
   {
     blockId,
-    fullMealPaid,
-    glasses,
     missions,
     newlyDone,
-  }: {
-    blockId: string | undefined;
-    fullMealPaid: boolean;
-    glasses: string[];
-    missions: Mission[];
-    newlyDone: readonly MissionPick[];
-  },
+  }: { blockId: string | undefined; missions: Mission[]; newlyDone: readonly MissionPick[] },
 ): Promise<BlockMissionResult | null> {
   if (!blockId) {
     return null;
@@ -41,16 +39,7 @@ export async function keepBlockMissionResult(
 
   const completed = newlyDone.map((pick) => pick.kind);
 
-  const result = {
-    completed,
-    fullMealPaid,
-    glasses,
-    story: {
-      bonus: { amount: getMissionBonus(missions), paid: fullMealPaid },
-      completed,
-      offered: missions,
-    },
-  };
+  const result = { completed, story: { completed, offered: missions } };
 
   await tx.$executeRaw`
     UPDATE study_session_blocks

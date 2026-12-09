@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -8,15 +9,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -34,7 +28,8 @@ import com.zoonk.android.feature.warmup.WaitQuizState
 import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.rememberWaitQuiz
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.bleed
 
 internal val LocalSetupWarmUp = compositionLocalOf<WarmUpStore?> { null }
 internal val LocalSetupWait = compositionLocalOf { SetupWaitContext() }
@@ -47,7 +42,7 @@ internal data class SetupWaitContext(
     val onStartLesson: (() -> Unit)? = null,
     val planReady: Boolean = false,
     val warmUpId: String? = null,
-    val course: com.zoonk.api.models.OnboardingLibraryCourse? = null,
+    val course: com.zoonk.api.models.PathOnboardingLibraryCourse? = null,
     val onOpenCourse: (() -> Unit)? = null,
 ) {
     val startFirstLesson: (() -> Unit)?
@@ -79,15 +74,17 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         com.zoonk.android.ui.components
             .rememberGenerationProgress(kind, run)
     val shownProgress: @Composable () -> Unit = {
-        progress(share)
-        first?.let { FirstLessonRow(it) }
+        Column(verticalArrangement = Arrangement.spacedBy(WAIT_GAP)) {
+            progress(share)
+            first?.let { FirstLessonRow(it) }
+        }
     }
     val layout = LocalSetupLayout.current
     val aside: (@Composable () -> Unit)? =
         if (canShowAside && layout != null) {
             {
                 Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) { shownProgress() }
+                    Box(Modifier.padding(16.dp)) { shownProgress() }
                     layout.aside()
                 }
             }
@@ -143,13 +140,6 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         PageActions(hold, visible = actionsVisible) {
             when {
                 hold.holding -> {
-                    if (!quiz.showingProgress && next == PlanNext.TimeQuestion) {
-                        Text(
-                            stringResource(R.string.warm_up_plan_ready_one_question),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                     Button(onClick = hold::moveOn, modifier = Modifier.fillMaxWidth()) { Text(readyAction) }
                 }
 
@@ -186,6 +176,7 @@ private fun FirstLessonRow(lesson: GenerationFirstLesson) {
     val settled = lesson.ready || lesson.done
     com.zoonk.android.ui.components.ListRow(
         headline = { Text(stringResource(R.string.warm_up_first_lesson)) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
         leading = {
             if (settled) {
                 com.zoonk.android.ui.components
@@ -213,3 +204,5 @@ private fun FirstLessonRow(lesson: GenerationFirstLesson) {
         },
     )
 }
+
+private val WAIT_GAP = 24.dp

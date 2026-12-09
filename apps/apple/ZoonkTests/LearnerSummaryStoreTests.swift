@@ -185,7 +185,7 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
       goals: region.map { region in
         [
           LearnerGoal(
-            dailyMinutes: 15, id: "goal", kind: .language, language: "en", status: .active,
+            id: "goal", kind: .language, language: "en", status: .active,
             targetDate: nil,
             displayName: "Spanish", title: "Learn Spanish",
             variety: LanguageVariety(
@@ -198,7 +198,7 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
         ?? contentCountry.map { country in
           [
             LearnerGoal(
-              dailyMinutes: 15, id: "finance", kind: .learn, language: "en", status: .active,
+              id: "finance", kind: .learn, language: "en", status: .active,
               targetDate: nil,
               displayName: "Personal finance", title: "Personal finance",
               contentCountry: Self.row(country, rebuild: .none))
@@ -212,8 +212,7 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
         readyMistakes: 0, savedLessons: false, speaking: false),
       readAt: .now,
       tier: .free,
-      timeZone: "America/Sao_Paulo",
-      todayBlocksLeft: nil)
+      timeZone: "America/Sao_Paulo")
   }
 
   func switchGoal(token: String, goalID: String) async throws {

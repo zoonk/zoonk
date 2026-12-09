@@ -12,8 +12,7 @@ import { getGoalRegionChoices } from "../../../goals/_utils/goal-region";
 import { type GoalDraft } from "../../../goals/goal-contract";
 import { toLanguageAimView } from "../../../language/aims/language-aims";
 import { canHaveLanguageFocus } from "../../../language/aims/language-focus";
-import { DEFAULT_DAILY_MINUTES } from "../../../plans/daily-minutes";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../../plans/path/plan-date";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
 import { type FoundExam, toExamFacts } from "./exam-facts";
 
@@ -47,10 +46,6 @@ function compactDetails(details: Record<string, DetailValue | undefined>) {
       (entry): entry is [string, DetailValue] => entry[1] !== undefined,
     ),
   );
-}
-
-function getAnsweredByWords(understanding: Extract<GoalUnderstanding, { route: "goals" }>) {
-  return understanding.dailyMinutes === undefined ? [] : ["schedule"];
 }
 
 /** "Not booked yet" is the date question's answer the words already gave. */
@@ -128,20 +123,22 @@ function withExamCountries({ examCountries }: UnderstoodGoal): { examCountries?:
   return examCountries && examCountries.length > 0 ? { examCountries } : {};
 }
 
+function getDraftDate(goal: UnderstoodGoal, exam: ReturnType<typeof toExamFacts> | null) {
+  return goal.kind === "exam" ? (goal.targetDate ?? exam?.targetDate ?? undefined) : undefined;
+}
+
 async function toGoalView({
   answered,
   context,
   followUps,
   found,
   goal,
-  studyTimeNote,
 }: {
   answered: string[];
   context: UnderstandingContext;
   followUps: string[];
   found: FoundExam | null;
   goal: UnderstoodGoal;
-  studyTimeNote: string | undefined;
 }): Promise<UnderstoodGoalView> {
   const { language, onboardingId, today } = context;
   const exam = found ? toExamFacts(found) : null;
@@ -169,7 +166,6 @@ async function toGoalView({
     purpose: goal.purpose,
     reason: goal.reason,
     role: goal.role,
-    studyTimeNote,
     subject: goal.subject,
     targetCourse: goal.targetCourse,
     targetPosition: goal.targetPosition,
@@ -206,7 +202,7 @@ async function toGoalView({
       language,
       prompt: context.goal,
       ...(readingScript && { readingScript }),
-      targetDate: goal.targetDate ?? exam?.targetDate ?? undefined,
+      targetDate: getDraftDate(goal, exam),
       targetLanguage,
       targetRegion: goal.targetRegion,
       title: goal.title,
@@ -249,8 +245,7 @@ async function toGoalsView({
   exams: readonly (FoundExam | null)[];
   understanding: Extract<GoalUnderstanding, { route: "goals" }>;
 }): Promise<GoalUnderstandingView> {
-  const answered = getAnsweredByWords(understanding);
-  const { studyTimeNote } = understanding;
+  const answered: string[] = [];
 
   const goals = await Promise.all(
     understanding.goals.map((goal, index) =>
@@ -261,21 +256,11 @@ async function toGoalsView({
         followUps: index === 0 ? understanding.followUps : [],
         found: exams[index] ?? null,
         goal,
-        studyTimeNote,
       }),
     ),
   );
 
-  return {
-    goals,
-    schedule: {
-      dailyMinutes: understanding.dailyMinutes ?? DEFAULT_DAILY_MINUTES,
-      studyDays: understanding.studyDays ?? null,
-      studyTime: understanding.studyTime ?? null,
-      studyTimeNote: understanding.studyTimeNote ?? null,
-    },
-    status: "goals",
-  };
+  return { goals, status: "goals" };
 }
 
 /** `exams` is by goal: what the run found for that goal's named exam, or null; learner-supplied targets are kept. */

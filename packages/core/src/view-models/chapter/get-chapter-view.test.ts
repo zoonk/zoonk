@@ -104,24 +104,6 @@ describe(getChapterView, () => {
     expect(view?.counts).toMatchObject({ learning: 1, new: 1, total: 2 });
   });
 
-  it("lists a lesson an undated plan set aside as not planned, never next, and the chapter not done", async () => {
-    const { chapters, lessons } = await signedInCourseGoal({
-      statuses: ["done", "skipped", "todo", "todo"],
-    });
-
-    const result = await getChapterView({ chapterId: chapters[0]?.id ?? "" });
-    const view = result.status === "ready" ? result.chapter : null;
-
-    expect(view?.chapter.state).toBe("upcoming");
-
-    expect(
-      view?.lessons.map((lesson) => [lesson.lessonId, lesson.plan, lesson.state]),
-    ).toStrictEqual([
-      [lessons[0]?.id, "planned", "done"],
-      [lessons[1]?.id, "notPlanned", "upcoming"],
-    ]);
-  });
-
   it("lists the chapter's lessons the plan leaves out, done once the learner finished one", async () => {
     const { chapters, lessons, user } = await signedInCourseGoal();
     const chapterId = chapters[0]?.id ?? "";

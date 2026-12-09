@@ -1,7 +1,5 @@
-import { OUTLINE_AHEAD_DAYS } from "../../lookahead/outline-ahead";
-import { addDays, toIsoDate } from "../planner/plan-calendar";
-import { isStandIn } from "../planner/plan-item-rules";
-import { type ExistingPlanItem } from "../planner/plan-items";
+import { isStandIn } from "../path/plan-item-rules";
+import { type ExistingPlanItem } from "../path/plan-items";
 
 type EstimatedItem = Pick<
   ExistingPlanItem,
@@ -24,22 +22,6 @@ export function sumPlannedLessons(items: readonly EstimatedItem[]): number | nul
   }
 
   return sizes.reduce((sum: number, size) => sum + Math.max(1, size ?? 1), 0);
-}
-
-export function getOutlinedUntil(today: Date): string {
-  return toIsoDate(addDays(today, OUTLINE_AHEAD_DAYS));
-}
-
-export function isFarTopic({
-  nextDate,
-  outlinedUntil,
-  writing,
-}: {
-  nextDate: string | null;
-  outlinedUntil?: string | null;
-  writing: boolean;
-}): boolean {
-  return Boolean(writing && nextDate && outlinedUntil && nextDate > outlinedUntil);
 }
 
 /**

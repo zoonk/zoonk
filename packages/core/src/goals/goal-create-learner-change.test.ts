@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { createGoal } from "./_utils/create-goal-records";
-import { createGoals } from "./create-goals";
+import { createPathGoals } from "./create-goals";
 import { type GoalDraft } from "./goal-contract";
 
 function draft(attrs: Partial<GoalDraft> = {}): GoalDraft {
@@ -35,10 +35,9 @@ async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
 }
 
 async function createOne(goalDraft = draft()) {
-  const result = await createGoals({
-    dailyMinutes: 20,
+  const result = await createPathGoals({
     goals: [goalDraft],
-    studyDays: [1, 2, 3, 4, 5],
+
     timeZone: "UTC",
   });
 
@@ -94,9 +93,8 @@ describe("new goal plan marks", () => {
     const goals = await prisma.goal.findMany({ where: { userId: day.user.id } });
 
     await expect(
-      createGoals({
-        dailyMinutes: 20,
-        goals: [draft({ targetDate: "2000-01-01" })],
+      createPathGoals({
+        goals: [draft({ kind: "exam", targetDate: "2000-01-01" })],
         timeZone: "UTC",
       }),
     ).rejects.toMatchObject({ name: "InputRangeError" });
@@ -118,10 +116,9 @@ describe("new goal plan marks", () => {
 
     await expect(
       createGoal({
-        dailyMinutes: 20,
         draft: draft(),
         id: day.goal.id,
-        input: { dailyMinutes: 20, goals: [draft()], timeZone: "UTC" },
+        input: { goals: [draft()], timeZone: "UTC" },
         testedLanguage: null,
         userId: day.user.id,
         viewer: { isGuest: false, tier: "free", userId: day.user.id },

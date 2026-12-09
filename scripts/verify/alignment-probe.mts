@@ -503,7 +503,12 @@ export function readAlignment({
           globalThis.zoonkPage.paints(control);
 
         const visible = framed ? control : element;
-        const ink = inkOf(visible);
+
+        const ink = inkOf(
+          visible,
+          (child) => part !== "value" || !child.matches("[data-slot=week-rings-today]"),
+        );
+
         const isText = part !== "mark" && part !== "end";
 
         return {

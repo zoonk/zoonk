@@ -13,7 +13,7 @@ import {
   type LearnerExamBlueprint,
   loadLearnerExamCaptionReader,
 } from "../../../library/exams/words/learner-exam";
-import { readCourseWeights } from "../../../plans/planner/course-weights";
+import { readCourseWeights } from "../../../plans/path/course-weights";
 import { type SyllabusView } from "../syllabus-contract";
 import { type NoticeSubject, type SyllabusInput } from "./syllabus-input";
 

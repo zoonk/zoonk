@@ -1,5 +1,4 @@
 import { prisma } from "@zoonk/db";
-import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -7,7 +6,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
-import { getTodayStudySession } from "./_test-utils/open-today";
 import {
   NET_SCORED_EXAM_STRUCTURE,
   SESSION_NOW,
@@ -15,11 +13,11 @@ import {
   sessionGoalFixture,
   statementContent,
 } from "./_test-utils/session-goal";
+import { setPracticeFixture } from "./_test-utils/set-question-block";
 import { addAreaPracticeBlock } from "./add-area-practice-block";
 import { answerStudyQuestion } from "./answer-study-question";
 import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlock } from "./get-study-block";
-import { getStudySessionSummary } from "./get-study-session-summary";
 import { startStudyBlock } from "./start-study-block";
 
 async function netScoredPracticeDay() {
@@ -28,7 +26,7 @@ async function netScoredPracticeDay() {
     examBlueprintFixture({ structure: NET_SCORED_EXAM_STRUCTURE }),
   ]);
 
-  const { goal, plan, planItems, skills } = await sessionGoalFixture({
+  const { goal, planItems, skills } = await sessionGoalFixture({
     challengesDone: true,
     goal: { examBlueprintId: blueprint.id, kind: "exam" },
     itemsPerSkill: 0,
@@ -54,7 +52,6 @@ async function netScoredPracticeDay() {
     userId: user.id,
   });
 
-  await layOutPlanFixture(plan.id);
   mockSession(user.id);
   return { goal, ids: { blank: blank?.id, wrong: wrong?.id } };
 }
@@ -71,12 +68,8 @@ describe("net-scored practice", () => {
 
   it("lets a Cebraspe goal's practice leave statements blank and scores it net", async () => {
     const { goal, ids } = await netScoredPracticeDay();
-    const today = await getTodayStudySession({ goalId: goal.id });
-    const session = today.status === "ready" ? today.session : null;
-    const practice = session?.blocks.find((block) => block.kind === "practice");
-    const ref = { blockId: practice?.id ?? "", sessionId: session?.id ?? "" };
-
-    expect(practice).toMatchObject({ netScored: true });
+    const practice = await setPracticeFixture(goal.id);
+    const ref = { blockId: practice.id, sessionId: practice.sessionId };
 
     await startStudyBlock({ ...ref, input: {} });
     const detail = await getStudyBlock(ref);
@@ -133,24 +126,19 @@ describe("net-scored practice", () => {
       completion: { correct: 0, netScore: -1, total: 2 },
       status: "ready",
     });
-
-    await expect(
-      getStudySessionSummary({ input: {}, sessionId: ref.sessionId }),
-    ).resolves.toMatchObject({ status: "ready", summary: { netScore: -1 } });
   });
 
   it("scores an area's extra practice like the goal's exam", async () => {
     const user = await userFixture();
 
-    const { chapters, goal, plan, skills } = await learnerGoalFixture({
+    const { chapters, goal, skills } = await learnerGoalFixture({
       challengesDone: true,
       phases: [2, 2],
       userId: user.id,
     });
 
-    await Promise.all([
-      layOutPlanFixture(plan.id),
-      ...skills.map((skill) =>
+    await Promise.all(
+      skills.map((skill) =>
         learnerSkillFixture({
           difficulty: 5,
           lastReviewedAt: daysAgo(3),
@@ -161,7 +149,7 @@ describe("net-scored practice", () => {
           userId: user.id,
         }),
       ),
-    ]);
+    );
 
     mockSession(user.id);
 

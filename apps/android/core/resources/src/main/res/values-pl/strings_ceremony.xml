@@ -5,9 +5,9 @@
   "ceremony_belt_detail": "5a6c4deae4dea17c7a2079e3fa5adf93bbb49e434202ad8e38ebebb1bfb16524",
   "ceremony_belt_reached": "c5ee380494fe61773c5ff646237760351327e24ecd0a752611ad0e2891c2ba8f",
   "ceremony_glasses_aviator": "f5744e371a821d7faba14d12d9c84ef7311d03f3eb4daa1eab9debf8357cdf03",
-  "ceremony_glasses_aviator_detail": "0b31637de81850a663aa6d884c462f73e5b1d2fdc34e801bb91ed9190e782261",
+  "ceremony_glasses_aviator_detail": "a2c6a6306f2d2c9143fd75fac28a30a12b990e912af7a78c836bf59d614d2869",
   "ceremony_glasses_cat_eye": "6aefd6678323d287f40a0849c0a87abfb7ffeb2724fc0258326c35fe665c3c3c",
-  "ceremony_glasses_cat_eye_detail": "b36556a486a68b30ff37c628fd89abe049383372bc91376e18aab5615ce6fb56",
+  "ceremony_glasses_cat_eye_detail": "499e1297e8005f08237b5849d8c07c2fb76432071cb080aec30f0511e47bdd10",
   "ceremony_glasses_monocle": "83f25df054fdbf9d428f141096dd9da0e9d217537696fd4af0de55d921940755",
   "ceremony_glasses_monocle_detail": "217d78e5fe1b7d286b1a22788c4c43820bd31ad88e969c238bfafa109d31e4b6",
   "ceremony_glasses_new": "8a0cca182966f4cd3c00d65e386853bf0aafc077cf2093e7633452e4e27e73dc",
@@ -41,9 +41,9 @@
     <string name="ceremony_glasses_star">Okulary w kształcie gwiazdek!</string>
     <string name="ceremony_glasses_star_detail">Za wygranie pierwszego wyzwania.</string>
     <string name="ceremony_glasses_aviator">Okulary pilotki!</string>
-    <string name="ceremony_glasses_aviator_detail">Za ukończenie pierwszego tygodniowego pojedynku ze Spryciarzem.</string>
+    <string name="ceremony_glasses_aviator_detail">Za ukończenie pierwszej walki ze Spryciarzem.</string>
     <string name="ceremony_glasses_cat_eye">Okulary „kocie oczy”!</string>
-    <string name="ceremony_glasses_cat_eye_detail">Za ukończenie wszystkich misji w każdym z 7 różnych dni.</string>
+    <string name="ceremony_glasses_cat_eye_detail">Za naukę przez 7 różnych dni.</string>
     <string name="ceremony_glasses_retro">Okulary retro!</string>
     <string name="ceremony_glasses_retro_detail">Za ukończenie 50 powtórek.</string>
     <string name="ceremony_glasses_monocle">Monokl!</string>

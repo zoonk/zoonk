@@ -28,15 +28,11 @@ import {
   findSectionControl,
   getEditorSectionId,
 } from "./plan-editor-sections";
-import { PlanExamChoices } from "./plan-exam-choices";
+import { PlanExam } from "./plan-exam";
 import { PlanLanguage } from "./plan-language";
 import { PlanLanguageFocus } from "./plan-language-focus";
 import { PlanReadingScript } from "./plan-reading-script";
-import { PlanSchedule } from "./plan-schedule";
 import { PlanTools } from "./plan-tools";
-import { PlanWrittenPractice } from "./written-cadence";
-
-const SECTION_CLASS = "flex flex-col gap-7 empty:hidden";
 
 type AudienceChoice = ReturnType<typeof usePlanAudienceChoice>;
 
@@ -49,40 +45,24 @@ function EditorSections({ audience }: { audience: AudienceChoice }) {
       <RequestScope name="languageFocus">
         <PlanLanguageFocus />
       </RequestScope>
-      <RequestScope name="schedule">
-        <PlanSchedule />
-      </RequestScope>
-      <div className={SECTION_CLASS} id={getEditorSectionId("choices")}>
-        <RequestScope name="choices">
-          <PlanExamChoices />
-        </RequestScope>
-      </div>
+      <PlanExam />
       <RequestScope name="bases">
         <PlanBases />
       </RequestScope>
-      <div className={SECTION_CLASS} id={getEditorSectionId("language")}>
-        <RequestScope name="language">
-          <PlanLanguage />
-          <PlanReadingScript />
-        </RequestScope>
-      </div>
-      <div className={SECTION_CLASS} id={getEditorSectionId("country")}>
-        <RequestScope name="country">
-          <PlanCountry />
-        </RequestScope>
-      </div>
-      <div className={SECTION_CLASS} id={getEditorSectionId("audience")}>
+      <RequestScope name="language">
+        <PlanLanguage />
+        <PlanReadingScript />
+      </RequestScope>
+      <RequestScope name="country">
+        <PlanCountry />
+      </RequestScope>
+      <div className="empty:hidden" id={getEditorSectionId("audience")}>
         <RequestScope name="audience">
           <PlanAudienceChoice {...audience} />
         </RequestScope>
       </div>
-      <div className={SECTION_CLASS} id={getEditorSectionId("practice")}>
-        <RequestScope name="practice">
-          <PlanActivities />
-        </RequestScope>
-      </div>
-      <RequestScope name="written">
-        <PlanWrittenPractice />
+      <RequestScope name="practice">
+        <PlanActivities />
       </RequestScope>
       <RequestScope name="tools">
         <PlanTools />

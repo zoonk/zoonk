@@ -307,23 +307,16 @@ struct MockPoints: Hashable, Decodable, Sendable {
   /// The sitting's written parts, each on its own scale; nil ranges while grades are pending.
   var written: [WrittenPartPoints]?
 
-  /// Each test, and the tests together when they have a minimum. Misses come first, so what would
-  /// eliminate the learner is read before what went fine.
-  /// Misses first, so what would eliminate the learner is read before what went fine. The total
-  /// joins the tests when it has a minimum to judge, or when a missed minimum takes the result's
-  /// headline, which is where the total showed.
+  /// The exam's tests in its order; the total joins them when it has a minimum of its own.
   var tests: [Test] {
-    let together =
-      minimum == nil && !parts.contains(where: { $0.met == false })
-      ? []
-      : [
-        Test(
-          asked: asked, earned: earned, max: max, met: met, minimum: minimum,
-          projected: projected, short: short, name: nil, qualifying: false)
-      ]
-
-    let tests = parts + together
-    return tests.filter { $0.met == false } + tests.filter { $0.met != false }
+    parts
+      + (minimum == nil
+        ? []
+        : [
+          Test(
+            asked: asked, earned: earned, max: max, met: met, minimum: minimum,
+            projected: projected, short: short, name: nil, qualifying: false)
+        ])
   }
 
   var writtenRows: [WrittenPartPoints] {

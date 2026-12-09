@@ -3,11 +3,11 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { changeGoalPlan } from "./change-goal-plan";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
-import { getGoalPlan } from "./get-goal-plan";
-import { previewPlanChange } from "./preview-plan-change";
+import { changeGoalPath } from "./change-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
+import { getGoalPath } from "./get-goal-plan";
+import { previewPathChange } from "./preview-plan-change";
 
 const TO_CONVERSATION = {
   operations: [{ focus: "conversation" as const, kind: "setLanguageFocus" as const }],
@@ -27,7 +27,6 @@ async function setup(details: Record<string, unknown> = AIMED) {
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 30,
     details,
     kind: "language",
     settings: { startDate: "2020-09-28", stopsAtAim: true },
@@ -35,7 +34,7 @@ async function setup(details: Record<string, unknown> = AIMED) {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   return { goal, plan };
@@ -48,7 +47,7 @@ function readDetails(goalId: string) {
 }
 
 async function readPlanFocus(goalId: string) {
-  const plan = await getGoalPlan(goalId);
+  const plan = await getGoalPath(goalId);
   return plan.status === "ready" ? plan.plan.languageFocus : undefined;
 }
 
@@ -59,7 +58,7 @@ describe("a language goal's focus as a plan change", () => {
     await expect(readPlanFocus(goal.id)).resolves.toBe("balanced");
 
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const result = await changeGoalPlan({ goalId: goal.id, input: TO_CONVERSATION });
+    const result = await changeGoalPath({ goalId: goal.id, input: TO_CONVERSATION });
 
     expect(result).toMatchObject({ change: { canUndo: true }, status: "applied" });
 
@@ -77,7 +76,7 @@ describe("a language goal's focus as a plan change", () => {
 
   it("previews the change without saving it", async () => {
     const { goal } = await setup();
-    const preview = await previewPlanChange({ goalId: goal.id, input: TO_CONVERSATION });
+    const preview = await previewPathChange({ goalId: goal.id, input: TO_CONVERSATION });
 
     expect(preview.status).toBe("ready");
     await expect(readDetails(goal.id)).resolves.not.toHaveProperty("languageFocus");
@@ -85,13 +84,13 @@ describe("a language goal's focus as a plan change", () => {
 
   it("puts the focus back when the learner undoes the change", async () => {
     const { goal } = await setup();
-    const result = await changeGoalPlan({ goalId: goal.id, input: TO_CONVERSATION });
+    const result = await changeGoalPath({ goalId: goal.id, input: TO_CONVERSATION });
     const change = result.status === "applied" ? result.change : null;
 
-    await decidePlanChange({
+    await decidePathChange({
       changeId: change?.id ?? "",
+      decision: { status: "undone" },
       goalId: goal.id,
-      input: { status: "undone" },
     });
 
     await expect(readPlanFocus(goal.id)).resolves.toBe("balanced");
@@ -108,7 +107,7 @@ describe("a language goal's focus as a plan change", () => {
       await prisma.goal.update({ data: { kind }, where: { id: goal.id } });
 
       await expect(
-        changeGoalPlan({ goalId: goal.id, input: TO_CONVERSATION }),
+        changeGoalPath({ goalId: goal.id, input: TO_CONVERSATION }),
       ).resolves.toStrictEqual({ error: "notLanguage", status: "invalid" });
 
       await expect(readPlanFocus(goal.id)).resolves.toBeNull();

@@ -1,12 +1,12 @@
 "use client";
 
-import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { type PathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatShare } from "../../_utils/percent";
 import { type StudyCount, type getPlanTopics, getStudyCounts } from "./study-counts";
 
-export type Preparation = NonNullable<ProgressView["preparation"]>;
+export type Preparation = NonNullable<PathProgressView["preparation"]>;
 
 export type Lessons = SyllabusView["lessons"];
 

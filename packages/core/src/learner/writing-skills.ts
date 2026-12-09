@@ -8,8 +8,8 @@ import {
   toLearnerExamGoal,
 } from "../library/exams/words/learner-exam";
 import { getPaperName, getSectionName } from "../library/exams/written-tasks";
-import { getSkillArea, getWrittenTestAreas } from "../plans/planner/graph-areas";
-import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
+import { getSkillArea, getWrittenTestAreas } from "../plans/path/graph-areas";
+import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
 
 export function getWritingSkillIds({
   graph,

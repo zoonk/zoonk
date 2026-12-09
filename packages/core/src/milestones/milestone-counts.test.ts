@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -20,12 +20,12 @@ const EMPTY_COUNTS: MilestoneCounts = {
   bigChallenges: 0,
   bossesWon: 0,
   capsulesOpened: 0,
+  daysStudied: 0,
   finalBossesWon: 0,
-  fullMeals: 0,
 };
 
 async function rawCounts(userId: string): Promise<MilestoneCounts> {
-  const [attempts, bigChallenges, capsulesOpened, fullMeals] = await Promise.all([
+  const [attempts, bigChallenges, capsulesOpened, daysStudied] = await Promise.all([
     prisma.learningEvent.findMany({
       where: {
         endedAt: { not: null },
@@ -38,7 +38,7 @@ async function rawCounts(userId: string): Promise<MilestoneCounts> {
       where: { endedAt: { not: null }, kind: "checkpoint", userId },
     }),
     prisma.learningEvent.count({ where: { kind: "review", lessonKind: "capsule", userId } }),
-    prisma.studySession.count({ where: { fullMealAt: { not: null }, userId } }),
+    prisma.dailyProgress.count({ where: { lessonsCompleted: { gt: 0 }, userId } }),
   ]);
 
   const wins = attempts.filter((row) =>
@@ -57,8 +57,8 @@ async function rawCounts(userId: string): Promise<MilestoneCounts> {
     ).length,
     bossesWon: wins.length,
     capsulesOpened,
+    daysStudied,
     finalBossesWon: wins.filter((row) => row.lessonKind === "finalBoss").length,
-    fullMeals,
   };
 }
 
@@ -75,8 +75,8 @@ async function expectCounts(userId: string, expectedRaw: MilestoneCounts): Promi
     bigChallenges: Math.min(raw.bigChallenges, GLASSES_TARGETS.bigChallenges),
     bossesWon: Math.min(raw.bossesWon, GLASSES_TARGETS.bossesWon),
     capsulesOpened: Math.min(raw.capsulesOpened, GLASSES_TARGETS.capsulesOpened),
+    daysStudied: Math.min(raw.daysStudied, GLASSES_TARGETS.daysStudied),
     finalBossesWon: Math.min(raw.finalBossesWon, GLASSES_TARGETS.finalBossesWon),
-    fullMeals: Math.min(raw.fullMeals, GLASSES_TARGETS.fullMeals),
   });
 
   expect(getGlassesProgress(measured.result)).toStrictEqual(getGlassesProgress(raw));
@@ -159,20 +159,27 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
     await expect(loadMilestoneCounts(user.id)).resolves.toMatchObject({ bigChallenges: 1 });
   });
 
-  it.each([1])("full meals at target offset %i", async (offset) => {
+  it.each([-1, 1])("days studied at target offset %i", async (offset) => {
     expect.hasAssertions();
 
     const user = await userFixture();
-    const count = GLASSES_TARGETS.fullMeals + offset;
+    const count = GLASSES_TARGETS.daysStudied + offset;
 
-    await Promise.all([
-      ...Array.from({ length: count }, () =>
-        studySessionFixture({ fullMealAt: new Date(), status: "active", userId: user.id }),
-      ),
-      studySessionFixture({ fullMealAt: null, status: "completed", userId: user.id }),
+    await dailyProgressFixtureMany([
+      ...Array.from({ length: count }, (_, index) => ({
+        date: new Date(Date.UTC(2026, 9, index + 1)),
+        lessonsCompleted: index + 1,
+        userId: user.id,
+      })),
+      {
+        date: new Date("2026-11-01T00:00:00Z"),
+        lessonsCompleted: 0,
+        timeSpentSeconds: 600,
+        userId: user.id,
+      },
     ]);
 
-    await expectCounts(user.id, { ...EMPTY_COUNTS, fullMeals: count });
+    await expectCounts(user.id, { ...EMPTY_COUNTS, daysStudied: count });
   });
 
   describe.each(["boss", "finalBoss"] as const)("%s wins", (lessonKind) => {
@@ -261,7 +268,9 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
             lessonKind: "weeklyChallenge",
             userId: actor.id,
           }),
-          studySessionFixture({ fullMealAt: new Date(), userId: actor.id }),
+          dailyProgressFixtureMany([
+            { date: new Date("2026-10-01T00:00:00Z"), lessonsCompleted: 1, userId: actor.id },
+          ]),
         ]),
       ),
     );
@@ -272,8 +281,8 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
       bigChallenges: 1,
       bossesWon: 1,
       capsulesOpened: 1,
+      daysStudied: 1,
       finalBossesWon: 1,
-      fullMeals: 1,
     });
   });
 });

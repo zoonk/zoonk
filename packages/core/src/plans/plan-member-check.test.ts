@@ -10,7 +10,8 @@ import {
 } from "../library/identity/_test-utils/identity-mocks";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { parsePlanChangePayload } from "./_utils/plan-change-payload";
-import { createGoalPlan } from "./create-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { parsePlanGraph } from "./path/plan-state";
 import {
   type ClaimedMemberCheck,
   MEMBER_CHECK_SOURCE,
@@ -20,7 +21,6 @@ import {
   offerMemberSkills,
   toMemberSkills,
 } from "./plan-member-check";
-import { parsePlanGraph } from "./planner/plan-state";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -36,14 +36,13 @@ async function plannedGoal(
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     settings: { startDate: "2020-09-28" },
     timezone: "UTC",
     userId: user.id,
     ...attrs,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   return { goal, library, plan, user };
 }
@@ -301,7 +300,7 @@ describe(offerMemberSkills, () => {
 
     const found = await findMembers(await claim(plan.id));
     const rebuilt = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 3 }] });
-    await createGoalPlan({ goalId: goal.id, graph: rebuilt.graph, membersCheckedAt: null });
+    await createGoalPath({ goalId: goal.id, graph: rebuilt.graph, membersCheckedAt: null });
 
     await offerMemberSkills(found);
 
@@ -338,7 +337,7 @@ describe(offerMemberSkills, () => {
     const found = await findMembers(await claim(plan.id));
     const rebuilt = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 3 }] });
     const rebuiltAt = new Date(NOW.getTime() + 60_000);
-    await createGoalPlan({ goalId: goal.id, graph: rebuilt.graph, membersCheckedAt: rebuiltAt });
+    await createGoalPath({ goalId: goal.id, graph: rebuilt.graph, membersCheckedAt: rebuiltAt });
 
     await offerMemberSkills(found);
 
@@ -356,7 +355,7 @@ describe(offerMemberSkills, () => {
     const transaction = prisma.$transaction.bind(prisma);
 
     vi.spyOn(prisma, "$transaction").mockImplementationOnce(async (...args) => {
-      await createGoalPlan({ goalId: goal.id, graph: rebuilt.graph, membersCheckedAt: null });
+      await createGoalPath({ goalId: goal.id, graph: rebuilt.graph, membersCheckedAt: null });
       return transaction(...(args as Parameters<typeof transaction>));
     });
 

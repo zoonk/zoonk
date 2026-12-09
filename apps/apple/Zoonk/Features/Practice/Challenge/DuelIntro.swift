@@ -36,7 +36,7 @@ struct DuelIntroStage: View {
       }
     }
     .task {
-      guard celebrates, challenge.status == .ready, challenge.waitReason == nil else { return }
+      guard celebrates, challenge.status == .ready else { return }
       Sounds.shared.play(.theme, silent: !soundsEnabled)
     }
   }

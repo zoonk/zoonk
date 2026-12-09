@@ -34,11 +34,7 @@ async function setup(kind: "checkpoint" | "practice" = "checkpoint") {
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
   const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
-  const session = await studySessionFixture({
-    startedAt: new Date(),
-    status: "active",
-    userId: user.id,
-  });
+  const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
   const block = await studySessionBlockFixture({
     kind,
@@ -213,10 +209,6 @@ describe("checkpoint answer recording", () => {
       completion: { checkpoint: { answers: [{ isCorrect: true }], correct: 1, total: 1 } },
       status: "ready",
     });
-
-    const completed = await prisma.studySession.findUniqueOrThrow({ where: { id: session.id } });
-
-    expect(completed.startSnapshot).toMatchObject({ masteryRewards: { [skill.id]: "mastered" } });
   });
 
   it("classifies a checkpoint mistake from the answers before the committed attempt", async () => {
@@ -488,7 +480,6 @@ describe("checkpoint answer recording", () => {
     const retrySession = await studySessionFixture({
       localDate: new Date("2030-01-02"),
       startedAt: new Date(),
-      status: "active",
       userId: user.id,
     });
 

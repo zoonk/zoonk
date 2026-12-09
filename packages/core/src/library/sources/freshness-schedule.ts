@@ -1,5 +1,5 @@
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
-import { addDays } from "../../plans/planner/plan-calendar";
+import { addDays } from "../../plans/path/plan-date";
 import { type SourceTopic } from "./source-contract";
 
 const FINAL_STRETCH_DAYS = 14;

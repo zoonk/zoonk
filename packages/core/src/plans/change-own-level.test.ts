@@ -10,9 +10,9 @@ import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import * as planSnapshot from "./_utils/plan-snapshot";
 import { changeOwnLevel } from "./change-own-level";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
-import { parsePlanGraph } from "./planner/plan-state";
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
+import { parsePlanGraph } from "./path/plan-state";
 
 /** A Monday in 2020, before other tests' learning events, so pace estimates don't move dates. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -37,7 +37,7 @@ async function setup() {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   return { goal, library, plan, user };
@@ -70,18 +70,6 @@ describe(changeOwnLevel, () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-  });
-
-  it("refreshes the saved plan for a higher level even without adding foundations", async () => {
-    const { goal, plan } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    await expect(change(goal.id, "advanced")).resolves.toMatchObject({ status: "ready" });
-
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
-    expect(saved.inputsKey).not.toBe(before.inputsKey);
   });
 
   it("lowering adds the missing foundations first, keeps tested-out work, and can be undone", async () => {
@@ -139,10 +127,10 @@ describe(changeOwnLevel, () => {
     expect(storedGoal.details).toMatchObject({ level: "basic" });
     expect(keptItem.status).toBe("testedOut");
 
-    const undone = await decidePlanChange({
+    const undone = await decidePathChange({
       changeId: added?.id ?? "",
+      decision: { status: "undone" },
       goalId: goal.id,
-      input: { status: "undone" },
     });
 
     expect(undone.status).toBe("updated");

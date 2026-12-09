@@ -1,6 +1,6 @@
 import "server-only";
 import { type StepKind, prisma } from "@zoonk/db";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { getGoalField } from "../items/item-field";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { getOptionPictureRequests, getStepImageRequest } from "../media/_utils/step-image-request";

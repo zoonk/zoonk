@@ -14,8 +14,8 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
-import com.zoonk.api.models.GoalCreateInput
-import com.zoonk.api.models.GoalDraft
+import com.zoonk.api.models.PathGoalCreateInput
+import com.zoonk.api.models.PathGoalDraft
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.CoroutineScope
@@ -116,7 +116,7 @@ class OnboardingStoreTest {
             assertEquals(WriteOutcome.Obsolete, store.sendGoal("pass the bar exam", "en"))
             assertEquals(
                 WriteOutcome.Obsolete,
-                store.startCourse("course-1", chapterId = null, dailyMinutes = null, level = null, language = "en"),
+                store.startCourse("course-1", chapterId = null, level = null, language = "en"),
             )
             assertTrue(api.understandCalls.isEmpty())
             assertTrue(api.courseStarts.isEmpty())
@@ -162,7 +162,7 @@ class OnboardingStoreTest {
                 ApiException(ApiError.Unavailable, "GOAL_LIMIT_REACHED", status = 429, details = limit("total", "activeGoals", "free"))
             val created =
                 store.createGoals(
-                    GoalCreateInput(dailyMinutes = 15, goals = emptyList()),
+                    PathGoalCreateInput(goals = emptyList()),
                 )
             assertEquals(GoalLimitReason.ActiveGoals, (created as WriteOutcome.Refused).refusal.goalLimitReason())
 
@@ -239,20 +239,23 @@ class OnboardingStoreTest {
                     session,
                 ) { SignInResult.SignedIn }
             val input =
-                GoalCreateInput(
-                    dailyMinutes = 20,
+                PathGoalCreateInput(
                     goals =
                         listOf(
-                            GoalDraft(kind = GoalDraft.Kind.EXAM, language = "en", prompt = "pass the bar", title = "Pass the bar exam"),
+                            PathGoalDraft(
+                                kind = PathGoalDraft.Kind.EXAM,
+                                language = "en",
+                                prompt = "pass the bar",
+                                title = "Pass the bar exam",
+                            ),
                         ),
-                    studyTime = "07:00",
                 )
 
             assertEquals(WriteOutcome.Done(GOAL_ID), store.createGoals(input, planId = "plan-1"))
 
             val (planId, start) = api.fromPlans.single()
             assertEquals("plan-1", planId)
-            assertEquals(PlanLinkStartInput(studyTime = "07:00", title = "Pass the bar exam"), start)
+            assertEquals(PlanLinkStartInput(title = "Pass the bar exam"), start)
             assertTrue(api.created.isEmpty())
         }
 

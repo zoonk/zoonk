@@ -160,6 +160,15 @@ fun Stage(
     }
 }
 
+/** The stage's pieces, from their start edge, in a page that scrolls itself: a finished goal's Today. */
+@Composable
+fun PageStage(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    CompositionLocalProvider(LocalStageAlign provides StageAlign.Start) { Column(modifier, content = content) }
+}
+
 /**
  * The stage on an open book, as the shared foldables rule lays a story out: its [StageObject] centered on the page
  * before the fold, and its title, lines and readouts on the page after it, as wide as on a phone.

@@ -181,14 +181,6 @@ final class QuestionBlockRunTests: XCTestCase {
 
     XCTAssertEqual(run.state.phase, .finishFailed)
   }
-
-  func testNoBuddyOnAPlacementQuestion() {
-    var placement = makeQuestion("a")
-    placement.placement = true
-    let placed = QuestionBlockRun(
-      detail: makeDetail(questions: [placement]), client: FakeQuestionBlockClient(answers: []))
-    XCTAssertNil(placed.askTarget)
-  }
 }
 
 final class PracticeModelTests: XCTestCase {
@@ -312,7 +304,7 @@ private func makeDetail(questions: [PracticeQuestion]) -> QuestionBlockDetail {
     block: PracticeBlock(
       capsules: [], checkpoint: nil, estimatedMinutes: 5,
       fullReview: false, id: "block", kind: .practice, mistakesOnly: false, netScored: false,
-      practiceNumber: nil, questions: 3, status: .active, title: nil, topics: []),
+      questions: 3, status: .active, title: nil, topics: []),
     hints: true, questions: questions, trueFalseLabels: .trueFalse)
 }
 

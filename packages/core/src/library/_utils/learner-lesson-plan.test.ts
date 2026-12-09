@@ -4,7 +4,7 @@ import { cacheTag, revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
 import { setupPlayableLesson } from "../../lesson-player/_test-utils/playable-lesson-setup";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
+import { changeGoalPath } from "../../plans/change-goal-plan";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
 import { getChallengeTeam } from "../challenges/get-challenge-team";
 
@@ -40,7 +40,7 @@ const reads = {
 
 const writes = {
   "a plan change": async ({ language }: Setup) => {
-    const result = await changeGoalPlan({
+    const result = await changeGoalPath({
       goalId: language.id,
       input: { operations: [{ activities: ["writing"], kind: "skipActivities" }] },
     });

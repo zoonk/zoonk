@@ -5,7 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { estimateNumbersFixture } from "../../catalog/_test-utils/estimate-numbers-fixture";
-import { getSyllabusView } from "./get-syllabus-view";
+import { getPathSyllabusView } from "./get-syllabus-view";
 
 describe("complete displayed exam weights", () => {
   it("includes the essay with its stated assumption and sums rounded weights to 100", async () => {
@@ -23,7 +23,7 @@ describe("complete displayed exam weights", () => {
     });
 
     mockSession(user.id);
-    const result = await getSyllabusView({ goalId: goal.id });
+    const result = await getPathSyllabusView({ goalId: goal.id });
 
     if (result.status !== "ready") {
       throw new Error("Expected syllabus");
@@ -94,7 +94,7 @@ describe("complete displayed exam weights", () => {
     });
 
     mockSession(user.id);
-    const result = await getSyllabusView({ goalId: goal.id });
+    const result = await getPathSyllabusView({ goalId: goal.id });
 
     if (result.status !== "ready") {
       throw new Error("Expected syllabus");

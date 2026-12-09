@@ -4,21 +4,20 @@ import { getLessonSkillRows, toIdKey } from "../../library/_utils/shared-rows";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPassedOverClaims } from "../../plans/_utils/load-passed-over-claims";
 import { loadUndoneTestOuts } from "../../plans/_utils/undone-test-outs";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
+import { parsePlanGraph } from "../../plans/path/plan-state";
+import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { loadGoalWritingFact } from "../writing-skills";
 import { loadWritingEvidence } from "../written-evidence";
 import { loadAnswerEvents } from "./load-answer-events";
 import {
   type ClaimEvent,
-  type DatedClaim,
   type SkillClaim,
   listAnsweredWrong,
-  listClaimed,
   listKnownSkills,
   listSkippedRechecks,
   listTakenToKnow,
-  readDatedClaims,
+  listToConfirm,
   readSkillClaims,
   readSkillConfirmations,
 } from "./skill-claims";
@@ -108,27 +107,6 @@ async function loadPlanEvents({
         skillId,
       }));
     });
-}
-
-/** Includes basics skipped by choice, dated from that choice. */
-export async function loadDatedClaims({
-  goalId,
-  readClaims,
-  skillIds,
-  userId,
-}: {
-  goalId: string;
-  readClaims?: (skillIds: readonly string[]) => Promise<ClaimEvent[]>;
-  skillIds: readonly string[];
-  userId: string;
-}): Promise<Map<string, DatedClaim>> {
-  if (skillIds.length === 0) {
-    return new Map();
-  }
-
-  return readDatedClaims(
-    await (readClaims ? readClaims(skillIds) : loadClaimEvents({ goalId, skillIds, userId })),
-  );
 }
 
 /** Every claim the goal's plan and its history make, for any skill; answers depend on the skills asked. */
@@ -268,40 +246,6 @@ export async function loadSkillEvidence({
   };
 }
 
-/** Compares evidence immediately before answeredAt with evidence including that answer. */
-export async function loadAnswerPlanReadings({
-  answeredAt,
-  goalId,
-  skillId,
-  userId,
-}: {
-  answeredAt: Date;
-  goalId: string;
-  skillId: string;
-  userId: string;
-}): Promise<{ after: string; before: string }> {
-  const events = await loadClaimEvents({ goalId, skillIds: [skillId], userId });
-
-  const read = (list: readonly ClaimEvent[]) =>
-    [
-      listKnownSkills({ events: list }).has(skillId),
-      readSkillClaims(list).get(skillId) === "gap",
-      listAnsweredWrong(list).has(skillId),
-    ].join("|");
-
-  return { after: read(events), before: read(events.filter((event) => event.at < answeredAt)) };
-}
-
-/** Omits skills with no claim. */
-async function loadSkillClaims(input: {
-  goalId: string;
-  skillIds: readonly string[];
-  userId: string;
-}): Promise<Map<string, SkillClaim>> {
-  const dated = await loadDatedClaims(input);
-  return new Map([...dated].map(([skillId, { claim }]) => [skillId, claim]));
-}
-
 /** Returns only skills assumed known without study; missing one brings its lessons back. */
 export async function loadSkillsToRelearn(input: {
   goalId: string;
@@ -315,11 +259,29 @@ export async function loadSkillsToRelearn(input: {
   return listTakenToKnow(await loadClaimEvents(input));
 }
 
-/** Returns claimed skills not yet confirmed by practice. */
-export async function loadSkillsToConfirm(input: {
+/**
+ * The goal's claims no answer has confirmed yet, the longest-standing first: topics the plan passed
+ * over or a test took as known, in any area the learner kept.
+ */
+export async function loadSkillsToConfirm({
+  goalId,
+  userId,
+}: {
   goalId: string;
-  skillIds: readonly string[];
   userId: string;
-}): Promise<Set<string>> {
-  return listClaimed({ claim: "toConfirm", claims: await loadSkillClaims(input) });
+}): Promise<string[]> {
+  const plan = await prisma.plan.findUnique({
+    select: { graph: true, settings: true },
+    where: { goalId },
+  });
+
+  const skillIds = plan
+    ? getPlanSkillIds({ graph: parsePlanGraph(plan.graph), settings: plan.settings })
+    : [];
+
+  if (skillIds.length === 0) {
+    return [];
+  }
+
+  return listToConfirm(await loadClaimEvents({ goalId, skillIds, userId }));
 }

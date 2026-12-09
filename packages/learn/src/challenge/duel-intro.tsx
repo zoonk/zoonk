@@ -22,7 +22,7 @@ import { TopicRows, useTopicsTitle } from "./challenge-topics";
 function useThemeSound(soundsEnabled: boolean) {
   const { challenge } = useChallengeScreen();
   const arrives = useCelebration();
-  const startable = challenge.status === "ready" && challenge.waitReason === null;
+  const startable = challenge.status === "ready";
 
   useEffect(() => {
     if (arrives && startable) {
@@ -143,7 +143,7 @@ function Prize() {
   );
 }
 
-/** A weekly bout and a phase's fight are one screen, told apart by the plates and the prize. */
+/** A set's short fight and a phase's fight are one screen, told apart by the plates and the prize. */
 export function DuelIntro({ soundsEnabled }: { soundsEnabled: boolean }) {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();

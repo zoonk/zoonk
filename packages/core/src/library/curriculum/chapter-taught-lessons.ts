@@ -1,7 +1,7 @@
 import "server-only";
 import { CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
 import { type SkillCourses, pickSkillPlaces } from "../../plans/_utils/skill-courses";
-import { type PlannerLesson } from "../../plans/planner/plan-units";
+import { type PlannerLesson } from "../../plans/path/plan-units";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { isChallengeIdentityKey } from "../challenges/challenge-lesson-spec";
 import { needsTool } from "../chapters/chapter-tools";

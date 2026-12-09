@@ -6,18 +6,18 @@ import { hasSavedLessons } from "@/lib/learn/has-saved-lessons";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
-import { getGoalResumePreview } from "@zoonk/core/plans/get-goal-resume-preview";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
-import { getLanguageUnitsView } from "@zoonk/core/view-models/language/get-language-units-view";
-import { getFieldMapView } from "@zoonk/core/view-models/map/get-field-map-view";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { getLanguageAlphabet } from "@zoonk/core/view-models/language/get-language-units-view";
+import { getPlanCertificates } from "@zoonk/core/view-models/map/get-field-map-view";
+import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { hasOnboardingQuestions } from "@zoonk/core/view-models/onboarding/onboarding-steps";
-import { getPlanTabView } from "@zoonk/core/view-models/plan/get-plan-view";
-import { getProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
+import { getPathStanding } from "@zoonk/core/view-models/progress/get-progress-view";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
 import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
@@ -37,7 +37,7 @@ import {
   chooseExamOptionAction,
   choosePlanToolsAction,
   continueNextLevelAction,
-  decidePlanChangeAction,
+  decidePlanAction,
   previewPlanChangeAction,
 } from "./journey-actions";
 import { JourneyBuildingClient, JourneyClient, JourneySetupClient } from "./journey-client";
@@ -49,36 +49,26 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Plan") };
 }
 
-/** An exam's course can finish before its plan does: its exam-day mocks come after. */
-async function loadGoalMapEnd({
+/** An exam's course can finish before its plan does, so its certificate is read before the end. */
+async function loadCertificates({
+  finished,
   goal,
-  over,
 }: {
+  finished: boolean;
   goal: { id: string; kind: string };
-  over: boolean;
 }) {
-  if (!over && goal.kind !== "exam") {
+  if (!finished && goal.kind !== "exam") {
     return null;
   }
 
-  const result = await getFieldMapView({ goalId: goal.id });
-  return result.status === "ready" ? result.map : null;
+  return getPlanCertificates(goal.id);
 }
 
 function getGoalStatus(goal: { status: string } | null) {
   return goal?.status === "paused" || goal?.status === "completed" ? goal.status : "active";
 }
 
-async function loadResumePreview({ goalId, paused }: { goalId: string; paused: boolean }) {
-  if (!paused) {
-    return false;
-  }
-
-  const result = await getGoalResumePreview(goalId);
-  return result.status === "ready" ? result.preview : false;
-}
-
-function findActiveGoal(list: Awaited<ReturnType<typeof listCurrentUserGoals>>) {
+function findActiveGoal(list: Awaited<ReturnType<typeof listCurrentUserGoalPaths>>) {
   return list?.goals.find((candidate) => candidate.id === list.activeGoalId) ?? null;
 }
 
@@ -141,6 +131,7 @@ function getPlanGoal({
     examplesCountry: activeGoal?.examplesCountry ?? null,
     kind: goal.kind,
     readingScript: getGoalReadingScript(activeGoal),
+    timeZone: activeGoal?.timezone ?? null,
   };
 }
 
@@ -156,7 +147,7 @@ async function loadPlanlessStage(goalId: string): Promise<"building" | "setup" |
 
   cacheTag(getGoalsCacheTag(session.user.id), getLearningProfileCacheTag(session.user.id));
 
-  const onboarding = await getOnboarding({ goalId });
+  const onboarding = await getPathOnboarding({ goalId });
   const steps = onboarding.status === "ready" ? onboarding.onboarding.steps : [];
 
   return hasOnboardingQuestions(steps) ? "setup" : "building";
@@ -188,15 +179,15 @@ function getPreparation({
 }: {
   forExam: boolean;
   standing:
-    | Extract<Awaited<ReturnType<typeof getProgressView>>, { status: "ready" }>["progress"]
+    | Extract<Awaited<ReturnType<typeof getPathStanding>>, { status: "ready" }>["standing"]
     | null;
-  syllabus: Awaited<ReturnType<typeof getSyllabusView>>;
+  syllabus: Awaited<ReturnType<typeof getPathSyllabusView>> | null;
 }) {
   if (!standing?.preparation) {
     return null;
   }
 
-  const ready = syllabus.status === "ready" ? syllabus.syllabus : null;
+  const ready = syllabus?.status === "ready" ? syllabus.syllabus : null;
 
   return {
     forExam,
@@ -208,19 +199,33 @@ function getPreparation({
   };
 }
 
+async function loadPlanDetails() {
+  const language = await getLanguageProgressView();
+
+  if (language.status === "ready") {
+    return { language: language.progress, standing: null, syllabus: null };
+  }
+
+  const [progress, syllabus] = await Promise.all([getPathStanding(), getPathSyllabusView()]);
+
+  return {
+    language: null,
+    standing: progress.status === "ready" ? progress.standing : null,
+    syllabus,
+  };
+}
+
 async function JourneyContent() {
   // The locale comes from the root param: a prefetch warms its caches with `params` still pending.
-  const [readAt, result, progress, language, units, syllabus, buddy, locale, goals] =
+  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, locale, goals] =
     await Promise.all([
       getReadAt(),
-      getPlanTabView(),
-      getProgressView(),
-      getLanguageProgressView(),
-      getLanguageUnitsView(),
-      getSyllabusView(),
+      getPlanTabPathView(),
+      loadPlanDetails(),
+      getLanguageAlphabet(),
       getLearnerBuddy(),
       lang(),
-      listCurrentUserGoals(),
+      listCurrentUserGoalPaths(),
     ]);
 
   const activeGoal = findActiveGoal(goals);
@@ -241,16 +246,22 @@ async function JourneyContent() {
   const { goal, plan } = result.view;
 
   const goalStatus = getGoalStatus(activeGoal);
+  const readySyllabus = syllabus?.status === "ready" ? syllabus.syllabus : null;
 
-  const [end, resume, completedLessons, savedLessons] = await Promise.all([
-    loadGoalMapEnd({ goal, over: plan.end !== null }),
-    loadResumePreview({ goalId: goal.id, paused: goalStatus === "paused" }),
+  const subjects =
+    readySyllabus && hasSubjectPages({ goalKind: readySyllabus.goal.kind, syllabus: readySyllabus })
+      ? toSyllabusSection(readySyllabus)
+      : null;
+
+  const outliningNext = plan.phases.some((phase) =>
+    phase.chapters.some((chapter) => chapter.state === "current" && chapter.writing),
+  );
+
+  const [certificates, completedLessons, savedLessons] = await Promise.all([
+    loadCertificates({ finished: plan.state === "finished", goal }),
     hasCompletedLessons(goal.id),
     hasSavedLessons(goal.id),
   ]);
-
-  const standing = progress.status === "ready" ? progress.progress : null;
-  const alphabet = units.status === "ready" ? units.units.alphabet : null;
 
   return (
     <JourneyClient
@@ -258,7 +269,7 @@ async function JourneyContent() {
         change: changePlanAction.bind(null, goal.id),
         chooseExamOption: chooseExamOptionAction.bind(null, goal.id),
         chooseTools: choosePlanToolsAction.bind(null, goal.id),
-        decide: decidePlanChangeAction.bind(null, goal.id),
+        decide: decidePlanAction.bind(null, goal.id),
         preview: previewPlanChangeAction.bind(null, goal.id),
       }}
       alphabet={
@@ -273,28 +284,28 @@ async function JourneyContent() {
         }
       }
       buddy={buddy}
-      certificates={end?.certificates ?? null}
+      certificates={certificates}
       completedLessons={completedLessons}
       goal={getPlanGoal({ activeGoal, goal })}
       goalId={goal.id}
       goalStatus={goalStatus}
       hasMindMaps={hasMindMapsPage(goal.kind)}
-      language={language.status === "ready" ? language.progress : null}
-      next={
-        end?.next
-          ? { onContinue: continueNextLevelAction.bind(null, goal.id), view: end.next }
-          : null
+      language={language}
+      outliningNext={outliningNext}
+      plan={
+        subjects
+          ? { ...plan, phases: plan.phases.map((phase) => ({ ...phase, chapters: [] })) }
+          : plan
       }
-      plan={plan}
       readAt={readAt}
-      resume={resume}
       savedLessons={savedLessons}
       preparation={getPreparation({ forExam: goal.kind === "exam", standing, syllabus })}
       shareHref={getPathname({
         href: `/plan-link/${plan.planId}`,
         locale: getSupportedLocaleFromLanguage(locale),
       })}
-      syllabus={syllabus.status === "ready" ? toSyllabusSection(syllabus.syllabus) : null}
+      startNextLevel={continueNextLevelAction.bind(null, goal.id)}
+      syllabus={subjects}
     />
   );
 }

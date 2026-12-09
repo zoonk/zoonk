@@ -7,7 +7,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { estimateCoursePlan } from "../catalog/course-estimate";
+import { estimateCoursePath } from "../catalog/course-estimate";
 import { getCourseExamDays } from "../catalog/course-exam-days";
 import { getCourseExamDaysByRoute } from "../catalog/course-exam-days-by-route";
 import { getLibraryCourse } from "../library/courses/get-library-course";
@@ -106,8 +106,7 @@ describe("public catalog render reads", () => {
       course: () => getCourse({ brandSlug: organization.slug, courseSlug: course.slug }),
       "course exam days": () => getCourseExamDays(course.id),
       editions: () => listPublishedCourseEditions({ courseId: course.id }),
-      estimate: () =>
-        estimateCoursePlan({ courseId: course.id, dailyMinutes: 30, studyDays: [1, 2, 3, 4, 5] }),
+      estimate: () => estimateCoursePath(course.id),
       "exam days": () =>
         getCourseExamDaysByRoute({ brandSlug: organization.slug, courseSlug: course.slug }),
       lesson: () => getPublicLibraryLesson({ lessonId: lessons[0]![0]!.id }),

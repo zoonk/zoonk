@@ -1,6 +1,6 @@
 import "server-only";
 import { type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { findMissingLanguageBands } from "./language-bands";
 
 /**

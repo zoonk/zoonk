@@ -3,7 +3,7 @@
 {
   "mock_chooser_all_tests": "bae0275abe1bfb4029d03d4773cd99d092f0ee7f8b0713abf0244c09de560e37",
   "mock_chooser_an_essay": "401bbf7465c125e39490fc55549ab2262b020a88d83e2b5795b1fcc9a5a3252e",
-  "mock_chooser_bar_title": "3bddf787f370a329a928d32e3587d380eb43e4ba5921a4ff4ca4a06d0fc1931d",
+  "mock_chooser_bar_title": "2e595a83b13b292c7870024ac65b8acee87c03eb780afd247ea3f0a6cc3043c7",
   "mock_chooser_both_tests": "f57edd295919dd5e22e89b2a30ce3306b28d3e140329d7cd77a3434e80317a5e",
   "mock_chooser_day": "362d4b4b34578ac3ecc7d633518be97d873cbb1be4c2961330b566a376e79d35",
   "mock_chooser_day_without": "e966729c55f8dbe03b257ef9a74a413a582fe137219f3acda51e2e5240b662c4",
@@ -13,11 +13,8 @@
   "mock_chooser_failed": "931046e9d49fbeb43b8af6f88776bb90e72b1ec9bd51faa94b7ae46e459ccb03",
   "mock_chooser_full_exam": "8acfff91716edbecfcd969c8bca0096e4fb2b9a7fac4d6436afd16164077e616",
   "mock_chooser_full_exam_without": "98e3ca2b1bc92d4d3685841ccfe6fbf8c8519c2cce9ee773a3b8f5155662981b",
-  "mock_chooser_half_day": "75ef0e63bd91eeed50954501b4d03a3a43f57e1454e0f7a5502c54beacef74e0",
-  "mock_chooser_half_exam": "c20c120567b1ec26a914070772b73050e9386711d7774bcc3d1200b71517b37f",
   "mock_chooser_last_mock": "b00b3257758801749577f292c949b1f32a9a032cc19715b3dd2b5110606aae59",
   "mock_chooser_line": "247fd2850a78991750055d8e8294b5b410391c434d9d10e9cdb97ba1e983ad8a",
-  "mock_chooser_objective_only": "e62c625b22b5de1167c911c874f05a3095e6c96de8a8c5e83eb18c8344d66573",
   "mock_chooser_one_subject": "cc2b25c2807f2df45acb99125f39e169339203ec220978b0426dc62a6396e8bb",
   "mock_chooser_start": "3be2e8fcd8004e3c2989fa2571c2c30b23fe5807ab55b303f025b43b460e8beb",
   "mock_chooser_the_exam": "bc74d6b5734deec884a09d687d36659fd013a600788acd5f96ae5b11fac832f7",
@@ -25,7 +22,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="mock_chooser_bar_title">Ek bir deneme sınavı</string>
+    <string name="mock_chooser_bar_title">Deneme sınavları</string>
     <string name="mock_chooser_title">Deneme sınavına gir</string>
     <string name="mock_chooser_line">Gerçek sınavdaki gibi süre tutulur. Sonucunu sınavın sonunda görürsün.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -38,7 +35,6 @@
         <item quantity="one">Sınavında %d test var</item>
         <item quantity="other">Sınavında %d test var</item>
     </plurals>
-    <string name="mock_chooser_objective_only">Daha kısa, yalnızca test soruları</string>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">İki test de</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
@@ -48,10 +44,7 @@
     </plurals>
     <!-- An option for one exam day, on an exam held over several days. -->
     <string name="mock_chooser_day">%1$d. gün</string>
-    <!-- An option for half of one exam day, on an exam held over several days. -->
-    <string name="mock_chooser_half_day">%1$d. günün yarısı</string>
     <string name="mock_chooser_full_exam">Sınavın tamamı</string>
-    <string name="mock_chooser_half_exam">Sınavın yarısı</string>
     <!-- An exam day's option that leaves out tests the learner hasn't picked an option for yet. %1$d is the day's number; %2$s lists the tests, such as "Foreign language". -->
     <string name="mock_chooser_day_without">%1$d. gün, %2$s hariç</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->

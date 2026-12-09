@@ -48,7 +48,6 @@ async function seed({ table, userId, value }: { table: Table; userId: string; va
     case "user_learning_profiles": {
       const goal = await prisma.goal.create({
         data: {
-          dailyMinutes: value,
           displayName: "Chemistry",
           kind: "learn",
           language: "en",

@@ -5,9 +5,9 @@
   "ceremony_belt_detail": "c8d66553b4963f79c8266c5f56e42af0f2352d74a27c7197a2c8fb137cefdc9e",
   "ceremony_belt_reached": "a89147cf80809d7613a9085d0ff87efb3710c2a61e7c469c52ff080191fc4ce5",
   "ceremony_glasses_aviator": "16274ee644e0c52ef575db199b3a734458e1f7b43fee76683aed9f3f6f1b10d5",
-  "ceremony_glasses_aviator_detail": "3e048e115a7535c4409f050c337ad448d9ba0f3a59cd9e50539d32344a5c9296",
+  "ceremony_glasses_aviator_detail": "ed31d2b5ef1be4602dc8c855e2da8c03542fb4b6cab070291c15032f5b6d0e99",
   "ceremony_glasses_cat_eye": "80850e42e9626315453c39c6c5610dd9b9232b6dc06e57cd65c6c26723f9b441",
-  "ceremony_glasses_cat_eye_detail": "117c307dfc6b0781d97f348e44dad42ba9079cca45cbc209f8add880f700d276",
+  "ceremony_glasses_cat_eye_detail": "fc72c200276c1fb6e4b830e6c661ead9f616ee180d8a68dbc7449ce8801bcd5f",
   "ceremony_glasses_monocle": "2eb3b3b1b78a9c346e60e7ee6b7f732970757d851702be3cccb6c738873b95cd",
   "ceremony_glasses_monocle_detail": "3342e06064e6d030e236eb98d00f67ae5ce20f78f6a62baa760d72bb3133caef",
   "ceremony_glasses_new": "f889f57a458f7e4dbe32b2c0e6cb0e0f0792ad0e72635496553d0408d08ac06c",
@@ -41,9 +41,9 @@
     <string name="ceremony_glasses_star">Óculos de estrela!</string>
     <string name="ceremony_glasses_star_detail">Por vencer seu primeiro desafio.</string>
     <string name="ceremony_glasses_aviator">Óculos aviador!</string>
-    <string name="ceremony_glasses_aviator_detail">Por concluir seu primeiro duelo semanal contra o Pegadinha.</string>
+    <string name="ceremony_glasses_aviator_detail">Por terminar sua primeira luta contra o Pegadinha.</string>
     <string name="ceremony_glasses_cat_eye">Óculos gatinho!</string>
-    <string name="ceremony_glasses_cat_eye_detail">Por concluir todas as missões em 7 dias diferentes.</string>
+    <string name="ceremony_glasses_cat_eye_detail">Por estudar em 7 dias diferentes.</string>
     <string name="ceremony_glasses_retro">Óculos retrô!</string>
     <string name="ceremony_glasses_retro_detail">Por concluir 50 revisões.</string>
     <string name="ceremony_glasses_monocle">Um monóculo!</string>

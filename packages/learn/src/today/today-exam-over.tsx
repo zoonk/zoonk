@@ -4,7 +4,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { ExamOverActions } from "../plan/exam-over-actions";
-import { STUDY_AFTER_EXAM } from "../plan/plan-full-course";
 import { TodayBar } from "./today-bar";
 import { useTodayScreen } from "./today-context";
 
@@ -15,14 +14,11 @@ export function TodayExamOver() {
 
   const keepStudying = () => {
     startTransition(async () => {
-      const { data: change } = await safeAsync(() => actions.changePlan(STUDY_AFTER_EXAM));
+      const { data: saved } = await safeAsync(actions.keepStudying);
 
-      if (!change) {
+      if (!saved) {
         saveFailed();
-        return;
       }
-
-      await safeAsync(async () => actions.refresh());
     });
   };
 

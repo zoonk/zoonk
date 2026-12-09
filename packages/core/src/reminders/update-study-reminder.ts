@@ -6,8 +6,12 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { getSession } from "../users/get-session";
 import { isQuarterHour } from "./_utils/quarter-hour";
 import { getReminderPhone } from "./_utils/reminder-phone";
-import { findDefaultReminderTime, findStudyReminderView } from "./_utils/study-reminder-view";
-import { type StudyReminderUpdateInput, type StudyReminderView } from "./study-reminder-contract";
+import { findStudyReminderView } from "./_utils/study-reminder-view";
+import {
+  DEFAULT_REMINDER_TIME,
+  type StudyReminderUpdateInput,
+  type StudyReminderView,
+} from "./study-reminder-contract";
 
 export type StudyReminderUpdateResult =
   | { reminder: StudyReminderView; status: "updated" }
@@ -66,7 +70,6 @@ export async function updateStudyReminder(
 
   const userId = session.user.id;
   const now = new Date();
-  const defaultTime = await findDefaultReminderTime(userId);
 
   const outcome = await writeLearnerChange({ userId }, async (tx) => {
     const current = await tx.studyReminder.findUnique({
@@ -85,7 +88,7 @@ export async function updateStudyReminder(
     const data = getReminderData({ current, input, now });
 
     await tx.studyReminder.upsert({
-      create: { time: defaultTime, ...data, userId },
+      create: { time: DEFAULT_REMINDER_TIME, ...data, userId },
       update: data,
       where: { userId },
     });

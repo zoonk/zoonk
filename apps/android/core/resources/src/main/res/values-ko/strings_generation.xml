@@ -4,9 +4,9 @@
   "generation_connection_lost": "147cafc6c9c789877c01c0806060e39b94ae76101d71dabb203de6fb8412ee62",
   "generation_connection_lost_description": "7a877cdd7b54619d9122dda99b4acd7804ace01d8ba5fafad380189a8f218263",
   "generation_curriculum": "9a1b4b5c77cbdb2174aae0ad213b6235995a726e7cab5889e228b844e67d54d8",
-  "generation_curriculum_plan": "2970f24b6fbbbbc6da44a24a39741a051cfc0f3fa0286fa31f91d68af639b821",
+  "generation_curriculum_plan": "3f0728f6d77d11f572c44fc4ecb0cf0f9be7629ea708cd87e00858a4d1865597",
   "generation_curriculum_plan_line_1": "897c7ffd5cf4fca7676ede181428601e09ee662025c41beb4c43cf4e2d4f5fa1",
-  "generation_curriculum_plan_line_2": "b5367bb0bd2dadcdde1d627a8e24ee14040c106d482a882ab9abf4d6cb864194",
+  "generation_curriculum_plan_line_2": "daa7a8f70dfa9fceb6661743676a6d4d9a427bcba671e53a00b01825e8befdab",
   "generation_curriculum_plan_line_3": "0035f127cb544f326d1bca115f602aa9be7cf2419f9ceb8c862a1347e7774f2d",
   "generation_failed_description": "ae74d8534a222eb66b1f1a7135778595fce6bfe7ff28dab353c45e3d5af1c023",
   "generation_failed_ours": "d79efc62bc5a737ddcd99133f9f6773d7e2294bc95362faa97daeba25243a780",
@@ -88,9 +88,9 @@
     <string name="generation_understanding_dates_line_1">시험 일정을 찾아보고 있어요…</string>
     <string name="generation_understanding_dates_line_2">시험을 볼 해의 일정을 찾고 있어요…</string>
     <string name="generation_curriculum">계획을 만들고 있어요</string>
-    <string name="generation_curriculum_plan">일정에 맞춰 계획을 세우고 있어요</string>
+    <string name="generation_curriculum_plan">레슨 순서 정하기</string>
     <string name="generation_curriculum_plan_line_1">목표에 맞는 레슨을 찾고 있어요…</string>
-    <string name="generation_curriculum_plan_line_2">날짜별로 배울 스킬을 정하고 있어요…</string>
+    <string name="generation_curriculum_plan_line_2">각 기술이 앞에서 배운 내용을 바탕으로 이어지도록 순서를 정하고 있어요…</string>
     <string name="generation_curriculum_plan_line_3">계획을 저장하고 있어요…</string>
     <string name="generation_placement">테스트를 준비하고 있어요</string>
     <string name="generation_placement_questions">문제를 만들고 있어요</string>

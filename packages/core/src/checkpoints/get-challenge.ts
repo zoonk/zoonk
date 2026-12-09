@@ -1,50 +1,30 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import "server-only";
-import { getExamName } from "../exams/exam-name";
-import { getWrongPenalty } from "../exams/scoring/mock-scoring";
-import { readLearnerExamContent } from "../library/exams/words/learner-exam";
 import { loadMilestoneCounts } from "../milestones/award-milestones";
-import { getWeeklyActivity } from "../plans/_utils/selected-item-contract";
-import { toIsoDate } from "../plans/planner/plan-calendar";
-import { type PlanEffect } from "../plans/planner/plan-effect";
-import { parsePlanPhases } from "../plans/planner/plan-state";
-import { getFightWeek } from "../plans/planner/weekly-trickster-plan";
+import { parsePlanPhases } from "../plans/path/plan-state";
 import { readBlockPayload } from "../sessions/block-payload";
 import { type CheckpointKind, type WeeklyActivity, isTricksterDuel } from "../sessions/brain-power";
 import { type StudySessionTimeZoneInput } from "../sessions/contract";
 import { countBlockRecordings } from "./_utils/boss-recordings";
-import { getAvailableChallengeStatus } from "./_utils/challenge-availability";
 import { loadChallengeCall } from "./_utils/challenge-call";
-import { canMoveChallengeOnMonday, loadMoveEffect } from "./_utils/challenge-move";
 import { readBossOffer } from "./_utils/challenge-offer";
 import { loadChallengeSize } from "./_utils/challenge-size";
 import { loadChallengeTopics } from "./_utils/challenge-topics";
 import { getAskablePassMark } from "./_utils/checkpoint-outcome";
 import { loadResultReinforcement } from "./_utils/checkpoint-reinforcement";
 import { isFinalBoss } from "./_utils/load-boss";
-import { loadChallengeDay } from "./_utils/load-challenge-day";
-import { isWeeklyChallengeItem } from "./_utils/load-weekly-challenge";
-import {
-  type ChallengeBlock,
-  type OwnedChallenge,
-  findOwnedChallenge,
-  isChallengeCall,
-} from "./_utils/owned-challenge";
-import { isWeeklyRematchOffered } from "./_utils/weekly-rematch";
+import { type OwnedChallenge, findOwnedChallenge, isChallengeCall } from "./_utils/owned-challenge";
+import { isPathChallenge, loadPathChallenge } from "./_utils/path-challenge";
 import { type ChallengeCall, type ChallengeView, getChallengeAccess } from "./challenge-contract";
 import { getCheckpointReward } from "./checkpoint-reward";
 import { getPassMark } from "./checkpoint-rules";
 
 export type ChallengeResult =
-  | { challenge: ChallengeView; moved?: PlanEffect | null; status: "ready" }
+  | { challenge: ChallengeView; status: "ready" }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
 function getKind(challenge: OwnedChallenge): CheckpointKind {
-  if (isWeeklyChallengeItem(challenge.item)) {
-    return "weekly";
-  }
-
   return isFinalBoss({ boss: challenge.item, items: challenge.items }) ? "finalBoss" : "boss";
 }
 
@@ -57,20 +37,6 @@ function findPhase(challenge: OwnedChallenge, weeklyActivity?: WeeklyActivity) {
   const phase = phases[challenge.item.phase];
 
   return phase ? { index: challenge.item.phase, name: phase.name } : null;
-}
-
-function getOpenBlockId({
-  block,
-  todayBlock,
-}: {
-  block: ChallengeBlock | null;
-  todayBlock: ChallengeBlock | null;
-}): string | null {
-  if (todayBlock) {
-    return todayBlock.id;
-  }
-
-  return block?.status === "completed" ? block.id : null;
 }
 
 function getChallengePassMark({
@@ -122,56 +88,11 @@ function loadRecordings({
   return readBossOffer(challenge)?.kind === "recording" ? null : 0;
 }
 
-function getChallengeActivity(
-  item: OwnedChallenge["item"],
-  block: Pick<StudySessionBlock, "payload"> | null,
-) {
-  const checkpoint = block && readBlockPayload(block).checkpoint;
-  return checkpoint ? checkpoint.weeklyActivity : getWeeklyActivity(item);
-}
-
-function canRematch({
-  lastResult,
-  previewBlock,
-  today,
-  weeklyActivity,
-}: {
-  lastResult: Awaited<ReturnType<typeof loadChallengeDay>>["lastResult"];
-  previewBlock: ChallengeBlock | null;
-  today: Date;
-  weeklyActivity?: WeeklyActivity;
-}) {
-  if (weeklyActivity === "trickster") {
-    return Boolean(
-      previewBlock &&
-      isWeeklyRematchOffered(previewBlock) &&
-      getFightWeek({ scheduledFor: previewBlock.session.localDate }) ===
-        getFightWeek({ scheduledFor: today }),
-    );
-  }
-
-  return Boolean(lastResult && !lastResult.passed && lastResult.localDate < today);
-}
-
-function getRematchStatus({
-  rematch,
-  status,
-  weeklyActivity,
-}: {
-  rematch: boolean;
-  status: Awaited<ReturnType<typeof loadChallengeDay>>["status"];
-  weeklyActivity?: WeeklyActivity;
-}) {
-  return rematch && weeklyActivity === "trickster" && status === "tried" ? "ready" : status;
-}
-
 export async function getChallenge({
   input,
-  movedBy,
   planItemId,
 }: {
   input: Partial<StudySessionTimeZoneInput>;
-  movedBy?: string | null;
   planItemId: string;
 }): Promise<ChallengeResult> {
   const owned = await findOwnedChallenge({ planItemId, timeZone: input.timeZone });
@@ -181,29 +102,33 @@ export async function getChallenge({
   }
 
   const { challenge } = owned;
-  const { goal, item, today, userId } = challenge;
+  const { goal, item, userId } = challenge;
+
+  if (!isPathChallenge(challenge)) {
+    return { status: "notFound" };
+  }
+
   const kind = getKind(challenge);
-  const isMock = item.kind === "mock";
 
   const {
-    date,
+    activeBlock,
     lastResult,
-    plannedBlock,
     plusRequired,
-    previewBlock,
+    previewBlock: questionBlock,
     status,
-    todayBlock,
-    waitReason,
-  } = await loadChallengeDay(challenge);
+  } = await loadPathChallenge(challenge);
 
-  const blockId = getOpenBlockId({ block: previewBlock, todayBlock });
-  const questionBlock = plannedBlock ?? previewBlock;
-  const weeklyActivity = getChallengeActivity(item, questionBlock);
-  const isCall = await isChallengeCall({ block: questionBlock, challenge });
+  const blockId =
+    activeBlock?.id ?? (questionBlock?.status === "completed" ? questionBlock.id : null);
 
-  const [size, canMoveIt, counts, recordings, topics, call, moved] = await Promise.all([
-    loadChallengeSize({ block: previewBlock, call: isCall, challenge, plannedBlock }),
-    status !== "plusRequired" && canMoveChallengeOnMonday({ challenge, todayBlock }),
+  const weeklyActivity = questionBlock
+    ? readBlockPayload(questionBlock).checkpoint?.weeklyActivity
+    : undefined;
+
+  const isCall = isChallengeCall(challenge);
+
+  const [size, counts, recordings, topics, call] = await Promise.all([
+    loadChallengeSize({ block: questionBlock, call: isCall, challenge }),
     loadMilestoneCounts(userId),
     loadRecordings({ block: questionBlock, challenge }),
     loadChallengeTopics({ block: questionBlock, call: isCall, challenge }),
@@ -213,37 +138,25 @@ export async function getChallenge({
       challenge,
       checkpoint: questionBlock ? readBlockPayload(questionBlock).checkpoint : null,
     }),
-    movedBy ? loadMoveEffect({ changeId: movedBy, planId: item.planId }) : null,
   ]);
 
   const reinforcement = await loadResultReinforcement({ result: lastResult, userId });
 
-  const rematch = canRematch({ lastResult, previewBlock, today, weeklyActivity });
-
-  const shown = getAvailableChallengeStatus({
-    block: previewBlock,
-    call,
-    isMock,
-    size,
-    status: getRematchStatus({ rematch, status, weeklyActivity }),
-  });
+  const rematch = Boolean(lastResult && !lastResult.passed && item.status === "todo");
 
   return {
     challenge: {
       access: getChallengeAccess({ plusRequired, preparing: size.preparing }),
       blockId,
       call,
-      canMove: canMoveIt,
-      date,
       estimatedMinutes: size.estimatedMinutes,
-      examName: isMock ? getExamName({ blueprint: goal.examBlueprint, goal }) : null,
       fullLength: size.fullLength,
       goalId: goal.id,
       kind,
       leftOut: size.leftOut,
       locked: plusRequired,
       minutes: size.minutes,
-      mock: isMock,
+      mock: false,
       netScored: size.netScored,
       number: size.number,
       passMark: getChallengePassMark({ block: questionBlock, call, kind, size, weeklyActivity }),
@@ -256,24 +169,15 @@ export async function getChallenge({
       result: lastResult
         ? { correct: lastResult.correct, passed: lastResult.passed, total: lastResult.total }
         : null,
-      reward: getCheckpointReward({ counts, kind, mock: isMock, weeklyActivity }),
+      reward: getCheckpointReward({ counts, kind, mock: false, weeklyActivity }),
       sections: size.sections,
-      startTime: size.startTime ?? goal.studyTime,
-      status: shown,
-      timeZone: size.startTime ? size.timeZone : null,
+      status,
       title: item.titleSnapshot,
-      today: toIsoDate(today),
       topics,
-      waitReason,
       ...(weeklyActivity && { weeklyActivity }),
       written: size.written,
-      wrongPenalty: isMock
-        ? getWrongPenalty(
-            goal.examBlueprint ? readLearnerExamContent(goal.examBlueprint).structure : null,
-          )
-        : 0,
+      wrongPenalty: 0,
     },
-    moved,
     status: "ready",
   };
 }

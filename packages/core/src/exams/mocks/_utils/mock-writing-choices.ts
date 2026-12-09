@@ -25,12 +25,6 @@ function listWaitingParts({
   }));
 }
 
-export function getMockWritingAvailability(input: Parameters<typeof listWaitingParts>[0]) {
-  return writingNeedsChoice(
-    listWaitingParts(input).flatMap(({ availability }) => availability?.choiceGroups ?? []),
-  );
-}
-
 export function withMockWritingAvailability({
   option,
   picks,

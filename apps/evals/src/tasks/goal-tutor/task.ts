@@ -67,7 +67,7 @@ type GoalTutorInput = Omit<
   planChange?: GoalTutorPlanChangeStandIn;
 };
 
-const NO_EFFECT = { endDateAfter: null, endDateBefore: null };
+const NO_EFFECT = { topics: [] };
 
 function standInAppTool({
   appTools,

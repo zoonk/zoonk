@@ -133,6 +133,11 @@ data class MeterPart(
             val color: Color,
             val share: Float = 1f,
         ) : Fill
+
+        /** A plan's phase, [share] (0 to 1) of it done: at least a dot once any of it is. */
+        data class Phase(
+            val share: Float,
+        ) : Fill
     }
 }
 
@@ -146,20 +151,21 @@ fun MeterParts(
     modifier: Modifier = Modifier,
     height: Dp = METER_HEIGHT,
     gap: Dp = GAP,
+    minimumWidth: Dp = MINIMUM,
     contentDescription: String? = null,
     part: (@Composable (index: Int) -> Unit)? = null,
 ) {
     val bar = modifier.fillMaxWidth().height(height)
 
     if (part == null) {
-        PartsCanvas(parts, gap, bar.meterSemantics(contentDescription))
+        PartsCanvas(parts, gap, minimumWidth, bar.meterSemantics(contentDescription))
         return
     }
 
     Box(bar.semantics { contentDescription?.let { this.contentDescription = it } }) {
-        PartsCanvas(parts, gap, Modifier.matchParentSize())
+        PartsCanvas(parts, gap, minimumWidth, Modifier.matchParentSize())
         Layout(content = { parts.indices.forEach { part(it) } }, modifier = Modifier.matchParentSize()) { measurables, constraints ->
-            val spans = partSpans(parts, constraints.maxWidth.toFloat(), gap.toPx(), MINIMUM.toPx())
+            val spans = partSpans(parts, constraints.maxWidth.toFloat(), gap.toPx(), minimumWidth.toPx())
             val placeables =
                 measurables.mapIndexed {
                     index,
@@ -181,6 +187,7 @@ fun MeterParts(
 private fun PartsCanvas(
     parts: List<MeterPart>,
     gap: Dp,
+    minimumWidth: Dp,
     modifier: Modifier,
 ) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -191,7 +198,7 @@ private fun PartsCanvas(
     Canvas(modifier) {
         val ring = 1.5.dp.toPx()
         val radius = CornerRadius(size.height / 2)
-        val spans = partSpans(parts, size.width, gap.toPx(), MINIMUM.toPx())
+        val spans = partSpans(parts, size.width, gap.toPx(), minimumWidth.toPx())
 
         parts.forEachIndexed { index, part ->
             val (start, width) = spans[index]
@@ -224,6 +231,14 @@ private fun PartsCanvas(
                     if (filled > 0f) {
                         val filledLeft = if (rtl) left + width - filled else left
                         drawRoundRect(fill.color, Offset(filledLeft, 0f), Size(filled, size.height), radius)
+                    }
+                }
+
+                is MeterPart.Fill.Phase -> {
+                    drawRoundRect(track, Offset(left, 0f), partSize, radius)
+                    if (fill.share > 0f) {
+                        val done = (width * fill.share.coerceAtMost(1f)).coerceAtLeast(size.height).coerceAtMost(width)
+                        drawRoundRect(place, Offset(if (rtl) left + width - done else left, 0f), Size(done, size.height), radius)
                     }
                 }
             }
@@ -259,13 +274,17 @@ private fun partSpans(
     minimum: Float,
 ): List<PartSpan> {
     val totalWeight = parts.sumOf { it.weight.coerceAtLeast(0f).toDouble() }.toFloat()
-    val shared = (barWidth - parts.size * minimum - (parts.size - 1).coerceAtLeast(0) * gap).coerceAtLeast(0f)
+    val count = parts.size.coerceAtLeast(1)
+    val partGap = minOf(gap, barWidth / (count * 2))
+    val available = barWidth - (parts.size - 1).coerceAtLeast(0) * partGap
+    val partMinimum = minOf(minimum, available / count)
+    val shared = (available - parts.size * partMinimum).coerceAtLeast(0f)
     var start = 0f
 
     return parts.map { part ->
         val share = if (totalWeight > 0) part.weight.coerceAtLeast(0f) / totalWeight else 0f
-        val width = minimum + shared * share
-        PartSpan(start, width).also { start += width + gap }
+        val width = partMinimum + shared * share
+        PartSpan(start, width).also { start += width + partGap }
     }
 }
 

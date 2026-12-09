@@ -17,41 +17,37 @@ import com.zoonk.android.data.performWritten
 import com.zoonk.android.data.value
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExamChoiceInput
-import com.zoonk.api.models.Goal
+import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.GoalProgress
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.OwnLevelChangeInput
+import com.zoonk.api.models.PathBasesAdvice
+import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathPlanChange
+import com.zoonk.api.models.PathPlanChangeDecisionInput
+import com.zoonk.api.models.PathPlanChangeInput
+import com.zoonk.api.models.PathPlanChangePreview
+import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanBasesAdvice
 import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeDecisionInput
-import com.zoonk.api.models.PlanChangeInput
-import com.zoonk.api.models.PlanChangePreview
-import com.zoonk.api.models.PlanChangeResult
-import com.zoonk.api.models.PlanTimeToCover
-import com.zoonk.api.models.PlanTimeToCoverInput
 import com.zoonk.api.models.PlanToolChoiceInput
 import com.zoonk.api.models.PlanWatch
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineGeneration
-import com.zoonk.api.models.StudyNext
-import com.zoonk.api.models.Syllabus
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
-import java.io.IOException
 import java.time.ZoneId
 import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
@@ -82,7 +78,7 @@ interface PlanApi {
     suspend fun syllabus(
         session: AuthenticatedSession,
         goalId: UUID,
-    ): Syllabus
+    ): PathSyllabus
 
     suspend fun progress(
         session: AuthenticatedSession,
@@ -90,12 +86,7 @@ interface PlanApi {
     ): GoalProgress
 
     /** Whether resuming the paused goal changes its plan. */
-    suspend fun resumeChangesPlan(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): Boolean
 
-    /** The run building the plan; null until it saves its id, a few seconds after it starts. */
     suspend fun buildingRunId(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -126,7 +117,7 @@ interface PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
         region: String?,
-    ): Goal
+    ): PathGoal
 
     /**
      * A learn goal's content country, or null for its language's own. A country-dependent goal owes a
@@ -136,7 +127,7 @@ interface PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
         country: String?,
-    ): Goal
+    ): PathGoal
 
     suspend fun setAudience(
         session: AuthenticatedSession,
@@ -148,49 +139,43 @@ interface PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
         operations: List<PlanOp>,
-    ): PlanChangeResult
+    ): PathChangeResult
 
     /** Saves nothing. */
     suspend fun preview(
         session: AuthenticatedSession,
         goalId: UUID,
         operations: List<PlanOp>,
-    ): PlanChangePreview
+    ): PathPlanChangePreview
 
     /** [quote] is the one the learner saw: an accept applies only while it's still the change's. */
     suspend fun decide(
         session: AuthenticatedSession,
         goalId: UUID,
         changeId: UUID,
-        status: PlanChangeDecisionInput.Status,
+        status: PathPlanChangeDecisionInput.Status,
         quote: String?,
     ): PlanChange
-
-    /** Plans the goal at each daily time; saves nothing. */
-    suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): PlanTimeToCover
 
     suspend fun chooseExamOption(
         session: AuthenticatedSession,
         goalId: UUID,
         group: String,
         subjects: List<String>,
-    ): PlanChangeResult
+    ): PathChangeResult
 
     /** A setup lesson nobody has needed yet answers with the run writing it; nothing is applied then. */
     suspend fun chooseTools(
         session: AuthenticatedSession,
         goalId: UUID,
         answer: ToolAnswer,
-    ): Written<PlanChangeResult>
+    ): Written<PathChangeResult>
 
     /** Plans the goal with every prerequisite in depth, so only when the learner asks. Saves nothing. */
     suspend fun basesAdvice(
         session: AuthenticatedSession,
         goalId: UUID,
-    ): PlanBasesAdvice
+    ): PathBasesAdvice
 
     suspend fun outline(
         session: AuthenticatedSession,
@@ -239,11 +224,6 @@ class LivePlanApi(
         session: AuthenticatedSession,
         goalId: UUID,
     ) = perform { api.clients(session).learner.getGoalProgress(goalId) }
-
-    override suspend fun resumeChangesPlan(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ) = perform { api.clients(session).plans.previewGoalResume(goalId) }
 
     override suspend fun buildingRunId(
         session: AuthenticatedSession,
@@ -314,24 +294,15 @@ class LivePlanApi(
         session: AuthenticatedSession,
         goalId: UUID,
         changeId: UUID,
-        status: PlanChangeDecisionInput.Status,
+        status: PathPlanChangeDecisionInput.Status,
         quote: String?,
     ) = perform {
         api.clients(session).plans.decidePlanChange(
             goalId,
             changeId,
-            PlanChangeDecisionInput(quote = quote, status = status, timeZone = deviceTimeZone()),
+            PathPlanChangeDecisionInput(quote = quote, status = status, timeZone = deviceTimeZone()),
         )
-    }
-
-    override suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ) = perform {
-        // The server plans the goal at each daily time, which can outlast the usual 30 s read: wait the web's 45 s.
-        withTimeoutOrNull(TIME_TO_COVER_WAIT) { api.streamingClients(session).plans.findPlanTimeToCover(goalId, PlanTimeToCoverInput()) }
-            ?: throw IOException("Time to cover took longer than $TIME_TO_COVER_WAIT")
-    }
+    }.asPlanChange()
 
     override suspend fun chooseExamOption(
         session: AuthenticatedSession,
@@ -376,7 +347,7 @@ class LivePlanApi(
     override suspend fun end(
         session: AuthenticatedSession,
         goalId: UUID,
-    ) = perform { api.clients(session).learner.getGoalMap(goalId) }.let { map -> GoalEnd(map.next, map.certificates) }
+    ) = perform { api.clients(session).learner.getGoalMap(goalId) }.let { map -> GoalEnd(map.certificates) }
 
     override suspend fun continueAtNextLevel(
         session: AuthenticatedSession,
@@ -385,14 +356,13 @@ class LivePlanApi(
         perform { api.clients(session).goals.continueGoalAtNextLevel(goalId) }
     }
 
-    private fun changeInput(operations: List<PlanOp>) = PlanChangeInput(operations.mapNotNull { it.toOperation() }, deviceTimeZone())
+    private fun changeInput(operations: List<PlanOp>) = PathPlanChangeInput(operations.mapNotNull { it.toOperation() }, deviceTimeZone())
 
     private fun deviceTimeZone() = ZoneId.systemDefault().id
 }
 
-/** From the goal map: what to study next once the plan is finished, and the certificates its finished units earned or still owe. */
+/** From the goal map: the certificates a goal's finished units earned or still owe. */
 data class GoalEnd(
-    val next: StudyNext?,
     val certificates: PlanCertificates?,
 )
 
@@ -408,16 +378,12 @@ class PlanStore(
             session?.let { read(it, goalId) }
         }
 
-    val syllabus: KeyedResources<UUID, Syllabus> =
+    val syllabus: KeyedResources<UUID, PathSyllabus> =
         cache.keyed(Audience.SignedIn, READ_DOMAINS) { session, goalId -> session?.let { api.syllabus(it, goalId) } }
 
     val progress: KeyedResources<UUID, GoalProgress> =
         cache.keyed(Audience.SignedIn, READ_DOMAINS) { session, goalId -> session?.let { api.progress(it, goalId) } }
 
-    val resumeChangesPlan: KeyedResources<UUID, Boolean> =
-        cache.keyed(Audience.SignedIn, setOf(DataDomain.Goals)) { session, goalId -> session?.let { api.resumeChangesPlan(it, goalId) } }
-
-    /** Read once the plan has ended (`plan.end`), and for an exam, whose course can finish before its exam-day mocks. */
     val end: KeyedResources<UUID, GoalEnd> =
         cache.keyed(Audience.SignedIn, READ_DOMAINS + DataDomain.Certificates) { session, goalId -> session?.let { api.end(it, goalId) } }
 
@@ -528,12 +494,13 @@ class PlanStore(
     suspend fun change(
         goalId: UUID,
         operations: List<PlanOp>,
-    ): MutationResult<PlanChangeResult> = write(goalId) { api.change(it, goalId, operations) }
+    ): MutationResult<PathChangeResult> = write(goalId) { api.change(it, goalId, operations) }
 
     suspend fun undo(
         goalId: UUID,
         changeId: UUID,
-    ): MutationResult<PlanChange> = write(goalId) { api.decide(it, goalId, changeId, PlanChangeDecisionInput.Status.UNDONE, quote = null) }
+    ): MutationResult<PlanChange> =
+        write(goalId) { api.decide(it, goalId, changeId, PathPlanChangeDecisionInput.Status.UNDONE, quote = null) }
 
     /**
      * Answers the [change] the learner sees with its quote, and returns the change as it now stands: an
@@ -542,21 +509,21 @@ class PlanStore(
     suspend fun decideChange(
         goalId: UUID,
         change: PlanChange,
-        status: PlanChangeDecisionInput.Status,
+        status: PathPlanChangeDecisionInput.Status,
     ): MutationResult<PlanChange> = write(goalId) { api.decide(it, goalId, change.id, status, change.quote) }
 
     suspend fun chooseExamOption(
         goalId: UUID,
         group: String,
         subjects: List<String>,
-    ): MutationResult<PlanChangeResult> = write(goalId) { api.chooseExamOption(it, goalId, group, subjects) }
+    ): MutationResult<PathChangeResult> = write(goalId) { api.chooseExamOption(it, goalId, group, subjects) }
 
     suspend fun chooseTools(
         goalId: UUID,
         answer: ToolAnswer,
-    ): MutationResult<Written<PlanChangeResult>> = write(goalId) { api.chooseTools(it, goalId, answer) }
+    ): MutationResult<Written<PathChangeResult>> = write(goalId) { api.chooseTools(it, goalId, answer) }
 
-    suspend fun basesAdvice(goalId: UUID): MutationResult<PlanBasesAdvice> = cache.mutate { api.basesAdvice(it, goalId) }
+    suspend fun basesAdvice(goalId: UUID): MutationResult<PathBasesAdvice> = cache.mutate { api.basesAdvice(it, goalId) }
 
     /** From the learner's tap only: it starts research and writing. The new goal becomes the active one, as main's `createGoals` revalidates. */
     suspend fun continueAtNextLevel(goalId: UUID): MutationResult<Unit> =
@@ -566,10 +533,7 @@ class PlanStore(
     suspend fun preview(
         goalId: UUID,
         operations: List<PlanOp>,
-    ): MutationResult<PlanChangePreview> = cache.mutate { api.preview(it, goalId, operations) }
-
-    /** Plans the goal at each daily time, so only from the learner's tap. It saves nothing, so nothing is read again. */
-    suspend fun timeToCover(goalId: UUID): MutationResult<PlanTimeToCover> = cache.mutate { api.timeToCover(it, goalId) }
+    ): MutationResult<PathPlanChangePreview> = cache.mutate { api.preview(it, goalId, operations) }
 
     /** A far topic's lesson plan as it stands: read when its sheet opens and while it's written, never written. */
     suspend fun outline(
@@ -603,6 +567,13 @@ class PlanStore(
             shown.writesShown() >= written -> PlanShown.Current
             else -> PlanShown.Stale
         }
+    }
+
+    /** A change the plan refused: core expired the plan reads that offered it, so the plan shown is read again. */
+    suspend fun readAgain(goalId: UUID) {
+        val shown = plan[goalId]
+        shown.refresh()
+        shown.isRefreshing.first { !it }
     }
 
     private fun Resource<PlanRead>.writesShown() = state.value.value?.writes ?: 0
@@ -647,4 +618,20 @@ class PlanStore(
     }
 }
 
-private val TIME_TO_COVER_WAIT = 45.seconds
+fun PathPlanChange.asPlanChange(): PlanChange =
+    PlanChange(
+        canApply = canApply,
+        canUndo = canUndo,
+        createdAt = createdAt,
+        effect = effect,
+        examDocument = ExamDocument.UNKNOWN_DEFAULT_OPEN_API,
+        id = id,
+        kind = kind,
+        lessonsKnown = lessonsKnown,
+        officialDate = officialDate,
+        operations = operations,
+        quote = quote,
+        reason = reason,
+        source = source,
+        status = PlanChange.Status.valueOf(status.name),
+    )

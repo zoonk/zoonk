@@ -11,7 +11,7 @@ export async function loadPlanAtToken(
   options: {
     now?: Date;
     timeZone?: string | null;
-    goalChanges?: Partial<Pick<Goal, "details" | "status" | "studyTime" | "timezone" | "title">>;
+    goalChanges?: Partial<Pick<Goal, "details" | "status" | "timezone" | "title">>;
   } = {},
 ): Promise<PlanContext | null> {
   const token = await prisma.plan.findUnique({

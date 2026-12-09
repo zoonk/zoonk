@@ -14,22 +14,10 @@ import {
   type ChallengeView,
 } from "@zoonk/core/checkpoints/challenge-contract";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type ChallengeActions, ChallengeScreen } from "@zoonk/learn/challenge/challenge-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import {
-  type ComponentProps,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useState,
-  useTransition,
-} from "react";
-import {
-  moveChallengeAction,
-  startChallengeAction,
-  undoChallengeMoveAction,
-} from "./challenge-actions";
+import { useEffect, useEffectEvent, useMemo, useState, useTransition } from "react";
+import { startChallengeAction } from "./challenge-actions";
 import { ChallengeSkeleton } from "./challenge-skeleton";
 
 function getBlockHref({
@@ -82,23 +70,19 @@ function WritingChallenge({
 
 type ChallengeClientProps = {
   challenge: ChallengeView;
-  moved: ComponentProps<typeof ChallengeScreen>["moved"];
   sessionId: string | null;
   soundsEnabled: boolean;
 };
 
 function ChallengeVisit({
   challenge,
-  moved,
   onDone,
   sessionId,
   soundsEnabled,
 }: ChallengeClientProps & { onDone: () => void }) {
   const router = useRouter();
-  const locale = useAppLocale();
   const { planItemId } = challenge;
   const search = sessionId ? `?${STUDY_SESSION_PARAM}=${sessionId}` : "";
-  const page = useMemo(() => ({ locale, sessionId }), [locale, sessionId]);
   const [writing, setWriting] = useState<Writing | null>(null);
   const [rereading, startRereading] = useTransition();
   const waiting = useReadAgainAfterWrites(challenge);
@@ -132,10 +116,7 @@ function ChallengeVisit({
       }
 
       // None of these is worth retrying: the intro, read again, says where it stands.
-      if (
-        started === "notToday" ||
-        (started && typeof started === "object" && "status" in started)
-      ) {
+      if (started === "notToday") {
         startRereading(() => router.refresh());
         return started;
       }
@@ -192,20 +173,7 @@ function ChallengeVisit({
         read: () => readMockWriting({ goalId: challenge.goalId, planItemId }),
         written: () => startRereading(() => router.refresh()),
       },
-      move: async () => {
-        onDone();
-        const outcome = await moveChallengeAction({ page, planItemId }, getLocalTimeZone());
-
-        if (outcome === "notDone") {
-          return "failed";
-        }
-
-        return typeof outcome === "object" ? outcome : "moved";
-      },
       start: () => start(false),
-      undoMove: async (changeId) =>
-        (await undoChallengeMoveAction({ changeId, page, planItemId }, getLocalTimeZone())) !==
-        "notDone",
     };
 
     return {
@@ -218,7 +186,6 @@ function ChallengeVisit({
     challenge.goalId,
     challenge.mock,
     onDone,
-    page,
     planItemId,
     router,
     search,
@@ -239,7 +206,7 @@ function ChallengeVisit({
     return <ChallengeSkeleton />;
   }
 
-  const screen = { actions, challenge, hrefs, moved, rereading, soundsEnabled };
+  const screen = { actions, challenge, hrefs, rereading, soundsEnabled };
 
   if (writing?.kind !== "writing") {
     return <ChallengeScreen {...screen} writing={writing} />;

@@ -14,7 +14,7 @@ function isDuelQuestion(item: SessionItem): boolean {
 }
 
 /** Unheard recordings first, then least recently heard; null userId uses creation order without reading answers. */
-export async function listRecordingSets({
+async function listRecordingSets({
   examBlueprintId,
   skillIds,
   tx = prisma,

@@ -1,8 +1,8 @@
 "use client";
 
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted } from "next-intl";
 import { type SyllabusSectionSubject } from "./syllabus-section-view";
+import { type SyllabusSubject } from "./syllabus-types";
 import { useNotPlannedReason } from "./topic-note";
 
 export type SubjectBar = { known: number; studied: number };
@@ -33,8 +33,14 @@ export function getSubjectShare(bar: SubjectBar): number {
 export function useKnownLine() {
   const t = useExtracted();
 
-  return function knownLine(subject: SyllabusSectionSubject): string | null {
-    if (subject.topicsKnown !== null && subject.topics.length > 0) {
+  return function knownLine({
+    subject,
+    topicCount,
+  }: {
+    subject: Pick<SyllabusSubject, "lessonsKnown" | "topicsKnown">;
+    topicCount: number;
+  }): string | null {
+    if (subject.topicsKnown !== null && topicCount > 0) {
       return subject.topicsKnown > 0
         ? t("{count, plural, one {# topic you already know} other {# topics you already know}}", {
             count: subject.topicsKnown,
@@ -56,13 +62,13 @@ export function useSubjectProgress({ isModule }: { isModule: boolean }) {
   const reasonText = useNotPlannedReason({ isModule });
 
   return (subject: SyllabusSectionSubject): SubjectProgress => {
-    const total = subject.topics.length;
+    const total = subject.topicCount;
 
     if (subject.notPlannedReason) {
       return { bar: null, known: null, label: reasonText(subject.notPlannedReason) ?? "" };
     }
 
-    const known = knownLine(subject);
+    const known = knownLine({ subject, topicCount: total });
 
     const lessons = t(
       "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}",

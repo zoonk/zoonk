@@ -3,8 +3,10 @@
 
   /// `ZOONK_DEBUG_CHARACTERS=story` opens a task's story instead, every screen it can earn: a
   /// level, Energy, the missions, a milestone (a new one each round), the certificates the local
-  /// API serves for the codes in `ZOONK_DEBUG_CERTIFICATES` (comma-separated) and a chapter. Also a
-  /// launch argument (`-ZOONK_DEBUG_CHARACTERS story`).
+  /// API serves for the codes in `ZOONK_DEBUG_CERTIFICATES` (comma-separated), a chapter, a finished
+  /// set, the next level (each offer in turn) and Up next. `=week` starts at the week's rings with the
+  /// reminder's ask, `=setDone` and `=nextLevel` at theirs, `=upNext` at Up next. Also a launch
+  /// argument (`-ZOONK_DEBUG_CHARACTERS story`).
   struct DebugCharacterGallery: ViewModifier {
     private let mode = debugLaunchValue("ZOONK_DEBUG_CHARACTERS")
 
@@ -12,8 +14,8 @@
       if let mode {
         content.fullScreenCover(isPresented: .constant(true)) {
           Group {
-            if mode == "story" {
-              StoryPreview()
+            if let start = StoryPreview.Start(rawValue: mode) {
+              StoryPreview(start: start)
             } else {
               Gallery()
             }
@@ -170,6 +172,10 @@
   }
 
   private struct StoryPreview: View {
+    enum Start: String { case story, week, setDone, nextLevel, upNext }
+
+    let start: Start
+
     @Environment(CertificatesStore.self) private var store
     @State private var round = 0
 
@@ -184,18 +190,14 @@
       (debugLaunchValue("ZOONK_DEBUG_CERTIFICATES") ?? "")
       .split(separator: ",").map(String.init)
 
-    private func missions(paid: Bool) -> DayResult.MissionMoment? {
-      let json = """
-        {"completed": ["review"], "fullMeal": {"bonus": 50, "paid": \(paid)},
-          "missions": [
-            {"detail": null, "done": 1, "kind": "review", "minutes": 5, "opens": null,
-             "status": "done", "total": 1, "waitReason": null},
-            {"detail": null, "done": \(paid ? 1 : 0), "kind": "somethingNew", "minutes": 10,
-             "opens": null, "status": "\(paid ? "done" : "todo")", "total": 1,
-             "waitReason": null}]}
-        """
-      return try? JSONDecoder().decode(DayResult.MissionMoment.self, from: Data(json.utf8))
-    }
+    private static let missions: DayResult.MissionMoment = debugDecode(
+      """
+      {"completed": ["review"],
+        "missions": [
+          {"done": 1, "kind": "review", "status": "done", "total": 1},
+          {"done": 0, "kind": "somethingNew", "status": "todo", "total": 1},
+          {"done": 0, "kind": "askBuddy", "status": "todo", "total": 1}]}
+      """)
 
     /// Core's story gives the level the learner's Brain Power; the fallback from a result's
     /// fields can't.
@@ -209,24 +211,62 @@
       let certificates = codes.compactMap { store.certificate(code: $0)?.facts }
       let day = DayResult(
         ceremony: milestones[round % milestones.count], certificates: certificates,
-        missionMoment: missions(paid: round.isMultiple(of: 2)),
+        missionMoment: Self.missions,
         reached: DayResult.Reached(
           energy: 80, level: .init(brainPower: 1240, color: "yellow", level: 3)))
       let done = StoryBeat.Done(
-        id: "debug-done-\(round)", brainPower: 24, correct: 7, total: 9, netScore: nil,
+        id: "debug-done-\(round)", brainPower: 24, correct: round.isMultiple(of: 2) ? 3 : 7,
+        total: 9, netScore: nil,
         seconds: 360, taskKind: .learn)
+
+      let earned = StoryBeat.earned(
+        from: day, chapter: ("debug-chapter", "Why prices move"), id: "debug-\(round)"
+      ).map(Self.coreLevel)
+      let beats =
+        [.done(done), DebugGoalNext.week(asks: round == 0)] + earned
+        + [
+          DebugGoalNext.setDone(skips: !round.isMultiple(of: 2)),
+          DebugGoalNext.nextLevel(round: round),
+        ]
+      let shown = beats.drop { start != .story && $0.screen != start.rawValue }
 
       NavigationStack {
         Story(
-          beats: [.done(done)]
-            + StoryBeat.earned(
-              from: day, chapter: ("debug-chapter", "Why prices move"), id: "debug-\(round)"
-            ).map(Self.coreLevel),
-          live: true, onDone: { round += 1 }
+          beats: Array(shown), live: true,
+          end: { end in AnyView(upNext(end)) }, onDone: { round += 1 }
         )
         .id(round)
+        .navigationBarTitleDisplayMode(.inline)
+        .taskClose {
+          Button(role: .close) { round += 1 }
+        }
       }
       .loads(store.list)
+    }
+
+    private func upNext(_ end: StoryEnd) -> some View {
+      let next = round.isMultiple(of: 2) ? DebugGoalNext.midSet : DebugGoalNext.mockNext
+
+      return ZoonkList {
+        Section {
+          UpNextLine(next: next, arrives: end.arrives)
+            .stageStartRoom()
+        }
+        .listRowBackground(Color.clear)
+
+        if let stop = next.next {
+          Section {
+            UpNextWords(stop: stop)
+          }
+          .listRowBackground(Color.clear)
+        }
+      }
+      .bottomBar {
+        if let stop = next.next {
+          UpNextActions(stop: stop, back: end.back) { round += 1 }
+        }
+      }
+      .taskProgressBar(end.dots)
     }
   }
 #endif

@@ -7,13 +7,8 @@ import {
   goalGenerationSchema,
   lessonGenerationSchema,
   lessonReadinessSchema,
-  sessionPreparationSchema,
 } from "../schemas/content-generation";
-import {
-  goalPathParamsSchema,
-  lessonPathParamsSchema,
-  studySessionPathParamsSchema,
-} from "../schemas/paths";
+import { goalPathParamsSchema, lessonPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
   guestRefusalResponse,
@@ -74,26 +69,6 @@ export const contentGenerationPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Write a goal's curriculum or explanation",
-      tags: [TAG],
-    },
-  },
-  "/goals/{goalId}/lesson-preparations": {
-    post: {
-      description:
-        "Gets a goal's next lessons written: today's next lessons and the next study day's first ones, as many as the learner's plan writes ahead, outlining a topic first when it has no lessons yet. Placement's completion, onboarding's schedule answer, plan changes and lesson starts and finishes prepare them on the server, so call it only from the learner's tap on Today's Get lessons, offered while the day's `state` is `prepare` (with or without blocks; the next read says `lessonsComing`), never after those writes or on a screen view. For a guest only their next lesson is written, counted as a lesson start.",
-      operationId: "createGoalLessonPreparation",
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        "202": {
-          content: { "application/json": { schema: sessionPreparationSchema } },
-          description: "Preparation started",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Prepare a goal's first lessons",
       tags: [TAG],
     },
   },
@@ -166,26 +141,6 @@ export const contentGenerationPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Record a wait for content",
-      tags: [TAG],
-    },
-  },
-  "/study-sessions/{sessionId}/preparations": {
-    post: {
-      description:
-        "Prepares content around one of the learner's study sessions: the learner’s lookahead window of lessons is prepared around this session and the next study day. Starting a block, the first stop and the session's end prepare it on the server, so call it only when the learner opens a block without starting it, such as a plan placeholder whose lesson isn't picked yet, never on a screen view. For a guest only the next pending lesson today is written, counted as a lesson start.",
-      operationId: "createStudySessionPreparation",
-      requestParams: { path: studySessionPathParamsSchema },
-      responses: {
-        "202": {
-          content: { "application/json": { schema: sessionPreparationSchema } },
-          description: "Preparation started",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Prepare a study session's content",
       tags: [TAG],
     },
   },

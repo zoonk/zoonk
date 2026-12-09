@@ -26,8 +26,6 @@
     <string name="language_skill_writing">Writing</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Practice estimates</string>
-    <!-- The level the learner aims for and when: "Goal B2 by June 2027". %1$s is a CEFR level, %2$s a month and year. -->
-    <string name="language_level_goal_by">Goal %1$s by %2$s</string>
     <!-- The level the learner aims for: "Goal B2". -->
     <string name="language_level_goal">Goal %1$s</string>
     <!-- What TalkBack says for a skill's row. %1$s is a CEFR level, such as "B1". -->

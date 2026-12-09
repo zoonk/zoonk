@@ -1,4 +1,4 @@
-import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
+import { type PathGoalCreateInput } from "@zoonk/core/goals/goal-path-contract";
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -8,8 +8,6 @@ import {
   type UnderstandingActions,
 } from "../onboarding-actions";
 import { type OnboardingAttempt, linkOnboardingAttempt } from "./attempt-clock";
-
-const EXPLANATION_MINUTES = 5;
 
 /**
  * Drafts this tab's click sent, by id. A reload forgets them, so a draft opened later waits for the
@@ -91,9 +89,8 @@ export function getExplanationGoalInput({
   draft: OnboardingDraftView;
   language: string;
   question: string;
-}): GoalCreateInput {
+}): PathGoalCreateInput {
   return {
-    dailyMinutes: EXPLANATION_MINUTES,
     goals: [
       {
         details: { onboardingId: draft.id, question: draft.prompt },

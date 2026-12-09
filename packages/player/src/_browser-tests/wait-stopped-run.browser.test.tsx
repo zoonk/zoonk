@@ -5,8 +5,8 @@ import {
 } from "@zoonk/learn/generation/generation-follower";
 import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { NextStop, type NextStopActions } from "@zoonk/learn/session/next-stop";
-import { type DayStep, type LessonReadiness } from "@zoonk/learn/session/session-types";
+import { type LessonReadiness } from "@zoonk/learn/session/session-types";
+import { UpNext } from "@zoonk/learn/session/up-next";
 import { createContext, use } from "react";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -14,6 +14,7 @@ import {
   PlacementWaiting,
   useWaitLeave,
 } from "../../../learn/src/onboarding/steps/placement-waiting";
+import { LESSON_NEXT, LESSON_STOP } from "../_test-utils/next-set";
 import { render } from "../_test-utils/render";
 
 const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
@@ -44,14 +45,6 @@ const newDeck = (): WarmUpDeck => ({
   language: "en",
 });
 
-const BLOCK = {
-  estimatedMinutes: 6,
-  kind: "learn",
-  lessonId: crypto.randomUUID(),
-  position: 2,
-  title: "Photosynthesis",
-} as DayStep;
-
 const RUNNING: GenerationRun = {
   failure: null,
   status: "following",
@@ -78,7 +71,7 @@ const FAILED: LessonReadiness = { generationId: null, setAside: false, status: "
 
 const readiness = { current: WRITING };
 
-function UpNext({
+function WaitingUpNext({
   deck,
   generationId = "run-1",
   lesson = "writing",
@@ -89,29 +82,24 @@ function UpNext({
   lesson?: "failed" | "writing";
   run: GenerationRun;
 }) {
-  const actions: NextStopActions = {
+  const actions = {
     readLesson: async () => readiness.current,
     refresh: vi.fn(),
     start: vi.fn(async () => true),
-    stop: vi.fn(async () => true),
   };
 
   return (
     <LearnProvider adapters={ADAPTERS}>
       <GenerationFollowerProvider follower={FakeFollower}>
         <RunContext value={run}>
-          <NextStop
+          <UpNext
             actions={actions}
-            alternative={null}
-            block={BLOCK}
-            blocks={[BLOCK]}
             exitHref="/"
             generationId={generationId}
             goalId="goal"
             lesson={lesson}
-            minutesLeft={20}
-            notWritten={null}
-            sessionBar={{ completed: 1, total: 3 }}
+            next={LESSON_NEXT}
+            stop={LESSON_STOP}
             warmUp={deck}
           />
         </RunContext>
@@ -172,18 +160,18 @@ describe("a wait whose run stops takes the quiz away whole", () => {
     "Up next, once readiness says the stopped run's lesson failed, before the session's snapshot does: %s",
     async (state) => {
       const deck = newDeck();
-      const view = render(<UpNext deck={deck} run={RUNNING} />);
+      const view = render(<WaitingUpNext deck={deck} run={RUNNING} />);
 
       await expect.element(question()).toBeVisible();
 
       await reach(state);
 
-      view.rerender(<UpNext deck={deck} run={PAUSED} />);
+      view.rerender(<WaitingUpNext deck={deck} run={PAUSED} />);
 
       await expect.element(question()).toBeVisible();
 
       readiness.current = FAILED;
-      view.rerender(<UpNext deck={deck} run={STOPPED} />);
+      view.rerender(<WaitingUpNext deck={deck} run={STOPPED} />);
 
       await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
       await expect.element(question()).not.toBeInTheDocument();
@@ -191,7 +179,7 @@ describe("a wait whose run stops takes the quiz away whole", () => {
 
       await page.getByRole("button", { name: "Try again" }).click();
       readiness.current = { ...WRITING, generationId: "run-2" };
-      view.rerender(<UpNext deck={deck} generationId="run-2" run={RUNNING} />);
+      view.rerender(<WaitingUpNext deck={deck} generationId="run-2" run={RUNNING} />);
 
       // A fresh quiz: a card with nothing picked, wherever the deck had got to.
       await expect.element(page.getByRole("radiogroup")).toBeVisible();
@@ -201,12 +189,12 @@ describe("a wait whose run stops takes the quiz away whole", () => {
 
   it("Up next keeps the wait when readiness says another run is writing the lesson", async () => {
     const deck = newDeck();
-    const view = render(<UpNext deck={deck} run={RUNNING} />);
+    const view = render(<WaitingUpNext deck={deck} run={RUNNING} />);
 
     await expect.element(question()).toBeVisible();
 
     readiness.current = { ...WRITING, generationId: "run-2" };
-    view.rerender(<UpNext deck={deck} run={STOPPED} />);
+    view.rerender(<WaitingUpNext deck={deck} run={STOPPED} />);
 
     await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
     await expect.element(question()).toBeVisible();
@@ -219,7 +207,7 @@ describe("a wait whose run stops takes the quiz away whole", () => {
       vi.useRealTimers();
     });
 
-    render(<UpNext deck={newDeck()} run={RUNNING} />);
+    render(<WaitingUpNext deck={newDeck()} run={RUNNING} />);
 
     await expect.element(question()).toBeVisible();
 

@@ -59,15 +59,6 @@ export const EXCEPTIONS: AlignmentException[] = [
     scenario: "CharactersLeftScreenshots.questionPanelNearLimit",
   },
   {
-    configuration: "laptop keys",
-    issue: 3775,
-    maxMeasured: 3,
-    piece: "list-group",
-    reason: "The Plan's schedule row stacks its week line 3 px off its label's edge, on main too",
-    relation: "label-start",
-    scenario: "/plan",
-  },
-  {
     configuration: "phone touch en-US",
     issue: 3315,
     maxMeasured: 1489,
@@ -96,15 +87,6 @@ export const EXCEPTIONS: AlignmentException[] = [
   },
   {
     configuration: "laptop keys",
-    issue: 2982,
-    maxMeasured: 2,
-    piece: "action",
-    reason: "The Plan page shows the missed-days and post-exam actions filled on main too",
-    relation: "one-filled",
-    scenario: "/plan",
-  },
-  {
-    configuration: "laptop keys",
     issue: 2832,
     maxMeasured: 10,
     piece: "page",
@@ -129,15 +111,6 @@ export const EXCEPTIONS: AlignmentException[] = [
     reason: "A far topic's row gives its title only the width its start line leaves, on main too",
     relation: "lone-word",
     scenario: "/plan/matematica-e-suas-tecnologias",
-  },
-  {
-    configuration: "phone touch pt",
-    issue: 2929,
-    maxMeasured: null,
-    piece: "page",
-    reason: "A chapter row gives its title only the width its date leaves, on main too",
-    relation: "lone-word",
-    scenario: "/pt/plan/historia-mundial",
   },
   {
     configuration: "laptop keys",

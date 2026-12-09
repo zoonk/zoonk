@@ -3,7 +3,6 @@ import { normalizePlanEdit } from "./normalize-plan-edit";
 
 const input = {
   areas: ["Mathematics", "Natural sciences", "Língua Portuguesa"],
-  dailyMinutesLimits: { max: 1440, min: 5 },
   goalKind: "exam",
   today: "2026-09-28",
 };
@@ -15,12 +14,10 @@ function change(attrs: Partial<Parameters<typeof normalizePlanEdit>[0]["raw"]["c
     bias: null,
     cadence: null,
     date: null,
-    kind: "setDailyMinutes",
-    minutes: null,
+    kind: "focusAreas",
     parts: null,
     start: null,
     topics: null,
-    weekdays: null,
     ...attrs,
   };
 }
@@ -124,27 +121,6 @@ describe(normalizePlanEdit, () => {
 
     expect(result.operations).toStrictEqual([
       { clearDonorRestriction: true, kind: "deepenTopic", objective: null, revise: true },
-    ]);
-  });
-
-  it("uses the caller's time limits and preserves days off", () => {
-    const result = normalizePlanEdit({
-      input: { ...input, dailyMinutesLimits: { max: 90, min: 10 } },
-      raw: {
-        changes: [
-          change({ kind: "setDailyMinutes", minutes: 2 }),
-          change({ kind: "setWeekdayMinutes", minutes: 200, weekdays: [1] }),
-          change({ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }),
-        ],
-        summary: "Change study time",
-        understood: true,
-      },
-    });
-
-    expect(result.operations).toStrictEqual([
-      { kind: "setDailyMinutes", minutes: 10 },
-      { kind: "setWeekdayMinutes", minutes: 90, weekdays: [1] },
-      { kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] },
     ]);
   });
 
@@ -419,11 +395,10 @@ describe(normalizePlanEdit, () => {
       input,
       raw: {
         changes: [
-          change({ kind: "setWeekdayMinutes", minutes: 20.4, weekdays: [6, 0, 0, 9] }),
           change({ areas: ["mathematics", "lingua portuguesa", "History"], kind: "focusAreas" }),
           change({ bias: "morePractice", kind: "setPracticeBias" }),
         ],
-        summary: " Weekends go down to 20 minutes. ",
+        summary: " Mathematics and Portuguese come first. ",
         understood: true,
       },
     });
@@ -431,11 +406,10 @@ describe(normalizePlanEdit, () => {
     expect(result).toStrictEqual({
       leftOut: [],
       operations: [
-        { kind: "setWeekdayMinutes", minutes: 20, weekdays: [0, 6] },
         { areas: ["Mathematics", "Língua Portuguesa"], kind: "focusAreas", parts: [] },
         { bias: "morePractice", kind: "setPracticeBias" },
       ],
-      summary: "Weekends go down to 20 minutes.",
+      summary: "Mathematics and Portuguese come first.",
       understood: true,
     });
   });
@@ -446,10 +420,9 @@ describe(normalizePlanEdit, () => {
       raw: {
         changes: [
           change({ date: "2026-09-01", kind: "setTargetDate" }),
-          change({ date: "2026-02-30", kind: "addLightWeek" }),
+          change({ date: "2026-02-30", kind: "setTargetDate" }),
           change({ areas: ["History"], kind: "skipAreas" }),
           change({ bias: "harder", kind: "setPracticeBias" }),
-          change({ kind: "setWeekdayMinutes", minutes: 30, weekdays: [] }),
         ],
         summary: "Something changed.",
         understood: true,
@@ -475,27 +448,6 @@ describe(normalizePlanEdit, () => {
     ]);
 
     expect(result.leftOut).toStrictEqual(["mirar 800 pontos", "x".repeat(300)]);
-  });
-
-  it("clamps minutes, turns a cleared date into no date and keeps a light week from today", () => {
-    const result = normalizePlanEdit({
-      input,
-      raw: {
-        changes: [
-          change({ kind: "setDailyMinutes", minutes: 2000 }),
-          change({ kind: "clearTargetDate" }),
-          change({ date: "2026-09-28", kind: "addLightWeek" }),
-        ],
-        summary: "Done.",
-        understood: true,
-      },
-    });
-
-    expect(result.operations).toStrictEqual([
-      { kind: "setDailyMinutes", minutes: 1440 },
-      { kind: "setTargetDate", targetDate: null },
-      { kind: "addLightWeek", startDate: "2026-09-28" },
-    ]);
   });
 
   it("spaces out written practice only for a plan with written tests, and its end only with a date", () => {
@@ -536,7 +488,7 @@ describe(normalizePlanEdit, () => {
     const result = normalizePlanEdit({
       input,
       raw: {
-        changes: [change({ minutes: 30 })],
+        changes: [change({ areas: ["Mathematics"] })],
         leftOut: ["what is a fraction"],
         summary: "x",
         understood: false,
@@ -576,7 +528,6 @@ describe(normalizePlanEdit, () => {
     expect(result.operations).toStrictEqual([
       {
         kind: "addTopics",
-        startDate: null,
         topics: [
           {
             area: "Inglês",
@@ -587,35 +538,5 @@ describe(normalizePlanEdit, () => {
         ],
       },
     ]);
-  });
-
-  it.each([
-    { date: "2026-09-28", expected: "2026-09-28", when: "today, for logo" },
-    { date: "2026-09-27", expected: null, when: "a day already past" },
-    { date: "2027-04-07", expected: null, when: "the goal's own date" },
-    { date: "next week", expected: null, when: "words instead of a day" },
-  ])("starts added topics on the day the learner said: $when", ({ date, expected }) => {
-    const result = normalizePlanEdit({
-      input: { ...input, areas: ["Portfólio"], goalKind: "learn", targetDate: "2027-04-07" },
-      raw: {
-        changes: [
-          change({
-            date,
-            kind: "addTopics",
-            topics: [
-              {
-                area: "Portfólio",
-                description: "Um estudo de caso com a escola.",
-                name: "Conduzir um estudo de caso de UX na escola",
-              },
-            ],
-          }),
-        ],
-        summary: "O projeto da escola entra no plano.",
-        understood: true,
-      },
-    });
-
-    expect(result.operations).toMatchObject([{ kind: "addTopics", startDate: expected }]);
   });
 });

@@ -59,7 +59,7 @@ export function JourneySetup({
         <p className="text-muted-foreground text-sm">
           {paused
             ? t("Nothing is planned until you resume it.")
-            : t("Answer them and we'll plan every day until you reach your goal.")}
+            : t("Answer them and we'll plan your lessons until you reach your goal.")}
         </p>
       </PageSection>
 

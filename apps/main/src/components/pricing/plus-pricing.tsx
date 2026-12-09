@@ -48,14 +48,14 @@ export async function PricingHero() {
       <Eyebrow>{name}</Eyebrow>
 
       <h1 className="text-headline mt-3 max-w-[16em]" id="pricing-title">
-        {t("Follow your study plan all the way to your exam, move abroad or deadline.")}
+        {t("Follow your study plan all the way to your exam, your move abroad or your new job.")}
       </h1>
 
       <p className="text-lead mt-4 max-w-152">
         {t({
           description: "“Plus” is the name of the subscription.",
           message:
-            "Plus has no monthly limit on lessons, so you can study every day of your plan, up to your exam, your move abroad or your new job.",
+            "Plus has no monthly limit on lessons, so you can keep going whenever you want to study more.",
         })}
       </p>
     </section>

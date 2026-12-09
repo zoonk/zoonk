@@ -77,19 +77,12 @@ export type PlanItemReason =
 
 type PlanScopeItem = {
   canDo: string | null;
-  /** A lesson earlier days left (see `PlanScopeContext.catchUp`): the day opens with it. */
-  catchUp?: true;
   /** On a goal that asks one narrow question: what the lesson settles in it. */
   goalConnection?: string;
   kind: string;
-  /** Today's session's block while it's still to do; null otherwise. */
+  /** The stop's block while it's under way; null otherwise. */
   link?: TutorLink | null;
   minutes: number | null;
-  /**
-   * A mock the plan doesn't include stays on its day with Plus, and the day goes to a full review
-   * in the exam's format instead.
-   */
-  plusRequired?: true;
   reason: PlanItemReason;
   status: string;
   title: string | null;
@@ -124,35 +117,13 @@ export type ExamFactsContext = {
 };
 
 export type PlanScopeContext = {
-  /**
-   * The first few in the plan's order, each `inToday` when today's session holds it, and `total`
-   * for all. `offeredToday` when Today offers adding the rest with one tap. Null when nothing is
-   * left from earlier days.
-   */
-  catchUp: {
-    lessons: { inToday: boolean; link: TutorLink | null; title: string }[];
-    offeredToday: boolean;
-    total: number;
-  } | null;
-  /**
-   * When each comes: `date` on its day, `nextSession` in the learner's next session, `queued` after
-   * the challenge before it. `locked` when starting it needs Plus.
-   */
-  challenges: {
-    date: string | null;
-    kind: "challenge" | "mock" | "weekly";
-    link: TutorLink | null;
-    locked: boolean;
-    when: "date" | "nextSession" | "queued";
-  }[];
+  /** The current phase's challenge while it's still ahead. `locked` when starting it needs Plus. */
+  challenges: { kind: "challenge" | "mock" | "weekly"; link: TutorLink | null; locked: boolean }[];
   /** Null when the plan isn't built from a course. */
   course: CourseOutline | null;
-  estimate: { endDate: string | null; remainingHours: number };
   /** Null for other goals and exams without a stored notice. */
   exam: ExamFactsContext | null;
-  examStrategyOffer?: { lessons: number };
   goal: {
-    dailyMinutes: number;
     kind: string;
     target: string | null;
     /** Where the bar was, never a promise. Null when no source published one. */
@@ -188,16 +159,10 @@ export type PlanScopeContext = {
     question: string;
     skill: string | null;
   }[];
-  next: {
-    date: string;
-    items: { kind: string; link?: TutorLink | null; plusRequired?: true; title: string }[];
-    moreItems: number;
-  }[];
   phase: {
     chapters: { lessonsDone: number; lessonsTotal: number; state: string; title: string }[];
     chaptersDone: number;
     chaptersLater: number;
-    endDate: string | null;
     index: number;
     kind: string;
     name: string;
@@ -219,7 +184,7 @@ export type PlanScopeContext = {
    */
   selectedGoal?: true;
   screen?: TutorScreenContext;
-  /** Minutes per weekday start on Sunday, 0 for rest days. Null while the plan is being built. */
+  /** Null while the plan is being built. */
   setup: {
     areas: {
       focused: boolean;
@@ -231,40 +196,14 @@ export type PlanScopeContext = {
       reduced: boolean;
       skipped: boolean;
     }[];
-    coverage: {
-      /** Every topic is in the plan (each skill's core); false only when even the cores don't fit. */
-      coreFits: boolean;
-      fits: boolean;
-    } | null;
     difficultyBias: string;
-    lightWeeks: { endDate: string; startDate: string }[];
     ownLevel: string | null;
     practiceBias: string;
-    weekdayMinutes: number[];
     /** When the exam's written tests are practiced: weekly, biweekly or finalWeeks. */
     writtenCadence: string | null;
   } | null;
-  /**
-   * Past its date with lessons left, the plan doesn't end: it waits for the learner to adjust it.
-   * The words for each status live in the apps.
-   */
-  status: {
-    challenges: number | null;
-    days: number | null;
-    extraMinutesPerDay: number | null;
-    kind:
-      | "ahead"
-      | "behind"
-      | "challengesLeft"
-      | "finished"
-      | "needsAdjusting"
-      | "onTrack"
-      | "pastDate";
-    lessons: number | null;
-    options: string[];
-  } | null;
-  /** From today's session once it's built, otherwise from the plan's items for today. */
-  today: { date: string; items: PlanScopeItem[]; source: "plan" | "session" } | null;
+  /** The open set's stops in order, then the day's review when there is one. Null without a set. */
+  today: { date: string; items: PlanScopeItem[] } | null;
   version: 1;
 };
 
@@ -317,13 +256,7 @@ export type MockScopeContext = {
 
 /** `notPlannedReason` says why it, or a topic, is out of the plan; null when it's in. */
 export type SubjectScopeContext = {
-  chapters: {
-    lessonsDone: number;
-    lessonsTotal: number;
-    nextDate: string | null;
-    state: string;
-    title: string;
-  }[];
+  chapters: { lessonsDone: number; lessonsTotal: number; state: string; title: string }[];
   language: string;
   scope: { kind: "subject" };
   subject: {
@@ -331,19 +264,13 @@ export type SubjectScopeContext = {
     lessonsKnown: number;
     lessonsTotal: number;
     name: string;
-    nextDate: string | null;
     notPlannedReason: string | null;
     /** Null when the notice doesn't say. */
     questions: number | null;
     /** `notice`: a subject of the exam's notice; `plan`: a module of the plan. */
     source: string;
   };
-  topics: {
-    name: string;
-    nextDate: string | null;
-    notPlannedReason: string | null;
-    status: string | null;
-  }[];
+  topics: { name: string; notPlannedReason: string | null; status: string | null }[];
   version: 1;
 };
 

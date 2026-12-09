@@ -61,12 +61,8 @@ export type ChallengeView = {
   /** Today's block for it, or the last one it was played in; null before its day. */
   blockId: string | null;
   call: ChallengeCall | null;
-  canMove: boolean;
-  /** A reached phase challenge's next capable day when it waits; the real day for calendar challenges. Null before a phase challenge is reached. */
-  date: string | null;
   /** Real learner pace, capped at minutes; defaults to exam pace and is null when size is unknown. */
   estimatedMinutes: number | null;
-  examName: string | null;
   /** The challenge needs Plus to start; content and completed results remain visible. */
   locked: boolean;
   fullLength: boolean;
@@ -96,17 +92,10 @@ export type ChallengeView = {
   /** The share of a right answer each wrong one takes away; 0 where wrong answers cost nothing. */
   wrongPenalty: number;
   written: MockDayWrittenPart[];
-  /** HH:MM in timeZone for an exam, otherwise the learner's study time; null means any time that day. */
-  startTime: string | null;
   status: ChallengeStatus;
-  timeZone: string | null;
   title: string;
-  /** The learner's today, YYYY-MM-DD, to place `date` against. */
-  today: string;
   /** Plan-ordered topics; empty for mocks and language calls. */
   topics: ChallengeTopic[];
-  /** Earlier lessons must finish or be skipped; null before session creation or when unblocked. */
-  waitReason: "challenge" | "lessons" | null;
 };
 
 export type ChallengeDestination = {

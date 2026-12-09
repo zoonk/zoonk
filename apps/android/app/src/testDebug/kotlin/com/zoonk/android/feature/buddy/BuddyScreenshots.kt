@@ -125,7 +125,7 @@ class BuddyScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun empty() = capture("buddy-empty", dark = false, turns = emptyList(), status = STATUS.copy(firstSteps = null), rows = emptyList())
+    fun empty() = capture("buddy-empty", dark = false, turns = emptyList(), status = STATUS, rows = emptyList())
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -326,17 +326,12 @@ class BuddyScreenshots {
                 {"belt":{"bpPerLevel":100,"bpToNextLevel":40,"color":"white","isMaxLevel":false,"level":2,"progressInLevel":60,"totalBrainPower":160},
                  "buddy":{"glasses":"round","kind":"zu","name":null,"picked":false},
                  "energy":{"current":64,"state":"awake","studiedToday":false},
-                 "firstSteps":{"done":1,"total":4,"steps":[
-                   {"kind":"somethingNew","status":"done"},
-                   {"kind":"askBuddy","status":"available","opens":{"kind":"buddy"}},
-                   {"kind":"review","status":"later","when":{"kind":"review"}},
-                   {"kind":"challenge","status":"later","when":{"kind":"challenge","date":"2026-11-02"}}]},
                  "glasses":[{"current":1,"earned":true,"glasses":"round","target":1},{"current":2,"earned":false,"glasses":"star","target":7}],
                  "nextStage":{"belt":"yellow","brainPowerToGo":240,"stage":"young"},
                  "stage":"baby",
                  "thisWeek":{"fixes":0,"newIdeas":3,"reviews":1},
-                 "today":{"fullMeal":{"bonus":30,"earned":false},"goalId":"$GOAL","localDate":"2026-10-29","missions":[
-                   {"done":1,"kind":"somethingNew","status":"todo","total":2,"minutes":12,"opens":{"kind":"block","blockId":"$BLOCK"}},
+                 "today":{"goalId":"$GOAL","localDate":"2026-10-29","missions":[
+                   {"done":1,"kind":"somethingNew","status":"todo","total":2,"opens":{"kind":"stop","goalId":"$GOAL","setId":"$BLOCK","stopKey":"lesson:$BLOCK"}},
                    {"done":0,"kind":"askBuddy","status":"todo","total":1,"opens":{"kind":"buddy"}}]}}
                 """.trimIndent(),
             )

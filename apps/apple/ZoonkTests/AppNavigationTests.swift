@@ -6,9 +6,18 @@ import XCTest
 
 final class AppNavigationTests: XCTestCase {
   func testIncompleteLessonOpeningsNeverBecomeStandaloneStarts() {
-    for query in ["block=", "goal=", "day=", "ref=", "goal=g&day=2026-11-07&ref=invalid"] {
+    for query in ["block=", "goal=g", "set=s&stop=lesson:l1", "goal=g&stop=lesson:l1"] {
       XCTAssertNil(AppLink(url: URL(string: "https://www.zoonk.com/learn/l1?" + query)!))
     }
+  }
+
+  /// Main's link to a set's lesson opens the lesson, whose stop starts with its run.
+  func testALessonLinkedAsAStopOpensWithItsStop() {
+    XCTAssertEqual(
+      AppLink(url: URL(string: "https://www.zoonk.com/learn/l1?goal=g&set=s&stop=lesson:l1")!),
+      .route(
+        .lesson(
+          lessonId: "l1", stop: StopRequest(goalID: "g", setID: "s", stopKey: "lesson:l1"))))
   }
 
   func testLinksToMainPagesOpenTheirRoutes() throws {
@@ -43,7 +52,7 @@ final class AppNavigationTests: XCTestCase {
       ),
       (
         "https://www.zoonk.com/learn/l1?session=s1&block=b1",
-        .route(.lesson(lessonId: "l1", sessionId: "s1", opening: .block("b1")))
+        .route(.lesson(lessonId: "l1", sessionId: "s1", blockId: "b1"))
       ),
       ("https://www.zoonk.com/learn/l1?session=", .route(.lesson(lessonId: "l1"))),
       ("https://www.zoonk.com/mistakes/practice?skill=k1", .route(.mistakePractice(.skill("k1")))),
@@ -129,13 +138,14 @@ final class AppNavigationTests: XCTestCase {
     let first = AppRouter()
     let second = AppRouter()
 
-    first.openStudy(.questionBlock(blockID: "b1"))
-    second.openStudy(.questionBlock(blockID: "b2"))
+    first.openStudy(.questionBlock(blockID: "b1", sessionID: "s1"))
+    second.openStudy(.questionBlock(blockID: "b2", sessionID: "s1"))
     second.playback.leave()
 
-    XCTAssertEqual(first.playback.playingBlockID, "b1", "Another window's block leaves this one's")
+    XCTAssertEqual(
+      first.playback.playing?.blockID, "b1", "Another window's block leaves this one's")
     XCTAssertEqual(first.tasks, [.session])
-    XCTAssertNil(second.playback.playingBlockID)
+    XCTAssertNil(second.playback.playing)
   }
 
   @MainActor

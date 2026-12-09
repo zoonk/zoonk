@@ -47,7 +47,7 @@ export type SeedGraphSkill = {
 
 /** Items after this week have no day: the planner lays them out, and they set the skills' order. */
 export type SeedPlanItem = {
-  kind: PlanItemKind;
+  kind: Exclude<PlanItemKind, "mock" | "review">;
   phase: number;
   status: PlanItemStatus;
   lesson?: string;
@@ -57,7 +57,7 @@ export type SeedPlanItem = {
 };
 
 export type SeedPlanChange = {
-  kind: "edited" | "estimateUpdated" | "missedDays" | "resumed" | "testedOut";
+  kind: "edited" | "testedOut";
   status?: "applied" | "proposed";
   reason: SeedText;
   payload: LocalizedObject;
@@ -91,8 +91,7 @@ export type SeedGoal = {
     question?: SeedText;
   };
   targetDate?: Date;
-  dailyMinutes: number;
-  studyTime: string;
+  activityTime: string;
   createdDay: Day;
   /** The warm-up deck onboarding writes for the goal, quizzed while its first lesson is written. */
   warmUp?: readonly SeedWarmUpCard[];

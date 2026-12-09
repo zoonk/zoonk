@@ -331,7 +331,7 @@ private suspend fun <T> runCatchingApi(read: suspend () -> T): T? =
     }
 
 fun GenerationFirstLesson?.withRead(
-    read: com.zoonk.api.models.OnboardingFirstLesson?,
+    read: com.zoonk.api.models.PathOnboardingFirstLesson?,
     readGenerationId: String? = null,
     runId: String? = null,
 ): GenerationFirstLesson? {

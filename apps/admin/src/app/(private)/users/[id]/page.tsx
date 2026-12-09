@@ -28,7 +28,7 @@ import { UserMemorySection } from "./user-memory";
 import { UserMessages } from "./user-messages";
 import { UserReminders, UserSettings } from "./user-settings";
 import { UserStudyChart } from "./user-study-chart";
-import { OVERVIEW_DAYS, UserStudySessions } from "./user-study-sessions";
+import { OVERVIEW_DAYS, UserStudyDays } from "./user-study-days";
 import { UserSubscription } from "./user-subscription";
 import { UserSummary, UserSummarySkeleton } from "./user-summary";
 import { USER_TABS, type UserTab } from "./user-tabs";
@@ -88,7 +88,7 @@ function UserTabContent({ tab, userId }: { tab: UserTab | undefined; userId: str
         <UserLearnerSkills userId={userId} />
         <UserActivity userId={userId} />
         <UserLessonKinds userId={userId} />
-        <UserStudySessions userId={userId} />
+        <UserStudyDays userId={userId} />
       </Suspense>
     );
   }
@@ -135,7 +135,7 @@ function UserTabContent({ tab, userId }: { tab: UserTab | undefined; userId: str
         >
           <UserGoals userId={userId} />
           <UserStudyChart userId={userId} />
-          <UserStudySessions limit={OVERVIEW_DAYS} userId={userId} />
+          <UserStudyDays limit={OVERVIEW_DAYS} userId={userId} />
         </AdminDetailColumns>
       </Suspense>
     </>

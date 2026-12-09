@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -15,14 +14,9 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanApi
-import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.day
-import com.zoonk.android.feature.session.decodeFixture
+import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -40,25 +34,6 @@ import java.util.UUID
 class TodayRebuildTest {
     @get:Rule
     val rule = createComposeRule()
-
-    @Test
-    fun aFinishedAudienceSwitchStaysGoneAfterRecreation() {
-        val restoration = StateRestorationTester(rule)
-        val viewModel = viewModel()
-        var today by mutableStateOf(failedRebuild().copy(rebuild = Today.Rebuild.PREPARING))
-        restoration.setContent {
-            val state = TodayNoticeState(TodayRead.Day(today, day()), settled = true, viewModel = viewModel, navigate = {})
-            ZoonkTheme { TodayRebuildRow(state, asked = true) }
-        }
-
-        val waiting = rule.onNodeWithText(appString(R.string.country_rebuild_title))
-        waiting.assertExists()
-        rule.runOnIdle { today = today.copy(rebuild = null) }
-        waiting.assertDoesNotExist()
-
-        restoration.emulateSavedInstanceStateRestore()
-        waiting.assertDoesNotExist()
-    }
 
     @Test
     fun aRetriedRebuildThatStopsAgainOffersTryAgain() {
@@ -130,7 +105,7 @@ class TodayRebuildTest {
     ): TodayViewModel {
         val viewModel = viewModel(response)
         rule.setContent {
-            val state = TodayNoticeState(TodayRead.Day(read(), day()), settled = true, viewModel = viewModel, navigate = {})
+            val state = TodayNoticeState(read().toRead(), settled = true, viewModel = viewModel, navigate = {})
             ZoonkTheme { TodayNotice(state, SuggestionLayout.Line) }
         }
         return viewModel
@@ -139,7 +114,6 @@ class TodayRebuildTest {
     private fun viewModel(response: CompletableDeferred<String>? = null): TodayViewModel {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), scope)
-        val study = FakeStudyApi()
         val planApi =
             object : PlanApi by FakePlanApi() {
                 override suspend fun rebuild(
@@ -147,13 +121,8 @@ class TodayRebuildTest {
                     goalId: UUID,
                 ): String = response?.await() ?: "run"
             }
-        return TodayViewModel(
-            StudyOpener(study, study::writeLesson, cache, timeZone = { "UTC" }),
-            TodayStore(FakeTodayApi(listOf(failedRebuild())), cache, scope, timeZone = { "UTC" }),
-            PlanStore(planApi, cache),
-            unusedFocusTests(cache),
-        )
+        return todayViewModel(cache, TodayStore(FakeTodayApi(listOf(failedRebuild())), cache, scope, timeZone = { "UTC" }), planApi)
     }
 
-    private fun failedRebuild() = decodeFixture<Today>("today", "notice" to "rebuild", "rebuild" to "failed")
+    private fun failedRebuild() = todayResponse("mid-set", "notice" to "rebuild", "rebuild" to "failed")
 }

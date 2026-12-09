@@ -9,7 +9,7 @@ import { readLearnerExamContent } from "../library/exams/words/learner-exam";
 import { ITEM_WRITING_SKILL_SELECT } from "../library/items/item-writing-skill";
 import { listPastQuestionExamples } from "../library/items/past-question-examples";
 import { loadUsedSituations } from "../library/items/used-situations";
-import { getSkillArea } from "../plans/planner/graph-areas";
+import { getSkillArea } from "../plans/path/graph-areas";
 import { readItemExamPlan, toItemExam } from "./item-exam";
 import { type PlacementItemSkill } from "./placement-item-skills";
 

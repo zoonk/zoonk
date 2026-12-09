@@ -1,7 +1,7 @@
 import "server-only";
 import { type Course, type ExamBlueprint, prisma } from "@zoonk/db";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 
 const PUBLIC_EXAM = { ownerId: null, visibility: "public" } as const;
 

@@ -36,7 +36,7 @@ import kotlin.math.abs
 
 /**
  * The exam's projected score with its written part: a total once every part is measured, the part
- * still missing or below its own minimum otherwise. Never 0, never the objective's percent copied.
+ * still missing otherwise, then what a part under its own minimum needs. Never 0, never the objective's percent copied.
  */
 @Composable
 internal fun WrittenProjectionScore(
@@ -59,20 +59,6 @@ internal fun WrittenProjectionScore(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             when {
-                below != null -> {
-                    Text(stringResource(R.string.plan_written_below_minimum), style = MaterialTheme.typography.titleLarge)
-                    below.readableMinimum()?.let {
-                        val locale = currentLocale()
-                        MetaLine(
-                            if (it.unit == WrittenPartPointsMinimum.Unit.PERCENT) {
-                                stringResource(R.string.plan_written_asks_for_share, below.name, formatPercent(it.value / PERCENT, locale))
-                            } else {
-                                stringResource(R.string.plan_written_asks_for, below.name, formatPoints(it.value, locale))
-                            },
-                        )
-                    }
-                }
-
                 unmeasured != null -> {
                     MetaLine(notMeasuredLine(unmeasured, max))
                 }
@@ -80,6 +66,16 @@ internal fun WrittenProjectionScore(
                 combined != null && max != null -> {
                     PointsReadout(combined.low, combined.high, max, decimals = 0)
                 }
+            }
+            below?.readableMinimum()?.let {
+                val locale = currentLocale()
+                MetaLine(
+                    if (it.unit == WrittenPartPointsMinimum.Unit.PERCENT) {
+                        stringResource(R.string.plan_written_asks_for_share, below.name, formatPercent(it.value / PERCENT, locale))
+                    } else {
+                        stringResource(R.string.plan_written_asks_for, below.name, formatPoints(it.value, locale))
+                    },
+                )
             }
         }
 

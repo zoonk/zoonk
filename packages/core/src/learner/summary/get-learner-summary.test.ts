@@ -1,7 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
@@ -15,14 +14,13 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockAccountSession } from "../../_test-utils/mock-session";
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
-import { lapsedDayFixture } from "../../sessions/_test-utils/entitlement-lapse";
-import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
-import { toBlockPayload } from "../../sessions/block-payload";
+import { startedStop } from "../../sets/_test-utils/play-stop";
+import { SET_NOW, setGoalFixture } from "../../sets/_test-utils/set-goal";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { getLearnerSummary } from "./get-learner-summary";
 
@@ -46,46 +44,6 @@ async function learnerWithGoal(attrs: Partial<Parameters<typeof goalFixture>[0]>
   return { goal, user };
 }
 
-async function savedDay({ goalId, userId }: { goalId: string; userId: string }) {
-  const day = await studySessionFixture({
-    goalId,
-    localDate: TODAY,
-    missions: {
-      picks: [
-        { anchor: { blockKind: "learn" }, kind: "somethingNew", total: 1 },
-        { anchor: { blockKind: "review" }, kind: "review", total: 2 },
-      ],
-      version: 1,
-    },
-    startedAt: new Date(NOW.getTime() - 30 * MS_PER_MINUTE),
-    userId,
-  });
-
-  await Promise.all([
-    studySessionBlockFixture({
-      kind: "learn",
-      position: 0,
-      sessionId: day.id,
-      status: "completed",
-    }),
-    studySessionBlockFixture({
-      kind: "review",
-      position: 1,
-      sessionId: day.id,
-      status: "completed",
-    }),
-    studySessionBlockFixture({
-      estimatedMinutes: 6,
-      kind: "review",
-      payload: { title: "Simple interest" },
-      position: 2,
-      sessionId: day.id,
-    }),
-  ]);
-
-  return day;
-}
-
 describe(getLearnerSummary, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -96,28 +54,30 @@ describe(getLearnerSummary, () => {
     vi.useRealTimers();
   });
 
-  it("never builds or changes a day that isn't saved", async () => {
-    const { goal, user } = await learnerWithGoal();
-    const plan = await planFixture({ goalId: goal.id });
-    const item = await planItemFixture({ planId: plan.id, scheduledFor: YESTERDAY });
+  it("names the active goal's next stop with what starting it takes", async () => {
+    vi.setSystemTime(SET_NOW);
+    const { goal, lessons, user } = await setGoalFixture();
+    signIn(user);
 
-    const counts = await countDatabaseStatements(() => getLearnerSummary());
+    const stopKey = `lesson:${lessons[0]?.id}`;
+    const before = await getLearnerSummary();
 
-    expect(counts.result).toMatchObject({
-      day: { goalId: goal.id, localDate: "2026-03-10" },
-      missions: null,
-      today: null,
+    expect(before?.next).toStrictEqual({
+      key: stopKey,
+      kind: "lesson",
+      minutes: 4,
+      number: null,
+      setId: expect.any(String),
+      title: lessons[0]?.title,
     });
 
-    expect(counts.writes).toBe(0);
+    const { next } = await startedStop({ goalId: goal.id, stopKey });
 
-    const [sessions, savedItem] = await Promise.all([
-      prisma.studySession.count({ where: { userId: user.id } }),
-      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
-    ]);
+    expect(next.set.id).toBe(before?.next?.setId);
 
-    expect(sessions).toBe(0);
-    expect(savedItem).toStrictEqual(item);
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      next: { key: stopKey, setId: next.set.id },
+    });
   });
 
   it("reads a guest's tier and identity without writing", async () => {
@@ -127,30 +87,6 @@ describe(getLearnerSummary, () => {
     const counts = await countDatabaseStatements(() => getLearnerSummary());
 
     expect(counts.result).toMatchObject({ identity: { isAnonymous: true }, tier: "guest" });
-    expect(counts.writes).toBe(0);
-  });
-
-  it("reads the saved day's queue and missions without writing", async () => {
-    const { goal, user } = await learnerWithGoal();
-    const day = await savedDay({ goalId: goal.id, userId: user.id });
-
-    await mistakeFixture({
-      fixedAt: new Date(NOW.getTime() - 5 * MS_PER_MINUTE),
-      status: "fixed",
-      userId: user.id,
-    });
-
-    const counts = await countDatabaseStatements(() => getLearnerSummary());
-
-    expect(counts.result).toMatchObject({
-      activeGoalId: goal.id,
-      day: { goalId: goal.id, localDate: TODAY.toISOString().slice(0, 10) },
-      goals: [{ id: goal.id, isActive: true, kind: "learn", status: "active", title: goal.title }],
-      missions: { done: 1, total: 2 },
-      timeZone: "UTC",
-      today: { blocksLeft: 1, next: { minutes: 6, sessionId: day.id, title: "Simple interest" } },
-    });
-
     expect(counts.writes).toBe(0);
   });
 
@@ -275,33 +211,6 @@ describe(getLearnerSummary, () => {
     expect(summary?.goals.map((goal) => goal.courseId)).toStrictEqual([null, null]);
   });
 
-  it("counts the blocks left and goes on with the active one", async () => {
-    const { goal, user } = await learnerWithGoal();
-    const day = await studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: user.id });
-
-    await Promise.all([
-      studySessionBlockFixture({
-        payload: { title: "Saved lesson" },
-        position: 0,
-        sessionId: day.id,
-      }),
-      studySessionBlockFixture({ position: 1, sessionId: day.id, status: "completed" }),
-      studySessionBlockFixture({ position: 2, sessionId: day.id, status: "skipped" }),
-      studySessionBlockFixture({
-        estimatedMinutes: 7,
-        kind: "practice",
-        payload: { title: "Later practice" },
-        position: 3,
-        sessionId: day.id,
-        status: "active",
-      }),
-    ]);
-
-    await expect(getLearnerSummary()).resolves.toMatchObject({
-      today: { blocksLeft: 2, next: { minutes: 7, sessionId: day.id, title: "Later practice" } },
-    });
-  });
-
   it("reads the day in the goal's own zone", async () => {
     vi.setSystemTime(new Date("2026-03-10T01:15:00.000Z"));
     const { goal, user } = await learnerWithGoal({ timezone: "America/Los_Angeles" });
@@ -313,10 +222,7 @@ describe(getLearnerSummary, () => {
 
     await studySessionBlockFixture({ sessionId: local.id });
 
-    await expect(getLearnerSummary()).resolves.toMatchObject({
-      timeZone: "America/Los_Angeles",
-      today: { next: { sessionId: local.id } },
-    });
+    await expect(getLearnerSummary()).resolves.toMatchObject({ timeZone: "America/Los_Angeles" });
   });
 
   it.each([
@@ -365,14 +271,6 @@ describe(getLearnerSummary, () => {
     });
   });
 
-  it.each(["paused"] as const)("has no day for a %s goal", async (status) => {
-    const { goal, user } = await learnerWithGoal({ status });
-    const day = await studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: user.id });
-    await studySessionBlockFixture({ sessionId: day.id });
-
-    await expect(getLearnerSummary()).resolves.toMatchObject({ today: null });
-  });
-
   it("never reads another learner's goal picked as active", async () => {
     const { user } = await learnerWithGoal();
     const other = await userFixture();
@@ -388,117 +286,8 @@ describe(getLearnerSummary, () => {
     await expect(getLearnerSummary()).resolves.toMatchObject({
       activeGoalId: null,
       missions: null,
-      today: null,
     });
   });
-
-  it("keeps the day before's session while the learner is still in it", async () => {
-    const { goal, user } = await learnerWithGoal();
-
-    const yesterday = await studySessionFixture({
-      goalId: goal.id,
-      localDate: YESTERDAY,
-      startedAt: new Date(NOW.getTime() - 40 * MS_PER_MINUTE),
-      userId: user.id,
-    });
-
-    await studySessionBlockFixture({
-      sessionId: yesterday.id,
-      startedAt: new Date(NOW.getTime() - 10 * MS_PER_MINUTE),
-      status: "active",
-    });
-
-    const summary = await getLearnerSummary();
-
-    expect(summary?.today).toMatchObject({ blocksLeft: 1, next: { sessionId: yesterday.id } });
-
-    expect(summary?.day).toStrictEqual({ goalId: goal.id, localDate: "2026-03-09" });
-  });
-
-  it("leaves a free language plan's locked challenge out of the day and finds the speaking paper of the exam it names", async () => {
-    const { goal, user } = await learnerWithGoal({
-      kind: "language",
-      prompt: "English for work, and the Cambridge B2 First next year",
-      targetLanguage: "en",
-      title: "English",
-    });
-
-    const day = await studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: user.id });
-
-    await Promise.all([
-      studySessionBlockFixture({ position: 0, sessionId: day.id }),
-      studySessionBlockFixture({
-        kind: "checkpoint",
-        payload: {
-          checkpoint: { kind: "boss", mock: false, passMark: 70, phase: 0, timeLimitMinutes: null },
-        },
-        position: 1,
-        sessionId: day.id,
-      }),
-    ]);
-
-    const summary = await getLearnerSummary();
-
-    expect(summary).toMatchObject({
-      places: { exam: false, speaking: true },
-      tier: "free",
-      today: { blocksLeft: 1 },
-    });
-  });
-
-  it("reads again once a day carried over from the night before stops being the learner's", async () => {
-    const { goal, user } = await learnerWithGoal();
-    const lastActivity = new Date(NOW.getTime() - 10 * MS_PER_MINUTE);
-
-    const yesterday = await studySessionFixture({
-      goalId: goal.id,
-      localDate: YESTERDAY,
-      startedAt: new Date(NOW.getTime() - 40 * MS_PER_MINUTE),
-      userId: user.id,
-    });
-
-    await studySessionBlockFixture({
-      sessionId: yesterday.id,
-      startedAt: lastActivity,
-      status: "active",
-    });
-
-    await expect(getLearnerSummary()).resolves.toMatchObject({
-      nextChangeAt: lastActivity.getTime() + 60 * MS_PER_MINUTE,
-    });
-  });
-
-  it.each([3])(
-    "offers Continue for an unfinished written answer from %i days ago",
-    async (days) => {
-      const { goal, user } = await learnerWithGoal({ kind: "exam" });
-      const localDate = new Date(TODAY.getTime() - days * MS_PER_DAY);
-
-      const day = await studySessionFixture({
-        goalId: goal.id,
-        localDate,
-        startedAt: localDate,
-        status: "active",
-        userId: user.id,
-      });
-
-      await studySessionBlockFixture({
-        estimatedMinutes: 45,
-        kind: "produce",
-        payload: toBlockPayload({
-          title: "Written answer",
-          writing: { admissionId: randomUUID(), draft: null, taskKey: "written", unit: "answer" },
-        }),
-        sessionId: day.id,
-        startedAt: localDate,
-        status: "active",
-      });
-
-      await expect(getLearnerSummary()).resolves.toMatchObject({
-        today: { blocksLeft: 1, next: { minutes: 45, sessionId: day.id, title: "Written answer" } },
-      });
-    },
-  );
 });
 
 const LOCAL_MIDNIGHT = new Date("2026-03-10T03:00:00.000Z");
@@ -614,44 +403,5 @@ describe("the summary's ready mistakes", () => {
 
     await expect(getLearnerSummary()).resolves.toMatchObject({ places: { readyMistakes: 1 } });
     await expect(notebookReady(goal.id)).resolves.toBe(1);
-  });
-});
-
-describe("the summary of a Plus call day", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("names the free lesson Today offers in the call's place once Plus ends, without writing", async () => {
-    const day = await lapsedDayFixture();
-    const free = day.planItems.at(-1);
-
-    const counts = await countDatabaseStatements(() => getLearnerSummary());
-
-    expect(counts.writes).toBe(0);
-
-    expect(counts.result?.today).toMatchObject({
-      blocksLeft: 1,
-      next: { sessionId: day.sessionId, title: free?.titleSnapshot },
-    });
-  });
-
-  it("keeps the call next while Plus is still active, without writing", async () => {
-    const day = await lapsedDayFixture();
-
-    await prisma.subscription.updateMany({
-      data: { status: "active" },
-      where: { referenceId: day.user.id },
-    });
-
-    const counts = await countDatabaseStatements(() => getLearnerSummary());
-
-    expect(counts.result?.today?.next?.sessionId).toBe(day.sessionId);
-    expect(counts.writes).toBe(0);
   });
 });

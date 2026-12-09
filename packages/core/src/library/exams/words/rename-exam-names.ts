@@ -21,7 +21,7 @@ import {
   renameWritingNames,
 } from "./rename-stored-names";
 import { renameWritingAttempts } from "./rename-writing-attempts";
-import { settleStoredAreas, storedSkills } from "./settle-stored-areas";
+import { listSettledAreaNames, settleStoredAreas, storedSkills } from "./settle-stored-areas";
 
 type RenameInput = {
   examBlueprintId: string;
@@ -91,11 +91,8 @@ async function renamePlans(
 
   await Promise.all(
     plans.map(async (plan) => {
-      const graph = await settleStoredAreas(tx, {
-        before: plan.graph,
-        graph: renameGraphNames(plan.graph, names),
-        outline,
-      });
+      const renamed = renameGraphNames(plan.graph, names);
+      const graph = await settleStoredAreas(tx, { before: plan.graph, graph: renamed, outline });
 
       if (isJsonObject(graph) && hasUnplacedAreas(outline, storedSkills(graph))) {
         await oweFollowUps({
@@ -110,7 +107,10 @@ async function renamePlans(
         });
       }
 
-      const settings = renameSettingNames(plan.settings, names.areas);
+      const settings = renameSettingNames(
+        renameSettingNames(plan.settings, names.areas),
+        listSettledAreaNames({ after: graph, before: renamed }),
+      );
 
       if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
         // A new version retires the Undo of the change before, whose snapshot keeps the old names.

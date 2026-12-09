@@ -21,11 +21,11 @@ import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
-import { parsePlanGraph } from "../plans/planner/plan-state";
-import { getOnboarding } from "../view-models/onboarding/get-onboarding";
+import { parsePlanGraph } from "../plans/path/plan-state";
+import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { startCourseWithPlan } from "./_test-utils/start-course-with-plan";
 import { isResearchedCourseStart } from "./goal-research";
-import { findCourseGoalStart, startCourseGoal } from "./start-course-goal";
+import { findCoursePathStart, startCoursePath } from "./start-course-goal";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -142,7 +142,7 @@ async function readPlan(goalId: string) {
   };
 }
 
-describe(startCourseGoal, () => {
+describe(startCoursePath, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
@@ -177,7 +177,7 @@ describe(startCourseGoal, () => {
       input: { chapterId: randomUUID(), language: "pt", level: "basic" as const },
     };
 
-    const result = await startCourseGoal(request);
+    const result = await startCoursePath(request);
 
     expect(result).toMatchObject({
       goal: {
@@ -199,7 +199,7 @@ describe(startCourseGoal, () => {
       startedCourse: { id: edition.id },
     });
 
-    await expect(startCourseGoal(request)).resolves.toMatchObject({
+    await expect(startCoursePath(request)).resolves.toMatchObject({
       goal: { id: result.goal.id },
       status: "existing",
     });
@@ -212,7 +212,7 @@ describe(startCourseGoal, () => {
       await learningProfileFixture({ homeCountry: "BR", userId: user.id });
       mockSession(user.id);
 
-      const result = await startCourseGoal({ courseId: course.id, input: { language: "pt" } });
+      const result = await startCoursePath({ courseId: course.id, input: { language: "pt" } });
 
       expect(result).toMatchObject({
         goal: { language: "pt", primaryCourseId: null },
@@ -238,16 +238,15 @@ describe(startCourseGoal, () => {
 
     const request = {
       courseId: course.id,
-      input: { chapterId: randomUUID(), dailyMinutes: 25, language: "pt", level: "basic" as const },
+      input: { chapterId: randomUUID(), language: "pt", level: "basic" as const },
     };
 
-    const results = await Promise.all([startCourseGoal(request), startCourseGoal(request)]);
+    const results = await Promise.all([startCoursePath(request), startCoursePath(request)]);
     const created = results.find((result) => result.status === "created");
     const existing = results.find((result) => result.status === "existing");
 
     expect(created).toMatchObject({
       goal: {
-        dailyMinutes: 25,
         details: { courseStart: { chapterId: null }, level: "basic" },
         language: "pt",
         primaryCourseId: null,
@@ -272,7 +271,7 @@ describe(startCourseGoal, () => {
       startedCourse: null,
     });
 
-    await expect(startCourseGoal(request)).resolves.toMatchObject({
+    await expect(startCoursePath(request)).resolves.toMatchObject({
       goal: { id: created.goal.id },
       status: "existing",
     });
@@ -363,21 +362,18 @@ describe(startCourseGoal, () => {
 
     const result = await startCourseWithPlan({
       courseId: course.id,
-      input: { chapterId: decisions, dailyMinutes: 30 },
+      input: { chapterId: decisions },
     });
 
     expect(result).toMatchObject({
-      goal: {
-        dailyMinutes: 30,
-        details: { courseStart: { chapterId: decisions, dailyMinutes: 30 } },
-      },
+      goal: { details: { courseStart: { chapterId: decisions } } },
       status: "created",
     });
 
     const goalId = result.status === "created" ? result.goal.id : "";
 
-    await expect(getOnboarding({ goalId })).resolves.toMatchObject({
-      onboarding: { examDays: null, recommendedMinutes: 30 },
+    await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
+      onboarding: { examDays: null },
     });
 
     const plan = await readPlan(goalId);
@@ -413,11 +409,11 @@ describe(startCourseGoal, () => {
 
       mockSession(user.id);
 
-      const found = await findCourseGoalStart(course.id);
+      const found = await findCoursePathStart(course.id);
 
       expect(found?.goalId ?? null).toBe(givenBack ? exam.id : null);
 
-      const started = await startCourseGoal({ courseId: course.id, input: {} });
+      const started = await startCoursePath({ courseId: course.id, input: {} });
 
       expect(started).toMatchObject(
         givenBack
@@ -436,11 +432,11 @@ describe(startCourseGoal, () => {
 
     mockSession(user.id);
 
-    await expect(findCourseGoalStart(course.id)).resolves.toBeNull();
+    await expect(findCoursePathStart(course.id)).resolves.toBeNull();
 
     const started = await startCourseWithPlan({ courseId: course.id, input: { level: "basic" } });
 
-    await expect(findCourseGoalStart(course.id)).resolves.toStrictEqual({
+    await expect(findCoursePathStart(course.id)).resolves.toStrictEqual({
       goalId: started.status === "created" ? started.goal.id : "",
       inOnboarding: true,
       isActive: true,
@@ -448,7 +444,7 @@ describe(startCourseGoal, () => {
 
     mockSession(other.id);
 
-    await expect(findCourseGoalStart(course.id)).resolves.toBeNull();
+    await expect(findCoursePathStart(course.id)).resolves.toBeNull();
   });
 
   it("says a learner's goal on the course is past onboarding once only the plan is left", async () => {
@@ -457,7 +453,7 @@ describe(startCourseGoal, () => {
 
     const goal = await goalFixture({
       details: {
-        answered: ["targetDate", "level", "schedule", "age", "memory", "buddy", "placement"],
+        answered: ["targetDate", "level", "age", "memory", "buddy", "placement"],
         courseStart: { chapterId: null },
       },
       primaryCourseId: course.id,
@@ -698,7 +694,7 @@ describe(startCourseGoal, () => {
     const result = await startCourseWithPlan({ courseId: course.id, input: {} });
 
     expect(result).toMatchObject({
-      goal: { examBlueprintId: blueprint.id, kind: "exam", targetDate: "2020-11-08" },
+      goal: { examBlueprintId: blueprint.id, examDate: "2020-11-08", kind: "exam" },
       status: "created",
     });
 
@@ -713,15 +709,15 @@ describe(startCourseGoal, () => {
 
     const other = await userFixture();
     mockSession(other.id);
-    const translated = await startCourseGoal({ courseId: course.id, input: { language: "pt" } });
+    const translated = await startCoursePath({ courseId: course.id, input: { language: "pt" } });
 
     expect(translated).toMatchObject({
       goal: {
         examBlueprintId: null,
+        examDate: null,
         kind: "exam",
         language: "pt",
         primaryCourseId: null,
-        targetDate: null,
       },
       status: "created",
     });
@@ -788,13 +784,8 @@ describe(startCourseGoal, () => {
 
       mockSession(user.id);
 
-      await expect(startCourseGoal({ courseId: course.id, input: {} })).resolves.toMatchObject({
-        goal: {
-          examBlueprintId: null,
-          kind: "learn",
-          primaryCourseId: course.id,
-          targetDate: null,
-        },
+      await expect(startCoursePath({ courseId: course.id, input: {} })).resolves.toMatchObject({
+        goal: { examBlueprintId: null, examDate: null, kind: "learn", primaryCourseId: course.id },
         status: "created",
       });
     },
@@ -853,7 +844,7 @@ describe(startCourseGoal, () => {
       mockSession(other.id);
 
       await expect(
-        startCourseGoal({ courseId: course.id, input: { level: "basic" } }),
+        startCoursePath({ courseId: course.id, input: { level: "basic" } }),
       ).resolves.toStrictEqual({ status: "notFound" });
 
       await expect(
@@ -896,7 +887,7 @@ describe(startCourseGoal, () => {
     mockSession(user.id);
 
     await expect(
-      startCourseGoal({ courseId: course.id, input: { chapterId: otherChapter.id } }),
+      startCoursePath({ courseId: course.id, input: { chapterId: otherChapter.id } }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -976,7 +967,7 @@ describe("course starts across languages", () => {
 
     mockSession(user.id);
 
-    const result = await startCourseGoal({ courseId: course.id, input: { language: "pt" } });
+    const result = await startCoursePath({ courseId: course.id, input: { language: "pt" } });
 
     expect(result).toMatchObject({ goal: { primaryCourseId: course.id }, status: "created" });
   });
@@ -999,7 +990,7 @@ describe("course starts across languages", () => {
 
     mockSession(user.id);
 
-    const result = await startCourseGoal({ courseId: course.id, input: { language: "es" } });
+    const result = await startCoursePath({ courseId: course.id, input: { language: "es" } });
     const goal = result.status === "created" ? result.goal : null;
 
     expect(goal).not.toBeNull();
@@ -1017,15 +1008,15 @@ describe("course starts across languages", () => {
 
     mockSession(user.id);
 
-    const first = await startCourseGoal({ courseId: course.id, input: {} });
-    const second = await startCourseGoal({ courseId: course.id, input: { language: "pt" } });
+    const first = await startCoursePath({ courseId: course.id, input: {} });
+    const second = await startCoursePath({ courseId: course.id, input: { language: "pt" } });
 
     expect([first.status, second.status]).toStrictEqual(["created", "existing"]);
   });
 
   it("resumes a pending goal from the edition staff linked after it started", async () => {
     const { data, source } = await startFamily();
-    const first = await startCourseGoal({ courseId: source.id, input: { language: "pt" } });
+    const first = await startCoursePath({ courseId: source.id, input: { language: "pt" } });
 
     if (first.status !== "created") {
       throw new Error(first.status);
@@ -1033,9 +1024,9 @@ describe("course starts across languages", () => {
 
     const edition = await courseFixture({ ...data, language: "pt" });
 
-    await expect(findCourseGoalStart(source.id)).resolves.toMatchObject({ goalId: first.goal.id });
+    await expect(findCoursePathStart(source.id)).resolves.toMatchObject({ goalId: first.goal.id });
 
-    const second = await startCourseGoal({ courseId: edition.id, input: { language: "pt" } });
+    const second = await startCoursePath({ courseId: edition.id, input: { language: "pt" } });
 
     expect(second).toMatchObject({ goal: { id: first.goal.id }, status: "existing" });
   });

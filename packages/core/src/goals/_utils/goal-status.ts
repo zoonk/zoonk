@@ -64,3 +64,11 @@ export async function moveActiveGoalAway({
 
   return moved.count;
 }
+
+export function refuseOverLimit(error: unknown): { limit: AllowanceLimit; status: "limitReached" } {
+  if (error instanceof ActiveGoalLimitError) {
+    return { limit: error.limit, status: "limitReached" };
+  }
+
+  throw error;
+}

@@ -12,7 +12,7 @@ import {
   SESSION_TODAY,
   sessionGoalFixture,
 } from "../sessions/_test-utils/session-goal";
-import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
+import { toBlockPayload } from "../sessions/block-payload";
 import { startChallenge } from "./start-challenge";
 
 async function challengeSetup({
@@ -36,7 +36,6 @@ async function challengeSetup({
       goalId: goal.id,
       localDate: SESSION_TODAY,
       missions: [],
-      planVersion: plan.version,
       userId: user.id,
     }),
     planItemFixture({ kind: "boss", planId: plan.id, position: 1 }),
@@ -84,71 +83,11 @@ describe("starting a challenge directly", () => {
     vi.useRealTimers();
   });
 
-  it.each(["lessons"] as const)(
-    "preserves the earlier %s refusal and unopened rows",
-    async (reason) => {
-      const { block, challenge, session, user } = await challengeSetup({ reason });
-
-      await expect(startChallenge({ input: {}, planItemId: challenge.id })).resolves.toStrictEqual({
-        reason,
-        status: "earlierFirst",
-      });
-
-      await expect(
-        prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-      ).resolves.toStrictEqual(session);
-
-      await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-      ).resolves.toStrictEqual(block);
-
-      await expect(
-        prisma.learningEvent.count({ where: { kind: "session", userId: user.id } }),
-      ).resolves.toBe(0);
-    },
-  );
-
   it("does not refuse a later challenge because an earlier one is pending", async () => {
     const { challenge } = await challengeSetup({ reason: "challenge" });
 
     await expect(startChallenge({ input: {}, planItemId: challenge.id })).resolves.toStrictEqual({
       status: "questionsNeeded",
-    });
-  });
-
-  it("holds a language call for earlier lessons and starts its focused clock once they are skipped", async () => {
-    const { block, challenge, earlier, session, user } = await challengeSetup({
-      language: true,
-      reason: "lessons",
-    });
-
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
-
-    await expect(startChallenge({ input: {}, planItemId: challenge.id })).resolves.toStrictEqual({
-      reason: "lessons",
-      status: "earlierFirst",
-    });
-
-    await prisma.studySessionBlock.update({
-      data: { status: "skipped" },
-      where: { id: earlier.id },
-    });
-
-    await expect(startChallenge({ input: {}, planItemId: challenge.id })).resolves.toStrictEqual({
-      destination: { blockId: block.id, kind: "checkpoint", sessionId: session.id },
-      status: "ready",
-    });
-
-    const started = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
-
-    expect(started).toMatchObject({ startedAt: SESSION_NOW, status: "active" });
-
-    expect(readBlockPayload(started).timing).toStrictEqual({
-      activeAt: SESSION_NOW.toISOString(),
-      clock: null,
-      elapsedMs: 0,
     });
   });
 });

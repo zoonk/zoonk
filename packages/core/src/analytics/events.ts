@@ -61,6 +61,7 @@ type OnboardingEvents = {
   "Buddy Chosen": { buddy: BuddyKind; renamed: boolean };
   "Plan Created": {
     estimate_hours: number | null;
+    lessons?: number;
     from_plan_link: boolean;
     goal_id: string;
     phases: number;
@@ -95,13 +96,6 @@ type DailyEvents = {
     seconds: number;
     session_id: string;
   };
-  "Session Completed": {
-    blocks_completed: number;
-    daily_goal_met: boolean;
-    minutes: number;
-    session_id: string;
-  };
-  "Session Started": { blocks: number; planned_minutes: number; session_id: string };
   "Today Viewed": NoProperties;
 };
 
@@ -222,7 +216,7 @@ type MechanicsEvents = {
   "Hyperdrive Reached": { multiplier: number };
   "Logbook Viewed": NoProperties;
   "Milestone Earned": { key: string; milestone: "badge" | "belt" | "glasses" | "buddy_stage" };
-  "Mission Completed": { full_meal: boolean; mission: MissionKind | "new" };
+  "Mission Completed": { mission: MissionKind | "new" };
   /**
    * One per screen of the story after a task, the first time it's drawn: an earned beat, Up next
    * (`next`) or the day's end. `length` counts the story's screens and `position` starts at 1.
@@ -243,7 +237,10 @@ type MechanicsEvents = {
       | "level"
       | "milestone"
       | "missions"
-      | "next";
+      | "next"
+      | "nextLevel"
+      | "setDone"
+      | "week";
   };
   "Weekly Trickster Finished": { correct: number; passed: boolean; questions: number };
 };

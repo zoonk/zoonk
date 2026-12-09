@@ -2,7 +2,7 @@ import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { answerForMockHeading, createAnytimeMockLearner } from "./anytime-mock-fixtures";
 import { expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 type Answers = Awaited<ReturnType<typeof createAnytimeMockLearner>>["answers"];
 

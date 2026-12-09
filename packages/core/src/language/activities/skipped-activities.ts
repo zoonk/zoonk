@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { findLearnerLanguageGoal } from "../_utils/language-goal";
 import { type LanguageActivityType } from "./language-activities";
 

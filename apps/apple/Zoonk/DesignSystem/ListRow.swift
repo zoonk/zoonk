@@ -24,6 +24,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
   let titleWords: String?
   /// Main's `ListRowNumberedTitle`: a place in a list before the title, quiet and mono.
   var number: Int?
+  var titleStyle: TypeStyle
   var description: Text?
   var descriptionFacts: [String]
   var alignment = VerticalAlignment.center
@@ -34,8 +35,9 @@ struct ListRow<Leading: View, Trailing: View>: View {
   @ViewBuilder let trailing: Trailing
 
   init(
-    _ title: some PageTitleSource, number: Int? = nil, description: Text? = nil,
-    descriptionFacts: [String] = [], alignment: VerticalAlignment = .center,
+    _ title: some PageTitleSource, number: Int? = nil, titleStyle: TypeStyle = .rowTitle,
+    description: Text? = nil, descriptionFacts: [String] = [],
+    alignment: VerticalAlignment = .center,
     stackedLeadingSpacing: CGFloat? = nil, valuePart: RowValuePart = .inferred,
     hasMark: Bool? = nil,
     @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing
@@ -43,6 +45,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
     self.title = title.pageTitleText
     self.titleWords = title.pageTitleWords
     self.number = number
+    self.titleStyle = titleStyle
     self.description = description
     self.descriptionFacts = descriptionFacts
     self.alignment = alignment
@@ -94,9 +97,9 @@ struct ListRow<Leading: View, Trailing: View>: View {
   }
 
   @ViewBuilder private var titleText: some View {
-    let text = title.layoutPart(.label, text: title).typeStyle(.rowTitle)
+    let text = title.layoutPart(.label, text: title).typeStyle(titleStyle)
       .foregroundStyle(Color(.foreground))
-      .wholeWords(titleWords, in: .rowTitle)
+      .wholeWords(titleWords, in: titleStyle)
 
     if let number {
       // One phrase, "3. Title", rather than the number and the title read apart.
@@ -178,12 +181,12 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
 
 extension ListRow where Trailing == EmptyView {
   init(
-    _ title: some PageTitleSource, description: Text? = nil, descriptionFacts: [String] = [],
-    stackedLeadingSpacing: CGFloat? = nil,
+    _ title: some PageTitleSource, titleStyle: TypeStyle = .rowTitle, description: Text? = nil,
+    descriptionFacts: [String] = [], stackedLeadingSpacing: CGFloat? = nil,
     @ViewBuilder leading: () -> Leading
   ) {
     self.init(
-      title, description: description, descriptionFacts: descriptionFacts,
+      title, titleStyle: titleStyle, description: description, descriptionFacts: descriptionFacts,
       stackedLeadingSpacing: stackedLeadingSpacing, leading: leading
     ) { EmptyView() }
   }

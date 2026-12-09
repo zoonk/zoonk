@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { onboardingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
+import { pathOnboardingViewSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -121,7 +121,7 @@ test.describe("Learner model API", () => {
       apiContext.get(`/v1/goals/${goalId}/preparation`),
       apiContext.get(`/v1/goals/${goalId}/placement`),
       apiContext.post(`/v1/goals/${goalId}/placement/sittings`, { data: {} }),
-      apiContext.patch(`/v1/goals/${goalId}/placement`, { data: { sessionQuestions: "paused" } }),
+      apiContext.patch(`/v1/goals/${goalId}/placement`, { data: { suggestion: "dismissed" } }),
       apiContext.post(`/v1/goals/${goalId}/placement/completion`, { data: {} }),
       apiContext.get(`/v1/goals/${goalId}/chapters/${randomUUID()}/test-out`),
       apiContext.post(`/v1/goals/${goalId}/chapters/${randomUUID()}/test-out/generations`),
@@ -256,7 +256,7 @@ test.describe("Learner model API", () => {
       result: { lessonsSkipped: 0 },
     });
 
-    await readBody({ response: await complete(), schema: onboardingViewSchema });
+    await readBody({ response: await complete(), schema: pathOnboardingViewSchema });
     const retake = await readBody({ response: await begin(), schema: placementResponseSchema });
 
     expect(retake.attempt).toMatchObject({ answered: 0, questions: 8 });
@@ -311,7 +311,12 @@ test.describe("Learner model API", () => {
         response: await apiContext.get(`${path}/results/${requestId}`),
         schema: chapterTestOutRecordSchema,
       }),
-    ).resolves.toMatchObject({ ...said, changeId: result.changeId, undone: false });
+    ).resolves.toMatchObject({
+      ...said,
+      changeId: result.changeId,
+      undone: false,
+      week: { kind: "week" },
+    });
 
     await apiContext.dispose();
   });

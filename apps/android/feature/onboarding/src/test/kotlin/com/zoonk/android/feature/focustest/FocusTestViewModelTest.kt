@@ -6,7 +6,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
@@ -21,15 +20,12 @@ import com.zoonk.android.feature.onboarding.placementOf
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudySessionStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestFocus
+import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeDecisionInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -78,10 +74,8 @@ class FocusTestViewModelTest {
         next: PlanChange,
     ): PlanChange? {
         val focus = FocusTestFocus(proposal = next, rows = emptyList(), state = FocusTestFocus.State.PROPOSED)
-        val questions = SessionQuestionsModel(unusedFocusTests(AppCache(FakeSession(ana), backgroundScope)), UUID.fromString(GOAL_ID))
         return focus.waitingProposal(
-            PlanControls(vm.proposalAnswer, vm.repricedProposal, vm.deciding, vm.decisionFailed, vm::decide, {
-            }, questions),
+            PlanControls(vm.proposalAnswer, vm.repricedProposal, vm.deciding, vm.decisionFailed, vm::decide, onChangeFocus = {}),
         )
     }
 
@@ -226,7 +220,7 @@ class FocusTestViewModelTest {
                         session: AuthenticatedSession,
                         goalId: UUID,
                         changeId: UUID,
-                        status: PlanChangeDecisionInput.Status,
+                        status: PathPlanChangeDecisionInput.Status,
                         quote: String?,
                     ): PlanChange {
                         held.await()
@@ -236,7 +230,7 @@ class FocusTestViewModelTest {
             val vm = viewModel(api, SavedStateHandle(), plans)
             val proposal = decodeFixture<PlanChange>("plan-change").copy(source = "focusTest", canApply = true)
 
-            vm.decide(proposal, PlanChangeDecisionInput.Status.APPLIED)
+            vm.decide(proposal, PathPlanChangeDecisionInput.Status.APPLIED)
             runCurrent()
             if (leaveFirst) vm.visit.end()
             held.complete(Unit)
@@ -250,51 +244,13 @@ class FocusTestViewModelTest {
         }
 
     @Test
-    fun aQuestionsSwitchThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = questionsFailure(leaveFirst = true)
-
-    @Test
-    fun aQuestionsSwitchFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = questionsFailure(leaveFirst = false)
-
-    private fun questionsFailure(leaveFirst: Boolean) =
-        runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            val held = CompletableDeferred<Unit>()
-            val cache = AppCache(FakeSession(ana), backgroundScope)
-            val store =
-                FocusTestStore(
-                    api = { _, _, _ ->
-                        held.await()
-                        throw ApiException(ApiError.Network)
-                    },
-                    cache = cache,
-                    sessions = StudySessionStore(FakeStudyApi(), cache) { "UTC" },
-                    summary = cache.resource(Audience.SignedIn, emptySet()) { null },
-                    timeZone = { "UTC" },
-                )
-            val questions = SessionQuestionsModel(store, UUID.fromString(GOAL_ID)).also { models.put("$it", it) }
-            val result = ApiJson.decodeFromString<FocusTest>(focusTestOf())
-
-            questions.set(result, on = false)
-            runCurrent()
-            if (leaveFirst) questions.visit.end()
-            held.complete(Unit)
-            runCurrent()
-            if (!leaveFirst) {
-                assertTrue(questions.failed(result))
-                questions.visit.end()
-            }
-
-            assertFalse(questions.failed(result))
-        }
-
-    @Test
     fun aNewProposalFromMoreAnswersAsksAgainAfterTheLearnerDecidedTheLastOne() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             val api = FakeOnboardingApi().apply { placement = placementOf(next = null, focusTest = focusTestOf()) }
             val vm = viewModel(api, SavedStateHandle())
             val proposal = decodeFixture<PlanChange>("plan-change").copy(source = "focusTest", canApply = true)
-            vm.decide(proposal, PlanChangeDecisionInput.Status.APPLIED)
+            vm.decide(proposal, PathPlanChangeDecisionInput.Status.APPLIED)
             runCurrent()
             assertNotNull(vm.proposalAnswer)
 
@@ -318,11 +274,11 @@ class FocusTestViewModelTest {
                         session: AuthenticatedSession,
                         goalId: UUID,
                         changeId: UUID,
-                        status: PlanChangeDecisionInput.Status,
+                        status: PathPlanChangeDecisionInput.Status,
                         quote: String?,
                     ): PlanChange =
                         if (status ==
-                            PlanChangeDecisionInput.Status.UNDONE
+                            PathPlanChangeDecisionInput.Status.UNDONE
                         ) {
                             undone.await()
                         } else {
@@ -330,9 +286,9 @@ class FocusTestViewModelTest {
                         }
                 }
             val vm = viewModel(api, SavedStateHandle(), plans)
-            vm.decide(proposal, PlanChangeDecisionInput.Status.APPLIED)
+            vm.decide(proposal, PathPlanChangeDecisionInput.Status.APPLIED)
             runCurrent()
-            vm.decide(proposal, PlanChangeDecisionInput.Status.UNDONE)
+            vm.decide(proposal, PathPlanChangeDecisionInput.Status.UNDONE)
             runCurrent()
 
             vm.continueTest()

@@ -9,20 +9,20 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.joinSentences
-import com.zoonk.api.models.SyllabusSharedExamsInner
+import com.zoonk.api.models.PathSyllabusSharedExamsInner
 import java.util.UUID
 
 /** Main's `shared-exams.tsx`: up to two exams are named, more are counted. */
 private const val MAX_NAMED_EXAMS = 2
 
 @Composable
-private fun examNames(exams: List<SyllabusSharedExamsInner>): String? =
+private fun examNames(exams: List<PathSyllabusSharedExamsInner>): String? =
     if (exams.size > MAX_NAMED_EXAMS) null else formatList(exams.map { it.name }, currentLocale())
 
 /** Under an exam's subjects: the learner's other exams that share topics with it, which count once for all of them. */
 @Composable
 internal fun SharedExamsNote(
-    sharedExams: List<SyllabusSharedExamsInner>,
+    sharedExams: List<PathSyllabusSharedExamsInner>,
     modifier: Modifier = Modifier,
 ) {
     if (sharedExams.isEmpty()) return
@@ -37,7 +37,7 @@ internal fun SharedExamsNote(
 /** "Also in …" for a subject the learner's other exams also teach, or null when none does. */
 @Composable
 internal fun alsoInLine(
-    sharedExams: List<SyllabusSharedExamsInner>,
+    sharedExams: List<PathSyllabusSharedExamsInner>,
     sharedWith: List<UUID>,
 ): String? {
     val exams = sharedExams.filter { it.goalId in sharedWith }

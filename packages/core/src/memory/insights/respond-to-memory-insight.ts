@@ -7,7 +7,7 @@ import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import { getSession } from "../../users/get-session";
 import { type MemoryInsightAnswerInput, type MemoryInsightView } from "../memory-contract";
 import {
@@ -60,10 +60,10 @@ async function applyAnswer({
     return false;
   }
 
-  const result = await decidePlanChange({
+  const result = await decidePathChange({
     changeId: payload.planChangeId,
+    decision: decision === "applied" ? { quote, status: decision } : { status: decision },
     goalId,
-    input: decision === "applied" ? { quote, status: decision } : { status: decision },
     trackAnalytics: false,
   });
 

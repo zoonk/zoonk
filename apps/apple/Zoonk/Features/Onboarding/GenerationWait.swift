@@ -517,15 +517,15 @@ struct GenerationWait: Equatable, Sendable {
         Phase(
           id: "plan",
           label: LocalizedStringResource(
-            "Fitting the plan into your days", table: "Onboarding",
+            "Putting your lessons in order", table: "Onboarding",
             comment: "A step of the wait while a plan is built"),
           isOptional: false, seconds: 15,
           lines: [
             LocalizedStringResource(
-              "Finding lessons in the Library…", table: "Onboarding",
+              "Finding lessons for your goal…", table: "Onboarding",
               comment: "What the wait is doing while a plan is built"),
             LocalizedStringResource(
-              "Spreading the skills over your days…", table: "Onboarding",
+              "Ordering the skills so each builds on the last…", table: "Onboarding",
               comment: "What the wait is doing while a plan is built"),
             LocalizedStringResource(
               "Saving your plan…", table: "Onboarding",

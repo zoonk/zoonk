@@ -53,12 +53,7 @@ describe(repairWrittenGoal, () => {
           skills: plannedSkills([skill]).map((row) => ({ ...row, area: "Writing", outcome: true })),
         },
       }),
-      studySessionFixture({
-        goalId: goal.id,
-        localDate: new Date("2026-11-19"),
-        status: "completed",
-        userId: user.id,
-      }),
+      studySessionFixture({ goalId: goal.id, localDate: new Date("2026-11-19"), userId: user.id }),
       studySessionFixture({ goalId: goal.id, localDate: new Date("2026-11-20"), userId: user.id }),
       learnerSkillFixture({ recallDays: 3, skillId: skill.id, state: "mastered", userId: user.id }),
     ]);

@@ -9,8 +9,9 @@ final class LessonPlayerDependencies {
   /// False when it didn't save.
   let saveReadingScript: @MainActor (ReadingScript, _ language: String) async -> Bool
   let blockFinished: @MainActor (_ sessionID: String, BlockMoment) -> Void
-  let sessionStarted: @MainActor (_ sessionID: String) -> Void
   let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
+  /// Starts a set's stop, as Today's tap does, and says what opens it.
+  let startStop: @MainActor (StopRequest) async -> MutationResult<StudyDestination>
   private var lessons: [String: Resource<LessonLoad>] = [:]
 
   init(
@@ -19,9 +20,11 @@ final class LessonPlayerDependencies {
     saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
     },
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void,
-    sessionStarted: @escaping @MainActor (_ sessionID: String) -> Void,
     runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
       _ in { _ in }
+    },
+    startStop: @escaping @MainActor (StopRequest) async -> MutationResult<StudyDestination> = {
+      _ in .obsolete
     }
   ) {
     self.api = api
@@ -30,8 +33,8 @@ final class LessonPlayerDependencies {
     self.saveSounds = saveSounds
     self.saveReadingScript = saveReadingScript
     self.blockFinished = blockFinished
-    self.sessionStarted = sessionStarted
     self.runStarting = runStarting
+    self.startStop = startStop
   }
 
   /// A host that plays the lesson its own way, as an explanation, reshapes what's played; the tutor's
@@ -77,39 +80,41 @@ struct LessonPlayerScreen: View {
   let lessonId: String
   var sessionId: String?
   var fromCatalog = false
-  var opening: LessonOpening?
   var activated = false
   var blockId: String?
+  var stop: StopRequest?
   var host: LessonHost?
   var ending: LessonEndSlot?
   @Environment(AppRouter.self) private var router
 
   var body: some View {
     if let player {
-      LessonPlayerContent(
-        store: LessonPlayerStore(
-          lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog, opening: opening,
-          activated: activated,
-          onOpened: { opening in
-            guard case .lesson(let id, _, _, _, _, _)? = router.tasks.last, id == lessonId else {
-              return
-            }
-            router.dismissTask()
-            let destination = StudyDestination(opening)
-            router.openStudy(destination == .changed ? .today : destination)
-          },
-          api: player.api, cache: player.cache, preferences: player.preferences,
-          saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
-          lessonResource: player.lesson(id: lessonId, hostedAs: host),
-          canRecord: recording.input != nil, blockFinished: player.blockFinished,
-          sessionStarted: player.sessionStarted, runStarting: player.runStarting),
-        ending: ending, isHosted: host != nil,
-        skipSource: (opening?.skipTarget ?? blockId.map(StudySkipTarget.block)).map {
-          .task($0, sessionID: sessionId)
-        }
-      )
-      .id(lessonId)
+      LessonPlayerContent(store: store(player), ending: ending, isHosted: host != nil)
+        .id(lessonId)
     }
+  }
+
+  private func store(_ player: LessonPlayerDependencies) -> LessonPlayerStore {
+    let router = router
+    var opensStop: (@MainActor () async -> MutationResult<StudyDestination>)?
+
+    if let stop {
+      opensStop = { await player.startStop(stop) }
+    }
+
+    return LessonPlayerStore(
+      lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog,
+      activated: activated,
+      api: player.api, cache: player.cache, preferences: player.preferences,
+      saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
+      lessonResource: player.lesson(id: lessonId, hostedAs: host),
+      canRecord: recording.input != nil, blockFinished: player.blockFinished,
+      runStarting: player.runStarting, blockId: blockId, opensStop: opensStop,
+      opensElsewhere: { destination in
+        // What the stop opens instead starts from Today, as the tap would have opened it.
+        router.showRoot(of: .today)
+        router.openStudy(destination)
+      })
   }
 }
 
@@ -128,21 +133,20 @@ private struct LessonPlayerContent: View {
   /// True where a host plays the lesson its own way, as an explanation: it saves no lesson and
   /// reports no screen, as main's.
   let isHosted: Bool
-  let skipSource: StudySkipSource?
   @State private var isLeaving = false
   @State private var isShowingMap = false
   /// The screen the open form reports, kept while it's open, so the next screen doesn't change it.
   @State private var reportedStep: FeedbackContext?
   @State private var soundOwner = UUID().uuidString
 
-  init(
-    store: LessonPlayerStore, ending: LessonEndSlot?, isHosted: Bool,
-    skipSource: StudySkipSource?
-  ) {
+  init(store: LessonPlayerStore, ending: LessonEndSlot?, isHosted: Bool) {
     _store = State(initialValue: store)
     self.ending = ending
     self.isHosted = isHosted
-    self.skipSource = skipSource
+  }
+
+  private var skipSource: StudySkipSource? {
+    store.blockId.map { .task(blockID: $0) }
   }
 
   var body: some View {

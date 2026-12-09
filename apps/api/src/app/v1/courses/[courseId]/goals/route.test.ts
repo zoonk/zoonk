@@ -1,13 +1,13 @@
 import { goalContentWorkflow } from "@/workflows/goals/goal-content-workflow";
 import { researchWorkflow } from "@/workflows/research/research-workflow";
-import { type GoalView } from "@zoonk/core/goals/goal-contract";
-import { startCourseGoal } from "@zoonk/core/goals/start-course-goal";
+import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { startCoursePath } from "@zoonk/core/goals/start-course-goal";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { POST as startFromCourse } from "./route";
 
-vi.mock("@zoonk/core/goals/start-course-goal", () => ({ startCourseGoal: vi.fn() }));
+vi.mock("@zoonk/core/goals/start-course-goal", () => ({ startCoursePath: vi.fn() }));
 
 vi.mock("@zoonk/core/goals/get-goal-generation-id", () => ({
   getGoalGenerationId: vi.fn(async () => ({ generationId: null, status: "ready" })),
@@ -29,10 +29,11 @@ function startRequest(input = {}) {
 }
 
 function createdGoal(
-  goal: Pick<GoalView, "examBlueprintId" | "kind"> & Partial<Pick<GoalView, "primaryCourseId">>,
+  goal: Pick<GoalPathView, "examBlueprintId" | "kind"> &
+    Partial<Pick<GoalPathView, "primaryCourseId">>,
 ) {
-  vi.mocked(startCourseGoal).mockResolvedValue({
-    goal: { id: GOAL_ID, primaryCourseId: COURSE_ID, ...goal } as GoalView,
+  vi.mocked(startCoursePath).mockResolvedValue({
+    goal: { id: GOAL_ID, primaryCourseId: COURSE_ID, ...goal } as GoalPathView,
     status: "created",
   });
 }
@@ -56,7 +57,7 @@ describe("POST /v1/courses/{courseId}/goals", () => {
 
     expect(start).toHaveBeenCalledWith(researchWorkflow, [{ goalId: GOAL_ID }], expect.any(Object));
 
-    expect(startCourseGoal).toHaveBeenCalledWith({
+    expect(startCoursePath).toHaveBeenCalledWith({
       courseId: COURSE_ID,
       input: { language: "pt" },
     });

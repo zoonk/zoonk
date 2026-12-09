@@ -45,8 +45,7 @@ export const MOTION_TIERS: readonly MotionTier[] = [
       "Louder as it's rarer: a solid fill or a tint whose color is the reward, never a new color and never two bursts.",
       "In a duel the Trickster is the screen's subject, so he plays one act per answer and one ending on his screen. He never loops.",
     ],
-    summary:
-      "The rare screens: today's missions, a level, a milestone, a duel's end, the day's end.",
+    summary: "The rare screens: a level, a milestone, a duel's end.",
     title: "A peak",
   },
 ];
@@ -204,7 +203,7 @@ export const MOTION_PATTERNS: readonly MotionPattern[] = [
     reduced: "The final number from the first frame.",
     tier: "beat",
     title: "A number counting up",
-    where: "Done's Brain Power, a result's readout or tile, the missions' bonus, the day's end.",
+    where: "Done's Brain Power, a result's readout or tile, a finished set's Brain Power.",
   },
   {
     communicates: "Something new is mine.",
@@ -224,7 +223,7 @@ export const MOTION_PATTERNS: readonly MotionPattern[] = [
     tier: "beat",
     title: "A meter filling",
     where:
-      "Done's answer marks, Energy's battery, the day's line of stops, a week's ring, the missions' track: only where the moment knows where it was, never from a guessed start.",
+      "Done's answer marks, Energy's battery, the set's line of stops, the missions' track: only where the moment knows where it was, never from a guessed start.",
   },
   {
     communicates: "This one is rare.",
@@ -234,7 +233,7 @@ export const MOTION_PATTERNS: readonly MotionPattern[] = [
     tier: "peak",
     title: "A burst, for the rarest moments",
     where:
-      "A peak: today's missions all done, a level, a new belt, the buddy's next stage, a duel won. Never two on one screen.",
+      "A peak: a level, a new belt, the buddy's next stage, a duel won. Never two on one screen.",
   },
 ];
 
@@ -247,14 +246,19 @@ export const CELEBRATION_LADDER: readonly CelebrationStep[] = [
     often: "Several a day",
   },
   {
-    how: "Its own screen of the story: the mission's mark lands and the buddy is glad. Asked of the buddy in the chat, its check lands there and its part of the track fills.",
+    how: "Its own screen of the story: the mission's mark lands among the day's. Asked of the buddy in the chat, its check lands there and its part of the track fills.",
     moment: "A mission done",
     often: "Up to three a day",
   },
   {
-    how: "Done for today: the week's rings close over the time studied and the day's Brain Power, which counts up. What a task's story already celebrated holds still. Once per day's result: opened again, it's still.",
-    moment: "The day's end",
+    how: "The week's rings, with today's check landing in the large one.",
+    moment: "The day's first finished activity",
     often: "Once a day",
+  },
+  {
+    how: "The set's stops as a line: the last one's check lands, the path runs on to the next set and the Brain Power counts up.",
+    moment: "A finished set",
+    often: "Once a day or so",
   },
   {
     how: "Each on its own screen: the level lands on its stage with one burst; Energy's battery fills from where it was.",
@@ -265,11 +269,6 @@ export const CELEBRATION_LADDER: readonly CelebrationStep[] = [
     how: "The showdown: his shield breaks and he acts out his defeat as the prize counts up. What the fight earned follows, one screen each.",
     moment: "A duel won",
     often: "A few a month",
-  },
-  {
-    how: "The bonus counts up as the whole buddy cheers, stretching up as one burst flies from it.",
-    moment: "Today's missions all done",
-    often: "Once a day at most",
   },
   {
     how: "The buddy cheers on its stage in its new look as one burst flies from behind it; new glasses get no burst (violet is Brain Power's), and the buddy shows them off, proud.",

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="exam_final_stretch">The final stretch</string>
-    <string name="exam_final_stretch_detail">From now on, review and mock exams.</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
     <string name="exam_tomorrow">%1$s is tomorrow</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
@@ -11,6 +9,11 @@
     <plurals name="exam_work_days">
         <item quantity="one">%d day of study done.</item>
         <item quantity="other">%d days of study done.</item>
+    </plurals>
+    <!-- What the learner did before the exam, when it was only mock exams. -->
+    <plurals name="exam_work_mocks">
+        <item quantity="one">%d mock exam done.</item>
+        <item quantity="other">%d mock exams done.</item>
     </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
     <string name="exam_work_days_and_mocks">%1$s of study and %2$s done.</string>
@@ -22,7 +25,6 @@
         <item quantity="one">%d mock exam</item>
         <item quantity="other">%d mock exams</item>
     </plurals>
-    <string name="exam_prepared">You\'ve prepared for this.</string>
     <!-- %1$s is the exam's date, %2$s the time it starts. -->
     <string name="exam_day_time">%1$s · %2$s</string>
     <string name="exam_checklist_title">For exam day</string>
@@ -128,10 +130,6 @@
     <string name="exam_mocks_right_answers">Right answers</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Score</string>
-    <plurals name="exam_mocks_planned">
-        <item quantity="one">%d more mock exam planned before the exam</item>
-        <item quantity="other">%d more mock exams planned before the exam</item>
-    </plurals>
     <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
     <plurals name="exam_mock_continue_label">
         <item quantity="one">Continue %1$s: %2$d of %3$d answered</item>

@@ -98,7 +98,7 @@ function candidates(area: string, count: number): MockCandidate[] {
 }
 
 describe(listMockOptions, () => {
-  it("offers each exam day in full, half of each day and each objective subject", () => {
+  it("offers each exam day in full and each objective subject", () => {
     const options = listMockOptions({ goalAreas: GOAL_AREAS, structure: TWO_DAYS });
 
     expect(
@@ -113,8 +113,6 @@ describe(listMockOptions, () => {
       { area: null, day: 1, kind: "full", minutes: 330, questions: 90 },
       { area: null, day: 1, kind: "written", minutes: 60, questions: 0 },
       { area: null, day: 2, kind: "full", minutes: 300, questions: 90 },
-      { area: null, day: 1, kind: "half", minutes: 165, questions: 45 },
-      { area: null, day: 2, kind: "half", minutes: 150, questions: 45 },
       {
         area: "Linguagens, Códigos e suas Tecnologias",
         day: null,
@@ -175,14 +173,12 @@ describe(listMockOptions, () => {
   });
 
   it("includes the written part in the full mock from the notice", () => {
-    const [first, second, half] = listMockOptions({
-      goalAreas: GOAL_AREAS,
-      structure: TWO_DAYS,
-    }).filter((option) => option.kind !== "written");
+    const [first, second] = listMockOptions({ goalAreas: GOAL_AREAS, structure: TWO_DAYS }).filter(
+      (option) => option.kind !== "written",
+    );
 
     expect(first).toMatchObject({ minutes: 330, objectiveOnly: false, written: ["Redação"] });
     expect(second).toMatchObject({ objectiveOnly: false, written: [] });
-    expect(half).toMatchObject({ day: 1, kind: "half", objectiveOnly: true, written: [] });
   });
 
   it("estimates a day of questions by learners' pace and a day with its essay by its time limit", () => {
@@ -362,14 +358,13 @@ describe("an exam with listening and speaking papers", () => {
   });
 
   it("names the papers a mock covers when it leaves one out that isn't a written part", () => {
-    const [full, half] = listMockOptions({
+    const full = listMockOptions({
       goalAreas,
       listening: new Set(["Listening"]),
       structure: ielts,
-    }).filter((option) => option.kind !== "written");
+    }).find((option) => option.kind !== "written");
 
     expect(full?.covers).toStrictEqual(["Listening", "Reading", "Writing"]);
-    expect(half?.covers).toStrictEqual(["Listening", "Reading"]);
 
     const [unvoiced] = listMockOptions({ goalAreas, structure: ielts });
 

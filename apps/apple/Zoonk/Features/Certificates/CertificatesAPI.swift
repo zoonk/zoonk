@@ -68,8 +68,8 @@ struct CertificatesAPI: CertificatesAPIClient {
 }
 
 /// Main's rule: active course and exam goals whose plan has lessons, and active language goals.
-private func makeCertificateUpNext(_ goals: [Components.Schemas.Goal]) -> [CertificateUpNext] {
-  goals.compactMap { goal in
+private func makeCertificateUpNext(_ goals: [Components.Schemas.PathGoal]) -> [CertificateUpNext] {
+  goals.compactMap { goal -> CertificateUpNext? in
     guard goal.status == .active else {
       return nil
     }
@@ -88,7 +88,7 @@ private func makeCertificateUpNext(_ goals: [Components.Schemas.Goal]) -> [Certi
       return CertificateUpNext(
         id: goal.id, displayName: goal.displayName,
         progress: Double(plan.lessonsDone) / Double(plan.lessonsTotal),
-        endDate: goal.targetDate ?? plan.endDate)
+        endDate: goal.examDate)
     case .explain:
       return nil
     }

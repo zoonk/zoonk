@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import * as announcements from "../../plans/announce-tested-out-items";
-import { createGoalPlan } from "../../plans/create-goal-plan";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { createGoalPath } from "../../plans/create-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import * as settlement from "../../stats/_utils/settle-answered-activity";
 import { placementItemBank } from "../_test-utils/placement-tap-items";
@@ -25,13 +27,12 @@ async function plannedGoal({
   userId: string;
 }) {
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 60,
     settings: { startDate: "2026-09-30" },
     timezone: "UTC",
     userId,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph });
+  await createGoalPath({ goalId: goal.id, graph });
   return goal;
 }
 
@@ -365,9 +366,13 @@ describe("a chapter test-out sent and read back", () => {
     expect(changeId).toBeTruthy();
     expect(lessonsSkipped).toBeGreaterThan(0);
 
-    await expect(
+    const { result, writes } = await countDatabaseStatements(() =>
       getRecordedTestOut({ chapterId, goalId: goal.id, requestId }),
-    ).resolves.toStrictEqual({
+    );
+
+    expect(writes).toBe(0);
+
+    expect(result).toMatchObject({
       result: {
         canUndo: true,
         changeId,
@@ -376,14 +381,15 @@ describe("a chapter test-out sent and read back", () => {
         passed: true,
         total: 4,
         undone: false,
+        week: { kind: "week" },
       },
       status: "ready",
     });
 
-    await decidePlanChange({
+    await decidePathChange({
       changeId: changeId ?? "",
+      decision: { status: "undone" },
       goalId: goal.id,
-      input: { status: "undone" },
     });
 
     await expect(
@@ -400,9 +406,10 @@ describe("a chapter test-out sent and read back", () => {
     const passed = await send({ requestId: first });
     const later = await send({ chapter: 1, requestId: second });
     const changeId = passed.status === "ready" ? passed.outcome.changeId : null;
+    const laterId = later.status === "ready" ? later.outcome.changeId : null;
 
     expect(changeId).toBeTruthy();
-    expect(later.status === "ready" && later.outcome.changeId).toBe(changeId);
+    expect(laterId).toBeTruthy();
 
     await expect(
       getRecordedTestOut({ chapterId: chapterIds[0] ?? "", goalId: goal.id, requestId: first }),
@@ -410,7 +417,47 @@ describe("a chapter test-out sent and read back", () => {
 
     await expect(
       getRecordedTestOut({ chapterId: chapterIds[1] ?? "", goalId: goal.id, requestId: second }),
-    ).resolves.toMatchObject({ result: { canUndo: true, changeId, undone: false } });
+    ).resolves.toMatchObject({
+      result: { canUndo: true, changeId: laterId, undone: false, week: null },
+    });
+  });
+
+  it("keeps the recorded Undo after the path refreshes for other lesson progress", async () => {
+    const { chapterId, goal, send } = await setup();
+    await refreshGoalPath({ goalId: goal.id });
+
+    const requestId = randomUUID();
+    const sent = await send({ requestId });
+    const changeId = sent.status === "ready" && sent.outcome.changeId;
+
+    if (!changeId) {
+      throw new Error("Expected a test-out to skip lessons");
+    }
+
+    const other = await prisma.planItem.findFirstOrThrow({
+      where: { kind: "lesson", plan: { goalId: goal.id }, status: "todo" },
+    });
+
+    await prisma.planItem.update({
+      data: { completedAt: NOW, status: "done" },
+      where: { id: other.id },
+    });
+
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
+      status: "refreshed",
+    });
+
+    await expect(
+      getRecordedTestOut({ chapterId, goalId: goal.id, requestId }),
+    ).resolves.toMatchObject({ result: { canUndo: true, changeId }, status: "ready" });
+
+    await expect(
+      decidePathChange({ changeId, decision: { status: "undone" }, goalId: goal.id }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    await expect(prisma.planItem.findUnique({ where: { id: other.id } })).resolves.toMatchObject({
+      status: "done",
+    });
   });
 
   it("finds no result for a test never sent, another chapter's or another learner's", async () => {

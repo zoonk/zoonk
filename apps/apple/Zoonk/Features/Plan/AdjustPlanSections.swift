@@ -10,13 +10,11 @@ struct AdjustPlanSections<Language: View>: View {
   @ViewBuilder let language: Language
 
   var body: some View {
-    ForEach(plan.examChoices) { choice in
+    // Main's `ExamChoiceSections`: a choice of several keeps its options in sight.
+    ForEach(plan.examChoices.filter { $0.take > 1 }) { choice in
       PlanExamChoiceSection(editor: editor, choice: choice)
         .id(AdjustPlanSheet.Section.choice(choice.group))
     }
-
-    PlanFocusSection(editor: editor, goal: goal, plan: plan)
-      .id(AdjustPlanSheet.Section.focus)
 
     if let bases = plan.bases, !bases.items.isEmpty {
       PlanBasesSection(editor: editor, goal: goal, plan: plan, bases: bases)
@@ -30,10 +28,6 @@ struct AdjustPlanSections<Language: View>: View {
     if goal.kind == .language {
       PlanActivitiesSection(editor: editor, plan: plan)
         .id(AdjustPlanSheet.Section.practice)
-    }
-
-    if let written = plan.writtenPractice {
-      PlanWrittenPracticeSection(editor: editor, written: written)
     }
 
     if !plan.tools.isEmpty {
@@ -84,6 +78,7 @@ private struct PlanBasesSection: View {
   }
 }
 
+/// A choice of several, with its options in sight and its own Save.
 private struct PlanExamChoiceSection: View {
   let editor: PlanEditor
   let choice: GoalPlan.ExamChoice
@@ -91,43 +86,6 @@ private struct PlanExamChoiceSection: View {
   @State private var draft: [String]?
 
   var body: some View {
-    if choice.take > 1 {
-      several
-    } else {
-      one
-    }
-  }
-
-  private var one: some View {
-    Section {
-      Picker(
-        selection: Binding(
-          get: { choice.subjects.first ?? "" },
-          set: { subject in
-            guard !subject.isEmpty, subject != choice.subjects.first else {
-              return
-            }
-
-            editor.run { await editor.chooseExamOptions([subject], in: choice.group) }
-          })
-      ) {
-        if choice.subjects.isEmpty {
-          Text("Choose", tableName: "Plan", comment: "An exam choice not made yet").tag("")
-        }
-
-        ForEach(choice.options, id: \.self) { option in
-          Text(option.shortName ?? option.name).tag(option.name)
-        }
-      } label: {
-        Text(choice.group)
-      }
-      .layoutCellControl("picker")
-    } header: {
-      SectionTitle(Text.examChoiceQuestion(group: choice.group, take: choice.take))
-    }
-  }
-
-  private var several: some View {
     let picked = draft ?? choice.subjects
     let picks = ExamOptionPicks(
       options: choice.options.map(\.name), take: choice.take, names: picked)
@@ -153,192 +111,9 @@ private struct PlanExamChoiceSection: View {
       }
       .disabled(!picks.canSave(over: choice.subjects))
     } header: {
-      SectionTitle(Text.examChoiceQuestion(group: choice.group, take: choice.take))
+      SectionTitle(Text(verbatim: choice.group))
     }
     .onChange(of: choice.subjects) { draft = nil }
-  }
-}
-
-/// Only when the learner's time doesn't cover everything in depth.
-private struct PlanFocusSection: View {
-  @Environment(\.dismiss) private var dismiss
-  @Environment(AppRouter.self) private var router
-  @State private var picked: Set<String>?
-
-  let editor: PlanEditor
-  let goal: LearnerGoal
-  let plan: GoalPlan
-
-  var body: some View {
-    let choices = plan.areas.filter { !$0.skipped && $0.partOf == nil }
-    let canChoose =
-      plan.feasibility?.deadline != nil && !(plan.feasibility?.fits ?? true) && choices.count > 1
-
-    if canChoose {
-      let focused = Set(choices.filter(\.focused).map(\.name))
-      let selection = picked ?? focused
-
-      Section {
-        if let focusTest = plan.focusTest {
-          Button {
-            dismiss()
-            router.open(.focusTest(goalId: goal.id))
-          } label: {
-            ListRow(
-              Text(FocusTestCopy.name),
-              descriptionFacts: FocusTestCopy.planLine(focusTest)
-            ) {
-              Image(systemName: "scope")
-            }
-            .disclosureChevron()
-          }
-          .buttonStyle(CardRowStyle())
-          .cardRowInList()
-
-          // Main's 20pt under the Focus test and 12pt over the first subject's card.
-          Text(
-            "Or choose them yourself", tableName: "Plan",
-            comment: "Above the subjects to focus on, under the Focus test that suggests them"
-          )
-          .typeStyle(.note.weight(.medium))
-          .foregroundStyle(.mutedForeground)
-          .listRowInsets(.top, 16)
-          .listRowInsets(.bottom, 8)
-          .listRowSeparator(.hidden)
-          .layoutSectionText()
-        }
-
-        picks(choices, focused: focused, selection: selection)
-      } header: {
-        title
-      } footer: {
-        footer
-      }
-    }
-  }
-
-  private var title: some View {
-    SectionTitle(
-      Text("Where to focus", tableName: "Plan", comment: "Section of the subjects to focus on"))
-  }
-
-  private var footer: some View {
-    SectionFooter {
-      Text(
-        "The subjects you pick get more of your time.", tableName: "Plan",
-        comment: "What focusing on subjects does")
-    }
-  }
-
-  @ViewBuilder
-  private func picks(_ choices: [GoalPlan.Area], focused: Set<String>, selection: Set<String>)
-    -> some View
-  {
-    ForEach(choices) { area in
-      let isPicked = selection.contains(area.name)
-
-      ChoiceRow(picks: .several, isPicked: isPicked, isCard: true) {
-        var next = selection
-        if isPicked { next.remove(area.name) } else { next.insert(area.name) }
-        picked = next
-        editor.forgetUnchanged()
-      } words: {
-        areaWords(area, isPicked: isPicked)
-      }
-    }
-
-    let areas = choices.map(\.name).filter { selection.contains($0) }
-
-    if let remedy = remedy(for: areas) {
-      Button {
-        editor.run { await focus(on: areas, with: remedy) }
-      } label: {
-        Text(verbatim: Self.remedyLabel(remedy, today: plan.today))
-      }
-      .layoutCellControl("button")
-    } else {
-      Button {
-        editor.run { await focus(on: areas) }
-      } label: {
-        if selection.isEmpty, !focused.isEmpty {
-          Text(
-            "Remove focus", tableName: "Plan",
-            comment: "Saves no subject to focus on, so the plan has no focus")
-        } else {
-          Text("Save", tableName: "Plan", comment: "Saves the subjects to focus on")
-        }
-      }
-      .disabled(selection == focused || editor.changedNothing([.focusAreas(areas)]))
-      .layoutCellControl("button")
-    }
-  }
-
-  /// The time or date that fits more of the focus the learner just tried, while it's still the pick.
-  private func remedy(for areas: [String]) -> FocusRemedy? {
-    guard !areas.isEmpty, case .unchanged(_, let edits, let remedy?) = editor.latest,
-      edits == [.focusAreas(areas)]
-    else {
-      return nil
-    }
-
-    return remedy
-  }
-
-  private static func remedyLabel(_ remedy: FocusRemedy, today: String) -> String {
-    switch remedy {
-    case .minutes(let minutes):
-      String(
-        localized: "Study \(planDurationText(minutes: Double(minutes))) a day", table: "Plan")
-    case .date(let date):
-      String(
-        localized: "Move end date to \(PlanDate.format(date, .sentence, today: today))",
-        table: "Plan")
-    }
-  }
-
-  /// What the area holds, and once it's picked, the part of it the learner named.
-  private func areaWords(_ area: GoalPlan.Area, isPicked: Bool) -> ChoiceWords {
-    let parts = plan.areas.filter { !$0.skipped && $0.partOf == area.name }.map(\.name)
-
-    return ChoiceWords(
-      title: Text(verbatim: area.name),
-      detail: parts.isEmpty
-        ? nil : Text("Includes \(parts.formatted(.list(type: .and)))", tableName: "Plan"),
-      note: isPicked ? area.focusPart.map { Text("Only \($0)", tableName: "Plan") } : nil)
-  }
-
-  /// A pick that changed nothing stays, with main's words for why at the editor's foot, and the
-  /// time or date that would fit more of it as the one action.
-  private func focus(on areas: [String], with remedy: FocusRemedy? = nil) async {
-    let saved = await editor.change(
-      [.focusAreas(areas)] + (remedy.map { [$0.edit] } ?? []),
-      unchanged: areas.isEmpty
-        ? nil
-        : { Self.unchangedSentence($0, remedy: $1, areas: areas) })
-
-    if saved {
-      picked = nil
-    }
-  }
-
-  /// The button names the time or the date, so the sentence says only which one it takes.
-  private static func unchangedSentence(
-    _ reason: UnchangedReason, remedy: FocusRemedy?, areas: [String]
-  ) -> String {
-    let names = areas.formatted(.list(type: .and))
-
-    return switch (reason, remedy) {
-    case (.alreadyIn, _):
-      String(
-        localized: "Nothing changed. All \(names) lessons are already in your plan.", table: "Plan")
-    case (.cantMove, .date):
-      String(
-        localized: "Nothing changed. To fit more of \(names), move your end date.", table: "Plan")
-    case (.cantMove, .minutes), (.cantMove, .none):
-      String(
-        localized: "Nothing changed. To fit more of \(names), study longer each day.", table: "Plan"
-      )
-    }
   }
 }
 
@@ -369,78 +144,6 @@ private struct PlanActivitiesSection: View {
         Text(
           "What you practice", tableName: "Plan", comment: "Section of a language plan's activities"
         ))
-    }
-  }
-}
-
-private struct PlanWrittenPracticeSection: View {
-  let editor: PlanEditor
-  let written: GoalPlan.WrittenPractice
-
-  var body: some View {
-    Section {
-      Picker(
-        selection: Binding(
-          get: { written.cadence },
-          set: { cadence in
-            guard cadence != written.cadence else {
-              return
-            }
-
-            editor.run {
-              await editor.change([.writtenCadence(cadence)], sentence: sentence(cadence))
-            }
-          })
-      ) {
-        Text("Every week", tableName: "Plan", comment: "Written practice cadence").tag("weekly")
-        Text("Every other week", tableName: "Plan", comment: "Written practice cadence")
-          .tag("biweekly")
-        Text("Only the final weeks", tableName: "Plan", comment: "Written practice cadence")
-          .tag("finalWeeks")
-      } label: {
-        Text(
-          "When to practice \(written.parts.formatted(.list(type: .and)))", tableName: "Plan",
-          comment: "Setting: when the exam's written parts are practiced")
-      }
-      .layoutCellControl("picker")
-    } footer: {
-      SectionFooter {
-        Text(footer)
-      }
-    }
-  }
-
-  private var footer: String {
-    switch written.cadence {
-    case "biweekly":
-      String(
-        localized: "The same practice in alternate weeks: less spread out, more at a time.",
-        table: "Plan", comment: "What practicing every other week does")
-    case "finalWeeks":
-      String(
-        localized: "Less spaced practice, concentrated in the final weeks before the exam.",
-        table: "Plan", comment: "What practicing in the final weeks does")
-    default:
-      String(
-        localized: "Recommended: a little every week, which improves writing the most.",
-        table: "Plan", comment: "What practicing every week does")
-    }
-  }
-
-  private func sentence(_ cadence: String) -> String {
-    switch cadence {
-    case "biweekly":
-      String(
-        localized: "Writing practice every other week from now on.", table: "Plan",
-        comment: "Says the written practice cadence changed")
-    case "finalWeeks":
-      String(
-        localized: "Writing practice only in the final weeks from now on.", table: "Plan",
-        comment: "Says the written practice cadence changed")
-    default:
-      String(
-        localized: "Writing practice every week from now on.", table: "Plan",
-        comment: "Says the written practice cadence changed")
     }
   }
 }

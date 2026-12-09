@@ -32,7 +32,6 @@ const BUDDY_RESPONSE = {
   },
   buddy: { glasses: "round", kind: "zu", name: null, picked: false },
   energy: { current: null, state: "napping", studiedToday: false },
-  firstSteps: null,
   glasses: [],
   nextStage: null,
   stage: "baby",
@@ -162,11 +161,6 @@ const CANONICAL_OPERATIONS = [
     operationId: "getCurrentUserUsernameSuggestion",
     path: "/me/username-suggestion",
   },
-  {
-    method: "post",
-    operationId: "acknowledgeTodayPlanChange",
-    path: "/today/plan-change/acknowledgments",
-  },
   { method: "get", operationId: "getGeneration", path: "/generations/{generationId}" },
   {
     method: "get",
@@ -276,13 +270,11 @@ describe("OpenAPI document", () => {
 
     expect(schemas.FreePlan).not.toHaveProperty("properties.lessonsPerDay");
 
-    expect(schemas.StudySession).not.toHaveProperty("properties.examAccess.properties.trialEnded");
+    expect(schemas.PathChapterLesson).not.toHaveProperty("properties.plusRequired");
 
-    expect(schemas.StudySession).not.toHaveProperty("properties.plusLessons");
-
-    expect(schemas.ChapterLesson).not.toHaveProperty("properties.plusRequired");
-
-    expect(schemas.GoalChapter).not.toHaveProperty("properties.testOut.properties.plusRequired");
+    expect(schemas.PathGoalChapter).not.toHaveProperty(
+      "properties.testOut.properties.plusRequired",
+    );
 
     expect(schemas.LessonMindMap).not.toHaveProperty("properties.locked");
 
@@ -297,15 +289,31 @@ describe("OpenAPI document", () => {
     expect(document.paths["/goals/{goalId}/mind-maps/saved"]?.post?.responses).not.toHaveProperty(
       "402",
     );
-
-    expect(
-      document.paths["/study-sessions/{sessionId}/catch-up-blocks"]?.post?.responses,
-    ).not.toHaveProperty("402");
   });
 
   it("does not expose a reminder phone deletion operation", () => {
     expect(openAPIDocument.paths).not.toHaveProperty("/me/study-reminder/phone/{token}");
     expect(JSON.stringify(openAPIDocument)).not.toContain("removeCurrentUserStudyReminderPhone");
+  });
+
+  it.each([
+    ["/goal-understandings/{understandingId}", "patch", "PathOnboardingDraftEdit"],
+    ["/goals/{goalId}/onboarding/answers", "post", "PathOnboardingAnswerInput"],
+    ["/goals/{goalId}/plan/changes", "post", "PathPlanChangeInput"],
+    ["/goals/{goalId}/plan/change-previews", "post", "PathPlanChangeInput"],
+    ["/goals/{goalId}/plan/changes/{changeId}", "post", "PathPlanChangeDecisionInput"],
+  ] as const)("publishes the path request for %s (%s)", (path, method, schema) => {
+    expect(openAPIDocument.paths?.[path]?.[method]?.requestBody).toMatchObject({
+      content: { "application/json": { schema: { $ref: `#/components/schemas/${schema}` } } },
+    });
+  });
+
+  it("publishes the notebook’s next stop and the week beat from studying", () => {
+    const schemas = openAPIDocument.components?.schemas;
+
+    expect(schemas?.MistakePracticeCompletion).toHaveProperty("properties.goalNext");
+    expect(schemas?.PronunciationRoundResult).toHaveProperty("properties.week");
+    expect(schemas?.ChapterTestOutRecord).toHaveProperty("properties.week");
   });
 
   it("creates an OpenAPI 3.0 compatibility document for Swift generation", () => {
@@ -561,6 +569,23 @@ describe("OpenAPI document", () => {
       ["appleCredentials"],
       ["emailCredentials"],
     ]);
+  });
+
+  it("publishes path and week fields on their native operations", () => {
+    const { components, paths } = documentContractSchema.parse(openAPIDocument);
+
+    expect(paths["/goals/{goalId}/next-level"]?.post?.responses).toHaveProperty("200");
+
+    expect(components.schemas.Today).toMatchObject({
+      required: expect.arrayContaining(["next", "missions", "week"]),
+    });
+
+    expect(components.schemas.Today).not.toHaveProperty("properties.session");
+    expect(components.schemas.Plan).toHaveProperty("properties.examDate");
+    expect(components.schemas.Plan).toHaveProperty("properties.numbers");
+    expect(components.schemas.CompletedLanguageConversation).toHaveProperty("properties.week");
+    expect(components.schemas.MockExam).toHaveProperty("properties.week");
+    expect(components.schemas.BuddyStatus).toHaveProperty("properties.goalMissions");
   });
 
   it("documents optional reads and public generation status", () => {
@@ -832,32 +857,24 @@ describe("OpenAPI response schemas", () => {
     expect(missionSchema.parse(mission)).toStrictEqual(mission);
   });
 
-  it("requires first steps in buddy responses, including when retired", () => {
+  it("accepts the buddy without a goal and with the active goal's day", () => {
     expect(buddyStatusResponseSchema.parse(BUDDY_RESPONSE)).toStrictEqual(BUDDY_RESPONSE);
 
-    const retired = { ...BUDDY_RESPONSE, firstSteps: null };
-
-    expect(buddyStatusResponseSchema.parse(retired)).toStrictEqual(retired);
-  });
-
-  it("preserves first-step progress and targets in the buddy response", () => {
-    const buddy = {
-      ...BUDDY_RESPONSE,
-      firstSteps: {
-        done: 1,
-        steps: [
-          { kind: "somethingNew", status: "done" },
-          { kind: "review", opens: { blockId: UUID, kind: "block" }, status: "today" },
-          { kind: "mock", opens: { kind: "mockChooser" }, status: "available" },
-          { kind: "challenge", status: "later", when: { date: "2026-10-19", kind: "challenge" } },
-          { kind: "essay", status: "later", when: { kind: "essay" } },
-          { kind: "askBuddy", status: "later", when: { kind: "buddy" } },
-        ],
-        total: 6,
-      },
+    const mission = {
+      done: 0,
+      kind: "somethingNew",
+      opens: { goalId: UUID, kind: "stop", setId: UUID, stopKey: `lesson:${UUID}` },
+      status: "todo",
+      total: 1,
     };
 
-    expect(buddyStatusResponseSchema.parse(buddy)).toStrictEqual(buddy);
+    const withGoal = {
+      ...BUDDY_RESPONSE,
+      goalMissions: [mission],
+      today: { goalId: UUID, localDate: "2026-12-09", missions: [mission] },
+    };
+
+    expect(buddyStatusResponseSchema.parse(withGoal)).toStrictEqual(withGoal);
   });
 
   it.each([

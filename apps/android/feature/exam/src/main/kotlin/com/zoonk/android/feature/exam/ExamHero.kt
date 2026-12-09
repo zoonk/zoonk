@@ -37,8 +37,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Main's `ExamHero`: the exam's name, then the days left as a readout beside the exam's days drawn
- * as date leaves. The day before and on the day, the coming day leads instead.
+ * Main's `ExamHero`: the exam's name, then the exam's days drawn as date leaves, a fact about the exam and never a
+ * deadline; the days left show beside them only in the last 30 days, as on Today. The day before and on the day, the
+ * coming day leads instead.
  */
 @Composable
 internal fun ExamHero(exam: ExamView) {
@@ -76,11 +77,11 @@ private fun ExamDays(exam: ExamView) {
                 verticalArrangement = Arrangement.spacedBy(24.dp),
                 itemVerticalAlignment = Alignment.Top,
             ) {
-                Countdown(exam, Modifier.weight(1f))
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DayLeaves(exam)
                     ExamDateTag(exam)
                 }
+                Countdown(exam, Modifier.weight(1f))
             }
         }
     }
@@ -91,7 +92,7 @@ private fun Countdown(
     exam: ExamView,
     modifier: Modifier = Modifier,
 ) {
-    val days = exam.daysLeft?.toInt()?.takeIf { it > 0 } ?: return
+    val days = exam.daysLeft?.toInt()?.takeIf { it in 1..COUNTED_DAYS } ?: return
     val shown =
         pluralStringResource(if (exam.daysEstimated) R.plurals.plan_days_left_estimate else R.plurals.plan_days_left, days, days)
     val spoken =
@@ -150,3 +151,6 @@ private fun dayName(
     exam: ExamView,
     index: Int,
 ): String? = if (exam.days.size > 1) stringResource(R.string.exam_format_day, index + 1) else null
+
+/** Only the last 30 days count down, as Today's line does. */
+private const val COUNTED_DAYS = 30

@@ -93,7 +93,6 @@ async function plannedLesson(lessonId: string) {
     studySessionFixture({
       goalId: goal.id,
       localDate: new Date(Date.UTC(2026, 0, 1)),
-      status: "completed",
       userId: user.id,
     }),
     planItemFixture({ lessonId, planId: plan.id, position: 0 }),
@@ -101,9 +100,14 @@ async function plannedLesson(lessonId: string) {
   ]);
 
   const [block, nextBlock, pastBlock] = await Promise.all([
-    studySessionBlockFixture({ lessonId, position: 0, sessionId: today.id }),
-    studySessionBlockFixture({ lessonId: other.id, position: 1, sessionId: today.id }),
-    studySessionBlockFixture({ lessonId, position: 0, sessionId: yesterday.id }),
+    studySessionBlockFixture({ lessonId, position: 0, sessionId: today.id, status: "active" }),
+    studySessionBlockFixture({
+      lessonId: other.id,
+      position: 1,
+      sessionId: today.id,
+      status: "pending",
+    }),
+    studySessionBlockFixture({ lessonId, position: 0, sessionId: yesterday.id, status: "pending" }),
   ]);
 
   return { block, item, nextBlock, otherItem, pastBlock };

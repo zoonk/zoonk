@@ -15,21 +15,13 @@ import {
   uniqueWord,
 } from "../library/identity/_test-utils/identity-mocks";
 import * as planContext from "./_utils/plan-context";
-import { createGoalPlan } from "./create-goal-plan";
-import { refreshGoalPlan } from "./refresh-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { refreshGoalPath } from "./refresh-goal-path";
 
-async function setDailyMinutes({
-  goalId,
-  minutes,
-  userId,
-}: {
-  goalId: string;
-  minutes: number;
-  userId: string;
-}) {
+async function changeGoalLevel({ goalId, userId }: { goalId: string; userId: string }) {
   await prisma.$transaction(async (tx) => {
     await markLearnerChanged(tx, { planInputs: true, userId });
-    await tx.goal.update({ data: { dailyMinutes: minutes }, where: { id: goalId } });
+    await tx.goal.update({ data: { details: { level: "advanced" } }, where: { id: goalId } });
   });
 }
 
@@ -56,17 +48,17 @@ describe("a plan worked out while the learner changes what it's planned from", (
     vi.restoreAllMocks();
   });
 
-  it("plans a new goal again when the learner's daily time changes while it's worked out", async () => {
+  it("plans a new goal again when the learner's level changes while it's worked out", async () => {
     const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
-    const goal = await goalFixture({ dailyMinutes: 10, userId: user.id });
+    const goal = await goalFixture({ userId: user.id });
 
     await prisma.plan.create({
       data: { goalId: goal.id, settings: { startDate: WAITING_START.toISOString().slice(0, 10) } },
     });
 
-    landAfterGoalRead(() => setDailyMinutes({ goalId: goal.id, minutes: 60, userId: user.id }));
+    landAfterGoalRead(() => changeGoalLevel({ goalId: goal.id, userId: user.id }));
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Phase" }],
@@ -83,23 +75,23 @@ describe("a plan worked out while the learner changes what it's planned from", (
       },
     });
 
-    await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
       status: "unchanged",
     });
   });
 
-  it("refreshes a plan again when the learner's daily time changes while it's worked out", async () => {
+  it("refreshes a plan again when the learner's level changes while it's worked out", async () => {
     const skill = await skillFixture();
-    const { goal } = await waitingGoal(skill, { dailyMinutes: 5 });
+    const { goal } = await waitingGoal(skill);
     await outlineSkill(skill);
 
-    landAfterGoalRead(() => setDailyMinutes({ goalId: goal.id, minutes: 60, userId: goal.userId }));
+    landAfterGoalRead(() => changeGoalLevel({ goalId: goal.id, userId: goal.userId }));
 
-    await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
       status: "refreshed",
     });
 
-    await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
       status: "unchanged",
     });
   });

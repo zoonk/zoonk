@@ -12,7 +12,7 @@ import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../plans/create-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
 import { repairLanguageStart } from "./repair-language-start";
 
 async function signInCli({
@@ -66,14 +66,13 @@ async function languageGoal(details: Record<string, unknown>) {
 
   const { goal, plan } = await unplannedGoalFixture({
     ...bank.pair,
-    dailyMinutes: 30,
     details,
     kind: "language",
     settings: { stopsAtAim: true },
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const [beginner, intermediate] = library.skills.map((skill) => skill.id);
   return { beginner, goal, intermediate, plan };

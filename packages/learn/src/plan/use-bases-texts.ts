@@ -1,27 +1,49 @@
 "use client";
 
-import { type PlanBasesView } from "@zoonk/core/plans/plan-view-contract";
+import { type PlanPathFields } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted } from "next-intl";
-import { useFormatDuration } from "../_utils/time-format";
 import { usePlanScreen } from "./plan-context";
 
-export function usePlanBases(): PlanBasesView | null {
+export type PlanBases = NonNullable<PlanPathFields["bases"]>;
+export type PlanBase = PlanBases["items"][number];
+export type BaseChoice = PlanBase["choice"];
+
+export function usePlanBases(): PlanBases | null {
   const { plan } = usePlanScreen();
   return plan.bases && plan.bases.items.length > 0 ? plan.bases : null;
 }
 
-function minutesOf(item: PlanBasesView["items"][number]): number {
-  return item.choice === "skip" ? 0 : item.minutes[item.choice];
+function lessonsFor(base: PlanBase, choice: BaseChoice): number {
+  if (base.studied) {
+    return choice === "deep" ? Math.max(0, base.lessons.deep - base.lessons.essential) : 0;
+  }
+
+  return choice === "skip" ? 0 : base.lessons[choice];
+}
+
+/** The lessons the bases hold at each one's choice, without the ones already studied. */
+export function countBaseLessons(
+  bases: readonly PlanBase[],
+  choiceOf: (base: PlanBase) => BaseChoice,
+): number {
+  return bases.reduce((sum, base) => sum + lessonsFor(base, choiceOf(base)), 0);
+}
+
+export function useLessonCount() {
+  const t = useExtracted();
+
+  return (count: number): string =>
+    t("{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}", { count });
 }
 
 export function useSummaryText() {
   const t = useExtracted();
-  const formatDuration = useFormatDuration();
+  const lessonCount = useLessonCount();
 
-  return (bases: PlanBasesView): string => {
+  return (bases: PlanBases): string => {
     const values = {
       count: bases.items.length,
-      time: formatDuration(bases.items.reduce((sum, item) => sum + minutesOf(item), 0)),
+      lessons: lessonCount(countBaseLessons(bases.items, (base) => base.choice)),
     };
 
     const choices = new Set(bases.items.map((item) => item.choice));
@@ -29,21 +51,21 @@ export function useSummaryText() {
 
     if (choices.size > 1) {
       return t(
-        "{count, plural, one {# prerequisite} other {# prerequisites}} · your choices · {time}",
+        "{count, plural, one {# prerequisite} other {# prerequisites}} · your choices · {lessons}",
         values,
       );
     }
 
     if (shared === "deep") {
       return t(
-        "{count, plural, one {# prerequisite} other {# prerequisites}} · every lesson · {time}",
+        "{count, plural, one {# prerequisite} other {# prerequisites}} · every lesson · {lessons}",
         values,
       );
     }
 
     if (shared === "quick") {
       return t(
-        "{count, plural, one {# prerequisite · one short lesson} other {# prerequisites · one short lesson each}} · {time}",
+        "{count, plural, one {# prerequisite · one short lesson} other {# prerequisites · one short lesson each}}",
         values,
       );
     }
@@ -53,7 +75,7 @@ export function useSummaryText() {
     }
 
     return t(
-      "{count, plural, one {# prerequisite} other {# prerequisites}} · first lessons only · {time}",
+      "{count, plural, one {# prerequisite} other {# prerequisites}} · first lessons only · {lessons}",
       values,
     );
   };

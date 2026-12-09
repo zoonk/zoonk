@@ -3,8 +3,7 @@
 import { usePathname } from "@/i18n/navigation";
 import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-event";
 import { logout } from "@/lib/logout";
-import { openStudyBlockAction } from "@/lib/session/study-session-actions";
-import { useOpenDestination } from "@/lib/session/use-study-navigation";
+import { useOpenStop } from "@/lib/session/use-stop-taps";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
 import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
@@ -21,7 +20,6 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
-import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
@@ -78,22 +76,15 @@ function usePalettePlan({ enabled, goalId }: { enabled: boolean; goalId: string 
   return loaded && loaded.goalId === goalId ? loaded.plan : NO_PLAN;
 }
 
-/** The palette has closed by then, so a block that couldn't be opened says so in a toast. */
-function useContinueFromPalette() {
+/** The palette has closed by then, so a stop that couldn't be opened says so in a toast. */
+function useContinueFromPalette(learner: string | undefined) {
   const t = useExtracted();
-  const open = useOpenDestination();
+  const openStop = useOpenStop(learner);
   const [, startTransition] = useTransition();
 
-  return (sessionId: string) => {
+  return (tapped: { goalId: string; setId: string; stopKey: string }) => {
     startTransition(async () => {
-      const { data: opened } = await safeAsync(() =>
-        open(() =>
-          openStudyBlockAction({
-            target: { kind: "next", sessionId },
-            timeZone: getLocalTimeZone(),
-          }),
-        ),
-      );
+      const { data: opened } = await safeAsync(() => openStop(tapped));
 
       if (!opened) {
         showErrorToast(t("Couldn't open your next step. Try again."));
@@ -153,11 +144,12 @@ export function CommandPalette(props: CommandPaletteProps) {
 
 function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
   const t = useExtracted();
+
   const locale = useAppLocale();
   const contentFeedback = useContentFeedback();
   const switchFailed = t("We couldn't switch goals. Try again.");
   const [, startGoalSwitch] = useGoalSwitchTransition();
-  const continueSession = useContinueFromPalette();
+  const continueStop = useContinueFromPalette(learner?.userId ?? undefined);
 
   const handleSearch = useCallback(
     (searchQuery: string) => searchCatalogAction({ language: locale, query: searchQuery }),
@@ -221,6 +213,11 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
       return;
     }
 
+    if (item.kind === "continue") {
+      continueStop({ goalId: item.goalId, setId: item.setId, stopKey: item.stopKey });
+      return;
+    }
+
     if (item.kind === "goal") {
       startGoalSwitch(async () => {
         const { data: switched } = await safeAsync(
@@ -231,12 +228,6 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
           showErrorToast(switchFailed);
         }
       });
-
-      return;
-    }
-
-    if (item.kind === "continue") {
-      continueSession(item.sessionId);
     }
   }
 

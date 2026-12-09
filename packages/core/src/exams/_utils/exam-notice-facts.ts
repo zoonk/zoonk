@@ -7,7 +7,7 @@ import { type ExamEdition, type ExamStructure } from "../../library/exams/bluepr
 import { getGroupLabel } from "../../library/exams/group-label";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { getExamEditionDays, readExamMonth, readExamYear } from "./exam-edition-days";
 import { findLearnerSitting } from "./exam-sittings";
 import { loadChosenExamNotice } from "./load-chosen-exam-notice";

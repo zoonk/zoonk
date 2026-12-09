@@ -56,8 +56,6 @@ type NoticeTopic = {
   frequency: string | null;
   heading: string | null;
   name: string;
-  /** Null once studied, or when it isn't planned. */
-  nextDate: string | null;
   notPlannedReason: string | null;
   /** From the plan's lessons on it: studied, known, inProgress, toStudy or notPlanned. */
   status: string | null;
@@ -90,7 +88,6 @@ type GoalTutorLookUpFound =
         lessonsTotal: number;
         moreChapters: number;
         name: string;
-        nextDate: string | null;
         openMistakes: number;
         topics: number;
         topicsStudied: number | null;
@@ -119,8 +116,6 @@ type GoalTutorLookUpFound =
   | {
       lessons: {
         canDo: string | null;
-        /** Null once done or outside the plan's days. */
-        date: string | null;
         description: string;
         done: boolean;
         ideas: string[];

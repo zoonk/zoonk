@@ -63,7 +63,6 @@ import com.zoonk.android.feature.certificates.CertificatesApi
 import com.zoonk.android.feature.certificates.LiveCertificatesApi
 import com.zoonk.android.feature.challenge.ChallengeStore
 import com.zoonk.android.feature.challenge.LiveChallengeApi
-import com.zoonk.android.feature.challenge.MockScheduleStore
 import com.zoonk.android.feature.checkpoint.CheckpointStore
 import com.zoonk.android.feature.checkpoint.LiveCheckpointApi
 import com.zoonk.android.feature.completedlessons.CompletedLessonsStore
@@ -133,9 +132,8 @@ import com.zoonk.android.feature.reminders.LiveStudyReminderApi
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.savedlessons.LiveSavedLessonsApi
 import com.zoonk.android.feature.savedlessons.SavedLessonsStore
-import com.zoonk.android.feature.session.LiveStudyApi
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.StudySessionStore
+import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.session.LiveGoalStopApi
 import com.zoonk.android.feature.speaking.LiveSpeakingApi
 import com.zoonk.android.feature.speaking.SpeakingStore
 import com.zoonk.android.feature.stats.LiveStatsApi
@@ -318,9 +316,7 @@ class AppContainer private constructor(
             .id
     }
     val today = TodayStore(LiveTodayApi(api), cache, scope, timeZone)
-    private val studyApi = LiveStudyApi(api)
-    val studyOpener = StudyOpener(studyApi, lessonPlayer.api::write, cache, timeZone)
-    val studySessions = StudySessionStore(studyApi, cache, timeZone)
+    val goalStops = GoalStopStore(LiveGoalStopApi(api), cache, today, timeZone)
     val recap =
         RecapStore(
             api = { session, goalId, timeZone ->
@@ -372,10 +368,9 @@ class AppContainer private constructor(
     val savedLessons = SavedLessonsStore(LiveSavedLessonsApi(api), cache, completedLessons)
     val patterns = PatternStore(LivePatternApi(api), cache, timeZone)
     val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
-    val mockSchedule = MockScheduleStore(api, cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)
     val testOuts = TestOutStore(LiveTestOutApi(api, baseMaps), cache, drafts, timeZone)
-    val focusTests = FocusTestStore(LiveFocusTestApi(api), cache, studySessions, learnerSummary.summary, timeZone)
+    val focusTests = FocusTestStore(LiveFocusTestApi(api), cache)
     val essays = EssayStore(LiveEssayApi(api), cache, drafts, timeZone)
 
     val buddy = BuddyStore(LiveBuddyApi(api), cache, timeZone, learnerSummary.summary, scope, isForeground)

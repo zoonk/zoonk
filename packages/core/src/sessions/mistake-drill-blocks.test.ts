@@ -32,7 +32,7 @@ async function drillBlockFixture(drill: Record<string, unknown>) {
         .snapshot,
       userId: user.id,
     }),
-    studySessionFixture({ goalId: goal.id, status: "active", userId: user.id }),
+    studySessionFixture({ goalId: goal.id, userId: user.id }),
   ]);
 
   const block = await studySessionBlockFixture({

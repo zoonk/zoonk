@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.conversation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -13,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -32,7 +30,6 @@ import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.tutor.TutorScope
@@ -41,7 +38,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -154,13 +150,7 @@ fun LanguageCheckpointCall(
         }
 
     val skip =
-        studyBlockSkip(
-            app,
-            navigator,
-            route.sessionId?.toUuidOrNull(),
-            modelKey = "checkpoint-call-block-skip",
-            select = { it.id == blockId },
-        )
+        studyBlockSkip(app, navigator, modelKey = "checkpoint-call-block-skip") { it.blockId == blockId }
     CheckpointCallContent(
         model = model,
         exits = exits,

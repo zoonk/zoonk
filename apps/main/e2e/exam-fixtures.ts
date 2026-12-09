@@ -1,23 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { type Page, expect } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { typesetNumbers } from "@zoonk/learn/rich-text/rich-text-typography";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { itemFixture } from "@zoonk/testing/fixtures/skills";
-import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
-import { z } from "zod";
 import { answerForMockHeading } from "./anytime-mock-fixtures";
-
-const PASS_MARK = 4;
-
-const MOCK_PLAN_POSITION = 10_000;
-
-async function findTodaySession({ goalId, userId }: { goalId: string; userId: string }) {
-  return prisma.studySession.findFirstOrThrow({
-    orderBy: { localDate: "desc" },
-    where: { goalId, userId },
-  });
-}
 
 type ChoiceOption = { isCorrect: boolean; text: string };
 
@@ -39,107 +23,21 @@ function readOptions(content: unknown): ChoiceOption[] {
   return Array.isArray(options) ? options.filter((option) => isChoiceOption(option)) : [];
 }
 
-const LOWERCASE_A_CODE_POINT = 97;
-
-/** Letters only: the question's text typesets digit runs, which would change its lookup key. */
-function letterId() {
-  return randomUUID().replaceAll(/\d/gu, (digit) =>
-    String.fromCodePoint(LOWERCASE_A_CODE_POINT + Number(digit)),
-  );
-}
-
-const RESERVE_PER_AREA = 45;
-
-const planSkillsSchema = z.object({
-  skills: z.array(z.object({ area: z.string().nullish(), skillId: z.string().nullish() })),
-});
-
-async function fillMockReserve({
-  examBlueprintId,
-  graph,
-}: {
-  examBlueprintId: string | null;
-  graph: unknown;
-}) {
-  const { skills } = planSkillsSchema.parse(graph);
-
-  const templates = await prisma.item.findMany({
-    orderBy: { id: "asc" },
-    where: { examBlueprintId, format: "multipleChoice", mockOnly: false },
+/**
+ * The mock a persona in the `mock-in-progress` state is sitting: its stop's block, and the right and
+ * wrong option of each question its paper asks.
+ */
+export async function readRunningMock({ goalId, userId }: { goalId: string; userId: string }) {
+  const stop = await prisma.goalSetStop.findFirstOrThrow({
+    where: { blockId: { not: null }, kind: "mock", set: { finishedAt: null, goalId } },
   });
 
-  const areas = Map.groupBy(
-    skills.flatMap(({ area, skillId }) => (skillId ? [{ area, skillId }] : [])),
-    ({ area }) => area,
-  );
-
-  return Promise.all(
-    [...areas.values()].flatMap((areaSkills) =>
-      Array.from({ length: RESERVE_PER_AREA }, (_, index) => {
-        const skillId = areaSkills[index % areaSkills.length]?.skillId ?? "";
-        const template = templates[index % templates.length]?.content ?? {};
-        const question = `Mock question ${letterId()}?`;
-
-        return itemFixture({
-          content: Object.fromEntries([...Object.entries(template), ["question", question]]),
-          examBlueprintId,
-          mockOnly: true,
-          skillId,
-        });
-      }),
-    ),
-  );
-}
-
-export async function addTodayMock({ goalId, userId }: { goalId: string; userId: string }) {
-  const [goal, session, plan] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
-    findTodaySession({ goalId, userId }),
-    prisma.plan.findUniqueOrThrow({ where: { goalId } }),
-  ]);
-
-  const [planItem, items] = await Promise.all([
-    planItemFixture({
-      kind: "mock",
-      phase: 0,
-      planId: plan.id,
-      position: MOCK_PLAN_POSITION,
-      scheduledFor: session.localDate,
-      titleSnapshot: "",
-    }),
-    fillMockReserve({ examBlueprintId: goal.examBlueprintId, graph: plan.graph }),
-  ]);
-
-  const block = await studySessionBlockFixture({
-    estimatedMinutes: 20,
-    kind: "checkpoint",
-    payload: {
-      checkpoint: {
-        kind: "weekly",
-        mock: true,
-        mockIdentity: { day: 2, fullLength: false },
-        passMark: PASS_MARK,
-        phase: 0,
-        rematch: false,
-        timeLimitMinutes: 20,
-      },
-      // This injected mock is extra work; Start keeps it when refreshing the scheduled queue.
-      extra: true,
-      itemIds: [],
-      planItemId: planItem.id,
-      skillIds: [...new Set(items.map((item) => item.skillId))],
-      title: "Mock exam",
-    },
-    sessionId: session.id,
-  });
-
-  // Earlier runs may have left questions in the shared reserve, so every one of them gets an answer.
-  const reserve = await prisma.item.findMany({
-    where: { examBlueprintId: goal.examBlueprintId, format: "multipleChoice", mockOnly: true },
+  const paper = await prisma.item.findMany({
+    where: { format: "multipleChoice", mockUses: { some: { userId } } },
   });
 
   const answers = new Map(
-    reserve.map((item) => {
+    paper.map((item) => {
       const options = readOptions(item.content);
 
       return [
@@ -160,10 +58,10 @@ export async function addTodayMock({ goalId, userId }: { goalId: string; userId:
     }),
   );
 
-  return { answers, blockId: block.id, planItemId: planItem.id };
+  return { answers, blockId: stop.blockId ?? "" };
 }
 
-type MockAnswers = Awaited<ReturnType<typeof addTodayMock>>["answers"];
+type MockAnswers = Awaited<ReturnType<typeof readRunningMock>>["answers"];
 
 const UNSURE_TIP = "Check it again before you hand in. Your result shows how these answers went.";
 

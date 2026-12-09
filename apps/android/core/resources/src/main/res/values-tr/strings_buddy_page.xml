@@ -20,7 +20,6 @@
   "buddy_page_save_failed": "53ad0f143bab00d950a2aeabd46b9e8629922a75ef5109dba6452bcefddb218a",
   "buddy_page_show_more": "399b53b5374d43406d8e8963bfcc171ba46d2eb66e2bd6f56350bae31dfca255",
   "buddy_page_suggest_focus": "ea0193b34cfc12a872b39c701329a9588680a91032c0adeb2eb8156d217809b0",
-  "buddy_page_suggest_lighter": "8aebb38ad8d8f857218ef09a9d55a1157124f337fb2de9968d0fba081ad2c668",
   "buddy_page_suggest_mistake": "42095af45cb070bab7faccc2960bbba8cb703911887539b6e95d05c2c234fc4c",
   "buddy_page_suggest_plan_today": "e16fba06fbe2493e9101ab57d778da9289976ef33e411efeb8acd0626736a5a7",
   "buddy_page_weekly_summary": "875397e26f6319ebe504f6c2c88afebcfdddb11d498049d3a17d5175f2ea316e"
@@ -42,7 +41,6 @@
     <string name="buddy_page_goal_greeting">Merhaba! Ben %1$s, yapay zekâ ders arkadaşın. Ne öğrenmek istediğini söyle, planını hazırlayayım.</string>
     <string name="buddy_page_placeholder">İstediğini sor</string>
     <string name="buddy_page_suggest_plan_today">Bugünkü planımda neler var?</string>
-    <string name="buddy_page_suggest_lighter">Bu hafta daha az çalışmak istiyorum</string>
     <string name="buddy_page_suggest_mistake">Son hatamı açıkla</string>
     <string name="buddy_page_suggest_focus">Önce neye odaklanmalıyım?</string>
     <!-- The list of the learner's separate conversations with their buddy, and the button that opens it. -->

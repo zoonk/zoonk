@@ -134,6 +134,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ goalId: uuidSchema(), offerAt: z.iso.datetime().optional() }),
     kind: z.literal("judgeGoalAudience"),
   }),
+  z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("refreshPath") }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("researchGoal") }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("prepareGoalWarmUp") }),
   z.object({
@@ -168,6 +169,8 @@ export const followUpSchema = z.discriminatedUnion("kind", [
       date: z.iso.date(),
       endedAt: z.iso.datetime(),
       goalId: uuidSchema(),
+      /** The set whose finish owed the check; absent on one a day's end owed. */
+      setId: uuidSchema().optional(),
       timeZone: z.string(),
     }),
     kind: z.literal("checkDailyInsight"),

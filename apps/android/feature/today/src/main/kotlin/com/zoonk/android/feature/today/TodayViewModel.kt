@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.today
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -8,19 +9,23 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.plan.PlanOp
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
-import com.zoonk.android.feature.session.DayStep
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.introTo
+import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.session.NextLevel
+import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.StopRef
+import com.zoonk.android.feature.session.StopStart
+import com.zoonk.android.feature.session.keepGoing
+import com.zoonk.android.feature.session.ref
+import com.zoonk.android.feature.session.route
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MemoryInsight
-import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeDecisionInput
-import com.zoonk.api.models.PlanChangeResult
+import com.zoonk.api.models.PathChangeResult
 import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayFocusTest
@@ -32,30 +37,26 @@ import java.util.UUID
 /** What a tap on Today is waiting for, so only that control shows it. */
 sealed interface TodayTap {
     /** Start or Continue, and Enter. */
-    data object Continue : TodayTap
+    data object Next : TodayTap
 
-    data class Step(
-        val position: Long,
+    data class Stop(
+        val key: String,
     ) : TodayTap
 
-    /** A missions card row: it opens the same block as a queue row, but shows its wait and failure on itself. */
+    /** A mission's row starts the same stop as its row in the set, but shows its wait and failure on itself. */
     data class Mission(
-        val position: Long,
+        val key: String,
     ) : TodayTap
 
-    /** "Keep learning" and "Practice for N minutes". */
-    data object KeepLearning : TodayTap
-
-    /** The up-next list's first row: Keep learning's request, waited on in the row. */
-    data object UpNext : TodayTap
-
-    /** "Get lessons" on a day nobody is writing yet. */
+    /** "Get lessons" when nobody is writing the next ones. */
     data object Prepare : TodayTap
+
+    data object KeepGoing : TodayTap
 }
 
 /** Every write starts from a tap; reading Today never writes. */
 class TodayViewModel(
-    private val opener: StudyOpener,
+    private val stops: GoalStopStore,
     private val store: TodayStore,
     private val plans: PlanStore,
     private val focusTests: FocusTestStore,
@@ -70,76 +71,55 @@ class TodayViewModel(
 
     private val tapFailure = visits.outcome<TodayTap>()
 
-    /** The row whose tap failed on this visit. */
+    /** The control whose tap failed on this visit. */
     val failed get() = tapFailure.value
 
-    fun open(
-        read: TodayRead.Day,
-        step: DayStep,
-        next: Boolean,
+    /** A stop that can't start yet (a lesson past the cap, one still being written) opens on Up next, which says so. */
+    internal fun start(
+        model: TodayModel,
+        stop: SetStop,
+        tap: TodayTap,
     ) {
-        run(read, if (next) TodayTap.Continue else TodayTap.Step(step.position)) {
-            opener.openRow(read.day, step, read.today.goal.id, next)
+        val next = model.set ?: return
+        if (model.isLocked(stop) || stop.writing) {
+            if (pending != null) return
+            tapFailure.clear()
+            route.send(
+                visit,
+                TodayRoute(AppRoute.Session(goalId = model.goalId.toString(), stopKey = stop.key), model.goalId, model.read.week.today),
+            )
+        } else {
+            open(model.read, tap, next.ref(model.goalId, stop))
         }
     }
 
-    /** A mission card's block; on a day not saved yet it opens as its row does. */
     fun openMission(
         read: TodayRead.Day,
-        step: DayStep,
-    ) {
-        val blockId = step.id
-        if (showIntro(read, step)) return
-        run(read, TodayTap.Mission(step.position)) {
-            if (blockId == null) opener.open(read.day, step, false, read.today.goal.id) else opener.openMission(blockId)
-        }
-    }
+        stop: StopRef,
+    ) = open(read, TodayTap.Mission(stop.key), stop)
 
-    private fun showIntro(
+    /** A stop that's gone by now opens nothing: Today already draws what came back. */
+    private fun open(
         read: TodayRead.Day,
-        step: DayStep,
-    ): Boolean {
-        val intro = read.day.introTo(step, read.today.goal.id) ?: return false
-        if (pending == null) {
-            tapFailure.clear()
-            route.send(visit, TodayRoute(intro, read.today.goal.id, read.day.localDate))
+        tap: TodayTap,
+        stop: StopRef,
+    ) = run(tap) { started ->
+        val result = stops.start(stop)
+        ((result as? MutationResult.Done)?.value as? StopStart.Open)?.let {
+            route.send(started, TodayRoute(it.route, read.today.goal.id, read.week.today))
         }
-        return true
+        result !is MutationResult.Failed
     }
 
-    fun keepLearning(
+    fun prepare(read: TodayRead.Day) = run(TodayTap.Prepare) { stops.prepare(read.today.goal.id) !is MutationResult.Failed }
+
+    /** Busy until Today shows the goal it went on with. */
+    fun keepGoing(
         read: TodayRead.Day,
-        fromUpNext: Boolean = false,
-    ) = run(read, if (fromUpNext) TodayTap.UpNext else TodayTap.KeepLearning) {
-        opener.addExtraTime(read.day, read.today.goal.id)
-    }
-
-    fun prepareLessons(read: TodayRead.Day) =
-        run(read, TodayTap.Prepare) {
-            when (val result = store.prepareLessons(read.today.goal.id)) {
-                is MutationResult.Done -> MutationResult.Done(null)
-                is MutationResult.Failed -> result
-                MutationResult.Obsolete -> MutationResult.Obsolete
-            }
-        }
-
-    var isCatchingUp by mutableStateOf(false)
-        private set
-
-    private val catchUpFailure = visits.outcome<Unit>()
-
-    /** Catching up didn't save, on this visit. */
-    val catchUpFailed get() = catchUpFailure.value != null
-
-    fun catchUp(read: TodayRead.Day) {
-        if (isCatchingUp) return
-        isCatchingUp = true
-        catchUpFailure.clear()
-        val started = visit
-
-        viewModelScope.launch {
-            if (opener.catchUp(read.day, read.today.goal.id) is MutationResult.Failed) catchUpFailure.send(started, Unit)
-            isCatchingUp = false
+        offer: NextLevel,
+    ) = run(TodayTap.KeepGoing) {
+        plans.keepGoing(offer).also { saved ->
+            if (saved) store.today.freshState.first { it is LoadState.Loaded || it is LoadState.Failed }
         }
     }
 
@@ -196,14 +176,14 @@ class TodayViewModel(
     var noticeHold by mutableStateOf<NoticeHold?>(null)
         private set
 
-    val isAnsweringNotice get() = isAnswering || isAnsweringInsight || isSavingPlanChange || isSavingExamChoice
+    val isAnsweringNotice get() = isAnswering || isAnsweringInsight || isSavingExamChoice
 
     fun holdNotice(
         read: TodayRead.Day,
         picked: Today.Notice?,
         opens: Boolean,
     ) {
-        noticeHold = noticeHold.next(read.today.goal.id, read.day.localDate, picked, read.today.insight, opens)
+        noticeHold = noticeHold.next(read.today.goal.id, read.week.today, picked, read.today.insight, opens)
     }
 
     /**
@@ -212,94 +192,18 @@ class TodayViewModel(
      */
     fun endVisit() {
         visits.end()
-        doneOpen = false
-        moreOpen = false
-        skipFocus = null
         noticeHold = null
-        planChangeAnswer = null
-        repricedChange = null
-        planChangeFailedOn = null
         examChoiceMade = null
         examChoiceFailedOn = null
         insightAnswers = emptyMap()
-        repricedInsights = emptyMap()
     }
 
     /** An answer or a failed tap that comes back after the learner left Today belongs to no card or row and opens nothing. */
     val visit: Int get() = visits.number
 
-    /** The queue's folds, opened for this visit only: every visit starts with the day folded. */
-    var doneOpen by mutableStateOf(false)
-    var moreOpen by mutableStateOf(false)
-
-    /** A skip or a put-back waiting for the day to show it, so focus follows the row's "⋯" to where it went. */
-    var skipFocus by mutableStateOf<SkipFocus?>(null)
-
-    /** A plan change answered here, so its card says what the answer did after Today moves on. */
-    var planChangeAnswer by mutableStateOf<PlanChangeAnswer?>(null)
-        private set
-
-    /** An accept whose numbers moved since the card showed them: the card asks again with today's. */
-    var repricedChange by mutableStateOf<RepricedChange?>(null)
-        private set
-
-    /** The goal and day whose plan change didn't save, so the error shows on that notice only. */
-    var planChangeFailedOn by mutableStateOf<NoticeVisit?>(null)
-        private set
-
-    var isSavingPlanChange by mutableStateOf(false)
-        private set
-
-    /** A change offered again (an undo can do that) isn't an answer: its card follows Today's read again. */
-    fun decidePlanChange(
-        read: TodayRead.Day,
-        change: PlanChange,
-        status: PlanChangeDecisionInput.Status,
-    ) {
-        if (isSavingPlanChange) return
-        isSavingPlanChange = true
-        val on = read.noticeVisit()
-        val started = visit
-        planChangeFailedOn = null
-
-        viewModelScope.launch {
-            val result = plans.decideChange(on.goalId, change, status)
-            isSavingPlanChange = false
-            if (visit != started) return@launch
-            when (result) {
-                is MutationResult.Done -> {
-                    val saved = result.value
-                    val proposed = saved.status == PlanChange.Status.PROPOSED
-                    if (status == PlanChangeDecisionInput.Status.APPLIED && saved.status == PlanChange.Status.APPLIED &&
-                        saved.effect?.audience != null
-                    ) {
-                        rebuildSeen.clear()
-                    }
-                    planChangeAnswer = PlanChangeAnswer(on, status, saved).takeIf { !proposed }
-                    repricedChange = RepricedChange(on, saved).takeIf { proposed && status == PlanChangeDecisionInput.Status.APPLIED }
-                }
-
-                is MutationResult.Failed -> {
-                    planChangeFailedOn = on
-                }
-
-                MutationResult.Obsolete -> {}
-            }
-        }
-    }
-
     private val rebuildRetry = visits.outcome<RebuildRetry>()
-    private val rebuildSeen = visits.outcome<NoticeVisit>()
 
     internal fun rebuildRetry(read: TodayRead.Day): RebuildRetryPhase? = rebuildRetry.value?.takeIf { it.on == read.noticeVisit() }?.phase
-
-    internal fun hasSeenRebuild(read: TodayRead.Day): Boolean = rebuildSeen.value == read.noticeVisit()
-
-    fun rebuildRead(read: TodayRead.Day) {
-        if (read.today.rebuild != null) {
-            rebuildSeen.send(visit, read.noticeVisit())
-        }
-    }
 
     /** Writes the new lessons again after that stopped: only from the learner's tap, since it runs models. */
     fun retryRebuild(read: TodayRead.Day) {
@@ -324,11 +228,6 @@ class TodayViewModel(
                 }
             }
         }
-    }
-
-    /** Shows the change Today offers next, after this one's answer. */
-    fun nextPlanChange() {
-        planChangeAnswer = null
     }
 
     /** The exam choice just made, so its card says what it did after Today stops asking. */
@@ -428,8 +327,12 @@ class TodayViewModel(
             if (visit != started) return@launch
             when (result) {
                 is MutationResult.Done -> {
-                    val change = result.value.change?.takeIf { result.value.status == PlanChangeResult.Status.APPLIED }
-                    if (change == null) examChoiceFailedOn = on else examChoiceMade = ExamChoiceMade(on, change)
+                    val change = result.value.change?.takeIf { result.value.status == PathChangeResult.Status.APPLIED }
+                    if (change == null) {
+                        examChoiceFailedOn = on
+                    } else {
+                        examChoiceMade = ExamChoiceMade(on, subjects, change.id, change.canUndo)
+                    }
                 }
 
                 is MutationResult.Failed -> {
@@ -448,7 +351,7 @@ class TodayViewModel(
         examChoiceFailedOn = null
 
         viewModelScope.launch {
-            val result = plans.undo(made.visit.goalId, made.change.id)
+            val result = plans.undo(made.visit.goalId, made.changeId)
             isSavingExamChoice = false
             if (visit != started) return@launch
             when (result) {
@@ -472,33 +375,17 @@ class TodayViewModel(
     var isAnsweringInsight by mutableStateOf(false)
         private set
 
-    /** Plan change insights accepted after their numbers moved, as they now stand: each asks again with today's. */
-    var repricedInsights by mutableStateOf(mapOf<UUID, MemoryInsight>())
-        private set
-
-    fun answerInsight(
-        insight: MemoryInsight,
-        accepted: Boolean,
-    ) {
+    fun noteInsight(insight: MemoryInsight) {
         if (isAnsweringInsight) return
         isAnsweringInsight = true
         insightAnswers -= insight.id
         val started = visit
 
         viewModelScope.launch {
-            val result = store.answerInsight(insight, accepted)
+            val result = store.answerInsight(insight, accepted = true)
             isAnsweringInsight = false
-            if (visit != started) return@launch
-            val repriced = (result as? MutationResult.Done)?.value?.takeIf { accepted && it.status == MemoryInsight.Status.PENDING }
-            val answer =
-                when {
-                    repriced != null -> null
-                    result is MutationResult.Done -> if (accepted) InsightAnswer.Accepted else InsightAnswer.Dismissed
-                    result is MutationResult.Failed -> InsightAnswer.Failed
-                    else -> null
-                }
-            repricedInsights = if (repriced != null) repricedInsights + (insight.id to repriced) else repricedInsights - insight.id
-            answer?.let { insightAnswers += insight.id to it }
+            if (visit != started || result == MutationResult.Obsolete) return@launch
+            insightAnswers += insight.id to if (result is MutationResult.Done) InsightAnswer.Noted else InsightAnswer.Failed
         }
     }
 
@@ -540,10 +427,10 @@ class TodayViewModel(
         }
     }
 
+    /** [write] gets the visit that asked, and says whether it worked. */
     private fun run(
-        read: TodayRead.Day,
         tap: TodayTap,
-        write: suspend () -> MutationResult<AppRoute?>,
+        write: suspend (started: Int) -> Boolean,
     ) {
         if (pending != null) return
         pending = tap
@@ -551,22 +438,7 @@ class TodayViewModel(
         val started = visit
 
         viewModelScope.launch {
-            val result = write()
-
-            if (visit == started) {
-                when (result) {
-                    is MutationResult.Done -> {
-                        result.value?.let { route.send(started, TodayRoute(it, read.today.goal.id, read.day.localDate)) }
-                    }
-
-                    is MutationResult.Failed -> {
-                        tapFailure.send(started, tap)
-                    }
-
-                    MutationResult.Obsolete -> {}
-                }
-            }
-
+            if (!write(started)) tapFailure.send(started, tap)
             pending = null
         }
     }
@@ -579,7 +451,7 @@ data class TodayRoute(
     val localDate: kotlinx.datetime.LocalDate? = null,
 )
 
-enum class InsightAnswer { Accepted, Dismissed, Failed }
+enum class InsightAnswer { Noted, Failed }
 
 /** The goal and day a notice belongs to: an answer shows only on them. */
 data class NoticeVisit(
@@ -587,24 +459,13 @@ data class NoticeVisit(
     val date: LocalDate,
 )
 
-fun TodayRead.Day.noticeVisit(): NoticeVisit = NoticeVisit(today.goal.id, day.localDate)
+fun TodayRead.Day.noticeVisit(): NoticeVisit = NoticeVisit(today.goal.id, week.today)
 
 internal enum class RebuildRetryPhase { Pending, Failed }
 
 private data class RebuildRetry(
     val on: NoticeVisit,
     val phase: RebuildRetryPhase,
-)
-
-data class PlanChangeAnswer(
-    val visit: NoticeVisit,
-    val status: PlanChangeDecisionInput.Status,
-    val change: PlanChange,
-)
-
-data class RepricedChange(
-    val visit: NoticeVisit,
-    val change: PlanChange,
 )
 
 data class FocusTestDismissed(
@@ -614,16 +475,12 @@ data class FocusTestDismissed(
 
 data class ExamChoiceMade(
     val visit: NoticeVisit,
-    val change: PlanChange,
+    val subjects: List<String>,
+    val changeId: UUID,
+    val canUndo: Boolean,
 )
 
 data class ExamOverAnswer(
     val goalId: UUID,
     val archive: Boolean,
-)
-
-/** The row at [position] was asked to be [skipped] (or put back) from its "⋯". */
-data class SkipFocus(
-    val position: Long,
-    val skipped: Boolean,
 )

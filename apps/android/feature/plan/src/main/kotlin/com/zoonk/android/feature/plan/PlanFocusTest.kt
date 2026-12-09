@@ -20,11 +20,8 @@ import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.PlanPlacementTestLanguage
 import com.zoonk.api.models.PlanPlacementTestLearn
 
-/** The test's first sitting, for a learner who hasn't started it and whose time doesn't cover everything: where a focus would help most. */
-fun focusTestOffer(plan: Plan): FocusTestOffer? =
-    plan.focusTest
-        ?.takeIf { it.state == FocusTestSummary.State.NOT_STARTED && planCoverage(plan) != null }
-        ?.offer
+/** The test's first sitting, for a learner who hasn't started it: where a focus would help most. */
+fun focusTestOffer(plan: Plan): FocusTestOffer? = plan.focusTest?.takeIf { it.state == FocusTestSummary.State.NOT_STARTED }?.offer
 
 /** The test's one line on the plan: what it's for and what it costs, where the learner is, or where its result is. */
 @Composable

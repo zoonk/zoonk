@@ -3,9 +3,9 @@ import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadGoalPlannerLessons } from "../../plans/_utils/planner-lessons";
+import { parsePlanGraph } from "../../plans/path/plan-state";
+import { getSettledSkillIds } from "../../plans/path/settled-skills";
 import { PlanConflictError, withPlanRetry } from "../../plans/plan-conflict";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
-import { getSettledSkillIds } from "../../plans/planner/settled-skills";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { isPlacementAhead } from "../../view-models/onboarding/onboarding-steps";
 

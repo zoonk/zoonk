@@ -5,7 +5,7 @@ import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { redirect } from "@/i18n/navigation";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
-import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
+import { readBlockSkip } from "@/lib/session/read-stop-skip";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getChallenge } from "@zoonk/core/checkpoints/get-challenge";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
@@ -15,7 +15,6 @@ import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { ChallengeClient } from "./challenge-client";
-import { MOVED_PARAM } from "./challenge-params";
 import { ChallengeSkeleton } from "./challenge-skeleton";
 
 type Props = PageProps<"/[lang]/challenge/[planItemId]">;
@@ -33,13 +32,7 @@ function readParam(query: Query, name: string): string | null {
 }
 
 /** Kept for the learner's browser, so a link's prefetch draws the challenge; progress and plan writes expire it. */
-async function loadChallenge({
-  movedBy,
-  planItemId,
-}: {
-  movedBy: string | null;
-  planItemId: string;
-}) {
+async function loadChallenge(planItemId: string) {
   "use cache: private";
 
   const session = await getSession();
@@ -48,13 +41,12 @@ async function loadChallenge({
     cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
   }
 
-  return getChallenge({ input: {}, movedBy, planItemId });
+  return getChallenge({ input: {}, planItemId });
 }
 
 async function ChallengeContent({ params, searchParams }: Props) {
   const [{ lang, planItemId }, query] = await Promise.all([params, searchParams]);
-  const movedBy = readParam(query, MOVED_PARAM);
-  const result = await loadChallenge({ movedBy, planItemId });
+  const result = await loadChallenge(planItemId);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={{ pathname: `/challenge/${planItemId}`, query }} />;
@@ -82,7 +74,7 @@ async function ChallengeContent({ params, searchParams }: Props) {
   }
 
   const [skip, profile] = await Promise.all([
-    readStudyBlockSkip(challenge.blockId, (block) => block.planItemId === planItemId),
+    readBlockSkip(challenge.blockId),
     getLearningProfile(),
   ]);
 
@@ -91,7 +83,6 @@ async function ChallengeContent({ params, searchParams }: Props) {
       <TaskStudyBlockSkip offer={skip}>
         <ChallengeClient
           challenge={challenge}
-          moved={movedBy ? { changeId: movedBy, effect: result.moved ?? null } : null}
           sessionId={sessionId}
           soundsEnabled={profile?.soundsEnabled ?? true}
         />

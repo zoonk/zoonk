@@ -7,7 +7,7 @@ import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understan
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 const ENGLISH = {
   kind: "language",
@@ -45,7 +45,6 @@ async function typeCard({ page, userId }: { page: Page; userId: string }) {
   await goalUnderstandingFixture({
     goal: words,
     result: {
-      dailyMinutes: 30,
       followUps: [],
       goals: [
         {
@@ -99,11 +98,7 @@ async function createLearnerWithWaitingGoal() {
 
   await prisma.onboardingDraft.update({
     data: {
-      understanding: {
-        goals: [toCardGoal(ENGLISH), toCardGoal(STATISTICS)],
-        schedule: { dailyMinutes: 30, studyDays: null, studyTime: null, studyTimeNote: null },
-        status: "goals",
-      },
+      understanding: { goals: [toCardGoal(ENGLISH), toCardGoal(STATISTICS)], status: "goals" },
     },
     where: { id: draft.id },
   });
@@ -128,7 +123,7 @@ async function createLearnerWithWaitingGoal() {
 }
 
 test.describe("Goals typed together beyond the goals the free plan follows at once", () => {
-  test("with room for one more goal, the card starts the first goal with the whole day and locks the second", async ({
+  test("with room for one more goal, the card starts the first goal and locks the second", async ({
     browser,
   }) => {
     const { user } = await createLearnerFollowing(2);
@@ -139,18 +134,14 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     ).toBeVisible();
 
     await expect(page.getByText(LOCKED_NOTE)).toBeVisible();
-    await expect(page.getByText(/These goals share your daily time/u)).toHaveCount(0);
 
     await page.getByRole("button", { name: "Looks right" }).click();
 
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
 
     await expect(
-      prisma.goal.findMany({
-        select: { dailyMinutes: true, title: true },
-        where: { prompt: words },
-      }),
-    ).resolves.toStrictEqual([{ dailyMinutes: 30, title: ENGLISH.title }]);
+      prisma.goal.findMany({ select: { title: true }, where: { prompt: words } }),
+    ).resolves.toStrictEqual([{ title: ENGLISH.title }]);
 
     await page.context().close();
   });

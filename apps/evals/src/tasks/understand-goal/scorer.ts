@@ -62,13 +62,10 @@ type ExpectedGoal = {
 };
 
 export type UnderstandGoalExpected = {
-  dailyMinutes?: number;
   /** A follow-up question it must ask, or null when the words leave nothing to ask. */
   followUp?: RegExp | null;
   goals?: ExpectedGoal[];
-  hasStudyTime?: boolean;
   route: "explain" | "goals" | "instrument" | "unclear" | "unsafe";
-  studyDays?: number[];
 };
 
 type Output = Record<string, unknown>;
@@ -324,27 +321,6 @@ function checkFollowUp({ expected, output }: { expected: UnderstandGoalExpected;
   return questions.some((question) => pattern.test(question));
 }
 
-function checkSchedule({ expected, output }: { expected: UnderstandGoalExpected; output: Output }) {
-  const days = Array.isArray(output.studyDays) ? output.studyDays : [];
-
-  const checks: [boolean, string][] = [
-    [
-      expected.dailyMinutes === undefined || output.dailyMinutes === expected.dailyMinutes,
-      `minutes ${show(output.dailyMinutes)}`,
-    ],
-    [!expected.hasStudyTime || typeof output.studyTime === "string", "study time missing"],
-    [
-      !expected.studyDays ||
-        (days.length === expected.studyDays.length &&
-          expected.studyDays.every((day) => days.includes(day))),
-      `days ${JSON.stringify(days)}`,
-    ],
-    [checkFollowUp({ expected, output }), `follow-ups ${show(output.followUps)}`],
-  ];
-
-  return checks.filter(([ok]) => !ok).map(([, problem]) => problem);
-}
-
 export const scoreUnderstandGoal: TaskScorer<UnderstandGoalExpected> = ({ output, testCase }) => {
   const expected = testCase.expected;
   const parsed = readOutput(output);
@@ -376,7 +352,9 @@ export const scoreUnderstandGoal: TaskScorer<UnderstandGoalExpected> = ({ output
           checkGoal({ expected: goal, goal: goals[index] }),
         )
       : []),
-    ...(goals ? checkSchedule({ expected, output: parsed }) : []),
+    ...(goals && !checkFollowUp({ expected, output: parsed })
+      ? [`follow-ups ${show(parsed.followUps)}`]
+      : []),
   ];
 
   const score = Math.max(MIN_SCORE, FULL - problems.length * MISS_PENALTY);

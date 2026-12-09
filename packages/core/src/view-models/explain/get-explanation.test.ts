@@ -7,7 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getEstimatedCostMicros } from "../../entitlements/limits";
-import { createGoals } from "../../goals/create-goals";
+import { createPathGoals } from "../../goals/create-goals";
 import { recordGoalGeneration } from "../../goals/record-goal-generation";
 import { getExplanation } from "./get-explanation";
 
@@ -166,13 +166,11 @@ describe("asking a quick question", () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    const followed = await createGoals({
-      dailyMinutes: 15,
+    const followed = await createPathGoals({
       goals: [{ kind: "learn", language: "en", prompt: "physics", title: "Physics" }],
     });
 
-    const asked = await createGoals({
-      dailyMinutes: 5,
+    const asked = await createPathGoals({
       goals: [
         {
           details: { question: "how does a microwave work?" },

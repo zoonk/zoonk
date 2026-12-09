@@ -1,4 +1,3 @@
-import { prisma } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -27,7 +26,7 @@ describe(getCurrentUserReviewSchedule, () => {
     });
   });
 
-  it("caps today's reviews by the goal's daily time and spreads the rest over the next days", async () => {
+  it("orders the goal's due skills by review priority", async () => {
     const user = await userFixture();
 
     const { goal, skills } = await learnerGoalFixture({
@@ -44,20 +43,13 @@ describe(getCurrentUserReviewSchedule, () => {
       ),
     );
 
-    await prisma.goal.update({ data: { dailyMinutes: 5 }, where: { id: goal.id } });
-
     const result = await getCurrentUserReviewSchedule({ goalId: goal.id, timeZone: "UTC" });
 
     expect(result.status).toBe("ready");
-    expect(result.status === "ready" && result.schedule.cap).toBe(3);
 
     expect(
       result.status === "ready" && result.schedule.dueToday.map((review) => review.skillId),
-    ).toStrictEqual([skills[4], skills[3], skills[2]].map((skill) => skill?.id));
-
-    expect(
-      result.status === "ready" && result.schedule.forecast.slice(0, 3).map((day) => day.reviews),
-    ).toStrictEqual([3, 2, 0]);
+    ).toStrictEqual(skills.toReversed().map((skill) => skill.id));
   });
 
   it("hides another learner's goal", async () => {

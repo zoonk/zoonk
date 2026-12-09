@@ -54,9 +54,7 @@ async function loadPlacement({
 export async function applyPlacement({
   announceAlso,
   extraWrites,
-  followToday = false,
   goalId,
-  livingPlanDay,
   now,
   plan,
   testedOutAt = now,
@@ -67,9 +65,7 @@ export async function applyPlacement({
   announceAlso?: readonly string[];
   /** Other writes that must land with the announcement. */
   extraWrites?: (tx: TransactionClient) => Promise<unknown>;
-  followToday?: boolean;
   goalId: string;
-  livingPlanDay?: string;
   now: Date;
   plan?: GoalPlan;
   /** When the items are tested out: `now`, unless a retry keeps an earlier attempt's time. */
@@ -94,11 +90,9 @@ export async function applyPlacement({
   } = await markPlanItemsTestedOut({
     announceAlso,
     extraWrites,
-    followToday,
     goalId,
     items: goalPlan.items,
     knownSkillIds: new Set(state.knownSkillIds),
-    livingPlanDay,
     now,
     placedSkills: goalPlan.skills,
     testedOutAt,

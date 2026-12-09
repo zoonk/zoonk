@@ -6,14 +6,9 @@ import { goalAudienceSchema } from "./audience-contract";
 import { goalCountryFieldsSchema } from "./country-contract";
 import { type GoalView, regionChoiceSchema } from "./goal-contract";
 
-const SUNDAY = 0;
-const SATURDAY = 6;
-
-export const weekdayNumberSchema = z.int().min(SUNDAY).max(SATURDAY);
-
 const isoDateSchema = z.iso.date();
 
-export const goalSchema = z
+export const pathGoalSchema = z
   .object({
     ...goalCountryFieldsSchema.shape,
     audience: goalAudienceSchema
@@ -24,10 +19,10 @@ export const goalSchema = z
       }),
     ...readerScriptFields,
     createdAt: z.iso.datetime(),
-    dailyMinutes: z.int(),
     details: z.record(z.string(), z.unknown()).meta({ description: "What onboarding understood" }),
     displayName: z.string(),
     examBlueprintId: uuidSchema().nullable(),
+    examDate: isoDateSchema.nullable(),
     id: uuidSchema(),
     isActive: z
       .boolean()
@@ -44,18 +39,8 @@ export const goalSchema = z
     plan: z
       .object({
         currentPhase: z.int().nullable(),
-        endDate: isoDateSchema.nullable(),
-        lessonsDone: z
-          .int()
-          .min(0)
-          .meta({ description: "Lessons the learner studied; lessons set aside never count" }),
-        lessonsTotal: z
-          .int()
-          .min(0)
-          .meta({
-            description:
-              "Lessons in the plan: every one but those tested out, which are off the plan",
-          }),
+        lessonsDone: z.int().min(0).meta({ description: "Lessons studied or already known" }),
+        lessonsTotal: z.int().min(0).meta({ description: "Every lesson on the current path" }),
         phaseCount: z.int().min(0),
         ready: z.boolean().meta({ description: "False while the planner is building the plan" }),
       })
@@ -69,11 +54,6 @@ export const goalSchema = z
           "The countries a language goal can set as `targetRegion` (`PATCH /goals/{goalId}`), named in the goal's language and sorted by name; empty for other goals and languages without countries",
       }),
     status: z.enum(["active", "archived", "completed", "paused"]),
-    studyDays: z
-      .array(weekdayNumberSchema)
-      .meta({ description: "Weekdays with study time, Sunday is 0" }),
-    studyTime: z.string().nullable(),
-    targetDate: isoDateSchema.nullable(),
     targetLanguage: z.string().nullable(),
     targetRegion: z
       .string()
@@ -85,4 +65,4 @@ export const goalSchema = z
     timezone: z.string().nullable(),
     title: z.string(),
   })
-  .meta({ id: "Goal" }) satisfies z.ZodType<GoalView>;
+  .meta({ id: "PathGoal" }) satisfies z.ZodType<GoalView>;

@@ -26,13 +26,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.Visit
@@ -60,9 +57,7 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Facts
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NotFoundMessage
-import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -72,17 +67,13 @@ import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryGoal
-import com.zoonk.api.models.Syllabus
-import com.zoonk.api.models.SyllabusChapter
-import com.zoonk.api.models.SyllabusSubject
+import com.zoonk.api.models.PathSyllabus
+import com.zoonk.api.models.PathSyllabusChapter
+import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.WrittenPractice
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
 import com.zoonk.api.models.WrittenPracticeSubjectsInnerAvailability
 import com.zoonk.api.models.WrittenPracticeSubjectsInnerWriteActionsInner
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
@@ -123,7 +114,7 @@ fun SubjectScreen(
 internal fun SubjectContent(
     goalId: UUID,
     subjectKey: String,
-    syllabus: Resource<Syllabus>,
+    syllabus: Resource<PathSyllabus>,
     plans: PlanStore,
     navigator: AppNavigator,
     menu: (@Composable () -> Unit)? = null,
@@ -164,7 +155,7 @@ internal fun SubjectContent(
                         openFarTopic = { chapter ->
                             chapter.skillId?.let {
                                 farTopics.open(
-                                    FarTopic(it, chapter.title, chapter.plannedLessons, chapter.nextDate),
+                                    FarTopic(it, chapter.title, chapter.plannedLessons),
                                 )
                             }
                         },
@@ -187,7 +178,7 @@ internal data class SubjectActions(
     val adjustPlan: () -> Unit,
     val restore: (List<String>) -> Unit,
     val setCadence: (WrittenPractice.Cadence) -> Unit,
-    val openFarTopic: ((SyllabusChapter) -> Unit)? = null,
+    val openFarTopic: ((PathSyllabusChapter) -> Unit)? = null,
     val openMindMaps: (() -> Unit)? = null,
     val openAnswer: (UUID) -> Unit = {},
     /** An unfinished written task the learner asked for. */
@@ -208,7 +199,7 @@ internal data class SubjectWrites(
 /** The plan changes a subject's page makes, shown until the syllabus read after them lands. */
 internal class SubjectViewModel(
     private val plans: PlanStore,
-    private val syllabus: Resource<Syllabus>,
+    private val syllabus: Resource<PathSyllabus>,
     private val goalId: UUID,
 ) : ViewModel() {
     /** The subject's visit: a change that didn't save says so only on it. */
@@ -253,8 +244,8 @@ internal class SubjectViewModel(
 
 @Composable
 internal fun SubjectPage(
-    syllabus: Syllabus,
-    subject: SyllabusSubject,
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
     writes: SubjectWrites,
     actions: SubjectActions,
     today: LocalDate = LocalDate.now(),
@@ -295,8 +286,8 @@ internal fun SubjectPage(
 
 @Composable
 private fun SubjectHero(
-    syllabus: Syllabus,
-    subject: SyllabusSubject,
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
     written: WrittenPracticeSubjectsInner?,
 ) {
     DetailHero {
@@ -335,15 +326,28 @@ internal fun factsStyle() = MaterialTheme.zoonkType.data
 /** What used to sit over the name leads its facts: its area, where it comes from when that's news, and its weight. */
 @Composable
 private fun subjectLead(
-    syllabus: Syllabus,
-    subject: SyllabusSubject,
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
 ): List<String> {
     val kind =
         when {
-            subject.isExtra -> optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
-            subject.group != null -> subject.group
-            subject.source == SyllabusSubject.Source.NOTICE && syllabus.fromMaterial -> stringResource(R.string.goalcontent_from_material)
-            else -> null
+            subject.isExtra -> {
+                optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
+            }
+
+            subject.group != null -> {
+                subject.group
+            }
+
+            subject.source == PathSyllabusSubject.Source.NOTICE && syllabus.fromMaterial -> {
+                stringResource(
+                    R.string.goalcontent_from_material,
+                )
+            }
+
+            else -> {
+                null
+            }
         }
     val questions = subject.questions
     val share = subject.share
@@ -358,7 +362,7 @@ private fun subjectLead(
 }
 
 @Composable
-internal fun knownLine(subject: SyllabusSubject): String? {
+internal fun knownLine(subject: PathSyllabusSubject): String? {
     val topicsKnown = subject.topicsKnown
     return when {
         topicsKnown != null && subject.topics.isNotEmpty() -> {

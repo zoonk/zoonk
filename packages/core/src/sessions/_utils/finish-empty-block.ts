@@ -2,15 +2,15 @@ import "server-only";
 import { type StudySessionBlock, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
+import { loadBlockGoalNext } from "../../sets/_utils/block-goal-next";
+import { getNextHold } from "../../sets/_utils/next-hold";
 import { readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
-import { getMissionBonus } from "../missions";
-import { oweDaySettlement } from "../settle-owed-session-day";
+import { getDayMissions } from "../missions/get-day-missions";
+import { oweBlockCompletion } from "../settle-owed-session-day";
 import { doneBeat } from "../story-facts";
 import { pausedBlockTiming, readFocusedBlockSeconds } from "./block-timing";
-import { loadCompletionQueue } from "./completion-queue";
 import { keepBlockStory, withLiveAwards } from "./completion-story";
-import { settleSessionDay } from "./settle-session-day";
 import { type StudySessionRow } from "./study-session-access";
 
 /** Roll back the early learner mark if another request already ended this empty block. */
@@ -69,7 +69,7 @@ export async function finishEmptyBlock({
           throw new EmptyBlockUnchangedError("The empty block was already settled");
         }
 
-        await oweDaySettlement(tx, { block, rewardMissions: false, timeZone, userId });
+        await oweBlockCompletion(tx, { block, rewardMissions: false, timeZone, userId });
       }),
     );
 
@@ -95,18 +95,14 @@ export async function finishNeutralMoment({
   timeZone,
   userId,
 }: Parameters<typeof finishEmptyBlock>[0]): Promise<FinishStudyBlockResult> {
-  const settled = await settleSessionDay({
-    blockId: block.id,
-    rewardMissions: false,
-    sessionId: session.id,
-    timeZone,
-    userId,
-  });
-
-  const [queue, stored] = await Promise.all([
-    loadCompletionQueue({ blockId: block.id, sessionId: session.id, timeZone, userId }),
+  const [goal, missions, stored] = await Promise.all([
+    loadBlockGoalNext({ blockId: block.id, timeZone }),
+    getDayMissions({ session }),
     keepBlockStory({ blockId: block.id, userId }),
   ]);
+
+  const goalNext = goal.next;
+  const held = goalNext ? getNextHold(goalNext) : null;
 
   const story = await withLiveAwards({
     completedAt: stored.completedAt,
@@ -129,22 +125,23 @@ export async function finishNeutralMoment({
 
   return {
     completion: {
-      ...queue,
       blockId: block.id,
       brainPower: 0,
       capsulesOpened: 0,
       ceremony: null,
       certificates: [],
       checkpoint: null,
-      completedMissions: settled.missionResult.completed,
+      completedMissions: [],
       correct: 0,
       finishedChapter: null,
-      fullMeal: { bonus: getMissionBonus(settled.missions), paid: false },
+      goalId: goal.goalId,
+      ...(goalNext && { goalNext }),
+      held,
       milestones: [],
-      missions: settled.missions,
+      missions,
       netScore: null,
       reached: { energy: null, level: null },
-      reminderOffer: null,
+      sessionId: session.id,
       story,
       testOutOffer: null,
       topHyperdrive: 0,

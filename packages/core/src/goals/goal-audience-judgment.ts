@@ -12,7 +12,7 @@ import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-view
 import { claimUsageInWrite } from "../entitlements/claim-usage";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getBuiltAudience } from "../plans/_utils/audience-change";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import {
   type AudienceEvidence,
   findAudienceGoal,

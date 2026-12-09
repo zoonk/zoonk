@@ -22,7 +22,7 @@ class MockPointsTest {
     private fun pointsTextFor(value: Double): String {
         var text = ""
         compose.setContent {
-            text = pointsText(R.plurals.mock_result_needs_points, R.string.mock_result_needs_points_decimal, value, "X")
+            text = pointsText(R.plurals.mock_result_unjudged_points, R.string.mock_result_unjudged_points_decimal, value, "P1", "X")
         }
         compose.waitForIdle()
         return text
@@ -30,6 +30,6 @@ class MockPointsTest {
 
     @Test
     fun aPolishDecimalTakesTheDecimalString() {
-        assertEquals(context.getString(R.string.mock_result_needs_points_decimal, "X"), pointsTextFor(1.5))
+        assertEquals(context.getString(R.string.mock_result_unjudged_points_decimal, "P1", "X"), pointsTextFor(1.5))
     }
 }

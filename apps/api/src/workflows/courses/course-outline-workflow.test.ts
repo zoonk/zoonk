@@ -13,9 +13,8 @@ import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-ter
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { listSkillExtensions } from "@zoonk/core/library/curriculum/skill-extensions";
-import { askForLessons, endLessonsAsk } from "@zoonk/core/lookahead/lessons-ask";
-import { OUTLINE_AHEAD_DAYS } from "@zoonk/core/lookahead/outline-ahead";
-import { createGoalPlan } from "@zoonk/core/plans/create-goal-plan";
+import { createGoalPath } from "@zoonk/core/plans/create-goal-plan";
+import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -29,14 +28,11 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import * as logger from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
-import { listDayStandIns } from "../../../../../packages/core/src/lookahead/outline-window";
-import { getDayOutlines } from "../../../../../packages/core/src/sessions/_utils/outlining-stand-ins";
 import { mockHookConflict, workflowWriteMock } from "../../../mocks/workflow";
 import { mockLastRunEvent } from "../../../mocks/workflow-runtime";
 import { courseContentNotificationWorkflow } from "../_shared/course-content-notification-workflow";
@@ -69,7 +65,7 @@ async function planWaitingGoal(
 
   const goal = await goalFixture({
     details: setupComplete
-      ? { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] }
+      ? { answered: ["purpose", "level", "targetDate", "buddy", "placement"] }
       : { answered: [] },
     userId: user.id,
   });
@@ -78,7 +74,7 @@ async function planWaitingGoal(
     data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
   });
 
-  await createGoalPlan({
+  await createGoalPath({
     goalId: goal.id,
     graph: toGoalPlanGraph({ courseIdsByKey: {}, graph: recordedGraph, idsByKey }),
   });
@@ -227,7 +223,7 @@ async function goalWaitingOn({
   ]);
 
   const goal = await goalFixture({
-    details: { answered: ["reason", "level", "targetDate", "buddy", "placement", "schedule"] },
+    details: { answered: ["reason", "level", "targetDate", "buddy", "placement"] },
     kind: "language",
     language: "pt",
     primaryCourseId: courseId,
@@ -239,7 +235,7 @@ async function goalWaitingOn({
     data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
   });
 
-  await createGoalPlan({
+  await createGoalPath({
     goalId: goal.id,
     graph: {
       phases: [{ milestone: null, name: "Viagens" }],
@@ -258,8 +254,16 @@ async function goalWaitingOn({
   return goal;
 }
 
+/** The next chapters of every topic the goal's plan holds. */
+async function listGoalExtensions(goalId: string) {
+  const plan = await prisma.plan.findUniqueOrThrow({ select: { graph: true }, where: { goalId } });
+  const skillIds = parsePlanGraph(plan.graph).skills.map((skill) => skill.skillId);
+
+  return listSkillExtensions({ goalId, skillIds });
+}
+
 async function askForNextChapters(goalId: string, round = 0): Promise<void> {
-  const asks = await listSkillExtensions({ days: OUTLINE_AHEAD_DAYS, goalId });
+  const asks = await listGoalExtensions(goalId);
 
   if (asks.length === 0 || round === MAX_ASK_ROUNDS) {
     return;
@@ -536,11 +540,7 @@ describe(courseOutlineWorkflow, () => {
 
       const [items, asks] = await Promise.all([
         Promise.all(learners.map(({ goal }) => lessonItems(goal.id))),
-        Promise.all(
-          learners.map(({ goal }) =>
-            listSkillExtensions({ days: OUTLINE_AHEAD_DAYS, goalId: goal.id }),
-          ),
-        ),
+        Promise.all(learners.map(({ goal }) => listGoalExtensions(goal.id))),
       ]);
 
       expect(items.map((goalItems) => goalItems.map((item) => item.lessonId))).toStrictEqual(
@@ -1233,220 +1233,6 @@ describe(courseOutlineWorkflow, () => {
     ]);
   });
 
-  it.each([false, true])(
-    "follows an opened day after an outline started by its lessons ask (streamed: %s)",
-    async (streamed) => {
-      const [{ bandSkills, goal }, course] = await Promise.all([
-        waitingGoal(),
-        courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-      ]);
-
-      await prisma.goal.update({
-        data: { primaryCourseId: course.id, timezone: "UTC" },
-        where: { id: goal.id },
-      });
-
-      const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-      const day = await studySessionFixture({
-        goalId: goal.id,
-        planVersion: plan.version,
-        plannedMinutes: 0,
-        userId: goal.userId,
-      });
-
-      const askedAt = await askForLessons({ goalId: goal.id });
-
-      await endLessonsAsk({
-        askedAt: askedAt ?? 0,
-        goalId: goal.id,
-        startedCourseIds: [course.id],
-      });
-
-      await courseOutlineWorkflow({
-        bands: [{ level: "overview", skills: bandSkills }],
-        courseId: course.id,
-        scope,
-        waitedSkillId: streamed ? bandSkills[0]?.id : undefined,
-      });
-
-      const [saved, items, ended] = await Promise.all([
-        prisma.studySession.findUniqueOrThrow({ include: { blocks: true }, where: { id: day.id } }),
-        lessonItems(goal.id),
-        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
-      ]);
-
-      const written = new Set(items.flatMap((item) => item.lessonId ?? []));
-
-      expect(saved.blocks.some((block) => block.lessonId && written.has(block.lessonId))).toBe(
-        true,
-      );
-
-      expect(saved.plannedMinutes).toBeGreaterThan(0);
-      expect(ended.lessonsAskedAt).toBeNull();
-    },
-  );
-
-  it("an opened day shows the early chapter's lessons or keeps waiting while the band is written", async () => {
-    const [{ bandSkills }, course, user] = await Promise.all([
-      waitingGoal(),
-      courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-      userFixture(),
-    ]);
-
-    const waited = bandSkills[0];
-
-    // A day whose only unwritten skill is the one the outline streams early.
-    const goal = await goalFixture({
-      details: { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] },
-      primaryCourseId: course.id,
-      timezone: "UTC",
-      userId: user.id,
-    });
-
-    await prisma.plan.create({
-      data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
-    });
-
-    await createGoalPlan({
-      goalId: goal.id,
-      graph: {
-        phases: [{ milestone: null, name: "Vaccines" }],
-        skills: [
-          {
-            area: "Vaccines",
-            courseIds: [course.id],
-            lessons: 2,
-            name: waited?.name ?? "",
-            phase: 0,
-            skillId: waited?.id ?? "",
-            weight: null,
-          },
-        ],
-      },
-    });
-
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    const day = await studySessionFixture({
-      goalId: goal.id,
-      planVersion: plan.version,
-      plannedMinutes: 0,
-      userId: goal.userId,
-    });
-
-    const replay = replayStreamedOutline(recordedOutline);
-    const atEarlySave: { outlines?: unknown; planToday?: number; shown?: number } = {};
-
-    vi.mocked(streamCourseOutline).mockImplementation((async (
-      params: Parameters<typeof replay>[0],
-    ) =>
-      replay({
-        ...params,
-        saveEarlyChapter: async (found) => {
-          const saved = await params.saveEarlyChapter(found);
-
-          const [items, blocks, outlines] = await Promise.all([
-            prisma.planItem.findMany({
-              where: {
-                lessonId: { not: null },
-                plan: { goalId: goal.id },
-                scheduledFor: { lte: day.localDate },
-              },
-            }),
-            prisma.studySessionBlock.findMany({ where: { sessionId: day.id } }),
-            getDayOutlines({
-              goal: { id: goal.id, primaryCourseId: course.id },
-              localDate: day.localDate,
-            }),
-          ]);
-
-          const planned = new Set(items.map((item) => item.lessonId));
-
-          atEarlySave.planToday = planned.size;
-          atEarlySave.shown = blocks.filter((block) => planned.has(block.lessonId)).length;
-          atEarlySave.outlines = outlines;
-
-          return saved;
-        },
-      })) as never);
-
-    await courseOutlineWorkflow({
-      analytics: { distinctId: user.id, goalId: goal.id, platform: "web" },
-      bands: [{ level: "overview", skills: bandSkills }],
-      courseId: course.id,
-      scope,
-      waitedSkillId: waited?.id,
-    });
-
-    const endBlocks = await prisma.studySessionBlock.count({
-      where: { lessonId: { not: null }, sessionId: day.id },
-    });
-
-    // The band's end follows the day, but a Today that read "nothing coming" already stopped polling.
-    expect(endBlocks).toBeGreaterThan(0);
-    expect(atEarlySave.planToday).toBeGreaterThan(0);
-
-    const waiting = atEarlySave.outlines === "awaiting";
-
-    expect({ outlines: atEarlySave.outlines, shown: atEarlySave.shown }).toMatchObject({
-      shown: waiting ? atEarlySave.shown : atEarlySave.planToday,
-    });
-  });
-
-  it("stops waiting on today's lessons once the ask's outline is done, even when it left some unwritten", async () => {
-    const [{ bandSkills, goal }, course] = await Promise.all([
-      waitingGoal(),
-      courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-    ]);
-
-    await prisma.goal.update({
-      data: { primaryCourseId: course.id, timezone: "UTC" },
-      where: { id: goal.id },
-    });
-
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    await studySessionFixture({
-      goalId: goal.id,
-      planVersion: plan.version,
-      plannedMinutes: 0,
-      userId: goal.userId,
-    });
-
-    // The learner's preparation starts this course's outline and leaves the ask for it to end.
-    const askedAt = await askForLessons({ goalId: goal.id });
-    await endLessonsAsk({ askedAt: askedAt ?? 0, goalId: goal.id, startedCourseIds: [course.id] });
-
-    // The model leaves some of the band's skills uncovered (normalizeCourseOutline's uncoveredSkillKeys).
-    outlineOneChapter();
-
-    await courseOutlineWorkflow({
-      bands: [{ level: "overview", skills: bandSkills }],
-      courseId: course.id,
-      scope,
-    });
-
-    const localDate = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
-
-    const [stored, standIns, outlines, ended] = await Promise.all([
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
-      listDayStandIns({ goalId: goal.id, localDate }),
-      getDayOutlines({ goal: { id: goal.id, primaryCourseId: course.id }, localDate }),
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
-    ]);
-
-    // Nothing is writing, yet today still holds a stand-in the outline left.
-    expect(stored.outlineStatus).toBe("completed");
-    expect(standIns.length).toBeGreaterThan(0);
-
-    // Today asks the learner to request them instead of saying they're on the way.
-    expect({ lessonsAskedAt: ended.lessonsAskedAt, outlines }).toStrictEqual({
-      lessonsAskedAt: null,
-      outlines: "idle",
-    });
-  });
-
   it("keeps a band written when a waiting goal can't take its lessons, and says which", async () => {
     const [busy, course] = await Promise.all([
       waitingGoal(),
@@ -2071,7 +1857,7 @@ describe(courseOutlineWorkflow, () => {
     ]);
   });
 
-  it("writes a guest's band while leaving its onboarding plan and the course's background work alone", async () => {
+  it("writes a guest's band onto its onboarding plan, leaving the course's background work alone", async () => {
     const [{ bandSkills, goal }, course] = await Promise.all([
       waitingGoal({ setupComplete: false }),
       courseFixture({ outlineStatus: "pending", title: "Immunology" }),
@@ -2089,7 +1875,7 @@ describe(courseOutlineWorkflow, () => {
     const items = await lessonItems(goal.id);
 
     expect(items.length).toBeGreaterThan(0);
-    expect(items.every((item) => item.lessonId === null)).toBe(true);
+    expect(items.some((item) => item.lessonId !== null)).toBe(true);
     expect(start).not.toHaveBeenCalled();
   });
 
@@ -2298,7 +2084,7 @@ describe(courseOutlineWorkflow, () => {
     ]);
 
     const goal = await goalFixture({
-      details: { answered: ["reason", "level", "targetDate", "buddy", "placement", "schedule"] },
+      details: { answered: ["reason", "level", "targetDate", "buddy", "placement"] },
       kind: "language",
       language: "pt",
       primaryCourseId: course.id,
@@ -2310,7 +2096,7 @@ describe(courseOutlineWorkflow, () => {
       data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
     });
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Trabalho" }],

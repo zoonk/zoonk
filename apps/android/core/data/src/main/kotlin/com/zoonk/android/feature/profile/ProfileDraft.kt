@@ -1,8 +1,8 @@
 package com.zoonk.android.feature.profile
 
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingStep
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.ProfileAnswerInput
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
@@ -17,7 +17,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-val OnboardingStep.profileQuestion: ProfileQuestion?
+val PathOnboardingStep.profileQuestion: ProfileQuestion?
     get() = ProfileQuestion.entries.find { it != ProfileQuestion.UNKNOWN_DEFAULT_OPEN_API && it.value == value }
 
 /**
@@ -145,7 +145,7 @@ data class ProfileDraft(
     fun onboardingInput(
         question: ProfileQuestion,
         memoryEnabled: Boolean,
-    ): OnboardingAnswerInput = ApiJson.decodeFromJsonElement(body(question, memoryEnabled))
+    ): PathOnboardingAnswerInput = ApiJson.decodeFromJsonElement(body(question, memoryEnabled))
 
     fun body(
         question: ProfileQuestion,
@@ -258,7 +258,7 @@ fun suggestedSupports(conditions: List<String>): List<String> =
     conditions
         .flatMap {
             when (it) {
-                "adhd" -> listOf("stepByStep", "shortAnswers", "shorterDays")
+                "adhd" -> listOf("stepByStep", "shortAnswers")
                 "autism" -> listOf("plainWords", "stepByStep", "noSoundEffects")
                 "dyslexia" -> listOf("shortAnswers")
                 "dyscalculia" -> listOf("stepByStep", "examplesFirst")
@@ -266,7 +266,7 @@ fun suggestedSupports(conditions: List<String>): List<String> =
             }
         }.distinct()
 
-fun profileSkipAll(forever: Boolean): OnboardingAnswerInput =
+fun profileSkipAll(forever: Boolean): PathOnboardingAnswerInput =
     ApiJson.decodeFromJsonElement(
         buildJsonObject {
             put("question", "skipProfile")

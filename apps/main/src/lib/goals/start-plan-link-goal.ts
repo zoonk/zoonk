@@ -1,6 +1,6 @@
 import "server-only";
 import { postAsLearner } from "@/lib/api/learner-api";
-import { type PlanLinkStartInput } from "@zoonk/core/plans/plan-link-contract";
+import { type PathLinkStartInput } from "@zoonk/core/plans/plan-link-contract";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { z } from "zod";
 import { toGoalStartFailure } from "./goal-limit-reason";
@@ -20,7 +20,7 @@ export async function startPlanLinkGoal({
   input,
   planId,
 }: {
-  input: PlanLinkStartInput;
+  input: PathLinkStartInput;
   planId: string;
 }): Promise<PlanLinkStart> {
   const response = await postAsLearner({

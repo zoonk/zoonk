@@ -52,14 +52,10 @@ export type RawUnderstoodGoal = {
 };
 
 export type RawGoalUnderstanding = {
-  dailyMinutes: number | null;
   goals: RawUnderstoodGoal[];
   instrument: string | null;
   question: string | null;
   route: GoalUnderstandingRoute;
-  studyDays: number[] | null;
-  studyTime: string | null;
-  studyTimeNote: string | null;
 };
 
 /** Fields the text didn't give are undefined, never null. */
@@ -126,12 +122,4 @@ export type GoalUnderstanding =
   | { route: "explain"; question: string }
   | { instrument: string; route: "instrument" }
   | { route: "unclear" | "unsafe" }
-  | {
-      dailyMinutes?: number;
-      followUps: string[];
-      goals: UnderstoodGoal[];
-      route: "goals";
-      studyDays?: number[];
-      studyTime?: string;
-      studyTimeNote?: string;
-    };
+  | { followUps: string[]; goals: UnderstoodGoal[]; route: "goals" };

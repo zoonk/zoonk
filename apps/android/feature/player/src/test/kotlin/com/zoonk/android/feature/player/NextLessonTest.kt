@@ -1,16 +1,16 @@
 package com.zoonk.android.feature.player
 
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.ChapterLesson
+import com.zoonk.api.models.PathChapterLesson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class NextLessonTest {
-    private fun lessons(vararg lessons: Pair<String, String>): List<ChapterLesson> =
+    private fun lessons(vararg lessons: Pair<String, String>): List<PathChapterLesson> =
         lessons.mapIndexed { index, (plan, state) ->
             ApiJson.decodeFromString(
-                ChapterLesson.serializer(),
+                PathChapterLesson.serializer(),
                 """{"lessonId":"${id(index)}","minutes":5,"plan":"$plan","skillIds":[],"state":"$state","title":"Lesson","written":true}""",
             )
         }

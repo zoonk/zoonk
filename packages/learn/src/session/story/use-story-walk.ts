@@ -106,6 +106,7 @@ export function useStoryWalk({
   hasOpening,
   lead,
   live,
+  onOpen,
   openingSound,
   track,
 }: {
@@ -115,6 +116,8 @@ export function useStoryWalk({
   /** How many screens the opening page showed before the first beat. */
   lead: number;
   live: boolean;
+  /** A beat's screen opening for the first time in a live story. */
+  onOpen: (beat: StoryBeat) => void;
   openingSound: boolean;
   track: TrackEvent;
 }) {
@@ -128,7 +131,13 @@ export function useStoryWalk({
     }
   }, [beats, live]);
 
-  const report = (index: number) => {
+  const open = (index: number) => {
+    const beat = beats[index];
+
+    if (beat) {
+      onOpen(beat);
+    }
+
     track({
       name: "Story Screen Shown",
       properties: {
@@ -139,7 +148,12 @@ export function useStoryWalk({
     });
   };
 
-  const { furthest, last, open, position } = useStoryPosition({
+  const {
+    furthest,
+    last,
+    open: moveTo,
+    position,
+  } = useStoryPosition({
     beats,
     hasEnd,
     hasOpening,
@@ -151,20 +165,20 @@ export function useStoryWalk({
         playSound(getBeatSound(beat), { silent: !host?.soundsEnabled });
       }
 
-      report(index);
+      open(index);
     },
   });
 
   useOpeningBeat({
     first: beats[0],
-    onOpen: () => report(0),
+    onOpen: () => open(0),
     play: live && !hasOpening,
     sound: openingSound,
   });
 
   const go = (next: number) => {
     markShown(beats[next], host);
-    open(next);
+    moveTo(next);
   };
 
   return { furthest, go, last, position, total };

@@ -1,8 +1,8 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { decidePlanChange } from "../../plans/decide-plan-change";
-import { getGoalPlan } from "../../plans/get-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
+import { getGoalPath } from "../../plans/get-goal-plan";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { placementItemBank } from "../_test-utils/placement-tap-items";
 import { answerPlacementQuestion } from "./answer-placement-question";
@@ -74,7 +74,7 @@ describe(finishGoalPlacement, () => {
     const { changeId } = first.result.completion;
 
     await expect(
-      decidePlanChange({ changeId, goalId: goal.id, input: { status: "undone" } }),
+      decidePathChange({ changeId, decision: { status: "undone" }, goalId: goal.id }),
     ).resolves.toMatchObject({ status: "updated" });
 
     const retake = await takeTest();
@@ -83,7 +83,7 @@ describe(finishGoalPlacement, () => {
     expect(retake.result).toMatchObject({ completion: { ...held, result: held }, status: "ready" });
     await expect(retake.finish()).resolves.toStrictEqual(retake.result);
 
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
       plan: { placementTest: { result: held } },
     });
   });

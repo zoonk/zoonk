@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 
-enum class MarkStatus { Done, Next, Skipped, SkippedBlock, Todo }
+/** [Open] is a thing the learner ticks off themselves, not ticked yet, as main's checklist draws it. */
+enum class MarkStatus { Done, Next, Skipped, SkippedBlock, Todo, Open }
 
 /**
  * The learner's place is a dot with a halo, never a fill: a fill means done. Decorative unless
@@ -40,6 +41,7 @@ fun StatusMark(
     val tertiary = MaterialTheme.colorScheme.tertiary
     val todo = MaterialTheme.colorScheme.onSurface.copy(alpha = TODO_ALPHA)
     val skipped = MaterialTheme.colorScheme.onSurfaceVariant
+    val open = MaterialTheme.colorScheme.onSurface.copy(alpha = OPEN_ALPHA)
 
     Box(
         modifier = modifier.size(box).markSemantics(contentDescription),
@@ -81,6 +83,13 @@ fun StatusMark(
             MarkStatus.Todo -> {
                 Canvas(Modifier.size(box)) {
                     drawCircle(todo, radius = size.minDimension * DOT_SHARE / 2)
+                }
+            }
+
+            MarkStatus.Open -> {
+                Canvas(Modifier.size(box)) {
+                    val stroke = 1.5.dp.toPx()
+                    drawCircle(open, radius = (size.minDimension * OPEN_SHARE - stroke) / 2, style = Stroke(width = stroke))
                 }
             }
         }
@@ -181,3 +190,7 @@ private const val HALO_ALPHA = 0.25f
 
 /** Faint in every scheme, so ahead never outshouts the learner's place. */
 private const val TODO_ALPHA = 0.2f
+
+/** Main's checklist ring: 10 of a 24 line, at 30% of the ink. */
+private const val OPEN_SHARE = 10 / 24f
+private const val OPEN_ALPHA = 0.3f

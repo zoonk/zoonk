@@ -5,8 +5,7 @@ import { readActiveGoal, readLearningProfile } from "../../../learner/facts/lear
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../../learner/get-owned-goal";
 import { getSession } from "../../../users/get-session";
-import { isGoalSetupLeft, isPlanRevealOwed } from "../../onboarding/onboarding-steps";
-import { type TodayViewResult } from "../get-today-view";
+import { isGoalPathSetupLeft, isPlanRevealOwed } from "../../onboarding/onboarding-steps";
 
 /** Do not persist an empty day before the background plan has items. */
 async function isPlanBuilt({ goalId, userId }: { goalId: string; userId: string }) {
@@ -26,7 +25,22 @@ async function findTodayGoalId(userId: string): Promise<string | null> {
 }
 
 export type TodayAdmission =
-  | Exclude<TodayViewResult, { status: "ready" }>
+  | { status: "unauthorized" | "notFound" }
+  | {
+      status: "noGoal";
+      suggestedGoal: Awaited<ReturnType<typeof getCurrentSuggestedGoal>>;
+      userId: string;
+    }
+  | { status: "goalNotActive"; userId: string }
+  | {
+      status: "preparing";
+      goal: Pick<
+        Extract<OwnedGoal, { status: "ready" }>["goal"],
+        "displayName" | "id" | "kind" | "title"
+      >;
+      userId: string;
+    }
+  | Exclude<OwnedGoal, { status: "ready" }>
   | { owned: Extract<OwnedGoal, { status: "ready" }>; status: "admitted" };
 
 /**
@@ -68,9 +82,8 @@ export async function admitToday(
 
   const { id, kind, title } = owned.goal;
 
-  // A plan is built while the questions are still answered, on a time the learner hasn't chosen
-  // yet, and is shown once before its first day.
-  if (!built || isGoalSetupLeft(owned.goal) || (!revealing && isPlanRevealOwed(owned.goal))) {
+  // A plan is built while the questions are still answered, and is shown once before its first day.
+  if (!built || isGoalPathSetupLeft(owned.goal) || (!revealing && isPlanRevealOwed(owned.goal))) {
     return {
       goal: { displayName: owned.goal.displayName, id, kind, title },
       status: "preparing",

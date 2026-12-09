@@ -10,7 +10,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.plan.PlanOp
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.api.models.ExamResult
-import com.zoonk.api.models.PlanChangeResult
+import com.zoonk.api.models.PathChangeResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,7 +63,7 @@ class ExamViewModel(
         val started = visit.number
         viewModelScope.launch {
             val result = plans.change(goalId, listOf(PlanOp.TargetDate(date)))
-            val applied = (result as? MutationResult.Done)?.value?.status == PlanChangeResult.Status.APPLIED
+            val applied = (result as? MutationResult.Done)?.value?.status == PathChangeResult.Status.APPLIED
             dateStatus = if (applied) SaveStatus.Saved else SaveStatus.Idle
             if (result is MutationResult.Failed || (result is MutationResult.Done && !applied)) dateFailure.send(started, Unit)
         }

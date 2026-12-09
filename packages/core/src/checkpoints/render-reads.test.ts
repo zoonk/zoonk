@@ -4,7 +4,6 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import {
   SESSION_NOW,
   checkpointItemFixture,
@@ -12,6 +11,7 @@ import {
 } from "../sessions/_test-utils/session-goal";
 import { getChallenge } from "./get-challenge";
 import { getCheckpoint } from "./get-checkpoint";
+import { startChallenge } from "./start-challenge";
 
 describe("checkpoint render reads", () => {
   it("reads the due challenge before a session exists and the saved checkpoint without writing", async () => {
@@ -47,19 +47,14 @@ describe("checkpoint render reads", () => {
       0,
     );
 
-    const today = await getTodayStudySession({ goalId: fixture.goal.id });
+    const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 
-    if (today.status !== "ready") {
-      throw new Error(today.status);
+    if (started.status !== "ready") {
+      throw new Error(`Expected a started challenge, got ${started.status}`);
     }
 
-    const block = today.session.blocks.find((candidate) => candidate.kind === "checkpoint");
-
-    if (!block) {
-      throw new Error("Expected a saved checkpoint");
-    }
-
-    const saved = await countDatabaseStatements(() => getCheckpoint(block.id));
+    const { blockId } = started.destination;
+    const saved = await countDatabaseStatements(() => getCheckpoint(blockId));
 
     expect(saved.writes).toBe(0);
     expect(saved.result.status).toBe("ready");

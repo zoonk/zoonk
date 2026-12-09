@@ -42,7 +42,7 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.SyllabusSubject
+import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
 import com.zoonk.api.models.WrittenPractice
@@ -53,7 +53,7 @@ import java.util.UUID
 
 internal fun writtenSubject(
     practice: WrittenPractice?,
-    subject: SyllabusSubject,
+    subject: PathSyllabusSubject,
 ): WrittenPracticeSubjectsInner? =
     practice?.subjects?.firstOrNull { it.points.name == subject.writtenPart }
         ?: practice?.subjects?.firstOrNull { it.points.name in subject.areas }

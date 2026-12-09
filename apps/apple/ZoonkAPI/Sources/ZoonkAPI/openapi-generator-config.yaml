@@ -19,14 +19,9 @@ typeOverrides:
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
     LessonVisual: ZoonkAPI.LessonVisual
     PlayableLibraryStep: LessonStep
-    # A new reason keeps the row outside the plan, with the plain label.
-    NotPlannedReason: Swift.String
     StudyCheckpoint: "ZoonkAPI.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
-    StudyCheckpointRef: "ZoonkAPI.CheckpointResponse<Components.Schemas.StudyCheckpointRefMock, Components.Schemas.StudyCheckpointRefLesson>"
-    StudyDay: ZoonkAPI.StudyDayResponse
 filter:
   operations:
-    - acknowledgeTodayPlanChange
     - adaptPlanFromMock
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
@@ -60,7 +55,6 @@ filter:
     - createGenerationWait
     - createGoalFromPlanLink
     - createGoalGeneration
-    - createGoalLessonPreparation
     - createGoalMindMapGenerations
     - createGoalUnderstanding
     - createGoalUnderstandingGeneration
@@ -93,12 +87,7 @@ filter:
     - createStepCheck
     - createStudyAnswer
     - createStudyBlockCompletion
-    - createStudyBlockStart
-    - createStudyCatchUpBlocks
-    - createStudyExtraBlock
     - createStudySayItAnswer
-    - createStudySessionStop
-    - createStudySessionSummaryVisit
     - createSubjectQuestion
     - createUpload
     - createUploadToken
@@ -115,7 +104,6 @@ filter:
     - estimateCoursePlan
     - exportCurrentUserData
     - exportCurrentUserMemory
-    - findPlanTimeToCover
     - finishLanguageLevelTest
     - finishLanguageLevelTestOut
     - finishMock
@@ -159,6 +147,7 @@ filter:
     - getGoalGeneration
     - getGoalMap
     - getGoalMistakePattern
+    - getGoalNext
     - getGoalPlacement
     - getGoalPlan
     - getGoalPreparation
@@ -186,24 +175,19 @@ filter:
     - getMockQuestionThread
     - getMockWriting
     - getOnboarding
-    - getPlanRevealToday
     - getOnboardingResume
     - getPlanChangedSince
     - getPlanLink
-    - getPlanTimeAdvice
     - getSkillOutline
     - getSource
     - getSpeakingPaper
     - getStripeSubscriptionCancellation
     - getStudyBlock
     - getStudyBlockStory
-    - getStudySession
-    - getStudySessionSummary
     - getSubjectQuestionThread
     - getToday
     - getUsernameAvailability
     - getWarmUp
-    - getWeeklyChallenge
     - getWritingAttempt
     - gradeMockEssays
     - joinInstrumentWaitlist
@@ -229,18 +213,10 @@ filter:
     - listSourceChangeNotices
     - markCertificateShown
     - markPlanRevealed
-    - changeMockSchedule
-    - getMockScheduleDates
-    - undoMockSchedule
-    - moveChallenge
-    - moveWeeklyChallenge
     - openMistakeLesson
-    - openStudyBlock
-    - setStudyBlockSkipped
     - shareSpokenTakeRecording
-    - openStudyDay
     - practiceMistakePattern
-    - previewGoalResume
+    - prepareGoalNext
     - previewPlanChange
     - recordMockPlay
     - redeemLanguageConversationSdp
@@ -257,9 +233,11 @@ filter:
     - searchCatalog
     - selectCurrentUserStudyReminderPhone
     - skipAlphabetIntro
+    - skipGoalStop
     - startAnytimeMock
     - startChallenge
     - startCourseGoal
+    - startGoalStop
     - startLanguageConversation
     - startLanguageLevelTest
     - startLanguageLevelTestOut
@@ -269,8 +247,6 @@ filter:
     - submitChapterTestOut
     - submitEssay
     - submitMockSection
-    - undoChallengeMove
-    - undoWeeklyChallengeMove
     - updateCurrentUser
     - updateCurrentUserLearningProfile
     - updateCurrentUserMemorySettings

@@ -1,5 +1,4 @@
 import { getGlassesProgress } from "@repo/packages/core/src/milestones/milestone-rules.ts";
-import { BRAIN_POWER_BONUS } from "@repo/packages/core/src/sessions/brain-power.ts";
 import {
   BuddyScreen,
   type BuddyStatusView,
@@ -49,39 +48,30 @@ export function buddyStatus({
   lang: Lang;
   studied: boolean;
 }): BuddyStatusView {
+  const missions: BuddyStatusView["goalMissions"] = [
+    { done: studied ? 1 : 0, kind: "somethingNew", status: studied ? "done" : "todo", total: 1 },
+    { done: 0, kind: "review", status: "todo", total: 1 },
+    { done: 0, kind: "practice", status: "todo", total: 1 },
+  ];
+
   return {
     ...buddyGrowth(bp),
+    goalMissions: missions,
     buddy: { glasses: "round", kind: "zu", name: story[lang].buddyName, picked: true },
     energy: {
       current: energy,
       state: getBuddyEnergyState(energy, { studiedToday: studied }),
       studiedToday: studied,
     },
-    firstSteps: null,
     glasses: getGlassesProgress({
       bigChallenges: 0,
       bossesWon: 1,
       capsulesOpened: 12,
       finalBossesWon: 0,
-      fullMeals: 4,
+      daysStudied: 4,
     }),
     thisWeek: { fixes: 3, newIdeas: 6, reviews: 4 },
-    today: {
-      fullMeal: { bonus: BRAIN_POWER_BONUS.fullMeal, earned: false },
-      goalId: "exam",
-      localDate: "2026-11-03",
-      missions: studied
-        ? [
-            { done: 1, kind: "somethingNew", status: "done", total: 1 },
-            { done: 0, kind: "review", minutes: 5, status: "todo", total: 1 },
-            { done: 0, kind: "practice", minutes: 4, status: "todo", total: 1 },
-          ]
-        : [
-            { done: 0, kind: "somethingNew", minutes: 8, status: "todo", total: 1 },
-            { done: 0, kind: "review", minutes: 5, status: "todo", total: 1 },
-            { done: 0, kind: "practice", minutes: 4, status: "todo", total: 1 },
-          ],
-    },
+    today: { goalId: "exam", localDate: "2026-11-03", missions },
   };
 }
 

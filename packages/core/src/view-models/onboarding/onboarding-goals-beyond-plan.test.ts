@@ -6,11 +6,12 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockAccountSession } from "../../_test-utils/mock-session";
-import { updateGoal } from "../../goals/update-goal";
+import { pathGoalCreateInputSchema } from "../../goals/goal-path-contract";
+import { updatePathGoal } from "../../goals/update-goal";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
 import { parseStoredUnderstanding } from "./_utils/onboarding-draft";
-import { createOnboardingGoals } from "./create-onboarding-goals";
-import { getOnboarding } from "./get-onboarding";
+import { createPathOnboardingGoals } from "./create-onboarding-goals";
+import { getPathOnboarding } from "./get-onboarding";
 import { type OnboardingDraftView } from "./onboarding-contract";
 import { startGoalUnderstanding } from "./start-goal-understanding";
 
@@ -93,7 +94,7 @@ function confirm(draft: OnboardingDraftView) {
     .slice(0, draft.activeGoalsLeft ?? undefined)
     .map((goal) => goal.draft);
 
-  return createOnboardingGoals({ dailyMinutes: understanding.schedule.dailyMinutes, goals });
+  return createPathOnboardingGoals({ goals });
 }
 
 async function readWaitingGoals() {
@@ -112,10 +113,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     const created = await confirm(draft);
 
     expect(created).toMatchObject({
-      goals: [
-        { dailyMinutes: 20, title: "Learn English" },
-        { dailyMinutes: 10, title: STATISTICS.title },
-      ],
+      goals: [{ title: "Learn English" }, { title: STATISTICS.title }],
       refused: [],
       status: "created",
     });
@@ -132,7 +130,9 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
       goals: understood.goals.map((goal) => ({
         ...goal,
         draft: Object.fromEntries(
-          Object.entries(goal.draft).filter(([key]) => key !== "displayName"),
+          Object.entries({ ...goal.draft, dailyMinutes: 10, targetDate: "2030-08-15" }).filter(
+            ([key]) => key !== "displayName",
+          ),
         ),
       })),
     };
@@ -150,24 +150,24 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
       },
     ]);
 
-    await updateGoal({ goalId: followed?.id ?? "", input: { status: "paused" } });
+    await updatePathGoal({ goalId: followed?.id ?? "", input: { status: "paused" } });
     const [waiting] = await readWaitingGoals();
 
     expect(waiting?.locked).toBe(false);
 
-    const added = await createOnboardingGoals(waiting?.input ?? { dailyMinutes: 0, goals: [] });
+    const added = await createPathOnboardingGoals(pathGoalCreateInputSchema.parse(waiting?.input));
     const [chemistry] = added.status === "created" ? added.goals : [];
     const startedIds = created.status === "created" ? created.goals.map((goal) => goal.id) : [];
 
     expect(chemistry?.details.onboardingId).toBe(draft.id);
     await expect(readWaitingGoals()).resolves.toStrictEqual([]);
 
-    const setup = await getOnboarding({ goalId: chemistry?.id ?? "" });
+    const setup = await getPathOnboarding({ goalId: chemistry?.id ?? "" });
 
     expect(setup).toMatchObject({
       onboarding: {
         goalIds: [...startedIds, chemistry?.id],
-        steps: expect.arrayContaining(["schedule"]),
+        steps: expect.not.arrayContaining(["schedule"]),
       },
       status: "ready",
     });
@@ -200,7 +200,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
       CHEMISTRY.title,
     ]);
 
-    await createOnboardingGoals(waiting[1]?.input ?? { dailyMinutes: 0, goals: [] });
+    await createPathOnboardingGoals(pathGoalCreateInputSchema.parse(waiting[1]?.input));
 
     await expect(readWaitingGoals()).resolves.toMatchObject([
       { input: { goals: [{ title: STATISTICS.title }] } },
@@ -213,8 +213,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     const draft = await readCard(user.id, [{ ...STATISTICS, targetDate: yesterday }]);
     const understanding = draft.understanding?.status === "goals" ? draft.understanding : null;
 
-    await createOnboardingGoals({
-      dailyMinutes: 30,
+    await createPathOnboardingGoals({
       goals: understanding?.goals.slice(0, 1).map((goal) => goal.draft) ?? [],
     });
 
@@ -223,8 +222,8 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     expect(waiting?.input.goals[0]?.targetDate).toBeUndefined();
 
     await expect(
-      createOnboardingGoals(waiting?.input ?? { dailyMinutes: 0, goals: [] }),
-    ).resolves.toMatchObject({ goals: [{ targetDate: null, title: STATISTICS.title }] });
+      createPathOnboardingGoals(pathGoalCreateInputSchema.parse(waiting?.input)),
+    ).resolves.toMatchObject({ goals: [{ examDate: null, title: STATISTICS.title }] });
   });
 
   it("drops a waiting goal once the learner starts over", async () => {
@@ -235,7 +234,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
 
     await expect(readWaitingGoals()).resolves.toHaveLength(1);
 
-    await updateGoal({ goalId, input: { status: "archived" } });
+    await updatePathGoal({ goalId, input: { status: "archived" } });
 
     await expect(readWaitingGoals()).resolves.toStrictEqual([]);
   });

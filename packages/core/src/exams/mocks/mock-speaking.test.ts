@@ -203,10 +203,9 @@ describe(startMockSpeaking, () => {
     const options = await getMockOptions({ goalId: goal.id });
     const listed = options.status === "ready" ? options.view.options : [];
     const full = listed.find((option) => option.kind === "full");
-    const half = listed.find((option) => option.kind === "half");
 
     expect(full?.leftOut.map((part) => part.part)).not.toContain("speaking");
-    expect(half?.leftOut).toContainEqual({ name: SPEAKING, part: "speaking" });
+    expect(listed.map((option) => option.kind)).not.toContain("half");
 
     const mockId = await startFullMock(goal.id);
     await writeTestCall({ kind: "speakingPaper", mockId, userId: goal.userId });

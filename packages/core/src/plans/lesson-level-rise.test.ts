@@ -5,9 +5,9 @@ import { mockSession } from "../_test-utils/mock-session";
 import { addSkillEvidence } from "../language/levels/record-language-evidence";
 import { LEVEL_WINDOW_ANSWERS } from "../sessions/_utils/living-plan-window";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { parsePlanGraph } from "./planner/plan-state";
-import { refreshGoalPlan } from "./refresh-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { parsePlanGraph } from "./path/plan-state";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 /** A beginner lesson's questions top out at A2+, so answering them well can lift a skill to B1. */
 const BEGINNER_CEILING = 1.5;
@@ -34,14 +34,14 @@ async function setup(details: Record<string, unknown>) {
 
   const { goal, plan } = await unplannedGoalFixture({
     ...pair,
-    dailyMinutes: 60,
+
     details: { ...details, targetScore: "C1" },
     kind: "language",
     settings: { stopsAtAim: true },
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   return { goal, library, pair, plan, user };
@@ -117,7 +117,7 @@ describe("a language plan while lessons raise the learner's level", () => {
       windows: 4,
     });
 
-    await refreshGoalPlan({ goalId: goal.id });
+    await refreshGoalPath({ goalId: goal.id });
 
     const after = await readPlan(plan.id);
 
@@ -150,7 +150,7 @@ describe("a language plan while lessons raise the learner's level", () => {
       }),
     );
 
-    await refreshGoalPlan({ goalId: goal.id });
+    await refreshGoalPath({ goalId: goal.id });
     const after = await readPlan(plan.id);
 
     expect(after.order).toStrictEqual(before.order);
@@ -173,7 +173,7 @@ describe("a language plan while lessons raise the learner's level", () => {
       where: { id: goal.id },
     });
 
-    await refreshGoalPlan({ goalId: goal.id });
+    await refreshGoalPath({ goalId: goal.id });
     const cut = await readPlan(plan.id);
 
     await prisma.goal.update({
@@ -181,7 +181,7 @@ describe("a language plan while lessons raise the learner's level", () => {
       where: { id: goal.id },
     });
 
-    await refreshGoalPlan({ goalId: goal.id });
+    await refreshGoalPath({ goalId: goal.id });
     const after = await readPlan(plan.id);
 
     const beginner = library.skills.slice(0, 3).map((skill) => skill.id);
@@ -232,7 +232,7 @@ describe("a language plan while lessons raise the learner's level", () => {
         ),
       );
 
-      await refreshGoalPlan({ goalId: goal.id });
+      await refreshGoalPath({ goalId: goal.id });
 
       const after = await readPlan(plan.id);
 

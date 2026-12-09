@@ -4,75 +4,41 @@
   "session_block_call": "3c604bab94afc1e55a5ea21da5fd768fa695ade70571a480bbe033bfb6bdae17",
   "session_block_conversation": "3d8d3c794ecf1c45f8ada9478b02eafb9e04452a714ede59c53586fb65f16ca0",
   "session_block_fix_mistakes": "d3ab65f4fe9c78781acd0bbc2462eabfbb3c460175233d2aba1cf3467685ee2e",
-  "session_block_full_review_questions": "a1160e1f4dc15a7453b5a0b6db71dc6c19669b4e0306840a642f83dee1cd015f",
-  "session_block_mistakes_line": "2c183431b6f04f0aa9bef16a45adef832242d93845fe94e30f2239bb428f07bc",
   "session_block_mock_exam": "b9820a751100d25e7046770f76957341249b20d8e838e55fbe93e1ff29cd8a50",
   "session_block_new_lesson": "383378c88f087e4117e55bf453b8dee5ed49831035bd20947e24529e69090448",
-  "session_block_pattern_line": "053aac750d13bd98006e7b8f66ce6972ef387691d1873b69a01d3ff815e1a42b",
   "session_block_practice": "74edf28821f8224d49aa322309fa16a2429d0fa565b9a62de48cb07e43843fb0",
   "session_block_practice_mistakes": "754c728302275e2acf7cacd2b0eedda0a435f85744e09674b43cf5e223646d98",
-  "session_block_practice_number": "86fc5ddee009f1642a5c359a1d7594c0f3e73435def0ecca0200688367c06960",
   "session_block_practice_pattern": "c7085b99b11218a63da7858ec86d75d036fd61c2bcd58733ff80ca086af05a0e",
   "session_block_practice_subject": "1b60ddb2f38e49dbb581804d6bff5c6c4470f103011604d80f6e90762e629eef",
   "session_block_questions": "cc4a08a3b4ea318fd88af2095e1b260c6aec625ab9943331a2249d300af470f2",
   "session_block_rematch": "29e8b3c621080bcee3437e417f7ba48da8427c3c9792f3ca37712aa2de41c6cf",
-  "session_block_rematch_lesson": "f7ce493a739d5dedd6a04ae2362d6a2a99acbc53beca1f1c6767738db499a997",
-  "session_block_returning_again": "f2d4a95d6712b3da3ca30ae7838a0c7a7bab7b6cd43e0545cf64183a3f95d1ea",
-  "session_block_returning_another_way": "2b0fa047713a187c7712f85a956dc212cb9c86c38e28cadee8da09f82381a089",
-  "session_block_returning_asked": "04437b452e27da05217a50d0fc0c93ed6f8c89f536634e19d56fe4ca7278ceb4",
-  "session_block_returning_missed": "b7f4f290a90814107cedfc559d90c01021b76cf393d74949910ab290ee2422ce",
   "session_block_review": "4b7f4d080a0f534a6ff786c0d9ee413d2a1b933464af8f56e4a11b529d4842c2",
-  "session_block_review_topics": "566798db1ec6fdf0a0c027277c014517fa4b06d82423abffbb646f3b4e9f7d2c",
-  "session_block_weakest": "800791a9f39f6f6a52a48993a28abbba292597add8c32abd803fe45c2d3adfad",
-  "session_block_weekly_call": "2fe4a13673b37b86cb762aae03b4e2ceffd8481c1cbd01c5f9c1dcba556e20b6",
   "session_block_what_you_know": "18d36f3a50e7473f4c70af5421894bcbfb67dca65c339b5c45b9356c462d1822",
-  "session_block_writing_draft_saved": "bc9489357d665d0505c59704343f744ba822d3b2e46150f8841a95925d09c242",
-  "session_catch_up_to_go": "b10e52eccaaf1d164cc8da3d80779c3724b30a01e99068b93e083f42539dcfc5",
-  "session_caught_up_today": "9cdf90629607b867f8b26d0c30f0b1a3c2014af780e32f2bad1669e25d6347db",
-  "session_day_done": "7f0acbb75e619e49413ba679121a8797fcb0d731f91661267d1abc4e10155c5a",
   "session_day_done_caption": "09d26039d5b9f95265d634343794ecd7b633daa5ea33f1c518ab12ee3d1b5844",
-  "session_day_done_today": "ba1efb45ab996edbb63a60f11d92be732d60adf81e7ee0beb0585984706ba536",
-  "session_day_left": "3e62b597ee36f085c73a2237b3eab3b957e7027c649d695a4790d3c8c02dc159",
-  "session_day_more_coming": "fbafa347ce5ebb0a098cdfd95f44b934b790c9b01f84ab9a1437d57b2f6deea4",
-  "session_day_open": "6578e006edd29455194d767d4a1e29132ace8ab96e2f242b722260977755184e",
-  "session_day_points_today": "10a54148495fff913b062fbce1a55e6d340cfa212c62e4461bba949f0e7ef076",
-  "session_day_studied": "fe1afcfcd7d40d9d3cc27127651d2ef157da31ad7b611df21bc0ce243a74da6b",
-  "session_day_time_left": "19d8ba55e4564894dc4e8a5fd8b78d8073ee06182c4bf787eb86c6431d729463",
   "session_next_continue": "e0fabce12834cc2bd85645092b456a1fcd3fa2de57648fd60bbc4081578ee889",
   "session_next_lesson_ready": "0ecf5ee001d9b58732bd7036ec908c85cc61f538ce88c7369dae8f16b5842869",
-  "session_next_practice_now": "c206002c209797e9b6f3ca9a04df25012866d0b9d255a96b91b86e2acf49c2a2",
   "session_next_review_now": "02f94ccb03efccbd4109434d250e7054717982adf080f9f56b3edf62c592b924",
   "session_next_start": "021d5fd57401310be35ac9615815d1764c7aad1e820a00b8ec16cea93b5d414b",
-  "session_next_start_title": "9ee4cb8c0ab60de006d8f7b28e2797ae7e94e989b0c56ee2b7d401f0b3e96cc0",
-  "session_next_stop": "997f163d8c69a622c59acd19bacfbd87de4f7c240030312b1ebe78194bba27a8",
-  "session_next_stop_failed": "aca884b3643ba17f15dc275eccf8ce9a516dd942ac56fda551a04cf475ec1413",
   "session_next_writing_note": "cda931043d91b8dcafc6f7cb44cb849c5d626a194b83755e166c154eb68881e4",
-  "session_no_catch_up_left": "7a07a1fa5dc1a7b46fe3e70fa92d9e65d59a8b055dba40a6d7faab0403b55ca1",
   "session_opening_slow": "6061836f7e7b4108249b9b59bb760cff69dacd5ef39f880686d7453defdd3df4",
   "session_opening_very_slow": "887a5727365922affbc611fdb1baccfd1e556d27e05b182beca673ba6b99ac06",
   "session_review_intro_early": "6f24e6ffac8006ef098628caba153aa54df5bdbcadef55edb0c608781e8ec540",
-  "session_review_intro_first_week": "9a785eea620d2d37198c102f9f4b4373b9d1f59287f80c0c21d5237f6d26d9a8",
   "session_review_intro_forget": "51bcb7815bc3beb7ffb8bfe77e31c5bfbaee21f8ec17fb55977bb0aeff2bbb87",
   "session_review_intro_forget_title": "a6f6f55c14c7550d70a058a3b67c6a2129e88ea21e8770b83d4098b19006ff20",
-  "session_review_intro_short": "7f8fc570747d94e8f22abb5bdf8e7fa64eb2d73a194890cabc9fd65d4244c154",
-  "session_review_intro_short_title": "66806c927ea524b873a17ff4ed84c30de54c5f4acdfa54df8f20a1b249beb311",
+  "session_review_intro_short": "3a4292cf93d36afdcfcf172017d05aadf082aebfa429c96a5ab9d4bd6b503a22",
+  "session_review_intro_short_title": "11c8f1855d16f0b78dfcf9d347c70b940623906f0ff30f8a49f1c99ef08b26b1",
   "session_review_intro_spacing": "7368675044bd7d8ac4948d4b1c604bf753ad2e42e8ebc9150e6ff841c51dc894",
   "session_review_intro_spacing_title": "5dbf9dfebdca7c87a1b3b0947f20c86b76cc2130c373fe3899dd8cbe4aa21c9a",
   "session_review_intro_title": "c131cf52a0656c3e89aedc5890b5e04e4a0f3b34e6ed94a66d0db5048cbca460",
-  "session_review_intro_weakest": "32c1419bb1529230a033af29fd11f7f1a461318c454b14c471df78c58d29fc48",
-  "session_review_intro_weakest_title": "249b0a957378035a5fcfc031b6878c0d9f9b2175e8a3ad21fb6ae6bc46ba47d7",
-  "session_summary_create_account": "34364680ead35cfaf859e68104fe1f0a76310233b2869c0c4ee59c8c9c85f1da",
-  "session_summary_done_for_now": "058046dfe2189a4cc79a9f601f6881dd0618e75ce1c4250363abecf5fa165d11",
-  "session_summary_finish": "b80602886cb12dba836ebca6bdaf2b7d4ff917f224db192e049361ffaef11f95",
-  "session_summary_preparation": "b7f2111544a0b11e46ef3447fa7fc74cec186c237fffe7853568f3a72f534320",
-  "session_summary_progress": "e4b7c4b5e456f4bc92e4424d2010cfeadd7e3ac12d62bf9286b1cd5f3f409128",
-  "session_summary_save_note": "f32e8a5c18a2a9956ded70146cc3fcfe89c98373ff6035161d1d20b46450c486",
-  "session_summary_see_mistakes": "a4eecf6ec64f15a7bd170f0319abe2e2e4eb615e627bde6401bcf7f6904dee94",
+  "session_set_lessons": "79a612d540d728f4471a26d9d6365dfec5707982d4ebbdf10cdc3d47509d5a05",
+  "session_set_then": "35ddbc7b1429c910e04155150c8697ed898291c6aee6f6a6146db75e58e56257",
+  "session_stop_known": "37e5b2e7018d80877ce2e195656d7beed283bd49f21102f7b59e3e4a72a6b6cf",
+  "session_stop_mock_number": "a701b5a276de08f00c7a79267c2df31eb71315395d95a94f7df136dd9918b2f9",
+  "session_stop_real_paper": "b9eaa377b29638639dd9175a2aaaeff119efc3aa0316c289e12745d521004e79",
+  "session_stop_test": "16613edcddd23bca5bf3e1522d7bfcb60c7ebe20225a51f0b1adbc5416f93b54",
+  "session_stop_test_every_topic": "c52e74cd4a3812772104ef23b0ae7bea54f108156895369e30d9e6a0c0e297e2",
   "session_summary_tomorrow": "cb3e610d0b67c4244b1a74a93e41808a7dc61b56011c65f2605996d46f77dbba",
-  "session_test_out_next_chapter": "b8730a5f9af0fa30e41c8c6179965791ec10fc0c28688d88e52ee14c57158824",
-  "session_test_out_this_chapter": "7b64fc86e0ea162ecd04d5c279b8a8cb18b023e0b88f8aa68d8032ddf16d91c2",
-  "session_topics_and_more": "5e327e54fbfea5e59ea95f817db652d11f41be979ecfdaaa85ccb0c5665b1660",
-  "today_step_practice_topics": "d7f1554d4d48723cb34d764e0044d22382dddf54e55478907590afe3a30742e9"
+  "session_test_out_this_chapter": "7b64fc86e0ea162ecd04d5c279b8a8cb18b023e0b88f8aa68d8032ddf16d91c2"
 }
 -->
 <resources>
@@ -85,78 +51,26 @@
     <string name="session_block_mock_exam">模試</string>
     <!-- The name of a study step: the week's live voice call in the language being learned. -->
     <string name="session_block_conversation">会話</string>
-    <!-- Under "Conversation": this week's item is a live voice call in the language being learned, not questions. -->
-    <string name="session_block_weekly_call">リアルタイムの音声会話</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">すでに知っていること</string>
     <string name="session_block_new_lesson">新しいレッスン</string>
-    <string name="session_block_writing_draft_saved">下書きを保存しました</string>
     <string name="session_block_practice_mistakes">間違えたところの練習</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->
     <string name="session_block_practice">練習</string>
-    <!-- [block-label] One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2". -->
-    <string name="session_block_practice_number">練習%1$d</string>
     <!-- A block practising one subject the learner chose. {subject} names it, like "Percentages". -->
     <string name="session_block_practice_subject">練習：%1$s</string>
-    <string name="session_block_rematch_lesson">再挑戦前の短いレッスン</string>
     <plurals name="session_block_fix_mistakes">
         <item quantity="other">間違いを%d個克服する</item>
     </plurals>
-    <!-- Under "Fix 3 mistakes", a step of the day that practices questions the learner got wrong. -->
-    <string name="session_block_mistakes_line">前に間違えた問題</string>
     <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
     <string name="session_block_practice_pattern">練習：%1$s</string>
-    <string name="session_block_pattern_line">ミスの傾向</string>
-    <!-- Under a lesson the learner takes again because its idea has been hard for them. -->
-    <string name="session_block_returning_again">もう一度：ここは難しかったところです</string>
-    <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
-    <string name="session_block_returning_another_way">別の説明で見てみましょう</string>
-    <!-- Under a short lesson written for an idea that has been hard for the learner. -->
-    <string name="session_block_returning_asked">このレッスンをもう一度受けたいと伝えました</string>
-    <string name="session_block_returning_missed">ここは難しかったところです</string>
     <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="session_block_questions">
         <item quantity="other">%d問</item>
     </plurals>
-    <plurals name="session_block_weakest">
-        <item quantity="other">特に苦手な内容から%d問</item>
-    </plurals>
-    <!-- %2$s lists the topics reviewed, such as "Fractions, Ratios and 2 more topics". -->
-    <plurals name="session_block_review_topics">
-        <item quantity="other">%1$d問・%2$s</item>
-    </plurals>
-    <!-- %d is the review's total number of questions, not a count per topic; the review covers every topic. -->
-    <plurals name="session_block_full_review_questions">
-        <item quantity="other">すべてのトピックから%d問</item>
-    </plurals>
-    <!-- %1$s names the first topics; %2$d counts the rest. -->
-    <!-- Today's line under a practice: how many topics it mixes, then the one it asks most, like "3 topics · Calculating discounts". -->
-    <plurals name="today_step_practice_topics">
-        <item quantity="other">%1$dトピック · %2$s</item>
-    </plurals>
-    <plurals name="session_topics_and_more">
-        <item quantity="other">%1$s、ほか%2$dトピック</item>
-    </plurals>
     <string name="session_opening_slow">次のステップを開いています…</string>
     <string name="session_opening_very_slow">いつもより時間がかかっています。自動で開くので、もう一度タップしなくても大丈夫です。</string>
-    <string name="session_summary_done_for_now">今日はここまで</string>
-    <!-- [readiness-summary] The learner’s readiness for the exam in the session summary. -->
-    <string name="session_summary_preparation">準備状況</string>
-    <string name="session_summary_progress">進み具合</string>
     <string name="session_summary_tomorrow">明日</string>
-    <string name="session_summary_see_mistakes">間違いを見る</string>
-    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
-    <string name="session_summary_finish">終了</string>
-    <!-- The day's end: the title once the day's list is done. -->
-    <string name="session_day_done_today">今日の学習は完了</string>
-    <!-- [duration-caption] Under a duration such as "14 min": how long the learner studied today. -->
-    <string name="session_day_studied">学習済み</string>
-    <!-- [progress-gain] After an up arrow, under the goal's progress: how many percentage points today added. %1$s is a number. -->
-    <string name="session_day_points_today">今日の増加：%1$s</string>
-    <!-- Over "Done for now": how much of the day's study time is left, such as "11 min left". -->
-    <string name="session_day_time_left">残り%1$s</string>
-    <string name="session_summary_save_note">次回も使えるように、学習計画を保存しましょう。</string>
-    <string name="session_summary_create_account">無料アカウントを作成する</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">始める</string>
     <string name="session_next_continue">続ける</string>
@@ -165,52 +79,33 @@
     <string name="session_review_intro_forget">学んだポイントは、忘れ始める直前にもう一度出てきます。</string>
     <string name="session_review_intro_spacing_title">正解すると復習の間隔が延びます</string>
     <string name="session_review_intro_spacing">正解すると、次に出てくるまでの間隔が数日、数週間、数か月と延びていきます。間違えると、もっと早く出てきます。</string>
-    <string name="session_review_intro_short_title">復習は最初に、いつも短く</string>
-    <string name="session_review_intro_short">数日休んだあとも、学習は短い復習から始まります。</string>
-    <string name="session_review_intro_weakest_title">今日は特に苦手なトピック</string>
-    <string name="session_review_intro_weakest">今は忘れそうな内容がないので、これまで特に苦手だった内容を練習します。</string>
-    <string name="session_review_intro_first_week">短いテストで知っている内容を確かめ、学習計画ではスキップします。</string>
+    <string name="session_review_intro_short_title">いつも短く</string>
+    <string name="session_review_intro_short">何日か休んだ後でも、問題は最大10問です。</string>
     <string name="session_review_intro_early">以前学んだ内容を忘れないように、問題で復習します。</string>
     <string name="session_next_writing_note">レッスンは通常、数分でできあがります。</string>
     <string name="session_next_lesson_ready">レッスンの準備ができました。</string>
-    <string name="session_next_stop">今日はここまでにする</string>
     <!-- Up next's offer to test out of the chapter a lesson just finished in. -->
     <string name="session_test_out_this_chapter">この章の内容はもう知っていますか？</string>
-    <!-- Up next's offer to test out of the chapter the next lesson starts. -->
-    <string name="session_test_out_next_chapter">次の章はもう知っていますか？</string>
-    <string name="session_next_stop_failed">学習を終了できませんでした。もう一度試してください。</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">今すぐ復習する</string>
-    <!-- A button on the session's next step that starts the day's practice instead, while its lesson is written or when it can't be. -->
-    <string name="session_next_practice_now">今すぐ練習する</string>
-    <!-- [challenge-button] A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "The Trickster". -->
-    <string name="session_next_start_title">「%1$s」を始める</string>
-    <!-- A finished block's line about today's session. %1$s is how many of the day's blocks are done, shown larger; %2$s is how many the session has. A block can be a lesson, a review or practice, so no noun. -->
-    <plurals name="session_day_done">
-        <item quantity="other">今日は%1$s／%2$sを終えました</item>
-    </plurals>
-    <!-- A finished block's line about today's session, past its midpoint. %1$s is how many of the day's blocks are left, shown larger. -->
-    <plurals name="session_day_left">
-        <item quantity="other">今日の残り%1$s</item>
-    </plurals>
     <!-- [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done. -->
     <plurals name="session_day_done_caption">
         <item quantity="other">%1$s／%2$sを終えました</item>
     </plurals>
-    <!-- A finished block's line about today's session while the day still holds time for lessons not on the list yet, so it has no total. %1$s is how many blocks are done, shown larger. -->
-    <plurals name="session_day_open">
-        <item quantity="other">今日は%1$sを終えました</item>
+    <!-- A full-length practice run of the learner's exam, numbered in the order they come, as in "Mock exam 2". -->
+    <string name="session_stop_mock_number">模試%1$d</string>
+    <!-- [step-kind] Names the kind of study step that is a test on every topic, as a small chip. -->
+    <string name="session_stop_test">テスト</string>
+    <!-- The name of a study step: a long test with questions on every topic of the learner's exam. -->
+    <string name="session_stop_test_every_topic">すべてのトピックのテスト</string>
+    <!-- A small chip beside "120 questions" on a mock exam: it has the real exam's questions and time. -->
+    <string name="session_stop_real_paper">実際の試験問題</string>
+    <!-- What TalkBack says for a lesson a test found the learner already knows. -->
+    <string name="session_stop_known">すでに知っている内容です</string>
+    <!-- The last, quiet row of a list of lessons: %1$s names what the lessons after these teach. -->
+    <string name="session_set_then">次は：%1$s</string>
+    <!-- Ends the row "Then: Picking dividend payers": how many lessons it has. -->
+    <plurals name="session_set_lessons">
+        <item quantity="other">%1$sレッスン</item>
     </plurals>
-    <!-- Under "3 done today": more lessons are being written and join today's session on their own. -->
-    <string name="session_day_more_coming">レッスンは順次追加されます</string>
-    <!-- Lessons earlier days left that the learner did today, shown before "· 22 to go". %1$s is the count. -->
-    <plurals name="session_caught_up_today">
-        <item quantity="other">今日は持ち越し分を%1$sレッスン終えました</item>
-    </plurals>
-    <!-- After "2 caught up today ·": %1$s lessons earlier days left are still to do. -->
-    <plurals name="session_catch_up_to_go">
-        <item quantity="other">残り%1$sレッスンです</item>
-    </plurals>
-    <!-- At a finished block's end, once every lesson earlier days left is done. -->
-    <string name="session_no_catch_up_left">持ち越していたレッスンはすべて終わりました。</string>
 </resources>

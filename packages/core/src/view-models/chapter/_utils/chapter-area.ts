@@ -1,6 +1,6 @@
 import { countSkillStates } from "../../../learner/mastery-state";
 import { isWorkFinished } from "../../../plans/_utils/work-progress";
-import { LEARN_KINDS } from "../../../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
 import { type GoalMap } from "../../_utils/goal-map";
 import { type MapArea, type MapSkill } from "../../map/map-contract";
 

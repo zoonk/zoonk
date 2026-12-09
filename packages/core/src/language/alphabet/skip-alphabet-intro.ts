@@ -9,7 +9,6 @@ import {
   ALPHABET_INTRO_DETAIL,
   readsNonLatinScript,
 } from "../../library/language/alphabet/alphabet-intro";
-import { oweStartedDaySettlements } from "../../sessions/_utils/owe-started-day-settlements";
 import { loadReadingScripts } from "../reading-script/_utils/reader-script";
 
 export type SkipAlphabetIntroResult = {
@@ -103,8 +102,6 @@ export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetInt
             status: "pending",
           },
         });
-
-        await oweStartedDaySettlements(tx, blocks);
       }
 
       await tx.goal.update({

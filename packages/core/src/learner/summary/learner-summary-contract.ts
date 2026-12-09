@@ -9,8 +9,9 @@ import { type BeltColor } from "@zoonk/utils/belt-level";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { type GoalAudience } from "../../goals/audience-contract";
 import { type GoalCountryFields } from "../../goals/country-contract";
-import { type GoalCreateInput } from "../../goals/goal-contract";
+import { type PathGoalCreateInput } from "../../goals/goal-path-contract";
 import { type ReaderScriptView } from "../../language/reading-script/reading-script-contract";
+import { type GoalStop } from "../../sets/set-contract";
 
 /** Timestamps are epoch milliseconds; signedInAt distinguishes separate sessions for the same learner. */
 export type LearnerIdentity = {
@@ -33,7 +34,6 @@ export type LearnerSummaryGoal = GoalCountryFields &
     courseChapterId: string | null;
     /** The level of the goal's next lesson in that course, so its page opens there; null with no course. */
     courseLevel: CourseLevel | null;
-    dailyMinutes: number;
     /** Calendar days until the target date in the goal's time zone. Zero on the date, null once past or without a date. */
     daysLeft: number | null;
     id: string;
@@ -62,7 +62,7 @@ export type LearnerSummaryWaitingGoal = {
   displayName: string;
   id: string;
   /** The POST /goals body that starts it. */
-  input: GoalCreateInput;
+  input: PathGoalCreateInput;
   /** As a goal's: the flag it will show once started. */
   languageFlag: string | null;
   locked: boolean;
@@ -78,13 +78,8 @@ type LearnerSummaryBuddy = {
   studiedToday: boolean;
 };
 
-/** Learner-local YYYY-MM-DD; may name yesterday while its session carries over midnight. */
+/** Learner-local YYYY-MM-DD;. */
 export type LearnerSummaryDay = { goalId: string; localDate: string };
-
-export type LearnerSummaryToday = {
-  blocksLeft: number;
-  next: { minutes: number; sessionId: string; title: string | null } | null;
-};
 
 /** Mistakes become practice-ready at the next learner-local midnight, covered by nextChangeAt. */
 export type LearnerSummaryPlaces = {
@@ -96,6 +91,12 @@ export type LearnerSummaryPlaces = {
   readyMistakes: number;
   savedLessons: boolean;
   speaking: boolean;
+};
+
+/** The active goal's next stop as Today shows it, with what starting it takes. */
+export type LearnerSummaryNext = Pick<GoalStop, "key" | "kind" | "minutes" | "number" | "title"> & {
+  /** The set holding it, the same before and after the set opens. */
+  setId: string;
 };
 
 type LearnerSummaryAnalytics = {
@@ -113,7 +114,7 @@ export type LearnerSummary = {
   activeGoalId: string | null;
   analytics: LearnerSummaryAnalytics;
   buddy: LearnerSummaryBuddy;
-  /** The study day `today` and `missions` describe; null without an active goal. */
+  /** The study day `missions` describes; null without an active goal. */
   day: LearnerSummaryDay | null;
   goals: LearnerSummaryGoal[];
   homeCountry: string | null;
@@ -122,6 +123,8 @@ export type LearnerSummary = {
   level: { color: BeltColor; level: number } | null;
   /** Today's missions done and offered; null on a day without missions or before it's saved. */
   missions: { done: number; total: number } | null;
+  /** The active goal's next stop; null without an active goal or while it has none to start. */
+  next: LearnerSummaryNext | null;
   /** Epoch milliseconds of the next time-driven change, including local/UTC midnight and session expiry. */
   nextChangeAt: number;
   places: LearnerSummaryPlaces;
@@ -131,6 +134,5 @@ export type LearnerSummary = {
   /** The active goal's saved time zone, or null when it has none yet. */
   timeZone: string | null;
   /** Null before session creation, without a goal, or while paused. */
-  today: LearnerSummaryToday | null;
   waitingGoals: LearnerSummaryWaitingGoal[];
 };

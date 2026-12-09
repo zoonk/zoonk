@@ -829,13 +829,13 @@
         }
       }
     },
-    "%lld chapters · about %@ at your pace" : {
+    "%lld chapters · about %@" : {
       "comment" : "A course's size at the end of a guest's lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@chapters@ · etwa %2$@ bei deinem Tempo"
+            "value" : "%#@chapters@ · etwa %2$@"
           },
           "substitutions" : {
             "chapters" : {
@@ -857,7 +857,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%#@chapters@ · about %2$@ at your pace"
+            "value" : "%#@chapters@ · about %2$@"
           },
           "substitutions" : {
             "chapters" : {
@@ -885,7 +885,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@chapters@ · aproximadamente %2$@ a tu ritmo"
+            "value" : "%#@chapters@ · aproximadamente %2$@"
           },
           "substitutions" : {
             "chapters" : {
@@ -913,7 +913,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@chapters@ · environ %2$@ à ton rythme"
+            "value" : "%#@chapters@ · environ %2$@"
           },
           "substitutions" : {
             "chapters" : {
@@ -941,7 +941,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@chapters@ · circa %2$@ al tuo ritmo"
+            "value" : "%#@chapters@ · circa %2$@"
           },
           "substitutions" : {
             "chapters" : {
@@ -969,7 +969,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@chapters@・今のペースなら約%2$@"
+            "value" : "%#@chapters@・約%2$@"
           },
           "substitutions" : {
             "chapters" : {
@@ -991,7 +991,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@chapters@ · 내 페이스로 약 %2$@"
+            "value" : "%#@chapters@ · 약 %2$@"
           },
           "substitutions" : {
             "chapters" : {
@@ -1013,7 +1013,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@chapters@ · około %2$@ w twoim tempie"
+            "value" : "%#@chapters@ · około %2$@"
           },
           "substitutions" : {
             "chapters" : {
@@ -1053,7 +1053,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@chapters@ · cerca de %2$@ no seu ritmo"
+            "value" : "%#@chapters@ · cerca de %2$@"
           },
           "substitutions" : {
             "chapters" : {
@@ -1081,7 +1081,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@chapters@ · kendi temponda yaklaşık %2$@"
+            "value" : "%#@chapters@ · yaklaşık %2$@"
           },
           "substitutions" : {
             "chapters" : {

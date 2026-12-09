@@ -827,7 +827,6 @@ describe(completeLibraryLesson, () => {
       kind: "lesson",
       lessonId: setup.lesson.id,
       planId: plan.id,
-      scheduledFor: new Date(Date.now() - 3 * MS_PER_DAY),
       skillId: setup.skill.id,
       status: "skipped",
     });

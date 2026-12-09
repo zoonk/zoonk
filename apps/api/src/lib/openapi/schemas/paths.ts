@@ -123,7 +123,7 @@ export const suggestedGoalPathParamsSchema = z
   .object({ suggestionId: uuidSchema().meta({ description: "Suggested goal ID" }) })
   .meta({ id: "SuggestedGoalPathParams" });
 
-export const studySessionPathParamsSchema = z
+const studySessionPathParamsSchema = z
   .object({ sessionId: uuidSchema().meta({ description: "Study session ID" }) })
   .meta({ id: "StudySessionPathParams" });
 
@@ -137,17 +137,9 @@ export const checkpointPathParamsSchema = z
   })
   .meta({ id: "CheckpointPathParams" });
 
-export const checkpointMovePathParamsSchema = checkpointPathParamsSchema
-  .extend({ changeId: uuidSchema().meta({ description: "The plan change that moved it" }) })
-  .meta({ id: "CheckpointMovePathParams" });
-
 export const challengePathParamsSchema = z
   .object({ planItemId: uuidSchema().meta({ description: "The challenge's plan item ID" }) })
   .meta({ id: "ChallengePathParams" });
-
-export const challengeMovePathParamsSchema = challengePathParamsSchema
-  .extend({ changeId: uuidSchema().meta({ description: "The plan change that moved it" }) })
-  .meta({ id: "ChallengeMovePathParams" });
 
 export const essayPathParamsSchema = z
   .object({
