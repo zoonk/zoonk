@@ -8,12 +8,16 @@ struct SearchItem: Equatable, Identifiable {
     case open(AppRoute)
     case present(AppSheet)
     case select(AppTab)
+    /// The goal's next stop, started as a tap on Today starts it.
+    case startStop(StopRequest)
     case switchGoal(String)
   }
 
   let id: String
   let title: String
   let systemImage: String
+  /// Quiet words at the row's end, such as how long it takes.
+  var meta: String?
   var badge = 0
   var keywords: String?
   let action: Action
@@ -90,15 +94,12 @@ private func actions(_ summary: LearnerSummary) -> SearchGroup {
   let places = summary.places
   var items: [SearchItem] = []
 
-  if summary.next != nil {
+  if let next = summary.next, let goalID = summary.activeGoalID {
     items.append(
       SearchItem(
-        id: "continue",
-        title: String(
-          localized: "Continue today's session", table: "Search",
-          comment: "Search action that continues the day's session"),
-        systemImage: "play",
-        action: .open(.session)))
+        id: "continue", title: next.displayTitle, systemImage: "play",
+        meta: next.minutes.map { studyDuration(minutes: $0) },
+        action: .startStop(StopRequest(goalID: goalID, setID: next.setID, stopKey: next.key))))
   }
 
   if places.exam {

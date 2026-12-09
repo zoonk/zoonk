@@ -3,7 +3,10 @@ import SwiftUI
 extension GoalStop {
   var learnKind: LearnKind { kind.learnKind }
 
-  var displayTitle: String {
+  var displayTitle: String { Self.name(kind: kind, title: title, number: number) }
+
+  /// A stop's own title, or the name its kind gives it, a mock's with its number.
+  static func name(kind: Kind, title: String?, number: Int?) -> String {
     if let title { return title }
 
     if kind == .mock, let number {
