@@ -37,7 +37,9 @@ function withoutIds(text: string): string {
 
 /**
  * An event from a logged error keeps its log line, never the values logged beside it, which can
- * name a learner or hold their words. Ids in the line become `:id`, so one failure is one issue.
+ * name a learner or hold their words: a log without an Error is titled by its line alone. Ids in
+ * the line become `:id`, so one failure is one issue. A logged Error keeps its own message, as an
+ * uncaught one does.
  */
 export function keepLoggedErrorsAnonymous<Event extends ConsoleEvent>(event: Event): Event {
   if (event.logger !== "console") {
@@ -45,7 +47,9 @@ export function keepLoggedErrorsAnonymous<Event extends ConsoleEvent>(event: Eve
   }
 
   const { arguments: logged, ...extra } = event.extra ?? {};
-  const line: unknown = Array.isArray(logged) ? logged.at(0) : undefined;
+  const first: unknown = Array.isArray(logged) ? logged.at(0) : undefined;
+  const line = typeof first === "string" ? withoutIds(first) : "A logged error";
+  const joined = event.message;
 
   return {
     ...event,
@@ -53,10 +57,10 @@ export function keepLoggedErrorsAnonymous<Event extends ConsoleEvent>(event: Eve
       ...event.exception,
       values: event.exception.values?.map((value) => ({
         ...value,
-        value: value.value && withoutIds(value.value),
+        value: value.value === joined ? line : value.value && withoutIds(value.value),
       })),
     },
-    extra: { ...extra, ...(typeof line === "string" && { log: withoutIds(line) }) },
-    message: event.message && withoutIds(event.message),
+    extra: { ...extra, log: line },
+    message: joined === undefined ? undefined : line,
   };
 }

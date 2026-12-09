@@ -4,9 +4,11 @@ import { join } from "node:path";
 import { FONT_WEIGHTS } from "@/lib/certificates/certificate-spec";
 import { optimizeImage } from "@zoonk/core/images/optimize-image";
 import { safeAsync } from "@zoonk/utils/error";
-import { shortenAtWord } from "@zoonk/utils/string";
 import { ImageResponse } from "next/og";
-import { getCatalogImageDescription } from "./catalog-opengraph-description";
+import {
+  getCatalogImageDescription,
+  truncateCatalogImageText,
+} from "./catalog-opengraph-description";
 import { OpenGraphBrand, getOpenGraphLogo } from "./open-graph-brand";
 import { getOpenGraphWordBreak } from "./open-graph-word-break";
 import { shareCardFonts } from "./share-card-fonts";
@@ -164,7 +166,11 @@ function CatalogOpenGraphImage({
   logoSrc,
   title,
 }: CatalogOpenGraphImageParams & { imageSrc: string; logoSrc: string }) {
-  const safeTitle = shortenAtWord({ language, maxLength: MAX_TITLE_LENGTH, text: title });
+  const safeTitle = truncateCatalogImageText({
+    language,
+    maxLength: MAX_TITLE_LENGTH,
+    text: title,
+  });
 
   const safeDescription = getCatalogImageDescription({ description, language });
 

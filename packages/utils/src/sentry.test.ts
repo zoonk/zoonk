@@ -21,6 +21,24 @@ describe(keepLoggedErrorsAnonymous, () => {
     });
   });
 
+  it("titles a log without an Error by its line, never the values joined after it", () => {
+    const joined = "Email send failed learner@example.com bounced";
+
+    const event = keepLoggedErrorsAnonymous({
+      exception: { values: [{ value: joined }] },
+      extra: { arguments: ["Email send failed", "learner@example.com bounced"] },
+      logger: "console",
+      message: joined,
+    });
+
+    expect(event).toStrictEqual({
+      exception: { values: [{ value: "Email send failed" }] },
+      extra: { log: "Email send failed" },
+      logger: "console",
+      message: "Email send failed",
+    });
+  });
+
   it("leaves an error reported on purpose as it was sent", () => {
     const event = {
       exception: { values: [{ value: `Run ${LEARNER} failed` }] },
