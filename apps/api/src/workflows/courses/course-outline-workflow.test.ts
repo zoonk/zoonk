@@ -1857,7 +1857,7 @@ describe(courseOutlineWorkflow, () => {
     ]);
   });
 
-  it("writes a guest's band while leaving its onboarding plan and the course's background work alone", async () => {
+  it("writes a guest's band onto its onboarding plan, leaving the course's background work alone", async () => {
     const [{ bandSkills, goal }, course] = await Promise.all([
       waitingGoal({ setupComplete: false }),
       courseFixture({ outlineStatus: "pending", title: "Immunology" }),
@@ -1875,7 +1875,7 @@ describe(courseOutlineWorkflow, () => {
     const items = await lessonItems(goal.id);
 
     expect(items.length).toBeGreaterThan(0);
-    expect(items.every((item) => item.lessonId === null)).toBe(true);
+    expect(items.some((item) => item.lessonId !== null)).toBe(true);
     expect(start).not.toHaveBeenCalled();
   });
 

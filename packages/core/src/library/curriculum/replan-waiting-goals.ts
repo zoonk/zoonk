@@ -4,7 +4,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { oweAskedLessons } from "../../follow-ups/owe-asked-lessons";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { isGoalPathSetupLeft } from "../../view-models/onboarding/onboarding-steps";
 
 export type WaitingGoalsReplan = { failedGoalIds: string[]; goalIds: string[] };
 
@@ -38,8 +37,8 @@ export async function listGoalsWaitingOnSkills({
 }
 
 /**
- * Background refreshes yield during setup; the learner's next answer re-plans. Lessons a learner's
- * ask waited on start being written as they come in. Throws if another plan write wins afterward.
+ * Lessons a learner's ask waited on start being written as they come in, during onboarding too: a
+ * path needs no answer to be complete. Throws if another plan write wins afterward.
  * Returns the ask this re-plan served, so a later workflow step can end it without ending a newer one.
  */
 export async function replanWaitingGoal(goalId: string): Promise<number | null> {
@@ -53,7 +52,6 @@ export async function replanWaitingGoal(goalId: string): Promise<number | null> 
     goalId,
     keepsOpenUndo: true,
     onConflict: "throw",
-    selectUpdate: ({ goal }) => Promise.resolve(isGoalPathSetupLeft(goal) ? null : {}),
   });
 
   return plan?.lessonsAskedAt?.getTime() ?? null;
