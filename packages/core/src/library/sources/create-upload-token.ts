@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type IssuedSignedToken, issueSignedToken } from "@vercel/blob";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
 import { claimUsage } from "../../entitlements/claim-usage";
@@ -19,8 +19,6 @@ const UPLOAD_URL_OPTIONS = {
   allowOverwrite: false,
   ttlDays: UNREGISTERED_UPLOAD_DAYS,
 };
-
-const HASH_AS_UUID = /^(?<p1>.{8})(?<p2>.{4}).(?<p3>.{3}).(?<p4>.{3})(?<p5>.{12}).*$/u;
 
 export type SourceUploadToken =
   | { status: "unauthorized" }
@@ -45,10 +43,7 @@ export function isOwnUploadPathname({
 }
 
 export function getUploadClaimId(key: string): string {
-  return createHash("sha256")
-    .update(key)
-    .digest("hex")
-    .replace(HASH_AS_UUID, "$<p1>-$<p2>-8$<p3>-8$<p4>-$<p5>");
+  return getHashedUuid(key);
 }
 
 /** Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing counts against the upload allowance. */

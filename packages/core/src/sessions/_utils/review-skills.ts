@@ -17,4 +17,8 @@ export function getSkippedSkillIds({
   );
 }
 
-/** Includes plan skills outside the lessons the learner has studied. Excludes areas they removed. */
+/** Every topic of the plan, the ones it passed over included, but none in an area the learner removed. */
+export function getPlanSkillIds({ graph, settings }: { graph: PlanGraph; settings: unknown }) {
+  const skipped = getSkippedSkillIds({ graph, settings });
+  return graph.skills.map((skill) => skill.skillId).filter((skillId) => !skipped.has(skillId));
+}

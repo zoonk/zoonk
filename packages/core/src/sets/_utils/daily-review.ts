@@ -3,6 +3,7 @@ import { type Goal, prisma } from "@zoonk/db";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { isNetScored } from "../../exams/scoring/mock-scoring";
 import { getMistakeSkillIds, loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
+import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
 import { getPracticePicks } from "../../library/exams/practice-picks";
@@ -10,6 +11,7 @@ import { getGoalField } from "../../library/items/item-field";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { getDrillKind } from "../../mistakes/mistake-drills";
 import { type PathItem } from "../../plans/path/path-items";
+import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
 import { SESSION_ITEM_FORMATS } from "../../sessions/_utils/session-items";
@@ -68,55 +70,94 @@ async function loadMistakeDrills({
   });
 }
 
-/** The most-forgotten skills due by the end of today, grouped into capsules. */
-async function loadDueCapsules({
-  goal,
-  items,
-  reserved,
-  skillIds,
-  timeZone,
-  today,
-}: ReviewDay & { reserved: ReadonlySet<string>; skillIds: readonly string[] }) {
+/** What decides which of the goal's questions a Review may ask. */
+type ReviewAudience = Pick<
+  Parameters<typeof loadReviewCapsules>[0],
+  "examBlueprintId" | "field" | "netScoring" | "picks" | "planLessons" | "userId"
+> & { listeningSkillIds: ReadonlySet<string> };
+
+async function loadReviewAudience({ goal, items }: ReviewDay): Promise<ReviewAudience> {
   const [structure, listeningSkillIds] = await Promise.all([
     loadExamStructure(goal),
     loadListeningSkillIds(goal.id),
   ]);
 
-  return loadReviewCapsules({
-    cap: QUESTION_CAP,
+  return {
     examBlueprintId: goal.examBlueprintId,
     field: getGoalField(goal.details),
-    horizon: getReviewHorizon({ localDate: today, timeZone }),
     listeningSkillIds,
     netScoring: isNetScored(structure),
     picks: getPracticePicks({ goal, structure }),
     planLessons: items.flatMap(({ lessonId, skillId, status, title }) =>
       lessonId ? [{ lessonId, skillId, status, titleSnapshot: title }] : [],
     ),
+    userId: goal.userId,
+  };
+}
+
+/** The claims the plan rests on that no answer has confirmed yet, one question each. */
+async function loadClaimGroups({
+  audience,
+  goal,
+  reserved,
+}: {
+  audience: ReviewAudience;
+  goal: Goal;
+  reserved: ReadonlySet<string>;
+}): Promise<BlockCapsule[]> {
+  const claimSkillIds = await loadSkillsToConfirm({ goalId: goal.id, userId: goal.userId });
+  return loadClaimCapsules({ ...audience, claimSkillIds, reserved });
+}
+
+/** The most-forgotten skills due by the end of today, grouped into capsules. */
+function loadDueCapsules({
+  audience,
+  reserved,
+  skillIds,
+  timeZone,
+  today,
+}: Pick<ReviewDay, "timeZone" | "today"> & {
+  audience: ReviewAudience;
+  reserved: ReadonlySet<string>;
+  skillIds: readonly string[];
+}) {
+  return loadReviewCapsules({
+    ...audience,
+    cap: QUESTION_CAP,
+    horizon: getReviewHorizon({ localDate: today, timeZone }),
     reserved,
     skillIds,
-    userId: goal.userId,
   });
 }
 
+function countQuestions(groups: readonly { itemIds: readonly string[] }[]): number {
+  return groups.reduce((sum, group) => sum + group.itemIds.length, 0);
+}
+
 /**
- * The goal's Review for its local day: mistakes from before today first, then the skills due, ten
- * questions at most with every drill and capsule whole. Null when nothing is due. What doesn't
- * fit is left where it was, for the notebook or a later day.
+ * The goal's Review for its local day: mistakes from before today first, then a question on each
+ * claim the plan rests on that no answer has confirmed yet, then the skills due, ten questions at
+ * most with every drill and capsule whole. Null when there's nothing to ask. What doesn't fit is
+ * left where it was, for the notebook or a later day.
  */
 export async function buildDailyReview(day: ReviewDay): Promise<DailyReview | null> {
-  const plan = await loadGoalPlan(day.goal.id);
+  const [plan, audience] = await Promise.all([loadGoalPlan(day.goal.id), loadReviewAudience(day)]);
   const drills = await loadMistakeDrills({ ...day, skillIds: getMistakeSkillIds(plan.skills) });
+  const drilled = new Set(drills.flatMap((drill) => drill.itemIds));
+  const claims = await loadClaimGroups({ audience, goal: day.goal, reserved: drilled });
 
-  const capsules = await loadDueCapsules({
+  const claimed = new Set(claims.flatMap((capsule) => capsule.skillIds));
+
+  const due = await loadDueCapsules({
     ...day,
-    reserved: new Set(drills.flatMap((drill) => drill.itemIds)),
-    skillIds: plan.skills.map((skill) => skill.id),
+    audience,
+    reserved: new Set([...drilled, ...claims.flatMap((capsule) => capsule.itemIds)]),
+    skillIds: plan.skills.map((skill) => skill.id).filter((skillId) => !claimed.has(skillId)),
   });
 
   const groups: ReviewGroup[] = [
     ...drills.map((drill) => ({ drill })),
-    ...capsules.map((capsule) => ({ capsule })),
+    ...[...claims, ...due].map((capsule) => ({ capsule })),
   ];
 
   const taken = takeWholeGroups({
@@ -130,10 +171,7 @@ export async function buildDailyReview(day: ReviewDay): Promise<DailyReview | nu
     drills: taken.flatMap((group) => ("drill" in group ? [group.drill] : [])),
   };
 
-  const questions = [...review.capsules, ...review.drills].reduce(
-    (sum, group) => sum + group.itemIds.length,
-    0,
-  );
+  const questions = countQuestions([...review.capsules, ...review.drills]);
 
   return questions > 0 ? { ...review, questions } : null;
 }

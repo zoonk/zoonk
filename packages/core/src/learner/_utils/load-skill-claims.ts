@@ -6,6 +6,7 @@ import { loadPassedOverClaims } from "../../plans/_utils/load-passed-over-claims
 import { loadUndoneTestOuts } from "../../plans/_utils/undone-test-outs";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { parsePlanGraph } from "../../plans/path/plan-state";
+import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { loadGoalWritingFact } from "../writing-skills";
 import { loadWritingEvidence } from "../written-evidence";
 import { loadAnswerEvents } from "./load-answer-events";
@@ -16,6 +17,7 @@ import {
   listKnownSkills,
   listSkippedRechecks,
   listTakenToKnow,
+  listToConfirm,
   readSkillClaims,
   readSkillConfirmations,
 } from "./skill-claims";
@@ -244,8 +246,6 @@ export async function loadSkillEvidence({
   };
 }
 
-/** Compares evidence immediately before answeredAt with evidence including that answer. */
-
 /** Returns only skills assumed known without study; missing one brings its lessons back. */
 export async function loadSkillsToRelearn(input: {
   goalId: string;
@@ -259,4 +259,29 @@ export async function loadSkillsToRelearn(input: {
   return listTakenToKnow(await loadClaimEvents(input));
 }
 
-/** Returns claimed skills not yet confirmed by practice. */
+/**
+ * The goal's claims no answer has confirmed yet, the longest-standing first: topics the plan passed
+ * over or a test took as known, in any area the learner kept.
+ */
+export async function loadSkillsToConfirm({
+  goalId,
+  userId,
+}: {
+  goalId: string;
+  userId: string;
+}): Promise<string[]> {
+  const plan = await prisma.plan.findUnique({
+    select: { graph: true, settings: true },
+    where: { goalId },
+  });
+
+  const skillIds = plan
+    ? getPlanSkillIds({ graph: parsePlanGraph(plan.graph), settings: plan.settings })
+    : [];
+
+  if (skillIds.length === 0) {
+    return [];
+  }
+
+  return listToConfirm(await loadClaimEvents({ goalId, skillIds, userId }));
+}

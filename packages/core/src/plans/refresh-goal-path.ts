@@ -5,14 +5,15 @@ import { type PlanContext } from "./_utils/plan-context";
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { type PlanChangeRecord } from "./_utils/replan";
 import { commitPath } from "./path/commit-path";
-import { computePath, hasSavedPath } from "./path/compute-path";
+import { type ComputedPath, computePath, hasSavedPath } from "./path/compute-path";
 import { type OnPathLessonStates } from "./path/open-lesson-states";
 import { unlessPlanConflict, withPlanRetry } from "./plan-conflict";
 
 export { type OnPathLessonStates } from "./path/open-lesson-states";
 
 type PathUpdate = {
-  change?: PlanChangeRecord;
+  /** A change that counts what the new path adds is worded from the path once it's computed. */
+  change?: PlanChangeRecord | ((effect: ComputedPath["effect"]) => PlanChangeRecord);
   items?: PlanContext["items"];
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanContext["state"];
@@ -75,7 +76,7 @@ export async function refreshGoalPath({
     }
 
     await commitPath({
-      change: update.change,
+      change: typeof update.change === "function" ? update.change(computed.effect) : update.change,
       computed,
       context,
       extraWrites,
