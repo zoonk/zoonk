@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,8 +36,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.controlInk
+import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -164,42 +166,32 @@ fun ExamChecklist(
     if (supported.isEmpty()) return
     var done by remember(items) { mutableStateOf(emptySet<ExamMoment.Checklist>()) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            Text(
-                stringResource(R.string.exam_checklist_title),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                text = stringResource(R.string.exam_checklist_count, done.size, supported.size),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-            )
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(
+            stringResource(R.string.exam_checklist_title),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            detail = stringResource(R.string.exam_checklist_count, done.size, supported.size),
+        )
 
         Column {
             supported.forEachIndexed { index, item ->
                 if (index > 0) HorizontalDivider()
                 val checked = item in done
-                Row(
+                MarkedLine(
+                    firstLine = MaterialTheme.typography.bodyMedium,
+                    mark = { StatusMark(if (checked) MarkStatus.Done else MarkStatus.Open) },
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .toggleable(checked, role = Role.Checkbox) { done = if (it) done + item else done - item }
                             .heightIn(min = 48.dp)
-                            .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                            .padding(vertical = 12.dp),
                 ) {
                     Text(
                         text = checklistLabel(item),
-                        modifier = Modifier.weight(1f),
                         color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.controlInk())
                 }
             }
         }
