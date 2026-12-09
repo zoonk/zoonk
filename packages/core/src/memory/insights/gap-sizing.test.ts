@@ -139,7 +139,7 @@ async function loadInsight(userId: string) {
 }
 
 describe("gap sizing for plan-change insights", () => {
-  it("proposes a few lessons with their end-date effect, added once the learner accepts", async () => {
+  it("proposes a few lessons, added once the learner accepts", async () => {
     const { goal, user, weak } = await setup();
 
     const [asPercentages, equivalent, basics] = await chainFixture({
@@ -167,7 +167,7 @@ describe("gap sizing for plan-change insights", () => {
     const insight = await loadInsight(user.id);
 
     expect(insight.change).toMatchObject({
-      payload: { effect: { lessonsAdded: 3, lessonsRemoved: 0 } },
+      payload: { pathEffect: { lessonsAdded: 3, lessonsRemoved: 0 } },
       status: "proposed",
     });
 
@@ -226,7 +226,7 @@ describe("gap sizing for plan-change insights", () => {
     await expect(loadPlanSkillIds(goal.id)).resolves.toStrictEqual(before);
   });
 
-  it("stops at a prerequisite the learner already knows, so one lesson applies at once", async () => {
+  it("stops at a prerequisite the learner already knows, so it proposes one lesson", async () => {
     const { goal, user, weak } = await setup();
 
     const [asPercentages, equivalent] = await chainFixture({
@@ -260,13 +260,13 @@ describe("gap sizing for plan-change insights", () => {
     const insight = await loadInsight(user.id);
 
     expect(insight.change).toMatchObject({
-      payload: { effect: { lessonsAdded: 1 } },
-      status: "applied",
+      payload: { pathEffect: { lessonsAdded: 1 } },
+      status: "proposed",
     });
 
     const skillIds = await loadPlanSkillIds(goal.id);
 
-    expect(skillIds).toContain(asPercentages?.id);
+    expect(skillIds).not.toContain(asPercentages?.id);
     expect(skillIds).not.toContain(equivalent?.id);
   });
 
@@ -330,7 +330,7 @@ describe("gap sizing for plan-change insights", () => {
     );
 
     await expect(loadInsight(user.id)).resolves.toMatchObject({
-      change: { payload: { effect: { lessonsAdded: 5 } }, status: "proposed" },
+      change: { payload: { pathEffect: { lessonsAdded: 5 } }, status: "proposed" },
     });
   });
 
@@ -381,7 +381,7 @@ describe("gap sizing for plan-change insights", () => {
     const insight = await loadInsight(user.id);
 
     expect(insight.change).toMatchObject({
-      payload: { effect: { lessonsAdded: 3 } },
+      payload: { pathEffect: { lessonsAdded: 3 } },
       status: "proposed",
     });
 

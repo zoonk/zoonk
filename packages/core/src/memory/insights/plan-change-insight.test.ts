@@ -5,9 +5,7 @@ import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
-import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
-import { analytics } from "../../_test-utils/test-boundaries";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { runSessionFollowUps, writeSessionInsight } from "../_test-utils/session-follow-ups";
@@ -80,7 +78,7 @@ function endSession({ goalId, userId }: { goalId: string; userId: string }) {
 }
 
 describe("plan-change insights", () => {
-  it("adds a missing prerequisite through the planner, and dismissing undoes it", async () => {
+  it("proposes a missing prerequisite, and dismissing declines it", async () => {
     const { goal, plan, prerequisite, user, weak } = await setup();
 
     await endSession({ goalId: goal.id, userId: user.id });
@@ -105,21 +103,19 @@ describe("plan-change insights", () => {
     expect(insight).toMatchObject({ kind: "planChange", message: MESSAGE });
 
     expect(insight.payload).toMatchObject({
-      planChangeStatus: "applied",
+      planChangeStatus: "proposed",
       skillId: prerequisite.id,
     });
 
-    await expect(planSkillIds(plan.id)).resolves.toContain(prerequisite.id);
+    await expect(planSkillIds(plan.id)).resolves.not.toContain(prerequisite.id);
 
     const change = await prisma.planChange.findFirstOrThrow({
       where: { planId: plan.id, reason: MESSAGE },
     });
 
-    expect(change.status).toBe("applied");
+    expect(change.status).toBe("proposed");
 
     mockSession(user.id);
-
-    const flush = runDeferredWork();
 
     const answer = await respondToMemoryInsight({
       input: { quote: null, status: "dismissed" },
@@ -131,11 +127,9 @@ describe("plan-change insights", () => {
       status: "updated",
     });
 
-    await flush();
-
-    expect(analytics.trackServerEvent).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Insight Undone", properties: { insight: "plan_change" } }),
-    );
+    await expect(
+      prisma.planChange.findUniqueOrThrow({ where: { id: change.id } }),
+    ).resolves.toMatchObject({ status: "declined" });
 
     await expect(planSkillIds(plan.id)).resolves.not.toContain(prerequisite.id);
   });
