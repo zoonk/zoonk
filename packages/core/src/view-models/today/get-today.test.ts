@@ -1,0 +1,79 @@
+import { prisma } from "@zoonk/db";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
+import { describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
+import { playLesson, startedStop } from "../../sets/_test-utils/play-stop";
+import { SET_NOW, pick, setGoalFixture } from "../../sets/_test-utils/set-goal";
+import { getToday } from "./get-today";
+import { todayViewSchema } from "./today-contract";
+
+describe(getToday, () => {
+  it("reads what's next, the day's missions, the week and the goal's measure without writing", async () => {
+    freezeClock();
+    vi.setSystemTime(SET_NOW);
+    const { chapters, goal, lessons } = await setGoalFixture();
+    const before = await countDatabaseStatements(() => getToday({ goalId: goal.id }));
+
+    expect(before.writes).toBe(0);
+
+    if (before.result.status !== "ready") {
+      throw new Error(`Expected Today, got ${before.result.status}`);
+    }
+
+    const { today } = before.result;
+
+    expect(todayViewSchema.parse(today)).toMatchObject({ userId: goal.userId });
+
+    expect(today).toMatchObject({
+      exam: null,
+      goal: { id: goal.id, kind: "learn" },
+      lessonStatus: Object.fromEntries(lessons.slice(0, 3).map((lesson) => [lesson.id, "ready"])),
+      next: { nextKey: `lesson:${pick(lessons, 0).id}`, set: { id: null }, status: "set" },
+      notice: null,
+      progress: { lessons: { done: 0, total: 9 }, measure: "lessons", value: 0 },
+      week: { daysStudied: 0, today: "2026-09-30" },
+    });
+
+    expect(today.missions.length).toBeGreaterThan(0);
+
+    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${pick(lessons, 0).id}` });
+
+    await playLesson({
+      lessonId: pick(lessons, 0).id,
+      steps: pick(pick(chapters, 0).rows, 0).steps,
+    });
+
+    const after = await countDatabaseStatements(() => getToday({ goalId: goal.id }));
+
+    expect(after.writes).toBe(0);
+
+    expect(after.result).toMatchObject({
+      today: {
+        missions: today.missions.map(({ kind }) => ({ kind })),
+        next: { nextKey: `lesson:${pick(lessons, 1).id}` },
+        progress: { lessons: { done: 1, total: 9 } },
+        week: { daysStudied: 1 },
+      },
+    });
+  });
+
+  it("answers preparing while the plan isn't built, and nothing for a goal that isn't the learner's", async () => {
+    freezeClock();
+    vi.setSystemTime(SET_NOW);
+    const { goal, plan } = await setGoalFixture();
+    const other = await setGoalFixture({ signIn: false });
+
+    await expect(getToday({ goalId: other.goal.id })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await prisma.planItem.deleteMany({ where: { planId: plan.id } });
+
+    await expect(getToday({ goalId: goal.id })).resolves.toMatchObject({
+      goal: { id: goal.id },
+      status: "preparing",
+    });
+  });
+});
