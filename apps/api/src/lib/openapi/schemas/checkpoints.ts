@@ -76,7 +76,7 @@ const rewardSchema = z
       .nullable()
       .meta({
         description:
-          "Glasses advertised for a first milestone. Aviator glasses are earned for finishing the first weekly Trickster fight, win or loss. A finished legacy weekly quiz also qualifies. Star glasses and the monocle require a win",
+          "Glasses advertised for a first milestone. Aviator glasses are earned for finishing the first Trickster fight, win or loss. A finished legacy weekly quiz also qualifies. Star glasses and the monocle require a win",
       }),
     phaseComplete: z.boolean(),
   })

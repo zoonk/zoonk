@@ -38,7 +38,7 @@ describe(getCheckpointReward, () => {
     });
   });
 
-  it("offers the Aviator glasses for the first weekly Trickster fight", () => {
+  it("offers the Aviator glasses for the first Trickster fight", () => {
     expect(
       getCheckpointReward({ counts: NOTHING_YET, kind: "weekly", weeklyActivity: "trickster" }),
     ).toStrictEqual({

@@ -3,7 +3,7 @@ import { type Goal, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { lockUsageForViewer } from "../../../entitlements/_utils/usage-lock";
 import { USAGE_WINDOW_MS } from "../../../entitlements/limits";
-import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
+import { type OweFollowUps, oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { readLearnerExamContent } from "../../../library/exams/words/learner-exam";
@@ -126,6 +126,7 @@ async function openSitting({
   localDate,
   now,
   option,
+  owe = oweFollowUps,
   plan,
   reuse,
   setup,
@@ -136,6 +137,7 @@ async function openSitting({
     essays: MockEssayCandidate[];
     localDate: Date;
     now: Date;
+    owe?: OweFollowUps;
     reuse: boolean;
   }) {
   const shape = { area: option.area, day: option.day, kind: option.kind };
@@ -196,7 +198,7 @@ async function openSitting({
   await claimMockItems({ candidates, conditions, mockExamId: created.id, now, tx, userId });
   await clearStartedPaperRequest({ goal: current, paper: shape, tx });
 
-  await oweFollowUps({
+  await owe({
     db: tx,
     followUps: [
       ...(reuse
@@ -268,10 +270,17 @@ export async function writeMockSitting({
   localDate,
   now,
   option,
+  owe,
   setup,
   tx,
   userId,
-}: AnytimeStart & { blockId?: string; localDate: Date; now: Date; setup: AnytimeMockSetup }) {
+}: AnytimeStart & {
+  blockId?: string;
+  localDate: Date;
+  now: Date;
+  owe?: OweFollowUps;
+  setup: AnytimeMockSetup;
+}) {
   await releaseExpiredMockItems(tx, userId);
   const reuse = blockId === undefined && (await canReuseMockItems(tx, userId));
   const planned = await planFromBank({ client: tx, goal, option, reuse, setup, userId });
@@ -304,6 +313,7 @@ export async function writeMockSitting({
     localDate,
     now,
     option,
+    owe,
     plan: planned.plan,
     reuse,
     setup: planned.available,

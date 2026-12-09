@@ -7,15 +7,9 @@ import {
   type SyllabusView,
 } from "../syllabus-contract";
 import { getDisplayWeights } from "./display-weights";
-import { listHeldSkillIds, listLeftOutSkills } from "./left-out-skills";
 import { getSubjectProgress } from "./subject-progress";
 import { chapterKeyOf, getItemAreas, listSubjectChapters, withoutKey } from "./syllabus-chapters";
-import {
-  type SyllabusInput,
-  type SyllabusItem,
-  type SyllabusSkill,
-  hasSyllabusNotice,
-} from "./syllabus-input";
+import { type SyllabusInput, type SyllabusItem, hasSyllabusNotice } from "./syllabus-input";
 import {
   countQuestions,
   draftSubjects,
@@ -117,27 +111,6 @@ function listHeldExtras({
         : [],
     ),
   );
-}
-
-/** Topics carry their own marks, and a subject wholly out lists its skills in `covers`. */
-function listSubjectLeftOut({
-  input,
-  items,
-  skills,
-  subject,
-}: {
-  input: SyllabusInput;
-  items: readonly SyllabusItem[];
-  skills: readonly SyllabusSkill[];
-  subject: Pick<SyllabusSubject, "extra" | "notPlannedReason" | "topics">;
-}): string[] {
-  if (subject.notPlannedReason || subject.extra || subject.topics.length > 0) {
-    return [];
-  }
-
-  const facts = { ...input, heldSkillIds: listHeldSkillIds(items) };
-
-  return listLeftOutSkills({ facts, skills }).map((skill) => skill.name);
 }
 
 /** Topic status requires evidence from mapped plan skills; otherwise display notice topics without claiming coverage. */
@@ -246,12 +219,6 @@ export function buildSyllabus(
       group: draft.group,
       imageUrl: draft.areas.map((area) => areaCourses.get(area)?.imageUrl).find(Boolean) ?? null,
       key: keys[index] ?? draft.name,
-      leftOut: listSubjectLeftOut({
-        input,
-        items,
-        skills: ownSkills,
-        subject: { extra, notPlannedReason, topics },
-      }),
       ...getSubjectProgress(own),
       ...measureSubject({
         areas: draft.areas,

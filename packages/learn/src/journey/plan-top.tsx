@@ -13,11 +13,14 @@ import { listWalkedPhases } from "./path-phases";
 import { type JourneyStanding } from "./standing-sheet";
 
 /** A readout over the plan's meter. */
-export const READOUT_CLASS = "text-readout text-4xl leading-none";
+export const READOUT_CLASS = "text-readout text-[2.5rem] leading-none";
 
-/** A readout that opens its own sheet, its ink on the column's edges. */
+/**
+ * A readout that opens its own sheet, its ink on the column's edges. Beside another, it takes the
+ * row's height and keeps its words on the row's bottom.
+ */
 export const READOUT_BUTTON_CLASS =
-  "hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -m-2 min-h-11 min-w-0 rounded-lg p-2 text-left transition-colors outline-none focus-visible:ring-[3px]";
+  "hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -m-2 flex min-h-11 min-w-0 flex-col justify-end rounded-lg p-2 text-left transition-colors outline-none focus-visible:ring-[3px]";
 
 /** The exam's day, or the way to add it while nobody knows it. Both open the date's sheet. */
 function ExamDay() {
@@ -44,6 +47,7 @@ function ExamDay() {
       ) : (
         <Button
           aria-haspopup="dialog"
+          className="self-end"
           icon={<FlagIcon aria-hidden="true" />}
           onClick={() => setOpen(true)}
           size="sm"
@@ -70,7 +74,7 @@ function LessonsDone() {
 
   return (
     <span
-      className="text-muted-foreground font-mono text-xs tabular-nums"
+      className="text-muted-foreground self-end font-mono text-xs tabular-nums"
       data-slot="plan-lessons-done"
     >
       <span aria-hidden="true">

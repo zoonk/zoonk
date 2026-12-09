@@ -68,7 +68,7 @@ export const missionSchema = z
   })
   .meta({
     description:
-      "An achievable mission picked when the day's session is built and stored with that session. Reads update progress against the saved target; unavailable kinds are omitted, and an unfinished mission whose planned anchor was removed is dropped. Completed missions remain. A session still running after midnight keeps its original missions. Optional target and detail fields let clients open and describe each kind alongside the progress counters.",
+      "An achievable mission for the learner's day, picked from their path and saved with the day's record when its first stop starts; until then each read picks it again. Reads update progress against the saved target; unavailable kinds are omitted, and an unfinished mission whose planned anchor was removed is dropped. Completed missions remain. A session still running after midnight keeps its original missions. Optional target and detail fields let clients open and describe each kind alongside the progress counters.",
     id: "StudyMission",
   });
 

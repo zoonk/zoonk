@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
+import { recordFollowUps } from "../follow-ups/owe-follow-ups";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,
@@ -58,6 +59,7 @@ async function startMockStop({ goalId, now }: { goalId: string; now: Date }): Pr
             blockId: id,
             input: {},
             mockSetup,
+            owe: recordFollowUps,
             session: record,
             timeZone: facts.timeZone,
             tx,
