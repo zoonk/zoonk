@@ -6,6 +6,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { AdminHeader, type AdminParent } from "./admin-header";
 import { AdminDisclosure } from "./admin-json";
+import { StateMark } from "./state-mark";
 
 export function AdminDetailPage({ children }: { children: React.ReactNode }) {
   return <Container className="flex-1 gap-8">{children}</Container>;
@@ -85,7 +86,7 @@ export function AdminDetailHeader({
 }: {
   /** The page's buttons, in its top bar: `Button size="bar"`. */
   actions?: React.ReactNode;
-  alert?: string | null;
+  alert?: React.ComponentProps<typeof StateMark> | null;
   facts: React.ComponentProps<typeof FactSegments>["facts"];
   /** What the record is, drawn before its name: a person's photo or initials. */
   mark?: React.ReactNode;
@@ -118,10 +119,7 @@ export function AdminDetailHeader({
     >
       {/* A record's facts here are names, a plan and dates: words, so the text face (Main's are counts). */}
       <DetailFacts className="font-sans">
-        <FactSegments
-          facts={facts}
-          lead={alert && <span className="text-destructive-text">{alert}</span>}
-        />
+        <FactSegments facts={facts} lead={alert && <StateMark {...alert} />} />
       </DetailFacts>
     </AdminHeader>
   );

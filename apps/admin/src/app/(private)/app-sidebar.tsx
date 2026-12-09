@@ -26,6 +26,27 @@ function isActive(pathname: string, url: string) {
   return pathname.startsWith(url);
 }
 
+/**
+ * The navigation scrolls on its own when the window is shorter than it, so the current item is
+ * brought into its view: staff always see which page they're on.
+ */
+function keepInView(item: HTMLElement | null) {
+  const body = item?.closest<HTMLElement>("[data-slot=sidebar-body]");
+
+  if (!item || !body) {
+    return;
+  }
+
+  const itemBox = item.getBoundingClientRect();
+  const bodyBox = body.getBoundingClientRect();
+
+  if (itemBox.bottom > bodyBox.bottom) {
+    body.scrollTop += itemBox.bottom - bodyBox.bottom + itemBox.height;
+  } else if (itemBox.top < bodyBox.top) {
+    body.scrollTop -= bodyBox.top - itemBox.top + itemBox.height;
+  }
+}
+
 /** How many wait in each Inbox queue, drawn after its label. */
 export type AdminNavCounts = Record<InboxQueueName, React.ReactNode>;
 
@@ -42,6 +63,7 @@ function AdminNav({ counts, onNavigate, pathname }: AdminNavProps & { pathname: 
     >
       {group.items.map(({ icon: Icon, label, queue, url }) => {
         const count = queue ? counts[queue] : null;
+        const current = pathname !== null && isActive(pathname, url);
 
         return (
           <SidebarTooltip
@@ -54,12 +76,13 @@ function AdminNav({ counts, onNavigate, pathname }: AdminNavProps & { pathname: 
             }
           >
             <Link
-              aria-current={pathname && isActive(pathname, url) ? "page" : undefined}
+              aria-current={current ? "page" : undefined}
               className={SIDEBAR_ITEM_CLASS}
               data-slot="sidebar-item"
               href={url}
               onNavigate={onNavigate}
               prefetch
+              ref={current ? keepInView : undefined}
             >
               <Icon aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{label}</span>
