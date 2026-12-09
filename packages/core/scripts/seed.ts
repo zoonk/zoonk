@@ -48,7 +48,10 @@ async function copyPersona({
 }) {
   const planDay = toWholeNumber(day);
   const awayDays = toWholeNumber(away);
-  const scenarioState = SCENARIO_STATES.filter(isPathState).find((known) => known === state);
+
+  const scenarioState = SCENARIO_STATES.filter((known) => isPathState(known)).find(
+    (known) => known === state,
+  );
 
   if (
     !isPersonaName(persona) ||
@@ -60,7 +63,7 @@ async function copyPersona({
     (state !== undefined && !scenarioState)
   ) {
     throw new Error(
-      `A copy needs a persona (${SEED_PERSONA_NAMES.join("|")}), a copy key and an email, and whole days, an IANA zone and a state (${SCENARIO_STATES.filter(isPathState).join("|")}) when given.`,
+      `A copy needs a persona (${SEED_PERSONA_NAMES.join("|")}), a copy key and an email, and whole days, an IANA zone and a state (${SCENARIO_STATES.filter((known) => isPathState(known)).join("|")}) when given.`,
     );
   }
 
