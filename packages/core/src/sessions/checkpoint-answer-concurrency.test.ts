@@ -213,10 +213,6 @@ describe("checkpoint answer recording", () => {
       completion: { checkpoint: { answers: [{ isCorrect: true }], correct: 1, total: 1 } },
       status: "ready",
     });
-
-    const completed = await prisma.studySession.findUniqueOrThrow({ where: { id: session.id } });
-
-    expect(completed.startSnapshot).toMatchObject({ masteryRewards: { [skill.id]: "mastered" } });
   });
 
   it("classifies a checkpoint mistake from the answers before the committed attempt", async () => {

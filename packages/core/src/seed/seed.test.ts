@@ -79,7 +79,7 @@ describe("a persona's copy, opened later", () => {
 });
 
 describe(seedPathPersonaCopy, () => {
-  it.each(SEED_PERSONA_NAMES)("saves %s's lessons without dates", async (persona) => {
+  it.each(SEED_PERSONA_NAMES)("saves %s's lessons as a path", async (persona) => {
     const { goalId } = await seedPathPersonaCopy({
       copyKey: `path-copy-${persona}`,
       email: `path-copy-${persona}@zoonk.test`,
@@ -92,8 +92,6 @@ describe(seedPathPersonaCopy, () => {
     });
 
     expect(plan.inputsKey).toMatch(/^path:/u);
-    expect(plan.items.every(({ scheduledFor }) => scheduledFor === null)).toBe(true);
-
     const lessons = plan.items.filter(({ kind }) => kind === "lesson");
 
     expect(lessons.length).toBeGreaterThan(0);

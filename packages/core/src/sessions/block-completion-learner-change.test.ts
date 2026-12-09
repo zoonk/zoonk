@@ -78,6 +78,7 @@ async function setup(kind: CompletionKind) {
     kind: "practice",
     position: 1,
     sessionId: session.id,
+    status: "pending",
   });
 
   await prepareCompletion({ block, item, kind, lesson, session, user });

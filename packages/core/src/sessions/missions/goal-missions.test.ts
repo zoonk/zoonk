@@ -31,6 +31,23 @@ async function learner() {
   const item = await prisma.item.findFirstOrThrow({ where: { skillId: skill.id } });
   const yesterday = new Date(Date.now() - 86_400_000);
 
+  // The goal's Review comes only once one of its lessons is finished.
+  const lastWeek = new Date(new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10));
+
+  const earlier = await studySessionFixture({
+    goalId: fixture.goal.id,
+    localDate: lastWeek,
+    userId: user.id,
+  });
+
+  await studySessionBlockFixture({
+    completedAt: lastWeek,
+    finishedOn: lastWeek,
+    kind: "learn",
+    sessionId: earlier.id,
+    status: "completed",
+  });
+
   await mistakeFixture({
     createdAt: yesterday,
     itemId: item.id,
@@ -39,7 +56,7 @@ async function learner() {
     userId: user.id,
   });
 
-  return fixture;
+  return { ...fixture, earlier };
 }
 
 async function readNext(goal: Goal) {
@@ -79,13 +96,15 @@ describe("a goal's missions", () => {
   });
 
   it("are the same before and after the day's record saves them, and reading saves nothing", async () => {
-    const { goal } = await learner();
+    const { earlier, goal } = await learner();
     const { result: before, writes } = await countDatabaseStatements(() => read(goal));
 
     expect(writes).toBe(0);
 
     expect(before).toStrictEqual(["somethingNew: todo", "review: todo", "askBuddy: todo"]);
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(
+      prisma.studySession.count({ where: { goalId: goal.id, id: { not: earlier.id } } }),
+    ).resolves.toBe(0);
 
     await saveDay({ goal });
 
@@ -139,7 +158,7 @@ describe("a goal's missions", () => {
   it("save the day when its first activity is a question to the buddy", async () => {
     // The database's own clock dates a question.
     vi.useRealTimers();
-    const { goal } = await learner();
+    const { earlier, goal } = await learner();
     const { lesson } = await playableLessonFixture();
 
     const request = {
@@ -163,7 +182,7 @@ describe("a goal's missions", () => {
     ]);
 
     await expect(
-      prisma.studySession.findMany({ where: { goalId: goal.id } }),
+      prisma.studySession.findMany({ where: { goalId: goal.id, id: { not: earlier.id } } }),
     ).resolves.toMatchObject([{ localDate: getActivityDay({ finishedAt: new Date(), goal }) }]);
   });
 });

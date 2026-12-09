@@ -84,9 +84,14 @@ async function setup() {
       startedAt: NOW,
       status: "active",
     }),
-    studySessionBlockFixture({ lessonId: lesson.id, position: 0, sessionId: other.id }),
-    studySessionBlockFixture({ lessonId: lesson.id, sessionId: future.id }),
-    studySessionBlockFixture({ lessonId: lesson.id, sessionId: paused.id }),
+    studySessionBlockFixture({
+      lessonId: lesson.id,
+      position: 0,
+      sessionId: other.id,
+      status: "pending",
+    }),
+    studySessionBlockFixture({ lessonId: lesson.id, sessionId: future.id, status: "pending" }),
+    studySessionBlockFixture({ lessonId: lesson.id, sessionId: paused.id, status: "pending" }),
     studySessionBlockFixture({
       lessonId: lesson.id,
       payload: toBlockPayload({ timing: { activeAt: null, clock: null, elapsedMs: 0 } }),
@@ -100,15 +105,17 @@ async function setup() {
       payload: toBlockPayload({ reinforcement: true }),
       position: 2,
       sessionId: other.id,
+      status: "pending",
     }),
     studySessionBlockFixture({
       lessonId: lesson.id,
       payload: toBlockPayload({ extra: true }),
       position: 3,
       sessionId: other.id,
+      status: "pending",
     }),
-    studySessionBlockFixture({ lessonId: lesson.id, sessionId: ended.id }),
-    studySessionBlockFixture({ lessonId: lesson.id, sessionId: foreign.id }),
+    studySessionBlockFixture({ lessonId: lesson.id, sessionId: ended.id, status: "pending" }),
+    studySessionBlockFixture({ lessonId: lesson.id, sessionId: foreign.id, status: "pending" }),
   ]);
 
   return {

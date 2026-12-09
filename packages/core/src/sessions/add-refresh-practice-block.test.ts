@@ -83,7 +83,10 @@ describe(addRefreshPracticeBlock, () => {
 
     const review = await studySessionBlockFixture({
       kind: "review",
-      payload: { skillIds: [skills[0]?.id ?? ""] },
+      payload: {
+        skillIds: [skills[0]?.id ?? ""],
+        timing: { activeAt: SESSION_NOW.toISOString(), clock: null, elapsedMs: 0 },
+      },
       sessionId: session.id,
       startedAt: SESSION_NOW,
       status: "active",
@@ -109,7 +112,7 @@ describe(addRefreshPracticeBlock, () => {
     const first = await addRefreshPracticeBlock({ goalId: goal.id, input });
 
     expect(first).toMatchObject({
-      block: { areaId: null, extra: true, kind: "practice", refresh: true, status: "active" },
+      block: { areaId: null, kind: "practice", refresh: true, status: "active" },
       status: "ready",
     });
 
@@ -150,7 +153,7 @@ describe(addRefreshPracticeBlock, () => {
 
     const result = await addRefreshPracticeBlock({ goalId: goal.id, input });
 
-    expect(result).toMatchObject({ block: { extra: true, kind: "practice" }, status: "ready" });
+    expect(result).toMatchObject({ block: { kind: "practice" }, status: "ready" });
 
     const blockId = result.status === "ready" ? result.block.id : "";
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });

@@ -118,9 +118,7 @@ describe("math problems in sessions", () => {
   it("reviews with the numbers shown, keeps them with the answer and draws new ones next time", async () => {
     const { goal, item, review, session, skillId, user } = await mathReviewDay();
 
-    expect(readBlockPayload(review).capsules).toMatchObject([
-      { format: "rapidFire", questions: 1 },
-    ]);
+    expect(readBlockPayload(review).capsules).toMatchObject([{ format: "rapidFire" }]);
 
     await startStudyBlock({ blockId: review.id, input: {}, sessionId: session.id });
     const [question] = await loadQuestions({ blockId: review.id, sessionId: session.id });

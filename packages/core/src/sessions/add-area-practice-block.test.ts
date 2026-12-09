@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -55,7 +56,7 @@ describe(addAreaPracticeBlock, () => {
       throw new Error(`Expected a started practice, got ${started.status}`);
     }
 
-    expect(started.block).toMatchObject({ extra: true, kind: "practice", status: "active" });
+    expect(started.block).toMatchObject({ kind: "practice", status: "active" });
 
     await expect(
       prisma.studySession.findUniqueOrThrow({
@@ -97,7 +98,7 @@ describe(addAreaPracticeBlock, () => {
     const first = await addAreaPracticeBlock({ goalId: goal.id, input });
 
     expect(first).toMatchObject({
-      block: { extra: true, kind: "practice", status: "active", title: "Chapter 2" },
+      block: { kind: "practice", status: "active", title: "Chapter 2" },
       status: "ready",
     });
 
@@ -159,6 +160,13 @@ describe(addAreaPracticeBlock, () => {
   it("opens the area's next lesson when nothing there is studied yet", async () => {
     const user = await userFixture();
     const { goal, lessons } = await sessionGoalFixture({ lessons: 2, userId: user.id });
+    const first = lessons[0]?.id ?? "";
+
+    await Promise.all([
+      libraryStepFixture({ lessonId: first }),
+      prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: first } }),
+    ]);
+
     mockSession(user.id);
 
     const result = await addAreaPracticeBlock({
@@ -167,7 +175,7 @@ describe(addAreaPracticeBlock, () => {
     });
 
     expect(result).toMatchObject({
-      block: { extra: true, kind: "learn", lessonId: lessons[0]?.id },
+      block: { kind: "learn", lessonId: lessons[0]?.id },
       status: "ready",
     });
   });

@@ -18,7 +18,7 @@ async function setup() {
 
   const blocks = await Promise.all([
     studySessionBlockFixture({ position: 0, sessionId: session.id, status: "active" }),
-    studySessionBlockFixture({ position: 1, sessionId: session.id }),
+    studySessionBlockFixture({ position: 1, sessionId: session.id, status: "pending" }),
   ]);
 
   mockSession(user.id);

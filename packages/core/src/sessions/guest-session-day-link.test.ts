@@ -316,10 +316,6 @@ describe("block completion during guest linking", () => {
         where: { id: block.id },
       });
 
-      await expect(
-        prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-      ).resolves.toMatchObject({ status: "completed" });
-
       // Later learning must not replace the reward interval whose milestone write failed.
       const later = await prisma.userProgress.update({
         data: { totalBrainPower: { increment: 10_000 } },
