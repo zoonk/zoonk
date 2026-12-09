@@ -2676,7 +2676,7 @@
       }
     },
     "%@, %@" : {
-      "comment" : "The chapters done, then the ones skipped, on the line they fold under",
+      "comment" : "The chapters done, then the ones the learner already knew, on the line they fold under",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3811,185 +3811,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld ünite tamamlandı"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld chapters skipped because you already know them" : {
-      "comment" : "A subject's chapters the learner tested out of, on the line they fold under",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Kapitel übersprungen, weil du es schon kennst"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Kapitel übersprungen, weil du sie schon kennst"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld chapter skipped because you already know it"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld chapters skipped because you already know them"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capítulo saltado porque ya lo conoces"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capítulos saltados porque ya los conoces"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld chapitre sauté car tu le connais déjà"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld chapitres sautés car tu les connais déjà"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capitolo saltato perché lo conosci già"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capitoli saltati perché li conosci già"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "もともと知っていたので%lld章をスキップ"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "이미 아는 챕터 %lld개 건너뜀"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Pominięto %lld rozdziały, bo już je znasz"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Pominięto %lld rozdziałów, bo już je znasz"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Pominięto %lld rozdział, bo już go znasz"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Pominięto %lld rozdziałów, bo już je znasz"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capítulo pulado porque você já sabia"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capítulos pulados porque você já sabia"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Zaten bildiğin için %lld ünite atlandı"
                 }
               }
             }
@@ -9907,185 +9728,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld atlandı"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld skipped because you already know them" : {
-      "comment" : "After the chapters done: how many the learner tested out of",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld übersprungen, weil du es schon kennst"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld übersprungen, weil du sie schon kennst"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld skipped because you already know it"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld skipped because you already know them"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld saltado porque ya lo conoces"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld saltados porque ya los conoces"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sauté car tu le connais déjà"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sautés car tu les connais déjà"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld saltato perché lo conosci già"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld saltati perché li conosci già"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "もともと知っていたので%lld章をスキップ"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "이미 아는 챕터 %lld개 건너뜀"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pominięto, bo już je znasz"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pominięto, bo już je znasz"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pominięto, bo już go znasz"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pominięto, bo już je znasz"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pulado porque você já sabia"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pulados porque você já sabia"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "zaten bildiğin için %lld ünite atlandı"
                 }
               }
             }
@@ -22768,65 +22410,6 @@
         }
       }
     },
-    "Less spaced practice, concentrated in the final weeks before the exam." : {
-      "comment" : "What practicing in the final weeks does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weniger über die Zeit verteilte Übungen, konzentriert auf die letzten Wochen vor der Prüfung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Práctica menos espaciada, concentrada en las últimas semanas antes del examen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des entraînements moins espacés, concentrés sur les dernières semaines avant l’examen."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esercizi più ravvicinati, concentrati nelle ultime settimane prima dell’esame."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "練習が試験前の数週間に集中し、間隔を空けて取り組む機会が減ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시험 직전 몇 주 동안 짧은 간격으로 집중해서 연습해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ćwiczenia w krótszych odstępach, skupione w ostatnich tygodniach przed egzaminem."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prática menos espaçada, concentrada nas últimas semanas antes da prova."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çalışmalar sınavdan önceki son haftalarda yoğunlaşır ve daha kısa aralıklarla yapılır."
-          }
-        }
-      }
-    },
     "Less time" : {
       "comment" : "Lowers the daily study time by one step",
       "localizations" : {
@@ -30551,65 +30134,6 @@
         }
       }
     },
-    "Recommended: a little every week, which improves writing the most." : {
-      "comment" : "What practicing every week does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfohlen: Jede Woche ein bisschen üben. Das verbessert dein Schreiben am meisten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recomendado: practicar un poco cada semana es lo que más mejora tu expresión escrita."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommandé : un peu chaque semaine, pour progresser au mieux en rédaction."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consigliato: un po’ di pratica ogni settimana, per fare più progressi nella scrittura."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "おすすめ：毎週少しずつ練習すると、書く力が最も伸びます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "매주 조금씩 연습하는 걸 추천해요. 쓰기 실력을 키우는 데 가장 효과적이에요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polecamy: trochę co tydzień. To najlepiej rozwija umiejętność pisania."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recomendado: um pouco toda semana, que é o que mais ajuda a melhorar a escrita."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her hafta biraz pratik yapmanı öneriyoruz; yazma becerini en çok bu geliştirir."
-          }
-        }
-      }
-    },
     "Remove end date" : {
       "localizations" : {
         "de" : {
@@ -35432,65 +34956,6 @@
         }
       }
     },
-    "The same practice in alternate weeks: less spread out, more at a time." : {
-      "comment" : "What practicing every other week does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die gleiche Übung alle zwei Wochen: seltener, dafür mehr auf einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La misma práctica en semanas alternas: más concentrada y en mayor cantidad cada vez."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le même entraînement une semaine sur deux : moins étalé, plus intense à chaque fois."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La stessa quantità di esercizio a settimane alterne: meno sessioni, più esercizio alla volta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同じ量の練習を1週おきにまとめ、1回に取り組む量を増やします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전체 연습량은 같고, 격주로 한 번에 더 많이 연습해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te same ćwiczenia co drugi tydzień: rzadziej, ale więcej naraz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A mesma prática em semanas alternadas: menos distribuída, com mais prática de cada vez."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aynı alıştırmaları iki haftada bir yaparsın: daha seyrek, her seferinde daha fazla."
-          }
-        }
-      }
-    },
     "The share of your plan's lessons you've studied or already knew." : {
       "comment" : "What the goal's progress number is made of",
       "localizations" : {
@@ -39101,65 +38566,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konularının temel aldığı şeyler. Ne kadar çalışacağını seç."
-          }
-        }
-      }
-    },
-    "When to practice %@" : {
-      "comment" : "Setting: when the exam's written parts are practiced",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wann du %@ übst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuándo practicar %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand pratiquer %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando esercitarti con %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@を練習する時期"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 연습 시기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminy ćwiczeń: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando praticar %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ için alıştırma zamanı"
           }
         }
       }
@@ -45963,6 +45369,38 @@
     },
     "You know this" : {
       "comment" : "A topic the learner already knows"
+    },
+    "%lld you already know" : {
+      "comment" : "After a subject's chapters done, on the line they fold under: how many more the learner skipped because they already knew them"
+    },
+    "Every week (recommended)" : {
+      "comment" : "Written practice cadence, the one that improves writing the most"
+    },
+    "How often past exams asked each topic: %@, according to %@." : {
+      "comment" : "Under a subject's topics: where how often past exams asked each one comes from. The first argument says what the source counted; the second is the source's site",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "How often past exams asked each topic: %1$@, according to %2$@."
+          }
+        }
+      }
+    },
+    "See all %lld" : {
+      "comment" : "Shows every item of a list that shows its first few"
+    },
+    "Starts %@" : {
+      "comment" : "When a topic not ready yet starts: its day, like 'May 5'"
+    },
+    "Starts in %@" : {
+      "comment" : "When a topic not ready yet starts: its month, like 'January'"
+    },
+    "What the questions ask" : {
+      "comment" : "Section of a subject's page: the exam's skills matrix, what its questions ask the learner to do with the subject's topics"
+    },
+    "When to practice writing" : {
+      "comment" : "Setting: when the exam's written parts are practiced"
     }
   },
   "version" : "1.0"

@@ -918,14 +918,8 @@ private struct CourseWeightsText: View {
         comment:
           "How the learner's course weighs an exam's parts: the ones counted more; the last argument is the source's site"
       )
-    var text = AttributedString(sentence)
 
-    if let range = text.range(of: publisher, options: .backwards) {
-      text[range].link = url
-      text[range].underlineStyle = .single
-    }
-
-    return text
+    return linkingSource(sentence, publisher: publisher, url: url)
   }
 }
 
@@ -1155,25 +1149,58 @@ struct SyllabusSubjectRow: View {
   }
 }
 
-/// Main's `useFarTopicLine`: a topic whose lessons aren't ready, how many it has and when it starts
-/// (its day this month, else its month), else "Not ready yet".
+/// A path topic whose lessons aren't ready: how many it has and when it starts, else "Not ready
+/// yet".
 func planNotReadyLine(lessons: Int, start: String?, today: String) -> Text {
-  guard lessons > 0, let start else {
-    return Text(
-      "Not ready yet", tableName: "Plan",
-      comment: "[topic-status] A topic whose lessons aren't ready")
+  guard lessons > 0, start != nil,
+    let line = farTopicLine(lessons: lessons, start: start, today: today)
+  else {
+    return notReadyYet
   }
 
-  if start.prefix(7) != today.prefix(7) {
+  return line
+}
+
+/// Main's `useWritingLine`: a topic not written yet, a far one by its lessons and start, any other
+/// "Not ready yet".
+func writingLine(far: Bool, lessons: Int?, start: String?, today: String) -> Text? {
+  far ? farTopicLine(lessons: lessons, start: start, today: today) : notReadyYet
+}
+
+private var notReadyYet: Text {
+  Text(
+    "Not ready yet", tableName: "Plan", comment: "[topic-status] A topic whose lessons aren't ready"
+  )
+}
+
+/// Main's `useFarTopicLine`: a far topic's lessons and when it starts (its day this month, else
+/// its month); either alone when the other isn't known.
+func farTopicLine(lessons: Int?, start: String?, today: String) -> Text? {
+  let inMonth = start.map { $0.prefix(7) == today.prefix(7) } ?? false
+
+  switch (lessons, start) {
+  case (nil, nil):
+    return nil
+  case (nil, let start?) where inMonth:
+    return Text(
+      "Starts \(PlanDate.text(start, today: today))", tableName: "Plan",
+      comment: "When a topic not ready yet starts: its day, like 'May 5'")
+  case (nil, let start?):
+    return Text(
+      "Starts in \(PlanDate.monthText(start, today: today))", tableName: "Plan",
+      comment: "When a topic not ready yet starts: its month, like 'January'")
+  case (let lessons?, nil):
+    return Text("\(lessons) lessons", tableName: "Plan", comment: "How many lessons a chapter has")
+  case (let lessons?, let start?) where inMonth:
+    return Text(
+      "\(lessons) lessons\u{00A0}· starts \(PlanDate.text(start, today: today))", tableName: "Plan",
+      comment: "A topic not ready yet: its lessons and the day they start, like 'May 5'")
+  case (let lessons?, let start?):
     return Text(
       "\(lessons) lessons\u{00A0}· starts in \(PlanDate.monthText(start, today: today))",
       tableName: "Plan",
       comment: "A topic not ready yet: its lessons and the month they start, like 'January'")
   }
-
-  return Text(
-    "\(lessons) lessons\u{00A0}· starts \(PlanDate.text(start, today: today))", tableName: "Plan",
-    comment: "A topic not ready yet: its lessons and the day they start, like 'May 5'")
 }
 
 /// Mirrors main's `getChapterWindow`: four chapters from the one before the next.

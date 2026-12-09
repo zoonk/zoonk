@@ -379,68 +379,12 @@ private struct PlanWrittenPracticeSection: View {
 
   var body: some View {
     Section {
-      Picker(
-        selection: Binding(
-          get: { written.cadence },
-          set: { cadence in
-            guard cadence != written.cadence else {
-              return
-            }
-
-            editor.run {
-              await editor.change([.writtenCadence(cadence)], sentence: sentence(cadence))
-            }
-          })
-      ) {
-        Text("Every week", tableName: "Plan", comment: "Written practice cadence").tag("weekly")
-        Text("Every other week", tableName: "Plan", comment: "Written practice cadence")
-          .tag("biweekly")
-        Text("Only the final weeks", tableName: "Plan", comment: "Written practice cadence")
-          .tag("finalWeeks")
-      } label: {
-        Text(
-          "When to practice \(written.parts.formatted(.list(type: .and)))", tableName: "Plan",
-          comment: "Setting: when the exam's written parts are practiced")
+      WrittenCadenceChoice(practice: written) { cadence in
+        editor.run {
+          await editor.change(
+            [.writtenCadence(cadence)], sentence: WrittenCadenceChoice.changed(cadence))
+        }
       }
-      .layoutCellControl("picker")
-    } footer: {
-      SectionFooter {
-        Text(footer)
-      }
-    }
-  }
-
-  private var footer: String {
-    switch written.cadence {
-    case "biweekly":
-      String(
-        localized: "The same practice in alternate weeks: less spread out, more at a time.",
-        table: "Plan", comment: "What practicing every other week does")
-    case "finalWeeks":
-      String(
-        localized: "Less spaced practice, concentrated in the final weeks before the exam.",
-        table: "Plan", comment: "What practicing in the final weeks does")
-    default:
-      String(
-        localized: "Recommended: a little every week, which improves writing the most.",
-        table: "Plan", comment: "What practicing every week does")
-    }
-  }
-
-  private func sentence(_ cadence: String) -> String {
-    switch cadence {
-    case "biweekly":
-      String(
-        localized: "Writing practice every other week from now on.", table: "Plan",
-        comment: "Says the written practice cadence changed")
-    case "finalWeeks":
-      String(
-        localized: "Writing practice only in the final weeks from now on.", table: "Plan",
-        comment: "Says the written practice cadence changed")
-    default:
-      String(
-        localized: "Writing practice every week from now on.", table: "Plan",
-        comment: "Says the written practice cadence changed")
     }
   }
 }

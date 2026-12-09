@@ -228,6 +228,8 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
     /// `weekly`, `biweekly` or `finalWeeks`.
     let cadence: String
+    /// When the final weeks start, so `finalWeeks` is a choice; nil when the plan has none.
+    let finalWeeksFrom: String?
     let parts: [String]
     let subjects: [Subject]?
 
@@ -861,6 +863,9 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
     let lessonsDone: Int
     let lessonsTotal: Int
     let nextDate: String?
+    /// A topic's lessons while they aren't written yet; nil for a chapter, or when the count isn't
+    /// known.
+    let plannedLessons: Int?
     let position: Int
     let skillId: String?
     let state: PlanChapter.State
@@ -884,6 +889,12 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   struct Mastery: Decodable, Equatable, Sendable {
     let answered: Int
     let correct: Int
+  }
+
+  /// Where how often the exam asks its topics comes from: `basis` says what the source counted.
+  struct TopicFrequencySource: Decodable, Equatable, Sendable {
+    let basis: String
+    let url: String
   }
 
   struct Topic: Decodable, Equatable, Identifiable, Sendable {
@@ -919,6 +930,9 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   let lessonsKnown: Int
   let lessonsTotal: Int
   let mastery: Mastery?
+  /// The notice's skills matrix for it, word for word, when its topics are the contents the matrix
+  /// is paired with (ENEM's competencies and abilities); empty otherwise.
+  let matrix: [String]
   let name: String
   let nextDate: String?
   let notPlannedReason: String?
@@ -930,6 +944,7 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   let sharedWith: [String]
   let shortName: String
   let source: String
+  let topicFrequencySource: TopicFrequencySource?
   let topics: [Topic]
   let topicsKnown: Int?
   let topicsStudied: Int?
