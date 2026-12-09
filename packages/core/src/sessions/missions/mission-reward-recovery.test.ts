@@ -112,7 +112,14 @@ describe("mission reward recovery", () => {
     const identifier = `mission_milestone_${crypto.randomUUID().replaceAll("-", "")}`;
     // Identifiers cannot be query parameters; interpolated identifiers and UUID belong to this test.
     await prisma.$executeRawUnsafe(
-      `CREATE FUNCTION ${identifier}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.user_id = '${user.id}'::uuid THEN RAISE EXCEPTION 'mission milestone interrupted'; END IF; RETURN NEW; END; $$`,
+      `CREATE FUNCTION ${identifier}() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF NEW.user_id = '${user.id}'::uuid AND NEW.kind = 'belt' AND NEW.key = 'yellow' THEN
+          RAISE EXCEPTION 'mission milestone interrupted';
+        END IF;
+        RETURN NEW;
+      END;
+      $$`,
     );
 
     try {

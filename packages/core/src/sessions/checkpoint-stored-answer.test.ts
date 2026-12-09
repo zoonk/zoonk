@@ -69,7 +69,11 @@ describe("checkpoint stored correction evidence", () => {
       where: { itemId: item.id, studySessionId: session.id, userId: user.id },
     });
 
-    expect(attempt.answer).toStrictEqual({ fixedMistakeIds: [mistake.id], ...right });
+    expect(attempt.answer).toStrictEqual({
+      earnedGlasses: "flipUp",
+      fixedMistakeIds: [mistake.id],
+      ...right,
+    });
 
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
