@@ -105,13 +105,9 @@ final class OnboardingStore {
     goal: Int,
     value: String?
   ) async throws {
-    var edit: [String: Any] = [
-      "field": field.rawValue, "value": value.map { $0 as Any } ?? NSNull(),
+    let edit: [String: Any] = [
+      "field": field.rawValue, "goal": goal, "value": value.map { $0 as Any } ?? NSNull(),
     ]
-
-    if field != .studyTime {
-      edit["goal"] = goal
-    }
 
     let draftEdit = try JSONDecoder().decode(
       Components.Schemas.OnboardingDraftEdit.self,
@@ -203,17 +199,11 @@ final class OnboardingStore {
   func createGoals(
     _ goals: [Components.Schemas.GoalDraftOutput],
     from draftID: String,
-    schedule: Components.Schemas.GoalUnderstandingGoals.SchedulePayload,
     timeZone: String
   ) async throws -> String {
     try await create(
       from: draftID,
-      .init(
-        dailyMinutes: schedule.dailyMinutes,
-        goals: try goals.map { try PracticeJSON.recode($0) },
-        studyDays: schedule.studyDays,
-        studyTime: schedule.studyTime,
-        timeZone: timeZone))
+      .init(goals: try goals.map { try PracticeJSON.recode($0) }, timeZone: timeZone))
   }
 
   /// `pausing` pauses that goal in the same write; a start the server refuses pauses nothing.
@@ -230,7 +220,6 @@ final class OnboardingStore {
     try await create(
       from: draft.id,
       .init(
-        dailyMinutes: Self.explanationMinutes,
         goals: [
           try Self.goalDraft([
             "details": ["onboardingId": draft.id, "question": draft.prompt],
@@ -247,7 +236,6 @@ final class OnboardingStore {
     try await create(
       from: draft.id,
       .init(
-        dailyMinutes: Self.musicianshipMinutes,
         goals: [
           try Self.goalDraft([
             "details": [
@@ -650,10 +638,6 @@ final class OnboardingStore {
 
     return goalID
   }
-
-  private static let explanationMinutes = 5
-
-  private static let musicianshipMinutes = 15
 
   private static func goalDraft(_ json: [String: Any]) throws -> Components.Schemas.GoalDraft {
     try JSONDecoder().decode(
