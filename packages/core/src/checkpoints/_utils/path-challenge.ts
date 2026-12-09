@@ -5,7 +5,6 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
-import { hasSavedPath } from "../../plans/path/compute-path";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import {
   StudyBlockStartUnchangedError,
@@ -22,16 +21,11 @@ import { type StopBlockPlan, planStopBlock } from "../../sets/_utils/stop-blocks
 import { type ChallengeStatus } from "../challenge-contract";
 import { type StartChallengeResult } from "../start-challenge";
 import { needsPlus } from "./challenge-plus";
-import { loadResults } from "./load-challenge-day";
+import { findLastCheckpointResult } from "./checkpoint-results";
 import { type ChallengeBlock, type OwnedChallenge, findChallengeBlock } from "./owned-challenge";
 
 type ReadyPlan = Extract<StopBlockPlan, { status: "ready" }>;
 type Started = { blockId: string; sessionId: string };
-
-/** A plan saved as a path has no days: its challenges follow its sets, not a calendar. */
-export function isOnPath(challenge: Pick<OwnedChallenge, "plan">): boolean {
-  return hasSavedPath(challenge.plan.inputsKey);
-}
 
 /** Only a phase's challenge and a language unit's call are on a path: mocks and weekly fights are stops with no plan item. */
 export function isPathChallenge({ item }: Pick<OwnedChallenge, "item">): boolean {
@@ -58,7 +52,7 @@ function isReached({ item, items }: Pick<OwnedChallenge, "item" | "items">): boo
 }
 
 function isUnfinished(block: ChallengeBlock | null): block is ChallengeBlock {
-  return block?.status === "pending" || block?.status === "active";
+  return block?.status === "active" && block.startedAt !== null;
 }
 
 function findOpenStop({ goal, item }: Pick<OwnedChallenge, "goal" | "item">) {
@@ -72,11 +66,11 @@ function findOpenStop({ goal, item }: Pick<OwnedChallenge, "goal" | "item">) {
  * What a path's challenge is now, with no day in it: startable while its stop is open or once it's
  * reached, under way while its block is, and startable again after a fight that wasn't won.
  */
-export async function loadPathChallengeDay(challenge: OwnedChallenge) {
+export async function loadPathChallenge(challenge: OwnedChallenge) {
   const { item } = challenge;
 
-  const [results, plusRequired, block, stop] = await Promise.all([
-    loadResults(challenge),
+  const [lastResult, plusRequired, block, stop] = await Promise.all([
+    findLastCheckpointResult({ planItemId: item.id, userId: challenge.userId }),
     needsPlus(challenge),
     findChallengeBlock({ challenge }),
     findOpenStop(challenge),
@@ -90,14 +84,11 @@ export async function loadPathChallengeDay(challenge: OwnedChallenge) {
   const allowed: ChallengeStatus = plusRequired ? "plusRequired" : live;
 
   return {
-    date: null,
-    lastResult: results.get(item.id) ?? null,
-    plannedBlock: undefined,
+    activeBlock: unfinished,
+    lastResult,
     plusRequired,
     previewBlock: block,
     status: item.status === "todo" ? allowed : ("done" as const),
-    todayBlock: unfinished,
-    waitReason: null,
   };
 }
 
@@ -134,7 +125,7 @@ async function startOffSet(
       kind: "checkpoint",
       payload: { equals: item.id, path: ["planItemId"] },
       session: { goalId: goal.id, userId },
-      status: { in: ["active", "pending"] },
+      status: "active",
     },
   });
 
@@ -168,14 +159,13 @@ async function startOffSet(
     blockId: block.id,
     input,
     session: record,
-    snapshot: null,
     timeZone: facts.timeZone,
     tx,
     userId,
   });
 
   if (outcome.status !== "ready") {
-    throw new StudyBlockStartUnchangedError({ status: outcome.status });
+    throw new StudyBlockStartUnchangedError(outcome);
   }
 
   return started;

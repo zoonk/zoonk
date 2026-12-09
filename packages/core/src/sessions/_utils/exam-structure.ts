@@ -10,17 +10,15 @@ import {
   loadLearnerBlueprint,
 } from "../../library/exams/words/learner-exam";
 
-/** Includes only chosen exam options; dayMinutes bounds a class test's short mock. */
+/** Includes only chosen exam options. */
 export async function loadExamStructure(
   goal: Pick<Goal, "examBlueprintId" | "id" | "language">,
   {
     blueprint: knownBlueprint,
-    dayMinutes,
     picks: knownPicks,
     tx = prisma,
   }: {
     blueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>;
-    dayMinutes?: number | null;
     picks?: ExamPicks;
     tx?: TransactionClient;
   } = {},
@@ -40,5 +38,5 @@ export async function loadExamStructure(
     () => knownPicks ?? loadExamPicks(goal.id, tx),
   );
 
-  return blueprint ? readMockStructure({ blueprint, dayMinutes, picks }) : null;
+  return blueprint ? readMockStructure({ blueprint, picks }) : null;
 }

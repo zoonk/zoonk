@@ -1,5 +1,6 @@
-import { LANGUAGE_LESSON_TIME_FACTOR } from "../../plans/planner/plan-pace";
 import { ALPHABET_IDENTITY_PREFIX } from "../language/alphabet/alphabet-identity";
+
+export const LANGUAGE_LESSON_TIME_FACTOR = 0.84;
 
 export function getDefaultLessonMinutes({
   estimatedMinutes,

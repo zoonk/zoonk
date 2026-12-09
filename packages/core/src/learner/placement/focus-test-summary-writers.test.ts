@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -25,9 +25,6 @@ import { changeGoalPlan } from "../../plans/change-goal-plan";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { getGoalPlan } from "../../plans/get-goal-plan";
 import { getPlanTimeAdvice } from "../../plans/get-time-advice";
-import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
-import { openStudyDay } from "../../sessions/open-study-day";
-import { saveAnswerInputs } from "../../view-models/onboarding/_utils/save-onboarding-answer";
 import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { loadPlacementPlan } from "../_utils/goal-skill-graph";
@@ -132,57 +129,6 @@ async function answerDontKnow(goalId: string) {
 
 function setTargetDate(goalId: string, targetDate: string | null) {
   return changeGoalPlan({ goalId, input: { operations: [{ kind: "setTargetDate", targetDate }] } });
-}
-
-function openToday(goalId: string) {
-  return openStudyDay({
-    goalId,
-    shownDate: new Date().toISOString().slice(0, 10),
-    timeZone: "UTC",
-  });
-}
-
-/** The learner's next Start, with a review due so the day has something to open. */
-async function startNextDay({ id, userId }: { id: string; userId: string }) {
-  const { graph } = await prisma.plan.findUniqueOrThrow({ where: { goalId: id } });
-  const skillId = (graph as { skills: { skillId: string }[] }).skills[0]?.skillId ?? "";
-
-  await learnerSkillFixture({
-    due: new Date(Date.now() - 60 * 60 * 1000),
-    lastReviewedAt: new Date(Date.now() - MS_PER_DAY),
-    reps: 2,
-    skillId,
-    state: "learning",
-    userId,
-  });
-
-  return openToday(id);
-}
-
-async function nameSubjectsShortWithoutRefresh(blueprintId: string) {
-  const blueprint = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprintId } });
-  const structure = examStructureSchema.parse(blueprint.structure);
-
-  await prisma.examBlueprint.update({
-    data: {
-      structure: {
-        ...structure,
-        subjects: structure.subjects.map((subject) => ({
-          ...subject,
-          shortName: `${subject.name} (short)`,
-        })),
-      },
-    },
-    where: { id: blueprint.id },
-  });
-}
-
-function expectShortNames(summary: Awaited<ReturnType<typeof readSummary>>) {
-  expect(summary?.suggested.length).toBeGreaterThan(0);
-
-  expect(summary?.suggested.map(({ shortName }) => shortName)).toStrictEqual(
-    summary?.suggested.map(({ name }) => `${name} (short)`),
-  );
 }
 
 /**
@@ -330,42 +276,6 @@ describe("the saved Focus test summary", () => {
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
 
-  it("counts the subject a Start's plan save adds after an exam choice", async () => {
-    const { goal, user } = await shortPlanExamGoalFixture({
-      goal: { ...PLAN_SHOWN, dailyMinutes: 30 },
-    });
-
-    await prisma.examBlueprint.update({
-      data: await optionalBlueprint(goal.examBlueprintId ?? "", ["Português", "Informática"]),
-      where: { id: goal.examBlueprintId ?? "" },
-    });
-
-    await refreshGoalPlan({ goalId: goal.id, mode: "forced" });
-    await startSitting(goal.id);
-
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { kind: { in: ["chapter", "lesson"] }, plan: { goalId: goal.id } },
-    });
-
-    // The onboarding request ends after its answer and before its re-plan.
-    await expect(
-      saveAnswerInputs({
-        goal: await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-        input: { choices: [{ group: "Option", subjects: ["Português"] }], question: "examChoice" },
-      }),
-    ).resolves.toMatchObject({ status: "saved" });
-
-    await expect(startNextDay({ id: goal.id, userId: user.id })).resolves.toMatchObject({
-      status: "opened",
-    });
-
-    const summary = await readSummary(goal.id);
-
-    expect(summary).toMatchObject({ quick: 5, total: 5, unasked: 5 });
-    expect(summary).toStrictEqual(await computeSummary(goal));
-  });
-
   it("follows the notice research links or unlinks, with the option it names", async () => {
     const { goal } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
 
@@ -482,43 +392,6 @@ describe("the saved Focus test summary", () => {
 
     expect(redated?.suggested).toStrictEqual(dated?.suggested);
     expect(redated).toStrictEqual(await computeSummary(goal));
-  });
-
-  it("catches up at the learner's next Start with a change no write recounted", async () => {
-    const { goal, user } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
-
-    await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
-
-    await nameSubjectsShortWithoutRefresh(goal.examBlueprintId ?? "");
-
-    await expect(startNextDay({ id: goal.id, userId: user.id })).resolves.toMatchObject({
-      status: "opened",
-    });
-
-    const summary = await readSummary(goal.id);
-    expectShortNames(summary);
-
-    expect(summary).toStrictEqual(await computeSummary(goal));
-  });
-
-  it("catches up when the learner opens again a day saved before a change no write recounted", async () => {
-    const { goal, user } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
-
-    await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
-
-    await expect(startNextDay({ id: goal.id, userId: user.id })).resolves.toMatchObject({
-      created: true,
-      status: "opened",
-    });
-
-    await nameSubjectsShortWithoutRefresh(goal.examBlueprintId ?? "");
-
-    await expect(openToday(goal.id)).resolves.toMatchObject({ created: false, status: "opened" });
-
-    const summary = await readSummary(goal.id);
-    expectShortNames(summary);
-
-    expect(summary).toStrictEqual(await computeSummary(goal));
   });
 
   it("keeps a numeric answer settled when the focused part changes", async () => {

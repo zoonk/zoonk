@@ -5,11 +5,10 @@ import {
   type SavedItemFacts,
   readSelectedItemFacts,
 } from "../../plans/_utils/selected-item-contract";
-import { parsePlanGraph, parsePlanPhases } from "../../plans/path/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { getBossQuestionSkills } from "../checkpoint-minutes";
 import { getBossSkillIds } from "../checkpoint-rules";
-import { isChallengeReached } from "./challenge-reach";
 import { type OwnedChallenge } from "./owned-challenge";
 
 type BossFacts = NonNullable<SavedItemFacts["boss"]>;
@@ -34,10 +33,7 @@ export function getOfferQuestions(offer: BossFacts | null): number | null {
 }
 
 function getPreviewSkillIds(challenge: OwnedChallenge): string[] {
-  const preview =
-    challenge.item.kind === "boss" &&
-    challenge.item.status === "todo" &&
-    !isChallengeReached({ boss: challenge.item, items: challenge.items });
+  const preview = challenge.item.kind === "boss" && challenge.item.status === "todo";
 
   if (!preview) {
     const offer = readBossOffer(challenge);
@@ -48,10 +44,7 @@ function getPreviewSkillIds(challenge: OwnedChallenge): string[] {
   const skipped = getSkippedSkillIds({ graph, settings: challenge.plan.settings });
 
   const itemSkillIds = new Map(
-    challenge.items.map((item) => [
-      item.id,
-      readSelectedItemFacts(item.facts)?.skillIds ?? (item.skillId ? [item.skillId] : []),
-    ]),
+    challenge.items.map((item) => [item.id, item.skillId ? [item.skillId] : []]),
   );
 
   return getBossSkillIds({
@@ -59,11 +52,9 @@ function getPreviewSkillIds(challenge: OwnedChallenge): string[] {
     graphSkills: graph.skills,
     itemSkillIds,
     items: challenge.items,
-    phases: parsePlanPhases(challenge.plan.phases),
     skills: [...new Set([...itemSkillIds.values()].flat())]
       .filter((id) => !skipped.has(id))
       .map((id) => ({ id })),
-    targetDate: challenge.goal.targetDate,
   });
 }
 

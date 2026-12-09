@@ -2,9 +2,8 @@ import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-ans
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -19,18 +18,16 @@ import { mockSession } from "../_test-utils/mock-session";
 import { judgeHears } from "../_test-utils/pronunciation-judge";
 import { gradingTranscriptions } from "../_test-utils/transcriptions";
 import { trackServerEvent } from "../analytics/server";
+import { findPlayableStepRows } from "../lesson-player/_utils/lesson-rows";
 import { gradeSpokenAnswer } from "../library/language/grade-spoken-answer";
-import { loadSayItWork } from "./_utils/load-say-it";
-import { placeSayIts } from "./_utils/say-it-blocks";
-import { keepSayItsWithinDay } from "./_utils/say-it-day-limit";
+import { loadLessonReplays } from "../mistakes/mistake-replay";
 import { answerStudyQuestion } from "./answer-study-question";
-import { readBlockPayload, toBlockPayload } from "./block-payload";
+import { readBlockPayload, toBlockPayload, toStoredSayItLesson } from "./block-payload";
 import { getStudyBlock } from "./get-study-block";
 import { answerSayItListening } from "./say-it-listening";
 
 const AUDIO = { bytes: ONE_SECOND_RECORDING, mediaType: "audio/webm" };
 const DAY_MS = 86_400_000;
-const NO_SKIPS = { skippedActivities: [] };
 
 function heard(text: string) {
   return {
@@ -73,26 +70,6 @@ async function learner({ focus = "conversation" }: { focus?: LanguageFocus } = {
   return { goal, skill, user };
 }
 
-function loadWork({
-  goal,
-  settings = NO_SKIPS,
-  skillId,
-}: {
-  goal: Awaited<ReturnType<typeof goalFixture>>;
-  settings?: { skippedActivities: ("speaking" | "listening" | "vocabulary" | "writing")[] };
-  skillId: string;
-}) {
-  return loadSayItWork({
-    goal,
-    localDate: new Date(new Date().toISOString().slice(0, 10)),
-    now: new Date(),
-    settings,
-    skillIds: [skillId],
-    until: new Date(Date.now() + DAY_MS),
-    userId: goal.userId,
-  });
-}
-
 async function practiceWithSayIt() {
   const { goal, skill, user } = await learner();
   const screen = await spokenScreen({ sentenceText: "How much is the rent?", skillId: skill.id });
@@ -108,29 +85,32 @@ async function practiceWithSayIt() {
     }),
   ]);
 
-  const work = await loadWork({ goal, skillId: skill.id });
   const itemIds = items.map((item) => item.id);
+  const rows = await findPlayableStepRows({ stepIds: [screen.stepId], userId: user.id });
+  const replays = await loadLessonReplays(rows);
+  const replay = replays.get(screen.stepId)?.[0];
 
-  const [placed] = placeSayIts({
-    blocks: [
-      {
-        canDo: null,
-        estimatedMinutes: 6,
-        kind: "practice",
-        lessonId: null,
-        payload: toBlockPayload({ itemIds, skillIds: [skill.id] }),
-      },
-    ],
-    practice: itemIds.map((itemId) => ({ itemId, skillId: skill.id })),
-    work,
+  if (!replay || replay.step.kind !== "spokenAnswer") {
+    throw new Error("Expected the stored speaking screen");
+  }
+
+  const payload = toBlockPayload({
+    itemIds,
+    sayIt: {
+      lesson: toStoredSayItLesson({ ...replay, step: replay.step }),
+      replacesItemIds: itemIds.slice(2),
+      skillId: skill.id,
+      source: "missed",
+    },
+    skillIds: [skill.id],
   });
 
   const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
 
   const block = await studySessionBlockFixture({
-    estimatedMinutes: placed?.estimatedMinutes,
+    estimatedMinutes: 6,
     kind: "practice",
-    payload: placed?.payload,
+    payload,
     sessionId: session.id,
     startedAt: new Date(),
     status: "active",
@@ -143,137 +123,6 @@ async function practiceWithSayIt() {
 function countAssist(userId: string) {
   return prisma.usageRecord.count({ where: { kind: "assist", userId } });
 }
-
-describe("choosing a say-it", () => {
-  it("offers none to a balanced goal, or when the plan skips speaking", async () => {
-    const [balanced, conversation] = await Promise.all([learner({ focus: "balanced" }), learner()]);
-
-    await Promise.all(
-      [balanced, conversation].map(async ({ skill, user }) => {
-        const { stepId } = await spokenScreen({ sentenceText: "Where is it?", skillId: skill.id });
-        await attemptFixture({ isCorrect: false, skillId: skill.id, stepId, userId: user.id });
-      }),
-    );
-
-    await expect(loadWork({ ...balanced, skillId: balanced.skill.id })).resolves.toBeUndefined();
-
-    await expect(
-      loadWork({
-        ...conversation,
-        settings: { skippedActivities: ["speaking"] },
-        skillId: conversation.skill.id,
-      }),
-    ).resolves.toBeUndefined();
-
-    await expect(
-      loadWork({ ...conversation, skillId: conversation.skill.id }),
-    ).resolves.toMatchObject({ candidates: [{ source: "missed" }], practice: true, review: true });
-  });
-
-  it("offers a missed sentence first, then one on a skill due today, and leaves out one practiced in pronunciation", async () => {
-    const { goal, skill, user } = await learner();
-
-    const [due, missed, practiced, notDue] = await Promise.all([
-      spokenScreen({ sentenceText: "I would like a coffee.", skillId: skill.id }),
-      spokenScreen({ sentenceText: "Where is the station?", skillId: skill.id }),
-      spokenScreen({ sentenceText: "The bill, please.", skillId: skill.id }),
-      skillFixture().then((other) =>
-        spokenScreen({ sentenceText: "See you soon.", skillId: other.id }),
-      ),
-    ]);
-
-    const word = await prisma.word.create({
-      data: {
-        organizationId: practiced.sentence.organizationId,
-        targetLanguage: "en",
-        word: "bill",
-      },
-    });
-
-    await Promise.all([
-      learnerSkillFixture({
-        due: new Date(Date.now() - DAY_MS),
-        skillId: skill.id,
-        userId: user.id,
-      }),
-      attemptFixture({
-        answeredAt: new Date(Date.now() - 3 * DAY_MS),
-        stepId: due.stepId,
-        userId: user.id,
-      }),
-      attemptFixture({ isCorrect: false, stepId: missed.stepId, userId: user.id }),
-      attemptFixture({ isCorrect: false, stepId: practiced.stepId, userId: user.id }),
-      attemptFixture({ stepId: notDue.stepId, userId: user.id }),
-      pronunciationReviewFixture({
-        dueAt: new Date(Date.now() - 1000),
-        sentenceId: practiced.sentence.id,
-        userId: user.id,
-        wordId: word.id,
-      }),
-    ]);
-
-    const work = await loadWork({ goal, skillId: skill.id });
-
-    expect(
-      work?.candidates.map(({ lesson, source }) => ({ source, stepId: lesson.step.id })),
-    ).toStrictEqual([
-      { source: "missed", stepId: missed.stepId },
-      { source: "due", stepId: due.stepId },
-    ]);
-  });
-
-  it("keeps the study day to one say-it in practice and one in review, across its sessions", async () => {
-    const { block, goal, skill, user } = await practiceWithSayIt();
-
-    await expect(loadWork({ goal, skillId: skill.id })).resolves.toBeUndefined();
-
-    await prisma.studySessionBlock.update({ data: { kind: "review" }, where: { id: block.id } });
-
-    const [{ stepId }, other] = await Promise.all([
-      spokenScreen({ sentenceText: "Is this seat free?", skillId: skill.id }),
-      goalFixture({ kind: "language", targetLanguage: "en", userId: user.id }),
-    ]);
-
-    await attemptFixture({ isCorrect: false, stepId, userId: user.id });
-
-    await expect(loadWork({ goal, skillId: skill.id })).resolves.toMatchObject({
-      practice: true,
-      review: false,
-    });
-
-    await expect(
-      loadWork({
-        goal: { ...other, details: { languageFocus: "conversation" } },
-        skillId: skill.id,
-      }),
-    ).resolves.toMatchObject({ practice: true, review: false });
-  });
-
-  it("drops a say-it another goal's day already saved, when both days were built before either saved", async () => {
-    const { block, session, user } = await practiceWithSayIt();
-    const payload = readBlockPayload(block);
-    const planned = { estimatedMinutes: 6, payload };
-
-    const kept = await prisma.$transaction((tx) =>
-      keepSayItsWithinDay({
-        blocks: [
-          { ...planned, kind: "practice" as const },
-          { ...planned, kind: "review" as const },
-        ],
-        localDate: session.localDate,
-        tx,
-        userId: user.id,
-      }),
-    );
-
-    expect(kept.map((entry) => [entry.kind, Boolean(entry.payload.sayIt)])).toStrictEqual([
-      ["practice", false],
-      ["review", true],
-    ]);
-
-    expect(kept[0]?.payload.itemIds).toStrictEqual(payload.itemIds);
-  });
-});
 
 describe("answering a say-it", () => {
   it("keeps the questions it replaces in the block for apps that don't know it", async () => {

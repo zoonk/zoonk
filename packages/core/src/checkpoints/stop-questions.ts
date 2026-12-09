@@ -33,7 +33,7 @@ export async function loadBossSkillIds({
   }
 
   const context = await loadChallengeContext({ goal, items });
-  return loadAskedSkillIds({ context, item, now: new Date(), userId: goal.userId });
+  return loadAskedSkillIds({ context, item });
 }
 
 /**

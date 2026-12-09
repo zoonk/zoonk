@@ -16,9 +16,8 @@ import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
-import { getDayBeforePlan, loadShortPlanDay } from "../../plans/_utils/load-short-plan-day";
 import { toIsoDate } from "../../plans/path/plan-date";
-import { parsePlanPhases, parsePlanSettings } from "../../plans/path/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { getExamPrepAccess } from "../../sessions/_utils/exam-access";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
 import { getExamCalendar, toExamDates, toStageDates } from "../_utils/exam-calendar";
@@ -33,7 +32,6 @@ import {
   getDaysToExam,
   getExamDayChecklist,
   getExamStage,
-  getFinalStretchStart,
 } from "../final-stretch/final-stretch-rules";
 import { getSpeakingMockExam } from "../language-exam";
 import { type ExamMap, buildExamMap } from "../map/exam-map";
@@ -45,7 +43,6 @@ import { getExamFormat } from "./_utils/exam-format";
 import { loadExamHistory } from "./_utils/exam-history";
 import { listExamTools } from "./_utils/exam-tools";
 import { colorExamViewAreas } from "./_utils/exam-view-colors";
-import { loadNextMock } from "./_utils/next-mock";
 import { loadRunningMocks, pickExamMocks } from "./_utils/running-mock";
 import { type ExamView } from "./exam-view-contract";
 
@@ -212,8 +209,6 @@ export async function getExamView({
     history,
     estimate,
     result,
-    shortPlan,
-    nextMock,
     running,
     cutoff,
     noticeDates,
@@ -221,7 +216,7 @@ export async function getExamView({
     writtenProjection,
   ] = await Promise.all([
     loadMap({ blueprint, goalId, plan, structure, userId }),
-    loadExamHistory({ goalId, today }),
+    loadExamHistory({ goalId }),
     loadGoalScoreEstimate({
       blueprint,
       examPart: inputs.examPart,
@@ -229,8 +224,6 @@ export async function getExamView({
       ledgerMocks: inputs.mockResults,
     }),
     prisma.examResult.findUnique({ where: { goalId } }),
-    plan ? loadShortPlanDay({ goal, source: plan, today }) : null,
-    loadNextMock({ blueprint, goal, today }),
     loadRunningMocks({ goalId, userId }),
     loadTargetCutoff({
       blueprint,
@@ -246,9 +239,7 @@ export async function getExamView({
     loadGoalWrittenProjection({ blueprint, examPart: inputs.examPart, goal, structure, userId }),
   ]);
 
-  const mockStops = pickExamMocks({ next: nextMock, running });
-
-  const finalStretchStart = getFinalStretchStart(parsePlanPhases(plan?.phases));
+  const mockStops = pickExamMocks({ next: null, running });
 
   return {
     exam: {
@@ -262,7 +253,6 @@ export async function getExamView({
       calibration: history.calibration,
       checklist: getExamDayChecklist(blueprint),
       cutoff,
-      dayBefore: getDayBeforePlan({ includesMockExams, shortPlan, today }),
       days: calendar.days,
       daysEstimated: calendar.estimated,
       daysLeft: getDaysToExam({ targetDate: toExamDates(calendar)[0] ?? null, today }),
@@ -278,7 +268,6 @@ export async function getExamView({
       noSitting: noticeDates.noSitting,
       noticeDay: noticeDates.day,
       passMarks: getPassMarks({ language: goal.language, structure }),
-      prepared: history.prepared,
       result: result ? toExamResultView(result) : null,
       scoring: {
         method: getMockScoring({ blueprint, goal, structure }),
@@ -289,11 +278,10 @@ export async function getExamView({
         stated: isScoringStated(structure),
         wrongPenalty: getWrongPenalty(structure),
       },
-      sessionsDone: history.sessionsDone,
       speaking,
       speakingMock: getSpeakingMockExam(goal),
       speakingMockPaused: getSpeakingMockExam(goal) !== null && !isLiveCallAvailable(),
-      stage: getExamStage({ examDays: toStageDates(calendar), finalStretchStart, today }),
+      stage: getExamStage({ examDate: goal.targetDate, examDays: toStageDates(calendar), today }),
       targetScore: readTargetScore(goal.details),
       timeZone: calendar.timeZone,
       tools: listExamTools(structure),

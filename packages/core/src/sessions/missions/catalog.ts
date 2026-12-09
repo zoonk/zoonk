@@ -31,8 +31,6 @@ const RETIRED_MISSION_KINDS = ["fixMistake", "pattern"] as const;
 export type MissionKind = (typeof MISSION_KINDS)[number];
 export type FirstStepKind = (typeof FIRST_STEP_KINDS)[number];
 
-export const MISSION_RULES = { roomyDayMinutes: 30, shortDayMinutes: 15 } as const;
-
 const missionAnchorSchema = z.object({
   areaId: z.string().optional(),
   blockKind: z.enum(["review", "learn", "practice", "produce", "checkpoint"]).optional(),

@@ -81,7 +81,6 @@ export const storyBeatSchema = z
     }),
     beat.extend({ kind: z.literal("energy"), reached: count }),
     beat.extend({
-      bonus: z.object({ amount: count, paid: z.boolean() }),
       completed: z.array(z.enum(MISSION_KINDS)),
       kind: z.literal("missions"),
       offered: z.array(missionSchema),

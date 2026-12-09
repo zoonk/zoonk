@@ -269,28 +269,6 @@ export async function loadSkillEvidence({
 }
 
 /** Compares evidence immediately before answeredAt with evidence including that answer. */
-export async function loadAnswerPlanReadings({
-  answeredAt,
-  goalId,
-  skillId,
-  userId,
-}: {
-  answeredAt: Date;
-  goalId: string;
-  skillId: string;
-  userId: string;
-}): Promise<{ after: string; before: string }> {
-  const events = await loadClaimEvents({ goalId, skillIds: [skillId], userId });
-
-  const read = (list: readonly ClaimEvent[]) =>
-    [
-      listKnownSkills({ events: list }).has(skillId),
-      readSkillClaims(list).get(skillId) === "gap",
-      listAnsweredWrong(list).has(skillId),
-    ].join("|");
-
-  return { after: read(events), before: read(events.filter((event) => event.at < answeredAt)) };
-}
 
 /** Omits skills with no claim. */
 async function loadSkillClaims(input: {

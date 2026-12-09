@@ -27,9 +27,6 @@ export const BRAIN_POWER_BONUS = {
   weeklyChallenge: 300,
 } as const;
 
-/** After the day's session, extra practice earns at most this much Brain Power a day. */
-const EXTRA_PRACTICE_DAILY_CAP = 40;
-
 const EXPECTED_ACCURACY = 0.8;
 const EXPECTED_HYPERDRIVE = 3;
 
@@ -165,17 +162,6 @@ export function getOutcomeBonus(outcome: BlockOutcome): number {
     outcome.skillsMastered * BRAIN_POWER_BONUS.skillMastered +
     getCheckpointBonus(outcome.checkpoint)
   );
-}
-
-/** Applies the remaining daily cap across all extra-practice blocks. */
-export function capExtraPractice({
-  earned,
-  earnedToday,
-}: {
-  earned: number;
-  earnedToday: number;
-}): number {
-  return Math.max(0, Math.min(earned, EXTRA_PRACTICE_DAILY_CAP - earnedToday));
 }
 
 /** Estimates assume most answers right and average Hyperdrive; boss tiles include the win bonus conditionally. */

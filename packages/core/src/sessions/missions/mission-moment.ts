@@ -44,7 +44,6 @@ export async function loadMissionMoment({
     completed: (document?.picks ?? [])
       .filter((pick) => isSource(pick.completedBy, source))
       .map((pick) => pick.kind),
-    fullMeal: { bonus: 0, paid: false },
-    missions: await getDayMissions({ session, timeZone: session.goal?.timezone ?? timeZone }),
+    missions: await getDayMissions({ session }),
   };
 }

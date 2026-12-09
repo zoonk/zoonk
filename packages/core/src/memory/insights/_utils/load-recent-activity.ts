@@ -36,7 +36,7 @@ export async function loadRecentActivity({
   now,
   timeZone,
 }: {
-  goal: Pick<Goal, "dailyMinutes" | "id" | "userId">;
+  goal: Pick<Goal, "id" | "userId">;
   now: Date;
   set?: InsightSet | null;
   timeZone: string;
@@ -92,7 +92,6 @@ export async function loadRecentActivity({
 
   return {
     attempts,
-    dailyMinutes: set ? null : goal.dailyMinutes,
     ...(set && { scope: "set" as const }),
     mistakes: mistakes.map((mistake) => ({
       ...mistake,

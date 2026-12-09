@@ -131,8 +131,8 @@ async function waitForBlocked(pid: number) {
   );
 }
 
-describe("session day settlement during guest linking", () => {
-  it("settles the linked account's remaining missions and session once on a completed question block retry", async () => {
+describe("block completion during guest linking", () => {
+  it("recovers the linked account's completed block once", async () => {
     const [account, guest] = await Promise.all([
       createExistingAccount({ createdAt: new Date("2026-09-01T00:00:00Z") }),
       signInAsGuest(),
@@ -235,7 +235,7 @@ describe("session day settlement during guest linking", () => {
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-    ).resolves.toMatchObject({ fullMealAt: null, status: "active", userId: account.userId });
+    ).resolves.toMatchObject({ userId: account.userId });
 
     await expect(
       prisma.learningEvent.findUniqueOrThrow({ where: { id: ledger.id } }),
@@ -244,7 +244,7 @@ describe("session day settlement during guest linking", () => {
     mockSession(account.userId);
 
     await expect(finish()).resolves.toMatchObject({
-      completion: { blockId: block.id, brainPower: paidBlock.brainPower, sessionCompleted: true },
+      completion: { blockId: block.id, brainPower: paidBlock.brainPower },
       status: "ready",
     });
 
@@ -254,12 +254,8 @@ describe("session day settlement during guest linking", () => {
     });
 
     await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-    ).resolves.toMatchObject({ endedAt: expect.any(Date), status: "completed" });
-
-    await expect(
       prisma.learningEvent.findUniqueOrThrow({ where: { id: ledger.id } }),
-    ).resolves.toMatchObject({ brainPower: 0, correctAnswers: 1, endedAt: expect.any(Date) });
+    ).resolves.toMatchObject({ brainPower: 0, endedAt: null, userId: account.userId });
 
     await expect(
       prisma.userProgress.findUniqueOrThrow({ where: { userId: account.userId } }),

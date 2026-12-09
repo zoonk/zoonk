@@ -3,10 +3,8 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { applyPlacement } from "../../learner/placement/_utils/apply-placement";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
 import { type applyDrillRules } from "../../mistakes/drill-answer";
-import { toIsoDate } from "../../plans/path/plan-date";
 import { type StudyAnswerInput } from "../contract";
 import { recordSessionAttempt } from "./record-session-attempt";
-import { refreshAfterPlacementAnswer } from "./refresh-plan";
 import { type GradedSessionAnswer, type SessionItem } from "./session-items";
 import { settleSavedSessionRecheck } from "./settle-saved-session-recheck";
 import { type StudySessionRow } from "./study-session-access";
@@ -83,30 +81,13 @@ export async function recordStudyAnswer({
   }
 
   const { recorded } = claimed;
-  const livingPlanDay = toIsoDate(session.localDate);
 
   if (placement && !recheck && session.goalId) {
-    const { changeId } = await applyPlacement({
-      followToday: false,
-      goalId: session.goalId,
-      livingPlanDay,
-      now: new Date(),
-      timeZone,
-      userId,
-    });
-
-    if (!changeId && item.skillId) {
-      refreshAfterPlacementAnswer({
-        answeredAt: recorded.attempt.answeredAt,
-        goalId: session.goalId,
-        skillId: item.skillId,
-        userId,
-      });
-    }
+    await applyPlacement({ goalId: session.goalId, now: new Date(), timeZone, userId });
   }
 
   if (recheck || passedOverMiss) {
-    await settleSavedSessionRecheck({ attempt: recorded.attempt, session, timeZone });
+    await settleSavedSessionRecheck({ attempt: recorded.attempt, session });
   }
 
   return { created: true, recorded, status: "ready" as const };

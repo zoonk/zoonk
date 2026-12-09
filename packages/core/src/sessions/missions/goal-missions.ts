@@ -91,7 +91,6 @@ async function loadOutsideCandidates({
   ]);
 
   const language = await languageCandidates({
-    blocks: [],
     goal,
     items: items.map((item) => ({ ...item, titleSnapshot: item.title })),
     now,

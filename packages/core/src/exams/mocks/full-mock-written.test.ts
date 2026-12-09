@@ -676,7 +676,7 @@ describe("written mock sittings", () => {
             userId: user.id,
           }),
           view(id),
-          loadExamHistory({ goalId: goal.id, today: new Date() }),
+          loadExamHistory({ goalId: goal.id }),
           loadWritingEvidence({
             examBlueprintId: blueprint.id,
             skillIds: new Set([writing.id]),

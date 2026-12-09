@@ -38,7 +38,6 @@ function session({
 function activity(fields: Partial<RecentActivity>): RecentActivity {
   return {
     attempts: [],
-    dailyMinutes: 30,
     mistakes: [],
     skills: [PERCENTAGES, FRACTIONS],
     studyDays: [],

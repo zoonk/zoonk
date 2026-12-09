@@ -12,11 +12,9 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { OUTLINE_AHEAD_DAYS } from "../../lookahead/outline-ahead";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { readSelectedItemFacts } from "../../plans/_utils/selected-item-contract";
 import { createGoalPlan } from "../../plans/create-goal-plan";
-import { daysBetween, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
@@ -207,7 +205,7 @@ describe("skill extensions", () => {
     const { chapter, course, goal, skill } = await setup();
 
     await expect(
-      listSkillExtensions({ days: OUTLINE_AHEAD_DAYS, goalId: goal.id }),
+      listSkillExtensions({ goalId: goal.id, skillIds: [skill.id] }),
     ).resolves.toStrictEqual([
       {
         bands: [
@@ -261,7 +259,10 @@ describe("skill extensions", () => {
       .filter((item) => firstDay(item).slice(0, 10) <= "2020-10-12")
       .map((item) => item.skillId);
 
-    const requests = await listSkillExtensions({ days: OUTLINE_AHEAD_DAYS, goalId: goal.id });
+    const requests = await listSkillExtensions({
+      goalId: goal.id,
+      skillIds: soon.filter((id): id is string => Boolean(id)),
+    });
 
     expect(requests.map((request) => request.courseId)).toStrictEqual([course.id]);
     expect(requests[0]?.bands).toHaveLength(1);
@@ -336,7 +337,10 @@ describe("skill extensions", () => {
         .toSorted((a, b) => a.localeCompare(b)),
     ).toStrictEqual(skills.map((skill) => skill.id).toSorted((a, b) => a.localeCompare(b)));
 
-    const requests = await listSkillExtensions({ days: OUTLINE_AHEAD_DAYS, goalId: goal.id });
+    const requests = await listSkillExtensions({
+      goalId: goal.id,
+      skillIds: skills.map(({ id }) => id),
+    });
 
     expect(
       requests[0]?.bands[0]?.extend?.map((extension) => [extension.skill.id, extension.lessons]),
@@ -352,9 +356,7 @@ describe("skill extensions", () => {
 
     expect(items.filter((item) => item.kind === "lesson" && !item.lessonId)).toStrictEqual([]);
 
-    await expect(
-      listSkillExtensions({ days: OUTLINE_AHEAD_DAYS, goalId: goal.id }),
-    ).resolves.toStrictEqual([]);
+    await expect(listSkillExtensions({ goalId: goal.id, skillIds: [] })).resolves.toStrictEqual([]);
   });
 
   it("asks for the next chapter while another outline is writing the course", async () => {
@@ -362,7 +364,7 @@ describe("skill extensions", () => {
 
     await prisma.course.update({ data: { outlineStatus: "running" }, where: { id: course.id } });
 
-    const requests = await listSkillExtensions({ days: OUTLINE_AHEAD_DAYS, goalId: goal.id });
+    const requests = await listSkillExtensions({ goalId: goal.id, skillIds: [skill.id] });
 
     expect(
       requests.flatMap((request) =>
@@ -375,33 +377,6 @@ describe("skill extensions", () => {
         ),
       ),
     ).toStrictEqual([[course.id, skill.id, chapter.id]]);
-  });
-
-  it("asks for a long stand-in's next chapter from its first day, not the last one it spans", async () => {
-    const { goal, plan, skill } = await setup({ dailyMinutes: 5 });
-    const items = await planItems(plan.id);
-    const standIn = items.find((item) => item.kind === "lesson" && !item.lessonId);
-    const days = readSelectedItemFacts(standIn?.facts)?.days ?? [];
-
-    expect(days.length).toBeGreaterThan(1);
-
-    const today = fromIsoDate(toIsoDate(NOW));
-    const firstDay = daysBetween(today, fromIsoDate(days[0]![0]));
-    const lastDay = daysBetween(today, fromIsoDate(days.at(-1)![0]));
-
-    expect(firstDay).toBeGreaterThan(0);
-    expect(lastDay).toBeGreaterThan(firstDay);
-
-    const [soon, beforeStart] = await Promise.all([
-      listSkillExtensions({ days: firstDay, goalId: goal.id }),
-      listSkillExtensions({ days: firstDay - 1, goalId: goal.id }),
-    ]);
-
-    expect(soon.flatMap((need) => need.bands.flatMap((band) => band.extend ?? []))).toStrictEqual([
-      expect.objectContaining({ skill: expect.objectContaining({ id: skill.id }) }),
-    ]);
-
-    expect(beforeStart).toStrictEqual([]);
   });
 
   it("sizes the next chapter to the plan's stand-in, capped, after the chapters so far", async () => {

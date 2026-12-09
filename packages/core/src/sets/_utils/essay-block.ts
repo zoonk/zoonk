@@ -1,5 +1,5 @@
 import "server-only";
-import { loadSessionProduce } from "../../exams/essays/_utils/load-produce";
+import { loadProduce } from "../../exams/essays/_utils/load-produce";
 import { toProduceBlock } from "../../exams/essays/produce-block";
 import {
   type WritingSupplyInput,
@@ -13,12 +13,10 @@ export async function planEssay({
   facts,
   goal,
 }: StopInput & { afterWriting: boolean }): Promise<StopBlockPlan> {
-  const produce = await loadSessionProduce({
+  const produce = await loadProduce({
     goal,
-    onDemand: true,
     planGraph: facts.graph,
     planSettings: facts.settings,
-    today: facts.today,
     userId: goal.userId,
   });
 

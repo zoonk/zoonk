@@ -150,7 +150,6 @@ describe("a plan the previous release laid out on dates", () => {
 
     expect(saved.inputsKey).toMatch(/^path:/u);
     expect(saved.changes.map((change) => change.status)).toStrictEqual(["replaced"]);
-    expect(saved.items.every((item) => item.scheduledFor === null)).toBe(true);
     expect(path).toStrictEqual(lessons.map((lesson) => lesson.id));
 
     expect(

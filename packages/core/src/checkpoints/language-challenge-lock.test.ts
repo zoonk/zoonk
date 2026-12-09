@@ -1,21 +1,17 @@
 import { prisma } from "@zoonk/db";
 import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
-import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockAccountSession, mockSession } from "../_test-utils/mock-session";
+import { mockSession } from "../_test-utils/mock-session";
 import { getAllowance } from "../entitlements/get-allowance";
-import { getLearnerSummary } from "../learner/summary/get-learner-summary";
 import { getGoalPlan } from "../plans/get-goal-plan";
-import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import {
   SESSION_NOW,
   SESSION_TODAY,
   checkpointItemFixture,
   sessionGoalFixture,
 } from "../sessions/_test-utils/session-goal";
-import { startStudyBlock } from "../sessions/start-study-block";
 import { getChallenge } from "./get-challenge";
 import { startChallenge } from "./start-challenge";
 
@@ -125,14 +121,6 @@ describe("language challenges are Plus only", () => {
         status: "plusRequired",
       });
 
-      const today = await getTodayStudySession({ goalId: goal.id });
-
-      if (today.status !== "ready") {
-        throw new Error(`Expected session, got ${today.status}`);
-      }
-
-      expect(today.session.blocks.some((block) => block.kind === "checkpoint")).toBe(false);
-
       const view = await getGoalPlan(goal.id);
 
       expect(view.status === "ready" && view.plan.end).toStrictEqual(
@@ -157,23 +145,6 @@ describe("language challenges are Plus only", () => {
     },
   );
 
-  it("lets Free start the next phase's lesson without the locked call", async () => {
-    const { goal } = await reachedLanguageChallenge();
-    const today = await getTodayStudySession({ goalId: goal.id });
-
-    if (today.status !== "ready") {
-      throw new Error(`Expected session, got ${today.status}`);
-    }
-
-    const next = today.session.blocks.find((block) => block.kind === "learn");
-
-    expect(next).toBeDefined();
-
-    await expect(
-      startStudyBlock({ blockId: next!.id, input: {}, sessionId: today.session.id }),
-    ).resolves.toMatchObject({ status: "ready" });
-  });
-
   it("leaves the call open and required for Plus", async () => {
     const { boss, goal } = await reachedLanguageChallenge({ final: true, plus: true });
 
@@ -190,66 +161,5 @@ describe("language challenges are Plus only", () => {
     const view = await getGoalPlan(goal.id);
 
     expect(view.status === "ready" && view.plan.end).toBeNull();
-  });
-
-  it("locks a scheduled call the learner hasn't started after Plus lapses", async () => {
-    const { boss, goal, user } = await reachedLanguageChallenge({ dailyMinutes: 6, plus: true });
-    const intro = await challengeOf(boss.id);
-
-    expect(intro.blockId).toBeNull();
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
-
-    const opened = await getTodayStudySession({ goalId: goal.id });
-
-    expect(opened.status).toBe("ready");
-
-    const scheduled = await challengeOf(boss.id);
-
-    expect(scheduled.blockId).not.toBeNull();
-
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: user.id },
-    });
-
-    await expect(challengeOf(boss.id)).resolves.toMatchObject({
-      blockId: scheduled.blockId,
-      call: { targetLanguage: "en" },
-      locked: true,
-      questions: 0,
-      status: "plusRequired",
-    });
-
-    await expect(startChallenge({ input: {}, planItemId: boss.id })).resolves.toStrictEqual({
-      status: "plusRequired",
-    });
-
-    const savedBlock = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: scheduled.blockId! },
-    });
-
-    await expect(
-      startStudyBlock({ blockId: savedBlock.id, input: {}, sessionId: savedBlock.sessionId }),
-    ).resolves.toStrictEqual({ status: "plusRequired" });
-
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-    const after = await getTodayStudySession({ goalId: goal.id });
-
-    expect(
-      after.status === "ready" &&
-        after.session.blocks.some((block) => block.id === scheduled.blockId),
-    ).toBe(false);
-
-    mockAccountSession({ user });
-
-    await expect(getLearnerSummary()).resolves.toMatchObject({
-      today: { next: expect.objectContaining({ sessionId: expect.any(String) }) },
-    });
-
-    await expect(getAllowance()).resolves.toMatchObject({
-      items: expect.arrayContaining([
-        expect.objectContaining({ kind: "conversation", usedToday: 0 }),
-      ]),
-    });
   });
 });

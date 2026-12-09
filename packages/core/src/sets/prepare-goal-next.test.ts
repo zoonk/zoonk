@@ -4,7 +4,6 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { OUTLINE_STALE_AFTER_MS } from "../lookahead/outline-ahead";
 import { SET_NOW, SET_ZONE, findOpenSet, pick, setGoalFixture } from "./_test-utils/set-goal";
 import { ensureOpenSetFor } from "./ensure-open-set-for";
 import { prepareGoalNext } from "./prepare-goal-next";
@@ -66,7 +65,7 @@ describe(prepareGoalNext, () => {
       lessonsAskedAt: SET_NOW.getTime(),
     });
 
-    const later = new Date(SET_NOW.getTime() + OUTLINE_STALE_AFTER_MS);
+    const later = new Date(SET_NOW.getTime() + 15 * 60_000);
 
     vi.setSystemTime(later);
 

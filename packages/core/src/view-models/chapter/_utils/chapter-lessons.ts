@@ -62,7 +62,6 @@ function findExplainedLesson(states: readonly ChapterView["lessons"][number]["st
 export function buildChapterLessons({
   chapterId,
   connections = NO_CONNECTIONS,
-  deadline,
   finishedLessonIds,
   items,
   lessons,
@@ -72,18 +71,16 @@ export function buildChapterLessons({
   chapterId: string;
   /** A narrow goal's sentences on what each skill settles in its question. */
   connections?: GoalConnections;
-  deadline: boolean;
   finishedLessonIds: ReadonlySet<string>;
   /** The plan's items, in its order. */
   items: readonly ChapterItem[];
   lessons: readonly ChapterLessonRow[];
-  /** Today's session's lessons, in the order it opens them (`readTodayLearnBlocks`). */
+  /** The active set's lessons, in the order they open. */
   sessionLessonIds: readonly string[];
   studied: ReadonlySet<string>;
 }): ChapterView["lessons"] {
   const rows = buildPlanLessonRows({
     chapterId,
-    deadline,
     finishedLessonIds,
     items,
     lessons,

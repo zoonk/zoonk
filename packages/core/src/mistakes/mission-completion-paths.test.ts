@@ -1,6 +1,6 @@
 import { auth } from "@zoonk/auth";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -25,7 +25,6 @@ import { getLanguageConversation } from "../language/conversations/get-language-
 import { finishPronunciationRound } from "../language/pronunciation/finish-pronunciation-round";
 import { createLessonQuestion } from "../lesson-questions/create-lesson-question";
 import { getBuddyStatus } from "../milestones/get-buddy-status";
-import { getStudySession } from "../sessions/get-study-session";
 import { loadMissionMoment } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 
@@ -621,7 +620,7 @@ describe("missions completed outside a study block", () => {
       planFixture({ goalId: goal.id }),
     ]);
 
-    const [, secondaryDay] = await Promise.all([
+    await Promise.all([
       missionDay({
         goalId: goal.id,
         kind: "askBuddy",
@@ -662,102 +661,5 @@ describe("missions completed outside a study block", () => {
       buddy: { today: { missions: [{ done: 1, kind: "askBuddy", status: "done" }] } },
       status: "ready",
     });
-
-    await expect(
-      getStudySession({ input: { timeZone: TIME_ZONE }, sessionId: secondaryDay.id }),
-    ).resolves.toMatchObject({
-      session: { missions: [{ done: 0, kind: "askBuddy", status: "todo" }] },
-      status: "ready",
-    });
-  });
-
-  it("finishes the linked session when its last block is a language challenge call", async () => {
-    const { goal, user } = await signedInLearner();
-
-    const [chapter, plan] = await Promise.all([
-      libraryChapterFixture(),
-      planFixture({ goalId: goal.id }),
-    ]);
-
-    const item = await planItemFixture({ kind: "boss", planId: plan.id });
-
-    const day = await studySessionFixture({
-      goalId: goal.id,
-      localDate: TODAY,
-      missions: {
-        picks: [{ anchor: { planItemId: item.id }, kind: "challenge", total: 1 }],
-        version: 1,
-      },
-      startedAt: NOW,
-      status: "active",
-      userId: user.id,
-    });
-
-    const block = await studySessionBlockFixture({
-      kind: "checkpoint",
-      payload: {
-        checkpoint: { kind: "boss", mock: false, passMark: 75, phase: 0, timeLimitMinutes: 6 },
-        planItemId: item.id,
-      },
-      sessionId: day.id,
-      status: "active",
-    });
-
-    const call = await prisma.languageConversation.create({
-      data: {
-        chapterId: chapter.id,
-        goalId: goal.id,
-        kind: "checkpoint",
-        language: "en",
-        level: "A2",
-        minutes: 6,
-        objectivesMet: RENTING_SCENARIO.objectives.map((objective) => objective.label),
-        scenario: RENTING_SCENARIO,
-        startedAt: NOW,
-        studyBlockId: block.id,
-        targetLanguage: "es",
-        titleSnapshot: "A challenge call",
-        userId: user.id,
-      },
-    });
-
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
-
-    await connectTestCall(call.id);
-
-    const completed = await completeLanguageConversation({
-      conversationId: call.id,
-      input: testCallCompletionInput(call.id, {
-        spokenSeconds: 45,
-        timeZone: "UTC",
-        turns: [],
-        usedHelp: false,
-      }),
-      runs: reviewRunsInline,
-    });
-
-    expect(completed).toMatchObject({
-      conversation: { result: { brainPower: 530 } },
-      missionMoment: { completed: ["challenge"] },
-      status: "completed",
-    });
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: day.id } }),
-    ).resolves.toMatchObject({ status: "completed" });
-
-    await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ totalBrainPower: 530n });
-
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toMatchObject({ brainPower: 530, status: "completed" });
-
-    await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
-    ).resolves.toMatchObject({ status: "done" });
   });
 });

@@ -1,5 +1,9 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   setupPlayableLesson,
@@ -33,7 +37,21 @@ async function failSettlingLessonFromPlan() {
     ],
   });
 
-  const started = await startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId: lesson.id });
+  const record = await studySessionFixture({ goalId: goal.id, userId: user.id });
+
+  await studySessionBlockFixture({
+    lessonId: lesson.id,
+    payload: { planItemId: planItem?.id },
+    sessionId: record.id,
+    startedAt: AFTERNOON,
+    status: "active",
+  });
+
+  const started = await startLibraryLesson({
+    input: { studySessionId: record.id, timeZone: TIME_ZONE },
+    lessonId: lesson.id,
+  });
+
   const runId = started.status === "started" ? started.run.runId : "";
 
   await checkLessonStep({
@@ -56,7 +74,7 @@ async function failSettlingLessonFromPlan() {
   return { complete, goal, planItemId: planItem?.id ?? "" };
 }
 
-describe("a lesson whose day fails to settle after it finished", () => {
+describe("a lesson whose story fails to settle after it finished", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
   });
@@ -77,18 +95,18 @@ describe("a lesson whose day fails to settle after it finished", () => {
     ).resolves.toMatchObject({ status: "done" });
   });
 
-  it("settles the day it finished in when the learner retries the next day", async () => {
+  it("keeps the original finish date when the learner retries the next day", async () => {
     const { complete, goal } = await failSettlingLessonFromPlan();
 
     vi.setSystemTime(NEXT_MORNING);
 
     await expect(complete()).resolves.toMatchObject({
-      completion: { studyBlock: { sessionCompleted: true } },
+      completion: { studyBlock: { blockId: expect.any(String) } },
       status: "completed",
     });
 
     await expect(
-      prisma.studySession.findFirstOrThrow({ where: { goalId: goal.id } }),
-    ).resolves.toMatchObject({ localDate: new Date("2026-09-30T00:00:00Z"), status: "completed" });
+      prisma.studySessionBlock.findFirstOrThrow({ where: { session: { goalId: goal.id } } }),
+    ).resolves.toMatchObject({ finishedOn: new Date("2026-09-30T00:00:00Z"), status: "completed" });
   });
 });

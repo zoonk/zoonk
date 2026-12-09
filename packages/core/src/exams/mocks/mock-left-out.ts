@@ -72,7 +72,7 @@ export function listMockLeftOut({
   ];
 }
 
-export function readMockWrittenParts({
+function readMockWrittenParts({
   day,
   essays,
   fullLength,

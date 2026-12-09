@@ -54,29 +54,6 @@ export async function loadScheduledAnswers(userId: string, goalId: string, exclu
   );
 }
 
-export async function loadScheduledAnswersForRefresh({
-  goalId,
-  kept,
-  localDate,
-  userId,
-}: {
-  goalId: string;
-  kept: readonly StudySessionBlock[];
-  localDate: Date;
-  userId: string;
-}) {
-  const history = await loadScheduledAnswers(userId, goalId, localDate);
-  const date = toIsoDate(localDate);
-
-  // Use the queue snapshot for this day, including kept answers whose admission has not landed.
-  return [
-    ...history,
-    ...kept.flatMap((block) =>
-      block.kind === "produce" ? scheduledAnswer({ block, date, includeUnadmitted: true }) : [],
-    ),
-  ];
-}
-
 export async function readScheduledAnswers(userId: string, goalId: string) {
   "use cache: private";
 

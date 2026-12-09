@@ -16,7 +16,6 @@ import { addDays, getStartOfWeek } from "../plans/path/plan-date";
 import { LEARN_KINDS } from "../plans/path/plan-item-rules";
 import { LEARNING_DAY_WHERE, isLearningDay } from "../progress/progress-metrics";
 import { toStudiedMinutes } from "../progress/studied-minutes";
-import { type WeekDay } from "../sessions/daily-goal";
 import { getSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { loadPhasesFinished } from "./_utils/recap-goal";
@@ -33,9 +32,11 @@ const SUNDAY_OFFSET = 6;
 
 type TurnaroundReason = "gold" | "practice" | "solid";
 
+type WeeklyRecapDay = { date: Date; studied: boolean; isToday: boolean; minutes: number };
+
 type WeeklyRecap = {
   badges: Milestone[];
-  days: WeekDay[];
+  days: WeeklyRecapDay[];
   comparison: ReturnType<typeof compareWeeks>;
   lastWeek: WeekNumbers;
   nextFocus: { title: string } | null;
@@ -106,22 +107,17 @@ function toRecapDays({
   days: readonly DailyProgress[];
   today: Date;
   weekStart: Date;
-}): WeekDay[] {
+}): WeeklyRecapDay[] {
   return Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
     const date = addDays(weekStart, index);
     const day = days.find((row) => row.date.getTime() === date.getTime());
     const studied = day ? isLearningDay(day) : false;
 
     return {
-      completed: 0,
       date,
-      goalMinutes: 0,
-      hitGoal: studied,
       isToday: date.getTime() === today.getTime(),
-      kind: "rest",
       minutes: toStudiedMinutes(day?.timeSpentSeconds ?? 0),
       studied,
-      total: 0,
     };
   });
 }

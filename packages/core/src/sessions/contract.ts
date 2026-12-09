@@ -3,17 +3,16 @@ import { z } from "zod";
 import { answerTimeZoneSchema, itemAnswerInputSchema } from "../learner/contract";
 import { type ListeningSetView } from "../library/listening/listening-set-view";
 import { MAX_SESSION_TYPED_ANSWER_LENGTH } from "./answer-limits";
-import { areaIdSchema } from "./day-block";
+import { areaIdSchema } from "./block-identity";
 import { matchAnswerSchema, orderAnswerSchema } from "./tap-answer-contract";
 
 export const todayStudySessionInputSchema = z
   .object({
     goalId: uuidSchema()
       .optional()
-      .meta({ description: "The goal whose day to read; defaults to the active goal" }),
+      .meta({ description: "The goal to read; defaults to the active goal" }),
     timeZone: answerTimeZoneSchema.meta({
-      description:
-        "The device's IANA timezone. The goal follows it first: a goal without a timezone stores it, and a learner who moved takes it while nothing was done yet in the goal's day. The day is then read in the goal's timezone",
+      description: "The device's IANA time zone, used for a goal that has no saved time zone.",
     }),
   })
   .strict()
@@ -108,7 +107,6 @@ type StudyAnswerFeedback = {
   isCorrect: boolean;
   /** A saved mistake this answer fixed (answered right on a later day). */
   mistakeFixed: boolean;
-  pauseSuggested: boolean;
   /** Available reinforcement lessons for this checkpoint's misses; null for other blocks. */
   reinforcementLessons: number | null;
   savedToNotebook: boolean;

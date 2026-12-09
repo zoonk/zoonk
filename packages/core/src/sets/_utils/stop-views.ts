@@ -64,6 +64,7 @@ async function loadStopBlocks({
       lessonId: true,
       payload: true,
       sessionId: true,
+      startedAt: true,
       status: true,
     },
     where: {
@@ -120,7 +121,7 @@ async function loadSize({
   set,
 }: Pick<NextContext, "facts" | "goal" | "now"> & { set: ShownSet }): Promise<StopContext["size"]> {
   if (set.kind === "mock") {
-    const { minutes, number, questions } = await loadMockPaper({ goal, today: facts.today });
+    const { minutes, number, questions } = await loadMockPaper({ goal });
     return { minutes, number, questions };
   }
 

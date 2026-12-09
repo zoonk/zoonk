@@ -1,16 +1,15 @@
 import { prisma } from "@zoonk/db";
-import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getTodayStudySession } from "./_test-utils/open-today";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
+import { dailyReviewFixture, setPracticeFixture } from "./_test-utils/set-question-block";
 import { readBlockPayload } from "./block-payload";
 
 type Details = Record<string, string>;
@@ -20,7 +19,7 @@ const NURSE: Details = { field: "nursing", level: "none", purpose: "work", role:
 async function fieldDay({ details, due }: { details: Details; due: Date }) {
   const user = await userFixture();
 
-  const { goal, plan, planItems, skills } = await sessionGoalFixture({
+  const { goal, planItems, skills } = await sessionGoalFixture({
     challengesDone: true,
     itemsPerSkill: 0,
     lessons: 1,
@@ -37,7 +36,6 @@ async function fieldDay({ details, due }: { details: Details; due: Date }) {
 
   await Promise.all([
     prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
-    layOutPlanFixture(plan.id),
     prisma.goal.update({ data: { details }, where: { id: goal.id } }),
     dueSkillFixture({ due, skillId, userId: user.id }),
   ]);
@@ -54,14 +52,6 @@ async function fieldDay({ details, due }: { details: Details; due: Date }) {
   };
 }
 
-async function loadBlocks(goalId: string) {
-  const today = await getTodayStudySession({ goalId });
-  const sessionId = today.status === "ready" ? today.session.id : "";
-  const blocks = await prisma.studySessionBlock.findMany({ where: { sessionId } });
-
-  return blocks.map((block) => ({ kind: block.kind, payload: readBlockPayload(block) }));
-}
-
 describe("practice set in the learner's field", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -74,19 +64,15 @@ describe("practice set in the learner's field", () => {
 
   it("asks the field's questions first, then general ones, and never another field's", async () => {
     const { goalId, ids } = await fieldDay({ details: NURSE, due: daysAgo(-10) });
-    const blocks = await loadBlocks(goalId);
-    const practice = blocks.find((block) => block.kind === "practice");
+    const practice = await setPracticeFixture(goalId);
 
-    expect(practice?.payload.itemIds).toStrictEqual([ids.nursing, ...ids.general]);
+    expect(readBlockPayload(practice).itemIds).toStrictEqual([ids.nursing, ...ids.general]);
   });
 
   it("opens a due capsule with the field's question before the general one", async () => {
     const { goalId, ids } = await fieldDay({ details: NURSE, due: daysAgo(1) });
-    const blocks = await loadBlocks(goalId);
-
-    const capsuleItems = blocks.flatMap((block) =>
-      block.payload.capsules.flatMap((capsule) => capsule.itemIds),
-    );
+    const { review } = await dailyReviewFixture(goalId);
+    const capsuleItems = review.capsules.flatMap((capsule) => capsule.itemIds);
 
     expect(capsuleItems).toStrictEqual([ids.nursing, ...ids.general]);
     expect(capsuleItems).not.toContain(ids.law);

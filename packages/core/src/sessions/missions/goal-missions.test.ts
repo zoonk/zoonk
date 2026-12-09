@@ -98,12 +98,7 @@ describe("a goal's missions", () => {
     const block = await finishedReview({ finishedOn: TODAY, sessionId: session.id });
 
     const settle = () =>
-      settleMissions({
-        blockId: block.id,
-        sessionId: session.id,
-        timeZone: TIME_ZONE,
-        userId: user.id,
-      });
+      settleMissions({ blockId: block.id, sessionId: session.id, userId: user.id });
 
     const first = await settle();
 
@@ -120,8 +115,8 @@ describe("a goal's missions", () => {
     await expect(read(goal)).resolves.toContain("review: done");
 
     await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ totalBrainPower: 0n });
+      prisma.userProgress.findUnique({ where: { userId: user.id } }),
+    ).resolves.toBeNull();
   });
 
   it("count an activity on the day it was finished, not the day its session began", async () => {
@@ -133,16 +128,11 @@ describe("a goal's missions", () => {
     const block = await finishedReview({ finishedOn: TOMORROW, sessionId: yesterday.id });
 
     await expect(
-      settleMissions({
-        blockId: block.id,
-        sessionId: record.id,
-        timeZone: TIME_ZONE,
-        userId: user.id,
-      }),
+      settleMissions({ blockId: block.id, sessionId: record.id, userId: user.id }),
     ).resolves.toMatchObject({ newlyDone: [{ kind: "review" }] });
 
     await expect(
-      settleMissions({ sessionId: yesterday.id, timeZone: TIME_ZONE, userId: user.id }),
+      settleMissions({ sessionId: yesterday.id, userId: user.id }),
     ).resolves.toMatchObject({ newlyDone: [] });
   });
 

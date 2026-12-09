@@ -1,6 +1,6 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
-import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 
 /** Includes legacy active-block start time when no focus clock was recorded. */
@@ -103,4 +103,25 @@ export async function pauseOtherStudyBlocks({
       }),
     ),
   );
+}
+
+export function getCreditedBlockMinutes({
+  completedAt,
+  estimatedMinutes,
+  startedAt,
+}: {
+  completedAt: Date | null;
+  estimatedMinutes: number;
+  startedAt: Date | null;
+}): number {
+  if (!completedAt) {
+    return 0;
+  }
+
+  if (!startedAt) {
+    return estimatedMinutes;
+  }
+
+  const minutes = (completedAt.getTime() - startedAt.getTime()) / MS_PER_MINUTE;
+  return Math.min(Math.max(0, minutes), estimatedMinutes * 2);
 }

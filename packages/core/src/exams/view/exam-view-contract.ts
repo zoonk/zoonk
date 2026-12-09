@@ -18,10 +18,6 @@ import { type ExamResultView } from "../results/exam-result-contract";
 import { type ExamScale } from "../scoring/exam-scales";
 import { type WrittenProjection } from "../scoring/written-points-contract";
 
-export const DAY_BEFORE_PLANS = ["learn", "learnAndMock", "light", "mock", "review"] as const;
-
-export type DayBeforePlan = (typeof DAY_BEFORE_PLANS)[number];
-
 export type ExamDay = { date: string; label: string | null; startTime: string | null };
 
 export type ExamNextMock = { fullLength: boolean; planItemId: string; questions: number };
@@ -77,7 +73,6 @@ export type ExamView = {
   calibration: MockResult["calibration"];
   checklist: ExamDayChecklistKey[];
   cutoff: TargetCutoff | null;
-  dayBefore: DayBeforePlan;
   days: ExamDay[];
   daysEstimated: boolean;
   daysLeft: number | null;
@@ -111,8 +106,6 @@ export type ExamView = {
     stated: boolean;
     wrongPenalty: number;
   };
-  prepared: boolean;
-  sessionsDone: number;
   targetScore: string | null;
   speaking: SpeakingPaperView | null;
   speakingMock: SpeakingMockExam | null;
@@ -125,13 +118,10 @@ export type ExamView = {
 export type ExamMomentView = {
   checklist: ExamDayChecklistKey[];
   tools: string[];
-  dayBefore: DayBeforePlan;
   day: ExamDay | null;
   examName: string;
   mocksTaken: number;
-  prepared: boolean;
   resultReported: boolean;
-  sessionsDone: number;
   stage: Exclude<ExamStage, "preparing">;
   timeZone: string | null;
 };

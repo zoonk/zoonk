@@ -5,12 +5,12 @@ import { getUserProgressCacheTag } from "../../../cache/tags";
 import { getLearnerTimeZone } from "../../../learner/_utils/goal-time-zone";
 import { celebrateProgress } from "../../../milestones/celebrate-progress";
 import { type ProgressChange } from "../../../sessions/_utils/session-progress";
-import { settleSessionDay } from "../../../sessions/_utils/settle-session-day";
 import { findWeekBeat } from "../../../sessions/_utils/week-beat";
 import { withActivityMissionMoment } from "../../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../../sessions/missions/settle-learner-missions";
 import { settleMissions } from "../../../sessions/missions/settle-missions";
 import { NOTHING_REACHED } from "../../../sessions/reached";
+import { openFinishDay } from "../../../sets/_utils/day-record";
 import { type LanguageConversationCompletionInput } from "../conversation-contract";
 import { findOwnedConversation } from "../get-language-conversation";
 import { deliverConversationView } from "./conversation-access";
@@ -39,11 +39,7 @@ export async function finishConversationDay({
 
     const block = finished.row.studyBlockId
       ? await prisma.studySessionBlock.findFirst({
-          select: {
-            id: true,
-            session: { select: { goal: { select: { timezone: true } } } },
-            sessionId: true,
-          },
+          select: { id: true, sessionId: true },
           where: { id: finished.row.studyBlockId, session: { userId } },
         })
       : null;
@@ -51,12 +47,10 @@ export async function finishConversationDay({
     const celebration = await celebrateProgress({
       progress,
       settleDay: async () => {
-        const zone = block?.session.goal?.timezone ?? timeZone;
-
         if (block) {
           const { id: blockId, sessionId } = block;
-          await settleMissions({ blockId, sessionId, source, timeZone: zone, userId });
-          await settleSessionDay({ sessionId, timeZone: zone, userId });
+          const finishDayId = (await openFinishDay({ blockId, userId })) ?? sessionId;
+          await settleMissions({ blockId, sessionId: finishDayId, source, userId });
         }
 
         await settleLearnerMissions({ source, timeZone, userId });

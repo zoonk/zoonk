@@ -15,15 +15,10 @@ import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passke
 import { mockAdminSession } from "../../_test-utils/mock-session";
 import { withApproval } from "../../_test-utils/staff-approval";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
-import { findTeachingLessonIds } from "../../mistakes/drill-lessons";
-import { findMistakeLessons } from "../../mistakes/mistake-lessons";
-import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
-import { loadLessonsForSkills } from "../../sessions/_utils/load-plan-lessons";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { loadLessonSpecInputs } from "../curriculum/lesson-spec-inputs";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { saveLessonContent } from "../lessons/_utils/save-lesson-content";
-import { getPublicLibraryLesson } from "../lessons/get-public-library-lesson";
 import { loadLessonReuse } from "../lessons/lesson-reuse";
 import { mergeSkillForAdmin } from "../skills/merge-skill";
 import { ensureSecondTake } from "./ensure-second-take";
@@ -477,42 +472,5 @@ describe(ensureSecondTake, () => {
     expect(inputs?.prompt.quick).toBeUndefined();
     expect(inputs?.prompt.chapterLessons).toBeUndefined();
     expect(JSON.stringify(inputs?.prompt)).not.toContain("SENTINEL");
-  });
-
-  it("never chooses a written second take when looking for the skill's ordinary lesson", async () => {
-    const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
-
-    const retake = await libraryLessonFixture({
-      contentStatus: "completed",
-      identityKey: getSecondTakeIdentityKey({ ownerId: null, skillId: skill.id }),
-    });
-
-    await lessonSkillFixture({ lessonId: retake.id, skillId: skill.id });
-    const source = await firstLesson({ skillId: skill.id });
-    const context = { skillIds: [skill.id], userId: user.id };
-
-    await expect(
-      loadSkillLessons({
-        ...context,
-        goal: { examBlueprintId: null, kind: "learn", language: "en" },
-      }),
-    ).resolves.toMatchObject([{ lessonId: source.id }]);
-
-    await expect(loadLessonsForSkills({ limit: 2, skillIds: [skill.id] })).resolves.toMatchObject([
-      { lessonId: source.id },
-    ]);
-
-    await expect(findTeachingLessonIds(context)).resolves.toStrictEqual(
-      new Map([[skill.id, source.id]]),
-    );
-
-    await expect(
-      findMistakeLessons({
-        places: [{ id: user.id, lessonId: retake.id, skillId: skill.id }],
-        userId: user.id,
-      }),
-    ).resolves.toStrictEqual(new Map([[user.id, { id: source.id, title: source.title }]]));
-
-    await expect(getPublicLibraryLesson({ lessonId: retake.id })).resolves.toBeNull();
   });
 });

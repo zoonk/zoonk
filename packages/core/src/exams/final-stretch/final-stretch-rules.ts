@@ -1,6 +1,4 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { daysBetween, fromIsoDate } from "../../plans/path/plan-date";
-import { type PlanPhase } from "../../plans/path/plan-state";
 
 export const EXAM_STAGES = [
   "preparing",
@@ -37,29 +35,7 @@ export function getDaysToExam({
   targetDate: Date | null;
   today: Date;
 }): number | null {
-  return targetDate ? daysBetween(today, targetDate) : null;
-}
-
-export function getFinalStretchStart(phases: readonly PlanPhase[]): Date | null {
-  const start = phases.find((phase) => phase.kind === "finalStretch")?.startDate;
-  return start ? fromIsoDate(start) : null;
-}
-
-export function isInFinalStretch({
-  finalStretchStart,
-  targetDate,
-  today,
-}: {
-  finalStretchStart: Date | null;
-  targetDate: Date | null;
-  today: Date;
-}): boolean {
-  return (
-    finalStretchStart !== null &&
-    targetDate !== null &&
-    finalStretchStart <= today &&
-    today <= targetDate
-  );
+  return targetDate ? Math.round((targetDate.getTime() - today.getTime()) / MS_PER_DAY) : null;
 }
 
 /** An exam's last days, when what comes next gives way to practice in its real conditions. */
@@ -67,19 +43,11 @@ export const FINAL_STRETCH_DAYS = 30;
 
 function getPreparationStage({
   examDate,
-  finalStretchStart,
   now,
 }: {
   examDate: number | undefined;
-  finalStretchStart: Date | null | undefined;
   now: number;
 }): ExamStage {
-  if (finalStretchStart !== undefined) {
-    return finalStretchStart !== null && finalStretchStart.getTime() <= now
-      ? "finalStretch"
-      : "preparing";
-  }
-
   const daysLeft = examDate === undefined ? null : Math.round((examDate - now) / MS_PER_DAY);
 
   return daysLeft !== null && daysLeft >= 0 && daysLeft <= FINAL_STRETCH_DAYS
@@ -87,28 +55,21 @@ function getPreparationStage({
     : "preparing";
 }
 
-/**
- * The exam's stage from its date alone: its last 30 days are the final stretch. Only confirmed
- * days (`examDays`) make it the exam's eve, day or aftermath; with none, preparation goes on, and
- * the final stretch counts from `examDate`, the exam's likely day. A caller that still passes
- * `finalStretchStart` reads the stretch from its plan's phase, as plans laid out on dates did.
- */
+/** The exam stage follows the confirmed dates or the estimated date when unconfirmed. */
 export function getExamStage({
   examDate = null,
   examDays,
-  finalStretchStart,
   today,
 }: {
   examDate?: Date | null;
   examDays: readonly Date[];
-  finalStretchStart?: Date | null;
   today: Date;
 }): ExamStage {
   const days = examDays.map((day) => day.getTime()).toSorted((a, b) => a - b);
   const first = days[0];
   const last = days.at(-1);
   const now = today.getTime();
-  const preparation = { examDate: first ?? examDate?.getTime(), finalStretchStart, now };
+  const preparation = { examDate: first ?? examDate?.getTime(), now };
 
   if (first === undefined || last === undefined) {
     return getPreparationStage(preparation);

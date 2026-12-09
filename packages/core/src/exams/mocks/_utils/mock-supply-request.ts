@@ -1,5 +1,6 @@
 import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
+import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { type MockShape, mockShapeSchema } from "../mock-contract";
 
 // A paper stays covered from its first Start through a short recount. The daily run can try it again.
@@ -17,7 +18,7 @@ export function storedMockRequest(shape: MockShape | null, papers: string[]) {
   return shape || papers.length > 0 ? { papers, shape } : DbNull;
 }
 
-export async function recordMockPaperRequest({
+async function recordMockPaperRequest({
   tx,
   goal,
   paper,
@@ -62,6 +63,39 @@ export async function clearStartedPaperRequest({
     await tx.goal.update({
       data: { requestedMock: storedMockRequest(shape, papers) },
       where: { id: goal.id },
+    });
+  }
+}
+
+export async function oweMockPaper({
+  goal,
+  paper,
+  tx,
+}: {
+  goal: Pick<Goal, "examBlueprintId" | "id" | "userId">;
+  paper: MockShape;
+  tx: TransactionClient;
+}): Promise<void> {
+  const current = await tx.goal.findUniqueOrThrow({
+    select: { id: true, requestedMock: true },
+    where: { id: goal.id },
+  });
+
+  if (await recordMockPaperRequest({ goal: current, paper, tx })) {
+    await oweFollowUps({
+      db: tx,
+      followUps: [
+        {
+          input: {
+            examBlueprintId: goal.examBlueprintId,
+            goalId: goal.id,
+            later: false,
+            paper: mockPaperKey(paper),
+          },
+          kind: "prepareMockSupply",
+        },
+      ],
+      userId: goal.userId,
     });
   }
 }

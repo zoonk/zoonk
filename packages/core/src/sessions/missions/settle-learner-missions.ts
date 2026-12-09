@@ -40,13 +40,6 @@ export async function settleLearnerMissions({
   );
 
   await Promise.all(
-    current.map((session) =>
-      settleMissions({
-        sessionId: session.id,
-        source,
-        timeZone: session.goal?.timezone ?? timeZone,
-        userId,
-      }),
-    ),
+    current.map((session) => settleMissions({ sessionId: session.id, source, userId })),
   );
 }

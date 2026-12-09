@@ -6,7 +6,6 @@ import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
-import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { STUDY_SESSION_INCLUDE, type StudySessionRow } from "../_utils/study-session-access";
 import { type Mission } from "../missions";
 import {
@@ -89,7 +88,6 @@ export async function settleMissions({
   blockId,
   revalidation = "now",
   sessionId,
-  timeZone,
   trackAnalytics = true,
   userId,
   source,
@@ -102,7 +100,6 @@ export async function settleMissions({
   revalidation?: "now" | "skip";
   /** The goal's record of the day the activity was finished on. */
   sessionId: string;
-  timeZone: string;
   trackAnalytics?: boolean;
   userId: string;
   source?: MissionCompletionSource;
@@ -111,19 +108,12 @@ export async function settleMissions({
     prisma.$transaction(async (tx): Promise<MissionSettlement> => {
       await markLearnerChanged(tx, { userId });
 
-      const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
-
       const session = await tx.studySession.findFirstOrThrow({
         include: STUDY_SESSION_INCLUDE,
         where: { id: sessionId, userId },
       });
 
-      const missions = await getDayMissions({
-        client: tx,
-        session,
-        through: lock.completedAt,
-        timeZone,
-      });
+      const missions = await getDayMissions({ client: tx, session });
 
       const kept = await readBlockMissionResult(tx, { blockId, userId });
 

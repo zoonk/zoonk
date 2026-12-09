@@ -12,7 +12,7 @@ import {
 } from "../../../sessions/_utils/session-progress";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { type CheckpointKind, getAnswersEnergyDelta } from "../../../sessions/brain-power";
-import { oweDaySettlement } from "../../../sessions/settle-owed-session-day";
+import { oweBlockCompletion } from "../../../sessions/settle-owed-session-day";
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
 import { recordLearningEvent } from "../../../stats/record-learning-event";
 import { type SkillEvidence, addSkillEvidence } from "../../levels/record-language-evidence";
@@ -251,7 +251,7 @@ export async function settleConversation(
 
       if (finished.count > 0) {
         const source = { id: row.id, kind: "conversation" };
-        await oweDaySettlement(tx, { block, source, timeZone, userId });
+        await oweBlockCompletion(tx, { block, source, timeZone, userId });
       }
     }
 

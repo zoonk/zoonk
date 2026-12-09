@@ -9,7 +9,7 @@ import { NOT_A_CAPSULE } from "../../lesson-player/_utils/lesson-runs";
 import { finishLessonChapters, toFinishedChapterIds } from "../../mind-maps/finished-chapters";
 import { mergeLearningEventContentIds } from "../../stats/record-learning-event";
 import { readBlockPayload } from "../block-payload";
-import { oweDaySettlement } from "../settle-owed-session-day";
+import { oweBlockCompletion } from "../settle-owed-session-day";
 import { completeLessonPlanItems, scheduleLessonCanDos } from "./plan-items";
 import { type StudySessionRow } from "./study-session-access";
 
@@ -137,14 +137,14 @@ export async function markLessonBlockDone({
           lessonId: block.lessonId ?? lessonId,
           status: "completed",
         },
-        where: { id: block.id, status: { in: ["active", "pending"] } },
+        where: { id: block.id, status: "active" },
       });
 
       if (count === 0) {
         throw new LessonBlockUnchangedError("The lesson block was already settled");
       }
 
-      await oweDaySettlement(tx, { block, timeZone, userId });
+      await oweBlockCompletion(tx, { block, timeZone, userId });
 
       if (!lessonId || !firstCompletion) {
         return { languageGoals: [] };

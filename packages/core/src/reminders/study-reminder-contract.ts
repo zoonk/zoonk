@@ -1,17 +1,19 @@
 import { PushPlatform } from "@zoonk/db/enums";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
-import { studyTimeSchema } from "../goals/study-time";
 
 export const DEFAULT_REMINDER_TIME = "19:00";
 
 const MAX_PUSH_TOKEN_LENGTH = 4096;
 const MAX_PHONE_LABEL_LENGTH = 100;
 
-const reminderTimeSchema = studyTimeSchema.meta({
-  description:
-    'Local time the reminder goes out, such as "19:00", in the learner\'s zone. Always on a quarter hour (:00, :15, :30 or :45), since reminders go out every 15 minutes',
-});
+const reminderTimeSchema = z
+  .string()
+  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u)
+  .meta({
+    description:
+      'Local time the reminder goes out, such as "19:00", in the learner\'s zone. Always on a quarter hour (:00, :15, :30 or :45), since reminders go out every 15 minutes',
+  });
 
 const reminderLocaleSchema = z
   .enum(SUPPORTED_LOCALES)
@@ -141,14 +143,3 @@ export const studyReminderPhoneSchema = z
   .meta({ id: "StudyReminderPhone" });
 
 export type StudyReminderPhoneInput = z.infer<typeof studyReminderPhoneSchema>;
-
-export const reminderOfferSchema = z
-  .object({ time: reminderTimeSchema, timeZone: reminderTimeZoneSchema })
-  .nullable()
-  .meta({
-    description:
-      "Set while no reminder channel is on and the offer was never shown: the time study reminders would be offered at is `time` (the saved time, the goal's study time or 19:00). POST /me/study-reminder/offer marks it shown. Null otherwise",
-    id: "StudyReminderOffer",
-  });
-
-export type ReminderOffer = z.infer<typeof reminderOfferSchema>;

@@ -24,7 +24,7 @@ function finishedActivities(userId: string) {
  * from the ledger, where each finish commits with the day's totals, so a replay answers the same.
  * `activityId` is the id of the finish's row, its study block or its call.
  */
-export async function findActivityDay({
+async function findActivityDay({
   activityId,
   client = prisma,
   userId,
@@ -59,7 +59,7 @@ export async function findActivityDay({
   return { localDate: own.localDate, madeDayStudied: first?.id === own.id };
 }
 
-export async function loadWeekBeat({
+async function loadWeekBeat({
   client = prisma,
   completionId,
   localDate,

@@ -1,10 +1,5 @@
-import "server-only";
-import { prisma } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
-import { canMoveToMonday, loadChallengeMoveRules } from "../../checkpoints/_utils/challenge-move";
-import { EXAM_DAY_CHECKLIST } from "../../checkpoints/weekly-challenge-rules";
+import "server-only";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
 import { getTrueFalseLabels } from "../../library/exams/true-false-labels";
@@ -22,7 +17,6 @@ import { getPointsScope } from "../scoring/mock-points";
 import { getScaleShare, getScoreNotes } from "../scoring/mock-scoring";
 import { loadMockPlanOffers } from "./_utils/mock-adapt";
 import { loadExamPlanAreas } from "./_utils/mock-candidates";
-import { previewMockConditions } from "./_utils/mock-conditions";
 import { loadCurrentSection } from "./_utils/mock-current-section";
 import { loadMockEssayViews } from "./_utils/mock-essays";
 import { loadMockMissionMoment, loadMockWeek } from "./_utils/mock-mission-moment";
@@ -33,6 +27,7 @@ import { loadMockSpeaking } from "./_utils/mock-speaking";
 import { loadAskedTypedParts } from "./_utils/mock-typed-parts";
 import { type MockSitting, type OwnedMock, findOwnedMock } from "./_utils/owned-mock";
 import { readMockSizeSource } from "./_utils/read-mock-structure";
+import { MOCK_CHECKLIST } from "./mock-checklist";
 import {
   type MockConditions,
   type MockResult,
@@ -82,24 +77,6 @@ async function loadMockAreas(owned: OwnedMock) {
   });
 
   return { areas, colorFor };
-}
-
-async function canMoveMock(owned: OwnedMock): Promise<boolean> {
-  const { block, goal, mock, payload } = owned;
-
-  if (mock || block?.status !== "pending" || !goal || !payload.planItemId) {
-    return false;
-  }
-
-  const [item, rules] = await Promise.all([
-    isUuid(payload.planItemId)
-      ? prisma.planItem.findUnique({ where: { id: payload.planItemId } })
-      : null,
-    loadChallengeMoveRules(goal.id),
-  ]);
-
-  const today = getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) });
-  return canMoveToMonday({ item, rules, today });
 }
 
 function getStatus(mock: MockSitting | null): MockView["status"] {
@@ -226,7 +203,11 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
   const { owned } = found;
   const { mock } = owned;
 
-  const conditions = mock?.conditions ?? (await previewMockConditions(owned));
+  if (!mock) {
+    return { status: "notFound" };
+  }
+
+  const { conditions } = mock;
 
   const { areas, colorFor } = await loadMockAreas(owned);
   const running = mock?.status === "active" ? mock : null;
@@ -234,12 +215,11 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
   const breakUntil =
     running && running.sectionStartedAt.getTime() > Date.now() ? running.sectionStartedAt : null;
 
-  const [number, current, finished, canMove, typed, speaking, missionMoment, moments, week] =
+  const [number, current, finished, typed, speaking, missionMoment, moments, week] =
     await Promise.all([
       getMockNumber(owned),
       running && !breakUntil ? loadCurrentSection({ areas, mock: running }) : null,
       loadFinished({ areas, conditions, owned }),
-      canMoveMock(owned),
       loadAskedTypedParts(getAskedItemIds(conditions).map((entry) => entry.itemId)),
       loadMockSpeaking(mock),
       loadMockMissionMoment({ mock, timeZone: getAnswerTimeZone({ goal: owned.goal }) }),
@@ -254,9 +234,8 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       blockId,
       brainPower: BRAIN_POWER_BONUS.weeklyChallenge,
       breakUntil: breakUntil?.toISOString() ?? null,
-      canMove,
       ...moments,
-      checklist: [...EXAM_DAY_CHECKLIST],
+      checklist: [...MOCK_CHECKLIST],
       current,
       day: conditions.day,
       essays: finished.essays,

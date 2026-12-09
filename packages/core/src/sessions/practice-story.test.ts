@@ -1,18 +1,22 @@
 import { prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { finishMistakePractice } from "../mistakes/finish-mistake-practice";
-import { getTodayStudySession } from "./_test-utils/open-today";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
+import { toBlockPayload } from "./block-payload";
 import { getStudyBlockStory } from "./get-study-block-story";
 
 describe("a mistakes practice block's story", () => {
@@ -41,13 +45,14 @@ describe("a mistakes practice block's story", () => {
     ]);
 
     mockSession(user.id);
-    const today = await getTodayStudySession({ goalId: fixture.goal.id });
+    const record = await studySessionFixture({ goalId: fixture.goal.id, userId: user.id });
 
-    if (today.status !== "ready") {
-      throw new Error("Expected today's session");
-    }
-
-    const blockId = today.session.blocks.find((block) => block.kind === "practice")?.id ?? "";
+    const { id: blockId } = await studySessionBlockFixture({
+      kind: "practice",
+      payload: toBlockPayload({ mistakeIds: [mistake.id] }),
+      sessionId: record.id,
+      status: "active",
+    });
 
     const answer = await answerMistakePractice({
       input: {
@@ -76,7 +81,7 @@ describe("a mistakes practice block's story", () => {
       throw new Error("Notebook practice must count");
     }
 
-    const read = await getStudyBlockStory({ blockId, sessionId: today.session.id });
+    const read = await getStudyBlockStory({ blockId, sessionId: record.id });
 
     if (read.status !== "ready") {
       throw new Error(`Expected the story read, got ${read.status}`);

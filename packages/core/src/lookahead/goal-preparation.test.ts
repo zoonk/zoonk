@@ -38,7 +38,6 @@ describe(listGoalPreparation, () => {
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
     ).resolves.toMatchObject({
-      dates: null,
       laterLessonIds: [pick(ids, 3), pick(ids, 6)],
       lessonIds: [pick(ids, 1), pick(ids, 2)],
       mockAhead: false,

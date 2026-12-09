@@ -10,13 +10,12 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { readFocusedBlockSeconds } from "../../sessions/_utils/block-timing";
 import { completeDrillBlock } from "../../sessions/_utils/complete-drill-block";
-import { isCurrentSession } from "../../sessions/_utils/current-session";
 import { type ProgressChange, applySessionProgress } from "../../sessions/_utils/session-progress";
 import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
-import { findActivityGoal, saveDayBeforeActivity } from "../../sessions/ensure-study-session";
 import { withActivityMissionMoment } from "../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
+import { findActivityGoal, saveDayBeforeActivity } from "../../sessions/save-day-before-activity";
 import { doneBeat } from "../../sessions/story-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { recordLearningEvent } from "../../stats/record-learning-event";
@@ -95,7 +94,7 @@ async function completePatternBlock(
     },
   });
 
-  const block = candidates.find(({ session }) => isCurrentSession({ now, session, timeZone }));
+  const block = candidates.find(({ status }) => status === "active");
 
   if (!block) {
     return;

@@ -1,5 +1,4 @@
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import "server-only";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
@@ -9,11 +8,14 @@ import {
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
 import { loadSubmittedName } from "../../library/exams/words/submitted-names";
-import { applyChangeNow, isPlanReady } from "../../plans/_utils/apply-plan-change";
+import { isPlanReady } from "../../plans/_utils/apply-plan-change";
+import { markPlanWrite } from "../../plans/_utils/mark-plan-write";
 import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
+import { applyChangeOperations } from "../../plans/_utils/part-areas";
 import { type PlanContext } from "../../plans/_utils/plan-context";
+import { writePlanMetadata } from "../../plans/_utils/plan-metadata-write";
 import { loadPlanAtToken } from "../../plans/_utils/plan-token";
-import { hasSavedPath } from "../../plans/path/compute-path";
+import { revalidatePlanTags } from "../../plans/_utils/replan";
 import { applyPathEdit } from "../../plans/path/edit-path";
 import { withPlanRetry } from "../../plans/plan-conflict";
 import { type PathChangeView } from "../../plans/plan-path-view-contract";
@@ -98,21 +100,31 @@ async function applyChoices({
 
   const { goal } = context;
 
-  const result = await applyChangeNow({
+  const applied = await applyChangeOperations({
     context,
-    extraWrites: (tx) => oweGoalLessons({ db: tx, goalId: goal.id, userId: goal.userId }),
-    followToday: true,
-    operations: changed.map((choice) => ({ kind: "setExamChoice" as const, ...choice })),
-    reason: EXAM_CHOICE_NOTE,
-    source: "learner",
+    operations: changed.map((choice) => ({ kind: "setExamChoice", ...choice })),
   });
 
-  if (result.status === "invalid") {
-    return result;
+  if ("error" in applied) {
+    return { error: applied.error, status: "invalid" };
   }
 
-  const change = result.status === "saved" ? null : await loadPlanChangeView(result.changeId);
-  return { change, status: "applied" };
+  await writePlanMetadata({
+    context,
+    write: async (tx) => {
+      await markPlanWrite(tx, context.plan);
+
+      await tx.plan.update({
+        data: { settings: applied.state.settings },
+        where: { id: context.plan.id },
+      });
+
+      await oweGoalLessons({ db: tx, goalId: goal.id, userId: goal.userId });
+    },
+  });
+
+  revalidatePlanTags(goal.userId);
+  return { change: null, status: "applied" };
 }
 
 type PathExamChoiceResult =
@@ -198,22 +210,4 @@ async function toExamChoiceResult(result: PathExamChoiceResult): Promise<ExamCho
 
 export async function chooseExamOption(request: ChoiceRequest): Promise<ExamChoiceResult> {
   return toExamChoiceResult(await choosePathExamOption(request));
-}
-
-export function chooseDatedExamOption(request: ChoiceRequest): Promise<ExamChoiceResult> {
-  return withOfferedChoice(request, async (data): Promise<ExamChoiceResult> => {
-    const { goal, plan } = data.context;
-
-    if (hasSavedPath(plan.inputsKey)) {
-      return toExamChoiceResult(await applyPathChoices(data));
-    }
-
-    const result = await applyChoices(data);
-
-    if (result.status === "applied") {
-      trackPlanEdited({ changeKind: "setExamChoice", goalId: goal.id, userId: goal.userId });
-    }
-
-    return result;
-  });
 }

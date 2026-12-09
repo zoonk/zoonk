@@ -69,7 +69,6 @@ function getNextMidnight({ localDate, timeZone }: { localDate: Date; timeZone: s
 }
 
 export function getNextChangeAt({
-  carriedUntil,
   deadlineTimeZones,
   localDate,
   now,
@@ -77,8 +76,6 @@ export function getNextChangeAt({
   subscription,
   timeZone,
 }: {
-  /** When the day carried over from the night before stops being the learner's, if it's held. */
-  carriedUntil: Date | null;
   deadlineTimeZones: readonly string[];
   localDate: Date;
   now: Date;
@@ -101,7 +98,6 @@ export function getNextChangeAt({
     midnight,
     allowanceResets,
     sessionExpiresAt,
-    carriedUntil,
     ...deadlineMidnights,
     ...getSubscriptionChanges(subscription),
   ]

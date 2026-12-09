@@ -5,7 +5,6 @@ import { studySessionPlanFixture } from "@zoonk/testing/fixtures/study-sessions"
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { finishChallengesFixture } from "../../plans/_test-utils/finish-challenges";
 
-/** Avoid accidental Monday fresh-start rules in session fixtures. */
 export const SESSION_NOW = new Date("2026-09-30T12:00:00Z");
 export const SESSION_TODAY = new Date("2026-09-30T00:00:00Z");
 
@@ -29,7 +28,6 @@ export async function sessionGoalFixture({
   userId: string;
 }) {
   const created = await goalFixture({
-    dailyMinutes: 45,
     timezone: "UTC",
     userId,
     ...goal,
@@ -67,13 +65,12 @@ export function dueSkillFixture({
   });
 }
 
-/** Omitted date uses the fixture's day; explicit null means unscheduled. */
 export function checkpointItemFixture({
   kind,
   phase = 0,
   planId,
   position,
-  scheduledFor = SESSION_TODAY,
+  scheduledFor = null,
 }: {
   kind: PlanItem["kind"];
   phase?: number;

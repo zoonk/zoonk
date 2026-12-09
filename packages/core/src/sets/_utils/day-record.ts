@@ -1,7 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { getBlockFinishDay } from "../../learner/_utils/activity-day";
-import { hasSavedPath } from "../../plans/path/compute-path";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
 import { type MissionDocument } from "../../sessions/missions/catalog";
 import { loadMissionDocument } from "../../sessions/missions/goal-missions";
@@ -91,16 +90,10 @@ export async function openFinishDay({
   const goal = block?.session.goal;
   const finishedOn = block && getBlockFinishDay({ block, goal: goal ?? null });
 
-  const plan = goal
-    ? await prisma.plan.findUnique({ select: { inputsKey: true }, where: { goalId: goal.id } })
-    : null;
-
-  // A plan still laid out on dates keeps the block in the day that planned it, as it always did.
   if (
     !block ||
     !goal ||
     !finishedOn ||
-    !hasSavedPath(plan?.inputsKey ?? null) ||
     finishedOn.getTime() === block.session.localDate.getTime()
   ) {
     return block?.session.id ?? null;
@@ -152,7 +145,7 @@ export async function appendBlock(
   const position = Math.max(-1, ...record.blocks.map((row) => row.position)) + 1;
 
   const created = await tx.studySessionBlock.create({
-    data: { ...block, position, sessionId: record.id },
+    data: { ...block, position, sessionId: record.id, status: "active" },
   });
 
   return { ...record, blocks: [...record.blocks, created] };

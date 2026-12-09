@@ -17,7 +17,13 @@ async function setup() {
   const user = await userFixture();
   const { goal, plan } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });
   const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
-  const block = await studySessionBlockFixture({ position: 0, sessionId: session.id });
+
+  const block = await studySessionBlockFixture({
+    position: 0,
+    sessionId: session.id,
+    status: "active",
+  });
+
   mockSession(user.id);
   return { block, plan, session, user };
 }
@@ -64,12 +70,18 @@ describe("block starts", () => {
       prisma.learningEvent.count({
         where: { goalId: day.session.goalId, kind: "session", userId: day.user.id },
       }),
-    ).resolves.toBe(1);
+    ).resolves.toBe(0);
   });
 
-  it("publishes the switch and the paused block's resume without reopening the session ledger", async () => {
+  it("publishes the switch and the paused block's resume using each block’s own clock", async () => {
     const day = await setup();
-    const other = await studySessionBlockFixture({ position: 1, sessionId: day.session.id });
+
+    const other = await studySessionBlockFixture({
+      position: 1,
+      sessionId: day.session.id,
+      status: "active",
+    });
+
     const before = await versions(day);
 
     await expect(start(day)).resolves.toMatchObject({ status: "ready" });
@@ -100,6 +112,6 @@ describe("block starts", () => {
       prisma.learningEvent.count({
         where: { goalId: day.session.goalId, kind: "session", userId: day.user.id },
       }),
-    ).resolves.toBe(1);
+    ).resolves.toBe(0);
   });
 });

@@ -168,7 +168,7 @@ async function finishQuestionBlock(
   ]);
 
   const completion = await completeBlockMoment({
-    blockId: owned.block.id,
+    block: owned.block,
     brainPowerBefore: settlement.brainPowerBefore,
     energy: settlement.energy,
     payload,
@@ -179,7 +179,6 @@ async function finishQuestionBlock(
       correct: settlement.correct,
       finishedChapter: null,
       netScore,
-      reminderOffer: null,
       testOutOffer: null,
       topHyperdrive: settlement.topHyperdrive,
       total: settlement.total,
@@ -244,7 +243,7 @@ export async function finishLessonBlock({
   ]);
 
   const completion = await completeBlockMoment({
-    blockId: owned.block.id,
+    block: owned.block,
     brainPowerBefore: Number(progress?.totalBrainPower ?? 0) - finish.brainPower,
     energy,
     payload: readBlockPayload(owned.block),
@@ -255,7 +254,6 @@ export async function finishLessonBlock({
       correct: finish.correctAnswers,
       finishedChapter,
       netScore: null,
-      reminderOffer: null,
       testOutOffer,
       topHyperdrive: 0,
       total: finish.correctAnswers + finish.incorrectAnswers,

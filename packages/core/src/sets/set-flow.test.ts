@@ -273,22 +273,21 @@ async function settleTestBlock({ goal, skills, user }: Fixture) {
 }
 
 describe("a block that asked an exam goal's Focus test questions", () => {
-  it("owes the test's settlement when it's finished, on a path and without a rebalance", async () => {
-    setClock();
+  it.each([true, false])(
+    "owes the Focus test's settlement for a saved path: %s",
+    async (savedPath) => {
+      setClock();
 
-    const [path, dated] = await Promise.all([
-      setGoalFixture({ goal: { kind: "exam" } }),
-      setGoalFixture({ goal: { kind: "exam" }, inputsKey: null, signIn: false }),
-    ]);
+      const fixture = await setGoalFixture({
+        goal: { kind: "exam" },
+        inputsKey: savedPath ? "path:test" : null,
+      });
 
-    const owed = await settleTestBlock(path);
+      const owed = await settleTestBlock(fixture);
 
-    expect(owed).toMatchObject([{ input: { goalId: path.goal.id, rebalance: false } }]);
-
-    const old = await settleTestBlock(dated);
-
-    expect(old.every(({ input }) => !JSON.stringify(input).includes('"rebalance":false'))).toBe(
-      true,
-    );
-  });
+      expect(owed).toStrictEqual([
+        { input: { goalId: fixture.goal.id, sessionId: expect.any(String), timeZone: "UTC" } },
+      ]);
+    },
+  );
 });

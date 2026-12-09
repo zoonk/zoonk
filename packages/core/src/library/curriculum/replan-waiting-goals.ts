@@ -3,12 +3,8 @@ import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { oweAskedLessons } from "../../follow-ups/owe-asked-lessons";
-import { hasSavedPath } from "../../plans/path/compute-path";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import {
-  isGoalPathSetupLeft,
-  isGoalSetupLeft,
-} from "../../view-models/onboarding/onboarding-steps";
+import { isGoalPathSetupLeft } from "../../view-models/onboarding/onboarding-steps";
 
 export type WaitingGoalsReplan = { failedGoalIds: string[]; goalIds: string[] };
 
@@ -57,13 +53,7 @@ export async function replanWaitingGoal(goalId: string): Promise<number | null> 
     goalId,
     keepsOpenUndo: true,
     onConflict: "throw",
-    selectUpdate: ({ goal, plan: current }) => {
-      const setupLeft = hasSavedPath(current.inputsKey)
-        ? isGoalPathSetupLeft(goal)
-        : isGoalSetupLeft(goal);
-
-      return Promise.resolve(setupLeft ? null : {});
-    },
+    selectUpdate: ({ goal }) => Promise.resolve(isGoalPathSetupLeft(goal) ? null : {}),
   });
 
   return plan?.lessonsAskedAt?.getTime() ?? null;

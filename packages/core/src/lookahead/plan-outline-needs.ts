@@ -12,7 +12,6 @@ import { joinOptionSkills } from "../plans/path/option-skills";
 import { isStandIn } from "../plans/path/plan-item-rules";
 import { type ExistingPlanItem } from "../plans/path/plan-items";
 import { parsePlanGraph } from "../plans/path/plan-state";
-import { type OutlineWindow, getOutlineWindow } from "./outline-window";
 import { PLAN_COURSE_SCOPE_SELECT, toPlanCourseScope } from "./plan-course-scope";
 
 type NeedSkill = Pick<Skill, "description" | "id" | "level" | "name">;
@@ -21,10 +20,10 @@ const DEFAULT_LEVEL: CourseBandNeed["level"] = "beginner";
 
 async function loadStandIns({
   goalId,
-  outlineWindow,
+  skillIds,
 }: {
   goalId: string;
-  outlineWindow: OutlineWindow | null;
+  skillIds?: readonly string[];
 }) {
   const plan = await prisma.plan.findUnique({
     select: {
@@ -46,8 +45,7 @@ async function loadStandIns({
         where: {
           kind: "lesson",
           lessonId: null,
-          ...outlineWindow,
-          skillId: { not: null },
+          skillId: skillIds ? { in: [...skillIds] } : { not: null },
           status: "todo",
         },
       },
@@ -55,13 +53,13 @@ async function loadStandIns({
     where: { goalId },
   });
 
-  const skillIds = (plan?.items ?? []).flatMap((item) => (item.skillId ? [item.skillId] : []));
+  const needed = (plan?.items ?? []).flatMap((item) => (item.skillId ? [item.skillId] : []));
 
   return plan
     ? {
         goal: await toLearnerExamGoal(plan.goal, prisma, "store"),
         graph: plan.graph,
-        skillIds: [...new Set(skillIds)],
+        skillIds: [...new Set(needed)],
       }
     : null;
 }
@@ -107,12 +105,11 @@ function toBands({
 }
 
 /** Workflow bridge: authorize goalId first. Returns only wholly untaught skills; partially taught ones need extensions. */
-export async function listPlanOutlineNeeds(
-  input: Parameters<typeof getOutlineWindow>[0],
-): Promise<CourseOutlineNeed[]> {
-  const outlineWindow = await getOutlineWindow(input);
-  const standIns = await loadStandIns({ goalId: input.goalId, outlineWindow });
-
+export async function listPlanOutlineNeeds(input: {
+  goalId: string;
+  skillIds: readonly string[];
+}): Promise<CourseOutlineNeed[]> {
+  const standIns = await loadStandIns(input);
   return standIns?.skillIds.length ? toOutlineNeeds(standIns) : [];
 }
 
@@ -246,7 +243,7 @@ export async function findSkillOutlineNeed({
 }): Promise<
   { courseId: string; status: "taught" } | { need: CourseOutlineNeed; status: "untaught" } | null
 > {
-  const standIns = await loadStandIns({ goalId, outlineWindow: null });
+  const standIns = await loadStandIns({ goalId });
 
   if (!standIns?.skillIds.includes(skillId)) {
     return null;
@@ -272,49 +269,4 @@ export async function findSkillOutlineNeed({
   }
 
   return { need: { ...need, bands: [band] }, status: "untaught" };
-}
-
-/** Workflow bridge: authorize goalId first; returns courses whose visible reserved time needs foreground outlines. */
-export async function listSoonStandInCourseIds({
-  days,
-  goalId,
-}: {
-  days: number;
-  goalId: string;
-}): Promise<string[]> {
-  const outlineWindow = await getOutlineWindow({ days, goalId });
-  const standIns = await loadStandIns({ goalId, outlineWindow });
-
-  if (!standIns) {
-    return [];
-  }
-
-  const courseOf = readStandInCourses(standIns);
-
-  return [...new Set(standIns.skillIds.flatMap((id) => courseOf.get(id) ?? []))];
-}
-
-/** Workflow bridge: authorize goalId first; includes real lessons and stand-ins still to do within days of the goal's local today. */
-export async function listPlanSkillIdsWithin({
-  days,
-  goalId,
-}: {
-  days: number;
-  goalId: string;
-}): Promise<string[]> {
-  const outlineWindow = await getOutlineWindow({ days, goalId });
-
-  const items = await prisma.planItem.findMany({
-    distinct: ["skillId"],
-    select: { skillId: true },
-    where: {
-      kind: "lesson",
-      plan: { goalId },
-      ...outlineWindow,
-      skillId: { not: null },
-      status: "todo",
-    },
-  });
-
-  return items.flatMap((item) => (item.skillId ? [item.skillId] : []));
 }

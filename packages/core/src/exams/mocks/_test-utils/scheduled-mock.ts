@@ -1,18 +1,20 @@
 import { prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { pickItemInMock } from "../../../_test-utils/shown-choice";
-import { getTodayStudySession } from "../../../sessions/_test-utils/open-today";
 import {
   SESSION_TODAY,
   checkpointItemFixture,
   sessionGoalFixture,
 } from "../../../sessions/_test-utils/session-goal";
+import { toBlockPayload } from "../../../sessions/block-payload";
 import { getMock } from "../get-mock";
 import { saveMockAnswer } from "../save-mock-answer";
-
-const DEFAULT_DAILY_MINUTES = 45;
 
 function mockStructure(
   method: "itemResponseTheory" | "raw" | "wrongCancelsRight",
@@ -48,11 +50,7 @@ export async function scheduledMockSetup(
   });
 
   const fixture = await sessionGoalFixture({
-    goal: {
-      dailyMinutes: Math.max(DEFAULT_DAILY_MINUTES, minutes),
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-    },
+    goal: { examBlueprintId: blueprint.id, kind: "exam" },
     itemsPerSkill: 12,
     userId: user.id,
   });
@@ -76,12 +74,26 @@ export async function scheduledMockSetup(
 
   mockSession(user.id);
 
-  const today = await getTodayStudySession({ goalId: fixture.goal.id });
-  const block = today.status === "ready" ? today.session.blocks.at(-1) : undefined;
+  const record = await studySessionFixture({ goalId: fixture.goal.id, userId: user.id });
 
-  if (!block?.checkpoint?.mock) {
-    throw new Error("Expected today's mock");
-  }
+  const block = await studySessionBlockFixture({
+    estimatedMinutes: minutes,
+    kind: "checkpoint",
+    payload: toBlockPayload({
+      checkpoint: {
+        kind: "weekly",
+        mock: true,
+        mockIdentity: { day: null, fullLength: true },
+        passMark: 0,
+        phase: null,
+        rematch: false,
+        timeLimitMinutes: minutes,
+      },
+      planItemId: mockItem.id,
+    }),
+    sessionId: record.id,
+    status: "active",
+  });
 
   return { ...fixture, blockId: block.id, mockItem, user };
 }

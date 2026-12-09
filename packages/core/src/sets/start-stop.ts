@@ -6,11 +6,11 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag } from "../cache/tags";
 import { CHECKPOINT_QUESTIONS, WEEKLY_TRICKSTER_QUESTIONS } from "../checkpoints/checkpoint-rules";
 import { requestStopQuestions } from "../checkpoints/stop-questions";
-import { recordMockPaperRequest } from "../exams/mocks/_utils/mock-supply-request";
-import { oweFollowUps } from "../follow-ups/owe-follow-ups";
+import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
+import { mockPaperKey, oweMockPaper } from "../exams/mocks/_utils/mock-supply-request";
+import { type MockShape } from "../exams/mocks/mock-contract";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { trackSessionStarted } from "../sessions/_utils/session-events";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
 import { loadNewDayMissions } from "./_utils/day-record";
@@ -96,27 +96,8 @@ async function planTarget({
   return review?.status === "todo" ? planReviewBlock({ facts, goal }) : "changed";
 }
 
-/** Records the ask for the mock's paper once and owes the run that writes it. */
-async function askForMockPaper({ goal, paper }: { goal: Goal; paper: string }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const current = await tx.goal.findUniqueOrThrow({
-      select: { id: true, requestedMock: true },
-      where: { id: goal.id },
-    });
-
-    if (await recordMockPaperRequest({ goal: current, paper, tx })) {
-      await oweFollowUps({
-        db: tx,
-        followUps: [
-          {
-            input: { examBlueprintId: goal.examBlueprintId, goalId: goal.id, later: false, paper },
-            kind: "prepareMockSupply",
-          },
-        ],
-        userId: goal.userId,
-      });
-    }
-  });
+function askForMockPaper({ goal, paper }: { goal: Goal; paper: MockShape }): Promise<void> {
+  return writeLearnerChange({ userId: goal.userId }, (tx) => oweMockPaper({ goal, paper, tx }));
 }
 
 async function passOver({
@@ -202,13 +183,15 @@ async function answerRefusal({
       return refusal;
     case "questionsNeeded":
       return answerQuestionsNeeded({ attempt, facts, plan, target });
-    case "preparing": {
-      const paper = facts.today.toISOString();
-      await askForMockPaper({ goal, paper });
-      return { status: "writingNeeded", writing: { goalId: goal.id, kind: "mock", paper } };
-    }
+    case "preparing":
+      await askForMockPaper({ goal, paper: refusal.paper });
+
+      return {
+        status: "writingNeeded",
+        writing: { goalId: goal.id, kind: "mock", paper: mockPaperKey(refusal.paper) },
+      };
+
     case "blockFinished":
-    case "earlierFirst":
     case "notFound":
       return answerChanged({ goal });
     default:
@@ -274,10 +257,16 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     return unready ?? answerChanged({ goal });
   }
 
+  const mockSetup =
+    target.kind === "stop" && target.stop.kind === "mock"
+      ? await loadAnytimeMockSetup({ goal, wording: "store" })
+      : undefined;
+
   const start: StopStart = {
     afterWriting,
     goal,
     missions: await loadNewDayMissions({ facts, goal, now }),
+    mockSetup,
     now,
     plan: plan !== "resume" && plan.status === "ready" ? plan : null,
     projected: facts.oldLayout ? facts.items : null,
@@ -308,10 +297,6 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
 
   if (outcome.status === "changed") {
     return answerChanged({ goal });
-  }
-
-  if (outcome.opened) {
-    trackSessionStarted(outcome.opened);
   }
 
   return answerStarted({ goal, input, started: outcome });

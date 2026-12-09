@@ -4,8 +4,8 @@ import { type ChallengeQuestionsRequest } from "../checkpoints/challenge-questio
 import { type WritingNeedsChoice } from "../exams/essays/writing-contract";
 import { answerTimeZoneSchema } from "../learner/contract";
 import { type WritingSupplyInput } from "../library/items/writing-prompt-pool";
+import { studyBlockOpeningSchema } from "../sessions/block-opening-contract";
 import { completionStorySchema } from "../sessions/completion-story-contract";
-import { studyBlockOpeningSchema } from "../sessions/open-block-contract";
 import { type LessonBlockRefusal } from "../sessions/start-study-block";
 import { type GoalNext, goalNextSchema, stopSchema } from "./set-contract";
 

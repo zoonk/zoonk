@@ -62,7 +62,7 @@ export const todayViewSchema = z.object({
   next: goalNextSchema,
   notice: z
     .enum(TODAY_NOTICE_KINDS)
-    .exclude(["planChange"])
+
     .nullable()
     .meta({ description: "The most pressing of the goal's notices; null when none applies" }),
   progress: z

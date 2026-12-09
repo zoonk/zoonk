@@ -1,5 +1,4 @@
 import { prisma } from "@zoonk/db";
-import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -10,8 +9,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { startChallenge } from "../checkpoints/start-challenge";
 import { discountMath, discountQuestion } from "../library/items/_test-utils/math-problems";
-import { getTodayStudySession } from "./_test-utils/open-today";
 import {
   SESSION_NOW,
   SESSION_TODAY,
@@ -19,7 +18,9 @@ import {
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
+import { dailyReviewFixture } from "./_test-utils/set-question-block";
 import { answerStudyQuestion } from "./answer-study-question";
+import { readBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlock } from "./get-study-block";
 import { startStudyBlock } from "./start-study-block";
@@ -52,7 +53,7 @@ async function loadQuestions({ blockId, sessionId }: { blockId: string; sessionI
 async function mathReviewDay() {
   const user = await userFixture();
 
-  const { goal, plan, planItems, skills } = await sessionGoalFixture({
+  const { goal, planItems, skills } = await sessionGoalFixture({
     challengesDone: true,
     itemsPerSkill: 0,
     lessons: 1,
@@ -64,18 +65,11 @@ async function mathReviewDay() {
   const [item] = await Promise.all([
     mathItemFixture(skillId),
     prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
-    layOutPlanFixture(plan.id),
     dueSkillFixture({ skillId, userId: user.id }),
   ]);
 
   mockSession(user.id);
-  const today = await getTodayStudySession({ goalId: goal.id });
-  const session = today.status === "ready" ? today.session : null;
-  const review = session?.blocks.find((block) => block.kind === "review");
-
-  if (!session || !review) {
-    throw new Error("Expected today's review");
-  }
+  const { block: review, session } = await dailyReviewFixture(goal.id);
 
   return { goal, item, review, session, skillId, user };
 }
@@ -124,7 +118,9 @@ describe("math problems in sessions", () => {
   it("reviews with the numbers shown, keeps them with the answer and draws new ones next time", async () => {
     const { goal, item, review, session, skillId, user } = await mathReviewDay();
 
-    expect(review.capsules).toMatchObject([{ format: "rapidFire", questions: 1 }]);
+    expect(readBlockPayload(review).capsules).toMatchObject([
+      { format: "rapidFire", questions: 1 },
+    ]);
 
     await startStudyBlock({ blockId: review.id, input: {}, sessionId: session.id });
     const [question] = await loadQuestions({ blockId: review.id, sessionId: session.id });
@@ -263,13 +259,20 @@ describe("math problems in sessions", () => {
         .flatMap((skill) => [0, 1, 2].map(() => mathItemFixture(skill.id))),
     ]);
 
-    await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
+    const boss = await checkpointItemFixture({
+      kind: "boss",
+      planId: fixture.plan.id,
+      position: 2,
+    });
 
     mockSession(user.id);
-    const today = await getTodayStudySession({ goalId: fixture.goal.id });
-    const session = today.status === "ready" ? today.session : null;
-    const boss = session?.blocks.find((block) => block.kind === "checkpoint");
-    const [blockId, sessionId] = [boss?.id ?? "", session?.id ?? ""];
+    const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
+
+    if (started.status !== "ready") {
+      throw new Error(started.status);
+    }
+
+    const { blockId, sessionId } = started.destination;
 
     await startStudyBlock({ blockId, input: {}, sessionId });
     const questions = await loadQuestions({ blockId, sessionId });

@@ -16,8 +16,6 @@ import {
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getAlphabetIdentityKey } from "../../library/language/alphabet/alphabet-identity";
-import { getTodayStudySession } from "../../sessions/_test-utils/open-today";
-import { runOwedSettlements } from "../../sessions/_test-utils/owed-settlements";
 import { getLanguageUnitsView } from "../../view-models/language/get-language-units-view";
 import { setReadingScript } from "../reading-script/set-reading-script";
 import { skipAlphabetIntro } from "./skip-alphabet-intro";
@@ -91,22 +89,9 @@ async function unitsAlphabet(goalId: string) {
   return result.status === "ready" ? result.units.alphabet : undefined;
 }
 
-async function todayLessonIds(goalId: string) {
-  const today = await getTodayStudySession({ goalId, timeZone: TIME_ZONE });
-
-  if (today.status !== "ready") {
-    throw new Error(`Expected a session, got ${today.status}`);
-  }
-
-  return {
-    blocks: today.session.blocks,
-    lessonIds: today.session.blocks.flatMap((block) => (block.lessonId ? [block.lessonId] : [])),
-  };
-}
-
 describe("alphabet intro", () => {
-  it("opens a new learner's first session with the script's alphabet lesson, before the plan", async () => {
-    const [alphabet, { goal, lessons }] = await Promise.all([hiraganaLesson(), japaneseGoal()]);
+  it("offers the new learner the script's alphabet lesson", async () => {
+    const [alphabet, { goal }] = await Promise.all([hiraganaLesson(), japaneseGoal()]);
 
     await expect(unitsAlphabet(goal.id)).resolves.toStrictEqual({
       canDo: "Ler e dizer as cinco vogais do hiragana",
@@ -115,64 +100,7 @@ describe("alphabet intro", () => {
       pending: true,
       title: "Seu primeiro hiragana",
     });
-
-    const { lessonIds } = await todayLessonIds(goal.id);
-
-    expect(lessonIds[0]).toBe(alphabet.id);
-    expect(lessonIds[1]).toBe(lessons[0]?.id);
   });
-
-  it.each([
-    { endedAt: null, remaining: true, status: "active" },
-    { endedAt: expect.any(Date), remaining: false, status: "completed" },
-  ])(
-    "keeps a started day $status when plan lessons remain: $remaining",
-    async ({ endedAt, remaining, status }) => {
-      const [alphabet, { goal, lessons, user }] = await Promise.all([
-        hiraganaLesson(),
-        japaneseGoal(),
-      ]);
-
-      if (!remaining) {
-        await prisma.planItem.updateMany({
-          data: { status: "done" },
-          where: { plan: { goalId: goal.id } },
-        });
-      }
-
-      const session = await studySessionFixture({
-        goalId: goal.id,
-        startedAt: new Date(),
-        status: "active",
-        userId: user.id,
-      });
-
-      await Promise.all([
-        studySessionBlockFixture({
-          completedAt: new Date(),
-          position: 0,
-          sessionId: session.id,
-          status: "completed",
-        }),
-        studySessionBlockFixture({ lessonId: alphabet.id, position: 1, sessionId: session.id }),
-      ]);
-
-      await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "skipped" });
-
-      await runOwedSettlements(user.id);
-
-      const settled = await prisma.studySession.findUniqueOrThrow({
-        include: { blocks: { orderBy: { position: "asc" } } },
-        where: { id: session.id },
-      });
-
-      expect(settled).toMatchObject({ endedAt, status });
-
-      expect(
-        settled.blocks.filter((block) => block.status === "pending").map((block) => block.lessonId),
-      ).toStrictEqual(remaining ? lessons.map((lesson) => lesson.id) : []);
-    },
-  );
 
   it("is done once the learner finished the lesson", async () => {
     const [alphabet, { goal, user }] = await Promise.all([hiraganaLesson(), japaneseGoal()]);
@@ -180,10 +108,6 @@ describe("alphabet intro", () => {
     await learningEventFixture({ contentIds: { lessonId: alphabet.id }, userId: user.id });
 
     await expect(unitsAlphabet(goal.id)).resolves.toMatchObject({ pending: false });
-
-    const { lessonIds } = await todayLessonIds(goal.id);
-
-    expect(lessonIds).not.toContain(alphabet.id);
   });
 
   it("isn't needed when the level test shows the learner reads the script", async () => {
@@ -343,10 +267,13 @@ describe("alphabet skip admission", () => {
 
   it("leaves a Latin reader of Serbian without the Cyrillic alphabet, and gives it back in Cyrillic", async () => {
     const [alphabet, { goal, user }] = await Promise.all([cyrillicLesson(), serbianGoal()]);
-    const { blocks } = await todayLessonIds(goal.id);
-    const block = blocks.find((candidate) => candidate.lessonId === alphabet.id);
+    const record = await studySessionFixture({ goalId: goal.id, userId: user.id });
 
-    expect(block?.status).toBe("pending");
+    const block = await studySessionBlockFixture({
+      lessonId: alphabet.id,
+      sessionId: record.id,
+      status: "active",
+    });
 
     await readSerbianIn("Latn");
 

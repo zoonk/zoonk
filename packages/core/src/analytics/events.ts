@@ -96,13 +96,6 @@ type DailyEvents = {
     seconds: number;
     session_id: string;
   };
-  "Session Completed": {
-    blocks_completed: number;
-    daily_goal_met: boolean;
-    minutes: number;
-    session_id: string;
-  };
-  "Session Started": { blocks: number; planned_minutes: number; session_id: string };
   "Today Viewed": NoProperties;
 };
 

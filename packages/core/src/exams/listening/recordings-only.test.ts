@@ -8,22 +8,23 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { mistakeShowing, pickInMistake } from "../../_test-utils/shown-choice";
+import { startChallenge } from "../../checkpoints/start-challenge";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
 import { lowGuessTapItems } from "../../learner/_test-utils/placement-tap-items";
 import { startPlacementSitting } from "../../learner/placement/start-placement-sitting";
 import { getChapterTestOut } from "../../learner/test-out/get-chapter-test-out";
 import { answerMistakePractice } from "../../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../../mistakes/get-mistake-practice";
-import { getTodayStudySession } from "../../sessions/_test-utils/open-today";
 import {
   SESSION_NOW,
-  SESSION_TODAY,
   checkpointItemFixture,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "../../sessions/_test-utils/session-goal";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
+import { buildDailyReview, toReviewPayload } from "../../sets/_utils/daily-review";
+import { loadSetFacts } from "../../sets/_utils/set-facts";
 
 function setGraphAreas({
   phases = 1,
@@ -170,23 +171,46 @@ async function listeningPhaseFixture() {
   return fixture;
 }
 
-async function openToday({ goalId, userId }: { goalId: string; userId: string }) {
-  mockSession(userId);
-  const today = await getTodayStudySession({ goalId, timeZone: "UTC" });
+async function readReview(goalId: string) {
+  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const facts = await loadSetFacts({ goal, now: new Date() });
 
-  if (today.status !== "ready") {
-    throw new Error(`Expected a session, got ${today.status}`);
+  if (!facts) {
+    throw new Error("Expected a saved path");
   }
 
-  const blocks = await prisma.studySessionBlock.findMany({
-    orderBy: { position: "asc" },
-    where: { sessionId: today.session.id },
+  const review = await buildDailyReview({
+    goal,
+    items: facts.items,
+    timeZone: facts.timeZone,
+    today: facts.today,
   });
 
-  return blocks.map((block) => {
-    const payload = readBlockPayload(block);
-    return { itemIds: getBlockItemIds(payload), kind: block.kind, payload };
+  if (!review) {
+    return [];
+  }
+
+  const payload = toReviewPayload(review);
+  return [{ itemIds: getBlockItemIds(payload), payload }];
+}
+
+async function startBoss(goalId: string) {
+  const boss = await prisma.planItem.findFirstOrThrow({
+    where: { kind: "boss", plan: { goalId } },
   });
+
+  const opened = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
+
+  if (opened.status !== "ready") {
+    return null;
+  }
+
+  const row = await prisma.studySessionBlock.findUniqueOrThrow({
+    where: { id: opened.destination.blockId },
+  });
+
+  const payload = readBlockPayload(row);
+  return { itemIds: getBlockItemIds(payload), payload };
 }
 
 describe("an exam's listening skills outside practice", () => {
@@ -206,7 +230,7 @@ describe("an exam's listening skills outside practice", () => {
       [heardId, ...readIds].map((skillId) => dueSkillFixture({ skillId, userId: user.id })),
     );
 
-    const blocks = await openToday({ goalId: goal.id, userId: user.id });
+    const blocks = await readReview(goal.id);
     const capsules = blocks.flatMap((block) => block.payload.capsules);
 
     const readItemIds = new Set(
@@ -245,7 +269,7 @@ describe("an exam's listening skills outside practice", () => {
       ),
     ]);
 
-    const blocks = await openToday({ goalId: goal.id, userId: user.id });
+    const blocks = await readReview(goal.id);
 
     const capsule = blocks
       .flatMap((block) => block.payload.capsules)
@@ -269,7 +293,7 @@ describe("an exam's listening skills outside practice", () => {
       }),
     ]);
 
-    const blocks = await openToday({ goalId: goal.id, userId: user.id });
+    const blocks = await readReview(goal.id);
     const drills = blocks.flatMap((block) => block.payload.drills);
     const capsules = blocks.flatMap((block) => block.payload.capsules);
 
@@ -305,7 +329,7 @@ describe("an exam's listening skills outside practice", () => {
       }),
     ]);
 
-    const blocks = await openToday({ goalId: goal.id, userId: user.id });
+    const blocks = await readReview(goal.id);
     const drills = blocks.flatMap((block) => block.payload.drills);
 
     expect(drills).toStrictEqual([]);
@@ -324,7 +348,7 @@ describe("an exam's listening skills outside practice", () => {
   });
 
   it("stays out of its phase's challenge", async () => {
-    const { goal, heardId, heardItemIds, plan, planItems, readIds, skills, user } =
+    const { goal, heardId, heardItemIds, plan, planItems, readIds, skills } =
       await listeningLearnerFixture(false);
 
     await Promise.all([
@@ -349,8 +373,7 @@ describe("an exam's listening skills outside practice", () => {
 
     await checkpointItemFixture({ kind: "boss", planId: plan.id, position: 2 });
 
-    const blocks = await openToday({ goalId: goal.id, userId: user.id });
-    const boss = blocks.find((block) => block.kind === "checkpoint");
+    const boss = await startBoss(goal.id);
 
     expect(boss?.payload.skillIds).toStrictEqual([readIds[0]]);
     expect(boss?.itemIds.length).toBeGreaterThan(0);
@@ -359,7 +382,7 @@ describe("an exam's listening skills outside practice", () => {
   });
 
   it("makes a listening phase's boss of a whole voiced recording, played like a mock", async () => {
-    const { goal, heardId, heardItemIds, user } = await listeningPhaseFixture();
+    const { goal, heardId, heardItemIds } = await listeningPhaseFixture();
     const choices = Array.from({ length: 4 }, () => choiceItemContent());
 
     await Promise.all([
@@ -369,8 +392,7 @@ describe("an exam's listening skills outside practice", () => {
 
     const played = await recordingFixture(heardId, { questions: [...choices, TYPED_GAP] });
 
-    const blocks = await openToday({ goalId: goal.id, userId: user.id });
-    const boss = blocks.find((block) => block.kind === "checkpoint");
+    const boss = await startBoss(goal.id);
 
     expect(boss?.payload.checkpoint?.kind).toBe("boss");
     expect(boss?.itemIds).toStrictEqual(played.map((item) => item.id));
@@ -379,50 +401,14 @@ describe("an exam's listening skills outside practice", () => {
   });
 
   it("holds a listening phase's boss back while no recording can make it", async () => {
-    const { goal, heardId, user } = await listeningPhaseFixture();
+    const { goal, heardId } = await listeningPhaseFixture();
 
     await recordingFixture(heardId, {
       questions: Array.from({ length: 5 }, () => choiceItemContent()),
       voiced: false,
     });
 
-    const blocks = await openToday({ goalId: goal.id, userId: user.id });
-
-    expect(blocks.map((block) => block.kind)).not.toContain("checkpoint");
-  });
-
-  it("stays out of a weekly challenge on the week's skills", async () => {
-    const { goal, heardId, heardItemIds, items, plan, readIds, user } =
-      await listeningLearnerFixture();
-
-    const [recorded] = await recordingFixture(heardId);
-    const answered = [recorded, ...readIds.map((id) => items.find((item) => item.skillId === id))];
-
-    await Promise.all([
-      checkpointItemFixture({
-        kind: "checkpoint",
-        planId: plan.id,
-        position: 10,
-        scheduledFor: SESSION_TODAY,
-      }),
-      ...answered.map((item) =>
-        attemptFixture({
-          answeredAt: daysAgo(2),
-          isCorrect: true,
-          itemId: item?.id,
-          skillId: item?.skillId,
-          userId: user.id,
-        }),
-      ),
-    ]);
-
-    const blocks = await openToday({ goalId: goal.id, userId: user.id });
-    const weekly = blocks.find((block) => block.kind === "checkpoint");
-
-    expect(weekly?.payload.checkpoint?.kind).toBe("weekly");
-    expect(weekly?.itemIds.length).toBeGreaterThan(0);
-    expect(weekly?.itemIds.filter((id) => heardItemIds.has(id))).toStrictEqual([]);
-    expect(weekly?.payload.skillIds).not.toContain(heardId);
+    await expect(startBoss(goal.id)).resolves.toBeNull();
   });
 
   it.each([{ scope: "without a goal", scoped: false }])(

@@ -1,6 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { areaIdSchema } from "./day-block";
+import { areaIdSchema } from "./block-identity";
 import { FIRST_STEP_KINDS, MISSION_KINDS } from "./missions/catalog";
 
 const idSchema = uuidSchema();

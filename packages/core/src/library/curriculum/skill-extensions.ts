@@ -1,6 +1,5 @@
 import { type Course, type CourseLevel, type Goal, prisma } from "@zoonk/db";
 import "server-only";
-import { getOutlineWindow } from "../../lookahead/outline-window";
 import { PLAN_COURSE_SCOPE_SELECT, toPlanCourseScope } from "../../lookahead/plan-course-scope";
 import { goalUsesTools } from "../../plans/_utils/plan-tools";
 import { loadGoalPlannerLessons } from "../../plans/_utils/planner-lessons";
@@ -164,9 +163,7 @@ export async function planSkillExtensions({
   return extensions.flatMap((extension) => planExtension({ extension, placements: usable }));
 }
 
-async function loadSoonStandInSkillIds(input: Parameters<typeof getOutlineWindow>[0]) {
-  const outlineWindow = await getOutlineWindow(input);
-
+async function loadSoonStandInSkillIds(input: { goalId: string; skillIds: readonly string[] }) {
   const items = await prisma.planItem.findMany({
     distinct: ["skillId"],
     select: { skillId: true },
@@ -175,8 +172,7 @@ async function loadSoonStandInSkillIds(input: Parameters<typeof getOutlineWindow
       kind: "lesson",
       lessonId: null,
       plan: { goalId: input.goalId },
-      ...outlineWindow,
-      skillId: { not: null },
+      skillId: { in: [...input.skillIds] },
       status: "todo",
     },
   });
@@ -254,10 +250,12 @@ function getSkillCourseId({
 
 /** Internal workflow bridge: authorize goalId first. */
 export async function listSkillExtensions({
-  days,
   goalId,
-  skillIds = [],
-}: Parameters<typeof getOutlineWindow>[0]): Promise<CourseOutlineNeed[]> {
+  skillIds,
+}: {
+  goalId: string;
+  skillIds: readonly string[];
+}): Promise<CourseOutlineNeed[]> {
   const goal = await prisma.goal.findUnique({
     select: {
       details: true,
@@ -279,7 +277,7 @@ export async function listSkillExtensions({
   }
 
   const graph = parsePlanGraph(goal.plan.graph);
-  const soon = await loadSoonStandInSkillIds({ days, goalId, skillIds });
+  const soon = await loadSoonStandInSkillIds({ goalId, skillIds });
   const graphSkills = graph.skills.filter((skill) => soon.has(skill.skillId));
 
   const courseIds = [

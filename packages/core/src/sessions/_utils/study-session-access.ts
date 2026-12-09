@@ -34,13 +34,6 @@ export async function findStudySessionFor({
 }
 
 /** Requires sign-in and ownership; other learners' session ids return not-found without revealing existence. */
-export async function findOwnedStudySession(sessionId: string): Promise<OwnedStudySession> {
-  const session = await getSession();
-
-  return session
-    ? findStudySessionFor({ sessionId, userId: session.user.id })
-    : { status: "unauthorized" };
-}
 
 export type OwnedStudyBlock =
   | { block: StudySessionBlock; session: StudySessionRow; status: "ready"; userId: string }
@@ -63,7 +56,9 @@ export async function findStudyBlockFor({
     return owned;
   }
 
-  const block = owned.session.blocks.find((candidate) => candidate.id === blockId);
+  const block = owned.session.blocks.find(
+    (candidate) => candidate.id === blockId && candidate.status !== "pending",
+  );
 
   return block
     ? { block, session: owned.session, status: "ready", userId: owned.userId }

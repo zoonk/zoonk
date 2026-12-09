@@ -36,7 +36,6 @@ import {
   isAskedRedoRun,
   isOutsidePlanReplay,
   lockRunBlock,
-  refitAfterMainBlock,
 } from "./lesson-study-block";
 import { reviewLessonPlanSkills } from "./plan-skill-review";
 import { getLessonCompletionSeconds } from "./session-lesson-duration";
@@ -149,14 +148,7 @@ export async function finishLessonRun({
       return unchanged(null);
     }
 
-    const block = await lockRunBlock({
-      lessonId,
-      now: completedAt,
-      run: currentRun,
-      timeZone,
-      tx,
-      userId,
-    });
+    const block = await lockRunBlock({ lessonId, run: currentRun, tx, userId });
 
     const secondTakeSkillId = getSecondTakeSkillId(identityKey);
     const isFirstCompletion = !isReplay;
@@ -267,8 +259,6 @@ export async function finishLessonRun({
       since: completedAt,
       userId,
     });
-
-    await (blockDone && block ? refitAfterMainBlock(tx, { block }) : null);
 
     const explanationsFinished = await finishExplanations(tx, { lessonId, userId });
 
