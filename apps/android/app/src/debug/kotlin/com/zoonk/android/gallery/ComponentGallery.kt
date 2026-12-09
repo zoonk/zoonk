@@ -574,8 +574,6 @@ private fun Meters() {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 GoalRing(1f) { DoneMark() }
                 GoalRing(0.4f, track = GoalRingTrack.Today)
-                GoalRing(0f, track = GoalRingTrack.Missed)
-                GoalRing(0f, track = GoalRingTrack.Rest)
                 GoalRing(0f)
             }
         }

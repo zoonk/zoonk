@@ -150,4 +150,21 @@
     </plurals>
     <!-- At a finished block's end, once every lesson earlier days left is done. -->
     <string name="session_no_catch_up_left">No lessons left to catch up.</string>
+    <!-- A full-length practice run of the learner's exam, numbered in the order they come, as in "Mock exam 2". -->
+    <string name="session_stop_mock_number">Mock exam %1$d</string>
+    <!-- [noun] Names the kind of study step that is a test on every topic, as a small chip. -->
+    <string name="session_stop_test">Test</string>
+    <!-- The name of a study step: a long test with questions on every topic of the learner's exam. -->
+    <string name="session_stop_test_every_topic">Test on every topic</string>
+    <!-- A small chip beside "120 questions" on a mock exam: it has the real exam's questions and time. -->
+    <string name="session_stop_real_paper">The real paper</string>
+    <!-- What TalkBack says for a lesson a test found the learner already knows. -->
+    <string name="session_stop_known">You already know this</string>
+    <!-- The last, quiet row of a list of lessons: %1$s names what the lessons after these teach. -->
+    <string name="session_set_then">Then: %1$s</string>
+    <!-- Ends the row "Then: Picking dividend payers": how many lessons it has. -->
+    <plurals name="session_set_lessons">
+        <item quantity="one">%1$s lesson</item>
+        <item quantity="other">%1$s lessons</item>
+    </plurals>
 </resources>

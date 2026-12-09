@@ -21,8 +21,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Trickster
-import com.zoonk.android.ui.components.GoalRing
-import com.zoonk.android.ui.components.GoalRingTrack
 import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -66,16 +64,6 @@ internal fun TodayWeekSheet(
         WeekDaysRow {
             days.forEach { day ->
                 DayCell(day, weekDate, weeklies.firstOrNull { it.date == day.date }, names, exam)
-            }
-        }
-        if (days.any { it.isMissed(weekDate) }) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                GoalRing(share = 0f, track = GoalRingTrack.Missed, size = 14.dp)
-                Text(
-                    stringResource(R.string.today_week_not_studied).replaceFirstChar { it.titlecase(locale) },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
             }
         }
     }

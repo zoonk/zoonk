@@ -169,7 +169,7 @@ private fun kindNote(kind: LearnKind): String? {
             LearnKind.Challenge -> R.string.today_segment_challenge_note
             LearnKind.Mock -> R.string.today_segment_mock_note
             LearnKind.Essay -> R.string.today_segment_essay_note
-            LearnKind.Lesson, LearnKind.Conversation, LearnKind.MindMap -> null
+            LearnKind.Lesson, LearnKind.Conversation, LearnKind.MindMap, LearnKind.Test -> null
         }
 
     return note?.let { stringResource(it) }

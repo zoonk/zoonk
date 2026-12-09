@@ -7,6 +7,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -20,6 +21,40 @@ import com.zoonk.android.ui.components.GoalRingTrack
 import com.zoonk.android.ui.components.WEEK_RING
 import com.zoonk.api.models.StudyWeekDay
 import kotlinx.datetime.LocalDate
+
+@Immutable
+data class StudiedDay(
+    val date: LocalDate,
+    val studied: Boolean,
+)
+
+/** The learner's week, Monday first: a day was studied or it wasn't, in any goal. */
+@Immutable
+data class StudiedWeek(
+    val days: List<StudiedDay>,
+    val today: LocalDate,
+) {
+    val daysStudied: Int = days.count { it.studied }
+}
+
+/** A day's ring: closed once the learner studied. A [key] ring is the small one a row's week draws. */
+@Composable
+fun WeekDayRing(
+    day: StudiedDay,
+    today: LocalDate,
+    key: Boolean = false,
+    size: Dp = if (key) KEY_RING else WEEK_RING,
+    content: @Composable () -> Unit = {},
+) {
+    GoalRing(
+        share = if (day.studied) 1f else 0f,
+        track = if (day.date == today) GoalRingTrack.Today else GoalRingTrack.Default,
+        size = size,
+        key = key,
+    ) {
+        if (day.studied && !key) DoneMark() else content()
+    }
+}
 
 /** How much of a day's ring fills: its list's blocks done, whole once the day first finished. */
 val StudyWeekDay.share: Float
@@ -63,8 +98,6 @@ fun WeekDayRing(
     val track =
         when {
             day.isToday -> GoalRingTrack.Today
-            day.isMissed(weekDate) -> GoalRingTrack.Missed
-            day.kind == StudyWeekDay.Kind.REST -> GoalRingTrack.Rest
             else -> GoalRingTrack.Default
         }
 

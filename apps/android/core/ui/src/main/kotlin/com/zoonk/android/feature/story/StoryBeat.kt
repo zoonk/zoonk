@@ -2,6 +2,13 @@ package com.zoonk.android.feature.story
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.session.StopKind
+import com.zoonk.android.feature.session.StopStatus
+import com.zoonk.android.feature.session.stopStatus
+import com.zoonk.android.feature.session.toNextLevel
+import com.zoonk.android.feature.session.toStopKind
+import com.zoonk.android.feature.today.StudiedDay
+import com.zoonk.android.feature.today.StudiedWeek
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.components.AnswerMark
 import com.zoonk.android.ui.components.Belt
@@ -17,8 +24,10 @@ import com.zoonk.api.models.StudyStoryBeat
 import com.zoonk.api.models.StudyStoryBeatDone
 import com.zoonk.api.models.StudyStoryBeatDuelOutcome
 import com.zoonk.api.models.StudyStoryBeatMilestone
+import com.zoonk.api.models.StudyStoryBeatSetDone
 import java.util.UUID
 import kotlin.time.Instant
+import com.zoonk.android.feature.session.NextLevel as GoalNextLevel
 import com.zoonk.api.models.Milestone as ApiMilestone
 
 enum class StoryTask { Learn, Review, Practice, Produce, Checkpoint }
@@ -65,11 +74,7 @@ sealed interface StoryBeat {
         override val id: String,
         val offered: List<StudyMission>,
         val completed: List<StudyMission.Kind>,
-        val bonus: Long,
-        val paid: Boolean,
-    ) : StoryBeat {
-        val everyDone: Boolean get() = paid && offered.all { it.status == StudyMission.Status.DONE }
-    }
+    ) : StoryBeat
 
     data class Milestone(
         override val id: String,
@@ -96,7 +101,42 @@ sealed interface StoryBeat {
         val title: String,
         val lessons: Int?,
     ) : StoryBeat
+
+    /** The day's first finished activity closes its ring. */
+    data class Week(
+        override val id: String,
+        val week: StudiedWeek,
+        val reminder: StoryReminder? = null,
+    ) : StoryBeat
+
+    data class SetDone(
+        override val id: String,
+        /** Null for a long task, and for a phase with no name. */
+        val title: String?,
+        val stops: List<SetDoneStop>,
+        val lessonsDone: Int,
+        val brainPower: Long,
+        val nextKind: StopKind?,
+    ) : StoryBeat
+
+    data class NextLevel(
+        override val id: String,
+        val offer: GoalNextLevel,
+    ) : StoryBeat
 }
+
+/** The one time a learner is asked for a daily reminder: when they just studied ([time], `HH:mm`) in [timeZone]. */
+@Immutable
+data class StoryReminder(
+    val time: String,
+    val timeZone: String,
+)
+
+@Immutable
+data class SetDoneStop(
+    val kind: StopKind,
+    val status: StopStatus,
+)
 
 enum class MilestoneKind { Belt, BuddyStage, Glasses }
 
@@ -111,6 +151,9 @@ val StoryBeat.screen: String
             is StoryBeat.Milestone -> "milestone"
             is StoryBeat.Certificate -> "certificate"
             is StoryBeat.Chapter -> "chapter"
+            is StoryBeat.Week -> "week"
+            is StoryBeat.SetDone -> "setDone"
+            is StoryBeat.NextLevel -> "nextLevel"
         }
 
 val StoryBeat.sound: SoundCue
@@ -118,9 +161,9 @@ val StoryBeat.sound: SoundCue
         when (this) {
             is StoryBeat.Done -> SoundCue.Done
             is StoryBeat.DuelOutcome -> if (won) SoundCue.Shatter else SoundCue.Encore
-            is StoryBeat.Level, is StoryBeat.Chapter -> SoundCue.Level
-            is StoryBeat.Energy -> SoundCue.Mission
-            is StoryBeat.Missions -> if (everyDone) SoundCue.Level else SoundCue.Mission
+            is StoryBeat.Level, is StoryBeat.Chapter, is StoryBeat.SetDone, is StoryBeat.NextLevel -> SoundCue.Level
+            is StoryBeat.Energy, is StoryBeat.Missions -> SoundCue.Mission
+            is StoryBeat.Week -> SoundCue.Day
             is StoryBeat.Milestone, is StoryBeat.Certificate -> SoundCue.Fanfare
         }
 
@@ -165,8 +208,6 @@ private fun StudyStoryBeat.toBeat(): StoryBeat? =
                 value.id,
                 value.offered,
                 value.completed.mapNotNull { kind -> missionKind(kind.value) },
-                value.bonus.amount,
-                value.bonus.paid,
             )
         }
 
@@ -182,14 +223,41 @@ private fun StudyStoryBeat.toBeat(): StoryBeat? =
             StoryBeat.Chapter(value.id, value.chapterId, value.title, value.lessons?.toInt())
         }
 
-        is StudyStoryBeat.StudyStoryBeatWeekValue,
-        is StudyStoryBeat.StudyStoryBeatSetDoneValue,
-        is StudyStoryBeat.StudyStoryBeatNextLevelValue,
-        is StudyStoryBeat.StudyStoryBeatUnknownValue,
-        -> {
+        is StudyStoryBeat.StudyStoryBeatWeekValue -> {
+            StoryBeat.Week(
+                value.id,
+                StudiedWeek(value.days.map { StudiedDay(it.date, it.studied) }, value.today),
+                value.reminder?.let { StoryReminder(it.time, it.timeZone) },
+            )
+        }
+
+        is StudyStoryBeat.StudyStoryBeatSetDoneValue -> {
+            value.toBeat()
+        }
+
+        is StudyStoryBeat.StudyStoryBeatNextLevelValue -> {
+            value.offer.toNextLevel()?.let { StoryBeat.NextLevel(value.id, it) }
+        }
+
+        is StudyStoryBeat.StudyStoryBeatUnknownValue -> {
             null
         }
     }
+
+private fun StudyStoryBeatSetDone.toBeat(): StoryBeat.SetDone =
+    StoryBeat.SetDone(
+        id = id,
+        title = title,
+        stops =
+            stops.mapNotNull { stop ->
+                val kind = stop.kind.toStopKind()
+                val status = stopStatus(stop.status.value)
+                if (kind == null || status == null) null else SetDoneStop(kind, status)
+            },
+        lessonsDone = lessonsDone.toInt(),
+        brainPower = brainPower,
+        nextKind = nextKind?.toStopKind(),
+    )
 
 private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
     val task =
@@ -261,12 +329,10 @@ fun earnedMissions(
     id: String,
     offered: List<StudyMission>,
     completed: List<String>,
-    bonus: Long,
-    paid: Boolean,
 ): StoryBeat.Missions? =
     StoryBeat
-        .Missions("missions:$id", offered, completed.mapNotNull(::missionKind), bonus, paid)
-        .takeIf { it.completed.isNotEmpty() || paid }
+        .Missions("missions:$id", offered, completed.mapNotNull(::missionKind))
+        .takeIf { it.completed.isNotEmpty() }
 
 private fun Earned.awardBeats(): List<StoryBeat> =
     buildList {
@@ -311,7 +377,7 @@ fun StudyBlockCompletion.storyBeats(
             finishedChapter = finished,
             level = reached.level,
             energy = reached.energy,
-            missions = earnedMissions(id, missions, completedMissions.map { it.value }, fullMeal.bonus, fullMeal.paid),
+            missions = earnedMissions(id, missions, completedMissions.map { it.value }),
         ),
     )
 }
@@ -345,13 +411,4 @@ fun LibraryLessonCompletion.storyBeats(
     )
 }
 
-fun StudyMissionMoment.storyMissions(id: String): StoryBeat.Missions? =
-    earnedMissions(
-        id,
-        missions,
-        completed.map {
-            it.value
-        },
-        fullMeal.bonus,
-        fullMeal.paid,
-    )
+fun StudyMissionMoment.storyMissions(id: String): StoryBeat.Missions? = earnedMissions(id, missions, completed.map { it.value })
