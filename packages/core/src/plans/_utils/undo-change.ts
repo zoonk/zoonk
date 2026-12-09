@@ -13,7 +13,6 @@ import { keepOpenSessionSelection } from "../../sessions/_utils/skip-tested-out-
 import { PlanConflictError, unlessPlanConflict } from "../plan-conflict";
 import { fromIsoDate } from "../planner/plan-calendar";
 import { refreshGoalPlan, refreshSavedGoalPlanAdvice } from "../refresh-goal-plan";
-import { getChangeLevers, replacesProposal } from "./change-levers";
 import { followPlanToday } from "./follow-plan-today";
 import { markPlanWrite } from "./mark-plan-write";
 import { parsePlanChangePayload, toPlanChangePayload } from "./plan-change-payload";
@@ -22,57 +21,8 @@ import { type PlanSnapshot } from "./plan-snapshot";
 import { revalidatePlanTags } from "./replan";
 import { canRestore, loadPlanSnapshot, restorePlan } from "./restore-plan";
 import { undoTestOutResult } from "./undo-test-out-result";
+import { toUndone } from "./undone-change-state";
 import { restoreMovedWeeklyBlock } from "./weekly-move-block";
-
-async function isAskedAgain({
-  change,
-  tx,
-}: {
-  change: PlanChange;
-  tx: TransactionClient;
-}): Promise<boolean> {
-  const payload = parsePlanChangePayload(change.payload);
-  const levers = getChangeLevers({ operations: payload.operations, source: payload.source });
-
-  const waiting = await tx.planChange.findMany({
-    select: { payload: true },
-    where: { id: { not: change.id }, planId: change.planId, status: "proposed" },
-  });
-
-  return waiting.some((other) => {
-    const newer = parsePlanChangePayload(other.payload);
-
-    return replacesProposal({
-      newer: getChangeLevers({ operations: newer.operations, source: newer.source }),
-      waiting: levers,
-    });
-  });
-}
-
-async function toUndone({ change, tx }: { change: PlanChange; tx: TransactionClient }) {
-  const payload = parsePlanChangePayload(change.payload);
-
-  if (!payload.fromProposal || payload.source === FOCUS_TEST_SOURCE) {
-    return { status: "undone" as const };
-  }
-
-  if (await isAskedAgain({ change, tx })) {
-    return { status: "replaced" as const };
-  }
-
-  const { replannedSince: _replannedSince, ...asked } = payload;
-
-  return {
-    payload: toPlanChangePayload({
-      ...asked,
-      fromProposal: false,
-      seenAt: null,
-      todaySession: null,
-      versionAfter: null,
-    }),
-    status: "proposed" as const,
-  };
-}
 
 async function undoTestAnalytics({
   goal,

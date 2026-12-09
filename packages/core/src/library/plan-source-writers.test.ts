@@ -731,6 +731,7 @@ const PLAN_SOURCE_FIELD = /\b(?:sourceSkillIds|source_skill_ids)\b/u;
 
 const PLAN_SOURCE_WRITERS: Record<string, string> = {
   "plans/_utils/write-plan.ts": "layouts register their sources",
+  "plans/path/commit-path.ts": "ordered paths register their sources",
 };
 
 function writesPlanSources(code: string): boolean {

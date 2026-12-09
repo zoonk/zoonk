@@ -15,6 +15,8 @@ import { type PlanChangePayload, toPlanChangePayload } from "./_utils/plan-chang
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { findTestedOutItemIds, planRelearn, withoutSkippedAreas } from "./_utils/relearn-plan";
 import { type ComputedPlan, type PlanChangeRecord } from "./_utils/replan";
+import { hasSavedPath } from "./path/compute-path";
+import { bringBackPathLessons } from "./path/relearn-path";
 import { withPlanRetry } from "./plan-conflict";
 import { type PlanEffect } from "./planner/plan-effect";
 import { type PlanGraph } from "./planner/plan-state";
@@ -110,6 +112,11 @@ export async function bringBackMissedLessons({
       return;
     }
 
+    if (hasSavedPath(context.plan.inputsKey)) {
+      await bringBackPathLessons({ goalId, now, skillIds });
+      return;
+    }
+
     const { graph } = context.state;
     const missed = withoutSkippedAreas({ skillIds, state: context.state });
 
@@ -186,3 +193,5 @@ export async function bringBackMissedLessons({
     );
   });
 }
+
+export { bringBackPathLessons } from "./path/relearn-path";

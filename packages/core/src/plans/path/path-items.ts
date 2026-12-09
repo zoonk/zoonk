@@ -129,7 +129,7 @@ async function projectPath({
 }): Promise<PathItem[] | null> {
   const context = goal ? await loadPlanContext({ goal, now, saved }) : null;
 
-  if (!context || context.state.graph.skills.length === 0) {
+  if (!context || (context.goal.kind !== "explain" && context.state.graph.skills.length === 0)) {
     return context ? [] : null;
   }
 
@@ -140,7 +140,7 @@ async function projectPath({
 
 export async function loadPlanPathData({ context, now }: { context: PlanContext; now: Date }) {
   if (!hasSavedPath(context.plan.inputsKey)) {
-    if (context.state.graph.skills.length === 0) {
+    if (context.goal.kind !== "explain" && context.state.graph.skills.length === 0) {
       return { bases: [], graph: context.state.graph, items: [], phases: context.phases };
     }
 

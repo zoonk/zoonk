@@ -18,6 +18,7 @@ import { keepGoalConnections } from "../goal-connections";
 import { PlanConflictError } from "../plan-conflict";
 import { type ComputedPath, contentSettings } from "./compute-path";
 import { loadOpenSetKeys } from "./load-path-inputs";
+import { type OnPathLessonStates, readOpenPathLessonStates } from "./open-lesson-states";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { savePathItems } from "./save-path-items";
 
@@ -159,17 +160,23 @@ async function writePathMetadata({
 }
 
 export async function commitPath({
+  afterChange,
   change,
   computed,
   context,
   extraWrites,
   keepsOpenUndo = false,
+  onLessonStates,
+  revalidate = true,
 }: {
+  afterChange?: (tx: TransactionClient, changeId: string) => Promise<unknown>;
   change?: PlanChangeRecord;
   computed: ComputedPath;
   context: PlanContext;
   extraWrites?: (tx: TransactionClient) => Promise<unknown>;
   keepsOpenUndo?: boolean | "testOut";
+  onLessonStates?: OnPathLessonStates;
+  revalidate?: boolean;
 }): Promise<string | null> {
   const changeId = await prisma.$transaction(async (tx) => {
     const plan = await markPlanWrite(tx, context.plan);
@@ -183,6 +190,11 @@ export async function commitPath({
     await savePathItems({ context, items: computed.built.items, openKeys: held, tx });
     await maintainChanges({ context, keepsOpenUndo, tx });
     await extraWrites?.(tx);
+
+    if (onLessonStates && held.length > 0) {
+      const goalId = context.goal.id;
+      await onLessonStates(tx, { goalId, lessons: await readOpenPathLessonStates(tx, goalId) });
+    }
 
     if (!change) {
       return null;
@@ -199,6 +211,8 @@ export async function commitPath({
       },
     });
 
+    await afterChange?.(tx, created.id);
+
     if (isUndoableChange(created)) {
       await savePlanSnapshot({ changeId: created.id, context, tx, withDay: false });
     }
@@ -206,7 +220,9 @@ export async function commitPath({
     return created.id;
   });
 
-  revalidatePlanTags(context.goal.userId);
+  if (revalidate) {
+    revalidatePlanTags(context.goal.userId);
+  }
 
   return changeId;
 }

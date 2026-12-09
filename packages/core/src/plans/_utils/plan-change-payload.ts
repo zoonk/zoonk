@@ -36,8 +36,13 @@ export function isUndoableChange(change: {
   return (
     UNDOABLE_KINDS.has(change.kind) &&
     change.status === "applied" &&
-    (change.kind !== "relearn" || Boolean(parsePlanChangePayload(change.payload).livingPlanDay))
+    (change.kind !== "relearn" || canUndoRelearning(change.payload))
   );
+}
+
+function canUndoRelearning(value: unknown): boolean {
+  const payload = parsePlanChangePayload(value);
+  return Boolean(payload.livingPlanDay ?? payload.pathEffect);
 }
 
 export type PlanChangeSource = string;

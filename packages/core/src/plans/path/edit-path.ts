@@ -16,6 +16,7 @@ import { type PathChangeView } from "../plan-path-view-contract";
 import { type PlanOperationError } from "../planner/plan-operations";
 import { commitPath } from "./commit-path";
 import { computePath, getPathEffect, hasSavedPath } from "./compute-path";
+import { type OnPathLessonStates } from "./open-lesson-states";
 import { toPathChangeView } from "./path-change-view";
 import { type PathEffect } from "./path-effect-contract";
 import { isPathOperation } from "./path-operations";
@@ -102,11 +103,13 @@ export async function previewPathChange({
 async function commitPathEdit({
   context,
   edit,
+  onLessonStates,
   reason,
   source,
 }: {
   context: PlanContext;
   edit: Extract<Awaited<ReturnType<typeof evaluatePathEdit>>, { status: "evaluated" }>;
+  onLessonStates?: OnPathLessonStates;
   reason: string;
   source: string;
 }) {
@@ -132,13 +135,15 @@ async function commitPathEdit({
 
       await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
     },
+    onLessonStates,
   });
 }
 
 export async function changeGoalPath({
   goalId,
   input,
-}: PathEditInput): Promise<
+  onLessonStates,
+}: PathEditInput & { onLessonStates?: OnPathLessonStates }): Promise<
   | InvalidEdit
   | { changeId: string; status: "applied" }
   | { status: "notFound" | "unauthorized" | "unchanged" }
@@ -161,7 +166,13 @@ export async function changeGoalPath({
       return { status: "unchanged" };
     }
 
-    const changeId = await commitPathEdit({ context, edit, reason: "", source: "learner" });
+    const changeId = await commitPathEdit({
+      context,
+      edit,
+      onLessonStates,
+      reason: "",
+      source: "learner",
+    });
 
     return changeId ? { changeId, status: "applied" } : { status: "unchanged" };
   });

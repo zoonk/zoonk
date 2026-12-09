@@ -6,9 +6,13 @@ import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-chan
 import { type ContextPlanItem, type PlanContext } from "../_utils/plan-context";
 import { type PlanSnapshot } from "../_utils/plan-snapshot";
 import { canRestore, loadPlanSnapshot } from "../_utils/restore-plan";
+import { undoTestOutResult } from "../_utils/undo-test-out-result";
+import { toUndone } from "../_utils/undone-change-state";
 import { PlanConflictError } from "../plan-conflict";
 import { commitPath } from "./commit-path";
 import { computePath } from "./compute-path";
+import { type OnPathLessonStates } from "./open-lesson-states";
+import { isPathProposal } from "./path-operations";
 
 function restorePathStatuses({
   context,
@@ -19,11 +23,18 @@ function restorePathStatuses({
   payload: ReturnType<typeof parsePlanChangePayload>;
   snapshot: PlanSnapshot;
 }): ContextPlanItem[] {
-  const restored = new Map(snapshot.items.map((item) => [item.id, item]));
+  const saved = new Map(snapshot.items.map((item) => [item.id, item]));
   const learned = new Set(payload.planItemIds);
 
-  context.items.forEach((item) => {
-    if (item.status === "done" || !restored.has(item.id)) {
+  const restored = new Map(
+    context.items.map((item) => {
+      const prior = item.status === "done" ? undefined : saved.get(item.id);
+      return [item.id, prior ? { ...prior, phase: item.phase, position: item.position } : item];
+    }),
+  );
+
+  snapshot.items.forEach((item) => {
+    if (!restored.has(item.id)) {
       restored.set(item.id, item);
     }
   });
@@ -38,9 +49,11 @@ function restorePathStatuses({
 export async function undoPathChange({
   change,
   context,
+  onLessonStates,
 }: {
   change: PlanChange;
   context: PlanContext;
+  onLessonStates?: OnPathLessonStates;
 }) {
   const snapshot = await loadPlanSnapshot(change.id);
 
@@ -67,11 +80,22 @@ export async function undoPathChange({
     computed,
     context,
     extraWrites: async (tx) => {
+      const undone = isPathProposal({
+        goalKind: context.goal.kind,
+        kind: change.kind,
+        operations: payload.operations,
+      })
+        ? await toUndone({ change, tx })
+        : { status: "undone" as const };
+
       const { count } = await tx.planChange.updateMany({
-        data: {
-          payload: toPlanChangePayload({ ...payload, undoneAt: new Date().toISOString() }),
-          status: "undone",
-        },
+        data:
+          undone.status === "undone"
+            ? {
+                ...undone,
+                payload: toPlanChangePayload({ ...payload, undoneAt: new Date().toISOString() }),
+              }
+            : undone,
         where: { id: change.id, status: "applied" },
       });
 
@@ -83,8 +107,18 @@ export async function undoPathChange({
         await forgetAssumedSkills({ skillIds, tx, userId: context.goal.userId });
       }
 
+      if (payload.testReceipt) {
+        await undoTestOutResult({
+          goal: context.goal,
+          lessonsSkipped: payload.lessonsSkipped ?? 0,
+          receipt: payload.testReceipt,
+          tx,
+        });
+      }
+
       await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
     },
+    onLessonStates,
   });
 
   return true;

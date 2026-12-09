@@ -65,7 +65,7 @@ export async function findTestedOutItemIds({
   return new Set([...lessons, ...challenges].map((item) => item.id));
 }
 
-function restorePlanItems({
+export function restorePlanItems({
   context,
   ids,
 }: {

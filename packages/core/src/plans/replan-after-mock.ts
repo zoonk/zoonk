@@ -21,6 +21,8 @@ import {
 } from "./_utils/relearn-plan";
 import { type ComputedPlan, type PlanChangeRecord, revalidatePlanTags } from "./_utils/replan";
 import { getRelearnPayload, toRelearnChange } from "./bring-back-missed-lessons";
+import { hasSavedPath } from "./path/compute-path";
+import { replanPathAfterMock } from "./path/replan-path-after-mock";
 import { withPlanRetry } from "./plan-conflict";
 import { addDays } from "./planner/plan-calendar";
 import { type PlanSettings, type PlanState, parsePlanSettings } from "./planner/plan-state";
@@ -34,41 +36,6 @@ type RelearnPlan = Awaited<ReturnType<typeof planRelearn>>;
 
 function withMockReplan(state: PlanState, mockReplan: MockReplan): PlanState {
   return { ...state, settings: { ...state.settings, mockReplan } };
-}
-
-/**
- * The topics the mock didn't get right that the learner was taken to know without studying them.
- * Claims never read mock answers, so this reads the same once the mock is graded as before it.
- */
-async function loadMockRelearnSkillIds({
-  context,
-  mockId,
-}: {
-  context: PlanContext;
-  mockId: string;
-}): Promise<string[]> {
-  const attempts = await prisma.attempt.findMany({
-    select: { isCorrect: true, skillId: true },
-    where: { mockExamId: mockId },
-  });
-
-  const skillIds = (right?: boolean) => [
-    ...new Set(
-      attempts.flatMap((attempt) =>
-        attempt.skillId && (right === undefined || attempt.isCorrect === right)
-          ? [attempt.skillId]
-          : [],
-      ),
-    ),
-  ];
-
-  const toRelearn = await loadSkillsToRelearn({
-    goalId: context.goal.id,
-    skillIds: skillIds(),
-    userId: context.goal.userId,
-  });
-
-  return skillIds(false).filter((skillId) => toRelearn.has(skillId));
 }
 
 /** The plan items of the day the learner opened, so the re-plan starts from the next one. */
@@ -161,6 +128,41 @@ async function commitReplan({
 }
 
 /**
+ * The topics the mock didn't get right that the learner was taken to know without studying them.
+ * Claims never read mock answers, so this reads the same once the mock is graded as before it.
+ */
+async function loadMockRelearnSkillIds({
+  context,
+  mockId,
+}: {
+  context: PlanContext;
+  mockId: string;
+}): Promise<string[]> {
+  const attempts = await prisma.attempt.findMany({
+    select: { isCorrect: true, skillId: true },
+    where: { mockExamId: mockId },
+  });
+
+  const skillIds = (right?: boolean) => [
+    ...new Set(
+      attempts.flatMap((attempt) =>
+        attempt.skillId && (right === undefined || attempt.isCorrect === right)
+          ? [attempt.skillId]
+          : [],
+      ),
+    ),
+  ];
+
+  const toRelearn = await loadSkillsToRelearn({
+    goalId: context.goal.id,
+    skillIds: skillIds(),
+    userId: context.goal.userId,
+  });
+
+  return skillIds(false).filter((skillId) => toRelearn.has(skillId));
+}
+
+/**
  * Re-plans from the next day when a mock finishes, in one plan write: the lessons of topics taken as
  * known that it missed come back (relearn), and the topics it missed that the plan hasn't taught
  * yet move earlier within the same selected work and schedule limits. A refused move records
@@ -190,6 +192,11 @@ export async function replanAfterMock({
       !isPlanReady(context) ||
       context.state.settings.mockReplan?.mockId === mockId
     ) {
+      return [];
+    }
+
+    if (hasSavedPath(context.plan.inputsKey)) {
+      await replanPathAfterMock({ goalId, mockId, now });
       return [];
     }
 
@@ -336,7 +343,6 @@ export async function oweMockCatchUp({
 export async function catchUpMockReplan({
   goalId,
   now = new Date(),
-  timeZone,
   userId,
 }: {
   goalId: string;
@@ -352,6 +358,8 @@ export async function catchUpMockReplan({
   const latest = goal && (await findMockToCatchUp({ goal, now }));
 
   if (latest) {
-    await replanAfterMock({ goalId, mockId: latest.id, now, timeZone });
+    await replanPathAfterMock({ goalId, mockId: latest.id, now });
   }
 }
+
+export { replanPathAfterMock } from "./path/replan-path-after-mock";

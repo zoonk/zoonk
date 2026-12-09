@@ -7,11 +7,14 @@ import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanContext } from "./_utils/plan-context";
 import { savePlanSnapshot } from "./_utils/plan-snapshot";
 import { countLessons } from "./_utils/stand-in-lessons";
+import { hasSavedPath } from "./path/compute-path";
+import { type OnPathLessonStates, readOpenPathLessonStates } from "./path/open-lesson-states";
 
 type Input = {
   goalId: string;
   itemIds: readonly string[];
   now: Date;
+  onLessonStates?: OnPathLessonStates;
   receipt: string;
   lineSkillIds?: readonly string[];
   startedPastSkillIds?: readonly string[];
@@ -55,6 +58,7 @@ export async function recordTestOutChange(input: Input): Promise<void> {
         ({ id, status }) => skipped.has(id) && status === "testedOut",
       );
 
+      const ordered = Boolean(input.onLessonStates) || hasSavedPath(context.plan.inputsKey);
       const versionAfter = context.plan.version + 1;
 
       const lessonsSkipped = countLessons(
@@ -79,19 +83,29 @@ export async function recordTestOutChange(input: Input): Promise<void> {
           createdAt: now,
           kind: "testedOut",
           payload: toPlanChangePayload({
-            effect: {
-              endDateAfter: null,
-              endDateBefore: null,
-              lessonsAdded: 0,
-              lessonsRemoved: lessonsSkipped,
-              topicsLeftOut,
-            },
+            ...(ordered
+              ? {
+                  pathEffect: {
+                    lessonsAdded: 0,
+                    lessonsRemoved: 0,
+                    topics: [...new Set(topicsLeftOut.flatMap(({ topics }) => topics))],
+                  },
+                }
+              : {
+                  effect: {
+                    endDateAfter: null,
+                    endDateBefore: null,
+                    lessonsAdded: 0,
+                    lessonsRemoved: lessonsSkipped,
+                    topicsLeftOut,
+                  },
+                  todaySession: "unchanged",
+                }),
             lessonsSkipped,
             planItemIds: items.map(({ id }) => id),
             testReceipt: receipt,
             ...(input.lineSkillIds && { lineSkillIds: [...input.lineSkillIds] }),
             ...(starts && { startedPastSkillIds: [...starts] }),
-            todaySession: "unchanged",
             versionAfter,
           }),
           planId: context.plan.id,
@@ -104,8 +118,16 @@ export async function recordTestOutChange(input: Input): Promise<void> {
       });
 
       // Undo restores tested-out snapshot items named in the change to todo, including new stand-ins.
-      await savePlanSnapshot({ changeId: change.id, context, tx });
-      await keepOpenSessionSelection(tx, { goalId: goal.id, planVersion: versionAfter });
+      await savePlanSnapshot({ changeId: change.id, context, tx, withDay: !ordered });
+
+      if (ordered) {
+        await input.onLessonStates?.(tx, {
+          goalId: goal.id,
+          lessons: await readOpenPathLessonStates(tx, goal.id),
+        });
+      } else {
+        await keepOpenSessionSelection(tx, { goalId: goal.id, planVersion: versionAfter });
+      }
 
       if (goal.id !== goalId) {
         await owePlanStartLessons({ db: tx, goalId: goal.id, userId });

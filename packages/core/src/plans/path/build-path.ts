@@ -100,12 +100,12 @@ function withPhaseEvents({
   const lastInChapter = new Map<string, BuiltPathItem>();
 
   items.forEach((item) => {
-    if (item.status !== "skipped" && item.status !== "testedOut") {
+    if (item.status !== "skipped") {
       lastInPhase.set(item.phase, item);
+    }
 
-      if (item.chapterId) {
-        lastInChapter.set(item.chapterId, item);
-      }
+    if (item.chapterId && item.status !== "skipped" && item.status !== "testedOut") {
+      lastInChapter.set(item.chapterId, item);
     }
   });
 
@@ -218,7 +218,11 @@ function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): 
 export function buildPath(input: BuildPathInput): BuiltPath {
   const saved = readSavedItems(input);
   const previous = new Map(saved.map((item) => [item.key, item]));
-  const lessons = buildTeaching(input, saved);
+
+  const lessons =
+    input.goal.kind === "explain" && input.graph.skills.length === 0
+      ? saved.filter((item) => item.kind === "lesson" && item.status !== "skipped")
+      : buildTeaching(input, saved);
 
   const events =
     input.goal.kind === "explain"

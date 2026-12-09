@@ -2,7 +2,6 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type PlanContext } from "../_utils/plan-context";
 import { hashKeyed } from "../_utils/plan-inputs-key";
-import { getSkillArea } from "../planner/graph-areas";
 import { LEARN_KINDS } from "../planner/plan-item-rules";
 import { type PlanSettings, type PlanState } from "../planner/plan-state";
 import { type BuiltPath, buildPath } from "./build-path";
@@ -75,7 +74,7 @@ export function getPathEffect({
 
   const bySkill = new Map(
     [context.state.graph, built.graph].flatMap((graph) =>
-      graph.skills.map((skill) => [skill.skillId, getSkillArea({ graph, skill })] as const),
+      graph.skills.map((skill) => [skill.skillId, skill.name] as const),
     ),
   );
 
@@ -92,14 +91,16 @@ export async function computePath({
   client,
   context,
   now = new Date(),
+  relearnSkillIds,
   state = context.state,
 }: {
   client?: Pick<TransactionClient, "goalSet" | "lesson">;
   context: PlanContext;
   now?: Date;
+  relearnSkillIds?: ReadonlySet<string>;
   state?: PlanState;
 }) {
-  const loaded = await loadPathInputs({ client, context, now, state });
+  const loaded = await loadPathInputs({ client, context, now, relearnSkillIds, state });
   const built = buildPath(loaded.input);
   const settings = contentSettings(built.settings);
   const saved = { ...state, graph: loaded.fullGraph, settings: built.settings };

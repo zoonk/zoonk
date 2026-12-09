@@ -5,6 +5,7 @@ import { findOwnedPlan } from "../_utils/owned-plan";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
 import { canUndoChange } from "../_utils/plan-change-view";
 import { type PlanContext } from "../_utils/plan-context";
+import { writePlanMetadata } from "../_utils/plan-metadata-write";
 import { savePlanSnapshot } from "../_utils/plan-snapshot";
 import { replaceWaitingProposals } from "../_utils/replace-waiting-proposals";
 import { revalidatePlanTags } from "../_utils/replan";
@@ -12,19 +13,27 @@ import { PlanConflictError, unlessPlanConflict, withPlanRetry } from "../plan-co
 import { type PlanChangeDecision } from "../plan-decision-contract";
 import { commitPath } from "./commit-path";
 import { evaluatePathEdit, readPathEditResult } from "./edit-path";
+import { type OnPathLessonStates } from "./open-lesson-states";
 import { getPathQuote } from "./path-change-view";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { undoPathChange } from "./undo-path-change";
 
-type Input = { changeId: string; decision: PlanChangeDecision; goalId: string };
+type Input = {
+  changeId: string;
+  decision: PlanChangeDecision;
+  goalId: string;
+  onLessonStates?: OnPathLessonStates;
+};
 
 async function acceptChange({
   change,
   context,
+  onLessonStates,
   quote,
 }: {
   change: PlanChange;
   context: PlanContext;
+  onLessonStates?: OnPathLessonStates;
   quote: string | null;
 }) {
   const payload = parsePlanChangePayload(change.payload);
@@ -38,9 +47,13 @@ async function acceptChange({
   const freshQuote = getPathQuote(edit.computed.effect);
 
   if (!currentQuote || currentQuote !== freshQuote || quote !== currentQuote) {
-    await prisma.planChange.updateMany({
-      data: { payload: toPlanChangePayload({ ...payload, pathEffect: edit.computed.effect }) },
-      where: { id: change.id, status: "proposed" },
+    await writePlanMetadata({
+      context,
+      write: (tx) =>
+        tx.planChange.updateMany({
+          data: { payload: toPlanChangePayload({ ...payload, pathEffect: edit.computed.effect }) },
+          where: { id: change.id, status: "proposed" },
+        }),
     });
 
     return null;
@@ -90,6 +103,7 @@ async function acceptChange({
 
       await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
     },
+    onLessonStates,
   });
 
   return null;
@@ -99,10 +113,12 @@ async function answerPathChange({
   change,
   context,
   decision,
+  onLessonStates,
 }: {
   change: PlanChange;
   context: PlanContext;
   decision: PlanChangeDecision;
+  onLessonStates?: OnPathLessonStates;
 }) {
   const payload = parsePlanChangePayload(change.payload);
   const goalKind = context.goal.kind;
@@ -118,7 +134,7 @@ async function answerPathChange({
     }
 
     return canUndoChange({ change, planVersion: context.plan.version }) &&
-      (await undoPathChange({ change, context }))
+      (await undoPathChange({ change, context, onLessonStates }))
       ? null
       : { status: "conflict" as const };
   }
@@ -131,7 +147,7 @@ async function answerPathChange({
   }
 
   if (decision.status === "applied") {
-    return acceptChange({ change, context, quote: decision.quote });
+    return acceptChange({ change, context, onLessonStates, quote: decision.quote });
   }
 
   if (decision.status === "declined") {
@@ -144,7 +160,7 @@ async function answerPathChange({
   return null;
 }
 
-export async function decidePathChange({ changeId, decision, goalId }: Input) {
+export async function decidePathChange({ changeId, decision, goalId, onLessonStates }: Input) {
   const result = await unlessPlanConflict(() =>
     withPlanRetry(async () => {
       const owned = await findOwnedPlan({ goalId, timeZone: decision.timeZone });
@@ -163,7 +179,7 @@ export async function decidePathChange({ changeId, decision, goalId }: Input) {
         return { status: "notFound" as const };
       }
 
-      const outcome = await answerPathChange({ change, context, decision });
+      const outcome = await answerPathChange({ change, context, decision, onLessonStates });
 
       if (outcome) {
         return outcome;

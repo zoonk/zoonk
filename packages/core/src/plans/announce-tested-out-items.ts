@@ -15,6 +15,9 @@ import { loadPlanAtToken } from "./_utils/plan-token";
 import { computePlan } from "./_utils/replan";
 import { countLessons } from "./_utils/stand-in-lessons";
 import { commitTestedOutBatch, findUnseenSkip } from "./_utils/tested-out-batch";
+import { commitPath } from "./path/commit-path";
+import { computePath, hasSavedPath } from "./path/compute-path";
+import { type OnPathLessonStates } from "./path/open-lesson-states";
 import { withPlanRetry } from "./plan-conflict";
 
 /** For logs and admin only; the apps word it as "Skipped 12 lessons you already know". */
@@ -42,6 +45,8 @@ export async function announceTestedOutItems({
   goalId,
   livingPlanDay,
   now,
+  onLessonStates,
+  ordered = false,
   planItemIds,
   testedOutAt,
   timeZone,
@@ -59,6 +64,8 @@ export async function announceTestedOutItems({
   goalId: string;
   livingPlanDay?: string;
   now: Date;
+  onLessonStates?: OnPathLessonStates;
+  ordered?: boolean;
   planItemIds: readonly string[];
   /** A resumed submission only announces item transitions it still owns. */
   testedOutAt?: Date;
@@ -90,6 +97,32 @@ export async function announceTestedOutItems({
 
     const skipped = new Set(items.map((item) => item.id));
     const lessonsSkipped = countLessons(items);
+
+    if (ordered || hasSavedPath(context.plan.inputsKey)) {
+      const computed = await computePath({ context, now });
+      const planVersion = context.plan.version + 1;
+
+      const changeId = await commitPath({
+        afterChange: (tx, id) =>
+          extraWrites?.(tx, id, { lessonsSkipped, planVersion }) ?? Promise.resolve(),
+        change: {
+          kind: "testedOut",
+          payload: toPlanChangePayload({
+            lessonsSkipped,
+            pathEffect: computed.effect,
+            planItemIds: [...skipped],
+            source: "system",
+          }),
+          reason: "",
+          status: "applied",
+        },
+        computed,
+        context,
+        onLessonStates,
+      });
+
+      return { changeId, lessonsSkipped, planVersion };
+    }
 
     const unseen = await readSkipBatch({ context, livingPlanDay, now });
 

@@ -43,7 +43,7 @@ import { getGoalPlan } from "./get-goal-plan";
 import { addDays, toIsoDate } from "./planner/plan-calendar";
 import { parsePlanPhases, parsePlanSettings } from "./planner/plan-state";
 import { refreshGoalPlan } from "./refresh-goal-plan";
-import { catchUpMockReplan } from "./replan-after-mock";
+import { replanAfterMock } from "./replan-after-mock";
 
 const START = new Date("2026-09-30");
 const DAYS = 35;
@@ -338,6 +338,8 @@ async function finishMockMissing({
       userId: goal.userId,
     }),
   ]);
+
+  return mock;
 }
 
 describe("an opened day without an essay", () => {
@@ -365,7 +367,7 @@ describe("an opened day without an essay", () => {
     const { goal, saved, session, writingSkill } = await openDayWithoutWriting();
     const shown = await readOpenedDay({ goalId: goal.id, sessionId: session.id });
 
-    await finishMockMissing({ goal, skillId: writingSkill ?? "" });
+    const mock = await finishMockMissing({ goal, skillId: writingSkill ?? "" });
 
     const read = plannerInputs.loadPlannerInputs;
     const revised = Promise.withResolvers<boolean>();
@@ -393,7 +395,7 @@ describe("an opened day without an essay", () => {
       inputs.mockRestore();
     });
 
-    await catchUpMockReplan({ goalId: goal.id, timeZone: "UTC", userId: goal.userId });
+    await replanAfterMock({ goalId: goal.id, mockId: mock.id, now: new Date(), timeZone: "UTC" });
     inputs.mockRestore();
     await refreshOwedStudyDay({ sessionId: session.id, timeZone: "UTC", userId: goal.userId });
 

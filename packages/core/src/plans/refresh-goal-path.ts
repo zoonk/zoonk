@@ -1,10 +1,22 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { isPlanReady } from "./_utils/apply-plan-change";
+import { type PlanContext } from "./_utils/plan-context";
 import { loadPlanAtToken } from "./_utils/plan-token";
+import { type PlanChangeRecord } from "./_utils/replan";
 import { commitPath } from "./path/commit-path";
 import { computePath, hasSavedPath } from "./path/compute-path";
+import { type OnPathLessonStates } from "./path/open-lesson-states";
 import { unlessPlanConflict, withPlanRetry } from "./plan-conflict";
+
+export { type OnPathLessonStates, readOpenPathLessonStates } from "./path/open-lesson-states";
+
+type PathUpdate = {
+  change?: PlanChangeRecord;
+  items?: PlanContext["items"];
+  relearnSkillIds?: ReadonlySet<string>;
+  state?: PlanContext["state"];
+};
 
 export type PathRefreshResult = {
   status: "notFound" | "notReady" | "paused" | "refreshed" | "unchanged";
@@ -14,15 +26,21 @@ export async function refreshGoalPath({
   extraWrites,
   goalId,
   keepsOpenUndo,
+  now,
   onConflict = "retry",
+  onLessonStates,
+  selectUpdate,
 }: {
   extraWrites?: (tx: TransactionClient) => Promise<unknown>;
   goalId: string;
   keepsOpenUndo?: boolean | "testOut";
+  now?: Date;
   onConflict?: "retry" | "throw" | "yield";
+  onLessonStates?: OnPathLessonStates;
+  selectUpdate?: (context: PlanContext) => Promise<PathUpdate | null>;
 }): Promise<PathRefreshResult> {
   const refresh = async (): Promise<PathRefreshResult> => {
-    const context = await loadPlanAtToken(goalId);
+    const context = await loadPlanAtToken(goalId, { now });
 
     if (!context) {
       return { status: "notFound" };
@@ -32,21 +50,37 @@ export async function refreshGoalPath({
       return { status: "paused" };
     }
 
-    if (!isPlanReady(context)) {
+    const hasExplanation =
+      context.goal.kind === "explain" && context.items.some((item) => item.lessonId);
+
+    if (!isPlanReady(context) && !hasExplanation) {
       return { status: "notReady" };
     }
 
-    const computed = await computePath({ context });
+    const update = selectUpdate ? await selectUpdate(context) : {};
+
+    if (!update) {
+      return { status: "unchanged" };
+    }
+
+    const computed = await computePath({
+      context: update.items ? { ...context, items: update.items } : context,
+      now,
+      relearnSkillIds: update.relearnSkillIds,
+      state: update.state,
+    });
 
     if (computed.inputsKey === context.plan.inputsKey) {
       return { status: "unchanged" };
     }
 
     await commitPath({
+      change: update.change,
       computed,
       context,
       extraWrites,
       keepsOpenUndo: keepsOpenUndo ?? !hasSavedPath(context.plan.inputsKey),
+      onLessonStates,
     });
 
     return { status: "refreshed" };

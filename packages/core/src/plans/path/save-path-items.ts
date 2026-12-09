@@ -27,32 +27,6 @@ function placePathItems({
   });
 }
 
-async function syncOpenStops(
-  tx: TransactionClient,
-  goalId: string,
-  path: readonly BuiltPathItem[],
-) {
-  const lessonIds = (status: BuiltPathItem["status"]) =>
-    path.flatMap((item) => (item.lessonId && item.status === status ? [item.lessonId] : []));
-
-  const set = { finishedAt: null, goalId };
-
-  await tx.goalSetStop.updateMany({
-    data: { status: "known" },
-    where: { kind: "lesson", lessonId: { in: lessonIds("testedOut") }, set, status: "todo" },
-  });
-
-  await tx.goalSetStop.updateMany({
-    data: { finishedAt: null, status: "todo" },
-    where: { kind: "lesson", lessonId: { in: lessonIds("todo") }, set, status: "known" },
-  });
-
-  await tx.goalSetStop.updateMany({
-    data: { status: "skipped" },
-    where: { kind: "lesson", lessonId: { in: lessonIds("skipped") }, set, status: "todo" },
-  });
-}
-
 export async function savePathItems({
   context,
   items,
@@ -122,7 +96,7 @@ export async function savePathItems({
         ${retained.map((item) => item.phase)}::smallint[],
         ${retained.map((item) => item.position)}::int[],
         ${retained.map((item) => item.skillId)}::uuid[],
-        ${retained.map((item) => item.status)}::text[],
+        ${retained.map(({ status }) => (status === "testedOut" ? "tested_out" : status))}::text[],
         ${retained.map((item) => item.titleSnapshot)}::text[]
       ) AS value(id, chapter_id, completed_at, facts, lessons, phase, position, skill_id, status, title_snapshot)
       WHERE item.plan_id = ${planId}::uuid AND item.id = value.id
@@ -160,6 +134,4 @@ export async function savePathItems({
       }),
     });
   }
-
-  await syncOpenStops(tx, context.goal.id, path);
 }

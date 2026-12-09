@@ -64,6 +64,17 @@ describe(buildPath, () => {
     expect(buildPath(input)).toStrictEqual(built);
   });
 
+  it("places a phase challenge after the final lesson when placement marked it known", () => {
+    const known = { ...savedLesson("a", 0), status: "testedOut" as const };
+    const input = pathInput({
+      graph: { phases: [{ milestone: null, name: "Foundations" }], skills: [skill("a")] },
+      items: [known],
+      prerequisites: new Map(),
+    });
+
+    expect(buildPath(input).items.map(({ key }) => key)).toStrictEqual(["lesson:a", "boss:0"]);
+  });
+
   it("orders undated exam work by weight and weakness within a phase", () => {
     const input = pathInput({
       goal: { kind: "exam" },

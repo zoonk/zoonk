@@ -52,11 +52,13 @@ export async function loadPathInputs({
   client = prisma,
   context,
   now,
+  relearnSkillIds,
   state,
 }: {
   client?: Pick<TransactionClient, "goalSet" | "lesson">;
   context: PlanContext;
   now: Date;
+  relearnSkillIds?: ReadonlySet<string>;
   state: PlanState;
 }) {
   const { goal } = context;
@@ -106,7 +108,11 @@ export async function loadPathInputs({
   const { fullGraph, graph, inputs } = shapePlannerInputs({
     context: { ...context, items },
     examDomains: loaded.examDomains,
-    loaded: { ...loaded, lessons },
+    loaded: {
+      ...loaded,
+      lessons,
+      missedSkillIds: new Set([...loaded.missedSkillIds, ...(relearnSkillIds ?? [])]),
+    },
     resolved,
     state,
     writtenSkillIds: loaded.writtenSkillIds,
