@@ -1,6 +1,6 @@
 # The PR description
 
-Describe the concrete problem and resulting behavior for a reviewer who has not seen the conversation. A PR that fixes an issue opens with its **Outcome** section ([addressing an issue](../../zoonk-address-issue/references/outcome.md#check-it-on-the-case)). Keep it brief; include a trigger or before/after example when useful. Rewrite the title and body around the final implementation if the scope changes. Omit conversational history.
+Describe the concrete problem and resulting behavior for a reviewer who has not seen the conversation. A PR that fixes an issue opens with its **Outcome** section ([addressing an issue](../../zoonk-address-issue/references/outcome.md#check-it-on-the-case)). Keep it brief; include a trigger or before/after example when useful. Rewrite the title and body around the final implementation if the scope changes. Omit conversational history and lists of review findings (a picture read's or a code review's), fixed or not; one you left on purpose that the user might overrule goes under **Judgment calls**.
 
 For each piece the PR adds or redraws (a component, a part of a screen, a rule), name where the product already does the same thing, or write "none found" with what you searched ([find the piece](../../zoonk-design/SKILL.md#find-the-piece-before-you-build-one)). Reviewers compare the two.
 

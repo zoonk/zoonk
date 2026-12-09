@@ -33,4 +33,4 @@ A task with lanes keeps every case in one file outside the repository, so none i
 
 - A lane adds a line: the screen or the code, the rule, what it shipped or asks to keep, and what it does if the answer is no.
 - The lead answers under it. A case the rule was never about (a marketing page under an app-screen rule) is answered as scope, and the rule's text is changed to say so. The lead decides the rest and says why.
-- The pull request lists every line and its answer, beside the read's findings closed without a fix ([the picture gate](../skills/zoonk-commit/references/picture-gate.md)).
+- The pull request lists every line and its answer.

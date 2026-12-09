@@ -7,7 +7,7 @@ import { adoptRenders } from "./adopt.mts";
 import { checkBody } from "./body-check.mts";
 import { deviceSection, readDeviceShots } from "./device-section.mts";
 import { deviceBridge, takeDevicePicture } from "./device.mts";
-import { closedSection, resolveFinding } from "./findings.mts";
+import { resolveFinding } from "./findings.mts";
 import { findManifests, manifestsAbove } from "./locate.mts";
 import { USAGE } from "./media-usage.mts";
 import {
@@ -152,11 +152,6 @@ async function recordResolution({ positionals: [id, folder], values }: Arguments
 
   console.log(`${id}: ${state.state}`);
   return refreshSection(root);
-}
-
-async function printClosed({ positionals: [folder] }: Arguments) {
-  console.log(await closedSection(resolve(folder ?? CAPTURE)));
-  return true;
 }
 
 const VIDEO_EXTENSIONS = new Set([".mov", ".mp4", ".webm"]);
@@ -345,7 +340,6 @@ const COMMANDS = {
   adopt,
   before: recordBefore,
   check,
-  closed: printClosed,
   device: recordDevice,
   "device-section": printDeviceSection,
   pending: recordPending,
