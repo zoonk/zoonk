@@ -2,11 +2,12 @@ import "server-only";
 import { type Course } from "@zoonk/db";
 import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { logError } from "@zoonk/utils/logger";
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife, cacheTag, io } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../cache/tags";
 import { estimateCoursePlan } from "./course-estimate";
 import { getCourseExamDays } from "./course-exam-days";
+import { type CourseExamDays } from "./course-exam-days-contract";
 import {
   type CoursePlanExample,
   hasStudyToShow,
@@ -22,16 +23,21 @@ const DEFAULT_COURSE_PACE = QUARTER_HOUR;
 const DEFAULT_EXAM_PACE = 30;
 
 const ISO_DAY_LENGTH = 10;
-const ISO_HOUR_LENGTH = 13;
 
-async function getUpcomingExam(courseId: string): Promise<CoursePlanExample["exam"]> {
-  const found = await getCourseExamDays(courseId);
+type ExampleCourse = Pick<Course, "format" | "id">;
 
+function getUpcomingExam({
+  found,
+  now,
+}: {
+  found: CourseExamDays | null;
+  now: Date;
+}): CoursePlanExample["exam"] {
   if (!found) {
     return null;
   }
 
-  const today = getIsoDay({ now: new Date(), timeZone: found.timeZone });
+  const today = getIsoDay({ now, timeZone: found.timeZone });
   const days = found.days.filter((day) => day >= today);
   const [first] = days;
 
@@ -45,46 +51,38 @@ async function getUpcomingExam(courseId: string): Promise<CoursePlanExample["exa
     : null;
 }
 
-type ExampleCourse = Pick<Course, "format" | "id" | "updatedAt">;
+/**
+ * The exam days and estimates it reads are cached by the day they were worked out on, so the clock
+ * is read here, outside any of them.
+ */
+async function readCoursePlanExample({
+  course,
+  examDays,
+}: {
+  course: ExampleCourse;
+  examDays?: CourseExamDays | null;
+}): Promise<CoursePlanExample> {
+  await io();
+  const now = new Date();
 
-type ExampleBasis = {
-  contentRevision: Date;
-  courseId: string;
-  exam: CoursePlanExample["exam"];
-  /** UTC day and hour; the serialized exam also keys its zone and edition days. */
-  hour: string;
-};
+  const exam =
+    course.format === "exam"
+      ? getUpcomingExam({
+          found: examDays === undefined ? await getCourseExamDays(course.id) : examDays,
+          now,
+        })
+      : null;
 
-async function getCachedExampleBasis(course: ExampleCourse): Promise<ExampleBasis> {
-  "use cache";
-  cacheLife("days");
-  cacheTag(getCourseCacheTag(course.id), getCourseCurriculumCacheTag(course.id));
-  const exam = course.format === "exam" ? await getUpcomingExam(course.id) : null;
-
-  return {
-    contentRevision: course.updatedAt,
-    courseId: course.id,
-    exam,
-    hour: new Date().toISOString().slice(0, ISO_HOUR_LENGTH),
-  };
-}
-
-async function getCachedCoursePlanExample(basis: ExampleBasis): Promise<CoursePlanExample> {
-  "use cache";
-  cacheLife("days");
-  cacheTag(getCourseCacheTag(basis.courseId), getCourseCurriculumCacheTag(basis.courseId));
-  // Serialized arguments do not transfer cache tags; depend on notice corrections here too.
-  const exam = basis.exam ? await getUpcomingExam(basis.courseId) : null;
   const targetDate = exam?.days[0] ?? null;
   const minutes = targetDate ? DEFAULT_EXAM_PACE : DEFAULT_COURSE_PACE;
 
   // The exam-zone countdown may still show tomorrow when no UTC study day remains.
-  if (targetDate && targetDate <= basis.hour.slice(0, ISO_DAY_LENGTH)) {
+  if (targetDate && targetDate <= now.toISOString().slice(0, ISO_DAY_LENGTH)) {
     return { exam, pace: null };
   }
 
   const estimate = await estimateCoursePlan({
-    courseId: basis.courseId,
+    courseId: course.id,
     dailyMinutes: minutes,
     studyDays: STUDY_DAYS,
     ...(targetDate && { targetDate }),
@@ -93,17 +91,48 @@ async function getCachedCoursePlanExample(basis: ExampleBasis): Promise<CoursePl
   return { exam, pace: estimate && hasStudyToShow(estimate) ? { estimate, minutes } : null };
 }
 
-/** Failures hide the example without caching the failure, so the next regeneration retries. */
-export async function getCoursePlanExample(course: ExampleCourse): Promise<CoursePlanExample> {
+/** Failures hide the example without caching the failure, so the next request retries. */
+async function withoutFailure(
+  courseId: string,
+  read: () => Promise<CoursePlanExample>,
+): Promise<CoursePlanExample> {
   try {
-    return await getCachedCoursePlanExample(await getCachedExampleBasis(course));
+    return await read();
   } catch (error) {
     // Next's own signals (a prerender's interrupted request) must keep propagating.
     unstable_rethrow(error);
-    logError("Course plan example failed", { courseId: course.id, error });
+    logError("Course plan example failed", { courseId, error });
 
     return { exam: null, pace: null };
   }
+}
+
+/** Worked out for each request; a caller that already read the course's exam days passes them. */
+export async function getCoursePlanExample(
+  course: ExampleCourse,
+  examDays?: CourseExamDays | null,
+): Promise<CoursePlanExample> {
+  return withoutFailure(course.id, () =>
+    readCoursePlanExample({ course, ...(examDays !== undefined && { examDays }) }),
+  );
+}
+
+async function getCachedPageCoursePlanExample(course: ExampleCourse): Promise<CoursePlanExample> {
+  "use cache";
+  cacheLife("days");
+  cacheTag(getCourseCacheTag(course.id), getCourseCurriculumCacheTag(course.id));
+
+  return readCoursePlanExample({ course });
+}
+
+/**
+ * For a page prerendered as long as its catalog reads: the example is as old as the page, so the
+ * page counts the days left again in the browser.
+ */
+export async function getPageCoursePlanExample(course: ExampleCourse): Promise<CoursePlanExample> {
+  return withoutFailure(course.id, () =>
+    getCachedPageCoursePlanExample({ format: course.format, id: course.id }),
+  );
 }
 
 function getChapterAreas(plan: CoursePlanExample): Map<string, string> | null {
@@ -123,5 +152,5 @@ function getChapterAreas(plan: CoursePlanExample): Map<string, string> | null {
 export async function getExamChapterAreas(
   course: ExampleCourse,
 ): Promise<Map<string, string> | null> {
-  return course.format === "exam" ? getChapterAreas(await getCoursePlanExample(course)) : null;
+  return course.format === "exam" ? getChapterAreas(await getPageCoursePlanExample(course)) : null;
 }
