@@ -124,6 +124,12 @@ function readRunAnswerIds(event: Pick<LearningEvent, "contentIds">): string[] {
   return typeof answerIds === "string" ? answerIds.split(ANSWER_ID_SEPARATOR) : [];
 }
 
+export function getPracticeGlasses(answers: readonly PracticeAnswer[]): string[] {
+  return answers.some(({ answer }) => isJsonObject(answer) && answer.earnedGlasses === "flipUp")
+    ? ["flipUp"]
+    : [];
+}
+
 export function readFixedMistakeIds(answer: Attempt["answer"]): string[] {
   if (typeof answer !== "object" || answer === null || Array.isArray(answer)) {
     return [];

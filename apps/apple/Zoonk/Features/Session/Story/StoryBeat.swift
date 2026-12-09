@@ -82,6 +82,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let correct: Int
     let outcome: String
     let passMark: Int
+    let wins: Int?
 
     var won: Bool { outcome == "won" }
   }

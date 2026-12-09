@@ -55,6 +55,7 @@ extension Components.Schemas.GlassesProgress.GlassesPayload {
     case .catEye: Text("Cat-eye", tableName: "Buddy", comment: "A pair of the buddy's glasses")
     case .retro: Text("Retro", tableName: "Buddy", comment: "A pair of the buddy's glasses")
     case .monocle: Text("Monocle", tableName: "Buddy", comment: "A monocle the buddy can wear")
+    default: Text(verbatim: rawValue)
     }
   }
 
@@ -80,6 +81,7 @@ extension Components.Schemas.GlassesProgress.GlassesPayload {
     case .monocle:
       Text(
         "Win your plan's last challenge", tableName: "Buddy", comment: "How the monocle is earned")
+    default: Text(verbatim: "")
     }
   }
 
@@ -140,6 +142,7 @@ extension BuddyGlasses {
     case .catEye: Text("Cat-eye", tableName: "Settings", comment: "Buddy glasses: cat-eye frames")
     case .retro: Text("Retro", tableName: "Settings", comment: "Buddy glasses: retro frames")
     case .monocle: Text("Monocle", tableName: "Settings", comment: "Buddy glasses: a monocle")
+    default: Text(verbatim: rawValue)
     }
   }
 
@@ -158,6 +161,7 @@ extension BuddyGlasses {
       Text("Retro glasses", tableName: "Settings", comment: "What the buddy wears: retro glasses")
     case .monocle:
       Text("A monocle", tableName: "Settings", comment: "What the buddy wears: a monocle")
+    default: Text(verbatim: rawValue)
     }
   }
 
@@ -185,6 +189,7 @@ extension BuddyGlasses {
     case .monocle:
       Text(
         "Win the final challenge", tableName: "Settings", comment: "How the monocle is earned")
+    default: Text(verbatim: "")
     }
   }
 }

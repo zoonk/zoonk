@@ -13,6 +13,13 @@ export const BUDDY_GLASSES: BuddyGlasses[] = [
   "catEye",
   "retro",
   "monocle",
+  "diamond",
+  "heart",
+  "shutter",
+  "halfMoon",
+  "goggles",
+  "hexagon",
+  "flipUp",
 ];
 
 export function BuddyTabName({ buddy }: { buddy: Pick<LearnBuddy, "kind" | "name"> | null }) {
@@ -50,6 +57,20 @@ export function BuddyGlassesName({ glasses }: { glasses: BuddyGlasses }) {
       return t("Retro");
     case "monocle":
       return t("Monocle");
+    case "diamond":
+      return t("Diamond");
+    case "heart":
+      return t("Heart");
+    case "shutter":
+      return t("Shutter");
+    case "halfMoon":
+      return t("Half-moon");
+    case "goggles":
+      return t("Goggles");
+    case "hexagon":
+      return t("Hexagon");
+    case "flipUp":
+      return t("Flip-up");
     case "round":
       return t("Round");
     default:
@@ -71,6 +92,20 @@ export function BuddyGlassesHowToEarn({ glasses }: { glasses: BuddyGlasses }) {
       return t("Finish 50 reviews");
     case "monocle":
       return t("Win your plan's last challenge");
+    case "diamond":
+      return t("Ask your buddy a question");
+    case "heart":
+      return t("Finish your first call");
+    case "shutter":
+      return t("Finish your first pronunciation round");
+    case "halfMoon":
+      return t("Finish your first writing task");
+    case "goggles":
+      return t("Finish your first mock exam");
+    case "hexagon":
+      return t("Save your first mind map");
+    case "flipUp":
+      return t("Get a past mistake right on a later day");
     case "round":
       return t({
         description: "How the learner gets the round glasses: every buddy has them.",

@@ -526,7 +526,24 @@ describe("CGU written exam preparation", () => {
 
     await expect(
       finishStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId }),
+    ).resolves.toMatchObject({
+      completion: {
+        story: {
+          beats: expect.arrayContaining([
+            expect.objectContaining({ key: "halfMoon", kind: "milestone" }),
+          ]),
+        },
+      },
+      status: "ready",
+    });
+
+    await expect(
+      finishStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId }),
     ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      prisma.milestone.count({ where: { key: "halfMoon", kind: "glasses", userId: goal.userId } }),
+    ).resolves.toBe(1);
 
     const originalSession = await prisma.studySession.findUniqueOrThrow({
       where: { id: sessionId },

@@ -185,7 +185,10 @@ describe("mistake practice from a built study day", () => {
 
     await expect(finish.json()).resolves.toMatchObject({
       story: {
-        beats: [expect.objectContaining({ kind: "done", mistakesFixed: 2, total: 2 })],
+        beats: [
+          expect.objectContaining({ kind: "done", mistakesFixed: 2, total: 2 }),
+          expect.objectContaining({ key: "flipUp", kind: "milestone", milestoneKind: "glasses" }),
+        ],
         completionId: block.id,
         version: 1,
       },

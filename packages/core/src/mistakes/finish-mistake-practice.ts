@@ -23,6 +23,7 @@ import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice
 import { readPracticeMistakeId } from "./_utils/practice-claim";
 import { hasPracticeRemaining } from "./_utils/practice-entries";
 import {
+  getPracticeGlasses,
   loadPracticeAnswers,
   loadRecordedBlockPractice,
   practiceRunCutoff,
@@ -202,7 +203,7 @@ async function buildPracticeStory({
   const earnedStory = await assembleStory(prisma, {
     bonusReward: missionFacts?.fullMealReward,
     completionId,
-    facts: { opening },
+    facts: { glasses: getPracticeGlasses(answers), opening },
     missions: missionMoment
       ? {
           bonus: { amount: missionMoment.fullMeal.bonus, paid: missionMoment.fullMeal.paid },

@@ -12,6 +12,13 @@ enum BuddyGlasses {
   catEye  @map("cat_eye")
   retro
   monocle
+  diamond
+  heart
+  shutter
+  halfMoon
+  goggles
+  hexagon
+  flipUp
 }
 
 /// The buddy stores only its kind, name and chosen glasses: stage and glow come from the belt and

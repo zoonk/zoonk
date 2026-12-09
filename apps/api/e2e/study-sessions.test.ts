@@ -20,7 +20,10 @@ import {
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { milestoneListResponseSchema } from "../src/lib/openapi/schemas/milestones";
+import {
+  milestoneListResponseSchema,
+  milestoneWinsResponseSchema,
+} from "../src/lib/openapi/schemas/milestones";
 import { mistakePracticeResponseSchema } from "../src/lib/openapi/schemas/mistakes";
 import { openedStudyDayResponseSchema } from "../src/lib/openapi/schemas/open-study-day";
 import { studySessionSummaryResponseSchema } from "../src/lib/openapi/schemas/study-session-results";
@@ -877,6 +880,28 @@ test.describe("Study sessions API", () => {
     });
 
     expect(listed.ceremony?.id).toBe(milestone.id);
+
+    expect(listed).toMatchObject({
+      glasses: expect.arrayContaining([
+        { glasses: "round", owned: true },
+        { glasses: "star", owned: true },
+      ]),
+      trophy: null,
+      worn: "round",
+    });
+
+    expect(listed).not.toHaveProperty("earned");
+
+    const wins = await readBody({
+      response: await api.get("/v1/me/milestones/wins"),
+      schema: milestoneWinsResponseSchema,
+    });
+
+    expect(wins).toStrictEqual({ nextCursor: null, wins: [] });
+
+    const invalidCursor = await api.get("/v1/me/milestones/wins?cursor=bad");
+
+    expect(invalidCursor.status()).toBe(400);
 
     const viewed = await api.post(`/v1/me/milestones/${milestone.id}/views`);
 

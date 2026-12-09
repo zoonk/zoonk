@@ -31,6 +31,8 @@ import { getDayFirstSteps } from "../sessions/missions/get-day-first-steps";
 import { getDayMissions } from "../sessions/missions/get-day-missions";
 import { getSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
+import { countChallengeWins } from "./_utils/challenge-wins";
+import { listAvailableGlasses } from "./_utils/owned-glasses";
 import { loadMilestoneCounts } from "./award-milestones";
 import { type BuddyStatusInput } from "./contract";
 import { type GlassesProgress, getGlassesProgress } from "./milestone-rules";
@@ -47,6 +49,7 @@ type BuddyStatus = {
   belt: BeltLevelResult & { totalBrainPower: number };
   /** `current` is null until the learner has learned something: a new buddy has no Energy yet. */
   energy: { current: number | null; state: BuddyEnergyState; studiedToday: boolean };
+  collection: { pairs: number; wins: number };
   glasses: GlassesProgress[];
   firstSteps: FirstSteps | null;
   nextStage: { belt: string; brainPowerToGo: number; stage: BuddyStage } | null;
@@ -135,10 +138,12 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
   const sessionDate = getDateInTimeZone({ date: now, timeZone: sessionTimeZone });
   const weekStart = getStartOfWeek(today);
 
-  const [userProgress, todayRow, counts, thisWeek, todayMissions] = await Promise.all([
+  const [userProgress, todayRow, counts, owned, wins, thisWeek, todayMissions] = await Promise.all([
     readUserProgress(userId),
     prisma.dailyProgress.findUnique({ where: { userDate: { date: today, userId } } }),
     loadMilestoneCounts(userId),
+    listAvailableGlasses(userId),
+    countChallengeWins(userId),
     loadBuddyDiet({
       from: getStartOfLocalDay({ localDate: weekStart, timeZone }),
       to: getStartOfLocalDay({ localDate: new Date(weekStart.getTime() + MS_PER_WEEK), timeZone }),
@@ -163,13 +168,14 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
     buddy: {
       belt: { ...belt, totalBrainPower: progress.brainPower },
       buddy: resolveProfileBuddy(profile),
+      collection: { pairs: owned.length, wins },
       energy: {
         current: energy,
         state: getBuddyEnergyState(energy, { studiedToday }),
         studiedToday,
       },
       firstSteps: todayMissions?.firstSteps ?? null,
-      glasses: getGlassesProgress(counts),
+      glasses: getGlassesProgress(counts, owned),
       nextStage: next
         ? {
             ...next,

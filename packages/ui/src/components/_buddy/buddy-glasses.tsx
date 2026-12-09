@@ -243,7 +243,14 @@ export function BuddyGlassesFrame({
       return <MonocleGlasses chain={chain} uid={uid} />;
     case "retro":
       return <RetroGlasses uid={uid} />;
+    case "diamond":
+    case "flipUp":
+    case "goggles":
+    case "halfMoon":
+    case "heart":
+    case "hexagon":
     case "round":
+    case "shutter":
       return <RoundGlasses />;
     case "star":
       return <StarGlasses />;

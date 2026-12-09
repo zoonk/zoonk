@@ -20765,7 +20765,7 @@
     },
     "/me/milestones": {
       "get": {
-        "description": "The learner's milestones: every pair of glasses with how far it is (\"4 of 7 days with all three missions\"), badges for the logbook, belts and buddy stages, and the one milestone to celebrate next. Nothing is random or sold.",
+        "description": "The learner's worn, owned and offered glasses, the next available reward, the challenge wins trophy and the next unshown ceremony.",
         "operationId": "listCurrentUserMilestones",
         "security": [
           {
@@ -20786,6 +20786,79 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MilestoneList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/milestones/wins": {
+      "get": {
+        "description": "Challenge wins newest first, up to 30 per page.",
+        "operationId": "listCurrentUserMilestoneWins",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List the current learner's challenge wins",
+        "tags": [
+          "Milestones"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "format": "base64url",
+              "contentEncoding": "base64url",
+              "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's challenge wins",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestoneWinsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -30088,7 +30161,14 @@
               "aviator",
               "catEye",
               "retro",
-              "monocle"
+              "monocle",
+              "diamond",
+              "heart",
+              "shutter",
+              "halfMoon",
+              "goggles",
+              "hexagon",
+              "flipUp"
             ]
           },
           "homeCountry": {
@@ -30120,7 +30200,14 @@
               "aviator",
               "catEye",
               "retro",
-              "monocle"
+              "monocle",
+              "diamond",
+              "heart",
+              "shutter",
+              "halfMoon",
+              "goggles",
+              "hexagon",
+              "flipUp"
             ]
           },
           "kind": {
@@ -34401,6 +34488,13 @@
                 "catEye",
                 "retro",
                 "monocle",
+                "diamond",
+                "heart",
+                "shutter",
+                "halfMoon",
+                "goggles",
+                "hexagon",
+                "flipUp",
                 "__unknown_api_value__"
               ]
             },
@@ -34478,6 +34572,13 @@
               "catEye",
               "retro",
               "monocle",
+              "diamond",
+              "heart",
+              "shutter",
+              "halfMoon",
+              "goggles",
+              "hexagon",
+              "flipUp",
               "__unknown_api_value__"
             ],
             "description": "The buddy's glasses"
@@ -37107,6 +37208,13 @@
               "catEye",
               "retro",
               "monocle",
+              "diamond",
+              "heart",
+              "shutter",
+              "halfMoon",
+              "goggles",
+              "hexagon",
+              "flipUp",
               "__unknown_api_value__"
             ]
           },
@@ -47692,6 +47800,13 @@
                   "catEye",
                   "retro",
                   "monocle",
+                  "diamond",
+                  "heart",
+                  "shutter",
+                  "halfMoon",
+                  "goggles",
+                  "hexagon",
+                  "flipUp",
                   "__unknown_api_value__"
                 ]
               },
@@ -59810,6 +59925,25 @@
           "buddy": {
             "$ref": "#/components/schemas/Buddy"
           },
+          "collection": {
+            "type": "object",
+            "properties": {
+              "pairs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "wins": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "pairs",
+              "wins"
+            ]
+          },
           "energy": {
             "type": "object",
             "properties": {
@@ -59945,6 +60079,7 @@
         "required": [
           "belt",
           "buddy",
+          "collection",
           "energy",
           "firstSteps",
           "glasses",
@@ -60069,6 +60204,13 @@
               "catEye",
               "retro",
               "monocle",
+              "diamond",
+              "heart",
+              "shutter",
+              "halfMoon",
+              "goggles",
+              "hexagon",
+              "flipUp",
               "__unknown_api_value__"
             ]
           },
@@ -60122,23 +60264,231 @@
               }
             ]
           },
-          "earned": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Milestone"
-            }
-          },
           "glasses": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/GlassesProgress"
+              "$ref": "#/components/schemas/CollectionGlasses"
             }
+          },
+          "next": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "round",
+              "star",
+              "aviator",
+              "catEye",
+              "retro",
+              "monocle",
+              "diamond",
+              "heart",
+              "shutter",
+              "halfMoon",
+              "goggles",
+              "hexagon",
+              "flipUp",
+              "__unknown_api_value__"
+            ]
+          },
+          "trophy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChallengeWinsTrophy"
+              }
+            ]
+          },
+          "worn": {
+            "type": "string",
+            "enum": [
+              "round",
+              "star",
+              "aviator",
+              "catEye",
+              "retro",
+              "monocle",
+              "diamond",
+              "heart",
+              "shutter",
+              "halfMoon",
+              "goggles",
+              "hexagon",
+              "flipUp",
+              "__unknown_api_value__"
+            ]
           }
         },
         "required": [
           "ceremony",
-          "earned",
-          "glasses"
+          "glasses",
+          "next",
+          "trophy",
+          "worn"
+        ]
+      },
+      "CollectionGlasses": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "glasses": {
+            "type": "string",
+            "enum": [
+              "round",
+              "star",
+              "aviator",
+              "catEye",
+              "retro",
+              "monocle",
+              "diamond",
+              "heart",
+              "shutter",
+              "halfMoon",
+              "goggles",
+              "hexagon",
+              "flipUp",
+              "__unknown_api_value__"
+            ]
+          },
+          "opens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CollectionOpens"
+              }
+            ]
+          },
+          "owned": {
+            "type": "boolean"
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "glasses",
+          "owned"
+        ]
+      },
+      "CollectionOpens": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CollectionOpensBlock"
+          },
+          {
+            "$ref": "#/components/schemas/CollectionOpensCall"
+          },
+          {
+            "$ref": "#/components/schemas/CollectionOpensBuddy"
+          },
+          {
+            "$ref": "#/components/schemas/CollectionOpensMindMaps"
+          },
+          {
+            "$ref": "#/components/schemas/CollectionOpensMistakes"
+          },
+          {
+            "$ref": "#/components/schemas/CollectionOpensMockChooser"
+          },
+          {
+            "$ref": "#/components/schemas/CollectionOpensToday"
+          },
+          {
+            "$ref": "#/components/schemas/CollectionOpensPronunciation"
+          },
+          {
+            "$ref": "#/components/schemas/CollectionOpensUnknown"
+          }
+        ],
+        "type": "object"
+      },
+      "ChallengeWinsTrophy": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "nextAt": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "bronze",
+              "silver",
+              "gold",
+              "__unknown_api_value__"
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "nextAt",
+          "tier"
+        ]
+      },
+      "MilestoneWinsPage": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "wins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChallengeWin"
+            }
+          }
+        },
+        "required": [
+          "nextCursor",
+          "wins"
+        ]
+      },
+      "ChallengeWin": {
+        "type": "object",
+        "properties": {
+          "earnedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "weeklyTrickster",
+              "boss",
+              "finalBoss",
+              "__unknown_api_value__"
+            ]
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "earnedAt",
+          "id",
+          "kind",
+          "title"
         ]
       },
       "WeeklyRecap": {
@@ -96903,6 +97253,11 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -99271,6 +99626,158 @@
               "buddy",
               "lesson",
               "mock",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "CollectionOpensBlock": {
+        "type": "object",
+        "properties": {
+          "blockId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "block"
+            ]
+          }
+        },
+        "required": [
+          "blockId",
+          "kind"
+        ]
+      },
+      "CollectionOpensCall": {
+        "type": "object",
+        "properties": {
+          "chapterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "call"
+            ]
+          }
+        },
+        "required": [
+          "chapterId",
+          "kind"
+        ]
+      },
+      "CollectionOpensBuddy": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "buddy"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "CollectionOpensMindMaps": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mindMaps"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "CollectionOpensMistakes": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mistakes"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "CollectionOpensMockChooser": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mockChooser"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "CollectionOpensToday": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "today"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "CollectionOpensPronunciation": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pronunciation"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ]
+      },
+      "CollectionOpensUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "block",
+              "call",
+              "buddy",
+              "mindMaps",
+              "mistakes",
+              "mockChooser",
+              "today",
+              "pronunciation",
               "__unknown_api_union_tag__"
             ],
             "type": "string"

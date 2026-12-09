@@ -5,6 +5,7 @@ let buddyStatusUITestJSON = """
       "level": 12, "progressInLevel": 60, "totalBrainPower": 1260
     },
     "buddy": { "glasses": "round", "kind": "zu", "name": null, "picked": false },
+    "collection": { "pairs": 1, "wins": 0 },
     "energy": { "current": 64, "state": "awake", "studiedToday": false },
     "firstSteps": null,
     "glasses": [

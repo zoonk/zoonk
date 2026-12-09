@@ -6,7 +6,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
-import { getCheckpointReward } from "../checkpoints/checkpoint-reward";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
 import { loadMilestoneCounts } from "./award-milestones";
 import {
@@ -79,14 +78,11 @@ async function expectCounts(userId: string, expectedRaw: MilestoneCounts): Promi
     fullMeals: Math.min(raw.fullMeals, GLASSES_TARGETS.fullMeals),
   });
 
-  expect(getGlassesProgress(measured.result)).toStrictEqual(getGlassesProgress(raw));
-  expect(getEarnedGlasses(measured.result)).toStrictEqual(getEarnedGlasses(raw));
+  expect(getGlassesProgress(measured.result, ["round"])).toStrictEqual(
+    getGlassesProgress(raw, ["round"]),
+  );
 
-  for (const kind of ["boss", "finalBoss", "weekly"] as const) {
-    expect(getCheckpointReward({ counts: measured.result, kind })).toStrictEqual(
-      getCheckpointReward({ counts: raw, kind }),
-    );
-  }
+  expect(getEarnedGlasses(measured.result)).toStrictEqual(getEarnedGlasses(raw));
 }
 
 async function unfinishedEvent(attrs: Parameters<typeof learningEventFixture>[0]) {

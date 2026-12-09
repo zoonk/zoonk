@@ -377,7 +377,14 @@ describe("exam speaking tasks", () => {
       runs: reviewRunsInline,
     });
 
-    expect(completed.status).toBe("completed");
+    expect(completed).toMatchObject({ ceremony: { key: "heart" }, status: "completed" });
+
+    await expect(
+      prisma.milestone.findMany({
+        select: { key: true },
+        where: { key: { in: ["goggles", "heart"] }, kind: "glasses", userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ key: "heart" }]);
 
     expect(scoreSpeaking).toHaveBeenCalledWith(
       expect.objectContaining({

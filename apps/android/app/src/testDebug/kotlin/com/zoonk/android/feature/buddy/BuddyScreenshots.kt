@@ -331,6 +331,7 @@ class BuddyScreenshots {
                    {"kind":"askBuddy","status":"available","opens":{"kind":"buddy"}},
                    {"kind":"review","status":"later","when":{"kind":"review"}},
                    {"kind":"challenge","status":"later","when":{"kind":"challenge","date":"2026-11-02"}}]},
+                 "collection":{"pairs":1,"wins":0},
                  "glasses":[{"current":1,"earned":true,"glasses":"round","target":1},{"current":2,"earned":false,"glasses":"star","target":7}],
                  "nextStage":{"belt":"yellow","brainPowerToGo":240,"stage":"young"},
                  "stage":"baby",

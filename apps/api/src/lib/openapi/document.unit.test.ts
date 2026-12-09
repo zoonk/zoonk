@@ -31,6 +31,7 @@ const BUDDY_RESPONSE = {
     totalBrainPower: 0,
   },
   buddy: { glasses: "round", kind: "zu", name: null, picked: false },
+  collection: { pairs: 1, wins: 0 },
   energy: { current: null, state: "napping", studiedToday: false },
   firstSteps: null,
   glasses: [],

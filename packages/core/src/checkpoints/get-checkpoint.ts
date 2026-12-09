@@ -3,7 +3,7 @@ import { type Goal, type LearningEvent, type PlanItem, prisma } from "@zoonk/db"
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { loadMilestoneCounts } from "../milestones/award-milestones";
+import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
 import { parsePlanPhases } from "../plans/planner/plan-state";
 import { getFightWeek } from "../plans/planner/weekly-trickster-plan";
 import { findOwnedStudyBlock } from "../sessions/_utils/study-session-access";
@@ -148,10 +148,10 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
     return { status: "notFound" };
   }
 
-  const [detail, phases, counts, item, reinforcement, savedScore] = await Promise.all([
+  const [detail, phases, glasses, item, reinforcement, savedScore] = await Promise.all([
     loadStudyBlock(owned),
     loadPhases(studySession.goalId),
-    loadMilestoneCounts(userId),
+    listAvailableGlasses(userId),
     planItemId && isUuid(planItemId)
       ? prisma.planItem.findUnique({ where: { id: planItemId } })
       : null,
@@ -170,7 +170,7 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
 
   const phase = phases.find((candidate) => candidate.index === checkpoint.phase) ?? null;
   const result = getResult({ detail, payload, savedScore });
-  const reward = getCheckpointReward({ counts, ...checkpoint });
+  const reward = getCheckpointReward({ ...checkpoint, owned: glasses });
   const won = result?.passed && isTricksterDuel(checkpoint);
   const weekly = checkpoint.weeklyActivity === "trickster";
   const canRetry = weekly ? isWeeklyRematchOffered(block) : isTricksterDuel(checkpoint);

@@ -1,12 +1,13 @@
 import { prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import "server-only";
 import { trackLearnerEvents } from "../../../analytics/track-learner-event";
+import "server-only";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
+import { grantGlasses } from "../../../milestones/grant-glasses";
 import { bringBackMissedLessons } from "../../../plans/bring-back-missed-lessons";
 import { replanAfterMock } from "../../../plans/replan-after-mock";
 import { loadPreparationInputs } from "../../../preparation/_utils/load-preparation-inputs";
@@ -250,8 +251,14 @@ export async function completeMock({
   });
 
   const finished = await writeLearnerChange({ userId: mock.userId }, async (tx) => {
+    const glasses = await grantGlasses(tx, { glasses: "goggles", userId: mock.userId });
+
     const { count } = await tx.mockExam.updateMany({
-      data: { finishedAt: new Date(), result: { ...result, reached }, status: "finished" },
+      data: {
+        finishedAt: new Date(),
+        result: { ...result, ...(glasses && { glasses }), reached },
+        status: "finished",
+      },
       where: { id: mock.id, status: "active" },
     });
 

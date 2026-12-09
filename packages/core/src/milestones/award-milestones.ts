@@ -121,7 +121,11 @@ export async function awardMilestones({
     await markLearnerChanged(tx, { userId });
 
     const rows = await tx.milestone.createManyAndReturn({
-      data: missing.map((award) => ({ ...award, userId })),
+      data: missing.map((award) => ({
+        ...award,
+        ...(award.kind === "badge" && { earnedAt: new Date() }),
+        userId,
+      })),
       skipDuplicates: true,
     });
 

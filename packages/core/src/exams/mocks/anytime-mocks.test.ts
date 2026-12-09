@@ -361,6 +361,16 @@ describe("mocks taken any time", () => {
       status: "finished",
     });
 
+    await expect(finishMock({ blockId: id, input: { timeZone: UTC } })).resolves.toMatchObject({
+      status: "finished",
+    });
+
+    await expect(readMock(id)).resolves.toMatchObject({ ceremony: { key: "goggles" } });
+
+    await expect(
+      prisma.milestone.count({ where: { key: "goggles", kind: "glasses", userId: user.id } }),
+    ).resolves.toBe(1);
+
     await expect(
       prisma.attempt.findFirst({
         where: { itemId: question.itemId, mockExamId: running.mockId, userId: user.id },

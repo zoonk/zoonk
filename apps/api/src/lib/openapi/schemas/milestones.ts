@@ -1,3 +1,4 @@
+import { collectionGlassesSchema, trophySchema } from "@zoonk/core/milestones/collection-contract";
 import { learningBuddySchema } from "@zoonk/core/profile/learning-profile-contract";
 import { milestoneSchema } from "@zoonk/core/sessions/completion-contract";
 import {
@@ -10,6 +11,8 @@ import { BuddyGlasses, MasteryState } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { logicalDateSchema, studyWeekDaySchema } from "./study-sessions";
+
+export { milestoneWinsResponseSchema } from "@zoonk/core/milestones/collection-contract";
 
 const countSchema = z.number().int().min(0);
 
@@ -29,8 +32,10 @@ export const milestoneListResponseSchema = z
     ceremony: milestoneSchema
       .nullable()
       .meta({ description: "The one milestone to celebrate next" }),
-    earned: z.array(milestoneSchema),
-    glasses: z.array(glassesProgressSchema),
+    glasses: z.array(collectionGlassesSchema),
+    next: glassesSchema.nullable(),
+    trophy: trophySchema.nullable(),
+    worn: glassesSchema,
   })
   .meta({ id: "MilestoneList" });
 
@@ -125,6 +130,7 @@ export const buddyStatusResponseSchema = z
       totalBrainPower: countSchema,
     }),
     buddy: learningBuddySchema,
+    collection: z.object({ pairs: countSchema, wins: countSchema }),
     energy: z.object({
       current: z
         .number()

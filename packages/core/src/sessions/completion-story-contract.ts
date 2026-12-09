@@ -43,6 +43,7 @@ export const storyBeatSchema = z
       outcome: z.enum(["won", "lost"]),
       passMark: count,
       seconds,
+      wins: count.optional(),
     }),
     beat.extend({
       brainPower: count,

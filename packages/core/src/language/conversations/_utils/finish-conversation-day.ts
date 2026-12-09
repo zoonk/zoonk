@@ -4,6 +4,7 @@ import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../../cache/tags";
 import { getLearnerTimeZone } from "../../../learner/_utils/goal-time-zone";
 import { celebrateProgress } from "../../../milestones/celebrate-progress";
+import { prefersGlasses } from "../../../milestones/load-ceremony";
 import { type ProgressChange } from "../../../sessions/_utils/session-progress";
 import { settleSessionDay } from "../../../sessions/_utils/settle-session-day";
 import { withActivityMissionMoment } from "../../../sessions/missions/activity-mission-result";
@@ -47,7 +48,13 @@ export async function finishConversationDay({
         })
       : null;
 
+    const callEvent = await prisma.learningEvent.findFirst({
+      select: { contentIds: true },
+      where: { contentIds: { equals: conversationId, path: ["conversationId"] }, userId },
+    });
+
     const celebration = await celebrateProgress({
+      preferredGlasses: prefersGlasses(callEvent?.contentIds, "heart"),
       progress,
       settleDay: async () => {
         const zone = block?.session.goal?.timezone ?? timeZone;

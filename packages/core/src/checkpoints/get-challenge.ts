@@ -3,7 +3,7 @@ import "server-only";
 import { getExamName } from "../exams/exam-name";
 import { getWrongPenalty } from "../exams/scoring/mock-scoring";
 import { readLearnerExamContent } from "../library/exams/words/learner-exam";
-import { loadMilestoneCounts } from "../milestones/award-milestones";
+import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
 import { getWeeklyActivity } from "../plans/_utils/selected-item-contract";
 import { toIsoDate } from "../plans/planner/plan-calendar";
 import { type PlanEffect } from "../plans/planner/plan-effect";
@@ -201,10 +201,10 @@ export async function getChallenge({
   const weeklyActivity = getChallengeActivity(item, questionBlock);
   const isCall = await isChallengeCall({ block: questionBlock, challenge });
 
-  const [size, canMoveIt, counts, recordings, topics, call, moved] = await Promise.all([
+  const [size, canMoveIt, glasses, recordings, topics, call, moved] = await Promise.all([
     loadChallengeSize({ block: previewBlock, call: isCall, challenge, plannedBlock }),
     status !== "plusRequired" && canMoveChallengeOnMonday({ challenge, todayBlock }),
-    loadMilestoneCounts(userId),
+    listAvailableGlasses(userId),
     loadRecordings({ block: questionBlock, challenge }),
     loadChallengeTopics({ block: questionBlock, call: isCall, challenge }),
     loadChallengeCall({
@@ -256,7 +256,7 @@ export async function getChallenge({
       result: lastResult
         ? { correct: lastResult.correct, passed: lastResult.passed, total: lastResult.total }
         : null,
-      reward: getCheckpointReward({ counts, kind, mock: isMock, weeklyActivity }),
+      reward: getCheckpointReward({ kind, mock: isMock, owned: glasses, weeklyActivity }),
       sections: size.sections,
       startTime: size.startTime ?? goal.studyTime,
       status: shown,

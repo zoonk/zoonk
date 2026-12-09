@@ -1,28 +1,13 @@
-import { BuddyGlasses, type UserLearningProfile, prisma } from "@zoonk/db";
+import { type BuddyGlasses, type UserLearningProfile, prisma } from "@zoonk/db";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import {
   type RecentCountries,
   getCountrySuggestions,
   loadRecentCountries,
 } from "../../goals/_utils/country-suggestions";
-import { DEFAULT_BUDDY, resolveProfileBuddy } from "../default-buddy";
+import { listAvailableGlasses } from "../../milestones/_utils/owned-glasses";
+import { resolveProfileBuddy } from "../default-buddy";
 import { type LearningProfileView } from "../learning-profile-contract";
-
-const STARTER_GLASSES = DEFAULT_BUDDY.glasses;
-
-/** Round glasses are always available; other frames require their matching milestone. */
-export async function listAvailableGlasses(userId: string): Promise<BuddyGlasses[]> {
-  const milestones = await prisma.milestone.findMany({
-    select: { key: true },
-    where: { kind: "glasses", userId },
-  });
-
-  const earned = new Set(milestones.map((milestone) => milestone.key));
-
-  return Object.values(BuddyGlasses).filter(
-    (glasses) => glasses === STARTER_GLASSES || earned.has(glasses),
-  );
-}
 
 function toLearningProfileView({
   availableGlasses,

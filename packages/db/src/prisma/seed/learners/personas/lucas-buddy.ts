@@ -1,4 +1,5 @@
 import { t } from "../../_utils/localize";
+import { seedId } from "../../_utils/seed-id";
 import { physicsCourse } from "../../library/physics/physics-course";
 import { type SeedAttempt, type SeedLearner } from "../types";
 
@@ -138,6 +139,13 @@ export const lucasBuddy: SeedLearner = {
     { day: -13, key: "star", kind: "glasses", shown: true },
     { bossDay: -13, day: -13, key: "trapHunter", kind: "badge", shown: true },
     { bossDay: -4, day: -4, key: "trapHunter", kind: "badge", shown: true },
+    { day: -10, key: "diamond", kind: "glasses", shown: true },
+    ...[-20, -16, -8, -2].map((day) => ({
+      day,
+      key: `trapHunter:${seedId(`lucas-collection-win:${day}`)}`,
+      kind: "badge" as const,
+      shown: true,
+    })),
   ],
   name: "Lucas Pereira",
   session: { finished: 0, started: true },

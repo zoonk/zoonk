@@ -15,6 +15,7 @@ struct BuddyGlassesArt {
     case .catEye: catEye(painter)
     case .retro: retro(painter)
     case .monocle: monocle(painter)
+    default: round(painter)
     }
   }
 

@@ -5,6 +5,7 @@ import {
   toOwnedCertificateFacts,
 } from "../../certificates/_utils/certificate-facts";
 import { type OwnedCertificateFacts } from "../../certificates/certificate-contract";
+import { countChallengeWins } from "../../milestones/_utils/challenge-wins";
 import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import {
   type MilestoneAward,
@@ -73,6 +74,21 @@ function getEarnedMilestoneKeys(
   ];
 }
 
+async function resolveStoryOpening(
+  tx: TransactionClient,
+  {
+    opening,
+    receipt,
+    userId,
+  }: { opening: StoryFacts["opening"]; receipt: Milestone | undefined; userId: string },
+): Promise<StoryFacts["opening"]> {
+  if (opening.kind !== "duelOutcome" || !receipt) {
+    return opening;
+  }
+
+  return { ...opening, badgeId: receipt.id, wins: await countChallengeWins(userId, tx, receipt) };
+}
+
 export async function assembleStory(
   tx: TransactionClient,
   {
@@ -119,13 +135,18 @@ export async function assembleStory(
 
   const energy = Math.max(0, ...progress.map((crossing) => getReached(crossing).energy ?? 0));
 
-  const opening =
-    facts.opening.kind === "duelOutcome"
-      ? { ...facts.opening, badgeId: milestones.find(({ kind }) => kind === "badge")?.id ?? null }
-      : facts.opening;
+  const receipt = milestones.find(({ kind }) => kind === "badge");
+  const opening = await resolveStoryOpening(tx, { opening: facts.opening, receipt, userId });
 
   const earned = milestones.filter(({ kind }) => kind !== "badge");
-  const milestone = pickCeremony(earned.map((row) => ({ ...row, shownAt: null })));
+
+  const collectionGlasses = earned.find(
+    ({ key, kind }) => kind === "glasses" && ["halfMoon", "flipUp"].includes(key),
+  );
+
+  const milestone =
+    collectionGlasses ?? pickCeremony(earned.map((row) => ({ ...row, shownAt: null })));
+
   const award = milestone && milestoneBeat(milestone);
   const certificate = certificates[0];
 
