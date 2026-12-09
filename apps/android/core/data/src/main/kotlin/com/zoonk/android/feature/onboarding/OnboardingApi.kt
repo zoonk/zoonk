@@ -7,7 +7,6 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.perform
-import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.api.ApiJson
@@ -136,11 +135,6 @@ interface OnboardingApi {
         goalId: String,
         input: OnboardingAnswerInput,
     ): Onboarding
-
-    suspend fun revealToday(
-        session: AuthenticatedSession,
-        goalId: String,
-    ): com.zoonk.api.models.PlanRevealToday
 
     suspend fun markPlanRevealed(
         session: AuthenticatedSession,
@@ -356,13 +350,6 @@ class LiveOnboardingApi(
         goalId: String,
         input: OnboardingAnswerInput,
     ) = perform { api.clients(session).onboarding.answerOnboardingQuestion(UUID.fromString(goalId), input) }
-
-    override suspend fun revealToday(
-        session: AuthenticatedSession,
-        goalId: String,
-    ) = perform {
-        api.clients(session).onboarding.getPlanRevealToday(UUID.fromString(goalId), timeZone = TimeZone.getDefault().id)
-    }
 
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,

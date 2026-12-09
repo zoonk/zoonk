@@ -11,9 +11,6 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Replacement
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.SignInResult
-import com.zoonk.android.feature.audio.GradeOutcome
-import com.zoonk.android.feature.audio.VoiceRecording
-import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.ui.components.Limit
@@ -25,7 +22,6 @@ import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.CreateUploadRequestFile
 import com.zoonk.api.models.CreateUploadRequestLink
 import com.zoonk.api.models.CreateUploadRequestText
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalCreateInput
 import com.zoonk.api.models.GoalGenerationRun
 import com.zoonk.api.models.GoalUnderstandingInput
@@ -184,12 +180,6 @@ class OnboardingStore(
             ->
             session?.let { api.onboarding(it, goalId) }
         }
-
-    val revealToday =
-        cache.keyed<String, com.zoonk.api.models.PlanRevealToday>(
-            Audience.SignedIn,
-            setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress),
-        ) { session, goalId -> session?.let { api.revealToday(it, goalId) } }
 
     /** Drafts this process sent from a tap: a draft opened later waits for the learner's own tap. */
     private val sent = mutableSetOf<String>()

@@ -134,8 +134,6 @@ import com.zoonk.android.feature.savedlessons.LiveSavedLessonsApi
 import com.zoonk.android.feature.savedlessons.SavedLessonsStore
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.LiveGoalStopApi
-import com.zoonk.android.feature.session.LiveStudyApi
-import com.zoonk.android.feature.session.StudyOpener
 import com.zoonk.android.feature.speaking.LiveSpeakingApi
 import com.zoonk.android.feature.speaking.SpeakingStore
 import com.zoonk.android.feature.stats.LiveStatsApi
@@ -318,8 +316,6 @@ class AppContainer private constructor(
             .id
     }
     val today = TodayStore(LiveTodayApi(api), cache, scope, timeZone)
-    private val studyApi = LiveStudyApi(api)
-    val studyOpener = StudyOpener(studyApi, lessonPlayer.api::write, cache, timeZone)
     val goalStops = GoalStopStore(LiveGoalStopApi(api), cache, today, timeZone)
     val recap =
         RecapStore(
