@@ -10,7 +10,7 @@
   "study_block_skip_test": "eb8149c7a3310f2d0153e38c5a4887516b2f3359d107df96423f91479d3bebbd",
   "study_block_skip_writing": "9591fc193701324f342c7e9d287791eb1c168f60781cfd035c36089bf66282da",
   "today_almost_there": "5b209775326c8d17b6a12c950383688cf23b324260a2fd1b01cf03ab6cc25769",
-  "today_building_plan_detail": "f226fb285b1f3bc736a8b4ca8108f40e1d670249206d8f34cb14ebcf2b3a0bd1",
+  "today_building_plan_detail": "6599c91b180aa97ea3f8b65d4aa402d0542eb5e8b04582757a13179668012354",
   "today_building_plan_goal": "c044a03cfae6d4772777b0c19cb83fee4b1911eb2f03f0e9bd3db732f283ec96",
   "today_continue_draft": "e49fb09086091a732128458ccc6961c8eddc34b8f3ca3090e5c67f3b82c11619",
   "today_continue_mock": "36ad91ca9d72185caead5cdd09abcd55762e6ae1910b3ce5fd54492531d77736",
@@ -108,12 +108,12 @@
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">%1$s 목표를 완료했어요.</string>
     <string name="today_building_plan_goal">%1$s 계획을 만들고 있어요</string>
-    <string name="today_building_plan_detail">1~2분 정도 걸려요. 준비가 끝나면 여기에서 첫날 학습이 바로 열려요.</string>
+    <string name="today_building_plan_detail">1~2분 정도 걸려요. 초반 레슨이 준비되는 대로 여기에 표시돼요.</string>
     <string name="today_quick_explanation">짧은 설명</string>
     <string name="today_continue_draft">계속하기</string>
     <string name="today_start_goal">목표 시작하기</string>
     <string name="today_week_title">이번 주</string>
-    <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
+    <!-- Read by TalkBack for each day of the week: "Monday: studied". -->
     <string name="today_week_day">%1$s: %2$s</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="today_week_studied">학습함</string>

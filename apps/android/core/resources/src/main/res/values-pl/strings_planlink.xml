@@ -8,7 +8,7 @@
   "planlink_make_room": "e22777d9d39516162c179dc49a16eaac67b0dac2d3ceb0fe01e262cbdfc66ae5",
   "planlink_phases": "b7731ef14f582cf4e6b750329941b83932d8188cf27e68d4c47bedba4931a8e7",
   "planlink_refused": "b07a6bd6f4bd1d6675d509ed7daacd7001d2a6a2682132ee61a72f868a2ff528",
-  "planlink_signed_out": "1f49268c2b58146911f43d4f7bdc6d49e0afe6d5b42cc7371d54d19b065f3aaf",
+  "planlink_signed_out": "3a2c462ffd5ef4c72803ec2ca559d9628f8db49471d3be8bf19c59abfd63e206",
   "planlink_start": "f228a140afbc53d0298ec5ccec0a3b1190868188e6837081ff25be46d361be25",
   "planlink_study_plan": "c487f42ec8faeb627b27d8766d7cab6ca320774070618cb54d072096b1e63b13",
   "planlink_this_plan": "dd5fa58e77f3b42330b550df0a0a708f6436052d7fb1c520ce5ed1ee8971e004",
@@ -24,7 +24,7 @@
     <string name="planlink_start">Rozpocznij własny plan</string>
     <string name="planlink_make_it_yours">Dostaniesz własny plan dla tego samego celu. Zacznie się od tego, co już wiesz.</string>
     <!-- Under a shared plan, for a reader who isn't signed in. -->
-    <string name="planlink_signed_out">Ułożymy dla ciebie własny plan nauki dla tego samego celu, dostosowany do czasu, który masz każdego dnia. Zacznij za darmo, bez zakładania konta.</string>
+    <string name="planlink_signed_out">Ułożymy dla ciebie własny plan nauki do tego samego celu, zaczynając od tego, co już znasz. Zacznij za darmo, bez konta.</string>
     <string name="planlink_refused">Nie możesz teraz zacząć pracy nad kolejnym celem. Najpierw zrealizuj jeden z obecnych lub go wstrzymaj.</string>
     <string name="planlink_failed">Nie udało się. Spróbuj ponownie za chwilę.</string>
     <plurals name="planlink_phases">

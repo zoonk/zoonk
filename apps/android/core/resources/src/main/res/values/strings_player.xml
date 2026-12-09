@@ -234,8 +234,8 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_unit">Back to unit</string>
     <string name="player_part_of">This is part of</string>
     <plurals name="player_course_size">
-        <item quantity="one">%1$s chapter · about %2$s at your pace</item>
-        <item quantity="other">%1$s chapters · about %2$s at your pace</item>
+        <item quantity="one">%1$s chapter · about %2$s</item>
+        <item quantity="other">%1$s chapters · about %2$s</item>
     </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">

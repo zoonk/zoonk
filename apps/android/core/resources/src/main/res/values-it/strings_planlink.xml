@@ -8,7 +8,7 @@
   "planlink_make_room": "ba4154d360211876382fcd3568edbd1e31c2d435bfedbeb96581b8bde4887d28",
   "planlink_phases": "5d5677ae64667800561865916b9380f56c0b4a36178dca9b4cbc73cffae991df",
   "planlink_refused": "2c2d5d1320e01f491793d779c91c861b7cc469a9823e103905aa03f9dfc95647",
-  "planlink_signed_out": "5027068b50775a3e74e0400e3afc4abee8d83479bfe7af3a59e1b7367785b296",
+  "planlink_signed_out": "ff14c3d56cdebff2453bd186be554ee88073cccdf03a90df37e856f055925f01",
   "planlink_start": "bddb3a211709d75c78f41c3494f98c59975ce4f88a4db9c4b399c9c1a9075b7c",
   "planlink_study_plan": "a01c56d17256841130a1ce6a93c19b710acffc4d6bcb6d947f5b4a20a04edbf2",
   "planlink_this_plan": "ddc6edf3e23b3df6ccf833a6a9d1f02f4936263c216e133fe893dffe5cbc7448",
@@ -24,7 +24,7 @@
     <string name="planlink_start">Inizia un piano tutto tuo</string>
     <string name="planlink_make_it_yours">Avrai un piano tutto tuo per lo stesso obiettivo. Partirà da ciò che sai già.</string>
     <!-- Under a shared plan, for a reader who isn't signed in. -->
-    <string name="planlink_signed_out">Creiamo un piano di studio tutto tuo per lo stesso obiettivo, in base al tempo che hai ogni giorno. Inizia gratis, senza bisogno di un account.</string>
+    <string name="planlink_signed_out">Ti prepariamo un piano di studio su misura per lo stesso obiettivo, partendo da ciò che sai già. Inizia gratis, senza bisogno di un account.</string>
     <string name="planlink_refused">Al momento non puoi iniziare un altro obiettivo. Prima completane uno o mettilo in pausa.</string>
     <string name="planlink_failed">Non ha funzionato. Riprova tra poco.</string>
     <plurals name="planlink_phases">

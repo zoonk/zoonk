@@ -8,7 +8,7 @@
   "planlink_make_room": "f85235130422de1e56f3940a4a6be8497ada701fe292f8f8970ff6e2fc22e4d6",
   "planlink_phases": "5b3aae04333bbc62ceb26c71c9698ef0df4364d34267f0e684f63174819d16fa",
   "planlink_refused": "85849db587530f4e2bcde0a7a271d2d57addc4e573e356dab4c9a243d973e73b",
-  "planlink_signed_out": "1891cabef21afcd14fb72f66442d82037eb0cd86c9f9609b567cc3f5c5e2ce6d",
+  "planlink_signed_out": "56d8b9eb4b10a987052ecb78f2195e66358aab083bd33fd23616abf4f5a6f4e8",
   "planlink_start": "2676caedfb1f1d253f6aac95f5a558d5c9ac6d02415ad59ea73fa673637b4fd9",
   "planlink_study_plan": "7835daa7a8d4f72f292e149d1ed6a209c61aee9f02180cb88eae6a6354747f46",
   "planlink_this_plan": "f626b2249e28d0097a89c82689da00749f2696d4e3b05e571983dc9c756ce818",
@@ -24,7 +24,7 @@
     <string name="planlink_start">나만의 계획 시작하기</string>
     <string name="planlink_make_it_yours">같은 목표로 나만의 계획을 받을 수 있어요. 이미 아는 내용부터 시작해요.</string>
     <!-- Under a shared plan, for a reader who isn't signed in. -->
-    <string name="planlink_signed_out">매일 학습할 수 있는 시간에 맞춰 같은 목표의 나만의 계획을 만들어 드려요. 계정 없이 무료로 시작할 수 있어요.</string>
+    <string name="planlink_signed_out">이미 아는 내용을 바탕으로 같은 목표를 위한 나만의 학습 계획을 세워 드려요. 무료로 시작할 수 있고 계정도 필요 없어요.</string>
     <string name="planlink_refused">지금은 새 목표를 시작할 수 없어요. 먼저 목표 하나를 완료하거나 일시 중지하세요.</string>
     <string name="planlink_failed">문제가 생겼어요. 잠시 후 다시 시도해 보세요.</string>
     <plurals name="planlink_phases">

@@ -10,7 +10,7 @@
   "study_block_skip_test": "828b061732595b010c19d27d7823a82cda16790a1a515f465acbd4e78ca71210",
   "study_block_skip_writing": "0147e9bf803a08b8e67d4c7fe51dd4cadf56c9593140eda070701a682b13ba1d",
   "today_almost_there": "dd49e63ed977c61c37cfd4b1f018230a730b49f2659278051f268335017471eb",
-  "today_building_plan_detail": "77a8b5b4109f4ae860c4daf3398ff6f9ec25d26aa6a9e417e752bb66a67a7158",
+  "today_building_plan_detail": "67475a18ef68e712e7ff2acc9c7e72262bfbdcb5a55872948f7fea2d86ce6e4b",
   "today_building_plan_goal": "72880af68cd0bdf34230a3ea08b20605266bdf637e808435c3cd4a89dce874f8",
   "today_continue_draft": "db06a63ad8f456d980f4fb9f243db57d4f5c10b4697ef1ea6cd57379fe6745ca",
   "today_continue_mock": "06ea3d1c29301880a9d8869a105e9bd6dcc49d2a79336f5c81467615aebbbf1f",
@@ -112,12 +112,12 @@
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">Completaste tu objetivo de %1$s.</string>
     <string name="today_building_plan_goal">Preparando tu plan de %1$s</string>
-    <string name="today_building_plan_detail">Tarda uno o dos minutos. Tu primer día se abrirá aquí en cuanto esté listo.</string>
+    <string name="today_building_plan_detail">Tomará uno o dos minutos. Tus primeras lecciones estarán disponibles aquí en cuanto estén listas.</string>
     <string name="today_quick_explanation">Explicación breve</string>
     <string name="today_continue_draft">Continuar</string>
     <string name="today_start_goal">Crear un objetivo</string>
     <string name="today_week_title">Esta semana</string>
-    <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
+    <!-- Read by TalkBack for each day of the week: "Monday: studied". -->
     <string name="today_week_day">%1$s: %2$s</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="today_week_studied">estudiaste</string>

@@ -61,7 +61,7 @@
   "player_comes_back_at_end": "fd5306a1077c9f4cffc549b77165b2074afcada6aa3351ea440d9fec9775b575",
   "player_correction_right": "811f2dd0b23fb5b12041105e2116af07a491043ed27247bb54f37b476123df7e",
   "player_correction_yours": "94039e56148651e4f5ee60acda7c8fb7a87bc3c86d5ae71ba5c13856a8c62d58",
-  "player_course_size": "ff7f60513b7e30ce4b27cec2854cc01e8f674e0e2de82734305b157b92f04b8f",
+  "player_course_size": "28603f9b139d4e5d50b62bfa8e54dffa80fc809714d121cf1c737c410f7936c9",
   "player_create_account_to_save": "7f95c454c97d4c99a6fe8064c3b1bac36aaa09bef4c68d7e80182c66e231d6dc",
   "player_didnt_get_it": "fb98bbe1b94637c2a69e6d0c68ccc5e450cf645924babdac5ec14e57adc0dd7e",
   "player_done": "77c71e67d8ce266b33a1d0fd7bdd80437205c9804bb282d237171b8fbb1125e2",
@@ -410,8 +410,8 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_unit">Üniteye dön</string>
     <string name="player_part_of">Bu dersin yer aldığı kurs</string>
     <plurals name="player_course_size">
-        <item quantity="one">%1$s ünite · senin temponla yaklaşık %2$s</item>
-        <item quantity="other">%1$s ünite · senin temponla yaklaşık %2$s</item>
+        <item quantity="one">%1$s ünite · yaklaşık %2$s</item>
+        <item quantity="other">%1$s ünite · yaklaşık %2$s</item>
     </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">

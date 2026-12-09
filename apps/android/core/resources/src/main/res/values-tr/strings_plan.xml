@@ -213,7 +213,7 @@
   "plan_next_review_forgetting": "c0da8853567254bcb6a09bac1056b090585b676dd7b974c0731a018f0629c421",
   "plan_next_topics_count_most": "49240227cebaf9c6870ee7e57aa678cd14bd8ee0a6f34a998761efdf61d5cd6b",
   "plan_next_topics_in_reviews": "0285a2719a92ed51ddaa4be601a645dd87db6fe9bda00339a68336ae949cadb7",
-  "plan_no_goal_description": "73e25e4a1e9f359a8fcba5362eb908cc10c4f474a61844515dda579645cb4f31",
+  "plan_no_goal_description": "4858e4db0cf121eb4a8a1c0070656abc323d4e34a8c75eeaf9ae37f9ff3a307b",
   "plan_not_in_your_plan": "3308e59fa71ed111c178bee05d5e34fea6095de3ee71a290632f1c8e6210e6e6",
   "plan_not_now": "623869a5480fb2df6bc6dcf187625e53a114b0ecd67c4ad38054cdb9eb1adb44",
   "plan_not_yet": "dbde02159cafb3c67b3330e5eb61b6ef1de0a0efd6be86f92cec2b21dcbd4068",
@@ -255,7 +255,7 @@
   "plan_score_percent": "cf60f9f5dc7d4617db3b5fbe154ad3b73315f3422c24fa0b020ff3384cb8dd5f",
   "plan_score_percent_range": "b4daa67e3c015ae14f165c5f855cf3b4b4c0948f45a4c211e6ffb830b35b62f5",
   "plan_score_range": "7e9891978f548780e163d5b9940b3cd4580af49c713030d22fa1f4f11edb0f96",
-  "plan_setup_left_description": "2898417395a33b42d8137f032079d5ff9326a1372edf131745d8223160d5f413",
+  "plan_setup_left_description": "ff61b0811b303ba55821c9c4a7ff9d512c39b1e655013d0f6f62f12c65bc6ac3",
   "plan_setup_left_title": "6f325647d4567803f5f02fc9dc901365a97bfd87d7a0f73714fa832c4bb1414f",
   "plan_share": "db08e59f3750b51385a69fc47579e37ee7b606027b5f5b7d69cacb87f275e924",
   "plan_sheet_done": "37dc0e6ad35fa0147c1493d2a500d97cadd345c7424d977adf9370298cdfb286",
@@ -357,9 +357,9 @@
     <string name="plan_year_estimate_spoken">%1$s civarında</string>
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">%1$s civarı</string>
-    <string name="plan_no_goal_description">Ne öğrenmek istediğini anlat, hedefine ulaşana kadar her gün ne çalışacağını planlayalım.</string>
+    <string name="plan_no_goal_description">Ne öğrenmek istediğini bize söyle, hedeflerine ulaşana kadar derslerini planlayalım.</string>
     <string name="plan_setup_left_title">Önce birkaç soru, sonra planın</string>
-    <string name="plan_setup_left_description">Soruları cevapla, hedefine ulaşana kadar günlük planını hazırlayacağız.</string>
+    <string name="plan_setup_left_description">Cevapla, biz de hedefine ulaşana kadar derslerini planlayalım.</string>
     <string name="plan_continue">Devam et</string>
     <string name="plan_building_eyebrow">%1$s · Planını hazırlıyoruz</string>
     <string name="plan_building_description">Genellikle bir iki dakika sürer. Planın hazır olur olmaz burada açılır.</string>

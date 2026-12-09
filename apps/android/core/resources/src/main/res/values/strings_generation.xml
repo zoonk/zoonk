@@ -35,9 +35,9 @@
     <string name="generation_understanding_dates_line_1">Looking up the exam calendar…</string>
     <string name="generation_understanding_dates_line_2">Finding the dates for your year…</string>
     <string name="generation_curriculum">Building your plan</string>
-    <string name="generation_curriculum_plan">Fitting the plan into your days</string>
+    <string name="generation_curriculum_plan">Putting your lessons in order</string>
     <string name="generation_curriculum_plan_line_1">Finding lessons for your goal…</string>
-    <string name="generation_curriculum_plan_line_2">Spreading the skills over your days…</string>
+    <string name="generation_curriculum_plan_line_2">Ordering the skills so each builds on the last…</string>
     <string name="generation_curriculum_plan_line_3">Saving your plan…</string>
     <string name="generation_placement">Getting your test ready</string>
     <string name="generation_placement_questions">Writing your questions</string>

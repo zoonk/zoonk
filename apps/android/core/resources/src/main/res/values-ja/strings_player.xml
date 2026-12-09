@@ -61,7 +61,7 @@
   "player_comes_back_at_end": "02e835395e7a01c8e5ecd03c3a640fbf97d8c5b70fbb82f3cac1bd1657212b50",
   "player_correction_right": "25de97fc9c6f8ed0fddb1cf612c87e9a84e58d6d5066576f16f9eae856f4965b",
   "player_correction_yours": "a55c2801c125827f46e6e970e76d5ea940332151da86413b74a6e2ca46cb1df6",
-  "player_course_size": "422db32ce0fc0faf46e37b4a2d331b279d4e5889459282f4bddf2714f308b970",
+  "player_course_size": "b58df06ca3d86c3388a5678691234675bb0c312c6ec305b00807574ca981d61d",
   "player_create_account_to_save": "69c59cff768b93116874af0bbbab22fd6620e6c1ce3a42b0fc5af59cc53319f6",
   "player_didnt_get_it": "585dacdb268e26e2f9a4d426c313b637d10901bd1c36ca2946291841d3b8c4af",
   "player_done": "697efb2878041c16960287cced06fe0a85e4be34e0ba3a19ff5a34df02a57dd6",
@@ -406,7 +406,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_unit">ユニットに戻る</string>
     <string name="player_part_of">このレッスンを含むコース</string>
     <plurals name="player_course_size">
-        <item quantity="other">%1$s章 · 今のペースで約%2$s</item>
+        <item quantity="other">%1$s章 · 約%2$s</item>
     </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">

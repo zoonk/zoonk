@@ -61,7 +61,7 @@
   "player_comes_back_at_end": "55f2608fc6ff300b4290c79fadc7b0e22ee38471c87fa0918e89128008fe53bf",
   "player_correction_right": "6e0314dabcaee7c7e6ccc8bdc2da1edfccaee2063c9667bcb2d712bb2684ca8a",
   "player_correction_yours": "3921d9544b29f929383cea7424558a98a4d87efb48658c93e5e21fbee840524a",
-  "player_course_size": "46df12005800f1be11cbcf77b6a4867865bf9b4c69867b464b8079a9c128cd64",
+  "player_course_size": "fac2ef1d6f7e2214bce8b7fd107cca83f45a482608f4462abf02fb87bef95b70",
   "player_create_account_to_save": "7e9efc0f474bf3031167ca5baa97ebb538d45e90347243b4bd8c01badb111855",
   "player_didnt_get_it": "de5c78896fc0e415ae340208646a69de456055dd776a4ed054e3d14c0c7f5ee2",
   "player_done": "e76e5df4a6bf6339f52cb97327388c81e24553666420b95a9e8331746d3bc4bd",
@@ -414,9 +414,9 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_unit">Torna all’unità</string>
     <string name="player_part_of">Questa lezione fa parte di</string>
     <plurals name="player_course_size">
-        <item quantity="one">%1$s capitolo · circa %2$s al tuo ritmo</item>
-        <item quantity="many">%1$s capitoli · circa %2$s al tuo ritmo</item>
-        <item quantity="other">%1$s capitoli · circa %2$s al tuo ritmo</item>
+        <item quantity="one">%1$s capitolo · circa %2$s</item>
+        <item quantity="many">%1$s capitoli · circa %2$s</item>
+        <item quantity="other">%1$s capitoli · circa %2$s</item>
     </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">

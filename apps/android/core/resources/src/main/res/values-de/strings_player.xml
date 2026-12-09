@@ -61,7 +61,7 @@
   "player_comes_back_at_end": "31e82a9d706a3dfaefb2f399973e582504ce2c18c953562b171ecffd84a5328f",
   "player_correction_right": "397ebd420a388073477539ce23d1e1111946ded31860344f0b4daccba03a876b",
   "player_correction_yours": "d365a532f5084e79d6de3fac1cbe41b21ca9b3c8dc2086aeea724db64fe8e5c2",
-  "player_course_size": "360e3de0ad83f7d9dc1d1ff68619ea5c7ca11649901abf61c0368fd323c62b2e",
+  "player_course_size": "6d348bd086e4196e14290f295e7c8a0de41f14996990d50041612061c7b9138c",
   "player_create_account_to_save": "0469eea215c2754b65dcd9d15edb5e6747b74b9be60bbc3a58e8719ea3f51a2f",
   "player_didnt_get_it": "cd0ffe90d306fe446a79a0dac9c5004f4de8c3ac568bb071ec1394d745357950",
   "player_done": "cb7f69657399660da0c86aba0cc00f3949e2c7869b0cb25c7a59769611f297af",
@@ -410,8 +410,8 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_unit">Zurück zur Einheit</string>
     <string name="player_part_of">Teil von</string>
     <plurals name="player_course_size">
-        <item quantity="one">%1$s Kapitel · etwa %2$s in deinem Tempo</item>
-        <item quantity="other">%1$s Kapitel · etwa %2$s in deinem Tempo</item>
+        <item quantity="one">%1$s Kapitel · etwa %2$s</item>
+        <item quantity="other">%1$s Kapitel · etwa %2$s</item>
     </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">

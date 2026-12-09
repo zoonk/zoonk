@@ -32,7 +32,7 @@
   "onboarding_country_title": "3217cbd355f73d96771f3a65cfeae1681902adefa1ac94ba2c389de664ee7e41",
   "onboarding_country_title_exam": "1e52b22fb3feeb7414e9a9c2a414f3ba5d02feabb21e45da4af833b56615350e",
   "onboarding_course_build": "7d3f86de7eb76b08dbc6272474e19b2bb9a71bf89ad0e956eadef1cd13b1b5ad",
-  "onboarding_course_chapter_description": "15b0a4314260649ab0fa1b128ffe3d9a78ac3da396461edad53faa21d75afb69",
+  "onboarding_course_chapter_description": "4d490b6b717975055a9f01f129c34cf4b6b71bc098af9f8c658e2c72177e8d01",
   "onboarding_course_chapters": "f0fd50c34f454d6891307022baa6832fc3f46701dcade4da527899355be2959f",
   "onboarding_course_failed": "21398867fef7e3a1a097899fe7123065e55132b900b3fdc09485b1e93736c0f7",
   "onboarding_course_language_note": "4cd0a3a1d87cc6cb01112455bc7b1c7972528a4757250bec04262cd99a42cbe9",
@@ -74,7 +74,7 @@
   "onboarding_how_it_works": "b3c7f3e3cddd2fb63b8fb2f60cc1dd09b53492e832e8d1b9d02efe118af8c633",
   "onboarding_how_it_works_answer": "fb0e1920d76c8670c88bad4e289eb9093cc957032cc79a573516abeb951a1e77",
   "onboarding_how_it_works_current": "4d2a53c50130de368be63ae3211345870d18bc7cd3a6be0399de255d83522441",
-  "onboarding_how_it_works_plan": "e825b1a5b5f986fabe080beaec6476d973c3cf699dc32fead2118fdf89b587f5",
+  "onboarding_how_it_works_plan": "84c1fab257cf84a72b732e76d6ead7ae5e2eaaba15f5a3546b5e72d9c843c21c",
   "onboarding_how_it_works_say": "2ae20f361d3d3fef3adf662a00d35bf0f4da2b28581a8a52a48649e0775b01e6",
   "onboarding_instrument_description": "98db5ad92ed28f18f55432fc772d484053fbef0120ed0912b9fbc180f4e0ceba",
   "onboarding_instrument_title": "74c86bd1e6f09352705249b5d42fa568472adf08bcb946fcc769fa0a985a17f8",
@@ -194,7 +194,7 @@
   "onboarding_reason_work_description": "b5349a55f5fce6992148dab11a0466b877455c323a6bdae9034bdfb7f59b34c7",
   "onboarding_reason_your_words": "4f5a4295ce4d66eaba465b0533e1ee73249559ac01448156a39d3f6a9334ad3c",
   "onboarding_remove_material": "a27b2c2661cd7889ed6eeffe7ee58359ac8adde3566ec91303699b8845ab6daf",
-  "onboarding_reveal_building_description": "89b84fe11c6d77bd8a0d716be00749b49b30674866747db9ea220be554be0dce",
+  "onboarding_reveal_building_description": "5a1da4b9a11d43feacf281a2f9a781c2fa43bdeaf69a9fc88da3f9897c7b9862",
   "onboarding_reveal_building_title": "d626892696aef0113c6c310e2569bd6f8bf80e6dd120431095947d69f7e72f5f",
   "onboarding_reveal_choosing": "db95fc8bd96be8f19808c2e56e36d4d2d939a9e5267b1165cb1a341019e0e6db",
   "onboarding_reveal_getting_ready": "67493382c1cf87683c6ac5f5dfd40fe672028f918c4f9aef1ac39435c93fefc9",
@@ -289,7 +289,6 @@
   "onboarding_unclear_title": "b1e86f6be99d37ae29cef2183a861bf855c3f3604f37da1d09ba1b7e6a3de1cb",
   "onboarding_understanding_description": "904d955e042728afb33a8dba728e19e2cb1633706ecb635dfdee421d54619544",
   "onboarding_understanding_title": "17f495b82172532c25aa60ec93c74e3d93b6145e7a62ffc4f8560a68b0582fce",
-  "onboarding_understood_description_shared": "059d53af5270815621889a444e6e06be074f1e2d841ea661cdb4d03923d30265",
   "onboarding_understood_free_account_title": "07efdc901ddb8d4d8c1bd3d2df7f7ff24c37e755fe142b076a56912895facc0d",
   "onboarding_understood_locked_line_more": "a17dc2fa4eb732c2815403876797438ee2ac6031538de041b5c804e20192598e",
   "onboarding_understood_locked_line_one": "d99f00c0d3d04522eca270a42271aad7a09ab4d1dc7c93c5a24b73d85de7dd70",
@@ -322,7 +321,7 @@
     <string name="onboarding_how_it_works">So funktioniert es</string>
     <string name="onboarding_how_it_works_say">Sag, was du erreichen möchtest</string>
     <string name="onboarding_how_it_works_answer">Beantworte ein paar Fragen</string>
-    <string name="onboarding_how_it_works_plan">Du bekommst einen Plan mit Terminen und deine erste Lektion</string>
+    <string name="onboarding_how_it_works_plan">Hol dir deinen Plan und deine erste Lektion</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">aktueller Schritt</string>
     <string name="onboarding_start_free">Starte kostenlos, ohne Konto.</string>
@@ -357,8 +356,6 @@
     <string name="onboarding_understanding_title">Wir erfassen dein Ziel</string>
     <string name="onboarding_understanding_description">Als Nächstes zeigen wir dir, was wir verstanden haben.</string>
     <string name="onboarding_understood_title">So haben wir dich verstanden</string>
-    <!-- When the learner's words became more than one goal. -->
-    <string name="onboarding_understood_description_shared">Diese Ziele teilen sich deine tägliche Lernzeit.</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">Mehr Ziele gleichzeitig mit einem kostenlosen Konto</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
@@ -535,7 +532,7 @@
     <string name="onboarding_language_test_writing">Schreiben</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Wir erstellen deinen Plan</string>
-    <string name="onboarding_reveal_building_description">Wir wählen aus, was du zuerst lernst, und verteilen es auf deine Lerntage. Bei einem neuen Fach kann das ein bis zwei Minuten dauern.</string>
+    <string name="onboarding_reveal_building_description">Wir wählen aus, was du zuerst lernst. Ein neues Fach kann ein bis zwei Minuten dauern.</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->
     <string name="onboarding_library_course_fits">Ein Kurs aus der Bibliothek passt zu deinem Ziel. Jetzt starten</string>
     <string name="onboarding_reveal_reading_title">Wir lesen die offiziellen Prüfungsunterlagen</string>
@@ -577,7 +574,7 @@
     <string name="onboarding_level_label">Dein Level</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
     <string name="onboarding_you_picked">Du hast %1$s ausgewählt</string>
-    <string name="onboarding_course_chapter_description">Dein Plan beginnt bei diesem Kapitel und folgt von dort dem Kurs, angepasst an deine tägliche Lernzeit.</string>
+    <string name="onboarding_course_chapter_description">Dein Plan beginnt bei diesem Kapitel und folgt von dort aus dem Kurs.</string>
     <!-- Before the lessons' count, like "3 chapters · 12 lessons". -->
     <plurals name="onboarding_course_chapters">
         <item quantity="one">%d Kapitel</item>

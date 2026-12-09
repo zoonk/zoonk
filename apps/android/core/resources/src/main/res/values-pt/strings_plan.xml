@@ -213,7 +213,7 @@
   "plan_next_review_forgetting": "abaaee4dd68076924624f50067e635245e172bb9948431d920b8b77248fe3a71",
   "plan_next_topics_count_most": "ea2d16ad9dcb32e9156737e42934cf5300bc810f69414c10f84ba284cd9c1975",
   "plan_next_topics_in_reviews": "8dd028461414003feb1ebab0bfe34fefcdd21982854285e3f4119eb2151bd308",
-  "plan_no_goal_description": "2f96b40ef404788164bcbd77f547b0b33a347f309b382bdd47e1f75f6df819b7",
+  "plan_no_goal_description": "85d057c7b87c830e97ce5138e15f731c28b3c571fda96df52e6ebc790cc51ee4",
   "plan_not_in_your_plan": "0b30749e8760f031c5e2ed7904cf4b18a73f8259ce98cb1a63cc9d8eb0da8635",
   "plan_not_now": "8f2703f53d7b927f11a5ca4e89f8ff1282d071f25b3ee9dc6602c614c20d8c88",
   "plan_not_yet": "b1943c6188884a1f088adfcf0a0b020d89078a9b2c177b9e5413f287d9195477",
@@ -255,7 +255,7 @@
   "plan_score_percent": "250574ebbf99bcb1e6b67bbada7041cb6bf40863be560cdda83ed69480494700",
   "plan_score_percent_range": "f6c1c41de239050ee04993df2578f7634dedc420f7760bac8a91bc4f1dae6a05",
   "plan_score_range": "cc1104e3f0c1ed419d3972d96845f916d2dbf696e31be771041f3383bb6dff82",
-  "plan_setup_left_description": "f06e2e19e4b989b98f33f9d35f43e8f815afbe0ab03cf232368711e4102d2ac8",
+  "plan_setup_left_description": "e7d80150c1ad099cd3e28bdc50f34dc0b57d7373265eb504e08c27010ed2edde",
   "plan_setup_left_title": "403baec491dff69a5a2e6279abfac38386bd43414863ead83703351c0150e6f5",
   "plan_share": "309d9fd74bdae664f9584ed086455a1c0ce894920187d2666bf8150e42bac5a4",
   "plan_sheet_done": "cacaf87c5d2fae39ea777101efd9476dc4ca9d109a8e05836568c2b323619bef",
@@ -360,9 +360,9 @@
     <string name="plan_year_estimate_spoken">Por volta de %1$s</string>
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">Por volta de %1$s</string>
-    <string name="plan_no_goal_description">Conte o que você quer aprender e a gente planeja cada dia até você chegar lá.</string>
+    <string name="plan_no_goal_description">Conte para a gente o que você quer aprender, e a gente planeja suas aulas até você chegar lá.</string>
     <string name="plan_setup_left_title">Seu plano vem depois de algumas perguntas</string>
-    <string name="plan_setup_left_description">Responda às perguntas e a gente planeja cada dia até você alcançar seu objetivo.</string>
+    <string name="plan_setup_left_description">Responda a elas e vamos planejar suas aulas até você alcançar seu objetivo.</string>
     <string name="plan_continue">Continuar</string>
     <string name="plan_building_eyebrow">%1$s · Criando seu plano</string>
     <string name="plan_building_description">Geralmente leva um ou dois minutos. Seu plano aparece aqui assim que estiver pronto.</string>

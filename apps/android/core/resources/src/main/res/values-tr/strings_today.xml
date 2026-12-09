@@ -10,7 +10,7 @@
   "study_block_skip_test": "11fa5f51c48dd1544733f1d5e55b051fbd665788269571ff37ff1c9dd32f7d01",
   "study_block_skip_writing": "bcc84ffbccf06733318263cf1ca9765bb13174ec340e9f0355f559daf75708b6",
   "today_almost_there": "fe0487280458a36694bb11c87d13e3c85299d42ae2abd90c5174b65a887c198b",
-  "today_building_plan_detail": "69a1511ea1c813c1a3c62dde0cc6f29f699c1e43de51a653e583b6cbba5ab4fd",
+  "today_building_plan_detail": "7215a4a43a2c68ecf238e8ca6a39af6c3590b79080a9ccd2043f07098bd89707",
   "today_building_plan_goal": "2d40df567720f45a951a4b06e1292cfc3190ee3cc05ad2c9f7a19a5e212a728f",
   "today_continue_draft": "28f31bd2ff8a596dd62d2018a5a5e160a21d9669b2339e7cf71bb73497ce0f28",
   "today_continue_mock": "4c27bfaaf065c14019aace6ce73250d1084659119cd0a6c24eec0db21f2dfee1",
@@ -110,12 +110,12 @@
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">%1$s hedefini tamamladın.</string>
     <string name="today_building_plan_goal">%1$s planını hazırlıyoruz</string>
-    <string name="today_building_plan_detail">Bir iki dakika sürer. İlk çalışma günün hazır olur olmaz burada açılır.</string>
+    <string name="today_building_plan_detail">Bir iki dakika sürer. İlk derslerin hazır olur olmaz burada açılır.</string>
     <string name="today_quick_explanation">Kısa açıklama</string>
     <string name="today_continue_draft">Devam et</string>
     <string name="today_start_goal">Bir hedefe başla</string>
     <string name="today_week_title">Bu hafta</string>
-    <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
+    <!-- Read by TalkBack for each day of the week: "Monday: studied". -->
     <string name="today_week_day">%1$s: %2$s</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="today_week_studied">çalışıldı</string>

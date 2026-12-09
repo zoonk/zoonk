@@ -20,7 +20,6 @@
   "language_estimates_rose": "a102dabd7ce0a9dbff9c350fb032c6f82904d89451c6ab78acfc30e1e96d0143",
   "language_level_down": "65a3c2aa871e9285671f8dd5996871ac1cf971f8a1045773b60fbe16417c42e1",
   "language_level_goal": "8e8cb95bce0d853740f18257f8cd9708bbffb1fbda606f8153c5dc263e871002",
-  "language_level_goal_by": "a160e451bc5c9fc1c482a4160d303a36fcaf42152fb8041e37d679c8ed48d0cd",
   "language_level_toward_goal": "2b1889630e0d8bc11cdf94b5dd17846631490c1d131cbffde6738f006d73aa17",
   "language_level_up": "710a6ba28bfe2120e0fa030ead3b58940d7d3c97e18b0bbf6ab10857c548c1fa",
   "language_levels_move": "ec7fcfb1f6b41bfb3ea37ae7b03ac2f306f6dfc42225054fb2f88b714111afc9",
@@ -78,8 +77,6 @@
     <string name="language_skill_writing">ライティング</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">練習用の推定レベル</string>
-    <!-- The level the learner aims for and when: "Goal B2 by June 2027". %1$s is a CEFR level, %2$s a month and year. -->
-    <string name="language_level_goal_by">目標 %1$s（%2$sまで）</string>
     <!-- The level the learner aims for: "Goal B2". -->
     <string name="language_level_goal">目標 %1$s</string>
     <!-- What TalkBack says for a skill's row. %1$s is a CEFR level, such as "B1". -->

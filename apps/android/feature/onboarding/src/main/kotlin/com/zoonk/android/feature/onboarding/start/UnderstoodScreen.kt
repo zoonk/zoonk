@@ -144,10 +144,7 @@ internal fun ColumnScope.UnderstoodScreen(
         TypedGoal(goal)
     }
 
-    OnboardingHeading(
-        stringResource(R.string.onboarding_understood_title),
-        stringResource(R.string.onboarding_understood_description_shared).takeIf { startable.size > 1 },
-    )
+    OnboardingHeading(stringResource(R.string.onboarding_understood_title))
 
     // One row's words edit at a time, and the bar saves or cancels them.
     val editField = rememberTextFieldState()
