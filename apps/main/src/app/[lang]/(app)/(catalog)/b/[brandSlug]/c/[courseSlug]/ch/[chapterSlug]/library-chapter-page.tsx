@@ -125,7 +125,7 @@ async function ChapterClosing({
 
       <p className="text-muted-foreground max-w-column text-reading leading-relaxed">
         {startChapterId
-          ? t("You get a plan for each day, from this chapter to the end of the course.")
+          ? t("You get a plan from this chapter to the end of the course, a few lessons at a time.")
           : t("A few quick questions, then your plan and your first lesson.")}
       </p>
 

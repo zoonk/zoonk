@@ -1,4 +1,5 @@
 import { finishPrecisionSchema } from "@zoonk/core/plans/finish-contract";
+import { planPathFieldsSchema } from "@zoonk/core/plans/plan-path-view-contract";
 import { notPlannedReasonSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -14,6 +15,8 @@ const phaseKindSchema = z
     description:
       "afterExam: an exam plan that studies everything goes on after the exam with what didn't fit before it",
   });
+
+const pathPhase = planPathFieldsSchema.shape.phases.element.shape;
 
 const planUnitCallSchema = z.object({
   block: z
@@ -42,61 +45,64 @@ export const planPhaseSchema = z
     chapterCount: z.int().min(0),
     chapters: z
       .array(
-        z.object({
-          chapterId: uuidSchema().nullable(),
-          deeper: z
-            .boolean()
-            .meta({
-              description:
-                "Its lessons go deeper into topics of an earlier phase: a plan short on time studies every phase's core first and the rest after it, in a later phase's time, so the same chapter is in both phases, here with the lessons that go deeper",
-            }),
-          far: z
-            .boolean()
-            .meta({
-              description:
-                "A `writing` row starting after the two weeks the plan writes ahead: its lessons aren't on the way yet, and `plannedLessons` and `nextDate` hold how many the plan teaches (about that many) and when it starts. False for every other row",
-            }),
-          lessonsDone: z.int().min(0),
-          lessonsTotal: z.int().min(0),
-          nextDate: isoDateSchema
-            .nullable()
-            .meta({ description: "The first day the plan studies it; null once it's done" }),
-          plannedLessons: z
-            .int()
-            .min(1)
-            .nullable()
-            .meta({
-              description:
-                "A `writing` row's lessons the plan teaches, after its cuts and base choices. Null for every other row, and for one of a plan saved before it stored them (until its next change)",
-            }),
-          skillId: uuidSchema()
-            .nullable()
-            .meta({
-              description:
-                "A `far` row's topic to open: its first topic no chapter teaches yet, else its first taught one. Its lesson plan is `GET /goals/{goalId}/skills/{skillId}/outline`: `ready` lists the chapters that teach it, and POST `.../outline/generations` writes an untaught one now. Null for every other row, including one whose lessons are on the way",
-            }),
-          skills: z
-            .array(z.string())
-            .meta({
-              description:
-                "For a row of skills placement tested out before their lessons were written: their names in plan order, to name the row by instead of its course's title. Empty for every other row",
-            }),
-          state: stateSchema,
-          testedOut: z
-            .boolean()
-            .meta({
-              description:
-                "Every lesson in it was tested out (placement or a test-out), so it's done without being studied",
-            }),
-          title: z.string(),
-          unitCall: planUnitCallSchema.optional(),
-          writing: z
-            .boolean()
-            .meta({
-              description:
-                "Skills whose lessons aren't written yet (the plan writes them two weeks ahead), grouped under their course's title (empty for the goal's own course). A `far` row starts after those weeks; any other's lessons are on the way",
-            }),
-        }),
+        z
+          .object({
+            cells: pathPhase.chapters.element.shape.cells.optional(),
+            chapterId: uuidSchema().nullable(),
+            deeper: z
+              .boolean()
+              .meta({
+                description:
+                  "Its lessons go deeper into topics of an earlier phase: a plan short on time studies every phase's core first and the rest after it, in a later phase's time, so the same chapter is in both phases, here with the lessons that go deeper",
+              }),
+            far: z
+              .boolean()
+              .meta({
+                description:
+                  "A `writing` row starting after the two weeks the plan writes ahead: its lessons aren't on the way yet, and `plannedLessons` and `nextDate` hold how many the plan teaches (about that many) and when it starts. False for every other row",
+              }),
+            lessonsDone: z.int().min(0),
+            lessonsTotal: z.int().min(0),
+            nextDate: isoDateSchema
+              .nullable()
+              .meta({ description: "The first day the plan studies it; null once it's done" }),
+            plannedLessons: z
+              .int()
+              .min(1)
+              .nullable()
+              .meta({
+                description:
+                  "A `writing` row's lessons the plan teaches, after its cuts and base choices. Null for every other row, and for one of a plan saved before it stored them (until its next change)",
+              }),
+            skillId: uuidSchema()
+              .nullable()
+              .meta({
+                description:
+                  "A `far` row's topic to open: its first topic no chapter teaches yet, else its first taught one. Its lesson plan is `GET /goals/{goalId}/skills/{skillId}/outline`: `ready` lists the chapters that teach it, and POST `.../outline/generations` writes an untaught one now. Null for every other row, including one whose lessons are on the way",
+              }),
+            skills: z
+              .array(z.string())
+              .meta({
+                description:
+                  "For a row of skills placement tested out before their lessons were written: their names in plan order, to name the row by instead of its course's title. Empty for every other row",
+              }),
+            state: stateSchema,
+            testedOut: z
+              .boolean()
+              .meta({
+                description:
+                  "Every lesson in it was tested out (placement or a test-out), so it's done without being studied",
+              }),
+            title: z.string(),
+            unitCall: planUnitCallSchema.optional(),
+            writing: z
+              .boolean()
+              .meta({
+                description:
+                  "Skills whose lessons aren't written yet (the plan writes them two weeks ahead), grouped under their course's title (empty for the goal's own course). A `far` row starts after those weeks; any other's lessons are on the way",
+              }),
+          })
+          .meta({ id: "PlanPhaseChaptersInner" }),
       )
       .meta({
         description:
@@ -131,6 +137,7 @@ export const planPhaseSchema = z
           .meta({
             description: "The precision shared with the phase's milestone. Null without a date.",
           }),
+        startable: pathPhase.checkpoint.unwrap().shape.startable.optional(),
         state: z.enum(["done", "upcoming"]),
         when: z
           .enum(["date", "nextSession", "queued"])
@@ -163,6 +170,7 @@ export const planPhaseSchema = z
         description:
           "A `learn` phase the plan holds part of: the skills of it the plan leaves out because they don't fit before its date, by their names in the plan's graph, in the graph's order. A later date or more study time brings them back. Empty for other kinds, for a phase that's `leftOut` as a whole (`notPlannedReason` says why) and when everything fits",
       }),
+    lessonShare: pathPhase.lessonShare.optional(),
     lessonsDone: z.int().min(0).meta({ description: "Its lessons the learner studied" }),
     lessonsTotal: z
       .int()

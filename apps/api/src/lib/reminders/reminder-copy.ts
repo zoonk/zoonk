@@ -91,13 +91,6 @@ export async function loadReminderWords(locale: string) {
 
 export type ReminderWords = Awaited<ReturnType<typeof loadReminderWords>>;
 
-function getBody({ message, words }: { message: ReminderMessage; words: ReminderWords }) {
-  const { bodyVariant, next, situation } = message;
-  const body = words.bodies[situation === "exam" ? "exam" : "oneGoal"][bodyVariant];
-
-  return next.minutes ? body?.(next.minutes) : next.title;
-}
-
 export function writeReminderText({
   message,
   words,
@@ -106,7 +99,7 @@ export function writeReminderText({
   words: ReminderWords;
 }): ReminderText {
   return {
-    body: getBody({ message, words }) ?? "",
+    body: message.next.title ?? message.goalTitle,
     title: words.titles[message.titleVariant]?.(message.goalTitle) ?? message.goalTitle,
   };
 }

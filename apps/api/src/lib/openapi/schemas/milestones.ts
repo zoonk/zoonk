@@ -2,6 +2,7 @@ import { learningBuddySchema } from "@zoonk/core/profile/learning-profile-contra
 import { milestoneSchema } from "@zoonk/core/sessions/completion-contract";
 import {
   firstStepKindSchema,
+  goalMissionSchema,
   missionOpensSchema,
   missionSchema,
   missionWaitReasonSchema,
@@ -140,6 +141,7 @@ export const buddyStatusResponseSchema = z
     }),
     firstSteps: firstStepsSchema.nullable(),
     glasses: z.array(glassesProgressSchema),
+    goalMissions: z.array(goalMissionSchema).optional(),
     nextStage: z
       .object({
         belt: z.string(),

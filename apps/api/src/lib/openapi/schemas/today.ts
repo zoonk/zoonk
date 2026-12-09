@@ -4,9 +4,10 @@ import { todayFocusTestSchema } from "@zoonk/core/learner/placement/focus-test-c
 import { mockFundingSchema } from "@zoonk/core/plans/mock-funding-contract";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { lessonGenerationStatusSchema } from "@zoonk/core/sessions/block-view-contract";
-import { todayViewSchema } from "@zoonk/core/view-models/today/today-contract";
+import { todayViewSchema, weekSchema } from "@zoonk/core/view-models/today/today-contract";
 import { TODAY_NOTICE_KINDS } from "@zoonk/core/view-models/today/today-notice";
 import { GoalKind } from "@zoonk/db";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { allowanceResponseSchema } from "./allowance";
@@ -20,7 +21,7 @@ import { logicalDateSchema } from "./study-sessions";
 import { suggestedGoalSchema } from "./suggested-goals";
 import { uploadRequestSchema } from "./upload-request";
 
-export const todayResponseSchema = z
+const todayDaySchema = z
   .object({
     allowance: allowanceResponseSchema.nullable().optional(),
     earlierWork: z
@@ -223,22 +224,37 @@ export const todayResponseSchema = z
   })
   .meta({ id: "Today" });
 
-/** Today read from what comes next in the goal, which takes `todayResponseSchema`'s place. */
+const studyWeekSchema = weekSchema
+  .extend({
+    days: weekSchema.shape.days.element
+      .meta({ id: "TodayWeekDay" })
+      .array()
+      .length(DAYS_PER_WEEK)
+      .meta({ ...weekSchema.shape.days.meta() }),
+  })
+  .meta({ ...weekSchema.meta() });
+
+/** Today read from what comes next in the goal. */
 export const todayViewResponseSchema = todayViewSchema
   .extend({
     allowance: allowanceResponseSchema
       .nullable()
       .meta({ description: "What the learner's plan has left to use" }),
-    exam: todayResponseSchema.shape.exam,
+    exam: todayDaySchema.shape.exam,
     insight: memoryInsightSchema
       .nullable()
       .meta({ description: "At most one insight from recent study, until it's answered" }),
-    suggestedGoal: todayResponseSchema.shape.suggestedGoal,
+    suggestedGoal: todayDaySchema.shape.suggestedGoal,
     uploadRequest: uploadRequestSchema
       .nullable()
       .meta({
         description:
           "The official document or class material research couldn't read, until the learner uploads or dismisses it; null when research needs nothing",
       }),
+    week: studyWeekSchema,
   })
   .meta({ id: "TodayView" });
+
+export const todayResponseSchema = todayDaySchema
+  .extend(todayViewResponseSchema.pick({ missions: true, next: true, week: true }).partial().shape)
+  .meta({ id: "Today" });

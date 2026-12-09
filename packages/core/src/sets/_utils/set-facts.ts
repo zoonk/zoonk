@@ -12,7 +12,7 @@ import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { hasSavedPath } from "../../plans/path/compute-path";
-import { type PathItem, loadPathItems, toPathItems } from "../../plans/path/path-items";
+import { type PathItem, loadPathItems } from "../../plans/path/path-items";
 import { getStartOfWeek } from "../../plans/planner/plan-calendar";
 import {
   type PlanGraph,
@@ -84,28 +84,6 @@ async function loadPrerequisites({
   );
 }
 
-async function loadWithdrawnLessonIds({
-  client,
-  items,
-}: {
-  client: SetClient;
-  items: readonly { lessonId: string | null; status: string }[];
-}): Promise<Set<string>> {
-  const skipped = items.flatMap(({ lessonId, status }) =>
-    status === "skipped" && lessonId ? [lessonId] : [],
-  );
-
-  const withdrawn =
-    skipped.length > 0
-      ? await client.lesson.findMany({
-          select: { id: true },
-          where: { id: { in: skipped }, setAsideAt: { not: null } },
-        })
-      : [];
-
-  return new Set(withdrawn.map((lesson) => lesson.id));
-}
-
 function getLongTaskFacts({
   goal,
   settings,
@@ -158,10 +136,7 @@ export async function loadSetFacts({
       graph: true,
       id: true,
       inputsKey: true,
-      items: {
-        omit: { createdAt: true, planId: true, updatedAt: true },
-        orderBy: { position: "asc" },
-      },
+      items: { select: { id: true }, take: 1 },
       lessonsAskedAt: true,
       phases: true,
       settings: true,
@@ -179,17 +154,14 @@ export async function loadSetFacts({
 
   const oldLayout = !hasSavedPath(plan.inputsKey);
 
-  // A plan laid out on dates is read through the path it will become, which saves nothing.
-  const path =
-    oldLayout && client === prisma ? await loadPathItems({ goalId: goal.id }) : projected;
+  // A plan laid out on dates is read through the path it will become, which saves nothing. That
+  // path is worked out on connections of its own, so a write brings the one it read beforehand.
+  const outsideWrite = client === prisma;
 
-  const items =
-    oldLayout && path
-      ? [...path]
-      : toPathItems({
-          items: plan.items,
-          withdrawnLessonIds: await loadWithdrawnLessonIds({ client, items: plan.items }),
-        });
+  const path =
+    oldLayout && !outsideWrite ? projected : await loadPathItems({ client, goalId: goal.id });
+
+  const items = path ? [...path] : [];
 
   const sets = await client.goalSet.findMany({
     orderBy: { openedAt: "asc" },

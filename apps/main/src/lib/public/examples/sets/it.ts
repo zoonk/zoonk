@@ -2,8 +2,8 @@ import { type ExampleSet } from "../example-set";
 
 export const it: ExampleSet = {
   career: {
-    goal: "diventare data analyst in 6 mesi",
-    name: "Data analyst in 6 mesi",
+    goal: "diventare data analyst",
+    name: "Data analyst",
     skipped: "Basi di SQL",
     topics: [
       { lessons: 6, title: "JOIN in SQL" },
@@ -14,14 +14,17 @@ export const it: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      { detail: "Ripasso", kind: "review", minutes: 6, title: "Derivate" },
-      { detail: "Matematica", kind: "practice", minutes: 7, title: "Esercizi sui limiti" },
-      { detail: "Italiano", kind: "lesson", minutes: 8, title: "Analisi del testo" },
-      { detail: "Ripasso", kind: "review", minutes: 4, title: "Prima guerra mondiale" },
-    ],
     goal: (month) => `prepararmi alla maturità di ${month}`,
     headline: "Passare la maturità",
+    lessons: {
+      next: "Studio di funzione",
+      title: "Derivate",
+      titles: [
+        "Che cosa misura una derivata",
+        "Derivata di un prodotto",
+        "Derivata di una funzione composta",
+      ],
+    },
     mock: {
       firm: ["Integrali", "Probabilità"],
       minutes: 360,

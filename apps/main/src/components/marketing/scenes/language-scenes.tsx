@@ -6,8 +6,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronRightIcon, MicIcon, SparkleIcon, StarIcon, Volume2Icon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import { ExampleDayCard } from "../example-card";
-import { getLanguageDay } from "../language-day";
+import { ExampleLessonsCard } from "../example-card";
+import { getLanguageExample } from "../language-lessons";
 import { Wave } from "./drawing-kit";
 import { Mono, SceneBody, SceneRow, SceneRows, TodoMark } from "./scene-kit";
 
@@ -44,8 +44,8 @@ export async function getLanguageWords() {
 }
 
 export async function LanguageDayScene() {
-  const { name, steps } = await getLanguageDay();
-  return <ExampleDayCard steps={steps} title={name} />;
+  const { lessons, name } = await getLanguageExample();
+  return <ExampleLessonsCard closing="conversation" lessons={lessons} title={name} />;
 }
 
 function Stars({ count }: { count: number }) {

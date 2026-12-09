@@ -41,6 +41,7 @@ import {
   mockVerdictSchema,
 } from "./mock-parts";
 import { logicalDateSchema } from "./study-sessions";
+import { studyWeekBeatSchema } from "./study-week-beat";
 
 const mockResultViewSchema = mockResultSchema
   .extend({
@@ -284,6 +285,7 @@ export const mockViewResponseSchema = z
     timeZone: z.string().nullable(),
     trueFalseLabels: trueFalseLabelsSchema,
     verdict: mockVerdictSchema,
+    week: studyWeekBeatSchema.nullable().optional(),
   })
   .meta({ id: "MockExam" });
 

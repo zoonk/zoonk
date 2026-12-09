@@ -10,14 +10,14 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { getString } from "@zoonk/utils/json";
 import { captureAnalytics } from "./analytics";
 import { type Page, expect, test } from "./fixtures";
-import { addOrderQuestions, mapGoalSkills } from "./onboarding-fixtures";
+import { addOrderQuestions, mapGoalSkills, planReveal } from "./onboarding-fixtures";
 import { openAs } from "./study-day";
 
 type Understanding = Parameters<typeof goalUnderstandingFixture>[0]["result"];
 
 const GOAL_URL = /\/start\/[0-9a-f-]{36}$/u;
 
-/** The time question asks the plan every 3 s while it's being built. */
+/** The last screen asks the plan every 3 s while it's being built. */
 const NEXT_CHECK_TIMEOUT_MS = 10_000;
 
 async function storeUnderstanding(
@@ -141,21 +141,6 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(
-      page.getByRole("heading", { name: "Is there a date you're aiming for?" }),
-    ).toBeVisible();
-
-    // Stepping a field leaves a half-typed date, which the browser reports as no value.
-    const date = page.getByLabel("Date", { exact: true });
-    await date.click();
-    await page.keyboard.press("ArrowUp");
-
-    await expect
-      .poll(() => date.evaluate((input: HTMLInputElement) => input.validity.badInput))
-      .toBe(true);
-
-    await page.getByRole("button", { exact: true, name: "Skip" }).click();
-
     await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "More" }).click();
@@ -172,24 +157,14 @@ test.describe("Onboarding from a typed goal", () => {
     // No question writer runs here: these stand in for what it writes, questions a guess rarely passes.
     await addOrderQuestions(created.id);
 
-    const time = page.getByRole("heading", { name: "How much time can you study each day?" });
+    await expect(planReveal(page)).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
 
-    await expect(time).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
-
-    // The test's questions exist now, so a refresh offers it before the time; a first lesson goes on.
+    // The test's questions exist now, so a refresh offers it before the plan; a first lesson goes on.
     await page.reload();
     await page.getByRole("radio", { name: /First lesson/u }).click();
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(time).toBeVisible();
-
-    await page.getByLabel("Time a day", { exact: true }).selectOption("30");
-    await page.getByRole("button", { exact: true, name: "Saturday" }).click();
-    await page.getByRole("switch", { name: "Different time on weekends" }).click();
-    await page.getByLabel("Weekend time", { exact: true }).selectOption("60");
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+    await expect(planReveal(page)).toBeVisible();
 
     const saved = await prisma.goal.findUniqueOrThrow({
       include: { user: true },
@@ -221,16 +196,7 @@ test.describe("Onboarding from a typed goal", () => {
             .map((event) => event.data.question),
         ),
       ])
-      .toEqual([
-        "purpose",
-        "level",
-        "role",
-        "targetDate",
-        "work",
-        "buddy",
-        "schedule",
-        "placement",
-      ]);
+      .toEqual(["purpose", "level", "role", "work", "buddy", "placement"]);
 
     expect(events).toContainEqual(
       expect.objectContaining({
@@ -243,14 +209,8 @@ test.describe("Onboarding from a typed goal", () => {
       }),
     );
 
-    expect(saved.dailyMinutes).toBe(30);
-
-    await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: created.id } }),
-    ).resolves.toMatchObject({ settings: { weekdayMinutes: [0, 30, 30, 30, 30, 30, 60] } });
-
     expect(saved.details).toMatchObject({
-      answered: expect.arrayContaining(["purpose", "role", "targetDate", "level", "schedule"]),
+      answered: expect.arrayContaining(["purpose", "role", "level"]),
       level: "basic",
       purpose: "careerChange",
       role: "Teacher",
@@ -267,18 +227,15 @@ test.describe("Onboarding from a typed goal", () => {
       memoryEnabled: true,
     });
 
-    // Leaving before Start shows the plan on Today, with what was chosen; Start ends onboarding.
-    const revealed = page.getByRole("heading", { name: "Your plan is ready" });
-
+    // Leaving before its action shows the plan on Today; the action ends onboarding.
     await page.goto("/today");
 
-    await expect(revealed).toBeVisible();
-    await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+    await expect(planReveal(page)).toBeVisible();
 
-    await page.getByRole("button", { exact: true, name: "Go to Today" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await expect(page).toHaveURL(/\/today$/u);
-    await expect(revealed).toBeHidden();
+    await expect(planReveal(page)).toBeHidden();
   });
 });
 
@@ -336,7 +293,6 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   await page.getByRole("textbox", { name: "The role you want" }).fill("Data analyst");
   await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
-  await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
   await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
 
@@ -347,13 +303,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
 
   await mapGoalSkills({ goalId: created.id });
 
-  await expect(
-    page.getByRole("heading", { name: "How much time can you study each day?" }),
-  ).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
-
-  await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-  await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+  await expect(planReveal(page)).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
 
   await page.evaluate((text) => {
     const showsPrevious = () =>
@@ -376,17 +326,9 @@ test("a learner who starts another goal from Today lands on it, never on the goa
     });
   }, previousLesson);
 
-  await page.getByRole("button", { exact: true, name: "Go to Today" }).press("Enter");
+  await page.getByRole("button", { exact: true, name: "Continue" }).press("Enter");
 
   await expect(page).toHaveURL(/\/today$/u);
-
-  const main = page.getByRole("main");
-  const getLessons = main.getByRole("button", { name: "Get lessons" });
-  const gettingReady = main.getByText("Getting today's lessons ready…");
-
-  // The new day gets its lessons ready until the run preparing them ends, which another test's
-  // outline of the same course can hold up.
-  await expect(getLessons.or(gettingReady)).toBeVisible();
 
   const newSwitcher = page.getByRole("button", { name: /^Quantum physics.*Switch goal$/u });
 

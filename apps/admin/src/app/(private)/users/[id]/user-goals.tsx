@@ -5,7 +5,8 @@ import { type UserGoal, listUserGoals } from "@/data/users/list-user-goals";
 import { formatDate, formatDay, toWords } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { type DayMeterPart, DaySegment } from "@zoonk/learn/today/day-segments";
+import { Meter, MeterFill, MeterParts } from "@zoonk/ui/components/meter";
 import {
   CalendarXIcon,
   FastForwardIcon,
@@ -19,7 +20,56 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-/** A goal as the learner's plan shows it: how much of it is done, drawn, then its pace and date. */
+type OpenSet = NonNullable<UserGoal["openSet"]>;
+
+const LONG_TASK_LABELS: Record<Exclude<OpenSet["kind"], "lessons">, string> = {
+  essay: "Essay",
+  mock: "Mock exam",
+  test: "Test on every topic",
+};
+
+/** A skipped stop leaves the learner's meter, so it leaves this one. */
+function toSetParts({ stops }: OpenSet): DayMeterPart[] {
+  const counted = stops.filter((stop) => stop.status !== "skipped");
+  const next = counted.find((stop) => stop.status === "todo");
+
+  return counted.map((stop) => {
+    if (stop.status !== "todo") {
+      return { id: stop.id, state: "done" };
+    }
+
+    return { id: stop.id, state: stop.id === next?.id ? "current" : "ahead" };
+  });
+}
+
+/** The few lessons the learner has open, as their Today draws them. */
+function OpenSetRow({ set }: { set: OpenSet }) {
+  const parts = toSetParts(set);
+  const done = parts.filter((part) => part.state === "done").length;
+
+  const name =
+    set.title ?? (set.kind === "lessons" ? "Last challenges" : LONG_TASK_LABELS[set.kind]);
+
+  return (
+    <div className="text-compact flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <span className="min-w-0">
+        <span className="text-muted-foreground">On Today</span> {name}
+      </span>
+      <span className="flex items-center gap-3">
+        <MeterParts as="span" className="w-32 shrink-0">
+          {parts.map((part) => (
+            <DaySegment key={part.id} state={part.state} />
+          ))}
+        </MeterParts>
+        <span className="font-mono text-xs tabular-nums">
+          {done} <span className="font-sans">of</span> {parts.length}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** A goal as the learner's plan shows it: how much of it is done, drawn, then what's open now. */
 function GoalProgress({ children, goal }: { children?: React.ReactNode; goal: UserGoal }) {
   const title = <span className="text-sm font-medium">{goal.title}</span>;
 
@@ -79,12 +129,13 @@ function GoalProgress({ children, goal }: { children?: React.ReactNode; goal: Us
             "No plan"
           )}
         </span>
-        <span>
-          {goal.dailyMinutes} min a day
-          {goal.targetDate ? ` · By ${formatDay(goal.targetDate)}` : ""}
-        </span>
+        {goal.kind === "exam" && goal.targetDate ? (
+          <span>Exam on {formatDay(goal.targetDate)}</span>
+        ) : null}
         {children ? <span className="basis-full">{children}</span> : null}
       </div>
+
+      {goal.openSet ? <OpenSetRow set={goal.openSet} /> : null}
     </li>
   );
 }
@@ -110,7 +161,7 @@ export async function UserGoals({ userId }: { userId: string }) {
   );
 }
 
-/** What changed a plan, as its mark: the learner's own edit, days missed, something tested out. */
+/** What changed a plan, as its mark; `estimateUpdated` and `missedDays` are on older plans only. */
 const CHANGE_ICONS: Partial<Record<string, LucideIcon>> = {
   coverageChanged: ListTreeIcon,
   edited: PencilLineIcon,
@@ -172,13 +223,12 @@ function PlanFacts({ goal }: { goal: UserGoal }) {
     return null;
   }
 
-  const { estimateHours, version } = goal.plan;
+  const { version } = goal.plan;
 
   return (
     <FactSegments
       facts={[
         `Plan version ${version}`,
-        estimateHours ? `About ${Math.round(estimateHours)} hours of study` : null,
         {
           content: (
             <>

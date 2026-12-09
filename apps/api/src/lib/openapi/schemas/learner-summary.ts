@@ -1,12 +1,14 @@
 import { goalAudienceSchema } from "@zoonk/core/goals/audience-contract";
 import { countryCodeSchema, goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
-import { goalCreateInputSchema, regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
+import { regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
 import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { stopKindSchema } from "@zoonk/core/sets/set-contract";
 import { BuddyGlasses, BuddyKind, CourseLevel, GoalKind, GoalStatus } from "@zoonk/db";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { goalCreateRequestSchema } from "./goals";
 
 const beltColorSchema = z.enum(BELT_COLORS_ORDER);
 const millisecondsSchema = z.int().meta({ description: "Milliseconds since the epoch" });
@@ -50,6 +52,7 @@ const learnerSummaryGoalSchema = z
           "Calendar days until the target date in the goal's time zone. Zero on the date, null once past or without a date.",
       }),
     displayName: z.string(),
+    examDate: z.iso.date().nullable().optional(),
     id: uuidSchema(),
     isActive: z.boolean().meta({ description: "The goal the tabs show" }),
     isSettingUp: z
@@ -167,6 +170,7 @@ const learnerSummarySchema = z
       .object({ done: z.int(), total: z.int() })
       .nullable()
       .meta({ description: "Today's missions, or null on a day without any" }),
+    next: z.object({ kind: stopKindSchema, title: z.string().nullable() }).nullable().optional(),
     nextChangeAt: millisecondsSchema.meta({
       description:
         "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change or the session's end",
@@ -225,7 +229,7 @@ const learnerSummarySchema = z
           .object({
             displayName: z.string(),
             id: z.string(),
-            input: goalCreateInputSchema.meta({
+            input: goalCreateRequestSchema.meta({
               description:
                 "POST /goals as it is to start it. It shares the day with the goals typed with it, and its setup asks the day's time again",
             }),
@@ -250,7 +254,7 @@ const learnerSummarySchema = z
           "Goals typed together with the learner's goals that their plan didn't start, kept so they start without typing them again. Listed under the learner's goals until started, or until every goal started with them is archived",
       }),
   })
-  .meta({ id: "LearnerSummary" }) satisfies z.ZodType<LearnerSummary>;
+  .meta({ id: "LearnerSummary" }) satisfies z.ZodType<Omit<LearnerSummary, "waitingGoals">>;
 
 export const learnerSummaryResponseSchema = z
   .object({ summary: learnerSummarySchema })

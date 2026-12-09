@@ -188,9 +188,7 @@ test.describe("Checkpoints API", () => {
 
     expect(after).toMatchObject({
       result: { correct: BOSS_QUESTIONS, passed: true, total: BOSS_QUESTIONS },
-      reward: {
-        brainPower: completed.brainPower - (completed.fullMeal.paid ? completed.fullMeal.bonus : 0),
-      },
+      reward: { brainPower: completed.brainPower },
       status: "completed",
     });
 
