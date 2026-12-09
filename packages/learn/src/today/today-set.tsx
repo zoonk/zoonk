@@ -6,15 +6,14 @@ import { PageSectionTitle } from "../_components/page";
 import { SetMeter } from "../_components/set-meter";
 import { FollowingSetRow, StopRow, StopRows } from "../_components/stop-row";
 import { type GoalNextSet, canStartStop, getSetRows } from "../session/set-stops";
-import { getLessonHold } from "./today-cap";
 import { useTodayScreen } from "./today-context";
 
 const SET_TITLE_ID = "today-set-title";
 
 function TodayStop({ next, stop }: { next: GoalNextSet; stop: GoalStop }) {
-  const { actions, today } = useTodayScreen();
+  const { actions } = useTodayScreen();
   const isNext = stop.key === next.nextKey;
-  const locked = getLessonHold({ allowance: today.allowance, stop }) !== null;
+  const locked = stop.hold !== null;
   const opens = canStartStop({ set: next.set, stop }) && (isNext || !locked);
 
   return (
