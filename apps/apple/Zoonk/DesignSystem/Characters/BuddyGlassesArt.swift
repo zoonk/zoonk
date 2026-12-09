@@ -24,14 +24,15 @@ enum GlassesTone: Sendable {
   case color, outline
 }
 
-/// Main's `MonocleChain`.
+/// Main's `MonocleChain`: `none` on a face alone, where a hanging chain would cross the crop.
 enum MonocleChain {
-  case hanging, short
+  case hanging, short, none
 
-  fileprivate var path: String {
+  fileprivate var path: String? {
     switch self {
     case .hanging: "M86.5 69 C 94 80, 88 92, 74 97.5"
     case .short: "M86.5 69 C 95 76, 92 80, 82 78.5 C 74 77.5, 66 76, 61.5 69"
+    case .none: nil
     }
   }
 }
@@ -43,12 +44,13 @@ struct BuddyGlassesArt {
   /// The ink frames' color: dark on the buddy, light for a pair alone on a dark page.
   var ink = glassesInk
   var outlineColor = Color.mutedForeground
-  /// The monocle's chain hangs below the face on the buddy; a pair drawn alone keeps a short one
-  /// inside its own box, so it never reads as a lone circle.
+  /// The monocle's chain hangs below the face on a whole buddy and is left off a face alone; a pair
+  /// drawn alone keeps a short one inside its own box, so it never reads as a lone circle.
   var chain = MonocleChain.hanging
 
-  init(glasses: BuddyGlasses) {
+  init(glasses: BuddyGlasses, chain: MonocleChain = .hanging) {
     pair = GlassesPair(glasses)
+    self.chain = chain
   }
 
   init(
@@ -219,8 +221,9 @@ struct BuddyGlassesArt {
   }
 
   private func monocle(_ painter: ArtPainter) {
-    painter.stroke(
-      svg(chain.path), paint(0xe0a534), width: 1.8, cap: .round, dash: [2.6, 1.8])
+    if let chain = chain.path {
+      painter.stroke(svg(chain), paint(0xe0a534), width: 1.8, cap: .round, dash: [2.6, 1.8])
+    }
     lenses(
       painter, [ArtShape.circle(76, 58, 14.5)], tint: .white, opacity: 0.16,
       rim: metal(gold, start: .top, end: .bottom), width: 3.6)
