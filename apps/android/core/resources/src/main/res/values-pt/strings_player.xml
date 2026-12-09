@@ -61,7 +61,7 @@
   "player_comes_back_at_end": "bb1e3f97c091384f36dcc0f8d03f798defa57c07b57c8d2da386b1a72d6e2b6a",
   "player_correction_right": "16b84f21129bd52cb4124a38de309b33548ddb93913bf9798cd116763e15fc50",
   "player_correction_yours": "2d76c32ccce46887a621e215468fdd862cbe15b26ff28ac3652fca8718c802f3",
-  "player_course_size": "f7c11363ef876898e671fef03eb22d2e60e4d38bdf5a38a357a9ceaa46ea20af",
+  "player_course_size": "ac4005350f7eae212172496b48d30e4641c48b3a79c449e4a11becc162b97013",
   "player_create_account_to_save": "2a6a56abb8bda7e60d54135c8fad96a732235482ebdb9c55ed1ac67fcbffdfd2",
   "player_didnt_get_it": "393ba213dfbdcb15520e6bde8fdadd7439e79b225822ba98539d85b814b61ad1",
   "player_done": "bf835fad8d63526cab977fbdaa1dba583771d293613a3e26d434dceaa6e1b29f",
@@ -414,9 +414,9 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_unit">Voltar à unidade</string>
     <string name="player_part_of">Faz parte de</string>
     <plurals name="player_course_size">
-        <item quantity="one">%1$s capítulo · cerca de %2$s no seu ritmo</item>
-        <item quantity="many">%1$s capítulos · cerca de %2$s no seu ritmo</item>
-        <item quantity="other">%1$s capítulos · cerca de %2$s no seu ritmo</item>
+        <item quantity="one">%1$s capítulo · cerca de %2$s</item>
+        <item quantity="many">%1$s capítulos · cerca de %2$s</item>
+        <item quantity="other">%1$s capítulos · cerca de %2$s</item>
     </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">

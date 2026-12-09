@@ -8,7 +8,7 @@
   "planlink_make_room": "4997febc48a42f0a118cab28bb7bf6883bb6c015867db901d06200903c51d2a0",
   "planlink_phases": "cb2aa462f60d89030b6d9bbcbf48280c30b9b69ed228202a7dedf653119db2b0",
   "planlink_refused": "7b6d46eb35d18ca674af5a20a5a868ec119c25a9235df4099524dcf6ca541495",
-  "planlink_signed_out": "55ae5dc3291c7cc40a31e873bf3d068b64d6cddbc4575bb8c6f88c7400a21b01",
+  "planlink_signed_out": "b8657fe8f78808139c1fd85593653ceb7ddc68f405294080d98d6d3be295c8a6",
   "planlink_start": "59502bab636873dae7c778d499b4e381290abdbad68f282d18cb6ded30739ba5",
   "planlink_study_plan": "748b255081d5732b6b9d666253809c58715c6136fe3f4b2e19c16acdc1bb9a75",
   "planlink_this_plan": "74468721c888d24199f342832b70bcb3d422dfe58707be9605e0847f3d47d5b3",
@@ -24,7 +24,7 @@
     <string name="planlink_start">自分の学習計画を始める</string>
     <string name="planlink_make_it_yours">同じ目標で、自分用の学習計画を作成できます。すでに知っていることから始められます。</string>
     <!-- Under a shared plan, for a reader who isn't signed in. -->
-    <string name="planlink_signed_out">同じ目標で、毎日の学習時間に合わせた自分用の学習計画を作成します。無料で始められ、アカウントも必要ありません。</string>
+    <string name="planlink_signed_out">同じ目標に向けて、すでに知っていることから始まる学習計画を作ります。無料で始められ、アカウントも必要ありません。</string>
     <string name="planlink_refused">今は別の目標を始められません。まず、取り組み中の目標を1つ終えるか、一時停止してください。</string>
     <string name="planlink_failed">うまくいきませんでした。少し待ってからもう一度お試しください。</string>
     <plurals name="planlink_phases">

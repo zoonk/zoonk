@@ -61,7 +61,7 @@
   "player_comes_back_at_end": "d45da3b537374bcb0a6e81064be1f19836185224db0e739e54d50d70445d4a6a",
   "player_correction_right": "90b763710c0c6379b7431cfdfb74fb619b58c971a22cf9d176d8309c9d215471",
   "player_correction_yours": "0fd355112112b0ba6724ade69fbd8ed9d6acf6da593de625e01a6077209124a8",
-  "player_course_size": "02793d70ebd32ed976651313ed30a983ee1b7a78ddef7313bfd420cd67254508",
+  "player_course_size": "68a7fdade088652b87ab60c44d13b1ac0101c1d8a29d8b793a1e9d51d5920251",
   "player_create_account_to_save": "84c0fc8f83c7355ebef9c3ed53f37487eb5a65f2e5b306b817d67e6c946462f1",
   "player_didnt_get_it": "6ce399791536b7c026a9fa07c0c45ddefdf1403d80f4c23e199c17f48bcb84d6",
   "player_done": "dd75c3eaeb57e39ab159d43a3f2d5c28d5a0a78d42d24e651f5acdb981731a41",
@@ -418,10 +418,10 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_unit">Wróć do działu</string>
     <string name="player_part_of">Ta lekcja jest częścią kursu</string>
     <plurals name="player_course_size">
-        <item quantity="one">%1$s rozdział · około %2$s w twoim tempie</item>
-        <item quantity="few">%1$s rozdziały · około %2$s w twoim tempie</item>
-        <item quantity="many">%1$s rozdziałów · około %2$s w twoim tempie</item>
-        <item quantity="other">%1$s rozdziałów · około %2$s w twoim tempie</item>
+        <item quantity="one">%1$s rozdział · około %2$s</item>
+        <item quantity="few">%1$s rozdziały · około %2$s</item>
+        <item quantity="many">%1$s rozdziałów · około %2$s</item>
+        <item quantity="other">%1$s rozdziału · około %2$s</item>
     </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">

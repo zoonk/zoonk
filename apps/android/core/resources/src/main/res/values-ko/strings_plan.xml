@@ -213,7 +213,7 @@
   "plan_next_review_forgetting": "472b9e9c22bdceff7d0232a47a4cf408054a62a6f8f39975b0cb28de948ac9f0",
   "plan_next_topics_count_most": "993fd38abda727307a0b3c8a90fe28a6befe8255a746f27230b153aa9289d39a",
   "plan_next_topics_in_reviews": "115ff8b458bc2ccc448d23d5f83c740c558f56ac75c5caeee33252d8f57a80ea",
-  "plan_no_goal_description": "076db89e82d9e90d5435d0f6e4e2c92daaf12b44d040c3a25861e0b4f1485a10",
+  "plan_no_goal_description": "640fb1bb6c3fc40bc46a9edb2b50c8731fcd94bbdbcadbe191471b6ce0e92f5b",
   "plan_not_in_your_plan": "cacdd5e1b933aca5d4f4261af56e3256d18607c796998fd969c9d7fa2b0983a6",
   "plan_not_now": "d2624ddbaeef64c7a86519efccfb1c5bfffee80404b8e4d755f98043c658d567",
   "plan_not_yet": "ba449d2bef832d36c1ddaf0ec35ea15d178031a458d39945b004d03a1407d208",
@@ -255,7 +255,7 @@
   "plan_score_percent": "f375d3e5e4f46e2f168b5380677899195df22b84a0c40d878981d3242c7cca56",
   "plan_score_percent_range": "ba7368eee6be76b5ddc4cb0d665dea02479b270afe32f15d1fcd3a1808613b96",
   "plan_score_range": "10f490ea9650ce0084bab97225bf25d20fd6e733e44b8de6a62d13d0416e8ed2",
-  "plan_setup_left_description": "68c89f56cc2e30fc62963f49f1499b2d20e0240a99a2a20104d2ffce1cedbaf5",
+  "plan_setup_left_description": "78669696d74d7b06962c9e4db0f0acc90e04f09b00e919414811a8970229cfcb",
   "plan_setup_left_title": "1e7bbd8b2fa4df4928ec35440d36374ad051319eaa6b8a378222460213f55d35",
   "plan_share": "6958a00eb6e10b9f94613ed1447c37c2dff962220916bb64047c65b1fdc185f7",
   "plan_sheet_done": "6490221ea6ad0fffe1a07b0369cfbfb113037fcac4189252d9a8b42c9449138f",
@@ -354,9 +354,9 @@
     <string name="plan_year_estimate_spoken">%1$s쯤</string>
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">%1$s쯤</string>
-    <string name="plan_no_goal_description">배우고 싶은 것을 알려 주세요. 목표를 이룰 때까지 하루하루 학습 계획을 세워 드릴게요.</string>
+    <string name="plan_no_goal_description">배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요.</string>
     <string name="plan_setup_left_title">몇 가지 질문에 답하면 계획이 준비돼요</string>
-    <string name="plan_setup_left_description">질문에 답하면 목표를 이룰 때까지 매일의 학습 계획을 세워 드려요.</string>
+    <string name="plan_setup_left_description">답변해 주시면 목표를 이룰 때까지의 레슨을 계획해 드려요.</string>
     <string name="plan_continue">계속하기</string>
     <string name="plan_building_eyebrow">%1$s · 계획을 만들고 있어요</string>
     <string name="plan_building_description">보통 1~2분 걸려요. 계획이 완성되면 여기에서 바로 열려요.</string>

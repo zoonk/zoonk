@@ -213,7 +213,7 @@
   "plan_next_review_forgetting": "716a947a53f9e8c7cb16375806eed983d85d1da8f193988323dd905968920454",
   "plan_next_topics_count_most": "528bda95c682bc9319b163848d5c3fc13bf615e1a7d97f59ab39d0112570a26e",
   "plan_next_topics_in_reviews": "3fbb8506b50739dbc88cf07239b80c17380384a39da8bdb578dc3e3b27dd798d",
-  "plan_no_goal_description": "6a9d227c639a8f9eefa25066e39163f0c121bd389d7ade58fd761fbe173f13c5",
+  "plan_no_goal_description": "294634f9cb6242d07bbd86679a7971d0490b72475ee0c6744af52ff51586253f",
   "plan_not_in_your_plan": "929f5270df12ab90f2d9a1c85709227d55e93ecf698847e26ebb8eda3f7e53d4",
   "plan_not_now": "30e0274de07444d80da93f7fff9e3645cc878887e83803903481ac23a5468673",
   "plan_not_yet": "10bd2ed41325fd31965fbce4c3777bfa080649b05ff3fbeafcd178d4fee3e013",
@@ -255,7 +255,7 @@
   "plan_score_percent": "df6dd61ac0b4754731c69fe6991dfb3e6dcf62e6ae3aeae9871efa82066cf306",
   "plan_score_percent_range": "90b46bec5a13c780a6c32cd695259cb3735c9a589b097c9534e4c946fe99925b",
   "plan_score_range": "4076a903d77e0b83371be424ef86a03adf77106075102b42fb06461f1e6d7841",
-  "plan_setup_left_description": "9cf07e248aef07de7a776fa3a95affa97e7cb17f6032570903c5496aeaea48d4",
+  "plan_setup_left_description": "5f26cbadb8fd0fc3604ac9dcbbbaceb54586a0a670cc3919c2033236ba2fb122",
   "plan_setup_left_title": "8d8d870a62c1bb1af7bf5930c476f7171ade242765d5ee7beecf1d764907f137",
   "plan_share": "d6ec2c76226ee3986404ffb54e7a6c5f87481c25762edf82a0fd11e5ac1cbb9f",
   "plan_sheet_done": "f6e0d74be0f794ee88f9b3d01518dd3fa41df87452e2caae3785d0e00f67cc4d",
@@ -354,9 +354,9 @@
     <string name="plan_year_estimate_spoken">%1$sごろ</string>
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">%1$sごろ</string>
-    <string name="plan_no_goal_description">学びたいことを教えてください。目標を達成するまで、毎日の学習計画を立てます。</string>
+    <string name="plan_no_goal_description">学びたいことを教えてください。目標にたどり着くまでのレッスンを計画します。</string>
     <string name="plan_setup_left_title">いくつかの質問に答えると学習計画ができます</string>
-    <string name="plan_setup_left_description">質問に答えると、目標達成までの毎日の学習計画を作成します。</string>
+    <string name="plan_setup_left_description">回答すると、目標に届くまでのレッスンを計画します。</string>
     <string name="plan_continue">続ける</string>
     <string name="plan_building_eyebrow">%1$s・学習計画を作成しています</string>
     <string name="plan_building_description">通常は1〜2分かかります。学習計画ができ次第、ここに表示されます。</string>

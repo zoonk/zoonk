@@ -61,7 +61,7 @@
   "player_comes_back_at_end": "fe1143921ac73e6fb2773d05cd9efefac819858de98b28756cc8cfa707cebd3e",
   "player_correction_right": "ed2d539af519be44a4505fdc0a891eb15901fd138e6a819e0f98b543f7267e4b",
   "player_correction_yours": "20e596a0138002191def30549074c66d29386725cb8ef0bc33e1ef3ffdf48fd5",
-  "player_course_size": "391a02cb6e34185d525c024e19be2d62fb8075f03892d82889f5ffc58f7fd65e",
+  "player_course_size": "4871c327240a0bc2b6657ee6bcde411942b0a698138f19aa0410b404523ee815",
   "player_create_account_to_save": "6de170c1d7b0912da458f1d53b74c55f2b0d7e6d119d2ec33b6cb72fc7695202",
   "player_didnt_get_it": "32f61a8f9f0277ef3fc100d8e2e6c4beced1921de47baf1537907c3e78242603",
   "player_done": "d4d492ac052e51d7e3498faafa0dba7a6b8d92a1756f9c8628bfde7885a7d57b",
@@ -406,7 +406,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_unit">단원으로 돌아가기</string>
     <string name="player_part_of">이 레슨이 속한 코스</string>
     <plurals name="player_course_size">
-        <item quantity="other">챕터 %1$s개 · 현재 페이스로 약 %2$s</item>
+        <item quantity="other">%1$s챕터 · 약 %2$s</item>
     </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">

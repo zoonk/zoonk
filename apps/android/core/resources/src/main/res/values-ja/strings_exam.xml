@@ -83,7 +83,8 @@
   "exam_use_date": "5aad2e01379edfc8d4e1863b48d45d1e8977fa1e8e724b75b4125e9d61befb19",
   "exam_use_this_date": "95691190379acb3e8b5cbe09cedefd2e8e5b600e84100113448f73e3b067cdf7",
   "exam_work_days": "69662c0037f95e49e658c777c6bc9133370eddfb88b41c2645b59df1e31dbca2",
-  "exam_work_days_and_mocks": "c8053edefa6886642be2c81e96c2dea3c6c7bc2f9dbae696ab1e751b14bea010"
+  "exam_work_days_and_mocks": "c8053edefa6886642be2c81e96c2dea3c6c7bc2f9dbae696ab1e751b14bea010",
+  "exam_work_mocks": "899577ff253fe8d792d975c5a6fe8eb97d57e4227ad2a931eced742c2600fa5e"
 }
 -->
 <resources>
@@ -95,6 +96,10 @@
     <string name="exam_add_result_detail">正式な結果が出たら追加してください。</string>
     <plurals name="exam_work_days">
         <item quantity="other">%d日間の学習を終えました。</item>
+    </plurals>
+    <!-- What the learner did before the exam, when it was only mock exams. -->
+    <plurals name="exam_work_mocks">
+        <item quantity="other">%d回の模試を終えました</item>
     </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
     <string name="exam_work_days_and_mocks">%1$sの学習と%2$sを終えました。</string>

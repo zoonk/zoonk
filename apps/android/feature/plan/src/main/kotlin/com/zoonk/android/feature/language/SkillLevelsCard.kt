@@ -43,15 +43,12 @@ import com.zoonk.android.ui.components.LevelBar
 import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.levelShare
-import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.LanguageProgress
 import com.zoonk.api.models.LanguageSkillLevel
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaLocalDate
 
 /**
  * Main's `SkillLevelsCard`: each skill's estimated level on the CEFR bands, the goal's mark on them,
@@ -75,7 +72,7 @@ fun SkillLevelsCard(
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 SectionHeader(stringResource(R.string.language_practice_estimates))
-                if (target != null) TargetLabel(target.label, progress.goal.targetDate)
+                if (target != null) TargetLabel(target.label)
             }
             LevelGrid(levels, target?.let { levelShare(it.score) })
         }
@@ -150,10 +147,7 @@ private const val MAX_CEFR_SCORE = 5.0
 private const val HALF_STEP = 0.5
 
 @Composable
-private fun TargetLabel(
-    label: String,
-    date: LocalDate?,
-) {
+private fun TargetLabel(label: String) {
     val style = MaterialTheme.typography.bodySmall
     val tick = MaterialTheme.colorScheme.onSurfaceVariant
     val tickHeight = with(LocalDensity.current) { style.fontSize.toDp() }
@@ -161,16 +155,7 @@ private fun TargetLabel(
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Canvas(Modifier.size(TARGET_WIDTH, tickHeight)) { dashedLine(tick, size.width / 2, 0f, size.height) }
         Text(
-            text =
-                if (date == null) {
-                    stringResource(R.string.language_level_goal, label)
-                } else {
-                    stringResource(
-                        R.string.language_level_goal_by,
-                        label,
-                        formatDate(date.toJavaLocalDate(), currentLocale(), DateStyle.Month),
-                    )
-                },
+            text = stringResource(R.string.language_level_goal, label),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = style,
         )

@@ -213,7 +213,7 @@
   "plan_next_review_forgetting": "40964bb3dd876228d74b3b1a080c3e3642abc1b2afa5c106ddf96be56e1f694e",
   "plan_next_topics_count_most": "fb5c11a1fde1285e4b4324b537ef4afe60bc3a18bba36912e265f81c316db327",
   "plan_next_topics_in_reviews": "35d5c180024ecc30d7f761a2a2fdccfd86b91e661832a75a6d582ddcec46c0b9",
-  "plan_no_goal_description": "0d8ba2c756ff148f93dbf966c18e88d5df7f256f9b6806304ff178fd559f5f0f",
+  "plan_no_goal_description": "5e2a3ddebc5a02974aeaad54f8cfb721167bef0ecf247f2c1bb9cfe03feb373f",
   "plan_not_in_your_plan": "567d311fefb93f3b53190f2caa1a869cfac1caf845d718b92f872c70dc195e56",
   "plan_not_now": "fa78c66730c77e35af2e8bba580443a80403f88a07b15410a0eda8257bae1028",
   "plan_not_yet": "9f35d55f583ca2df45e31754d8e1fead9c7764576ad83645bede7d22d58cb3b5",
@@ -255,7 +255,7 @@
   "plan_score_percent": "1e03e1be9c9d12c61817fa6e292a7ad2dac51ef6c44479018ecbf5ef801088ae",
   "plan_score_percent_range": "7d4024b901e59c80cde93d7b14a8ecedb471ec2bc3277c2888e6cfe7070d27e3",
   "plan_score_range": "90f28c4657bcd184d53d799e64880149cccdaaf2d06546941e7e8f0cbbff4f93",
-  "plan_setup_left_description": "793939a7abe8b0cac909f79133780f746a7390566be423ab320a1dd96c0a38ef",
+  "plan_setup_left_description": "7806f1737b40ca046b875333d28832b682449627078d3ccf62e1cc24a4941b13",
   "plan_setup_left_title": "513da6cd912a8a2e1650f8cd1988b16ca58fc788aac284ee6279dab78d8efab4",
   "plan_share": "d3632f30be542879f20ea078b069e954851d4d1c44c6d97b7f09ca0c06b2a46a",
   "plan_sheet_done": "c10cf5fb89ddf14539aae1cde7501a0c02a468a4980b777f2510384f1c085c15",
@@ -360,9 +360,9 @@
     <string name="plan_year_estimate_spoken">Vers %1$s</string>
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">Vers %1$s</string>
-    <string name="plan_no_goal_description">Dis-nous ce que tu veux apprendre et nous préparerons ton plan jour après jour jusqu’à ton objectif.</string>
+    <string name="plan_no_goal_description">Dis-nous ce que tu veux apprendre et nous préparerons tes leçons jusqu’à ce que tu atteignes ton objectif.</string>
     <string name="plan_setup_left_title">Ton plan sera prêt après quelques questions</string>
-    <string name="plan_setup_left_description">Réponds-y et nous planifierons tes journées jusqu’à ce que tu atteignes ton objectif.</string>
+    <string name="plan_setup_left_description">Réponds à ces questions et on planifiera tes leçons jusqu’à ce que tu atteignes ton objectif.</string>
     <string name="plan_continue">Continuer</string>
     <string name="plan_building_eyebrow">%1$s · Préparation de ton plan</string>
     <string name="plan_building_description">Cela prend généralement une ou deux minutes. Ton plan s’ouvrira ici dès qu’il sera prêt.</string>

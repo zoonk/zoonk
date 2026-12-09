@@ -7,8 +7,8 @@
   "catalog_build_plan": "652b2d422cd3b66eb2eb129fa26596af026e448189b85b5e4a7ce6718506df2a",
   "catalog_categories": "79c0bfd943588d9027f9909cd14e489f0f69c2c7c775e0079527a1c6f641888c",
   "catalog_category_title": "d390f4f74716907a5dbd7b3a25a6e9472f4ed6e53fc7b77dfa5fb655b0743184",
-  "catalog_chapter_closing": "624030004c38ce5a5520afd95d264f427aa87cc63e6657a7133ca53e9dea416f",
-  "catalog_chapter_closing_steps": "27f9915abacb329cfae76ce712d9296f865c1ef1e75ad113de4268bc66a20ab8",
+  "catalog_chapter_closing": "1ac70f30ad3b233f129df9e53b6cd2176d27f7e40f12b3cdd581d5ff3eae5ba3",
+  "catalog_chapter_closing_steps": "1b94adab888bdadfe5688d2ded60137c71f69ed689bb56b77078709e32f63882",
   "catalog_chapter_heading": "92a8564f1f5ac77b2515b9923157b6d2fbb73c5c0d4346dda06d4bb9b8dd1c1b",
   "catalog_chapter_position": "32006a6ac7bed8bfdeb0fe7102639a85c314812077998fcd8bff9a9a189995fe",
   "catalog_chapter_strip": "cad6627445d793f534b12a89e384ee3e11ab9d2658ed4450720d2cf445eefc7a",
@@ -33,7 +33,7 @@
   "catalog_for_everyone": "28d458b3f0f100bcf3b169352bac734e3db9168c1a98f8172149591d918dd2e5",
   "catalog_for_professionals": "31fe2f0e67387fdcd8e1ee45d92ff49b5359627008afef528d15882129ee1c67",
   "catalog_go_to_chapter": "52fcec3ad65effd7d992610ca319420b71fb01d5a6f7047a288d8bad344283f5",
-  "catalog_goal_example": "fc0f1bb0a6639a941548a1bcbb051bae3f98a651f4bca33f6d8ffd8e38a79ffc",
+  "catalog_goal_example": "01a341adc151c40c2cea579aea1941fd97cf5f054cfb41024a39c4981432ab09",
   "catalog_goal_example_enem": "c83c08f7c337e206f2b1157197fa23199d60ac0a39813de708e180fe0189619c",
   "catalog_guess_chip": "26504c6f1f27fb1f1796269e1dc16fde445d9bf281288191d287c9e64cba73a4",
   "catalog_guess_note": "25c79e71456a361e73f042160e682a39b05c87e2c056ccb36ec86b227c8fe711",
@@ -111,8 +111,8 @@
     <string name="catalog_subject_tech">Technologie</string>
     <string name="catalog_title">Explorer les cours</string>
     <string name="catalog_category_title">Cours : %1$s</string>
-    <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. -->
-    <string name="catalog_goal_example">devenir analyste de données d’ici juin</string>
+    <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. In Brazilian Portuguese: “virar analista de dados”. -->
+    <string name="catalog_goal_example">devenir analyste de données</string>
     <string name="catalog_goal_example_enem">me préparer à l’ENEM en novembre</string>
     <string name="catalog_subtitle">Commence par un cours ou dis à Zoonk ce que tu prépares.</string>
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
@@ -197,8 +197,8 @@
     <string name="catalog_closing_steps">Quelques questions rapides, puis ton plan et ta première leçon.</string>
     <string name="catalog_chapter_writes_lessons">Commence ici et Zoonk prépare les leçons de ce chapitre à ton niveau.</string>
     <string name="catalog_what_you_learn">Ce que tu vas apprendre</string>
-    <string name="catalog_chapter_closing">Ton plan à partir de ce chapitre</string>
-    <string name="catalog_chapter_closing_steps">Il suit le cours à partir d’ici, à ton rythme, avec des révisions avant que tu n’oublies.</string>
+    <string name="catalog_chapter_closing">Commencer par ce chapitre</string>
+    <string name="catalog_chapter_closing_steps">Tu obtiens un plan qui couvre ce chapitre jusqu’à la fin du cours, avec quelques leçons à la fois.</string>
     <string name="catalog_lessons">Leçons</string>
     <string name="catalog_chapter_position">Chapitre %1$s sur %2$s</string>
     <string name="catalog_chapter_strip">La place de ce chapitre dans le cours</string>

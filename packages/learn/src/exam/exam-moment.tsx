@@ -22,20 +22,31 @@ type Moment = Pick<
   | "tools"
 >;
 
-function useWorkLine(moment: Moment): string {
+/** Says only what was done: a zero would read as a shortfall the night before. */
+function useWorkLine(moment: Moment): string | null {
   const t = useExtracted();
+  const days = moment.sessionsDone;
+  const mocks = moment.mocksTaken;
 
-  return moment.mocksTaken > 0
-    ? t(
-        "{days, plural, =0 {# days} one {# day} other {# days}} of study and {mocks, plural, one {# mock exam} other {# mock exams}} done.",
-        { days: moment.sessionsDone, mocks: moment.mocksTaken },
-      )
-    : t("{days, plural, =0 {# days} one {# day} other {# days}} of study done.", {
-        days: moment.sessionsDone,
-      });
+  if (days > 0 && mocks > 0) {
+    return t(
+      "{days, plural, =0 {# days} one {# day} other {# days}} of study and {mocks, plural, one {# mock exam} other {# mock exams}} done.",
+      { days, mocks },
+    );
+  }
+
+  if (days > 0) {
+    return t("{days, plural, =0 {# days} one {# day} other {# days}} of study done.", { days });
+  }
+
+  if (mocks > 0) {
+    return t("{mocks, plural, one {# mock exam} other {# mock exams}} done.", { mocks });
+  }
+
+  return null;
 }
 
-type MomentCopy = { body: string; icon: LucideIcon; lead: string | null; title: string };
+type MomentCopy = { body: string | null; icon: LucideIcon; lead: string | null; title: string };
 
 export function useExamMomentCopy(moment: Moment): MomentCopy | null {
   const t = useExtracted();

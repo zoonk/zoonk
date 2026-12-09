@@ -10,7 +10,7 @@
   "study_block_skip_test": "686d506311b7a2171cd508b20c00bead2816b6f7cc356c46ce9ab90f10c56bda",
   "study_block_skip_writing": "64603eb73b6860650d0947887dc7954fd03e047dabb1f4fb0ef9774d6a16bb87",
   "today_almost_there": "f72976364abf4eb896828d4049b7741f6476bf0eaa4dc3758628135dd7d0432a",
-  "today_building_plan_detail": "39f89b463dbf90d27666d416a28b4c39ca0f24e2f6f03945748140e09d4e9afc",
+  "today_building_plan_detail": "3a8b67d44e97d5e7a708c2567d05617f32f27c0b0cda1cb73ea0879248f0a59e",
   "today_building_plan_goal": "dc537ba7f66a78281d93d491e7b299e71b052b4a5ba5970dbfa771f3982cc5f6",
   "today_continue_draft": "35dd0e42d2c8c8ea15b7c6594d250e55bac6530aea6d6dec0da9a0302501ca13",
   "today_continue_mock": "7bb401467570af21befccd878950526697506279042ce5b2e226de52ec1554f5",
@@ -108,12 +108,12 @@
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">目標「%1$s」を達成しました。</string>
     <string name="today_building_plan_goal">%1$sの学習計画を作成しています</string>
-    <string name="today_building_plan_detail">1〜2分ほどかかります。準備ができ次第、ここで初日の学習を始められます。</string>
+    <string name="today_building_plan_detail">1〜2分ほどかかります。準備ができたレッスンからここに表示されます。</string>
     <string name="today_quick_explanation">クイック解説</string>
     <string name="today_continue_draft">続ける</string>
     <string name="today_start_goal">目標を始める</string>
     <string name="today_week_title">今週</string>
-    <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
+    <!-- Read by TalkBack for each day of the week: "Monday: studied". -->
     <string name="today_week_day">%1$s：%2$s</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="today_week_studied">学習済み</string>

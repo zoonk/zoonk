@@ -8,7 +8,7 @@
     <string name="planlink_start">Start my own plan</string>
     <string name="planlink_make_it_yours">You get your own plan for the same goal. It starts from what you already know.</string>
     <!-- Under a shared plan, for a reader who isn't signed in. -->
-    <string name="planlink_signed_out">We build you your own study plan for the same goal, for the time you have each day. Start free, no account needed.</string>
+    <string name="planlink_signed_out">We build you your own study plan for the same goal, from what you already know. Start free, no account needed.</string>
     <string name="planlink_refused">You can\'t start another goal right now. Finish or pause one first.</string>
     <string name="planlink_failed">That didn\'t work. Try again in a moment.</string>
     <plurals name="planlink_phases">

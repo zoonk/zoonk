@@ -4,9 +4,9 @@
   "generation_connection_lost": "614b57b0033c5518f5ae1e99bfd487f2abdb2452d61955957236aa04c46b8dfc",
   "generation_connection_lost_description": "cf843fa91352d8506405f612b3d4599773e2e08e7b76e09c15f9add944a33f8d",
   "generation_curriculum": "64afb0c0fa71d9bf715e0b2bb0669c6a809cd18defd3caa4f2949af714305932",
-  "generation_curriculum_plan": "af7da1124e2cdfd05ce3c73bfbaf00e8cb47a108a0af748ca8eb65267bdc0931",
+  "generation_curriculum_plan": "8a3f69a7884adac421671c0a35b1267e606160e1af780db16444d7f5ad0b25c1",
   "generation_curriculum_plan_line_1": "ddce2ef2447d18bef12dbaa2730b5cf0cd3a7f71aabf7df784c15b4ab8782e48",
-  "generation_curriculum_plan_line_2": "01181b069a9d0b5ea5f6f710a0ce6b8af4c112892326f809f471b7204e29e071",
+  "generation_curriculum_plan_line_2": "bde3345ef323237859193f3f28916b70c6ca6dbc0a6a43876d20b8b7f2a5bd75",
   "generation_curriculum_plan_line_3": "9f6f855fc1bc4b2c8e3a46d409108c589a759d4ebe9faa3181e8cbe8eed97272",
   "generation_failed_description": "99a64e241f1ff5206f41e15df2f890a7676336cc07cb5bda04ff212082b1b3e2",
   "generation_failed_ours": "2371bf7b5547576c2486685ac9cb533da2339b19682c39ce13705b9db3cc40e4",
@@ -88,9 +88,9 @@
     <string name="generation_understanding_dates_line_1">Recherche du calendrier de l’examen…</string>
     <string name="generation_understanding_dates_line_2">Recherche des dates pour l’année de ton examen…</string>
     <string name="generation_curriculum">Création de ton plan</string>
-    <string name="generation_curriculum_plan">Adaptation du plan à tes journées</string>
+    <string name="generation_curriculum_plan">Organisation de tes leçons</string>
     <string name="generation_curriculum_plan_line_1">Recherche de leçons pour ton objectif…</string>
-    <string name="generation_curriculum_plan_line_2">Répartition des compétences sur tes journées…</string>
+    <string name="generation_curriculum_plan_line_2">Organisation des compétences pour que chacune s’appuie sur la précédente…</string>
     <string name="generation_curriculum_plan_line_3">Enregistrement de ton plan…</string>
     <string name="generation_placement">Préparation de ton test</string>
     <string name="generation_placement_questions">Préparation de tes questions</string>

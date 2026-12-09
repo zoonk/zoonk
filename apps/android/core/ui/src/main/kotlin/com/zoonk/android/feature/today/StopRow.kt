@@ -19,8 +19,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.session.SetFollowing
@@ -128,9 +126,6 @@ fun StopRow(
     ) {
         Text(
             stopTitle(stop),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            fontWeight = if (stop.isOver) FontWeight.Normal else null,
             style = if (tile) style else LocalTextStyle.current,
             color = if (stop.isOver || locked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
@@ -145,7 +140,7 @@ fun FollowingRow(
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ListRow(
-        headline = { Text(stringResource(R.string.session_set_then, following.title), color = muted, fontWeight = FontWeight.Normal) },
+        headline = { Text(stringResource(R.string.session_set_then, following.title), color = muted) },
         modifier = modifier,
         leading = { StatusMark(MarkStatus.Todo) },
         meta = {

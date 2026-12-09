@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.app.LocalNavigationSuiteType
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyLook
@@ -43,8 +45,8 @@ internal fun TodayAside(
             }
             TodayStatusRows(model, aside)
         }
-        // Beside the page, the drawer's Study places hold the same ways in.
-        if (!beside) aside.practice()
+        // The drawer's Study places hold the same ways in, as main's sidebar does from `lg`.
+        if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) aside.practice()
     }
 }
 

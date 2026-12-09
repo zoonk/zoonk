@@ -83,7 +83,8 @@
   "exam_use_date": "3e57f7109fe63876358d7d1f7bc5af119497b1a21a1f61c0b0188e89f2ff4f66",
   "exam_use_this_date": "2ddbf588a4c3e9fe2c79cb67eceb26d44be6b81fb662f5fc9178420316fac9b6",
   "exam_work_days": "5d4ed22c227c1b03b65738e9860af66ba49bb35fb80d723bf01b94613cabb57c",
-  "exam_work_days_and_mocks": "9dfb1e23690f81fd6e4c2166233dc31650647cdc448c7822ccdbd7b7686ca974"
+  "exam_work_days_and_mocks": "9dfb1e23690f81fd6e4c2166233dc31650647cdc448c7822ccdbd7b7686ca974",
+  "exam_work_mocks": "1477a55026334371da80ce8ef0e7c317b3a807adb257f12c4600a0c613f3d989"
 }
 -->
 <resources>
@@ -96,6 +97,11 @@
     <plurals name="exam_work_days">
         <item quantity="one">%d gün çalıştın.</item>
         <item quantity="other">%d gün çalıştın.</item>
+    </plurals>
+    <!-- What the learner did before the exam, when it was only mock exams. -->
+    <plurals name="exam_work_mocks">
+        <item quantity="one">%d deneme sınavı tamamlandı.</item>
+        <item quantity="other">%d deneme sınavı tamamlandı.</item>
     </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
     <string name="exam_work_days_and_mocks">%1$s çalıştın ve %2$s tamamladın.</string>

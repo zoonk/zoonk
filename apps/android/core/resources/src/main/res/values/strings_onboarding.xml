@@ -7,7 +7,7 @@
     <string name="onboarding_how_it_works">How it works</string>
     <string name="onboarding_how_it_works_say">Say what you want to achieve</string>
     <string name="onboarding_how_it_works_answer">Answer a few questions</string>
-    <string name="onboarding_how_it_works_plan">Get a plan with dates, and your first lesson</string>
+    <string name="onboarding_how_it_works_plan">Get your plan and your first lesson</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">current step</string>
     <string name="onboarding_start_free">Start free, no account needed.</string>
@@ -46,8 +46,6 @@
     <string name="onboarding_understanding_description">Next, we\'ll show you what we understood.</string>
 
     <string name="onboarding_understood_title">Here\'s what we understood</string>
-    <!-- When the learner's words became more than one goal. -->
-    <string name="onboarding_understood_description_shared">These goals share your daily time.</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">More goals at once come with a free account</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
@@ -231,7 +229,7 @@
 
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Building your plan</string>
-    <string name="onboarding_reveal_building_description">We\'re choosing what to learn first and fitting it into your days. A new subject can take a minute or two.</string>
+    <string name="onboarding_reveal_building_description">We\'re choosing what you learn first. A new subject can take a minute or two.</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->
     <string name="onboarding_library_course_fits">A Library course fits your goal. Start it now</string>
     <string name="onboarding_reveal_reading_title">Reading the exam\'s official documents</string>
@@ -273,7 +271,7 @@
     <string name="onboarding_level_label">Your level</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
     <string name="onboarding_you_picked">You picked %1$s</string>
-    <string name="onboarding_course_chapter_description">Your plan starts at this chapter and follows the course from there, in the time you have each day.</string>
+    <string name="onboarding_course_chapter_description">Your plan starts at this chapter and follows the course from there.</string>
     <!-- Before the lessons' count, like "3 chapters · 12 lessons". -->
     <plurals name="onboarding_course_chapters">
         <item quantity="one">%d chapter</item>

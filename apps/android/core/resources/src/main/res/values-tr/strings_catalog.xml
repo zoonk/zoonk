@@ -7,8 +7,8 @@
   "catalog_build_plan": "aa48286b08fcfcd67d08aa25882f4ca0f0632ce5d66c2ac3edf3d8b706002b9d",
   "catalog_categories": "50b823803c7dd65f73a8141c3c2603f55ca7eb904cff1690c3806d30c94f8556",
   "catalog_category_title": "0eecbadde7cb3ab2ed786fae764f50e6d97547e8a965005ae6b83a9a907222b8",
-  "catalog_chapter_closing": "2434b8f67f9186068ac7cce75a94bf53e55b434573ac38a80475a2ea9b11a977",
-  "catalog_chapter_closing_steps": "b14f7b35776f61924e930757766902a7c0bb5b6b214901ec916ebef329ce14f2",
+  "catalog_chapter_closing": "478f9c347c7ae98b308285e5cfac89164b4b12b918ae18cce689694bc7e2eb8c",
+  "catalog_chapter_closing_steps": "84efa19dac8541733ccb0f1e8a0174b4bdd25fbe66bff4c8a03b3778d3c0af13",
   "catalog_chapter_heading": "ed7939ecbe30fe3f4e8b63f21b8161dc61feb8fbd2a7a48ae2374fd33f8bd493",
   "catalog_chapter_position": "2cc21a732a236cad6b770b1de7ae952c339608a4d05ca32965b8215b18a5b0f2",
   "catalog_chapter_strip": "c2cb938ae47f75e79524bec7d4a736c23e3211668a04cdf1bb17d59b56f178ff",
@@ -33,7 +33,7 @@
   "catalog_for_everyone": "1b97cc924d0b7b0f0715c6684d2fadc3c250947062c04fd3a2062ce5214c3298",
   "catalog_for_professionals": "e0d9f656d0f63794f1921b344a49224d82b0aa56619a4176eb3215971e3ca79c",
   "catalog_go_to_chapter": "e9f4dbe9cbe98615196392b2859eaee01c5f76618913aa2ff8a0aa119ad6378b",
-  "catalog_goal_example": "1e04b73b5675cd54c962e36b3aebaa12855f9a374ef626f9ea283dbef183aabe",
+  "catalog_goal_example": "8d027bb2d05d2bcb0a547d1f268e8a5082f96895c6db7d8316d46de4042bd2bf",
   "catalog_goal_example_enem": "02ea9464f8e544e8c421bed666a4f8b1f2d2681b9dd7ca3362eb0d17f3b533ff",
   "catalog_guess_chip": "5cc405ec6ab43314d23e2a6e24b7704ccf2907c964c6bb45fb494732f0485663",
   "catalog_guess_note": "2e9b71899d2b6e8c220cdc11f86ca9471169620cab660d5f11f8adc93fe8553e",
@@ -111,8 +111,8 @@
     <string name="catalog_subject_tech">Teknoloji</string>
     <string name="catalog_title">Kursları keşfet</string>
     <string name="catalog_category_title">%1$s alanında kurslar</string>
-    <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. -->
-    <string name="catalog_goal_example">hazirana kadar veri analisti olmak</string>
+    <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. In Brazilian Portuguese: “virar analista de dados”. -->
+    <string name="catalog_goal_example">veri analisti olmak</string>
     <string name="catalog_goal_example_enem">hazirandaki YKS’ye hazırlanmak</string>
     <string name="catalog_subtitle">Bir kursla başla ya da neye hazırlandığını Zoonk’a anlat.</string>
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
@@ -191,8 +191,8 @@
     <string name="catalog_closing_steps">Birkaç kısa soru, ardından planın ve ilk dersin.</string>
     <string name="catalog_chapter_writes_lessons">Buradan başla, Zoonk bu ünitenin derslerini seviyene göre hazırlasın.</string>
     <string name="catalog_what_you_learn">Öğreneceklerin</string>
-    <string name="catalog_chapter_closing">Bu üniteden başlayan planın</string>
-    <string name="catalog_chapter_closing_steps">Kursu buradan itibaren senin tempona göre takip eder, unutmadan önce tekrar yapmanı sağlar.</string>
+    <string name="catalog_chapter_closing">Bu üniteden başla</string>
+    <string name="catalog_chapter_closing_steps">Bu üniteden kursun sonuna kadar olan planını alırsın; dersler sana her seferinde birkaç tane sunulur.</string>
     <string name="catalog_lessons">Dersler</string>
     <string name="catalog_chapter_position">Ünite %1$s / %2$s</string>
     <string name="catalog_chapter_strip">Bu ünitenin kurstaki yeri</string>

@@ -22,9 +22,9 @@
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">About %1$s</string>
 
-    <string name="plan_no_goal_description">Tell us what you want to learn, and we\'ll plan every day until you get there.</string>
+    <string name="plan_no_goal_description">Tell us what you want to learn, and we\'ll plan your lessons until you get there.</string>
     <string name="plan_setup_left_title">Your plan comes after a few questions</string>
-    <string name="plan_setup_left_description">Answer them and we\'ll plan every day until you reach your goal.</string>
+    <string name="plan_setup_left_description">Answer them and we\'ll plan your lessons until you reach your goal.</string>
     <string name="plan_continue">Continue</string>
     <string name="plan_building_eyebrow">%1$s · Building your plan</string>
     <string name="plan_building_description">It usually takes a minute or two. Your plan opens here as soon as it\'s ready.</string>

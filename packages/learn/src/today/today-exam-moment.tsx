@@ -53,9 +53,11 @@ function ExamMomentSuggestion({ href, moment }: { href: string; moment: ExamMome
       <SuggestionContent>
         <SuggestionHeader>{copy.title}</SuggestionHeader>
         <ExamMomentDay moment={moment} />
-        <SuggestionDescription>
-          <ExamMomentBody copy={copy} />
-        </SuggestionDescription>
+        {copy.body && (
+          <SuggestionDescription>
+            <ExamMomentBody copy={copy} />
+          </SuggestionDescription>
+        )}
         <ExamChecklist items={moment.checklist} tools={moment.tools} />
         <SuggestionActions>
           <ExamMomentAction href={href} label={actionLabel} />

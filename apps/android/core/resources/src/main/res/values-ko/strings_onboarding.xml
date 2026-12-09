@@ -32,7 +32,7 @@
   "onboarding_country_title": "b20596ce456c0ad12463d7f23b239ac2a426b05d5bdef6fc61e68bd3e79fd8c8",
   "onboarding_country_title_exam": "fc6954affad21c11999ee9bdd89476fd23db582f5ca8d159030f67f190c19801",
   "onboarding_course_build": "14763a5e1414c4f6f99e866e919fb8a2701b1aaa7a8a899fa4f4b7984a87edb4",
-  "onboarding_course_chapter_description": "613c059e2d2cbfddc3f12f51c07c0295892152ac5f181972e4c4e99f29ca451f",
+  "onboarding_course_chapter_description": "f60309414cbac10764505e1cc1c1429e045f292e21c7228d728a26a35dd9e843",
   "onboarding_course_chapters": "99fec4c02b107eca987853a6d63fa47d5754f5c17b2a066bd75c466a93c8edf0",
   "onboarding_course_failed": "3ebeaa0138a390e6bcfd12f1c99c0864c069a00fab4de163ad3d4bb148d14725",
   "onboarding_course_language_note": "a3394410e5855281ca8f7455eaa3d9b2a25783ae5c17b7e47d0a99ba84fbb62c",
@@ -74,7 +74,7 @@
   "onboarding_how_it_works": "bde6522b5581b626d34b91549fd5ed2de29ac44c8d51c0de82fe55a7e88506d0",
   "onboarding_how_it_works_answer": "e3bb715dc0a7f82c90c873cf051e51c3334ad511992f3a770d80c7c4b3a32d65",
   "onboarding_how_it_works_current": "47c4f64638c2fdfbeb46a594bfc658a6390b2be31b808760dfbe99482a58f61a",
-  "onboarding_how_it_works_plan": "907dc5aceb020073f1a6c20a7e9f47e3fbc1313d2542c52eb8d2828ce2b2b363",
+  "onboarding_how_it_works_plan": "a51c628470207715829aef41325d6e7213410d2a298a1c9484d99b70af622126",
   "onboarding_how_it_works_say": "44f27afa36c90dd5c0ed974181750363bf2e925a81e6cac407c7ead376c4d0c2",
   "onboarding_instrument_description": "ac3f0293b7e89532c130360e8abe8c71b9608637df7ffdfc66bf8bdd46b3279e",
   "onboarding_instrument_title": "68dc023a6922d89d769c1c29779835ff2d341d0b563834df7ec635a1e0856cce",
@@ -194,7 +194,7 @@
   "onboarding_reason_work_description": "fc9355ac6f8489cdf9d8285d5aa76f3e98cb7ff4faec69ecd1959d6c1453330c",
   "onboarding_reason_your_words": "7786c7c95f3d8b4c64bd13b5bd7d0c19ed46b9a4b70c57dad0aa7584e3d1293e",
   "onboarding_remove_material": "cf444603e91ddf25feca5f96d745dda108f38f0d89ec30dc7103a7920d8b889c",
-  "onboarding_reveal_building_description": "9ed763511a34a37ca71247af16b58f860e5768d0882cf7068d5c119b9a70cdd9",
+  "onboarding_reveal_building_description": "897f07f4488b2f90b80e1e933f96b4fbede92e793fe92ddd6ca146ae91e792be",
   "onboarding_reveal_building_title": "ddd1bb1a2e36002f78d3b842a67ff43e816b58f689427103bd00bef69ff2f62b",
   "onboarding_reveal_choosing": "cb5fa39deb72847b4ecdb9734fd17fb311dd3c0cc1ba6e3fdb55f6903096f6b1",
   "onboarding_reveal_getting_ready": "7d4fa8a5b940c430ca698b8ee4860bd48e69c61679b140f9efa3e4364e4c788e",
@@ -289,7 +289,6 @@
   "onboarding_unclear_title": "05691f444828a2b7ed566956a4f84c87bc7ae1705d7ba36b64f83dff1d9b4372",
   "onboarding_understanding_description": "7230f9b67552d319d8e8da48e163c406bc8fc9a68cce9bd79e4dafa5314c676b",
   "onboarding_understanding_title": "d7adb4154f726d5ea3eecfe0d535013d68664bc1b2002b89ccad3341dcd95a1f",
-  "onboarding_understood_description_shared": "2600ac596edd2b1950d21899b91834f3575c27bc3f0efa8285cec7da8297a647",
   "onboarding_understood_free_account_title": "1b81c1742ac9c6ad8144b3a722e966e97820876e7a7921798f88fee9b9e2f0b9",
   "onboarding_understood_locked_line_more": "c7b1a5ed05aad6ff561e33b54683fbf04b0c57d7090b46fdadb7708a2e80dca3",
   "onboarding_understood_locked_line_one": "f168f1ec8acbebe19730bdf7a5b574fcd21e0a35efc14403b22f60d8d54aa588",
@@ -322,7 +321,7 @@
     <string name="onboarding_how_it_works">이용 방법</string>
     <string name="onboarding_how_it_works_say">이루고 싶은 목표 알려 주기</string>
     <string name="onboarding_how_it_works_answer">몇 가지 질문에 답하세요</string>
-    <string name="onboarding_how_it_works_plan">일정이 담긴 계획과 첫 레슨 받기</string>
+    <string name="onboarding_how_it_works_plan">계획과 첫 레슨 받기</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">현재 단계</string>
     <string name="onboarding_start_free">계정 없이 무료로 시작해 보세요.</string>
@@ -357,8 +356,6 @@
     <string name="onboarding_understanding_title">목표를 파악하고 있어요</string>
     <string name="onboarding_understanding_description">다음에는 이해한 내용을 보여 드릴게요.</string>
     <string name="onboarding_understood_title">이렇게 이해했어요</string>
-    <!-- When the learner's words became more than one goal. -->
-    <string name="onboarding_understood_description_shared">이 목표들은 하루 학습 시간을 함께 사용해요.</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">무료 계정을 만들면 더 많은 목표를 동시에 학습할 수 있어요</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
@@ -534,7 +531,7 @@
     <string name="onboarding_language_test_writing">쓰기</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">계획을 만들고 있어요</string>
-    <string name="onboarding_reveal_building_description">먼저 배울 내용을 고르고 학습 일정에 맞추고 있어요. 새 과목의 계획을 짜는 데는 1~2분 정도 걸릴 수 있어요.</string>
+    <string name="onboarding_reveal_building_description">처음 배울 내용을 고르고 있어요. 새 과목을 고르는 데 1~2분 걸릴 수 있어요.</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->
     <string name="onboarding_library_course_fits">목표에 맞는 라이브러리 코스가 있어요. 지금 시작하기</string>
     <string name="onboarding_reveal_reading_title">시험의 공식 문서를 읽고 있어요</string>
@@ -576,7 +573,7 @@
     <string name="onboarding_level_label">내 수준</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
     <string name="onboarding_you_picked">%1$s 항목을 선택했어요</string>
-    <string name="onboarding_course_chapter_description">하루 학습 시간에 맞춰 이 챕터부터 코스 순서대로 배워요.</string>
+    <string name="onboarding_course_chapter_description">이 챕터부터 계획을 시작해 코스를 이어서 공부해요.</string>
     <!-- Before the lessons' count, like "3 chapters · 12 lessons". -->
     <plurals name="onboarding_course_chapters">
         <item quantity="other">챕터 %d개</item>

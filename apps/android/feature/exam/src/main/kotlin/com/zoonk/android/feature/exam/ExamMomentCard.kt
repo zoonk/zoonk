@@ -63,7 +63,8 @@ fun ExamMomentCard(
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
 ) {
-    val words = examMomentWords(moment) ?: return
+    if (!moment.hasWords) return
+    val words = examMomentWords(moment)
     val afterExam = moment.stage == ExamMoment.Stage.AFTER_EXAM
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -82,7 +83,7 @@ fun ExamMomentCard(
                 moment.day?.takeUnless { afterExam }?.let {
                     Text(examDayText(it), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
                 }
-                Text(words, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                words?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
             }
         }
 
@@ -125,34 +126,49 @@ fun examDayText(day: ExamDay): String {
     return stringResource(R.string.exam_day_time, date, time)
 }
 
-/** What the moment means for today; null once nothing's left to say. */
-@Composable
-fun examMomentWords(moment: ExamMoment): AnnotatedString? = momentBody(moment)?.let(::AnnotatedString)
+/** Whether the moment has anything to say: the last 30 days need no words (Today counts the days), nor a reported result. */
+val ExamMoment.hasWords: Boolean
+    get() =
+        when (stage) {
+            ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API, ExamMoment.Stage.FINAL_STRETCH -> false
+            ExamMoment.Stage.DAY_BEFORE, ExamMoment.Stage.EXAM_DAY -> true
+            ExamMoment.Stage.AFTER_EXAM -> !resultReported
+        }
 
+/** What the moment says under its title; null when it has nothing to add, such as no study yet on the day before. */
 @Composable
-private fun momentBody(moment: ExamMoment): String? =
+fun examMomentWords(moment: ExamMoment): AnnotatedString? =
     when (moment.stage) {
-        // The last 30 days need no words: Today counts the days, and sets go on as before.
         ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API, ExamMoment.Stage.FINAL_STRETCH -> null
-
         ExamMoment.Stage.DAY_BEFORE, ExamMoment.Stage.EXAM_DAY -> workLine(moment)
-
         ExamMoment.Stage.AFTER_EXAM -> if (moment.resultReported) null else stringResource(R.string.exam_add_result_detail)
-    }
+    }?.let(::AnnotatedString)
 
-/** "12 days of study and 3 mock exams done." */
+/** "12 days of study and 3 mock exams done.", saying only what was done: a zero would read as a shortfall the night before. */
 @Composable
-private fun workLine(moment: ExamMoment): String {
+private fun workLine(moment: ExamMoment): String? {
     val days = moment.sessionsDone.toInt()
     val mocks = moment.mocksTaken.toInt()
-    return if (mocks > 0) {
-        stringResource(
-            R.string.exam_work_days_and_mocks,
-            pluralStringResource(R.plurals.exam_days, days, days),
-            pluralStringResource(R.plurals.exam_mocks, mocks, mocks),
-        )
-    } else {
-        pluralStringResource(R.plurals.exam_work_days, days, days)
+    return when {
+        days > 0 && mocks > 0 -> {
+            stringResource(
+                R.string.exam_work_days_and_mocks,
+                pluralStringResource(R.plurals.exam_days, days, days),
+                pluralStringResource(R.plurals.exam_mocks, mocks, mocks),
+            )
+        }
+
+        days > 0 -> {
+            pluralStringResource(R.plurals.exam_work_days, days, days)
+        }
+
+        mocks > 0 -> {
+            pluralStringResource(R.plurals.exam_work_mocks, mocks, mocks)
+        }
+
+        else -> {
+            null
+        }
     }
 }
 
