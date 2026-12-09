@@ -52,3 +52,30 @@ export function definitionNamesWord({
 export function writesNumberInDigits(text: string): boolean {
   return /(?<![\p{L}\p{Nd}])\p{Nd}+(?![\p{L}\p{Nd}])/u.test(text);
 }
+
+/** Shorter words are mostly articles and particles ("la", "the") that any reply may repeat. */
+const MIN_ECHO_LENGTH = 4;
+
+/**
+ * A word of the last line that only the best dialogue reply repeats lets the learner pick that reply
+ * by sight, without understanding any reply ("E la luce?" answered by "Entra molta luce").
+ * Returns that word, or null when another reply repeats a word of the last line too.
+ */
+export function findEchoedReplyWord({
+  lines,
+  replies,
+}: {
+  lines: readonly { text: string }[];
+  replies: readonly { isBest: boolean; text: string }[];
+}): string | null {
+  const lastLine = lines.at(-1)?.text ?? "";
+  const asked = new Set(toKeys(lastLine).filter((key) => key.length >= MIN_ECHO_LENGTH));
+  const echoes = (text: string) => toKeys(text).filter((key) => asked.has(key));
+  const best = replies.find((reply) => reply.isBest);
+
+  if (!best || replies.some((reply) => !reply.isBest && echoes(reply.text).length > 0)) {
+    return null;
+  }
+
+  return echoes(best.text)[0] ?? null;
+}

@@ -10,7 +10,11 @@ import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-ch
 import { holdBackLessonDraft } from "../generation/hold-back-lesson";
 import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
 import { toReviewProblems } from "../quality/lesson-review-problems";
-import { listDigitTileScreens, listLanguageReviewScreens } from "./_utils/language-review-screens";
+import {
+  listDigitTileScreens,
+  listEchoedReplyScreens,
+  listLanguageReviewScreens,
+} from "./_utils/language-review-screens";
 import { listLessonScriptProblems } from "./_utils/lesson-script";
 import {
   type LanguageLessonDraft,
@@ -59,6 +63,18 @@ function findDigitTiles({ inputs, lesson }: LanguageLessonDraft): LessonProblem[
   }));
 }
 
+function findEchoedReplies({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
+  return listEchoedReplyScreens({
+    content: lesson,
+    learnerLanguage: inputs.learnerLanguage,
+    targetLanguage: inputs.targetLanguage,
+  }).map(({ reply, screen, word }) => ({
+    problem: `The best reply "${reply}" is the only one that repeats "${word}" from the last line, so the learner picks it by sight without understanding any reply. Fix: rewrite the other replies as near misses on the same subject that say "${word}" too.`,
+    screen,
+    source: "check",
+  }));
+}
+
 function findScriptProblems({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
   return listLessonScriptProblems({ content: lesson, targetLanguage: inputs.targetLanguage }).map(
     (problem) => ({ problem, screen: null, source: "check" }),
@@ -81,6 +97,7 @@ export async function reviewLanguageLessonDraft(
 
   const problems = [
     ...findDigitTiles(draft),
+    ...findEchoedReplies(draft),
     ...findScriptProblems(draft),
     ...toReviewProblems(data.issues),
   ];
