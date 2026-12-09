@@ -101,7 +101,7 @@ class TodayRestScreenshots {
 
     @Test
     fun finished() =
-        render("today-finished-phone") {
+        render("today-goal-finished-phone") {
             TodayAtRest(
                 padding = PaddingValues(),
                 icon = R.drawable.ic_flag,

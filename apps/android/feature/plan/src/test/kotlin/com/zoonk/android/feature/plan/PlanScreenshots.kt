@@ -663,7 +663,7 @@ class PlanScreenshots {
         captureSlot("phone-font200")
     }
 
-    /** Each item as a line, then as the panel it is beside the page, which is also what its sheet shows. */
+    /** Each item as a line and as the panel it is beside the page (also what its sheet shows), one picture each. */
     private fun captureSlot(
         suffix: String,
         dark: Boolean = false,
@@ -728,35 +728,36 @@ class PlanScreenshots {
                 "plan-slot-course-complete-failed" to
                     Shot(plan(), summary = exam, host = SlotHost(certificates = unclaimed, claimFailed = true)),
             )
-        var shown by mutableStateOf(shots.keys.first())
+        var shown by mutableStateOf(shots.keys.first() to SuggestionLayout.Line)
         compose.setContent {
             val navigator = rememberAppNavigator()
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 Surface {
-                    val shot = shots.getValue(shown)
+                    val (name, layout) = shown
+                    val shot = shots.getValue(name)
                     val page = PlanPageState(shot.summary.goals.first(), shot.plan, shot.summary)
                     androidx.compose.runtime.key(shown) {
                         val state = androidx.compose.runtime.remember { shot.state() }
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                            SuggestionLayout.entries.forEach { layout ->
-                                PlanSuggestionSlot(
-                                    page,
-                                    shot.edits,
-                                    PlanLinks(navigator, page),
-                                    layout = layout,
-                                    host = shot.host,
-                                    state = state,
-                                )
-                            }
+                        Column(Modifier.padding(16.dp)) {
+                            PlanSuggestionSlot(
+                                page,
+                                shot.edits,
+                                PlanLinks(navigator, page),
+                                layout = layout,
+                                host = shot.host,
+                                state = state,
+                            )
                         }
                     }
                 }
             }
         }
         shots.keys.forEach { name ->
-            shown = name
-            compose.waitForIdle()
-            write("$name-$suffix", compose.onRoot().captureRender().asAndroidBitmap())
+            SuggestionLayout.entries.forEach { layout ->
+                shown = name to layout
+                compose.waitForIdle()
+                write("$name-${layout.name.lowercase()}-$suffix", compose.onRoot().captureRender().asAndroidBitmap())
+            }
         }
     }
 

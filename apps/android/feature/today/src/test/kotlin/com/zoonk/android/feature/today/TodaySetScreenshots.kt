@@ -13,6 +13,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.AppCache
@@ -28,6 +29,7 @@ import com.zoonk.android.feature.session.todayJson
 import com.zoonk.android.feature.session.todayRead
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -55,7 +57,10 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TodaySetScreenshots {
-    @get:Rule
+    @get:Rule(order = 0)
+    val folds = WindowLayoutInfoPublisherRule()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val folder = System.getProperty("zoonk.shots").orEmpty()
@@ -120,6 +125,14 @@ class TodaySetScreenshots {
     fun largeText() = captureAll("font200")
 
     @Test
+    @Config(qualifiers = "w700dp-h1000dp-xhdpi")
+    fun medium() = captureAll("medium")
+
+    @Test
+    @Config(qualifiers = "w852dp-h1000dp-xhdpi")
+    fun openBook() = captureAll("open-book", book = true)
+
+    @Test
     @Config(qualifiers = "w1024dp-h1366dp-mdpi")
     fun tablet() = captureAll("tablet")
 
@@ -143,9 +156,13 @@ class TodaySetScreenshots {
 
     private fun state(name: String) = states.first { it.first == name }.second
 
-    private fun captureAll(size: String) {
+    private fun captureAll(
+        size: String,
+        book: Boolean = false,
+    ) {
         val shown = mutableIntStateOf(0)
         show { states[shown.intValue].second }
+        if (book) compose.unfoldBook(folds)
         states.forEachIndexed { index, (name, _) ->
             compose.runOnIdle { shown.intValue = index }
             compose.waitForIdle()

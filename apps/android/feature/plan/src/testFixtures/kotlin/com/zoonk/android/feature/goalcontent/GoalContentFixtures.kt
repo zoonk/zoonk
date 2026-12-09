@@ -191,7 +191,9 @@ fun modulesWithTopicsLeftOut(): PathSyllabus {
                     subject.copy(
                         topics =
                             listOf("Reading and writing CSV files", "Cleaning messy data").map { title ->
-                                ApiJson.decodeFromString("""{"name":"$title","status":"notPlanned","notPlannedReason":"skipped"}""")
+                                ApiJson.decodeFromString(
+                                    """{"chapters":[],"frequency":null,"heading":null,"name":"$title","status":"notPlanned","notPlannedReason":"skipped"}""",
+                                )
                             },
                     )
                 } else {
