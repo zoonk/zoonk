@@ -83,6 +83,7 @@ final class MaterialComposerTests: XCTestCase {
     try await waitForTestCondition { !composer.isSending }
 
     let uploads = await server.uploads
+    XCTAssertNil(composer.failure)
     XCTAssertEqual(uploads.map(\.kind), ["text"])
     XCTAssertEqual(uploads.first?.text, syllabus.trimmingCharacters(in: .whitespacesAndNewlines))
     XCTAssertEqual(uploads.first?.title, "BIO 110 syllabus", "named as its chip is")
@@ -170,7 +171,7 @@ private actor UploadServer: ClientTransport {
     return (
       HTTPResponse(status: .created, headerFields: [.contentType: "application/json"]),
       HTTPBody(
-        #"{"checkingVisibility":false,"source":{"fetchedAt":"2026-12-09T12:00:00Z","id":"\#(Self.sourceID)","kind":"upload","language":"en","mimeType":"text/plain","publisher":null,"readStatus":"readable","reusePolicy":null,"title":"BIO 110 syllabus","url":null,"validUntil":null,"visibility":"private"}}"#
+        #"{"checkingVisibility":false,"source":{"fetchedAt":"2026-12-09T12:00:00.000Z","id":"\#(Self.sourceID)","kind":"upload","language":"en","mimeType":"text/plain","publisher":null,"readStatus":"readable","reusePolicy":null,"title":"BIO 110 syllabus","url":null,"validUntil":null,"visibility":"private"}}"#
       )
     )
   }
