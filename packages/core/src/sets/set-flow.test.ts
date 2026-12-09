@@ -5,7 +5,7 @@ import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlockStory } from "../sessions/get-study-block-story";
 import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/play-stop";
-import { SET_NOW, SET_ZONE, findOpenSet, setGoalFixture } from "./_test-utils/set-goal";
+import { SET_NOW, SET_TODAY, SET_ZONE, findOpenSet, setGoalFixture } from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { skipStop } from "./skip-stop";
 
@@ -96,6 +96,10 @@ describe("a set's closing practice", () => {
     });
 
     const setDone = completion.story?.beats.at(-1);
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: opening.blockId } }),
+    ).resolves.toMatchObject({ finishedOn: SET_TODAY, status: "completed" });
 
     expect(setDone).toMatchObject({
       brainPower: expect.any(Number),
