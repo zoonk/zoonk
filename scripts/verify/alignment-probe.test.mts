@@ -48,12 +48,45 @@ describe("reading a declared piece in the page", () => {
 
   it("reads a stacked value by what its own clip shows, not a separator it hides past its edge", () => {
     document.body.innerHTML = `<div data-slot="list-group" data-box="0,0,300,140">
-      ${factsRow("Half of day 1", 0)}${factsRow("Half of day 2", 70)}</div>`;
+      ${factsRow("Day 1", 0)}${factsRow("Day 2", 70)}</div>`;
 
     assert.equal(
       evaluateCapture(read()).find((finding) => finding.rule === "label-start"),
       undefined,
     );
+  });
+
+  it("reads the week row's value from the rings while leaving the today marker below them", () => {
+    document.body.innerHTML = `<div data-slot="list-group" data-box="0,0,300,44">
+      <div data-box="0,0,300,44">
+        <span data-slot="list-row-title" data-box="0,12,100,20">This week</span>
+        <span data-slot="list-row-trailing" data-box="160,15,126,14">
+          <span data-slot="week-rings" data-box="160,15,126,14">
+            <span style="background-color: rgb(0, 100, 200)" data-box="160,15,14,14"></span>
+            <span style="background-color: rgb(0, 100, 200)" data-box="272,15,14,14"></span>
+            <span data-slot="week-rings-today" style="background-color: rgb(0, 0, 0)" data-box="166,32,3,3"></span>
+          </span>
+        </span>
+      </div></div>`;
+
+    const value = read().elements.find(({ part }) => part === "value");
+
+    assert.deepEqual(value?.ink, [160, 15, 126, 14]);
+  });
+
+  it("reads a select row's value up to its text edge before the chevrons", () => {
+    document.body.innerHTML = `<div data-slot="list-group" data-box="0,0,300,44">
+      <div data-slot="select-row" data-box="0,0,300,44">
+        <span data-slot="list-row-title" data-box="0,12,140,20">When to practice writing</span>
+        <span data-slot="list-row-trailing" data-box="200,14,100,16">
+          <span data-box="200,14,72,16">Every week</span>
+          <svg class="lucide-chevrons-up-down"></svg>
+        </span>
+      </div></div>`;
+
+    const value = read().elements.find(({ part }) => part === "value");
+
+    assert.deepEqual(value?.ink, [200, 14, 72, 16]);
   });
 
   it("reads a group with no height of its own by the rows it draws, and leaves out one drawing nothing", () => {
