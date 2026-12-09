@@ -10,6 +10,34 @@ import {
 import { type PlanChangeRecord } from "../_utils/replan";
 import { countLessons } from "../_utils/stand-in-lessons";
 import { type PlanState } from "../path/plan-state";
+import { type ComputedPath } from "./compute-path";
+
+function toRelearnChange({
+  lessonsAdded,
+  relearnSkillIds,
+  state,
+}: {
+  lessonsAdded: number;
+  relearnSkillIds: ReadonlySet<string>;
+  state: PlanState;
+}): PlanChangeRecord {
+  const topics = listChangeTopics({ graph: state.graph, skillIds: relearnSkillIds });
+
+  return {
+    kind: "relearn",
+    payload: toPlanChangePayload({
+      pathEffect: {
+        lessonsAdded,
+        lessonsRemoved: 0,
+        topics: [...new Set(topics.flatMap((entry) => entry.topics))],
+      },
+      recheckedSkillIds: [...relearnSkillIds],
+      source: "system",
+    }),
+    reason: "",
+    status: "applied",
+  };
+}
 
 export async function selectPathRelearning({
   context,
@@ -29,22 +57,41 @@ export async function selectPathRelearning({
 
   const { items } = restorePlanItems({ context, ids });
 
-  const topics = listChangeTopics({ graph: state.graph, skillIds: relearnSkillIds });
-
-  const change: PlanChangeRecord = {
-    kind: "relearn",
-    payload: toPlanChangePayload({
-      pathEffect: {
-        lessonsAdded: countLessons(items.filter((item) => ids.has(item.id))),
-        lessonsRemoved: 0,
-        topics: [...new Set(topics.flatMap((entry) => entry.topics))],
-      },
-      recheckedSkillIds: [...relearnSkillIds],
-      source: "system",
-    }),
-    reason: "",
-    status: "applied",
-  };
+  const change = toRelearnChange({
+    lessonsAdded: countLessons(items.filter((item) => ids.has(item.id))),
+    relearnSkillIds,
+    state,
+  });
 
   return { change, items, relearnSkillIds, state };
+}
+
+/**
+ * A miss on a skill the plan took as known brings its lessons back: a tested-out lesson is to do
+ * again, and a basic the learner passed over comes back onto the path.
+ */
+export async function selectMissRelearning({
+  context,
+  skillIds,
+}: {
+  context: PlanContext;
+  skillIds: readonly string[];
+}) {
+  const restored = await selectPathRelearning({ context, skillIds });
+
+  if (restored) {
+    return restored;
+  }
+
+  const relearnSkillIds = new Set(withoutSkippedAreas({ skillIds, state: context.state }));
+
+  if (relearnSkillIds.size === 0) {
+    return null;
+  }
+
+  return {
+    change: (effect: ComputedPath["effect"]) =>
+      toRelearnChange({ lessonsAdded: effect.lessonsAdded, relearnSkillIds, state: context.state }),
+    relearnSkillIds,
+  };
 }

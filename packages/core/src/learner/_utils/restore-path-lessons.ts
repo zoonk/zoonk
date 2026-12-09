@@ -1,5 +1,5 @@
 import "server-only";
-import { selectPathRelearning } from "../../plans/path/relearn-path";
+import { selectMissRelearning } from "../../plans/path/relearn-path";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 
 export async function restorePathLessons({
@@ -15,7 +15,7 @@ export async function restorePathLessons({
     await refreshGoalPath({
       goalId,
       now,
-      selectUpdate: (context) => selectPathRelearning({ context, skillIds }),
+      selectUpdate: (context) => selectMissRelearning({ context, skillIds }),
     });
   }
 }
