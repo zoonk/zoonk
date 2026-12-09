@@ -651,6 +651,7 @@
     "./milestones/get-weekly-recap": "./src/milestones/get-weekly-recap.ts",
     "./milestones/list-milestone-wins": "./src/milestones/list-milestone-wins.ts",
     "./milestones/list-milestones": "./src/milestones/list-milestones.ts",
+    "./milestones/milestone-rules": "./src/milestones/milestone-rules.ts",
     "./mind-maps/chapter-mind-map-generation": "./src/mind-maps/chapter-mind-map-generation.ts",
     "./mind-maps/get-chapter-mind-map": "./src/mind-maps/get-chapter-mind-map.ts",
     "./mind-maps/get-chapter-mind-map-status": "./src/mind-maps/get-chapter-mind-map-status.ts",

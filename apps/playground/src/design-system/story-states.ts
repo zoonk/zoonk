@@ -10,6 +10,7 @@ export const STORY_STATES = [
   { id: "done-hard", label: "Done, a hard one" },
   { id: "done-read", label: "Done, nothing asked" },
   { id: "duel", label: "A duel's end" },
+  { id: "duel-wins", label: "A duel won, a new rim" },
   { id: "level", label: "Level" },
   { id: "energy", label: "Energy" },
   { id: "mission", label: "A mission" },

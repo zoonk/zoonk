@@ -34,7 +34,6 @@ const BUDDY_RESPONSE = {
   collection: { pairs: 1, wins: 0 },
   energy: { current: null, state: "napping", studiedToday: false },
   firstSteps: null,
-  glasses: [],
   nextStage: null,
   stage: "baby",
   thisWeek: { fixes: 0, newIdeas: 0, reviews: 0 },

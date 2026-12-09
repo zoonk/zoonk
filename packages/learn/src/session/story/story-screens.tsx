@@ -219,6 +219,7 @@ export function BeatScreen({
             outcome: beat.outcome,
             passMark: beat.passMark,
             rematch: beat.outcome === "lost" ? (facts.rematch ?? null) : null,
+            wins: beat.wins,
           }}
         />
       );

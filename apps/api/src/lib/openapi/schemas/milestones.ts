@@ -18,15 +18,6 @@ const countSchema = z.number().int().min(0);
 
 const glassesSchema = z.enum(BuddyGlasses);
 
-const glassesProgressSchema = z
-  .object({
-    current: countSchema,
-    earned: z.boolean(),
-    glasses: glassesSchema,
-    target: countSchema,
-  })
-  .meta({ id: "GlassesProgress" });
-
 export const milestoneListResponseSchema = z
   .object({
     ceremony: milestoneSchema
@@ -86,6 +77,10 @@ export const weeklyRecapResponseSchema = z
   .object({
     badges: z.array(milestoneSchema),
     buddyAte: buddyDietSchema,
+    challengeWins: countSchema.meta({
+      description:
+        "Every challenge won by the week's end, so the week shows the Challenge wins trophy's tier it had then",
+    }),
     comparison: z.object({
       days: z.number().int(),
       minutes: z.number().int(),
@@ -145,7 +140,6 @@ export const buddyStatusResponseSchema = z
       studiedToday: z.boolean(),
     }),
     firstSteps: firstStepsSchema.nullable(),
-    glasses: z.array(glassesProgressSchema),
     nextStage: z
       .object({
         belt: z.string(),

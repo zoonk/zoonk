@@ -6,6 +6,7 @@ import { getMenu } from "@/lib/menu";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { type LearnBuddy, useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
+import { useChallengeWinsLabel } from "@zoonk/learn/collection/collection-labels";
 import { useExtracted } from "next-intl";
 import {
   type PaletteGroup,
@@ -118,6 +119,7 @@ export function useLearnerPaletteGroups({
   const buddy = useBuddyName(learner?.buddy ?? null);
   const statsPages = useStatsPaletteItems({ searching });
   const lessonLists = useLessonListItems(learner);
+  const winsLabel = useChallengeWinsLabel();
 
   if (!learner) {
     return null;
@@ -169,6 +171,13 @@ export function useLearnerPaletteGroups({
         keywords: t("Buddy"),
         label: buddy,
         menu: getMenu("buddy"),
+      }),
+    learner.buddy &&
+      createNavigationPaletteItem({
+        id: "collection",
+        keywords: `${t("Glasses")} ${winsLabel}`,
+        label: t("Collection"),
+        menu: getMenu("collection"),
       }),
     createNavigationPaletteItem({
       count: places.readyMistakes,

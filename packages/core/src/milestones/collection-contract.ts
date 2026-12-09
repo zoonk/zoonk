@@ -58,6 +58,8 @@ export const milestoneWinsResponseSchema = z
   .object({ nextCursor: z.string().nullable(), wins: z.array(challengeWinSchema) })
   .meta({ id: "MilestoneWinsPage" });
 
+export type ChallengeWin = z.infer<typeof challengeWinSchema>;
+export type ChallengeWinKind = z.infer<typeof challengeWinKindSchema>;
 export type CollectionOpens = z.infer<typeof collectionOpensSchema>;
 export type CollectionGlasses = z.infer<typeof collectionGlassesSchema>;
 export type MilestoneWinsInput = z.infer<typeof milestoneWinsQuerySchema>;

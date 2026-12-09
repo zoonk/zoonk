@@ -33,9 +33,7 @@ import { getSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { countChallengeWins } from "./_utils/challenge-wins";
 import { listAvailableGlasses } from "./_utils/owned-glasses";
-import { loadMilestoneCounts } from "./award-milestones";
 import { type BuddyStatusInput } from "./contract";
-import { type GlassesProgress, getGlassesProgress } from "./milestone-rules";
 
 /** goalId and localDate identify the mission day, which must match adjacent views. */
 type BuddyToday = {
@@ -50,7 +48,6 @@ type BuddyStatus = {
   /** `current` is null until the learner has learned something: a new buddy has no Energy yet. */
   energy: { current: number | null; state: BuddyEnergyState; studiedToday: boolean };
   collection: { pairs: number; wins: number };
-  glasses: GlassesProgress[];
   firstSteps: FirstSteps | null;
   nextStage: { belt: string; brainPowerToGo: number; stage: BuddyStage } | null;
   buddy: ResolvedBuddy;
@@ -138,10 +135,9 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
   const sessionDate = getDateInTimeZone({ date: now, timeZone: sessionTimeZone });
   const weekStart = getStartOfWeek(today);
 
-  const [userProgress, todayRow, counts, owned, wins, thisWeek, todayMissions] = await Promise.all([
+  const [userProgress, todayRow, owned, wins, thisWeek, todayMissions] = await Promise.all([
     readUserProgress(userId),
     prisma.dailyProgress.findUnique({ where: { userDate: { date: today, userId } } }),
-    loadMilestoneCounts(userId),
     listAvailableGlasses(userId),
     countChallengeWins(userId),
     loadBuddyDiet({
@@ -175,7 +171,6 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
         studiedToday,
       },
       firstSteps: todayMissions?.firstSteps ?? null,
-      glasses: getGlassesProgress(counts, owned),
       nextStage: next
         ? {
             ...next,
