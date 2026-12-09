@@ -5,6 +5,7 @@ import {
 } from "../language/reading-script/_utils/learner-script";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
+import { withSetDone } from "../sets/_utils/set-done";
 import { readFocusedBlockSeconds } from "./_utils/block-timing";
 import { withLiveAwards } from "./_utils/completion-story";
 import { findLessonFinish } from "./_utils/lesson-block";
@@ -89,7 +90,10 @@ export async function getStudyBlockStory(input: { blockId: string; sessionId: st
   return {
     status: "ready" as const,
     story: await inLearnerScript(
-      await withLiveAwards({ completedAt: block.completedAt, story: settled, userId }),
+      await withSetDone({
+        blockId: block.id,
+        story: await withLiveAwards({ completedAt: block.completedAt, story: settled, userId }),
+      }),
       { language: getGoalContentLanguage(owned.session.goal), userId },
     ),
   };

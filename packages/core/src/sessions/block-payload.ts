@@ -274,11 +274,14 @@ export function toStoredSayItLesson(lesson: SayItLesson): BlockSayIt["lesson"] {
   return z.json().parse(asStoredJson(lesson));
 }
 
+/** In the order the block asks them: the day's Review leads with the learner's mistakes. */
 export function getBlockItemIds(payload: BlockPayload): string[] {
+  const capsules = payload.capsules.flatMap((capsule) => capsule.itemIds);
+  const drills = payload.drills.flatMap((drill) => drill.itemIds);
+
   return [
     ...payload.placementItemIds,
-    ...payload.capsules.flatMap((capsule) => capsule.itemIds),
-    ...payload.drills.flatMap((drill) => drill.itemIds),
+    ...(payload.daily ? [...drills, ...capsules] : [...capsules, ...drills]),
     ...payload.itemIds,
   ];
 }

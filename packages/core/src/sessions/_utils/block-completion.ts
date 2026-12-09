@@ -4,6 +4,8 @@ import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
 import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
+import { loadBlockGoalNext } from "../../sets/_utils/block-goal-next";
+import { withSetDone } from "../../sets/_utils/set-done";
 import { type BlockPayload } from "../block-payload";
 import { isTricksterDuel } from "../brain-power";
 import { type StudyBlockCompletion } from "../completion-contract";
@@ -120,7 +122,9 @@ export async function completeBlockMoment({
         opening: doneBeat({ ...result, completionId: blockId, seconds, taskKind: block.kind }),
       }));
 
-  const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
+  const awarded = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
+  const story = awarded && (await withSetDone({ blockId, story: awarded }));
+  const goalNext = await loadBlockGoalNext({ blockId, timeZone });
 
   return {
     ...queue,
@@ -134,6 +138,7 @@ export async function completeBlockMoment({
     milestones,
     missions: settled.missions,
     ...(story && { story }),
+    ...(goalNext && { goalNext }),
     reached: energy
       ? getReached({
           brainPower: {

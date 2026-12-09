@@ -5,6 +5,7 @@ import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { awardMilestones } from "../milestones/award-milestones";
+import { settleBlockSets } from "../sets/_utils/settle-stop";
 import { getBlockMilestoneAwards } from "./_utils/block-completion";
 import { keepBlockStory } from "./_utils/completion-story";
 import { isCurrentSession } from "./_utils/current-session";
@@ -21,7 +22,7 @@ type OwedDay = Extract<FollowUp, { kind: "settleSessionDay" }>["input"];
  * request settles the day only after the block commits, so one that fails or ends in between would
  * leave the day unsettled.
  */
-export function oweDaySettlement(
+export async function oweDaySettlement(
   tx: TransactionClient,
   {
     block,
@@ -45,6 +46,8 @@ export function oweDaySettlement(
     source,
     timeZone,
   };
+
+  await settleBlockSets(tx, { blockIds: [block.id], timeZone });
 
   return oweFollowUps({
     db: tx,

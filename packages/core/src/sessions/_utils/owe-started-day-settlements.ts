@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { settleBlockSets } from "../../sets/_utils/settle-stop";
 
 /**
  * Call in the transaction that skips or removes blocks. Every started day it touches owes a
@@ -18,6 +19,8 @@ export async function oweStartedDaySettlements(
   if (removed.length === 0) {
     return;
   }
+
+  await settleBlockSets(tx, { blockIds: removed.map((block) => block.id) });
 
   const started = await tx.studySession.findMany({
     select: { goal: { select: { timezone: true } }, id: true, userId: true },

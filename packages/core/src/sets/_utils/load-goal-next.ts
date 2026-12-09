@@ -7,9 +7,10 @@ import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type GoalNext, type GoalStop } from "../set-contract";
 import { cutSet, withoutCut } from "./cut-set";
-import { type PlannedSet, type PlannedStop, planNextSet } from "./planned-set";
+import { type PlannedStop, planNextSet } from "./planned-set";
 import { loadReviewStop } from "./review-stop";
 import { type SetClient, type SetFacts, loadSetFacts } from "./set-facts";
+import { loadSetTitle } from "./set-title";
 import { toStopViews } from "./stop-views";
 
 export type ShownSet = Pick<GoalSet, "chapterId" | "kind" | "phase" | "skillId"> & {
@@ -19,36 +20,6 @@ export type ShownSet = Pick<GoalSet, "chapterId" | "kind" | "phase" | "skillId">
 };
 
 export type NextContext = { client: SetClient; facts: SetFacts; goal: Goal; now: Date };
-
-/** The chapter's title, or the topic's name where the set's lessons have no chapter. */
-export async function loadSetTitle({
-  client,
-  facts,
-  set,
-}: {
-  client: SetClient;
-  facts: SetFacts;
-  set: Pick<PlannedSet, "chapterId" | "kind" | "phase" | "skillId" | "stops">;
-}): Promise<string | null> {
-  if (set.kind !== "lessons") {
-    return null;
-  }
-
-  if (set.chapterId) {
-    const chapter = await client.chapter.findUnique({
-      select: { title: true },
-      where: { id: set.chapterId },
-    });
-
-    return chapter?.title ?? null;
-  }
-
-  if (set.skillId) {
-    return facts.graph.skills.find((skill) => skill.skillId === set.skillId)?.name ?? null;
-  }
-
-  return facts.phaseNames[set.phase] || null;
-}
 
 /** What the next set of lessons teaches, worked out as if this set's lessons were studied. */
 async function loadFollowing({
