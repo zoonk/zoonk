@@ -1,8 +1,8 @@
 #if DEBUG
   import SwiftUI
 
-  /// `ZOONK_DEBUG_CHARACTERS=story` opens a task's story instead, every screen it can earn: a
-  /// level, Energy, the missions, a milestone (a new one each round), the certificates the local
+  /// `ZOONK_DEBUG_CHARACTERS=story` opens a task's story instead, every screen it can earn: a won
+  /// duel (a new rim at 5 and 25 wins), a level, Energy, the missions, a milestone (a new one each round), the certificates the local
   /// API serves for the codes in `ZOONK_DEBUG_CERTIFICATES` (comma-separated) and a chapter. Also a
   /// launch argument (`-ZOONK_DEBUG_CHARACTERS story`).
   struct DebugCharacterGallery: ViewModifier {
@@ -178,7 +178,10 @@
       Milestone(id: "debug-stage", key: "adult", kind: "buddyStage"),
       Milestone(id: "debug-glasses", key: "aviator", kind: "glasses"),
       Milestone(id: "debug-black-belt", key: "black", kind: "belt"),
+      Milestone(id: "debug-new-glasses", key: "heart", kind: "glasses"),
     ]
+    /// The challenges won once each round's duel counted.
+    private let wins = [5, 1, 25, 8]
 
     private let codes =
       (debugLaunchValue("ZOONK_DEBUG_CERTIFICATES") ?? "")
@@ -216,9 +219,13 @@
         id: "debug-done-\(round)", brainPower: 24, correct: 7, total: 9, netScore: nil,
         seconds: 360, taskKind: .learn)
 
+      let duel = StoryBeat.DuelOutcome(
+        id: "debug-duel-\(round)", answered: 5, badgeId: "debug-badge", brainPower: 40, correct: 4,
+        outcome: "won", passMark: 4, wins: wins[round % wins.count])
+
       NavigationStack {
         Story(
-          beats: [.done(done)]
+          beats: [.duelOutcome(duel), .done(done)]
             + StoryBeat.earned(
               from: day, chapter: ("debug-chapter", "Why prices move"), id: "debug-\(round)"
             ).map(Self.coreLevel),
