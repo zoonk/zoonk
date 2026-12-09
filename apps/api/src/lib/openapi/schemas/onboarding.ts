@@ -1,5 +1,7 @@
+import { onboardingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { goalResponseSchema } from "./goals";
 import { playableLessonSchema } from "./library-lessons";
 
 export const explanationResponseSchema = z
@@ -51,3 +53,7 @@ export const explanationResponseSchema = z
     title: z.string(),
   })
   .meta({ id: "Explanation" });
+
+export const onboardingResponseSchema = onboardingViewSchema
+  .extend({ goal: goalResponseSchema })
+  .meta({ ...onboardingViewSchema.meta() });

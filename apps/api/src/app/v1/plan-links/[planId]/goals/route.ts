@@ -1,11 +1,12 @@
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startGoalGeneration } from "@/lib/goal-content";
+import { readGoalResponse } from "@/lib/goal-response";
 import { planLinkPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { planLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
-import { startGoalFromPlanLink } from "@zoonk/core/plans/start-goal-from-plan-link";
+import { startGoalFromPathLink } from "@zoonk/core/plans/start-goal-from-plan-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { type NextRequest, NextResponse } from "next/server";
@@ -29,14 +30,19 @@ async function startFromLink(
     readPathParams(context, planLinkPathParamsSchema),
   ]);
 
-  const result = await startGoalFromPlanLink({ input: body, planId: path.planId });
+  const { dailyMinutes: _day, studyDays: _days, studyTime: _time, targetDate, ...input } = body;
+
+  const result = await startGoalFromPathLink({
+    input: { ...input, targetDate: targetDate ?? undefined },
+    planId: path.planId,
+  });
 
   switch (result.status) {
     case "created":
       await startLinkedGoalGeneration(result.goal);
-      return NextResponse.json(result.goal, { status: CREATED });
+      return NextResponse.json(await readGoalResponse(result.goal), { status: CREATED });
     case "owner":
-      return NextResponse.json(result.goal);
+      return NextResponse.json(await readGoalResponse(result.goal));
     case "refused":
       return result.refusals[0] ? goalRefusedError(result.refusals[0].decision) : errors.internal();
     case "titleRequired":
@@ -45,6 +51,8 @@ async function startFromLink(
         message: "This plan has no public subject; send a title for the new goal",
         status: httpStatus.unprocessableEntity,
       });
+    case "notExam":
+      return errors.unprocessableEntity("Only exam goals have an exam date");
     case "unauthorized":
       return errors.unauthorized();
     case "invalidReference":

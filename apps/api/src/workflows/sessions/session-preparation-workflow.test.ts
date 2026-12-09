@@ -38,7 +38,7 @@ async function sessionWithLesson() {
   });
 
   const [plan, session, lesson] = await Promise.all([
-    planFixture({ goalId: goal.id, phases: [] }),
+    planFixture({ goalId: goal.id, inputsKey: "path:test" }),
     studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: user.id }),
     libraryLessonFixture(),
   ]);
@@ -261,7 +261,7 @@ describe("session preparation records admission for its children", () => {
       ).resolves.toMatchObject(
         guest
           ? { status: "guest" }
-          : { laterLessonIds: lands ? [first.id] : [], status: "prepared" },
+          : { laterLessonIds: lands ? [first.id, later.id] : [later.id], status: "prepared" },
       );
 
       expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
@@ -272,7 +272,12 @@ describe("session preparation records admission for its children", () => {
       const children = calls.filter(([workflow]) => workflow === lessonContentWorkflow);
       const immediate = { lessonId: lesson.id };
       const afterOutline = { lessonId: first.id, wait: guest ? "learner" : "later" };
-      const expected = [...(guest ? [] : [[immediate]]), ...(lands ? [[afterOutline]] : [])];
+
+      const expected = [
+        ...(guest ? [] : [[immediate]]),
+        ...(lands ? [[afterOutline]] : []),
+        ...(guest ? [] : [[{ lessonId: later.id, wait: "later" }]]),
+      ];
 
       expect(children.map(([, args]) => args)).toMatchObject(expected);
 

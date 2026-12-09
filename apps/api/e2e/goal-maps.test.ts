@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { replacementGoalResponseSchema } from "@/lib/openapi/schemas/goals";
 import { request } from "@playwright/test";
 import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
 import { type PlanItemStatus, prisma } from "@zoonk/db";
@@ -191,10 +192,20 @@ test.describe("Goal maps API", () => {
 
     expect(response.status()).toBe(201);
 
-    const body: unknown = await response.json();
+    const body = replacementGoalResponseSchema.parse(await response.json());
 
     expect(body).toMatchObject({
       goal: { details: { courseLevel: "beginner" }, isActive: true, primaryCourseId: course.id },
+    });
+
+    const repeated = await apiContext.post(`/v1/goals/${goal.id}/next-level`);
+
+    expect(repeated.status()).toBe(200);
+
+    await expect(repeated.json()).resolves.toMatchObject({
+      generations: [],
+      goal: { id: body.goal.id },
+      research: [],
     });
 
     const finished = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });

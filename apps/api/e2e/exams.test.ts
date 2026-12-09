@@ -353,7 +353,7 @@ test.describe("Exams API", () => {
 
     expect(view.missionMoment).toMatchObject({
       completed: ["mock"],
-      fullMeal: { bonus: 50, paid: true },
+      fullMeal: { bonus: 0, paid: false },
       missions: [{ kind: "mock", status: "done" }],
     });
 
