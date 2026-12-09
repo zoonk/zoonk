@@ -240,13 +240,21 @@ export function UploadRequestCard({
       )}
 
       {state === "uploading" && (
-        <RequestMaterialBox
-          action={copy.action}
-          attach={actions.attach}
-          busy={isPending}
-          language={language}
-          onSource={attached}
-        />
+        <>
+          <RequestMaterialBox
+            action={copy.action}
+            attach={actions.attach}
+            busy={isPending}
+            language={language}
+            onSource={attached}
+          />
+
+          <SuggestionActions>
+            <SuggestionAction onClick={dismiss} busy={isPending} variant="outline">
+              {t("Not now")}
+            </SuggestionAction>
+          </SuggestionActions>
+        </>
       )}
 
       {failure === "alreadyRead" && (
