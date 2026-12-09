@@ -123,7 +123,7 @@ export function useCharactersLeft<T extends Field>(
         <span
           aria-hidden="true"
           className={cn(
-            "text-muted-foreground pointer-events-none absolute hidden items-center text-xs leading-4 tabular-nums supports-[anchor-name:--a]:flex",
+            "text-muted-foreground pointer-events-none absolute hidden items-center font-mono text-xs leading-4 tabular-nums supports-[anchor-name:--a]:flex",
             left === 0 && "text-destructive-text",
           )}
           data-slot="characters-left"
