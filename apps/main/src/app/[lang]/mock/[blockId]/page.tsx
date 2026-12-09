@@ -84,7 +84,6 @@ async function MockContent({ params, searchParams }: Props) {
       ? `/start/${mock.goalId}`
       : sessionReturn.continueHref;
 
-
   return (
     <MainLearnProvider>
       <DrawnMath content={mock}>
