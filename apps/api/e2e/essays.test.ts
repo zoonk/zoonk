@@ -134,7 +134,7 @@ async function createEssayBlock(userId: string) {
       writing: { admissionId: null, draft: null, taskKey: TASK.key, unit: "answer" },
     },
     sessionId: session.id,
-    status: "pending",
+    status: "active",
   });
 
   return {
@@ -386,7 +386,7 @@ test.describe("Essays API", () => {
       ).resolves.toMatchObject({
         payload: { itemIds: [], writing: { admissionId: null } },
         startedAt: null,
-        status: "pending",
+        status: "active",
       });
 
       await expect(prisma.writingAdmission.count({ where: { userId } })).resolves.toBe(

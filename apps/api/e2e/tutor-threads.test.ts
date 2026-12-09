@@ -336,8 +336,8 @@ test.describe("Tutor threads beyond lessons", () => {
     const change = await planChangeFixture({
       kind: "edited",
       payload: {
-        effect: { endDateAfter: null, endDateBefore: null, lessonsAdded: 0, lessonsRemoved: 0 },
-        operations: [{ kind: "setDailyMinutes", minutes: 20 }],
+        effect: { lessonsAdded: 0, lessonsRemoved: 0, topics: [] },
+        operations: [{ bias: "morePractice", kind: "setPracticeBias" }],
         previewBasis: {
           inputVersion: plan.inputVersion,
           planVersion: plan.version,
@@ -347,7 +347,7 @@ test.describe("Tutor threads beyond lessons", () => {
         source: "planEdit",
       },
       planId: plan.id,
-      reason: "Twenty minutes a day.",
+      reason: "More practice between lessons.",
       status: "proposed",
     });
 
@@ -363,7 +363,7 @@ test.describe("Tutor threads beyond lessons", () => {
 
     const proposal = {
       id: change.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 20 }],
+      operations: [{ bias: "morePractice", kind: "setPracticeBias" }],
       reason: null,
       status: "proposed",
     };

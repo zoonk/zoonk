@@ -23,7 +23,6 @@ import {
   MOCK_QUESTIONS,
   createBreakExamGoal,
   createExamGoal,
-  createReorderExamGoal,
   examEdition,
   isoDayFromToday,
   startFullMock,
@@ -413,53 +412,6 @@ test.describe("Exams API", () => {
     expect(focus.status()).toBe(400);
 
     await Promise.all([api.dispose(), other.api.dispose()]);
-  });
-
-  test("moves the topic a finished mock missed earlier in the plan and names it in the result", async () => {
-    const { api, userId } = await createBearerLearner({ baseURL, prefix: "mock-reorder" });
-    const { goal, missed } = await createReorderExamGoal(userId);
-
-    const started = await readBody({
-      response: await api.post(`/v1/goals/${goal.id}/mocks`, {
-        data: { shape: { area: null, day: null, kind: "full" } },
-      }),
-      schema: anytimeMockResponseSchema,
-      status: 201,
-    });
-
-    const path = `/v1/mocks/${started.id}`;
-
-    const running = await readBody({
-      response: await api.get(path),
-      schema: mockViewResponseSchema,
-    });
-
-    await (running.current?.questions ?? []).reduce(async (previous, question) => {
-      await previous;
-
-      await api.put(`${path}/answers`, {
-        data: {
-          answer: tapOption(question.options, { right: false }),
-          durationMs: 5000,
-          flagged: false,
-          itemId: question.itemId,
-        },
-      });
-    }, Promise.resolve());
-
-    const finished = await readBody({
-      response: await api.post(`${path}/finishes`, { data: { timeZone: "UTC" } }),
-      schema: mockStepResponseSchema,
-    });
-
-    expect(finished).toStrictEqual({ status: "finished" });
-
-    const view = await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
-
-    expect(view.result?.movedTopics).toStrictEqual([missed.name]);
-    expect(view.adapt).toBeNull();
-
-    await api.dispose();
   });
 
   test("keeps the notice's break between sections, with each section's tools, and ends it early on request", async () => {

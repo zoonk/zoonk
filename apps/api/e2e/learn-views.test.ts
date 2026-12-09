@@ -9,6 +9,7 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { areaPracticeResponseSchema } from "../src/lib/openapi/schemas/learn-views";
@@ -21,10 +22,19 @@ async function createGoal(userId: string) {
     skillFixture({ name: "Percentages" }),
   ]);
 
-  const lesson = await libraryLessonFixture({ homeChapterId: chapter.id });
+  const lesson = await libraryLessonFixture({
+    contentStatus: "completed",
+    homeChapterId: chapter.id,
+  });
 
   await Promise.all([
     chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+    libraryStepFixture({
+      content: { text: "A percent is a share of 100.", variant: "text" },
+      kind: "hook",
+      lessonId: lesson.id,
+      position: 0,
+    }),
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
     planFixture({
       goalId: goal.id,
