@@ -3,7 +3,7 @@
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { useExtracted } from "next-intl";
 import { useSetProgressText } from "../_components/set-meter";
-import { useStopLine, useStopTitle } from "../_components/stop-copy";
+import { useQuestionCount, useStopLine, useStopTitle } from "../_components/stop-copy";
 import { StopRow, StopRows } from "../_components/stop-row";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { type NextStopFacts, NextStopScreen } from "./next-stop-screen";
@@ -62,6 +62,30 @@ function useAlternativeAction() {
 }
 
 /**
+ * The stop's title and its one sentence under its kind's chip. A Review or a practice has no name
+ * of its own beyond its kind, which the chip says, so its title is how many questions it asks.
+ */
+function useStopWords(goalId: string) {
+  const title = useStopTitle();
+  const stopLine = useStopLine();
+  const questionCount = useQuestionCount();
+  const newToReviews = useNewToReviewsLine(goalId);
+
+  return (stop: GoalStop): { line: string | null; title: string } => {
+    const asks = stop.kind === "review" || stop.kind === "practice";
+
+    if (asks && !stop.title && stop.questions) {
+      return {
+        line: stop.kind === "review" ? newToReviews : null,
+        title: questionCount(stop.questions),
+      };
+    }
+
+    return { line: stopLine(stop), title: title(stop) };
+  };
+}
+
+/**
  * What comes next in a goal: the set as a line of stops with the next one large, its kind and
  * minutes, its title and one sentence, and one Start. It's the last screen of the story after a task
  * (`story`), and the session's screen on its own. `stop` is the one shown: what's next, or another
@@ -87,10 +111,9 @@ export function UpNext({
   }) {
   const { goalId } = facts;
   const title = useStopTitle();
-  const stopLine = useStopLine();
+  const words = useStopWords(goalId)(stop);
   const progressText = useSetProgressText();
   const alternativeAction = useAlternativeAction();
-  const newToReviews = useNewToReviewsLine(goalId);
   const aside = useSetAside({ next, stopKey: stop.key });
   const isReview = stop.kind === "review";
 
@@ -131,11 +154,11 @@ export function UpNext({
         id: stop.key,
         kind: getStopKind(stop),
         lessonId: stop.lessonId,
-        line: (isReview ? newToReviews : null) ?? stopLine(stop),
+        line: words.line,
         minutes: stop.minutes,
         start: () => start(stop),
         started: stop.status === "active",
-        title: title(stop),
+        title: words.title,
       }}
     />
   );
