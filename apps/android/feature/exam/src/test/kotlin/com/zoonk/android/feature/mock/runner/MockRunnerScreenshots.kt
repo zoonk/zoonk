@@ -316,6 +316,13 @@ class MockRunnerScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneSpeedUpRightToLeft() = capture("mock-phone-speed-up-rtl", paced(answered = 2), layoutDirection = LayoutDirection.Rtl)
 
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xhdpi")
+    fun phoneSpeedUpAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("mock-phone-speed-up-font200", paced(answered = 2))
+    }
+
     /** Ten questions at two minutes each, ten minutes in: on pace at six answered, two to speed up. */
     private fun paced(answered: Int): com.zoonk.api.models.MockExam {
         val items = (0 until 10).map { "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1c%02d".format(it) }

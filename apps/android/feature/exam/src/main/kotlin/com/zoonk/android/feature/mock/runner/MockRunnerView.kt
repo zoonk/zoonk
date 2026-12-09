@@ -405,8 +405,8 @@ internal fun SectionClock(
                 text,
                 style = (if (large) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge).withTabularFigures(),
             )
-            // At large fonts the top bar keeps only the time; TalkBack still hears what it is.
-            if (large || LocalDensity.current.fontScale < LARGE_FONT_SCALE) {
+            // At large fonts the top bar keeps only the time and a call to speed up; TalkBack still hears the rest.
+            if (large || LocalDensity.current.fontScale < LARGE_FONT_SCALE || reading?.speedUp == true) {
                 Text(
                     paceLine ?: stringResource(R.string.mock_time_left_caption),
                     color = if (reading?.speedUp == true) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurfaceVariant,

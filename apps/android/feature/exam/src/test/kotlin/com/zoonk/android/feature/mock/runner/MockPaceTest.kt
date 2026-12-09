@@ -7,25 +7,35 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MockPaceTest {
-    private fun assertReading(
-        mark: Float,
-        speedUp: Boolean,
-        reading: MockPaceReading?,
-    ) {
-        assertEquals(mark, reading!!.mark, 0.0001f)
-        assertEquals(speedUp, reading.speedUp)
-    }
-
     private fun read(
         minutes: Double,
         answered: Int,
         wasSpeedUp: Boolean = false,
     ) = readMockPace(
-        counts = SectionCounts(answered = answered, blank = 45 - answered, blankEssays = 0, essays = 0, unsure = 0, total = 45),
+        answered = answered,
+        answeredQuestions = answered,
+        total = 45,
+        essaySecondsSpent = emptyList(),
         questionSeconds = 200.0,
         essaySeconds = 0.0,
         elapsedSeconds = minutes * 60,
+        leftSeconds = (150 - minutes) * 60,
         wasSpeedUp = wasSpeedUp,
+    )
+
+    private fun essay(
+        elapsedMinutes: Double,
+        spentSeconds: Double,
+    ) = readMockPace(
+        answered = 1,
+        answeredQuestions = 0,
+        total = 91,
+        essaySecondsSpent = listOf(spentSeconds),
+        questionSeconds = 180.0,
+        essaySeconds = 3600.0,
+        elapsedSeconds = elapsedMinutes * 60,
+        leftSeconds = (330 - elapsedMinutes) * 60,
+        wasSpeedUp = false,
     )
 
     @Test
@@ -35,7 +45,9 @@ class MockPaceTest {
 
     @Test
     fun isOnPaceWhileTheAnswersKeepUpWithTheClock() {
-        assertReading(mark = 18f / 45, speedUp = false, read(minutes = 60.0, answered = 18))
+        val reading = read(minutes = 60.0, answered = 18)!!
+        assertEquals(18f / 45, reading.mark, 0.0001f)
+        assertFalse(reading.speedUp)
         assertFalse(read(minutes = 60.0, answered = 17)!!.speedUp)
     }
 
@@ -49,30 +61,21 @@ class MockPaceTest {
 
     @Test
     fun putsTheMarkWhereAnEvenPaceWouldBe() {
-        assertReading(mark = 18f / 45, speedUp = true, read(minutes = 60.0, answered = 12))
+        val reading = read(minutes = 60.0, answered = 12)!!
+        assertEquals(18f / 45, reading.mark, 0.0001f)
+        assertTrue(reading.speedUp)
     }
 
     @Test
-    fun countsAnAnsweredEssayAsItsShareOfTheClock() {
-        fun mixed(essayDone: Boolean) =
-            readMockPace(
-                counts =
-                    SectionCounts(
-                        answered = if (essayDone) 1 else 0,
-                        blank = 90,
-                        blankEssays = if (essayDone) 0 else 1,
-                        essays = 1,
-                        unsure = 0,
-                        total = 91,
-                    ),
-                questionSeconds = 180.0,
-                essaySeconds = 3600.0,
-                elapsedSeconds = 3600.0,
-                wasSpeedUp = false,
-            )
+    fun warnsInTheLastMinutesEvenWhenFewerThanTwoQuestionsBehind() {
+        assertTrue(read(minutes = 149.0, answered = 44)!!.speedUp)
+    }
 
-        assertReading(mark = 1f / 91, speedUp = false, mixed(essayDone = true))
-        assertTrue(mixed(essayDone = false)!!.speedUp)
+    @Test
+    fun creditsAnEssayByTheTimeSpentOnItUpToItsShare() {
+        assertFalse(essay(elapsedMinutes = 30.0, spentSeconds = 1800.0)!!.speedUp)
+        assertTrue(essay(elapsedMinutes = 30.0, spentSeconds = 1.0)!!.speedUp)
+        assertTrue(essay(elapsedMinutes = 90.0, spentSeconds = 5400.0)!!.speedUp)
     }
 
     @Test

@@ -9,27 +9,43 @@ data class MockPaceReading(
     val speedUp: Boolean,
 )
 
-/** Two questions' time behind says "speed up"; it holds until the learner is within one. */
-private const val SPEED_UP_BEHIND = 2.0
-private const val BACK_ON_PACE_BEHIND = 1.0
+/**
+ * "Speed up" comes two questions' time behind and holds until the learner is within one, but never lets them fall
+ * behind by more than a share of the time left, so the last minutes still warn.
+ */
+private class PaceRule(
+    val questions: Double,
+    val shareOfLeft: Double,
+)
 
-/** Null until two questions' time has passed, and once every question is answered. */
+private val SPEED_UP = PaceRule(questions = 2.0, shareOfLeft = 0.1)
+private val BACK_ON_PACE = PaceRule(questions = 1.0, shareOfLeft = 0.05)
+
+/**
+ * Null until two questions' time has passed, and once every question is answered. [answered] and [total] count as
+ * the answered bar does; an essay is credited by the time spent on it, up to its share of the clock.
+ */
 fun readMockPace(
-    counts: SectionCounts,
+    answered: Int,
+    answeredQuestions: Int,
+    total: Int,
+    essaySecondsSpent: List<Double>,
     questionSeconds: Double,
     essaySeconds: Double,
     elapsedSeconds: Double,
+    leftSeconds: Double,
     wasSpeedUp: Boolean,
 ): MockPaceReading? {
-    val answeredEssays = counts.essays - counts.blankEssays
-    val answeredQuestions = counts.answered - answeredEssays
-    if (counts.answered >= counts.total || elapsedSeconds < SPEED_UP_BEHIND * questionSeconds) return null
+    if (answered >= total || elapsedSeconds < SPEED_UP.questions * questionSeconds) return null
 
-    val done = answeredQuestions * questionSeconds + answeredEssays * essaySeconds
-    val behind = (elapsedSeconds - done) / questionSeconds
+    val essays = essaySecondsSpent.sumOf { it.coerceAtMost(essaySeconds) }
+    val behind = elapsedSeconds - answeredQuestions * questionSeconds - essays
+
+    fun allowance(rule: PaceRule) = minOf(rule.questions * questionSeconds, rule.shareOfLeft * leftSeconds)
+
     return MockPaceReading(
-        mark = ((counts.answered + behind) / counts.total).toFloat().coerceIn(0f, 1f),
-        speedUp = behind >= SPEED_UP_BEHIND || (wasSpeedUp && behind > BACK_ON_PACE_BEHIND),
+        mark = ((answered + behind / questionSeconds) / total).toFloat().coerceIn(0f, 1f),
+        speedUp = behind >= allowance(SPEED_UP) || (wasSpeedUp && behind > allowance(BACK_ON_PACE)),
     )
 }
 
@@ -41,11 +57,18 @@ fun MockRun.paceAt(
     val current = view.current ?: return null
     val pace = current.pace ?: return null
     if (moves.reviewing || now >= current.deadline) return null
+    val counts = counts
     return readMockPace(
-        counts = counts,
+        answered = counts.answered,
+        answeredQuestions = counts.answered - (counts.essays - counts.blankEssays),
+        total = counts.total,
+        essaySecondsSpent = questions.filter { it.essay }.map { (drafts[it.itemId]?.durationMs ?: 0L) / MS_PER_SECOND },
         questionSeconds = pace.questionSeconds,
         essaySeconds = pace.essaySeconds,
         elapsedSeconds = (now - pace.startedAt).toDouble(DurationUnit.SECONDS),
+        leftSeconds = (current.deadline - now).toDouble(DurationUnit.SECONDS),
         wasSpeedUp = previous?.speedUp == true,
     )
 }
+
+private const val MS_PER_SECOND = 1000.0
