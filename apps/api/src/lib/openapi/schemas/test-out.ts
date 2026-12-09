@@ -1,4 +1,5 @@
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
+import { activityWeekBeatSchema } from "@zoonk/core/progress/studied-day-contract";
 import { finishedChapterSchema } from "@zoonk/core/sessions/completion-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -76,6 +77,7 @@ export const chapterTestOutRecordSchema = z
       .boolean()
       .meta({ description: "The learner undid the skip: its lessons are back in the plan" }),
   })
+  .extend({ week: activityWeekBeatSchema.nullable().optional() })
   .meta({ id: "ChapterTestOutRecord" });
 
 export const chapterTestOutResultSchema = z

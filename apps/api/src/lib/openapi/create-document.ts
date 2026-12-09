@@ -24,6 +24,7 @@ import {
   type ZodOpenApiVersion,
   createDocument,
 } from "zod-openapi";
+import { withPathRequestBodies } from "./path-request-bodies";
 import { accountPaths } from "./paths/account";
 import { appAttestPaths } from "./paths/app-attest";
 import { baseMapPaths } from "./paths/base-maps";
@@ -266,7 +267,7 @@ export function createOpenAPIDocument({
         version: "1.0.0",
       },
       openapi,
-      paths,
+      paths: openapi.startsWith("3.0.") ? paths : withPathRequestBodies(paths),
       servers: [{ description: "API v1", url: "/v1" }],
     },
     getDocumentOptions(openapi),

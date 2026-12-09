@@ -5,7 +5,7 @@ import { readGoalResponse } from "@/lib/goal-response";
 import { planLinkPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { planLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { startGoalFromPathLink } from "@zoonk/core/plans/start-goal-from-plan-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
@@ -26,16 +26,11 @@ async function startFromLink(
   context: RouteContext<"/v1/plan-links/[planId]/goals">,
 ) {
   const [body, path] = await Promise.all([
-    readBody(request, planLinkStartInputSchema),
+    readBody(request, pathLinkStartInputSchema),
     readPathParams(context, planLinkPathParamsSchema),
   ]);
 
-  const { dailyMinutes: _day, studyDays: _days, studyTime: _time, targetDate, ...input } = body;
-
-  const result = await startGoalFromPathLink({
-    input: { ...input, targetDate: targetDate ?? undefined },
-    planId: path.planId,
-  });
+  const result = await startGoalFromPathLink({ input: body, planId: path.planId });
 
   switch (result.status) {
     case "created":

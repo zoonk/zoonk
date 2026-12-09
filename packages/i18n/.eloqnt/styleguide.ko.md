@@ -100,15 +100,8 @@
 ## Plan terminology
 
 - The learner's “background” in a field (“Your background”, “Change background”): “경험”, not “배경”, which reads as a picture's backdrop
-- “Pace”: “페이스”; the “Up to date” status (formerly “On pace” / “Keeping pace”): “계획대로”
 - “Finished”: “완료”
-- “Date passed”, “Exam date passed” (formerly “Past date”): “날짜 지남”, not “만료” or “종료”
-- “Needs adjusting”: “조정 필요”
-- “Too tight”: “너무 빠듯함”
-- “left out”: “제외”, not “건너뜀”
 - “Skip” (the learner's choice) and “skipped” (a test showed it's known): “건너뛰기” / “건너뜀”
-- “Time a day” as a label or a setting's name (how long the learner studies each day; formerly “Daily time”): “하루 학습 시간”
-- “rest day”: “쉬는 날”
 
 ## Buddy names
 

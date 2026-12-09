@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
+import { CHECKPOINT_QUESTIONS } from "@zoonk/core/checkpoints/checkpoint-rules";
 import { languageConversationViewSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
 import { prisma } from "@zoonk/db";
@@ -201,13 +202,20 @@ test.describe("Checkpoints API", () => {
     expect(bossMove.status()).toBe(404);
   });
 
-  test("a boss offers Start with the questions it will ask, then reads its saved block, only for its learner", async () => {
+  test("starts a path challenge and replays a lost fight on the same day", async () => {
     const [{ api, userId }, other] = await Promise.all([
       createBearerLearner({ baseURL, prefix: "challenge" }),
       createBearerLearner({ baseURL, prefix: "challenge-other" }),
     ]);
 
-    const goal = await createGoalAtBoss(userId);
+    const goal = await createGoalAtBoss(userId, {
+      questionsPerSkill: CHECKPOINT_QUESTIONS / SKILL_NAMES.length,
+    });
+
+    await prisma.plan.update({
+      data: { inputsKey: "path:checkpoint" },
+      where: { goalId: goal.id },
+    });
 
     const boss = await prisma.planItem.findFirstOrThrow({
       where: { kind: "boss", phase: 0, plan: { goalId: goal.id } },
@@ -223,10 +231,11 @@ test.describe("Checkpoints API", () => {
     expect(intro).toMatchObject({
       blockId: null,
       call: null,
+      date: null,
       goalId: goal.id,
       kind: "boss",
       planItemId: boss.id,
-      questions: BOSS_QUESTIONS,
+      questions: null,
       status: "ready",
       waitReason: null,
     });
@@ -247,7 +256,7 @@ test.describe("Checkpoints API", () => {
 
     expect(running).toMatchObject({
       blockId: started.blockId,
-      questions: BOSS_QUESTIONS,
+      questions: CHECKPOINT_QUESTIONS,
       status: "started",
       waitReason: null,
     });
@@ -260,6 +269,48 @@ test.describe("Checkpoints API", () => {
     expect(hidden.status()).toBe(404);
 
     expect(bossMove.status()).toBe(409);
+
+    const checkpoint = await readBody({
+      response: await api.get(`/v1/checkpoints/${started.blockId}`),
+      schema: checkpointResponseSchema,
+    });
+
+    const block = `/v1/study-sessions/${started.sessionId}/blocks/${started.blockId}`;
+
+    await checkpoint.questions.reduce(async (previous, question) => {
+      await previous;
+
+      await api.post(`${block}/answers`, {
+        data: {
+          answer: tapOption(question.options, { right: false }),
+          durationMs: 4000,
+          itemId: question.itemId,
+        },
+      });
+    }, Promise.resolve());
+
+    await readBody({
+      response: await api.post(`${block}/completions`, { data: {} }),
+      schema: studyBlockCompletionSchema,
+    });
+
+    const lost = await readBody({
+      response: await api.get(`/v1/checkpoints/${started.blockId}`),
+      schema: checkpointResponseSchema,
+    });
+
+    expect(lost.result).toMatchObject({ passed: false });
+    expect(lost.retry).toBe("open");
+
+    const replay = await readBody({
+      response: await api.post(`${path}/starts`, { data: { timeZone: "UTC" } }),
+      schema: challengeStartResponseSchema,
+    });
+
+    expect(replay.sessionId).toBe(started.sessionId);
+    expect(replay.blockId).not.toBe(started.blockId);
+
+    await Promise.all([api.dispose(), other.api.dispose()]);
   });
 
   test("a boss after today's unfinished lesson says it waits, as Start refuses, until that lesson is completed", async () => {

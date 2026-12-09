@@ -1,5 +1,4 @@
 import { getGlassesProgress } from "@repo/packages/core/src/milestones/milestone-rules.ts";
-import { BRAIN_POWER_BONUS } from "@repo/packages/core/src/sessions/brain-power.ts";
 import {
   BuddyScreen,
   type BuddyStatusView,
@@ -63,11 +62,10 @@ export function buddyStatus({
       bossesWon: 1,
       capsulesOpened: 12,
       finalBossesWon: 0,
-      fullMeals: 4,
+      daysStudied: 4,
     }),
     thisWeek: { fixes: 3, newIdeas: 6, reviews: 4 },
     today: {
-      fullMeal: { bonus: BRAIN_POWER_BONUS.fullMeal, earned: false },
       goalId: "exam",
       localDate: "2026-11-03",
       missions: studied

@@ -5,7 +5,7 @@ import { readGoalResponse } from "@/lib/goal-response";
 import { coursePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { courseGoalStartInputSchema } from "@zoonk/core/goals/course-start-contract";
+import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { isResearchedCourseStart } from "@zoonk/core/goals/goal-research";
 import { startCoursePath } from "@zoonk/core/goals/start-course-goal";
@@ -30,16 +30,11 @@ async function startFromCourse(
   context: RouteContext<"/v1/courses/[courseId]/goals">,
 ) {
   const [body, path] = await Promise.all([
-    readBody(request, courseGoalStartInputSchema),
+    readBody(request, coursePathStartInputSchema),
     readPathParams(context, coursePathParamsSchema),
   ]);
 
-  const { dailyMinutes: _day, studyDays: _days, studyTime: _time, targetDate, ...input } = body;
-
-  const result = await startCoursePath({
-    courseId: path.courseId,
-    input: { ...input, targetDate: targetDate ?? undefined },
-  });
+  const result = await startCoursePath({ courseId: path.courseId, input: body });
 
   switch (result.status) {
     case "created":

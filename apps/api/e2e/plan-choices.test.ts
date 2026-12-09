@@ -1,12 +1,9 @@
 import { planBasesAdviceSchema } from "@zoonk/core/plans/plan-bases-advice-contract";
-import { planChangePreviewSchema } from "@zoonk/core/plans/plan-preview-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalWithBasesFixture } from "@zoonk/testing/fixtures/plan-bases";
-import { planChangeResultSchema } from "../src/lib/openapi/schemas/plan-change-results";
 import { planResponseSchema } from "../src/lib/openapi/schemas/plans";
 import { createAuthenticatedApiContext } from "./helpers/auth";
-import { openStudyDay } from "./helpers/open-study-day";
 import { readBody } from "./helpers/response";
 
 test.describe("Plan choices API", () => {
@@ -20,23 +17,30 @@ test.describe("Plan choices API", () => {
     await prisma.$disconnect();
   });
 
-  test("shows an exam's bases, recommends a choice when asked, previews a choice without saving it, then saves choices and studies everything", async () => {
+  test("recommends the first lessons of the bases, previews a change and then saves the choices", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "plan-choices",
     });
 
-    const { bases, goal } = await goalWithBasesFixture({ days: 30, kind: "exam", userId: user.id });
+    const {
+      bases,
+      goal,
+      plan: saved,
+    } = await goalWithBasesFixture({ days: 30, kind: "exam", userId: user.id });
+
     const [cells, living] = bases;
     const plan = `/v1/goals/${goal.id}/plan`;
 
-    await openStudyDay({ api: apiContext, goalId: goal.id });
+    await prisma.plan.update({
+      data: { phases: [{ kind: "practice", name: "Biology" }] },
+      where: { id: saved.id },
+    });
 
     const read = await apiContext.get(plan);
     const before = await readBody({ response: read, schema: planResponseSchema });
 
     expect(before.bases).toMatchObject({
-      daysLeft: 30,
       items: [
         { area: "Biology", choice: "essential", name: "Cell structure", neededFor: ["Heredity"] },
         { area: "Biology", choice: "essential", name: "Living things", neededFor: ["Ecology"] },
@@ -53,22 +57,28 @@ test.describe("Plan choices API", () => {
         response: await apiContext.post(`${plan}/bases-advice`),
         schema: planBasesAdviceSchema,
       }),
-    ).resolves.toStrictEqual({ daysLeft: 30, ready: true, recommended: "quick" });
+    ).resolves.toStrictEqual({ daysLeft: null, ready: true, recommended: "essential" });
 
     const quickLessons = [cells, living].map((item) => ({
       choice: "quick" as const,
       skillId: item?.skillId ?? "",
     }));
 
-    const preview = await readBody({
-      response: await apiContext.post(`${plan}/change-previews`, {
-        data: { operations: [{ choices: quickLessons, kind: "setBaseChoices" }], timeZone: "UTC" },
-      }),
-      schema: planChangePreviewSchema,
+    const preview = await apiContext.post(`${plan}/change-previews`, {
+      data: { operations: [{ choices: quickLessons, kind: "setBaseChoices" }], timeZone: "UTC" },
     });
 
-    expect(preview).toMatchObject({ ready: true, unchanged: false });
-    expect(preview.feasibility?.measure).toBe("exam");
+    expect(preview.status()).toBe(200);
+
+    await expect(preview.json()).resolves.toMatchObject({
+      effect: {
+        lessonsAdded: expect.any(Number),
+        lessonsRemoved: expect.any(Number),
+        topics: expect.any(Array),
+      },
+      ready: true,
+      unchanged: false,
+    });
 
     const previewed = await readBody({
       response: await apiContext.get(plan),
@@ -80,51 +90,35 @@ test.describe("Plan choices API", () => {
       "essential",
     ]);
 
-    const skipped = await readBody({
-      response: await apiContext.post(`${plan}/changes`, {
-        data: {
-          operations: [
-            { choices: [{ choice: "skip", skillId: living?.skillId }], kind: "setBaseChoices" },
-          ],
-        },
-      }),
-      schema: planChangeResultSchema,
+    const changed = await apiContext.post(`${plan}/changes`, {
+      data: {
+        operations: [
+          {
+            choices: [
+              { choice: "quick", skillId: cells?.skillId },
+              { choice: "skip", skillId: living?.skillId },
+            ],
+            kind: "setBaseChoices",
+          },
+        ],
+      },
     });
 
-    expect(skipped).toMatchObject({ status: "applied" });
+    expect(changed.status()).toBe(200);
 
-    const quickLesson = await readBody({
-      response: await apiContext.post(`${plan}/changes`, {
-        data: {
-          operations: [
-            { choices: [{ choice: "quick", skillId: cells?.skillId }], kind: "setBaseChoices" },
-          ],
-        },
-      }),
-      schema: planChangeResultSchema,
-    });
+    await expect(changed.json()).resolves.toMatchObject({ status: "applied" });
 
-    expect(quickLesson).toMatchObject({ status: "applied" });
+    const after = await apiContext.get(plan);
 
-    const everything = await readBody({
-      response: await apiContext.post(`${plan}/changes`, {
-        data: { operations: [{ fullCourse: true, kind: "setFullCourse" }] },
-      }),
-      schema: planChangeResultSchema,
-    });
+    expect(after.status()).toBe(200);
 
-    expect(everything).toMatchObject({ status: "applied" });
-
-    const after = await readBody({
-      response: await apiContext.get(plan),
-      schema: planResponseSchema,
-    });
-
-    expect(after.bases?.items.map((item) => item.choice)).toStrictEqual(["quick", "skip"]);
-
-    expect(after.schedule).toMatchObject({
-      fullCourse: true,
-      targetDate: before.schedule.targetDate,
+    await expect(after.json()).resolves.toMatchObject({
+      bases: {
+        items: [
+          expect.objectContaining({ choice: "quick" }),
+          expect.objectContaining({ choice: "skip" }),
+        ],
+      },
     });
 
     await apiContext.dispose();

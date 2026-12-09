@@ -192,6 +192,7 @@ test.describe("Pronunciation reviews API", () => {
       },
       reached: { level: { brainPower: 251, color: "white", level: 2 } },
       total: 2,
+      week: { kind: "week" },
     });
 
     await expect(

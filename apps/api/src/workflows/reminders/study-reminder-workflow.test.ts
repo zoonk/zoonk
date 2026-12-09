@@ -147,7 +147,10 @@ describe(studyReminderWorkflow, () => {
         },
         data: { goalId: goal.id, type: "study_reminder" },
         fid,
-        notification: { body: "Ordering coffee", title: expect.stringContaining("Italian") },
+        notification: {
+          body: expect.stringContaining("Italian"),
+          title: expect.stringContaining("Ordering coffee"),
+        },
       },
     });
 

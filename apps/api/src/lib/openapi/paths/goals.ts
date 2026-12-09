@@ -1,5 +1,6 @@
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
-import { goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
+import { pathGoalUpdateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { z } from "zod";
 import {
   goalCreateRequestSchema,
   goalCreateResponseSchema,
@@ -24,6 +25,10 @@ const goalErrors = {
   "401": unauthorizedResponse,
   "404": notFoundResponse,
 } as const;
+
+const goalUpdateRequestSchema = z
+  .strictObject(pathGoalUpdateInputSchema.shape)
+  .meta({ id: "GoalUpdateInput", override: { minProperties: 1 } });
 
 export const goalPaths = {
   "/goals": {
@@ -87,10 +92,10 @@ export const goalPaths = {
     },
     patch: {
       description:
-        "Edits a goal. A new daily time, study days or date re-plans from today (past work never moves) and returns the plan change, which can be undone. Status pauses, resumes, archives or completes the goal: resuming counts against the learner's active goals and keeps the plan unless the pause left lessons on days now past, when it plans again from today and returns that change (`GET /goals/{goalId}/plan/resume-preview` shows it first); archiving the goal the tabs show moves them to another active goal. A language goal's `targetRegion` changes only the variety its buddy and practice calls use: no plan change.",
+        "Updates a goal’s name, status or settings. TargetDate applies to exam goals. Resuming counts against the account’s active-goal limit. Archiving the current goal switches to another active goal when available.",
       operationId: "updateGoal",
       requestBody: {
-        content: { "application/json": { schema: goalUpdateInputSchema } },
+        content: { "application/json": { schema: goalUpdateRequestSchema } },
         required: true,
       },
       requestParams: { path: goalPathParamsSchema },
