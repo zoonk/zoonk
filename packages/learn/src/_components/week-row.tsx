@@ -3,11 +3,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useFormatWeekday } from "../_utils/iso-date";
-import { type StudySession } from "../session/session-types";
 import { GoalRing } from "./goal-ring";
 import { DoneMark } from "./status-mark";
-
-type WeekDay = StudySession["week"]["days"][number];
 
 /** A learner-local day, and whether an activity was finished on it in any goal. */
 export type StudiedDay = { date: string; studied: boolean };
@@ -70,52 +67,6 @@ export function useWeekDayText() {
 /** A letter's room while the week loads. */
 export function WeekDayLetterSkeleton() {
   return <span className={DAY_LETTER_CLASS}>{"\u00A0"}</span>;
-}
-
-/** What a day says to a screen reader, on Today's week and the plan's alike. */
-export function useWeekDayStatus({ examGoal, localDate }: { examGoal: boolean; localDate: Date }) {
-  const t = useExtracted();
-
-  return (day: WeekDay): string => {
-    if (day.hitGoal) {
-      return t("done");
-    }
-
-    if (day.studied) {
-      return t({
-        description:
-          "[day-status] Screen reader status for a calendar day on which the learner studied.",
-        id: "weekDayStudied",
-        message: "studied",
-      });
-    }
-
-    if (day.kind === "exam") {
-      return t("exam day");
-    }
-
-    if (day.kind === "deadline") {
-      return t("end date");
-    }
-
-    if (day.kind === "beforeStart") {
-      return t("before your plan");
-    }
-
-    if (day.kind === "afterEnd") {
-      return examGoal ? t("after your exam") : t("after your end date");
-    }
-
-    if (day.kind === "rest") {
-      return t("rest day");
-    }
-
-    if (day.isToday) {
-      return t("today");
-    }
-
-    return day.date > localDate ? t("planned") : t("not studied");
-  };
 }
 
 /**

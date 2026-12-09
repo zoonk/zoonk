@@ -1,18 +1,13 @@
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
 import { type QuestionAnswer, type StudyAnswerResult } from "@zoonk/core/sessions/contract";
-import { type DayBlockView, type DayView } from "@zoonk/core/sessions/day-view";
 import { type StudyBlockResult } from "@zoonk/core/sessions/get-study-block";
 import { type StudySessionResult } from "@zoonk/core/sessions/get-study-session";
 import { type ReactNode } from "react";
 
-export type StudySession = Extract<StudySessionResult, { status: "ready" }>["session"];
+type StudySession = Extract<StudySessionResult, { status: "ready" }>["session"];
 
 export type StudyBlock = StudySession["blocks"][number];
-
-export type StudyDay = DayView;
-
-export type DayStep = StudyBlock | DayBlockView;
 
 /** Never carries the answers. */
 export type StudyBlockDetail = Extract<StudyBlockResult, { status: "ready" }>["detail"];
