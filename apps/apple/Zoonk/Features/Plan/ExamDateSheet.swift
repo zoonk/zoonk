@@ -127,7 +127,6 @@ struct ExamDateRow: View {
         Image(systemName: "flag")
       } trailing: {
         Text(verbatim: value)
-          .foregroundStyle(Color(.foreground))
       }
       .disclosureChevron()
     }

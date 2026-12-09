@@ -20,7 +20,6 @@ struct PlanFocusRow: View {
             Image(systemName: "target")
           } trailing: {
             Text(verbatim: names)
-              .foregroundStyle(Color(.foreground))
           }
 
           ListRow(title, description: Text(verbatim: names)) {
