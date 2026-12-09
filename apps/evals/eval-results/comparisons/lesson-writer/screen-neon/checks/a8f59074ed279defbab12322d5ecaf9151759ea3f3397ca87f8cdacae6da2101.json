@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-patrimonio-liquido-dense-brief",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:346399fbbdab405e32f6e2fb2c5e6c513a85677accaaa0e1dfb680392267b4ec
+size 202

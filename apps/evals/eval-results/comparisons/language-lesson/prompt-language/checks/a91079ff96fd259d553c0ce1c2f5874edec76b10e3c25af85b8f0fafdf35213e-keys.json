@@ -1,12 +1,3 @@
-{
-  "caseId": "es-en-a2-work",
-  "costUsd": 0.026,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [
-    "{\"itemLocator\":\"sentences[2]\",\"keyedAnswer\":\"I work from nine to five. / Trabajo de nueve a cinco.\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"“I work from nine until five” describes the same shift, so “until” is a valid alternative to “to.” The Spanish distractor “hasta” also works: “Trabajo de nueve hasta cinco.”\"}"
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5367baf6e2ac9fe6af2ffee8d215fe79c323e75ae5b2ae039ffca8958d49b00b
+size 521

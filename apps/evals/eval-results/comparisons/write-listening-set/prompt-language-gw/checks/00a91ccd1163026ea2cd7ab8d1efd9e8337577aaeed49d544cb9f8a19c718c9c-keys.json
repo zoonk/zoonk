@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-cambridge-accepted-article-regression",
-  "costUsd": 0.021592,
-  "name": "answer keys",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:81d0fefc239f28b27fff764c90e318c66f105ca2569de6a3dfd3d43b4f72bd7b
+size 189

@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-en-lever",
-  "costUsd": 0.08116,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[11]\",\"keyedAnswer\":\"18 N\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"The meatball’s 6 N weight is not the grip force required at a tong tip. The arm lengths give finger force = (18/6) × tip force for each tong arm, but the required tip force depends on friction and contact geometry. No numerical answer follows from the stated weight alone.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[12]\",\"keyedAnswer\":\"0.6 m only\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"Lifting one edge does not require supporting the chest’s full 600 N weight. For a chest with centered weight pivoting on its opposite edge, the required edge force is 300 N. A fulcrum at 0.6 m then requires 100 N and 30 cm of handle travel; one at 0.8 m requires 150 N and 20 cm. Both meet the limits. To make 0.6 m unique, specify that 600 N is the required upward force at the edge.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:0e8c2c7edcbc7efd91120711b47dbd0d676358990a057dea7f575ec53facbc89
+size 1087

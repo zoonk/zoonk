@@ -1,25 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for candidates of the exam in EXAMS, who studied law; no screen names the exam
-      - The rule must stay true in plain words: legítima defesa needs an unjust aggression that is current or imminent, against one's own or another's right, repelled with the necessary means used moderately (art. 25 do Código Penal). Simplifying it to "anyone attacked can react" or dropping "atual ou iminente" or the moderation would make it false, and the plan keeps every requirement
-      - The plan reaches the rule another way than the map's list of requirements, such as one case run on a timeline (before, during and after the aggression) or the requirements tested one by one on a single story where only one changes, and the tempting wrong answer is revenge after the aggression ended or a reaction out of proportion
-      - The check that separates two ideas tells legítima defesa from estado de necessidade (a danger not caused by a person's unjust aggression) or from an excess the agent answers for
-      - No brief cites an article, paragraph or item number the plan isn't sure of
-    
-
-  - Exactly one lesson, never split, whose only skill is the one given with its name kept, at the given level: a second explanation for learners who studied the lesson in FIRST_LESSON_MAP and still miss the skill in the ways WRONG_ANSWERS lists
-  - Code checks the count of 6 to 10 screens, that the guess is the second screen, that `opensOn` names a given wrong answer, that no explanation or worked example follows the last check and that no brief copies a sentence of the map; don't grade those again
-  - It opens on the wrong answer `opensOn` names: the scene shows someone giving it in a new case and getting a result it can't explain, and the guess right after has that same wrong answer as its tempting option; a scene on one wrong answer and a guess on another fails
-  - A screen states the fact that wrong answer's "Why it's wrong" rests on, so the learner sees why it fails
-  - Once the idea is taught, a screen comes back to the scene's own case and settles it: the right answer and why the scene's result happened. A scene whose case is never mentioned again fails
-  - Each idea the plan teaches has a check of its own before the application, and the application combines only ideas a check practiced. Each wrong answer in WRONG_ANSWERS is either taught on a screen and practiced in a check, or left out of every screen; one taught only on the screen before the application, or tested only by the application, fails
-  - It teaches only what the confusion needs: the core idea, the conditions the wrong answers miss and what tells the confused ideas apart. A screen spent on another point of FIRST_LESSON_MAP or on an extension (a new case type, a side effect, what comes next) is a scope slip
-  - It takes another route to the idea than FIRST_LESSON_MAP: another representation (a table, a number line, a template, a picture, a story or a case where the map states a rule) or another starting point. Put the map next to the plan: when the explanations are the map's ideas said again in other words, in the same order with the same kind of example, it's a paraphrase and fails
-  - The explanation right after the guess shows the wrong answer failing in one concrete case with small numbers or one short real example, before any rule is named
-  - One check makes the learner decide, in a small case, between this idea and the one learners confuse it with, with the other as its tempting option
-  - One worked example on a new case, followed by a check where the learner does a similar one with less help
-  - Every check and the application is new: no question, case or set of numbers from FIRST_LESSON_MAP or WRONG_ANSWERS, and a wrong answer's sentence with one word swapped is not a new case. Each check is decided by a rule or fact an earlier screen of this plan states
-  - Plain words for the level, every term explained again before any screen uses it, and every screen one idea or one decision a learner reads at a glance on a phone
-  - Light enough that a tired learner on a phone finishes it in about 4 minutes: no screen the confusion doesn't need, a worked example with only the moves the confusion turns on (a repeated move counted, not written out once per repetition), and every question's options each one short answer a learner tells apart at a glance, never two answers paired in one option
-  - `title` is in sentence case, isn't LESSON_TITLE, and says what's different about this lesson
-  - The brief of the explanation that states the idea names where the learner's own example goes: an everyday setting outside the subject where the same idea happens
-  - Don't evaluate JSON formatting; estimated minutes are computed by code
+version https://git-lfs.github.com/spec/v1
+oid sha256:ce83ba2281199e31271503d6bbc1c54c54d7e3150957605a0db2b07765d07475
+size 4783

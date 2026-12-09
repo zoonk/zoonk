@@ -1,1 +1,3 @@
-{"chapterDescription":"Tell a real difference from chance in experiments like A/B tests.","chapterTitle":"Hypothesis testing","courseTitle":"Statistics","language":"en","level":"beginner","skills":[{"description":"Decide whether a gap between two groups could be chance.","name":"Tell a real difference from chance"},{"description":"Know how many observations a comparison needs.","name":"Choose a sample size"},{"description":"Explain a test result to people who aren't data people.","name":"Explain a test result"}],"variant":"work"}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e47cde8949637c4bbfc253e463e7b79401b51dc3ced719b00e7b9133239e770f
+size 535

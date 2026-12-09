@@ -1,12 +1,3 @@
-
-      - MUST be in US English
-      - Learners work with real Python, not only questions about it: a codeRunner where they fix a value's type on a named line (text "5" where a number belongs, so the program prints 55 instead of 10) and the app checks the printed output, or a codeTracer where they predict a value or its type as the program runs
-      - A regression to avoid (production, issue report 20 Nov 2026): a lesson on Python values was nine screens of guessing, choosing and sorting, and the learner never wrote or ran a line of code
-      - Checks can still ask which type a value has or what an expression gives, with tempting answers learners really pick ("5" is a number, True in quotes is a Boolean)
-    
-
-  - The skill is something the learner does, so practice lets them do it: the practice right after a worked example, or the application, is the activity whose template grades what the learner produces, and checks keep recall in a situation, judging statements, deciding and spotting a mistake
-  - Doing the skill takes the place of a check, never screens on top of a full plan: the plan stays about 3 minutes and within 5 to 16 screens, with no activity that only decorates
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): skills, and screens with a kind, skill indexes, a brief for the writer, an optional visual and an activity template id where the plan names one
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
+version https://git-lfs.github.com/spec/v1
+oid sha256:0152baa47685e98b14d3a091138afa3822c9030f373ce2ea04a6aaadcc166bfd
+size 1573

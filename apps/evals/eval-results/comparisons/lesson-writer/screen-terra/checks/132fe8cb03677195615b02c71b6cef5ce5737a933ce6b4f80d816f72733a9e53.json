@@ -1,15 +1,3 @@
-{
-  "blockingProblems": [
-    "Screen 9: check.answer: The answer 4 doesn't match the computed 25"
-  ],
-  "caseId": "en-percent-change-beginner",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 10,
-  "problems": [
-    "Screen 9: check.answer: The answer 4 doesn't match the computed 25"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b9b2c8653de1e50c17259b9529053edf0f72e2bb182fe99a4a80aba69955374b
+size 349

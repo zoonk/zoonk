@@ -1,13 +1,3 @@
-
-      - MUST be in Brazilian Portuguese
-      - The lesson is shared by learners preparing for different concursos and exams: no screen names a particular exam, examining board, notice or notice item ("Câmara dos Deputados", "Cebraspe", "subitem", "edital"); checks may follow a concurso's style without naming one
-      - Examples and situations are real uses of written Portuguese for adults at work (an email, an official letter, a report, a news text), never a padaria, a feira or a child's scene
-      - People and towns come from CAST, each used once
-      - Teaches subject–verb agreement in the cases concurso items test (a postponed subject, collective nouns, "haver" meaning "existir"), with a check where the learner judges a sentence right or wrong
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:6fd4ee9f009d7f7295078d4984975972aa60180de373fec4360d2633776777a7
+size 1244

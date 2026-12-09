@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-en-lever",
-  "costUsd": 0.08485599999999999,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[6]\",\"keyedAnswer\":\"More force than the potato's weight\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"Squeezing halfway along each tong arm requires twice the gripping force at its tip. But the tip's gripping force is not the potato's weight: for a side grip, friction at both tips supports the weight. Without the contact geometry and friction, none of the three comparisons is necessarily true.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[13]\",\"keyedAnswer\":\"0.6 m\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"Lifting one edge does not require supporting the refrigerator's full 900 N; the opposite edge still supports part of it. With a centered load, the pry bar must supply 450 N at the lifted edge. The 0.8 m position then needs only 450 × 0.8 / 1.6 = 225 N and gives the shortest handle travel. If the weight is concentrated near the lifted edge, 0.8 m can exceed the 350 N limit, making 0.6 m best. The center of gravity or the required edge-lifting force must be specified.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1fd6a87d3084ed6c006f1dfc103f43f422f1db3fc25886e98f82e7772dcf6a6a
+size 1228

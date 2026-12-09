@@ -1,15 +1,3 @@
-{
-  "blockingProblems": [
-    "Screen 5: Variable newPay is outside its range."
-  ],
-  "caseId": "en-percent-change-beginner",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 10,
-  "problems": [
-    "Screen 5: Variable newPay is outside its range."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1c07c2ede1dfc5ba197ec3f837dffb3170efc4895e5dabd744dc3daa0522a5de
+size 311

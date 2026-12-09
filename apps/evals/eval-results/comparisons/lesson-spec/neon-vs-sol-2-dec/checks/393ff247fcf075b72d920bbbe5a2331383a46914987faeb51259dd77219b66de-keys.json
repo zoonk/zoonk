@@ -1,12 +1,3 @@
-{
-  "caseId": "visual-pt-partes-da-flor",
-  "costUsd": 0.08508,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[13]\",\"keyedAnswer\":\"Preservar estames e pistilo, relacionando ovário à vagem e óvulos às sementes.\",\"kind\":\"factualError\",\"workedAnswer\":\"Reject the plan: removing the pistil removes the ovary that would form the pod and the ovules that could become seeds. Keeping the stamens is sensible, but it should not be a required grading point: pollen can come from another bean flower.\"}"
-  ],
-  "run": 2,
-  "side": "incumbent",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3d1c7f9a7f47cbecb1adf04f1c8f04a1a4be40fb3bf4b150abab6b74a3b77898
+size 617

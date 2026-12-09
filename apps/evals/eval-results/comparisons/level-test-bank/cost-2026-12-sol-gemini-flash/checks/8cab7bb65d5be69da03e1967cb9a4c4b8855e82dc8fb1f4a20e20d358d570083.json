@@ -1,13 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-pt-production-check",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 11,
-  "problems": [
-    "C1 listening: no questions."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 12
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:9f365dbf58b7daa3d0b108d0967dac4978aa52b3d9dd48c47e51da70da7f864d
+size 230

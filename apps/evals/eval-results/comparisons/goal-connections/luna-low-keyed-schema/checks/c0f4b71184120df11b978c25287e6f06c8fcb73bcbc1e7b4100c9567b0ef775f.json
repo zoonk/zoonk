@@ -1,11 +1,3 @@
-{
-  "caseId": "en-term-p-hacking",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 13,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 13
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:29548f7188c3633f5ad7bfe274183f37d2ddf1b0cc2add8e9b6bf325fe13206d
+size 179

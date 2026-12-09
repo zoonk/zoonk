@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-en-b2-strong-call",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:31428fef5d5ba22551a71e3b4deff22b831ef497f07a5c71c208db6b90f08b75
+size 181

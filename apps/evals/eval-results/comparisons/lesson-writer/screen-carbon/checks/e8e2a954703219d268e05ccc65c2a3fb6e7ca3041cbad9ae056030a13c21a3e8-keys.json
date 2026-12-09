@@ -1,12 +1,3 @@
-{
-  "caseId": "en-python-range-beginner",
-  "costUsd": 0.057111999999999996,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"expectedOutput: `1\\\\n2\\\\n3\\\\n4\\\\n5`\",\"kind\":\"wrongKey\",\"workedAnswer\":\"`range(1, 6)` yields 1 through 5, and `print(n)` adds a newline after each number, including 5. The exact output is `1\\\\n2\\\\n3\\\\n4\\\\n5\\\\n`; the key omits the final newline.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2938b634e33ebda4d6f6640dfcfad5799b583c15e1698abecd8556f756dc0b95
+size 518

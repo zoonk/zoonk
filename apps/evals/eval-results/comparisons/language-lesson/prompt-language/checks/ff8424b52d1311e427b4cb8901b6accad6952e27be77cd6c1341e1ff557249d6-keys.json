@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-en-b1-interview-opening",
-  "costUsd": 0.029336,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [
-    "{\"itemLocator\":\"sentences[0]\",\"keyedAnswer\":\"Obrigado por me receber hoje\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"“Obrigado por me receber hoje” thanks the interviewer for hosting the candidate. The distractor “convidar” also yields a natural translation: “Obrigado por me convidar hoje” thanks the interviewer for the invitation. In this context, “Thanks for having me today” can express either nuance.\"}"
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:21153ca10ab3787883bef8ce0d709a4b295a0c1551342ba63d4cd2efd8db33f8
+size 624

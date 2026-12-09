@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-oab",
-  "costUsd": 0,
-  "criteria": [
-    "format"
-  ],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:702aa3984176d576ef1348f42b56845af4dc6653d80ce5d5b3be213f263566f8
+size 211

@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-en-brain-lobes",
-  "challenger": {
-    "costUsd": 0.0606855,
-    "durationMs": 69333.26633399999,
-    "hash": "b147489214d62855a89df08ab4a0300a3ee981f1d3be2a30425869d7be4e955d",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "0315b7797518e6f07d3731e6eb9698add3b03329a853b168f2fbb70258dff01e"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e1918fdf6ac89d7519c48129430bf9923fb6c2159402a97c34ceaa8e9d9f1f81
+size 438

@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-estabilidade-sourced",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:4b06823b2074d33e5ec73698cff605a1cb856f22496b7974dd41875980d12103
+size 165

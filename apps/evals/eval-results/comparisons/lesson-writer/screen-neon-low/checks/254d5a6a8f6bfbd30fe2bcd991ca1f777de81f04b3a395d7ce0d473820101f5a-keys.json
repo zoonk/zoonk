@@ -1,12 +1,3 @@
-{
-  "caseId": "en-particle-in-a-box-advanced",
-  "costUsd": 0.09376,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"screens[10]\",\"keyedAnswer\":\"It grows by a factor of 4, which widens the energy gap so emitted photons carry more energy and shorter, bluer wavelengths.\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed option is correct: (6/3)² = 4 for the confinement contribution. The diagram incorrectly shows the emitted photon energy itself quadrupling from red to blue. Since λ = hc/ΔE, quadrupling a 650 nm red photon's energy would give about 163 nm, in the ultraviolet. The dot's optical gap also includes the material's band gap, which does not quadruple.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:30ac36c5398557f5d02e5a1811c3677209394e7a42c2b0ffc62b14b75cba2c48
+size 772

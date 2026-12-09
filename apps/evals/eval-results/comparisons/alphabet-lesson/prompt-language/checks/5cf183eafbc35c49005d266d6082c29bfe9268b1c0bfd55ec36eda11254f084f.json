@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-ru-cyrillic",
-  "costUsd": 0,
-  "criteria": [
-    "accuracy"
-  ],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:8cb521205c19aa228cd928281b87710fc18395c79a5bd0584fc30625fa046455
+size 219
