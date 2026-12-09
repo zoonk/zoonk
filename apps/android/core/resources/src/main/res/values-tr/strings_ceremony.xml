@@ -8,12 +8,26 @@
   "ceremony_glasses_aviator_detail": "0a8e509e948261227f22d989a6d09218885c12758e02bebf95d3e75cbc44e168",
   "ceremony_glasses_cat_eye": "a57462e9756c979f060089ca317e1409bee3706f963cc9396f946b07a821387d",
   "ceremony_glasses_cat_eye_detail": "f5fa42503c37dd03689e4eb4ed5b212e6d684066b33f681609cb9286f58fa152",
+  "ceremony_glasses_diamond": "1ed5c41f06ee4b3cb4401d765cd239d0e35c9ec0f6cb9048beb2e59e5d73ab75",
+  "ceremony_glasses_diamond_detail": "8803e1e470767faa7d9bda9405c18bf9a80171ee1520a132b2a2a972e130b437",
+  "ceremony_glasses_flip_up": "f8ac525a7514be750981ff312fdc4bc96674eb9d43570f07a4d179177b020fee",
+  "ceremony_glasses_flip_up_detail": "095258a68bd95233499521e283d7104f6479c4b056c7b38db448320034da544b",
+  "ceremony_glasses_goggles": "5a744d1ce227ecbe07b5e1ef37572feefd0e84cac2614bf5c5734ae6dc24346c",
+  "ceremony_glasses_goggles_detail": "1b043019d84e06eb6719b6838b4298eee50f2b1233d43b6c2daed157b7d52d09",
+  "ceremony_glasses_half_moon": "16ac6af4873fe430030b5db86666dd7daa86b1df1e0f648d2a392616c6231ee7",
+  "ceremony_glasses_half_moon_detail": "cb7a1c44e22e77d2fd01fe144062df89eeed6740a202b325b8b2abef6c9ae95b",
+  "ceremony_glasses_heart": "3b7227989b83c79e2a12cf6ab8a5621649411d964d438e6de44402f0cf5259f2",
+  "ceremony_glasses_heart_detail": "a42d90f4cc827733a6cee21d194134ab8158c204a03221b8d68daee14139c7a4",
+  "ceremony_glasses_hexagon": "e91094a5edff8dc78bd9af3d609fcd2b28776cefec86366d556e62bb9d81f3fe",
+  "ceremony_glasses_hexagon_detail": "82211749d80ce7ad247c20e04263eaa62b41712c13fe067f5ea33bc25bd4a1bb",
   "ceremony_glasses_monocle": "9884f24c2cdd3243b82648071c29e3de7dd3a308740e5128e4a8eb28d7249d62",
   "ceremony_glasses_monocle_detail": "dd75f961a13f686c6e2c133012a9f35bad5bf166674f1c81bc15c680656ad889",
   "ceremony_glasses_new": "070ce783e35bfb683fe932cfe6ddc6ddb26b8fb29692a048e4e0dbaeb099e1cc",
   "ceremony_glasses_new_detail": "c6b032c0759509244cbd2bf28ce6123eb330d3a563520ca945d92e4bc0a54fc6",
   "ceremony_glasses_retro": "c086ad3588a26eeb965f0786f17a41cb82fa284ae398aabeaeb9a7c6fb8e02a6",
   "ceremony_glasses_retro_detail": "e95aa45923945b8059a5c1140b9e04330469f949ca1e8a653eaef437a5c294f3",
+  "ceremony_glasses_shutter": "0c0fed572107584f51cdffc6eb2cd5635202b7a5831c117d81dd3ac594cd0f95",
+  "ceremony_glasses_shutter_detail": "8f4e2cc1950ded809c31d56f8a05bffe329ffca9738a4124fc548fda83dd3ce0",
   "ceremony_glasses_star": "18080be6aaf4ad3309368cad9e322edab76b9f2025b965482bbd1205239f4f3c",
   "ceremony_glasses_star_detail": "7f5bcc64d9b86c5b4dee2afc68953d8c75080563b82bd7ce414da6d917630e02",
   "ceremony_grew_up": "1ed8dd67d638787dabae4daa6cde20673076b26ee7b27457c3d734dcd238cffe",
@@ -48,6 +62,20 @@
     <string name="ceremony_glasses_retro_detail">50 tekrar tamamladığın için.</string>
     <string name="ceremony_glasses_monocle">Monokl!</string>
     <string name="ceremony_glasses_monocle_detail">Planındaki son meydan okumayı kazandığın için.</string>
+    <string name="ceremony_glasses_diamond">Elmas gözlük!</string>
+    <string name="ceremony_glasses_diamond_detail">İlk sorunu sorduğun için.</string>
+    <string name="ceremony_glasses_heart">Kalp gözlük!</string>
+    <string name="ceremony_glasses_heart_detail">İlk sohbetini tamamladığın için.</string>
+    <string name="ceremony_glasses_shutter">Jaluzi gözlük!</string>
+    <string name="ceremony_glasses_shutter_detail">İlk telaffuz çalışmanı tamamladığın için.</string>
+    <string name="ceremony_glasses_half_moon">Yarım ay gözlük!</string>
+    <string name="ceremony_glasses_half_moon_detail">İlk yazma bölümünü tamamladığın için.</string>
+    <string name="ceremony_glasses_goggles">Kayak gözlüğü!</string>
+    <string name="ceremony_glasses_goggles_detail">İlk deneme sınavını tamamladığın için.</string>
+    <string name="ceremony_glasses_hexagon">Altıgen gözlük!</string>
+    <string name="ceremony_glasses_hexagon_detail">İlk zihin haritanı kaydettiğin için.</string>
+    <string name="ceremony_glasses_flip_up">Açılır gözlük!</string>
+    <string name="ceremony_glasses_flip_up_detail">Daha önce yanlış yaptığın bir soruyu başka bir gün doğru cevapladığın için.</string>
     <string name="ceremony_glasses_new">Yeni gözlük!</string>
     <string name="ceremony_glasses_new_detail">Arkadaşınla birlikte gelir.</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->

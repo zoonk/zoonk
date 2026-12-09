@@ -248,6 +248,17 @@ msgid "Buddy"
 msgstr "짝꿍"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "T9w4Km"
+msgid "Glasses"
+msgstr "안경"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(learn)/collection/page.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "컬렉션"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
 msgctxt "g3GlDw"
@@ -818,6 +829,11 @@ msgstr "짝꿍이 질문에 답하고 계획을 조정해 줘요."
 msgctxt "xQ7ze5"
 msgid "A certificate for every course level, language level and plan you finish."
 msgstr "코스 레벨, 언어 레벨, 계획을 마칠 때마다 인증서를 받아요."
+
+#: src/app/[lang]/(app)/(learn)/collection/page.tsx
+msgctxt "7Cr6_0"
+msgid "Glasses for your buddy and a medal for every challenge you win."
+msgstr "짝꿍에게 안경을 씌워 주고, 챌린지에서 이길 때마다 메달을 받아요."
 
 #: src/app/[lang]/(app)/(learn)/completed-lessons/page.tsx
 msgctxt "1ZQwwl"

@@ -4,18 +4,33 @@
   "buddy_glasses": "2bdfe0a9b17b7bbc865a18cc632f56bff6ae9e8ebf722cfb3082e0448d48f38d",
   "buddy_glasses_aviator": "e03f097d561abcb6bc13092128514cacbd3ebc23b7224043b2c6a5b41e050c2e",
   "buddy_glasses_cat_eye": "ea48dc1dc103304a916b0de5a9a30cf0625d96f80973326cf16aefb99ef0eea4",
+  "buddy_glasses_diamond": "f26ea2cc69c09c2d2b571ef7f153b6be5247b216aca8038e73831b574122921d",
   "buddy_glasses_earn_aviator": "d27b8583dfabe77d2ac02aa0e1a0114a6c5e6ff413fc45af042e2793fb2061a6",
   "buddy_glasses_earn_cat_eye": "509bd693b58bb48690178ee51a41365e73589591199281d162949ccbd502194b",
+  "buddy_glasses_earn_diamond": "2399877af22fa0c9ac54cb076db7e2aacf5fdbf6bcd2e94e841cf57801c8677a",
+  "buddy_glasses_earn_flip_up": "f19167d5af2255c8a911e0029c6d0e3a5ab53a4bdcb32d93a1810771a9279cf4",
+  "buddy_glasses_earn_goggles": "a2c30bdbd2627f353e20e27b95604f57eb9a8a3d04632959fbd1039dcbbc41c5",
+  "buddy_glasses_earn_half_moon": "66d5cf97b9fd99b8a28454822cfd377ca593facdd5d5969c72d13b51728a28f6",
+  "buddy_glasses_earn_heart": "1cc2df869236f37deefdd4b199f2ee5cd00585e345a1b77ca9ea9ed9659cc657",
+  "buddy_glasses_earn_hexagon": "e29bc22813a15952f6d123b7f63841edb010a12dac20ceaf582f0fa70f3d6080",
   "buddy_glasses_earn_monocle": "4d8ec4e401e58132a34cec532051c5c2117b034ef8771d053614feb668096a96",
   "buddy_glasses_earn_retro": "29b3bdf29e7451c9c765317860664d31d18005416ad28e236d3686392ea9bf2f",
   "buddy_glasses_earn_round": "2c28b2af4de783c937437e41f04656acc407dc6bfa322ff428133f454ed8ea09",
+  "buddy_glasses_earn_shutter": "6ce0927bb2aff07593ac45bc4f332350453889dd268e3d93624ae6f8f0f39810",
   "buddy_glasses_earn_star": "3f6db58c1327218e31d1984b02c4400f9a1165c97fe7da83d9948723a0b6f952",
+  "buddy_glasses_flip_up": "094a10208d84d9ae1b9decbbe01d205053a1b9a96416f3e621a1799d7a526671",
+  "buddy_glasses_goggles": "3ef8a97d251845a2abea8d070b667ba64ff307b8e920fb8edd35d71bfe63aff4",
+  "buddy_glasses_half_moon": "c1fcc88db908361e5aa7878575cc42aa2816c2a05c9d69a216640c1409e5e725",
+  "buddy_glasses_heart": "200c277692876409b83c4e3a73b356a1d0beb9406e668ce08597ae49119e5687",
+  "buddy_glasses_hexagon": "8f62e63e19a51a1ae23faa56b83cc41a6ed0fd2fc6afccdac9867e2fa005309c",
   "buddy_glasses_monocle": "6f23cbc6f280c0e247418bde7b8d71b74bf4ff8c7251b37fad6b8038072faf6c",
   "buddy_glasses_retro": "e163ba6211dcc8a6c9bf5f630ad7d6489776899aa32675fbac7d494987457603",
   "buddy_glasses_round": "61485d9540541d21ed98bed033f433333e3fa2d1e6c7f481da90fffe79b21918",
+  "buddy_glasses_shutter": "c3d80ed4ab104623e614a1f56c0420257a784211007a27944f0fc4827ed56ca3",
   "buddy_glasses_star": "aa8940b8c0b5feddd2b4b2be7ea3163c3b02e703e51fb648391b4a67c89518e6",
   "buddy_glasses_worn_aviator": "4657e61545a5d7e55854656e92995a73bca3bed388f9c468e938ba083edeafdb",
   "buddy_glasses_worn_cat_eye": "ad87b8fe0aa6ee1f232d7d36052ed2b123d18274505eae604e6c88b4d3b45710",
+  "buddy_glasses_worn_goggles": "76de8504907ddb14d60849661e2a6bdd61d137274cb46187b935e15a0c0ba0b1",
   "buddy_glasses_worn_monocle": "0081347b3ba40b914e46249d28013d957939effc0c57f9e0c08870ccc2cf128b",
   "buddy_glasses_worn_retro": "483c5b21f643eb870a391e28b895275cccbe4843022a89f714378c33f6d465eb",
   "buddy_glasses_worn_round": "12d9fb5d0308bef51b8dcf474fdb79306c32aeb0531933f34d3b1ba17393e304",
@@ -33,18 +48,36 @@
     <string name="buddy_glasses_cat_eye">캣아이</string>
     <string name="buddy_glasses_retro">복고풍</string>
     <string name="buddy_glasses_monocle">외알안경</string>
+    <string name="buddy_glasses_diamond">다이아몬드</string>
+    <string name="buddy_glasses_heart">하트</string>
+    <!-- Glasses with horizontal slats across the lenses (shutter shades). -->
+    <string name="buddy_glasses_shutter">셔터 셰이드</string>
+    <!-- Reading glasses with low half-circle lenses. -->
+    <string name="buddy_glasses_half_moon">반달형</string>
+    <string name="buddy_glasses_goggles">고글</string>
+    <string name="buddy_glasses_hexagon">육각형</string>
+    <!-- Glasses with tinted lenses that flip up above the clear ones. -->
+    <string name="buddy_glasses_flip_up">플립업</string>
     <string name="buddy_glasses_worn_round">동그란 안경</string>
     <string name="buddy_glasses_worn_star">별 모양 안경</string>
     <string name="buddy_glasses_worn_aviator">보잉 안경</string>
     <string name="buddy_glasses_worn_cat_eye">캣아이 안경</string>
     <string name="buddy_glasses_worn_retro">복고풍 안경</string>
     <string name="buddy_glasses_worn_monocle">외알안경</string>
+    <string name="buddy_glasses_worn_goggles">고글</string>
     <string name="buddy_glasses_earn_round">짝꿍이 처음부터 갖고 있어요</string>
     <string name="buddy_glasses_earn_star">첫 챌린지에서 이기기</string>
     <string name="buddy_glasses_earn_aviator">첫 주간 트릭스터 대결 완료하기</string>
     <string name="buddy_glasses_earn_cat_eye">하루 미션을 모두 끝낸 날 7일 채우기</string>
     <string name="buddy_glasses_earn_retro">복습 50회 끝내기</string>
     <string name="buddy_glasses_earn_monocle">계획의 마지막 챌린지에서 이기기</string>
+    <string name="buddy_glasses_earn_diamond">짝꿍에게 처음 질문하기</string>
+    <string name="buddy_glasses_earn_heart">첫 대화 완료하기</string>
+    <string name="buddy_glasses_earn_shutter">첫 발음 연습 완료하기</string>
+    <string name="buddy_glasses_earn_half_moon">첫 글쓰기 과제 완료하기</string>
+    <string name="buddy_glasses_earn_goggles">첫 모의고사 완료하기</string>
+    <string name="buddy_glasses_earn_hexagon">첫 마인드맵 저장하기</string>
+    <string name="buddy_glasses_earn_flip_up">전에 틀린 문제를 다른 날에 맞히기</string>
     <string name="buddy_stage_baby">아기</string>
     <string name="buddy_stage_young">어린이</string>
     <string name="buddy_stage_adult">어른</string>

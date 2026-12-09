@@ -8,12 +8,26 @@
   "ceremony_glasses_aviator_detail": "0b31637de81850a663aa6d884c462f73e5b1d2fdc34e801bb91ed9190e782261",
   "ceremony_glasses_cat_eye": "6aefd6678323d287f40a0849c0a87abfb7ffeb2724fc0258326c35fe665c3c3c",
   "ceremony_glasses_cat_eye_detail": "b36556a486a68b30ff37c628fd89abe049383372bc91376e18aab5615ce6fb56",
+  "ceremony_glasses_diamond": "f5b995038675054fc6c6884a570850616a05a1bac1e44a6b5dc41fc8a21bdd43",
+  "ceremony_glasses_diamond_detail": "f8e1046370688011ddfb232217174376512e3a4d91591732cabb9962975ad082",
+  "ceremony_glasses_flip_up": "666a6c95d4566ba8f8d05d01313ef143bea1c5635f74bfa19574390067f295d4",
+  "ceremony_glasses_flip_up_detail": "7da0a9564efb2bb4a96ad0ef40d569483dd1391104e1ce90d29cc2549112d916",
+  "ceremony_glasses_goggles": "404ab8db345b8f748e9103a346f3130244d5006ce5d8f1cd89f557e39bfb1f3b",
+  "ceremony_glasses_goggles_detail": "8273de0b07aad02daafe63ae542e7bb7fa08de234c4b2d7172e0cf23db8f4ab0",
+  "ceremony_glasses_half_moon": "0e563c5d6b81fd800185a395d4d24f97397120a08f429d66c031161b776c3145",
+  "ceremony_glasses_half_moon_detail": "ab3a09eabc3f01e6c962bbf34ee62ba341bfe2e714d9b751f13111d7b1fb0d80",
+  "ceremony_glasses_heart": "af11c2c08f42eb6202020d50c589e5ca1637fabd8286192d81413bb61213a5d3",
+  "ceremony_glasses_heart_detail": "8324224f51b93a34c95e4c62178351df18718eda2555084de077b49a96eb7d33",
+  "ceremony_glasses_hexagon": "7a63ae86a1915533549f52db4923bf94e0e421637891876f0080b413eea0dd90",
+  "ceremony_glasses_hexagon_detail": "88399e35379c8bed696c160eea72d6e38298361beed5ec9bcc518b2bf07c96ec",
   "ceremony_glasses_monocle": "83f25df054fdbf9d428f141096dd9da0e9d217537696fd4af0de55d921940755",
   "ceremony_glasses_monocle_detail": "217d78e5fe1b7d286b1a22788c4c43820bd31ad88e969c238bfafa109d31e4b6",
   "ceremony_glasses_new": "8a0cca182966f4cd3c00d65e386853bf0aafc077cf2093e7633452e4e27e73dc",
   "ceremony_glasses_new_detail": "478e105382b976c9d1a82a4ca12f16ec392944a10a9d6c30312b2943671f0a18",
   "ceremony_glasses_retro": "49d52e3fa13955e5440c47f51606d97132a8a81a598337f972d83273e15a8fc9",
   "ceremony_glasses_retro_detail": "a8b9498800f33cdee686cb7786852061bc541f05212b93b41ac10656765a5854",
+  "ceremony_glasses_shutter": "6f6031fb17848cb26b5d0dd0e9b2903ac70924edc0e1fbd507262a5fc2d4dd1d",
+  "ceremony_glasses_shutter_detail": "6b7e5ece763f3814c86bdcdb3aea52cc2a403dbd31fb5ce3977c081c4878ee11",
   "ceremony_glasses_star": "971dfe1dfd1cfc07caf7369b0470c22ee671e8ee8adefa3ef1d439a74bc833b2",
   "ceremony_glasses_star_detail": "0c3b75f12f7452da9ce2c3551b27b7b31f9c28a84bead1716a07d254ed90a745",
   "ceremony_grew_up": "8784b6b8377dd04c7ab5c2b285eab99e1b09e1f3af7bf747b4d6a80d4b37b508",
@@ -48,6 +62,20 @@
     <string name="ceremony_glasses_retro_detail">Za ukończenie 50 powtórek.</string>
     <string name="ceremony_glasses_monocle">Monokl!</string>
     <string name="ceremony_glasses_monocle_detail">Za wygranie ostatniego wyzwania w twoim planie.</string>
+    <string name="ceremony_glasses_diamond">Okulary diamentowe!</string>
+    <string name="ceremony_glasses_diamond_detail">Za zadanie pierwszego pytania.</string>
+    <string name="ceremony_glasses_heart">Okulary w kształcie serca!</string>
+    <string name="ceremony_glasses_heart_detail">Za ukończenie pierwszej rozmowy.</string>
+    <string name="ceremony_glasses_shutter">Okulary z żaluzjami!</string>
+    <string name="ceremony_glasses_shutter_detail">Za ukończenie pierwszego ćwiczenia wymowy.</string>
+    <string name="ceremony_glasses_half_moon">Okulary półksiężycowe!</string>
+    <string name="ceremony_glasses_half_moon_detail">Za ukończenie pierwszego zadania pisemnego.</string>
+    <string name="ceremony_glasses_goggles">Gogle!</string>
+    <string name="ceremony_glasses_goggles_detail">Za ukończenie pierwszego egzaminu próbnego.</string>
+    <string name="ceremony_glasses_hexagon">Okulary sześciokątne!</string>
+    <string name="ceremony_glasses_hexagon_detail">Za zapisanie pierwszej mapy myśli.</string>
+    <string name="ceremony_glasses_flip_up">Okulary z podnoszonymi szkłami!</string>
+    <string name="ceremony_glasses_flip_up_detail">Za poprawną odpowiedź na wcześniejszy błąd w innym dniu.</string>
     <string name="ceremony_glasses_new">Nowe okulary!</string>
     <string name="ceremony_glasses_new_detail">Dostajesz je razem ze swoim kumplem.</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->

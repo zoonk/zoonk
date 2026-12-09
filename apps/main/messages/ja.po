@@ -248,6 +248,17 @@ msgid "Buddy"
 msgstr "相棒"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "T9w4Km"
+msgid "Glasses"
+msgstr "メガネ"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(learn)/collection/page.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "コレクション"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
 msgctxt "g3GlDw"
@@ -818,6 +829,11 @@ msgstr "相棒が質問に答え、学習計画を調整します。"
 msgctxt "xQ7ze5"
 msgid "A certificate for every course level, language level and plan you finish."
 msgstr "コースの各レベル、言語の各レベル、学習計画を終えるたびに証明書がもらえます。"
+
+#: src/app/[lang]/(app)/(learn)/collection/page.tsx
+msgctxt "7Cr6_0"
+msgid "Glasses for your buddy and a medal for every challenge you win."
+msgstr "相棒用のメガネと、チャレンジに勝つたびにもらえるメダルです。"
 
 #: src/app/[lang]/(app)/(learn)/completed-lessons/page.tsx
 msgctxt "1ZQwwl"

@@ -248,6 +248,17 @@ msgid "Buddy"
 msgstr "Buddy"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "T9w4Km"
+msgid "Glasses"
+msgstr "Glasses"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(learn)/collection/page.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "Collection"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
 msgctxt "g3GlDw"
@@ -818,6 +829,11 @@ msgstr "Your buddy answers your questions and adjusts your plan."
 msgctxt "xQ7ze5"
 msgid "A certificate for every course level, language level and plan you finish."
 msgstr "A certificate for every course level, language level and plan you finish."
+
+#: src/app/[lang]/(app)/(learn)/collection/page.tsx
+msgctxt "7Cr6_0"
+msgid "Glasses for your buddy and a medal for every challenge you win."
+msgstr "Glasses for your buddy and a medal for every challenge you win."
 
 #: src/app/[lang]/(app)/(learn)/completed-lessons/page.tsx
 msgctxt "1ZQwwl"
