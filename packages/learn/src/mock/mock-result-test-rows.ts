@@ -9,20 +9,12 @@ export function getWrittenRows(points: MockPoints): WrittenPart[] {
   return (points.written ?? []).filter((part) => part.range || part.minimum);
 }
 
-/**
- * Misses first, so what would eliminate the learner is read before what went fine. The total joins
- * the tests when it has a minimum to judge, or when a missed minimum takes the result's headline,
- * which is where the total showed.
- */
+/** The exam's tests in its order; the total joins them when it has a minimum of its own. */
 export function toTestRows(points: MockPoints): TestRow[] {
-  const headlineTaken = points.parts.some((part) => part.met === false);
-
-  const total =
-    points.minimum || headlineTaken ? [{ ...points, name: null, qualifying: false }] : [];
-
-  const rows = [...points.parts, ...total];
-
-  return [...rows.filter((row) => row.met === false), ...rows.filter((row) => row.met !== false)];
+  return [
+    ...points.parts,
+    ...(points.minimum ? [{ ...points, name: null, qualifying: false }] : []),
+  ];
 }
 
 export function hasTestRows(points: MockPoints | null | undefined): points is MockPoints {
