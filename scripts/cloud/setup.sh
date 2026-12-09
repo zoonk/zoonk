@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prepares an Ubuntu 24.04 machine, as root or a user with passwordless sudo, to run Zoonk: Node.js
 # and pnpm from .tool-versions, PostgreSQL 18 from apt.postgresql.org as a service, the dependencies,
-# Playwright's Chromium, FFmpeg and the local databases. Safe to rerun; `start.sh` is the per-session part.
+# Playwright's Chromium, FFmpeg, Git LFS and the local databases. Safe to rerun; `start.sh` is the per-session part.
 set -euo pipefail
 
 # shellcheck source=scripts/cloud/start.sh
@@ -179,9 +179,20 @@ install_ffmpeg() {
   as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg
 }
 
-install_browser_and_ffmpeg() {
+# Saved eval results are Git LFS files, which eval commands pull before reading them.
+install_git_lfs() {
+  if ! command -v git-lfs > /dev/null; then
+    as_root apt-get update -qq
+    as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git-lfs
+  fi
+
+  git -C "$REPOSITORY" lfs install --local
+}
+
+install_browser_and_tools() {
   install_browser
   install_ffmpeg
+  install_git_lfs
 }
 
 main() {
@@ -203,11 +214,11 @@ main() {
   configure_postgres
 
   # Playwright installs Chromium's system libraries with apt, so it waits for PostgreSQL's install,
-  # and FFmpeg's install waits for Playwright's.
-  in_background browser-and-ffmpeg install_browser_and_ffmpeg
+  # and FFmpeg's and Git LFS's installs wait for Playwright's.
+  in_background browser-and-tools install_browser_and_tools
   step "Starting PostgreSQL and preparing the databases"
   start
-  finish browser-and-ffmpeg
+  finish browser-and-tools
 
   if ! env PATH="$ORIGINAL_PATH" node --version 2>/dev/null | grep -q "^v$NODE_MAJOR\."; then
     echo "Other shells may still find another Node.js first: put $NODE_HOME/bin at the front of PATH."
