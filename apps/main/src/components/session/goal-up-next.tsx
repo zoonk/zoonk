@@ -59,7 +59,10 @@ function getAlternative({ review }: GoalNextSet, stop: GoalStop): GoalStop | nul
     : null;
 }
 
-/** The run writing a mock's paper, or a fight's questions, until it ends; then Start takes what there is. */
+/**
+ * The run writing a mock's paper, a fight's questions or an essay's question, until it ends; then
+ * Start takes what there is.
+ */
 function useStopWriting({ goalId, wait }: { goalId: string; wait: StopWait | null }) {
   const [ended, setEnded] = useState(false);
   const end = () => setEnded(true);
@@ -70,6 +73,10 @@ function useStopWriting({ goalId, wait }: { goalId: string; wait: StopWait | nul
 
   if (wait === "questions") {
     return { ended, writing: { kind: "challengeQuestions" as const, onEnded: end } };
+  }
+
+  if (wait === "essay") {
+    return { ended, writing: { kind: "writingPrompt" as const, onEnded: end } };
   }
 
   return {

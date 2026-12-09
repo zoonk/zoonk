@@ -78,8 +78,9 @@ function findNamedBlock({ next, search }: { next: GoalNext | null; search: Searc
 async function loadLessonFacts({ search, stop }: { search: Search; stop: GoalStop }) {
   const { lessonId } = stop;
 
+  // Another stop's wait is its own writing, which Up next follows from the address.
   if (stop.kind !== "lesson" || !lessonId) {
-    return { availability: null, lesson: "ready" as const };
+    return { availability: null };
   }
 
   const [waiting, allowance] = await Promise.all([

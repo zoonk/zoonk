@@ -25,6 +25,7 @@ import { useTellStory } from "./use-tell-story";
 type TappedStop = { goalId: string; setId: string | null; stopKey: string };
 
 const STOP_WAITS: Readonly<Partial<Record<StopWritingKind, StopWait>>> = {
+  essay: "essay",
   mock: "mockPaper",
   questions: "questions",
 };

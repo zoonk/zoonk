@@ -42,7 +42,7 @@ export type NextStopAlternative = Pick<NextStopView, "kind" | "minutes" | "start
   action: string;
 };
 
-/** A stop other than a lesson whose content is being written: a fight's questions, a mock's paper. */
+/** A stop other than a lesson whose content is being written: a fight's questions, a mock's paper, an essay's question. */
 export type NextStopWriting = {
   kind: StopWritingKind;
   /** The run ended, written or not: Start then takes what there is. */
