@@ -62,11 +62,19 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved }, openSetKeys, quickLessons] = await Promise.all([
+  const [{ resolved: source }, openSetKeys, quickLessons] = await Promise.all([
     loadExtraPlanGraph({ context, state }),
     loadOpenSetKeys(client, goal.id),
     loadQuickBaseLessons(state.settings),
   ]);
+
+  // An older learn graph can name fewer phases than the stops its plan saved; the stops stay.
+  const resolved =
+    goal.kind === "learn" &&
+    state.graph.phases === context.state.graph.phases &&
+    source.phases.length < context.phases.length
+      ? { ...source, phases: context.phases.map(({ milestone, name }) => ({ milestone, name })) }
+      : source;
 
   const details = getLanguageDetails({ goal, state }) ?? goal.details;
   const languageFocus = state.goal.languageFocus ?? "balanced";
