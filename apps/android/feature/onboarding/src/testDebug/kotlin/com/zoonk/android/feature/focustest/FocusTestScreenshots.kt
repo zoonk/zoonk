@@ -46,7 +46,6 @@ import com.zoonk.android.feature.onboarding.placementOf
 import com.zoonk.android.feature.placementtest.Sitting
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.questions.NotToday
 import com.zoonk.android.feature.questions.PlacementNote
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -161,18 +160,18 @@ class FocusTestScreenshots(
         )
 
     @Test
-    fun result() = shoot("result", closing(focusOf(), lessonsSkipped = 0, sessionQuestions = "on")) { seeResult() }
+    fun result() = shoot("result", closing(focusOf(), lessonsSkipped = 0)) { seeResult() }
 
     /** A small phone at twice the text size: each subject's answers move under its name. */
     @Test
     @Config(qualifiers = "w320dp-h1600dp-xxhdpi")
     fun resultNarrowAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
-        shoot("result-narrow-font200", closing(focusOf(), lessonsSkipped = 0, sessionQuestions = "on")) { seeResult() }
+        shoot("result-narrow-font200", closing(focusOf(), lessonsSkipped = 0)) { seeResult() }
     }
 
     @Test
-    fun resultLessonsSkipped() = shoot("result-lessons-skipped", closing(focusOf(), sessionQuestions = "on")) { seeResult() }
+    fun resultLessonsSkipped() = shoot("result-lessons-skipped", closing(focusOf())) { seeResult() }
 
     @Test
     fun resultNoFocus() = shoot("result-no-focus", closing(focus = null)) { seeResult() }
@@ -181,19 +180,12 @@ class FocusTestScreenshots(
     fun resultFromBasics() = shoot("result-from-basics", closing(focus = null, lessonsSkipped = 0)) { seeResult() }
 
     @Test
-    fun planResult() = shoot("plan-result", closing(focusOf(state = "current"), sessionQuestions = "on"), onPlan = true) { seeResult() }
+    fun planResult() = shoot("plan-result", closing(focusOf(state = "current")), onPlan = true) { seeResult() }
 
     /** Tall enough to show the plan's rows under every subject. */
     @Test
     @Config(qualifiers = "w411dp-h2200dp-xxhdpi")
-    fun planResultWhole() =
-        shoot("plan-result-whole", closing(focusOf(state = "handPicked"), sessionQuestions = "on"), onPlan = true) { seeResult() }
-
-    @Test
-    fun planResultPaused() =
-        shoot("plan-result-paused", closing(focusOf(state = "current"), sessionQuestions = "paused"), onPlan = true) {
-            seeResult()
-        }
+    fun planResultWhole() = shoot("plan-result-whole", closing(focusOf(state = "handPicked")), onPlan = true) { seeResult() }
 
     @Test
     fun planResultHandPicked() = shoot("plan-result-hand-picked", closing(focusOf(state = "handPicked")), onPlan = true) { seeResult() }
@@ -224,14 +216,9 @@ class FocusTestScreenshots(
             tap(appString(R.string.focustest_not_now))
         }
 
-    /** Over an exam's test question inside a session; the second one after "Not today" didn't save. */
+    /** Over a placement question. */
     @Test
-    fun sessionNote() =
-        sheet("session-note") {
-            PlacementNote(notToday = NotToday(failed = false) {})
-            PlacementNote(notToday = NotToday(failed = true) {})
-            PlacementNote()
-        }
+    fun placementNote() = sheet("placement-note") { PlacementNote() }
 
     private fun sheet(
         name: String,
@@ -282,7 +269,6 @@ class FocusTestScreenshots(
                     val cache = remember { AppCache(FakeSession(SESSION), CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
                     val store = remember { OnboardingStore(api, cache, FakeSession(SESSION)) { SignInResult.SignedIn } }
                     val plans = remember { PlanStore(FakePlanApi(), cache) }
-                    val questions = remember { SessionQuestionsModel(unusedFocusTests(cache), java.util.UUID.fromString(GOAL_ID)) }
                     Page {
                         FocusTestFlow(
                             GOAL_ID,
@@ -292,7 +278,7 @@ class FocusTestScreenshots(
                             GenerationRun(),
                             onRetryRun = null,
                             onSitting = { sitting = it },
-                            plan = if (onPlan) OnPlan(onChangeFocus = {}, questions = questions, startOnOpen = false) else null,
+                            plan = if (onPlan) OnPlan(onChangeFocus = {}, startOnOpen = false) else null,
                             asked = asked,
                         )
                     }
@@ -368,7 +354,6 @@ class FocusTestScreenshots(
         private fun closing(
             focus: String?,
             lessonsSkipped: Int = 14,
-            sessionQuestions: String = "off",
         ) = FakeOnboardingApi().apply {
             placement = RESUMING
             completion =
@@ -377,7 +362,6 @@ class FocusTestScreenshots(
                         asked = 6,
                         offer = focusOfferOf(minutes = 10),
                         checkpoint = focusCheckpointOf(lessonsSkipped, focus),
-                        sessionQuestions = sessionQuestions,
                     ),
                 )
         }

@@ -493,7 +493,7 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         goalId: String,
     ) = maps.prepareFor(
-        perform { api.clients(session).learner.getGoalPlacement(UUID.fromString(goalId), timeZone = TimeZone.getDefault().id) },
+        perform { api.clients(session).learner.getGoalPlacement(UUID.fromString(goalId)) },
     )
 
     override suspend fun answerPlacement(

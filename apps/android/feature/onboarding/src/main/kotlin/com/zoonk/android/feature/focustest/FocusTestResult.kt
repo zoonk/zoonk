@@ -32,20 +32,18 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestFocus
 import com.zoonk.api.models.FocusTestFocusRow
-import com.zoonk.api.models.FocusTestSessionQuestions
 import com.zoonk.api.models.FocusTestSubject
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
 
-/** What the result can do on a plan that's already the learner's: answer its proposal, change its focus, pause its questions. */
+/** What the result can do on a plan that's already the learner's: answer its proposal and, once it's set up, change its focus. */
 internal class PlanControls(
     val answer: ProposalAnswer?,
     val repriced: PlanChange?,
     val deciding: PathPlanChangeDecisionInput.Status?,
     val failed: Boolean,
     val onDecide: (PlanChange, PathPlanChangeDecisionInput.Status) -> Unit,
-    val onChangeFocus: () -> Unit,
-    val questions: SessionQuestionsModel,
+    val onChangeFocus: (() -> Unit)?,
 )
 
 /** A proposal still waiting for the learner's answer, which then is the screen's question. */
@@ -85,7 +83,7 @@ internal fun ColumnScope.FocusTestCheckpoint(
             PlanRows(
                 test,
                 plan,
-                focus?.takeIf { it.state != FocusTestFocus.State.IF_TIME_SHORT },
+                focus,
                 sitsNow = canContinue,
                 pressed = pressed,
                 onContinueTest = onContinueTest,
@@ -229,69 +227,39 @@ private fun PlanRows(
     pressed: Pressed?,
     onContinueTest: () -> Unit,
 ) {
-    val questions = plan.questions.shown(test)
-    val asks = questions != FocusTestSessionQuestions.OFF
+    // A goal still being set up has no plan page to choose a focus on yet.
+    val focusRow = focus?.takeIf { plan.onChangeFocus != null }
 
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        focus?.let {
+        focusRow?.let {
             SheetRow(
                 R.drawable.ic_target,
                 stringResource(R.string.focustest_plan_focus),
                 trailing = planChip(it)?.let { chip -> { Eyebrow(chip) } },
             ) {
                 planLine(it.state)?.let { line -> Note(line) }
-                OutlinedButton(onClick = plan.onChangeFocus, modifier = Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+                OutlinedButton(onClick = { plan.onChangeFocus?.invoke() }, modifier = Modifier.fillMaxWidth(), size = ButtonSize.Large) {
                     Text(stringResource(R.string.focustest_change_focus))
                 }
             }
         }
-        if (asks || sitsNow) {
-            if (focus != null) ListDivider()
+        if (sitsNow) {
+            if (focusRow != null) ListDivider()
             val count = test.offer?.questions?.takeIf { sitsNow && it > 0 }
             SheetRow(
                 R.drawable.ic_playlist_add,
                 stringResource(R.string.focustest_more_questions),
                 trailing = count?.let { { Text(it.toString()) } },
             ) {
-                if (asks) SessionQuestionsSwitch(test, plan, questions)
-                if (sitsNow) {
-                    OutlinedButton(
-                        busy = pressed == Pressed.Other,
-                        onClick = onContinueTest,
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = pressed != Pressed.Main,
-                        size = ButtonSize.Large,
-                    ) { Text(stringResource(R.string.focustest_answer_more)) }
-                }
+                OutlinedButton(
+                    busy = pressed == Pressed.Other,
+                    onClick = onContinueTest,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = pressed != Pressed.Main,
+                    size = ButtonSize.Large,
+                ) { Text(stringResource(R.string.focustest_answer_more)) }
             }
         }
-    }
-}
-
-@Composable
-private fun SessionQuestionsSwitch(
-    test: FocusTest,
-    plan: PlanControls,
-    questions: FocusTestSessionQuestions,
-) {
-    val on = questions != FocusTestSessionQuestions.PAUSED
-
-    Column {
-        Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            ListRow(
-                headline = { Text(stringResource(R.string.focustest_session_questions)) },
-                modifier =
-                    Modifier.toggleable(
-                        value = on,
-                        enabled = !plan.questions.saving,
-                        role = Role.Switch,
-                        onValueChange = { plan.questions.set(test, it) },
-                    ),
-                supporting = { Text(stringResource(R.string.focustest_session_questions_when)) },
-                trailing = { Switch(checked = on, onCheckedChange = null, enabled = !plan.questions.saving) },
-            )
-        }
-        FinishFailed(plan.questions.failed(test))
     }
 }
 

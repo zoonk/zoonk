@@ -23,9 +23,6 @@
     <string name="focustest_result_declined">Your plan stays as it is.</string>
     <string name="focustest_change_focus">Change focus</string>
     <string name="focustest_subjects">Subjects</string>
-    <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
-    <string name="focustest_session_questions">Ask a few more questions as I study</string>
-    <string name="focustest_session_questions_when">During your first week</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Done</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -58,8 +55,6 @@
     <string name="focustest_suggestion_body">A %1$s test shows what you already know, so more of your time goes to what you need most. It never removes a subject.</string>
     <!-- After "Not now" on Today's suggestion: it won't be suggested again. -->
     <string name="focustest_suggestion_dismissed">Noted. You can take the test from your plan.</string>
-    <string name="focustest_not_today">Not today</string>
-    <string name="focustest_not_today_failed">That didn\'t save. Try again.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="one">Focus on this subject</item>

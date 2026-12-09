@@ -6,7 +6,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
@@ -23,7 +22,6 @@ import com.zoonk.android.feature.plan.PlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestFocus
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
@@ -76,10 +74,8 @@ class FocusTestViewModelTest {
         next: PlanChange,
     ): PlanChange? {
         val focus = FocusTestFocus(proposal = next, rows = emptyList(), state = FocusTestFocus.State.PROPOSED)
-        val questions = SessionQuestionsModel(unusedFocusTests(AppCache(FakeSession(ana), backgroundScope)), UUID.fromString(GOAL_ID))
         return focus.waitingProposal(
-            PlanControls(vm.proposalAnswer, vm.repricedProposal, vm.deciding, vm.decisionFailed, vm::decide, {
-            }, questions),
+            PlanControls(vm.proposalAnswer, vm.repricedProposal, vm.deciding, vm.decisionFailed, vm::decide, onChangeFocus = {}),
         )
     }
 
@@ -245,43 +241,6 @@ class FocusTestViewModelTest {
             }
 
             assertFalse(vm.decisionFailed)
-        }
-
-    @Test
-    fun aQuestionsSwitchThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = questionsFailure(leaveFirst = true)
-
-    @Test
-    fun aQuestionsSwitchFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = questionsFailure(leaveFirst = false)
-
-    private fun questionsFailure(leaveFirst: Boolean) =
-        runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            val held = CompletableDeferred<Unit>()
-            val cache = AppCache(FakeSession(ana), backgroundScope)
-            val store =
-                FocusTestStore(
-                    api = { _, _, _ ->
-                        held.await()
-                        throw ApiException(ApiError.Network)
-                    },
-                    cache = cache,
-                    summary = cache.resource(Audience.SignedIn, emptySet()) { null },
-                    timeZone = { "UTC" },
-                )
-            val questions = SessionQuestionsModel(store, UUID.fromString(GOAL_ID)).also { models.put("$it", it) }
-            val result = ApiJson.decodeFromString<FocusTest>(focusTestOf())
-
-            questions.set(result, on = false)
-            runCurrent()
-            if (leaveFirst) questions.visit.end()
-            held.complete(Unit)
-            runCurrent()
-            if (!leaveFirst) {
-                assertTrue(questions.failed(result))
-                questions.visit.end()
-            }
-
-            assertFalse(questions.failed(result))
         }
 
     @Test
