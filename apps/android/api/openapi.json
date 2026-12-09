@@ -69363,7 +69363,7 @@
           "timeZone"
         ],
         "additionalProperties": false,
-        "description": "Every reminder setting, with defaults before the learner saves any: off, at the active goal's study time or 19:00"
+        "description": "Every reminder setting, with defaults before the learner saves any: off, at 19:00"
       },
       "StudyReminderOfferResult": {
         "type": "object",
