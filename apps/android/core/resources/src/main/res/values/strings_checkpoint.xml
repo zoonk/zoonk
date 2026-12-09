@@ -32,32 +32,11 @@
     <string name="checkpoint_finishing">Finishing</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="checkpoint_prize">+%1$s</string>
-    <!-- %1$s is the Brain Power; %2$s is the phase's number. -->
-    <string name="checkpoint_prize_phase">+%1$s · phase %2$s done</string>
     <string name="checkpoint_removed_title">The questions were removed</string>
     <string name="checkpoint_removed_detail">You hadn\'t answered any yet, so this challenge isn\'t scored. Nothing is lost.</string>
     <string name="checkpoint_weekly_done">Challenge done</string>
     <string name="checkpoint_beat">You beat the Trickster!</string>
     <string name="checkpoint_not_this_time">Not this time</string>
-    <string name="checkpoint_rewards">Rewards</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase_complete">Phase %1$s complete</string>
-    <string name="checkpoint_phase_complete_plain">Phase complete</string>
-    <string name="checkpoint_next_phase">Next phase</string>
-    <!-- A phase without a name, by its number. -->
-    <string name="checkpoint_phase_name">Phase %1$d</string>
-    <string name="checkpoint_whats_next">What\'s next</string>
-    <string name="checkpoint_passed_later">Passed on a later try</string>
-    <string name="checkpoint_phase_done">This phase is complete.</string>
-    <string name="checkpoint_new_try_tomorrow">New try tomorrow</string>
-    <string name="checkpoint_new_try_next">New try in your next session</string>
-    <string name="checkpoint_nothing_lost">Nothing is lost.</string>
-    <plurals name="checkpoint_after_lessons">
-        <item quantity="one">After %d short lesson on what tripped you up. Nothing is lost.</item>
-        <item quantity="other">After %d short lessons on what tripped you up. Nothing is lost.</item>
-    </plurals>
-    <!-- %1$s is the next phase's name. -->
-    <string name="checkpoint_next_phase_open">The next phase, %1$s, is already open.</string>
     <string name="checkpoint_answers">The answers</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">See answers</string>
