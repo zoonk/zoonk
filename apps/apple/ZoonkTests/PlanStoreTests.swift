@@ -214,6 +214,30 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(calls.plan, 2)
   }
 
+  func testARefusedFocusShowsThePlanAsItIsNowAndSaysWhy() async {
+    let api = PlanAPIStub()
+    let store = makeStore(api: api)
+    let plan = store.plan(goalId: "goal")
+    await plan.load()
+    await api.setChangeOutcome(.invalid)
+    let editor = PlanEditor(goalId: "goal", store: store)
+
+    let startsAgain = await editor.focus(on: ["Algebra"])
+    await api.setChanged(true)
+    await plan.load()
+
+    XCTAssertTrue(startsAgain, "the picks start again from the plan as it is now")
+    XCTAssertFalse(editor.failed)
+    XCTAssertEqual(
+      PlanEditorLatestSection.announcement(of: editor.latest),
+      PlanEditor.refusedFocusSentence)
+    let calls = await api.calls
+    XCTAssertEqual(calls.plan, 2)
+
+    editor.forgetUnsaved()
+    XCTAssertNil(editor.latest, "a new pick clears why the last one didn't save")
+  }
+
   func testAnArchiveTheLearnerLeftWhileItSavedSavesAndLeavesNothing() async throws {
     let api = PlanAPIStub()
     await api.hold(.setStatus)
