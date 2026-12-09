@@ -15,11 +15,12 @@ import {
   type GoalTodayView,
   getToday,
 } from "@zoonk/core/view-models/today/get-today";
+import { type ExamOver } from "@zoonk/learn/today/today-context";
 
 export type TodayScreenData = {
   buddy: LearnerBuddy;
   completedLessons: boolean;
-  examOver: boolean;
+  examOver: ExamOver | null;
   language: LanguageTodayView | null;
   mistakes: MistakeAvailability;
   mocks: MockOptionsView | null;
@@ -55,13 +56,19 @@ async function loadTodayMocks(goal: Goal) {
 }
 
 /** After the exam's day Today asks whether the learner goes on, until they say they do. */
-async function loadExamOver({ exam, goal }: GoalTodayView): Promise<boolean> {
+async function loadExamOver({ exam, goal }: GoalTodayView): Promise<ExamOver | null> {
   if (exam?.stage !== "afterExam") {
-    return false;
+    return null;
   }
 
   const result = await getPlanTabPathView({ goalId: goal.id });
-  return result.status === "ready" && !result.view.plan.keepsStudying;
+
+  if (result.status !== "ready" || result.view.plan.keepsStudying) {
+    return null;
+  }
+
+  const { known, studied, total } = result.view.plan.numbers;
+  return { lessons: Math.max(0, total - known - studied) };
 }
 
 async function countOpenMistakes(goalId: string): Promise<MistakeAvailability> {

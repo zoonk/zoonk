@@ -14,6 +14,7 @@ import { useLearnAnalytics } from "../learn-context";
 import { PageWithAside } from "../shell/learn-shell";
 import { useTodayAction } from "./today-action";
 import {
+  type ExamOver,
   NO_TODAY_HOST_NOTICES,
   type TodayActions,
   type TodayHostNotices,
@@ -150,7 +151,7 @@ export function TodayScreen({
   banner = null,
   buddy,
   completedLessons = false,
-  examOver = false,
+  examOver = null,
   mistakes = NO_MISTAKES,
   mockEntry = null,
   notices = NO_TODAY_HOST_NOTICES,
@@ -165,7 +166,7 @@ export function TodayScreen({
   banner?: React.ReactNode;
   buddy: LearnBuddy | null;
   completedLessons?: boolean;
-  examOver?: boolean;
+  examOver?: ExamOver | null;
   mistakes?: MistakeAvailability;
   mockEntry?: React.ReactNode;
   notices?: TodayHostNotices;
