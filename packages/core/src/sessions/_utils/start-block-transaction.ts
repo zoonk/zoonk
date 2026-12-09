@@ -14,6 +14,7 @@ import {
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { readBlockPayload } from "../block-payload";
 import { type StudyBlockStartInput } from "../contract";
+import { oweBlockCompletion } from "../settle-owed-session-day";
 import { type StartStudyBlockResult } from "../start-study-block";
 import { lockStudyBlockClocks, pausedBlockTiming } from "./block-timing";
 import { startBlockClock } from "./start-block-clock";
@@ -178,7 +179,9 @@ export async function startBlockInTransaction({
     tx,
   });
 
+  // Everything it asked was reviewed elsewhere: it ends here, and its stop moves on.
   if (current.status === "skipped") {
+    await oweBlockCompletion(tx, { block: current, rewardMissions: false, timeZone, userId });
     return { status: "blockFinished" as const };
   }
 
