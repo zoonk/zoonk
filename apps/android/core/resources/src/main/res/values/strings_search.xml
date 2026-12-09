@@ -26,7 +26,7 @@
     <string name="search_start_new_goal">Start a new goal</string>
     <string name="search_buddy_keyword">Buddy</string>
     <string name="search_mistakes_notebook">Mistakes notebook</string>
-    <string name="search_logbook">Logbook</string>
+    <string name="search_logbook">Weekly summary</string>
     <string name="search_switch_goal">Switch to %1$s</string>
     <string name="search_mock_exam">Mock exam %1$s</string>
     <string name="search_home">Home page</string>

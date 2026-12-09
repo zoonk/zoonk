@@ -18,6 +18,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.CatalogSearchResponse
 import com.zoonk.api.models.ExamMockSummary
 import com.zoonk.api.models.LearnerSummary
+import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathSyllabus
 import java.text.Normalizer
@@ -47,7 +48,7 @@ internal sealed interface SearchAction {
     ) : SearchAction
 }
 
-/** [keywords] and [detail] are searched with the label. [meta] sits at the row's end, as a [count] does. */
+/** [keywords] and [detail] are searched with the label. [meta] sits at the row's end, as a [count] does; [face] draws the buddy in place of [icon]. */
 internal data class SearchItem(
     val id: String,
     val label: String,
@@ -57,6 +58,7 @@ internal data class SearchItem(
     val keywords: String = "",
     val count: Long? = null,
     val meta: String? = null,
+    val face: LearnerSummaryBuddy? = null,
 ) {
     val searchValue: String get() = listOfNotNull(label, keywords, detail).joinToString(" ")
 }
@@ -260,6 +262,7 @@ private fun learnerGroups(
                     SearchAction.ShowTab(AppTab.Buddy),
                     PlaceIcon.Buddy.icon,
                     keywords = stringResource(R.string.search_buddy_keyword),
+                    face = summary?.buddy,
                 )
             },
             SearchItem(

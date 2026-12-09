@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -71,10 +72,14 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.characters.Buddy
+import com.zoonk.android.ui.characters.BuddyCrop
+import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -452,7 +457,16 @@ private fun SearchResults(
                         highlighted = item == highlighted,
                         // The search view is on the tint a highlighted row has elsewhere.
                         highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        leading = { MarkIcon(item.icon) },
+                        leading = {
+                            val face = item.face
+                            if (face ==
+                                null
+                            ) {
+                                MarkIcon(item.icon)
+                            } else {
+                                Buddy(face.look(), Modifier.size(FACE_SIZE * glyphScale()), crop = BuddyCrop.Face)
+                            }
+                        },
                         supporting =
                             item.detail?.let { detail ->
                                 { Text(detail.replaceFirstChar { it.titlecase(locale) }, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -465,6 +479,9 @@ private fun SearchResults(
         }
     }
 }
+
+/** The buddy's face as large as a row's symbol, as main's palette draws it. */
+private val FACE_SIZE = 24.dp
 
 private const val QUERY_SETTLE_MS = 250L
 private const val MIN_SERVER_QUERY = 2
