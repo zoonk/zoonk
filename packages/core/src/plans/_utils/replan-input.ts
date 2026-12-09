@@ -35,7 +35,7 @@ function listSavedBossMinutes(items: PlanContext["items"]): BossMinutes {
   );
 }
 
-function shapePlannerInputs<
+export function shapePlannerInputs<
   Loaded extends Pick<
     Awaited<ReturnType<typeof loadPlannerInputs>>,
     "bands" | "currentLanguageLevel" | "lessons" | "missedSkillIds"

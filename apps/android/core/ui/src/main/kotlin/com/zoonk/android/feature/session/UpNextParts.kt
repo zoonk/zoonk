@@ -9,6 +9,8 @@ import com.zoonk.android.ui.components.LineStop
 import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.StageKicker
 import com.zoonk.android.ui.components.StageObject
+import com.zoonk.android.ui.components.StageText
+import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -46,6 +48,37 @@ fun UpNextKicker(step: DayStep) {
     StageKicker(chip = kind.takeUnless { it == blockTitle(step) }, detail = formatMinutes(step.estimatedMinutes.toInt(), currentLocale()))
 }
 
+/**
+ * Up next on a goal's set: its stops as a line with the next one large, then what the next one is. The day's Review joins the
+ * line only while it's the next. It draws on a start-aligned `Stage`; [content] follows the title, in place of the lesson's
+ * line while the stop isn't ready.
+ */
+@Composable
+fun UpNextStop(
+    next: GoalNextView.OnSet,
+    state: NextStopState = NextStopState.Ready,
+    content: (@Composable () -> Unit)? = null,
+) {
+    val stop = next.next ?: return
+    val stops = if (stop.kind == StopKind.Review) next.rows else next.set.stops
+    StageObject {
+        StopsLine(
+            stops = stops.map { it.lineStop },
+            next = stops.indexOf(stop),
+            label = setProgressWords(next.set.stops.map { it.status }),
+            state = state,
+            goesOn = next.following != null,
+        )
+    }
+    StageKicker(
+        chip = kindName(stop.kind.learnKind).takeUnless { stop.title == null },
+        detail = stop.minutes?.let { formatMinutes(it, currentLocale()) },
+    )
+    StageTitle(stopTitle(stop))
+    if (state == NextStopState.Ready) stopLine(stop)?.let { StageText(it) }
+    content?.invoke()
+}
+
 @Composable
 fun kindName(kind: LearnKind): String =
     stringResource(
@@ -59,5 +92,6 @@ fun kindName(kind: LearnKind): String =
             LearnKind.Essay -> R.string.story_kind_writing
             LearnKind.Conversation -> R.string.story_kind_call
             LearnKind.MindMap -> R.string.story_kind_mind_maps
+            LearnKind.Test -> R.string.session_stop_test
         },
     )

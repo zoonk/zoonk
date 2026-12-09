@@ -13,6 +13,8 @@ import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { getBandRank } from "../learner/placement/placement-graph";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { type CourseOutlineNeed } from "../library/curriculum/curriculum-scope";
+import { hasSavedPath } from "../plans/path/compute-path";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { refreshGoalPlan } from "../plans/refresh-goal-plan";
 import { findSkillOutlineNeed, readSkillCourses } from "./plan-outline-needs";
 import {
@@ -179,7 +181,14 @@ export async function requestSkillOutline({
   }
 
   if (found.status === "taught") {
-    await refreshGoalPlan({ goalId });
+    const plan = await prisma.plan.findUnique({ select: { inputsKey: true }, where: { goalId } });
+
+    if (plan && hasSavedPath(plan.inputsKey)) {
+      await refreshGoalPath({ goalId, keepsOpenUndo: true });
+    } else {
+      await refreshGoalPlan({ goalId });
+    }
+
     return { status: "ready" };
   }
 

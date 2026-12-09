@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="missions_done">Missions done</string>
+    <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
+    <string name="missions_done_of">%1$s of %2$s</string>
     <string name="missions_brain_power">Brain Power</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">BP</string>

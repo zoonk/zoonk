@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type PlanSetupTask, prisma } from "@zoonk/db";
+import { type Goal, type PlanSetupTask, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { verifyGoalRebuild } from "../goals/_utils/verify-goal-rebuild";
@@ -18,6 +18,8 @@ import { type ComputedPlan, computePlan } from "./_utils/replan";
 import { savePlanPrimaryCourse } from "./_utils/save-plan-primary-course";
 import { trackPlanCreated } from "./_utils/track-plan-created";
 import { checkNoticeLanding, getNoticeWaitEnd } from "./notice-wait";
+import { commitPath } from "./path/commit-path";
+import { computePath } from "./path/compute-path";
 import { withPlanRetry } from "./plan-conflict";
 import { listPlanSetupTasks } from "./plan-setup";
 import { followNoticeGraph } from "./planner/follow-notice-graph";
@@ -50,6 +52,7 @@ type GraphPlanning = {
   droppedNoticeSkillIds: readonly string[];
   membersMark: { membersCheckedAt?: Date | null };
   primaryCourseId?: string;
+  ordered?: boolean;
   followUp?: GoalRebuildFollowUp;
   followNotice: boolean;
   goalId: string;
@@ -60,26 +63,52 @@ type GraphPlanning = {
   waitsForNotice: boolean;
 };
 
-function keepsCurrentGraph({
-  computed,
+async function prepareGoalLayout({
   context,
+  isFirst,
+  ordered,
   primaryCourseId,
   replacementOpening,
+  state,
 }: Pick<GraphPlanning, "primaryCourseId" | "replacementOpening"> & {
-  computed: ComputedPlan;
   context: PlanContext;
-}): boolean {
-  return (
-    !replacementOpening &&
-    (!primaryCourseId || primaryCourseId === context.goal.primaryCourseId) &&
-    isPlanUnchanged({ computed, context })
-  );
+  isFirst: boolean;
+  ordered: boolean;
+  state: PlanContext["state"];
+}) {
+  if (ordered) {
+    const computed = await computePath({ context, state });
+
+    return {
+      commit: (extraWrites: (tx: TransactionClient) => Promise<void>) =>
+        commitPath({ computed, context, extraWrites }),
+      computed,
+      same:
+        !replacementOpening &&
+        (!primaryCourseId || primaryCourseId === context.goal.primaryCourseId) &&
+        computed.inputsKey === context.plan.inputsKey,
+    };
+  }
+
+  const planned = await computePlan({ context, mode: "forced", state });
+  const computed = isFirst ? await planOnRecommendedBases({ computed: planned, context }) : planned;
+
+  return {
+    commit: (extraWrites: (tx: TransactionClient) => Promise<void>) =>
+      commitPlan({ change: null, computed, context, extraWrites }),
+    computed,
+    same:
+      !replacementOpening &&
+      (!primaryCourseId || primaryCourseId === context.goal.primaryCourseId) &&
+      isPlanUnchanged({ computed, context }),
+  };
 }
 
 async function planFromGraph({
   droppedNoticeSkillIds,
   followUp,
   membersMark,
+  ordered = false,
   primaryCourseId,
   followNotice,
   goalId,
@@ -96,7 +125,6 @@ async function planFromGraph({
   }
 
   const { goal } = context;
-  const { id: planId, version } = context.plan;
   const isFirst = context.state.graph.skills.length === 0;
 
   const [target, skills] = await Promise.all([
@@ -130,13 +158,22 @@ async function planFromGraph({
     settings: { ...context.state.settings, noticeDate: target.noticeDate },
   };
 
-  const planned = await computePlan({ context, mode: "forced", state });
+  const layout = await prepareGoalLayout({
+    context,
+    isFirst,
+    ordered,
+    primaryCourseId,
+    replacementOpening,
+    state,
+  });
 
-  const computed = isFirst ? await planOnRecommendedBases({ computed: planned, context }) : planned;
+  if (!isFirst && layout.same) {
+    await prisma.plan.updateMany({
+      data: membersMark,
+      where: { id: context.plan.id, version: context.plan.version },
+    });
 
-  if (!isFirst && keepsCurrentGraph({ computed, context, primaryCourseId, replacementOpening })) {
-    await prisma.plan.updateMany({ data: membersMark, where: { id: planId, version } });
-    return { computed, goal, isFirst, status: "unchanged" as const };
+    return { computed: layout.computed, goal, isFirst, status: "unchanged" as const };
   }
 
   const answered = getAnsweredQuestions(isJsonObject(goal.details) ? goal.details : {});
@@ -144,7 +181,7 @@ async function planFromGraph({
   const setupTasks: PlanSetupTask[] = isFirst
     ? [
         "placement",
-        ...(answered.includes("schedule") ? [] : (["routine"] as const)),
+        ...(ordered || answered.includes("schedule") ? [] : (["routine"] as const)),
         ...(target.asksNotice ? (["notice"] as const) : []),
       ]
     : [];
@@ -156,34 +193,31 @@ async function planFromGraph({
     ...(isFirst && waitsForNotice ? { noticeWaitUntil: getNoticeWaitEnd(new Date()) } : {}),
   };
 
-  await commitPlan({
-    change: null,
-    computed,
-    context,
-    extraWrites: async (tx) => {
-      await verifyGoalRebuild({ followUp, goalId, opening: replacementOpening, tx });
+  const extraWrites = async (tx: TransactionClient) => {
+    await verifyGoalRebuild({ followUp, goalId, opening: replacementOpening, tx });
 
-      await savePlanPrimaryCourse({
-        goal,
-        graph: computed.state.graph,
-        isFirst,
-        linkedAudience: computed.state.graph.skills.length > 0 ? linkedAudience : undefined,
-        primaryCourseId,
-        replacementOpening,
-        tx,
-      });
+    await savePlanPrimaryCourse({
+      goal,
+      graph: layout.computed.state.graph,
+      isFirst,
+      linkedAudience: layout.computed.state.graph.skills.length > 0 ? linkedAudience : undefined,
+      primaryCourseId,
+      replacementOpening,
+      tx,
+    });
 
-      if (followNotice) {
-        await checkNoticeLanding(tx, context.plan.id);
-      }
+    if (followNotice) {
+      await checkNoticeLanding(tx, context.plan.id);
+    }
 
-      if (Object.keys(plan).length > 0) {
-        await tx.plan.update({ data: plan, where: { id: context.plan.id } });
-      }
-    },
-  });
+    if (Object.keys(plan).length > 0) {
+      await tx.plan.update({ data: plan, where: { id: context.plan.id } });
+    }
+  };
 
-  return { computed, goal, isFirst, status: "created" as const };
+  await layout.commit(extraWrites);
+
+  return { computed: layout.computed, goal, isFirst, status: "created" as const };
 }
 
 function hasFinishedLessons(context: PlanContext): boolean {
@@ -221,7 +255,7 @@ async function planAgainFromSaved(goalId: string): Promise<ComputedPlan | null> 
  * the caller to try again later. Applies none of a new plan's setup: it returns the tasks still owed,
  * also when the plan was already built, for the goal's run to apply.
  */
-export async function createGoalPlan({
+async function createGoalPlanLayout({
   droppedNoticeSkillIds = [],
   followUp,
   membersCheckedAt,
@@ -230,6 +264,7 @@ export async function createGoalPlan({
   fromPlanLink,
   goalId,
   graph,
+  ordered = false,
   platform,
   provenance = null,
   replacementOpening,
@@ -248,6 +283,7 @@ export async function createGoalPlan({
   fromPlanLink?: { audience: Goal["audience"] };
   goalId: string;
   graph: PlanGraph;
+  ordered?: boolean;
   platform?: AnalyticsPlatform | null;
   provenance?: Provenance | null;
   replacementOpening?: AudienceOpening;
@@ -275,6 +311,7 @@ export async function createGoalPlan({
       graph: planGraphSchema.parse(graph),
       linkedAudience: fromPlanLink?.audience,
       membersMark: membersCheckedAt === undefined ? {} : { membersCheckedAt },
+      ordered,
       primaryCourseId,
       provenance,
       replacementOpening,
@@ -286,11 +323,11 @@ export async function createGoalPlan({
     return { setupTasks: [], status: "notFound" };
   }
 
-  const settled = await planAgainFromSaved(goalId);
+  const settled = ordered ? null : await planAgainFromSaved(goalId);
 
-  if (built.status === "created" && built.isFirst) {
-    const final = settled ?? built.computed;
+  const final = settled ?? built.computed;
 
+  if (built.status === "created" && built.isFirst && "estimate" in final.built) {
     await trackPlanCreated({
       estimateHours: final.built.estimate.totalMinutes / MINUTES_PER_HOUR,
       fromPlanLink: fromPlanLink !== undefined,
@@ -300,8 +337,20 @@ export async function createGoalPlan({
     });
   }
 
+  const setupTasks = await listPlanSetupTasks(goalId);
+
   return {
-    setupTasks: await listPlanSetupTasks(goalId),
+    setupTasks: ordered ? setupTasks.filter((task) => task !== "routine") : setupTasks,
     status: built.status === "created" || settled ? "created" : "unchanged",
   };
+}
+
+type CreatePlanInput = Omit<Parameters<typeof createGoalPlanLayout>[0], "ordered">;
+
+export function createGoalPlan(input: CreatePlanInput) {
+  return createGoalPlanLayout(input);
+}
+
+export function createGoalPath(input: CreatePlanInput) {
+  return createGoalPlanLayout({ ...input, ordered: true });
 }

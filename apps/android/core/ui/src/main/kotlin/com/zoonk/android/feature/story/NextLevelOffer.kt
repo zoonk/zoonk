@@ -1,0 +1,80 @@
+package com.zoonk.android.feature.story
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.feature.session.NextLevel
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.LineStop
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.StageKicker
+import com.zoonk.android.ui.components.StageObject
+import com.zoonk.android.ui.components.StageText
+import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.StopsLine
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.api.models.NextLevelCourse
+
+/**
+ * Where a finished goal goes on: the path from its flag to a new first stop, then the offer. It draws on a start-aligned
+ * `Stage`, in a story and as a finished goal's Today; "Keep going" belongs to the screen's bar. Related courses, which nothing
+ * continues, are rows that open each one.
+ */
+@Composable
+fun NextLevelOffer(
+    offer: NextLevel,
+    onCourse: (NextLevelCourse) -> Unit,
+) {
+    StageObject {
+        StopsLine(
+            stops = FINISHED_PATH,
+            next = FINISHED_PATH.lastIndex,
+            label = null,
+            goesOn = true,
+        )
+    }
+    when (offer) {
+        is NextLevel.Level -> {
+            StageKicker(chip = stringResource(R.string.story_next_level), detail = null)
+            StageTitle(stringResource(R.string.story_next_level_deeper, offer.title))
+            StageText(stringResource(R.string.story_next_level_line))
+        }
+
+        is NextLevel.Aim -> {
+            StageKicker(chip = stringResource(R.string.story_next_level), detail = null)
+            StageTitle(stringResource(R.string.story_next_level_aim, offer.to))
+            StageText(stringResource(R.string.story_next_level_line))
+        }
+
+        is NextLevel.Related -> {
+            StageTitle(stringResource(R.string.story_next_level_related))
+            Column(Modifier.padding(top = 16.dp).fillMaxWidth().bleed(LIST_ITEM_INSET)) {
+                offer.courses.forEachIndexed { index, course ->
+                    if (index > 0) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
+                    ListRow(
+                        headline = { Text(course.title) },
+                        onClick = { onCourse(course) },
+                        leading = { MarkIcon(R.drawable.ic_menu_book) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val FINISHED_PATH =
+    listOf(
+        LineStop(LearnKind.Lesson, LineStop.State.Done),
+        LineStop(LearnKind.Lesson, LineStop.State.Done),
+        LineStop(LearnKind.Lesson, LineStop.State.Finish),
+        LineStop(LearnKind.Lesson),
+    )

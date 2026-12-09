@@ -38,3 +38,12 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+val goalNextFixtures = rootProject.file("../../packages/core/fixtures/goal-next.json")
+val completionStories = rootProject.file("../../packages/core/fixtures/completion-stories.json")
+
+tasks.withType<Test>().configureEach {
+    inputs.files(goalNextFixtures, completionStories)
+    systemProperty("zoonk.goalNextFixtures", goalNextFixtures.absolutePath)
+    systemProperty("zoonk.completionStories", completionStories.absolutePath)
+}

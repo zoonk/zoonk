@@ -2,20 +2,17 @@ package com.zoonk.android.feature.today
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,16 +45,11 @@ import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.remedialLine
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowSentence
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.components.isBlankWords
 import com.zoonk.android.ui.format.FACT_SEPARATOR
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.LessonGenerationStatus
 import com.zoonk.api.models.StudyBlock
@@ -262,62 +253,6 @@ private fun nextLine(
             }
         }
     }
-}
-
-/**
- * A row of the day on main's `ListRow`: the next block on `muted`, the others over a hairline,
- * except right above the next block.
- */
-@Composable
-fun DayQueueRow(
-    onClick: (() -> Unit)?,
-    modifier: Modifier,
-    leading: @Composable () -> Unit,
-    isNext: Boolean = false,
-    busy: Boolean = false,
-    waiting: Boolean = false,
-    divider: Boolean = true,
-    stateDescription: String? = null,
-    supporting: (@Composable () -> Unit)? = null,
-    footer: (@Composable () -> Unit)? = null,
-    headlineStyle: TextStyle = MaterialTheme.typography.titleSmall,
-    meta: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
-    headline: @Composable () -> Unit,
-) {
-    Column(modifier) {
-        ListRow(
-            headline = headline,
-            onClick = onClick,
-            enabled = !waiting,
-            focusableWhenDisabled = waiting,
-            busy = busy,
-            highlighted = isNext,
-            stateDescription = stateDescription,
-            leading = leading,
-            supporting = supporting,
-            footer = footer,
-            headlineStyle = headlineStyle,
-            meta = meta,
-            trailing = trailing,
-            chevron = false,
-        )
-        if (!isNext && divider) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
-    }
-}
-
-@Composable
-fun DayMinutes(minutes: Long) {
-    DayMinutes(minutes.toDouble())
-}
-
-@Composable
-fun DayMinutes(minutes: Double) {
-    Text(
-        text = formatMinutes(minutes, currentLocale()),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.zoonkType.data,
-    )
 }
 
 /**

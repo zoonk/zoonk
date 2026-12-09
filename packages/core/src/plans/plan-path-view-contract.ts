@@ -2,7 +2,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { noSittingSchema, noticeDaySchema } from "../exams/notice-date-schemas";
 import { nextLevelOfferSchema } from "../sets/set-contract";
-import { type PlanView } from "./plan-view-contract";
+import { type PathEffect } from "./path/path-effect-contract";
+import { type PathOperation } from "./path/path-operations";
+import { type PlanChangeView, type PlanView } from "./plan-view-contract";
 import { BASE_CHOICES } from "./planner/plan-state";
 
 const countSchema = z.int().nonnegative();
@@ -193,9 +195,28 @@ export const planPathFieldsSchema = z.object({
 
 export type PlanPathFields = z.infer<typeof planPathFieldsSchema>;
 
+export type PathChangeView = Pick<
+  PlanChangeView,
+  | "canApply"
+  | "canUndo"
+  | "createdAt"
+  | "id"
+  | "kind"
+  | "officialDate"
+  | "reason"
+  | "source"
+  | "status"
+> & {
+  effect: PathEffect | null;
+  lessonsKnown: number;
+  operations: PathOperation[];
+  quote: string | null;
+};
+
 /** `PlanView` as a path, without what placed work on days or measured time. */
 export type PlanPathView = Omit<
   PlanView,
+  | "changes"
   | "end"
   | "estimate"
   | "extraOffer"
@@ -210,4 +231,4 @@ export type PlanPathView = Omit<
   | "weekTime"
   | keyof PlanPathFields
 > &
-  PlanPathFields;
+  PlanPathFields & { changes: PathChangeView[] };

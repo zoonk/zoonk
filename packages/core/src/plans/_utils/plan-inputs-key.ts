@@ -156,7 +156,7 @@ function toKeyedLessons(lessons: readonly PlannerLesson[], unitCalls: boolean) {
     .toSorted((a, b) => compareText(a.lessonId, b.lessonId));
 }
 
-function hashKeyed(value: unknown): string {
+export function hashKeyed(value: unknown): string {
   return createHash("sha256")
     .update(JSON.stringify(toStable(value)))
     .digest("hex");

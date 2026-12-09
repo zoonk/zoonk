@@ -5,8 +5,10 @@ import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { toPlanChangePayload } from "../../plans/_utils/plan-change-payload";
+import { hasSavedPath } from "../../plans/path/compute-path";
 import { getSeenChange } from "../../plans/planner/plan-effect";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
 import { oweStartedDaySettlements } from "../../sessions/_utils/owe-started-day-settlements";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
@@ -40,6 +42,7 @@ export async function moveOnWithoutLesson(
     select: {
       graph: true,
       id: true,
+      inputsKey: true,
       items: {
         select: {
           chapterId: true,
@@ -90,6 +93,25 @@ export async function moveOnWithoutLesson(
   await Promise.all(
     [...Map.groupBy(items, (item) => item.planId)].map(async ([planId, removed]) => {
       const plan = planById.get(planId);
+
+      if (plan && hasSavedPath(plan.inputsKey)) {
+        await tx.planChange.create({
+          data: {
+            kind: "coverageChanged",
+            payload: toPlanChangePayload({
+              lessonHoldKey: holdKey,
+              pathEffect: { lessonsAdded: 0, lessonsRemoved: removed.length, topics: [] },
+              source: "system",
+            }),
+            planId,
+            reason: "",
+            status: "applied",
+          },
+        });
+
+        return;
+      }
+
       const before = plan?.items ?? [];
       const ids = new Set(removed.map((item) => item.id));
 
@@ -121,7 +143,10 @@ export async function moveOnWithoutLesson(
 export async function readHeldPlanIds(tx: TransactionClient, holdKey: string): Promise<string[]> {
   const losses = await tx.planChange.findMany({
     select: { planId: true },
-    where: { kind: "estimateUpdated", payload: { equals: holdKey, path: ["lessonHoldKey"] } },
+    where: {
+      kind: { in: ["coverageChanged", "estimateUpdated"] },
+      payload: { equals: holdKey, path: ["lessonHoldKey"] },
+    },
   });
 
   return [...new Set(losses.map((loss) => loss.planId))];
@@ -129,7 +154,7 @@ export async function readHeldPlanIds(tx: TransactionClient, holdKey: string): P
 
 export async function refreshPlansWithoutLesson(planIds: readonly string[]): Promise<string[]> {
   const plans = await prisma.plan.findMany({
-    select: { goal: { select: { userId: true } }, goalId: true },
+    select: { goal: { select: { userId: true } }, goalId: true, inputsKey: true },
     where: { id: { in: [...planIds] } },
   });
 
@@ -140,7 +165,11 @@ export async function refreshPlansWithoutLesson(planIds: readonly string[]): Pro
     const results = await Promise.allSettled(
       plans
         .slice(offset, offset + PLAN_REFRESH_BATCH_SIZE)
-        .map((plan) => refreshGoalPlan({ goalId: plan.goalId })),
+        .map((plan) =>
+          hasSavedPath(plan.inputsKey)
+            ? refreshGoalPath({ goalId: plan.goalId, keepsOpenUndo: true })
+            : refreshGoalPlan({ goalId: plan.goalId }),
+        ),
     );
 
     for (const result of results) {

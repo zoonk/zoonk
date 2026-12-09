@@ -14,7 +14,7 @@ import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { getWeekdayMinutes, toIsoDate } from "../../plans/planner/plan-calendar";
 import { parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
 import { type GoalCountryFields } from "../country-contract";
-import { type GoalView } from "../goal-contract";
+import { type GoalPathView, type GoalView } from "../goal-contract";
 import { type loadRecentCountries } from "./country-suggestions";
 import { loadGoalCountryViews } from "./goal-country-views";
 import { getGoalLanguageFlag } from "./goal-language-flag";
@@ -241,4 +241,27 @@ export async function findActiveGoalId(
   });
 
   return first?.id ?? null;
+}
+
+export function toGoalPathView({
+  dailyMinutes: _dailyMinutes,
+  plan,
+  studyDays: _studyDays,
+  studyTime: _studyTime,
+  targetDate,
+  ...goal
+}: GoalView): GoalPathView {
+  return {
+    ...goal,
+    examDate: goal.kind === "exam" ? targetDate : null,
+    plan: plan
+      ? {
+          currentPhase: plan.currentPhase,
+          lessonsDone: plan.lessonsDone,
+          lessonsTotal: plan.lessonsTotal,
+          phaseCount: plan.phaseCount,
+          ready: plan.ready,
+        }
+      : null,
+  };
 }

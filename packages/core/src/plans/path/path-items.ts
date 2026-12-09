@@ -1,25 +1,17 @@
 import "server-only";
-import { type PlanItem, type PlanItemKind, type TransactionClient, prisma } from "@zoonk/db";
+import { type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
+import { readOwnedGoal } from "../../learner/facts/owned-goal";
+import { getRequestInstant } from "../../learner/facts/request-instant";
+import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
+import { type PlanContext, loadPlanContext } from "../_utils/plan-context";
 import { readUnitCallFact } from "../_utils/unit-call-fact";
-import { getUnitCallKey } from "../planner/plan-items";
-import { getBossKey, getLessonKey, getSkillKey } from "../planner/plan-units";
+import { type BuiltPathItem } from "./build-path";
+import { computePath, hasSavedPath } from "./compute-path";
+import { type PathItem, type PathItemKind, getItemKey } from "./path-item";
 
-type PathItemKind = Exclude<PlanItemKind, "mock" | "review">;
-
-export type PathItem = Pick<
-  PlanItem,
-  "chapterId" | "lessonId" | "lessons" | "phase" | "skillId" | "status"
-> & {
-  /** Null for an item worked out from the plan and not saved yet. */
-  id: string | null;
-  /** The same for an item before and after it's saved. */
-  key: string;
-  kind: PathItemKind;
-  title: string;
-};
+export { type PathItem, getItemKey } from "./path-item";
 
 type SavedItem = Pick<
   PlanItem,
@@ -34,33 +26,6 @@ type SavedItem = Pick<
   | "status"
   | "titleSnapshot"
 >;
-
-export function getItemKey({
-  chapterId,
-  id,
-  kind,
-  lessonId,
-  phase,
-  skillId,
-}: Pick<PathItem, "chapterId" | "id" | "kind" | "lessonId" | "phase" | "skillId">): string {
-  if (lessonId) {
-    return getLessonKey(lessonId);
-  }
-
-  if (kind === "boss") {
-    return getBossKey(phase);
-  }
-
-  if (kind === "checkpoint" && chapterId) {
-    return getUnitCallKey(chapterId);
-  }
-
-  if (kind === "lesson" && skillId) {
-    return getSkillKey(skillId);
-  }
-
-  return kind === "chapter" && chapterId ? `chapter:${chapterId}` : `item:${id}`;
-}
 
 /** Mocks, reviews and weekly challenges were placed on days, so a saved one isn't on the path. */
 function getPathKind({ facts, kind }: Pick<SavedItem, "facts" | "kind">): PathItemKind | null {
@@ -132,16 +97,9 @@ async function loadWithdrawnLessonIds({
   return new Set(withdrawn.map((lesson) => lesson.id));
 }
 
-/** A goal's saved path in order, read fresh for writes and workflow steps; null without a plan. */
-export async function loadPathItems({
-  client = prisma,
-  goalId,
-}: {
-  client?: Pick<TransactionClient, "lesson" | "plan">;
-  goalId: string;
-}): Promise<PathItem[] | null> {
-  const plan = await client.plan.findUnique({
-    select: {
+function loadSavedPath(client: TransactionClient, goalId: string) {
+  return client.plan.findUnique({
+    include: {
       items: {
         omit: { createdAt: true, planId: true, updatedAt: true },
         orderBy: { position: "asc" },
@@ -149,17 +107,92 @@ export async function loadPathItems({
     },
     where: { goalId },
   });
-
-  return (
-    plan &&
-    toPathItems({
-      items: plan.items,
-      withdrawnLessonIds: await loadWithdrawnLessonIds({ client, items: plan.items }),
-    })
-  );
 }
 
-/** The GET read of `loadPathItems`, after ownership is authorized. */
+async function savedPathItems(plan: SavedPlan, client: TransactionClient) {
+  return toPathItems({
+    items: plan.items,
+    withdrawnLessonIds: await loadWithdrawnLessonIds({ client, items: plan.items }),
+  });
+}
+
+async function projectPath({
+  client,
+  goal,
+  now,
+  saved,
+}: {
+  client: TransactionClient;
+  goal: Parameters<typeof loadPlanContext>[0]["goal"] | null;
+  now: Date;
+  saved: SavedPlan;
+}): Promise<PathItem[] | null> {
+  const context = goal ? await loadPlanContext({ goal, now, saved }) : null;
+
+  if (!context || context.state.graph.skills.length === 0) {
+    return context ? [] : null;
+  }
+
+  const { built } = await computePath({ client, context, now });
+
+  return built.items.map(({ completedAt: _completedAt, facts: _facts, ...item }) => item);
+}
+
+export async function loadPlanPathData({ context, now }: { context: PlanContext; now: Date }) {
+  if (!hasSavedPath(context.plan.inputsKey)) {
+    if (context.state.graph.skills.length === 0) {
+      return { bases: [], graph: context.state.graph, items: [], phases: context.phases };
+    }
+
+    const { bases, built } = await computePath({ context, now });
+
+    return { bases, graph: built.graph, items: built.items, phases: built.phases };
+  }
+
+  const source = context.items.map((item) => ({
+    ...item,
+    facts: item.facts ?? null,
+    lessons: item.lessons ?? null,
+  }));
+
+  const withdrawn = await loadWithdrawnLessonIds({ client: prisma, items: source });
+  const byId = new Map(source.map((item) => [item.id, item]));
+
+  const items: BuiltPathItem[] = toPathItems({ items: source, withdrawnLessonIds: withdrawn }).map(
+    (item) => ({
+      ...item,
+      completedAt: byId.get(item.id ?? "")?.completedAt ?? null,
+      facts: byId.get(item.id ?? "")?.facts ?? null,
+    }),
+  );
+
+  return { graph: context.state.graph, items, phases: context.phases };
+}
+
+/** A goal's path in order, read fresh for writes and workflow steps; null without a plan. */
+export async function loadPathItems({
+  client = prisma,
+  goalId,
+}: {
+  client?: TransactionClient;
+  goalId: string;
+}): Promise<PathItem[] | null> {
+  const plan = await loadSavedPath(client, goalId);
+
+  if (!plan) {
+    return null;
+  }
+
+  if (hasSavedPath(plan.inputsKey)) {
+    return savedPathItems(plan, client);
+  }
+
+  const goal = await client.goal.findUnique({ where: { id: goalId } });
+
+  return projectPath({ client, goal, now: new Date(), saved: plan });
+}
+
+/** The GET read of the path, after ownership is authorized. */
 export async function readPathItems(userId: string, goalId: string): Promise<PathItem[] | null> {
   "use cache: private";
 
@@ -167,11 +200,15 @@ export async function readPathItems(userId: string, goalId: string): Promise<Pat
 
   const plan = await readSavedPlan(userId, goalId);
 
-  return (
-    plan &&
-    toPathItems({
-      items: plan.items,
-      withdrawnLessonIds: await loadWithdrawnLessonIds({ client: prisma, items: plan.items }),
-    })
-  );
+  if (!plan) {
+    return null;
+  }
+
+  if (hasSavedPath(plan.inputsKey)) {
+    return savedPathItems(plan, prisma);
+  }
+
+  const [goal, now] = await Promise.all([readOwnedGoal(userId, goalId), getRequestInstant()]);
+
+  return projectPath({ client: prisma, goal, now, saved: plan });
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,8 +46,11 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.data.Visit
+import com.zoonk.android.data.VisitOutcome
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.Sounds
+import com.zoonk.android.feature.reminders.StudyReminderStore
+import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -58,6 +62,7 @@ import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LocalTaskBarKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Stage
+import com.zoonk.android.ui.components.StageAlign
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.SuggestionSaveError
@@ -83,6 +88,11 @@ class StoryHost(
     val markMilestoneShown: (UUID) -> Unit = {},
     val markCertificateShown: (String) -> Unit = {},
     val wearGlasses: (suspend (BuddyGlasses) -> Boolean)? = null,
+    /** Where the week's screen can ask for a daily reminder; without it, the week shows alone. */
+    val reminders: StudyReminderStore? = null,
+    /** Starts an offered next level, and says whether it did; [openNextLevel] then leaves the story for it. */
+    val keepGoing: (suspend (NextLevel) -> Boolean)? = null,
+    val openNextLevel: () -> Unit = {},
 )
 
 val LocalStoryHost = staticCompositionLocalOf { StoryHost() }
@@ -244,7 +254,7 @@ fun Story(
     }
 
     val position = index.coerceAtMost(last)
-    var worn by rememberSaveable { mutableStateOf(emptyMap<String, Boolean>()) }
+    var accepted by rememberSaveable { mutableStateOf(emptyMap<String, Boolean>()) }
     val arrives = remember(index, position, fresh) { fresh && position == index && drawn != position }
     SideEffect {
         index = position
@@ -287,32 +297,33 @@ fun Story(
         }
 
         val isLast = position == last && !hasEnd
-        val glasses = (beat as? StoryBeat.Milestone)?.glasses
-        val wearingGlasses =
-            host.wearGlasses?.takeIf { glasses != null }?.let { save ->
-                viewModel(key = "story-glasses") { StoryGlassesViewModel(save) }
+        val taken = accepted[beat.id] == true
+        val ask =
+            key(beat.id) {
+                val reminder = (beat as? StoryBeat.Week)?.reminder
+                val reminders = host.reminders
+                if (live && !taken && reminder != null && reminders != null) rememberReminderAsk(reminder, reminders) else null
             }
+        val choice = ask?.choice ?: key(beat.id) { beatChoice(beat, host, wearsGlasses = learnerBuddy != null) }?.takeUnless { taken }
 
         TaskScaffold(
             onClose = onClose,
             modifier = modifier,
             title = { StepDots(total, lead + position) },
             actions = headerActions,
-            note = doneNote.takeIf { isLast },
+            note = choice?.note ?: doneNote.takeIf { isLast },
             bottomBar = {
                 key(beat.id) {
                     BeatBar(
                         beat = beat,
                         canGoBack = position > 0 || hasOpening,
                         onBack = { go(position - 1) },
-                        onChoose = { choice -> worn = worn + (beat.id to choice) },
-                        worn = worn[beat.id] == true,
+                        onChoose = { accept -> accepted = accepted + (beat.id to accept) },
                         onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
                         busy = isLast && doneBusy,
                         lastActions = lastActions.takeIf { isLast },
                         second = secondAction,
-                        glasses = glasses.takeIf { learnerBuddy != null },
-                        wearingGlasses = wearingGlasses,
+                        choice = choice,
                         onView = { navigate(AppRoute.Certificate(it)) },
                     )
                 }
@@ -320,7 +331,10 @@ fun Story(
         ) { padding ->
             CelebrationScope(play = arrives) {
                 key(beat.id) {
-                    Stage(Modifier.padding(padding)) {
+                    Stage(
+                        Modifier.padding(padding),
+                        align = if (beat is StoryBeat.NextLevel) StageAlign.Start else StageAlign.Center,
+                    ) {
                         when (beat) {
                             is StoryBeat.Done -> {
                                 DoneScreen(beat, buddy, testedOut, arrives)
@@ -339,11 +353,11 @@ fun Story(
                             }
 
                             is StoryBeat.Missions -> {
-                                MissionsScreen(beat, buddy, arrives)
+                                MissionsScreen(beat, buddy)
                             }
 
                             is StoryBeat.Milestone -> {
-                                MilestoneScreen(beat, buddy, arrives, worn[beat.id])
+                                MilestoneScreen(beat, buddy, arrives, accepted[beat.id])
                             }
 
                             is StoryBeat.Certificate -> {
@@ -359,6 +373,18 @@ fun Story(
                                     },
                                 )
                             }
+
+                            is StoryBeat.Week -> {
+                                WeekScreen(beat, ask, reminded = taken)
+                            }
+
+                            is StoryBeat.SetDone -> {
+                                SetDoneScreen(beat)
+                            }
+
+                            is StoryBeat.NextLevel -> {
+                                NextLevelOffer(beat.offer) { navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
+                            }
                         }
                         if (isLast) {
                             queue?.testOutChapterId?.let { chapterId ->
@@ -372,49 +398,105 @@ fun Story(
     }
 }
 
+/**
+ * What a beat asks the learner: [label] accepts it, "Not now" goes on without it. Once [saved], the story goes on, or [then].
+ * A [failed] that isn't null holds its line's room in the bar before it shows, so the stage stays where it is.
+ */
+@Stable
+internal class BeatChoice(
+    val label: String,
+    val visit: Visit,
+    val saved: VisitOutcome<Unit>,
+    val busy: Boolean,
+    val onAccept: () -> Unit,
+    val note: (@Composable () -> Unit)? = null,
+    val failed: Boolean? = null,
+    val keepsBack: Boolean = false,
+    val then: (() -> Unit)? = null,
+)
+
+@Composable
+private fun beatChoice(
+    beat: StoryBeat,
+    host: StoryHost,
+    wearsGlasses: Boolean,
+): BeatChoice? {
+    val glasses = (beat as? StoryBeat.Milestone)?.glasses
+    val wear = host.wearGlasses
+    val offer = (beat as? StoryBeat.NextLevel)?.offer?.takeUnless { it is NextLevel.Related }
+    val keepGoing = host.keepGoing
+
+    return when {
+        wearsGlasses && glasses != null && wear != null -> {
+            val model = viewModel(key = "story-glasses") { StoryChoiceViewModel(wear) }
+            BeatChoice(
+                label = stringResource(R.string.ceremony_wear),
+                visit = model.visit,
+                saved = model.saved,
+                busy = model.busy,
+                onAccept = { model.accept(glasses) },
+                failed = model.failure.value != null,
+                keepsBack = true,
+            )
+        }
+
+        offer != null && keepGoing != null -> {
+            val model = viewModel(key = "story-next-level") { StoryChoiceViewModel(keepGoing) }
+            BeatChoice(
+                label = stringResource(R.string.story_next_level_keep_going),
+                visit = model.visit,
+                saved = model.saved,
+                busy = model.busy,
+                onAccept = { model.accept(offer) },
+                note = if (model.failure.value != null) ({ SuggestionSaveError() }) else null,
+                then = host.openNextLevel,
+            )
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
 @Composable
 private fun BeatBar(
     beat: StoryBeat,
     canGoBack: Boolean,
     onBack: () -> Unit,
-    onChoose: (worn: Boolean) -> Unit,
-    worn: Boolean,
+    onChoose: (accept: Boolean) -> Unit,
     onNext: () -> Unit,
     busy: Boolean,
     lastActions: (@Composable (main: Modifier) -> Unit)?,
     second: (@Composable (StoryBeat) -> Unit)?,
-    glasses: BuddyGlasses?,
-    wearingGlasses: StoryGlassesViewModel?,
+    choice: BeatChoice?,
     onView: (String) -> Unit,
 ) {
     var chosen by rememberSaveable(beat.id) { mutableStateOf(false) }
     val leave = if (lastActions != null) ({ chosen = true }) else onNext
-    val wear = if (glasses != null && wearingGlasses != null) ({ wearingGlasses.wear(glasses) }) else null
-    val choice = wear.takeUnless { chosen || worn }
-    val wearing = wearingGlasses?.busy == true
-    val wearFailed = wearingGlasses?.failure?.value != null
-    if (wearingGlasses != null) {
-        VisitOf(wearingGlasses.visit)
-        ActOn(wearingGlasses.saved) {
+    val open = choice.takeUnless { chosen }
+    if (choice != null) {
+        VisitOf(choice.visit)
+        ActOn(choice.saved) {
             onChoose(true)
-            leave()
+            (choice.then ?: leave)()
         }
     }
 
     TaskActionBar {
-        if (wear != null) {
-            Box(if (wearFailed && choice != null) Modifier else Modifier.clearAndSetSemantics {}.drawWithContent {}) {
-                SuggestionSaveError()
-            }
+        choice?.failed?.let { failed ->
+            Box(if (failed && open != null) Modifier else Modifier.clearAndSetSemantics {}.drawWithContent {}) { SuggestionSaveError() }
         }
-        TaskActions(back = { StepBackButton(onClick = onBack, enabled = canGoBack) }) { main ->
-            if (choice != null) {
+        TaskActions(
+            back = if (open == null || open.keepsBack) ({ StepBackButton(onClick = onBack, enabled = canGoBack) }) else null,
+        ) { main ->
+            if (open != null) {
                 OutlinedButton(
                     onClick = {
                         onChoose(false)
                         leave()
                     },
-                    enabled = !wearing,
+                    enabled = !open.busy,
                 ) { Text(stringResource(R.string.ceremony_not_now)) }
             }
             second?.invoke(beat)
@@ -422,12 +504,8 @@ private fun BeatBar(
                 OutlinedButton(onClick = { onView(beat.code) }) { Text(stringResource(R.string.story_view)) }
             }
             when {
-                choice != null -> {
-                    Button(
-                        onClick = choice,
-                        modifier = main,
-                        busy = wearing,
-                    ) { Text(stringResource(R.string.ceremony_wear)) }
+                open != null -> {
+                    Button(onClick = open.onAccept, modifier = main, busy = open.busy) { Text(open.label) }
                 }
 
                 lastActions != null -> {
@@ -442,8 +520,8 @@ private fun BeatBar(
     }
 }
 
-private class StoryGlassesViewModel(
-    private val save: suspend (BuddyGlasses) -> Boolean,
+private class StoryChoiceViewModel<T>(
+    private val save: suspend (T) -> Boolean,
 ) : ViewModel() {
     private var pending by mutableStateOf(false)
     val visit = Visit { pending = false }
@@ -451,7 +529,7 @@ private class StoryGlassesViewModel(
     val failure = visit.outcome<Unit>()
     val busy: Boolean get() = pending || saved.value != null
 
-    fun wear(glasses: BuddyGlasses) {
+    fun accept(choice: T) {
         if (busy) return
         val started = visit.number
         pending = true
@@ -459,7 +537,7 @@ private class StoryGlassesViewModel(
         viewModelScope.launch {
             val succeeded =
                 try {
-                    save(glasses)
+                    save(choice)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {

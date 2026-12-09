@@ -6,6 +6,8 @@ import {
 import { readCurriculumRebuild } from "../learner/facts/curriculum-rebuild";
 import { loadOwnedPlanContext } from "./_utils/owned-plan";
 import { buildPlanView } from "./_utils/plan-view";
+import { buildPathView } from "./path/path-view";
+import { type PlanPathView } from "./plan-path-view-contract";
 import { type PlanView } from "./plan-view-contract";
 
 export type GoalPlanResult =
@@ -41,4 +43,30 @@ export async function getGoalPlan(goalId: string): Promise<GoalPlanResult> {
     learnerText: ["displayName"],
     userId: goal.userId,
   });
+}
+
+export type GoalPathResult =
+  | { plan: PlanPathView; status: "ready" }
+  | { status: "notFound" | "unauthorized" };
+
+export async function getGoalPath(goalId: string): Promise<GoalPathResult> {
+  "use cache: private";
+
+  const loaded = await loadOwnedPlanContext(goalId);
+
+  if (loaded.status !== "ready") {
+    return loaded;
+  }
+
+  const { goal } = loaded.context;
+
+  const [plan, rebuilding] = await Promise.all([
+    buildPathView(loaded),
+    goal.planRevealedAt ? false : readCurriculumRebuild(goal.userId, goalId),
+  ]);
+
+  return inLearnerScript(
+    { plan: { ...plan, ready: plan.ready && !rebuilding }, status: "ready" as const },
+    { language: getGoalContentLanguage(goal), learnerText: ["displayName"], userId: goal.userId },
+  );
 }

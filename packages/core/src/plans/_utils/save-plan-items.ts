@@ -11,7 +11,7 @@ export type SavedPlanItem = Omit<PlannedItem, "key" | "minutes"> & {
   minutes?: number | null;
 };
 
-async function findLessonFinishes({
+export async function findLessonFinishes({
   lessonIds,
   planId,
   tx,

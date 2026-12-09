@@ -341,3 +341,5 @@ export async function decidePlanChange({
     return { change: await loadPlanChangeView(change.id), status: "updated" as const };
   });
 }
+
+export { decidePathChange } from "./path/decide-path-change";
