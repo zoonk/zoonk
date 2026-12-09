@@ -450,16 +450,7 @@ class UnderstoodRows(
 
         return UnderstoodRow(
             id = "targetDate",
-            label =
-                text(
-                    if (draft.kind ==
-                        GoalDraftOutput.Kind.EXAM
-                    ) {
-                        R.string.onboarding_row_exam_date
-                    } else {
-                        R.string.onboarding_row_deadline
-                    },
-                ),
+            label = text(R.string.onboarding_row_exam_date),
             value = formatDate(targetDate, locale, DateStyle.Short, today),
             note = note,
             source = (official ?: suggested)?.source?.let { RowSource(it.title, it.url) },

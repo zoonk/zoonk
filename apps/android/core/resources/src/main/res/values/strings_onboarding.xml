@@ -112,7 +112,6 @@
     <string name="onboarding_row_exam_date">Exam date</string>
     <!-- An exam's dates when it takes several days. -->
     <string name="onboarding_row_exam_dates">Exam dates</string>
-    <string name="onboarding_row_deadline">End date</string>
     <plurals name="onboarding_row_days_left">
         <item quantity="one">%d day left</item>
         <item quantity="other">%d days left</item>
