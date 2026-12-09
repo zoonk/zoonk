@@ -34,7 +34,7 @@ model StudySession {
   goal               Goal?               @relation(fields: [goalId], references: [id], onDelete: SetNull)
   localDate          DateTime            @map("local_date") @db.Date
   status             StudySessionStatus  @default(planned)
-  plannedMinutes     Int                 @map("planned_minutes") @db.SmallInt
+  plannedMinutes     Int                 @default(0) @map("planned_minutes") @db.SmallInt
   /// When the plan changes without the learner, their next read brings the day up to date without
   /// moving what they were shown; null for sessions built before it was kept.
   planVersion        Int?                @map("plan_version")
@@ -42,11 +42,14 @@ model StudySession {
   startSnapshot      Json?               @map("start_snapshot")
   /// Kept so the summary still says what this session changed after lessons played later.
   endSnapshot        Json?               @map("end_snapshot")
-  missions           Json
+  /// Empty until the day's missions are picked.
+  missions           Json                @default("{}")
   remedialGeneration Json?               @map("remedial_generation")
   /// +50 Brain Power, once per learner-local day.
   fullMealAt         DateTime?           @map("full_meal_at")
   startedAt          DateTime?           @map("started_at")
+  /// The goal's one Review of this local day, claimed when it's started or skipped.
+  reviewClaimedAt    DateTime?           @map("review_claimed_at")
   endedAt            DateTime?           @map("ended_at")
   /// The first "Stop for today": memory reads the day and the plan rebalances then, once, however
   /// often the learner stops.
@@ -91,10 +94,14 @@ model StudySessionBlock {
   brainPower       Int                   @default(0) @map("brain_power")
   startedAt        DateTime?             @map("started_at")
   completedAt      DateTime?             @map("completed_at")
+  /// The learner-local date it was finished on, which can be later than its session's `localDate`.
+  /// Null until then, and for blocks the previous release finished while this one deployed.
+  finishedOn       DateTime?             @map("finished_on") @db.Date
   createdAt        DateTime              @default(now()) @map("created_at")
   updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
   mockExam         MockExam?
   conversation     LanguageConversation?
+  stop             GoalSetStop?
 
   @@unique([sessionId, position], name: "sessionPosition")
   @@index([lessonId])

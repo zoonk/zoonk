@@ -48,6 +48,7 @@ describe(hasSameContent, () => {
           brainPower: 0,
           completedAt: null,
           createdAt: new Date(0),
+          finishedOn: null,
           id: "block",
           position: 0,
           sessionId: "session",

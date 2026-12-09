@@ -61,6 +61,31 @@ enum GoalAudienceChoice {
   practitioner
 }
 
+enum GoalSetKind {
+  lessons
+  mock
+  essay
+  test
+}
+
+enum GoalSetStopKind {
+  lesson
+  practice
+  trickster
+  phaseEvent @map("phase_event")
+  mock
+  essay
+  test
+}
+
+/// `known`: a test or a placement found the learner knows the lesson, so it was never served.
+enum GoalSetStopStatus {
+  todo
+  done
+  skipped
+  known
+}
+
 model Goal {
   /// The audience the goal's curriculum is built for. Null is general.
   audience                   ContentAudience?
@@ -91,7 +116,7 @@ model Goal {
   /// buddy and practice calls use its variety, while lessons stay those of `targetLanguage`.
   targetRegion               String?                @map("target_region") @db.VarChar(2)
   targetDate                 DateTime?              @map("target_date") @db.Date
-  dailyMinutes               Int                    @map("daily_minutes") @db.SmallInt
+  dailyMinutes               Int                    @default(15) @map("daily_minutes") @db.SmallInt
   /// Local time, such as "20:00".
   studyTime                  String?                @map("study_time") @db.VarChar(5)
   timezone                   String?
@@ -139,6 +164,7 @@ model Goal {
   createdAt                  DateTime               @default(now()) @map("created_at")
   updatedAt                  DateTime               @default(now()) @updatedAt @map("updated_at")
   plan                       Plan?
+  sets                       GoalSet[]
   studySessions              StudySession[]
   activeProfile              UserLearningProfile?
   goalSources                GoalSource[]
@@ -223,6 +249,58 @@ model Plan {
 
   @@index([sourceSkillIds], type: Gin)
   @@map("plans")
+}
+
+/// What a goal has open: a few lessons and the stop that closes them, or one long task between two
+/// of those. A goal has one open set at a time.
+model GoalSet {
+  id         String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  goalId     String        @map("goal_id") @db.Uuid
+  goal       Goal          @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  kind       GoalSetKind   @default(lessons)
+  /// Counts the goal's lesson sets from 1; a long task carries the number of the set it follows.
+  number     Int
+  /// The chapter's or topic's title when the set opened. Null for a long task, and for the last
+  /// challenges of a phase with no name.
+  title      String?
+  /// Plain ids, so the set outlives the content.
+  chapterId  String?       @map("chapter_id") @db.Uuid
+  skillId    String?       @map("skill_id") @db.Uuid
+  phase      Int           @db.SmallInt
+  openedAt   DateTime      @default(now()) @map("opened_at")
+  finishedAt DateTime?     @map("finished_at")
+  stops      GoalSetStop[]
+
+  @@unique([goalId, kind, number], name: "goalKindNumber")
+  @@unique([goalId], map: "goal_sets_one_open", where: raw("finished_at IS NULL"))
+  @@map("goal_sets")
+}
+
+model GoalSetStop {
+  id            String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  setId         String             @map("set_id") @db.Uuid
+  set           GoalSet            @relation(fields: [setId], references: [id], onDelete: Cascade)
+  position      Int                @db.SmallInt
+  kind          GoalSetStopKind
+  status        GoalSetStopStatus  @default(todo)
+  /// What a client sends back to start or skip it: its plan item's key (`getItemKey`), or its kind
+  /// for a stop no plan item holds.
+  key           String
+  /// Plain ids, so the stop outlives its plan item and lesson.
+  planItemId    String?            @map("plan_item_id") @db.Uuid
+  lessonId      String?            @map("lesson_id") @db.Uuid
+  /// Null for a stop named by its kind.
+  titleSnapshot String?            @map("title_snapshot")
+  minutes       Int?               @db.SmallInt
+  blockId       String?            @unique @map("block_id") @db.Uuid
+  block         StudySessionBlock? @relation(fields: [blockId], references: [id], onDelete: SetNull)
+  /// Brain Power the stop earned, so a finished set's total never reads content or the ledger.
+  brainPower    Int                @default(0) @map("brain_power")
+  finishedAt    DateTime?          @map("finished_at")
+
+  @@unique([setId, position], name: "setPosition")
+  @@unique([setId, key], name: "setKey")
+  @@map("goal_set_stops")
 }
 
 /// A learner's ask to write a topic's lessons ahead of the plan. The topic reads as being written
