@@ -172,27 +172,16 @@ describe(skipStop, () => {
       });
     }
 
-    const last = await skip({ goalId: goal.id, stopKey: "practice" });
-
-    expect(last).toMatchObject({
+    // Nothing in the set was done, so skipping its last stop has no finished set to show.
+    await expect(skip({ goalId: goal.id, stopKey: "practice" })).resolves.toMatchObject({
+      next: { set: { kind: "lessons" } },
       status: "skipped",
-      story: {
-        beats: [
-          {
-            brainPower: 0,
-            kind: "setDone",
-            lessonsDone: 0,
-            stops: [
-              { kind: "lesson", status: "skipped" },
-              { kind: "lesson", status: "skipped" },
-              { kind: "lesson", status: "skipped" },
-              { kind: "practice", status: "skipped" },
-            ],
-          },
-        ],
-        completionId: second?.id,
-      },
+      story: null,
     });
+
+    await expect(
+      prisma.goalSet.findUniqueOrThrow({ where: { id: second?.id } }),
+    ).resolves.toMatchObject({ finishedAt: expect.any(Date) });
 
     const third = await findOpenSet(goal.id);
 

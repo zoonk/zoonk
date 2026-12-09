@@ -3,8 +3,16 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
-import { SET_NOW, SET_TODAY, SET_ZONE, findOpenSet, setGoalFixture } from "./_test-utils/set-goal";
+import {
+  SET_NOW,
+  SET_TODAY,
+  SET_ZONE,
+  findOpenSet,
+  pick,
+  setGoalFixture,
+} from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { startStop } from "./start-stop";
 
@@ -314,5 +322,51 @@ describe("a day's record", () => {
     expect(block).toMatchObject({ finishedOn: tomorrow, sessionId: first.id, status: "completed" });
     expect(records.map((record) => record.localDate)).toStrictEqual([SET_TODAY, tomorrow]);
     expect(records[1]?.missions).toMatchObject({ source: "path", version: 1 });
+  });
+});
+
+/** Finishes a goal's first lesson, with the free plan's lesson starts used up first when `capped`. */
+async function finishFirstLesson({ capped }: { capped: boolean }) {
+  const { chapters, goal, lessons, user } = await setGoalFixture();
+  const first = pick(lessons, 0);
+
+  await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${first.id}` });
+
+  if (capped) {
+    await prisma.usageRecord.createMany({
+      data: Array.from({ length: FREE_LESSON_LIMIT }, () => ({
+        countedAt: SET_NOW,
+        createdAt: SET_NOW,
+        kind: "lessonStart" as const,
+        targetId: crypto.randomUUID(),
+        userId: user.id,
+      })),
+    });
+  }
+
+  const finished = await playLesson({
+    lessonId: first.id,
+    steps: pick(pick(chapters, 0).rows, 0).steps,
+  });
+
+  return finished.status === "completed" ? finished.completion.studyBlock : null;
+}
+
+describe("a finish's Up next", () => {
+  it("says the lesson cap holds the next lesson once a free learner's lesson starts are used up", async () => {
+    setClock();
+
+    const free = await finishFirstLesson({ capped: false });
+
+    expect(free).toMatchObject({ goalNext: { status: "set" }, held: null });
+
+    const capped = await finishFirstLesson({ capped: true });
+
+    expect(capped?.goalNext).toMatchObject({ status: "set" });
+
+    expect(capped?.held).toMatchObject({
+      limit: { limit: FREE_LESSON_LIMIT, resource: "lessonStart", tier: "free" },
+      status: "limitReached",
+    });
   });
 });

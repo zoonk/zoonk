@@ -1,12 +1,23 @@
 import { prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { daysAgo, dueSkillFixture } from "../sessions/_test-utils/session-goal";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/play-stop";
-import { SET_NOW, SET_ZONE, setGoalFixture } from "./_test-utils/set-goal";
+import {
+  SET_NOW,
+  SET_TODAY,
+  SET_ZONE,
+  finishedSets,
+  pick,
+  setGoalFixture,
+} from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { skipStop } from "./skip-stop";
 import { startStop } from "./start-stop";
@@ -209,5 +220,54 @@ describe("the day's Review", () => {
     await expect(
       prisma.mistake.count({ where: { status: "open", userId: goal.userId } }),
     ).resolves.toBe(12);
+  });
+
+  it("has no place beside a long task, and comes back with the lessons that follow it", async () => {
+    setClock();
+    const fixture = await setGoalFixture({ goal: { kind: "exam" } });
+    const { goal, lessons, skills, user } = fixture;
+
+    const item = await prisma.item.findFirstOrThrow({ where: { skillId: pick(skills, 1).id } });
+
+    const session = await studySessionFixture({
+      goalId: goal.id,
+      localDate: SET_TODAY,
+      userId: user.id,
+    });
+
+    await Promise.all([
+      mistakeFixture({
+        createdAt: daysAgo(1),
+        itemId: item.id,
+        skillId: item.skillId,
+        userId: user.id,
+      }),
+      studySessionBlockFixture({
+        completedAt: SET_NOW,
+        finishedOn: SET_TODAY,
+        kind: "learn",
+        lessonId: pick(lessons, 0).id,
+        sessionId: session.id,
+        status: "completed",
+      }),
+      finishedSets({ count: 5, goalId: goal.id }),
+    ]);
+
+    // The learner has no mock exams, so the all-topic test is the long task that's due.
+    const test = await readNext(goal.id);
+
+    expect(test).toMatchObject({ nextKey: "test", review: null, set: { kind: "test" } });
+
+    await expect(
+      startStop({ goalId: goal.id, setId: null, stopKey: REVIEW_KEY, timeZone: SET_ZONE }),
+    ).resolves.toMatchObject({ status: "changed" });
+
+    await skipStop({ goalId: goal.id, setId: null, stopKey: "test", timeZone: SET_ZONE });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      nextKey: REVIEW_KEY,
+      review: { key: REVIEW_KEY, status: "todo" },
+      set: { kind: "lessons" },
+    });
   });
 });
