@@ -1,6 +1,6 @@
 import { type PathItem } from "../../plans/path/path-items";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
-import { type GoalNext, type GoalStop, type StopKind } from "../../sets/set-contract";
+import { type GoalAgenda, type GoalStop, type StopKind } from "../../sets/set-contract";
 import {
   FIRST_STEP_KINDS,
   type FirstStepKind,
@@ -37,7 +37,7 @@ export type GoalMissionFacts = {
   /** First steps the learner never took, such as their first question to the buddy. */
   firstStepsLeft: readonly FirstStepKind[];
   items: readonly PathItem[];
-  next: GoalNext;
+  next: GoalAgenda;
   /** Work outside the set that the learner can do today. */
   outside: readonly MissionPick[];
   /** The goal's earlier days, most recent first. */
@@ -48,7 +48,7 @@ function isLeft({ status }: Pick<GoalStop, "status">): boolean {
   return status === "active" || status === "later" || status === "todo";
 }
 
-export function listStopsLeft(next: GoalNext): GoalStop[] {
+export function listStopsLeft(next: GoalAgenda): GoalStop[] {
   return next.status === "set"
     ? [...next.set.stops, ...(next.review ? [next.review] : [])].filter((stop) => isLeft(stop))
     : [];

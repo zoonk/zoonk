@@ -12,7 +12,9 @@ import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-wri
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { type SavedPlan } from "../../learner/facts/saved-plan";
 import {
+  type LearnerExamBlueprint,
   loadLearnerBlueprint,
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
@@ -90,14 +92,28 @@ async function loadPrerequisites({
   );
 }
 
+type ReadSetBlueprint = () => Promise<LearnerExamBlueprint | null>;
+
 /** An essay is a long task only for an exam whose paper asks a written answer the learner can practise. */
-async function hasWritingTasks({ client, goal }: { client: SetClient; goal: Goal }) {
-  const blueprint = goal.examBlueprintId
-    ? await loadLearnerBlueprint(
+async function hasWritingTasks({
+  client,
+  goal,
+  knownBlueprint,
+}: {
+  client: SetClient;
+  goal: Goal;
+  knownBlueprint?: ReadSetBlueprint;
+}) {
+  if (!goal.examBlueprintId) {
+    return false;
+  }
+
+  const blueprint = await (knownBlueprint
+    ? knownBlueprint()
+    : loadLearnerBlueprint(
         { examBlueprintId: goal.examBlueprintId, language: goal.language },
         client,
-      )
-    : null;
+      ));
 
   if (!blueprint || (blueprint.ownerId !== goal.userId && blueprint.visibility !== "public")) {
     return false;
@@ -110,6 +126,7 @@ async function hasWritingTasks({ client, goal }: { client: SetClient; goal: Goal
 async function loadLongTaskFacts({
   client,
   goal,
+  knownBlueprint,
   settings,
   subscribed,
   timeZone,
@@ -117,6 +134,7 @@ async function loadLongTaskFacts({
 }: {
   client: SetClient;
   goal: Goal;
+  knownBlueprint?: ReadSetBlueprint;
   settings: PlanSettings;
   subscribed: boolean;
   timeZone: string;
@@ -128,7 +146,9 @@ async function loadLongTaskFacts({
 
   return {
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
-    essayCadence: (await hasWritingTasks({ client, goal })) ? settings.writtenCadence : null,
+    essayCadence: (await hasWritingTasks({ client, goal, knownBlueprint }))
+      ? settings.writtenCadence
+      : null,
     mocksAllowed: subscribed,
     weekStart: getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone }),
   };
@@ -143,10 +163,17 @@ export async function loadSetFacts({
   goal,
   now,
   projected,
+  known,
   timeZone: requestTimeZone,
 }: {
   client?: SetClient;
   goal: Goal;
+  known?: {
+    blueprint?: ReadSetBlueprint;
+    path: readonly PathItem[] | null;
+    plan: SavedPlan;
+    subscribed: boolean;
+  };
   now: Date;
   /**
    * A write passes the path it read for a plan still laid out on dates, since the path is worked
@@ -156,18 +183,20 @@ export async function loadSetFacts({
   /** The request's zone, used only by a goal that has none stored. */
   timeZone?: string;
 }): Promise<SetFacts | null> {
-  const plan = await client.plan.findUnique({
-    select: {
-      graph: true,
-      id: true,
-      inputsKey: true,
-      items: { select: { id: true }, take: 1 },
-      lessonsAskedAt: true,
-      phases: true,
-      settings: true,
-    },
-    where: { goalId: goal.id },
-  });
+  const plan =
+    known?.plan ??
+    (await client.plan.findUnique({
+      select: {
+        graph: true,
+        id: true,
+        inputsKey: true,
+        items: { select: { id: true }, take: 1 },
+        lessonsAskedAt: true,
+        phases: true,
+        settings: true,
+      },
+      where: { goalId: goal.id },
+    }));
 
   if (!plan || plan.items.length === 0) {
     return null;
@@ -181,10 +210,12 @@ export async function loadSetFacts({
 
   // A plan laid out on dates is read through the path it will become, which saves nothing. That
   // path is worked out on connections of its own, so a write brings the one it read beforehand.
-  const outsideWrite = client === prisma;
+  const knownPath = known ? known.path : projected;
 
   const path =
-    oldLayout && !outsideWrite ? projected : await loadPathItems({ client, goalId: goal.id });
+    known || (oldLayout && client !== prisma)
+      ? knownPath
+      : await loadPathItems({ client, goalId: goal.id });
 
   const items = path ? [...path] : [];
 
@@ -207,14 +238,23 @@ export async function loadSetFacts({
     ? await client.goalSetStop.findMany({ orderBy: { position: "asc" }, where: { setId: open.id } })
     : [];
 
-  const subscription = await findActiveSubscriptionForUser({ client, now, userId: goal.userId });
-  const subscribed = subscription !== null;
+  const subscribed =
+    known?.subscribed ??
+    (await findActiveSubscriptionForUser({ client, now, userId: goal.userId })) !== null;
 
   return {
     graph: parsePlanGraph(plan.graph),
     items,
     lessonsAskedAt: plan.lessonsAskedAt,
-    longTask: await loadLongTaskFacts({ client, goal, settings, subscribed, timeZone, today }),
+    longTask: await loadLongTaskFacts({
+      client,
+      goal,
+      knownBlueprint: known?.blueprint,
+      settings,
+      subscribed,
+      timeZone,
+      today,
+    }),
     oldLayout,
     openSet: open ? { ...open, stops } : null,
     pathPending: oldLayout && !path,

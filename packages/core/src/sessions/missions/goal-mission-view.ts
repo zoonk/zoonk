@@ -1,5 +1,5 @@
 import { type z } from "zod";
-import { type GoalNext, type GoalStop } from "../../sets/set-contract";
+import { type GoalAgenda, type GoalStop } from "../../sets/set-contract";
 import { type goalMissionSchema } from "../mission-contract";
 import { type MissionPick } from "./catalog";
 import { getStopMission, listStopsLeft } from "./pick-goal-missions";
@@ -12,7 +12,7 @@ function findMissionStop({
   next,
   pick,
 }: {
-  next: GoalNext;
+  next: GoalAgenda;
   pick: MissionPick;
 }): GoalStop | undefined {
   return listStopsLeft(next).find((stop) =>
@@ -28,7 +28,7 @@ function toStopOpens({
   stop,
 }: {
   goalId: string;
-  next: GoalNext;
+  next: GoalAgenda;
   stop: GoalStop;
 }): GoalMissionOpens | undefined {
   return stop.status === "later" || next.status !== "set"
@@ -75,7 +75,7 @@ export function toGoalMission({
 }: {
   done: number;
   goalId: string;
-  next: GoalNext;
+  next: GoalAgenda;
   pick: MissionPick;
 }): GoalMission | null {
   const done = Math.min(pick.total, Math.max(pick.done ?? 0, counted));

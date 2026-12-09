@@ -23,12 +23,11 @@ import {
 import { countReadyMistakes } from "../../mistakes/mistake-availability";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { countMissions } from "../../sessions/missions";
-import { loadGoalMissions } from "../../sessions/missions/goal-missions";
-import { loadGoalNext } from "../../sets/_utils/load-goal-next";
-import { type GoalNext } from "../../sets/set-contract";
+import { type GoalAgenda } from "../../sets/set-contract";
 import { getSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
+import { readGoalAgenda, readGoalMissions } from "../facts/goal-next";
 import { readLearningProfile } from "../facts/learning-profile";
 import { readReadingScripts } from "../facts/reading-scripts";
 import { readRecentCountries } from "../facts/recent-countries";
@@ -95,7 +94,7 @@ function getAnalyticsGoal({
   return { kind: goal.kind, phase };
 }
 
-function toSummaryNext(next: GoalNext | null): LearnerSummaryNext | null {
+function toSummaryNext(next: GoalAgenda | null): LearnerSummaryNext | null {
   if (next?.status !== "set") {
     return null;
   }
@@ -115,13 +114,15 @@ function toSummaryNext(next: GoalNext | null): LearnerSummaryNext | null {
     : null;
 }
 
-async function loadSummaryNext({ goal, now }: { goal: Goal | null; now: Date }) {
+async function loadSummaryDay({ goal, timeZone }: { goal: Goal | null; timeZone: string }) {
   if (goal?.status !== "active") {
     return { missions: [], next: null };
   }
 
-  const next = await loadGoalNext({ goal, now });
-  const missions = next ? await loadGoalMissions({ goal, next, now }) : [];
+  const [missions, next] = await Promise.all([
+    readGoalMissions(goal.userId, goal.id, timeZone),
+    readGoalAgenda(goal.userId, goal.id, timeZone),
+  ]);
 
   return { missions, next: toSummaryNext(next) };
 }
@@ -176,7 +177,14 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
   const activeGoalId = activeGoal ? activeGoal.id : null;
   const timeZone = getAnswerTimeZone({ goal: activeGoal });
   const localDate = getDateInTimeZone({ date: now, timeZone });
-  const countries = await loadGoalCountryViews({ goals, profile, readRecentCountries });
+  const tier = getTier({ isAnonymous, subscription });
+
+  const [countries, day, ready, waitingGoals] = await Promise.all([
+    loadGoalCountryViews({ goals, profile, readRecentCountries }),
+    loadSummaryDay({ goal: activeGoal, timeZone }),
+    activeGoal ? countReadyMistakes({ goalId: activeGoal.id, userId }) : 0,
+    findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId }),
+  ]);
 
   const listed = await toSummaryGoals({
     activeGoalId,
@@ -189,13 +197,6 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
 
   const current = listed.find((goal) => goal.isActive) ?? null;
   const phaseChallengesRequired = activeGoal?.kind !== "language" || subscription !== null;
-  const tier = getTier({ isAnonymous, subscription });
-
-  const [{ missions, next }, ready, waitingGoals] = await Promise.all([
-    loadSummaryNext({ goal: activeGoal, now }),
-    activeGoal ? countReadyMistakes({ goalId: activeGoal.id, userId }) : 0,
-    findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId }),
-  ]);
 
   return {
     // Better Auth's retained session fields may lag edits from another device for an hour.
@@ -218,8 +219,8 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
       signedInAt: session.session.createdAt.getTime(),
       userId,
     },
-    missions: countMissions(missions),
-    next,
+    missions: countMissions(day.missions),
+    next: day.next,
     nextChangeAt: getNextChangeAt({
       deadlineTimeZones: goals
         .filter((goal) => listed.some(({ daysLeft, id }) => id === goal.id && daysLeft !== null))
