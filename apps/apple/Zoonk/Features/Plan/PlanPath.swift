@@ -137,7 +137,7 @@ struct PlanPathRows: View {
   }
 
   @ViewBuilder private var finishRow: some View {
-    let row = PlanMarkedRow(title: Text(context.goal.displayName)) {
+    let row = PlanMarkedRow(title: Text(context.goal.displayName), titleStyle: .sectionTitle) {
       Image(systemName: "flag")
     }
     if context.goal.kind == .exam {
@@ -154,10 +154,10 @@ extension PlanPhase {
   }
 
   var mark: StatusMark.Status {
-    switch state {
-    case .done: .done
-    case .current: .currentPhase
-    case .upcoming: .todo
+    switch progress {
+    case .finished: .done
+    case .started: .currentPhase
+    case .notStarted: .todo
     }
   }
 }
@@ -311,8 +311,6 @@ private struct PlanPhaseRow: View {
 }
 /// A phase's row on the path: its mark, and what the learner can do once it's done (else its name).
 struct PlanPhaseLabel: View {
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   let context: PlanContext
   let phase: PlanPhase
   var description: Text?
@@ -324,12 +322,13 @@ struct PlanPhaseLabel: View {
 
   var body: some View {
     let title = Text(byPlace ? phase.placeName : phase.label)
-      .typeWeight(.medium, legibility: legibilityWeight)
       .foregroundStyle(phase.state == .done ? Color.mutedForeground : Color(.foreground))
 
-    ListRow(title, description: description, stackedLeadingSpacing: 4) {
+    ListRow(
+      title, titleStyle: .sectionTitle, description: description, stackedLeadingSpacing: 4
+    ) {
       if rail != nil {
-        PhaseNode(state: phase.state)
+        PhaseNode(progress: phase.progress)
       } else {
         StatusMark(status: next ? .next : phase.mark)
       }
@@ -339,17 +338,22 @@ struct PlanPhaseLabel: View {
     .accessibilityValue(Text(verbatim: spokenState))
   }
 
-  /// "You are here" on the current phase, "Done" on one behind the learner.
+  /// "You are here" on the current phase, "Done" on one behind the learner, "In progress" on
+  /// another the learner started.
   private var spokenState: String {
-    switch phase.state {
-    case .current:
+    switch (phase.state, phase.progress) {
+    case (.current, _):
       String(
         localized: "You are here", table: "Plan", comment: "Spoken on the learner's current phase")
-    case .done:
+    case (.done, _):
       String(
         localized: "phaseDone", defaultValue: "Done", table: "Plan",
         comment: "[completion-status] Spoken on a phase the learner finished")
-    case .upcoming:
+    case (.upcoming, .started):
+      String(
+        localized: "In progress", table: "Plan",
+        comment: "Spoken on a phase the learner started that isn't where they are on the path")
+    case (.upcoming, _):
       ""
     }
   }
@@ -891,10 +895,11 @@ func planChapterWindow(states: [PlanChapter.State]) -> Range<Int> {
 /// A path row with a mark: the goal's finish, a lesson to redo.
 struct PlanMarkedRow<Mark: View>: View {
   let title: Text
+  var titleStyle = TypeStyle.rowTitle
   @ViewBuilder let mark: Mark
 
   var body: some View {
-    ListRow(title) {
+    ListRow(title, titleStyle: titleStyle) {
       mark
     }
     .accessibilityElement(children: .combine)

@@ -98,10 +98,10 @@ struct PathRail {
   }
 }
 
-/// Main's `PhaseNode`: a green check once done, a green ring while the learner is in it, a gray
-/// ring after.
+/// Main's `PhaseNode`: a green check once done, a green ring once started or while it holds the
+/// learner's place, a gray ring before.
 struct PhaseNode: View {
-  let state: PlanPhase.State
+  let progress: PlanPhase.Progress
 
   @ScaledMetric(relativeTo: .body) private var size = 16.0
 
@@ -113,16 +113,16 @@ struct PhaseNode: View {
   }
 
   @ViewBuilder private var node: some View {
-    switch state {
-    case .done:
+    switch progress {
+    case .finished:
       Image(systemName: "checkmark")
         .font(.system(size: size * 0.55, weight: .heavy))
         .foregroundStyle(Color(.background))
         .frame(width: size, height: size)
         .background(Circle().fill(Color.success))
-    case .current, .upcoming:
+    case .started, .notStarted:
       Circle()
-        .strokeBorder(state == .current ? Color.success : .railAhead, lineWidth: 2.5)
+        .strokeBorder(progress == .started ? Color.success : .railAhead, lineWidth: 2.5)
         .padding(1)
     }
   }

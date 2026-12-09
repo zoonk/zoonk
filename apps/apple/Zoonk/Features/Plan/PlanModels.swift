@@ -394,6 +394,20 @@ struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
 
   var id: Int { index }
 
+  enum Progress {
+    case finished
+    case started
+    case notStarted
+  }
+
+  var progress: Progress {
+    if state == .done {
+      return .finished
+    }
+
+    return state == .current || lessonsDone > 0 ? .started : .notStarted
+  }
+
   /// How far its own lessons are done.
   var doneShare: Double {
     if state == .done {
