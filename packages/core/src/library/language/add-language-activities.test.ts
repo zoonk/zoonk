@@ -119,6 +119,10 @@ function mockCheck(issues: { problem: string; fix: string; screen: number | null
   });
 }
 
+function screenWith(steps: readonly { content: unknown }[], text: string): number {
+  return steps.findIndex((step) => JSON.stringify(step.content).includes(text));
+}
+
 function stepsOf(lessonId: string) {
   return prisma.step.findMany({ orderBy: { position: "asc" }, where: { lessonId } });
 }
@@ -341,16 +345,78 @@ describe(checkLanguageDraft, () => {
     });
   });
 
-  it("skips a lesson that already has an activity without a check", async () => {
-    const lesson = await publishedLesson({ ...uniqueDraft(), dialogue: languageDialogue() });
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
-      lessonId: lesson.id,
-      reason: "Already has an activity screen.",
-      status: "skipped",
+  it("rewrites the dialogue of a lesson that has one in its place, keeping its pattern table", async () => {
+    const lesson = await publishedLesson({
+      ...uniqueDraft(),
+      dialogue: languageDialogue(),
+      patternTable: languagePatternTable(),
     });
 
-    expect(generateLanguageLessonActivities).not.toHaveBeenCalled();
-    expect(checkLanguageLesson).not.toHaveBeenCalled();
+    const published = await stepsOf(lesson.id);
+    const old = screenWith(published, "dialogueSimulator");
+    const table = published[screenWith(published, "patternTable")];
+    const prompt = "O proprietário pergunta quando você pode visitar. O que você diz?";
+
+    mockActivities({
+      dialogue: languageDialogue({ prompt }),
+      patternTable: languagePatternTable(),
+    });
+
+    mockCheck([]);
+
+    const result = await draftLessonActivities({ lessonId: lesson.id });
+
+    if (result.status !== "drafted") {
+      throw new Error(`Expected a draft, got ${JSON.stringify(result)}`);
+    }
+
+    expect(result.added).toStrictEqual([{ screen: old + 1, template: "dialogue" }]);
+    expect(result.reason).toMatch(/^Rewrites the lesson's dialogue/u);
+    expect(result.setScreens.screens[old]).toMatchObject({ content: { prompt }, kind: "activity" });
+
+    expect(result.setScreens.screens.filter((screen) => "id" in screen)).toStrictEqual(
+      published.filter((_, index) => index !== old).map(({ id }) => ({ id })),
+    );
+
+    expect(result.setScreens.screens).toContainEqual({ id: table?.id });
+
+    // oxlint-disable-next-line unicorn/prefer-structured-clone -- `staff fixes propose` reads the draft as JSON.
+    const asJson: typeof result = JSON.parse(JSON.stringify(result));
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix(
+        {
+          changes: [{ id: lesson.id, model: "Lesson", setScreens: asJson.setScreens }],
+          reason: result.reason,
+        },
+        { check: true },
+      ),
+    ).resolves.toMatchObject({ status: "checked" });
+  });
+
+  it("keeps the lesson's dialogue when the check flags the new one", async () => {
+    const lesson = await publishedLesson({ ...uniqueDraft(), dialogue: languageDialogue() });
+    const published = await stepsOf(lesson.id);
+    const old = screenWith(published, "dialogueSimulator");
+
+    mockActivities({ dialogue: languageDialogue(), patternTable: null });
+
+    mockCheck([
+      {
+        fix: "Keep the replies on the rent.",
+        problem: "Only one reply is about the rent.",
+        screen: old,
+      },
+    ]);
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
+      findings: [],
+      lessonId: lesson.id,
+      reason:
+        "The check flagged the dialogue: Only one reply is about the rent. Fix: Keep the replies on the rent.",
+      status: "skipped",
+    });
   });
 });
