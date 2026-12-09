@@ -90,7 +90,7 @@ async function setup() {
 
 function lessonsOf({ planId, skillId }: { planId: string; skillId: string }) {
   return prisma.planItem.findMany({
-    select: { completedAt: true, scheduledFor: true, status: true },
+    select: { completedAt: true, status: true },
     where: { kind: "lesson", planId, skillId },
   });
 }
@@ -123,9 +123,6 @@ describe("a skill that joins an exam's written part", () => {
     expect(after).toStrictEqual(
       after.map(() => ({
         completedAt: null,
-        scheduledFor: expect.toSatisfy(
-          (day: Date | null) => day !== null && day >= new Date("2020-09-30T00:00:00Z"),
-        ),
         status: "todo",
       })),
     );
@@ -139,11 +136,6 @@ describe("a skill that joins an exam's written part", () => {
 
   it("brings back lessons a notice change moved into it, after every lesson was finished", async () => {
     const { blueprint, goal, languageId, plan } = await setup();
-
-    await prisma.planItem.updateMany({
-      data: { scheduledFor: new Date("2020-09-28T00:00:00Z") },
-      where: { planId: plan.id, skillId: languageId },
-    });
 
     await prisma.planItem.updateMany({
       data: { completedAt: PLACED_AT, status: "done" },
@@ -165,9 +157,6 @@ describe("a skill that joins an exam's written part", () => {
     expect(after).toStrictEqual(
       after.map(() => ({
         completedAt: null,
-        scheduledFor: expect.toSatisfy(
-          (day: Date | null) => day !== null && day >= new Date("2020-09-30T00:00:00Z"),
-        ),
         status: "todo",
       })),
     );

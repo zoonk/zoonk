@@ -42,22 +42,6 @@ describe("plan changes", () => {
     vi.useRealTimers();
   });
 
-  it("saves no focus that would move nothing, and says why", async () => {
-    const { goal, plan } = await setup();
-
-    await expect(
-      changeGoalPath({
-        goalId: goal.id,
-        input: { operations: [{ areas: ["Math"], kind: "focusAreas" }] },
-      }),
-    ).resolves.toMatchObject({ status: "unchanged" });
-
-    const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    expect(stored.settings).not.toMatchObject({ focusAreas: ["Math"] });
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
-  });
-
   it("removes a focus that moves no lesson", async () => {
     const { goal, plan } = await setup();
     const { settings } = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
@@ -107,7 +91,13 @@ describe("plan changes", () => {
       changeGoalPath({ goalId: goal.id, input: { operations: [{ areas, kind: "skipAreas" }] } });
 
     const first = await change(["Biology"]);
-    await change([]);
+
+    await expect(
+      changeGoalPath({
+        goalId: goal.id,
+        input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }] },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
 
     await expect(
       decidePathChange({

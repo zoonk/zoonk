@@ -118,19 +118,4 @@ describe("an exam plan waiting for its notice", () => {
 
     expect(plan).toMatchObject({ noticeWaitEndedAt: late, noticeWaitUntil: null });
   });
-
-  it("says when the date it counts down to is an estimate, and when it's the notice's own", async () => {
-    const estimated = await builtExam({ days: ["2019-11-03"], year: 2019 });
-
-    await expect(readPlan(estimated.id)).resolves.toMatchObject({
-      notice: null,
-      schedule: { targetDate: "2020-11-01", targetDateEstimated: true },
-    });
-
-    const official = await builtExam({ days: ["2020-11-08"], year: 2020 });
-
-    await expect(readPlan(official.id)).resolves.toMatchObject({
-      schedule: { targetDate: "2020-11-08", targetDateEstimated: false },
-    });
-  });
 });

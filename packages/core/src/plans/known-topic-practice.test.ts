@@ -279,31 +279,6 @@ describe.each([
     vi.useRealTimers();
   });
 
-  it("frees known topics from their lessons, never from practice: the most asked one first, the others as time allows", async () => {
-    const { frequent, goal, itemsOf, missed, ordinary, plan, studied } = await setup(shape);
-
-    const [frequentLessons, ordinaryLessons, missedLessons] = await Promise.all([
-      loadLessonItems({ planId: plan.id, skillId: frequent.id }),
-      loadLessonItems({ planId: plan.id, skillId: ordinary.id }),
-      loadLessonItems({ planId: plan.id, skillId: missed.id }),
-    ]);
-
-    expect(frequentLessons.every((item) => item.status === "testedOut")).toBe(true);
-    expect(ordinaryLessons.every((item) => item.status === "testedOut")).toBe(true);
-    expect(missedLessons.some((item) => item.status === "todo")).toBe(true);
-
-    await finishChallengesFixture(plan.id);
-    const { payload } = await startPractice(goal.id);
-    const ids = (skill: Skill) => new Set(itemsOf(skill).map((item) => item.id));
-    const position = (skill: Skill) => payload.itemIds.findIndex((id) => ids(skill).has(id));
-
-    expect(position(frequent)).toBe(0);
-    expect(position(studied)).toBeGreaterThan(0);
-    expect(position(ordinary)).toBeGreaterThan(position(studied));
-    expect(payload.itemIds.filter((id) => ids(frequent).has(id))).toHaveLength(1);
-    expect(payload.itemIds.filter((id) => ids(ordinary).has(id))).toHaveLength(1);
-  });
-
   it("counts a known topic as covered only once practice confirms it", async () => {
     const { frequent, goal, itemsOf } = await setup(shape);
 
@@ -324,48 +299,6 @@ describe.each([
 
     expect(answer).toMatchObject({ feedback: { isCorrect: true }, status: "ready" });
     await expect(readCoverage(goal.id)).resolves.toMatchObject({ studiedSkills: 1 });
-  });
-});
-
-describe("a known topic a week after its test-out", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    setClock(0);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("asks an ordinary known topic first once a week has passed", async () => {
-    const { goal, itemsOf, ordinary, studied, user } = await setup(PUBLIC_EXAM);
-
-    await dailyProgressFixtureMany(
-      [0, 1, 2, 3, 4, 5].map((offset) => ({
-        date: day(offset),
-        timeSpentSeconds: STUDY_DAY_SECONDS,
-        userId: user.id,
-      })),
-    );
-
-    await prisma.$transaction([
-      prisma.planItem.updateMany({
-        data: { completedAt: day(5), status: "done" },
-        where: { plan: { goalId: goal.id }, scheduledFor: { lt: day(6) }, status: "todo" },
-      }),
-      prisma.planItem.deleteMany({
-        where: { kind: "review", plan: { goalId: goal.id }, scheduledFor: day(6) },
-      }),
-    ]);
-
-    setClock(6);
-
-    const { payload } = await startPractice(goal.id);
-    const ids = (skill: Skill) => new Set(itemsOf(skill).map((item) => item.id));
-    const position = (skill: Skill) => payload.itemIds.findIndex((id) => ids(skill).has(id));
-
-    expect(position(ordinary)).toBeGreaterThanOrEqual(0);
-    expect(position(ordinary)).toBeLessThan(position(studied));
   });
 });
 

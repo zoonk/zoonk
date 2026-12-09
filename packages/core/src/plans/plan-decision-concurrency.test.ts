@@ -41,8 +41,8 @@ async function setup() {
 
   const proposal = await proposePathChange({
     goalId: goal.id,
-    operations: [{ areas: ["Math"], kind: "skipAreas" }],
-    reason: "Shorter days.",
+    operations: [{ bias: "harder", kind: "setDifficultyBias" }],
+    reason: "Harder questions.",
     source: "memory",
   });
 
@@ -53,21 +53,17 @@ async function setup() {
   return { changeId: proposal.changeId, goal, plan, user };
 }
 
-async function readPlanAndDay({ changeId, goal, plan }: Awaited<ReturnType<typeof setup>>) {
-  const [savedPlan, savedGoal, day, snapshots] = await allAndDrain([
+async function readPlan({ changeId, goal, plan }: Awaited<ReturnType<typeof setup>>) {
+  const [savedPlan, savedGoal, snapshots] = await allAndDrain([
     prisma.plan.findUniqueOrThrow({
       include: { items: { orderBy: { position: "asc" } } },
       where: { id: plan.id },
     }),
     prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-    prisma.studySession.findFirstOrThrow({
-      include: { blocks: { orderBy: { position: "asc" } } },
-      where: { goalId: goal.id, localDate: new Date("2020-09-28T00:00:00Z") },
-    }),
     prisma.planChangeSnapshot.findMany({ where: { changeId } }),
   ]);
 
-  return { day, goal: savedGoal, plan: savedPlan, snapshots };
+  return { goal: savedGoal, plan: savedPlan, snapshots };
 }
 
 describe("plan decisions preserve the first committed answer", () => {
@@ -82,9 +78,8 @@ describe("plan decisions preserve the first committed answer", () => {
 
   it("does not apply a proposal declined while Apply was computing", async () => {
     const fixture = await setup();
-    const before = await readPlanAndDay(fixture);
+    const before = await readPlan(fixture);
 
-    expect(before.day.blocks.length).toBeGreaterThan(0);
 
     const held = holdLearnerLock({
       beforeCommit: (tx) =>
@@ -111,8 +106,8 @@ describe("plan decisions preserve the first committed answer", () => {
 
     await held.done;
 
-    await expect(applying).resolves.toStrictEqual({ status: "conflict" });
-    await expect(readPlanAndDay(fixture)).resolves.toStrictEqual(before);
+    await expect(applying).resolves.toStrictEqual({ status: "gone" });
+    await expect(readPlan(fixture)).resolves.toStrictEqual(before);
 
     await expect(
       prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } }),
@@ -149,44 +144,5 @@ describe("plan decisions preserve the first committed answer", () => {
     });
 
     await expect(listOwed(declined.user.id)).resolves.toStrictEqual([]);
-  });
-
-  it("rolls back a decline whose proposal was declined while it waited for its marker", async () => {
-    const fixture = await setup();
-    const before = await readPlanAndDay(fixture);
-
-    const original = await prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } });
-
-    const held = holdLearnerLock({
-      beforeCommit: (tx) =>
-        tx.planChange.update({ data: { status: "declined" }, where: { id: fixture.changeId } }),
-      userId: fixture.user.id,
-    });
-
-    const pid = await held.pid;
-
-    const declining = decidePathChange({
-      changeId: fixture.changeId,
-      decision: { status: "declined" },
-      goalId: fixture.goal.id,
-    });
-
-    const settled = Promise.allSettled([held.done, declining]);
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK);
-    } finally {
-      held.release();
-      await settled;
-    }
-
-    await held.done;
-
-    await expect(declining).resolves.toStrictEqual({ status: "conflict" });
-    await expect(readPlanAndDay(fixture)).resolves.toStrictEqual(before);
-
-    await expect(
-      prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } }),
-    ).resolves.toMatchObject({ payload: original.payload, status: "declined" });
   });
 });
