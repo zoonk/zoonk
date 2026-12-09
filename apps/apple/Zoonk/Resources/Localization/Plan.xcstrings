@@ -11149,7 +11149,7 @@
       }
     },
     "Choose" : {
-      "comment" : "An exam choice not made yet\nOpens an exam choice's options\nOpens how the learner will use a tool",
+      "comment" : "Opens an exam choice's options\nOpens how the learner will use a tool",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12700,7 +12700,7 @@
       }
     },
     "Done" : {
-      "comment" : "[completion-status] Spoken state of a lesson done",
+      "comment" : "Closes the focus once its change is saved\n[completion-status] Spoken state of a lesson done",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16412,65 +16412,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öğreniliyor"
-          }
-        }
-      }
-    },
-    "Less spaced practice, concentrated in the final weeks before the exam." : {
-      "comment" : "What practicing in the final weeks does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weniger über die Zeit verteilte Übungen, konzentriert auf die letzten Wochen vor der Prüfung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Práctica menos espaciada, concentrada en las últimas semanas antes del examen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des entraînements moins espacés, concentrés sur les dernières semaines avant l’examen."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esercizi più ravvicinati, concentrati nelle ultime settimane prima dell’esame."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "練習が試験前の数週間に集中し、間隔を空けて取り組む機会が減ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시험 직전 몇 주 동안 짧은 간격으로 집중해서 연습해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ćwiczenia w krótszych odstępach, skupione w ostatnich tygodniach przed egzaminem."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prática menos espaçada, concentrada nas últimas semanas antes da prova."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çalışmalar sınavdan önceki son haftalarda yoğunlaşır ve daha kısa aralıklarla yapılır."
           }
         }
       }
@@ -21732,65 +21673,6 @@
         }
       }
     },
-    "Recommended: a little every week, which improves writing the most." : {
-      "comment" : "What practicing every week does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfohlen: Jede Woche ein bisschen üben. Das verbessert dein Schreiben am meisten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recomendado: practicar un poco cada semana es lo que más mejora tu expresión escrita."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommandé : un peu chaque semaine, pour progresser au mieux en rédaction."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consigliato: un po’ di pratica ogni settimana, per fare più progressi nella scrittura."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "おすすめ：毎週少しずつ練習すると、書く力が最も伸びます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "매주 조금씩 연습하는 걸 추천해요. 쓰기 실력을 키우는 데 가장 효과적이에요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polecamy: trochę co tydzień. To najlepiej rozwija umiejętność pisania."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recomendado: um pouco toda semana, que é o que mais ajuda a melhorar a escrita."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her hafta biraz pratik yapmanı öneriyoruz; yazma becerini en çok bu geliştirir."
-          }
-        }
-      }
-    },
     "Remove focus" : {
       "comment" : "Saves no subject to focus on, so the plan has no focus",
       "localizations" : {
@@ -25162,65 +25044,6 @@
         }
       }
     },
-    "The same practice in alternate weeks: less spread out, more at a time." : {
-      "comment" : "What practicing every other week does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die gleiche Übung alle zwei Wochen: seltener, dafür mehr auf einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La misma práctica en semanas alternas: más concentrada y en mayor cantidad cada vez."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le même entraînement une semaine sur deux : moins étalé, plus intense à chaque fois."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La stessa quantità di esercizio a settimane alterne: meno sessioni, più esercizio alla volta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同じ量の練習を1週おきにまとめ、1回に取り組む量を増やします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전체 연습량은 같고, 격주로 한 번에 더 많이 연습해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te same ćwiczenia co drugi tydzień: rzadziej, ale więcej naraz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A mesma prática em semanas alternadas: menos distribuída, com mais prática de cada vez."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aynı alıştırmaları iki haftada bir yaparsın: daha seyrek, her seferinde daha fazla."
-          }
-        }
-      }
-    },
     "The share of your plan's lessons you've studied or already knew." : {
       "comment" : "What the goal's progress number is made of",
       "localizations" : {
@@ -27718,67 +27541,8 @@
         }
       }
     },
-    "When to practice %@" : {
-      "comment" : "Setting: when the exam's written parts are practiced",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wann du %@ übst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuándo practicar %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand pratiquer %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando esercitarti con %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@を練習する時期"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 연습 시기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminy ćwiczeń: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando praticar %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ için alıştırma zamanı"
-          }
-        }
-      }
-    },
     "Where to focus" : {
-      "comment" : "Section of the subjects to focus on",
+      "comment" : "Setting: the subjects to focus on",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31582,7 +31346,7 @@
       "comment" : "Starts a finished goal's next level, or raises a language goal's aim"
     },
     "Not set" : {
-      "comment" : "The exam date row while nobody knows the day"
+      "comment" : "An exam choice not made yet\nThe exam date row while nobody knows the day\nThe focus row while no subject comes first"
     },
     "Set your exam date to %@?" : {
       "comment" : "Asks to set the exam's date; the argument is a day like \"May 5\""
@@ -31594,7 +31358,7 @@
       "comment" : "Asks to study these subjects later in the plan"
     },
     "The subjects you pick come first." : {
-      "comment" : "What focusing on subjects does"
+      "comment" : "Under 'Where to focus', over the exam's subjects to pick from: the plan studies the picked ones before the others"
     },
     "Your Focus test suggests starting with %@." : {
       "comment" : "{subjects} lists exam subjects: the Focus test found the learner should study them before the others."
@@ -31636,6 +31400,12 @@
     },
     "Minimum: %@" : {
       "comment" : "Beside a written part's estimate: the least points it asks for to pass, like \"40\""
+    },
+    "Every week (recommended)" : {
+      "comment" : "Written practice cadence, the one that improves writing the most"
+    },
+    "When to practice writing" : {
+      "comment" : "Setting: how often the exam's written parts are practiced"
     }
   },
   "version" : "1.0"

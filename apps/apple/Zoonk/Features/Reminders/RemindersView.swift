@@ -189,9 +189,9 @@ private struct ReminderTimeReadout: View {
             size: 56, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
             isTabular: true)
         )
-          .lineLimit(1)
-          .minimumScaleFactor(0.6)
-          .accessibilityHidden(true)
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .accessibilityHidden(true)
 
         Spacer(minLength: 0)
 
