@@ -28,6 +28,7 @@ import basePrompt from "./language-lesson.prompt.md";
  * 2026). Haiku 5.5 (6.75) and Sonnet 5.5 (6.60) scored lower still. On the later steps, twice per
  * case (9 Dec 2026), Flash wrote activities at 7.89 to Terra's 9.34 ($41 against $8/1k, 76 s p50)
  * and fixes at 8.91 to 10.00, every output valid: slow and weaker, but usable while OpenAI is down.
+ * Haiku 5.5 wrote activities better (7.95 at $3.18/1k) but failed the fix's schema on all 22 runs.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
