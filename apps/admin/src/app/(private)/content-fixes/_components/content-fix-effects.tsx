@@ -57,7 +57,6 @@ function describeLevelTestChange({
 
 type EffectsFix = Pick<ContentFixDetail, "changes" | "effects" | "media" | "rowLabels" | "status">;
 
-/** The words a row's clip says once the fix applies: the same text, or the new one. */
 function clipText(change: EffectsFix["changes"][number]): unknown {
   if (change.op === "revoice") {
     return change.text;

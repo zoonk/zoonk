@@ -22,7 +22,6 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "Updated", phone: "hide", size: "text" },
 ];
 
-/** A buddy answer that failed has no text, so its row names the question it answers. */
 function failureTitle(failure: GenerationFailure): string {
   if (failure.workflow === "lessonQuestion") {
     return `Answer to “${failure.label}”`;

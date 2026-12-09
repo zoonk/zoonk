@@ -86,7 +86,6 @@ export function AdminDetailHeader({
 }: {
   /** The page's buttons, in its top bar: `Button size="bar"`. */
   actions?: React.ReactNode;
-  /** A state to see before the facts, drawn with its mark as every list draws it. */
   alert?: React.ComponentProps<typeof StateMark> | null;
   facts: React.ComponentProps<typeof FactSegments>["facts"];
   /** What the record is, drawn before its name: a person's photo or initials. */
