@@ -10,6 +10,7 @@ import {
 import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPracticePicks } from "../../library/exams/practice-picks";
 import { getGoalField } from "../../library/items/item-field";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
@@ -29,6 +30,7 @@ type Drill = BlockPayload["drills"][number];
 export type DailyReview = { capsules: BlockCapsule[]; drills: Drill[]; questions: number };
 
 type ReviewGroup = { capsule: BlockCapsule } | { drill: Drill };
+type ReviewStructure = () => Promise<ExamStructure | null>;
 
 type ReviewDay = {
   goal: Goal;
@@ -80,9 +82,13 @@ type ReviewAudience = Pick<
   "examBlueprintId" | "field" | "netScoring" | "picks" | "planLessons" | "userId"
 > & { listeningSkillIds: ReadonlySet<string> };
 
-async function loadReviewAudience({ goal, items }: ReviewDay): Promise<ReviewAudience> {
+async function loadReviewAudience({
+  goal,
+  items,
+  readStructure,
+}: ReviewDay & { readStructure?: ReviewStructure }): Promise<ReviewAudience> {
   const [structure, listeningSkillIds] = await Promise.all([
-    loadExamStructure(goal),
+    readStructure ? readStructure() : loadExamStructure(goal),
     loadListeningSkillIds(goal.id),
   ]);
 
@@ -150,7 +156,11 @@ function countQuestions(groups: readonly { itemIds: readonly string[] }[]): numb
  * left where it was, for the notebook or a later day.
  */
 export async function buildDailyReview(
-  day: ReviewDay & { readClaims?: () => Promise<string[]>; readPlan?: () => Promise<GoalPlan> },
+  day: ReviewDay & {
+    readClaims?: () => Promise<string[]>;
+    readPlan?: () => Promise<GoalPlan>;
+    readStructure?: ReviewStructure;
+  },
 ): Promise<DailyReview | null> {
   const [plan, audience] = await Promise.all([
     day.readPlan ? day.readPlan() : loadGoalPlan(day.goal.id),

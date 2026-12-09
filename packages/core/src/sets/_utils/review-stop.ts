@@ -106,6 +106,7 @@ export async function loadReviewStop({
   longTask,
   readReviewClaims,
   readReviewPlan,
+  readReviewStructure,
   stops,
 }: Omit<NextContext, "now"> & {
   /** The open stop is a mock, an essay or a test, which the Review has no place beside. */
@@ -155,6 +156,7 @@ export async function loadReviewStop({
     items: facts.items,
     readClaims: readReviewClaims,
     readPlan: readReviewPlan,
+    readStructure: readReviewStructure,
     timeZone: facts.timeZone,
     today: facts.today,
   });

@@ -5,6 +5,7 @@ import { getExamName } from "../../exams/exam-name";
 import { FINAL_STRETCH_DAYS, getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../set-contract";
 import { cutSet, withoutCut } from "./cut-set";
@@ -27,6 +28,7 @@ export type NextContext = {
   now: Date;
   readReviewClaims?: () => Promise<string[]>;
   readReviewPlan?: () => Promise<GoalPlan>;
+  readReviewStructure?: () => Promise<ExamStructure | null>;
 };
 
 /**
@@ -149,6 +151,7 @@ export async function loadSetAgenda({
   now,
   readReviewClaims,
   readReviewPlan,
+  readReviewStructure,
 }: NextContext): Promise<SetAgenda> {
   const set = toShownSet({ facts });
 
@@ -165,6 +168,7 @@ export async function loadSetAgenda({
     longTask: set.kind !== "lessons",
     readReviewClaims,
     readReviewPlan,
+    readReviewStructure,
     stops,
   });
 

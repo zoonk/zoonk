@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import {
   getGoalsCacheTag,
@@ -7,8 +7,11 @@ import {
   getUserProgressCacheTag,
   getUserSubscriptionCacheTag,
 } from "../../cache/tags";
+import { readExamPicks } from "../../exams/choices/exam-choices";
 import { toIdKey } from "../../library/_utils/shared-rows";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readPathItems } from "../../plans/path/path-items";
+import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { loadGoalMissions } from "../../sessions/missions/goal-missions";
 import { completeGoalNext, loadSetAgenda } from "../../sets/_utils/load-goal-next";
@@ -30,6 +33,15 @@ function tagGoalDay(userId: string) {
     getUserProgressCacheTag(userId),
     getUserSubscriptionCacheTag(userId),
   );
+}
+
+function readGoalBlueprint({
+  examBlueprintId,
+  language,
+}: Pick<Goal, "examBlueprintId" | "language">) {
+  return examBlueprintId
+    ? readLearnerExamBlueprint({ blueprintId: examBlueprintId, language })
+    : Promise.resolve(null);
 }
 
 async function readGoalSetContext(userId: string, goalId: string, timeZone: string) {
@@ -54,12 +66,17 @@ async function readGoalSetContext(userId: string, goalId: string, timeZone: stri
 
   const facts = await loadSetFacts({
     goal,
-    known: { path, plan, subscribed: subscription !== null },
+    known: {
+      blueprint: () => readGoalBlueprint(goal),
+      path,
+      plan,
+      subscribed: subscription !== null,
+    },
     now,
     timeZone,
   });
 
-  return facts ? { facts, goal, now } : null;
+  return facts ? { examPicks: readExamPicks(plan.settings), facts, goal, now } : null;
 }
 
 export async function readGoalAgenda(userId: string, goalId: string, timeZone: string) {
@@ -81,6 +98,11 @@ export async function readGoalAgenda(userId: string, goalId: string, timeZone: s
       return skills.length > 0 ? listToConfirm(await readClaimEvents(userId, goalId, skills)) : [];
     },
     readReviewPlan: () => readGoalPlan(goalId),
+    readReviewStructure: () =>
+      loadExamStructure(context.goal, {
+        blueprint: readGoalBlueprint(context.goal),
+        picks: context.examPicks,
+      }),
   });
 }
 

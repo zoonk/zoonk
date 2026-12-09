@@ -14,6 +14,7 @@ import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type SavedPlan } from "../../learner/facts/saved-plan";
 import {
+  type LearnerExamBlueprint,
   loadLearnerBlueprint,
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
@@ -91,14 +92,28 @@ async function loadPrerequisites({
   );
 }
 
+type ReadSetBlueprint = () => Promise<LearnerExamBlueprint | null>;
+
 /** An essay is a long task only for an exam whose paper asks a written answer the learner can practise. */
-async function hasWritingTasks({ client, goal }: { client: SetClient; goal: Goal }) {
-  const blueprint = goal.examBlueprintId
-    ? await loadLearnerBlueprint(
+async function hasWritingTasks({
+  client,
+  goal,
+  knownBlueprint,
+}: {
+  client: SetClient;
+  goal: Goal;
+  knownBlueprint?: ReadSetBlueprint;
+}) {
+  if (!goal.examBlueprintId) {
+    return false;
+  }
+
+  const blueprint = await (knownBlueprint
+    ? knownBlueprint()
+    : loadLearnerBlueprint(
         { examBlueprintId: goal.examBlueprintId, language: goal.language },
         client,
-      )
-    : null;
+      ));
 
   if (!blueprint || (blueprint.ownerId !== goal.userId && blueprint.visibility !== "public")) {
     return false;
@@ -111,6 +126,7 @@ async function hasWritingTasks({ client, goal }: { client: SetClient; goal: Goal
 async function loadLongTaskFacts({
   client,
   goal,
+  knownBlueprint,
   settings,
   subscribed,
   timeZone,
@@ -118,6 +134,7 @@ async function loadLongTaskFacts({
 }: {
   client: SetClient;
   goal: Goal;
+  knownBlueprint?: ReadSetBlueprint;
   settings: PlanSettings;
   subscribed: boolean;
   timeZone: string;
@@ -129,7 +146,9 @@ async function loadLongTaskFacts({
 
   return {
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
-    essayCadence: (await hasWritingTasks({ client, goal })) ? settings.writtenCadence : null,
+    essayCadence: (await hasWritingTasks({ client, goal, knownBlueprint }))
+      ? settings.writtenCadence
+      : null,
     mocksAllowed: subscribed,
     weekStart: getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone }),
   };
@@ -149,7 +168,12 @@ export async function loadSetFacts({
 }: {
   client?: SetClient;
   goal: Goal;
-  known?: { path: readonly PathItem[] | null; plan: SavedPlan; subscribed: boolean };
+  known?: {
+    blueprint?: ReadSetBlueprint;
+    path: readonly PathItem[] | null;
+    plan: SavedPlan;
+    subscribed: boolean;
+  };
   now: Date;
   /**
    * A write passes the path it read for a plan still laid out on dates, since the path is worked
@@ -222,7 +246,15 @@ export async function loadSetFacts({
     graph: parsePlanGraph(plan.graph),
     items,
     lessonsAskedAt: plan.lessonsAskedAt,
-    longTask: await loadLongTaskFacts({ client, goal, settings, subscribed, timeZone, today }),
+    longTask: await loadLongTaskFacts({
+      client,
+      goal,
+      knownBlueprint: known?.blueprint,
+      settings,
+      subscribed,
+      timeZone,
+      today,
+    }),
     oldLayout,
     openSet: open ? { ...open, stops } : null,
     pathPending: oldLayout && !path,
