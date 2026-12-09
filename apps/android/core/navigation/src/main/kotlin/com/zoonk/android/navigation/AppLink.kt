@@ -150,7 +150,7 @@ object AppLink {
                     }
 
                     "exam" -> {
-                        AppRoute.Exam
+                        AppRoute.Exam(speaking = query["section"] == "speaking")
                     }
 
                     "mind-maps" -> {

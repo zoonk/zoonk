@@ -18,6 +18,7 @@
     <!-- A button under the list of challenge wins that loads older wins. -->
     <string name="collection_show_earlier_wins">Show earlier wins</string>
     <string name="collection_more_wins_failed">Couldn\'t load more wins. Try again.</string>
+    <string name="collection_wins_failed">Something went wrong. Try again.</string>
     <string name="collection_save_failed">That didn\'t save. Try again.</string>
     <string name="collection_open_failed">We couldn\'t open this step. Try again.</string>
     <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->

@@ -16,7 +16,7 @@ class AppLinkTest {
             "/plan/biology" to AppRoute.Subject("biology"),
             "/content/chapters/chapter-1" to AppRoute.Chapter("chapter-1"),
             "/content/units/unit-1" to AppRoute.LanguageUnit("unit-1"),
-            "/exam" to AppRoute.Exam,
+            "/exam" to AppRoute.Exam(),
             "/mock/new" to AppRoute.MockChooser,
             "/mind-maps" to AppRoute.MindMaps(),
             "/mind-maps#natural-sciences" to AppRoute.MindMaps(subject = "natural-sciences"),
@@ -147,8 +147,8 @@ class AppLinkTest {
 
     @Test
     fun readsMainsHostsOnly() {
-        assertEquals(AppRoute.Exam, AppLink.parse("https://zoonk.com/exam"))
-        assertEquals(AppRoute.Exam, AppLink.parse("http://WWW.ZOONK.COM/exam"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("https://zoonk.com/exam"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("http://WWW.ZOONK.COM/exam"))
         assertNull(AppLink.parse("https://example.com/exam"))
         assertNull(AppLink.parse("https://zoonk.com.example.com/exam"))
         assertNull(AppLink.parse("//example.com/exam"))
@@ -163,8 +163,9 @@ class AppLinkTest {
         assertEquals(AppRoute.Session(blockId = "a"), AppLink.parse("/session?preparing=1&block=a&limit=x"))
         assertEquals(AppRoute.Buddy(ask = "a + b"), AppLink.parse("/buddy?ask=a+%2B+b"))
         assertEquals(AppRoute.CourseStart("course-1"), AppLink.parse("/start/course/course-1?minutes=often"))
-        assertEquals(AppRoute.Exam, AppLink.parse("/exam#notice"))
-        assertEquals(AppRoute.Exam, AppLink.parse("/exam/"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("/exam#notice"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("/exam/"))
+        assertEquals(AppRoute.Exam(speaking = true), AppLink.parse("/exam?section=speaking"))
     }
 
     @Test

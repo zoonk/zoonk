@@ -91,6 +91,10 @@ class CollectionScreenshots {
         capture("collection-counted-sheet-phone-dark", RETURNING, wins = 7, open = { previewOf(R.string.buddy_glasses_cat_eye) })
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun monocleSheetPhone() = capture("collection-monocle-sheet-phone", RETURNING, wins = 7, open = { previewOf(R.string.buddy_glasses_monocle) })
+
+    @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun pairSheetLarge() = capture("collection-pair-sheet-large", RETURNING, wins = 7, open = { previewOf(R.string.buddy_glasses_heart) })
 

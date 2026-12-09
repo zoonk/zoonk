@@ -150,7 +150,7 @@ internal class TutorViewModelTest : TutorFixture() {
             vm.openBlock("turn-2", BLOCK)
             advanceUntilIdle()
             vm.leave()
-            answer.complete(MutationResult.Done(AppRoute.Exam))
+            answer.complete(MutationResult.Done(AppRoute.Exam()))
             advanceUntilIdle()
             act()
             assertEquals("a step that opens after the learner left leads nowhere", listOf<AppRoute>(AppRoute.Today), routes)
@@ -172,11 +172,11 @@ internal class TutorViewModelTest : TutorFixture() {
 
             // A recreation: no screen acts while the step opens; the next one does, once.
             vm.openBlock("turn-1", BLOCK)
-            answer.complete(MutationResult.Done(AppRoute.Exam))
+            answer.complete(MutationResult.Done(AppRoute.Exam()))
             advanceUntilIdle()
 
-            assertEquals(AppRoute.Exam, vm.answerRoute.value)
-            vm.answerRoute.acted(AppRoute.Exam)
+            assertEquals(AppRoute.Exam(), vm.answerRoute.value)
+            vm.answerRoute.value?.let(vm.answerRoute::acted)
             assertNull(vm.answerRoute.value)
         }
 

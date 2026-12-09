@@ -529,7 +529,8 @@ class TutorViewModel internal constructor(
         }
 
         viewModelScope.launch {
-            val listed = if (pending.scope is TutorScope.Plan) setOf(DataDomain.BuddyConversations) else emptySet()
+            // A learner's first question earns the Diamond glasses, which the collection and the buddy count read as progress.
+            val listed = setOfNotNull(DataDomain.UserProgress, DataDomain.BuddyConversations.takeIf { pending.scope is TutorScope.Plan })
             val result =
                 cache.mutate(invalidating = listed) { session ->
                     api.ask(pending.scope, pending.question, pending.suggestion, pending.requestId, session) to session

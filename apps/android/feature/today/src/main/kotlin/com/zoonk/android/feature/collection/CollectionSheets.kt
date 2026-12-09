@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppRoute
@@ -56,6 +58,7 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ChallengeWin
 import com.zoonk.api.models.ChallengeWinsTrophy
 import com.zoonk.api.models.CollectionGlasses
+import kotlinx.coroutines.launch
 
 /**
  * Main's `GlassesPreviewSheet`: a pair still to earn, tried on by the learner's own buddy, with how to
@@ -184,6 +187,18 @@ internal fun TrophySheet(
                     OutlinedButton(onClick = vm::showEarlierWins, busy = vm.loadingWins, size = ButtonSize.Small) {
                         Text(stringResource(R.string.collection_show_earlier_wins))
                     }
+                }
+            }
+        } else if (wins is LoadState.Failed) {
+            val scope = rememberCoroutineScope()
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    stringResource(R.string.collection_wins_failed),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                OutlinedButton(onClick = { scope.launch { app.collection.wins.refresh() } }, size = ButtonSize.Small) {
+                    Text(stringResource(R.string.load_failed_try_again))
                 }
             }
         }

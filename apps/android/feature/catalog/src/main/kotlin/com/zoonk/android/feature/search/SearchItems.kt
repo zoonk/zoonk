@@ -269,7 +269,7 @@ private fun learnerGroups(
                 SearchAction.Open(AppRoute.Certificates),
                 PlaceIcon.Certificates.icon,
             ),
-            SearchItem("exam", stringResource(R.string.navigation_exam), SearchAction.Open(AppRoute.Exam), PlaceIcon.Exam.icon).takeIf {
+            SearchItem("exam", stringResource(R.string.navigation_exam), SearchAction.Open(AppRoute.Exam()), PlaceIcon.Exam.icon).takeIf {
                 places?.exam ==
                     true
             },

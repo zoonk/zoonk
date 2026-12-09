@@ -40,10 +40,13 @@ private class GlassesPaint(
     val frame: Color get() = outline ?: ink
 }
 
+/** Main's `MonocleChain`: hanging below the face on a whole buddy, short inside the pair's own box when it's drawn alone, so it never reads as a lone circle. */
+internal enum class MonocleChain { Hanging, Short, None }
+
 /** Main's `BuddyGlassesFrame`: every pair in the face's 120-unit box (eyes at x 44 and 76, y 58). */
 internal fun ArtPainter.drawGlasses(
     glasses: BuddyGlasses,
-    chain: Boolean,
+    chain: MonocleChain,
     outline: Color? = null,
     ink: Color = GlassesInk,
 ) {
@@ -90,7 +93,7 @@ fun BuddyGlassesMark(
             scale(scale, scale, pivot = Offset.Zero)
             translate(-box.center.x, -box.center.y)
         }) {
-            ArtPainter(this, { PartPose.Still }).drawGlasses(glasses, chain = false, outline = outline, ink = ink)
+            ArtPainter(this, { PartPose.Still }).drawGlasses(glasses, chain = MonocleChain.Short, outline = outline, ink = ink)
         }
     }
 }
@@ -186,9 +189,13 @@ private fun ArtPainter.retroGlasses(paint: GlassesPaint) {
 
 private fun ArtPainter.monocleGlasses(
     paint: GlassesPaint,
-    chain: Boolean,
+    chain: MonocleChain,
 ) {
-    if (chain) stroke(Monocle.chain, paint.of(Aviator.brass), 1.8f, cap = StrokeCap.Round, dash = Monocle.links)
+    when (chain) {
+        MonocleChain.Hanging -> stroke(Monocle.chain, paint.of(Aviator.brass), 1.8f, cap = StrokeCap.Round, dash = Monocle.links)
+        MonocleChain.Short -> stroke(Monocle.shortChain, paint.of(Aviator.brass), 1.8f, cap = StrokeCap.Round, dash = Monocle.links)
+        MonocleChain.None -> Unit
+    }
     if (paint.isOutline) {
         stroke(Monocle.lens, paint.frame, 3.6f)
         return
@@ -344,6 +351,7 @@ private object Retro {
 
 private object Monocle {
     val chain = svg("M86.5 69 C 94 80, 88 92, 74 97.5")
+    val shortChain = svg("M86.5 69 C 95 76, 92 80, 82 78.5 C 74 77.5, 66 76, 61.5 69")
     val links = PathEffect.dashPathEffect(floatArrayOf(2.6f, 1.8f))
     val lens = circle(76f, 58f, 14.5f)
     val gold = goldIn(lens)

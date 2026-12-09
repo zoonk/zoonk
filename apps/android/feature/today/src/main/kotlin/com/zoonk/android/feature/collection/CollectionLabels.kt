@@ -92,6 +92,7 @@ internal val CollectionGlasses.door: PairDoor?
             is CollectionOpens.CollectionOpensBlockValue -> PairDoor.Block(to.value.blockId)
             is CollectionOpens.CollectionOpensCallValue -> PairDoor.Page(AppRoute.LanguageUnit(to.value.chapterId.toString()))
             is CollectionOpens.CollectionOpensBuddyValue -> PairDoor.Page(AppRoute.Buddy())
+            is CollectionOpens.CollectionOpensExamSpeakingValue -> PairDoor.Page(AppRoute.Exam(speaking = true))
             is CollectionOpens.CollectionOpensMindMapsValue -> PairDoor.Page(AppRoute.MindMaps())
             is CollectionOpens.CollectionOpensMistakesValue -> PairDoor.Page(AppRoute.MistakePractice())
             is CollectionOpens.CollectionOpensMockChooserValue -> PairDoor.Page(AppRoute.MockChooser)

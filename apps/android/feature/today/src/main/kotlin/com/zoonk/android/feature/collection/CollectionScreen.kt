@@ -170,7 +170,7 @@ private fun CollectionPage(
                             headline = { Text(glassesAction(pair.pair, name)) },
                             modifier = Modifier.bleed(LIST_ITEM_INSET),
                             onClick = { previewing = pair.glasses.value },
-                            leading = { BuddyGlassesMark(pair.pair, Modifier.width(40.dp)) },
+                            leading = { BuddyGlassesMark(pair.pair, Modifier.width(40.dp), tone = GlassesTone.Outline) },
                         )
                     }
                 }
@@ -186,7 +186,7 @@ private fun CollectionPage(
     }
 }
 
-/** The buddy wearing its pair, and beside it, once there's a win, the medal and the wins, opening the trophy. */
+/** The buddy wearing its pair, and beside it, smaller, once there's a win, the medal and the wins, opening the trophy. */
 @Composable
 private fun CollectionHero(
     look: BuddyLook,
@@ -216,8 +216,8 @@ private fun TrophyButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ChallengeMedal(MedalTier.of(trophy.tier.value), Modifier.padding(bottom = 4.dp).size(64.dp))
-        Readout(formatNumber(trophy.count.toDouble(), currentLocale()), style = MaterialTheme.typography.displaySmall)
+        ChallengeMedal(MedalTier.of(trophy.tier.value), Modifier.padding(bottom = 4.dp).size(40.dp))
+        Readout(formatNumber(trophy.count.toDouble(), currentLocale()), style = MaterialTheme.typography.headlineSmall)
         Text(
             stringResource(R.string.collection_challenge_wins),
             color = MaterialTheme.colorScheme.onSurfaceVariant,

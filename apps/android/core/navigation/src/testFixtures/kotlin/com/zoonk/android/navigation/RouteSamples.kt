@@ -8,7 +8,7 @@ val routeSamples: List<AppRoute> =
         AppRoute.Subject("biology"),
         AppRoute.Chapter("chapter-1"),
         AppRoute.LanguageUnit("unit-1"),
-        AppRoute.Exam,
+        AppRoute.Exam(),
         AppRoute.MockChooser,
         AppRoute.MindMaps(),
         AppRoute.MindMaps(subject = "natural-sciences"),
