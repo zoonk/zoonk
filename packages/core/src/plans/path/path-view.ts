@@ -1,0 +1,201 @@
+import "server-only";
+import { isJsonObject } from "@zoonk/utils/json";
+import { loadGoalDateKind } from "../../exams/_utils/goal-date-estimate";
+import { loadNoticeDates } from "../../exams/_utils/notice-day";
+import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
+import { getExamDocument } from "../../exams/exam-document";
+import { getNextLevelOffer } from "../../goals/next-level-offer";
+import { toLanguageAimView } from "../../language/aims/language-aims";
+import { readGoalLanguageFocus } from "../../language/aims/language-focus";
+import { getOwnLevel } from "../../learner/placement/placement-contract";
+import { readSyllabusInput } from "../../view-models/syllabus/_utils/read-syllabus-input";
+import { hasSyllabusNotice } from "../../view-models/syllabus/_utils/syllabus-input";
+import { loadLessonRedoLessons } from "../_utils/load-lesson-redo-lessons";
+import { loadGraphPartAreas } from "../_utils/part-areas";
+import { getPlanAccess } from "../_utils/plan-access";
+import { type PlanContext } from "../_utils/plan-context";
+import { loadPlanCourse } from "../_utils/plan-course";
+import { readPlanPlacementTest } from "../_utils/plan-placement-test";
+import { loadPlanTools, toPlanToolViews } from "../_utils/plan-tools";
+import { readPlanUnitCalls } from "../_utils/plan-unit-call-view";
+import {
+  buildAreas,
+  buildSteeringView,
+  loadChapterTitles,
+  readPhaseChallengeAccess,
+  readPlanFocusTest,
+} from "../_utils/plan-view";
+import { getWrittenPracticeView } from "../_utils/written-practice-view";
+import { getNoticeWaitState } from "../notice-wait";
+import { type PlanPathView } from "../plan-path-view-contract";
+import { getBaseChoices } from "../planner/plan-bases";
+import { toIsoDate } from "../planner/plan-calendar";
+import { loadPathInputs } from "./load-path-inputs";
+import { readPathChangeViews } from "./path-change-view";
+import { loadPlanPathData } from "./path-items";
+import { pathPhasesView } from "./path-phases-view";
+import { getPathPhaseStates, isPathFinished } from "./path-progress";
+
+async function readExamDate(context: PlanContext): Promise<PlanPathView["examDate"]> {
+  const { goal, state, today } = context;
+
+  if (goal.kind !== "exam") {
+    return null;
+  }
+
+  const date = goal.targetDate ? toIsoDate(goal.targetDate) : null;
+
+  const [dateKind, notice] = await Promise.all([
+    loadGoalDateKind(goal),
+    loadNoticeDates({
+      goal,
+      goalDate: date,
+      noticeDate: state.settings.noticeDate,
+      today: toIsoDate(today),
+    }),
+  ]);
+
+  return { ...dateKind, date, noSitting: notice.noSitting, noticeDay: notice.day };
+}
+
+async function readPendingRedos(context: PlanContext): Promise<PlanPathView["pendingRedos"]> {
+  const pending =
+    context.state.settings.lessonRedos?.filter((redo) => redo.status === "pending") ?? [];
+
+  const lessons = await loadLessonRedoLessons(pending, context.goal.userId);
+  const titles = new Map(lessons.map(({ id, title }) => [id, title]));
+
+  return pending.flatMap(({ id, lessonId }) => {
+    const lessonTitle = titles.get(lessonId);
+    return lessonTitle ? [{ id, lessonId, lessonTitle }] : [];
+  });
+}
+
+async function readPathBases({
+  context,
+  now,
+  projectedBases,
+}: {
+  context: PlanContext;
+  now: Date;
+  projectedBases?: Awaited<ReturnType<typeof loadPathInputs>>["bases"];
+}): Promise<PlanPathView["bases"]> {
+  const loaded =
+    projectedBases === undefined
+      ? await loadPathInputs({ context, now, state: context.state })
+      : null;
+
+  const bases = projectedBases ?? loaded?.bases ?? [];
+
+  if (bases.length === 0) {
+    return null;
+  }
+
+  const choices = getBaseChoices({ bases, choices: context.state.settings.baseChoices });
+
+  return {
+    items: bases
+      .filter((base) => !base.known)
+      .map(({ known: _known, ...base }) => ({
+        ...base,
+        choice: choices.get(base.skillId) ?? "essential",
+      })),
+    knownCount: bases.filter((base) => base.known).length,
+  };
+}
+
+export async function buildPathView({
+  context,
+  now,
+}: {
+  context: PlanContext;
+  now: Date;
+}): Promise<PlanPathView> {
+  const {
+    goal,
+    state: { settings },
+  } = context;
+
+  const [{ bases: projectedBases, graph, items, phases }, phaseChallengesRequired] =
+    await Promise.all([loadPlanPathData({ context, now }), readPhaseChallengeAccess(goal)]);
+
+  const { current } = getPathPhaseStates({ items, phaseChallengesRequired, phases: phases.length });
+  const finished = isPathFinished({ items, phaseChallengesRequired });
+  const chapterIds = [...new Set(items.flatMap((item) => item.chapterId ?? []))];
+
+  const [
+    access,
+    bases,
+    calls,
+    changes,
+    chapterTitles,
+    course,
+    examChoices,
+    examDate,
+    next,
+    partAreas,
+    pendingRedos,
+    placementTest,
+    syllabus,
+    tools,
+  ] = await Promise.all([
+    getPlanAccess({ goalKind: goal.kind, phaseChallengesRequired }),
+    readPathBases({ context, now, projectedBases }),
+    readPlanUnitCalls({ goal, items, session: null }),
+    readPathChangeViews(context),
+    loadChapterTitles(chapterIds),
+    loadPlanCourse({ goal, items }),
+    loadExamChoiceViews({ goal, picks: settings }),
+    readExamDate(context),
+    finished ? getNextLevelOffer({ goal, items, phaseChallengesRequired }) : null,
+    loadGraphPartAreas({ goal, graph }),
+    readPendingRedos(context),
+    readPlanPlacementTest(context, now),
+    readSyllabusInput(goal.userId, goal.id),
+    loadPlanTools({ currentPhase: current, goal, items }),
+  ]);
+
+  const path = pathPhasesView({
+    calls,
+    chapterTitles,
+    goalKind: goal.kind,
+    items,
+    locked: access.callsRequirePlus ?? false,
+    phaseChallengesRequired,
+    phases,
+  });
+
+  const state = goal.status === "paused" || goal.status === "archived" ? "paused" : null;
+
+  return {
+    ...path,
+    access,
+    areas: buildAreas({ graph, isExam: goal.kind === "exam", partAreas, settings }),
+    bases,
+    changes,
+    course,
+    examChoices,
+    examDate,
+    examDocument: getExamDocument(goal),
+    focusTest: readPlanFocusTest(context),
+    goalId: goal.id,
+    hasNotice: hasSyllabusNotice(syllabus?.notice),
+    keepsStudying: goal.kind === "exam" && settings.fullCourse,
+    languageAim:
+      goal.kind === "language" && isJsonObject(goal.details)
+        ? toLanguageAimView({ details: goal.details, targetLanguage: goal.targetLanguage })
+        : null,
+    languageFocus: readGoalLanguageFocus(goal),
+    next,
+    notice: getNoticeWaitState({ noticeWaitUntil: context.plan.noticeWaitUntil, now }),
+    ownLevel: getOwnLevel({ goal }),
+    pendingRedos,
+    placementTest,
+    planId: context.plan.id,
+    ready: phases.length > 0 && (goal.planRevealedAt !== null || !context.plan.buildFailedAt),
+    state: finished ? "finished" : state,
+    steering: buildSteeringView({ items, settings }),
+    tools: toPlanToolViews({ settings, tools }),
+    writtenPractice: syllabus?.writtenPractice ?? getWrittenPracticeView({ goal, graph, settings }),
+  };
+}

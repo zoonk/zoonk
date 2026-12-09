@@ -60,3 +60,5 @@ export async function proposePlanChange({
 
   return retryOnConflict ? withPlanRetry(propose) : propose();
 }
+
+export { proposePathChange } from "./path/edit-path";

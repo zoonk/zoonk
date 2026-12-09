@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { deepenCardSchema } from "../deepen-card-contract";
 import { finishPrecisionSchema } from "../finish-contract";
+import { pathEffectSchema } from "../path/path-effect-contract";
 import { anyPlanOperationSchema } from "../plan-contract";
 import { planEffectSchema } from "../plan-effect-contract";
 import { type PlanEffect } from "../planner/plan-effect";
@@ -133,6 +134,7 @@ const planChangePayloadSchema = z.object({
     .nullable()
     .default(null),
   operations: z.array(anyPlanOperationSchema).default([]),
+  pathEffect: pathEffectSchema.optional(),
   planItemIds: z.array(z.string()).default([]),
   previewBasis: planPreviewBasisSchema.nullable().default(null),
   recheckedSkillIds: z.array(z.string()).default([]),

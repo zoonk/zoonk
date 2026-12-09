@@ -1,0 +1,181 @@
+import "server-only";
+import { type PlanChange, prisma } from "@zoonk/db";
+import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
+import { findOwnedPlan } from "../_utils/owned-plan";
+import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
+import { canUndoChange } from "../_utils/plan-change-view";
+import { type PlanContext } from "../_utils/plan-context";
+import { savePlanSnapshot } from "../_utils/plan-snapshot";
+import { replaceWaitingProposals } from "../_utils/replace-waiting-proposals";
+import { revalidatePlanTags } from "../_utils/replan";
+import { PlanConflictError, unlessPlanConflict, withPlanRetry } from "../plan-conflict";
+import { type PlanChangeDecision } from "../plan-decision-contract";
+import { commitPath } from "./commit-path";
+import { evaluatePathEdit, readPathEditResult } from "./edit-path";
+import { getPathQuote } from "./path-change-view";
+import { isPathOperation, isPathProposal } from "./path-operations";
+import { undoPathChange } from "./undo-path-change";
+
+type Input = { changeId: string; decision: PlanChangeDecision; goalId: string };
+
+async function acceptChange({
+  change,
+  context,
+  quote,
+}: {
+  change: PlanChange;
+  context: PlanContext;
+  quote: string | null;
+}) {
+  const payload = parsePlanChangePayload(change.payload);
+  const edit = await evaluatePathEdit({ context, operations: payload.operations, writes: false });
+
+  if (edit.status === "invalid") {
+    return edit;
+  }
+
+  const currentQuote = getPathQuote(payload.pathEffect);
+  const freshQuote = getPathQuote(edit.computed.effect);
+
+  if (!currentQuote || currentQuote !== freshQuote || quote !== currentQuote) {
+    await prisma.planChange.updateMany({
+      data: { payload: toPlanChangePayload({ ...payload, pathEffect: edit.computed.effect }) },
+      where: { id: change.id, status: "proposed" },
+    });
+
+    return null;
+  }
+
+  const prepared = await evaluatePathEdit({
+    context,
+    operations: payload.operations,
+    writes: true,
+  });
+
+  if (prepared.status === "invalid") {
+    return prepared;
+  }
+
+  await commitPath({
+    computed: prepared.computed,
+    context,
+    extraWrites: async (tx) => {
+      const { count } = await tx.planChange.updateMany({
+        data: {
+          payload: toPlanChangePayload({
+            ...payload,
+            fromProposal: true,
+            pathEffect: prepared.computed.effect,
+            versionAfter: context.plan.version + 1,
+          }),
+          status: "applied",
+        },
+        where: { id: change.id, status: "proposed" },
+      });
+
+      if (count === 0) {
+        throw new PlanConflictError();
+      }
+
+      await savePlanSnapshot({ changeId: change.id, context, tx, withDay: false });
+
+      await replaceWaitingProposals({
+        applied: true,
+        except: change.id,
+        operations: prepared.operations,
+        planId: context.plan.id,
+        source: payload.source,
+        tx,
+      });
+
+      await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
+    },
+  });
+
+  return null;
+}
+
+async function answerPathChange({
+  change,
+  context,
+  decision,
+}: {
+  change: PlanChange;
+  context: PlanContext;
+  decision: PlanChangeDecision;
+}) {
+  const payload = parsePlanChangePayload(change.payload);
+  const goalKind = context.goal.kind;
+
+  if (decision.status === "undone") {
+    const undoable =
+      payload.operations.length === 0
+        ? change.kind === "testedOut" || change.kind === "relearn"
+        : payload.operations.some((operation) => isPathOperation(operation, goalKind));
+
+    if (!undoable) {
+      return { status: "gone" as const };
+    }
+
+    return canUndoChange({ change, planVersion: context.plan.version }) &&
+      (await undoPathChange({ change, context }))
+      ? null
+      : { status: "conflict" as const };
+  }
+
+  if (
+    change.status !== "proposed" ||
+    !isPathProposal({ goalKind, kind: change.kind, operations: payload.operations })
+  ) {
+    return { status: "gone" as const };
+  }
+
+  if (decision.status === "applied") {
+    return acceptChange({ change, context, quote: decision.quote });
+  }
+
+  if (decision.status === "declined") {
+    await prisma.planChange.updateMany({
+      data: { status: "declined" },
+      where: { id: change.id, status: "proposed" },
+    });
+  }
+
+  return null;
+}
+
+export async function decidePathChange({ changeId, decision, goalId }: Input) {
+  const result = await unlessPlanConflict(() =>
+    withPlanRetry(async () => {
+      const owned = await findOwnedPlan({ goalId, timeZone: decision.timeZone });
+
+      if (owned.status !== "ready") {
+        return owned;
+      }
+
+      const { context } = owned;
+
+      const change = await prisma.planChange.findFirst({
+        where: { id: changeId, planId: context.plan.id },
+      });
+
+      if (!change) {
+        return { status: "notFound" as const };
+      }
+
+      const outcome = await answerPathChange({ change, context, decision });
+
+      if (outcome) {
+        return outcome;
+      }
+
+      revalidatePlanTags(context.goal.userId);
+
+      const view = await readPathEditResult({ changeId, context });
+
+      return view ? { change: view, status: "updated" as const } : { status: "notFound" as const };
+    }),
+  );
+
+  return result ?? { status: "conflict" as const };
+}

@@ -46,12 +46,28 @@ function netPathChange({
   });
 }
 
-function getPathEffect({ built, context }: { built: BuiltPath; context: PlanContext }) {
-  const before = context.items.flatMap((item) =>
-    item.kind === "chapter" || item.kind === "lesson"
-      ? [{ ...item, key: getItemKey({ ...item, kind: item.kind }), lessons: item.lessons ?? null }]
-      : [],
-  );
+export function getPathEffect({
+  built,
+  context,
+  previousPath,
+}: {
+  built: BuiltPath;
+  context: PlanContext;
+  previousPath?: BuiltPath["items"];
+}) {
+  const before =
+    previousPath?.filter((item) => LEARN_KINDS.has(item.kind)) ??
+    context.items.flatMap((item) =>
+      item.kind === "chapter" || item.kind === "lesson"
+        ? [
+            {
+              ...item,
+              key: getItemKey({ ...item, kind: item.kind }),
+              lessons: item.lessons ?? null,
+            },
+          ]
+        : [],
+    );
 
   const after = built.items.filter((item) => LEARN_KINDS.has(item.kind));
   const added = netPathChange({ after, before });

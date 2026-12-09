@@ -16,7 +16,7 @@ export async function readPlanUnitCalls({
   session,
 }: {
   goal: Goal;
-  items: readonly PlanReadItem[];
+  items: readonly Pick<PlanReadItem, "chapterId" | "facts" | "id" | "kind" | "phase" | "status">[];
   session: StudySessionRow | null;
 }) {
   const { targetLanguage, userId } = goal;

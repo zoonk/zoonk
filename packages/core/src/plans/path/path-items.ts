@@ -5,8 +5,9 @@ import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 import { readOwnedGoal } from "../../learner/facts/owned-goal";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
-import { loadPlanContext } from "../_utils/plan-context";
+import { type PlanContext, loadPlanContext } from "../_utils/plan-context";
 import { readUnitCallFact } from "../_utils/unit-call-fact";
+import { type BuiltPathItem } from "./build-path";
 import { computePath, hasSavedPath } from "./compute-path";
 import { type PathItem, type PathItemKind, getItemKey } from "./path-item";
 
@@ -135,6 +136,37 @@ async function projectPath({
   const { built } = await computePath({ client, context, now });
 
   return built.items.map(({ completedAt: _completedAt, facts: _facts, ...item }) => item);
+}
+
+export async function loadPlanPathData({ context, now }: { context: PlanContext; now: Date }) {
+  if (!hasSavedPath(context.plan.inputsKey)) {
+    if (context.state.graph.skills.length === 0) {
+      return { bases: [], graph: context.state.graph, items: [], phases: context.phases };
+    }
+
+    const { bases, built } = await computePath({ context, now });
+
+    return { bases, graph: built.graph, items: built.items, phases: built.phases };
+  }
+
+  const source = context.items.map((item) => ({
+    ...item,
+    facts: item.facts ?? null,
+    lessons: item.lessons ?? null,
+  }));
+
+  const withdrawn = await loadWithdrawnLessonIds({ client: prisma, items: source });
+  const byId = new Map(source.map((item) => [item.id, item]));
+
+  const items: BuiltPathItem[] = toPathItems({ items: source, withdrawnLessonIds: withdrawn }).map(
+    (item) => ({
+      ...item,
+      completedAt: byId.get(item.id ?? "")?.completedAt ?? null,
+      facts: byId.get(item.id ?? "")?.facts ?? null,
+    }),
+  );
+
+  return { graph: context.state.graph, items, phases: context.phases };
 }
 
 /** A goal's path in order, read fresh for writes and workflow steps; null without a plan. */

@@ -141,3 +141,5 @@ async function applyGoalPlanChange({
     return { change, status: "applied" };
   });
 }
+
+export { changeGoalPath } from "./path/edit-path";

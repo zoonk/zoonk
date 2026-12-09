@@ -49,7 +49,7 @@ import { readPlanOffers, readSavedBases, readSavedFeasibility } from "./saved-pl
 import { getShortPlanShape, toShortPlanView } from "./short-plan-view";
 import { getWrittenPracticeView } from "./written-practice-view";
 
-function buildAreas({
+export function buildAreas({
   graph,
   isExam,
   partAreas,
@@ -77,7 +77,7 @@ function buildAreas({
   }));
 }
 
-async function loadChapterTitles(chapterIds: string[]): Promise<Map<string, string>> {
+export async function loadChapterTitles(chapterIds: string[]): Promise<Map<string, string>> {
   const chapters = await prisma.chapter.findMany({
     select: { id: true, title: true },
     where: { id: { in: chapterIds } },
@@ -116,10 +116,13 @@ function readPlanStatus({
   });
 }
 
-function buildSteeringView({
+export function buildSteeringView({
   items,
   settings,
-}: Pick<PlanReadContext, "items"> & { settings: PlanSettings }): PlanView["steering"] {
+}: {
+  items: readonly Pick<PlanReadContext["items"][number], "kind" | "status">[];
+  settings: PlanSettings;
+}): PlanView["steering"] {
   return {
     difficultyBias: settings.difficultyBias,
     lessonsStudied: items.filter((item) => item.kind === "lesson" && item.status === "done").length,
@@ -130,11 +133,11 @@ function buildSteeringView({
 
 type PlanViewInput = { context: PlanContext; now: Date };
 
-function readPlanFocusTest({ goal, timeZone, today }: PlanContext) {
+export function readPlanFocusTest({ goal, timeZone, today }: PlanContext) {
   return readFocusTestSummary({ goal, localDate: today, timeZone });
 }
 
-function readPhaseChallengeAccess(goal: PlanContext["goal"]) {
+export function readPhaseChallengeAccess(goal: PlanContext["goal"]) {
   return arePhaseChallengesRequired({
     goalKind: goal.kind,
     readSubscription: readActiveSubscription,
