@@ -8,7 +8,7 @@ import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-
 import { filterMistakesWithPracticeMaterial } from "../mistakes/mistake-practice-eligibility";
 import { readMistakeSnapshot } from "../mistakes/mistake-snapshot";
 import { getBlockElapsedMs } from "../sessions/_utils/block-timing";
-import { seedPersonaCopy } from "./seed";
+import { seedPathPersonaCopy, seedPersonaCopy } from "./seed";
 
 // Maya's day then has no review, so her second block is a lesson nobody has written yet.
 const IN_MAYAS_STUDY_HOUR = new Date("2026-10-16T11:13:38Z");
@@ -76,4 +76,29 @@ describe("a persona's copy, opened later", () => {
       expect({ running: running.length, stranded }).toStrictEqual({ running: 0, stranded: [] });
     },
   );
+});
+
+describe(seedPathPersonaCopy, () => {
+  it.each(SEED_PERSONA_NAMES)("saves %s's lessons without dates", async (persona) => {
+    const { goalId } = await seedPathPersonaCopy({
+      copyKey: `path-copy-${persona}`,
+      email: `path-copy-${persona}@zoonk.test`,
+      persona,
+    });
+
+    const plan = await prisma.plan.findUniqueOrThrow({
+      include: { items: true },
+      where: { goalId },
+    });
+
+    expect(plan.inputsKey).toMatch(/^path:/u);
+    expect(plan.items.every(({ scheduledFor }) => scheduledFor === null)).toBe(true);
+
+    const lessons = plan.items.filter(({ kind }) => kind === "lesson");
+
+    expect(lessons.length).toBeGreaterThan(0);
+    expect(lessons.some(({ status }) => status === (persona === "explain" ? "todo" : "done"))).toBe(
+      true,
+    );
+  });
 });

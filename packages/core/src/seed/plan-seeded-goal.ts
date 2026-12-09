@@ -7,6 +7,8 @@ import { loadPlanContext } from "../plans/_utils/plan-context";
 import { loadGoalPlannerLessons } from "../plans/_utils/planner-lessons";
 import { computePlan } from "../plans/_utils/replan";
 import { countLessons } from "../plans/_utils/stand-in-lessons";
+import { commitPath } from "../plans/path/commit-path";
+import { computePath } from "../plans/path/compute-path";
 import { applyPlanOperations } from "../plans/planner/plan-operations";
 import { type PlanGraph, parsePlanGraph } from "../plans/planner/plan-state";
 import {
@@ -183,4 +185,20 @@ export async function planSeededGoal({
   const computed = await computePlan({ context, mode: "automatic", now, state: schedule.state });
 
   await commitPlan({ change: null, computed, context, owe: recordFollowUps, revalidation: "skip" });
+}
+
+export async function pathSeededGoal({ goalId, now }: { goalId: string; now: Date }) {
+  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+
+  await prepareHistory(goal);
+
+  const context = await loadPlanContext({ goal, now });
+
+  if (!context) {
+    throw new Error(`The seeded goal ${goalId} has no plan.`);
+  }
+
+  const computed = await computePath({ context, now });
+
+  await commitPath({ computed, context, keepsOpenUndo: true, revalidate: false });
 }

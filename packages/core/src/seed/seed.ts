@@ -12,7 +12,7 @@ import { buildSeededPast } from "./build-seeded-past";
 import { buildSeededPastMissions } from "./build-seeded-past-missions";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
 import { createSeededUnwrittenLesson } from "./create-seeded-unwritten-lesson";
-import { planSeededGoal } from "./plan-seeded-goal";
+import { pathSeededGoal, planSeededGoal } from "./plan-seeded-goal";
 import { type ScenarioState, findSeededCallResult, writeScenarioState } from "./scenario-states";
 import {
   answerSeededMock,
@@ -179,6 +179,25 @@ export async function seedPersonaCopy({
   if (state && state !== "day-done" && state !== "rest-day") {
     await writeScenarioState({ goalId: copy.goalId, state, userId: copy.userId });
   }
+
+  return copy;
+}
+
+export async function seedPath() {
+  const { learners, now } = await writeSeed(prisma);
+
+  await Object.values(learners).reduce<Promise<void>>(
+    (previous, { goalId }) => previous.then(() => pathSeededGoal({ goalId, now })),
+    Promise.resolve(),
+  );
+
+  return { learners };
+}
+
+export async function seedPathPersonaCopy(options: Parameters<typeof writeSeedPersonaCopy>[1]) {
+  const copy = await writeSeedPersonaCopy(prisma, options);
+
+  await pathSeededGoal({ goalId: copy.goalId, now: copy.now });
 
   return copy;
 }
