@@ -18,12 +18,53 @@ export type PathProgressView = {
   stillNeeded: ReturnType<typeof buildPathStillNeeded>;
 };
 
+type PathStanding = Pick<PathProgressView, "preparation" | "stillNeeded">;
+type ProgressUnavailable = { status: "noGoal" | "notFound" | "unauthorized" };
+
+async function loadStanding(goal: Goal): Promise<PathStanding | null> {
+  const explain = goal.kind === "explain";
+
+  const [preparation, skills, saved] = await Promise.all([
+    explain ? null : getPathGoalPreparation(goal.id),
+    listCurrentUserSkills({ goalId: goal.id }),
+    readSavedPlan(goal.userId, goal.id),
+  ]);
+
+  if ((preparation && preparation.status !== "ready") || skills.status !== "ready") {
+    return null;
+  }
+
+  const graph = parsePlanGraph(saved?.graph);
+
+  return {
+    preparation: preparation?.status === "ready" ? preparation.preparation : null,
+    stillNeeded: buildPathStillNeeded({
+      goalKind: goal.kind,
+      skills: explain ? [] : skills.skills,
+      weights: new Map(graph.skills.map((skill) => [skill.skillId, skill.weight])),
+    }),
+  };
+}
+
+export async function getPathStanding(): Promise<
+  ProgressUnavailable | { standing: PathStanding; status: "ready" }
+> {
+  "use cache: private";
+
+  const resolved = await resolveViewGoal();
+
+  if (resolved.status !== "ready") {
+    return resolved;
+  }
+
+  const standing = await loadStanding(resolved.goal);
+
+  return standing ? { standing, status: "ready" } : { status: "notFound" };
+}
+
 export async function getPathProgressView(
   input: { goalId?: string } = {},
-): Promise<
-  | { status: "noGoal" | "notFound" | "unauthorized" }
-  | { progress: PathProgressView; status: "ready" }
-> {
+): Promise<ProgressUnavailable | { progress: PathProgressView; status: "ready" }> {
   "use cache: private";
 
   const resolved = await resolveViewGoal(input.goalId);
@@ -33,31 +74,21 @@ export async function getPathProgressView(
   }
 
   const { goal } = resolved;
-  const explain = goal.kind === "explain";
 
-  const [preparation, skills, mistakes, saved] = await Promise.all([
-    explain ? null : getPathGoalPreparation(goal.id),
-    listCurrentUserSkills({ goalId: goal.id }),
+  const [standing, mistakes] = await Promise.all([
+    loadStanding(goal),
     countGoalMistakes({ goalId: goal.id }),
-    readSavedPlan(goal.userId, goal.id),
   ]);
 
-  if ((preparation && preparation.status !== "ready") || skills.status !== "ready") {
+  if (!standing) {
     return { status: "notFound" };
   }
 
-  const graph = parsePlanGraph(saved?.graph);
-
   return {
     progress: {
+      ...standing,
       goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
       mistakes: { open: mistakes.status === "ready" ? mistakes.open : 0 },
-      preparation: preparation?.status === "ready" ? preparation.preparation : null,
-      stillNeeded: buildPathStillNeeded({
-        goalKind: goal.kind,
-        skills: explain ? [] : skills.skills,
-        weights: new Map(graph.skills.map((skill) => [skill.skillId, skill.weight])),
-      }),
     },
     status: "ready",
   };

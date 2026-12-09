@@ -10,12 +10,12 @@ import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-go
 import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
-import { getLanguageUnitsView } from "@zoonk/core/view-models/language/get-language-units-view";
+import { getLanguageAlphabet } from "@zoonk/core/view-models/language/get-language-units-view";
 import { getPlanCertificates } from "@zoonk/core/view-models/map/get-field-map-view";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { hasOnboardingQuestions } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
-import { getPathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { getPathStanding } from "@zoonk/core/view-models/progress/get-progress-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
@@ -179,15 +179,15 @@ function getPreparation({
 }: {
   forExam: boolean;
   standing:
-    | Extract<Awaited<ReturnType<typeof getPathProgressView>>, { status: "ready" }>["progress"]
+    | Extract<Awaited<ReturnType<typeof getPathStanding>>, { status: "ready" }>["standing"]
     | null;
-  syllabus: Awaited<ReturnType<typeof getPathSyllabusView>>;
+  syllabus: Awaited<ReturnType<typeof getPathSyllabusView>> | null;
 }) {
   if (!standing?.preparation) {
     return null;
   }
 
-  const ready = syllabus.status === "ready" ? syllabus.syllabus : null;
+  const ready = syllabus?.status === "ready" ? syllabus.syllabus : null;
 
   return {
     forExam,
@@ -199,16 +199,30 @@ function getPreparation({
   };
 }
 
+async function loadPlanDetails() {
+  const language = await getLanguageProgressView();
+
+  if (language.status === "ready") {
+    return { language: language.progress, standing: null, syllabus: null };
+  }
+
+  const [progress, syllabus] = await Promise.all([getPathStanding(), getPathSyllabusView()]);
+
+  return {
+    language: null,
+    standing: progress.status === "ready" ? progress.standing : null,
+    syllabus,
+  };
+}
+
 async function JourneyContent() {
   // The locale comes from the root param: a prefetch warms its caches with `params` still pending.
-  const [readAt, result, progress, language, units, syllabus, buddy, locale, goals] =
+  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, locale, goals] =
     await Promise.all([
       getReadAt(),
       getPlanTabPathView(),
-      getPathProgressView(),
-      getLanguageProgressView(),
-      getLanguageUnitsView(),
-      getPathSyllabusView(),
+      loadPlanDetails(),
+      getLanguageAlphabet(),
       getLearnerBuddy(),
       lang(),
       listCurrentUserGoalPaths(),
@@ -232,7 +246,7 @@ async function JourneyContent() {
   const { goal, plan } = result.view;
 
   const goalStatus = getGoalStatus(activeGoal);
-  const readySyllabus = syllabus.status === "ready" ? syllabus.syllabus : null;
+  const readySyllabus = syllabus?.status === "ready" ? syllabus.syllabus : null;
 
   const subjects =
     readySyllabus && hasSubjectPages({ goalKind: readySyllabus.goal.kind, syllabus: readySyllabus })
@@ -248,9 +262,6 @@ async function JourneyContent() {
     hasCompletedLessons(goal.id),
     hasSavedLessons(goal.id),
   ]);
-
-  const standing = progress.status === "ready" ? progress.progress : null;
-  const alphabet = units.status === "ready" ? units.units.alphabet : null;
 
   return (
     <JourneyClient
@@ -279,7 +290,7 @@ async function JourneyContent() {
       goalId={goal.id}
       goalStatus={goalStatus}
       hasMindMaps={hasMindMapsPage(goal.kind)}
-      language={language.status === "ready" ? language.progress : null}
+      language={language}
       outliningNext={outliningNext}
       plan={
         subjects
