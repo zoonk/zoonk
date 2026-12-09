@@ -1,17 +1,9 @@
-import java.util.Properties
+import com.zoonk.buildlogic.fixtureFileProperty
 
 plugins {
     id("zoonk.android.library")
     alias(libs.plugins.kotlin.serialization)
 }
-
-// Written by `pnpm dev`; without it, `pnpm dev:direct`'s port.
-val localApiBaseUrl =
-    providers
-        .fileContents(layout.projectDirectory.file("../../local-development.properties"))
-        .asText
-        .map { Properties().apply { load(it.reader()) }.getProperty("apiBaseUrl") }
-        .orElse("http://localhost:4000")
 
 fun environment(name: String) = "\"${providers.environmentVariable(name).getOrElse("")}\""
 
@@ -26,14 +18,12 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "API_BASE_URL", "\"${localApiBaseUrl.get()}\"")
             // The API refuses tokens for `com.zoonk.debug`, so a debug build sends none rather than spend Google decodes.
             buildConfigField("String", "PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER", "\"\"")
             buildConfigField("String", "VERSION_NAME", "\"${providers.gradleProperty("zoonk.versionName").get()}-debug\"")
         }
 
         release {
-            buildConfigField("String", "API_BASE_URL", "\"https://api.zoonk.com\"")
             buildConfigField("String", "PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER", environment("PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER"))
             buildConfigField("String", "VERSION_NAME", "\"${providers.gradleProperty("zoonk.versionName").get()}\"")
         }
@@ -107,8 +97,6 @@ val nativeProfileFixtures = rootProject.file("../../packages/core/src/profile/qu
 val codeRunEvents = rootProject.file("../../packages/core/src/library/activities/programs/code-run-events.json")
 
 tasks.withType<Test>().configureEach {
-    inputs.file(nativeProfileFixtures)
-    inputs.file(codeRunEvents)
-    systemProperty("zoonk.profileFixtures", nativeProfileFixtures.absolutePath)
-    systemProperty("zoonk.codeRunEvents", codeRunEvents.absolutePath)
+    fixtureFileProperty("zoonk.profileFixtures", nativeProfileFixtures)
+    fixtureFileProperty("zoonk.codeRunEvents", codeRunEvents)
 }

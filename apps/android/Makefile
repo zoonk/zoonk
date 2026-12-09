@@ -1,5 +1,5 @@
 GRADLEW := $(if $(CI),,node ../../scripts/dev/queue.mts) ./gradlew
-GRADLE_ARGUMENTS ?= --console=plain
+GRADLE_ARGUMENTS ?= --console=plain $(if $(CI),,--max-workers=4)
 DEFAULT_ANDROID_SDK := $(firstword $(wildcard $(HOME)/Library/Android/sdk $(HOME)/Android/Sdk))
 ANDROID_HOME ?= $(DEFAULT_ANDROID_SDK)
 export ANDROID_HOME
@@ -21,7 +21,7 @@ test:
 	$(GRADLEW) $(GRADLE_ARGUMENTS) $(TEST_TASKS)
 
 ui-test:
-	$(GRADLEW) $(GRADLE_ARGUMENTS) connectedDebugAndroidTest
+	node scripts/with-emulator.mts $(GRADLE_ARGUMENTS)
 
 lint:
 	$(GRADLEW) $(GRADLE_ARGUMENTS) $(LINT_TASKS)

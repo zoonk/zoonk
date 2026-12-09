@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     id("zoonk.android.application")
     alias(libs.plugins.aboutlibraries.android)
     alias(libs.plugins.sentry.android)
 }
+
+// Written by `pnpm dev`; without it, `pnpm dev:direct`'s port.
+// Kept in `:app` so per-worktree API URLs never invalidate `:core:data` or feature build caches.
+val localApiBaseUrl =
+    providers
+        .fileContents(layout.projectDirectory.file("../local-development.properties"))
+        .asText
+        .map { Properties().apply { load(it.reader()) }.getProperty("apiBaseUrl") }
+        .orElse("http://localhost:4000")
 
 // Firebase's config for study reminder pushes, from the project's console with com.zoonk and com.zoonk.debug
 // registered. Builds without it start no Firebase, and turning push on fails as offline would.
@@ -23,12 +34,14 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             isPseudoLocalesEnabled = true
+            buildConfigField("String", "API_BASE_URL", "\"${localApiBaseUrl.get()}\"")
             buildConfigField("String", "SENTRY_DSN", "\"\"")
             buildConfigField("String", "POSTHOG_PROJECT_TOKEN", "\"\"")
             buildConfigField("String", "POSTHOG_HOST", "\"\"")
         }
 
         release {
+            buildConfigField("String", "API_BASE_URL", "\"https://api.zoonk.com\"")
             buildConfigField("String", "SENTRY_DSN", "\"${providers.gradleProperty("sentryDsn").getOrElse("")}\"")
             buildConfigField("String", "POSTHOG_PROJECT_TOKEN", "\"${providers.gradleProperty("posthogProjectToken").getOrElse("")}\"")
             buildConfigField("String", "POSTHOG_HOST", "\"${providers.gradleProperty("posthogHost").getOrElse("")}\"")

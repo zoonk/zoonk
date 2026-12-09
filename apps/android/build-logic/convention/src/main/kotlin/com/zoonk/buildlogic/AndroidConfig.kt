@@ -5,7 +5,12 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.process.CommandLineArgumentProvider
@@ -21,7 +26,7 @@ internal fun Project.configureAndroid(android: CommonExtension) {
     // Each module's tests boot Robolectric in a JVM of their own, and one per core starves the machine.
     val testJvms =
         gradle.sharedServices.registerIfAbsent("unitTestJvms", TestJvms::class.java) {
-            maxParallelUsages.set((Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1))
+            maxParallelUsages.set((Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 2))
         }
 
     android.apply {
@@ -78,11 +83,7 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 test.systemProperty("zoonk.locale", providers.gradleProperty("zoonk.locale").getOrElse(""))
                 // Core's base-map drawings, which `FixtureBaseMaps` reads as the API serves them.
                 val baseMaps = rootProject.file("../../packages/core/src/library/activities/base-maps/generated")
-                test.inputs
-                    .dir(baseMaps)
-                    .withPropertyName("baseMaps")
-                    .withPathSensitivity(PathSensitivity.RELATIVE)
-                test.systemProperty("zoonk.baseMaps", baseMaps.absolutePath)
+                test.fixtureDirectoryProperty("zoonk.baseMaps", baseMaps)
                 // Each picture's layout file names the build it came from, read when the tests run.
                 if (shots.isNotEmpty()) test.jvmArgumentProviders.add(buildIdentity())
             }
@@ -114,6 +115,40 @@ internal const val TARGET_SDK = 37
 private const val MIN_SDK = 26
 
 internal abstract class TestJvms : BuildService<BuildServiceParameters.None>
+
+/** Passes a repo fixture file via a JVM system property without baking its absolute checkout path into the cache key. */
+fun Test.fixtureFileProperty(
+    propertyName: String,
+    file: File,
+) {
+    jvmArgumentProviders.add(RelativeFileArgumentProvider(propertyName, file))
+}
+
+/** Passes a repo fixture directory via a JVM system property without baking its absolute checkout path into the cache key. */
+fun Test.fixtureDirectoryProperty(
+    propertyName: String,
+    directory: File,
+) {
+    jvmArgumentProviders.add(RelativeDirectoryArgumentProvider(propertyName, directory))
+}
+
+private class RelativeFileArgumentProvider(
+    @get:Input val propertyName: String,
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val file: File,
+) : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> = listOf("-D$propertyName=${file.absolutePath}")
+}
+
+private class RelativeDirectoryArgumentProvider(
+    @get:Input val propertyName: String,
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val directory: File,
+) : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> = listOf("-D$propertyName=${directory.absolutePath}")
+}
 
 /**
  * The checkout the tests run from: its commit and a digest of what isn't committed (tracked changes and
