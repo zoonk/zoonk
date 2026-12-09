@@ -239,7 +239,6 @@
   "plan_recommended": "d5ce82564f3a495b934eac20e0723a4cb0c360e35c7729089b79cd61e0e1985f",
   "plan_remembered": "d2dadddecf2b2cb35cda123fb8346fd7e412a965d1cd76ec9704f38be55a1223",
   "plan_remove_focus": "a05156b1e0c2a0ffbaed5d81a766a5fe31489229729679dd1970bce6ff199c78",
-  "plan_rename_description": "ef995453a4c235bc345dfde4483a1c833744ee17cc3a987926f2c0b020c6d99e",
   "plan_rename_goal": "4293f69a2ae57939651b2716f1e6f29a5bcdad6d11d7eee890a8892a5d17e189",
   "plan_rename_label": "024302f701fc2683e7424c9e0813dc0810c24023d341647e964a0e73e2e944e1",
   "plan_resume": "bd1bf65b6d3a8d86e3f200dd8c91f8d96deda2722030584ae01e5b3f5da6f1e9",
@@ -372,7 +371,6 @@
     <string name="plan_rename_goal">Ziel umbenennen</string>
     <!-- [item-name] The label of the field holding a goal's name, not a person's. -->
     <string name="plan_rename_label">Name</string>
-    <string name="plan_rename_description">Wähl einen Namen, den du wiedererkennst. Dein Plan bleibt gleich.</string>
     <string name="plan_pause_goal">Ziel pausieren</string>
     <string name="plan_resume_goal">Ziel fortsetzen</string>
     <string name="plan_archive_goal">Ziel archivieren</string>

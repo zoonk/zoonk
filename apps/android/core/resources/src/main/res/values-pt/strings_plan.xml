@@ -239,7 +239,6 @@
   "plan_recommended": "822705cf81762a7d372d5581315b69867a3549b4394dc11694bf867cdeccfbe8",
   "plan_remembered": "54c4928111bcccad98e9071f366b76b9f67733bbd8b611626b2bdfd0bb19d6dc",
   "plan_remove_focus": "1b330fc98148246a2bea330d6743a38731cc66b70f3dda7068f8492df8f461f3",
-  "plan_rename_description": "89ddf85048d2b17e81a27b08a8f7d118761a328c76a1a8ef7a26e5ea328f8869",
   "plan_rename_goal": "cee66099796c00543b747894ac2000dfac7e8456bda4d4d205b035189d8bfdbb",
   "plan_rename_label": "85e6d325e41ce42cbd2189c88149460f7668dfdc0fa6911e3f2d10a05f2a3ba9",
   "plan_resume": "8f55f1f11468393aa534ab02c076b7d230d08a7c17dff4b9628ed020e7747e2d",
@@ -375,7 +374,6 @@
     <string name="plan_rename_goal">Renomear objetivo</string>
     <!-- [item-name] The label of the field holding a goal's name, not a person's. -->
     <string name="plan_rename_label">Nome</string>
-    <string name="plan_rename_description">Escolha um nome fácil de reconhecer. Seu plano de estudo continua o mesmo.</string>
     <string name="plan_pause_goal">Pausar objetivo</string>
     <string name="plan_resume_goal">Retomar objetivo</string>
     <string name="plan_archive_goal">Arquivar objetivo</string>

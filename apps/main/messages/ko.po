@@ -6880,6 +6880,11 @@ msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
 msgstr "{done, plural, =0 {#개 완료(전체 {total, number}개)} other {#개 완료(전체 {total, number}개)}}"
 
+#: src/i18n/characters-left-text.tsx
+msgctxt "shell.GgsIdU"
+msgid "{count, plural, =0 {No characters left} one {# character left} other {# characters left}}"
+msgstr "{count, plural, =0 {남은 글자 없음} other {#자 남음}}"
+
 #: src/lib/belt-colors.ts
 #: src/lib/belt-label.ts
 msgctxt "_6Vlf7"

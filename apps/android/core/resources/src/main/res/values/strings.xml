@@ -113,4 +113,11 @@ Title of the panel that explains a checked answer in full. -->
         <item quantity="one">%d right in a row</item>
         <item quantity="other">%d right in a row</item>
     </plurals>
+    <!-- What TalkBack reads with a text field near its length limit: how many more characters the learner can type. -->
+    <plurals name="field_characters_left">
+        <item quantity="one">%d character left</item>
+        <item quantity="other">%d characters left</item>
+    </plurals>
+    <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
+    <string name="field_no_characters_left">No characters left</string>
 </resources>

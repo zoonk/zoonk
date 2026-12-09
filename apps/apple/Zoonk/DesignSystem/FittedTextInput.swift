@@ -74,22 +74,147 @@ nonisolated struct TextEdit {
   }
 }
 
+/// Main's near-limit count: a capped field says how many characters it still takes once the
+/// learner is within its last fifth, 100 at most, counted in UTF-16 units as the cap counts them.
+nonisolated enum CharactersLeft {
+  static func shown(in text: String, limit: Int) -> Int? {
+    let left = max(0, limit - text.utf16.count)
+    let window = min(100, (limit + 4) / 5)
+
+    return left <= window ? left : nil
+  }
+}
+
+private enum CountLayout: Equatable {
+  case opening
+  case fullWidth
+  case held(CGFloat)
+
+  var height: CGFloat? {
+    if case .held(let height) = self { return height }
+    return nil
+  }
+}
+
+/// A field that takes at most `limit` characters, drawn by `content` from the binding and
+/// selection it's handed. Near the limit, the field shows how many are left beside the text, so it
+/// never covers it. A single line keeps room for the count at its trailing end and centers it
+/// there. A field of several lines (`axis: .vertical`) keeps the text's full width and puts the
+/// count in a small row under its last line, at the text's trailing edge. A field that grows with
+/// its text (`growsWithText`) keeps the height its text takes as the count appears, so the row
+/// moves nothing outside it and the text scrolls up by the row; one that opens with the count lays
+/// the row out from the start. A code of exact length (`digitsOnly`) shows none.
 struct FittedTextInput<Content: View>: View {
   @Binding var text: String
   let limit: Int
   var digitsOnly = false
+  var axis: Axis = .horizontal
+  var growsWithText = false
+  var opensWithCaretAtEnd = false
   @ViewBuilder let content: (Binding<String>, Binding<TextSelection?>) -> Content
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
   @State private var selection: TextSelection?
+  @State private var placedOpeningCaret = false
   @State private var pending: String?
+  @State private var countLayout: CountLayout = .opening
 
   var body: some View {
-    content(typed, $selection)
-      .onChange(of: pending) {
-        if let pending {
-          correct(pending)
+    let field = content(typed, $selection)
+      .onChange(of: selection) { _, next in
+        guard opensWithCaretAtEnd, !placedOpeningCaret, next?.isInsertion == true else { return }
+
+        // A growing field publishes its own caret as it takes focus, replacing an earlier one.
+        placedOpeningCaret = true
+        selection = TextSelection(insertionPoint: text.endIndex)
+      }
+
+    if digitsOnly {
+      field
+    } else {
+      let left = CharactersLeft.shown(in: text, limit: limit)
+
+      Group {
+        if axis == .vertical {
+          let grows = growsWithText
+          let holds = grows && left != nil
+          // The count's first pass lays the text out alone, to measure the height the box keeps.
+          let measuring = holds && countLayout == .fullWidth
+          let held = holds ? countLayout.height : nil
+
+          VStack(alignment: .trailing, spacing: 0) {
+            field
+              .frame(
+                minHeight: held.map { _ in 0 }, maxHeight: held.map { _ in .infinity },
+                alignment: .top)
+
+            if let left, !measuring {
+              count(left)
+            }
+          }
+          .frame(height: held)
+          .onGeometryChange(for: CountLayout?.self) { proxy in
+            if !grows { return nil }
+            if left == nil { return .fullWidth }
+            if measuring, proxy.size.height > 0 { return .held(proxy.size.height) }
+            return nil
+          } action: { next in
+            if let next { countLayout = next }
+          }
+        } else {
+          field
+            .padding(.trailing, gutter)
+            .overlay(alignment: .trailing) {
+              if let left {
+                count(left)
+              }
+            }
         }
       }
+      .accessibilityHint(hint(left), isEnabled: left != nil)
+      .onChange(of: left == 0) { _, isFull in
+        if isFull {
+          AccessibilityNotification.Announcement(
+            String(
+              localized: "No characters left", table: "DesignSystem",
+              comment: "VoiceOver: a text field took all the characters it can")
+          ).post()
+        }
+      }
+    }
+  }
+
+  private func count(_ left: Int) -> some View {
+    Text(left, format: .number)
+      .typeStyle(Self.countStyle)
+      .foregroundStyle(left == 0 ? .destructiveText : .mutedForeground)
+      .lineLimit(1...1)
+      .fixedSize()
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
+  }
+
+  /// Main's line count under a written answer: data type, so the digits keep their width.
+  private static var countStyle: TypeStyle { .data }
+
+  /// Room for three digits beside a single line's text, the most the count shows.
+  private var gutter: CGFloat {
+    8 + Self.countStyle.width(of: "000", dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+  }
+
+  private func hint(_ left: Int?) -> Text {
+    guard let left else {
+      return Text(verbatim: "")
+    }
+
+    return left == 0
+      ? Text(
+        "No characters left", tableName: "DesignSystem",
+        comment: "VoiceOver: a text field took all the characters it can")
+      : Text(
+        "\(left) characters left", tableName: "DesignSystem",
+        comment: "VoiceOver: how many more characters a text field takes, near its limit")
   }
 
   private var typed: Binding<String> {
@@ -100,13 +225,20 @@ struct FittedTextInput<Content: View>: View {
         pending = nil
         text = next
       } else {
-        // SwiftUI must see the proposed value before a correction can redraw a refused edit.
+        // SwiftUI must draw the refused edit before a correction can redraw it, so the correction
+        // runs on the next turn. An `onChange` of `pending` can't run it: after a text field's own
+        // edit SwiftUI sometimes never calls it, leaving the refused characters in the field.
         pending = next
+        Task { correct() }
       }
     }
   }
 
-  private func correct(_ proposed: String) {
+  private func correct() {
+    guard let proposed = pending else {
+      return
+    }
+
     let insertionEnd: String.Index?
     if case .selection(let range) = selection?.indices, range.isEmpty,
       range.upperBound <= proposed.endIndex
@@ -125,15 +257,5 @@ struct FittedTextInput<Content: View>: View {
     pending = nil
     selection = TextSelection(
       insertionPoint: String.Index(utf16Offset: fitted.caret, in: fitted.text))
-  }
-}
-
-extension View {
-  func fitsAlertText(_ text: Binding<String>, limit: Int) -> some View {
-    onChange(of: text.wrappedValue) { old, proposed in
-      if proposed.utf16.count > limit {
-        text.wrappedValue = TextEdit(from: old, to: proposed).fitted(to: limit).text
-      }
-    }
   }
 }

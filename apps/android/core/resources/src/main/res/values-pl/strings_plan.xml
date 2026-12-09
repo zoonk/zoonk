@@ -239,7 +239,6 @@
   "plan_recommended": "552662706560725d162abb16a21b5a032eff637e13a7b1dc0214f7e5ee8b9782",
   "plan_remembered": "6786ee38304e9a747fd3a7a5b551f8f120c8f86ad8b3aa4cc1751ec7bf9ecb56",
   "plan_remove_focus": "496ceb7f252211ede1028b29435bfc9845d9909e39074f9dc487f2f75e1f9951",
-  "plan_rename_description": "33f4275d90bce01330b6d2e150e13ca07316533cb2700c08e2cf798ad22d82fc",
   "plan_rename_goal": "11c0b91892b76754cb3ee2dd316c5ee1ea72723aa968a83c2c4a7cb7f3f79e30",
   "plan_rename_label": "de63e342ad88adbc84366b78dd5bf1382b39dfeb3e0df73f9e0ea5d4aa8e2132",
   "plan_resume": "cdc91b74bbedd52eab01e54102568420735efa39d252462f009c0c471161b426",
@@ -378,7 +377,6 @@
     <string name="plan_rename_goal">Zmień nazwę celu</string>
     <!-- [item-name] The label of the field holding a goal's name, not a person's. -->
     <string name="plan_rename_label">Nazwa</string>
-    <string name="plan_rename_description">Wybierz nazwę, po której rozpoznasz cel. Twój plan nauki się nie zmieni.</string>
     <string name="plan_pause_goal">Wstrzymaj realizację celu</string>
     <string name="plan_resume_goal">Wznów cel</string>
     <string name="plan_archive_goal">Zarchiwizuj cel</string>

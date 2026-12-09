@@ -1,13 +1,34 @@
 import { execFile } from "node:child_process";
+import { open } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
 const root = path.resolve(process.cwd(), "../..");
 const MAX_OUTPUT = 64 * 1024 * 1024;
+const POINTER_HEADER = "version https://git-lfs.github.com/spec/v1";
 
 export function taskResults(taskId: string) {
   return `*/${taskId}`;
+}
+
+/**
+ * Read from the file itself: `git lfs ls-files` marks a pulled file that a run has since rewritten
+ * the same way as a pointer.
+ */
+async function isPointer(file: string): Promise<boolean> {
+  const handle = await open(file).catch(() => null);
+
+  if (!handle) {
+    return false;
+  }
+
+  try {
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(POINTER_HEADER.length), 0);
+    return buffer.subarray(0, bytesRead).toString() === POINTER_HEADER;
+  } finally {
+    await handle.close();
+  }
 }
 
 function lfs(args: string[]) {
@@ -38,8 +59,10 @@ export async function pullSavedResults(...folders: string[]) {
     throw new Error(`Couldn't pull the saved eval results: ${stderr.trim()}`, { cause: error });
   }
 
-  const { stdout } = await lfs(["ls-files", ...paths]);
-  const pointers = stdout.split("\n").filter((line) => line.split(" ")[1] === "-");
+  const { stdout } = await lfs(["ls-files", "--name-only", ...paths]);
+  const files = stdout.split("\n").filter(Boolean);
+  const checks = await Promise.all(files.map((file) => isPointer(path.join(root, file))));
+  const pointers = files.filter((_, index) => checks[index]);
 
   if (pointers.length > 0) {
     throw new Error(

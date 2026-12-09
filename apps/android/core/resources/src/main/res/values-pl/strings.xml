@@ -30,6 +30,8 @@
   "exam_choice_left_out": "dd5c96a292dd846bf61c069abb1a922d7bad7a9e34af42ac5c114ebbba740441",
   "exam_choice_left_out_several": "90d08f491f4e0cb9bf978faef311ecb067555d82b7dc4877c91b66d3f0e7d830",
   "exam_choice_pick_up_to": "d3968e178d549411ff8a536ae05f4976439c63cab2ba8c5c0c89c287f3fe7547",
+  "field_characters_left": "7f5b99ae073d80df8aa4411f1cd9085fbf1a7f04483f4ec7e89badd267551985",
+  "field_no_characters_left": "c603ac979410b905483439b614acfd695da0c2c40ceb0ce7ba54af422277df43",
   "gate_build_plan": "cb1a9fa56f656073d7dd4b8b4bbb0e506a4670843143bbd22f0763c1a249ca9f",
   "gate_log_in": "8da7ec76ed6463a841dfd016b5f9ab1915734d6b05d2278ff11cdf4e9b917e96",
   "gate_session_ended_description": "bac6db46879f921badef91fed73f4464b22025e98ab5878ada185b39a3ab91bf",
@@ -201,4 +203,13 @@ Title of the panel that explains a checked answer in full. -->
         <item quantity="many">%d z rzędu bez błędu</item>
         <item quantity="other">%d z rzędu bez błędu</item>
     </plurals>
+    <!-- What TalkBack reads with a text field near its length limit: how many more characters the learner can type. -->
+    <plurals name="field_characters_left">
+        <item quantity="one">%d znak pozostał</item>
+        <item quantity="few">%d znaki pozostały</item>
+        <item quantity="many">%d znaków pozostało</item>
+        <item quantity="other">%d znaku pozostało</item>
+    </plurals>
+    <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
+    <string name="field_no_characters_left">Brak znaków</string>
 </resources>

@@ -15,8 +15,10 @@ import systemPrompt from "./goal-specificity.prompt.md";
  * provider refuses some hostile course requests, but Ember answered all 8 legitimate goals a filter
  * might misread, such as pentesting or lethal doses; Haiku and Luna (9.71) fall back. Jev decided
  * all 21 at half Haiku's cost but can't write the shareable goal and the personal details apart.
+ * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: on 35 cases it labeled 100% (1.0 98.6%) at 1.1 s
+ * against 1.7 s p50 for $0.09 against $0.14/1k at list price.
  */
-const defaultModel = "meta/muse-ember";
+const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"] as const;
 

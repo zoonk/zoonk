@@ -30,6 +30,8 @@
   "exam_choice_left_out": "b0d1880806c25c22500b23b0e187b39b66eed8a1f8dd1fafd39e2f5c939b4210",
   "exam_choice_left_out_several": "9f4048c7405b9921485b051dc7452a36a39f4ff1cdb150778d42d8430f38ff19",
   "exam_choice_pick_up_to": "a02c3cee13132eb47b9a6bfafa62b284c0bab495494c860de2a960c5a8ad29c1",
+  "field_characters_left": "4947bb34100ba5f26b67ac5b49a367b2ba24de554ac1c1de7f5c10627977e4f4",
+  "field_no_characters_left": "8ff369ac600a164cdf52b7ebd219ea12d59c38877c8ca2642800eab7469d6273",
   "gate_build_plan": "a98bb51a19e0ed9bf956b3f59e59b89bc66c07d3ad154668530c82c775d467b3",
   "gate_log_in": "2b0884dd61bbc490df35f2b14bf94c213eb0b7c5dec16b99c03c1651f2d73f52",
   "gate_session_ended_description": "9e66c3dd024d6e3282cc37bead14e35933fe62c5669195605543378cfdd507e2",
@@ -200,4 +202,12 @@ Title of the panel that explains a checked answer in full. -->
         <item quantity="many">%d acertos seguidos</item>
         <item quantity="other">%d acertos seguidos</item>
     </plurals>
+    <!-- What TalkBack reads with a text field near its length limit: how many more characters the learner can type. -->
+    <plurals name="field_characters_left">
+        <item quantity="one">%d caractere restante</item>
+        <item quantity="many">%d caracteres restantes</item>
+        <item quantity="other">%d caracteres restantes</item>
+    </plurals>
+    <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
+    <string name="field_no_characters_left">Não restam caracteres</string>
 </resources>

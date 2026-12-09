@@ -132,6 +132,7 @@ fun GoalBox(
     val words = MaterialTheme.zoonkType.lead.copy(color = colors.onSurface, lineHeight = GOAL_LINE_HEIGHT)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val left = rememberCharactersLeft(state, MAX_GOAL_LENGTH)
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GoalPanel(focused, Modifier.fillMaxWidth()) {
@@ -148,7 +149,7 @@ fun GoalBox(
                                 .semantics {
                                     contentDescription = label
                                     if (isAskingForWords) line?.let { error(it) }
-                                },
+                                }.charactersLeftSemantics(left),
                         readOnly = isSubmitting,
                         textStyle = words,
                         cursorBrush = SolidColor(colors.primary),
@@ -165,7 +166,9 @@ fun GoalBox(
                                         style = words,
                                     )
                                 }
-                                field()
+                                // Build my plan, at the end of the words, ends with the field: the number centers on it.
+                                val row = if (hiddenLabel == null) 0.dp else largeButtonHeight() - WORDS_PADDING * 2
+                                CharactersLeftBeside(left, singleLine = false, lineStyle = words, row = row, words = field)
                             }
                         },
                     )
@@ -256,7 +259,8 @@ fun GoalPanel(
 /**
  * Main's question box (`material-questions.tsx`): the goal panel with the words, named [label] for TalkBack only, and
  * the send, an icon button, at the end of their last line. One line of words is as tall as the send, so the send sits [PANEL_ROOM]
- * from the panel's top, end and bottom; with more lines, or larger text, it stays centered on the last one. While the
+ * from the panel's top, end and bottom; with more lines, or larger text, it stays centered on the last one, and the
+ * number of characters left, near the limit, centers on it. While the
  * words have focus, the whole panel comes back into view whenever something moves it without moving their caret, as a
  * browser's scroll anchoring keeps main's: what lands above it in the page (a question going out, its answer), or the
  * keyboard coming back after a fold. Scrolling the page moves nothing in it, so the learner can still read back.
@@ -274,6 +278,7 @@ fun QuestionPanel(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val left = rememberCharactersLeft(state, maxLength)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val inView = remember { BringIntoViewRequester() }
@@ -292,6 +297,7 @@ fun QuestionPanel(
     val words = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface)
     val lineHeight = with(density) { words.lineHeight.toDp() }
     val sendLift = (WORDS_PADDING + lineHeight / 2 - SEND_SIZE / 2).coerceAtLeast(0.dp)
+    val countRow = maxOf(lineHeight, SEND_SIZE - WORDS_PADDING * 2)
 
     GoalPanel(focused, modifier.fillMaxWidth().onPlaced { placedAt = it.positionInParent().y }) {
         // Main's `p-1.5 pl-4`.
@@ -310,7 +316,8 @@ fun QuestionPanel(
                         .weight(1f)
                         .focusRequester(focus)
                         .submitOnEnter(state, onAsk)
-                        .semantics { contentDescription = label },
+                        .semantics { contentDescription = label }
+                        .charactersLeftSemantics(left),
                 textStyle = words,
                 cursorBrush = SolidColor(colors.primary),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
@@ -320,7 +327,7 @@ fun QuestionPanel(
                 decorator = { field ->
                     Box(Modifier.heightIn(min = SEND_SIZE).padding(vertical = WORDS_PADDING)) {
                         if (state.text.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = words)
-                        field()
+                        CharactersLeftBeside(left, singleLine = false, lineStyle = words, row = countRow, words = field)
                     }
                 },
             )

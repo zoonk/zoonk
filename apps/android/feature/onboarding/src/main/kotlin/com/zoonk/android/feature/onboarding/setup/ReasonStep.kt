@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -23,7 +22,6 @@ import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.plan.reasonTitleResource
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingAnswerInputReason
 import com.zoonk.api.models.PathOnboardingLanguageAim
@@ -97,7 +95,7 @@ internal fun ColumnScope.ReasonStep(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             state = words.fields[1],
-                            inputTransformation = InputTransformation.fitTo(MAX_ANSWER_LENGTH),
+                            maxLength = MAX_ANSWER_LENGTH,
                             lineLimits = TextFieldLineLimits.SingleLine,
                             keyboardOptions =
                                 KeyboardOptions(

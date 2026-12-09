@@ -239,7 +239,6 @@
   "plan_recommended": "22950871e020e78c8570ba714e26857e35ec984a23c47a95a6d38f503a155b4a",
   "plan_remembered": "6699768479523d91b714af1045bdff4f9f496718602ba9ec19de8cca94b476d9",
   "plan_remove_focus": "2748a1fcdbc2bbbee670ec240a41c4a1bf28da97eb1287dfda0ffdecb191e019",
-  "plan_rename_description": "fc0090f393a58b8387b93486fd9d33f239f5bd65db010416e0e2f3916e89f91b",
   "plan_rename_goal": "017a4209a028dc5e955ea51d5229eb192bd89cd49c296e222e76ea7962d46bc1",
   "plan_rename_label": "605ea1c07a3d5aecab6d3cdbcaef10d428ec5766fb4c0fbba4ef6f22fb347d16",
   "plan_resume": "1cfe2610404eb61022af10ed1fab9bbc472f7a8673352d995800145b565e2957",
@@ -369,7 +368,6 @@
     <string name="plan_rename_goal">目標の名前を変更</string>
     <!-- [item-name] The label of the field holding a goal's name, not a person's. -->
     <string name="plan_rename_label">名前</string>
-    <string name="plan_rename_description">わかりやすい名前を付けてください。学習計画は変わりません。</string>
     <string name="plan_pause_goal">目標を一時停止する</string>
     <string name="plan_resume_goal">目標を再開する</string>
     <string name="plan_archive_goal">目標をアーカイブする</string>

@@ -466,7 +466,8 @@ struct WritingEditorPage: View {
 
     VStack(alignment: .leading, spacing: 8) {
       FittedTextInput(
-        text: Binding(get: { writer.text }, set: writer.write), limit: EssayWriter.maxLength
+        text: Binding(get: { writer.text }, set: writer.write), limit: EssayWriter.maxLength,
+        axis: .vertical
       ) { text, selection in
         TextEditor(text: text, selection: selection)
           .typeStyle(.writing)
@@ -474,11 +475,11 @@ struct WritingEditorPage: View {
           .focused($isFocused)
           // What's being graded is what was sent.
           .disabled(writer.status == .grading)
-          .fieldBorder(isFocused: isFocused, holdsFocus: true)
-          .frame(maxHeight: .infinity)
           .accessibilityLabel(label)
           .accessibilityHint(Text(count.words))
       }
+      .fieldBorder(isFocused: isFocused, holdsFocus: true)
+      .frame(maxHeight: .infinity)
 
       Text(count.words)
         .typeStyle(.data)

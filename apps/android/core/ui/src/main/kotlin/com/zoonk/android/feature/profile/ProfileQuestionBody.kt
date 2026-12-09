@@ -55,7 +55,6 @@ import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 
@@ -462,7 +461,7 @@ private fun ProfileField(
     field.ObserveEdits(onChange)
     OutlinedTextField(
         state = field,
-        inputTransformation = InputTransformation.fitTo(limit),
+        maxLength = limit,
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         label = label,
