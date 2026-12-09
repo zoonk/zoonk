@@ -59981,12 +59981,6 @@
               }
             ]
           },
-          "glasses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GlassesProgress"
-            }
-          },
           "nextStage": {
             "nullable": true,
             "type": "object",
@@ -60082,7 +60076,6 @@
           "collection",
           "energy",
           "firstSteps",
-          "glasses",
           "nextStage",
           "stage",
           "thisWeek",
@@ -60183,49 +60176,6 @@
           "total"
         ],
         "description": "Account-level first steps applicable to the current goal, checked from the learner's history. Today marks a step included in the saved missions; available steps can be completed anytime. There is no separate reward. Once every applicable step is done the list stays for the rest of that learner-local day (completedOn), then is null; it is also null from the learner's fourteenth study day."
-      },
-      "GlassesProgress": {
-        "type": "object",
-        "properties": {
-          "current": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "earned": {
-            "type": "boolean"
-          },
-          "glasses": {
-            "type": "string",
-            "enum": [
-              "round",
-              "star",
-              "aviator",
-              "catEye",
-              "retro",
-              "monocle",
-              "diamond",
-              "heart",
-              "shutter",
-              "halfMoon",
-              "goggles",
-              "hexagon",
-              "flipUp",
-              "__unknown_api_value__"
-            ]
-          },
-          "target": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "current",
-          "earned",
-          "glasses",
-          "target"
-        ]
       },
       "BuddyDiet": {
         "type": "object",
@@ -60503,6 +60453,12 @@
           "buddyAte": {
             "$ref": "#/components/schemas/BuddyDiet"
           },
+          "challengeWins": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Every challenge won by the week's end, so the week shows the Challenge wins trophy's tier it had then"
+          },
           "comparison": {
             "type": "object",
             "properties": {
@@ -60742,6 +60698,7 @@
         "required": [
           "badges",
           "buddyAte",
+          "challengeWins",
           "comparison",
           "days",
           "lastWeek",
