@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, type Goal, prisma } from "@zoonk/db";
+import { type CourseLevel, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
@@ -24,8 +24,6 @@ import { getSkillLevelRows, toIdKey } from "../../library/_utils/shared-rows";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
 import { mistakeLearnerText } from "../../mistakes/_utils/mistake-script";
-import { hasGoalPlanDeadline } from "../../plans/_utils/plan-end";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { getSession } from "../../users/get-session";
 import { buildPlanLessonRows } from "../_utils/plan-lesson-rows";
 import { readLessonSkills } from "./_utils/lesson-skills";
@@ -102,23 +100,18 @@ function formatUnitLevels({
 function buildUnitLessonRows({
   chapterId,
   finishedLessonIds,
-  goal,
   lessonIds,
   savedPlan,
   todayBlocks,
 }: {
   chapterId: string;
   finishedLessonIds: ReadonlySet<string>;
-  goal: Pick<Goal, "kind" | "targetDate"> | null;
   lessonIds: readonly string[];
   savedPlan: SavedPlan | null;
   todayBlocks: readonly { lessonId: string | null }[];
 }) {
   return buildPlanLessonRows({
     chapterId,
-    deadline:
-      goal !== null &&
-      hasGoalPlanDeadline({ goal, settings: parsePlanSettings(savedPlan?.settings) }),
     finishedLessonIds,
     items: savedPlan?.items ?? [],
     lessons: lessonIds.map((id) => ({ id, skillIds: [] })),
@@ -207,7 +200,6 @@ export async function getLanguageUnitView({
   const rows = buildUnitLessonRows({
     chapterId: chapter.id,
     finishedLessonIds,
-    goal,
     lessonIds,
     savedPlan,
     todayBlocks,

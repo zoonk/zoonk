@@ -1,15 +1,14 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { examStructureSchema } from "../../library/exams/blueprint-contract";
 import { CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
-import { listMockPrepWrites } from "./prepare-mock-questions";
+import { type MockQuestionWrites, listMockPrepWrites } from "./prepare-mock-questions";
 
 const NOW = new Date("2026-03-02T06:00:00Z");
-const SCHEDULED = new Date("2026-03-04T00:00:00Z");
 const CITATION = { passage: "Synthetic notice", sourceId: "notice" };
 const OBJECTIVE_SUBJECTS = ["Direito Administrativo", "Ética no Serviço Público"];
 
@@ -69,17 +68,10 @@ function examStructure(writtenQuestions: number | null) {
 
 const AREAS = [...OBJECTIVE_SUBJECTS, ...OBJECTIVE_SUBJECTS, WRITTEN, WRITTEN];
 
-/** `day` is the exam day the plan saved for the paper; null when it predates the notice's days. */
-async function scheduledPaperSetup({
-  day,
-  writtenQuestions = null,
-}: {
-  day: number | null;
-  writtenQuestions?: number | null;
-}) {
+async function paperSetup() {
   const [user, blueprint, skills] = await Promise.all([
     userFixture(),
-    examBlueprintFixture({ structure: examStructure(writtenQuestions) }),
+    examBlueprintFixture({ structure: examStructure(2) }),
     skillsFixture(AREAS.map((area, index) => `${area} ${index} ${crypto.randomUUID()}`)),
   ]);
 
@@ -90,7 +82,7 @@ async function scheduledPaperSetup({
     userId: user.id,
   });
 
-  const plan = await planFixture({
+  await planFixture({
     goalId: goal.id,
     graph: {
       phases: [{ milestone: null, name: "Phase" }],
@@ -103,36 +95,17 @@ async function scheduledPaperSetup({
         weight: null,
       })),
     },
-    settings: {
-      mockFunding: [{ contributions: [], date: "2026-03-04", day, fullLength: false, minutes: 30 }],
-    },
   });
 
-  await Promise.all([
-    planItemFixture({
-      kind: "mock",
-      planId: plan.id,
-      position: 0,
-      scheduledFor: SCHEDULED,
-      titleSnapshot: "Mock exam",
-    }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
-  ]);
+  await prisma.subscription.create({
+    data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+  });
 
   const written = new Set(
     skills.flatMap((skill, index) => (AREAS[index] === WRITTEN ? [skill.id] : [])),
   );
 
   return { blueprint, goal, written };
-}
-
-async function listScheduledWrites(goalId: string) {
-  const { papers, urgentShort } = await listMockPrepWrites({ goalId });
-  const paper = papers.find(({ key }) => key === SCHEDULED.toISOString());
-
-  return { urgentShort, writes: paper?.writes ?? null };
 }
 
 /** The written paper's skills already hold objective questions, as an earlier writer left them. */
@@ -156,7 +129,7 @@ async function writeQuestions({
   writes,
 }: {
   examBlueprintId: string;
-  writes: NonNullable<Awaited<ReturnType<typeof listScheduledWrites>>["writes"]>;
+  writes: MockQuestionWrites["writes"];
 }) {
   await Promise.all(
     writes.flatMap((write) =>
@@ -189,12 +162,8 @@ async function supplyPass({
   return papers;
 }
 
-/**
- * The notice counts the written paper's two questions, so only its section marks it as written,
- * and the plan saved its mock before the notice put the exam's sections on a day.
- */
 async function writtenBankSetup() {
-  const fixture = await scheduledPaperSetup({ day: null, writtenQuestions: 2 });
+  const fixture = await paperSetup();
 
   await bankWrittenSkillQuestions({
     examBlueprintId: fixture.blueprint.id,
@@ -203,44 +172,6 @@ async function writtenBankSetup() {
 
   return fixture;
 }
-
-describe("preparing a scheduled mock's questions", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => vi.useRealTimers());
-
-  it("writes the questions for the subjects the paper asks, not for the written paper", async () => {
-    const { blueprint, goal, written } = await scheduledPaperSetup({ day: 1 });
-
-    const { urgentShort, writes } = await listScheduledWrites(goal.id);
-    const asked = (writes ?? []).flatMap((write) => write.skillIds);
-
-    expect(urgentShort).toBe(true);
-    expect(asked.length).toBeGreaterThan(0);
-    expect(asked.filter((skillId) => written.has(skillId))).toStrictEqual([]);
-
-    await writeQuestions({ examBlueprintId: blueprint.id, writes: writes ?? [] });
-
-    await expect(listScheduledWrites(goal.id)).resolves.toStrictEqual({
-      urgentShort: false,
-      writes: null,
-    });
-  });
-
-  it("doesn't seat questions written for the written paper's skills on the objective paper", async () => {
-    const { blueprint, goal, written } = await scheduledPaperSetup({ day: 1 });
-
-    await bankWrittenSkillQuestions({ examBlueprintId: blueprint.id, written });
-
-    const { urgentShort, writes } = await listScheduledWrites(goal.id);
-
-    expect(urgentShort).toBe(true);
-    expect((writes ?? []).flatMap((write) => write.skillIds).length).toBeGreaterThan(0);
-  });
-});
 
 describe("writing an exam's mock questions ahead", () => {
   beforeEach(() => {
