@@ -159,7 +159,7 @@ private struct PlanExamChoiceSection: View {
   }
 }
 
-/// Only when the learner's time doesn't cover everything in depth.
+/// Which of an exam's subjects come first; a plan of one subject has none to put before others.
 private struct PlanFocusSection: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppRouter.self) private var router
@@ -171,8 +171,7 @@ private struct PlanFocusSection: View {
 
   var body: some View {
     let choices = plan.areas.filter { !$0.skipped && $0.partOf == nil }
-    let canChoose =
-      plan.feasibility?.deadline != nil && !(plan.feasibility?.fits ?? true) && choices.count > 1
+    let canChoose = goal.kind == .exam && choices.count > 1
 
     if canChoose {
       let focused = Set(choices.filter(\.focused).map(\.name))
@@ -225,7 +224,7 @@ private struct PlanFocusSection: View {
   private var footer: some View {
     SectionFooter {
       Text(
-        "The subjects you pick get more of your time.", tableName: "Plan",
+        "The subjects you pick come first.", tableName: "Plan",
         comment: "What focusing on subjects does")
     }
   }
@@ -249,51 +248,19 @@ private struct PlanFocusSection: View {
 
     let areas = choices.map(\.name).filter { selection.contains($0) }
 
-    if let remedy = remedy(for: areas) {
-      Button {
-        editor.run { await focus(on: areas, with: remedy) }
-      } label: {
-        Text(verbatim: Self.remedyLabel(remedy, today: plan.today))
+    Button {
+      editor.run { await focus(on: areas) }
+    } label: {
+      if selection.isEmpty, !focused.isEmpty {
+        Text(
+          "Remove focus", tableName: "Plan",
+          comment: "Saves no subject to focus on, so the plan has no focus")
+      } else {
+        Text("Save", tableName: "Plan", comment: "Saves the subjects to focus on")
       }
-      .layoutCellControl("button")
-    } else {
-      Button {
-        editor.run { await focus(on: areas) }
-      } label: {
-        if selection.isEmpty, !focused.isEmpty {
-          Text(
-            "Remove focus", tableName: "Plan",
-            comment: "Saves no subject to focus on, so the plan has no focus")
-        } else {
-          Text("Save", tableName: "Plan", comment: "Saves the subjects to focus on")
-        }
-      }
-      .disabled(selection == focused || editor.changedNothing([.focusAreas(areas)]))
-      .layoutCellControl("button")
     }
-  }
-
-  /// The time or date that fits more of the focus the learner just tried, while it's still the pick.
-  private func remedy(for areas: [String]) -> FocusRemedy? {
-    guard !areas.isEmpty, case .unchanged(_, let edits, let remedy?) = editor.latest,
-      edits == [.focusAreas(areas)]
-    else {
-      return nil
-    }
-
-    return remedy
-  }
-
-  private static func remedyLabel(_ remedy: FocusRemedy, today: String) -> String {
-    switch remedy {
-    case .minutes(let minutes):
-      String(
-        localized: "Study \(planDurationText(minutes: Double(minutes))) a day", table: "Plan")
-    case .date(let date):
-      String(
-        localized: "Move end date to \(PlanDate.format(date, .sentence, today: today))",
-        table: "Plan")
-    }
+    .disabled(selection == focused || editor.changedNothing([.focusAreas(areas)]))
+    .layoutCellControl("button")
   }
 
   /// What the area holds, and once it's picked, the part of it the learner named.
@@ -307,38 +274,24 @@ private struct PlanFocusSection: View {
       note: isPicked ? area.focusPart.map { Text("Only \($0)", tableName: "Plan") } : nil)
   }
 
-  /// A pick that changed nothing stays, with main's words for why at the editor's foot, and the
-  /// time or date that would fit more of it as the one action.
-  private func focus(on areas: [String], with remedy: FocusRemedy? = nil) async {
+  /// A pick that changed nothing stays, with main's words for why at the editor's foot.
+  private func focus(on areas: [String]) async {
     let saved = await editor.change(
-      [.focusAreas(areas)] + (remedy.map { [$0.edit] } ?? []),
-      unchanged: areas.isEmpty
-        ? nil
-        : { Self.unchangedSentence($0, remedy: $1, areas: areas) })
+      [.focusAreas(areas)],
+      unchanged: areas.isEmpty ? nil : { _ in Self.unchangedSentence(areas: areas) })
 
     if saved {
       picked = nil
     }
   }
 
-  /// The button names the time or the date, so the sentence says only which one it takes.
-  private static func unchangedSentence(
-    _ reason: UnchangedReason, remedy: FocusRemedy?, areas: [String]
-  ) -> String {
+  /// Every lesson a path holds is in it already, so a focus that changed nothing had nothing to
+  /// bring in.
+  private static func unchangedSentence(areas: [String]) -> String {
     let names = areas.formatted(.list(type: .and))
 
-    return switch (reason, remedy) {
-    case (.alreadyIn, _):
-      String(
-        localized: "Nothing changed. All \(names) lessons are already in your plan.", table: "Plan")
-    case (.cantMove, .date):
-      String(
-        localized: "Nothing changed. To fit more of \(names), move your end date.", table: "Plan")
-    case (.cantMove, .minutes), (.cantMove, .none):
-      String(
-        localized: "Nothing changed. To fit more of \(names), study longer each day.", table: "Plan"
-      )
-    }
+    return String(
+      localized: "Nothing changed. All \(names) lessons are already in your plan.", table: "Plan")
   }
 }
 

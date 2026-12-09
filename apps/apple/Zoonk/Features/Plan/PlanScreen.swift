@@ -134,7 +134,7 @@ private struct PlanSetupLeft: View {
       }
     } description: {
       Text(
-        "Answer them and we'll plan every day until you reach your goal.", tableName: "Plan",
+        "Answer them and we'll plan your lessons until you reach your goal.", tableName: "Plan",
         comment: "Why the Plan waits for the goal's setup questions")
     }
     .bottomBar {
@@ -196,7 +196,7 @@ private struct PlanContent: View {
       let openingContext = context
       context.slotOpening = {
         SuggestionOpening(
-          item: openingContext.suggestions(in: store).shown, plan: plan,
+          item: openingContext.suggestions(in: store).shown,
           inSheet: sheet?.isSuggestion == true, editing: adjusting != nil)
       }
       return context
@@ -227,16 +227,16 @@ private struct PlanContent: View {
 
             VStack(alignment: .leading, spacing: 32) {
               PageSection {
-                PlanSummary(context: context, syllabus: syllabus, opensPath: structure != nil)
+                PlanSummary(context: context)
                   .rowSeparatorHiddenBelow()
-                PlanStandingRow(context: context)
+                PlanPausedRow(context: context)
                 PlanAudienceRow(context: context)
               } header: {
                 EmptyView()
               }
               testedOutChange
               PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: true)
-              PlanMoreSection(goal: goal, testRow: moreTestRow(structure: structure))
+              PlanMoreSection(goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan))
             }
           }
         }
@@ -244,31 +244,28 @@ private struct PlanContent: View {
         .paneSplit(true)
       } else {
         ZoonkList {
-          header(context, syllabus: syllabus, structure: structure)
+          header(context)
           rebuildNotice
           testedOutChange
           PlanSuggestionSection(context: context, answer: $slotAnswer)
           Section {
-            PlanStandingRow(context: context)
+            PlanPausedRow(context: context)
             PlanAudienceRow(context: context)
           }
           structureSections(context: context, structure: structure)
-          PlanMoreSection(goal: goal, testRow: moreTestRow(structure: structure))
+          PlanMoreSection(goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan))
         }
       }
     }
     .resumeGoalBar(isShown: goal.status == .paused)
     .examOverBar(
-      goal: goal,
-      isShown: goal.status != .paused && goal.kind == .exam && plan.status?.kind == .pastDate
-    )
+      goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver)
     .announcesStatus(rebuildStatus)
     .onChange(of: goal.planRebuild) { old, new in
       rebuildReady = old == .preparing && new == ContentCountry.Rebuild.none
     }
     .modifier(PlanToolbar(context: context))
-    .planSheets($sheet, context: context, syllabus: syllabus, slotAnswer: $slotAnswer)
-    .loads(planEnd, refreshable: false)
+    .planSheets($sheet, context: context, slotAnswer: $slotAnswer)
     .sheet(item: $adjusting) { section in
       AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store)
         .zoonkSheet()
@@ -294,13 +291,13 @@ private struct PlanContent: View {
   }
 
   @ViewBuilder private var testedOutChange: some View {
-    if let change = plan.changes?.first(where: { $0.kind == "testedOut" }),
+    if let change = plan.changes.first(where: { $0.kind == "testedOut" }),
       change.canUndo || change.status == "undone"
     {
       let outcome = testedOutUndo.outcome.flatMap { $0.id == change.id ? $0.restored : nil }
 
       TestedOutChangeCard(
-        change: change, today: plan.today, isUndone: outcome == true,
+        change: change, isUndone: outcome == true,
         isSaving: testedOutUndo.isRunning, failed: outcome == false
       ) {
         testedOutUndo.run {
@@ -345,23 +342,15 @@ private struct PlanContent: View {
     }
   }
 
-  private func header(_ context: PlanContext, syllabus: GoalSyllabus?, structure: GoalSyllabus?)
-    -> some View
-  {
+  private func header(_ context: PlanContext) -> some View {
     Section {
       PageHeader(LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab")) {
         PlanHeaderActions(context: context)
       }
       .listRowSeparator(.hidden)
-      PlanSummary(context: context, syllabus: syllabus, opensPath: structure != nil)
+      PlanSummary(context: context)
         .listRowSeparator(.hidden)
     }
-  }
-
-  /// Its certificates, for the suggestion line: an exam's course can finish before its plan does
-  /// (its exam-day mocks come after), and a finished plan offers its own.
-  private var planEnd: [any CachedResource] {
-    goal.kind == .exam || plan.end != nil ? [store.planEnd(goalId: goal.id)] : []
   }
 
   /// The claim opens what it wrote: the new certificate, or Certificates for several. They count
@@ -391,12 +380,6 @@ private struct PlanContent: View {
     }
   }
 
-  /// An exam's or a course's test of what the learner knows leads More; a plan drawn as a path
-  /// heads it instead.
-  private func moreTestRow(structure: GoalSyllabus?) -> PlanTestRow? {
-    structure == nil ? nil : PlanTestRow(goalId: goal.id, plan: plan)
-  }
-
   @ViewBuilder
   private func structureSections(context: PlanContext, structure: GoalSyllabus?) -> some View {
     let redos = PlanPendingRedoSection(plan: context.plan)
@@ -407,9 +390,7 @@ private struct PlanContent: View {
     } else {
       redos
 
-      PlanPathSection(
-        context: context, course: context.plan.libraryCourse,
-        testRow: PlanTestRow(goalId: goal.id, plan: context.plan))
+      PlanPathSection(context: context, course: context.plan.libraryCourse)
     }
   }
 }
@@ -444,35 +425,17 @@ struct PlanContext {
 /// that shows another, its sheet closed, another goal, the editor opened) ends what the opening
 /// asked for. Nothing else does: the rest of the plan can change under it.
 struct SuggestionOpening: Equatable {
-  /// The suggestion shown, with what it says (a coverage line's time and share).
+  /// The suggestion shown.
   let item: PlanSlotItem?
-  /// What the fit or optional-study offer's check previewed.
-  let offer: GoalPlan.Offer?
-  /// The same inputs the store uses to invalidate the read these previews came from.
-  let inputs: PlanInputs?
   /// Its sheet: closing it ends what was asked in it.
   let inSheet: Bool
   /// The Plan's editor: the learner changes the plan by hand, and nothing lands under it.
   let editing: Bool
 
-  /// A claim and the next level depend on nothing in the plan.
-  init(item: PlanSlotItem?, plan: GoalPlan, inSheet: Bool, editing: Bool) {
+  init(item: PlanSlotItem?, inSheet: Bool, editing: Bool) {
     self.item = item
     self.inSheet = inSheet
     self.editing = editing
-    offer =
-      switch item {
-      case .fitLessons?: plan.fitOffer
-      case .extraLessons?: plan.extraOffer
-      default: nil
-      }
-
-    switch item {
-    case .pastDate?, .coverage?:
-      inputs = PlanInputs(plan)
-    default:
-      inputs = nil
-    }
   }
 }
 

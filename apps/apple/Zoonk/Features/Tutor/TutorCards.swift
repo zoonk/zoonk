@@ -28,9 +28,7 @@ struct TutorPlanChangeCard: View {
     let facts = try? PracticeJSON.recode(change, as: Facts.self)
     let words = PlanChangeWords.words(
       kind: change.kind, source: change.source, status: change.status.rawValue,
-      operations: facts?.operations ?? [], reason: change.reason, effect: facts?.effect,
-      dateKind: .unknown)
-    let today = PlanDate.today()
+      operations: facts?.operations ?? [], reason: change.reason, effect: facts?.effect)
     // Accepted, and still proposed: its numbers moved, so it asks again with today's.
     let repriced = accepted && change.status == .proposed
 
@@ -53,16 +51,14 @@ struct TutorPlanChangeCard: View {
             TutorDeepenRows(
               deepen: deepen,
               sameLesson: anchor?.caseInsensitiveCompare(conversation.scope.lessonId ?? "")
-                == .orderedSame,
-              today: today)
+                == .orderedSame)
           }
 
-          PlanEffectDiff(
-            effect: facts?.effect, today: today, repriced: repriced, summary: facts?.deepen == nil)
+          PlanEffectDiff(effect: facts?.effect, repriced: repriced, summary: facts?.deepen == nil)
 
           if let date = facts?.officialDate?.date {
             Text(
-              "The official exam date is \(PlanDate.longDay(date, today: today)).",
+              "The official exam date is \(PlanDate.format(date, .sentence, today: PlanDate.today())).",
               tableName: "Tutor",
               comment:
                 "Under a change that moves the exam off its official date; the argument is a day like \"May 5\""
@@ -149,7 +145,7 @@ struct TutorPlanChangeCard: View {
     case .applied:
       switchesAudience
         ? String(localized: "Getting your new plan ready", table: "Plan")
-        : PlanChangeWords.appliedLine(todaySession: change.todaySession?.rawValue)
+        : PlanChangeWords.appliedLine()
     case .declined:
       String(
         localized: "Your plan stays as it was.", table: "Tutor")
@@ -258,7 +254,6 @@ private struct TutorDeepen: Decodable {
 
     let kind: Kind
     let title: String?
-    let day: String
   }
 
   struct Donor: Decodable {
@@ -277,14 +272,14 @@ private struct TutorDeepen: Decodable {
   let donors: [Donor]
 }
 
+/// The lessons a deepening brings, by what they are, never by the day they come.
 private struct TutorDeepenRows: View {
   let deepen: TutorDeepen
   let sameLesson: Bool
-  let today: String
 
   var body: some View {
     let titled = deepen.incoming.filter { $0.kind != .new }
-    let writing = Dictionary(grouping: deepen.incoming.filter { $0.kind == .new }, by: \.day)
+    let writing = deepen.incoming.count { $0.kind == .new }
 
     VStack(alignment: .leading, spacing: 0) {
       ForEach(titled.indices, id: \.self) { index in
@@ -292,9 +287,9 @@ private struct TutorDeepenRows: View {
         incoming(titled[index], count: 1)
       }
 
-      ForEach(writing.keys.sorted(), id: \.self) { day in
-        if !titled.isEmpty || day != writing.keys.min() { Divider() }
-        incoming(.init(kind: .new, title: nil, day: day), count: writing[day]?.count ?? 1)
+      if writing > 0 {
+        if !titled.isEmpty { Divider() }
+        incoming(.init(kind: .new, title: nil), count: writing)
       }
 
       if !deepen.donors.isEmpty {
@@ -318,8 +313,6 @@ private struct TutorDeepenRows: View {
       case .new:
         Text("\(count) new lessons", tableName: "Tutor")
       }
-    let near = PlanWhen.near(row.day, today: today)
-    let date = row.kind == .new ? PlanWhen.words(near.text) : near
     let marked =
       switch row.kind {
       case .redo: ("arrow.counterclockwise", Text("Redo", tableName: "Tutor"))
@@ -329,11 +322,9 @@ private struct TutorDeepenRows: View {
     return rowLayout(symbol: marked.0, spoken: marked.1) {
       facts(title: title, emphasized: row.kind == .redo) {
         if row.kind == .new {
-          Text(verbatim: "\(String(localized: "being prepared", table: "Tutor")) ·")
+          Text("being prepared", tableName: "Tutor")
             .typeStyle(.meta)
         }
-
-        date
       }
     }
   }
@@ -344,7 +335,8 @@ private struct TutorDeepenRows: View {
     return rowLayout(symbol: "minus.circle", spoken: Text("Lessons removed", tableName: "Tutor")) {
       if let correct = donor.evidence.correct, let total = donor.evidence.total, total > 0 {
         facts(title: title) {
-          PlanWhen.date(Text("\(correct)/\(total) correct", tableName: "Tutor"))
+          Text("\(correct)/\(total) correct", tableName: "Tutor")
+            .typeStyle(.data)
         }
         Meter(
           value: Double(correct), total: Double(total), fill: Color.mutedForeground.opacity(0.55)
@@ -352,7 +344,8 @@ private struct TutorDeepenRows: View {
         .accessibilityHidden(true)
       } else {
         facts(title: title) {
-          PlanWhen.words(Text("lower priority", tableName: "Tutor"))
+          Text("lower priority", tableName: "Tutor")
+            .typeStyle(.meta)
         }
       }
     }

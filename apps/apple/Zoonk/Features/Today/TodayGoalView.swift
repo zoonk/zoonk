@@ -241,7 +241,7 @@ struct TodayGoalView: View {
 
   private var asksAfterExam: Bool {
     isAfterExam && !isFinished
-      && plans.plan(goalId: view.goal.id).value?.plan.schedule.fullCourse == false
+      && plans.plan(goalId: view.goal.id).value?.plan.keepsStudying == false
   }
 
   private var language: LanguageTodayView? {
@@ -265,8 +265,7 @@ struct TodayGoalView: View {
       if let insight = view.insight ?? answeredInsight {
         Section {
           MemoryInsightCard(
-            insight: insight, today: view.week.today,
-            dateKind: GoalDateKind(isExam: view.goal.kind == .exam),
+            insight: insight,
             answer: Binding(
               get: { insightAnswers[insight.id] }, set: { insightAnswers[insight.id] = $0 }),
             repriced: Binding(

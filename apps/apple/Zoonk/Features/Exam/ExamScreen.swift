@@ -339,7 +339,7 @@ private struct ExamHero: View {
 
   private func useDate(_ date: String) {
     change.run { [plan, goalId = exam.goalId] in
-      switch await plan.change(goalId: goalId, edits: [.targetDate(date)]) {
+      switch await plan.change(goalId: goalId, edits: [.examDate(date)]) {
       case .done(.applied), .done(.saved), .done(.undone), .done(.unchanged): return true
       case .done(.invalid), .failed: return false
       case .obsolete: return nil

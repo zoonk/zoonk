@@ -5,48 +5,17 @@ import SwiftUI
 enum PlanSlotItem: Hashable {
   case choice(GoalPlan.ExamChoice)
   case courseComplete
-  case coverage
-  /// The exam's optional study, such as its strategy, which fits beside everything it tests.
-  case extraLessons
   case finished
-  case fitLessons
-  case pastDate
-  case tooTight
 
   /// `courseComplete` while a finished part's certificate isn't written yet.
-  static func items(
-    plan: GoalPlan, courseComplete: Bool
-  ) -> [PlanSlotItem] {
-    let status = plan.status?.kind
-    let finished = plan.end != nil
-    let open = status != .pastDate
-    let timeItems: [PlanSlotItem] = [
-      open && plan.fitOffer != nil ? .fitLessons : nil,
-      open && plan.extraOffer != nil ? .extraLessons : nil,
-      open && plan.suggestedTime != nil ? .coverage : nil,
-    ].compactMap(\.self)
-
+  static func items(plan: GoalPlan, courseComplete: Bool) -> [PlanSlotItem] {
+    let finished = plan.state == .finished
     var items: [PlanSlotItem] = !finished && courseComplete ? [.courseComplete] : []
-
-    // A passed date is what the page asks about first (the bar answers it on an exam). A paused goal's
-    // Schedule says so, and its bar resumes it.
-    if status == .pastDate {
-      items.append(.pastDate)
-    }
 
     items += plan.examChoices.filter(\.subjects.isEmpty).map { .choice($0) }
 
     if finished {
-      items += timeItems
       items.append(.finished)
-    }
-
-    if status == .needsAdjusting {
-      items.append(.tooTight)
-    }
-
-    if !finished {
-      items += timeItems
     }
 
     return items
@@ -79,21 +48,6 @@ struct PlanSlotAnswer {
   var until: Date?
 
   var isOver: Bool { until.map { $0 <= .now } ?? false }
-}
-
-private struct PlanChangePanel: ViewModifier {
-  let isShown: Bool
-
-  func body(content: Content) -> some View {
-    if isShown {
-      content
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .panel()
-    } else {
-      content
-    }
-  }
 }
 
 /// One thing at a time, with "{count} more" bringing up the next, as main's slot does: "Not now"
@@ -187,9 +141,6 @@ struct PlanSuggestionSection: View {
           } else if isInline {
             slot(item)
             answerFailure(item)
-          } else if isStatement(item) {
-            slot(item)
-              .accessibilityFocused($focus, equals: .item)
           } else {
             let summary = summary(item)
 
@@ -211,8 +162,6 @@ struct PlanSuggestionSection: View {
           }
         }
         .padding(.vertical, isInline ? 4 : 0)
-        // Beside the page a change to the plan is main's card on its panel.
-        .modifier(PlanChangePanel(isShown: isInline && isPlanChange(item)))
         // Beside the page a card's actions sit beside its words, so they're small, as main's
         // panel draws them; the sheet a line opens draws them large.
         .controlSize(isInline ? .small : .regular)
@@ -434,26 +383,8 @@ struct PlanSuggestionSection: View {
     )
   }
 
-  /// Main's `PlanChangeSuggestion`: a change to the plan, its card on a panel beside the page.
-  private func isPlanChange(_ item: PlanSlotItem) -> Bool {
-    switch item {
-    case .coverage, .fitLessons, .extraLessons: true
-    case .pastDate: !isStatement(item)
-    default: false
-    }
-  }
-
-  /// The page's bottom bar answers it, so its line says everything and opens nothing.
-  private func isStatement(_ item: PlanSlotItem) -> Bool {
-    item == .pastDate && context.goal.kind == .exam
-  }
-
   @ViewBuilder
   private func slot(_ item: PlanSlotItem) -> some View {
-    let offers = PlanSlotActions(
-      apply: { edits in apply(item) { await $0.change(edits) } },
-      notNow: { notNow(item) })
-
     switch item {
     case .choice(let choice) where choice.take > 1:
       PlanSlotCard(
@@ -499,28 +430,6 @@ struct PlanSuggestionSection: View {
       } actions: {
         EmptyView()
       }
-    case .pastDate:
-      if context.goal.kind == .exam {
-        PlanExamOverSlot(context: context, isLine: !isInline)
-      } else {
-        PlanPastDateSlot(context: context, actions: offers)
-      }
-    case .fitLessons:
-      if let offer = context.plan.fitOffer {
-        PlanOfferSlot(
-          context: context, item: item, offer: offer, title: { fitTitle(offer, today: $0) },
-          actions: offers)
-      }
-    case .extraLessons:
-      if let offer = context.plan.extraOffer {
-        PlanOfferSlot(
-          context: context, item: item, offer: offer, title: { _ in extraTitle },
-          facts: { extraFacts(offer, today: $0) }, actions: offers)
-      }
-    case .coverage:
-      if let suggested = context.plan.suggestedTime {
-        PlanCoverageSlot(context: context, suggested: suggested, actions: offers)
-      }
     case .courseComplete:
       PlanSlotCard(title: completeTitle, description: nil) {
         CertificateClaimButton(context: context, item: .courseComplete)
@@ -528,21 +437,6 @@ struct PlanSuggestionSection: View {
       }
     case .finished:
       PlanFinishedSlot(context: context)
-    case .tooTight:
-      PlanSlotCard(
-        title: Text(tooTightTitle),
-        description: Text(
-          "Study longer each day or pick a later date.", tableName: "Plan",
-          comment: "Under the Plan's notice when the plan has more lessons than days left")
-      ) {
-        Button {
-          context.adjust(.top)
-        } label: {
-          Text(
-            "Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
-        }
-        .mainActionUnlessBarHoldsOne()
-      }
     }
   }
 
@@ -550,18 +444,6 @@ struct PlanSuggestionSection: View {
   @ViewBuilder
   private func lineAction(_ item: PlanSlotItem) -> some View {
     switch item {
-    case .tooTight:
-      Button {
-        context.adjust(.top)
-      } label: {
-        Text(
-          "Adjust", tableName: "Plan",
-          comment:
-            "Opens the plan's settings, on the line saying the plan has more lessons than days left"
-        )
-      }
-      .buttonStyle(.outline)
-      .controlSize(.small)
     case .choice:
       SuggestionViewButton(
         label: Text("Choose", tableName: "Plan", comment: "Opens an exam choice's options")
@@ -576,21 +458,7 @@ struct PlanSuggestionSection: View {
       PlanFinishedLineActions(context: context) {
         context.show(.suggestion(item))
       }
-    default:
-      SuggestionViewButton(label: isPlanChange(item) ? seeLabel : nil) {
-        context.show(.suggestion(item))
-      }
     }
-  }
-
-  private var seeLabel: Text {
-    Text(
-      "See", tableName: "Plan", comment: "Opens what a suggested change to the plan would change.")
-  }
-
-  private var tooTightTitle: String {
-    String(
-      localized: "Let's fit your plan to the time left", table: "Plan")
   }
 
   /// What the line says for each suggestion, as main's `SuggestionSummary`: its title.
@@ -598,48 +466,11 @@ struct PlanSuggestionSection: View {
     switch item {
     case .choice(let choice):
       (Text.examChoiceQuestion(group: choice.group, take: choice.take), .symbol("signpost.right"))
-    case .pastDate:
-      (Text(planPastDateTitle(isExam: context.goal.kind == .exam)), .symbol("calendar.badge.clock"))
-    case .fitLessons:
-      (
-        context.plan.fitOffer.map {
-          fitTitle($0, today: context.slotCheck(item).repriced?.preview.effect)
-        } ?? Text(verbatim: ""), .sparkle
-      )
-    case .extraLessons:
-      (extraTitle, .sparkle)
-    case .coverage:
-      (Text(context.plan.suggestedTime.map(PlanCoverageSlot.title) ?? ""), .sparkle)
     case .courseComplete:
       (completeTitle, claimMark(item))
     case .finished:
-      (
-        Text("You finished your plan", tableName: "Plan", comment: "Title once the plan is over"),
-        claimMark(item)
-      )
-    case .tooTight:
-      (Text(tooTightTitle), .symbol("calendar.badge.clock"))
+      (Text(planFinishedTitle(context.plan.next)), claimMark(item))
     }
-  }
-
-  private func fitTitle(_ offer: GoalPlan.Offer, today: PlanEffect?) -> Text {
-    Text(
-      "You have time for \((today ?? offer.effect).lessonsAdded) more lessons", tableName: "Plan",
-      comment: "Title of the offer that brings into the plan more lessons the learner's time fits")
-  }
-
-  private var extraTitle: Text {
-    Text("Study exam strategy too?", tableName: "Plan")
-  }
-
-  /// "15 lessons · Not in the official guide".
-  private func extraFacts(_ offer: GoalPlan.Offer, today: PlanEffect?) -> [String] {
-    [
-      String(
-        localized: "\(today?.lessonsAdded ?? offer.lessons ?? offer.effect.lessonsAdded) lessons",
-        table: "Plan", locale: .appLanguage),
-      context.plan.extraLabel,
-    ]
   }
 
   private func notNow(_ item: PlanSlotItem) {
@@ -666,9 +497,7 @@ struct PlanSuggestionSection: View {
     saved: @escaping (inout PlanStore.SuggestionState) -> Void = { _ in }
   ) {
     let key = store.suggestionKey(goalId: context.goal.id)
-    let editor = PlanEditor(
-      goalId: context.goal.id, store: store,
-      dateKind: GoalDateKind(isExam: context.goal.kind == .exam))
+    let editor = PlanEditor(goalId: context.goal.id, store: store)
     answer = PlanSlotAnswer(key: key, item: item, editor: editor)
 
     editor.run {
@@ -792,8 +621,7 @@ private struct PlanCertificateAction: View {
   }
 }
 
-/// The finished plan's line, as main's: its certificate, and "View" while there's more to show
-/// (what to study next) or no certificate to offer.
+/// The finished plan's line, as main's: "View" while it offers a way on, else its certificate.
 private struct PlanFinishedLineActions: View {
   @Environment(PlanStore.self) private var store
 
@@ -801,16 +629,13 @@ private struct PlanFinishedLineActions: View {
   let open: () -> Void
 
   var body: some View {
-    let end = store.planEnd(goalId: context.goal.id).value
-    let certificates = end?.offeredCertificates
+    let certificates = store.planEnd(goalId: context.goal.id).value?.offeredCertificates
 
     HStack(spacing: 8) {
-      if let certificates {
-        PlanCertificateAction(context: context, certificates: certificates)
-      }
-
-      if certificates == nil || end?.hasMore == true {
+      if context.plan.next != nil {
         SuggestionViewButton(action: open)
+      } else if let certificates {
+        PlanCertificateAction(context: context, certificates: certificates)
       }
     }
     .buttonStyle(.outline)
@@ -823,16 +648,19 @@ extension PlanEnd {
   fileprivate var offeredCertificates: Certificates? {
     certificates.flatMap { $0.unclaimed.isEmpty && $0.earned.isEmpty ? nil : $0 }
   }
-
-  /// A next level or related courses: what to study next.
-  fileprivate var hasMore: Bool {
-    next.map { $0.nextLevel != nil || !$0.related.isEmpty } ?? false
-  }
 }
 
+/// Main's `useOfferTitle`: the offer a finished goal leads with, as Today's and the story's name it.
+func planFinishedTitle(_ offer: NextLevelOffer?) -> String {
+  offer?.title
+    ?? String(localized: "You finished your plan", table: "Plan", comment: "Title once the plan is over")
+}
+
+/// Main's `StudyNextSuggestion`: a finished goal's way on, the offer Today leads with, beside the
+/// certificate it earned. "Keep going" is the same press as Today's and the story's.
 private struct PlanFinishedSlot: View {
-  @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var store
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.isInSuggestionSheet) private var isInSheet
 
   let context: PlanContext
@@ -843,15 +671,16 @@ private struct PlanFinishedSlot: View {
     Group {
       if isInSheet {
         SuggestionSheetBody(note: failed ? BarNote(SuggestionSaveError.message) : nil) {
-          words(end.value)
-          related(end.value)
+          words
+          related
         } actions: {
           actions(end.value)
             .buttonStyle(.outline)
         }
       } else {
         VStack(alignment: .leading, spacing: 8) {
-          words(end.value)
+          words
+          related
 
           ButtonRow(wraps: true) {
             actions(end.value)
@@ -861,23 +690,25 @@ private struct PlanFinishedSlot: View {
           if failed {
             SuggestionSaveError()
           }
-
-          related(end.value)
         }
       }
     }
     .loads(end, refreshable: false)
   }
 
-  @ViewBuilder
-  private func words(_ end: PlanEnd?) -> some View {
-    SuggestionHeader(
-      Text("You finished your plan", tableName: "Plan", comment: "Title once the plan is over"))
+  private var level: NextLevelOffer? {
+    context.plan.next.flatMap { $0.isOneStep ? $0 : nil }
+  }
 
-    if end?.hasMore == true {
+  @ViewBuilder private var words: some View {
+    SuggestionHeader(Text(planFinishedTitle(context.plan.next)))
+
+    if level != nil {
       SuggestionDescription(
         Text(
-          "Here's what to study next.", tableName: "Plan", comment: "Leads to what to study next"))
+          "Starts where you finished.", tableName: "Plan",
+          comment: "Under the offer of a plan's next level: it goes on from the plan just finished."
+        ))
     }
   }
 
@@ -887,13 +718,13 @@ private struct PlanFinishedSlot: View {
     let certificates = end?.offeredCertificates
 
     SuggestionActions {
-      if let level = end?.next?.nextLevel {
+      if let level {
         BusyButton(isBusy: start.isWorking, icon: .play) {
-          continueAtNextLevel()
+          keepGoing(level)
         } label: {
           Text(
-            "Continue at \(planLevelName(level.level))", tableName: "Plan",
-            comment: "Starts the next level of the plan's course")
+            "Keep going", tableName: "Plan",
+            comment: "Starts a finished goal's next level, or raises a language goal's aim")
         }
         .mainActionUnlessBarHoldsOne()
       } else if let certificates {
@@ -901,26 +732,22 @@ private struct PlanFinishedSlot: View {
           .mainActionUnlessBarHoldsOne()
       }
     } other: {
-      if end?.next?.nextLevel != nil, let certificates {
+      if level != nil, let certificates {
         PlanCertificateAction(context: context, certificates: certificates)
       }
     }
   }
 
-  @ViewBuilder
-  private func related(_ end: PlanEnd?) -> some View {
-    // Main's related courses are list rows, each opening its course.
-    ForEach(end?.next?.related ?? []) { course in
-      Button {
-        router.open(.course(courseId: course.courseId, title: course.title))
-      } label: {
-        ListRow(Text(course.title)) {
-          Image(systemName: "books.vertical")
+  /// Main's related courses are list rows, each opening its course.
+  @ViewBuilder private var related: some View {
+    if case .related(let related) = context.plan.next {
+      ForEach(related.courses) { course in
+        PageLink(route: .course(courseId: course.courseId, title: course.title)) {
+          ListRow(Text(course.title)) {
+            Image(systemName: "books.vertical")
+          }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .disclosureChevron()
       }
-      .buttonStyle(.plain)
     }
   }
 
@@ -929,25 +756,19 @@ private struct PlanFinishedSlot: View {
     start.failed || context.slotCheck(.finished, request: .claim).failed
   }
 
-  /// "Continue at" the next level, the finished plan's own.
   private var start: PlanSlotCheck {
     context.slotCheck(.finished, request: .nextLevel)
   }
 
-  private func continueAtNextLevel() {
+  private func keepGoing(_ offer: NextLevelOffer) {
     let start = start
     start.isWorking = true
     start.failed = false
 
-    start.run { [store, goalId = context.goal.id] in
-      let result = await store.continueAtNextLevel(goalId: goalId)
+    start.run { [store, learner] in
+      let started = await offer.accept(plans: store, learner: learner)
       start.isWorking = false
-
-      switch result {
-      case .done(let started): start.failed = !started
-      case .failed: start.failed = true
-      case .obsolete: break
-      }
+      start.failed = !started
     }
   }
 }

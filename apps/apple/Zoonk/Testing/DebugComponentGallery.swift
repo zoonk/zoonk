@@ -100,7 +100,6 @@
           GallerySection(id: "code", title: "Code") { Code() }
           GallerySection(id: "fields", title: "Fields") { Fields() }
           GallerySection(id: "mindMaps", title: "Mind map rows") { MindMapRows() }
-          GallerySection(id: "planDates", title: "Plan path dates") { PlanPathDates() }
           GallerySection(id: "charts", title: "Lesson charts") { LessonCharts() }
           GallerySection(id: "maps", title: "Lesson maps") { LessonMaps() }
         }
@@ -792,93 +791,6 @@
       ChapterMindMap(
         chapterId: "debug-\(id)", image: nil, lessonsToWrite: lessons, outline: nil, position: 3,
         saved: false, status: status, subject: nil, title: "Porcentagem e descontos")
-    }
-  }
-
-  /// Each value a date's place on the Plan's path shows: a date in the data face, words in the
-  /// text face at the date's size.
-  private struct PlanPathDates: View {
-    private static func row(_ phase: PlanPhase, end: PhaseEnd) -> some View {
-      ListRow(Text(phase.label)) {
-        StatusMark(status: phase.mark)
-      } trailing: {
-        end.when.foregroundStyle(.mutedForeground)
-      }
-    }
-
-    var body: some View {
-      Group {
-        Self.row(
-          Self.phase(0),
-          end: PhaseEnd("2027-02-16", estimate: false, grain: .day, today: "2026-11-14"))
-        Self.row(
-          Self.phase(1),
-          end: PhaseEnd("2027-06-01", estimate: true, grain: .month, today: "2026-11-14"))
-        Self.row(
-          Self.phase(2),
-          end: PhaseEnd("2030-05-01", estimate: true, grain: .year, today: "2026-11-14"))
-        Self.row(Self.phase(3), end: .later)
-
-        // A phase with a line under its name, and a folded one, as the path draws them.
-        ListRow(
-          Text(verbatim: "Foundations").fontWeight(.semibold),
-          description: Text(
-            "Continues \(PlanDate.text("2026-11-16", today: "2026-11-14"))",
-            tableName: "Plan")
-        ) {
-          StatusMark(status: .next)
-        } trailing: {
-          PlanWhen.date(Text(verbatim: "18 Feb 2027"))
-        }
-        .disclosureChevron()
-
-        DisclosureGroup(isExpanded: .constant(true)) {
-          EmptyView()
-        } label: {
-          ListRow(Text(verbatim: "Fill the gaps")) {
-            StatusMark(status: .todo)
-          } trailing: {
-            PlanWhen.date(Text(verbatim: "14 Jul 2027"))
-          }
-        }
-
-        ForEach(Array(Self.challengeDays.enumerated()), id: \.offset) { _, when in
-          PlanChallengeLabel(when: when, isLanguage: false)
-        }
-
-        ForEach(Array(Self.finishDays.enumerated()), id: \.offset) { _, when in
-          PlanMarkedRow(title: Text(verbatim: "ENEM 2027"), when: when) {
-            Image(systemName: "flag")
-          }
-        }
-
-        // A goal named in a script and an emoji Geist doesn't draw.
-        PlanMarkedRow(title: Text(verbatim: "日本語の練習 🎯"), when: .words(Text(verbatim: "Today"))) {
-          Image(systemName: "flag")
-        }
-      }
-    }
-
-    private static let challengeDays: [PlanWhen] = [
-      .date(PlanDate.estimateText("2027-02-16", today: "2026-11-14")),
-      .words(Text(verbatim: "Today")),
-      .words(Text(verbatim: "Next time")),
-      .words(Text(verbatim: "Won")),
-    ]
-
-    private static let finishDays: [PlanWhen] = [
-      .date(PlanDate.estimateText("2027-11-14", today: "2026-11-14")),
-      .words(Text(verbatim: "Date to be confirmed")),
-    ]
-
-    private static func phase(_ index: Int) -> PlanPhase {
-      let json = """
-        { "notPlannedReason":null,"challengeLeftOut": false, "chapters": [], "checkpoint": null, "endDate": null,
-          "index": \(index), "kind": "learn", "lessonsDone": 0, "lessonsTotal": 10,
-          "mocks": { "count": 0, "nextDate": null }, "name": "\(index == 0 ? "Foundations" : "Fill the gaps")",
-          "startDate": "2027-02-17", "state": "\(index == 0 ? "current" : "upcoming")" }
-        """
-      return try! JSONDecoder().decode(PlanPhase.self, from: Data(json.utf8))
     }
   }
 

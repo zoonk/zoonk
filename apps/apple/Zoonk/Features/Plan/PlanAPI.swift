@@ -52,7 +52,6 @@ protocol PlanAPIClient: Sendable {
     token: String, goalId: String, tools: [String], choice: ToolChoice, system: String?,
     whileWriting: @escaping @MainActor () -> Void
   ) async throws -> PlanChangeOutcome
-  func timeToCover(token: String, goalId: String) async throws -> TimeToCover
   func basesAdvice(token: String, goalId: String) async throws -> PlanBasesAdvice
   func continueAtNextLevel(token: String, goalId: String) async throws -> Bool
   func skipAlphabet(token: String, goalId: String) async throws -> Bool
@@ -70,14 +69,12 @@ private struct PlanChangeRequest: Encodable {
 
 struct PlanChangeResult: Decodable {
   let change: AppliedPlanChange?
-  var date: String?
-  var minutes: Int?
   let reason: UnchangedReason?
   let status: String
 
   var outcome: PlanChangeOutcome {
     guard status == "applied" else {
-      return .unchanged(reason, remedy: FocusRemedy(minutes: minutes, date: date))
+      return .unchanged(reason)
     }
 
     guard let change else {
@@ -331,19 +328,6 @@ struct PlanAPI: PlanAPIClient {
         case .notFound: throw APIError.notFound
         default: throw APIError.unavailable
         }
-      }
-    }
-  }
-
-  /// Only when the learner asks: it plans the goal at each daily time.
-  func timeToCover(token: String, goalId: String) async throws -> TimeToCover {
-    try await clients.perform(token: token) { client in
-      switch try await client.findPlanTimeToCover(path: .init(goalId: goalId), body: .json(.init()))
-      {
-      case .ok(let response): return try PracticeJSON.recode(try response.body.json)
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound: throw APIError.notFound
-      default: throw APIError.unavailable
       }
     }
   }

@@ -99,7 +99,7 @@ struct PathRail {
 }
 
 /// Main's `PhaseNode`: a green check once done, a green ring while the learner is in it, a gray
-/// ring after, and a skip mark for one the time can't reach.
+/// ring after.
 struct PhaseNode: View {
   let state: PlanPhase.State
 
@@ -114,18 +114,13 @@ struct PhaseNode: View {
 
   @ViewBuilder private var node: some View {
     switch state {
-    case .leftOut:
-      Image(systemName: "forward.fill")
-        .font(.system(size: size * 0.6))
-        .foregroundStyle(.mutedForeground)
-        .frame(width: size, height: size)
     case .done:
       Image(systemName: "checkmark")
         .font(.system(size: size * 0.55, weight: .heavy))
         .foregroundStyle(Color(.background))
         .frame(width: size, height: size)
         .background(Circle().fill(Color.success))
-    case .current, .unfinished, .upcoming:
+    case .current, .upcoming:
       Circle()
         .strokeBorder(state == .current ? Color.success : .railAhead, lineWidth: 2.5)
         .padding(1)

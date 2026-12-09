@@ -1,21 +1,16 @@
 import SwiftUI
 
-/// Each change re-plans from today and saves at once: fewer minutes or a closed day apply right
-/// away, this week included.
+/// Main's `PlanEditor`: the plan's content choices, each saved at once. An exam keeps its date and
+/// "Keep studying after the exam".
 struct AdjustPlanSheet: View {
   enum Section: Hashable, Identifiable {
     /// Whom the lessons are written for.
     case audience
     /// One of the exam's choices, by its group.
     case choice(String)
-    case date
-    case days
-    /// Studying everything, which asks as soon as the sheet opens.
-    case everything
     case focus
     /// A language plan's activities.
     case practice
-    case time
     case top
 
     var id: Self { self }
@@ -24,17 +19,15 @@ struct AdjustPlanSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.legibilityWeight) private var legibility
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PlanStore.self) private var plans
   @State private var editor: PlanEditor
   @State private var audience = PlanAudienceVisit()
   @State private var picker: GoalPicker?
   @State private var scriptSave = VisitRequest<Bool>()
   /// The alphabet being saved; nil while none is.
   @State private var savingScript: ReadingScript?
-  /// The weekend switch answers at once, while the plan it changed is read again; until it's
-  /// touched, it shows whether the plan's weekend has its own time.
-  @State private var weekendChoice: Bool?
-  @State private var aimEnds: [String: PlanForecast] = [:]
-  @State private var focusEnds: [String: PlanForecast] = [:]
+  /// The exam date's own sheet, presented from here so it lands over the editor.
+  @State private var isPickingExamDate = false
 
   let goal: LearnerGoal
   let plan: GoalPlan
@@ -44,9 +37,7 @@ struct AdjustPlanSheet: View {
     self.goal = goal
     self.plan = plan
     self.section = section
-    _editor = State(
-      initialValue: PlanEditor(
-        goalId: goal.id, store: store, dateKind: GoalDateKind(isExam: goal.kind == .exam)))
+    _editor = State(initialValue: PlanEditor(goalId: goal.id, store: store))
   }
 
   var body: some View {
@@ -55,46 +46,25 @@ struct AdjustPlanSheet: View {
         ZoonkList {
           if let languageAim = plan.languageAim, !languageAim.choices.isEmpty {
             aimSection(languageAim)
-              .readsAimEnds(
-                $aimEnds, aims: languageAim.previewedAims, key: plan
-              ) { [editor] aim in
-                await editor.preview([.aim(aim)])?.forecast
-              }
           }
 
           if let focus = plan.languageFocus {
             focusSection(focus)
-              .readsAimEnds(
-                $focusEnds, aims: LanguageFocus.allCases.map(\.rawValue), key: plan
-              ) { [editor] choice in
-                guard let focus = LanguageFocus(rawValue: choice) else {
-                  return nil
-                }
-
-                return await editor.preview([.languageFocus(focus)])?.forecast
-              }
           }
 
-          // Main's `PlanSchedule`: the time a day, the week, then the date and the weekend's time.
-          PlanTimeSection(editor: editor, goal: goal, plan: plan, weekendOn: weekendOn)
-            .id(Section.time)
+          if goal.kind == .exam, let examDate = plan.examDate {
+            SwiftUI.Section {
+              ExamDateRow(examDate: examDate) { isPickingExamDate = true }
 
-          daysSection
-            .id(Section.days)
-
-          PlanDateSection(editor: editor, goal: goal, plan: plan)
-            .id(Section.date)
-
-          weekendSection
-
-          if goal.kind != .exam, plan.schedule.targetDate != nil {
-            PlanRemoveDateSection(editor: editor, plan: plan, asks: section == .everything)
-              .id(Section.everything)
-          }
-
-          if goal.kind == .exam, plan.feasibility?.deadline != nil {
-            PlanFullCourseSection(editor: editor, plan: plan, asks: section == .everything)
-              .id(Section.everything)
+              SettingToggle(
+                isOn: Binding(
+                  get: { plan.keepsStudying },
+                  set: { on in editor.run { await editor.change([.fullCourse(on)]) } }),
+                title: Text(
+                  "Keep studying after the exam", tableName: "Plan",
+                  comment: "Setting: the plan goes on after the exam"),
+                systemImage: "figure.walk")
+            }
           }
 
           AdjustPlanSections(editor: editor, goal: goal, plan: plan, audience: audience) {
@@ -103,12 +73,10 @@ struct AdjustPlanSheet: View {
           }
 
           // At the foot, as main's: over the settings, every save pushed them down under the finger.
-          PlanEditorLatestSection(editor: editor, plan: plan, dateKind: dateKind)
+          PlanEditorLatestSection(editor: editor)
         }
         .disabled(editor.isSaving)
-        .announcesStatus(
-          PlanEditorLatestSection.announcement(of: editor.latest, plan: plan, dateKind: dateKind)
-        )
+        .announcesStatus(PlanEditorLatestSection.announcement(of: editor.latest))
         .onAppear {
           if section != .top {
             proxy.scrollTo(section, anchor: .top)
@@ -141,6 +109,12 @@ struct AdjustPlanSheet: View {
     .sheet(item: $picker) { picker in
       GoalPickerSheet(picker: picker, goal: goal)
         .zoonkSheet()
+    }
+    .sheet(isPresented: $isPickingExamDate) {
+      if let examDate = plan.examDate {
+        ExamDateSheet(goalId: goal.id, plan: plan, examDate: examDate, store: plans)
+          .zoonkSheet()
+      }
     }
     .onDisappear {
       editor.cancel()
@@ -185,9 +159,7 @@ struct AdjustPlanSheet: View {
   }
 
   private func aimRow(_ choice: LanguageAimView.Choice, name: String, isPicked: Bool) -> some View {
-    let detail = aimChoiceDetail(end: aimEnds[choice.aim])
-
-    return ChoiceRow(isPicked: isPicked) {
+    ChoiceRow(isPicked: isPicked) {
       guard !isPicked else {
         return
       }
@@ -196,14 +168,12 @@ struct AdjustPlanSheet: View {
     } words: {
       ChoiceWords(
         title: Text(aimName: name, style: ChoiceWords.titleStyle, legibility: legibility),
-        detail: detail.map { Text($0) })
+        detail: nil)
     }
   }
 
-  /// Main's `PlanLanguageFocus`: what a language plan practices most, each choice dated only when
-  /// the two dates differ. Only a tap applies one.
+  /// Main's `PlanLanguageFocus`: what a language plan practices most. Only a tap applies one.
   private func focusSection(_ focus: LanguageFocus) -> some View {
-    let ends = LanguageFocus.ends(focusEnds)
     let callsRequirePlus = plan.access?.callsRequirePlus ?? false
 
     return SwiftUI.Section {
@@ -217,9 +187,7 @@ struct AdjustPlanSheet: View {
         } words: {
           ChoiceWords(
             title: Text(choice.name),
-            detail: choice.detail(callsRequirePlus: callsRequirePlus, end: ends[choice]).map {
-              Text($0)
-            })
+            detail: choice.detail(callsRequirePlus: callsRequirePlus).map { Text($0) })
         }
       }
     } header: {
@@ -227,103 +195,12 @@ struct AdjustPlanSheet: View {
     }
   }
 
-  private var daysSection: some View {
-    let weekdayMinutes = plan.schedule.weekdayMinutes
-    let studyCount = weekdayMinutes.filter { $0 > 0 }.count
-
-    let studies = { (weekday: Int) in
-      weekdayMinutes.indices.contains(weekday) && weekdayMinutes[weekday] > 0
-    }
-
-    return SwiftUI.Section {
-      WeekdayToggles(
-        isOn: studies,
-        onToggle: { weekday, on in
-          let minutes = on ? plan.schedule.shape.minutes(for: weekday) : 0
-
-          editor.run {
-            await editor.change([.weekdayMinutes(minutes, weekdays: [weekday])])
-          }
-        },
-        // A plan needs at least one study day.
-        isEnabled: { !(studies($0) && studyCount == 1) })
-    }
-  }
-
-  private var weekendOn: Bool {
-    weekendChoice ?? (plan.schedule.shape.weekend != nil)
-  }
-
-  /// Main's `WeekendTime`: the switch shows once the week has a weekend day and a weekday; off,
-  /// the weekend takes the weekdays' time.
-  private var weekendSection: some View {
-    let shape = plan.schedule.shape
-    let missing = GoalPlan.WeekendMissingDays.of(plan.schedule.weekdayMinutes)
-    let on = weekendOn && missing == nil
-    let current = on ? shape.weekend ?? shape.weekdays : shape.weekdays
-
-    return SwiftUI.Section {
-      if missing == nil {
-        SettingToggle(
-          isOn: Binding(
-            get: { on },
-            set: { on in
-              weekendChoice = on
-
-              if !on, shape.weekend != nil {
-                editor.run { await setWeekend(shape.weekdays) }
-              }
-            }),
-          title: Text(
-            "Different time on weekends", tableName: "Plan",
-            comment: "Setting: Saturday and Sunday get their own study time"),
-          systemImage: "sofa"
-        )
-        .layoutCellControl("switch")
-
-        if on {
-          // A row title, as the switch's above it.
-          Picker(
-            selection: Binding(
-              get: { current },
-              set: { minutes in
-                guard minutes != current else {
-                  return
-                }
-
-                editor.run { await setWeekend(minutes) }
-              })
-          ) {
-            ForEach(ScheduleTime.dailyTimes(plan.schedule.dailyTimes, with: current), id: \.self) {
-              minutes in
-              Text(planDurationText(minutes: Double(minutes)))
-                .tag(minutes)
-            }
-          } label: {
-            Text("Weekend time", tableName: "Plan")
-              .typeStyle(.rowTitle)
-          }
-          .layoutCellControl("picker")
-        }
-      }
-    }
-    .tint(.success)
-  }
-
-  private func setWeekend(_ minutes: Int) async {
-    await editor.change([.weekdayMinutes(minutes, weekdays: plan.schedule.shape.weekendDays)])
-  }
-
-  private var dateKind: GoalDateKind { GoalDateKind(isExam: goal.kind == .exam) }
-
 }
 
 /// Main's editor note: what the change did, its consequence and "All changes", how it applies,
 /// and Undo while the change is the plan's latest.
 struct PlanEditorLatestSection: View {
   let editor: PlanEditor
-  let plan: GoalPlan
-  let dateKind: GoalDateKind
 
   var body: some View {
     if let latest = editor.latest {
@@ -333,13 +210,9 @@ struct PlanEditorLatestSection: View {
             Text(sentence)
               .typeStyle(.body.weight(.semibold))
 
-            PlanEffectDiff(
-              effect: change.effect, today: plan.today,
-              options: PlanChangeOptions(
-                byDate: plan.schedule.targetDate != nil, dateKind: dateKind))
+            PlanEffectDiff(effect: change.effect)
 
             if let applied = PlanChangeWords.appliedLine(
-              todaySession: change.todaySession,
               switchesAudience: change.effect?.audience != nil)
             {
               Text(applied)
@@ -362,22 +235,14 @@ struct PlanEditorLatestSection: View {
     }
   }
 
-  static func announcement(of latest: PlanEditor.Latest?, plan: GoalPlan, dateKind: GoalDateKind)
-    -> String?
-  {
+  static func announcement(of latest: PlanEditor.Latest?) -> String? {
     guard case .applied(let change, let sentence) = latest else {
       return latest.flatMap(line)
     }
 
-    let consequence = PlanChangeEffect.consequence(
-      change.effect,
-      PlanChangeOptions(byDate: plan.schedule.targetDate != nil, dateKind: dateKind),
-      today: plan.today)
-
     return [
-      sentence, consequence?.text,
-      PlanChangeWords.appliedLine(
-        todaySession: change.todaySession, switchesAudience: change.effect?.audience != nil),
+      sentence, PlanChangeEffect.consequence(change.effect),
+      PlanChangeWords.appliedLine(switchesAudience: change.effect?.audience != nil),
     ]
     .compactMap(\.self).joinedSentences()
   }
@@ -390,7 +255,7 @@ struct PlanEditorLatestSection: View {
         comment: "Says the latest plan change was undone")
     case .saved(let sentence):
       sentence
-    case .unchanged(let sentence, _, _):
+    case .unchanged(let sentence, _):
       sentence
         ?? String(
           localized: "Your plan already works that way.", table: "Plan",
