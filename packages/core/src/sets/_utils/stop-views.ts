@@ -1,4 +1,7 @@
 import "server-only";
+import { loadProgressAnswers, loadProgressSince } from "../../lesson-player/_utils/lesson-runs";
+import { isAnswerableStep } from "../../lesson-player/lesson-run";
+import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalStop } from "../set-contract";
 import { loadEssayTask } from "./essay-block";
@@ -7,7 +10,13 @@ import { loadMockPaper } from "./long-task-size";
 import { isRequiredSet } from "./planned-set";
 import { type SetClient } from "./set-facts";
 import { buildTopicTest } from "./set-practice";
-import { type StopBlock, type StopContext, type StopLesson, toStopView } from "./stop-view";
+import {
+  type StopBlock,
+  type StopContext,
+  type StopLesson,
+  type StopProgress,
+  toStopView,
+} from "./stop-view";
 
 async function loadLessons({
   client,
@@ -93,27 +102,61 @@ async function loadStopBlocks({
   );
 }
 
+/** A lesson's answerable screens, and those its unfinished sittings answered, as the player resumes it. */
+async function countLessonAnswers({
+  client,
+  goal,
+  lessonId,
+  now,
+}: Pick<NextContext, "client" | "goal" | "now"> & { lessonId: string }): Promise<StopProgress> {
+  const [steps, since] = await Promise.all([
+    client.step.findMany({
+      select: { id: true, kind: true },
+      where: { lessonId, ...CURRENT_STEPS },
+    }),
+    loadProgressSince({ client, lessonId, until: now, userId: goal.userId }),
+  ]);
+
+  const answerable = new Set(steps.filter((step) => isAnswerableStep(step)).map(({ id }) => id));
+  const answers = await loadProgressAnswers({ lessonId, since, userId: goal.userId });
+
+  const answered = new Set(
+    answers.flatMap(({ stepId }) => (answerable.has(stepId) ? [stepId] : [])),
+  );
+
+  return { answerable: answerable.size, answered: answered.size };
+}
+
 async function countAnswered({
   block,
   client,
   goal,
-}: Pick<NextContext, "client" | "goal"> & { block: StopBlock | undefined }): Promise<number> {
+  now,
+  stop,
+}: Pick<NextContext, "client" | "goal" | "now"> & {
+  block: StopBlock | undefined;
+  stop: ShownSet["stops"][number];
+}): Promise<StopProgress> {
   if (block?.status !== "active") {
-    return 0;
+    return { answerable: null, answered: 0 };
+  }
+
+  if (stop.kind === "lesson" && stop.lessonId) {
+    return countLessonAnswers({ client, goal, lessonId: stop.lessonId, now });
   }
 
   const itemIds = getBlockItemIds(readBlockPayload(block));
 
-  const answered = await client.attempt.findMany({
-    distinct: itemIds.length > 0 ? ["itemId"] : ["stepId"],
-    select: { id: true },
-    where:
-      itemIds.length > 0
-        ? { itemId: { in: itemIds }, studySessionId: block.sessionId, userId: goal.userId }
-        : { fromLesson: true, studySessionId: block.sessionId, userId: goal.userId },
-  });
+  const answered =
+    itemIds.length > 0
+      ? await client.attempt.findMany({
+          distinct: ["itemId"],
+          select: { id: true },
+          where: { itemId: { in: itemIds }, studySessionId: block.sessionId, userId: goal.userId },
+        })
+      : [];
 
-  return answered.length;
+  return { answerable: null, answered: answered.length };
 }
 
 async function loadSize({
@@ -171,7 +214,7 @@ export async function toStopViews({
 
       return toStopView({
         context: {
-          answered: await countAnswered({ block, client, goal }),
+          ...(await countAnswered({ block, client, goal, now, stop })),
           block: block ?? null,
           goalKind: goal.kind,
           lesson: stop.lessonId ? (lessons.get(stop.lessonId) ?? null) : null,

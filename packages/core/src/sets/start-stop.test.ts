@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
-import { expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
+import { isAnswerableStep } from "../lesson-player/lesson-run";
+import { answerLessonCheck, expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
 import {
   SET_NOW,
   SET_TODAY,
@@ -151,6 +152,37 @@ describe(startStop, () => {
 
     await expect(startStop(input)).resolves.toStrictEqual({ status: "goalNotActive" });
     await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+  });
+});
+
+describe("a lesson's ring", () => {
+  it("fills with the answers of the lesson's own run, never with another lesson's from the same session", async () => {
+    setClock();
+    const { chapters, goal, lessons } = await setGoalFixture();
+    const [first, second] = [pick(lessons, 0), pick(lessons, 1)];
+    const read = await getGoalNext({ goalId: goal.id });
+    const setId = expectSet(read.status === "ready" ? read.next : undefined).set.id;
+    const steps = (index: number) => pick(pick(chapters, 0).rows, index).steps;
+
+    const started = await startedStop({ goalId: goal.id, setId, stopKey: `lesson:${first.id}` });
+    const sessionId = started.opening.kind === "lesson" ? started.opening.sessionId : undefined;
+
+    await playLesson({ lessonId: first.id, sessionId, steps: steps(0) });
+    await startedStop({ goalId: goal.id, setId, stopKey: `lesson:${second.id}` });
+
+    const ring = async () => {
+      const next = await getGoalNext({ goalId: goal.id });
+      const shown = expectSet(next.status === "ready" ? next.next : undefined);
+      return shown.set.stops.find((stop) => stop.lessonId === second.id)?.answeredShare;
+    };
+
+    await expect(ring()).resolves.toBe(0);
+
+    await answerLessonCheck({ lessonId: second.id, sessionId, steps: steps(1) });
+
+    const answerable = steps(1).filter((step) => isAnswerableStep(step)).length;
+
+    await expect(ring()).resolves.toBe(1 / answerable);
   });
 });
 
