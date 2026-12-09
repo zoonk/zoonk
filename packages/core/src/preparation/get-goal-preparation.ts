@@ -35,3 +35,17 @@ export async function getGoalPreparation(goalId: string): Promise<GoalPreparatio
 
   return loadGoalPreparation({ goalId });
 }
+
+type PathGoalPreparation = Omit<GoalPreparation, "areas" | "status" | "weekGain"> & {
+  areas: Omit<AreaPreparation, "weekGain">[];
+};
+
+export type PathGoalPreparationResult =
+  | { preparation: PathGoalPreparation; status: "ready" }
+  | Exclude<GoalPreparationResult, { status: "ready" }>;
+
+export async function getPathGoalPreparation(goalId: string): Promise<PathGoalPreparationResult> {
+  "use cache: private";
+
+  return loadGoalPreparation({ goalId, ordered: true });
+}

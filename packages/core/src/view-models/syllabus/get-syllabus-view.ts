@@ -12,18 +12,23 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readTodayLearnBlocks } from "../../learner/facts/today-learn-blocks";
 import { readSharedExams } from "../../plans/_utils/shared-exams";
 import { getOutlinedUntil } from "../../plans/_utils/stand-in-lessons";
-import { getGoalPreparation } from "../../preparation/get-goal-preparation";
+import { getGoalPreparation, getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { buildSyllabus } from "./_utils/build-syllabus";
 import { readSyllabusInput } from "./_utils/read-syllabus-input";
-import { type SyllabusView } from "./syllabus-contract";
+import {
+  type PathSyllabusView,
+  type SyllabusView,
+  pathSyllabusViewSchema,
+} from "./syllabus-contract";
 
-async function loadSections(goal: Pick<Goal, "id" | "kind">) {
+async function loadSections(goal: Pick<Goal, "id" | "kind">, ordered: boolean) {
   if (goal.kind !== "exam") {
     return null;
   }
 
-  const result = await getGoalPreparation(goal.id);
+  const read = ordered ? getPathGoalPreparation : getGoalPreparation;
+  const result = await read(goal.id);
   return result.status === "ready" ? result.preparation.sections : null;
 }
 
@@ -32,11 +37,10 @@ export type SyllabusViewResult =
   | { status: "ready"; syllabus: SyllabusView };
 
 /** Requires goal ownership; returns not-found without a plan and shares the public syllabus contract. */
-export async function getSyllabusView(
-  input: { goalId?: string } = {},
+async function readSyllabus(
+  input: { goalId?: string },
+  ordered: boolean,
 ): Promise<SyllabusViewResult> {
-  "use cache: private";
-
   const resolved = await resolveViewGoal(input.goalId);
 
   if (resolved.status !== "ready") {
@@ -50,18 +54,15 @@ export async function getSyllabusView(
   }
 
   const [syllabusInput, todayBlocks, sections, shared] = await Promise.all([
-    readSyllabusInput(goal.userId, goal.id),
-    readTodayLearnBlocks(goal.userId, goal.id),
-    loadSections(goal),
+    readSyllabusInput(goal.userId, goal.id, ordered),
+    ordered ? [] : readTodayLearnBlocks(goal.userId, goal.id),
+    loadSections(goal, ordered),
     readSharedExams(goal),
   ]);
 
   if (!syllabusInput) {
     return { status: "notFound" };
   }
-
-  const timeZone = getAnswerTimeZone({ goal });
-  const today = getDateInTimeZone({ date: new Date(), timeZone });
 
   const result: SyllabusViewResult = {
     status: "ready",
@@ -72,7 +73,11 @@ export async function getSyllabusView(
       sharedExams: shared.exams,
       ...buildSyllabus({
         ...syllabusInput,
-        outlinedUntil: getOutlinedUntil(today),
+        outlinedUntil: ordered
+          ? undefined
+          : getOutlinedUntil(
+              getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) }),
+            ),
         sections,
         shared,
         todayBlocks,
@@ -85,4 +90,26 @@ export async function getSyllabusView(
     learnerText: ["displayName"],
     userId: goal.userId,
   });
+}
+
+export async function getSyllabusView(
+  input: { goalId?: string } = {},
+): Promise<SyllabusViewResult> {
+  "use cache: private";
+
+  return readSyllabus(input, false);
+}
+
+export async function getPathSyllabusView(
+  input: { goalId?: string } = {},
+): Promise<
+  Exclude<SyllabusViewResult, { status: "ready" }> | { syllabus: PathSyllabusView; status: "ready" }
+> {
+  "use cache: private";
+
+  const result = await readSyllabus(input, true);
+
+  return result.status === "ready"
+    ? { status: "ready", syllabus: pathSyllabusViewSchema.parse(result.syllabus) }
+    : result;
 }

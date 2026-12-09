@@ -72,6 +72,23 @@ function getMinutesBySkill({
   );
 }
 
+function skillsBelowGoalBar({
+  goalKind,
+  skills,
+  weights,
+}: {
+  goalKind: GoalKind;
+  skills: readonly GoalSkill[];
+  weights: ReadonlyMap<string, number | null>;
+}) {
+  return skills.filter((skill) =>
+    isBelowBar({
+      bar: getSkillBar({ goalKind, weight: weights.get(skill.skillId) ?? null }),
+      state: skill.state,
+    }),
+  );
+}
+
 export function buildStillNeeded({
   goalKind,
   skills,
@@ -83,12 +100,7 @@ export function buildStillNeeded({
   weights: ReadonlyMap<string, number | null>;
   work: readonly PlannedWork[];
 }): StillNeeded {
-  const left = skills.filter((skill) =>
-    isBelowBar({
-      bar: getSkillBar({ goalKind, weight: weights.get(skill.skillId) ?? null }),
-      state: skill.state,
-    }),
-  );
+  const left = skillsBelowGoalBar({ goalKind, skills, weights });
 
   const leftIds = new Set(left.map((skill) => skill.skillId));
   const minutesBySkill = getMinutesBySkill({ needed: leftIds, work });
@@ -115,6 +127,33 @@ export function buildStillNeeded({
     areas,
     left: left.length,
     minutes: areas.reduce((sum, area) => sum + area.minutes, 0),
+    rule: goalKind === "exam" ? "examWeighted" : "solid",
+  };
+}
+
+export function buildPathStillNeeded({
+  goalKind,
+  skills,
+  weights,
+}: {
+  goalKind: GoalKind;
+  skills: readonly GoalSkill[];
+  weights: ReadonlyMap<string, number | null>;
+}): Omit<StillNeeded, "areas" | "minutes"> & { areas: Omit<StillNeededArea, "minutes">[] } {
+  const left = skillsBelowGoalBar({ goalKind, skills, weights });
+  const leftIds = new Set(left.map((skill) => skill.skillId));
+  const grouped = Map.groupBy(skills, (skill) => skill.areaId ?? OTHER_AREA_ID);
+
+  return {
+    areas: [...grouped].map(([areaId, inArea]) => ({
+      areaId,
+      left: inArea
+        .filter((skill) => leftIds.has(skill.skillId))
+        .map(({ name, skillId }) => ({ name, skillId })),
+      title: inArea[0]?.areaTitle ?? "",
+      total: inArea.length,
+    })),
+    left: left.length,
     rule: goalKind === "exam" ? "examWeighted" : "solid",
   };
 }

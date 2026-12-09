@@ -16,6 +16,7 @@ import {
 import { listTaughtStandInSkills } from "../../../lookahead/plan-outline-needs";
 import { hasGoalPlanDeadline } from "../../../plans/_utils/plan-end";
 import { loadWrittenPracticeView } from "../../../plans/_utils/written-practice-view";
+import { type PathItem } from "../../../plans/path/path-item";
 import { getSkillArea } from "../../../plans/planner/graph-areas";
 import { LEARN_KINDS } from "../../../plans/planner/plan-item-rules";
 import {
@@ -74,14 +75,29 @@ function toSkills(graph: PlanGraph): SyllabusSkill[] {
   }));
 }
 
-function fromSavedPlan(goal: Partial<Pick<Goal, "primaryCourseId">>, saved: SavedPlan | null) {
+function fromSavedPlan(
+  goal: Partial<Pick<Goal, "primaryCourseId">>,
+  saved: SavedPlan | null,
+  path: readonly PathItem[] | undefined,
+) {
   return saved
     ? {
         goal: { primaryCourseId: goal.primaryCourseId ?? null },
         graph: saved.graph,
-        items: saved.items
-          .filter((item) => LEARN_KINDS.has(item.kind))
-          .map((item) => toSyllabusItem(item)),
+        items: path
+          ? path
+              .filter((item) => LEARN_KINDS.has(item.kind) && item.status !== "skipped")
+              .map((item) =>
+                toSyllabusItem({
+                  ...item,
+                  id: item.id ?? item.key,
+                  scheduledFor: null,
+                  titleSnapshot: item.title,
+                }),
+              )
+          : saved.items
+              .filter((item) => LEARN_KINDS.has(item.kind))
+              .map((item) => toSyllabusItem(item)),
         settings: saved.settings,
       }
     : null;
@@ -90,9 +106,10 @@ function fromSavedPlan(goal: Partial<Pick<Goal, "primaryCourseId">>, saved: Save
 function readSyllabusPlan(
   goal: Pick<Goal, "id"> & Partial<Pick<Goal, "primaryCourseId">>,
   savedPlan?: SavedPlan | null,
+  path?: readonly PathItem[],
 ) {
   if (savedPlan !== undefined) {
-    return fromSavedPlan(goal, savedPlan);
+    return fromSavedPlan(goal, savedPlan, path);
   }
 
   return prisma.plan.findUnique({
@@ -119,11 +136,13 @@ export async function loadSyllabusInput(
     Partial<Pick<Goal, "details" | "primaryCourseId" | "timezone">>,
   {
     blueprint,
+    path,
     readClaims,
     savedPlan,
     taughtStandIns,
   }: {
     blueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>;
+    path?: readonly PathItem[];
     readClaims?: (skillIds: readonly string[]) => Promise<ClaimEvent[]>;
     savedPlan?: SavedPlan | null;
     taughtStandIns?: Promise<Set<string>>;
@@ -135,7 +154,7 @@ export async function loadSyllabusInput(
       : (blueprint ?? null);
 
   const [plan, knownBlueprint] = await Promise.all([
-    readSyllabusPlan(goal, savedPlan),
+    readSyllabusPlan(goal, savedPlan, path),
     blueprintRead,
   ]);
 
@@ -197,12 +216,20 @@ export async function loadSyllabusInput(
   return {
     areaCourses,
     chapterTitles,
-    deadline: hasGoalPlanDeadline({ goal, settings }),
+    deadline: path === undefined && hasGoalPlanDeadline({ goal, settings }),
     items,
     knownSkillIds: listKnownSkills({ events: claimEvents, passedOver }),
     notice,
+    ordered: path !== undefined,
     pastBasicsSkillIds,
-    skills: toSkills(graph),
+    skills: toSkills(
+      path === undefined
+        ? graph
+        : {
+            ...graph,
+            skills: graph.skills.map((skill) => ({ ...skill, deferredLessons: undefined })),
+          },
+    ),
     skippedAreas: settings.skippedAreas,
     skippedBaseIds,
     taughtSkillIds,

@@ -13,8 +13,9 @@ import { fromIsoDate, toIsoDate } from "../plans/planner/plan-calendar";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { assertTargetDates } from "../plans/target-date-range";
 import { saveMetadataInTransaction, validateRegionAndCountry } from "./_utils/goal-metadata";
+import { readGoalPathView } from "./_utils/goal-path-view";
 import { refuseOverLimit } from "./_utils/goal-status";
-import { findActiveGoalId, loadGoalViews, toGoalPathView } from "./_utils/goal-view";
+import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { trackGoalReached } from "./_utils/track-goal-reached";
 import { type GoalPathView } from "./goal-contract";
 import { type PathGoalUpdateInput, pathGoalUpdateInputSchema } from "./goal-path-contract";
@@ -107,5 +108,5 @@ export async function updatePathGoal({
     goals: [saved.goal],
   });
 
-  return view ? { goal: toGoalPathView(view), status: "updated" } : { status: "notFound" };
+  return view ? { goal: await readGoalPathView(view), status: "updated" } : { status: "notFound" };
 }

@@ -75,6 +75,7 @@ export type SyllabusInput = {
   knownSkillIds: ReadonlySet<string>;
   /** Missing means no early-lesson requests; later untaught skills may request their outline early. */
   outlinedUntil?: string | null;
+  ordered?: boolean;
   /** Subject basics skipped by the starting point, distinct from lessons cut for time. */
   pastBasicsSkillIds: ReadonlySet<string>;
   /** Exam preparation only; other goals measure lessons. */

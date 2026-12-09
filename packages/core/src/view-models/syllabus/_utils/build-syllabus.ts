@@ -157,18 +157,14 @@ export function buildSyllabus(
 ): Omit<SyllabusView, "examDocument" | "goal" | "knownTopicsReturn" | "sharedExams"> {
   const {
     areaCourses,
-    chapterTitles,
     deadline = true,
     knownSkillIds,
     notice,
-    outlinedUntil,
-    pastBasicsSkillIds,
+    ordered,
     sections = null,
     shared,
     skills,
     skippedAreas,
-    skippedBaseIds,
-    taughtSkillIds = new Set(),
     todayBlocks = [],
   } = input;
 
@@ -190,10 +186,17 @@ export function buildSyllabus(
   const next = findUpNextItem({ items, todayBlocks });
   const nextKey = next ? chapterKeyOf(next) : null;
   const keys = toKeys(drafts.map((draft) => draft.name));
-  const lessonsOf = countItemLessons;
 
   const rows = listSubjectChapters({
-    chapters: { chapterTitles, lessonsOf, nextKey, outlinedUntil, skillNames, taughtSkillIds },
+    chapters: {
+      chapterTitles: input.chapterTitles,
+      lessonsOf: countItemLessons,
+      nextKey,
+      ordered,
+      outlinedUntil: input.outlinedUntil,
+      skillNames,
+      taughtSkillIds: input.taughtSkillIds ?? new Set(),
+    },
     subjects: drafts.map((draft, index) => {
       const extra = index >= subjectsInScope.length;
 
@@ -226,10 +229,11 @@ export function buildSyllabus(
         items: { all: items, own },
         knownSkillIds,
         mapped: subjectMapped,
-        pastBasicsSkillIds,
+        ordered,
+        pastBasicsSkillIds: input.pastBasicsSkillIds,
         skills: { all: skills, own: ownSkills },
         skipped,
-        skippedBaseIds,
+        skippedBaseIds: input.skippedBaseIds,
         topic,
       }),
       frequency: draft.topicFrequency?.get(topic) ?? null,
@@ -242,6 +246,7 @@ export function buildSyllabus(
       hasItems: own.length + countDeferredLessons(ownSkills) > 0,
       hasSkills: ownSkills.length > 0,
       known: ownSkills.every((skill) => knownSkillIds.has(skill.skillId)),
+      ordered,
       skipped,
     });
 

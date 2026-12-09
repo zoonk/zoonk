@@ -57,6 +57,7 @@ function buildChapters({
   items,
   lessonsOf,
   nextKey,
+  ordered,
   outlinedUntil,
   skillNames,
   taughtSkillIds,
@@ -66,6 +67,7 @@ function buildChapters({
   /** How many lessons each item is (`countItemLessons`): a stand-in, the ones the plan teaches. */
   lessonsOf: (item: SyllabusItem) => number;
   nextKey: string | null;
+  ordered?: boolean;
   outlinedUntil?: string | null;
   skillNames: ReadonlyMap<string, string>;
   taughtSkillIds: ReadonlySet<string>;
@@ -89,7 +91,10 @@ function buildChapters({
     const standInTitle = first.skillId ? skillNames.get(first.skillId) : undefined;
     const writing = !written && isWritingItem(first) && !done;
     const nextDate = getEarliestTodoDate(inChapter);
-    const far = isFarTopic({ nextDate, outlinedUntil, writing });
+
+    const far = ordered
+      ? writing && key !== nextKey
+      : isFarTopic({ nextDate, outlinedUntil, writing });
 
     return [
       {
@@ -111,9 +116,9 @@ function buildChapters({
     ];
   });
 
-  return chapters
-    .toSorted(compareChapters)
-    .map((chapter, index) => ({ ...chapter, position: index + 1 }));
+  const orderedChapters = ordered ? chapters : chapters.toSorted(compareChapters);
+
+  return orderedChapters.map((chapter, index) => ({ ...chapter, position: index + 1 }));
 }
 
 type ChapterFacts = Omit<Parameters<typeof buildChapters>[0], "items">;

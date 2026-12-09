@@ -121,7 +121,6 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
             sourceCourseId: goal.sourceCourseId ?? undefined,
           },
         }),
-        dailyMinutes: goal.dailyMinutes,
         draft: {
           details: buildNextDetails({ goal, level: offer.level }),
           displayName: named.displayName,

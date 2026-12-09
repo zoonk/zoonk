@@ -22,7 +22,10 @@ import { getStartOfWeek } from "../../plans/planner/plan-calendar";
 import { parsePlanPhases } from "../../plans/planner/plan-state";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { getAreaPreparations } from "../area-preparation";
-import { type GoalPreparationResult } from "../get-goal-preparation";
+import {
+  type GoalPreparationResult,
+  type PathGoalPreparationResult,
+} from "../get-goal-preparation";
 import { getMinutesPerItem, getPlanStatus } from "../plan-status";
 import { measurePreparation } from "../section-preparation";
 
@@ -56,13 +59,24 @@ function getStatusSchedule({
   };
 }
 
+export function loadGoalPreparation(input: {
+  goalId: string;
+  ordered: true;
+}): Promise<PathGoalPreparationResult>;
+export function loadGoalPreparation(input: {
+  goalId: string;
+  ordered?: false;
+  selectedPlan?: SelectedPreparationPlan;
+}): Promise<GoalPreparationResult>;
 export async function loadGoalPreparation({
   goalId,
+  ordered = false,
   selectedPlan,
 }: {
   goalId: string;
+  ordered?: boolean;
   selectedPlan?: SelectedPreparationPlan;
-}): Promise<GoalPreparationResult> {
+}): Promise<GoalPreparationResult | PathGoalPreparationResult> {
   const [owned, dateContext] = await Promise.all([
     getOwnedGoal(goalId),
     getRequestProgressDateContext(),
@@ -72,18 +86,31 @@ export async function loadGoalPreparation({
     return owned;
   }
 
-  return loadOwnedGoalPreparation({ dateContext, owned, selectedPlan });
+  return ordered
+    ? loadOwnedGoalPreparation({ dateContext, ordered: true, owned })
+    : loadOwnedGoalPreparation({ dateContext, owned, selectedPlan });
 }
 
-export async function loadOwnedGoalPreparation({
-  dateContext: { currentInstant: now, timeZone: requestTimeZone },
-  owned,
-  selectedPlan,
-}: {
+type OwnedPreparation = {
   dateContext: Awaited<ReturnType<typeof getRequestProgressDateContext>>;
   owned: Extract<OwnedGoal, { status: "ready" }>;
   selectedPlan?: SelectedPreparationPlan;
-}): Promise<GoalPreparationResult> {
+};
+
+export function loadOwnedGoalPreparation(
+  input: OwnedPreparation & { ordered: true },
+): Promise<PathGoalPreparationResult>;
+export function loadOwnedGoalPreparation(
+  input: OwnedPreparation & { ordered?: false },
+): Promise<GoalPreparationResult>;
+export async function loadOwnedGoalPreparation({
+  dateContext: { currentInstant: now, timeZone: requestTimeZone },
+  ordered = false,
+  owned,
+  selectedPlan,
+}: OwnedPreparation & { ordered?: boolean }): Promise<
+  GoalPreparationResult | PathGoalPreparationResult
+> {
   if (owned.goal.kind === "explain") {
     return { status: "notFound" };
   }
@@ -96,29 +123,17 @@ export async function loadOwnedGoalPreparation({
   const timeZone =
     goal.timezone && isValidTimeZone(goal.timezone) ? goal.timezone : requestTimeZone;
 
-  const today = selectedPlan?.today ?? getDateInTimeZone({ date: now, timeZone });
-  const weekStart = getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone });
-  const weekAgo = new Date(now.getTime() - MS_PER_WEEK);
-
-  const [inputs, savedPlan, blueprint, catchUp, phaseChallengesRequired] = await Promise.all([
+  const [inputs, savedPlan, blueprint] = await Promise.all([
     readPreparationInputs(userId, goalId),
     readSavedPlan(userId, goalId),
     goal.examBlueprintId
       ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
       : null,
-    selectedPlan?.catchUp === undefined ? readCatchUpItems(userId, goalId) : [],
-
-    arePhaseChallengesRequired({
-      goalKind: goal.kind,
-      readSubscription: readActiveSubscription,
-      userId,
-    }),
   ]);
-
-  const schedule = getStatusSchedule({ savedPlan, selectedPlan });
 
   const measure = (asOf: Date) => measurePreparation({ ...inputs, asOf });
   const { components, sections, stage, value } = measure(now);
+  const weekAgo = ordered ? undefined : new Date(now.getTime() - MS_PER_WEEK);
   const areas = getAreaPreparations({ ...inputs, now, weekAgo });
 
   const structure = blueprint
@@ -141,40 +156,88 @@ export async function loadOwnedGoalPreparation({
     loadGoalWrittenProjection({ blueprint, examPart: inputs.examPart, goal, structure, userId }),
   ]);
 
-  return {
-    preparation: {
-      areas: areas.areas,
-      components: {
-        ...components,
-        mocks: { ...components.mocks, activity: PREPARATION_ACTIVITY[components.mocks.kind] },
-      },
-      estimatedScore,
-      goalId,
-      sections,
-      skills: countSkillStates(inputs.skills),
-      stage,
-      status: getPlanStatus({
-        catchUp: selectedPlan?.catchUp ?? catchUp.length,
-
-        goalKind: goal.kind,
-        items: schedule.items,
-        minutesPerItem: getMinutesPerItem({
-          estimateHours: schedule.estimateHours,
-          itemCount: schedule.items.length,
-        }),
-        phaseChallengesRequired,
-        phases: schedule.phases,
-        studiesPastTarget: selectedPlan
-          ? goal.kind === "exam" && selectedPlan.state.settings.fullCourse
-          : inputs.studiesPastTarget,
-        targetDate: goal.targetDate,
-        today,
-      }),
-      value,
-      weakestAreaId: areas.weakestAreaId,
-      weekGain: value - measure(weekStart).value,
-      ...(writtenProjection && { writtenProjection }),
+  const preparation = {
+    areas: areas.areas,
+    components: {
+      ...components,
+      mocks: { ...components.mocks, activity: PREPARATION_ACTIVITY[components.mocks.kind] },
     },
+    estimatedScore,
+    goalId,
+    sections,
+    skills: countSkillStates(inputs.skills),
+    stage,
+    value,
+    weakestAreaId: areas.weakestAreaId,
+    ...(writtenProjection && { writtenProjection }),
+  };
+
+  if (ordered) {
+    return {
+      preparation: {
+        ...preparation,
+        areas: areas.areas.map(({ weekGain: _weekGain, ...area }) => area),
+      },
+      status: "ready",
+    };
+  }
+
+  const today = selectedPlan?.today ?? getDateInTimeZone({ date: now, timeZone });
+  const weekStart = getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone });
+
+  const status = await loadCalendarStatus({
+    goal,
+    savedPlan,
+    selectedPlan,
+    studiesPastTarget: inputs.studiesPastTarget,
+    today,
+  });
+
+  return {
+    preparation: { ...preparation, status, weekGain: value - measure(weekStart).value },
     status: "ready",
   };
+}
+
+async function loadCalendarStatus({
+  goal,
+  savedPlan,
+  selectedPlan,
+  studiesPastTarget,
+  today,
+}: {
+  goal: OwnedPreparation["owned"]["goal"];
+  savedPlan: SavedPlan | null;
+  selectedPlan?: SelectedPreparationPlan;
+  studiesPastTarget: boolean;
+  today: Date;
+}) {
+  const [catchUp, phaseChallengesRequired] = await Promise.all([
+    selectedPlan?.catchUp === undefined ? readCatchUpItems(goal.userId, goal.id) : [],
+    arePhaseChallengesRequired({
+      goalKind: goal.kind,
+      readSubscription: readActiveSubscription,
+      userId: goal.userId,
+    }),
+  ]);
+
+  const schedule = getStatusSchedule({ savedPlan, selectedPlan });
+
+  return getPlanStatus({
+    catchUp: selectedPlan?.catchUp ?? catchUp.length,
+
+    goalKind: goal.kind,
+    items: schedule.items,
+    minutesPerItem: getMinutesPerItem({
+      estimateHours: schedule.estimateHours,
+      itemCount: schedule.items.length,
+    }),
+    phaseChallengesRequired,
+    phases: schedule.phases,
+    studiesPastTarget: selectedPlan
+      ? goal.kind === "exam" && selectedPlan.state.settings.fullCourse
+      : studiesPastTarget,
+    targetDate: goal.targetDate,
+    today,
+  });
 }

@@ -232,3 +232,46 @@ export const syllabusSubjectSchema = z
     writtenPart: z.string().optional().describe("Written section name in writtenPractice"),
   })
   .meta({ id: "SyllabusSubject" });
+
+const pathNotPlannedReasonSchema = z
+  .enum(["skipped", "pastBasics", "skippedBase", "known", "missing"])
+  .nullable();
+
+const pathSyllabusChapterSchema = syllabusChapterSchema
+  .omit({ nextDate: true })
+  .extend({
+    far: z
+      .boolean()
+      .meta({
+        description: "A topic whose lessons are still to be outlined beyond the current chapter",
+      }),
+    plannedLessons: countSchema
+      .nullable()
+      .meta({
+        description: "An estimate of the number of lessons for a topic before it is outlined",
+      }),
+    writing: z.boolean().meta({ description: "Its lessons are still to be outlined" }),
+  })
+  .meta({ id: "PathSyllabusChapter" });
+
+const pathSyllabusTopicSchema = syllabusTopicSchema
+  .omit({ nextDate: true })
+  .extend({
+    chapters: z.array(pathSyllabusChapterSchema),
+    notPlannedReason: pathNotPlannedReasonSchema,
+    status: z.enum(["studied", "known", "inProgress", "toStudy", "notPlanned"]).nullable(),
+  })
+  .meta({ id: "PathSyllabusTopic" });
+
+export const pathSyllabusSubjectSchema = syllabusSubjectSchema
+  .omit({ leftOut: true, nextDate: true })
+  .extend({
+    chapters: z.array(pathSyllabusChapterSchema),
+    lessonsTotal: countSchema.meta({
+      description:
+        "The number of lessons on the path, including lessons studied and lessons already known",
+    }),
+    notPlannedReason: pathNotPlannedReasonSchema,
+    topics: z.array(pathSyllabusTopicSchema),
+  })
+  .meta({ id: "PathSyllabusSubject" });

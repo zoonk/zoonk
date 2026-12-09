@@ -13,6 +13,7 @@ export function getNotPlannedReason({
   hasItems,
   hasSkills,
   known = false,
+  ordered = false,
   pastBasics = false,
   skipped,
   skippedBase = false,
@@ -22,6 +23,7 @@ export function getNotPlannedReason({
   /** Every skill that teaches it is one the learner showed they know: practice keeps it in. */
   known?: boolean;
   /** Every skill that teaches it is one of a subject's basics the plan starts past. */
+  ordered?: boolean;
   pastBasics?: boolean;
   skipped: boolean;
   /** Every skill that teaches it is a base the learner chose to skip. */
@@ -43,7 +45,8 @@ export function getNotPlannedReason({
     return "skippedBase";
   }
 
-  return pastBasics ? "pastBasics" : "time";
+  const absent = ordered ? "missing" : "time";
+  return pastBasics ? "pastBasics" : absent;
 }
 
 /** Set-aside lessons count as neither studied nor known. */
@@ -88,6 +91,7 @@ export function buildTopic({
   items,
   knownSkillIds,
   mapped,
+  ordered,
   pastBasicsSkillIds,
   skills,
   skipped,
@@ -99,6 +103,7 @@ export function buildTopic({
   items: { all: readonly SyllabusItem[]; own: readonly SyllabusItem[] };
   knownSkillIds: ReadonlySet<string>;
   mapped: boolean;
+  ordered?: boolean;
   pastBasicsSkillIds: ReadonlySet<string>;
   /** Fall back to all skills only when this subject teaches none of the topic. */
   skills: { all: readonly SyllabusSkill[]; own: readonly SyllabusSkill[] };
@@ -125,6 +130,7 @@ export function buildTopic({
     hasItems: taught.length > 0 || deferred,
     hasSkills: teaching.length > 0,
     known,
+    ordered,
     pastBasics: teaching.every((skill) => pastBasicsSkillIds.has(skill.skillId)),
     skipped,
     skippedBase: teaching.every((skill) => skippedBaseIds.has(skill.skillId)),

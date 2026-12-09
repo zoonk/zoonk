@@ -151,7 +151,7 @@ export async function buildPathView({
     loadGraphPartAreas({ goal, graph }),
     readPendingRedos(context),
     readPlanPlacementTest(context, now),
-    readSyllabusInput(goal.userId, goal.id),
+    readSyllabusInput(goal.userId, goal.id, true),
     loadPlanTools({ currentPhase: current, goal, items }),
   ]);
 

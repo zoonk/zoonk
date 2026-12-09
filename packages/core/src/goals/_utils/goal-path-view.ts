@@ -1,6 +1,4 @@
 import "server-only";
-import { cacheTag } from "next/cache";
-import { getLearnerModelCacheTag } from "../../cache/tags";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
 import { readOwnedGoal } from "../../learner/facts/owned-goal";
 import { readActiveSubscription } from "../../learner/facts/subscription";
@@ -28,8 +26,6 @@ export async function readGoalPathView(view: GoalView): Promise<GoalPathView> {
   if (!goal) {
     return projected;
   }
-
-  cacheTag(getLearnerModelCacheTag(userId));
 
   const [items, required] = await Promise.all([
     readPathItems(userId, view.id),
