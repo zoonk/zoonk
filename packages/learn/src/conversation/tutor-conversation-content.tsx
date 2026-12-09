@@ -23,7 +23,7 @@ function useSuggestions(situation: TutorSituation): TutorConversationContent["su
 
   const why = situation.hasToday
     ? t("Why am I studying this today?")
-    : t("What's in my plan for today?");
+    : t("What should I study next?");
 
   const doubt = situation.hasMistake
     ? {

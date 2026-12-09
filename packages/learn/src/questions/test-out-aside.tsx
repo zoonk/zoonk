@@ -39,9 +39,7 @@ export function useTestOutAside({
             <span className="min-w-0 flex-1 font-medium">{chapterTitle}</span>
             {lessonsLeft !== null && lessonsLeft > 0 && (
               <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
-                {t("{count, plural, one {# lesson left} other {# lessons left}}", {
-                  count: lessonsLeft,
-                })}
+                {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonsLeft })}
               </span>
             )}
           </StepRow>

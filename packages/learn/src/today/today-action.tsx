@@ -117,7 +117,7 @@ function GetLessons() {
     <TodayBar note={failed && <ChangeSaveError />}>
       <EnterButton busy={isPending} onClick={run}>
         {t({
-          description: "Button that asks for today's lessons to be made ready.",
+          description: "Button that asks for the next lessons to be made ready.",
           message: "Get lessons",
         })}
       </EnterButton>

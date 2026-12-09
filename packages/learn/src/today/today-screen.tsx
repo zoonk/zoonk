@@ -104,7 +104,7 @@ function TodayMain() {
   }
 
   return (
-    <section aria-label={t("Today's lessons")} className={TODAY_MAIN_CLASS}>
+    <section aria-label={t("Your next lessons")} className={TODAY_MAIN_CLASS}>
       <TodayHeading />
       {next.status === "set" ? (
         <TodaySet className="mt-7" next={next} />
