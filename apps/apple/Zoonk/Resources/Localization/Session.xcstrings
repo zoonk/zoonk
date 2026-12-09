@@ -2668,65 +2668,6 @@
         }
       }
     },
-    "For finishing your first weekly Trickster fight." : {
-      "comment" : "What earned the glasses",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für deinen ersten wöchentlichen Kampf gegen den Trickser."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por terminar tu primer combate semanal contra el Tramposo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour avoir terminé ton premier combat hebdomadaire contre le Farceur."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per aver completato il tuo primo scontro settimanale con il Briccone."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初めての週間トリックスター戦を終えた記念です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 주간 트릭스터 대결을 마쳐서 받았어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Za ukończenie pierwszego tygodniowego pojedynku ze Spryciarzem."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por concluir seu primeiro duelo semanal contra o Pegadinha."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk haftalık Hilebaz mücadeleni tamamladığın için."
-          }
-        }
-      }
-    },
     "For winning your first challenge." : {
       "comment" : "What earned the glasses",
       "localizations" : {
@@ -6603,6 +6544,9 @@
     },
     "Try again" : {
       "comment" : "Starts writing a lesson that didn't finish"
+    },
+    "For finishing your first Trickster fight." : {
+      "comment" : "What earned the glasses"
     }
   },
   "version" : "1.0"

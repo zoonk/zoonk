@@ -5696,7 +5696,7 @@
       }
     },
     "Conversation" : {
-      "comment" : "Over a weekly practice call's title",
+      "comment" : "Over a practice call's title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6278,65 +6278,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tuzağa düşme"
-          }
-        }
-      }
-    },
-    "Fine-tuning your plan. A miss here is never saved as a mistake." : {
-      "comment" : "Note above a placement question in the first week's sessions.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir stimmen deinen Plan genauer ab. Eine falsche Antwort wird hier nicht als Fehler gespeichert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afinando tu plan. Aquí, las respuestas incorrectas nunca se guardan como errores."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On ajuste ton plan. Une mauvaise réponse ici n’est jamais enregistrée comme erreur."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo mettendo a punto il tuo piano. Qui le risposte sbagliate non vengono mai salvate come errori."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画を調整しています。ここで間違えても、間違いノートには保存されません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획을 다듬고 있어요. 여기서 틀려도 오답 노트에 저장되지 않아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopracowujemy twój plan. Pomyłki w tym zadaniu nigdy nie trafiają do zeszytu błędów."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustando seu plano. Um erro aqui nunca é salvo no caderno de erros."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planını ayarlıyoruz. Buradaki hatalar yanlış defterine kaydedilmez."
           }
         }
       }
@@ -8449,7 +8390,7 @@
       }
     },
     "Mock exam" : {
-      "comment" : "Title of a mock exam challenge.\nTitle of a weekly mock exam block.",
+      "comment" : "Title of a mock exam block.\nTitle of a mock exam challenge.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
