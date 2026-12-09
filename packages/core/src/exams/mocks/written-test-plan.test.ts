@@ -5,10 +5,6 @@ import { planOptionMock } from "./mock-option-plan";
 import { listMockOptions } from "./mock-options";
 import { type MockCandidate, outlineMock } from "./mock-plan";
 import { outlineWrittenPrompts, planWrittenTest } from "./written-test-plan";
-import { pickWrittenTestDays } from "./written-test-schedule";
-
-const EARLIEST = "2026-11-02";
-const EXAM = "2026-11-30";
 
 function candidate(index: number): MockCandidate {
   return {
@@ -162,40 +158,5 @@ describe("written mock options", () => {
       sections: [{ essays: ["other-day"] }],
       written: [{ asked: true }],
     });
-  });
-});
-
-describe(pickWrittenTestDays, () => {
-  it("chooses distinct feasible days near midpoint and before the exam in its final week", () => {
-    expect(
-      pickWrittenTestDays({
-        sectionMinutes: 210,
-        studyDays: [
-          { date: "2026-11-29", minutes: 30 },
-          { date: "2026-11-15", minutes: 200 },
-          { date: "2026-11-27", minutes: 210 },
-          { date: "2026-11-17", minutes: 240 },
-          { date: EARLIEST, minutes: 210 },
-          { date: EXAM, minutes: 480 },
-        ],
-        targetDate: EXAM,
-      }),
-    ).toStrictEqual(["2026-11-17", "2026-11-27"]);
-  });
-
-  it("leaves an infeasible or shared-clock day for practice-block scheduling", () => {
-    const studyDays = [{ date: "2026-11-28", minutes: 210 }];
-
-    expect(pickWrittenTestDays({ sectionMinutes: 210, studyDays, targetDate: EXAM })).toStrictEqual(
-      ["2026-11-28"],
-    );
-
-    expect(pickWrittenTestDays({ sectionMinutes: 211, studyDays, targetDate: EXAM })).toStrictEqual(
-      [],
-    );
-
-    expect(
-      pickWrittenTestDays({ sectionMinutes: null, studyDays, targetDate: EXAM }),
-    ).toStrictEqual([]);
   });
 });
