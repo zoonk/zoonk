@@ -3,6 +3,7 @@ import { type Goal, type LearningEvent, type PlanItem, prisma } from "@zoonk/db"
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { countChallengeWins, findChallengeWin } from "../milestones/_utils/challenge-wins";
 import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
 import { parsePlanPhases } from "../plans/planner/plan-state";
 import { getFightWeek } from "../plans/planner/weekly-trickster-plan";
@@ -74,15 +75,17 @@ async function loadPhases(goalId: string | null): Promise<CheckpointPhase[]> {
   return parsePlanPhases(plan?.phases).map((phase, index) => ({ index, name: phase.name }));
 }
 
-function getResult({
+async function getResult({
   detail,
   payload,
   savedScore,
+  userId,
 }: {
   detail: BlockDetail;
   payload: BlockPayload;
   savedScore: Pick<LearningEvent, "correctAnswers" | "incorrectAnswers"> | null;
-}): CheckpointView["result"] {
+  userId: string;
+}): Promise<CheckpointView["result"]> {
   if (detail.block.status !== "completed") {
     return null;
   }
@@ -97,16 +100,16 @@ function getResult({
     ? savedScore.correctAnswers + savedScore.incorrectAnswers
     : answered.length;
 
-  const settled =
-    payload.checkpoint && isTricksterDuel(payload.checkpoint) ? payload.milestoneReward : null;
+  const duel = payload.checkpoint && isTricksterDuel(payload.checkpoint);
+  const settled = duel ? payload.milestoneReward : null;
 
-  return {
-    correct,
-    passed:
-      (settled && payload.storyFacts?.opening.kind === "done") ||
-      (settled?.bossWon ?? hasPassedCheckpoint({ correct, passMark: getPassMark(total) })),
-    total,
-  };
+  const passed =
+    (settled && payload.storyFacts?.opening.kind === "done") ||
+    (settled?.bossWon ?? hasPassedCheckpoint({ correct, passMark: getPassMark(total) }));
+
+  const wins = duel && passed ? await getDuelWins(payload, userId) : undefined;
+
+  return { correct, passed, total, ...(wins !== undefined && { wins }) };
 }
 
 function getWonReward(
@@ -116,6 +119,21 @@ function getWonReward(
   return payload.storyFacts?.opening.kind === "done"
     ? { badge: false, brainPower, glasses: null, phaseComplete: false }
     : { ...reward, brainPower };
+}
+
+async function getDuelWins(payload: BlockPayload, userId: string): Promise<number | undefined> {
+  const opening = payload.story?.beats[0] ?? payload.storyFacts?.opening;
+
+  if (opening?.kind === "done" || !payload.planItemId) {
+    return;
+  }
+
+  if (opening?.kind === "duelOutcome" && opening.wins !== undefined) {
+    return opening.wins;
+  }
+
+  const receipt = await findChallengeWin({ planItemId: payload.planItemId, userId });
+  return receipt ? countChallengeWins(userId, prisma, receipt) : undefined;
 }
 
 /** Requires ownership of the block; returns questions without their answers. */
@@ -169,7 +187,7 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
   ]);
 
   const phase = phases.find((candidate) => candidate.index === checkpoint.phase) ?? null;
-  const result = getResult({ detail, payload, savedScore });
+  const result = await getResult({ detail, payload, savedScore, userId });
   const reward = getCheckpointReward({ ...checkpoint, owned: glasses });
   const won = result?.passed && isTricksterDuel(checkpoint);
   const weekly = checkpoint.weeklyActivity === "trickster";

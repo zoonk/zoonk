@@ -45,7 +45,12 @@ export function getBlockMilestoneAwards({
   const story = payload?.storyFacts;
 
   return {
-    badges: reward?.bossWon && planItemId ? [getTrapHunterBadge(planItemId)] : [],
+    badges:
+      reward?.bossWon &&
+      planItemId &&
+      !(story?.opening.kind === "duelOutcome" && story.opening.badgeId)
+        ? [getTrapHunterBadge(planItemId)]
+        : [],
     brainPower: reward?.brainPower ?? story?.brainPower ?? null,
     brainPowerRewards: [
       ...(story?.progress ?? []).map(({ brainPower }) => brainPower),

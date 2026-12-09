@@ -1,7 +1,8 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type Milestone, type TransactionClient } from "@zoonk/db";
 import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outcome";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { trackAwardedMilestones } from "../../milestones/award-milestones";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 import {
@@ -22,7 +23,7 @@ import {
   type SettleInput,
   prepareQuestionBlock,
 } from "./prepare-question-block";
-import { getQuestionStoryOpening } from "./question-story-opening";
+import { settleQuestionStoryOpening } from "./question-story-opening";
 import { recordQuestionBlockEvents } from "./record-question-block-events";
 import { lockSessionAnswerBlock } from "./record-session-attempt";
 import { type SessionAnswer, countOpenedCapsules } from "./session-answers";
@@ -35,6 +36,7 @@ const SECONDS_PER_MINUTE = 60;
 
 export type QuestionBlockSettlement = {
   answers: SessionAnswer[];
+  badge?: Milestone;
   brainPower: number;
   brainPowerBefore: number;
   capsulesOpened: number;
@@ -254,14 +256,16 @@ export async function settleLockedQuestionBlock(
         })
       : null;
 
-  const opening = getQuestionStoryOpening({
+  const { badge, opening } = await settleQuestionStoryOpening(tx, {
     block,
     brainPower: reward.brainPower,
     checkpoint: rewardedCheckpoint,
+    completedAt: lock.completedAt,
     correct,
     netScore,
     seconds,
     total: own.length,
+    userId,
   });
 
   const completedPayload = {
@@ -286,6 +290,7 @@ export async function settleLockedQuestionBlock(
   return {
     settlement: {
       answers: own,
+      badge,
       brainPower: reward.brainPower,
       brainPowerBefore: progress.brainPower.before,
       capsulesOpened: reward.capsulesOpened,
@@ -330,6 +335,10 @@ export async function settleQuestionBlock(
   });
 
   if (result.status === "ready") {
+    if (result.settlement.badge) {
+      trackAwardedMilestones(userId, [result.settlement.badge]);
+    }
+
     trackQuestionBlockCompleted({
       block,
       payload: readBlockPayload(block),

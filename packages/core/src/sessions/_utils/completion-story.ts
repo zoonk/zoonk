@@ -117,7 +117,10 @@ export async function assembleStory(
   const crossed = getEarnedMilestoneKeys(rewards, facts.glasses);
 
   const badge =
-    planItemId && facts.opening.kind === "duelOutcome" && facts.opening.outcome === "won"
+    planItemId &&
+    facts.opening.kind === "duelOutcome" &&
+    facts.opening.outcome === "won" &&
+    facts.opening.wins === undefined
       ? getTrapHunterBadge(planItemId)
       : null;
 

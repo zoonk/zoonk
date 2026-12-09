@@ -38272,6 +38272,13 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "wins": {
+                "description": "Lifetime challenge wins reached when this duel earned its win receipt",
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
               }
             },
             "required": [

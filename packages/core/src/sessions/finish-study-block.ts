@@ -192,7 +192,12 @@ async function finishQuestionBlock(
     userId: owned.userId,
   });
 
-  return readCompletion(completion, owned);
+  return readCompletion(
+    settlement.badge
+      ? { ...completion, milestones: [...completion.milestones, settlement.badge] }
+      : completion,
+    owned,
+  );
 }
 
 function readCompletion(completion: StudyBlockCompletion, { session, userId }: OwnedBlock) {

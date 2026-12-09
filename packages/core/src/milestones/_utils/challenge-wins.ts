@@ -1,8 +1,16 @@
 import "server-only";
 import { type Milestone, type TransactionClient, prisma } from "@zoonk/db";
-import { CHALLENGE_WIN_PREFIX } from "../milestone-rules";
+import { CHALLENGE_WIN_PREFIX, getTrapHunterBadge } from "../milestone-rules";
 
 const challengeWinFilter = { key: { startsWith: CHALLENGE_WIN_PREFIX }, kind: "badge" } as const;
+
+export function findChallengeWin(
+  { planItemId, userId }: { planItemId: string; userId: string },
+  db: TransactionClient = prisma,
+) {
+  const { key } = getTrapHunterBadge(planItemId);
+  return db.milestone.findUnique({ where: { userMilestone: { key, kind: "badge", userId } } });
+}
 
 export function countChallengeWins(
   userId: string,

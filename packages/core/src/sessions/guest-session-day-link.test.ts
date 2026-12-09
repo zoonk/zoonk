@@ -380,7 +380,7 @@ describe("session day settlement during guest linking", () => {
         retried.status === "ready"
           ? retried.completion.milestones.map((row) => `${row.kind}:${row.key}`).toSorted()
           : [],
-      ).toStrictEqual(expected.toSorted());
+      ).toStrictEqual(expected.filter((key) => !key.startsWith("badge:")).toSorted());
 
       expect(again).toMatchObject({ completion: { milestones: [] }, status: "ready" });
 

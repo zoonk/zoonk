@@ -57,6 +57,12 @@ const rewardSchema = z
     id: "CheckpointReward",
   });
 
+const checkpointResultSchema = z.object({
+  correct: z.number().int().min(0),
+  passed: z.boolean(),
+  total: z.number().int().min(0),
+});
+
 export const checkpointResponseSchema = z
   .object({
     answeredQuestions: studyBlockDetailResponseSchema.shape.answeredQuestions,
@@ -92,11 +98,16 @@ export const checkpointResponseSchema = z
           "Actual available lessons for this duel's misses, selected by the rematch scheduler; 0 before any misses or when none are available",
       }),
     rematch: z.boolean().meta({ description: "A boss lost on an earlier day, back again" }),
-    result: z
-      .object({
-        correct: z.number().int().min(0),
-        passed: z.boolean(),
-        total: z.number().int().min(0),
+    result: checkpointResultSchema
+      .extend({
+        wins: z
+          .number()
+          .int()
+          .positive()
+          .optional()
+          .meta({
+            description: "Lifetime challenge wins reached when this duel earned its win receipt",
+          }),
       })
       .nullable()
       .meta({ description: "How it went, once every question was answered and it finished" }),
@@ -223,10 +234,12 @@ export const challengeResponseSchema = z
           "Actual available lessons for the last lost duel's misses, selected by the rematch scheduler; 0 before a loss or when none are available",
       }),
     rematch: z.boolean().meta({ description: "A boss lost on an earlier day, back again" }),
-    result: checkpointResponseSchema.shape.result.meta({
-      description:
-        "How a boss's last finished try went, so a won one shows its result instead of a new duel; null before its first try and for the weekly challenge",
-    }),
+    result: checkpointResultSchema
+      .nullable()
+      .meta({
+        description:
+          "How a boss's last finished try went, so a won one shows its result instead of a new duel; null before its first try and for the weekly challenge",
+      }),
     reward: rewardSchema,
     sections: z.array(
       z.object({

@@ -19,6 +19,7 @@ function toDuelBeat({
     outcome: facts.outcome,
     passMark: facts.passMark,
     seconds: null,
+    ...(facts.wins !== undefined && { wins: facts.wins }),
   };
 }
 
