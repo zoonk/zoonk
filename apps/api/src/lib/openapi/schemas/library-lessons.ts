@@ -1,8 +1,5 @@
 import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
-import {
-  libraryLessonRunSchema,
-  libraryLessonStartInputSchema,
-} from "@zoonk/core/lesson-player/contract";
+import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
 import { type TeachingStepKind } from "@zoonk/core/lesson-player/playable-lesson";
 import { lessonTutorSuggestionSchema } from "@zoonk/core/lesson-questions/contract";
 import { activityExpectedSchema } from "@zoonk/core/library/activities/activity-expected-answer";
@@ -310,7 +307,3 @@ export const lessonFitSchema = z
       'Where a public lesson fits, for the end of a guest\'s lesson: its chapter and place in it, and the course "Build my plan" starts',
     id: "LessonFit",
   }) satisfies z.ZodType<LessonFit>;
-
-export const libraryLessonRunStartSchema = libraryLessonStartInputSchema.meta({
-  id: "LibraryLessonStartInput",
-});

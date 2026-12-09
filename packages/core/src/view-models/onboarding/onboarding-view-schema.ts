@@ -20,7 +20,7 @@ const planReadinessSchema = z.object({ readingNotice: z.boolean(), ready: z.bool
 
 const onboardingStepSchema = z
   .enum([...ONBOARDING_QUESTIONS, ...PROFILE_QUESTIONS, "buddy", "placement", "plan"])
-  .meta({ id: "OnboardingStep" });
+  .meta({ id: "PathOnboardingStep" });
 
 const dateProblemSchema = z
   .discriminatedUnion("kind", [
@@ -202,4 +202,4 @@ export const onboardingViewSchema = z
           "The goal's quiz deck for its waits. Null when none is coming (a private goal, or a deck that failed): open a wait on its progress. A deck that fails while a wait shows its skeleton turns the wait to its progress, the one switch it makes by itself",
       }),
   })
-  .meta({ id: "Onboarding" }) satisfies z.ZodType<OnboardingView>;
+  .meta({ id: "PathOnboarding" }) satisfies z.ZodType<OnboardingView>;

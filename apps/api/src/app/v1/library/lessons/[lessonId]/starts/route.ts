@@ -1,9 +1,9 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
-import { libraryLessonRunStartSchema } from "@/lib/openapi/schemas/library-lessons";
 import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
+import { libraryLessonStartInputSchema } from "@zoonk/core/lesson-player/contract";
 import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -14,7 +14,7 @@ async function createLibraryLessonStart(
   context: RouteContext<"/v1/library/lessons/[lessonId]/starts">,
 ) {
   const [body, path] = await Promise.all([
-    readBody(request, libraryLessonRunStartSchema),
+    readBody(request, libraryLessonStartInputSchema),
     readPathParams(context, lessonPathParamsSchema),
   ]);
 
