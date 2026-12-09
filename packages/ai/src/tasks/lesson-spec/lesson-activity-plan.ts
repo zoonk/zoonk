@@ -18,7 +18,11 @@ import {
 
 const systemPrompt = promptTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd());
 
-/** The planner's own chain: these are its activity rules, applied to a plan it once wrote. */
+/**
+ * The planner's own chain: these are its activity rules, applied to a plan it once wrote. On 11
+ * cases × 2 runs (9 Dec 2026), Sol scored 9.63 at $20/1k, Terra 9.23 at $10 and Opus 5.5 8.70 at
+ * $70, every plan valid.
+ */
 const defaultModel = "openai/gpt-6.1-sol";
 const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as const;
 
