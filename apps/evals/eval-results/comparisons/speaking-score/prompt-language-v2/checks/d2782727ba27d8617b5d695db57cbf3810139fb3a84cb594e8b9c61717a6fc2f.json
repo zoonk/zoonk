@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-es-dele-b2-survey-below-level",
-  "costUsd": 0,
-  "criteria": [
-    "evidence"
-  ],
-  "name": "code checks",
-  "passed": 7,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 7
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:862dfba68aa1e0977bdaa785217054a1174f724a508f90ecc4d39ab2a05fae1a
+size 211

@@ -1,19 +1,3 @@
-{
-  "wentWell": [
-    "How much is the rent?",
-    "Saturday at two is perfect."
-  ],
-  "improve": {
-    "said": "I can visit the apartment in Saturday?",
-    "better": "Can I visit the apartment on Saturday?",
-    "why": "Em inglês, usamos a preposição \"on\" antes dos dias da semana. Em português, dizemos \"no sábado\", mas a regra pede \"on\"."
-  },
-  "pronunciation": [
-    {
-      "word": "available",
-      "respelling": "a-VEI-la-bou",
-      "tip": "A pronúncia correta de \"available\" é desafiadora para falantes de português, preste atenção no som do \"v\" e no final que soa como \"bou\"."
-    }
-  ],
-  "encouragement": "Você conseguiu perguntar sobre o aluguel e agendar a visita com sucesso."
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:6c6234da16aa3ad56eccde2deb7de0aaee9b6e30b91074ce1a4482e468fbe50e
+size 720

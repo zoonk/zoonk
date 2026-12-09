@@ -1,57 +1,8 @@
+import { FEATURE_MARKS, type FeatureTone } from "@/lib/public/feature-marks";
 import { type FeatureSlug, type SolutionSlug } from "@/lib/public/marketing-pages";
+import { SOLUTION_MARKS } from "@/lib/public/solution-marks";
 import { KindIcon, type LearnKind } from "@zoonk/learn/_components/kind-tile";
-import { type Subject } from "@zoonk/learn/_components/subject-label";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  AwardIcon,
-  BackpackIcon,
-  BellIcon,
-  BriefcaseBusinessIcon,
-  CalendarDaysIcon,
-  ChevronsRightIcon,
-  GraduationCapIcon,
-  LanguagesIcon,
-  type LucideIcon,
-  MessageCircleQuestionIcon,
-  PaperclipIcon,
-  StoreIcon,
-  TelescopeIcon,
-} from "lucide-react";
-
-/** A solution takes the hue its subject has on a course page, so the two read alike. */
-const SOLUTIONS: Readonly<Record<SolutionSlug, { icon: LucideIcon; subject: Subject }>> = {
-  "career-change": { icon: BriefcaseBusinessIcon, subject: "tech" },
-  "exam-prep": { icon: GraduationCapIcon, subject: "exams" },
-  "grow-your-business": { icon: StoreIcon, subject: "business" },
-  "language-learning": { icon: LanguagesIcon, subject: "languages" },
-  "learn-anything": { icon: TelescopeIcon, subject: "science" },
-  "school-and-college": { icon: BackpackIcon, subject: "math" },
-};
-
-/**
- * A feature that is an activity takes that activity's mark; the rest take the color of what they
- * do: the plan and what it skips are progress (blue), a certificate is earned (violet).
- */
-type FeatureTone = "neutral" | "progress" | "reward";
-
-const FEATURE_MARKS: Readonly<
-  Record<FeatureSlug, LearnKind | { icon: LucideIcon; tone: FeatureTone }>
-> = {
-  certificates: { icon: AwardIcon, tone: "reward" },
-  challenges: "challenge",
-  "conversation-practice": "conversation",
-  "mind-maps": "mindMap",
-  "mistake-review": "mistakes",
-  "mock-exams": "mock",
-  "personal-tutor": { icon: MessageCircleQuestionIcon, tone: "neutral" },
-  "short-lessons": "lesson",
-  "skip-what-you-know": { icon: ChevronsRightIcon, tone: "progress" },
-  "spaced-review": "review",
-  "study-plan": { icon: CalendarDaysIcon, tone: "progress" },
-  "study-reminders": { icon: BellIcon, tone: "neutral" },
-  "writing-feedback": "essay",
-  "your-own-material": { icon: PaperclipIcon, tone: "neutral" },
-};
 
 const TONE_ICON: Readonly<Record<FeatureTone, string>> = {
   neutral: "text-foreground",
@@ -84,7 +35,7 @@ const TILE_CLASS =
   "grid size-9 shrink-0 place-items-center rounded-lg contrast-more:bg-transparent contrast-more:inset-ring contrast-more:inset-ring-border [&>svg]:size-4.5";
 
 export function SolutionMark({ className, slug }: { className?: string; slug: SolutionSlug }) {
-  const { icon: Icon, subject } = SOLUTIONS[slug];
+  const { icon: Icon, subject } = SOLUTION_MARKS[slug];
 
   return (
     <Icon
@@ -96,7 +47,7 @@ export function SolutionMark({ className, slug }: { className?: string; slug: So
 }
 
 export function SolutionTile({ className, slug }: { className?: string; slug: SolutionSlug }) {
-  const { icon: Icon, subject } = SOLUTIONS[slug];
+  const { icon: Icon, subject } = SOLUTION_MARKS[slug];
 
   return (
     <span

@@ -19,6 +19,7 @@ vi.mock("next/headers", async (importOriginal) => {
 });
 
 vi.mock("next/cache", () => ({
+  cacheLife: vi.fn(),
   cacheTag: vi.fn(),
   // Outside a request, Next.js' `io()` resolves at once, as it does here.
   io: async () => null,

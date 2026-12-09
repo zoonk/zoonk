@@ -1,10 +1,14 @@
 import "server-only";
 import { CourseLevel, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../../cache/tags";
 import { toContentCountryView } from "../../goals/_utils/content-country-view";
-import { canViewLibraryRow, filterVisibleLibraryRows } from "../_utils/library-visibility";
+import {
+  canViewLibraryRow,
+  filterPublicLibraryRows,
+  filterVisibleLibraryRows,
+} from "../_utils/library-visibility";
 import { getDefaultLessonMinutes } from "../lessons/lesson-minutes";
 
 const LEVEL_ORDER = Object.values(CourseLevel);
@@ -25,6 +29,7 @@ const outlineLessonSelect = {
 
 async function getCachedLibraryCourse(courseId: string) {
   "use cache";
+  cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
   return prisma.course.findUnique({
@@ -49,11 +54,12 @@ async function getCachedLibraryCourse(courseId: string) {
 
 type CachedCourse = NonNullable<Awaited<ReturnType<typeof getCachedLibraryCourse>>>;
 type CachedPlacement = CachedCourse["courseChapters"][number];
+type VisibleRows = typeof filterVisibleLibraryRows;
 
-async function toOutlineChapter(placement: CachedPlacement) {
+async function toOutlineChapter(placement: CachedPlacement, visibleRows: VisibleRows) {
   const { lessons, ...chapter } = placement.chapter;
 
-  const visibleLessons = await filterVisibleLibraryRows(
+  const visibleLessons = await visibleRows(
     lessons.map(({ lesson: { identityKey, targetLanguage, ...lesson }, position }) => ({
       ...lesson,
       estimatedMinutes: getDefaultLessonMinutes({
@@ -68,11 +74,11 @@ async function toOutlineChapter(placement: CachedPlacement) {
   return { ...chapter, lessons: visibleLessons, position: placement.position };
 }
 
-async function toLevelBands(placements: CachedPlacement[]) {
+async function toLevelBands(placements: CachedPlacement[], visibleRows: VisibleRows) {
   const chapters = await Promise.all(
     placements.map(async (placement) => ({
       band: placement.level,
-      chapter: await toOutlineChapter(placement),
+      chapter: await toOutlineChapter(placement, visibleRows),
     })),
   );
 
@@ -82,11 +88,35 @@ async function toLevelBands(placements: CachedPlacement[]) {
   })).filter((band) => band.chapters.length > 0);
 }
 
-async function getVisiblePlacements(placements: CachedPlacement[]): Promise<CachedPlacement[]> {
-  const visibleChapters = await filterVisibleLibraryRows(placements.map((item) => item.chapter));
+async function getVisiblePlacements(
+  placements: CachedPlacement[],
+  visibleRows: VisibleRows,
+): Promise<CachedPlacement[]> {
+  const visibleChapters = await visibleRows(placements.map((item) => item.chapter));
   const visibleIds = new Set(visibleChapters.map((chapter) => chapter.id));
 
   return placements.filter((placement) => visibleIds.has(placement.chapterId));
+}
+
+async function toLibraryOutline(course: CachedCourse, visibleRows: VisibleRows) {
+  const { courseChapters, ...details } = course;
+
+  const levels = await toLevelBands(
+    await getVisiblePlacements(courseChapters, visibleRows),
+    visibleRows,
+  );
+
+  return {
+    ...details,
+    contentCountry: toContentCountryView({
+      code: course.country,
+      editable: false,
+      kind: "content",
+      language: course.language,
+      source: "default",
+    }),
+    levels,
+  };
 }
 
 export async function getLibraryCourse({ courseId }: { courseId: string }) {
@@ -100,18 +130,23 @@ export async function getLibraryCourse({ courseId }: { courseId: string }) {
     return null;
   }
 
-  const { courseChapters, ...details } = course;
-  const levels = await toLevelBands(await getVisiblePlacements(courseChapters));
+  return toLibraryOutline(course, filterVisibleLibraryRows);
+}
 
-  return {
-    ...details,
-    contentCountry: toContentCountryView({
-      code: course.country,
-      editable: false,
-      kind: "content",
-      language: course.language,
-      source: "default",
-    }),
-    levels,
-  };
+/**
+ * The outline anyone sees, without asking who's reading: it reads no session, so a shared cache
+ * entry, such as a course's share card, can hold it.
+ */
+export async function getPublicLibraryCourse({ courseId }: { courseId: string }) {
+  if (!isUuid(courseId)) {
+    return null;
+  }
+
+  const course = await getCachedLibraryCourse(courseId);
+
+  if (course?.visibility !== "public") {
+    return null;
+  }
+
+  return toLibraryOutline(course, filterPublicLibraryRows);
 }

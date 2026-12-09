@@ -1,6 +1,7 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
+import { logRefusedInput } from "@/lib/refused-input";
 import { answerLanguageLevelTest } from "@zoonk/core/language/level-test/answer-language-level-test";
 import {
   type LanguageLevelTestView,
@@ -28,6 +29,7 @@ export async function answerLevelTestAction(
   const parsed = levelTestAnswerInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("answerLevelTestAction", parsed.error);
     return null;
   }
 

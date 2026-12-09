@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-pt-deslocamento-demanda",
-  "challenger": {
-    "costUsd": 0.42954315000000004,
-    "durationMs": 260402.2831249996,
-    "hash": "30ca8e2805c1db0652cc7b0c257514a7be52ea62005491d32820ae011de6949a",
-    "systemPromptHash": "aceb2a1ead67178912406caa3d231a45d5c4774a7ba9cc799165b805d14d3c43",
-    "userPromptHash": "08f616430c08335d190d572a4a4beeda7d9632aead3562e11b061cab9764ca5a"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:adecaf4b0753eeb4d3fc9a1ff8100a00a9f8d32c073f7c53bf2cc1fc54ee9cd4
+size 457

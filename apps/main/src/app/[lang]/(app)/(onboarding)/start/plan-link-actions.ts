@@ -1,6 +1,7 @@
 "use server";
 
 import { startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
+import { logRefusedInput } from "@/lib/refused-input";
 import { getGoalGenerationId } from "@zoonk/core/goals/get-goal-generation-id";
 import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { type CreateGoalsOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
@@ -14,6 +15,7 @@ export async function createGoalsFromPlanLinkAction(
   const [draft] = parsed.success ? parsed.data.goals : [];
 
   if (!parsed.success || !draft || !isUuid(planId)) {
+    logRefusedInput("createGoalsFromPlanLinkAction", parsed.error);
     return { status: "failed" };
   }
 

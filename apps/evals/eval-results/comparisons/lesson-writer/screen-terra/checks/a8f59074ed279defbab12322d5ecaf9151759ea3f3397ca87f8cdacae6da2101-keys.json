@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-patrimonio-liquido-dense-brief",
-  "costUsd": 0.06510400000000001,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:fee4d5f1ae674557000edef595780a69581102f1d85f156cb9c7b7c593c30ec7
+size 194

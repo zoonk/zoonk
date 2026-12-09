@@ -1,15 +1,3 @@
-{
-  "blockingProblems": [
-    "Screen 9: The activity content isn't valid JSON: Unexpected non-whitespace character after JSON at position 848 (line 1 column 849)."
-  ],
-  "caseId": "en-percent-change-beginner",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 10,
-  "problems": [
-    "Screen 9: The activity content isn't valid JSON: Unexpected non-whitespace character after JSON at position 848 (line 1 column 849)."
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:559ef45c5ba7d7e805d0a12c923b3b6d0b324bd724c2afec7b77fa4b5a9ec1cf
+size 481

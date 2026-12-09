@@ -1,15 +1,3 @@
-{
-  "blockingProblems": [
-    "Screen 2: Its words point at a chart, but it shows none: give it a `visual` of kind chart or plot with the data, or an `image` of it when the app can't draw it (a pie chart)."
-  ],
-  "caseId": "pt-demanda-ovos-deslocamento",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 5,
-  "problems": [
-    "Screen 2: Its words point at a chart, but it shows none: give it a `visual` of kind chart or plot with the data, or an `image` of it when the app can't draw it (a pie chart)."
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5765821f91fdd7236366d0dc4f52346a7f12cf73bf3ecc13a5c9ec54578a8b3a
+size 564

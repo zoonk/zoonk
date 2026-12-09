@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-en-a2-renting",
-  "costUsd": 0.030312,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [
-    "{\"itemLocator\":\"sentences[3]\",\"keyedAnswer\":\"O aluguel é de $1,500 por mês\",\"kind\":\"wrongKey\",\"workedAnswer\":\"The rent is fifteen hundred dollars. In Brazilian Portuguese, the comma is a decimal separator, so the translation should read “O aluguel é de 1.500 dólares por mês.”\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:81d353ead1989b218d97a8b9e7689b159eb3ae77d215cbc49e4d9bb604f136e9
+size 481

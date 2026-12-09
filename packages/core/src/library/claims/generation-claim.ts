@@ -176,7 +176,7 @@ export async function claimLibraryGeneration({
   }
 
   if (changed) {
-    await revalidateCourseContent(await ops.tags(id));
+    revalidateCourseContent(await ops.tags(id));
   }
 
   return result;
@@ -196,7 +196,7 @@ export async function finishLibraryGeneration({
   const { count } = await ops.finish({ id, status, workflowRunId });
 
   if (count > 0) {
-    await revalidateCourseContent(await ops.tags(id));
+    revalidateCourseContent(await ops.tags(id));
   }
 
   return count > 0;

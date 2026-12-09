@@ -1,13 +1,3 @@
-{
-  "caseId": "en-antibiotic-doses-kidney-function",
-  "challenger": {
-    "costUsd": 0.0002624,
-    "durationMs": 2557.5715420000015,
-    "hash": "7ea62be6de5e4075d6e71b50ee6b6f043805378e45a18cf0ae39158abc92f1fd",
-    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
-    "userPromptHash": "464cad8d1197afc557dd7abde0f964786e9782b50cc6edead5a075f53b7ac38b"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2d14e6213e091fc6150648c9620c8ba130dee1cbf6347da8205e2c9178994e1e
+size 453

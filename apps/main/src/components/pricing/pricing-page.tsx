@@ -6,18 +6,26 @@ import {
   PricingQuestions,
   getPlusPricingMetadata,
 } from "@/components/pricing/plus-pricing";
+import { getPricingName } from "@/components/pricing/pricing-words";
 import { PublicPage } from "@/components/public/public-page";
 import { getPlusPrices } from "@/data/subscriptions/get-plus-prices";
 import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
+import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { BILLING_CURRENCIES, DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { type Metadata } from "next";
 import { lang } from "next/root-params";
 
 /** Every currency variant of the pricing page is the pricing page: one address, `/pricing`. */
 export async function getPricingPageMetadata(): Promise<Metadata> {
-  const metadata = await getPlusPricingMetadata();
   const language = await lang();
-  return { ...metadata, alternates: getLocalizedAlternates({ href: "/pricing", language }) };
+
+  const [metadata, name] = await Promise.all([getPlusPricingMetadata(), getPricingName(language)]);
+
+  return {
+    ...metadata,
+    alternates: getLocalizedAlternates({ href: "/pricing", language }),
+    openGraph: getPageShareCardImage({ alt: name, href: "/pricing", locale: language }),
+  };
 }
 
 function readCurrency(currency: string): string {

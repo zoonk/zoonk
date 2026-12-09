@@ -1,6 +1,7 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
+import { logRefusedInput } from "@/lib/refused-input";
 import { chooseExamOption } from "@zoonk/core/exams/choices/choose-exam-option";
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { changeGoalPlan } from "@zoonk/core/plans/change-goal-plan";
@@ -26,6 +27,7 @@ export async function changePlanAction(
   const input = planChangeInputSchema.safeParse({ operations });
 
   if (!input.success) {
+    logRefusedInput("changePlanAction", input.error);
     return null;
   }
 
@@ -65,6 +67,7 @@ export async function previewPlanChangeAction(
   const input = planChangeInputSchema.safeParse({ operations });
 
   if (!input.success) {
+    logRefusedInput("previewPlanChangeAction", input.error);
     return null;
   }
 
@@ -79,6 +82,7 @@ export async function answerPlanChangeAction(
   const input = planChangeDecisionInputSchema.safeParse({ quote: quote ?? null, status, surface });
 
   if (!input.success) {
+    logRefusedInput("answerPlanChangeAction", input.error);
     return null;
   }
 
@@ -110,6 +114,7 @@ export async function choosePlanToolsAction(
   const parsed = planToolChoiceInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("choosePlanToolsAction", parsed.error);
     return false;
   }
 
@@ -128,6 +133,7 @@ export async function chooseExamOptionAction(
   const parsed = examChoiceInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("chooseExamOptionAction", parsed.error);
     return null;
   }
 

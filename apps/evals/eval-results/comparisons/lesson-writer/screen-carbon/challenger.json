@@ -1,9 +1,3 @@
-{
-  "model": "google/gemini-4-carbon",
-  "pipeline": [
-    "google/gemini-4-carbon"
-  ],
-  "reasoning": "provider-default",
-  "settingsHash": "94c7f4acecbd7e83166ebd78f4a5fb4f37b24e398d0f54363dab5227661a4d0a",
-  "systemPromptHash": "7af788e42e07b0a8b99eb39a8b408104140f5722fc061afb9cdbf452a60418da"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:6cffd8216baa0f5856d3f2a8a7ec1495d78fb3d0d60b170ff33749bf503e05de
+size 301

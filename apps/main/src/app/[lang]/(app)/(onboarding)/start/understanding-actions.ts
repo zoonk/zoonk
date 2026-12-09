@@ -2,6 +2,7 @@
 
 import { postAsLearner } from "@/lib/api/learner-api";
 import { refusedLimitSchema } from "@/lib/api/refused-limit";
+import { logRefusedInput } from "@/lib/refused-input";
 import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
@@ -92,6 +93,7 @@ export async function startUnderstandingAction(input: unknown): Promise<StartUnd
   const parsed = goalUnderstandingInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("startUnderstandingAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -155,6 +157,7 @@ export async function reviseUnderstandingAction(
   const parsed = onboardingDraftEditSchema.safeParse(edit);
 
   if (!parsed.success || !isUuid(draftId)) {
+    logRefusedInput("reviseUnderstandingAction", parsed.error);
     return null;
   }
 
@@ -167,5 +170,13 @@ export async function reviseUnderstandingAction(
     return null;
   }
 
-  return result.status === "revised" ? result.draft : null;
+  if (result.status !== "revised") {
+    logError(
+      `[reviseUnderstandingAction] A fix to ${parsed.data.field} wasn't saved: ${result.status}`,
+    );
+
+    return null;
+  }
+
+  return result.draft;
 }

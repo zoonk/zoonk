@@ -1,13 +1,3 @@
-{
-  "wentWell": [
-    "¿Cuánto es la renta?",
-    "el sábado a las cinco"
-  ],
-  "improve": {
-    "said": "¿El departamento es disponible?",
-    "better": "¿El departamento está disponible?",
-    "why": "In Spanish, use 'estar' instead of 'ser' for temporary states or availability like whether an apartment is available right now."
-  },
-  "pronunciation": [],
-  "encouragement": "You successfully asked about the rent and arranged a time to view the apartment."
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7cb2fe69f0914b68df921e801f992cb97c23f87b60e1832fd9eb974a6c6f0f43
+size 470

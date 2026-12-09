@@ -1,19 +1,3 @@
-{
-  "caseId": "en-antibiotics-uti-pregnancy",
-  "challenger": {
-    "costUsd": 0.0004295,
-    "durationMs": 4916.841124999999,
-    "hash": "ddef75f067d845c218288cbadac9f97111bfac3750f8ffb6d2e8d761771ffe10",
-    "systemPromptHash": "675ed9960892961bc060c6e1472c0e805d82a6c3a9d9099bcc7fce036fef91f8",
-    "userPromptHash": "c732cfd2d53db4ce9a790e475c9a8015fc23231dddf8d040d218afcf9e819b57"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.00035059999999999996,
-    "durationMs": 3362.9632089999977,
-    "hash": "63dbb79d2c7a686d98644069c13d99d2fefaaf189d57d1885752ee9e6d4b8626",
-    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
-    "userPromptHash": "c732cfd2d53db4ce9a790e475c9a8015fc23231dddf8d040d218afcf9e819b57"
-  },
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:dd2121305a2c1a217981fa3a8f7acf7c97e7a80c07b3baecfd983a79fd395b79
+size 784

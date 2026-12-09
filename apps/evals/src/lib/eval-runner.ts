@@ -1,9 +1,8 @@
-import fs from "node:fs/promises";
 import path from "node:path";
 import { RUNS_PER_TEST_CASE, getTaskById } from "@/tasks";
 import { logError, logInfo } from "@zoonk/utils/logger";
 import { hashJson } from "./comparisons/identity";
-import { writeBytes } from "./comparisons/storage";
+import { readOptionalText, writeBytes } from "./comparisons/storage";
 import { findTestCaseForOutput, loadModelOutputs } from "./output-loader";
 import { generateScore } from "./score";
 import { getTestCaseRunIds } from "./test-case-runs";
@@ -28,15 +27,8 @@ function getResultsFilePath(taskId: string, modelId: string): string {
 }
 
 async function loadExistingScoredResults(taskId: string, modelId: string): Promise<ScoredResult[]> {
-  const filePath = getResultsFilePath(taskId, modelId);
-
-  try {
-    const data = await fs.readFile(filePath, "utf8");
-    const parsed = JSON.parse(data) as ScoredTaskResults;
-    return parsed.results;
-  } catch {
-    return [];
-  }
+  const data = await readOptionalText(getResultsFilePath(taskId, modelId));
+  return data === null ? [] : (JSON.parse(data) as ScoredTaskResults).results;
 }
 
 async function saveScoredResults(taskId: string, modelId: string, results: ScoredResult[]) {

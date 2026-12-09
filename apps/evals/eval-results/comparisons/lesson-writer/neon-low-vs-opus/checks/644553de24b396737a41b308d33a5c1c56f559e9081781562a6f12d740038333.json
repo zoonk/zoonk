@@ -1,13 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-pea-crosses-chance",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 5,
-  "problems": [
-    "Screen 4: Uses an em dash: \"{\"template\":\"randomSimulation\",\"prompt\":\"Guess how often a batch of 100 seeds from a `Pp` × `pp` cross has exactly 50 white flowers, then run 500 batches.\",\"fields\":{\"mode\":\"chance\",\"trialLabel\":\"Batch of 100 seeds\",\"hitLabel\":\"Exactly 50 white flowers\",\"runs\":500,\"model\":{\"kind\":\"binomial\",\"trials\":100,\"probability\":0.5,\"hit\":{\"comparison\":\"exactly\",\"value\":50}}},\"check\":{\"kind\":\"choice\",\"question\":\"How often will a batch of 100 seeds have exactly 50 white flowers?\",\"options\":[{\"id\":\"rare\",\"text\":\"About 8% of the time\",\"value\":0.08,\"isCorrect\":true,\"reason\":\"Each seed is a 50-50 chance, so batches cluster near 50—often 45 to 55—and hit 50 on the nose only about 8% of the time.\"},{\"id\":\"half\",\"text\":\"About 50% of the time\",\"value\":0.5,\"isCorrect\":false,\"reason\":\"Each single seed has a 50% chance of being white, but hitting 50 out of 100 exactly is much rarer because the count can land on 48, 49, 51, or 52.\"},{\"id\":\"most\",\"text\":\"Most of the time (about 80%)\",\"value\":0.8,\"isCorrect\":false,\"reason\":\"It is tempting to expect 1 in 2 to give 50 every time, but random batches spread out around 50 instead of landing right on it.\"},{\"id\":\"never\",\"text\":\"Almost never (under 1%)\",\"value\":0.005,\"isCorrect\":false,\"reason\":\"50 is the most common single outcome, so it still happens about 8% of the time—roughly 1 in every 12 batches.\"}]}}\". Write it without one."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2f3fcbd5f2f4abe49c1e8cee353f1e23ea76c971456b6be15aeeb53849a98905
+size 1724

@@ -1,9 +1,12 @@
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { type NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  cacheLife: appCatalogCacheLife,
+  env: { ZOONK_APP: "admin" },
   experimental: {
     agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.

@@ -4,8 +4,10 @@ skills-lock.json linguist-generated=true
 Package.resolved linguist-generated=true
 packages/db/src/prisma/migrations/migration_lock.toml linguist-generated=true
 
-# Evaluation outputs, scores, battle rankings, and comparison exports.
-apps/evals/eval-results/**/*.json linguist-generated=true
+# Saved eval results are Git LFS files that clones keep as pointers until an eval command pulls
+# them (.lfsconfig). Their notes stay plain text.
+apps/evals/eval-results/** filter=lfs diff=lfs merge=lfs -text linguist-generated=true
+apps/evals/eval-results/**/*.md !filter !diff !merge !text !linguist-generated
 
 # Web catalogs extracted by next-intl and translated by Eloqnt.
 apps/*/messages/*.po linguist-generated=true

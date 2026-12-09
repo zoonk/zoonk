@@ -1,13 +1,3 @@
-{
-  "wentWell": [
-    "¿Cuánto es la renta?",
-    "Quiero ver el departamento el sábado"
-  ],
-  "improve": {
-    "said": "¿Vos sabés si el departamento es disponible?",
-    "better": "¿Vos sabés si el departamento está disponible?",
-    "why": "Use 'estar' instead of 'ser' when talking about whether something is currently available."
-  },
-  "pronunciation": [],
-  "encouragement": "You successfully asked about the rent and arranged a viewing for Saturday."
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5b05d8d94d9a83ba0b805d7fe1bb155bbb3efc9ae8c9498275890e198f103f3a
+size 469

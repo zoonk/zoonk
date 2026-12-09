@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-en-production-check",
-  "costUsd": 0,
-  "name": "answer keys",
-  "passed": 24,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 24
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:57b205fbaa4efbeac1a420ef466da2d4cc75e097190984bacd95ff5d8844df7a
+size 167

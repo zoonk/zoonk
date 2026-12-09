@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { changeGoalPlan } from "@zoonk/core/plans/change-goal-plan";
 import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
 import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
@@ -16,6 +17,7 @@ export async function changeOnboardingAimAction(
   const input = planChangeInputSchema.safeParse({ operations: [{ aim, kind: "setAim" }] });
 
   if (!input.success || !isUuid(goalId)) {
+    logRefusedInput("changeOnboardingAimAction", input.error);
     return null;
   }
 

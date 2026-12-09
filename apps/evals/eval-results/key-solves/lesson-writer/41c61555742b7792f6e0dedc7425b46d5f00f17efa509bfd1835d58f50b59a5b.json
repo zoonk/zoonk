@@ -1,11 +1,3 @@
-{
-  "costUsd": 0.058392,
-  "keyFlaws": [
-    {
-      "itemLocator": "screens[2]",
-      "keyedAnswer": "2, 3, 4, 5",
-      "kind": "factualError",
-      "workedAnswer": "The keyed answer is correct, but the feedback for “2, 3, 4” says it stops two numbers early. Since `range(2, 6)` ends at 5, that choice omits only 5 and stops one number early."
-    }
-  ]
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:873140355bd14692e49a9f7c2384aaf25a03562b5fb479ba1a6541165c5447d9
+size 364

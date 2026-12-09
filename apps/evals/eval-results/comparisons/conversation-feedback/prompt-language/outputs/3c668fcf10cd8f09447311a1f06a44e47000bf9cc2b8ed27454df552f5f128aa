@@ -1,13 +1,3 @@
-{
-  "wentWell": [
-    "Eu quero um café e um pão de queijo, por favor.",
-    "Não, obrigado."
-  ],
-  "improve": {
-    "said": "Quanto é o conta?",
-    "better": "Quanto é a conta?",
-    "why": "In Portuguese, \"conta\" is a feminine noun, so you need the feminine article \"a\" instead of \"o\"."
-  },
-  "pronunciation": [],
-  "encouragement": "You successfully ordered what you wanted and asked for the check in this call."
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3c668fcf10cd8f09447311a1f06a44e47000bf9cc2b8ed27454df552f5f128aa
+size 431

@@ -4,7 +4,7 @@ import { CharactersLeftWordsProvider } from "@zoonk/ui/components/characters-lef
 import { useExtracted } from "next-intl";
 
 export function CharactersLeftWords({ children }: { children: React.ReactNode }) {
-  const t = useExtracted();
+  const t = useExtracted("shell");
 
   return (
     <CharactersLeftWordsProvider

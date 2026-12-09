@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-pea-crosses-chance",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 4,
-  "problems": [
-    "Screen 3: Uses an em dash: \"{\"template\":\"combinationGrid\",\"prompt\":\"Pair one letter from each parent in every box to see all possible seeds. This grid is called a **Punnett square**.\",\"fields\":{\"rule\":\"alleles\",\"title\":\"Purple (Pp) × white (pp)\",\"rows\":{\"label\":\"Purple parent (Pp)\",\"values\":[\"P\",\"p\"]},\"columns\":{\"label\":\"White parent (pp)\",\"values\":[\"p\",\"p\"]},\"traits\":{\"dominant\":\"Purple\",\"recessive\":\"White\"}},\"check\":{\"kind\":\"choice\",\"output\":\"recessive\",\"question\":\"What share of the seeds from this cross grow white flowers?\",\"options\":[{\"id\":\"one-in-four\",\"text\":\"1 in 4\",\"value\":0.25,\"isCorrect\":false,\"reason\":\"That 1-in-4 share comes from crossing two Pp plants. Here one parent is pp, so two of the four squares are pp, not just one.\"},{\"id\":\"one-in-two\",\"text\":\"1 in 2\",\"value\":0.5,\"isCorrect\":true,\"reason\":\"Two of the four squares are pp and grow white flowers, so half the seeds—1 in 2—are white.\"},{\"id\":\"three-in-four\",\"text\":\"3 in 4\",\"value\":0.75,\"isCorrect\":false,\"reason\":\"Only pp seeds grow white, and that takes up two of the four squares, not three. The other two are Pp and grow purple.\"},{\"id\":\"all\",\"text\":\"All of them\",\"value\":1,\"isCorrect\":false,\"reason\":\"Because the Pp parent passes P half the time, two squares are Pp and grow purple. Only the two pp squares grow white.\"}]}}\". Write it without one.",
-    "Screen 4: Uses an em dash: \"{\"template\":\"randomSimulation\",\"prompt\":\"Guess how often a 100-seed batch from Pp × pp grows exactly 50 white flowers, then run 500 batches.\",\"fields\":{\"mode\":\"chance\",\"trialLabel\":\"100-seed batch\",\"hitLabel\":\"Exactly 50 white flowers\",\"runs\":500,\"model\":{\"kind\":\"binomial\",\"trials\":100,\"probability\":0.5,\"hit\":{\"comparison\":\"exactly\",\"value\":50}}},\"check\":{\"kind\":\"choice\",\"question\":\"How often does a 100-seed batch have exactly 50 white flowers?\",\"options\":[{\"id\":\"about-8\",\"text\":\"Rarely, about 8% of the time\",\"value\":0.08,\"isCorrect\":true,\"reason\":\"Each seed has its own 1-in-2 chance to be white, so 100-seed batches spread around 50—often 45 to 55—and land on 50 only about 8% of the time.\"},{\"id\":\"about-25\",\"text\":\"About a quarter of the time\",\"value\":0.25,\"isCorrect\":false,\"reason\":\"Counts right next to 50, like 48, 49, 51, and 52, take up most of the batches, leaving only about 8% at exactly 50.\"},{\"id\":\"about-50\",\"text\":\"About half the time\",\"value\":0.5,\"isCorrect\":false,\"reason\":\"Half is one seed's chance of growing white, not the chance that 100 seeds split 50-50. Exactly 50 happens only about 8% of the time.\"},{\"id\":\"most\",\"text\":\"Most of the time\",\"value\":0.75,\"isCorrect\":false,\"reason\":\"A 1-in-2 prediction makes 50 feel like the sure result. Because each seed is left to chance, batches spread around 50 and hit it exactly only about 8% of the time.\"}]}}\". Write it without one."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:17dc7f8b6b07e08088c82a7882b90f04b458eaa2bf4ddbc8a4c843ea4a1e8cf5
+size 3237

@@ -82,7 +82,7 @@ export function GoalForm({
   note?: ReactNode;
   noteClassName?: string;
 }) {
-  const t = useExtracted();
+  const t = useExtracted("publicGoal");
   const router = useRouter();
   const fieldId = useId();
   const exampleId = useId();

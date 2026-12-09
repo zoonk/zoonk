@@ -35,11 +35,7 @@ export async function getLibraryLessonMetadata({
   return {
     alternates: { canonical: urls.canonical },
     description: lesson.description,
-    openGraph: {
-      images: [
-        getCourseShareCardImage({ alt: "Zoonk lesson preview", course: route.course, params }),
-      ],
-    },
+    openGraph: { images: [getCourseShareCardImage({ course: route.course, params })] },
     robots: {
       follow: true,
       index: route.isListed && getContentLocale(route.course.language) === locale,

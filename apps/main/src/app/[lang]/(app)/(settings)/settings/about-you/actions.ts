@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-profile-question";
 import { profileAnswerInputSchema } from "@zoonk/core/profile/questions/profile-question-contract";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
@@ -11,6 +12,7 @@ export async function answerProfileQuestionAction(
   const parsed = profileAnswerInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("answerProfileQuestionAction", parsed.error);
     return false;
   }
 

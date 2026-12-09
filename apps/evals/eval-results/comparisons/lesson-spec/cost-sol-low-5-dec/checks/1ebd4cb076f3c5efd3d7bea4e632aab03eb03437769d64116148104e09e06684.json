@@ -1,12 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-tax-deadlines-sourced",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b4223f0774ecefa057a8f3e69308bd248239dc1020695993522dcc13b3a6cd87
+size 210

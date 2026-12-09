@@ -1,15 +1,3 @@
-{
-  "caseId": "en-pt-b1-memory-coworker",
-  "costUsd": 0,
-  "criteria": [
-    "role"
-  ],
-  "name": "code checks",
-  "passed": 9,
-  "problems": [
-    "The character spoke while the learner was still writing: \"Como tá indo seu treino pra meia maratona?\" \"Hoje à noite eu te mando por e-mail as notas do cliente, pode ser?\""
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:8f2eca8d28c96a600ff752a5697a2dc09c956fa18d705bc62ad2470ba47d301c
+size 386

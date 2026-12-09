@@ -349,7 +349,6 @@ msgstr "Weiter"
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
-#: src/onboarding/steps/profile-step.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/placement-test/test-offer.tsx
@@ -10113,11 +10112,6 @@ msgstr "Dein Plan wartet auf dich, wenn du fertig bist."
 msgctxt "z2snrT"
 msgid "Start lesson 1"
 msgstr "Lektion 1 starten"
-
-#: src/onboarding/steps/profile-step.tsx
-msgctxt "5o1SSN"
-msgid "Lesson 1 is ready."
-msgstr "Lektion 1 ist bereit."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "SNyNNm"

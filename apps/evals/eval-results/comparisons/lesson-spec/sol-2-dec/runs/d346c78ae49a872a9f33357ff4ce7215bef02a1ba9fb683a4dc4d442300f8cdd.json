@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-en-soccer-formation",
-  "challenger": {
-    "costUsd": 0.0415111,
-    "durationMs": 66548.2411669998,
-    "hash": "35460fcd871cc4c7e01bc9ad1263484fea7cc9b90cd0005de3f391dd90b6973a",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "6f6edcd932f5054acd4e7b3ddd370bb79df43c4223f8fe2423ddd0b1adc5c455"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f30755bdf02d771c4c8168f56848026554e64530e7c75af03871b77bc988c31c
+size 442

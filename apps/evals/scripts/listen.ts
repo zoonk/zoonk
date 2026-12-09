@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { readEvalAudio } from "@/lib/audio-files";
 import { getAllOutputsForTask } from "@/lib/output-loader";
 import { type Listening, buildListenPage } from "@/lib/read-page/listen-page";
+import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { getBaseTestCaseId } from "@/lib/test-case-runs";
 import { TEST_CASES } from "@/tasks/language-audio/test-cases";
 import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
@@ -48,6 +49,7 @@ async function savedListening(caseId: string): Promise<Listening> {
     throw new Error(`No language-audio case ${caseId}.`);
   }
 
+  await pullSavedResults(taskResults("language-audio"));
   const outputs = await getAllOutputsForTask("language-audio");
 
   const clips = await Promise.all(

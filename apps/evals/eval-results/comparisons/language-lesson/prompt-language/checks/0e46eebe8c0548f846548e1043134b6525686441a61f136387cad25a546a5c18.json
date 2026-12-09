@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-en-b1-doctor",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1661f22f2922ab2248b27947357148eb3bf0c46eb908995d685cc815c6ee2929
+size 157

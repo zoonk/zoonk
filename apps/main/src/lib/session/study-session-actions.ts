@@ -1,6 +1,7 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
+import { logRefusedInput } from "@/lib/refused-input";
 import { respondToMemoryInsight } from "@zoonk/core/memory/insights/respond-to-memory-insight";
 import {
   type MemoryInsightAnswerInput,
@@ -49,6 +50,7 @@ export async function openStudyBlockAction(
   const parsed = openStudyBlockInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("openStudyBlockAction", parsed.error);
     return null;
   }
 
@@ -74,6 +76,7 @@ export async function saveMissionDayAction(
   const parsed = missionDayInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("saveMissionDayAction", parsed.error);
     return;
   }
 
@@ -88,6 +91,7 @@ export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFi
   const parsed = blockInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("finishStudyBlockAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -118,6 +122,7 @@ export async function claimSummaryVisitAction(
   const input = studySessionSummaryVisitInputSchema.safeParse({ kind, visitId });
 
   if (!id.success || !input.success) {
+    logRefusedInput("claimSummaryVisitAction", input.error);
     return null;
   }
 
@@ -134,6 +139,7 @@ export async function stopStudySessionAction(input: SessionInput): Promise<boole
   const parsed = sessionInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("stopStudySessionAction", parsed.error);
     return false;
   }
 
@@ -158,6 +164,7 @@ export async function addExtraStudyBlockAction(
   const parsed = sessionInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("addExtraStudyBlockAction", parsed.error);
     return null;
   }
 
@@ -203,6 +210,7 @@ export async function catchUpTodayAction(input: SessionInput): Promise<boolean> 
   const parsed = sessionInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("catchUpTodayAction", parsed.error);
     return false;
   }
 
@@ -241,6 +249,7 @@ export async function answerMemoryInsightAction(
   const parsed = insightAnswerSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("answerMemoryInsightAction", parsed.error);
     return null;
   }
 

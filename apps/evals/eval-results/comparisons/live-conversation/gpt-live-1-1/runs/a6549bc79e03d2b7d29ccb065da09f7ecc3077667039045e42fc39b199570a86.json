@@ -1,19 +1,3 @@
-{
-  "caseId": "en-es-a1-memory-host",
-  "challenger": {
-    "costUsd": 0.0325026,
-    "durationMs": 38372.39816699998,
-    "hash": "3688513af99bd30f79eed11353cfdd082bf8294d373c85d0bfdd86e85ee21e3f",
-    "systemPromptHash": "5cd88d90c574fedb8b20a3e4a5f4d21eb7e98012c8d6cd5d69513b51153d6017",
-    "userPromptHash": "9bf1e0acca1a5e7bc6137a46bf087d04635a69cd640e3c95a9e67ace08affa8e"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.0241686,
-    "durationMs": 29242.733625000023,
-    "hash": "e5d701ae952df736b549fac5fa501dea8277d96f0b66e1254978583c416827b9",
-    "systemPromptHash": "5cd88d90c574fedb8b20a3e4a5f4d21eb7e98012c8d6cd5d69513b51153d6017",
-    "userPromptHash": "9bf1e0acca1a5e7bc6137a46bf087d04635a69cd640e3c95a9e67ace08affa8e"
-  },
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:50fcc6a90eec4d44ceb2e59ba8f27209e2414c14a063ae7e6607d67b3f50f6c5
+size 763

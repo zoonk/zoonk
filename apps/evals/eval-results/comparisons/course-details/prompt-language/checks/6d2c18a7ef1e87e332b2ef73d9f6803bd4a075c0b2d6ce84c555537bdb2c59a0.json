@@ -1,11 +1,3 @@
-{
-  "caseId": "tr-almanca-language-beginner",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:94d4367143c8dba3f31ad8a7f858d6646fb77e20e0461d8fa36ac7e759100446
+size 188

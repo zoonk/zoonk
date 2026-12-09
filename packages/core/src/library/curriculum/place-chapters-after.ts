@@ -78,6 +78,6 @@ export async function placeChaptersAfter({
   });
 
   if (reordered) {
-    await revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
+    revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
   }
 }

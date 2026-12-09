@@ -1,1 +1,3 @@
-Cambridge B2 First sentence completion. Every accepted answer must produce a grammatical sentence when inserted into its gap. If the question already says "a ________", accept "poster" but never "a poster". Check every accepted alternative, not just the first. The answer must be in the transcript. Reasons use the learner language.
+version https://git-lfs.github.com/spec/v1
+oid sha256:e2e7cb69143efaa6b15a263d2c4a3dcf0e546815e35a8ae55ebfe3db6805385a
+size 332

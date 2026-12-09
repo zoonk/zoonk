@@ -1,12 +1,3 @@
-
-      - MUST be in Brazilian Portuguese
-      - Writing a loop is a procedure, so a worked example comes first; the practice right after it lets the learner write or fix the `for` line (its start, condition or step) in a codeRunner, and the app checks what the program prints: its brief names the line to write and the exact output once it's right
-      - Ideally the application is a codeRunner in a realistic task (a countdown, the numbers of a queue's tickets, a table of a few prices) whose brief names the line the learner writes and what the program prints when it's right; never a program the learner only runs
-      - Checks keep the classic off-by-one trap: `<=` against `<` printing one number too many or too few
-    
-
-  - The skill is something the learner does, so practice lets them do it: the practice right after a worked example, or the application, is the activity whose template grades what the learner produces, and checks keep recall in a situation, judging statements, deciding and spotting a mistake
-  - Doing the skill takes the place of a check, never screens on top of a full plan: the plan stays about 3 minutes and within 5 to 16 screens, with no activity that only decorates
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): skills, and screens with a kind, skill indexes, a brief for the writer, an optional visual and an activity template id where the plan names one
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
+version https://git-lfs.github.com/spec/v1
+oid sha256:bed176aa1d235e8d43f6b392a9399f39465e663b42b7d75b2cb0cd838564b8ec
+size 1582

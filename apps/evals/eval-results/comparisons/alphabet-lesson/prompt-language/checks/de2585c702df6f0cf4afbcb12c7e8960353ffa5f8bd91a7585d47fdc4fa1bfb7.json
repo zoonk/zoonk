@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-ko-hangul",
-  "costUsd": 0,
-  "criteria": [
-    "accuracy"
-  ],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:46781f6476b0e63f50e8a0a34321eb1602c990891182ebe6039b8c61d73a8ca0
+size 217

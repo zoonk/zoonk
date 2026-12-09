@@ -1,12 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "visual-pt-deslocamento-demanda",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 2,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:356e4744755221949ce1d62ecaeee685d605e1367a0be4dfa68b9de5d09af63c
+size 217

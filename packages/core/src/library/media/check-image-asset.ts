@@ -10,7 +10,7 @@ import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-
 import { prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { logInfo } from "@zoonk/utils/logger";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag, getMediaAssetCacheTag } from "../../cache/tags";
 import { readStoredFile } from "../../files/read-stored-file";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
@@ -218,7 +218,7 @@ export async function replaceImageAsset({
     prisma.item.updateMany({ data: { updatedAt: now }, where: { mediaAssetId: assetId } }),
   ]);
 
-  revalidateCacheTags([getMediaAssetCacheTag(assetId), ...lessonTags]);
+  revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
 }
 
 /**
@@ -257,5 +257,5 @@ export async function removeImageAsset({ assetId }: { assetId: string }): Promis
     await tx.mediaAsset.deleteMany({ where: { id: assetId } });
   });
 
-  revalidateCacheTags([getMediaAssetCacheTag(assetId), ...lessonTags]);
+  revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
 }

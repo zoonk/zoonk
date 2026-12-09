@@ -655,6 +655,26 @@ describe(normalizeGoalUnderstanding, () => {
     ).toStrictEqual({ route: "unclear" });
   });
 
+  it("keeps a long title, name or question whole, since the card shows it and saving takes it", () => {
+    const long =
+      "Multivariable calculus, vector calculus and differential geometry, learned visually and from first principles, to read papers";
+
+    const goals = readGoals([rawGoal({ displayName: long, title: long })]);
+
+    const explanation = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({ question: long, route: "explain" }),
+      today: TODAY,
+    });
+
+    expect(goals.route === "goals" && goals.goals[0]).toMatchObject({
+      displayName: long,
+      title: long,
+    });
+
+    expect(explanation).toStrictEqual({ question: long, route: "explain" });
+  });
+
   it("returns only what each other route needs", () => {
     expect(
       normalizeGoalUnderstanding({

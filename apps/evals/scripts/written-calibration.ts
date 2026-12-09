@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { pullSavedResults } from "@/lib/saved-results";
 import {
   CALIBRATION_REPEATS,
   type CalibrationAnswer,
@@ -183,6 +184,7 @@ function verdict(answers: MeasuredAnswer[], side: "above" | "below", margin: num
 
 const [directory = RESULT_DIRECTORY, output = OUTPUT] = process.argv.slice(2);
 
+await pullSavedResults("written-calibration");
 const keys = await readCalibrationKeys(join(directory, "keys.json"));
 
 const provenance = {
