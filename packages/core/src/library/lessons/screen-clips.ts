@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { getReadingScripts, inReadingScript } from "@zoonk/utils/reading-script";
 import { listUnvoicedTexts } from "../../audio/shared-speech-clips";
 import { dialogueSimulatorTemplate } from "../activities/templates/languages";
 
@@ -9,6 +10,15 @@ const CLIP_FAILURES = 3;
 const LESSONS_PER_SWEEP = 200;
 
 type HeardLines = { language: string; texts: string[] };
+
+/** A learner reading the language in another script taps the line as they read it. */
+function inEveryScript({ language, text }: { language: string; text: string }): string[] {
+  const scripts = getReadingScripts(language);
+
+  return scripts.length === 0
+    ? [text]
+    : scripts.map((script) => inReadingScript({ language, script, text }));
+}
 
 /** The lines a screen plays when a learner taps one: a dialogue's other speaker and its best reply. */
 function readHeardLines(content: unknown): HeardLines | null {
@@ -20,13 +30,12 @@ function readHeardLines(content: unknown): HeardLines | null {
 
   const { language, lines, replies } = dialogue.data.fields;
 
-  return {
-    language,
-    texts: [
-      ...lines.filter((line) => line.speaker === "them").map((line) => line.text),
-      ...replies.filter((reply) => reply.isBest).map((reply) => reply.text),
-    ],
-  };
+  const texts = [
+    ...lines.filter((line) => line.speaker === "them").map((line) => line.text),
+    ...replies.filter((reply) => reply.isBest).map((reply) => reply.text),
+  ];
+
+  return { language, texts: texts.flatMap((text) => inEveryScript({ language, text })) };
 }
 
 /** Every write of a screen's content spreads this, so lines learners can hear get voiced ahead. */
@@ -37,9 +46,11 @@ export function owedClipsData(content: unknown): {
   return { clipFailures: 0, clipsOwedAt: readHeardLines(content) ? new Date() : null };
 }
 
+/** A private lesson's lines are voiced only when its learner taps one, so none is stored unasked. */
 const owesClips = {
   clipFailures: { lt: CLIP_FAILURES },
   clipsOwedAt: { not: null },
+  lesson: { ownerId: null },
   retiredAt: null,
 };
 

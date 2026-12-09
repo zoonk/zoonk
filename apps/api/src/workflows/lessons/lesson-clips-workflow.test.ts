@@ -5,6 +5,7 @@ import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { lessonClipsWorkflow } from "./lesson-clips-workflow";
@@ -100,6 +101,46 @@ describe(lessonClipsWorkflow, () => {
     expect(new Set(clips.map((clip) => clip.prompt))).toStrictEqual(new Set(heard));
     expect(clips.every((clip) => clip.ownerId === null)).toBe(true);
     await expect(findStep(stepId)).resolves.toStrictEqual({ clipFailures: 0, clipsOwedAt: null });
+  });
+
+  it("voices a Serbian line in Latin too, since a Latin reader taps the line as they read it", async () => {
+    const tag = crypto.randomUUID().slice(0, 8);
+    const { fields, ...content } = activityContentFixtures.dialogueSimulator;
+    const [them] = fields.lines;
+    const lesson = await libraryLessonFixture();
+
+    await libraryStepFixture({
+      clipsOwedAt: new Date(),
+      content: {
+        ...content,
+        fields: { ...fields, language: "sr", lines: [{ ...them, text: `Добар дан ${tag}.` }] },
+      },
+      kind: "activity",
+      lessonId: lesson.id,
+      position: 0,
+    });
+
+    vi.mocked(voiceClipWithModel).mockResolvedValue(voiced);
+
+    await lessonClipsWorkflow({ lessonId: lesson.id });
+
+    const keys = [`Добар дан ${tag}.`, `Dobar dan ${tag}.`].map((text) =>
+      getSpeechClipKey({ language: "sr", text }),
+    );
+
+    await expect(prisma.mediaAsset.count({ where: { reuseKey: { in: keys } } })).resolves.toBe(2);
+  });
+
+  it("leaves a private lesson's lines for its learner's tap, so none is stored unasked", async () => {
+    const { heard, lessonId } = await dialogueOwingClips();
+    const owner = await userFixture();
+    await prisma.lesson.update({ data: { ownerId: owner.id }, where: { id: lessonId } });
+    vi.mocked(voiceClipWithModel).mockClear();
+
+    await lessonClipsWorkflow({ lessonId });
+
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
+    await expect(findClips(heard)).resolves.toStrictEqual([]);
   });
 
   it("counts a run that leaves a line silent, and stops trying after three", async () => {
