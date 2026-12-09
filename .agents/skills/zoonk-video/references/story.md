@@ -40,11 +40,10 @@ The blog and old copy go stale. For every claim, open the code that decides it:
   - `sessions/brain-power.ts` (`phaseBoss: 200`)
   - `progress/energy.ts`
   - `learner/test-out/test-out-rules.ts` (80%)
-  - `plans/planner/plan-change-thresholds.ts` (what changes without asking)
 - **Behavior:** the components and view models. Some features differ from how they're described elsewhere:
   - A career is a `learn` goal; there's no tool picker beyond "I have it / I'll set it up / No install".
   - The "What changed" card is for source updates.
-  - A day without study costs nothing: no catch-up, no missed mark, the same Today when the learner comes back.
+  - A plan is a path with no dates or minutes, served three lessons at a time. A day without study is a plain ring, and Today opens on the same set when the learner comes back.
   - Mock exams are Plus.
 - **Goals per locale:** take them from the landing page's example sets (`apps/main/src/app/[lang]/(home)/_components/example-sets/{en,pt}.ts`).
   - en: SAT, Spanish to live in Mexico City, data analyst with Tableau.

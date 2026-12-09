@@ -53,7 +53,6 @@
 - “the Trickster”: “le Farceur”
 - “Broken” / “Held” (shield): “Brisé” / “A tenu”
 - “Phase challenge”: “Défi de la phase”, not “contrôle”, “bilan”, or “étape”
-- “Weekly challenge”: “Défi hebdomadaire”
 - “Mock exam”, including speaking mocks: “Examen blanc”, not “simulation”
 - “Logbook”: “Journal de bord”
 - “Fading” (needs review): “À revoir”

@@ -63,7 +63,7 @@
 - “examiner” / “another candidate” (the AI's roles in a speaking exam): “면접관” / “다른 응시자”
 - “prerequisite”: “사전 지식”
 - “musicianship”: “음악 기초”
-- “study time”, the daily amount: “학습 시간”; the time of day the learner studies: “학습 시간대”
+- “study time”, the time spent studying: “학습 시간”; the time of day the learner studies: “학습 시간대”
 - “You've reached today's study time”: “오늘 학습 시간을 다 채웠어요”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus 계속 이용하기”
 
@@ -85,7 +85,6 @@
 - “the Trickster”: “트릭스터”
 - “Broken” / “Held” (shield): “깨짐” / “버팀”
 - “Phase challenge”: “단계 챌린지”
-- “Weekly challenge”: “주간 챌린지”
 - “Mock exam”, including speaking mocks: “모의고사”
 - “Logbook”: “학습 일지”
 - “Fading” (needs review): “잊혀 가는 중”

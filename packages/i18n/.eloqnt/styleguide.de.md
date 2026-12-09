@@ -60,7 +60,6 @@
 - “the Trickster”: “der Trickser”
 - “Broken” / “Held” (shield): “Zerbrochen” / “Gehalten”
 - “Phase challenge”: “Phasen-Herausforderung”
-- “Weekly challenge”: “Wöchentliche Herausforderung”
 - “Mock exam”, including speaking mocks: “Probeprüfung”, not “Probeklausur”, “Probetest”, or “Simulation”
 - A mock exam's “Not sure” (the button and the mark it leaves on an answer): “Unsicher”
 - “Logbook”: “Logbuch”

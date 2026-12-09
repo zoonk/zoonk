@@ -58,10 +58,7 @@ function challengeView(lang: Lang, won: boolean): ChallengeProps["challenge"] {
     access: "open",
     blockId: "block",
     call: null,
-    canMove: false,
-    date: "2026-11-03",
     estimatedMinutes: 12,
-    examName: story[lang].exam.name,
     fullLength: false,
     goalId: "exam",
     kind: "boss",
@@ -81,13 +78,9 @@ function challengeView(lang: Lang, won: boolean): ChallengeProps["challenge"] {
     result: won ? { correct: 8, passed: true, total: QUESTIONS } : null,
     reward: REWARD,
     sections: [],
-    startTime: null,
     status: won ? "done" : "ready",
-    timeZone: "America/Sao_Paulo",
     title: "",
-    today: "2026-11-03",
     topics: topics(lang),
-    waitReason: null,
     written: [],
     wrongPenalty: 0,
   };
@@ -225,7 +218,7 @@ function Duel({ lang, q, won }: { lang: Lang; q: URLSearchParams; won: boolean }
         actions={checkpointActions}
         buddy={buddy}
         checkpoint={checkpoint}
-        hrefs={{ continue: "/today", exit: "/today" }}
+        hrefs={{ challenge: (id) => `/challenge/${id}`, continue: "/today", exit: "/today" }}
         soundsEnabled={false}
       />
       {!won && <Taps confirm={q.get("confirm") === "1"} pick={pick} />}
@@ -239,7 +232,6 @@ function Intro({ lang, won }: { lang: Lang; won: boolean }) {
       actions={actions<ChallengeProps["actions"]>({})}
       challenge={challengeView(lang, won)}
       hrefs={{ exit: "/today", open: won ? "/checkpoint/block" : null }}
-      moved={null}
       soundsEnabled={false}
     />
   );

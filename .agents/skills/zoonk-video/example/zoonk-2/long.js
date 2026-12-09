@@ -197,23 +197,23 @@ __build((Z) => {
     const understood = K.still(s, "understood");
     const diag = K.still(s, "diagnostic");
     const diagPicked = K.still(s, "diagnostic-picked");
-    const sched = K.still(s, "schedule");
+    const reveal = K.still(s, "reveal");
     const t0d = K.still(s, "today");
     const t1d = K.still(s, "today-done1");
     const t2d = K.still(s, "today-done2");
     const t3d = K.still(s, "today-done3");
-    const changed = K.still(s, "today-changed");
+    const back = K.still(s, "today-back");
     K.track([
       { at: a0, el: typing },
       { at: b0, el: understood, trans: "push" },
       { at: b0 + 1.5, el: diag, trans: "push" },
       { at: b0 + 3.2, el: diagPicked, trans: "fade" },
-      { at: c0, el: sched, trans: "push" },
+      { at: c0, el: reveal, trans: "push" },
       { at: d0, el: t0d, trans: "push" },
       { at: d0 + 1.3, el: t1d, trans: "fade" },
       { at: d0 + 2.3, el: t2d, trans: "fade" },
       { at: d0 + 3.3, el: t3d, trans: "fade" },
-      { at: e0, el: changed, trans: "push" },
+      { at: e0, el: back, trans: "push" },
     ]);
     focusIn(p, a0, REST);
     cam(p, a0 + 0.5, 280, 1.9, 1.0);
@@ -224,8 +224,6 @@ __build((Z) => {
     K.tapAt(s, T.dontKnow[0], T.dontKnow[1], b0 + 3.15);
     cam(p, c0, 330, 1.9, 0.55);
     cam(p, c0 + 1.3, 450, 2.4, 1.2);
-    K.ring(s, 10, 413, 370, 88, c0 + 2.0, d0 - 0.3);
-    Z.sfx("tick", c0 + 2.0);
     cam(p, d0, 300, 1.8, 0.55);
     [d0 + 1.3, d0 + 2.3, d0 + 3.3].forEach((x) => Z.sfx("check", x));
     cam(p, e0, 250, 1.9, 0.55);
