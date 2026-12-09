@@ -1,36 +1,14 @@
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { voiceClip } from "../audio/voice-clip";
+import { voiceSharedClip } from "../audio/voice-shared-clip";
 import {
   type LanguagePair,
   findOwedLevelTestAudioStep,
   listLevelTestPassagesStep,
   settleLevelTestAudioStep,
-  storeLevelTestPassageStep,
 } from "./steps/level-test-bank-steps";
 
 export function getLevelTestAudioToken({ language, targetLanguage }: LanguagePair): string {
   return `level-test-audio:${language}:${targetLanguage}`;
-}
-
-async function voicePassage({
-  analytics,
-  language,
-  text,
-}: {
-  analytics?: ContentAnalytics;
-  language: string;
-  text: string;
-}): Promise<void> {
-  const voiced = await voiceClip({
-    ...(analytics ? { analytics } : {}),
-    destination: { kind: "speechClip", ownerId: null },
-    language,
-    text,
-  });
-
-  if (voiced.status === "voiced") {
-    await storeLevelTestPassageStep({ candidate: voiced.candidate, language, text });
-  }
 }
 
 /**
@@ -54,7 +32,7 @@ async function voiceLevelTestAudio({
   const passages = await listLevelTestPassagesStep(pair);
 
   const voiced = await Promise.allSettled(
-    passages.map((text) => voicePassage({ analytics, language: pair.targetLanguage, text })),
+    passages.map((text) => voiceSharedClip({ analytics, language: pair.targetLanguage, text })),
   );
 
   await settleLevelTestAudioStep({

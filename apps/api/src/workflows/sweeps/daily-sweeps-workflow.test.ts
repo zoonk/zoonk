@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { evaluationRunFixture } from "@zoonk/testing/fixtures/evaluation-runs";
 import {
@@ -47,6 +48,7 @@ import { levelTestBankCheckWorkflow } from "../language/level-test-bank-check-wo
 import { sentenceOrdersWorkflow } from "../language/sentence-orders-workflow";
 import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
 import { skillLevelsWorkflow } from "../language/skill-levels-workflow";
+import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
 import {
   getGoalConnectionsToken,
   goalConnectionsWorkflow,
@@ -477,6 +479,59 @@ describe(dailySweepsWorkflow, () => {
 
       expect(options).toStrictEqual({ hook: { token: `sentence-orders:${lessonId}` } });
     }
+  });
+
+  it("starts a token-owned run for each lesson with a screen still owing its clips", async () => {
+    const [owed, voiced, failing, retired] = await Promise.all([
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+    ]);
+
+    const screen = {
+      content: activityContentFixtures.dialogueSimulator,
+      kind: "activity",
+    } as const;
+
+    await Promise.all([
+      libraryStepFixture({ ...screen, clipsOwedAt: new Date(), lessonId: owed.id, position: 0 }),
+      libraryStepFixture({ ...screen, clipsOwedAt: null, lessonId: voiced.id, position: 0 }),
+      libraryStepFixture({
+        ...screen,
+        clipFailures: 3,
+        clipsOwedAt: new Date(),
+        lessonId: failing.id,
+        position: 0,
+      }),
+      libraryStepFixture({
+        ...screen,
+        clipsOwedAt: new Date(),
+        lessonId: retired.id,
+        position: 0,
+        retiredAt: new Date(),
+      }),
+    ]);
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+    assert(result.status === "swept");
+
+    const runs = getStartMock().mock.calls.filter(([workflow]) => workflow === lessonClipsWorkflow);
+    const started = runs.map(([, args]) => (args as [{ lessonId: string }])[0].lessonId);
+
+    expect(started).toContain(owed.id);
+    expect(started).not.toContain(voiced.id);
+    expect(started).not.toContain(failing.id);
+    expect(started).not.toContain(retired.id);
+    expect(result.lessonClips).toBe(started.length);
+
+    expect(
+      runs.find(([, args]) => (args as [{ lessonId: string }])[0].lessonId === owed.id),
+    ).toStrictEqual([
+      lessonClipsWorkflow,
+      [{ lessonId: owed.id }],
+      { hook: { token: getLessonClipsToken(owed.id) } },
+    ]);
   });
 
   it("prioritizes the lessons learners played most recently over older debt and unplayed lessons", async () => {

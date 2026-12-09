@@ -460,7 +460,7 @@ describe(lessonContentWorkflow, () => {
     ).resolves.toStrictEqual({
       check: null,
       imageScope: "shared",
-      owesSentenceOrders: false,
+      isLanguage: false,
       status: "published",
     });
 

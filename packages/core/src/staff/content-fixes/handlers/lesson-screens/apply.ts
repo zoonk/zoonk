@@ -9,6 +9,7 @@ import {
   retireUnaskedQuestions,
   startLessonVersion,
 } from "../../../../library/lessons/lesson-versions";
+import { owedClipsData } from "../../../../library/lessons/screen-clips";
 import { reconcileLessonReviewFlags } from "../../../../library/sources/content-review-flags";
 import { toCheckQuestion } from "../../../../library/steps/_utils/check-question";
 import { type FixContext } from "../fix-handler";
@@ -191,7 +192,14 @@ export async function applyLessonScreens(
         marks,
         provenance: origin,
         ...screen
-      }) => ({ ...screen, ...origin, lessonId, marks: marks ?? DbNull, version }),
+      }) => ({
+        ...screen,
+        ...origin,
+        ...owedClipsData(screen.content),
+        lessonId,
+        marks: marks ?? DbNull,
+        version,
+      }),
     ),
   });
 
