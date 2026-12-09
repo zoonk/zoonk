@@ -45,6 +45,7 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.ExamChoiceLeftOut
 import com.zoonk.api.models.ExamChoiceOptionsInner
+import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathBase
 import com.zoonk.api.models.PathChapter
@@ -324,7 +325,10 @@ class PlanScreenshots {
         )
     }
 
-    /** A finished goal: the path all done, the next level offered where the plan's suggestions show. */
+    /**
+     * A finished goal: the path all done, the next level offered where the plan's suggestions show. Its lessons are for
+     * professionals, yet the row that changes that is gone with "Adjust plan": nothing is left to adjust.
+     */
     @Test
     @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
     fun finishedPhone() = capture("plan-finished-phone", exam = finishedPage())
@@ -343,6 +347,11 @@ class PlanScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
     fun finishedExpanded() = capture("plan-finished-expanded", exam = finishedPage())
+
+    /** The same goal before it's finished: its lessons for professionals show as a row under the meter. */
+    @Test
+    @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
+    fun professionalsPhone() = capture("plan-professionals-phone", exam = professionalsPage(learnPlan()))
 
     private fun finishedPage(): PlanPageState {
         val plan =
@@ -369,7 +378,12 @@ class PlanScreenshots {
                         },
                 )
             }
-        return PlanPageState(learnerSummary().goals.first(), plan, learnerSummary())
+        return professionalsPage(plan)
+    }
+
+    private fun professionalsPage(plan: Plan): PlanPageState {
+        val professionals = GoalAudience(GoalAudience.Built.PRACTITIONER, choice = null, GoalAudience.Rebuild.NONE, switching = null)
+        return PlanPageState(learnerSummary().goals.first().copy(audience = professionals), plan, learnerSummary())
     }
 
     /** The exam's plan: its date, or the way to add one, at the top, the preparation bar, and the path to the exam. */
