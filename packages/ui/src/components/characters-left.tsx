@@ -53,9 +53,11 @@ function typedLength({
 
 /**
  * A capped field shows how many characters are left once they run low, inside its own box at the
- * end, so what the learner keeps typing isn't dropped without them seeing why. The field keeps room
- * for the number at its end, so nothing moves when it shows. Spread `field` on the field, after its
- * own props, and render `hint` right after it.
+ * end, so what the learner keeps typing isn't dropped without them seeing why. A one-line field
+ * always keeps room for the number, since its words scroll; a field of many lines makes room only
+ * while it shows, so its words don't lose width the rest of the time. Nothing outside the field
+ * moves either way. Spread `field` on the field, after its own props, and render `hint` right after
+ * it.
  */
 export function useCharactersLeft<T extends Field>(
   props: CappedFieldProps<T>,
@@ -83,6 +85,7 @@ export function useCharactersLeft<T extends Field>(
   });
 
   const described = left !== null && words !== null;
+  const keepsRoom = lines === "one" || left !== null;
 
   const field = {
     "aria-describedby":
@@ -98,7 +101,7 @@ export function useCharactersLeft<T extends Field>(
     style: {
       ...style,
       anchorName: anchor,
-      paddingInlineEnd: `calc(${inlineEnd} + ${DIGITS_WIDTH})`,
+      ...(keepsRoom && { paddingInlineEnd: `calc(${inlineEnd} + ${DIGITS_WIDTH})` }),
     },
   };
 
