@@ -195,7 +195,7 @@ describe("the Plan's requests belong to its screen", () => {
         .mockImplementationOnce(() => earlier.promise)
         .mockImplementationOnce(() => current.promise);
 
-      const decide = vi.fn<PlanActions["decide"]>(async () => true);
+      const decide = vi.fn<PlanActions["decide"]>(async () => "saved");
       const { actions } = holdPlanChange({ change, decide });
 
       function Screen() {

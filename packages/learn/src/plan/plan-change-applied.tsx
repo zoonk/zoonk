@@ -7,6 +7,7 @@ import { type LucideIcon, Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { EnterButton } from "../_components/enter-button";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
+import { UndoRefusedNote } from "./undo-refused-note";
 import { usePlanChangeSentence } from "./use-change-sentence";
 import { useUndoChange } from "./use-undo-change";
 
@@ -51,7 +52,7 @@ export function PlanChangeApplied({
   onDone: () => void;
 }) {
   const t = useExtracted();
-  const { isPending, undo } = useUndoChange({ change, onUndone: onDone });
+  const { isPending, refused, undo } = useUndoChange({ change, onUndone: onDone });
 
   return (
     <>
@@ -59,8 +60,8 @@ export function PlanChangeApplied({
         <PlanChangeSummary change={change} icon={icon} />
       </DrawerContent>
 
-      <DrawerFooter>
-        {change.canUndo && (
+      <DrawerFooter note={refused && <UndoRefusedNote />}>
+        {change.canUndo && !refused && (
           <Button
             busy={isPending}
             icon={<Undo2Icon aria-hidden="true" />}

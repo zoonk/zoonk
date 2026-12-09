@@ -81,7 +81,9 @@ export function PlanTestedOutChange() {
     <TestedOutChangeCard
       change={change}
       key={change.id}
-      onUndo={(changeId) => actions.decide({ changeId, status: "undone" })}
+      onUndo={async (changeId) =>
+        (await actions.decide({ changeId, status: "undone" })) === "saved"
+      }
     />
   );
 }

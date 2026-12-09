@@ -14,7 +14,11 @@ import {
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
 import { previewPathChange } from "@zoonk/core/plans/preview-plan-change";
-import { type PathChangePreview, type PlanChangeReply } from "@zoonk/learn/journey/journey-screen";
+import {
+  type PathChangePreview,
+  type PlanChangeReply,
+  type PlanDecideReply,
+} from "@zoonk/learn/journey/journey-screen";
 import { refresh } from "next/cache";
 import { z } from "zod";
 
@@ -55,19 +59,18 @@ export async function previewPlanChangeAction(
   return result?.status === "ready" ? result.preview : null;
 }
 
+async function answerPlanChange(goalId: string, { changeId, quote, status }: PlanChangeAnswer) {
+  const input = planChangeDecisionInputSchema.safeParse({ quote: quote ?? null, status });
+  return input.success ? decidePathChange({ changeId, decision: input.data, goalId }) : null;
+}
+
 /** The change as it stands after the answer; null when it wasn't saved. */
 export async function answerPlanChangeAction(
   goalId: string,
-  { changeId, quote, status }: PlanChangeAnswer,
+  answer: PlanChangeAnswer,
 ): Promise<PathChangeView | null> {
-  const input = planChangeDecisionInputSchema.safeParse({ quote: quote ?? null, status });
-
-  if (!input.success) {
-    return null;
-  }
-
-  const result = await decidePathChange({ changeId, decision: input.data, goalId });
-  return result.status === "updated" ? result.change : null;
+  const result = await answerPlanChange(goalId, answer);
+  return result?.status === "updated" ? result.change : null;
 }
 
 export async function decidePlanChangeAction(
@@ -75,6 +78,20 @@ export async function decidePlanChangeAction(
   answer: PlanChangeAnswer,
 ): Promise<boolean> {
   return (await answerPlanChangeAction(goalId, answer)) !== null;
+}
+
+/** `refused`: the plan moved on since the change, so the answer no longer applies to it. */
+export async function decidePlanAction(
+  goalId: string,
+  answer: PlanChangeAnswer,
+): Promise<PlanDecideReply> {
+  const result = await answerPlanChange(goalId, answer);
+
+  if (result?.status === "updated") {
+    return "saved";
+  }
+
+  return result?.status === "conflict" || result?.status === "gone" ? "refused" : null;
 }
 
 const toolChoiceWritingSchema = z.object({ generationId: z.string() });
