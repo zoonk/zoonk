@@ -16,13 +16,13 @@ export async function loadReminderWords(locale: string) {
 
   const kindNames: Record<NextStop["kind"], string> = {
     call: t({
-      description: "[noun] A language goal's conversation call, named in a reminder.",
+      description: "A language goal's conversation call, named in a reminder.",
       message: "Call",
     }),
-    essay: t({ description: "[noun] A writing task, named in a reminder.", message: "Writing" }),
-    lesson: t({ description: "[noun] A lesson, named in a reminder.", message: "Lesson" }),
+    essay: t({ description: "A writing task, named in a reminder.", message: "Writing" }),
+    lesson: t({ description: "A lesson, named in a reminder.", message: "Lesson" }),
     mock: t({
-      description: "[noun] A practice exam in the real exam's format, named in a reminder.",
+      description: "A practice exam in the real exam's format, named in a reminder.",
       message: "Mock exam",
     }),
     practice: t({
@@ -34,7 +34,7 @@ export async function loadReminderWords(locale: string) {
       message: "Review",
     }),
     test: t({
-      description: "[noun] A test with questions on every topic, named in a reminder.",
+      description: "A test with questions on every topic, named in a reminder.",
       message: "Test on every topic",
     }),
     trickster: t({

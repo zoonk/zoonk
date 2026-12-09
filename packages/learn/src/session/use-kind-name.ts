@@ -35,7 +35,7 @@ export function useKindName() {
         return t("Mind maps");
       case "test":
         return t({
-          description: "[noun] Names the kind of study step that is a test on every topic.",
+          description: "[step-kind] Names the kind of study step that is a test on every topic.",
           message: "Test",
         });
       default:

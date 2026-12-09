@@ -27,7 +27,7 @@
     <string name="today_next_preparing">Getting your next lessons ready…</string>
     <!-- On Today, over the button that makes them ready: the lessons the learner studies next. -->
     <string name="today_next_lessons">Your next lessons</string>
-    <!-- [skip-button] Beside Start on a mock exam, an essay or a long test: goes on without it. -->
+    <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">Skip</string>
     <string name="today_get_lessons">Get lessons</string>
     <string name="today_open_failed">We couldn\'t open the next step. Try again.</string>

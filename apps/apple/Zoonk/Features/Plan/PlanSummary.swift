@@ -177,7 +177,8 @@ struct PlanPausedRow: View {
     if context.isPaused {
       ListRow(
         Text(
-          "Paused", tableName: "Plan", comment: "[goal-tag] Status of a goal the learner paused.")
+          "Paused", tableName: "Plan",
+          comment: "[status] Under the plan's top while the learner's goal is paused.")
       ) {
         Image(systemName: "pause")
       }

@@ -155,7 +155,7 @@ struct TodayActions: View {
             Text(
               "Skip", tableName: "Today",
               comment:
-                "[button] Leaves out a long task, such as a mock exam, and goes on to the next lessons."
+                "Leaves out a long task, such as a mock exam, and goes on to the next lessons."
             )
           }
           .buttonStyle(.outline)

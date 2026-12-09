@@ -138,7 +138,10 @@ struct PlanFocusSheet: View {
           Button {
             dismiss()
           } label: {
-            Text("Done", tableName: "Plan", comment: "Closes the focus once its change is saved")
+            Text(
+              LocalizedStringResource(
+                "closeFocus", defaultValue: "Done", table: "Plan",
+                comment: "[button] Closes the focus once its change is saved"))
           }
           .buttonStyle(.mainAction)
         } else {

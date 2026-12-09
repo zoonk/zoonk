@@ -101,7 +101,10 @@ function PausedRow() {
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>
-          {t({ description: "[goal-tag] Status of a goal the learner paused.", message: "Paused" })}
+          {t({
+            description: "[status] Under the plan's top while the learner's goal is paused.",
+            message: "Paused",
+          })}
         </ListRowTitle>
       </ListRowContent>
     </ListRow>

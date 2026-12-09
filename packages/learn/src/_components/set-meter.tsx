@@ -13,7 +13,7 @@ export function useSetProgressText() {
 
     return t({
       description:
-        "Read aloud for a meter or a line of study steps: how many of them are done, such as “1 of 4 done”.",
+        "[session-progress] Read aloud for a meter or a line of study steps: how many of them are done, such as “1 of 4 done”.",
       message:
         "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}",
       values: { done, total },

@@ -87,7 +87,8 @@ struct DuelShowdown: View {
             label: Text(
               "Right answers", tableName: "Practice",
               comment:
-                "Under the checks of the right answers in a quiz duel the learner didn't win.")
+                "[raw-count] Under the checks of the right answers in a quiz duel the learner didn't win."
+            )
           ) {
             AnswerMarks(marks: Array(repeating: .right, count: facts.correct))
               .accessibilityHidden(true)
