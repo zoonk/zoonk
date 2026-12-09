@@ -19,12 +19,13 @@ import {
 } from "./typed-answer-match";
 
 /**
- * Told to decide each key point from the answer's own words, Haiku claimed 1 to 2 key points the
- * answer never stated and got 39 of 40 verdicts right at 2s p50; Flash Lite claimed 7 to 8 (26 Oct
- * 2026). Haiku also costs less per answer.
+ * On 47 cases × 3 runs (9 Dec 2026), Luna got 135 of 141 verdicts right at $0.15 per 1k, 2.1 s p50
+ * and 4.2 s p95; Haiku 5.5 got 132, failing 9 right answers to Luna's 5, at $0.23 per 1k, 2.0 s p50
+ * and 5.3 s p95. Both claimed 6 to 7 of 363 key points the answer never stated. Read side by side,
+ * Luna's feedback was as clear and shorter, and Haiku's invented two corrections.
  */
-const defaultModel = "anthropic/claude-haiku-5.5";
-const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.5-flash-lite"] as const;
+const defaultModel = "openai/gpt-6-luna";
+const fallbackModels = ["anthropic/claude-haiku-5.5", "google/gemini-3.5-flash-lite"] as const;
 const INCOMPLETE_GRADE_MESSAGE = "AI provider didn't grade every key point of a typed answer";
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the model judges the whole answer before its key points can read as a checklist, then each key point from the answer's own words, and writes the feedback last, so it says that verdict. */
