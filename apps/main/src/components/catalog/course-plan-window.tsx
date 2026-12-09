@@ -1,15 +1,13 @@
 import { DayList, type DayListStep } from "@/components/public/day-list";
-import { NUMERIC_CLASS } from "@/components/public/landing-styles";
+import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
-import { type UndatedEstimate } from "@zoonk/core/catalog/course-plan-example-contract";
 import { ROUTE_ROWS_CLASS, RouteMark, RouteTitle } from "@zoonk/learn/_components/route-line";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
-import { roundToTotal } from "@zoonk/utils/apportion";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 
-const DAY_ROWS = 3;
+const FIRST_LESSONS = 3;
 
 const PLAN_BODY_CLASS =
   "grid grid-cols-1 gap-9 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @3xl:gap-x-16";
@@ -23,90 +21,57 @@ function renderBig(chunks: ReactNode) {
   );
 }
 
-/** The total is the day's own time, and each row its share of it, so the rows add up to the total over them. */
-async function FirstDay({
-  chapterTitles,
-  estimate,
-}: {
-  chapterTitles: Map<string, string>;
-  estimate: UndatedEstimate;
-}) {
+type Chapter = LibraryOutline["levels"][number]["chapters"][number];
+
+async function FirstLessons({ chapter }: { chapter: Chapter }) {
   const t = await getExtracted();
   const minutesText = await getMinutesFormatter();
 
-  const rowMinutes = roundToTotal(estimate.firstDay.map((lesson) => lesson.dayMinutes));
-
-  const steps: DayListStep[] = estimate.firstDay.map((lesson, index) => ({
-    detail: lesson.chapterId ? chapterTitles.get(lesson.chapterId) : undefined,
-    id: lesson.lessonId,
-    kind: "lesson",
-    minutes: rowMinutes[index] ?? 0,
-    state: "ahead",
-    title: lesson.title,
-  }));
-
-  const shown = steps.slice(0, DAY_ROWS);
-  const folded = steps.slice(DAY_ROWS);
-  const dayMinutes = steps.reduce((sum, step) => sum + step.minutes, 0);
-  const foldedMinutes = folded.reduce((sum, step) => sum + step.minutes, 0);
+  const steps: DayListStep[] = chapter.lessons
+    .slice(0, FIRST_LESSONS)
+    .map((lesson) => ({
+      id: lesson.id,
+      kind: "lesson",
+      minutes: lesson.estimatedMinutes,
+      state: "ahead",
+      title: lesson.title,
+    }));
 
   return (
     // From `@3xl` it's the plan's second column, off the route's edge.
     <div className="flex min-w-0 flex-col @3xl:[--row-indent:0px]">
-      <p className="mb-2 flex items-baseline justify-between gap-3">
-        <span className="text-reading font-semibold">
-          {t({
-            description:
-              "Heading over the lessons a new learner would study on the first day of this course.",
-            message: "Your first day",
-          })}
-        </span>
-        <span className={cn(NUMERIC_CLASS, "text-muted-foreground text-xs")}>
-          {t("{count, plural, one {# lesson} other {# lessons}}", { count: steps.length })}
-          {" · "}
-          {minutesText(dayMinutes)}
-        </span>
+      <p className="text-reading mb-2 font-semibold">
+        {t({
+          description: "Heading over the first few lessons a new learner of this course studies.",
+          message: "Your first lessons",
+        })}
       </p>
 
-      <DayList minutesText={minutesText} steps={shown} />
-
-      {folded.length > 0 && (
-        <p className={cn(NUMERIC_CLASS, "text-muted-foreground border-t pt-2.5 text-xs")}>
-          {t("+ {count, plural, one {# more lesson} other {# more lessons}}", {
-            count: folded.length,
-          })}
-          {" · "}
-          {minutesText(foldedMinutes)}
-        </p>
-      )}
+      <DayList minutesText={minutesText} steps={steps} />
     </div>
   );
 }
 
-/**
- * One number and one real day. What a plan leaves out, what isn't ready and how its hours split are
- * a learner's own plan's to say, at their level and their time.
- */
+/** How many lessons the course has and the first ones: an example, before anyone's level is known. */
 export async function CoursePlanWindow({
-  chapterTitles,
   className,
-  estimate,
-  minutes,
+  firstChapter,
+  lessonCount,
   onRoute = false,
   titleId,
 }: {
-  chapterTitles: Map<string, string>;
   className?: string;
-  estimate: UndatedEstimate;
-  minutes: number;
+  firstChapter: Chapter;
+  lessonCount: number;
   onRoute?: boolean;
   titleId: string;
 }) {
   const t = await getExtracted();
 
   const title = t({
-    description: "Heading on a course's page: how long the whole course takes to finish.",
-    message: "How long it takes",
+    description:
+      "Heading on a course's page: the learner studies the course in small groups of lessons.",
+    message: "A few lessons at a time",
   });
 
   return (
@@ -135,26 +100,20 @@ export async function CoursePlanWindow({
       <div className={PLAN_BODY_CLASS}>
         <div className="flex min-w-0 flex-col gap-3">
           <p className="text-muted-foreground flex flex-wrap items-baseline gap-x-2 text-lg font-medium tracking-[-0.01em]">
-            {t.rich("{weeks, plural, one {<big>~#</big> week} other {<big>~#</big> weeks}}", {
+            {t.rich("{count, plural, one {<big>#</big> lesson} other {<big>#</big> lessons}}", {
               big: renderBig,
-              weeks: estimate.weeks,
+              count: lessonCount,
             })}
           </p>
 
           <p className="text-muted-foreground text-reading max-w-120 leading-relaxed">
-            {t({
-              description:
-                "Under a big number of weeks (“~32 weeks”): how long the course takes when studying this many minutes a day.",
-              message:
-                "Studying {minutes, plural, one {# minute} other {# minutes}} a day. Your plan skips what you already know, so it can take less.",
-              values: { minutes },
-            })}
+            {t(
+              "You study the next few, then a short practice on them. Your plan skips what you already know.",
+            )}
           </p>
         </div>
 
-        {estimate.firstDay.length > 0 && (
-          <FirstDay chapterTitles={chapterTitles} estimate={estimate} />
-        )}
+        <FirstLessons chapter={firstChapter} />
       </div>
     </div>
   );
