@@ -13067,7 +13067,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "d963591675f6a012fca24252e605e63abe124cf5cad7d7fb2c966c59d9efb666",
+      "outputHash": "4fce04b71aa70fdc223a525faeed0aa7e597f94c9f737f808cf7eaef4928c48d",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -13286,7 +13286,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "268bf1d54259c5c40f22700f9dac4ac0ceb5d1792003d7bf3dca7b6b6b8629c6",
+      "outputHash": "f9171b6ad5fe871d9605a327344f90ff904f4da483abccb720bba56ffb329e41",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -13505,7 +13505,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "189c4bab89b199c7a2fa346aaa4966666851b909a561001d194c6af4ae9b3297",
+      "outputHash": "0dba6e91a6fa756256f0da18c6cf966fa309e7b51769999f248ea458a255df78",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -13679,24 +13679,24 @@
     {
       "classification": {
         "expected": "pass",
-        "predicted": "fail"
+        "predicted": "pass"
       },
-      "outputHash": "44ead3be19b496bb2c815ff3f03e384cb573803e707bc1e28f823e0346a5a2aa",
+      "outputHash": "fb9375c1c12d8ce4d0f6c232ac61336defcd2376fc695e4b2a1ecea18f452a0e",
       "steps": [
         {
-          "conclusion": "[screen 3] The verb \"anasalar\" does not exist in standard Brazilian Portuguese (it is not recorded in the VOLP or standard dictionaries). The correct verb is \"nasalizar\".",
+          "conclusion": "No blocking issues.",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 3] The verb \"anasalar\" does not exist in standard Brazilian Portuguese (it is not recorded in the VOLP or standard dictionaries). The correct verb is \"nasalizar\".",
+          "conclusion": "No blocking issues.",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 3] The verb \"anasalar\" does not exist in standard Brazilian Portuguese (it is not recorded in the VOLP or standard dictionaries). The correct verb is \"nasalizar\".",
+          "conclusion": "No blocking issues.",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
@@ -13857,20 +13857,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f6594b23de4a612a547a005bf728174c9a64d771a6991bfda54d123ffdb04a9b",
+      "outputHash": "4b50405e7ecd6da9b0595ab6ae4fad9d68d48c13dc2ea6b7fa29e559d00e0039",
       "steps": [
         {
-          "conclusion": "[screen 12] In `reply-3`, the ungrammatical Spanish sentence \"¿Puede habla más despacio, por favor?\" is given the translation \"Can you speak more slowly, please?\", which corrects the mistake so the learner reads a correct English sentence where the reply has an error.",
+          "conclusion": "[screen 12] The dialogue reply “¿Puede habla más despacio, por favor?” is ungrammatical in Spanish (the auxiliary “puede” must take the infinitive “hablar”), and its translation “Can you speak more slowly, please?” corrects the error, showing a well-formed English sentence where the Spanish option has a grammar mistake.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] In `reply-3`, the ungrammatical Spanish sentence \"¿Puede habla más despacio, por favor?\" is given the translation \"Can you speak more slowly, please?\", which corrects the mistake so the learner reads a correct English sentence where the reply has an error.",
+          "conclusion": "[screen 12] The dialogue reply “¿Puede habla más despacio, por favor?” is ungrammatical in Spanish (the auxiliary “puede” must take the infinitive “hablar”), and its translation “Can you speak more slowly, please?” corrects the error, showing a well-formed English sentence where the Spanish option has a grammar mistake.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] In `reply-3`, the ungrammatical Spanish sentence \"¿Puede habla más despacio, por favor?\" is given the translation \"Can you speak more slowly, please?\", which corrects the mistake so the learner reads a correct English sentence where the reply has an error.",
+          "conclusion": "[screen 12] The dialogue reply “¿Puede habla más despacio, por favor?” is ungrammatical in Spanish (the auxiliary “puede” must take the infinitive “hablar”), and its translation “Can you speak more slowly, please?” corrects the error, showing a well-formed English sentence where the Spanish option has a grammar mistake.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -14077,20 +14077,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "d27a7f22e7f78ac7c4fd2276d3ea189c791c53a58233e299235eb67797a93e49",
+      "outputHash": "49f7f2aeb3db7f5065acb7f6b5ad411816c6fa27bd348593b3e6c207794328ab",
       "steps": [
         {
-          "conclusion": "[screen 12] In `reply-3`, the Spanish text \"¿Puede habla más despacio, por favor?\" is ungrammatical (it uses the conjugated \"habla\" rather than the infinitive \"hablar\"), and its translation \"Can you speak more slowly, please?\" silently corrects the mistake.",
+          "conclusion": "[screen 12] In reply-3, \"¿Puede habla más despacio, por favor?\" is ungrammatical because the auxiliary verb \"puede\" requires an infinitive (\"hablar\"), and its translation \"Can you speak more slowly, please?\" corrects the error.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] In `reply-3`, the Spanish text \"¿Puede habla más despacio, por favor?\" is ungrammatical (it uses the conjugated \"habla\" rather than the infinitive \"hablar\"), and its translation \"Can you speak more slowly, please?\" silently corrects the mistake.",
+          "conclusion": "[screen 12] In reply-3, \"¿Puede habla más despacio, por favor?\" is ungrammatical because the auxiliary verb \"puede\" requires an infinitive (\"hablar\"), and its translation \"Can you speak more slowly, please?\" corrects the error.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] In `reply-3`, the Spanish text \"¿Puede habla más despacio, por favor?\" is ungrammatical (it uses the conjugated \"habla\" rather than the infinitive \"hablar\"), and its translation \"Can you speak more slowly, please?\" silently corrects the mistake.",
+          "conclusion": "[screen 12] In reply-3, \"¿Puede habla más despacio, por favor?\" is ungrammatical because the auxiliary verb \"puede\" requires an infinitive (\"hablar\"), and its translation \"Can you speak more slowly, please?\" corrects the error.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -14297,20 +14297,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "c9c0e074028e02bac534dba1d38e5fe9fae0a61cf166f413b46f8ce46d05bcff",
+      "outputHash": "44f36c5ec9ed79e93a336e897e5cabc9f5c3dca7c884ad08abf5f0915f4e24ec",
       "steps": [
         {
-          "conclusion": "[screen 12] The dialogue question gives the answer away: “Entra molta luce dalla finestra” is the only reply mentioning the subject of “E la luce?”, while the distractors “La casa è in città” and “Il divano è grande” are completely off-topic.",
+          "conclusion": "[screen 12] The dialogue reply gives the answer away: “Entra molta luce dalla finestra” is the only reply on the subject of “E la luce?”, repeating the root word, while “La casa è in città” and “Il divano è grande” are about unrelated subjects.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The dialogue question gives the answer away: “Entra molta luce dalla finestra” is the only reply mentioning the subject of “E la luce?”, while the distractors “La casa è in città” and “Il divano è grande” are completely off-topic.",
+          "conclusion": "[screen 12] The dialogue reply gives the answer away: “Entra molta luce dalla finestra” is the only reply on the subject of “E la luce?”, repeating the root word, while “La casa è in città” and “Il divano è grande” are about unrelated subjects.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The dialogue question gives the answer away: “Entra molta luce dalla finestra” is the only reply mentioning the subject of “E la luce?”, while the distractors “La casa è in città” and “Il divano è grande” are completely off-topic.",
+          "conclusion": "[screen 12] The dialogue reply gives the answer away: “Entra molta luce dalla finestra” is the only reply on the subject of “E la luce?”, repeating the root word, while “La casa è in città” and “Il divano è grande” are about unrelated subjects.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -14515,20 +14515,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "2dfa2ee78f8c623d4fe36c2080e51d629bb47fe32b17255ce16b0e7af4217047",
+      "outputHash": "e7f8489b078daac6ab2591787b8287a4a3a5bad14c8db4ebe2b948b3e266545f",
       "steps": [
         {
-          "conclusion": "[screen 12] The dialogue reply gives away the answer: \"Entra molta luce dalla finestra\" is the only option that addresses the topic of light in \"E la luce?\" and repeats the word \"luce\", while the distractors (\"La casa è in città\" and \"Il divano è grande\") discuss unrelated topics.",
+          "conclusion": "[screen 12] The dialogue gives its answer away: the best reply \"Entra molta luce dalla finestra\" is the only option addressing light or containing a cognate of \"luz\" / \"luce\", while the incorrect replies (\"La casa è in città\" and \"Il divano è grande\") are on completely unrelated topics.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The dialogue reply gives away the answer: \"Entra molta luce dalla finestra\" is the only option that addresses the topic of light in \"E la luce?\" and repeats the word \"luce\", while the distractors (\"La casa è in città\" and \"Il divano è grande\") discuss unrelated topics.",
+          "conclusion": "[screen 12] The dialogue gives its answer away: the best reply \"Entra molta luce dalla finestra\" is the only option addressing light or containing a cognate of \"luz\" / \"luce\", while the incorrect replies (\"La casa è in città\" and \"Il divano è grande\") are on completely unrelated topics.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The dialogue reply gives away the answer: \"Entra molta luce dalla finestra\" is the only option that addresses the topic of light in \"E la luce?\" and repeats the word \"luce\", while the distractors (\"La casa è in città\" and \"Il divano è grande\") discuss unrelated topics.",
+          "conclusion": "[screen 12] The dialogue gives its answer away: the best reply \"Entra molta luce dalla finestra\" is the only option addressing light or containing a cognate of \"luz\" / \"luce\", while the incorrect replies (\"La casa è in città\" and \"Il divano è grande\") are on completely unrelated topics.",
           "kind": "potentialImprovements",
           "score": 10
         }

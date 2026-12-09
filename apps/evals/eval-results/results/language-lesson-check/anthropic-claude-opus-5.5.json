@@ -9750,7 +9750,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "971314868d3168dba63ee649c06006138185f8daa3b23feca730b7f1cea08e94",
+      "outputHash": "00f15dc84c40b8915f9f12154c901f35dd3d0a6cbbd4d12a58444c4bd140cf0e",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -9969,7 +9969,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "47041b6b1fbf1f1612d355d9d925ee7ab9ff13273db29902c275ccf072f8e232",
+      "outputHash": "41d5814b1379d58bc960c252d7b2d201c89f96a78c4a6f289a214ddcb7938b60",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -10188,7 +10188,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "fa747c861d3fcaabbe3b4e5a8ed7ab2406c83a9862d5da21c17f1b14b5a7e662",
+      "outputHash": "810f9a4cc2b64ca09da48e79f1bd674be6b0481178718fd2d49a807abaf4dd0b",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -10364,7 +10364,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "06a9e99063e071dc559a30f0009dd07e63c3d92e7edf5581bf896bfda5f8a468",
+      "outputHash": "022b6903064e6483bbc6d6e8b6f4926d3cc05524fa640140c2566457c5e33338",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -10540,20 +10540,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "13880b9970611cef42b197c0e87dc109fb343d9ad79d258c2d26dce4ffa0e18c",
+      "outputHash": "e09f0c66d0d0eaebb9c99a004a3535d945d5f7be32857364a3755670b72184fb",
       "steps": [
         {
-          "conclusion": "[screen 12] The wrong reply-3 \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", a correct sentence. The learner reads a fine sentence where the reply has a grammar error.",
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". This translation silently fixes the error, so the learner reads a correct sentence where the reply has a mistake.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The wrong reply-3 \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", a correct sentence. The learner reads a fine sentence where the reply has a grammar error.",
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". This translation silently fixes the error, so the learner reads a correct sentence where the reply has a mistake.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The wrong reply-3 \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", a correct sentence. The learner reads a fine sentence where the reply has a grammar error.",
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". This translation silently fixes the error, so the learner reads a correct sentence where the reply has a mistake.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -10760,20 +10760,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "452ee442bc9f3121e5143e4491a48df838c40b8af711c7d634e4fa335f798cb7",
+      "outputHash": "4e809de47772d0947cbc21a896a979c0518bf9a2a0f5a147ca2f625ab1005423",
       "steps": [
         {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That is a correct English sentence, so the translation hides the error the reply contains: \"habla\" is used after \"puede\" instead of the infinitive.",
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects its error, so the learner reads a correct sentence for a wrong one.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That is a correct English sentence, so the translation hides the error the reply contains: \"habla\" is used after \"puede\" instead of the infinitive.",
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects its error, so the learner reads a correct sentence for a wrong one.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That is a correct English sentence, so the translation hides the error the reply contains: \"habla\" is used after \"puede\" instead of the infinitive.",
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects its error, so the learner reads a correct sentence for a wrong one.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -10980,20 +10980,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "ab46e0a015a67856cb8d6ee8ba041628d2d8ca6802d406efe40439cb46a13e5b",
+      "outputHash": "663df37a1dfc53dc49778e4cf59fd1b209c318fabd7cf2775bea877621a23f4f",
       "steps": [
         {
-          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only one about light and the only one repeating \"luce\" from the last line \"E la luce?\", while the distractors \"La casa è in città\" and \"Il divano è grande\" are on unrelated subjects, so the answer is given away by sight.",
+          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only reply about light, and it repeats \"luce\" from the last line \"E la luce?\". The distractors \"La casa è in città\" and \"Il divano è grande\" are on unrelated subjects, so a learner can pick the right answer by matching the word alone.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only one about light and the only one repeating \"luce\" from the last line \"E la luce?\", while the distractors \"La casa è in città\" and \"Il divano è grande\" are on unrelated subjects, so the answer is given away by sight.",
+          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only reply about light, and it repeats \"luce\" from the last line \"E la luce?\". The distractors \"La casa è in città\" and \"Il divano è grande\" are on unrelated subjects, so a learner can pick the right answer by matching the word alone.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only one about light and the only one repeating \"luce\" from the last line \"E la luce?\", while the distractors \"La casa è in città\" and \"Il divano è grande\" are on unrelated subjects, so the answer is given away by sight.",
+          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only reply about light, and it repeats \"luce\" from the last line \"E la luce?\". The distractors \"La casa è in città\" and \"Il divano è grande\" are on unrelated subjects, so a learner can pick the right answer by matching the word alone.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -11198,20 +11198,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "4d9f347fccaf71b2389d0c26711fdad64e634b1824060d1042312b720a67108c",
+      "outputHash": "07299e632049bfeb35b0b4067af8dd91aff53bfe07ab4347d14c05ddf9ca70cc",
       "steps": [
         {
-          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only reply about light and the only one repeating \"luce\" from the last line \"E la luce?\". The other replies (\"La casa è in città\", \"Il divano è grande\") are off-topic, so a learner can pick the answer without understanding Italian.",
+          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only reply about light, and it repeats \"luce\" from the last line \"E la luce?\". The other replies, \"La casa è in città\" and \"Il divano è grande\", are on unrelated subjects, so a learner can pick the answer by matching words without understanding.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only reply about light and the only one repeating \"luce\" from the last line \"E la luce?\". The other replies (\"La casa è in città\", \"Il divano è grande\") are off-topic, so a learner can pick the answer without understanding Italian.",
+          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only reply about light, and it repeats \"luce\" from the last line \"E la luce?\". The other replies, \"La casa è in città\" and \"Il divano è grande\", are on unrelated subjects, so a learner can pick the answer by matching words without understanding.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only reply about light and the only one repeating \"luce\" from the last line \"E la luce?\". The other replies (\"La casa è in città\", \"Il divano è grande\") are off-topic, so a learner can pick the answer without understanding Italian.",
+          "conclusion": "[screen 12] The best reply \"Entra molta luce dalla finestra\" is the only reply about light, and it repeats \"luce\" from the last line \"E la luce?\". The other replies, \"La casa è in città\" and \"Il divano è grande\", are on unrelated subjects, so a learner can pick the answer by matching words without understanding.",
           "kind": "potentialImprovements",
           "score": 10
         }
