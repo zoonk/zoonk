@@ -100,9 +100,6 @@ jobs:
       - name: Run knip
         run: pnpm knip && pnpm knip --production
 
-      - name: Test deployment orchestration
-        run: pnpm test:deploy
-
       - name: Check release posts announce only what production has
         if: github.event_name == 'pull_request'
         env:

@@ -148,6 +148,11 @@ jobs:
             pnpm turbo run ${{ matrix.task }} ${{ matrix.filter }} --concurrency=2 ${{ matrix.args }}
           fi
 
+      # The root suite (deployment, worktree setup and other scripts) needs Postgres for its database tests.
+      - name: Run the root suite
+        if: matrix.part == 'the rest'
+        run: pnpm test:deploy
+
       # The first parent is the main commit the runner actually merged into, even if main has advanced.
       - name: Run affected tests at ${{ matrix.clock }} UTC
         if: matrix.clock
