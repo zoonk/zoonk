@@ -691,45 +691,19 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(calls.list, 2)
   }
 
-  func testReviewDropsMissingMapsWithoutDroppingFailedReads() {
-    let first = MindMapCard.chapter(chapterId: "first")
-    let missing = MindMapCard.lesson(chapterId: "missing", lessonId: "one")
-    let alsoMissing = MindMapCard.lesson(chapterId: "missing", lessonId: "two")
-    let retry = MindMapCard.lesson(chapterId: "retry", lessonId: "three")
-    let cards = [first, missing, alsoMissing, retry]
-    let unavailable = MindMapDeck.unavailable(
-      in: cards, lessons: ["missing": .failed(.notFound), "retry": .failed(.network)])
-
-    let remaining = MindMapDeck.remaining(in: cards, afterDropping: unavailable, at: missing)
-    XCTAssertEqual(remaining.cards, [first, retry])
-    XCTAssertEqual(remaining.current, retry)
-  }
-
-  func testReviewKeepsItsMapOrFallsBackWhenTheLastMapDisappears() {
-    let first = MindMapCard.lesson(chapterId: "first", lessonId: "one")
-    let current = MindMapCard.lesson(chapterId: "current", lessonId: "two")
-    let cards = [first, current]
-
-    XCTAssertEqual(
-      MindMapDeck.remaining(in: cards, afterDropping: [first], at: current).current, current)
-    XCTAssertEqual(
-      MindMapDeck.remaining(in: cards, afterDropping: [current], at: current).current, first)
-    XCTAssertNil(MindMapDeck.remaining(in: cards, afterDropping: Set(cards), at: current).current)
-  }
-
   func testAPlaceInADeckIsEachLearnersAndEachTabs() throws {
     let defaults = try XCTUnwrap(UserDefaults(suiteName: "MindMapPositionsTests"))
     defaults.removePersistentDomain(forName: "MindMapPositionsTests")
     let positions = MindMapPositions(defaults: defaults)
     let place = MindMapPosition(chapterId: "c2", key: MindMapKey(kind: .lesson, targetId: "l3"))
 
-    positions.save(place, userId: "ana", goalId: "goal", source: .library(.lessons))
+    positions.save(place, userId: "ana", goalId: "goal", tab: .lessons)
 
     XCTAssertEqual(
-      positions.position(userId: "ana", goalId: "goal", source: .library(.lessons)), place)
-    XCTAssertNil(positions.position(userId: "ana", goalId: "goal", source: .library(.saved)))
-    XCTAssertNil(positions.position(userId: "bia", goalId: "goal", source: .library(.lessons)))
-    XCTAssertNil(positions.position(userId: "ana", goalId: "other", source: .library(.lessons)))
+      positions.position(userId: "ana", goalId: "goal", tab: .lessons), place)
+    XCTAssertNil(positions.position(userId: "ana", goalId: "goal", tab: .saved))
+    XCTAssertNil(positions.position(userId: "bia", goalId: "goal", tab: .lessons))
+    XCTAssertNil(positions.position(userId: "ana", goalId: "other", tab: .lessons))
   }
 
   func testARowOnlyRefusalCantEraseThePagesStop() async {
@@ -1217,7 +1191,7 @@ private struct OneGoalSummaryStub: LearnerSummaryAPIClient {
       buddy: BuddyLook(), buddyName: nil,
       goals: [
         LearnerGoal(
-          dailyMinutes: 15, id: "goal", kind: .learn, language: "en", status: .active,
+          id: "goal", kind: .learn, language: "en", status: .active,
           targetDate: nil, displayName: "Finance", title: "Finance")
       ],
       identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
@@ -1225,7 +1199,7 @@ private struct OneGoalSummaryStub: LearnerSummaryAPIClient {
       places: LearnerPlaces(
         certificates: false, completedLessons: false, exam: false, mindMaps: true,
         readyMistakes: 0, savedLessons: false, speaking: false),
-      readAt: .now, tier: .free, timeZone: "America/Sao_Paulo", todayBlocksLeft: nil)
+      readAt: .now, tier: .free, timeZone: "America/Sao_Paulo")
   }
 
   func switchGoal(token: String, goalID: String) async throws {}

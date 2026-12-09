@@ -307,7 +307,7 @@ private struct LiveCallRun: View {
       call.dropped == nil, saving == nil
     else { return nil }
 
-    return checkpointBlockId.map { .task(.block($0)) }
+    return checkpointBlockId.map { .task(blockID: $0) }
   }
 
   private func makeCall(soFar: CallSoFar? = nil) {

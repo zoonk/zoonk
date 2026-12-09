@@ -1,20 +1,24 @@
 import SwiftUI
 
-/// Up next's line: the set with the day's review where it comes, the next stop large and how it
-/// stands.
+/// Up next's line: the set's stops, the one shown large and how it stands. The day's review joins
+/// them only as that stop.
 struct UpNextLine: View {
   let next: NextSet
+  /// Nil for what comes next.
+  var stopKey: String?
   var state = StopsLine.NextState.ready
   var arrives = false
 
   var body: some View {
-    let stops = next.stops
+    let key = stopKey ?? next.nextKey
+    let stops = next.review?.stop.key == key ? next.stops : next.set.stops
+    let counted = next.set.stops.filter { $0.status != .skipped }
 
     StopsLine(
-      stops: stops.map(\.lineStop), next: stops.firstIndex { $0.key == next.nextKey }, state: state,
+      stops: stops.map(\.lineStop), next: stops.firstIndex { $0.key == key }, state: state,
       runsOn: next.following != nil,
       label: Text(
-        "\(stops.count { $0.status == .done || $0.status == .known }) of \(stops.count { $0.status != .skipped }) done",
+        "\(counted.count(where: \.isOver)) of \(counted.count) done",
         tableName: "Session",
         comment: "[session-progress] How far the learner is in a few lessons and their practice"),
       arrives: arrives
@@ -27,6 +31,8 @@ struct UpNextLine: View {
 /// one line.
 struct UpNextWords: View {
   let stop: GoalStop
+  /// In place of what the stop says of itself, such as what a review is.
+  var line: String?
   /// In the stop's title's place, such as the words of a cap that holds it, with that cap's line.
   /// Held, the kind and minutes would belong to a lesson the screen doesn't offer.
   var held: (title: String, line: String?)?
@@ -39,7 +45,7 @@ struct UpNextWords: View {
         StageStartWords(
           chip: stop.title == nil ? nil : Text(verbatim: stop.kind.name),
           value: stop.minutes.map { Text(studyDuration(minutes: $0)) },
-          title: stop.displayTitle, line: stop.summary)
+          title: stop.displayTitle, line: line ?? stop.summary)
 
         StopFacts(stop: stop)
       }

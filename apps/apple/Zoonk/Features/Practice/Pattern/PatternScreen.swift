@@ -4,9 +4,6 @@ import SwiftUI
 /// Opened from its row on Today, it opens over the session and ends by going on into the day.
 struct PatternScreen: View {
   let patternId: String
-  var inDay = false
-  var sessionId: String?
-  var blockId: String?
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
@@ -42,13 +39,9 @@ struct PatternScreen: View {
           content(pattern)
         }
       }
-      .studySkipOptions(
-        inDay && finished == nil && !isSaving
-          ? blockId.map { .task(.block($0), sessionID: sessionId) } : nil
-      )
       .navigationBarTitleDisplayMode(.inline)
       .taskClose {
-        PracticeCloseButton { close() }
+        PracticeCloseButton { dismiss() }
       }
     }
     .task(id: session.authenticatedSession) { await read() }
@@ -252,24 +245,11 @@ struct PatternScreen: View {
     }
   }
 
-  /// In the day, the session beneath shows the day's next stop.
   private var doneButton: some View {
     PracticeMainButton(
-      title: inDay
-        ? LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade.")
-        : LocalizedStringResource(
-          "Done", table: "Practice", comment: "[button] Leaves a finished screen.")
+      title: LocalizedStringResource(
+        "Done", table: "Practice", comment: "[button] Leaves a finished screen.")
     ) {
-      dismiss()
-    }
-  }
-
-  /// Leaving a day's step goes back to Today, not on into the day.
-  private func close() {
-    if inDay {
-      hooks.navigate(.today)
-    } else {
       dismiss()
     }
   }

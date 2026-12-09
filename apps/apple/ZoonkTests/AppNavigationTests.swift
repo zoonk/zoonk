@@ -6,7 +6,7 @@ import XCTest
 
 final class AppNavigationTests: XCTestCase {
   func testIncompleteLessonOpeningsNeverBecomeStandaloneStarts() {
-    for query in ["block=", "goal=", "day=", "ref=", "goal=g&day=2026-11-07&ref=invalid"] {
+    for query in ["block=", "goal=g", "goal=g&set=s&stop=lesson:l1"] {
       XCTAssertNil(AppLink(url: URL(string: "https://www.zoonk.com/learn/l1?" + query)!))
     }
   }
@@ -129,13 +129,14 @@ final class AppNavigationTests: XCTestCase {
     let first = AppRouter()
     let second = AppRouter()
 
-    first.openStudy(.questionBlock(blockID: "b1"))
-    second.openStudy(.questionBlock(blockID: "b2"))
+    first.openStudy(.questionBlock(blockID: "b1", sessionID: "s1"))
+    second.openStudy(.questionBlock(blockID: "b2", sessionID: "s1"))
     second.playback.leave()
 
-    XCTAssertEqual(first.playback.playingBlockID, "b1", "Another window's block leaves this one's")
+    XCTAssertEqual(
+      first.playback.playing?.blockID, "b1", "Another window's block leaves this one's")
     XCTAssertEqual(first.tasks, [.session])
-    XCTAssertNil(second.playback.playingBlockID)
+    XCTAssertNil(second.playback.playing)
   }
 
   @MainActor

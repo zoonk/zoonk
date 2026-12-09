@@ -36,10 +36,9 @@ final class RevealStartTests: XCTestCase {
       router: router,
       markRevealed: { done.append("revealed") },
       readToday: { done.append("today") },
-      open: { block, _ in
+      open: {
         done.append("opened")
-        return .done(
-          .instantLesson(lessonID: block.lessonId ?? "", sessionID: nil, opening: .block("b0")))
+        return .done(.lesson(lessonID: "l1", sessionID: "s1", blockID: "b0"))
       }
     ).start(on: day)
 
@@ -65,7 +64,7 @@ final class RevealStartTests: XCTestCase {
       router: router,
       markRevealed: { throw OnboardingError.failed(.network) },
       readToday: {},
-      open: { _, _ in
+      open: {
         opened = true
         return .failed(.network)
       }

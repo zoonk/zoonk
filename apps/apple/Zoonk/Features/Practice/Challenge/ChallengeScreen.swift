@@ -66,7 +66,7 @@ struct ChallengeScreen: View {
         }
       }
       .studySkipOptions(
-        isStarting || isMoving ? nil : blockId.map { .task(.block($0), sessionID: sessionId) },
+        isStarting || isMoving ? nil : blockId.map { .task(blockID: $0) },
         showsOptions: topicsTitle != nil
       ) {
         if let topicsTitle {

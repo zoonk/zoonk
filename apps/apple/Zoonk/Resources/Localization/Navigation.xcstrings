@@ -1,65 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ a day" : {
-      "comment" : "How long the learner studies a goal each day, such as 45 min a day",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ täglich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ al día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ par jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ al giorno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1日%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하루 %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ dziennie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ por dia"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günde %@"
-          }
-        }
-      }
-    },
     "A chapter of your plan, with its lessons and how far you are." : {
       "comment" : "What a chapter page shows, under its title until it can open",
       "localizations" : {
@@ -2890,65 +2831,6 @@
         }
       }
     },
-    "What you'll study each day until your goal, and what it covers." : {
-      "comment" : "What the plan shows, under its title until it can open",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was du jeden Tag bis zu deinem Ziel lernst und welche Inhalte dein Plan abdeckt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué estudiarás cada día hasta alcanzar tu objetivo y qué temas incluye el plan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que tu étudieras chaque jour jusqu’à ton objectif et les sujets abordés."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa studierai ogni giorno fino a raggiungere il tuo obiettivo e cosa comprende il piano."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目標達成までの毎日の学習内容と、学ぶ範囲を確認できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "목표를 이룰 때까지 매일 공부할 내용과 전체 학습 범위를 볼 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czego będziesz się uczyć każdego dnia na drodze do celu i co obejmuje plan."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que você vai estudar a cada dia até alcançar seu objetivo e o que o plano abrange."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedefine ulaşana kadar her gün ne çalışacağın ve planının neleri kapsadığı."
-          }
-        }
-      }
-    },
     "You've been logged out" : {
       "comment" : "Title shown instead of a page that needs an account, to someone whose session ended",
       "localizations" : {
@@ -3243,6 +3125,9 @@
           }
         }
       }
+    },
+    "What you'll study to reach your goal, and what it covers." : {
+      "comment" : "What the plan shows, under its title until it can open"
     }
   },
   "version" : "1.0"

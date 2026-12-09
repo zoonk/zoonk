@@ -168,8 +168,6 @@ final class LessonPlayerStore {
   private let canRecord: Bool
   private let defaults: UserDefaults
   private let blockFinished: @MainActor (_ sessionID: String, BlockMoment) -> Void
-  /// A start that opened a study block names its session, which the session screen shows.
-  private let sessionStarted: @MainActor (_ sessionID: String) -> Void
   /// Called as the run's start is sent; the call it returns says whether the learner saved the
   /// lesson, as the run started.
   private let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
@@ -209,7 +207,6 @@ final class LessonPlayerStore {
     canRecord: Bool = true,
     defaults: UserDefaults = .standard,
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void = { _, _ in },
-    sessionStarted: @escaping @MainActor (_ sessionID: String) -> Void = { _ in },
     runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
       _ in { _ in }
     }
@@ -230,7 +227,6 @@ final class LessonPlayerStore {
     self.canRecord = canRecord
     self.defaults = defaults
     self.blockFinished = blockFinished
-    self.sessionStarted = sessionStarted
     self.runStarting = runStarting
     cantTalkToday = choices.isChosenToday(.cantTalk)
     cantListenToday = choices.isChosenToday(.cantListen)
@@ -558,7 +554,6 @@ final class LessonPlayerStore {
       runStarted(run.saved)
       startClock(run)
       self.studySessionId = run.sessionId
-      if opening != nil, let sessionId = run.sessionId { sessionStarted(sessionId) }
       self.state?.startRun(
         runId: run.runId, answers: run.answers, held: held.map(\.runAnswer),
         startedAt: run.startedAt, hyperdrive: run.hyperdrive, optionalStepIds: run.optionalStepIds,

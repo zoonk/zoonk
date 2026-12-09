@@ -49,13 +49,14 @@ enum LessonLoad: Hashable, Sendable {
 
 struct LessonOpening: Hashable, Sendable {
   let data: Data
-  var skipTarget: StudySkipTarget?
+  /// The study block the lesson serves, which its menu can skip.
+  var blockID: String?
 
-  init(_ input: some Encodable, skipTarget: StudySkipTarget? = nil) throws {
+  init(_ input: some Encodable, blockID: String? = nil) throws {
     let encoder = JSONEncoder()
     encoder.outputFormatting = .sortedKeys
     data = try encoder.encode(input)
-    self.skipTarget = skipTarget
+    self.blockID = blockID
   }
 
   init(data: Data) { self.data = data }
@@ -63,7 +64,7 @@ struct LessonOpening: Hashable, Sendable {
   static func block(_ id: String) -> LessonOpening {
     try! LessonOpening(
       Components.Schemas.StudyBlockOpeningInput(
-        target: .block(.init(blockId: id, kind: .block))), skipTarget: .block(id))
+        target: .block(.init(blockId: id, kind: .block))), blockID: id)
   }
 }
 
@@ -317,7 +318,7 @@ struct LessonPlayerAPI: Sendable {
 
       return .completed(
         LessonCompletionSummary(
-          brainPower: block?.ownBrainPower ?? completion.brainPower,
+          brainPower: block?.brainPower ?? completion.brainPower,
           totalBrainPower: completion.totalBrainPower,
           correctCount: completion.correctCount, incorrectCount: completion.incorrectCount,
           energyDelta: completion.energyDelta, seconds: completion.seconds,
@@ -558,8 +559,7 @@ struct LessonPlayerAPI: Sendable {
 
   /// Reads a refused allowance or AI claim: `USAGE_LIMIT_REACHED` with `details.limit`,
   /// `SLOW_DOWN` with `details.retryAfterSeconds`, or a guest's `SIGN_UP_REQUIRED`.
-  private static func refusal(_ error: Components.Schemas._Error?, status: Int) -> LessonRunRefusal
-  {
+  static func refusal(_ error: Components.Schemas._Error?, status: Int) -> LessonRunRefusal {
     let code = error?.error.code
     let details = error?.error.details?.value as? [String: (any Sendable)?]
 

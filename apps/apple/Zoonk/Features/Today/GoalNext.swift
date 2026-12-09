@@ -1,6 +1,6 @@
 import Foundation
 
-enum GoalNext: Decodable, Hashable, Sendable {
+enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   case set(NextSet)
   /// The goal has lessons left and the next ones aren't outlined; `writing` while a run does it.
   case preparing(writing: Bool)
@@ -22,6 +22,11 @@ enum GoalNext: Decodable, Hashable, Sendable {
 
   init(_ next: Components.Schemas.GoalNext) throws {
     self = try StudyJSON.recode(next)
+  }
+
+  /// The set while a stop of it, or the day's review, is free to start.
+  var open: NextSet? {
+    if case .set(let next) = self, next.next != nil { next } else { nil }
   }
 }
 
@@ -70,6 +75,24 @@ struct NextSet: Decodable, Hashable, Sendable {
 
   var next: GoalStop? {
     stops.first { $0.key == nextKey }
+  }
+
+  /// The set's own place: while the day's review comes next, the stop that follows it.
+  var placeKey: String? {
+    (set.stops.first { $0.key == nextKey } ?? set.stops.first(where: \.canStart))?.key
+  }
+
+  /// A set's closing stop asks about its lessons, so it opens once they're over.
+  func opens(_ stop: GoalStop) -> Bool {
+    guard stop.canStart else { return false }
+
+    switch stop.kind {
+    case .call, .practice, .trickster:
+      return stop.status == .active
+        || set.stops.allSatisfy { $0.kind != .lesson || !$0.canStart }
+    case .essay, .lesson, .mock, .review, .test:
+      return true
+    }
   }
 }
 
@@ -134,6 +157,15 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   }
 
   var canStart: Bool { status == .todo || status == .active }
+
+  /// A stop of its own between two sets, as fine to skip as to start.
+  var isLongTask: Bool { kind == .mock || kind == .essay || kind == .test }
+
+  /// The limit that holds it, known before any tap: a new lesson needs a free one left, and one
+  /// already started doesn't.
+  func hold(_ allowance: LearnerAllowance?) -> HelpLimit? {
+    kind == .lesson && status == .todo ? allowance?.shown("lessonStart")?.limit : nil
+  }
 }
 
 /// Core's `NextLevelOffer`: where a finished goal can go on.
