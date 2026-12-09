@@ -104,7 +104,10 @@ export function StudyNextSuggestion({
         {claimFailed ? (
           <SuggestionSaveError className="min-w-0 flex-1" />
         ) : (
-          <SuggestionSummary>{title}</SuggestionSummary>
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+            {level && <Eyebrow>{chip}</Eyebrow>}
+            <SuggestionSummary>{title}</SuggestionSummary>
+          </div>
         )}
         <SuggestionActions>
           {offer && <SuggestionOpen />}
