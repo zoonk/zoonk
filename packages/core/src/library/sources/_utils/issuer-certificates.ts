@@ -1,9 +1,10 @@
 import { X509Certificate } from "node:crypto";
 import { type LookupFunction } from "node:net";
-import { connect, getCACertificates } from "node:tls";
+import { connect } from "node:tls";
 import { Agent, type Response, fetch } from "undici";
 import { isPublicUrl, publicLookup } from "./public-url";
 import { readLimitedBody } from "./read-limited-body";
+import { trustedRootsFor } from "./trusted-roots";
 
 const MISSING_ISSUER_CODE = "UNABLE_TO_VERIFY_LEAF_SIGNATURE";
 const CA_ISSUERS_PREFIX = "CA Issuers - URI:";
@@ -151,7 +152,7 @@ export async function fetchCompletingChain({
   const target = new URL(url);
   const leaf = new X509Certificate(await readServerCertificate({ lookup, url: target }));
   const issuer = await findIssuer({ headers, hostname: target.hostname, leaf, lookup });
-  const ca = [...getCACertificates("default"), issuer.toString()];
+  const ca = [...trustedRootsFor(target.hostname), issuer.toString()];
 
   return fetch(url, {
     dispatcher: new Agent({ connect: { ca, lookup } }),

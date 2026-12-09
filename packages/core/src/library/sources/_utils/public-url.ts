@@ -1,6 +1,7 @@
 import { lookup } from "node:dns";
 import { BlockList, type IPVersion, type LookupFunction, isIPv6 } from "node:net";
 import { Agent } from "undici";
+import { isRussianGovernmentHost, trustedRootsFor } from "./trusted-roots";
 
 const BLOCKED_HOST_SUFFIXES = [".local", ".localhost", ".internal", ".test"];
 const IPV4_PATTERN = /^\d{1,3}(?:\.\d{1,3}){3}$/u;
@@ -87,5 +88,13 @@ export const publicLookup: LookupFunction = (hostname, options, callback) => {
   });
 };
 
+const publicAgent = new Agent({ connect: { lookup: publicLookup } });
+
+const russianGovernmentAgent = new Agent({
+  connect: { ca: trustedRootsFor("gov.ru"), lookup: publicLookup },
+});
+
 /** Use with undici's own fetch; Node's built-in fetch uses a different undici version. */
-export const publicAgent = new Agent({ connect: { lookup: publicLookup } });
+export function publicAgentFor(url: string): Agent {
+  return isRussianGovernmentHost(new URL(url).hostname) ? russianGovernmentAgent : publicAgent;
+}
