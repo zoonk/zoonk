@@ -159,6 +159,7 @@ filter:
     - getGoalGeneration
     - getGoalMap
     - getGoalMistakePattern
+    - getGoalNext
     - getGoalPlacement
     - getGoalPlan
     - getGoalPreparation
@@ -240,6 +241,7 @@ filter:
     - shareSpokenTakeRecording
     - openStudyDay
     - practiceMistakePattern
+    - prepareGoalNext
     - previewGoalResume
     - previewPlanChange
     - recordMockPlay
@@ -257,9 +259,11 @@ filter:
     - searchCatalog
     - selectCurrentUserStudyReminderPhone
     - skipAlphabetIntro
+    - skipGoalStop
     - startAnytimeMock
     - startChallenge
     - startCourseGoal
+    - startGoalStop
     - startLanguageConversation
     - startLanguageLevelTest
     - startLanguageLevelTestOut

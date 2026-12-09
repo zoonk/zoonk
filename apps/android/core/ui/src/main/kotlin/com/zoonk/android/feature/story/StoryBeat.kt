@@ -182,7 +182,11 @@ private fun StudyStoryBeat.toBeat(): StoryBeat? =
             StoryBeat.Chapter(value.id, value.chapterId, value.title, value.lessons?.toInt())
         }
 
-        is StudyStoryBeat.StudyStoryBeatUnknownValue -> {
+        is StudyStoryBeat.StudyStoryBeatWeekValue,
+        is StudyStoryBeat.StudyStoryBeatSetDoneValue,
+        is StudyStoryBeat.StudyStoryBeatNextLevelValue,
+        is StudyStoryBeat.StudyStoryBeatUnknownValue,
+        -> {
             null
         }
     }

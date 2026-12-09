@@ -13,6 +13,7 @@ export const studySessionErrorCodes = {
   invalidItem: "INVALID_ITEM",
   lessonNotFinished: "LESSON_NOT_FINISHED",
   noAnswers: "NO_ANSWERS",
+  notSkippable: "STOP_NOT_SKIPPABLE",
   nothingToCatchUp: "NOTHING_TO_CATCH_UP",
   nothingToPractice: "NOTHING_TO_PRACTICE",
   plusRequired: "PLUS_REQUIRED",
@@ -37,6 +38,7 @@ type StudySessionRefusal =
         | "lessonNotFinished"
         | "noAnswers"
         | "notFound"
+        | "notSkippable"
         | "nothingToCatchUp"
         | "nothingToPractice"
         | "plusRequired"
@@ -61,6 +63,7 @@ const REFUSALS = {
     message: "Answer at least one question first",
     status: httpStatus.unprocessableEntity,
   },
+  notSkippable: { message: "This stop can't be skipped", status: httpStatus.unprocessableEntity },
   nothingToCatchUp: {
     message: "There are no lessons left to catch up on",
     status: httpStatus.unprocessableEntity,

@@ -4,6 +4,7 @@ import { todayFocusTestSchema } from "@zoonk/core/learner/placement/focus-test-c
 import { mockFundingSchema } from "@zoonk/core/plans/mock-funding-contract";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { lessonGenerationStatusSchema } from "@zoonk/core/sessions/block-view-contract";
+import { todayViewSchema } from "@zoonk/core/view-models/today/today-contract";
 import { TODAY_NOTICE_KINDS } from "@zoonk/core/view-models/today/today-notice";
 import { GoalKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -221,3 +222,23 @@ export const todayResponseSchema = z
       }),
   })
   .meta({ id: "Today" });
+
+/** Today read from what comes next in the goal, which takes `todayResponseSchema`'s place. */
+export const todayViewResponseSchema = todayViewSchema
+  .extend({
+    allowance: allowanceResponseSchema
+      .nullable()
+      .meta({ description: "What the learner's plan has left to use" }),
+    exam: todayResponseSchema.shape.exam,
+    insight: memoryInsightSchema
+      .nullable()
+      .meta({ description: "At most one insight from recent study, until it's answered" }),
+    suggestedGoal: todayResponseSchema.shape.suggestedGoal,
+    uploadRequest: uploadRequestSchema
+      .nullable()
+      .meta({
+        description:
+          "The official document or class material research couldn't read, until the learner uploads or dismisses it; null when research needs nothing",
+      }),
+  })
+  .meta({ id: "TodayView" });

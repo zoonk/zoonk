@@ -41,28 +41,21 @@ export async function startSessionPreparation({
   return toStarted({ guest: access.status === "guest", runId: run.runId });
 }
 
-/** "Prepare lessons": the day reads as getting them from the ask on, until the preparation ends it. */
-export async function startGoalPreparation({
+/** Starts the preparation that ends an ask core already recorded for the learner it authorized. */
+export async function startAskedPreparation({
   goalId,
+  lessonsAskedAt,
+  userId,
 }: {
   goalId: string;
-}): Promise<SessionPreparationStart> {
-  const [access, platform] = await Promise.all([
-    getGoalPreparationAccess({ goalId }),
-    getRequestPlatform(),
-  ]);
-
-  if (access.status === "notFound" || access.status === "unauthorized") {
-    return access;
-  }
-
-  const lessonsAskedAt = await askForLessons({ goalId });
+  lessonsAskedAt: number | null;
+  userId: string;
+}): Promise<string> {
+  const platform = await getRequestPlatform();
 
   // A preparation that never starts can't end the ask, so the request does.
   const { data: run, error } = await safeAsync(() =>
-    start(sessionPreparationWorkflow, [
-      { goalId, lessonsAskedAt, platform, userId: access.userId },
-    ]),
+    start(sessionPreparationWorkflow, [{ goalId, lessonsAskedAt, platform, userId }]),
   );
 
   if (error) {
@@ -73,5 +66,23 @@ export async function startGoalPreparation({
     throw error;
   }
 
-  return toStarted({ guest: access.status === "guest", runId: run.runId });
+  return run.runId;
+}
+
+/** "Prepare lessons": the day reads as getting them from the ask on, until the preparation ends it. */
+export async function startGoalPreparation({
+  goalId,
+}: {
+  goalId: string;
+}): Promise<SessionPreparationStart> {
+  const access = await getGoalPreparationAccess({ goalId });
+
+  if (access.status === "notFound" || access.status === "unauthorized") {
+    return access;
+  }
+
+  const lessonsAskedAt = await askForLessons({ goalId });
+  const runId = await startAskedPreparation({ goalId, lessonsAskedAt, userId: access.userId });
+
+  return toStarted({ guest: access.status === "guest", runId });
 }

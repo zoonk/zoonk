@@ -45,6 +45,7 @@ import { feedbackPaths } from "./paths/feedback";
 import { filePaths } from "./paths/files";
 import { generationPaths } from "./paths/generations";
 import { goalMapPaths } from "./paths/goal-maps";
+import { goalNextPaths } from "./paths/goal-next";
 import { goalPaths } from "./paths/goals";
 import { guestPaths } from "./paths/guests";
 import { instrumentWaitlistPaths } from "./paths/instrument-waitlist";
@@ -174,6 +175,7 @@ const paths = withInternalErrorResponses({
   ...placementPaths,
   ...goalPaths,
   ...goalMapPaths,
+  ...goalNextPaths,
   ...planPaths,
   ...planAdvicePaths,
   ...planChangedSincePaths,
