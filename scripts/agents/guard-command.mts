@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const GIT = String.raw`\bgit(?:\s+(?:-[Cc]\s+\S+|--no-pager|--[\w-]+=\S+))*\s+`;
@@ -49,6 +50,14 @@ const RULES = [
   },
 ];
 
+const ISSUE_CREATE = /\bgh\s+issue\s+create\b/u;
+const OTHER_REPO = /(?:--repo|-R)[\s=]+(?!(?:https:\/\/github\.com\/)?zoonk\/zoonk\b)\S/u;
+const OUTSIDE_TASK = /(?:^|[\s;&|(])ZOONK_FIND_OUTSIDE_TASK=1\s/u;
+const CREATE_ISSUE_TOOL = "mcp__t3-code__create_issue";
+
+const IN_TASK_FIND =
+  "This checkout holds a task's commits, so check the find against the task first. A find that shares the task's cause, fix or the scope the user asked for, or that its outcome needs (more of the same problem, an eval to build, a comparison to run, drift), is part of the task: do it in this PR, and ask in the handoff for any step that waits on the user, such as a blind read. A bigger job, a fix of its own or a wait on the owner doesn't make it a separate issue (AGENTS.md, Scope and completion). A find outside the task goes to its own thread, which files it; to file one from here (a screen-coverage finding, or one the user asked you to file), run `ZOONK_FIND_OUTSIDE_TASK=1 gh issue create …`.";
+
 /** Quoted strings and heredoc bodies are data, such as a commit message that names a flag. */
 function withoutQuotedText(command: string): string {
   return command
@@ -61,24 +70,66 @@ export function blockedReason(command: string): string | null {
   return RULES.find(({ pattern }) => pattern.test(code))?.reason ?? null;
 }
 
-function readCommand(): string {
+/**
+ * Filing a zoonk/zoonk issue from a task's checkout is where agents split off work the task
+ * covers, so it stops once with the test. `tool` is T3 Code's issue tool, which takes no command.
+ */
+export function issueReason(
+  { command, tool }: { command: string; tool: string },
+  holdsTask: () => boolean,
+): string | null {
+  const code = withoutQuotedText(command);
+
+  const files =
+    tool === CREATE_ISSUE_TOOL ||
+    (ISSUE_CREATE.test(code) && !OTHER_REPO.test(code) && !OUTSIDE_TASK.test(code));
+
+  return files && holdsTask() ? IN_TASK_FIND : null;
+}
+
+/** Commits on HEAD that main doesn't have mean an agent is partway through a task here. */
+function holdsTaskCommits(cwd: string): boolean {
+  try {
+    const ahead = execFileSync("git", ["rev-list", "--count", "origin/main..HEAD"], {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+
+    return Number(ahead.trim()) > 0;
+  } catch {
+    return false;
+  }
+}
+
+type HookInput = { command: string; cwd: string; tool: string };
+
+function field(record: object, key: string): string {
+  const value: unknown = key in record ? Reflect.get(record, key) : undefined;
+  return typeof value === "string" ? value : "";
+}
+
+function readInput(): HookInput {
   const input: unknown = JSON.parse(readFileSync(0, "utf8"));
 
-  if (typeof input !== "object" || input === null || !("tool_input" in input)) {
-    return "";
+  if (typeof input !== "object" || input === null) {
+    return { command: "", cwd: process.cwd(), tool: "" };
   }
 
-  const toolInput: unknown = input.tool_input;
+  const toolInput: unknown = "tool_input" in input ? input.tool_input : undefined;
 
-  if (typeof toolInput !== "object" || toolInput === null || !("command" in toolInput)) {
-    return "";
-  }
-
-  return typeof toolInput.command === "string" ? toolInput.command : "";
+  return {
+    command: typeof toolInput === "object" && toolInput !== null ? field(toolInput, "command") : "",
+    cwd: field(input, "cwd") || process.cwd(),
+    tool: field(input, "tool_name"),
+  };
 }
 
 if (import.meta.main) {
-  const reason = blockedReason(readCommand());
+  const input = readInput();
+
+  const reason =
+    blockedReason(input.command) ?? issueReason(input, () => holdsTaskCommits(input.cwd));
 
   if (reason !== null) {
     process.stderr.write(`Blocked by the repository's command rules. ${reason}\n`);
