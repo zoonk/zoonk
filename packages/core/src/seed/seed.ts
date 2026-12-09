@@ -148,6 +148,7 @@ export async function seedPathPersonaCopy({
     prisma,
     onFirstDayFor(state, options),
   );
+
   const opening = await pathSeededLearner({ ...copy, now, past, state, today });
 
   if (isMockState(state) || state === "lesson-writing") {
