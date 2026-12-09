@@ -94,6 +94,9 @@ sealed interface NextLevel {
 /** What comes next in a goal, as Today, Up next and onboarding's last screen draw it. */
 @Immutable
 sealed interface GoalNextView {
+    /** The goal's exam in its last 30 days, in every state; null outside them. */
+    val exam: ExamSoon?
+
     data class OnSet(
         val set: GoalSetView,
         val nextKey: String?,
@@ -101,7 +104,7 @@ sealed interface GoalNextView {
         /** The set's stop the Review comes after; null when it comes before them all. */
         val reviewAfterKey: String?,
         val following: SetFollowing?,
-        val exam: ExamSoon?,
+        override val exam: ExamSoon?,
     ) : GoalNextView {
         /** The set's stops with the day's Review in its place among them. */
         val rows: List<SetStop> =
@@ -117,20 +120,33 @@ sealed interface GoalNextView {
 
     data class Preparing(
         val writing: Boolean,
+        override val exam: ExamSoon? = null,
     ) : GoalNextView
 
     data class Finished(
         val offer: NextLevel?,
+        override val exam: ExamSoon? = null,
     ) : GoalNextView
 }
 
 /** Null for a status this app doesn't know. */
 fun GoalNext.toView(): GoalNextView? =
     when (this) {
-        is GoalNext.GoalNextSetValue -> value.toView()
-        is GoalNext.GoalNextPreparingValue -> GoalNextView.Preparing(value.writing)
-        is GoalNext.GoalNextFinishedValue -> GoalNextView.Finished(value.offer?.toNextLevel())
-        is GoalNext.GoalNextUnknownValue -> null
+        is GoalNext.GoalNextSetValue -> {
+            value.toView()
+        }
+
+        is GoalNext.GoalNextPreparingValue -> {
+            GoalNextView.Preparing(value.writing, value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) })
+        }
+
+        is GoalNext.GoalNextFinishedValue -> {
+            GoalNextView.Finished(value.offer?.toNextLevel(), value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) })
+        }
+
+        is GoalNext.GoalNextUnknownValue -> {
+            null
+        }
     }
 
 private fun GoalNextSet.toView(): GoalNextView.OnSet? {
