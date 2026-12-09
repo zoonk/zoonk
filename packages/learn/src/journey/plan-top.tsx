@@ -62,7 +62,7 @@ function ExamDay() {
   );
 }
 
-/** The lessons done out of the plan's lessons, the count the share done is made of. */
+/** How many lessons the share done is made of. */
 function LessonsDone() {
   const t = useExtracted();
   const { known, studied, total } = usePlanScreen().plan.numbers;
@@ -78,10 +78,7 @@ function LessonsDone() {
       data-slot="plan-lessons-done"
     >
       <span aria-hidden="true">
-        {t(
-          "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}",
-          { done, total },
-        )}
+        {t("{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}", { count: done })}
       </span>
       <span className="sr-only">
         {t(

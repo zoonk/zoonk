@@ -4890,10 +4890,10 @@ msgid "Add exam date"
 msgstr "시험 날짜 추가"
 
 #: src/journey/plan-top.tsx
-#: src/syllabus/use-subject-progress.ts
-msgctxt "jrDQIZ"
-msgid "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}"
-msgstr "{total, plural, other {레슨 {done, number}/#개}}"
+#: src/plan/use-bases-texts.ts
+msgctxt "sNh2SZ"
+msgid "{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}"
+msgstr "{count, plural, =0 {레슨 #개} other {레슨 #개}}"
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "6wpEuS"
@@ -10411,11 +10411,6 @@ msgid "Your plan changed after this, so it can't be undone. Adjust it again inst
 msgstr "그 후에 계획이 바뀌어 되돌릴 수 없어요. 다시 조정해 보세요."
 
 #: src/plan/use-bases-texts.ts
-msgctxt "sNh2SZ"
-msgid "{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}"
-msgstr "{count, plural, =0 {레슨 #개} other {레슨 #개}}"
-
-#: src/plan/use-bases-texts.ts
 msgctxt "J8A9uf"
 msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · your choices · {lessons}"
 msgstr "{count, plural, other {사전 지식 #개}} · 선택한 방식 · {lessons}"
@@ -12661,6 +12656,11 @@ msgstr "{count, plural, other {이미 알던 주제 #개}}"
 msgctxt "0O99bA"
 msgid "{count, plural, one {# lesson you already know} other {# lessons you already know}}"
 msgstr "{count, plural, other {이미 아는 레슨 #개}}"
+
+#: src/syllabus/use-subject-progress.ts
+msgctxt "jrDQIZ"
+msgid "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}"
+msgstr "{total, plural, other {레슨 {done, number}/#개}}"
 
 #. Button that asks for the next lessons to be made ready.
 #: src/today/today-action.tsx
