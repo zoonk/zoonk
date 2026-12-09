@@ -86,9 +86,13 @@ struct MaterialInput: Encodable, Sendable {
   var url: String?
   var pathname: String?
   var fileName: String?
+  var title: String?
 
+  /// Named as its chip is, so the added source and a draft opened again keep that name.
   static func text(_ text: String, goal: (id: String, language: String)? = nil) -> MaterialInput {
-    MaterialInput(kind: "text", text: text).attached(to: goal)
+    let title = PastedMaterial.title(of: text)
+    return MaterialInput(kind: "text", text: text, title: title.isEmpty ? nil : title)
+      .attached(to: goal)
   }
 
   static func link(_ url: String, goal: (id: String, language: String)? = nil) -> MaterialInput {
