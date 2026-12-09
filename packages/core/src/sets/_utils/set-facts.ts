@@ -219,34 +219,29 @@ export async function loadSetFacts({
 
   const items = path ? [...path] : [];
 
-  const rows = await client.goalSet.findMany({
-    orderBy: { openedAt: "asc" },
-    where: { goalId: goal.id },
-  });
-
-  const studied = await client.goalSetStop.findMany({
-    distinct: ["setId"],
-    select: { setId: true },
-    where: { kind: "lesson", set: { goalId: goal.id }, status: "done" },
-  });
+  const [rows, studied, subscribed, prerequisites] = await Promise.all([
+    client.goalSet.findMany({ orderBy: { openedAt: "asc" }, where: { goalId: goal.id } }),
+    client.goalSetStop.findMany({
+      distinct: ["setId"],
+      select: { setId: true },
+      where: { kind: "lesson", set: { goalId: goal.id }, status: "done" },
+    }),
+    known?.subscribed ??
+      findActiveSubscriptionForUser({ client, now, userId: goal.userId }).then(
+        (subscription) => subscription !== null,
+      ),
+    loadPrerequisites({ client, items }),
+  ]);
 
   const studiedIds = new Set(studied.map((stop) => stop.setId));
   const sets = rows.map((set) => ({ ...set, studied: studiedIds.has(set.id) }));
   const open = rows.find((set) => set.finishedAt === null);
 
-  const stops = open
-    ? await client.goalSetStop.findMany({ orderBy: { position: "asc" }, where: { setId: open.id } })
-    : [];
-
-  const subscribed =
-    known?.subscribed ??
-    (await findActiveSubscriptionForUser({ client, now, userId: goal.userId })) !== null;
-
-  return {
-    graph: parsePlanGraph(plan.graph),
-    items,
-    lessonsAskedAt: plan.lessonsAskedAt,
-    longTask: await loadLongTaskFacts({
+  const [stops, longTask] = await Promise.all([
+    open
+      ? client.goalSetStop.findMany({ orderBy: { position: "asc" }, where: { setId: open.id } })
+      : [],
+    loadLongTaskFacts({
       client,
       goal,
       knownBlueprint: known?.blueprint,
@@ -255,13 +250,20 @@ export async function loadSetFacts({
       timeZone,
       today,
     }),
+  ]);
+
+  return {
+    graph: parsePlanGraph(plan.graph),
+    items,
+    lessonsAskedAt: plan.lessonsAskedAt,
+    longTask,
     oldLayout,
     openSet: open ? { ...open, stops } : null,
     pathPending: oldLayout && !path,
     phaseChallengesRequired: goal.kind !== "language" || subscribed,
     phaseNames: parsePlanPhases(plan.phases).map((phase) => phase.name),
     planId: plan.id,
-    prerequisites: await loadPrerequisites({ client, items }),
+    prerequisites,
     sets,
     settings,
     subscribed,
