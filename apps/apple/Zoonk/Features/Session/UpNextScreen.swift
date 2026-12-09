@@ -162,7 +162,9 @@ struct UpNextScreen: View {
       }
     } else {
       Section {
-        UpNextWords(stop: stop, line: reviewLine(stop))
+        UpNextWords(
+          stop: stop, line: readiness == .failed ? Self.unfinished : reviewLine(stop),
+          isReady: readiness == .ready)
 
         if let line = waitLine(stop, readiness: readiness) {
           line
@@ -214,14 +216,7 @@ struct UpNextScreen: View {
           Text(Self.setAsideReason)
         }
       }
-    case .failed:
-      Section {
-        GenerationFailureNotice(failure: .generation, isActing: starting.isRunning) {
-          start(stop)
-        }
-        .environment(\.barHoldsMainAction, alternative(to: stop) != nil)
-      }
-    case .ready, .writing:
+    case .failed, .ready, .writing:
       EmptyView()
     }
   }
@@ -252,13 +247,18 @@ struct UpNextScreen: View {
     switch readiness {
     case .refused(let refusal): LessonUnavailableView(refusal: refusal) {}.said
     case .setAside: [Self.setAsideTitle, Self.setAsideReason].joinedSentences()
-    case .failed, .ready, .writing: nil
+    case .failed: Self.unfinished
+    case .ready, .writing: nil
     }
   }
 
   private static let lessonReady = String(
     localized: "Your lesson is ready.", table: "Session",
     comment: "A lesson written while the learner waited, offered with Start")
+
+  private static let unfinished = String(
+    localized: "This lesson didn't finish writing.", table: "Session",
+    comment: "A lesson whose writing failed, offered again with Try again")
 
   private static let setAsideTitle = String(
     localized: "This lesson isn't available", table: "Session",
@@ -272,8 +272,10 @@ struct UpNextScreen: View {
   private func actions(_ stop: GoalStop, readiness: StopReadiness, isHeld: Bool) -> some View {
     let limit = limit(stop, readiness: readiness)
 
-    if limit == nil, readiness == .ready, !isHeld {
-      UpNextActions(stop: stop, back: story?.back, isBusy: starting.isRunning) {
+    if limit == nil, readiness == .ready || readiness == .failed, !isHeld {
+      UpNextActions(
+        stop: stop, back: story?.back, isBusy: starting.isRunning, failed: readiness == .failed
+      ) {
         start(stop)
       }
       .accessibilityFocused($isStartFocused)
