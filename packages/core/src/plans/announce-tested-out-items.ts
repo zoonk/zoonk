@@ -1,7 +1,8 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { isPlanReady } from "./_utils/apply-plan-change";
-import { toPlanChangePayload } from "./_utils/plan-change-payload";
+import { listChangeTopics } from "./_utils/living-plan-change";
+import { parsePlanChangePayload, toPlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { countLessons } from "./_utils/stand-in-lessons";
 import { commitPath } from "./path/commit-path";
@@ -48,9 +49,19 @@ export async function announceTestedOutItems({
       return null;
     }
 
+    const announced = await prisma.planChange.findMany({
+      select: { payload: true },
+      where: { kind: "testedOut", planId: context.plan.id, status: "applied" },
+    });
+
+    const named = new Set(
+      announced.flatMap((change) => parsePlanChangePayload(change.payload).planItemIds),
+    );
+
     const items = context.items.filter(
       (item) =>
         requested.has(item.id) &&
+        !named.has(item.id) &&
         item.status === "testedOut" &&
         (!testedOutAt || item.completedAt?.getTime() === testedOutAt.getTime()),
     );
@@ -63,6 +74,12 @@ export async function announceTestedOutItems({
     const lessonsSkipped = countLessons(items);
 
     const computed = await computePath({ context, now });
+
+    const topics = listChangeTopics({
+      graph: context.state.graph,
+      skillIds: new Set(items.flatMap(({ skillId }) => skillId ?? [])),
+    }).flatMap((area) => area.topics);
+
     const planVersion = context.plan.version + 1;
 
     const changeId = await commitPath({
@@ -72,7 +89,10 @@ export async function announceTestedOutItems({
         kind: "testedOut",
         payload: toPlanChangePayload({
           lessonsSkipped,
-          pathEffect: computed.effect,
+          pathEffect: {
+            ...computed.effect,
+            topics: [...new Set([...computed.effect.topics, ...topics])],
+          },
           planItemIds: [...skipped],
           source: "system",
         }),
