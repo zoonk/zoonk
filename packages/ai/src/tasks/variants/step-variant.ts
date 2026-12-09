@@ -23,7 +23,7 @@ import basePrompt from "./step-variant.prompt.md";
  * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: at low reasoning, 8.20 against 8.08 on 8 cases at
  * 3.3 s against 5.1 s p50 for $0.48 against $0.64/1k at list price.
  * On the same cases run twice (9 Dec 2026), the judge scored Muse Ember 1.1 8.63, Terra 8.54,
- * Gemini 3.8 Flash 8.39 and Luna 8.00, every output valid.
+ * Gemini 3.8 Flash 8.39 and Luna 8.00, every output valid; Haiku 5.5 at low scored 6.71.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "low";
