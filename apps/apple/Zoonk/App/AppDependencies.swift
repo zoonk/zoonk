@@ -99,7 +99,8 @@ struct AppDependencies {
       saveSounds: { await settingsStore.updatePreferences(.soundsEnabled($0)) },
       saveReadingScript: { await learnerSummaryStore.setReadingScript($0, language: $1) },
       blockFinished: { studySessionStore.finished($1) },
-      runStarting: { savedLessonsStore.runStarting(lessonId: $0) })
+      runStarting: { savedLessonsStore.runStarting(lessonId: $0) },
+      startStop: { await todayStore.start($0) })
     goalContentStore = GoalContentStore(api: GoalContentAPI(clients: clients), cache: cache)
     self.imageLoader = imageLoader
     mindMapsStore = MindMapsStore(api: MindMapsAPI(clients: clients), cache: cache)

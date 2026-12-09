@@ -103,6 +103,8 @@ struct TodayView: Decodable, Equatable, Sendable {
   let goal: Goal
   /// At most one, until it's answered.
   let insight: MemoryInsight?
+  /// Whether each lesson of the set is written, by the lesson's id.
+  let lessonStatus: [String: LessonStatus]
   /// The day's missions in this goal.
   let missions: [StudyMission]
   var next: GoalNext

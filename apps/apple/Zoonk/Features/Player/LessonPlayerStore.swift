@@ -47,6 +47,14 @@ final class LessonPlayerStore {
 
   let lessonId: String
   private(set) var studySessionId: String?
+  /// The set's block the lesson plays, once its stop started.
+  private(set) var blockId: String?
+  /// Starts the set's stop the lesson was opened for, which gives its run a session. It goes with
+  /// the run's start, as main's lesson page sends it, so the lesson opens before its block exists.
+  private let opensStop: (@MainActor () async -> MutationResult<StudyDestination>)?
+  /// The stop opens something else (written again, held by a limit, gone): it opens there instead.
+  private let opensElsewhere: @MainActor (StudyDestination) -> Void
+  private var stopOpening: Task<MutationResult<StudyDestination>, Never>?
   private var activated: Bool
   /// Set the first time the learner taps or presses a key in the lesson on this visit (`act`). A
   /// run that starts after that keeps their screen; one that starts before resumes them at their
@@ -206,10 +214,16 @@ final class LessonPlayerStore {
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void = { _, _ in },
     runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
       _ in { _ in }
-    }
+    },
+    blockId: String? = nil,
+    opensStop: (@MainActor () async -> MutationResult<StudyDestination>)? = nil,
+    opensElsewhere: @escaping @MainActor (StudyDestination) -> Void = { _ in }
   ) {
     self.lessonId = lessonId
     self.studySessionId = studySessionId
+    self.blockId = blockId
+    self.opensStop = opensStop
+    self.opensElsewhere = opensElsewhere
     self.fromCatalog = fromCatalog
     self.activated = activated
     self.api = api
@@ -380,6 +394,7 @@ final class LessonPlayerStore {
 
   func leave() {
     starting?.cancel()
+    stopOpening?.cancel()
     scriptSwitch?.cancel()
   }
 
@@ -485,8 +500,38 @@ final class LessonPlayerStore {
   }
 
   private func beginStart() {
+    beginStopOpening()
     guard starting == nil, let lesson, let identity else { return }
     starting = Task { await start(lesson, identity: identity) }
+  }
+
+  /// Sent once the learner chose to play, while the lesson is still read, so neither waits on the
+  /// other.
+  private func beginStopOpening() {
+    guard let opensStop, stopOpening == nil, studySessionId == nil, activated else { return }
+    stopOpening = Task { await opensStop() }
+  }
+
+  /// False when the stop opens something else, or didn't start: the run waits for a session.
+  private func openedStop() async -> Bool {
+    guard let stopOpening else { return true }
+
+    switch await stopOpening.value {
+    case .done(.lesson(let lessonID, let sessionID, let blockID)) where lessonID == lessonId:
+      studySessionId = sessionID
+      blockId = blockID
+      return true
+    case .done(let elsewhere):
+      if !Task.isCancelled { opensElsewhere(elsewhere) }
+      return false
+    case .failed:
+      self.stopOpening = nil
+      state?.refuseRun(.failed)
+      return false
+    case .obsolete:
+      self.stopOpening = nil
+      return false
+    }
   }
 
   func ensureRun() async -> Bool {
@@ -508,6 +553,8 @@ final class LessonPlayerStore {
         LessonOutline(id: lesson.id, title: lesson.title, description: "", estimatedMinutes: 0))
       return
     }
+
+    guard await openedStop(), isCurrent(identity) else { return }
 
     let api = api
     let studySessionId = studySessionId

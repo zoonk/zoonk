@@ -121,10 +121,10 @@ extension AppRoute {
     case .logbook:
       LogbookScreen()
     case .lesson(
-      let lessonId, let sessionId, let fromCatalog, let activated, let blockId):
+      let lessonId, let sessionId, let fromCatalog, let activated, let blockId, let stop):
       LessonPlayerScreen(
         lessonId: lessonId, sessionId: sessionId, fromCatalog: fromCatalog,
-        activated: activated, blockId: blockId)
+        activated: activated, blockId: blockId, stop: stop)
     case .questionBlock(let sessionId, let blockId):
       QuestionBlockScreen(sessionId: sessionId, blockId: blockId)
     case .mistakePractice(let scope):

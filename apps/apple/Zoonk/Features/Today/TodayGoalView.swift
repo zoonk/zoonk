@@ -347,12 +347,21 @@ struct TodayGoalView: View {
       return
     }
 
+    let request = StopRequest(stop, in: next, goalID: view.goal.id)
+
+    // Main links a written lesson: it opens at once, and its stop starts with its run.
+    if stop.kind == .lesson, let lessonID = stop.lessonId, view.lessonStatus[lessonID] == .ready {
+      tapTask.outcome = nil
+      router.openLesson(lessonID, startingStop: request)
+      return
+    }
+
     // Read while the start is on its way, so the lesson opens on its first screen.
     if let lessonID = stop.lessonId, let lesson = lessonPlayer?.lesson(id: lessonID) {
       Task { await lesson.load() }
     }
 
-    start(StopRequest(stop, in: next, goalID: view.goal.id), as: tap)
+    start(request, as: tap)
   }
 
   /// A tap whose screen went (another tab, a task over it) or whose learner left is cancelled: it

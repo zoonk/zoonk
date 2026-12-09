@@ -361,6 +361,56 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertFalse(inputs[0].contains("opening"))
   }
 
+  /// Today opens a written lesson at once: its stop starts with the run, which plays in the stop's
+  /// session.
+  func testALessonOpenedForAStopPaintsWhileTheStopStartsAndRunsInItsSession() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
+      .ready(try markedLesson())
+    }
+    let stopStarted = TestGate()
+    let store = player(
+      cache: cache, content: content, transport: transport,
+      opensStop: {
+        await stopStarted.wait()
+        return .done(.lesson(lessonID: "lesson", sessionID: "stop-session", blockID: "block"))
+      })
+    let loading = Task { await store.load() }
+
+    try await waitForTestCondition("The lesson didn't paint") { store.screen == .playing }
+    XCTAssertEqual(store.state?.currentStep?.id, "first")
+    let sentBeforeTheStop = await transport.count
+    XCTAssertEqual(sentBeforeTheStop, 0)
+
+    stopStarted.open()
+    await loading.value
+
+    XCTAssertEqual(store.blockId, "block")
+    let inputs = await transport.inputs
+    XCTAssertTrue(inputs[0].contains("stop-session"))
+  }
+
+  func testAStopThatOpensSomethingElseStartsNoRunAndOpensThere() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
+      .ready(try markedLesson())
+    }
+    let place = StopPlace(goalID: "goal", stopKey: "lesson:lesson")
+    var opened: [StudyDestination] = []
+    let store = player(
+      cache: cache, content: content, transport: transport,
+      opensStop: { .done(.upNext(place)) }, opensElsewhere: { opened.append($0) })
+
+    await store.load()
+
+    XCTAssertEqual(opened, [.upNext(place)])
+    XCTAssertNil(store.state?.runId)
+    let sent = await transport.count
+    XCTAssertEqual(sent, 0)
+  }
+
   func testStandaloneLessonResumesWithoutStartingUntilInput() async throws {
     var lesson = try checkLesson(["one", "two"])
     lesson.resume = [heldAnswer("one", attemptId: UUID().uuidString, isCorrect: true).runAnswer]
@@ -1521,7 +1571,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
       today: { "today" }, read: { _ in nil }, write: { _, _ in }),
     canRecord: Bool = true,
     saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
-    }
+    },
+    opensStop: (@MainActor () async -> MutationResult<StudyDestination>)? = nil,
+    opensElsewhere: @escaping @MainActor (StudyDestination) -> Void = { _ in }
   ) -> LessonPlayerStore {
     let preferences: Resource<LearningPreferences> = cache.resource(audience: .signedIn) { _ in nil
     }
@@ -1531,7 +1583,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
         clients: APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
       cache: cache, preferences: preferences, saveReadingScript: saveReadingScript,
-      lessonResource: content, choices: choices, canRecord: canRecord, defaults: defaults)
+      lessonResource: content, choices: choices, canRecord: canRecord, defaults: defaults,
+      opensStop: opensStop, opensElsewhere: opensElsewhere)
   }
 }
 

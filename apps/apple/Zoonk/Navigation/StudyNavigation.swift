@@ -55,6 +55,12 @@ extension AppRouter {
     }
   }
 
+  /// Main's link to a written lesson of the set: the lesson opens at once and its stop starts with
+  /// its run.
+  func openLesson(_ lessonID: String, startingStop stop: StopRequest) {
+    openStep(.lesson(lessonId: lessonID, activated: true, stop: stop))
+  }
+
   /// Something finished away from the session's screen (a skip that ended a set, a written answer),
   /// told there in its task's place; the session then goes on.
   func tell(_ story: ToldStory) {
