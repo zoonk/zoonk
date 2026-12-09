@@ -119,8 +119,7 @@ async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
   const [exam, insight] = await Promise.all([
     loadExamMoment({
       goal,
-      includesMockExams: allowance?.examPrep.includesMockExams ?? false,
-      shortPlan: null,
+
       today,
     }),
     getCurrentMemoryInsight({ goalId: goal.id }),

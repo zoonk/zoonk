@@ -252,15 +252,10 @@ describe("shared daily skill reviews", () => {
 
     await expect(
       loadReviewCapsules({
-        dailyMinutes: 20,
+        cap: 10,
         examBlueprintId: null,
         field: null,
-        horizon: getReviewHorizon({
-          finalStretchStart: null,
-          goal: { kind: "learn", targetDate: null },
-          localDate: TODAY,
-          timeZone: "UTC",
-        }),
+        horizon: getReviewHorizon({ localDate: TODAY, timeZone: "UTC" }),
         netScoring: false,
         picks: [1],
         planLessons: [],
@@ -288,15 +283,10 @@ describe("shared daily skill reviews", () => {
     ]);
 
     const capsules = await loadReviewCapsules({
-      dailyMinutes: 20,
+      cap: 10,
       examBlueprintId: null,
       field: null,
-      horizon: getReviewHorizon({
-        finalStretchStart: null,
-        goal: { kind: "learn", targetDate: null },
-        localDate: TODAY,
-        timeZone: "UTC",
-      }),
+      horizon: getReviewHorizon({ localDate: TODAY, timeZone: "UTC" }),
       netScoring: false,
       picks: [1],
       planLessons: [],

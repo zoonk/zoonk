@@ -1,5 +1,4 @@
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import "server-only";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
@@ -13,7 +12,6 @@ import { applyChangeNow, isPlanReady } from "../../plans/_utils/apply-plan-chang
 import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
 import { type PlanContext } from "../../plans/_utils/plan-context";
 import { loadPlanAtToken } from "../../plans/_utils/plan-token";
-import { hasSavedPath } from "../../plans/path/compute-path";
 import { applyPathEdit } from "../../plans/path/edit-path";
 import { withPlanRetry } from "../../plans/plan-conflict";
 import { type PathChangeView } from "../../plans/plan-path-view-contract";
@@ -198,22 +196,4 @@ async function toExamChoiceResult(result: PathExamChoiceResult): Promise<ExamCho
 
 export async function chooseExamOption(request: ChoiceRequest): Promise<ExamChoiceResult> {
   return toExamChoiceResult(await choosePathExamOption(request));
-}
-
-export function chooseDatedExamOption(request: ChoiceRequest): Promise<ExamChoiceResult> {
-  return withOfferedChoice(request, async (data): Promise<ExamChoiceResult> => {
-    const { goal, plan } = data.context;
-
-    if (hasSavedPath(plan.inputsKey)) {
-      return toExamChoiceResult(await applyPathChoices(data));
-    }
-
-    const result = await applyChoices(data);
-
-    if (result.status === "applied") {
-      trackPlanEdited({ changeKind: "setExamChoice", goalId: goal.id, userId: goal.userId });
-    }
-
-    return result;
-  });
 }

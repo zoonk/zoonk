@@ -12,7 +12,6 @@ import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { type AreaShare } from "../../plans/_utils/exam-subject-shares";
 import { type DifficultyBias } from "../../plans/planner/plan-state";
 import { PRACTICE_MINUTES_PER_QUESTION } from "../block-minutes";
-import { type PracticeItem } from "../session-builder";
 import { mixCourseStartPractice } from "./course-start-practice";
 import { NO_PRACTICE_CLAIMS, type PracticeClaims } from "./practice-claims";
 import { listAskedSets, takePracticeQuestions, toSetUnits } from "./practice-sets";
@@ -24,7 +23,7 @@ const FULL_REVIEW_QUESTIONS = 30;
 const FOCUS_TURNS = 2;
 
 /** Recent answers test short-term recognition, so wait a full day before repeating them in practice. */
-export const RECENTLY_ANSWERED_MS = MS_PER_DAY;
+const RECENTLY_ANSWERED_MS = MS_PER_DAY;
 
 type PracticeCandidate = Pick<
   Item,
@@ -177,6 +176,13 @@ function orderPracticeSkills({
 }
 
 /** Never repeats an answer from the last day; review days prioritize unseen questions and repeat only misses. */
+export type PracticeItem = {
+  singleCourseReview?: boolean;
+  itemId: string;
+  setId?: string;
+  skillId: string;
+};
+
 export async function loadPracticeItems({
   claims = NO_PRACTICE_CLAIMS,
   difficultyBias,

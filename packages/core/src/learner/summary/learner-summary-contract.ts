@@ -33,7 +33,6 @@ export type LearnerSummaryGoal = GoalCountryFields &
     courseChapterId: string | null;
     /** The level of the goal's next lesson in that course, so its page opens there; null with no course. */
     courseLevel: CourseLevel | null;
-    dailyMinutes: number;
     /** Calendar days until the target date in the goal's time zone. Zero on the date, null once past or without a date. */
     daysLeft: number | null;
     id: string;
@@ -78,13 +77,8 @@ type LearnerSummaryBuddy = {
   studiedToday: boolean;
 };
 
-/** Learner-local YYYY-MM-DD; may name yesterday while its session carries over midnight. */
+/** Learner-local YYYY-MM-DD;. */
 export type LearnerSummaryDay = { goalId: string; localDate: string };
-
-export type LearnerSummaryToday = {
-  blocksLeft: number;
-  next: { minutes: number; sessionId: string; title: string | null } | null;
-};
 
 /** Mistakes become practice-ready at the next learner-local midnight, covered by nextChangeAt. */
 export type LearnerSummaryPlaces = {
@@ -131,6 +125,5 @@ export type LearnerSummary = {
   /** The active goal's saved time zone, or null when it has none yet. */
   timeZone: string | null;
   /** Null before session creation, without a goal, or while paused. */
-  today: LearnerSummaryToday | null;
   waitingGoals: LearnerSummaryWaitingGoal[];
 };

@@ -44,7 +44,6 @@ async function replaceWithExamGoal({
 
   await insertGoalWithPlan(tx, {
     card: getCardPlace(goal),
-    dailyMinutes: goal.dailyMinutes,
     draft: {
       details: { ...details, examName, examTarget: "score" },
       kind: "exam",

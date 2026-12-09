@@ -2,17 +2,10 @@ import { prisma } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import {
-  SESSION_NOW,
-  SESSION_TODAY,
-  checkpointItemFixture,
-  sessionGoalFixture,
-} from "../../sessions/_test-utils/session-goal";
-import { getTodayView } from "../../view-models/today/get-today-view";
+import { SESSION_NOW, sessionGoalFixture } from "../../sessions/_test-utils/session-goal";
 import { getExamView } from "./get-exam-view";
 
 const citation = { passage: "", sourceId: "notice" };
@@ -194,61 +187,6 @@ describe("exam screen", () => {
     expect(exam?.map?.subjects.map((subject) => subject.name)).toStrictEqual([
       "Mathematics and its Technologies",
     ]);
-  });
-
-  it("starts the final stretch on Today and the exam screen when the plan's phase starts", async () => {
-    const { goal, plan } = await examSetup({ examDay: "2026-10-12" });
-
-    const startFinalStretch = (startDate: string) =>
-      prisma.plan.update({
-        data: { phases: [{ endDate: "2026-10-11", kind: "finalStretch", name: "", startDate }] },
-        where: { id: plan.id },
-      });
-
-    const stages = async () => {
-      const [exam, today] = await Promise.all([
-        getExamView({ goalId: goal.id }),
-        getTodayView({ goalId: goal.id }),
-      ]);
-
-      return [
-        exam.status === "ready" && exam.exam.stage,
-        today.status === "ready" && (today.today.exam?.stage ?? "preparing"),
-      ];
-    };
-
-    await startFinalStretch("2026-10-07");
-
-    await expect(stages()).resolves.toStrictEqual(["preparing", "preparing"]);
-
-    await startFinalStretch("2026-09-28");
-
-    await expect(stages()).resolves.toStrictEqual(["finalStretch", "finalStretch"]);
-  });
-
-  it("never names a mock dated before today as the next one", async () => {
-    const { goal, plan } = await examSetup({ examDay: "2026-11-08" });
-
-    const [, upcoming] = await Promise.all([
-      checkpointItemFixture({
-        kind: "mock",
-        planId: plan.id,
-        position: 10,
-        scheduledFor: new Date(SESSION_TODAY.getTime() - 2 * MS_PER_DAY),
-      }),
-      checkpointItemFixture({
-        kind: "mock",
-        planId: plan.id,
-        position: 11,
-        scheduledFor: new Date(SESSION_TODAY.getTime() + 5 * MS_PER_DAY),
-      }),
-    ]);
-
-    const result = await getExamView({ goalId: goal.id });
-
-    expect(result).toMatchObject({ exam: { nextMock: { planItemId: upcoming.id } } });
-    expect(result).not.toHaveProperty("exam.nextMock.date");
-    expect(result).not.toHaveProperty("exam.remainingPlannedMocks");
   });
 
   it("is only for exam goals", async () => {

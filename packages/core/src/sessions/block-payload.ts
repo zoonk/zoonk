@@ -10,10 +10,10 @@ import { type PlayableSpokenAnswerStep } from "../lesson-player/playable-lesson"
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
+import { mockIdentitySchema, returningLessonSchema } from "./block-identity";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { CAPSULE_FORMATS } from "./capsules";
 import { completionStorySchema } from "./completion-story-contract";
-import { mockIdentitySchema, returningLessonSchema } from "./day-block";
 import { studyMapRefSchema } from "./map-review-contract";
 import { missionSchema } from "./mission-contract";
 import { savedMissionKindsSchema } from "./missions/catalog";
@@ -88,7 +88,6 @@ const sayItSchema = z.object({
 /** Freeze question ids at build time so revisits ask the same questions. */
 const blockPayloadSchema = z.object({
   /** A put-off phase challenge: the day's order keeps it behind the lessons. */
-  afterLessons: z.boolean().default(false),
   /** A chapter's "Practice now": the area it practices, so a second tap finds it. */
   areaId: z.string().nullable().default(null),
   /** The areas most of a practice block asks about, at most two: what its row is named after. */
@@ -103,13 +102,10 @@ const blockPayloadSchema = z.object({
   checkpointAnswers: z
     .array(z.object({ attemptId: uuidSchema(), itemId: uuidSchema() }))
     .default([]),
-  creditedMinutes: z.number().nonnegative().optional(),
   /** The goal's one Review of its local day: mistakes first, then the skills due. */
   daily: z.literal(true).optional(),
-  deferredLessonsCount: z.number().int().nonnegative().default(0),
   drills: z.array(drillSchema).default([]),
   /** The retained locked calls whose freed time this once-only entitlement replacement filled. */
-  entitlementReplacementFor: z.array(uuidSchema()).default([]),
   /** Extra study earns capped Brain Power. */
   extra: z.boolean().default(false),
   /** Stands in for a missing mock as preparation's test in real conditions. */
@@ -229,10 +225,6 @@ export function getUnservedMistakeIds({
   uncheckedMistakeIds,
 }: Pick<BlockPayload, "mistakeIds" | "uncheckedMistakeIds">): string[] {
   return mistakeIds.filter((id) => !uncheckedMistakeIds.includes(id));
-}
-
-export function hasWritingProgress({ writing }: BlockPayload): boolean {
-  return Boolean(writing?.admissionId || writing?.draft);
 }
 
 const EMPTY_BLOCK_PAYLOAD: BlockPayload = blockPayloadSchema.parse({});

@@ -97,7 +97,6 @@ export async function toSummaryGoals({
           courseChapterId: next?.nextChapterId ?? null,
           courseId: followsCourse(goal) ? goal.primaryCourseId : null,
           courseLevel: next?.nextLevel ?? null,
-          dailyMinutes: goal.dailyMinutes,
           daysLeft: getDaysLeft({ goal, now, targetDate }),
           displayName: goal.displayName,
           id: goal.id,

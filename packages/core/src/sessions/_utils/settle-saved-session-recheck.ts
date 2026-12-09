@@ -2,7 +2,6 @@ import { type Attempt, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { bringBackMissedLessons } from "../../plans/bring-back-missed-lessons";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { type StudySessionRow } from "./study-session-access";
 
 export async function settleSavedSessionRecheck({
@@ -27,18 +26,12 @@ export async function settleSavedSessionRecheck({
     return;
   }
 
-  const livingPlanDay = recheck ? toIsoDate(session.localDate) : undefined;
-
   const recorded = await prisma.planChange.findFirst({
     select: { id: true },
     where: {
-      AND: [
-        livingPlanDay
-          ? { payload: { equals: livingPlanDay, path: ["livingPlanDay"] } }
-          : { createdAt: { gte: answeredAt } },
-        { payload: { array_contains: [skillId], path: ["recheckedSkillIds"] } },
-      ],
+      createdAt: { gte: answeredAt },
       kind: "relearn",
+      payload: { array_contains: [skillId], path: ["recheckedSkillIds"] },
       plan: { goalId },
     },
   });
@@ -49,7 +42,6 @@ export async function settleSavedSessionRecheck({
 
   await bringBackMissedLessons({
     goalId,
-    livingPlanDay,
     now: new Date(),
     skillIds: [skillId],
     timeZone: getAnswerTimeZone({ goal: session.goal, timeZone: answerZone }),

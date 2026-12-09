@@ -64,7 +64,7 @@ async function listNextChapters({ area, goalId }: { area: string | null; goalId:
     : null;
 
   const items = await prisma.planItem.findMany({
-    orderBy: [{ scheduledFor: "asc" }, { position: "asc" }],
+    orderBy: { position: "asc" },
     select: { chapter: { select: { id: true, title: true } }, skillId: true },
     take: NEXT_LESSONS,
     where: { chapterId: { not: null }, kind: "lesson", planId: plan.id, status: "todo" },

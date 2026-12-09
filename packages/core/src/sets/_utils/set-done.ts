@@ -8,7 +8,7 @@ type SetDoneBeat = Extract<StoryBeat, { kind: "setDone" }>;
 
 type Over = SetDoneBeat["stops"][number]["status"];
 
-export function toStopKind({
+function toStopKind({
   goalKind,
   kind,
 }: {

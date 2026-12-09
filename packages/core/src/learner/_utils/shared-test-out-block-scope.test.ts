@@ -54,7 +54,6 @@ describe("test-out block scope across goals", () => {
     const sourcePlan = await loadGoalPlan(sourceGoal.id);
 
     await markPlanItemsTestedOut({
-      followToday: false,
       goalId: sourceGoal.id,
       items: sourcePlan.items,
       knownSkillIds: new Set([assessed.id]),

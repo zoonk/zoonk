@@ -15,7 +15,6 @@ import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-util
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
 import { loadGoalPreparation } from "../../preparation/_utils/load-goal-preparation";
-import { getTodayStudySession } from "../../sessions/_test-utils/open-today";
 import {
   listWrittenBlueprintRepairs,
   listWrittenGoalRepairs,
@@ -337,21 +336,6 @@ describe("written preparation for the saved CGU notice", () => {
         minutes: reread ? 70 : 105,
         taskKey: short.key,
         unit: "answer",
-      });
-
-      const today = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
-
-      expect(today).toMatchObject({
-        session: {
-          blocks: expect.arrayContaining([
-            expect.objectContaining({
-              kind: "produce",
-              writingTask: positions[0],
-              writingUnit: "answer",
-            }),
-          ]),
-        },
-        status: "ready",
       });
 
       const block = await createWritingBlock({ goalId: goal.id, taskKey: short.key });

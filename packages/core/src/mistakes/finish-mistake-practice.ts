@@ -8,10 +8,6 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { celebrateProgress } from "../milestones/celebrate-progress";
 import { assembleStory, withLiveAwards } from "../sessions/_utils/completion-story";
 import { type MissionMomentView } from "../sessions/completion-contract";
-import {
-  type StudyCompletionQueue,
-  studyCompletionQueueSchema,
-} from "../sessions/completion-queue-contract";
 import { type CompletionStory } from "../sessions/completion-story-contract";
 import { finishStudyBlockFor } from "../sessions/finish-study-block";
 import { loadMissionMoment } from "../sessions/missions/mission-moment";
@@ -43,7 +39,6 @@ type MistakePracticeSummary = ProgressCelebration & {
   hasMorePractice: boolean;
   /** The missions the run completed, for the end of its screen; null when it completed none. */
   missionMoment: MissionMomentView | null;
-  queue: StudyCompletionQueue | null;
   seconds: number;
   story: CompletionStory;
   total: number;
@@ -320,10 +315,8 @@ export async function settleMistakePractice(
   const story =
     completion?.story ?? (await buildPracticeStory({ missionMoment, scope, settled, userId }));
 
-  const queue = completion ? studyCompletionQueueSchema.parse(completion) : null;
-
   return {
-    result: { ...result, ...celebration, ...upNext, hasMorePractice, missionMoment, queue, story },
+    result: { ...result, ...celebration, ...upNext, hasMorePractice, missionMoment, story },
     status: "ready",
   };
 }

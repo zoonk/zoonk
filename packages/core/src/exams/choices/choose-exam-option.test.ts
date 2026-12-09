@@ -14,8 +14,6 @@ import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-util
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { decidePlanChange } from "../../plans/decide-plan-change";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
-import { openStudyDay } from "../../sessions/open-study-day";
-import { startStudyBlock } from "../../sessions/start-study-block";
 import {
   ENGLISH,
   ENGLISH_II,
@@ -30,11 +28,7 @@ import {
   choiceBlueprintFixture,
   twoChoiceBlueprintFixture,
 } from "./_test-utils/choice-blueprint";
-import {
-  chooseDatedExamOption,
-  chooseExamOption,
-  choosePathExamOption,
-} from "./choose-exam-option";
+import { chooseExamOption, choosePathExamOption } from "./choose-exam-option";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 const TODAY = "2020-09-28";
@@ -77,16 +71,6 @@ async function loadChoices(planId: string) {
 }
 
 const spanish = { group: FOREIGN, subjects: [SPANISH], timeZone: TIME_ZONE };
-
-async function openToday(goalId: string) {
-  const opened = await openStudyDay({ goalId, shownDate: TODAY, timeZone: TIME_ZONE });
-
-  if (opened.status !== "opened") {
-    throw new Error(`Expected today to open, got ${opened.status}`);
-  }
-
-  return opened.session;
-}
 
 async function writeStandInLessons(
   library: Awaited<ReturnType<typeof planLibraryFixture>>,
@@ -155,47 +139,10 @@ describe("exam option choices", () => {
     ).resolves.toBe(0);
   });
 
-  it("replaces today's pending lessons when the learner switches exam options", async () => {
-    const { goal, library, plan } = await setup();
-    await chooseDatedExamOption({ goalId: goal.id, input: spanish });
-    const skill = library.graph.skills.find((item) => item.area === SPANISH);
-
-    const items = await prisma.planItem.findMany({
-      where: { lessonId: { not: null }, planId: plan.id, skillId: skill?.skillId },
-    });
-
-    const lessonIds = items.flatMap((item) => item.lessonId ?? []);
-
-    expect(lessonIds.length).toBeGreaterThan(0);
-
-    const opened = await openStudyDay({
-      goalId: goal.id,
-      shownDate: "2020-09-28",
-      timeZone: TIME_ZONE,
-    });
-
-    expect(opened.status).toBe("opened");
-
-    const pending = () =>
-      prisma.studySessionBlock.count({
-        where: {
-          lessonId: { in: lessonIds },
-          session: { goalId: goal.id },
-          status: { in: ["pending", "active"] },
-        },
-      });
-
-    await expect(pending()).resolves.toBeGreaterThan(0);
-
-    await chooseDatedExamOption({ goalId: goal.id, input: { ...spanish, subjects: [ENGLISH] } });
-
-    await expect(pending()).resolves.toBe(0);
-  });
-
   it("keeps the learner's option with their plan, as a change they can undo", async () => {
     const { goal, plan } = await setup();
 
-    const result = await chooseDatedExamOption({ goalId: goal.id, input: spanish });
+    const result = await chooseExamOption({ goalId: goal.id, input: spanish });
 
     expect(result).toMatchObject({ change: { status: "applied" }, status: "applied" });
 
@@ -212,7 +159,7 @@ describe("exam option choices", () => {
       source: "learner",
     });
 
-    const english = await chooseDatedExamOption({
+    const english = await chooseExamOption({
       goalId: goal.id,
       input: { ...spanish, subjects: [ENGLISH] },
     });
@@ -239,7 +186,7 @@ describe("exam option choices", () => {
       new Error("Connection lost"),
     );
 
-    await expect(chooseDatedExamOption({ goalId: goal.id, input: spanish })).rejects.toThrow(
+    await expect(chooseExamOption({ goalId: goal.id, input: spanish })).rejects.toThrow(
       "Connection lost",
     );
 
@@ -255,8 +202,8 @@ describe("exam option choices", () => {
   it("changes nothing when the learner picks the option they already take", async () => {
     const { goal } = await setup();
 
-    await chooseDatedExamOption({ goalId: goal.id, input: spanish });
-    const again = await chooseDatedExamOption({ goalId: goal.id, input: spanish });
+    await chooseExamOption({ goalId: goal.id, input: spanish });
+    const again = await chooseExamOption({ goalId: goal.id, input: spanish });
 
     expect(again).toStrictEqual({ change: null, status: "applied" });
 
@@ -284,14 +231,11 @@ describe("exam option choices", () => {
     const { goal, plan } = await setup();
 
     await expect(
-      chooseDatedExamOption({
-        goalId: goal.id,
-        input: { ...spanish, subjects: ["Língua Francesa"] },
-      }),
+      chooseExamOption({ goalId: goal.id, input: { ...spanish, subjects: ["Língua Francesa"] } }),
     ).resolves.toStrictEqual({ error: "unknownOption", status: "invalid" });
 
     await expect(
-      chooseDatedExamOption({ goalId: goal.id, input: { ...spanish, subjects: [LANGUAGES] } }),
+      chooseExamOption({ goalId: goal.id, input: { ...spanish, subjects: [LANGUAGES] } }),
     ).resolves.toStrictEqual({ error: "unknownOption", status: "invalid" });
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
@@ -302,9 +246,9 @@ describe("exam option choices", () => {
     const other = await userFixture();
     mockSession(other.id);
 
-    await expect(chooseDatedExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual(
-      { status: "notFound" },
-    );
+    await expect(chooseExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual({
+      status: "notFound",
+    });
   });
 
   it.each([
@@ -338,7 +282,7 @@ describe("exam option choices", () => {
     },
   ])(
     "brings the newly written lessons onto the current path: $case",
-    async ({ pickFirst, picks, started, undo }) => {
+    async ({ pickFirst, picks, undo }) => {
       const [user, blueprint, course] = await Promise.all([
         userFixture(),
         choiceBlueprintFixture(),
@@ -373,7 +317,7 @@ describe("exam option choices", () => {
 
         for (const subject of picks) {
           // oxlint-disable-next-line no-await-in-loop -- The second pick comes while the first one's lessons are pending.
-          const result = await chooseDatedExamOption({
+          const result = await chooseExamOption({
             goalId: goal.id,
             input: { ...spanish, subjects: [subject] },
           });
@@ -385,17 +329,6 @@ describe("exam option choices", () => {
       };
 
       const pickedFirst = pickFirst ? await pickAll() : "";
-      const opened = await openToday(goal.id);
-      const [first] = opened.blocks;
-
-      if (started) {
-        await startStudyBlock({
-          blockId: first?.id ?? "",
-          input: { timeZone: TIME_ZONE },
-          sessionId: opened.id,
-        });
-      }
-
       const changeId = pickFirst ? pickedFirst : await pickAll();
 
       if (undo) {
@@ -438,12 +371,12 @@ describe("exam option choices", () => {
 
     mockSession(user.id);
 
-    await chooseDatedExamOption({
+    await chooseExamOption({
       goalId: goal.id,
       input: { group: FOREIGN_LANGUAGE, subjects: [ENGLISH_II], timeZone: TIME_ZONE },
     });
 
-    await chooseDatedExamOption({
+    await chooseExamOption({
       goalId: goal.id,
       input: { group: HISTORY, subjects: [PHILOSOPHY], timeZone: TIME_ZONE },
     });

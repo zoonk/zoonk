@@ -54,7 +54,6 @@ export type RecentActivity = {
   mistakes: readonly ActivityMistake[];
   skills: readonly ActivitySkill[];
   studyDays: readonly { localDate: Date; seconds: number }[];
-  dailyMinutes: number | null;
   windowDays: number;
   scope?: "set";
 };
@@ -217,13 +216,12 @@ function describeStudyTime(activity: RecentActivity): string | null {
 
   const seconds = studied.reduce((total, day) => total + day.seconds, 0);
   const minutes = Math.round(seconds / studied.length / SECONDS_PER_MINUTE);
-  const plan = activity.dailyMinutes ? `; the plan asks for ${activity.dailyMinutes}` : "";
 
   if (activity.scope === "set") {
     return `Studied on ${countDays(studied.length)} in this set.`;
   }
 
-  return `Studied on ${studied.length} of the last ${activity.windowDays} days, ${minutes} minutes a day on average${plan}.`;
+  return `Studied on ${studied.length} of the last ${activity.windowDays} days, ${minutes} minutes a day on average.`;
 }
 
 export function buildActivitySignals(activity: RecentActivity): ActivitySignals {

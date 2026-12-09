@@ -98,12 +98,7 @@ export async function assembleStory(
     level && { ...level, id: `level:${completionId}`, kind: "level" },
     energy > 0 ? { id: `energy:${completionId}`, kind: "energy", reached: energy } : null,
     missions && missions.completed.length > 0
-      ? {
-          ...missions,
-          bonus: { amount: 0, paid: false },
-          id: `missions:${completionId}`,
-          kind: "missions",
-        }
+      ? { ...missions, id: `missions:${completionId}`, kind: "missions" }
       : null,
     milestone && milestoneBeat(milestone),
     certificate && certificateBeat(toOwnedCertificateFacts(certificate)),

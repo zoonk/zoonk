@@ -145,7 +145,6 @@ export async function listGoalPreparation({
   const states = await getLessonGenerationStates(plannedLessonIds);
 
   return {
-    dates: null,
     forExam: goal.kind === "exam",
     laterLessonIds: filterUnwritten({ lessonIds: later, states }),
     // A guest's next lesson goes through its request, which can also retry a failed run.

@@ -47,7 +47,6 @@ async function setup(pendingMission = false) {
       settleMissions({
         sessionId: session.id,
         source: { id: block.id, kind: "studySessionBlock" },
-        timeZone: "UTC",
         userId: user.id,
       }),
   };

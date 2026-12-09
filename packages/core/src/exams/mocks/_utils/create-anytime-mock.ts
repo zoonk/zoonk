@@ -24,11 +24,7 @@ import {
 import { isPaperComplete } from "./mock-complete";
 import { getExamStartTime } from "./mock-conditions";
 import { claimMockItems, releaseExpiredMockItems } from "./mock-item-uses";
-import {
-  clearStartedPaperRequest,
-  mockPaperKey,
-  recordMockPaperRequest,
-} from "./mock-supply-request";
+import { clearStartedPaperRequest, mockPaperKey, oweMockPaper } from "./mock-supply-request";
 import { findMockWriting } from "./mock-writing-supply";
 import { planFromBank } from "./plan-from-bank";
 
@@ -77,6 +73,7 @@ export async function canReuseMockItems(
 }
 
 function toConditions({
+  blockId,
   candidates,
   essays,
   goal,
@@ -84,6 +81,7 @@ function toConditions({
   plan,
   setup,
 }: {
+  blockId?: string;
   candidates: readonly MockCandidate[];
   essays: readonly MockEssayCandidate[];
   goal: Goal;
@@ -101,7 +99,7 @@ function toConditions({
     ...markPlannedItems({ candidates, plan, structure: setup.structure }),
     ...(option.pacing && { pacing: option.pacing }),
     partialCredit: getPartialCredit(setup.structure),
-    purpose: "practice",
+    purpose: blockId ? "planned" : "practice",
     reused: plan.reused,
     scoring: getMockScoring({ blueprint: setup.blueprint, goal, structure: setup.structure }),
     sections: plan.sections,
@@ -120,35 +118,8 @@ function toConditions({
 
 type AnytimeStart = { goal: Goal; option: MockOption; tx: TransactionClient; userId: string };
 
-/** Saves the ask once and owes the run that writes its paper; a repeat while it's covered owes nothing. */
-async function askForPaper({ goal, option, tx, userId }: AnytimeStart) {
-  const shape = { area: option.area, day: option.day, kind: option.kind };
-
-  const current = await tx.goal.findUniqueOrThrow({
-    select: { id: true, requestedMock: true },
-    where: { id: goal.id },
-  });
-
-  if (await recordMockPaperRequest({ goal: current, paper: shape, tx })) {
-    await oweFollowUps({
-      db: tx,
-      followUps: [
-        {
-          input: {
-            examBlueprintId: goal.examBlueprintId,
-            goalId: goal.id,
-            later: false,
-            paper: mockPaperKey(shape),
-          },
-          kind: "prepareMockSupply",
-        },
-      ],
-      userId,
-    });
-  }
-}
-
 async function openSitting({
+  blockId,
   candidates,
   essays,
   goal,
@@ -181,6 +152,7 @@ async function openSitting({
   }
 
   const conditions = toConditions({
+    blockId,
     candidates,
     essays,
     goal,
@@ -191,6 +163,7 @@ async function openSitting({
 
   const created = await tx.mockExam.create({
     data: {
+      blockId,
       conditions,
       examBlueprintId: setup.blueprint?.id ?? null,
       goalId: goal.id,
@@ -202,7 +175,7 @@ async function openSitting({
 
   if (essays.length > 0) {
     const admission = await admitWriting({
-      extra: true,
+      extra: blockId === undefined,
       itemIds: essays.map((essay) => essay.itemId),
       localDate,
       owner: { mock: created },
@@ -211,7 +184,7 @@ async function openSitting({
     });
 
     if (admission.status !== "ready") {
-      return unchanged(admission);
+      return admission;
     }
   }
 
@@ -277,43 +250,64 @@ export async function createAnytimeMock({
       }
     }
 
-    await releaseExpiredMockItems(tx, userId);
-    const reuse = await canReuseMockItems(tx, userId);
-    const planned = await planFromBank({ client: tx, goal, option, reuse, setup, userId });
+    const result = await writeMockSitting({ goal, localDate, now, option, setup, tx, userId });
 
-    const writing = await findMockWriting({
-      goal,
-      goalId: goal.id,
-      shape: option,
-      structure: setup.structure,
-      tx,
-      userId,
-    });
-
-    const complete = isCompleteMock({
-      option,
-      plan: planned.plan,
-      setup: planned.available,
-      writing: writing.status === "ready",
-    });
-
-    if (writing.status !== "ready" || !complete) {
-      await askForPaper({ goal, option, tx, userId });
-      return { status: "preparing" };
+    if (result.status === "preparing") {
+      await oweMockPaper({ goal, paper: option, tx });
     }
 
-    return openSitting({
-      candidates: planned.candidates,
-      essays: writing.essays,
-      goal,
-      localDate,
-      now,
-      option,
-      plan: planned.plan,
-      reuse,
-      setup: planned.available,
-      tx,
-      userId,
-    });
+    return result.status === "signUpRequired" || result.status === "limitReached"
+      ? unchanged(result)
+      : result;
+  });
+}
+
+export async function writeMockSitting({
+  blockId,
+  goal,
+  localDate,
+  now,
+  option,
+  setup,
+  tx,
+  userId,
+}: AnytimeStart & { blockId?: string; localDate: Date; now: Date; setup: AnytimeMockSetup }) {
+  await releaseExpiredMockItems(tx, userId);
+  const reuse = blockId === undefined && (await canReuseMockItems(tx, userId));
+  const planned = await planFromBank({ client: tx, goal, option, reuse, setup, userId });
+
+  const writing = await findMockWriting({
+    goal,
+    goalId: goal.id,
+    shape: option,
+    structure: setup.structure,
+    tx,
+    userId,
+  });
+
+  const complete = isCompleteMock({
+    option,
+    plan: planned.plan,
+    setup: planned.available,
+    writing: writing.status === "ready",
+  });
+
+  if (writing.status !== "ready" || !complete) {
+    return { status: "preparing" as const };
+  }
+
+  return openSitting({
+    blockId,
+    candidates: planned.candidates,
+    essays: writing.essays,
+    goal,
+    localDate,
+    now,
+    option,
+    plan: planned.plan,
+    reuse,
+    setup: planned.available,
+    tx,
+    userId,
   });
 }

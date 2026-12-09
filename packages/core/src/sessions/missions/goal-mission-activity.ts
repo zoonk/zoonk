@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { getBlockFinishDay } from "../../learner/_utils/activity-day";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
@@ -9,7 +9,6 @@ import { addDays } from "../../plans/planner/plan-calendar";
 import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
 import { type BlockPayload, isRemedialPractice, readBlockPayload } from "../block-payload";
 import { type MissionPick } from "./catalog";
-import { queryDayProgress } from "./mission-day-views";
 
 type FinishedBlock = { kind: string; payload: BlockPayload };
 
@@ -166,4 +165,46 @@ export function countMissionDone({
     default:
       return pick.kind satisfies never;
   }
+}
+
+type DayProgress = { calls: number; pronunciation: number; questions: number };
+
+/** Each goal's missions count only that goal's activity. */
+type DayProgressQuery = {
+  from: Date;
+  goalId: string | null;
+  kinds: readonly MissionPick["kind"][];
+  to: Date;
+  userId: string;
+};
+
+async function queryDayProgress(
+  client: TransactionClient,
+  { from, goalId, kinds: queried, to, userId }: DayProgressQuery,
+): Promise<DayProgress | undefined> {
+  const kinds = new Set(queried);
+  const counted = (kind: MissionPick["kind"], query: Sql) => (kinds.has(kind) ? query : sql`0`);
+
+  const [row] = await client.$queryRaw<DayProgress[]>`
+    SELECT
+      ${counted(
+        "pronunciation",
+        sql`(SELECT count(*) FROM learning_events WHERE user_id = ${userId}::uuid
+          AND goal_id = ${goalId}::uuid AND lesson_kind = 'pronunciationReview'
+          AND ended_at >= ${from} AND ended_at < ${to})`,
+      )}::int AS pronunciation,
+      ${counted(
+        "call",
+        sql`(SELECT count(*) FROM language_conversations WHERE user_id = ${userId}::uuid
+          AND goal_id = ${goalId}::uuid AND status = 'completed' AND spoken_seconds > 0
+          AND ended_at >= ${from} AND ended_at < ${to})`,
+      )}::int AS calls,
+      ${counted(
+        "askBuddy",
+        sql`(SELECT count(*) FROM lesson_questions q JOIN lesson_question_threads t ON t.id = q.thread_id
+          WHERE t.user_id = ${userId}::uuid AND q.goal_id = ${goalId}::uuid
+          AND q.created_at >= ${from} AND q.created_at < ${to})`,
+      )}::int AS questions`;
+
+  return row;
 }

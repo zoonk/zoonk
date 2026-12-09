@@ -4,12 +4,10 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
-import { appendExtraBlocks } from "../../sessions/_utils/append-extra-blocks";
-import { withSessionAppendLock } from "../../sessions/_utils/extra-blocks";
-import { findStudySessionFor } from "../../sessions/_utils/study-session-access";
-import { openStudyDay } from "../../sessions/open-study-day";
+import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../../sets/_utils/day-record";
+import { loadSetFacts } from "../../sets/_utils/set-facts";
 import { unfinishedExtraWritingWhere } from "./_utils/extra-writing-blocks";
 import { loadSessionProduce } from "./_utils/load-produce";
 import { toProduceBlock } from "./produce-block";
@@ -29,7 +27,8 @@ export async function createWritingBlock({
 
   const { goal, userId } = owned;
   const timeZone = getAnswerTimeZone({ goal });
-  const today = getDateInTimeZone({ date: new Date(), timeZone });
+  const now = new Date();
+  const today = getDateInTimeZone({ date: now, timeZone });
 
   const plan = await prisma.plan.findUnique({
     select: { graph: true, settings: true },
@@ -50,52 +49,43 @@ export async function createWritingBlock({
     return { status: "notFound" as const };
   }
 
-  const opened = await openStudyDay({ goalId, keepEmpty: true, shownDate: toIsoDate(today) });
+  const facts = await loadSetFacts({ goal, now, timeZone });
 
-  if (opened.status !== "opened") {
+  if (!facts) {
     return { status: "blockNotActive" as const };
   }
 
-  const saved = await findStudySessionFor({ sessionId: opened.sessionId, userId });
+  const missions = await loadNewDayMissions({ facts, goal, now });
 
-  if (saved.status !== "ready") {
-    return saved;
-  }
+  const result = await writeLearnerChange({ userId }, async (tx) => {
+    const unfinished = await tx.studySessionBlock.findFirst({
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      where: {
+        ...unfinishedExtraWritingWhere({ goalId, userId }),
+        payload: { equals: produce.taskKey, path: ["writing", "taskKey"] },
+      },
+    });
 
-  const result = await withSessionAppendLock({
-    run: async ({ session, transaction }) => {
-      if (session.userId !== userId) {
-        return { status: "notFound" as const };
-      }
+    if (unfinished) {
+      return { blockId: unfinished.id, created: false };
+    }
 
-      const unfinished = await transaction.studySessionBlock.findFirst({
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        where: {
-          ...unfinishedExtraWritingWhere({ goalId, userId }),
-          payload: { equals: produce.taskKey, path: ["writing", "taskKey"] },
-        },
-      });
+    const record = await ensureDayRecord(tx, { goal, missions, today });
+    const block = toProduceBlock(produce);
 
-      if (unfinished) {
-        return { blockId: unfinished.id, status: "ready" as const };
-      }
+    const appended = await appendBlock(tx, {
+      block: { ...block, payload: { ...block.payload, extra: true } },
+      record,
+    });
 
-      const block = toProduceBlock(produce);
+    const created = appended.blocks.at(-1);
 
-      const created = await appendExtraBlocks({
-        planned: [{ ...block, payload: { ...block.payload, extra: true } }],
-        session,
-        transaction,
-      });
+    if (!created) {
+      throw new Error("Expected the appended writing block");
+    }
 
-      return { blockId: created.id, created: true, status: "ready" as const };
-    },
-    session: saved.session,
+    return { blockId: created.id, created: true };
   });
-
-  if (result.status !== "ready") {
-    return result;
-  }
 
   if (result.created) {
     revalidateCacheTags([getLearnerModelCacheTag(userId)]);

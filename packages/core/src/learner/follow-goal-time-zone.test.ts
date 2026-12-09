@@ -1,14 +1,10 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { sessionGoalFixture } from "../sessions/_test-utils/session-goal";
-import { getStudySession } from "../sessions/get-study-session";
-import { type TodayViewResult, getTodayView } from "../view-models/today/get-today-view";
 import { markLearnerChanged } from "./_utils/mark-learner-changed";
 import { getAnswerTimeZone } from "./_utils/owned-goal";
 import { isTimeZoneUnchanged, moveGoalTimeZoneInTransaction } from "./follow-goal-time-zone";
@@ -44,14 +40,6 @@ async function readZone(goalId: string) {
   return goal.timezone;
 }
 
-function todayGoalId(result: TodayViewResult): string | null {
-  if (result.status === "ready") {
-    return result.today.goal.id;
-  }
-
-  return "goal" in result ? result.goal.id : null;
-}
-
 function readVersions({ planId }: { planId: string; userId: string }) {
   return prisma.plan.findUniqueOrThrow({ select: { inputVersion: true }, where: { id: planId } });
 }
@@ -66,39 +54,9 @@ describe("the learner's day", () => {
 
     expect(getAnswerTimeZone({ goal: null, timeZone: null })).toBe("UTC");
   });
-
-  it("keeps today's session current on a device in another zone, so Continue opens it", async () => {
-    const { session } = await setup();
-
-    const result = await getStudySession({
-      input: { timeZone: zoneOnAnotherDay() },
-      sessionId: session.id,
-    });
-
-    expect(result).toMatchObject({ session: { current: true }, status: "ready" });
-  });
 });
 
-describe("Today on another device", () => {
-  it("reads the active goal without moving it when the request names none", async () => {
-    const { goal: other, user } = await setup();
-
-    const { goal: active } = await sessionGoalFixture({
-      goal: { timezone: SAO_PAULO },
-      userId: user.id,
-    });
-
-    await learningProfileFixture({ activeGoalId: active.id, userId: user.id });
-    const zone = zoneOnAnotherDay();
-
-    expect(todayGoalId(await getTodayView({ timeZone: zone }))).toBe(active.id);
-
-    await expect(Promise.all([readZone(active.id), readZone(other.id)])).resolves.toStrictEqual([
-      SAO_PAULO,
-      SAO_PAULO,
-    ]);
-  });
-});
+describe("Today on another device", () => {});
 
 describe("moving a goal's zone inside a writer's transaction", () => {
   it("writes nothing for a goal already in that zone", async () => {

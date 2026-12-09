@@ -10,7 +10,6 @@ import { changeGoalPath, changeGoalPlan } from "../../plans/change-goal-plan";
 import { decidePathChange } from "../../plans/decide-plan-change";
 import * as proposals from "../../plans/propose-plan-change";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
-import { getTodayStudySession } from "../../sessions/_test-utils/open-today";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { settleFocusTestAfterSession } from "./_utils/settle-focus-test";
 import { answerPlacementQuestion } from "./answer-placement-question";
@@ -122,8 +121,6 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
       currentInstant: now,
       timeZone: TIME_ZONE,
     });
-
-    await getTodayStudySession({ goalId: goal.id, timeZone: TIME_ZONE });
 
     await expect(read(goal.id)).resolves.toStrictEqual({ changes: [], focus: "suggested" });
 

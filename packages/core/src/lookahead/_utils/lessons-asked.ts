@@ -1,5 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
-import { getOutlineStaleBefore } from "../outline-ahead";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
+
+const LESSONS_ASK_LIFETIME_MINUTES = 15;
 
 /** Saves when the plan's lessons were asked for; null without a plan. */
 export async function markLessonsAsked(
@@ -30,4 +32,8 @@ export async function reuseLessonsAsk(
 
   const plan = await db.plan.findUnique({ select: { lessonsAskedAt: true }, where: { goalId } });
   return plan?.lessonsAskedAt?.getTime() ?? null;
+}
+
+export function getOutlineStaleBefore(now: Date): Date {
+  return new Date(now.getTime() - LESSONS_ASK_LIFETIME_MINUTES * MS_PER_MINUTE);
 }

@@ -12,10 +12,10 @@ import { formatLevels } from "../../language/levels/skill-level-rules";
 import { findFreshMistakePattern } from "../../language/patterns/find-fresh-pattern";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { readActiveLearnBlocks } from "../../learner/facts/active-learn-blocks";
 import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
 import { readActiveGoal } from "../../learner/facts/learning-profile";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
-import { readTodayLearnBlocks } from "../../learner/facts/today-learn-blocks";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { loadTestOutPlan } from "../../learner/test-out/_utils/test-out-plan";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
@@ -180,7 +180,7 @@ export async function getLanguageUnitView({
     savedPlan,
     finishedLessonIds,
   ] = await Promise.all([
-    goal ? readTodayLearnBlocks(userId, goal.id) : [],
+    goal ? readActiveLearnBlocks(userId, goal.id) : [],
     getSpeakingLevel({ goal, targetLanguage, userId }),
     loadGrammarTips(lessonIds),
     loadUnitWords(lessonIds),

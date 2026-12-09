@@ -1,11 +1,9 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type PathItem } from "../../plans/path/path-items";
-import {
-  StudyBlockStartUnchangedError,
-  startBlockInTransaction,
-} from "../../sessions/_utils/start-block-transaction";
+import { startBlockInTransaction } from "../../sessions/_utils/start-block-transaction";
 import {
   STUDY_SESSION_INCLUDE,
   type StudySessionRow,
@@ -25,6 +23,7 @@ export type StopStart = {
   goal: Goal;
   /** The day's missions, picked before the transaction when the day has no record yet. */
   missions: MissionDocument | null;
+  mockSetup?: AnytimeMockSetup;
   now: Date;
   /** The block to start with, built before the transaction; null to go on with the stop's own. */
   plan: ReadyPlan | null;
@@ -35,23 +34,10 @@ export type StopStart = {
   timeZone: string | undefined;
 };
 
-export type StartedBlock = {
-  blockId: string;
-  /** The day's record, when this start was its first. */
-  opened: StudySessionRow | null;
-  sessionId: string;
-  status: "started";
-};
+export type StartedBlock = { blockId: string; sessionId: string; status: "started" };
 
 /** `changed` commits what it settled on the way; a refusal throws, so nothing it wrote stays. */
 export type StopStartOutcome = StartedBlock | { status: "changed" };
-
-/** The day's own preparation belonged to a day laid out ahead; a stop owes its goal's instead. */
-const oweStopWork: typeof oweFollowUps = ({ followUps, ...owed }) =>
-  oweFollowUps({
-    ...owed,
-    followUps: followUps.filter((followUp) => followUp.kind !== "prepareSession"),
-  });
 
 /**
  * A learner's first write on a plan the previous release laid out on dates owes the path that
@@ -92,17 +78,12 @@ async function startBlock(
   const started = await startBlockInTransaction({
     blockId,
     input: { afterWriting, timeZone },
-    owe: oweStopWork,
+    mockSetup: start.mockSetup,
     session: record,
-    snapshot: null,
     timeZone: facts.timeZone,
     tx,
     userId: goal.userId,
   });
-
-  if (started.status === "preparing") {
-    throw new StudyBlockStartUnchangedError({ status: "preparing" });
-  }
 
   if (started.status === "blockFinished") {
     await settleOpenSet(tx, { goalId: goal.id, now });
@@ -111,12 +92,7 @@ async function startBlock(
 
   await oweGoalWork(tx, goal);
 
-  return {
-    blockId,
-    opened: started.opened ? started.session : null,
-    sessionId: record.id,
-    status: "started",
-  };
+  return { blockId, sessionId: record.id, status: "started" };
 }
 
 /** Goes on with a block its stop already started, taking the clock back when another block has it. */
@@ -136,8 +112,8 @@ async function resumeBlock(
 
   const { session: record } = block;
 
-  if (block.status === "active" && readBlockPayload(block).timing?.activeAt) {
-    return { blockId, opened: null, sessionId: record.id, status: "started" };
+  if (readBlockPayload(block).timing?.activeAt) {
+    return { blockId, sessionId: record.id, status: "started" };
   }
 
   return startBlock(tx, { blockId, facts, record, start });
@@ -195,7 +171,7 @@ export async function startSetStop(
 
   return plan.starts
     ? startBlock(tx, { blockId, facts, record, start })
-    : { blockId, opened: null, sessionId: record.id, status: "started" };
+    : { blockId, sessionId: record.id, status: "started" };
 }
 
 /**

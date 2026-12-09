@@ -36,7 +36,7 @@ type SessionAnswerRow = AnswerRow & {
 };
 
 /** Capsule and drill questions are due today; they build Hyperdrive like new material. */
-export function getDueItemIds(blocks: readonly StudySessionBlock[]): Set<string> {
+function getDueItemIds(blocks: readonly StudySessionBlock[]): Set<string> {
   return new Set(
     blocks.flatMap((block) => {
       const payload = readBlockPayload(block);

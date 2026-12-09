@@ -96,7 +96,7 @@ export const stopSchema = z
   })
   .meta({ id: "GoalStop" });
 
-export const goalSetSchema = z
+const goalSetSchema = z
   .object({
     id: uuidSchema()
       .nullable()

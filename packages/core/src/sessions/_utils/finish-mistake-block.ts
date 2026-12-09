@@ -98,7 +98,7 @@ export async function finishMistakeBlock(
 
   // The notebook run already paid its answer rewards as it went.
   const completion = await completeBlockMoment({
-    blockId: block.id,
+    block,
     brainPowerBefore: Number(progress?.totalBrainPower ?? 0),
     energy: null,
     payload: completed.payload,
@@ -109,7 +109,6 @@ export async function finishMistakeBlock(
       correct: 0,
       finishedChapter: null,
       netScore: null,
-      reminderOffer: null,
       testOutOffer: null,
       topHyperdrive: 0,
       total: 0,

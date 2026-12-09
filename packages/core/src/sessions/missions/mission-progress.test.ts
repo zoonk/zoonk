@@ -20,7 +20,6 @@ async function readMissions(sessionId: string) {
       include: STUDY_SESSION_INCLUDE,
       where: { id: sessionId },
     }),
-    timeZone: "UTC",
   });
 }
 
@@ -147,12 +146,7 @@ describe("a day saved with fixMistake and pattern missions, which are no longer 
     });
 
     await expect(
-      settleMissions({
-        revalidation: "skip",
-        sessionId: session.id,
-        timeZone: "UTC",
-        userId: user.id,
-      }),
+      settleMissions({ revalidation: "skip", sessionId: session.id, userId: user.id }),
     ).resolves.toMatchObject({ newlyDone: [{ kind: "review" }] });
 
     await expect(readMissions(session.id)).resolves.toStrictEqual([
@@ -188,7 +182,6 @@ describe("progress of saved plan-anchored missions", () => {
           include: STUDY_SESSION_INCLUDE,
           where: { id: session.id },
         }),
-        timeZone: "UTC",
       });
 
     await expect(read()).resolves.toMatchObject([
@@ -247,7 +240,6 @@ describe("progress of saved plan-anchored missions", () => {
         blockId: block.id,
         revalidation: "skip",
         sessionId: session.id,
-        timeZone: "UTC",
         userId: user.id,
       }),
     ).resolves.toMatchObject({ newlyDone: bossWon ? [{ kind: "challenge" }] : [] });
@@ -294,7 +286,6 @@ describe("progress of saved plan-anchored missions", () => {
           include: STUDY_SESSION_INCLUDE,
           where: { id: session.id },
         }),
-        timeZone: "UTC",
       });
 
     await prisma.studySessionBlock.update({
@@ -319,76 +310,6 @@ describe("progress of saved plan-anchored missions", () => {
 
     await expect(read()).resolves.toMatchObject([
       { done: 2, kind: "finishChapter", status: "done", total: 2 },
-    ]);
-  });
-
-  it("says a phase challenge waits for the day's lessons before it, until they're done", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-    const planItemId = crypto.randomUUID();
-
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      missions: {
-        picks: [{ anchor: { blockKind: "checkpoint", planItemId }, kind: "challenge", total: 1 }],
-        version: 1,
-      },
-      userId: user.id,
-    });
-
-    const [lesson, challenge] = await Promise.all([
-      studySessionBlockFixture({ kind: "learn", position: 0, sessionId: session.id }),
-      studySessionBlockFixture({
-        kind: "checkpoint",
-        payload: toBlockPayload({
-          checkpoint: {
-            kind: "boss",
-            mock: false,
-            passMark: 4,
-            phase: 0,
-            rematch: false,
-            timeLimitMinutes: null,
-          },
-          planItemId,
-        }),
-        position: 1,
-        sessionId: session.id,
-      }),
-    ]);
-
-    const read = async () =>
-      getDayMissions({
-        session: await prisma.studySession.findUniqueOrThrow({
-          include: STUDY_SESSION_INCLUDE,
-          where: { id: session.id },
-        }),
-        timeZone: "UTC",
-      });
-
-    await expect(read()).resolves.toStrictEqual([
-      {
-        done: 0,
-        kind: "challenge",
-        opens: { blockId: challenge.id, kind: "block" },
-        status: "todo",
-        total: 1,
-        waitReason: "lessons",
-      },
-    ]);
-
-    await prisma.studySessionBlock.update({
-      data: { completedAt: new Date(), status: "completed" },
-      where: { id: lesson.id },
-    });
-
-    await expect(read()).resolves.toStrictEqual([
-      {
-        done: 0,
-        kind: "challenge",
-        opens: { blockId: challenge.id, kind: "block" },
-        status: "todo",
-        total: 1,
-      },
     ]);
   });
 });

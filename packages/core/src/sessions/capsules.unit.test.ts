@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  type CapsuleItemCandidate,
-  capReviewDay,
-  groupIntoCapsules,
-  pickCapsuleItems,
-} from "./capsules";
+import { type CapsuleItemCandidate, groupIntoCapsules, pickCapsuleItems } from "./capsules";
 
 function item(
   id: string,
@@ -137,37 +132,5 @@ describe(pickCapsuleItems, () => {
       format: "rapidFire",
       itemIds: [],
     });
-  });
-});
-
-const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
-
-describe(capReviewDay, () => {
-  const today = day("2026-10-05");
-
-  it("keeps a review day before the goal's date, and any day without one", () => {
-    expect(
-      capReviewDay({ day: day("2026-10-09"), targetDate: day("2026-11-08"), today }),
-    ).toStrictEqual(day("2026-10-09"));
-
-    expect(capReviewDay({ day: day("2026-11-30"), targetDate: null, today })).toStrictEqual(
-      day("2026-11-30"),
-    );
-  });
-
-  it("says no day when the idea's review falls on or after the exam, which it outlasts", () => {
-    expect(
-      capReviewDay({ day: day("2026-11-30"), targetDate: day("2026-11-08"), today }),
-    ).toBeNull();
-
-    expect(
-      capReviewDay({ day: day("2026-11-08"), targetDate: day("2026-11-08"), today }),
-    ).toBeNull();
-  });
-
-  it("brings an idea already due back tomorrow, never on a day that passed", () => {
-    expect(capReviewDay({ day: day("2026-09-29"), targetDate: null, today })).toStrictEqual(
-      day("2026-10-06"),
-    );
   });
 });

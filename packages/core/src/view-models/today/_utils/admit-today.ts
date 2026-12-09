@@ -6,7 +6,6 @@ import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../../learner/get-owned-goal";
 import { getSession } from "../../../users/get-session";
 import { isGoalPathSetupLeft, isPlanRevealOwed } from "../../onboarding/onboarding-steps";
-import { type TodayViewResult } from "../get-today-view";
 
 /** Do not persist an empty day before the background plan has items. */
 async function isPlanBuilt({ goalId, userId }: { goalId: string; userId: string }) {
@@ -26,7 +25,22 @@ async function findTodayGoalId(userId: string): Promise<string | null> {
 }
 
 export type TodayAdmission =
-  | Exclude<TodayViewResult, { status: "ready" }>
+  | { status: "unauthorized" | "notFound" }
+  | {
+      status: "noGoal";
+      suggestedGoal: Awaited<ReturnType<typeof getCurrentSuggestedGoal>>;
+      userId: string;
+    }
+  | { status: "goalNotActive"; userId: string }
+  | {
+      status: "preparing";
+      goal: Pick<
+        Extract<OwnedGoal, { status: "ready" }>["goal"],
+        "displayName" | "id" | "kind" | "title"
+      >;
+      userId: string;
+    }
+  | Exclude<OwnedGoal, { status: "ready" }>
   | { owned: Extract<OwnedGoal, { status: "ready" }>; status: "admitted" };
 
 /**

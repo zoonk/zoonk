@@ -9,7 +9,6 @@ import {
   getPassMark,
 } from "../checkpoint-rules";
 import { loadBossQuestions } from "./load-boss";
-import { loadMixedItems } from "./load-weekly-challenge";
 
 function asksCheckpointQuestions({
   goal,
@@ -32,14 +31,12 @@ export async function fillCheckpointQuestions({
   afterWriting = false,
   block,
   goal,
-  now,
   tx = prisma,
   userId,
 }: {
   afterWriting?: boolean;
-  block: Pick<StudySessionBlock, "id" | "payload" | "status">;
+  block: Pick<StudySessionBlock, "id" | "payload" | "startedAt">;
   goal: Pick<Goal, "examBlueprintId" | "kind"> | null;
-  now: Date;
   tx?: TransactionClient;
   userId: string;
 }): Promise<boolean> {
@@ -50,7 +47,7 @@ export async function fillCheckpointQuestions({
   if (
     !checkpoint ||
     !asksCheckpointQuestions({ goal, payload }) ||
-    block.status !== "pending" ||
+    block.startedAt !== null ||
     payload.itemIds.length >= MIN_CHECKPOINT_QUESTIONS
   ) {
     return true;
@@ -59,16 +56,15 @@ export async function fillCheckpointQuestions({
   const target =
     checkpoint.weeklyActivity === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : CHECKPOINT_QUESTIONS;
 
-  const { itemIds } =
-    checkpoint.kind === "weekly"
-      ? await loadMixedItems({ examBlueprintId, now, skillIds, target, tx, userId })
-      : await loadBossQuestions({
-          examBlueprintId,
-          listeningSkillIds: new Set(),
-          skillIds,
-          tx,
-          userId,
-        });
+  const selection = await loadBossQuestions({
+    examBlueprintId,
+    listeningSkillIds: new Set(),
+    skillIds,
+    tx,
+    userId,
+  });
+
+  const itemIds = selection.itemIds.slice(0, target);
 
   if (itemIds.length < (afterWriting ? MIN_CHECKPOINT_QUESTIONS : target)) {
     return false;

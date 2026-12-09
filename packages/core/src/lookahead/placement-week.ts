@@ -2,7 +2,6 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readSessionQuestions } from "../learner/placement/focus-test-summary";
-import { isPlacementWeek } from "../sessions/_utils/session-placement";
 
 /** Workflow bridge: goalId must come from the request's authorized goal access. */
 export async function isGoalInPlacementWeek({
@@ -26,7 +25,7 @@ export async function isGoalInPlacementWeek({
   const day = { goal, localDate: getDateInTimeZone({ date: now, timeZone }), timeZone };
 
   if (goal.kind !== "exam") {
-    return isPlacementWeek(day);
+    return false;
   }
 
   // An exam goal's sessions ask while its Focus test has subjects left, whatever the week; a day

@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { isNetScored } from "../../checkpoints/weekly-challenge-rules";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
+import { isNetScored } from "../../exams/scoring/mock-scoring";
 import { getMistakeSkillIds, loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
@@ -82,7 +82,7 @@ async function loadDueCapsules({
     cap: QUESTION_CAP,
     examBlueprintId: goal.examBlueprintId,
     field: getGoalField(goal.details),
-    horizon: getReviewHorizon({ finalStretchStart: null, goal, localDate: today, timeZone }),
+    horizon: getReviewHorizon({ localDate: today, timeZone }),
     listeningSkillIds,
     netScoring: isNetScored(structure),
     picks: getPracticePicks({ goal, structure }),

@@ -174,3 +174,7 @@ export function getScoreNotes({
     },
   };
 }
+
+export function isNetScored(structure: Partial<Pick<ExamStructure, "mock">> | null): boolean {
+  return structure?.mock?.scoring.method === "wrongCancelsRight";
+}

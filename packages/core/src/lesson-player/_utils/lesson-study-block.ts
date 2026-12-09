@@ -1,28 +1,24 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { loadNextLevelOffer } from "../../goals/next-level-offer";
 import { awardMilestones } from "../../milestones/award-milestones";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { readFinishedChapter } from "../../mind-maps/finished-chapters";
 import { settleLessonRedo } from "../../plans/_utils/settle-lesson-redo";
-import { MAX_PACE_FACTOR, MIN_PACE_FACTOR } from "../../plans/planner/plan-pace";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
 import { assembleStory, withLiveAwards } from "../../sessions/_utils/completion-story";
-import { findDayLessonBlock } from "../../sessions/_utils/day-lesson-block";
-import { refitSessionLessons } from "../../sessions/_utils/refit-session-lessons";
 import { type ProgressChange } from "../../sessions/_utils/session-progress";
 import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
+import { isOutsidePlanLesson } from "../../sessions/block-identity";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { serializeStudyBlockCompletion } from "../../sessions/completion-contract";
 import { completionStorySchema } from "../../sessions/completion-story-contract";
-import { isOutsidePlanLesson } from "../../sessions/day-block";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { settleFinishedLesson } from "../../sessions/settle-finished-lesson";
-import { oweDaySettlement } from "../../sessions/settle-owed-session-day";
+import { oweBlockCompletion } from "../../sessions/settle-owed-session-day";
 import { basicStory, doneBeat, storyFactsSchema } from "../../sessions/story-facts";
 import { type LibraryLessonCompletion } from "../contract";
+import { getRunStudySessionId } from "./lesson-runs";
 
 export type RunCompletion = Omit<
   LibraryLessonCompletion,
@@ -44,46 +40,44 @@ export function isAskedRedoRun(run: Pick<LearningEvent, "contentIds">): boolean 
 /** Caller must hold the learner's progress lock. */
 export async function lockRunBlock({
   lessonId,
-  now,
   run,
-  timeZone,
   tx,
   userId,
 }: {
   lessonId: string;
-  now: Date;
   run: LearningEvent;
-  timeZone: string;
   tx: TransactionClient;
   userId: string;
 }) {
   const askedRedoBlockId = getString(run.contentIds, "askedRedoBlockId");
 
-  // A stop stays open across days, so its lesson's block is the one to finish whenever it started.
+  const studySessionId = getRunStudySessionId(run);
+  const lesson = { kind: "learn", lessonId, session: { userId }, status: "active" } as const;
+  const include = { session: { include: STUDY_SESSION_INCLUDE } };
+
   const ofStop = askedRedoBlockId
     ? null
     : await tx.studySessionBlock.findFirst({
-        include: { session: { include: STUDY_SESSION_INCLUDE } },
+        include,
         orderBy: { startedAt: "desc" },
-        where: {
-          kind: "learn",
-          lessonId,
-          session: { userId },
-          status: "active",
-          stop: { set: { finishedAt: null }, status: "todo" },
-        },
+        where: { ...lesson, stop: { set: { finishedAt: null }, status: "todo" } },
       });
 
   const found =
     ofStop ??
-    (await findDayLessonBlock({
-      askedRedoBlockId,
-      client: tx,
-      lessonId,
-      now,
-      runStartedAt: run.startedAt,
-      timeZone,
-      userId,
+    (await tx.studySessionBlock.findFirst({
+      include,
+      orderBy: { startedAt: "desc" },
+      where: {
+        ...lesson,
+        ...(askedRedoBlockId
+          ? { id: askedRedoBlockId, payload: { equals: "asked", path: ["returning"] } }
+          : {
+              ...(studySessionId && { sessionId: studySessionId }),
+              startedAt: { lte: run.startedAt },
+              stop: null,
+            }),
+      },
     }));
 
   if (!found) {
@@ -97,20 +91,6 @@ export async function lockRunBlock({
 }
 
 type RunBlock = NonNullable<Awaited<ReturnType<typeof lockRunBlock>>>;
-
-/** A finished block refits the session's lessons left, unless it was an extra or a reinforcement. */
-export async function refitAfterMainBlock(
-  tx: TransactionClient,
-  { block }: { block: RunBlock },
-): Promise<void> {
-  const payload = readBlockPayload(block);
-
-  if (payload.extra || isOutsidePlanLesson(payload)) {
-    return;
-  }
-
-  await refitSessionLessons(tx, { completedBlockId: block.id, sessionId: block.sessionId });
-}
 
 export function isOutsidePlanReplay({
   block,
@@ -127,7 +107,7 @@ export function isOutsidePlanReplay({
   );
 }
 
-/** Commits the block with the run that finished it and the Brain Power it paid, and owes its day's settlement, so a request that fails or ends before settling still leaves the block done, its day settled and its milestones awarded. */
+/** Commits the block with the run that finished it and the Brain Power it paid, and owes the story and milestone settlement. */
 export async function completeRunBlock(
   tx: TransactionClient,
   {
@@ -138,7 +118,7 @@ export async function completeRunBlock(
     userId,
   }: { block: RunBlock; brainPower: ProgressChange; now: Date; timeZone: string; userId: string },
 ): Promise<boolean> {
-  if (block.status !== "active" && block.status !== "pending") {
+  if (block.status !== "active") {
     return false;
   }
 
@@ -149,29 +129,11 @@ export async function completeRunBlock(
 
   const payload = readBlockPayload(current);
 
-  const raw =
-    payload.timing?.recordedMs !== undefined && block.lessonId
-      ? await tx.lesson.findUnique({
-          select: { estimatedMinutes: true },
-          where: { id: block.lessonId },
-        })
-      : null;
-
-  const rawMinutes = raw?.estimatedMinutes || DEFAULT_LESSON_MINUTES;
-
-  const creditedMinutes =
-    payload.timing?.recordedMs === undefined
-      ? (block.estimatedMinutes ?? 0)
-      : Math.max(
-          rawMinutes * MIN_PACE_FACTOR,
-          Math.min(rawMinutes * MAX_PACE_FACTOR, payload.timing.recordedMs / MS_PER_MINUTE),
-        );
-
   await tx.studySessionBlock.update({
     data: {
       brainPower: brainPower.after - brainPower.before,
       completedAt: now,
-      payload: { ...payload, creditedMinutes, milestoneReward: { bossWon: false, brainPower } },
+      payload: { ...payload, milestoneReward: { bossWon: false, brainPower } },
       status: "completed",
     },
     where: { id: block.id },
@@ -188,7 +150,7 @@ export async function completeRunBlock(
     });
   }
 
-  await oweDaySettlement(tx, { block, timeZone, userId });
+  await oweBlockCompletion(tx, { block, timeZone, userId });
 
   return true;
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { readBlockPayload } from "../block-payload";
-import { oweDaySettlement } from "../settle-owed-session-day";
+import { oweBlockCompletion } from "../settle-owed-session-day";
 import { type StoryFacts } from "../story-facts";
 import { pausedBlockTiming } from "./block-timing";
 
@@ -38,7 +38,7 @@ export async function completeDrillBlock(
   });
 
   if (count > 0) {
-    await oweDaySettlement(tx, { block, timeZone, userId });
+    await oweBlockCompletion(tx, { block, timeZone, userId });
   }
 
   return count > 0 ? payload : null;

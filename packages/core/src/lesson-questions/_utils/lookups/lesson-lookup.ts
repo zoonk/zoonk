@@ -4,7 +4,6 @@ import { type Goal, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { listFinishedLessonIds } from "../../../catalog/_utils/finished-lessons";
 import { readLessonMapSentences } from "../../../library/lessons/lesson-map";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { matchesQuery } from "./lookup-text";
 
 const MAX_LESSONS = 3;
@@ -29,7 +28,6 @@ export async function lookUpLesson({
       select: {
         lesson: { select: { canDo: true, description: true, summary: true, title: true } },
         lessonId: true,
-        scheduledFor: true,
         status: true,
       },
       where: { kind: "lesson", lessonId: { not: null }, plan: { goalId: goal.id } },
@@ -63,7 +61,7 @@ export async function lookUpLesson({
 
       return {
         canDo: item.lesson.canDo,
-        date: !done && item.scheduledFor ? toIsoDate(item.scheduledFor) : null,
+        date: null,
         description: item.lesson.description,
         done,
         ideas: readLessonMapSentences(item.lesson.summary),

@@ -1,12 +1,11 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { type PlanItem, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { isInFinalStretch } from "../../exams/final-stretch/final-stretch-rules";
 import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-per-item";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
-import { getDailyReviewCap, selectDueReviews } from "../../learner/review-load";
+import { selectDueReviews } from "../../learner/review-load";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { type ItemSetPick, listItemSetsForSkills } from "../../library/items/item-sets";
 import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-identity";
@@ -21,7 +20,6 @@ import { SESSION_ITEM_FORMATS } from "./session-items";
 
 type ReviewHorizon = {
   /** The start of the exam day in the final stretch, else null. */
-  examStart: Date | null;
   /** The start of the learner's day, so skills already reviewed today wait for tomorrow. */
   todayStart: Date;
   until: Date;
@@ -29,26 +27,14 @@ type ReviewHorizon = {
 
 /** Final-stretch reviews may use the exam day as their horizon rather than today's end. */
 export function getReviewHorizon({
-  finalStretchStart,
-  goal,
   localDate,
   timeZone,
 }: {
-  finalStretchStart: Date | null;
-  goal: Pick<Goal, "kind" | "targetDate">;
   /** The learner-local date, as a UTC-midnight label. */
   localDate: Date;
   timeZone: string;
 }): ReviewHorizon {
-  const inFinalStretch =
-    goal.kind === "exam" &&
-    isInFinalStretch({ finalStretchStart, targetDate: goal.targetDate, today: localDate });
-
   return {
-    examStart:
-      inFinalStretch && goal.targetDate
-        ? getStartOfLocalDay({ localDate: goal.targetDate, timeZone })
-        : null,
     todayStart: getStartOfLocalDay({ localDate, timeZone }),
     until: getStartOfLocalDay({ localDate: new Date(localDate.getTime() + MS_PER_DAY), timeZone }),
   };
@@ -68,8 +54,7 @@ async function loadDueSkills({
   skillIds: readonly string[];
   userId: string;
 }) {
-  const { examStart, todayStart, until } = horizon;
-  const againstExam = examStart !== null && examStart > until;
+  const { todayStart, until } = horizon;
 
   const rows = await prisma.learnerSkill.findMany({
     where: { due: { not: null }, reps: { gt: 0 }, skillId: { in: [...skillIds] }, userId },
@@ -84,7 +69,7 @@ async function loadDueSkills({
   const due = selectDueReviews({
     candidates: remaining.map((row) => ({ memory: row, skillId: row.skillId })),
     cap: cap - early.length,
-    until: againstExam ? examStart : until,
+    until,
   });
 
   return [...early, ...due.map((candidate) => candidate.skillId)];
@@ -195,9 +180,8 @@ function pickCapsuleRecordings({
 
 /** At most the daily review cap; listening skills require whole voiced recordings and unaskable capsules remain sealed. */
 export async function loadReviewCapsules({
-  cap: skillCap,
+  cap,
   confirmSkillIds = [],
-  dailyMinutes = 0,
   examBlueprintId,
   field,
   horizon,
@@ -211,11 +195,10 @@ export async function loadReviewCapsules({
   userId,
   weakest = false,
 }: {
-  /** How many skills to review at most; without it, the share of `dailyMinutes` a dated day gave. */
-  cap?: number;
+  /** How many skills to review at most. */
+  cap: number;
   /** Priority confirmations remain within skillIds and the normal daily cap. */
   confirmSkillIds?: readonly string[];
-  dailyMinutes?: number;
   /** The goal's exam: other exams' questions never come up in a review. */
   examBlueprintId: string | null;
   /** The goal's field: its questions come first, other fields' never. */
@@ -234,8 +217,6 @@ export async function loadReviewCapsules({
   /** If nothing is due, select weakest studied skills instead. */
   weakest?: boolean;
 }): Promise<BlockCapsule[]> {
-  const cap = skillCap ?? getDailyReviewCap({ dailyMinutes });
-
   const dueSkillIds = weakest
     ? await loadWeakestSkills({ cap, horizon, skillIds, userId })
     : await loadDueSkills({ cap, horizon, prioritySkillIds: confirmSkillIds, skillIds, userId });

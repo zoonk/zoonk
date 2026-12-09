@@ -184,7 +184,7 @@ async function planMock({ facts, goal }: StopInput): Promise<StopBlockPlan> {
   // The sitting reads the exam's words in the learner's language, as any mock's start does.
   await ensureGoalExamWords(goal);
 
-  const paper = await loadMockPaper({ goal, today: facts.today });
+  const paper = await loadMockPaper({ goal });
 
   return {
     block: {

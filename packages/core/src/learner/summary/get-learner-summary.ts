@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal, type Subscription, prisma } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import { getActiveSubscription } from "../../auth/subscription";
@@ -23,7 +22,9 @@ import {
 } from "../../goals/_utils/plan-phase-facts";
 import { countReadyMistakes } from "../../mistakes/mistake-availability";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { CONTINUING_ANSWER_SESSION_WHERE } from "../../sessions/_utils/current-session";
+import { countMissions } from "../../sessions/missions";
+import { loadGoalMissions } from "../../sessions/missions/goal-missions";
+import { loadGoalNext } from "../../sets/_utils/load-goal-next";
 import { getSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
@@ -32,7 +33,6 @@ import { readReadingScripts } from "../facts/reading-scripts";
 import { readRecentCountries } from "../facts/recent-countries";
 import { getRequestInstant } from "../facts/request-instant";
 import { loadLearnerFacts } from "./_utils/load-learner-facts";
-import { loadActiveGoalDay } from "./_utils/summary-day";
 import { toSummaryGoals } from "./_utils/summary-goals";
 import { getPlaces } from "./_utils/summary-places";
 import { getNextChangeAt, getSummaryProgress } from "./_utils/summary-progress";
@@ -54,11 +54,6 @@ function findActiveGoal({
   }
 
   return goals.find((goal) => goal.status === "active") ?? null;
-}
-
-function getRecentSessionRange(now: Date) {
-  const utcToday = getDateInTimeZone({ date: now, timeZone: "UTC" }).getTime();
-  return { gte: new Date(utcToday - 2 * MS_PER_DAY), lte: new Date(utcToday + MS_PER_DAY) };
 }
 
 function getSavedTimeZone(goal: Goal | null): string | null {
@@ -98,6 +93,15 @@ function getAnalyticsGoal({
   return { kind: goal.kind, phase };
 }
 
+async function loadSummaryMissions({ goal, now }: { goal: Goal | null; now: Date }) {
+  if (goal?.status !== "active") {
+    return [];
+  }
+
+  const next = await loadGoalNext({ goal, now });
+  return next ? loadGoalMissions({ goal, next, now }) : [];
+}
+
 /** Returns null without a session; reads only saved state and never creates, settles, or re-plans a day. */
 export async function getLearnerSummary(): Promise<LearnerSummary | null> {
   "use cache: private";
@@ -132,23 +136,12 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
   }
 
   const now = await getRequestInstant();
-  const recentSessions = getRecentSessionRange(now);
 
-  const olderWriting = {
-    ...CONTINUING_ANSWER_SESSION_WHERE,
-    localDate: { lt: recentSessions.gte },
-  };
-
-  const [profile, goals, subscription, sessions, phaseFacts, facts, courseStarts, scripts] =
+  const [profile, goals, subscription, phaseFacts, facts, courseStarts, scripts] =
     await Promise.all([
       readLearningProfile(userId),
       prisma.goal.findMany({ orderBy: { createdAt: "asc" }, where: { userId } }),
       isAnonymous ? null : getActiveSubscription(),
-      prisma.studySession.findMany({
-        include: { blocks: { orderBy: { position: "asc" } } },
-        orderBy: { localDate: "desc" },
-        where: { OR: [{ localDate: recentSessions }, olderWriting], userId },
-      }),
       loadPlanPhaseFacts({ userId }),
       loadLearnerFacts(userId),
       getCourseGoalIds(prisma, userId),
@@ -156,7 +149,7 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
     ]);
 
   const activeGoal = findActiveGoal({ activeGoalId: profile?.activeGoalId, goals });
-  const activeGoalId = activeGoal?.id ?? null;
+  const activeGoalId = activeGoal ? activeGoal.id : null;
   const timeZone = getAnswerTimeZone({ goal: activeGoal });
   const localDate = getDateInTimeZone({ date: now, timeZone });
   const countries = await loadGoalCountryViews({ goals, profile, readRecentCountries });
@@ -174,15 +167,8 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
   const phaseChallengesRequired = activeGoal?.kind !== "language" || subscription !== null;
   const tier = getTier({ isAnonymous, subscription });
 
-  const [goalDay, ready, waitingGoals] = await Promise.all([
-    loadActiveGoalDay({
-      goal: activeGoal,
-      localDate,
-      now,
-      phaseChallengesRequired,
-      sessions,
-      timeZone,
-    }),
+  const [missions, ready, waitingGoals] = await Promise.all([
+    loadSummaryMissions({ goal: activeGoal, now }),
     activeGoal ? countReadyMistakes({ goalId: activeGoal.id, userId }) : 0,
     findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId }),
   ]);
@@ -199,7 +185,7 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
       username: user.username,
     },
     ...getSummaryProgress({ facts, localDate, profile, timeZone }),
-    day: activeGoal ? { goalId: activeGoal.id, localDate: toIsoDate(goalDay.dayDate) } : null,
+    day: activeGoal ? { goalId: activeGoal.id, localDate: toIsoDate(localDate) } : null,
     goals: listed,
     homeCountry: profile?.homeCountry ?? null,
     identity: {
@@ -208,9 +194,8 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
       signedInAt: session.session.createdAt.getTime(),
       userId,
     },
-    missions: goalDay.missions,
+    missions: countMissions(missions),
     nextChangeAt: getNextChangeAt({
-      carriedUntil: goalDay.carriedUntil,
       deadlineTimeZones: goals
         .filter((goal) => listed.some(({ daysLeft, id }) => id === goal.id && daysLeft !== null))
         .map((goal) => getAnswerTimeZone({ goal })),
@@ -224,7 +209,6 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
     readAt: now.getTime(),
     tier,
     timeZone: getSavedTimeZone(activeGoal),
-    today: goalDay.today,
     waitingGoals,
   };
 }

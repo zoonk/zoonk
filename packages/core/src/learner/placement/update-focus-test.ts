@@ -9,7 +9,6 @@ import {
   getUserProgressCacheTag,
 } from "../../cache/tags";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { dropSessionTestQuestions } from "../../sessions/_utils/drop-test-questions";
 import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { writeLearnerChange } from "../_utils/write-learner-change";
 import { changeFocusTestRecord } from "./_utils/focus-test-record";
@@ -48,8 +47,7 @@ function withControls({
 
 /**
  * The learner's own switches on an exam goal's Focus test: its questions inside sessions and
- * Today's suggestion. Skipping today or pausing also takes the unanswered ones out of the day's
- * session. `unavailable`: the goal isn't an exam.
+ * Today's suggestion. `unavailable`: the goal isn't an exam.
  */
 export async function updateFocusTest({
   goalId,
@@ -98,10 +96,6 @@ export async function updateFocusTest({
         },
       },
     ]);
-  }
-
-  if (input.sessionQuestions === "paused" || input.sessionQuestions === "skippedToday") {
-    await dropSessionTestQuestions({ goalId, localDate: today, userId });
   }
 
   revalidateCacheTags([

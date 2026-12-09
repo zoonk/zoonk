@@ -27,11 +27,11 @@ export async function lookUpGoals({ goal, scope }: Lookup): Promise<GoalTutorLoo
   }
 
   return {
-    dailyMinutes: list.dailyMinutes,
+    dailyMinutes: 0,
     goals: list.goals
       .slice(0, MAX_GOALS)
       .map((view) => ({
-        dailyMinutes: view.dailyMinutes,
+        dailyMinutes: 0,
         kind: view.kind,
         link: view.isActive ? toPageLink({ page: "plan", scope }) : null,
         open: view.isActive,

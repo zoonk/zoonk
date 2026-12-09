@@ -1,5 +1,4 @@
-import { type PlanItem, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type PlanItem, type TransactionClient } from "@zoonk/db";
 import { after } from "next/server";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../certificates/_utils/award-language-certificates";
@@ -71,34 +70,6 @@ export async function completePlanItem(
   await reduceCompletedPlans(tx, { checked, userId });
   const certificateCodes = await awardPlanCertificates(tx, checked);
   return { certificateCodes, completed: checked.length > 0 };
-}
-
-/** A review day's practice comes in several blocks: its plan item is done once none is left to do. */
-export async function isPlanItemFinished(
-  tx: TransactionClient,
-  { block, planItemId }: { block: Pick<StudySessionBlock, "id" | "sessionId">; planItemId: string },
-): Promise<boolean> {
-  const left = await tx.studySessionBlock.count({
-    where: {
-      id: { not: block.id },
-      payload: { equals: planItemId, path: ["planItemId"] },
-      sessionId: block.sessionId,
-      status: { in: ["active", "pending"] },
-    },
-  });
-
-  return left === 0;
-}
-
-/** A lost phase challenge retries on the local day after localDate, not later the same day. */
-export async function moveLostCheckpoint(
-  tx: TransactionClient,
-  { localDate, planItemId, userId }: { localDate: Date; planItemId: string; userId: string },
-) {
-  await tx.planItem.updateMany({
-    data: { scheduledFor: new Date(localDate.getTime() + MS_PER_DAY) },
-    where: { id: planItemId, plan: { goal: { userId } }, status: "todo" },
-  });
 }
 
 export type CheckedLanguageGoal = { id: string };

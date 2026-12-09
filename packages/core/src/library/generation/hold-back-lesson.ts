@@ -1,28 +1,18 @@
 import "server-only";
-import { type StudySessionStatus, type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { toPlanChangePayload } from "../../plans/_utils/plan-change-payload";
-import { hasSavedPath } from "../../plans/path/compute-path";
-import { getSeenChange } from "../../plans/planner/plan-effect";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { oweStartedDaySettlements } from "../../sessions/_utils/owe-started-day-settlements";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type HeldBackDraft, getLessonDraftLimit, parseHeldBackDrafts } from "./held-back-drafts";
-
-const OPEN_SESSION_STATUSES: StudySessionStatus[] = ["planned", "active"];
 
 const PLAN_REFRESH_BATCH_SIZE = 4;
 
 class LessonClaimLostError extends Error {
   override name = "LessonClaimLostError";
-}
-
-function countSavedLessons(item: { lessonId: string | null; lessons?: number | null }): number {
-  return item.lessonId ? 1 : (item.lessons ?? 1);
 }
 
 export async function moveOnWithoutLesson(
@@ -37,37 +27,10 @@ export async function moveOnWithoutLesson(
 
   const planIds = [...new Set(items.map((item) => item.planId))];
 
-  const plans = await tx.plan.findMany({
-    select: {
-      graph: true,
-      id: true,
-      inputsKey: true,
-      items: {
-        select: {
-          chapterId: true,
-          id: true,
-          kind: true,
-          lessonId: true,
-          lessons: true,
-          phase: true,
-          scheduledFor: true,
-          skillId: true,
-          status: true,
-          titleSnapshot: true,
-        },
-      },
-    },
-    where: { id: { in: planIds } },
-  });
-
-  const planById = new Map(plans.map((plan) => [plan.id, plan]));
-
   /** Queue changes lock blocks before plan items; use the same order to avoid a cycle. */
   const blocks = await tx.$queryRaw<{ id: string; sessionId: string }[]>`
     SELECT block.id, block.session_id AS "sessionId" FROM study_session_blocks AS block
-    JOIN study_sessions AS session ON session.id = block.session_id
-    WHERE block.kind = 'learn' AND block.lesson_id = ${lessonId}::uuid
-      AND session.status IN ('planned', 'active') AND block.status IN ('active', 'pending')
+    WHERE block.kind = 'learn' AND block.lesson_id = ${lessonId}::uuid AND block.status = 'active'
     ORDER BY block.id FOR UPDATE OF block
   `;
 
@@ -77,12 +40,9 @@ export async function moveOnWithoutLesson(
       id: { in: blocks.map((block) => block.id) },
       kind: "learn",
       lessonId,
-      session: { status: { in: OPEN_SESSION_STATUSES } },
-      status: { in: ["active", "pending"] },
+      status: "active",
     },
   });
-
-  await oweStartedDaySettlements(tx, blocks);
 
   await tx.planItem.updateMany({
     data: { status: "skipped" },
@@ -90,50 +50,21 @@ export async function moveOnWithoutLesson(
   });
 
   await Promise.all(
-    [...Map.groupBy(items, (item) => item.planId)].map(async ([planId, removed]) => {
-      const plan = planById.get(planId);
-
-      if (plan && hasSavedPath(plan.inputsKey)) {
-        await tx.planChange.create({
-          data: {
-            kind: "coverageChanged",
-            payload: toPlanChangePayload({
-              lessonHoldKey: holdKey,
-              pathEffect: { lessonsAdded: 0, lessonsRemoved: removed.length, topics: [] },
-              source: "system",
-            }),
-            planId,
-            reason: "",
-            status: "applied",
-          },
-        });
-
-        return;
-      }
-
-      const before = plan?.items ?? [];
-      const ids = new Set(removed.map((item) => item.id));
-
-      const effect = getSeenChange({
-        after: before.map((item) =>
-          ids.has(item.id) ? { ...item, status: "skipped" as const } : item,
-        ),
-        before,
-        graph: parsePlanGraph(plan?.graph),
-        lessonsAfter: countSavedLessons,
-        lessonsBefore: countSavedLessons,
-      });
-
-      await tx.planChange.create({
+    [...Map.groupBy(items, (item) => item.planId)].map(([planId, removed]) =>
+      tx.planChange.create({
         data: {
-          kind: "estimateUpdated",
-          payload: toPlanChangePayload({ effect, lessonHoldKey: holdKey, source: "system" }),
+          kind: "coverageChanged",
+          payload: toPlanChangePayload({
+            lessonHoldKey: holdKey,
+            pathEffect: { lessonsAdded: 0, lessonsRemoved: removed.length, topics: [] },
+            source: "system",
+          }),
           planId,
-          reason: "An unplayable lesson was set aside.",
+          reason: "",
           status: "applied",
         },
-      });
-    }),
+      }),
+    ),
   );
 
   return planIds;

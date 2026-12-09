@@ -1,24 +1,5 @@
-import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
-import { getFocusTargets } from "../../plans/planner/focus-targets";
 import { getSkillArea } from "../../plans/planner/graph-areas";
 import { type PlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
-
-function getFocusedSkillIds({
-  graph,
-  settings,
-}: {
-  graph: PlanGraph;
-  settings: unknown;
-}): Set<string> {
-  const parsed = parsePlanSettings(settings);
-
-  return new Set(
-    getFocusTargets({ areas: parsed.focusAreas, graph, settings: parsed }).flatMap((target) => [
-      ...target.skillIds,
-    ]),
-  );
-}
 
 export function getSkippedSkillIds({
   graph,
@@ -36,7 +17,7 @@ export function getSkippedSkillIds({
   );
 }
 
-/** Includes plan skills even when the day's time cannot fit them; excludes learner-removed areas. */
+/** Includes plan skills outside the lessons the learner has studied. Excludes areas they removed. */
 export function getTestSkillIds({
   graph,
   planSkillIds,
@@ -52,21 +33,4 @@ export function getTestSkillIds({
   return [...new Set([...planSkillIds, ...graphSkillIds])].filter(
     (skillId) => !skipped.has(skillId),
   );
-}
-
-export function getPracticeWeights({
-  graph,
-  isReviewDay,
-  settings,
-  structure,
-}: {
-  graph: PlanGraph;
-  isReviewDay: boolean;
-  settings: unknown;
-  structure: ExamStructure | null;
-}) {
-  return {
-    focusSkillIds: isReviewDay ? getFocusedSkillIds({ graph, settings }) : undefined,
-    skillAreaShares: getSkillAreaShares({ graph, structure }),
-  };
 }

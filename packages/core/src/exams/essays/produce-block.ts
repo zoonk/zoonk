@@ -20,10 +20,6 @@ type ProduceBlock = Pick<StudySessionBlock, "canDo" | "kind" | "lessonId"> & {
   payload: BlockPayload;
 };
 
-export function getProduceMinutes(produces: readonly PlannedProduce[]): number {
-  return produces.reduce((sum, { minutes }) => sum + minutes, 0);
-}
-
 export function toProduceBlock(produce: PlannedProduce): ProduceBlock {
   return {
     canDo: null,

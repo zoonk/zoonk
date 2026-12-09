@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { isNetScored } from "../../checkpoints/weekly-challenge-rules";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
+import { isNetScored } from "../../exams/scoring/mock-scoring";
 import { getPracticePicks } from "../../library/exams/practice-picks";
 import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
@@ -107,7 +107,7 @@ export async function buildSetPractice({
     cap: 1,
     examBlueprintId: goal.examBlueprintId,
     field: getGoalField(goal.details),
-    horizon: getReviewHorizon({ finalStretchStart: null, goal, localDate: today, timeZone }),
+    horizon: getReviewHorizon({ localDate: today, timeZone }),
     listeningSkillIds,
     netScoring: isNetScored(structure),
     picks,

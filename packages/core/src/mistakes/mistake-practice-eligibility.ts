@@ -25,7 +25,7 @@ type MaterialMistake = PracticeMistake & {
   userId: string;
 };
 
-export function getReplayMinutes(replay: MistakeReplay): number {
+function getReplayMinutes(replay: MistakeReplay): number {
   const format = replay.kind === "item" ? replay.item.format : replay.lesson.step.kind;
 
   if (format === "typed" || format === "spokenAnswer" || format === "typedAnswer") {

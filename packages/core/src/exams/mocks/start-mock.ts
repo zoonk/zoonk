@@ -20,7 +20,7 @@ export type StartMockResult =
         | "unauthorized";
     };
 
-async function startScheduledBlock({
+async function startMockBlock({
   block,
   input,
 }: {
@@ -33,7 +33,7 @@ async function startScheduledBlock({
     return { status: "notFound" };
   }
 
-  if (started.status === "earlierFirst" || started.status === "questionsNeeded") {
+  if (started.status === "questionsNeeded") {
     throw new Error(`Mock block ${block.id} was refused by the session start: ${started.status}.`);
   }
 
@@ -63,5 +63,5 @@ export async function startMock({
     return { status: "notFound" };
   }
 
-  return startScheduledBlock({ block: owned.block, input });
+  return startMockBlock({ block: owned.block, input });
 }

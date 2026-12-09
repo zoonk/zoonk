@@ -141,14 +141,3 @@ export const studyReminderPhoneSchema = z
   .meta({ id: "StudyReminderPhone" });
 
 export type StudyReminderPhoneInput = z.infer<typeof studyReminderPhoneSchema>;
-
-export const reminderOfferSchema = z
-  .object({ time: reminderTimeSchema, timeZone: reminderTimeZoneSchema })
-  .nullable()
-  .meta({
-    description:
-      "Set while no reminder channel is on and the offer was never shown: the time study reminders would be offered at is `time` (the saved time, the goal's study time or 19:00). POST /me/study-reminder/offer marks it shown. Null otherwise",
-    id: "StudyReminderOffer",
-  });
-
-export type ReminderOffer = z.infer<typeof reminderOfferSchema>;

@@ -135,10 +135,10 @@ function readBlocks(blocks: readonly { id: string }[]) {
 }
 
 async function expectCarryover(fixture: Awaited<ReturnType<typeof setup>>) {
-  const skipped = [fixture.pending, fixture.futurePending, fixture.pausedPending];
+  const ignored = [fixture.pending, fixture.futurePending, fixture.pausedPending];
 
-  await expect(readBlocks(skipped)).resolves.toMatchObject(
-    skipped.map(() => ({ brainPower: 0, completedAt: null, status: "skipped" })),
+  await expect(readBlocks(ignored)).resolves.toMatchObject(
+    ignored.map(() => ({ brainPower: 0, completedAt: null, status: "pending" })),
   );
 
   const kept = [
@@ -153,11 +153,11 @@ async function expectCarryover(fixture: Awaited<ReturnType<typeof setup>>) {
 
   await expect(
     startStudyBlock({ blockId: fixture.pending.id, input: {}, sessionId: fixture.other.id }),
-  ).resolves.toStrictEqual({ status: "blockFinished" });
+  ).resolves.toStrictEqual({ status: "notFound" });
 }
 
 describe("shared lessons in saved days", () => {
-  it("skips other goals' pending teaching on completion, preserving active work and replays", async () => {
+  it("ignores other goals' pending rows and preserves active work and replays", async () => {
     const fixture = await setup();
     const archived = await goalFixture({ status: "archived", userId: fixture.user.id });
 

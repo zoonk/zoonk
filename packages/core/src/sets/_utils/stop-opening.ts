@@ -1,6 +1,6 @@
 import { type StudySessionBlock } from "@zoonk/db";
+import { type StudyBlockOpening } from "../../sessions/block-opening-contract";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { type StudyBlockOpening } from "../../sessions/open-block-contract";
 
 /** Where a client opens a stop's block once it's started. */
 export function getStopOpening({

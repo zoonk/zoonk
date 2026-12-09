@@ -1,4 +1,5 @@
 import "server-only";
+import { type StudySessionBlock } from "@zoonk/db";
 import { loadUnshownCertificates } from "../../certificates/_utils/unshown-certificates";
 import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
@@ -13,10 +14,8 @@ import { type StudyBlockCompletion } from "../completion-contract";
 import { type MissionCompletionSource, settleMissions } from "../missions/settle-missions";
 import { NOTHING_REACHED, getReached } from "../reached";
 import { basicStory, doneBeat } from "../story-facts";
-import { loadCompletionQueue } from "./completion-queue";
 import { keepBlockStory, withLiveAwards } from "./completion-story";
 import { type ProgressChange } from "./session-progress";
-import { settleSessionDay } from "./settle-session-day";
 
 type BlockResult = Pick<
   StudyBlockCompletion,
@@ -26,7 +25,6 @@ type BlockResult = Pick<
   | "correct"
   | "finishedChapter"
   | "netScore"
-  | "reminderOffer"
   | "testOutOffer"
   | "topHyperdrive"
   | "total"
@@ -56,28 +54,9 @@ export function getBlockMilestoneAwards({
   };
 }
 
-type BlockDay = Parameters<typeof settleSessionDay>[0] & { blockId: string };
-
-/**
- * A block's missions belong to the day it was finished on. One finished on the day it started
- * settles with its own record, as every block did; one finished on a later day settles the missions
- * of that day's record of the goal.
- */
-async function settleBlockDay(day: BlockDay) {
-  const { blockId, sessionId, userId } = day;
-  const finishDayId = await openFinishDay({ blockId, userId });
-
-  if (!finishDayId || finishDayId === sessionId) {
-    return settleSessionDay(day);
-  }
-
-  const settled = await settleMissions({ ...day, revalidation: "skip", sessionId: finishDayId });
-  return { missionResult: settled.blockResult ?? { completed: [] }, missions: settled.missions };
-}
-
 /** Retries replay missions without celebrating the same answer rewards again. */
 export async function completeBlockMoment({
-  blockId,
+  block,
   brainPowerBefore,
   energy,
   payload,
@@ -88,7 +67,7 @@ export async function completeBlockMoment({
   timeZone,
   userId,
 }: {
-  blockId: string;
+  block: Pick<StudySessionBlock, "id" | "kind">;
   brainPowerBefore: number;
   /** Null when an earlier request already settled the answers. */
   energy: ProgressChange | null;
@@ -100,8 +79,16 @@ export async function completeBlockMoment({
   timeZone: string;
   userId: string;
 }): Promise<StudyBlockCompletion> {
-  const settled = await settleBlockDay({ blockId, sessionId, source, timeZone, userId });
-  const { missionResult } = settled;
+  const blockId = block.id;
+  const finishDayId = (await openFinishDay({ blockId, userId })) ?? sessionId;
+
+  const { blockResult, missions } = await settleMissions({
+    blockId,
+    revalidation: "skip",
+    sessionId: finishDayId,
+    source,
+    userId,
+  });
 
   const bossWon =
     result.checkpoint && isTricksterDuel(result.checkpoint) && result.checkpoint.passed;
@@ -112,43 +99,37 @@ export async function completeBlockMoment({
     brainPower: { after: brainPowerBefore + result.brainPower, before: brainPowerBefore },
   };
 
-  // The completion carries the settled queue, so its next step and aside never depend on an earlier lesson prefetch.
-  const [milestones, queue] = await Promise.all([
-    awardMilestones({ ...getBlockMilestoneAwards({ bonusReward: null, payload, reward }), userId }),
-    loadCompletionQueue({ blockId, sessionId, timeZone, userId }),
-  ]);
+  const milestones = await awardMilestones({
+    ...getBlockMilestoneAwards({ bonusReward: null, payload, reward }),
+    userId,
+  });
 
-  const [ceremony, certificates, { completedAt, story: stored }] = await Promise.all([
+  const [ceremony, certificates, { completedAt, story: stored }, goalNext] = await Promise.all([
     loadCeremony(userId),
     loadUnshownCertificates(userId),
     keepBlockStory({ blockId, userId }),
+    loadBlockGoalNext({ blockId, timeZone }),
   ]);
-
-  const block = queue.blocks.find((candidate) => candidate.id === blockId);
 
   const facts =
     stored ??
-    (block &&
-      basicStory({
-        chapter: result.finishedChapter,
-        completionId: blockId,
-        opening: doneBeat({ ...result, completionId: blockId, seconds, taskKind: block.kind }),
-      }));
+    basicStory({
+      chapter: result.finishedChapter,
+      completionId: blockId,
+      opening: doneBeat({ ...result, completionId: blockId, seconds, taskKind: block.kind }),
+    });
 
   const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
-  const goalNext = await loadBlockGoalNext({ blockId, timeZone });
-  const held = queue.held ?? (goalNext ? await loadNextHold({ next: goalNext, userId }) : null);
+  const held = goalNext ? await loadNextHold({ next: goalNext, userId }) : null;
 
   return {
-    ...queue,
     ...result,
     blockId,
     ceremony,
     certificates,
-    completedMissions: missionResult.completed,
-    fullMeal: { bonus: 0, paid: false },
+    completedMissions: blockResult?.completed ?? [],
     milestones,
-    missions: settled.missions,
+    missions,
     ...(story && { story }),
     ...(goalNext && { goalNext }),
     held,
