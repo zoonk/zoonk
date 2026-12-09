@@ -41,16 +41,14 @@ async function findFinishedSet(
  */
 export async function loadFinishFacts(tx: TransactionClient, finish: Finish): Promise<FinishFacts> {
   const set = await findFinishedSet(tx, finish);
-  const beat = set && (await loadSetDoneBeat({ client: tx, setId: set.id }));
 
-  if (!set || !beat) {
+  if (!set) {
     return {};
   }
 
-  const { id: _id, kind: _kind, ...finishedSet } = beat;
   const facts = await loadSetFacts({ client: tx, goal: set.goal, now: finish.since });
 
-  const finished =
+  const goalFinished =
     facts !== null &&
     !facts.openSet &&
     !facts.pathPending &&
@@ -62,7 +60,15 @@ export async function loadFinishFacts(tx: TransactionClient, finish: Finish): Pr
       sets: facts.sets,
     }).status === "finished";
 
-  return { finishedSet, ...(finished && { finishedGoalId: set.goal.id }) };
+  const beat = await loadSetDoneBeat({ client: tx, goalFinished, setId: set.id });
+
+  if (!beat) {
+    return {};
+  }
+
+  const { id: _id, kind: _kind, ...finishedSet } = beat;
+
+  return { finishedSet, ...(goalFinished && { finishedGoalId: set.goal.id }) };
 }
 
 /**

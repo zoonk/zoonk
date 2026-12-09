@@ -42,7 +42,7 @@ describe("path content changes", () => {
     }
 
     const area = getSkillArea({ graph, skill });
-    const input = { operations: [{ areas: [area], kind: "focusAreas" as const }] };
+    const input = { operations: [{ areas: [area], kind: "reduceAreas" as const }] };
 
     const quote = await countDatabaseStatements(() => previewPathChange({ goalId, input }));
 
@@ -104,7 +104,7 @@ describe("path content changes", () => {
     });
 
     expect(restored.inputsKey).toMatch(/^path:/u);
-    expect(restored.settings).toMatchObject({ focusAreas: [] });
+    expect(restored.settings).toMatchObject({ reducedAreas: [] });
 
     await flushDeferred();
 
@@ -112,7 +112,7 @@ describe("path content changes", () => {
       expect.objectContaining({
         distinctId: userId,
         name: "Plan Edited",
-        properties: { change_kind: "focusAreas" },
+        properties: { change_kind: "reduceAreas" },
       }),
     );
 

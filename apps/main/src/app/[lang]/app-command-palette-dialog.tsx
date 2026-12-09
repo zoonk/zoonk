@@ -28,8 +28,10 @@ function toLearnerPalette(summary: LearnerSummary, places: LearnerSummaryPlaces)
     goals: summary.goals
       .filter((goal) => goal.kind !== "explain")
       .map(({ id, kind, title, displayName }) => ({ displayName, id, kind, title })),
+    next: summary.next,
     onSwitchGoal: switchGoal,
     places,
+    userId: summary.identity.userId,
   };
 }
 

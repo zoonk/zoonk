@@ -281,7 +281,7 @@ export async function finishPlacementAttempt({
     courseStart
       ? null
       : readPlacementChange({ attemptId, finish: saved.finish, goalId, part: saved.part }),
-    loadPlacementWithSummary({ goalId, timeZone, today, userId }),
+    loadPlacementWithSummary({ goalId, userId }),
   ]);
 
   const courseResult = courseStart ? state.result : null;

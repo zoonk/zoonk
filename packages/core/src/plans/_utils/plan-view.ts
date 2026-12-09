@@ -63,8 +63,8 @@ export function buildSteeringView({
   };
 }
 
-export function readPlanFocusTest({ goal, timeZone, today }: PlanContext) {
-  return readFocusTestSummary({ goal, localDate: today, timeZone });
+export function readPlanFocusTest({ goal }: PlanContext) {
+  return readFocusTestSummary({ goal });
 }
 
 export function readPhaseChallengeAccess(goal: PlanContext["goal"]) {

@@ -16367,15 +16367,6 @@
                 }
               ]
             }
-          },
-          {
-            "in": "query",
-            "name": "timeZone",
-            "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
-              "type": "string"
-            },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
           }
         ],
         "responses": {
@@ -16432,7 +16423,7 @@
         }
       },
       "patch": {
-        "description": "The learner's own switches on an exam goal's Focus test. `sessionQuestions`: `skippedToday` (\"Not today\", on a session question marked `placement`) and `paused` take today's unanswered test questions out of the day's session, until the learner's next day or until `on`; read the study block again afterwards, and a block left with no questions is gone from the day. `suggestion: dismissed` stops Today's suggestion of the test. 404 for a goal that isn't an exam.",
+        "description": "The learner's own switch on an exam goal's Focus test: `suggestion: dismissed` stops Today's suggestion of the test. 404 for a goal that isn't an exam.",
         "operationId": "updateGoalFocusTest",
         "security": [
           {
@@ -28758,29 +28749,18 @@
       "FocusTestControlsInput": {
         "type": "object",
         "properties": {
-          "sessionQuestions": {
-            "description": "`skippedToday` and `paused` take today's unanswered test questions out of the day's session, until the learner's next day or until `on`. Nothing is recorded as unknown",
-            "type": "string",
-            "enum": [
-              "on",
-              "paused",
-              "skippedToday"
-            ],
-            "x-zoonk-closed-enum": true
-          },
           "suggestion": {
-            "description": "Today stops suggesting the test for this goal",
             "type": "string",
             "enum": [
               "dismissed"
             ],
+            "description": "Today stops suggesting the test for this goal",
             "x-zoonk-closed-enum": true
-          },
-          "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
-            "type": "string"
           }
         },
+        "required": [
+          "suggestion"
+        ],
         "additionalProperties": false
       },
       "PlacementAnswerInput": {
@@ -38914,7 +38894,7 @@
             ]
           },
           "reason": {
-            "description": "Why the change changed nothing (`unchanged`): `alreadyIn` (the plan already holds what it asks: the exam strategy it adds, or every lesson of the subjects it focuses on) or `cantMove` (the subjects it focuses on already start as early as what they build on allows, and more of them doesn't fit)",
+            "description": "Why the change changed nothing (`unchanged`): `alreadyIn` (the plan already holds what it asks: the exam strategy it adds, or the subjects it focuses on as early as the path can serve them) or `cantMove` (the topic it goes deeper into can't take more lessons). Null when there's no reason to explain",
             "nullable": true,
             "type": "string",
             "enum": [
@@ -44510,22 +44490,7 @@
             "additionalProperties": false
           },
           "next": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "kind": {
-                "$ref": "#/components/schemas/GoalStopKind"
-              },
-              "title": {
-                "nullable": true,
-                "type": "string"
-              }
-            },
-            "required": [
-              "kind",
-              "title"
-            ],
-            "additionalProperties": false
+            "$ref": "#/components/schemas/LearnerSummaryNext"
           },
           "nextChangeAt": {
             "type": "integer",
@@ -44937,6 +44902,58 @@
           "targetLanguage",
           "targetRegion",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "LearnerSummaryNext": {
+        "nullable": true,
+        "description": "The active goal's next stop, as `GET /goals/{goalId}/next` names it; null without an active goal or while it has no stop to start",
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Names the stop in the requests that start or skip it. It stays the same before and after its set opens. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GoalStopKind"
+          },
+          "minutes": {
+            "nullable": true,
+            "description": "About how many minutes it takes; a mock's and a test's full length. Null when unknown",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "nullable": true,
+            "description": "A mock's or a test's place among the ones the goal has had, from 1. Null for other stops",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "nullable": true,
+            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+            "type": "string"
+          },
+          "setId": {
+            "nullable": true,
+            "description": "The open set holding it, for `POST /goals/{goalId}/stops`; null while the set opens with the stop's start",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "minutes",
+          "number",
+          "title",
+          "setId"
         ],
         "additionalProperties": false
       },
@@ -50948,9 +50965,6 @@
               }
             ]
           },
-          "sessionQuestions": {
-            "$ref": "#/components/schemas/FocusTestSessionQuestions"
-          },
           "sitting": {
             "nullable": true,
             "description": "The open sitting. Once the placement's `status` is `done` it asks nothing more, whatever is left of its `questions`, and POST .../placement/completion closes it",
@@ -50975,7 +50989,6 @@
         "required": [
           "checkpoint",
           "offer",
-          "sessionQuestions",
           "sitting",
           "subjects",
           "suggestsFocus"
@@ -50987,7 +51000,7 @@
         "properties": {
           "focus": {
             "nullable": true,
-            "description": "Where the plan should give more time. Null without a date, with one subject, or on a shown plan whose time covers everything",
+            "description": "Where the plan should give more time. Null without a date or with one subject",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FocusTestFocus"
@@ -51029,14 +51042,13 @@
           "state": {
             "type": "string",
             "enum": [
-              "ifTimeShort",
               "proposed",
               "current",
               "handPicked",
               "declined",
               "suggested"
             ],
-            "description": "Read from the plan's focus and the test's own plan changes. `ifTimeShort`: the plan isn't shown yet; saving a daily time that doesn't cover everything sets this focus. `proposed`: `proposal` waits for the learner's answer. `current`: the plan's focus areas match these subjects. `handPicked`: the plan has a focus the learner chose. `declined`: the learner dismissed a proposal of these subjects with Not now or Undo, and the plan has no focus of their own; the test never proposes them again. `suggested`: the rows alone, with no claim about the plan"
+            "description": "Read from the plan's focus and the test's own plan changes. `proposed`: `proposal` waits for the learner's answer. `current`: the plan's focus areas match these subjects. `handPicked`: the plan has a focus the learner chose. `declined`: the learner dismissed a proposal of these subjects with Not now or Undo, and the plan has no focus of their own; the test never proposes them again. `suggested`: the rows alone, with no claim about the plan"
           }
         },
         "required": [
@@ -51111,16 +51123,6 @@
           "questions"
         ],
         "additionalProperties": false
-      },
-      "FocusTestSessionQuestions": {
-        "type": "string",
-        "enum": [
-          "off",
-          "on",
-          "paused",
-          "skippedToday"
-        ],
-        "description": "Whether sessions ask up to three test questions each. `off`: the test hasn't started, or nothing is left for sessions to ask. `paused` and `skippedToday`: the learner's choice"
       },
       "FocusTestSitting": {
         "type": "object",
@@ -51483,9 +51485,6 @@
               }
             ]
           },
-          "sessionQuestions": {
-            "$ref": "#/components/schemas/FocusTestSessionQuestions"
-          },
           "sitting": {
             "nullable": true,
             "description": "Accepted answers and the fixed question ceiling of the open sitting",
@@ -51524,7 +51523,6 @@
         },
         "required": [
           "offer",
-          "sessionQuestions",
           "sitting",
           "state",
           "suggestsFocus"

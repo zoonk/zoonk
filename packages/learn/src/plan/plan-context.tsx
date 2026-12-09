@@ -16,10 +16,13 @@ import { type BasesAdviceStore, useBasesAdviceStore } from "./bases-advice-store
 import { LayoutSharedProvider } from "./layout-shared";
 import { getPlanAdviceRevision } from "./plan-advice-revision";
 
-/** `change` is null while the plan isn't built yet. */
+/**
+ * `change` is null while the plan isn't built yet. `alreadyIn`: the plan already serves the subjects
+ * a focus asks for as early as it can.
+ */
 export type PlanChangeOutcome =
   | { change: PathChangeView | null; status: "applied" }
-  | { status: "unchanged" };
+  | { reason: "alreadyIn" | null; status: "unchanged" };
 
 /** `refused`: the plan as it now is doesn't allow it, and the page reads the plan again. */
 export type PlanChangeReply = PlanChangeOutcome | { status: "refused" };

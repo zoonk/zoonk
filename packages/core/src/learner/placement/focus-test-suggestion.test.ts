@@ -114,7 +114,7 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
 
       await expect(sit(goal.id, 1)).resolves.toMatchObject({ state: "proposed" });
 
-      await chooseFocus(goal.id, ["Ética"]);
+      await chooseFocus(goal.id, ["Informática"]);
 
       await expect(read(goal.id)).resolves.toStrictEqual({
         changes: ["replaced"],

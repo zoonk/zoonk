@@ -151,6 +151,47 @@ describe(getGoalNext, () => {
     });
   });
 
+  it("counts the lessons the set that follows will hold, before they're outlined too", async () => {
+    setClock();
+
+    const { goal, items } = await setGoalFixture({
+      chapters: [
+        { lessons: 3, title: "How shares work" },
+        { lessons: 5, title: "When ownership is diluted" },
+        { lessons: 3, phase: 1, title: "How trading works" },
+      ],
+    });
+
+    const later = items.slice(3, 8);
+
+    await prisma.planItem.updateMany({
+      data: { lessonId: null },
+      where: { id: { in: later.map((item) => item.id) } },
+    });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      following: { lessons: 3, title: "When ownership is diluted" },
+      set: { title: "How shares work" },
+    });
+
+    await Promise.all(
+      later.map((item) =>
+        prisma.planItem.update({ data: { lessonId: item.lessonId }, where: { id: item.id } }),
+      ),
+    );
+
+    await prisma.planItem.updateMany({
+      data: { status: "done" },
+      where: { id: { in: items.slice(0, 3).map((item) => item.id) } },
+    });
+
+    // The phase has two lessons left after this set, so the set that follows holds those two.
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      following: { lessons: 2, title: "When ownership is diluted" },
+      set: { title: "When ownership is diluted" },
+    });
+  });
+
   it("reads preparing while the next lesson isn't outlined, and finished with its offer", async () => {
     setClock();
 

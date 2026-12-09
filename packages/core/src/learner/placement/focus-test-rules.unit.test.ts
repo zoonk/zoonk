@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 import {
   type FocusCandidate,
   getPaceMs,
-  getSessionQuestions,
   getSittingMinutes,
   getSittingQuestions,
   hasUnknownStreak,
+  isFocusTestAsking,
   rankFocus,
 } from "./focus-test-rules";
 
@@ -174,35 +174,23 @@ describe("the suggested focus", () => {
   });
 });
 
-describe("the test's questions inside sessions", () => {
-  const started = {
-    complete: false,
-    goalDay: 2,
-    paused: false,
-    skippedToday: false,
-    started: true,
-    unaskedSubjects: true,
-  };
+describe("whether the test keeps asking", () => {
+  const started = { complete: false, goalDay: 2, started: true, unaskedSubjects: true };
 
-  it("stay off until the learner starts the test", () => {
-    expect(getSessionQuestions({ ...started, started: false })).toBe("off");
+  it("is no until the learner starts the test", () => {
+    expect(isFocusTestAsking({ ...started, started: false })).toBe(false);
   });
 
-  it("are asked through the first week", () => {
-    expect(getSessionQuestions({ ...started, unaskedSubjects: false })).toBe("on");
+  it("is yes through the first week", () => {
+    expect(isFocusTestAsking({ ...started, unaskedSubjects: false })).toBe(true);
   });
 
-  it("go on past the first week while a subject has no answer, then stop", () => {
-    expect(getSessionQuestions({ ...started, goalDay: 20 })).toBe("on");
-    expect(getSessionQuestions({ ...started, goalDay: 20, unaskedSubjects: false })).toBe("off");
+  it("goes on past the first week while a subject has no answer, then stops", () => {
+    expect(isFocusTestAsking({ ...started, goalDay: 20 })).toBe(true);
+    expect(isFocusTestAsking({ ...started, goalDay: 20, unaskedSubjects: false })).toBe(false);
   });
 
-  it("stop once nothing useful is left to ask", () => {
-    expect(getSessionQuestions({ ...started, complete: true })).toBe("off");
-  });
-
-  it("follow the learner's pause and their not today", () => {
-    expect(getSessionQuestions({ ...started, skippedToday: true })).toBe("skippedToday");
-    expect(getSessionQuestions({ ...started, paused: true, skippedToday: true })).toBe("paused");
+  it("stops once nothing useful is left to ask", () => {
+    expect(isFocusTestAsking({ ...started, complete: true })).toBe(false);
   });
 });

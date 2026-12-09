@@ -21,7 +21,11 @@ export type ShownSet = Pick<GoalSet, "chapterId" | "kind" | "phase" | "skillId">
 
 export type NextContext = { client: SetClient; facts: SetFacts; goal: Goal; now: Date };
 
-/** What the next set of lessons teaches, worked out as if this set's lessons were studied. */
+/**
+ * What the next set of lessons teaches and how many it holds, worked out as if this set's lessons
+ * were studied and every lesson after them were outlined: what the learner will get, before it
+ * can open.
+ */
 async function loadFollowing({
   client,
   facts,
@@ -34,7 +38,7 @@ async function loadFollowing({
     items: facts.items,
   });
 
-  const result = cutSet({ items: after, prerequisites: facts.prerequisites });
+  const result = cutSet({ asIfOutlined: true, items: after, prerequisites: facts.prerequisites });
 
   if (result.status !== "cut") {
     return null;

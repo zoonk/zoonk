@@ -163,13 +163,9 @@ describe("bases a learner chooses how to study", () => {
     expect(deep.after).toContain(TOPICS[0]);
 
     const quick = await switchTo("quick");
-    const saved = quick.saved.status === "applied" ? quick.saved.change?.effect : null;
 
-    expect(quick.saved).toMatchObject({ change: { status: "applied" } });
-
-    expect(saved && saved.lessonsRemoved - saved.lessonsAdded).toBe(
-      quick.effect && quick.effect.lessonsRemoved - quick.effect.lessonsAdded,
-    );
+    expect(quick.saved).toMatchObject({ change: { effect: quick.effect, status: "applied" } });
+    expect(quick.effect).toMatchObject({ lessonsAdded: 1 });
 
     expect(quick.after).toStrictEqual(deep.after);
 

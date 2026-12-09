@@ -13,6 +13,8 @@ import { loadWritingEvidence } from "../../learner/written-evidence";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
+import { finishedSets } from "../../sets/_test-utils/set-goal";
+import { startStop } from "../../sets/start-stop";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import {
   calibrationFixture,
@@ -168,6 +170,22 @@ async function setup({ objectiveCount = 0, plus = true, shortOnly = false, struc
   mockSession(user.id);
 
   return { blueprint, goal, long, objective, prompt, short, user, writing };
+}
+
+/** The notice with only its written test, so a full mock is the essays alone. */
+function writtenOnly(): ExamStructure {
+  const structure = structuredClone(CGU);
+
+  if (!structure.mock) {
+    throw new Error("Expected an exam notice");
+  }
+
+  structure.mock.sections = structure.mock.sections.filter(({ kind }) => kind === "written");
+  structure.mock.timeLimitMinutes = 210;
+  structure.mock.totalQuestions = null;
+  structure.subjects = structure.subjects.filter(({ name }) => name === "Writing");
+
+  return structure;
 }
 
 function useExtraWriting(userId: string) {
@@ -850,18 +868,7 @@ describe("written mock sittings", () => {
   });
 
   it("sits an exam with only a written test as a full mock", async () => {
-    const structure = structuredClone(CGU);
-
-    if (!structure.mock) {
-      throw new Error("Expected an exam notice");
-    }
-
-    structure.mock.sections = structure.mock.sections.filter(({ kind }) => kind === "written");
-    structure.mock.timeLimitMinutes = 210;
-    structure.mock.totalQuestions = null;
-    structure.subjects = structure.subjects.filter(({ name }) => name === "Writing");
-
-    const { goal, short } = await setup({ structure });
+    const { goal, short } = await setup({ structure: writtenOnly() });
     const id = await start(goal.id, FULL);
 
     await expect(view(id)).resolves.toMatchObject({
@@ -1051,6 +1058,24 @@ describe("written mock sittings", () => {
       ],
       written: before.written,
     });
+  });
+
+  it("admits a mock stop's essays after the day's extra writing is used", async () => {
+    const { goal, user } = await setup({ structure: writtenOnly() });
+
+    await finishedSets({ count: 5, goalId: goal.id });
+    await useExtraWriting(user.id);
+
+    await expect(
+      startStop({ goalId: goal.id, setId: null, stopKey: "mock", timeZone: "UTC" }),
+    ).resolves.toMatchObject({ opening: { kind: "mock" }, status: "started" });
+
+    const mock = await prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } });
+    const { writingAdmissionId } = mockConditionsSchema.parse(mock.conditions);
+
+    await expect(
+      prisma.writingAdmission.findUniqueOrThrow({ where: { id: writingAdmissionId ?? "" } }),
+    ).resolves.toMatchObject({ extra: false });
   });
 
   it("refuses extra writing before start", async () => {

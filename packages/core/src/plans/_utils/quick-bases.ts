@@ -24,8 +24,10 @@ function toPlannerLesson([skillId, ref]: [string, QuickLessonRef]): [string, Pla
   ];
 }
 
+/** `standIns` counts the quick lessons a change will create before they exist, for its preview. */
 export async function loadQuickBaseLessons(
   settings: Pick<PlanSettings, "baseChoices">,
+  { standIns = false }: { standIns?: boolean } = {},
 ): Promise<Map<string, PlannerLesson>> {
   const skillIds = listQuickBases(settings);
 
@@ -33,7 +35,7 @@ export async function loadQuickBaseLessons(
     return new Map();
   }
 
-  const refs = await findQuickLessons({ skillIds });
+  const refs = await findQuickLessons({ skillIds, standIns });
 
   return new Map(
     [...refs].toSorted(([a], [b]) => a.localeCompare(b)).map((entry) => toPlannerLesson(entry)),

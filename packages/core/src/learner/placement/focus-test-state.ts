@@ -43,9 +43,7 @@ const recordSchema = z.object({
    * plan stops following it; Undo restores its prior ownership.
    */
   focus: z.array(z.string()).nullable().default(null),
-  pausedAt: z.iso.datetime().nullable().default(null),
   sitting: sittingSchema.nullable().default(null),
-  skippedOn: z.iso.date().nullable().default(null),
   startedAt: z.iso.datetime().nullable().default(null),
   /** What the plan's row, Today and the time question show, kept so they never load the answers. */
   summary: summarySchema.nullable().default(null),

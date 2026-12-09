@@ -1,9 +1,13 @@
+import { prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
 import { session as sessionBoundary } from "../../_test-utils/test-boundaries";
 import { seedPathPersonaCopy } from "../../seed/seed";
+import { startedStop } from "../../sets/_test-utils/play-stop";
+import { SET_NOW, setGoalFixture } from "../../sets/_test-utils/set-goal";
 import { unplannedGoalFixture } from "../_test-utils/plan-library";
 import { getGoalPath } from "../get-goal-plan";
 import { planPathFieldsSchema } from "../plan-path-view-contract";
@@ -94,5 +98,46 @@ describe(getGoalPath, () => {
 
     expect(after.writes).toBe(0);
     expect(after.result).toMatchObject({ plan: { numbers: fields.numbers }, status: "ready" });
+  });
+
+  it("marks the open set's chapter current, past a lesson added earlier on the path", async () => {
+    freezeClock();
+    vi.setSystemTime(SET_NOW);
+
+    const { goal, items, lessons, user } = await setGoalFixture({
+      chapters: [
+        { lessons: 2, title: "What a stock is" },
+        { lessons: 3, phase: 1, title: "How trading works" },
+      ],
+    });
+
+    sessionBoundary.getSession.mockResolvedValue({ user: { id: user.id } });
+
+    await prisma.planItem.updateMany({
+      data: { status: "done" },
+      where: { id: { in: items.slice(0, 3).map((item) => item.id) } },
+    });
+
+    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${lessons[2]?.id}` });
+
+    // A lesson the learner added to the first chapter after the set opened.
+    await prisma.planItem.update({ data: { status: "todo" }, where: { id: items[1]?.id } });
+
+    const result = await getGoalPath(goal.id);
+
+    if (result.status !== "ready") {
+      throw new Error("Expected the goal's path");
+    }
+
+    expect(result.plan.currentPhase).toBe(1);
+
+    expect(
+      result.plan.phases.flatMap((phase) =>
+        phase.chapters.map((chapter) => [chapter.title, chapter.state, chapter.cells]),
+      ),
+    ).toStrictEqual([
+      ["What a stock is", "upcoming", null],
+      ["How trading works", "current", ["next", "todo", "todo"]],
+    ]);
   });
 });

@@ -115,7 +115,6 @@ describe("an exam goal's Focus test", () => {
       focusTest: {
         checkpoint: null,
         offer: { minutes: 6 },
-        sessionQuestions: "off",
         sitting: null,
         subjects: THREE_SUBJECTS.map(({ name }) => ({
           asked: 0,
@@ -147,7 +146,6 @@ describe("an exam goal's Focus test", () => {
     expect(first).toMatchObject({
       focusTest: {
         offer: { minutes: 6 },
-        sessionQuestions: "on",
         sitting: {
           answered: 0,
           hint: null,
@@ -230,14 +228,13 @@ describe("an exam goal's Focus test", () => {
 
     expect(second).toMatchObject({
       areas: [{ confident: true }, { confident: true }],
-      focusTest: { sessionQuestions: "on" },
       status: "asking",
     });
 
     const last = await answer({ given: DONT_KNOW, goalId: goal.id, placement: second });
 
     expect(last).toMatchObject({
-      focusTest: { sessionQuestions: "off", subjects: [{ asked: 1 }, { asked: 1 }] },
+      focusTest: { subjects: [{ asked: 1 }, { asked: 1 }] },
       next: null,
       status: "done",
     });
@@ -351,7 +348,6 @@ describe("an exam goal's Focus test", () => {
     expect(completion.focusTest).toMatchObject({
       checkpoint: { focus: null, lessonsSkipped: completion.testedOutPlanItemIds.length },
       offer: { minutes: 4 },
-      sessionQuestions: "on",
       sitting: null,
       subjects: [{ asked: 4, right: 4, state: "answered" }],
     });
@@ -511,7 +507,7 @@ describe("an exam goal's Focus test", () => {
       const beforeRead = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
 
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({
-        plan: { focusTest: { sessionQuestions: "on", state: "checked" } },
+        plan: { focusTest: { state: "checked" } },
         status: "ready",
       });
 
@@ -532,23 +528,18 @@ describe("an exam goal's Focus test", () => {
     const last = await answerTimes({ goalId: goal.id, placement: first, times: 2 });
 
     expect(last).toMatchObject({
-      focusTest: { sessionQuestions: "on", sitting: { answered: 2, minutes: 4 } },
+      focusTest: { sitting: { answered: 2, minutes: 4 } },
       next: null,
       status: "done",
     });
   });
 
-  it("skips for now without starting the test or asking in sessions", async () => {
+  it("skips for now without starting the test", async () => {
     const { goal, user } = await examTestGoalFixture({ subjects: THREE_SUBJECTS });
     const completion = await finish(goal.id);
 
     expect(completion).toMatchObject({
-      focusTest: {
-        checkpoint: null,
-        offer: { minutes: 6 },
-        sessionQuestions: "off",
-        sitting: null,
-      },
+      focusTest: { checkpoint: null, offer: { minutes: 6 }, sitting: null },
       knownSkillIds: [],
       testedOutPlanItemIds: [],
     });
@@ -566,9 +557,7 @@ describe("an exam goal's Focus test", () => {
       subjects: THREE_SUBJECTS.map((subject) => ({ ...subject, items: 0 })),
     });
 
-    await expect(read(goal.id)).resolves.toMatchObject({
-      focusTest: { offer: { minutes: 6 }, sessionQuestions: "off" },
-    });
+    await expect(read(goal.id)).resolves.toMatchObject({ focusTest: { offer: { minutes: 6 } } });
 
     const started = await startSitting(goal.id);
 

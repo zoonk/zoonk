@@ -1125,7 +1125,7 @@
           ],
           "lessonsDone": 2,
           "brainPower": 60,
-          "nextKind": null,
+          "nextKind": "lesson",
           "id": "setDone:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a33"
         }
       ]

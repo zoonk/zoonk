@@ -40,7 +40,6 @@ import { getLessonHold } from "@zoonk/learn/today/today-cap";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
 import { SuggestedGoalOffer } from "@zoonk/learn/today/today-suggested-goal";
-import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useEffect, useState } from "react";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
@@ -113,10 +112,7 @@ function useFocusTestSuggestionActions(goalId: string) {
 
   return {
     dismissFocusTest: async (): Promise<boolean> => {
-      const saved = await updateFocusTestAction(goalId, {
-        suggestion: "dismissed",
-        timeZone: getLocalTimeZone(),
-      });
+      const saved = await updateFocusTestAction(goalId, { suggestion: "dismissed" });
 
       return saved !== null;
     },

@@ -1,7 +1,7 @@
+import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { describe, expect, it } from "vitest";
 import { PLAN_SHOWN, examTestGoalFixture } from "../_test-utils/exam-test-goal";
-import { getGoalPlacement } from "./get-goal-placement";
 import { updateFocusTest } from "./update-focus-test";
 
 const SUBJECTS = [
@@ -10,48 +10,22 @@ const SUBJECTS = [
   { name: "Informática", questions: 4 },
 ];
 
-async function control(goalId: string, input: Parameters<typeof updateFocusTest>[0]["input"]) {
-  const result = await updateFocusTest({ goalId, input: { timeZone: "UTC", ...input } });
-
-  if (result.status !== "ready") {
-    throw new Error(`The test's controls answered ${result.status}`);
-  }
-
-  return result.focusTest;
-}
-
 describe(updateFocusTest, () => {
-  it("pauses the test's session questions, skips them for a day, and turns them back on", async () => {
+  it("stops Today's suggestion of the test once, and answers the test as it stands", async () => {
     const { goal } = await examTestGoalFixture({ goal: PLAN_SHOWN, subjects: SUBJECTS });
+    const dismiss = () => updateFocusTest({ goalId: goal.id, input: { suggestion: "dismissed" } });
 
-    await expect(control(goal.id, { sessionQuestions: "on" })).resolves.toStrictEqual({
-      offer: null,
-      sessionQuestions: "on",
-      sitting: null,
-      state: "checked",
-      suggestsFocus: true,
+    await expect(dismiss()).resolves.toStrictEqual({
+      focusTest: { offer: null, sitting: null, state: "checked", suggestsFocus: true },
+      status: "ready",
     });
 
-    await expect(control(goal.id, { sessionQuestions: "paused" })).resolves.toMatchObject({
-      sessionQuestions: "paused",
-    });
+    const first = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
 
-    await expect(control(goal.id, { sessionQuestions: "skippedToday" })).resolves.toMatchObject({
-      sessionQuestions: "paused",
-    });
+    await dismiss();
 
-    await expect(control(goal.id, { sessionQuestions: "on" })).resolves.toMatchObject({
-      sessionQuestions: "on",
-    });
-
-    await expect(control(goal.id, { sessionQuestions: "skippedToday" })).resolves.toMatchObject({
-      sessionQuestions: "skippedToday",
-    });
-
-    const placement = await getGoalPlacement({ goalId: goal.id, timeZone: "UTC" });
-
-    expect(placement.status === "ready" && placement.placement.focusTest).toMatchObject({
-      sessionQuestions: "skippedToday",
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      details: first.details,
     });
   });
 
@@ -60,11 +34,11 @@ describe(updateFocusTest, () => {
     const other = await goalFixture({ userId: user.id });
 
     await expect(
-      updateFocusTest({ goalId: other.id, input: { sessionQuestions: "paused" } }),
+      updateFocusTest({ goalId: other.id, input: { suggestion: "dismissed" } }),
     ).resolves.toStrictEqual({ status: "unavailable" });
 
     await expect(
-      updateFocusTest({ goalId: crypto.randomUUID(), input: { sessionQuestions: "paused" } }),
+      updateFocusTest({ goalId: crypto.randomUUID(), input: { suggestion: "dismissed" } }),
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 });

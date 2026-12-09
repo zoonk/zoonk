@@ -19,6 +19,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockAccountSession } from "../../_test-utils/mock-session";
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
+import { startedStop } from "../../sets/_test-utils/play-stop";
+import { SET_NOW, setGoalFixture } from "../../sets/_test-utils/set-goal";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { getLearnerSummary } from "./get-learner-summary";
 
@@ -50,6 +52,30 @@ describe(getLearnerSummary, () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("names the active goal's next stop with what starting it takes", async () => {
+    vi.setSystemTime(SET_NOW);
+    const { goal, lessons, user } = await setGoalFixture();
+    signIn(user);
+
+    const stopKey = `lesson:${lessons[0]?.id}`;
+    const before = await getLearnerSummary();
+
+    expect(before?.next).toStrictEqual({
+      key: stopKey,
+      kind: "lesson",
+      minutes: 4,
+      number: null,
+      setId: null,
+      title: lessons[0]?.title,
+    });
+
+    const { next } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      next: { key: stopKey, setId: next.set.id },
+    });
   });
 
   it("reads a guest's tier and identity without writing", async () => {

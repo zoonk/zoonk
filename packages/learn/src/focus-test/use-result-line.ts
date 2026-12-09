@@ -62,7 +62,6 @@ export function useResultWords() {
         return t("Your plan keeps the focus you chose.");
       case "declined":
         return t("Your plan stays as it is.");
-      case "ifTimeShort":
       case "proposed":
       case "suggested":
         return null;

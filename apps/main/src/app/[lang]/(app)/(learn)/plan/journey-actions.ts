@@ -38,7 +38,10 @@ export async function changePlanAction(
   // the plan again, so it offers only what the plan still allows.
   if (result.status === "unchanged" || result.status === "invalid") {
     refresh();
-    return { status: result.status === "unchanged" ? "unchanged" : "refused" };
+
+    return result.status === "unchanged"
+      ? { reason: result.reason ?? null, status: "unchanged" }
+      : { status: "refused" };
   }
 
   return result.status === "applied" ? { change: result.change, status: "applied" } : null;

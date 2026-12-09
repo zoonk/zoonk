@@ -68,12 +68,7 @@ async function readCourseQuestionState({
   input: LearnerAnswer;
   tx: Parameters<typeof loadPlacementPlan>[1];
 }) {
-  const { state } = await loadPlacementWithSummary({
-    goalId,
-    timeZone: input.timeZone,
-    tx,
-    userId: input.userId,
-  });
+  const { state } = await loadPlacementWithSummary({ goalId, tx, userId: input.userId });
 
   return state.next?.itemId === input.itemId ? state : null;
 }
@@ -275,11 +270,7 @@ export async function answerPlacementQuestion({
       timeZone,
     });
 
-    const { state: placement } = await loadPlacementWithSummary({
-      goalId,
-      timeZone,
-      userId: owned.userId,
-    });
+    const { state: placement } = await loadPlacementWithSummary({ goalId, userId: owned.userId });
 
     return { isCorrect: graded.isCorrect, placement, status: "ready" };
   }

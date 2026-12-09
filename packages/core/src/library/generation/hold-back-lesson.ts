@@ -56,7 +56,11 @@ export async function moveOnWithoutLesson(
           kind: "coverageChanged",
           payload: toPlanChangePayload({
             lessonHoldKey: holdKey,
-            pathEffect: { lessonsAdded: 0, lessonsRemoved: removed.length, topics: [] },
+            pathEffect: {
+              lessonsAdded: 0,
+              lessonsRemoved: removed.length,
+              topics: [...new Set(removed.flatMap((item) => item.titleSnapshot ?? []))],
+            },
             source: "system",
           }),
           planId,

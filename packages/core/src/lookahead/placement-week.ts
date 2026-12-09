@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { readSessionQuestions } from "../learner/placement/focus-test-summary";
+import { readFocusTestAsking } from "../learner/placement/focus-test-summary";
 
 /** Workflow bridge: goalId must come from the request's authorized goal access. */
 export async function isGoalInPlacementWeek({
@@ -28,8 +28,6 @@ export async function isGoalInPlacementWeek({
     return false;
   }
 
-  // An exam goal's sessions ask while its Focus test has subjects left, whatever the week; a day
-  // the learner skipped still has tomorrow's questions to write.
-  const asks = readSessionQuestions(day);
-  return asks === "on" || asks === "skippedToday";
+  // An exam goal's Focus test asks while it has subjects left, whatever the week.
+  return readFocusTestAsking(day);
 }

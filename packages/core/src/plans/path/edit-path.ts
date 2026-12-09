@@ -1,5 +1,4 @@
 import "server-only";
-import { isDeepStrictEqual } from "node:util";
 import { prisma } from "@zoonk/db";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
@@ -25,6 +24,7 @@ import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
 import { readDeepeningCard } from "./path-deepening-card";
 import { isPathOperation } from "./path-operations";
 import { asksClosedBaseChoice } from "./plan-bases";
+import { type UnchangedPath, readUnchangedPath } from "./unchanged-path";
 
 type PathEditInput = {
   goalId: string;
@@ -68,26 +68,19 @@ async function evaluatePathEdit({
     await ensureQuickBaseLessons(applied.state.settings);
   }
 
-  const computed = await computePath({ context, now, state: applied.state });
+  const computed = await computePath({ context, now, preview: !writes, state: applied.state });
 
-  const effect = getPathEffect({
-    built: computed.built,
-    context,
-    previousPath: before.built.items,
-  });
-
-  const unchangedStart =
-    applied.operations.every(({ kind }) => kind === "setAreaStart") &&
-    isDeepStrictEqual(
-      before.built.items.map(({ key }) => key),
-      computed.built.items.map(({ key }) => key),
-    );
+  const previousPath = before.built.items;
+  const { operations: asked } = applied;
 
   return {
-    computed: { ...computed, effect },
-    operations: applied.operations,
+    computed: {
+      ...computed,
+      effect: getPathEffect({ built: computed.built, context, previousPath }),
+    },
+    operations: asked,
     status: "evaluated" as const,
-    unchanged: computed.inputsKey === before.inputsKey || unchangedStart,
+    unchanged: readUnchangedPath({ after: computed, before, context, operations: asked }),
   };
 }
 
@@ -114,7 +107,11 @@ export async function previewPathChange({
   const ready = owned.context.state.graph.skills.length > 0;
 
   return {
-    preview: { effect: ready ? result.computed.effect : null, ready, unchanged: result.unchanged },
+    preview: {
+      effect: ready ? result.computed.effect : null,
+      ready,
+      unchanged: result.unchanged !== null,
+    },
     status: "ready",
   };
 }
@@ -164,7 +161,8 @@ async function commitPathEdit({
 type AppliedEdit =
   | InvalidEdit
   | { change: PathChangeView; changeId: string; status: "applied" }
-  | { status: "notFound" | "unchanged" };
+  | (UnchangedPath & { status: "unchanged" })
+  | { status: "notFound" };
 
 export async function applyPathEdit({
   context,
@@ -188,7 +186,7 @@ export async function applyPathEdit({
   }
 
   if (edit.unchanged) {
-    return { status: "unchanged" };
+    return { ...edit.unchanged, status: "unchanged" };
   }
 
   const changeId = await commitPathEdit({

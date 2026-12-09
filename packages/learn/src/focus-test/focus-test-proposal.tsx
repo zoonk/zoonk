@@ -3,7 +3,6 @@
 import {
   type FocusRow,
   type FocusTestSubject,
-  type FocusTestSummary,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
@@ -33,11 +32,10 @@ export type ProposalAnswer = { change: Proposal; decision: Decision };
 
 /** What the test's own page can change on the plan; a goal still being set up has none. */
 export type FocusTestPlanActions = {
-  changeFocusHref: string;
+  /** Null while the goal is still being set up, before it has a plan page. */
+  changeFocusHref: string | null;
   /** The change as it stands after the answer; null when it wasn't saved. */
   decide: (answer: PlanChangeAnswer) => Promise<PathChangeView | null>;
-  /** The test as it stands after the switch; null when it wasn't saved. */
-  setSessionQuestions: (sessionQuestions: "on" | "paused") => Promise<FocusTestSummary | null>;
 };
 
 export function useProposalAnswer(plan: FocusTestPlanActions | null) {

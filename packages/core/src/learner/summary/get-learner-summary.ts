@@ -25,6 +25,7 @@ import { toIsoDate } from "../../plans/path/plan-date";
 import { countMissions } from "../../sessions/missions";
 import { loadGoalMissions } from "../../sessions/missions/goal-missions";
 import { loadGoalNext } from "../../sets/_utils/load-goal-next";
+import { type GoalNext } from "../../sets/set-contract";
 import { getSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
@@ -39,6 +40,7 @@ import { getNextChangeAt, getSummaryProgress } from "./_utils/summary-progress";
 import {
   type LearnerSummary,
   type LearnerSummaryGoal,
+  type LearnerSummaryNext,
   type LearnerTier,
 } from "./learner-summary-contract";
 
@@ -93,13 +95,35 @@ function getAnalyticsGoal({
   return { kind: goal.kind, phase };
 }
 
-async function loadSummaryMissions({ goal, now }: { goal: Goal | null; now: Date }) {
+function toSummaryNext(next: GoalNext | null): LearnerSummaryNext | null {
+  if (next?.status !== "set") {
+    return null;
+  }
+
+  const { nextKey, review, set } = next;
+  const stop = review?.key === nextKey ? review : set.stops.find(({ key }) => key === nextKey);
+
+  return stop
+    ? {
+        key: stop.key,
+        kind: stop.kind,
+        minutes: stop.minutes,
+        number: stop.number,
+        setId: set.id,
+        title: stop.title,
+      }
+    : null;
+}
+
+async function loadSummaryNext({ goal, now }: { goal: Goal | null; now: Date }) {
   if (goal?.status !== "active") {
-    return [];
+    return { missions: [], next: null };
   }
 
   const next = await loadGoalNext({ goal, now });
-  return next ? loadGoalMissions({ goal, next, now }) : [];
+  const missions = next ? await loadGoalMissions({ goal, next, now }) : [];
+
+  return { missions, next: toSummaryNext(next) };
 }
 
 /** Returns null without a session; reads only saved state and never creates, settles, or re-plans a day. */
@@ -167,8 +191,8 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
   const phaseChallengesRequired = activeGoal?.kind !== "language" || subscription !== null;
   const tier = getTier({ isAnonymous, subscription });
 
-  const [missions, ready, waitingGoals] = await Promise.all([
-    loadSummaryMissions({ goal: activeGoal, now }),
+  const [{ missions, next }, ready, waitingGoals] = await Promise.all([
+    loadSummaryNext({ goal: activeGoal, now }),
     activeGoal ? countReadyMistakes({ goalId: activeGoal.id, userId }) : 0,
     findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId }),
   ]);
@@ -195,6 +219,7 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
       userId,
     },
     missions: countMissions(missions),
+    next,
     nextChangeAt: getNextChangeAt({
       deadlineTimeZones: goals
         .filter((goal) => listed.some(({ daysLeft, id }) => id === goal.id && daysLeft !== null))
