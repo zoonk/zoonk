@@ -93,8 +93,8 @@ struct MaterialWordsField: UIViewRepresentable {
     field.tintColor = UIColor(resource: .foreground)
     field.returnKeyType = returnKey
     field.isEditable = context.environment.isEnabled
-    field.onPaste = { [weak coordinator] pasted, range in
-      coordinator?.paste(pasted, replacing: range) ?? false
+    field.onPaste = { [weak coordinator, weak field] pasted, range in
+      coordinator?.paste(pasted, replacing: range, in: field?.text ?? "") ?? false
     }
     field.onPasteImages = pasteImages
 
@@ -108,8 +108,10 @@ struct MaterialWordsField: UIViewRepresentable {
       field.invalidateIntrinsicContentSize()
     }
 
-    if let range = selection.flatMap({ Self.range($0, in: text) }),
-      range != field.selectedRange, replaced || range != coordinator.reported
+    // Only with words set from outside, such as typing cut to the limit, and only a caret set from
+    // outside too: the field's own last caret belongs to the words it replaced.
+    if replaced, let range = selection.flatMap({ Self.range($0, in: text) }),
+      range != coordinator.reported
     {
       field.selectedRange = range
     }
@@ -170,18 +172,18 @@ struct MaterialWordsField: UIViewRepresentable {
     var parent: MaterialWordsField
     var attributes: [NSAttributedString.Key: Any] = [:]
     var shownLook: Look?
-    /// The field's last selection as reported, so an update doesn't move the caret back to it.
-    var reported: NSRange?
     var isUpdating = false
+    /// The field's last caret as reported to the binding.
+    var reported: NSRange?
+    /// Between a change's start and its text being reported: its caret is reported after it.
+    var isChanging = false
 
     init(_ parent: MaterialWordsField) {
       self.parent = parent
     }
 
     /// What the paste would make of the words: the range it replaces and what it holds.
-    func paste(_ pasted: String, replacing range: NSRange) -> Bool {
-      let words = parent.text
-
+    func paste(_ pasted: String, replacing range: NSRange, in words: String) -> Bool {
       guard let replaced = Range(range, in: words) else {
         return false
       }
@@ -193,6 +195,7 @@ struct MaterialWordsField: UIViewRepresentable {
       _ field: UITextView, shouldChangeTextIn range: NSRange, replacementText typed: String
     ) -> Bool {
       guard typed == "\n" else {
+        isChanging = true
         return true
       }
 
@@ -200,12 +203,23 @@ struct MaterialWordsField: UIViewRepresentable {
       return false
     }
 
+    /// The text first, then its caret, so the caret is never read against the text before it.
     func textViewDidChange(_ field: UITextView) {
+      isChanging = false
       parent.text = field.text
+      report(field)
       field.invalidateIntrinsicContentSize()
     }
 
     func textViewDidChangeSelection(_ field: UITextView) {
+      guard !isChanging else {
+        return
+      }
+
+      report(field)
+    }
+
+    private func report(_ field: UITextView) {
       guard !isUpdating, let text = field.text,
         let range = Range(field.selectedRange, in: text)
       else {
