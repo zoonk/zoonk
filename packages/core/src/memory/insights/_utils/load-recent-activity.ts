@@ -7,6 +7,7 @@ import { getLocalDateInstants } from "../../../learner/_utils/local-time";
 import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
 import { type RecentActivity } from "./activity-signals";
+import { type InsightSet } from "./insight-set";
 
 const WINDOW_DAYS = 7;
 
@@ -31,11 +32,13 @@ function toStudyDays(
 
 export async function loadRecentActivity({
   goal,
+  set,
   now,
   timeZone,
 }: {
   goal: Pick<Goal, "dailyMinutes" | "id" | "userId">;
   now: Date;
+  set?: InsightSet | null;
   timeZone: string;
 }): Promise<RecentActivity> {
   const userId = goal.userId;
@@ -53,8 +56,10 @@ export async function loadRecentActivity({
         studySessionId: true,
       },
       where: {
-        answeredAt: { ...getLocalDateInstants({ from: since }), lte: now },
-        localDate: { gte: since },
+        ...(set?.answers ?? {
+          answeredAt: { ...getLocalDateInstants({ from: since }), lte: now },
+          localDate: { gte: since },
+        }),
         userId,
       },
     }),
@@ -63,13 +68,19 @@ export async function loadRecentActivity({
       select: { cause: true, skillId: true, snapshot: true },
       where: {
         ...visibleMistakeWhere,
-        createdAt: { gte: new Date(now.getTime() - WINDOW_DAYS * MS_PER_DAY), lte: now },
+        ...(set
+          ? { attempt: set.answers }
+          : { createdAt: { gte: new Date(now.getTime() - WINDOW_DAYS * MS_PER_DAY), lte: now } }),
         userId,
       },
     }),
     prisma.learningEvent.findMany({
       select: { kind: true, localDate: true, seconds: true },
-      where: { endedAt: { lte: now, not: null }, localDate: { gte: since }, userId },
+      where: {
+        ...(set ? { OR: set.ledger, goalId: goal.id } : { localDate: { gte: since } }),
+        endedAt: { lte: now, not: null },
+        userId,
+      },
     }),
     loadGoalSkillIds(goal.id),
   ]);
@@ -81,7 +92,8 @@ export async function loadRecentActivity({
 
   return {
     attempts,
-    dailyMinutes: goal.dailyMinutes,
+    dailyMinutes: set ? null : goal.dailyMinutes,
+    ...(set && { scope: "set" as const }),
     mistakes: mistakes.map((mistake) => ({
       ...mistake,
       snapshot: readMistakeSnapshot(mistake.snapshot),

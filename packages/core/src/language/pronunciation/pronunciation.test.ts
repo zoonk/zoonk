@@ -769,7 +769,11 @@ describe(finishPronunciationRound, () => {
     ]);
 
     expect(finished).toStrictEqual(again);
-    expect(finished).toMatchObject({ result: { correct: 1, total: 2 }, status: "ready" });
+
+    expect(finished).toMatchObject({
+      result: { correct: 1, total: 2, week: { kind: "week" } },
+      status: "ready",
+    });
 
     const events = await prisma.learningEvent.findMany({ where: { userId: user.id } });
 

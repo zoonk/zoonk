@@ -62,3 +62,8 @@ export type PlanChangeAnswer = {
   changeId: string;
   surface?: PlanChangeDecisionInput["surface"];
 } & QuotedStatus;
+
+export const pathChangeDecisionInputSchema = planChangeDecisionInputSchema
+  .omit({ surface: true })
+  .extend({ status: z.enum(["applied", "declined", "undone"]) })
+  .meta({ id: "PathPlanChangeDecisionInput" });

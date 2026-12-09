@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { keepSummaryCurrent } from "../../learner/placement/_utils/test-sitting";
+import { settleOpenSet } from "../../sets/_utils/settle-stop";
 import { markPlanWrite } from "../_utils/mark-plan-write";
 import {
   UNDOABLE_KINDS,
@@ -191,9 +192,14 @@ export async function commitPath({
     await maintainChanges({ context, keepsOpenUndo, tx });
     await extraWrites?.(tx);
 
-    if (onLessonStates && held.length > 0) {
+    if (held.length > 0) {
       const goalId = context.goal.id;
-      await onLessonStates(tx, { goalId, lessons: await readOpenPathLessonStates(tx, goalId) });
+
+      if (onLessonStates) {
+        await onLessonStates(tx, { goalId, lessons: await readOpenPathLessonStates(tx, goalId) });
+      } else {
+        await settleOpenSet(tx, { goalId, now: new Date() });
+      }
     }
 
     if (!change) {

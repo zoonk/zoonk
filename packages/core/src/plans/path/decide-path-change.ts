@@ -12,7 +12,7 @@ import { revalidatePlanTags } from "../_utils/replan";
 import { PlanConflictError, unlessPlanConflict, withPlanRetry } from "../plan-conflict";
 import { type PlanChangeDecision } from "../plan-decision-contract";
 import { commitPath } from "./commit-path";
-import { evaluatePathEdit, readPathEditResult } from "./edit-path";
+import { evaluatePathEdit, loadPathEditResult } from "./edit-path";
 import { type OnPathLessonStates } from "./open-lesson-states";
 import { getPathQuote } from "./path-change-view";
 import { isPathOperation, isPathProposal } from "./path-operations";
@@ -187,7 +187,7 @@ export async function decidePathChange({ changeId, decision, goalId, onLessonSta
 
       revalidatePlanTags(context.goal.userId);
 
-      const view = await readPathEditResult({ changeId, context });
+      const view = await loadPathEditResult({ changeId, context, readLatest: true });
 
       return view ? { change: view, status: "updated" as const } : { status: "notFound" as const };
     }),

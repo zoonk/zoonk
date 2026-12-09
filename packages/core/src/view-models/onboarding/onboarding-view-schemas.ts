@@ -5,6 +5,7 @@ import { targetCutoffSchema } from "../../exams/cutoffs/target-cutoff-contract";
 import { goalContentCountrySchema, suggestedCountriesSchema } from "../../goals/country-contract";
 import { GOAL_BREADTHS } from "../../goals/goal-breadth";
 import { goalDraftSchema, regionChoiceSchema } from "../../goals/goal-contract";
+import { pathGoalDraftSchema } from "../../goals/goal-path-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
 import { readerScriptFields } from "../../language/reading-script/reading-script-contract";
 import { sourceReadStatusSchema } from "../../library/sources/source-contract";
@@ -238,3 +239,20 @@ export const onboardingResumeSchema = z
       }),
   })
   .meta({ id: "OnboardingResume" }) satisfies z.ZodType<{ resume: OnboardingResumeView | null }>;
+
+const pathUnderstoodGoalSchema = understoodGoalSchema
+  .extend({ draft: pathGoalDraftSchema })
+  .meta({ id: "PathUnderstoodGoal" });
+
+export const pathGoalUnderstandingViewSchema = z
+  .discriminatedUnion("status", [
+    z.object({ goals: z.array(pathUnderstoodGoalSchema).min(1), status: z.literal("goals") }),
+    goalUnderstandingViewSchema.options[1],
+    goalUnderstandingViewSchema.options[2],
+    goalUnderstandingViewSchema.options[3],
+  ])
+  .meta({ id: "PathGoalUnderstanding" });
+
+export const pathOnboardingDraftViewSchema = onboardingDraftViewSchema
+  .extend({ understanding: pathGoalUnderstandingViewSchema.nullable() })
+  .meta({ id: "PathOnboardingDraft" });

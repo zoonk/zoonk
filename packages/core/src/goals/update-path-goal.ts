@@ -21,7 +21,7 @@ import { type GoalPathView } from "./goal-contract";
 import { type PathGoalUpdateInput, pathGoalUpdateInputSchema } from "./goal-path-contract";
 import { type GoalUpdateResult } from "./update-goal";
 
-type PathGoalUpdateResult =
+export type PathGoalUpdateResult =
   | Exclude<GoalUpdateResult, { status: "updated" }>
   | { goal: GoalPathView; status: "updated" };
 

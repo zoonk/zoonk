@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { applyChangeOperations } from "../_utils/part-areas";
@@ -12,13 +12,12 @@ import { replaceWaitingProposals } from "../_utils/replace-waiting-proposals";
 import { revalidatePlanTags } from "../_utils/replan";
 import { PlanConflictError, withPlanRetry } from "../plan-conflict";
 import { type PlanOperation } from "../plan-contract";
-import { type PathChangeView } from "../plan-path-view-contract";
+import { type PathChangePreview, type PathChangeView } from "../plan-path-view-contract";
 import { type PlanOperationError } from "../planner/plan-operations";
 import { commitPath } from "./commit-path";
 import { computePath, getPathEffect, hasSavedPath } from "./compute-path";
 import { type OnPathLessonStates } from "./open-lesson-states";
-import { toPathChangeView } from "./path-change-view";
-import { type PathEffect } from "./path-effect-contract";
+import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
 import { isPathOperation } from "./path-operations";
 
 type PathEditInput = {
@@ -77,7 +76,7 @@ export async function previewPathChange({
   input,
 }: PathEditInput): Promise<
   | InvalidEdit
-  | { preview: { effect: PathEffect | null; ready: boolean; unchanged: boolean }; status: "ready" }
+  | { preview: PathChangePreview; status: "ready" }
   | { status: "notFound" | "unauthorized" }
 > {
   const owned = await findOwnedPlan({ goalId, timeZone: input.timeZone });
@@ -181,11 +180,13 @@ export async function changeGoalPath({
 export async function proposePathChange({
   goalId,
   operations,
+  provenance,
   reason,
   source,
 }: {
   goalId: string;
   operations: readonly PlanOperation[];
+  provenance?: { generatedAt: Date; model: string; promptVersion: string; runId: string };
   reason: string;
   source: string;
 }): Promise<
@@ -238,6 +239,7 @@ export async function proposePathChange({
             source,
           }),
           planId: context.plan.id,
+          ...provenance,
           reason,
           status: "proposed",
         },
@@ -251,24 +253,26 @@ export async function proposePathChange({
   });
 }
 
-export async function readPathEditResult({
+export async function loadPathEditResult({
   context,
-  tx = prisma,
+  readLatest = false,
   changeId,
 }: {
   context: PlanContext;
-  tx?: TransactionClient;
+  readLatest?: boolean;
   changeId: string;
 }): Promise<PathChangeView | null> {
   const [plan, row] = await Promise.all([
-    tx.plan.findUnique({ select: { version: true }, where: { id: context.plan.id } }),
-    tx.planChange.findFirst({
+    readLatest
+      ? prisma.plan.findUnique({ select: { version: true }, where: { id: context.plan.id } })
+      : context.plan,
+    prisma.planChange.findFirst({
       include: { snapshot: { select: { changeId: true } } },
       where: { id: changeId, planId: context.plan.id },
     }),
   ]);
 
-  return plan && row
+  return plan && row && isVisiblePathChange(row, context)
     ? toPathChangeView({
         change: row,
         context: { ...context, plan: { ...context.plan, version: plan.version } },

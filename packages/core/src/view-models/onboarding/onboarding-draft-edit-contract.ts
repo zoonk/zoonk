@@ -27,73 +27,77 @@ const draftGoalSchema = z
 const draftTextSchema = z.string().trim().min(1).max(MAX_ONBOARDING_ANSWER_LENGTH);
 
 /** Dependent fields follow edits; null dates restore exam dates, while changing the original words needs a new understanding. */
+const goalEditOptions = [
+  z
+    .object({
+      field: z.literal("contentCountry"),
+      goal: draftGoalSchema,
+      value: countryCodeSchema.nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      field: z.enum(["title", "displayName"]),
+      goal: draftGoalSchema,
+      value: goalDraftSchema.shape.title,
+    })
+    .strict(),
+  z
+    .object({
+      field: z.literal("targetDate"),
+      goal: draftGoalSchema,
+      value: z.iso
+        .date()
+        .nullable()
+        .meta({
+          description:
+            "The learner's own deadline; null brings back the exam's dates. From the day after the learner's today in the draft's `timeZone` through 3,650 days after it; a date outside either bound is refused with 422 TARGET_DATE_OUT_OF_RANGE, as POST /goals refuses it",
+        }),
+    })
+    .strict(),
+  z
+    .object({
+      field: z.enum(ONBOARDING_DRAFT_TEXT_FIELDS),
+      goal: draftGoalSchema,
+      value: draftTextSchema.nullable().meta({ description: "Null removes it" }),
+    })
+    .strict(),
+  z
+    .object({
+      field: z.literal("targetRegion"),
+      goal: draftGoalSchema,
+      value: targetRegionSchema
+        .nullable()
+        .meta({ description: "One of the goal's `regionChoices`, or null for none" }),
+    })
+    .strict(),
+  z
+    .object({
+      field: z.literal("readingScript"),
+      goal: draftGoalSchema,
+      value: readingScriptSchema.meta({
+        description:
+          "The script a language goal's learner reads it in, one of `getScriptChoices` for its language. Refused for a language written one way",
+      }),
+    })
+    .strict(),
+  z
+    .object({
+      field: z.literal("languageFocus"),
+      goal: draftGoalSchema,
+      value: z
+        .enum(LANGUAGE_FOCUSES)
+        .meta({
+          description:
+            "`conversation` leans the plan toward speaking with people, `balanced` gives every skill alike. Only for a goal whose card has `languageFocus`; 422 for others",
+        }),
+    })
+    .strict(),
+] as const;
+
 export const onboardingDraftEditSchema = z
   .discriminatedUnion("field", [
-    z
-      .object({
-        field: z.literal("contentCountry"),
-        goal: draftGoalSchema,
-        value: countryCodeSchema.nullable(),
-      })
-      .strict(),
-    z
-      .object({
-        field: z.enum(["title", "displayName"]),
-        goal: draftGoalSchema,
-        value: goalDraftSchema.shape.title,
-      })
-      .strict(),
-    z
-      .object({
-        field: z.literal("targetDate"),
-        goal: draftGoalSchema,
-        value: z.iso
-          .date()
-          .nullable()
-          .meta({
-            description:
-              "The learner's own deadline; null brings back the exam's dates. From the day after the learner's today in the draft's `timeZone` through 3,650 days after it; a date outside either bound is refused with 422 TARGET_DATE_OUT_OF_RANGE, as POST /goals refuses it",
-          }),
-      })
-      .strict(),
-    z
-      .object({
-        field: z.enum(ONBOARDING_DRAFT_TEXT_FIELDS),
-        goal: draftGoalSchema,
-        value: draftTextSchema.nullable().meta({ description: "Null removes it" }),
-      })
-      .strict(),
-    z
-      .object({
-        field: z.literal("targetRegion"),
-        goal: draftGoalSchema,
-        value: targetRegionSchema
-          .nullable()
-          .meta({ description: "One of the goal's `regionChoices`, or null for none" }),
-      })
-      .strict(),
-    z
-      .object({
-        field: z.literal("readingScript"),
-        goal: draftGoalSchema,
-        value: readingScriptSchema.meta({
-          description:
-            "The script a language goal's learner reads it in, one of `getScriptChoices` for its language. Refused for a language written one way",
-        }),
-      })
-      .strict(),
-    z
-      .object({
-        field: z.literal("languageFocus"),
-        goal: draftGoalSchema,
-        value: z
-          .enum(LANGUAGE_FOCUSES)
-          .meta({
-            description:
-              "`conversation` leans the plan toward speaking with people, `balanced` gives every skill alike. Only for a goal whose card has `languageFocus`; 422 for others",
-          }),
-      })
-      .strict(),
+    ...goalEditOptions,
     z
       .object({
         field: z.literal("studyTime"),
@@ -107,3 +111,9 @@ export const onboardingDraftEditSchema = z
   .meta({ id: "OnboardingDraftEdit" });
 
 export type OnboardingDraftEdit = z.infer<typeof onboardingDraftEditSchema>;
+
+export const pathOnboardingDraftEditSchema = z
+  .discriminatedUnion("field", goalEditOptions)
+  .meta({ id: "PathOnboardingDraftEdit" });
+
+export type PathOnboardingDraftEdit = z.infer<typeof pathOnboardingDraftEditSchema>;
