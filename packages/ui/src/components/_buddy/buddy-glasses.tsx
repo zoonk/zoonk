@@ -251,7 +251,18 @@ function RetroGlasses({ outline, uid }: FrameProps) {
   );
 }
 
-function MonocleGlasses({ chain, outline, uid }: FrameProps & { chain: boolean }) {
+/**
+ * The monocle's chain: `hanging` below the face on a whole buddy, `short` inside the pair's own box
+ * when it's drawn alone, so it never reads as a lone circle.
+ */
+export type MonocleChain = "hanging" | "short" | "none";
+
+const MONOCLE_CHAIN: Record<Exclude<MonocleChain, "none">, string> = {
+  hanging: "M86.5 69 C 94 80, 88 92, 74 97.5",
+  short: "M86.5 69 C 95 76, 92 80, 82 78.5 C 74 77.5, 66 76, 61.5 69",
+};
+
+function MonocleGlasses({ chain, outline, uid }: FrameProps & { chain: MonocleChain }) {
   return (
     <g>
       {!outline && (
@@ -259,9 +270,9 @@ function MonocleGlasses({ chain, outline, uid }: FrameProps & { chain: boolean }
           <GoldGradient uid={uid} />
         </defs>
       )}
-      {chain && (
+      {chain !== "none" && (
         <path
-          d="M86.5 69 C 94 80, 88 92, 74 97.5"
+          d={MONOCLE_CHAIN[chain]}
           fill="none"
           stroke={ink(outline, "#e0a534")}
           strokeDasharray="2.6 1.8"
@@ -532,7 +543,7 @@ export function BuddyGlassesFrame({
   tone = "color",
   uid,
 }: {
-  chain: boolean;
+  chain: MonocleChain;
   glasses: BuddyGlasses;
   tone?: GlassesTone;
   uid: string;

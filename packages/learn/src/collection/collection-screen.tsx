@@ -156,7 +156,11 @@ function NextRow({
     <ListGroup>
       <ListRowButton aria-haspopup="dialog" data-next-glasses={pair.glasses} onClick={onOpen}>
         <ListRowLeading className="w-10">
-          <BuddyGlassesArt className="w-10" glasses={pair.glasses} />
+          <BuddyGlassesArt
+            className="text-muted-foreground w-10"
+            glasses={pair.glasses}
+            tone="outline"
+          />
         </ListRowLeading>
         <ListRowContent>
           <ListRowTitle>{label(pair.glasses)}</ListRowTitle>
@@ -166,7 +170,7 @@ function NextRow({
   );
 }
 
-/** The medal and the wins beside the buddy, opening the trophy. */
+/** The medal and the wins beside the buddy, smaller than it, opening the trophy. */
 function TrophyButton({ onOpen, trophy }: { onOpen: () => void; trophy: Trophy }) {
   const format = useFormatter();
   const label = useChallengeWinsLabel();
@@ -179,8 +183,8 @@ function TrophyButton({ onOpen, trophy }: { onOpen: () => void; trophy: Trophy }
       onClick={onOpen}
       type="button"
     >
-      <ChallengeMedal className="mb-1 size-16" tier={trophy.tier} />
-      <BigQuantity className="text-4xl">{format.number(trophy.count)}</BigQuantity>
+      <ChallengeMedal className="mb-1 size-10" tier={trophy.tier} />
+      <BigQuantity className="text-2xl">{format.number(trophy.count)}</BigQuantity>
       <span className="text-muted-foreground text-sm">{label}</span>
     </button>
   );

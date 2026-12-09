@@ -1787,9 +1787,9 @@ msgid "Win your first challenge"
 msgstr "Gagner ton premier défi"
 
 #: src/buddies/buddy-labels.tsx
-msgctxt "cCxCO-"
-msgid "Finish your first weekly Trickster fight"
-msgstr "Terminer ton premier combat hebdomadaire contre le Farceur"
+msgctxt "OrBueZ"
+msgid "Finish a weekly Trickster fight"
+msgstr ""
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "eIhLRn"
