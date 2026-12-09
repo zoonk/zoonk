@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getMissingQuestions, getOnboardingSteps, isGoalSetupLeft } from "./onboarding-steps";
+import {
+  getMissingQuestions,
+  getOnboardingSteps,
+  getPathOnboardingSteps,
+  isGoalSetupLeft,
+} from "./onboarding-steps";
 
 const NEW_PROFILE = { hasBuddy: false, hasEarlierGoals: false };
 
@@ -545,4 +550,32 @@ describe(getMissingQuestions, () => {
       }),
     ).toStrictEqual(["schedule"]);
   });
+});
+
+describe(getPathOnboardingSteps, () => {
+  it.each([
+    { asksDate: false, details: {}, kind: "learn", publicDate: null },
+    { asksDate: false, details: {}, kind: "language", publicDate: null },
+    { asksDate: true, details: { examDay: "booked" }, kind: "exam", publicDate: null },
+    { asksDate: true, details: { materialIntent: "exam" }, kind: "exam", publicDate: null },
+    { asksDate: true, details: {}, kind: "exam", publicDate: "2030-01-01" },
+    {
+      asksDate: false,
+      details: { answered: ["targetDate"] },
+      kind: "exam",
+      publicDate: "2030-01-01",
+    },
+  ] as const)(
+    "only asks for a missing exam date or confirmation of a public day",
+    ({ asksDate, details, kind, publicDate }) => {
+      const steps = getPathOnboardingSteps({
+        goal: { details, kind, replacesGoalId: null, targetDate: publicDate },
+        profile: SET_UP_PROFILE,
+        publicDate,
+      });
+
+      expect(steps.includes("targetDate")).toBe(asksDate);
+      expect(steps).not.toContain("schedule");
+    },
+  );
 });

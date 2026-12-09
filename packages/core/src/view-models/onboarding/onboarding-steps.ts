@@ -302,3 +302,53 @@ export function isGoalSetupLeft(
     }),
   );
 }
+
+export type PathOnboardingStep = Exclude<OnboardingStep, "schedule">;
+
+export function getPathOnboardingSteps({
+  publicDate,
+  ...options
+}: Parameters<typeof getOnboardingSteps>[0] & {
+  publicDate?: string | null;
+}): PathOnboardingStep[] {
+  const { goal } = options;
+  const known =
+    goal.targetDate !== null && getAnsweredQuestions(goal.details).includes("targetDate");
+  const confirmPublic = publicDate && (!goal.targetDate || publicDate === goal.targetDate);
+
+  const askDate =
+    goal.kind === "exam" &&
+    !known &&
+    (Boolean(confirmPublic) ||
+      (!goal.targetDate &&
+        (isClassTest(goal.details) || isBookedExam(goal) || goal.daysUnknown === true)));
+
+  const steps = getOnboardingSteps(options).filter(
+    (step) => step !== "schedule" && step !== "targetDate",
+  );
+
+  if (!askDate) {
+    return steps;
+  }
+
+  const target = steps.findIndex(
+    (step) => !ONBOARDING_QUESTIONS.some((question) => step === question),
+  );
+
+  return [...steps.slice(0, target), "targetDate", ...steps.slice(target)];
+}
+
+export function isGoalPathSetupLeft(goal: Parameters<typeof isGoalSetupLeft>[0]): boolean {
+  return hasOnboardingQuestions(
+    getPathOnboardingSteps({
+      goal: {
+        details: isJsonObject(goal.details) ? goal.details : {},
+        kind: goal.kind,
+        planRevealed: goal.planRevealedAt !== null,
+        replacesGoalId: goal.replacesGoalId,
+        targetDate: goal.kind === "exam" && goal.targetDate ? toIsoDate(goal.targetDate) : null,
+      },
+      profile: { hasBuddy: true, hasEarlierGoals: true },
+    }),
+  );
+}

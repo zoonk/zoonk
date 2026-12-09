@@ -295,3 +295,8 @@ export type GoalView = GoalCountryFields &
     timezone: string | null;
     title: string;
   };
+
+export type GoalPathView = Omit<
+  GoalView,
+  "dailyMinutes" | "plan" | "studyDays" | "studyTime" | "targetDate"
+> & { examDate: string | null; plan: Omit<NonNullable<GoalView["plan"]>, "endDate"> | null };
