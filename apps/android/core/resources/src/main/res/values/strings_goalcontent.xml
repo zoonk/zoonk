@@ -89,8 +89,6 @@
     <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Questions</string>
     <string name="goalcontent_chapters">Chapters</string>
-    <!-- The next day the plan studies a subject. -->
-    <string name="goalcontent_next_date">Next date</string>
     <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">Skipped</string>
     <plurals name="goalcontent_lessons_skipped">
