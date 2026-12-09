@@ -772,12 +772,3 @@ private struct PlanFinishedSlot: View {
     }
   }
 }
-
-func planLevelName(_ level: String) -> String {
-  switch level {
-  case "overview": String(localized: "Overview", table: "Plan", comment: "A course level")
-  case "beginner": String(localized: "Beginner", table: "Plan", comment: "A course level")
-  case "intermediate": String(localized: "Intermediate", table: "Plan", comment: "A course level")
-  default: String(localized: "Advanced", table: "Plan", comment: "A course level")
-  }
-}

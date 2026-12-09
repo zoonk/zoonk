@@ -78,8 +78,8 @@ final class GoalPlanTests: XCTestCase {
     let parts = PlanDate.dayAndYear("2027-11-14", locale: Locale(identifier: "en_US"))
     let year = try XCTUnwrap(parts.year)
 
-    XCTAssertEqual(parts.text[year].trimmingCharacters(in: .whitespaces), "2027")
-    XCTAssertTrue(parts.text.hasPrefix("Nov 14"))
+    XCTAssertEqual(parts.text, "Nov 14 2027", "the comma joining the year goes")
+    XCTAssertEqual(String(parts.text[year]), "2027")
   }
 }
 

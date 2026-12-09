@@ -820,11 +820,6 @@ enum PlanDate {
     return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
   }
 
-  /// Sunday counted 0, as a schedule's `weekdayMinutes`.
-  static func weekday(_ isoDate: String) -> Int? {
-    date(isoDate).map { calendar.component(.weekday, from: $0) - 1 }
-  }
-
   static func days(from start: String, to end: String) -> Int {
     guard let start = date(start), let end = date(end) else {
       return 0
@@ -899,11 +894,6 @@ enum PlanDate {
     format(isoDate, .sentence, today: today)
   }
 
-  /// "Monday, May 5", with the year when it isn't this year's.
-  static func weekdayDay(_ isoDate: String, today: String) -> String {
-    format(isoDate, .sentence, today: today, weekday: true)
-  }
-
   /// "Nov 3 – 9", with the year when either end isn't in this year.
   static func range(from start: String, to end: String, today: String) -> String {
     guard let first = date(start), let last = date(end), first <= last else {
@@ -950,32 +940,6 @@ enum PlanDate {
     format(isoDate, month ? .sentenceMonth : .sentence, today: isoDate, year: .always)
   }
 
-  /// Main's `useFormatFinishDate`: when a plan finishes, in a sentence: "May 5, 2027",
-  /// "May 2027" or "2031".
-  static func finishText(_ isoDate: String, grain: DateGrain) -> String {
-    switch grain {
-    case .day: longText(isoDate)
-    case .month: longText(isoDate, month: true)
-    case .year: text(isoDate, today: isoDate, grain: .year)
-    }
-  }
-
-  /// An estimate within six weeks of `today` can name its day; a farther one only its month.
-  static func isNear(_ isoDate: String, to today: String) -> Bool {
-    abs(days(from: today, to: isoDate)) <= 42
-  }
-
-  /// Main's `useGoalDateValues`: a goal's date in a sentence, kept on one line and marked "~" when
-  /// it's estimated.
-  static func goalText(_ isoDate: String, month: Bool, estimated: Bool) -> String {
-    let date = longText(isoDate, month: month).replacingOccurrences(of: " ", with: "\u{00A0}")
-
-    return estimated
-      ? String(
-        localized: "~\(date)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'")
-      : date
-  }
-
   /// A wall-clock time in the app's language, such as "7:30 AM" or "19:05".
   static func timeOfDay(minutes: Int, locale: Locale = .appLanguage) -> String {
     let time = calendar.date(
@@ -1017,11 +981,29 @@ enum PlanDate {
     withYear(isoDate, role: .rowMonth, locale: locale)
   }
 
-  /// A day and its year, as `monthAndYear` sets a month's apart: "Nov 14 2027", the year small.
+  /// A day and its year, as main's `useDayYearParts` sets them apart: a year written last drops
+  /// what joins it ("Nov 14" "2027"), one written first keeps its own ("2027年" "11月14日").
   static func dayAndYear(_ isoDate: String, locale: Locale = .appLanguage) -> (
     text: String, year: Range<String.Index>?
   ) {
-    withYear(isoDate, role: .row, locale: locale)
+    guard let date = date(isoDate) else {
+      return (isoDate, nil)
+    }
+
+    let dayStyle = DateRole.row.style(weekday: false, locale: locale)
+    let full = date.formatted(dayStyle.year())
+    let year = date.formatted(DateRole.year.style(weekday: false, locale: locale))
+
+    guard let found = full.range(of: year) else {
+      return (full, nil)
+    }
+
+    if found.lowerBound == full.startIndex {
+      return withYear(isoDate, role: .row, locale: locale)
+    }
+
+    let text = "\(date.formatted(dayStyle)) \(year)"
+    return (text, text.range(of: year, options: .backwards))
   }
 
   private static func withYear(_ isoDate: String, role: DateRole, locale: Locale) -> (
