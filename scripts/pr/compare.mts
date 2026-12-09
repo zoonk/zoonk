@@ -4,7 +4,6 @@ import { type Sides, pairItems } from "./media.mts";
 
 const BYTES_PER_PIXEL = 4;
 
-/** No eye or reader sees a channel move this little, so a retake that moved it keeps its read. */
 const UNSEEN_LEVELS = 2;
 
 type Box = { height: number; width: number; x: number; y: number };
