@@ -153,8 +153,8 @@ export async function dismissGenerationFailures({
         : sql``;
 
       return prisma.$executeRaw`
-        INSERT INTO ai_failure_dismissals (workflow, target_id, run)
-        SELECT ${workflow}::text, id, ${source.run}
+        INSERT INTO ai_failure_dismissals (workflow, target_id, run, dismissed_at)
+        SELECT ${workflow}::text, id, ${source.run}, NOW() AT TIME ZONE 'UTC'
         FROM ${source.table}
         WHERE ${openFailureSql(workflow)} ${target}
         ON CONFLICT DO NOTHING

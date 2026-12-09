@@ -99,7 +99,7 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
                 <FailureState failure={failure} now={now} />
               </TableCell>
               <TableCell>{formatDateTime(failure.updatedAt)}</TableCell>
-              <TableCell className="text-right">
+              <TableCell className="max-md:col-span-full">
                 <DismissAiFailureButton
                   run={failure.run}
                   targetId={failure.id}
