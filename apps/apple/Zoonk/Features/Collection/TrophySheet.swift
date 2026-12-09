@@ -33,7 +33,8 @@ struct TrophySheet: View {
 
       WinRows()
     }
-    .loads(store.wins, refreshable: false)
+    // A first page that didn't load is asked for again each time the sheet opens.
+    .loads(store.wins, refreshable: false, retriesAFailure: true)
   }
 }
 
@@ -135,6 +136,10 @@ private struct WinRows: View {
           .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
         }
+      }
+    } else if case .failed = store.wins.state {
+      Section {
+        BuddyListFailure { await store.wins.refresh() }
       }
     } else if store.wins.state == .loading {
       Section {

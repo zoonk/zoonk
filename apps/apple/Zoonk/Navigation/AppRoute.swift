@@ -6,7 +6,8 @@ enum AppRoute: Hashable, Identifiable {
   case languageUnit(chapterId: String)
   /// `subjectKey` opens it at that subject's maps.
   case mindMaps(subjectKey: String? = nil)
-  case exam
+  /// `speaking` opens it at its Speaking section.
+  case exam(speaking: Bool = false)
   case mockChooser
   case mistakes
   case completedLessons

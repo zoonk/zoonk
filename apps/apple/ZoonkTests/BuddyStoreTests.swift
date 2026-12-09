@@ -50,6 +50,21 @@ final class BuddyStoreTests: XCTestCase {
     XCTAssertFalse(saved)
   }
 
+  func testTwoFailedWearsPutBackThePairTheServerTook() async {
+    let api = BuddyAPIStub()
+    api.saveFailure = APIError.network
+    let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .buddyTestAccount)))
+    await store.status.load()
+    await store.collection.load()
+
+    let first = Task { await store.wear(.aviator) }
+    let second = Task { await store.wear(.star) }
+    _ = await (first.value, second.value)
+
+    XCTAssertEqual(store.status.value?.buddy.glasses, .round)
+    XCTAssertEqual(store.collection.value?.worn, .round)
+  }
+
   func testExpiredSessionOnSaveSignsOutWithoutRollingBack() async {
     let session = SessionStore.preview(account: .buddyTestAccount)
     let api = BuddyAPIStub()

@@ -24,6 +24,18 @@ enum GlassesTone: Sendable {
   case color, outline
 }
 
+/// Main's `MonocleChain`.
+enum MonocleChain {
+  case hanging, short
+
+  fileprivate var path: String {
+    switch self {
+    case .hanging: "M86.5 69 C 94 80, 88 92, 74 97.5"
+    case .short: "M86.5 69 C 95 76, 92 80, 82 78.5 C 74 77.5, 66 76, 61.5 69"
+    }
+  }
+}
+
 /// Main's `BuddyGlassesFrame`: every pair in the face's 120-unit box (eyes at x 44 and 76, y 58).
 struct BuddyGlassesArt {
   let pair: GlassesPair
@@ -31,8 +43,9 @@ struct BuddyGlassesArt {
   /// The ink frames' color: dark on the buddy, light for a pair alone on a dark page.
   var ink = glassesInk
   var outlineColor = Color.mutedForeground
-  /// The monocle's chain hangs below the face, so a pair drawn alone leaves it out.
-  var chain = true
+  /// The monocle's chain hangs below the face on the buddy; a pair drawn alone keeps a short one
+  /// inside its own box, so it never reads as a lone circle.
+  var chain = MonocleChain.hanging
 
   init(glasses: BuddyGlasses) {
     pair = GlassesPair(glasses)
@@ -40,7 +53,7 @@ struct BuddyGlassesArt {
 
   init(
     pair: GlassesPair, tone: GlassesTone = .color, ink: Color = glassesInk,
-    outlineColor: Color = .mutedForeground, chain: Bool = true
+    outlineColor: Color = .mutedForeground, chain: MonocleChain = .hanging
   ) {
     self.pair = pair
     self.tone = tone
@@ -206,11 +219,8 @@ struct BuddyGlassesArt {
   }
 
   private func monocle(_ painter: ArtPainter) {
-    if chain {
-      painter.stroke(
-        svg("M86.5 69 C 94 80, 88 92, 74 97.5"), paint(0xe0a534), width: 1.8, cap: .round,
-        dash: [2.6, 1.8])
-    }
+    painter.stroke(
+      svg(chain.path), paint(0xe0a534), width: 1.8, cap: .round, dash: [2.6, 1.8])
     lenses(
       painter, [ArtShape.circle(76, 58, 14.5)], tint: .white, opacity: 0.16,
       rim: metal(gold, start: .top, end: .bottom), width: 3.6)
@@ -355,7 +365,7 @@ struct GlassesMark: View {
 
       BuddyGlassesArt(
         pair: pair, tone: tone, ink: colorScheme == .dark ? Color(.foreground) : glassesInk,
-        chain: false
+        chain: .short
       )
       .draw(ArtPainter(context: context, poses: [:]))
     }

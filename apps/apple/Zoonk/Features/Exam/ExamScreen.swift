@@ -3,10 +3,13 @@ import SwiftUI
 /// How ready the learner is lives on the Plan, so it isn't repeated here.
 struct ExamScreen: View {
   @Environment(ExamStore.self) private var store
+  var opensAtSpeaking = false
 
   var body: some View {
     ShownGoalPage { goal in
-      ExamContent(exam: store.exam(goalId: goal.id), options: store.mockOptions(goalId: goal.id))
+      ExamContent(
+        exam: store.exam(goalId: goal.id), options: store.mockOptions(goalId: goal.id),
+        opensAtSpeaking: opensAtSpeaking)
     }
   }
 }
@@ -14,6 +17,7 @@ struct ExamScreen: View {
 private struct ExamContent: View {
   let exam: Resource<ExamView>
   let options: Resource<MockOptions>
+  let opensAtSpeaking: Bool
 
   var body: some View {
     content
@@ -52,7 +56,7 @@ private struct ExamContent: View {
         await exam.refresh()
       }
     case .loaded(let view):
-      ExamList(exam: view, options: options.value)
+      ExamList(exam: view, options: options.value, opensAtSpeaking: opensAtSpeaking)
     }
   }
 }
@@ -61,6 +65,7 @@ struct ExamList: View {
   @Environment(AppRouter.self) private var router
   let exam: ExamView
   let options: MockOptions?
+  var opensAtSpeaking = false
   /// Above the split: folding iPhone Duo recreates its panes, and the result form and the speaking
   /// mock's start are in one.
   @State private var result = ExamResultForm()
@@ -118,21 +123,34 @@ struct ExamList: View {
   /// open through a rotation, a resize or a fold.
   private var panes: some View {
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
-      ZoonkList {
-        ExamSubjectsSection(exam: exam)
-        about
+      ScrollViewReader { proxy in
+        ZoonkList {
+          ExamSubjectsSection(exam: exam)
+          about
+        }
+        .onAppear { openAtSpeaking(proxy) }
       }
     } content: { isBeside in
-      ZoonkList {
-        ForEach(ExamPart.order(isBeside: isBeside), id: \.self) { part in
-          switch part {
-          case .moment: moment
-          case .mocks: ExamMocksSection(exam: exam)
-          case .subjects: ExamSubjectsSection(exam: exam)
-          case .about: about
+      ScrollViewReader { proxy in
+        ZoonkList {
+          ForEach(ExamPart.order(isBeside: isBeside), id: \.self) { part in
+            switch part {
+            case .moment: moment
+            case .mocks: ExamMocksSection(exam: exam)
+            case .subjects: ExamSubjectsSection(exam: exam)
+            case .about: about
+            }
           }
         }
+        .onAppear { openAtSpeaking(proxy) }
       }
+    }
+  }
+
+  /// Main's `?section=speaking`: the page opens with its Speaking section at the top.
+  private func openAtSpeaking(_ proxy: ScrollViewProxy) {
+    if opensAtSpeaking {
+      proxy.scrollTo(ExamSpeakingSection.place, anchor: .top)
     }
   }
 
@@ -937,6 +955,8 @@ private struct ExamMapSection: View {
 }
 
 private struct ExamSpeakingSection: View {
+  static let place = "exam-speaking"
+
   @Environment(LearnerSummaryStore.self) private var learner
   let exam: ExamView
   let callStart: CallStart
@@ -956,6 +976,7 @@ private struct ExamSpeakingSection: View {
             Image(systemName: "mic")
           }
         }
+        .id(Self.place)
       }
     }
   }
@@ -993,6 +1014,7 @@ private struct SpeakingMockSection: View {
         Image(systemName: "mic")
           .accessibilityHidden(true)
       }
+      .id(ExamSpeakingSection.place)
 
       if paused {
         Label {

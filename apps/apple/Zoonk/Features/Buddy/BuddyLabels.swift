@@ -165,7 +165,7 @@ extension GlassesPair {
         "Win your first challenge", tableName: "Buddy", comment: "How the star glasses are earned")
     case .aviator:
       Text(
-        "Finish your first weekly Trickster fight", tableName: "Buddy",
+        "Finish a weekly Trickster fight", tableName: "Buddy",
         comment: "How the aviator glasses are earned")
     case .catEye:
       Text(

@@ -156,7 +156,7 @@ struct PlanPathRows: View {
       Image(systemName: "flag")
     }
     if context.goal.kind == .exam {
-      PlanRouteLink(route: .exam) { row }
+      PlanRouteLink(route: .exam()) { row }
     } else {
       row
     }
@@ -350,7 +350,7 @@ private struct PlanPhaseRow: View {
           .railNode(rail, hasNode: false)
         }
       } else if context.goal.kind == .exam {
-        PlanRouteLink(route: .exam) { row }
+        PlanRouteLink(route: .exam()) { row }
           .railNode(rail)
       } else {
         row

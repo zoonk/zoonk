@@ -25,7 +25,7 @@ final class PlanPathRowTests: XCTestCase {
 
     try await activate(where: { $0.hasPrefix(context.goal.displayName) }, in: window)
 
-    XCTAssertEqual(opened, .exam)
+    XCTAssertEqual(opened, .exam())
   }
 
   func testChapterWithoutADestinationUsesNormalInkUnlessItsLessonsAreBeingWritten() throws {

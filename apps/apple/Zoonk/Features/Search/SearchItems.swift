@@ -182,7 +182,7 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
       action: .present(.account(.certificates))))
 
   if places.exam {
-    items.append(place(.exam, route: .exam))
+    items.append(place(.exam, route: .exam()))
   }
 
   if places.speaking {

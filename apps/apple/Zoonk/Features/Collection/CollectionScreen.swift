@@ -123,7 +123,7 @@ private struct CollectionContent: View {
             previewing = PreviewedPair(pair: next.pair)
           } label: {
             ListRow(next.pair.action(buddy: name)) {
-              GlassesMark(pair: next.pair)
+              GlassesMark(pair: next.pair, tone: .outline)
                 .frame(width: 40)
             }
             .disclosureChevron()
@@ -192,6 +192,8 @@ private struct CollectionContent: View {
       router.open(.languageUnit(chapterId: call.chapterId))
     case .CollectionOpensBuddy:
       router.showRoot(of: .buddy)
+    case .CollectionOpensExamSpeaking:
+      router.open(.exam(speaking: true))
     case .CollectionOpensMindMaps:
       router.open(.mindMaps())
     case .CollectionOpensMistakes:
@@ -213,15 +215,15 @@ private struct PreviewedPair: Identifiable {
   var id: GlassesPair { pair }
 }
 
-/// The buddy wearing its pair and, once there's a win, the medal with the wins beside it, opening
-/// the trophy.
+/// The buddy wearing its pair and, once there's a win, the medal with the wins beside it, smaller,
+/// opening the trophy.
 private struct CollectionHero: View {
   let look: BuddyLook
   let trophy: ChallengeWinsTrophy?
   let openTrophy: () -> Void
 
   @ScaledMetric(relativeTo: .largeTitle) private var height = 176.0
-  @ScaledMetric(relativeTo: .largeTitle) private var medal = 64.0
+  @ScaledMetric(relativeTo: .largeTitle) private var medal = 40.0
 
   var body: some View {
     HStack(spacing: 16) {

@@ -52,7 +52,7 @@ enum AppTab: Hashable {
     case .savedLessons: .savedLessons
     case .completedLessons: .completedLessons
     case .certificates: .certificates
-    case .exam: .exam
+    case .exam: .exam()
     case .mockExam: .mockChooser
     case .speaking: .speaking
     case .mindMaps: .mindMaps()

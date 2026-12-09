@@ -18,6 +18,10 @@ final class BuddyStore {
   @ObservationIgnored private let saves: LearnerSaves
   @ObservationIgnored private var latestSave = 0
   @ObservationIgnored private var latestWear = 0
+  @ObservationIgnored private var wearsSaving = 0
+  /// The pair the server last took, which a failed wear puts back.
+  @ObservationIgnored private var confirmedWear:
+    (status: BuddyGlasses?, collection: BuddyCollection.WornPayload?) = (nil, nil)
   @ObservationIgnored private var conversationLists: [String: Resource<BuddyConversations>] = [:]
 
   init(api: any BuddyAPIClient, cache: AppCache) {
@@ -37,7 +41,11 @@ final class BuddyStore {
     }
 
     collection = cache.resource(
-      audience: .signedIn, domains: [.goals, .learningProfile, .userProgress, .userSession]
+      audience: .signedIn,
+      domains: [
+        .buddyConversations, .goals, .learningProfile, .savedMindMaps, .userProgress, .userSession,
+        .userSubscription,
+      ]
     ) { session in
       guard let session else {
         return nil
@@ -205,24 +213,33 @@ final class BuddyStore {
     return false
   }
 
-  /// The buddy has them on at once, here and in the collection. A failed save puts back the pair
-  /// it wore, unless a later pair went on since.
+  /// The buddy has them on at once, here and in the collection. Wears save in the order tapped; when
+  /// the latest fails, the buddy puts back the last pair the server took.
   func wear(_ glasses: BuddyGlasses) async -> MutationResult<Void> {
     latestWear += 1
     let request = latestWear
-    let previous = (
-      status: status.value?.buddy.glasses,
-      collection: collection.value?.worn
-    )
-    show(status: glasses, collection: .init(rawValue: glasses.rawValue))
+
+    if wearsSaving == 0 {
+      confirmedWear = (status.value?.buddy.glasses, collection.value?.worn)
+    }
+
+    wearsSaving += 1
+    defer { wearsSaving -= 1 }
+    let pair = BuddyCollection.WornPayload(rawValue: glasses.rawValue)
+    show(status: glasses, collection: pair)
 
     return await saves.save { [api, cache] in
       let result = await cache.mutate(invalidating: [.learningProfile]) { identity in
         try await api.wear(glasses, token: identity.bearerToken)
       }
 
-      if request == self.latestWear, case .failed = result {
-        self.show(status: previous.status, collection: previous.collection)
+      switch result {
+      case .done:
+        self.confirmedWear = (glasses, pair)
+      case .failed where request == self.latestWear:
+        self.show(status: self.confirmedWear.status, collection: self.confirmedWear.collection)
+      case .failed, .obsolete:
+        break
       }
 
       return result

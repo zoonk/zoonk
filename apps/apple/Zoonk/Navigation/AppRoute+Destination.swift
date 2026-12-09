@@ -97,8 +97,8 @@ extension AppRoute {
       LanguageUnitScreen(chapterId: chapterId)
     case .mindMaps(let subjectKey):
       MindMapsScreen(subjectKey: subjectKey)
-    case .exam:
-      ExamScreen()
+    case .exam(let speaking):
+      ExamScreen(opensAtSpeaking: speaking)
     case .mockChooser:
       MockChooserScreen()
     case .mistakes:
