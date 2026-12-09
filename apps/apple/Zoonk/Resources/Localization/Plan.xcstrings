@@ -12329,6 +12329,72 @@
         }
       }
     },
+    "closeFocus" : {
+      "comment" : "[button] Closes the focus once its change is saved",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
+          }
+        }
+      }
+    },
     "Coming up" : {
       "comment" : "Spoken state of a later lesson",
       "localizations" : {
@@ -13528,7 +13594,7 @@
       }
     },
     "Done" : {
-      "comment" : "Closes the focus once its change is saved\n[completion-status] Spoken state of a lesson done",
+      "comment" : "[completion-status] Spoken state of a lesson done",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21141,7 +21207,7 @@
       }
     },
     "Paused" : {
-      "comment" : "[goal-tag] Status of a goal the learner paused.",
+      "comment" : "[status] Under the plan's top while the learner's goal is paused.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

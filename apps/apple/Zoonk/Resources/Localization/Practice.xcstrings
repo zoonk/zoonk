@@ -11632,7 +11632,7 @@
       }
     },
     "Right answers" : {
-      "comment" : "Under the checks of the right answers in a quiz duel the learner didn't win.",
+      "comment" : "[raw-count] Under the checks of the right answers in a quiz duel the learner didn't win.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11661,13 +11661,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正解"
+            "value" : "正解数"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정답"
+            "value" : "정답 수"
           }
         },
         "pl" : {

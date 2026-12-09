@@ -95,7 +95,7 @@
     <string name="today_next_preparing">Deine nächsten Lektionen werden vorbereitet…</string>
     <!-- On Today, over the button that makes them ready: the lessons the learner studies next. -->
     <string name="today_next_lessons">Deine nächsten Lektionen</string>
-    <!-- [skip-button] Beside Start on a mock exam, an essay or a long test: goes on without it. -->
+    <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">Überspringen</string>
     <string name="today_get_lessons">Lektionen vorbereiten lassen</string>
     <string name="today_open_failed">Wir konnten den nächsten Schritt nicht öffnen. Versuch es noch einmal.</string>

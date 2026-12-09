@@ -93,7 +93,7 @@
     <string name="today_next_preparing">次のレッスンを準備しています…</string>
     <!-- On Today, over the button that makes them ready: the lessons the learner studies next. -->
     <string name="today_next_lessons">次のレッスン</string>
-    <!-- [skip-button] Beside Start on a mock exam, an essay or a long test: goes on without it. -->
+    <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">スキップ</string>
     <string name="today_get_lessons">レッスンを用意する</string>
     <string name="today_open_failed">次のステップに進めませんでした。もう一度試してください。</string>

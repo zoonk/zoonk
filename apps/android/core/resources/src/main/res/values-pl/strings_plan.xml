@@ -225,7 +225,7 @@
   "plan_outside_skipped_base": "e92a706e38bfe6d198ee8b8442b1f4a7c525bf89ad7b8b999e2ed43f2795f8c5",
   "plan_outside_skipped_module": "270754f9c73cf8d3c58e54c7e137e7d95de7f222d08acbf72ae1cc3fa1a5b24e",
   "plan_pause_goal": "1b0638fe8fe987c5629b379c53f2801a8ce9366ecb61524e5832853ee466357f",
-  "plan_paused": "8b90a477505b7cd35e54a2031090260d2b02be7ec973f4956cecb5382d259d58",
+  "plan_paused": "cf30161673b816c563a5038f80a60a0e77ef85699a1abb3c281d73bb8701fc71",
   "plan_phase_foundations": "ea0c32229b190154675e8e7c07196aafaffb585ac18f49acaf7ac457162400f1",
   "plan_phase_gaps": "54b38d653e466fe11b43d9676a3be3cc80f442083b5c55f13bf098e6be99133e",
   "plan_phase_number": "81bae187bc8a78f68dc7725e22c933bb83fbac14c49dd1445ff6699de5f2ec23",
@@ -906,8 +906,8 @@
     <string name="plan_exam_day_about">Przybliżony dzień egzaminu: %1$s</string>
     <!-- The value of the exam date row while the exam's date isn't known. -->
     <string name="plan_exam_date_not_set">Nie ustawiono</string>
-    <!-- Status of a goal the learner paused. -->
-    <string name="plan_paused">Wstrzymany</string>
+    <!-- [status] Under the plan's top while the learner's goal is paused. -->
+    <string name="plan_paused">Wstrzymano</string>
     <!-- Lessons a change adds to the learner's plan, as a signed count. -->
     <plurals name="plan_effect_lessons_added">
         <item quantity="one">+%d lekcja</item>

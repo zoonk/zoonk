@@ -95,6 +95,6 @@
     <string name="story_next_level_line">完了したところから始まります。</string>
     <!-- A title over courses related to a subject the learner just finished. -->
     <string name="story_next_level_related">関連コース</string>
-    <!-- [next-level-button] Goes on with the finished subject at its next level. -->
+    <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">続ける</string>
 </resources>

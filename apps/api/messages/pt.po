@@ -200,25 +200,25 @@ msgctxt "m-X1D0"
 msgid "Back to Zoonk"
 msgstr "Voltar para o Zoonk"
 
-#. [noun] A language goal's conversation call, named in a reminder.
+#. A language goal's conversation call, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "f-GKc4"
 msgid "Call"
 msgstr "Conversa"
 
-#. [noun] A writing task, named in a reminder.
+#. A writing task, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "GoReDj"
 msgid "Writing"
 msgstr "Escrita"
 
-#. [noun] A lesson, named in a reminder.
+#. A lesson, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "Aula"
 
-#. [noun] A practice exam in the real exam's format, named in a reminder.
+#. A practice exam in the real exam's format, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "6ppMud"
 msgid "Mock exam"
@@ -236,11 +236,11 @@ msgctxt "R-J5ox"
 msgid "Review"
 msgstr "Revisar"
 
-#. [noun] A test with questions on every topic, named in a reminder.
+#. A test with questions on every topic, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "jpMe3K"
 msgid "Test on every topic"
-msgstr "Teste de todos os tópicos"
+msgstr "Teste sobre todos os tópicos"
 
 #. A short game against the Trickster, a character, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts

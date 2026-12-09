@@ -858,7 +858,7 @@ msgctxt "DxPDlc"
 msgid "That didn't save. Try again."
 msgstr "Ça n’a pas été enregistré. Réessaie."
 
-#. Read aloud for a meter or a line of study steps: how many of them are done, such as “1 of 4 done”.
+#. [session-progress] Read aloud for a meter or a line of study steps: how many of them are done, such as “1 of 4 done”.
 #: src/_components/set-meter.tsx
 msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
@@ -4866,7 +4866,7 @@ msgctxt "yaK5-i"
 msgid "Not tested yet"
 msgstr "Pas encore évalué"
 
-#. [goal-tag] Status of a goal the learner paused.
+#. [status] Under the plan's top while the learner's goal is paused.
 #. [status] On a row whose calls can't start right now because calls are paused
 #: src/journey/plan-summary.tsx
 #: src/language/unit/practice-conversation.tsx
@@ -9901,7 +9901,7 @@ msgctxt "jZ8hrg"
 msgid "Where would you like to start?"
 msgstr "Où aimerais-tu commencer ?"
 
-#. The name of a course's placement test, on the card that offers it.
+#. [placement-test] The name of a course's placement test, on the card that offers it.
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "xu6eM8"
 msgid "Test"
@@ -12049,7 +12049,7 @@ msgctxt "stepKinds.Z9Sg5E"
 msgid "Mind maps"
 msgstr "Cartes mentales"
 
-#. [noun] Names the kind of study step that is a test on every topic.
+#. [step-kind] Names the kind of study step that is a test on every topic.
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.xu6eM8"
 msgid "Test"

@@ -20,7 +20,7 @@
   "story_mistakes_fixed": "46fc6a15d5f1c7171157a9c8f9216a03a359b9602d4f4e07cf32b9b4f7f64f06",
   "story_next_level": "6e5f4b8e026c275fe2e9314203148bdf2d490194e9001dc73e604d0c09fe8131",
   "story_next_level_aim": "7625f09946ad042dd8d6bd0289fc772d76b07486edc49502bfe36ef072a35bcc",
-  "story_next_level_keep_going": "2ef48963d1e67de63040dacfa09840d2db33131f69b30f7dddc2bdc64abda61a",
+  "story_next_level_keep_going": "09c973e4db98d8c57ab596187b7cf0aafff3badd1bc8a2051061f35a774e707c",
   "story_next_level_line": "07c4d584a304b4592af2ccf9480fd015bb5d7ee176f062ffa1c3713a80a3dcb1",
   "story_next_level_related": "99fa0b2661aa6486122e4aaa9267a4ef35541276ad14e484d3d840f9e5e70596",
   "story_practice_complete": "a4ae1a07f1e765080e1c4dd82e8635ab63df0f77a94c6e6b741848a5545e63e1",
@@ -105,6 +105,6 @@
     <string name="story_next_level_line">Começa de onde você parou.</string>
     <!-- A title over courses related to a subject the learner just finished. -->
     <string name="story_next_level_related">Cursos relacionados</string>
-    <!-- [next-level-button] Goes on with the finished subject at its next level. -->
-    <string name="story_next_level_keep_going">Continue</string>
+    <!-- Goes on with the finished subject at its next level. -->
+    <string name="story_next_level_keep_going">Continuar</string>
 </resources>

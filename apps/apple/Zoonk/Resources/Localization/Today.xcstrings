@@ -4215,7 +4215,7 @@
       }
     },
     "Skip" : {
-      "comment" : "[button] Leaves out a long task, such as a mock exam, and goes on to the next lessons.",
+      "comment" : "Leaves out a long task, such as a mock exam, and goes on to the next lessons.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

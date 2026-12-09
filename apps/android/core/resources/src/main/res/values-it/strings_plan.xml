@@ -876,7 +876,7 @@
     <string name="plan_exam_day_about">Giorno dell’esame: circa %1$s</string>
     <!-- The value of the exam date row while the exam's date isn't known. -->
     <string name="plan_exam_date_not_set">Non specificato</string>
-    <!-- Status of a goal the learner paused. -->
+    <!-- [status] Under the plan's top while the learner's goal is paused. -->
     <string name="plan_paused">In pausa</string>
     <!-- Lessons a change adds to the learner's plan, as a signed count. -->
     <plurals name="plan_effect_lessons_added">

@@ -100,7 +100,7 @@
     </plurals>
     <!-- A full-length practice run of the learner's exam, numbered in the order they come, as in "Mock exam 2". -->
     <string name="session_stop_mock_number">Simulazione %1$d</string>
-    <!-- [noun] Names the kind of study step that is a test on every topic, as a small chip. -->
+    <!-- [step-kind] Names the kind of study step that is a test on every topic, as a small chip. -->
     <string name="session_stop_test">Test</string>
     <!-- The name of a study step: a long test with questions on every topic of the learner's exam. -->
     <string name="session_stop_test_every_topic">Test su tutti gli argomenti</string>

@@ -225,7 +225,7 @@
   "plan_outside_skipped_base": "ba5abb8d4c20210e780d247dd914e08421574ae9fffe00d19032fc1b4384a0d1",
   "plan_outside_skipped_module": "f18ec8acb47be938e30be735a3571fc7ae6276494a4b80e556b3248f02ad2b98",
   "plan_pause_goal": "f8073c97945b22adcf742fc2e34e78eb81703baebbc06528132ce6ec252c7fcd",
-  "plan_paused": "e9cd97065fd98cb8487fbac9e15a93a3f3d07868e59e29791ecf8b6b4df028a1",
+  "plan_paused": "7dbb1364aa3c25b5411aada5c66c0359d6fa3ddf4063dbeb1f682c7b18c41ba1",
   "plan_phase_foundations": "68386a8e4f194cb1ab23f276ee1702c817b41eb24b9c9cc68f8d1ad87da17594",
   "plan_phase_gaps": "ce9325929c40e8b3a78f90b84a856119f7da4e0536e959b25fb180546b0962b8",
   "plan_phase_number": "0900769955b5198a53bbac946d69049c2cbccb6721d767d41438121a38f8f554",
@@ -816,8 +816,8 @@
     <string name="plan_exam_day_about">試験日：約%1$s</string>
     <!-- The value of the exam date row while the exam's date isn't known. -->
     <string name="plan_exam_date_not_set">未設定</string>
-    <!-- Status of a goal the learner paused. -->
-    <string name="plan_paused">一時停止</string>
+    <!-- [status] Under the plan's top while the learner's goal is paused. -->
+    <string name="plan_paused">一時停止中</string>
     <!-- Lessons a change adds to the learner's plan, as a signed count. -->
     <plurals name="plan_effect_lessons_added">
         <item quantity="other">+%dレッスン</item>

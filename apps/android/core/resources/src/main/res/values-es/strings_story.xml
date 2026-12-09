@@ -105,6 +105,6 @@
     <string name="story_next_level_line">Empieza donde terminaste.</string>
     <!-- A title over courses related to a subject the learner just finished. -->
     <string name="story_next_level_related">Cursos relacionados</string>
-    <!-- [next-level-button] Goes on with the finished subject at its next level. -->
+    <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Seguir</string>
 </resources>
