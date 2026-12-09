@@ -3,14 +3,7 @@ import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter, getTotalDurationLabel } from "@/lib/public/public-labels";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import {
-  ArrowUpIcon,
-  CalendarIcon,
-  ChevronRightIcon,
-  CoffeeIcon,
-  FlagIcon,
-  SparkleIcon,
-} from "lucide-react";
+import { ArrowUpIcon, ChevronRightIcon, CoffeeIcon, FlagIcon, SparkleIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Fragment } from "react";
 import { Kind, Mono, SceneBody, SceneHead, SceneRow, SceneRows, SceneTitle } from "./scene-kit";
@@ -106,11 +99,6 @@ export async function MockStart() {
           {mock.questions && <span className="text-readout text-4xl">{mock.questions}</span>}
           {duration && <span className="text-readout text-4xl">{duration}</span>}
         </div>
-        <div className="bg-muted mt-5 grid grid-cols-3 gap-1 rounded-lg p-1 text-center text-sm font-medium">
-          <span className="bg-background rounded-md py-1.5 shadow-xs">{t("Full exam")}</span>
-          <span className="text-muted-foreground py-1.5">{t("Half")}</span>
-          <span className="text-muted-foreground py-1.5">{t("One subject")}</span>
-        </div>
         <SceneRows className="mt-3">
           {mock.scores.map((score, index) => (
             <Fragment key={score.label}>
@@ -150,7 +138,7 @@ export async function PlanAfterMock() {
       <SceneHead title={t("What changed after mock exam 2")} />
       <SceneBody className="py-2">
         <SceneRows>
-          {exam.mock.review.map((topic, index) => (
+          {exam.mock.review.map((topic) => (
             <SceneRow
               key={topic}
               lead={<ArrowUpIcon aria-hidden="true" className="text-muted-foreground size-3.5" />}
@@ -158,11 +146,17 @@ export async function PlanAfterMock() {
               {topic}
               <span className="mt-0.5 block font-mono text-xs font-normal">
                 <s className="text-muted-foreground">
-                  {index === 0
-                    ? t({ description: "A week of a study plan.", message: "Week 6" })
-                    : t({ description: "A week of a study plan.", message: "Week 5" })}
+                  {t({
+                    description: "When a topic was going to come up in a study plan, struck out.",
+                    message: "Later",
+                  })}
                 </s>{" "}
-                <span className="ms-1">{t("This week")}</span>
+                <span className="ms-1">
+                  {t({
+                    description: "When a topic comes up in a study plan: it's the next one.",
+                    message: "Up next",
+                  })}
+                </span>
               </span>
             </SceneRow>
           ))}
@@ -240,7 +234,7 @@ export async function MockTrend() {
           <span className="flex w-9 shrink-0 flex-col items-center gap-1.5 sm:w-14">
             <Mono>{"\u00A0"}</Mono>
             <span className="border-input flex h-28 w-full items-end justify-center rounded-lg border border-dashed pb-2">
-              <CalendarIcon aria-hidden="true" className="text-muted-foreground size-4" />
+              <Kind kind="mock" />
             </span>
             <Mono>
               {t({

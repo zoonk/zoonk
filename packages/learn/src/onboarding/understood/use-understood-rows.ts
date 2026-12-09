@@ -43,8 +43,7 @@ export type EditableField =
       kind: "text";
       key: "institution" | "reason" | "role" | "targetCourse" | "targetPosition" | "targetScore";
     }
-  | { kind: "text"; key: "displayName" }
-  | { kind: "time"; key: "studyTime" };
+  | { kind: "text"; key: "displayName" };
 
 export type UnderstoodRow = {
   /** For an `aim` row, the aims it can change to. */

@@ -4,7 +4,10 @@ import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted } from "next-intl";
 import { useShortFocusName } from "./use-short-plan";
 
-type NamedPhase = Pick<PlanPhaseView, "index" | "kind" | "name" | "short">;
+type NamedPhase = Pick<PlanPhaseView, "index" | "kind"> & {
+  name: string | null;
+  short?: PlanPhaseView["short"];
+};
 
 /** Site messages (`planPhases`), so a shared plan's public page names phases the same way. */
 export function usePhaseName() {
