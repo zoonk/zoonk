@@ -8,6 +8,7 @@ const MOCK_NAME_KEYS = new Set([
   "movedTopics",
   "name",
   "part",
+  "scoringName",
   "subject",
   "tools",
   "unpicked",
@@ -51,12 +52,25 @@ export function renameListeningTask(content: unknown, names: Names): unknown {
   return renameNamedValues(content, names, LISTENING_KEYS);
 }
 
+/** A part stored before it had its own name was scored by the one it had then. */
+function renameSatPart(part: unknown, names: PartNames): unknown {
+  const before = renameNamedValues(part, names.names, MOCK_NAME_KEYS);
+  const after = renameWrittenPart(part, names);
+
+  return isJsonObject(before) && isJsonObject(after) && before.name !== after.name
+    ? { scoringName: before.name, ...after }
+    : after;
+}
+
 function renameWrittenPart(part: unknown, { names, written }: PartNames): unknown {
   const renamed = renameNamedValues(part, names, MOCK_NAME_KEYS);
 
-  return isJsonObject(part) && isJsonObject(renamed) && typeof part.name === "string"
-    ? { ...renamed, name: written.get(part.name) ?? renamed.name }
-    : renamed;
+  if (!isJsonObject(part) || !isJsonObject(renamed) || typeof part.name !== "string") {
+    return renamed;
+  }
+
+  const name = written.get(part.name);
+  return name ? { ...renamed, name } : renamed;
 }
 
 /** A written part sat on its own clock has no objective questions; one that shares it has no section. */
@@ -89,7 +103,7 @@ export function renameMockNames(value: unknown, names: PartNames): unknown {
       ),
     }),
     ...(Array.isArray(writtenParts) && {
-      writtenParts: writtenParts.map((part: unknown) => renameWrittenPart(part, names)),
+      writtenParts: writtenParts.map((part: unknown) => renameSatPart(part, names)),
     }),
     ...(isJsonObject(points) &&
       isJsonObject(renamed.points) &&

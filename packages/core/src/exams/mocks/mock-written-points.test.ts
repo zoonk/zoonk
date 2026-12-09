@@ -74,7 +74,6 @@ describe(withMockWrittenPoints, () => {
         ]),
         numericBlankItems: new Set(),
         result: RESULT,
-        structure,
       }),
     ).toMatchObject({
       points: { written: [{ range: { high: 130, low: 130 }, standing: "unmeasured" }] },
@@ -94,7 +93,6 @@ describe(withMockWrittenPoints, () => {
         ]),
         numericBlankItems: new Set(),
         result: RESULT,
-        structure: CGU,
       }),
     ).toMatchObject({
       points: {
@@ -116,7 +114,6 @@ describe(withMockWrittenPoints, () => {
       ]),
       numericBlankItems: new Set(),
       result: RESULT,
-      structure: CGU,
     });
 
     expect(result?.points?.written?.[0]?.standing).toBe("overlaps");
@@ -131,7 +128,6 @@ describe(withMockWrittenPoints, () => {
         grades: new Map([["short", graded({ high: 20, low: 18, max: 30 })]]),
         numericBlankItems: new Set(["long"]),
         result: RESULT,
-        structure: CGU,
       }),
     ).toMatchObject({
       points: {

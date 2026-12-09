@@ -76,7 +76,8 @@ export async function requireExamWording(
         stored,
       });
 
-      return missingExamWords({ list, words: known }).length > 0;
+      // A written part reads by its paper's name until the sweep names it, so it holds up nothing.
+      return missingExamWords({ list, words: known }).some(({ kind }) => kind !== "writtenPart");
     })
     .map((row) => row.language);
 

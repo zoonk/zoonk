@@ -51,22 +51,39 @@ export function writtenStanding({
   return range.high < threshold - POINTS_TOLERANCE ? "below" : "overlaps";
 }
 
-/** The name the notice's scoring can match a written part by: its own, or the paper it sits in. */
+/** The name a list of the notice's scoring matches a written part by: its own, or its paper's. */
 export function getScoringName({
+  names,
   part,
   structure,
 }: {
+  names: readonly string[];
   part: string;
   structure: ExamStructure | null;
 }): string {
-  const scoring = structure?.mock?.scoring;
+  return names.some((name) => namesMatch(name, part)) ? part : getPaperName({ part, structure });
+}
 
-  const scored = [
-    ...(scoring?.parts ?? []).map(({ name }) => name),
-    ...(scoring?.finalShares ?? []).flatMap(({ parts }) => parts),
-  ];
+export function listScoringNames({ mock }: ExamStructure) {
+  return {
+    parts: (mock?.scoring.parts ?? []).map(({ name }) => name),
+    shares: (mock?.scoring.finalShares ?? []).flatMap(({ parts }) => parts),
+  };
+}
 
-  return scored.some((name) => namesMatch(name, part)) ? part : getPaperName({ part, structure });
+export function nameForScoring<Named extends { name: string }>({
+  names,
+  parts,
+  structure,
+}: {
+  names: readonly string[];
+  parts: readonly Named[];
+  structure: ExamStructure;
+}): Named[] {
+  return parts.map((part) => ({
+    ...part,
+    name: getScoringName({ names, part: part.name, structure }),
+  }));
 }
 
 export function scoreWrittenParts({
@@ -79,9 +96,10 @@ export function scoreWrittenParts({
   tasks?: readonly WrittenTask[];
 }): Part[] {
   const partRules = structure?.mock?.scoring.parts ?? [];
+  const names = partRules.map((rule) => rule.name);
 
   return [...Map.groupBy(tasks, (task) => task.section)].map(([name, own]) => {
-    const scoringName = getScoringName({ part: name, structure });
+    const scoringName = getScoringName({ names, part: name, structure });
     const rule = partRules.find((part) => namesMatch(part.name, scoringName));
 
     const scored = own.map((task) => ({

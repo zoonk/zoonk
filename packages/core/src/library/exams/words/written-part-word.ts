@@ -7,6 +7,25 @@ import { type ExamWord } from "./exam-text";
 
 type Section = NonNullable<ExamStructure["mock"]>["sections"][number];
 
+export function listTaskTexts(section: Section): string[] {
+  return (section.tasks ?? [])
+    .map((task) => task.description)
+    .filter((text) => text.trim().length > 0);
+}
+
+/** Two days can give their papers one name, which then has to fit what both ask. */
+function listPaperTasks({
+  paper,
+  structure,
+}: {
+  paper: string;
+  structure: ExamStructure;
+}): string[] {
+  return (structure.mock?.sections ?? [])
+    .filter((section) => section.kind === "written" && section.name === paper)
+    .flatMap((section) => listTaskTexts(section));
+}
+
 /**
  * The one written test a paper holds beside its questions ("Prova Objetiva e Prova Discursiva"),
  * when the exam lists that test as a subject: the plan already groups it by that name.
@@ -18,13 +37,10 @@ function findWrittenTestSubject({
   paper: string;
   structure: ExamStructure;
 }): ExamStructure["subjects"][number] | null {
-  const tasks = (structure.mock?.sections ?? [])
-    .filter((section) => section.kind === "written" && section.name === paper)
-    .flatMap((section) => section.tasks ?? []);
+  const tasks = listPaperTasks({ paper, structure });
 
   const isNamed = (name: string) =>
-    namesMatch(paper, name) ||
-    (tasks.length > 0 && tasks.every((task) => namesMatch(task.description, name)));
+    namesMatch(paper, name) || (tasks.length > 0 && tasks.every((task) => namesMatch(task, name)));
 
   const [only, ...others] = structure.subjects.filter(
     (subject) =>
@@ -34,12 +50,6 @@ function findWrittenTestSubject({
   );
 
   return only && others.length === 0 ? only : null;
-}
-
-export function listTaskTexts(section: Section): string[] {
-  return (section.tasks ?? [])
-    .map((task) => task.description)
-    .filter((text) => text.trim().length > 0);
 }
 
 /**
@@ -65,28 +75,28 @@ export function listSharedPapers(structure: ExamStructure): string[] {
 }
 
 export function toWrittenPartWord({
-  section,
+  paper,
   structure,
 }: {
-  section: Section;
+  paper: string;
   structure: ExamStructure;
 }): ExamWord {
-  const subject = findWrittenTestSubject({ paper: section.name, structure });
+  const subject = findWrittenTestSubject({ paper, structure });
 
   const stated = structure.formats
     .filter(
       ({ kind, sections }) =>
-        kind === "essay" && (!sections || sections.length === 0 || sections.includes(section.name)),
+        kind === "essay" && (!sections || sections.length === 0 || sections.includes(paper)),
     )
     .map((format) => format.citation.passage);
 
-  const asks = [...new Set([...stated, ...listTaskTexts(section)])].filter(
+  const asks = [...new Set([...stated, ...listPaperTasks({ paper, structure })])].filter(
     (text) => text.trim().length > 0,
   );
 
   return {
     kind: "writtenPart",
-    text: toWrittenPartText(section.name),
+    text: toWrittenPartText(paper),
     ...(asks.length > 0 && { asks }),
     ...(subject && { sameAs: subject.name }),
   };

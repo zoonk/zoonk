@@ -166,7 +166,7 @@ function mapSection({
 }): Section {
   const isWritten = section.kind === "written";
   const sharesName = isWritten && listSharedPapers(structure).includes(section.name);
-  const ownName = sharesName ? say(toWrittenPartWord({ section, structure })) : null;
+  const ownName = sharesName ? say(toWrittenPartWord({ paper: section.name, structure })) : null;
   const asks = isWritten && !sharesName ? listTaskTexts(section) : [];
 
   const worded = rewrite(section, {

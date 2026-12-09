@@ -28,10 +28,12 @@ export function snapshotMockWriting({
   }
 
   const tasks = getDayWrittenParts({ day, structure }).flatMap((part) => part.tasks);
+  const names = (structure?.mock?.scoring.parts ?? []).map((part) => part.name);
 
   return {
     writtenParts: scoreWrittenParts({ rangeForTask: () => null, structure, tasks }).map((part) => ({
       ...part,
+      scoringName: getScoringName({ names, part: part.name, structure }),
       tasks: part.tasks.map((task) => ({
         ...task,
         count: tasks.find(({ key }) => key === task.key)?.count,
@@ -65,19 +67,17 @@ export function withMockWrittenPoints({
   grades,
   numericBlankItems,
   result,
-  structure,
 }: {
   conditions: MockConditions;
   grades: ReadonlyMap<string, CalibratedWritingGrade>;
   numericBlankItems: ReadonlySet<string>;
   result: MockResult | null;
-  structure: ExamStructure | null;
 }): MockResult | null {
   if (!result || !conditions.writtenParts?.length) {
     return result;
   }
 
-  const written = conditions.writtenParts.map((part) => {
+  const written = conditions.writtenParts.map(({ scoringName: _scoringName, ...part }) => {
     const tasks = part.tasks.map(({ count: _count, itemIds, ...task }) => {
       const shares = sumRanges(
         itemIds.map((id) => {
@@ -114,7 +114,7 @@ export function withMockWrittenPoints({
     unjudged: [],
   };
 
-  const judged = written.map((part) => getScoringName({ part: part.name, structure }));
+  const judged = conditions.writtenParts.map((part) => part.scoringName ?? part.name);
 
   return {
     ...result,

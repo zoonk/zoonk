@@ -90,7 +90,10 @@ describe("naming a written part learners already study under its paper's name", 
     });
 
     await expect(prisma.mockExam.findUnique({ where: { id: both.id } })).resolves.toMatchObject({
-      conditions: { sections: [{ name: "Exam Paper" }], writtenParts: [{ name: OWN_NAME }] },
+      conditions: {
+        sections: [{ name: "Exam Paper" }],
+        writtenParts: [{ name: OWN_NAME, scoringName: "Exam Paper" }],
+      },
     });
 
     await expect(prisma.mockExam.findUnique({ where: { id: written.id } })).resolves.toMatchObject({

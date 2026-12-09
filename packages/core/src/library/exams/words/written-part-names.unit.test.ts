@@ -111,6 +111,53 @@ describe("a written part that shares its paper's name", () => {
     ).toMatchObject([{ max: 22, minimum: { unit: "points", value: 8 }, name: OWN_NAME }]);
   });
 
+  it("keeps its paper's minimum when the final score names it on its own", () => {
+    const { mock } = exam.structure;
+
+    const structure = {
+      ...exam.structure,
+      mock: mock && {
+        ...mock,
+        scoring: {
+          ...mock.scoring,
+          finalShares: [
+            { citation: { passage: "", sourceId: "notice" }, parts: [OWN_NAME], share: 1 },
+          ],
+        },
+      },
+    };
+
+    expect(scoreWrittenParts({ rangeForTask: () => null, structure })).toMatchObject([
+      { max: 22, minimum: { unit: "points", value: 8 } },
+    ]);
+  });
+
+  it("is named for what every day under that paper's name asks", () => {
+    const { mock } = SHARED_PAPER.structure;
+
+    const twoDays = mock && {
+      ...mock,
+      sections: [1, 2].flatMap((day) =>
+        mock.sections.map((section) => ({
+          ...section,
+          day,
+          tasks: section.tasks?.map((task) => ({ ...task, description: `Задание дня ${day}` })),
+        })),
+      ),
+    };
+
+    const list = listExamWords({
+      ...SHARED_PAPER,
+      structure: { ...SHARED_PAPER.structure, mock: twoDays },
+    });
+
+    expect(list.find(({ kind }) => kind === "writtenPart")?.asks).toStrictEqual([
+      WRITTEN_PASSAGE,
+      "Задание дня 1",
+      "Задание дня 2",
+    ]);
+  });
+
   it("reads by its paper's name until it has one", () => {
     const unnamed = localizeExam(SHARED_PAPER, PAPER_WORDS).structure;
 

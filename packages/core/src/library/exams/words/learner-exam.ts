@@ -244,7 +244,9 @@ export async function loadLearnerExamCaptionReader({
   language: string;
   wording?: Wording;
 }) {
-  const words = await loadLearnerWords({ blueprint, language });
+  const words = needsExamWords({ blueprintLanguage: blueprint.language, language })
+    ? await loadLearnerWords({ blueprint, language })
+    : null;
 
   return function sayCaption(word: ExamWord): string | null {
     if (!words) {

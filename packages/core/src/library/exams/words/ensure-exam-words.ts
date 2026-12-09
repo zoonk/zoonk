@@ -268,8 +268,9 @@ async function listOwedPage(after: string | null) {
       WHERE (EXISTS (
           SELECT 1 FROM jsonb_path_query(b.structure,'$.mock.sections[*] ? (@.kind == "written")') part
           JOIN jsonb_path_query(b.structure,'$.mock.sections[*] ? (@.kind == "objective")') paper
-            ON lower(btrim(paper->>'name'))=lower(btrim(part->>'name')) AND paper->'day'=part->'day'
-          WHERE part->>'name'<>'' AND NOT coalesce(w.words ? (part->>'name' || ${toWrittenPartText("")}::text),false)
+            ON lower(btrim(regexp_replace(normalize(paper->>'name'),'\\s+',' ','g')))=lower(btrim(regexp_replace(normalize(part->>'name'),'\\s+',' ','g')))
+              AND paper->'day'=part->'day'
+          WHERE btrim(part->>'name')<>'' AND NOT coalesce(w.words ? (part->>'name' || ${toWrittenPartText("")}::text),false)
         ) OR (lower(split_part(replace(g.language,'_','-'),'-',1)) <> lower(split_part(replace(b.language,'_','-'),'-',1))
         AND (w.worded_at IS NULL OR w.wording_due OR NOT w.registered
         OR EXISTS (SELECT 1 FROM source_change_notices n WHERE n.exam_blueprint_id=b.id AND n.message<>'' AND NOT (w.words ? n.message))

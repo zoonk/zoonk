@@ -19,7 +19,8 @@ export function getWrittenPartShare({
   structure: ExamStructure;
 }): number | null {
   const terms = structure.mock?.scoring.finalShares ?? [];
-  const scoringName = getScoringName({ part, structure });
+  const names = terms.flatMap(({ parts }) => parts);
+  const scoringName = getScoringName({ names, part, structure });
 
   const index = terms.findIndex(
     ({ parts }) => parts.length === 1 && parts.some((name) => namesMatch(name, scoringName)),

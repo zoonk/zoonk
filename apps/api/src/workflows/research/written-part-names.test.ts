@@ -1,10 +1,15 @@
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { UnusableOutputError } from "@zoonk/ai/unusable-output";
+import { recordChoiceOptions } from "@zoonk/core/library/exams/record-choice-options";
 import {
   ensureGoalExamWords,
   listOwedExamWords,
 } from "@zoonk/core/library/exams/words/ensure-exam-words";
-import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-exam";
+import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
+import {
+  loadLearnerBlueprint,
+  loadLearnerExamCaptionReader,
+} from "@zoonk/core/library/exams/words/learner-exam";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -19,6 +24,7 @@ import {
 } from "../../../../../packages/core/src/library/exams/words/_test-utils/shared-paper";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { ensureExamWords } from "./exam-words";
+import { publishWithExamWords } from "./publish-exam-words";
 
 const JOINT_PAPER = "Prova Objetiva e Prova Discursiva";
 
@@ -152,18 +158,69 @@ describe("the sweep names written parts that share their paper's name", () => {
     await expect(listOwedExamWords(null)).resolves.not.toContainEqual(key);
   });
 
-  it("keeps preparing a learner's goal after a name couldn't be written", async () => {
+  it("finds a paper whose two headings differ only in spacing, and keeps its captions readable", async () => {
+    const structure = structureNamed({ paper: JOINT_PAPER, subject: "Prova Discursiva" });
+
+    const exam = await examBlueprintFixture({
+      ...EGE_ROW,
+      language: "pt",
+      structure: {
+        ...structure,
+        mock: structure.mock && {
+          ...structure.mock,
+          sections: structure.mock.sections.map((section) =>
+            section.kind === "written"
+              ? { ...section, name: "Prova Objetiva  e Prova Discursiva" }
+              : section,
+          ),
+        },
+      },
+    });
+
+    const key = { examBlueprintId: exam.id, language: "pt" };
+    await learnerOf({ ...key, area: "Алгебра" });
+
+    await expect(listOwedExamWords(null)).resolves.toContainEqual(key);
+
+    const say = await loadLearnerExamCaptionReader({ blueprint: exam, language: "pt" });
+
+    expect(say({ kind: "cutoffCaption", text: "Edital de abertura" })).toBe("Edital de abertura");
+  });
+
+  it("holds up neither a learner's goal nor an exam update when a name can't be written", async () => {
     const { id: examBlueprintId } = await examBlueprintFixture({
       ...EGE_ROW,
       language: "pt",
       structure: SHARED_PAPER.structure,
     });
 
-    const { goal } = await learnerOf({ area: "Алгебра", examBlueprintId, language: "pt" });
+    const key = { examBlueprintId, language: "pt" };
+    const { goal } = await learnerOf({ ...key, area: "Алгебра" });
 
     vi.mocked(translateExamWords).mockRejectedValue(new UnusableOutputError("No usable name"));
 
-    await expect(ensureExamWords({ goalId: goal.id })).rejects.toThrow("No usable name");
     await expect(ensureExamWords({ goalId: goal.id })).resolves.toBe(false);
+
+    await publishWithExamWords(
+      (deferred) =>
+        checkedExamPublication(() =>
+          recordChoiceOptions({
+            board: null,
+            deferred,
+            edition: "2027",
+            examBlueprintId,
+            options: 4,
+            source: null,
+          }),
+        ),
+      { contentScope: "shared" },
+      "later",
+    );
+
+    expect(translateExamWords).toHaveBeenCalledOnce();
+
+    await expect(loadLearnerBlueprint({ ...key, wording: "store" })).resolves.toMatchObject({
+      structure: { pastOptions: { edition: "2027" } },
+    });
   });
 });
