@@ -196,7 +196,7 @@ fun RemindersScreen(
 
                 when (val shown = state) {
                     is LoadState.Loaded -> {
-                        ReminderSettings(shown.value, app.reminders.isThisPhone(shown.value), studyDays(app), viewModel, navigator)
+                        ReminderSettings(shown.value, app.reminders.isThisPhone(shown.value), viewModel, navigator)
                     }
 
                     is LoadState.Failed -> {
@@ -214,24 +214,10 @@ fun RemindersScreen(
     }
 }
 
-/** The active goal's study days from its plan, Sunday first as the plan counts them; null until there's a plan. */
-@Composable
-private fun studyDays(app: AppContainer): List<Int>? {
-    val summary by app.learnerSummary.summary.collectShown()
-    val goalId = summary.value?.activeGoalId ?: return null
-    val plan by remember(goalId) { app.plans.plan[goalId] }.collectShown()
-    return plan.value
-        ?.plan
-        ?.schedule
-        ?.weekdayMinutes
-        ?.map(Number::toInt)
-}
-
 @Composable
 private fun ReminderSettings(
     reminder: StudyReminder,
     thisPhone: Boolean,
-    studyDays: List<Int>?,
     viewModel: RemindersViewModel,
     navigator: AppNavigator,
 ) {
@@ -250,7 +236,6 @@ private fun ReminderSettings(
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         TimeReadout(reminder, enabled = !off, onChange = { picking = true })
-        studyDays?.let { days -> StudyDays(days) { navigator.open(AppRoute.Plan(focus = ADJUST_FOCUS)) } }
     }
 
     if (reminder.quiet) {
@@ -314,46 +299,18 @@ private fun TimeReadout(
                 Text(stringResource(R.string.reminders_change))
             }
         }
+        Text(
+            stringResource(R.string.reminders_every_day),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         reminder.timeZone.takeUnless { it == ZoneId.systemDefault().id }?.let { zone ->
             Text(reminderZone(zone), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
 
-@Composable
-private fun StudyDays(
-    weekdayMinutes: List<Int>,
-    onOpen: () -> Unit,
-) {
-    val names = weekdayNames(currentLocale())
-    val studied =
-        listOf(1, 2, 3, 4, 5, 6, 0)
-            .filter { weekdayMinutes.getOrElse(it) { 0 } > 0 }
-            .joinToString(", ") { names.full.getValue(planWeekday(it)) }
-    val label = stringResource(R.string.reminders_study_days_open, studied)
-
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onOpen)
-            .clearAndSetSemantics {
-                contentDescription = label
-                role = Role.Button
-            },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            stringResource(R.string.reminders_study_days_label),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        WeekdayMarks(isOn = { weekdayMinutes.getOrElse(it) { 0 } > 0 })
-    }
-}
-
 private const val OFF_ALPHA = 0.4f
-private const val ADJUST_FOCUS = "adjust"
 
 /** A guest has no address to email yet. */
 @Composable
