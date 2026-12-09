@@ -74,22 +74,93 @@ nonisolated struct TextEdit {
   }
 }
 
+/// Main's near-limit count: a capped field says how many characters it still takes once the
+/// learner is within its last fifth, 100 at most, counted in UTF-16 units as the cap counts them.
+nonisolated enum CharactersLeft {
+  static func shown(in text: String, limit: Int) -> Int? {
+    let left = max(0, limit - text.utf16.count)
+    let window = min(100, (limit + 4) / 5)
+
+    return left <= window ? left : nil
+  }
+}
+
+/// A field that takes at most `limit` characters, drawn by `content` from the binding and
+/// selection it's handed. Near the limit, the field's trailing end shows how many are left, beside
+/// the text so it never covers it: centred on a single line, which always keeps the room since its
+/// text scrolls, or in the bottom corner of a field that grows (`axis: .vertical`), whose text
+/// makes room only while the count shows, so a long answer keeps its full width. A code of exact
+/// length (`digitsOnly`) shows none.
 struct FittedTextInput<Content: View>: View {
   @Binding var text: String
   let limit: Int
   var digitsOnly = false
+  var axis: Axis = .horizontal
   @ViewBuilder let content: (Binding<String>, Binding<TextSelection?>) -> Content
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
   @State private var selection: TextSelection?
   @State private var pending: String?
 
   var body: some View {
-    content(typed, $selection)
+    let field = content(typed, $selection)
       .onChange(of: pending) {
         if let pending {
           correct(pending)
         }
       }
+
+    if digitsOnly {
+      field
+    } else {
+      let left = CharactersLeft.shown(in: text, limit: limit)
+
+      field
+        .padding(.trailing, axis == .horizontal || left != nil ? gutter : 0)
+        .overlay(alignment: axis == .vertical ? .bottomTrailing : .trailing) {
+          if let left {
+            Text(left, format: .number)
+              .typeStyle(Self.countStyle)
+              .foregroundStyle(left == 0 ? .destructiveText : .mutedForeground)
+              .fixedSize()
+              .allowsHitTesting(false)
+              .accessibilityHidden(true)
+          }
+        }
+        .accessibilityHint(hint(left), isEnabled: left != nil)
+        .onChange(of: left == 0) { _, isFull in
+          if isFull {
+            AccessibilityNotification.Announcement(
+              String(
+                localized: "No characters left", table: "DesignSystem",
+                comment: "VoiceOver: a text field took all the characters it can")
+            ).post()
+          }
+        }
+    }
+  }
+
+  /// Main's line count under a written answer: data type, so the digits keep their width.
+  private static var countStyle: TypeStyle { .data }
+
+  /// Room for three digits beside the text, the most the count shows.
+  private var gutter: CGFloat {
+    8 + Self.countStyle.width(of: "000", dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+  }
+
+  private func hint(_ left: Int?) -> Text {
+    guard let left else {
+      return Text(verbatim: "")
+    }
+
+    return left == 0
+      ? Text(
+        "No characters left", tableName: "DesignSystem",
+        comment: "VoiceOver: a text field took all the characters it can")
+      : Text(
+        "\(left) characters left", tableName: "DesignSystem",
+        comment: "VoiceOver: how many more characters a text field takes, near its limit")
   }
 
   private var typed: Binding<String> {

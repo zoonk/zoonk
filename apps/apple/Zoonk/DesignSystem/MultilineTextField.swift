@@ -19,7 +19,7 @@ struct MultilineTextField: View {
   @ViewBuilder
   private var field: some View {
     if let limit {
-      FittedTextInput(text: $text, limit: limit) { text, selection in
+      FittedTextInput(text: $text, limit: limit, axis: .vertical) { text, selection in
         TextField(
           text: submitting(text), selection: selection, prompt: prompt?.fieldPrompt(),
           axis: .vertical
