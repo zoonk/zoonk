@@ -245,6 +245,18 @@ private fun learnerGroups(
                 )
             },
             SearchItem(
+                "collection",
+                stringResource(R.string.collection_title),
+                SearchAction.Open(AppRoute.Collection),
+                R.drawable.ic_eyeglasses,
+                keywords =
+                    listOf(
+                        stringResource(R.string.buddy_glasses),
+                        stringResource(R.string.collection_challenge_wins),
+                        stringResource(R.string.search_collection_keywords),
+                    ).joinToString(" "),
+            ).takeIf { buddy != null },
+            SearchItem(
                 "mistakes",
                 stringResource(R.string.search_mistakes_notebook),
                 SearchAction.Open(AppRoute.Mistakes),

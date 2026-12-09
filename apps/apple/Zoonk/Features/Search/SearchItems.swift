@@ -156,6 +156,11 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
       keywords: [
         String(localized: "Glasses", table: "Buddy", comment: "Title of the buddy's glasses"),
         String(localized: CollectionCopy.challengeWins),
+        String(
+          localized: "badges, trophy, medal", table: "Search",
+          comment:
+            "Words people type to find the Collection in the search, never shown. Add the words people use in this language."
+        ),
       ].joined(separator: " "),
       action: .open(.collection)),
     SearchItem(

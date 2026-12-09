@@ -209,7 +209,7 @@ extension AppTab {
     case .search:
       SearchScreen()
     case .mistakes, .savedLessons, .completedLessons, .certificates, .exam, .mockExam, .speaking,
-      .mindMaps, .statistics, .stats:
+      .mindMaps, .statistics, .stats, .collection:
       studyRoute?.destination
     }
   }

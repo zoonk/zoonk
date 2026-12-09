@@ -28,6 +28,7 @@ enum class StudyPlace(
     CompletedLessons(AppRoute.CompletedLessons, R.string.navigation_completed_lessons, PlaceIcon.CompletedLessons),
     Certificates(AppRoute.Certificates, R.string.certificates_title, PlaceIcon.Certificates),
     Statistics(AppRoute.Statistics, R.string.navigation_statistics, PlaceIcon.Statistics),
+    Collection(AppRoute.Collection, R.string.collection_title, PlaceIcon.Collection),
     ;
 
     fun isShowing(route: AppRoute): Boolean =

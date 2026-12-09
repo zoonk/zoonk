@@ -243,6 +243,9 @@
         }
       }
     },
+    "badges, trophy, medal" : {
+      "comment" : "Words people type to find the Collection in the search, never shown. Add the words people use in this language."
+    },
     "Buddy" : {
       "comment" : "Search word that finds the buddy by role",
       "localizations" : {
