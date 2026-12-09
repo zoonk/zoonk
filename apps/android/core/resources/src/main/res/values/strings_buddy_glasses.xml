@@ -36,7 +36,8 @@
     <string name="buddy_glasses_earn_cat_eye">Finish every mission on 7 different days</string>
     <string name="buddy_glasses_earn_retro">Finish 50 reviews</string>
     <string name="buddy_glasses_earn_monocle">Win your plan\'s last challenge</string>
-    <string name="buddy_glasses_earn_diamond">Ask your buddy your first question</string>
+    <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
+    <string name="buddy_glasses_earn_diamond">Ask %1$s your first question</string>
     <string name="buddy_glasses_earn_heart">Finish your first call</string>
     <string name="buddy_glasses_earn_shutter">Finish your first pronunciation practice</string>
     <string name="buddy_glasses_earn_half_moon">Finish your first writing task</string>

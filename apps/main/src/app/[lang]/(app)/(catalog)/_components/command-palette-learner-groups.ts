@@ -175,7 +175,15 @@ export function useLearnerPaletteGroups({
     learner.buddy &&
       createNavigationPaletteItem({
         id: "collection",
-        keywords: `${t("Glasses")} ${winsLabel}`,
+        keywords: [
+          t("Glasses"),
+          winsLabel,
+          t({
+            description:
+              "Words people type to find the Collection in the search, never shown. Add the words people use in this language.",
+            message: "badges, trophy, medal",
+          }),
+        ].join(" "),
         label: t("Collection"),
         menu: getMenu("collection"),
       }),

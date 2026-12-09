@@ -1688,6 +1688,18 @@ msgctxt "phAZoj"
 msgid "Collection"
 msgstr "Collection"
 
+#. How many pairs of glasses the buddy owns, read out on the collection's button.
+#: src/buddies/buddy-header.tsx
+msgctxt "L2Iv9q"
+msgid "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
+msgstr "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
+
+#. How many challenges the learner has won, read out on the collection's button.
+#: src/buddies/buddy-header.tsx
+msgctxt "D1qh8f"
+msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
+msgstr "{count, plural, one {# challenge win} other {# challenge wins}}"
+
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
 msgid "{buddy}'s Energy"
@@ -1807,9 +1819,9 @@ msgid "Win your plan's last challenge"
 msgstr "Win your plan's last challenge"
 
 #: src/buddies/buddy-labels.tsx
-msgctxt "3F5GzZ"
-msgid "Ask your buddy your first question"
-msgstr "Ask your buddy your first question"
+msgctxt "gfAkrN"
+msgid "Ask {buddy} your first question"
+msgstr "Ask {buddy} your first question"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "FZKSvL"

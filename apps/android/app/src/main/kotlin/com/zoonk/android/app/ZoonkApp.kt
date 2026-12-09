@@ -644,7 +644,7 @@ private fun StudyPlace.isListed(
         StudyPlace.MockExam, StudyPlace.Exam -> places?.exam == true
         StudyPlace.Speaking -> places?.speaking == true
         StudyPlace.MindMaps -> places?.mindMaps == true
-        StudyPlace.Mistakes, StudyPlace.Statistics -> true
+        StudyPlace.Mistakes, StudyPlace.Statistics, StudyPlace.Collection -> true
     }
 
 private fun PlaceIcon.drawable(selected: Boolean) = if (selected) selectedIcon else icon

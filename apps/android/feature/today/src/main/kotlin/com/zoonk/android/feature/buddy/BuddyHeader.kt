@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -164,9 +165,16 @@ internal fun BuddyCollectionDoor(
     onOpen: () -> Unit,
 ) {
     val locale = currentLocale()
-    val label = stringResource(R.string.collection_title)
     val tier = MedalTier.reachedBy(collection.wins)
     val count = MaterialTheme.zoonkType.data.withTabularFigures()
+    val pairs = formatNumber(collection.pairs.toDouble(), locale)
+    val wins = formatNumber(collection.wins.toDouble(), locale)
+    val label =
+        listOfNotNull(
+            stringResource(R.string.collection_title),
+            pluralStringResource(R.plurals.collection_pairs_said, collection.pairs.toInt(), pairs),
+            tier?.let { pluralStringResource(R.plurals.collection_wins_said, collection.wins.toInt(), wins) },
+        ).joinToString(", ")
 
     Row(
         Modifier
@@ -188,12 +196,12 @@ internal fun BuddyCollectionDoor(
                 Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(formatNumber(collection.pairs.toDouble(), locale), color = MaterialTheme.colorScheme.onSurfaceVariant, style = count)
+            Text(pairs, color = MaterialTheme.colorScheme.onSurfaceVariant, style = count)
         }
         if (tier != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 ChallengeMedal(tier, Modifier.size(16.dp))
-                Text(formatNumber(collection.wins.toDouble(), locale), color = MaterialTheme.colorScheme.onSurfaceVariant, style = count)
+                Text(wins, color = MaterialTheme.colorScheme.onSurfaceVariant, style = count)
             }
         }
     }

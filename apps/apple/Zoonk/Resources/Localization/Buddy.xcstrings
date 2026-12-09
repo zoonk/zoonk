@@ -119,6 +119,29 @@
         }
       }
     },
+    "%lld challenge wins" : {
+      "comment" : "How many challenges the learner has won, read out on the collection's button.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld challenge win"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld challenge wins"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld days with every mission done" : {
       "comment" : "Progress toward the cat-eye glasses",
       "localizations" : {
@@ -415,6 +438,29 @@
         }
       }
     },
+    "%lld pairs of glasses" : {
+      "comment" : "How many pairs of glasses the buddy owns, read out on the collection's button.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld pair of glasses"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld pairs of glasses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld wins" : {
       "comment" : "A medal of the Challenge wins trophy not reached yet, with the wins it needs.",
       "localizations" : {
@@ -706,65 +752,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İstediğini sor"
-          }
-        }
-      }
-    },
-    "Ask your buddy your first question" : {
-      "comment" : "How the diamond glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stell deinem Buddy deine erste Frage"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hazle tu primera pregunta a tu compa"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pose ta première question à ton binôme"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fai la tua prima domanda al tuo socio"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "相棒に初めて質問する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "짝꿍에게 처음 질문하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zadaj Kumpelowi pierwsze pytanie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fazer sua primeira pergunta para seu colega"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ders arkadaşına ilk sorunu sor"
           }
         }
       }
@@ -6785,6 +6772,9 @@
           }
         }
       }
+    },
+    "Ask %@ your first question" : {
+      "comment" : "How the diamond glasses are earned; the argument is the buddy's name"
     }
   },
   "version" : "1.0"

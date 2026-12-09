@@ -118,7 +118,7 @@ struct LogbookScreen: View {
 /// each thing that happened and the next lesson. A row with nothing to count isn't drawn.
 private struct WeeklySummary: View {
   @Environment(AppRouter.self) private var router
-  @ScaledMetric(relativeTo: .body) private var medal = 18.0
+  @ScaledMetric(relativeTo: .body) private var medal = MarkColumnMetrics.width
 
   let recap: WeeklyRecap
   let learnerName: String?

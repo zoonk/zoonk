@@ -143,6 +143,7 @@ export const lucasBuddy: SeedLearner = {
     },
   ],
   milestones: [
+    { day: -20, key: "aviator", kind: "glasses", shown: true },
     { day: -13, key: "star", kind: "glasses", shown: true },
     { day: -10, key: "diamond", kind: "glasses", shown: true },
   ],

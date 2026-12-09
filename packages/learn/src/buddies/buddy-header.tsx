@@ -38,9 +38,25 @@ function BuddyCollectionDoor({
   const format = useFormatter();
   const trophy = getTrophy(collection.wins);
 
+  const said = [
+    t("Collection"),
+    t({
+      description: "How many pairs of glasses the buddy owns, read out on the collection's button.",
+      message: "{count, plural, one {# pair of glasses} other {# pairs of glasses}}",
+      values: { count: collection.pairs },
+    }),
+    trophy &&
+      t({
+        description:
+          "How many challenges the learner has won, read out on the collection's button.",
+        message: "{count, plural, one {# challenge win} other {# challenge wins}}",
+        values: { count: trophy.count },
+      }),
+  ];
+
   return (
     <LearnLink
-      aria-label={t("Collection")}
+      aria-label={said.filter(Boolean).join(", ")}
       className={cn(HEADER_LINK_CLASS, "hit-area relative gap-4")}
       data-slot="buddy-collection"
       href={href}
@@ -73,7 +89,11 @@ function BuddyEnergy({
   const formatShare = useFormatShare();
 
   return (
-    <LearnLink className={cn(HEADER_LINK_CLASS, "gap-2")} data-slot="buddy-energy" href={href}>
+    <LearnLink
+      className={cn(HEADER_LINK_CLASS, "hit-area relative gap-2")}
+      data-slot="buddy-energy"
+      href={href}
+    >
       <span className="sr-only">{t("{buddy}'s Energy", { buddy: name })}</span>
       <EnergyBattery
         className="w-8 group-has-[[data-slot=message][data-align=end]]/buddy:w-7"

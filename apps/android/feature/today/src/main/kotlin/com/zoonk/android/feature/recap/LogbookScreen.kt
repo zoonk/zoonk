@@ -374,7 +374,7 @@ private fun ChallengeWinsRow(
     wins: Long,
     onOpen: () -> Unit,
 ) {
-    WeekRow({ ChallengeMedal(tier, Modifier.size(16.dp)) }, Modifier.clickable(role = Role.Button, onClick = onOpen)) {
+    WeekRow({ ChallengeMedal(tier, Modifier.size(20.dp)) }, Modifier.clickable(role = Role.Button, onClick = onOpen)) {
         Text(
             stringResource(R.string.collection_challenge_wins),
             modifier = Modifier.weight(1f),

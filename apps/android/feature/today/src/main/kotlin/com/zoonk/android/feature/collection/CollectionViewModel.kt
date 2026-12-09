@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
+import com.zoonk.android.data.VisitOutcome
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.api.models.Buddy
@@ -33,6 +34,13 @@ class CollectionViewModel internal constructor(
 
     val openFailed get() = openFailure.value != null
 
+    /** Where the next row's start leads, once its block opened. */
+    val nextOpened = visit.outcome<AppRoute>()
+
+    private val nextOpenFailure = visit.outcome<Unit>()
+
+    val nextOpenFailed get() = nextOpenFailure.value != null
+
     var isOpening by mutableStateOf(false)
         private set
 
@@ -48,12 +56,22 @@ class CollectionViewModel internal constructor(
         viewModelScope.launch { if (!store.wear(key)) wearFailed.send(started, Unit) }
     }
 
+    /** The open sheet's start. */
+    fun openBlock(blockId: UUID) = open(blockId, pairSheet.number, opened, openFailure)
+
+    /** The next row's start, the same door as its sheet's. */
+    fun openNextBlock(blockId: UUID) = open(blockId, visit.number, nextOpened, nextOpenFailure)
+
     /** One at a time, so two opens never race; a block that's done or gone meanwhile reads as one that didn't open. */
-    fun openBlock(blockId: UUID) {
+    private fun open(
+        blockId: UUID,
+        started: Int,
+        onOpened: VisitOutcome<AppRoute>,
+        onFailed: VisitOutcome<Unit>,
+    ) {
         if (isOpening) return
         isOpening = true
-        openFailure.clear()
-        val started = pairSheet.number
+        onFailed.clear()
         viewModelScope.launch {
             try {
                 when (val result = openMission(blockId)) {
@@ -61,14 +79,14 @@ class CollectionViewModel internal constructor(
                         val route = result.value
                         if (route == null) {
                             store.collection.refresh()
-                            openFailure.send(started, Unit)
+                            onFailed.send(started, Unit)
                         } else {
-                            opened.send(started, route)
+                            onOpened.send(started, route)
                         }
                     }
 
                     is MutationResult.Failed -> {
-                        openFailure.send(started, Unit)
+                        onFailed.send(started, Unit)
                     }
 
                     MutationResult.Obsolete -> {}

@@ -40,7 +40,7 @@ private class GlassesPaint(
     val frame: Color get() = outline ?: ink
 }
 
-/** Main's `MonocleChain`: hanging below the face on a whole buddy, short inside the pair's own box when it's drawn alone, so it never reads as a lone circle. */
+/** Main's `MonocleChain`: hanging below the face on a whole buddy, short and falling from the lens's side when it's drawn alone, so it reads as a monocle. */
 internal enum class MonocleChain { Hanging, Short, None }
 
 /** Main's `BuddyGlassesFrame`: every pair in the face's 120-unit box (eyes at x 44 and 76, y 58). */
@@ -72,7 +72,7 @@ internal fun ArtPainter.drawGlasses(
 /**
  * One pair alone, drawn as the buddy wears it, for the collection: main's `BuddyGlassesArt`. Every
  * pair shares one box (x 15 to 105, y 29 to 79 of the face), so pairs side by side share a size; the
- * monocle's moves to center it over its one lens. Give it a width; its height follows.
+ * monocle's moves to center its lens and chain. Give it a width; its height follows.
  */
 @Composable
 fun BuddyGlassesMark(
@@ -204,7 +204,7 @@ private fun ArtPainter.monocleGlasses(
     stroke(Monocle.lens, Monocle.gold, 3.6f)
     stroke(Monocle.rim, Color(0xFF9C6B12), 0.9f, alpha = 0.7f)
     stroke(Monocle.highlight, Color.White, 2.2f, alpha = 0.75f, cap = StrokeCap.Round)
-    fill(Monocle.stud, Color(0xFFF2B53C))
+    fill(if (chain == MonocleChain.Short) Monocle.sideStud else Monocle.stud, Color(0xFFF2B53C))
 }
 
 private fun ArtPainter.diamondGlasses(paint: GlassesPaint) {
@@ -351,13 +351,16 @@ private object Retro {
 
 private object Monocle {
     val chain = svg("M86.5 69 C 94 80, 88 92, 74 97.5")
-    val shortChain = svg("M86.5 69 C 95 76, 92 80, 82 78.5 C 74 77.5, 66 76, 61.5 69")
+    val shortChain = svg("M90.5 58 C 97.5 58, 100.5 63, 100.5 70 L 100.5 78")
     val links = PathEffect.dashPathEffect(floatArrayOf(2.6f, 1.8f))
     val lens = circle(76f, 58f, 14.5f)
     val gold = goldIn(lens)
     val rim = circle(76f, 58f, 12f)
     val highlight = svg("M67 51 Q70 46.5 75 45.5")
     val stud = circle(87f, 68f, 1.8f)
+
+    /** Where the short chain meets the lens: its side, so a pair alone reads as a monocle. */
+    val sideStud = circle(90.5f, 58f, 1.8f)
 }
 
 private object Diamond {
@@ -447,6 +450,6 @@ private fun sparkAt(
 internal val GlassesInk = Color(0xFF221B52)
 
 private val GlassesBox = Rect(Offset(15f, 29f), Size(90f, 50f))
-private const val MONOCLE_SHIFT = 15f
+private const val MONOCLE_SHIFT = 20f
 private const val DARK_SURFACE = 0.5f
 private const val SPARK_BOX = 24f

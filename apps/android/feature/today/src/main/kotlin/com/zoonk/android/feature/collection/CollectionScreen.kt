@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,10 +31,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -42,6 +47,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.buddy.look
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
@@ -55,6 +61,7 @@ import com.zoonk.android.ui.characters.MedalTier
 import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.characters.label
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Readout
@@ -165,14 +172,7 @@ private fun CollectionPage(
                             onPreview = { previewing = it.glasses.value },
                         )
                     }
-                    next?.let { pair ->
-                        ListRow(
-                            headline = { Text(glassesAction(pair.pair, name)) },
-                            modifier = Modifier.bleed(LIST_ITEM_INSET),
-                            onClick = { previewing = pair.glasses.value },
-                            leading = { BuddyGlassesMark(pair.pair, Modifier.width(40.dp), tone = GlassesTone.Outline) },
-                        )
-                    }
+                    next?.let { pair -> NextRow(pair, name, vm, onOpen = navigator::open) }
                 }
             }
         }
@@ -186,6 +186,37 @@ private fun CollectionPage(
     }
 }
 
+/**
+ * Main's `NextRow`: one pair to go for next, as the action that earns it, opening the feature by the same
+ * door its sheet's start does. Trying the pair on stays on its tile.
+ */
+@Composable
+private fun NextRow(
+    pair: CollectionGlasses,
+    buddyName: String,
+    vm: CollectionViewModel,
+    onOpen: (AppRoute) -> Unit,
+) {
+    val door = pair.door ?: return
+
+    ActOn(vm.nextOpened) { route -> onOpen(route) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ListRow(
+            headline = { Text(glassesAction(pair.pair, buddyName)) },
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            onClick = {
+                when (door) {
+                    is PairDoor.Block -> vm.openNextBlock(door.blockId)
+                    is PairDoor.Page -> onOpen(door.route)
+                }
+            },
+            leading = { BuddyGlassesMark(pair.pair, Modifier.width(40.dp), tone = GlassesTone.Outline) },
+        )
+        if (vm.nextOpenFailed) InlineFailure(stringResource(R.string.collection_open_failed))
+    }
+}
+
 /** The buddy wearing its pair, and beside it, smaller, once there's a win, the medal and the wins, opening the trophy. */
 @Composable
 private fun CollectionHero(
@@ -193,13 +224,22 @@ private fun CollectionHero(
     trophy: ChallengeWinsTrophy?,
     onTrophy: () -> Unit,
 ) {
+    if (trophy == null) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            StandingBuddy(look, HERO_HEIGHT, expression = BuddyExpression.Happy)
+        }
+        return
+    }
+    // Two equal halves, so a long label wraps in its own and the buddy keeps the middle of its.
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = if (trophy == null) Arrangement.Center else Arrangement.SpaceAround,
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StandingBuddy(look, HERO_HEIGHT, expression = BuddyExpression.Happy)
-        trophy?.let { TrophyButton(it, onTrophy) }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            StandingBuddy(look, HERO_HEIGHT, expression = BuddyExpression.Happy)
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { TrophyButton(trophy, onTrophy) }
     }
 }
 
@@ -221,7 +261,8 @@ private fun TrophyButton(
         Text(
             stringResource(R.string.collection_challenge_wins),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading),
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -298,6 +339,27 @@ private fun GlassesTile(
         contentAlignment = Alignment.Center,
     ) {
         BuddyGlassesMark(pair.pair, Modifier.fillMaxWidth(MARK_SHARE))
+        if (worn) WornMark(Modifier.align(Alignment.TopEnd))
+    }
+}
+
+/** Main's `WornMark`: the pair the buddy wears, an ink check in the tile's corner, never mistaken for keyboard focus. */
+@Composable
+private fun WornMark(modifier: Modifier) {
+    Box(
+        modifier
+            .padding(8.dp)
+            .size(20.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.onSurface),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_check),
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = MaterialTheme.colorScheme.surface,
+        )
     }
 }
 

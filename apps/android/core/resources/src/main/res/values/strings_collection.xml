@@ -11,6 +11,16 @@
         <item quantity="one">%1$s win</item>
         <item quantity="other">%1$s wins</item>
     </plurals>
+    <!-- How many pairs of glasses the buddy owns, read out on the collection's button. -->
+    <plurals name="collection_pairs_said">
+        <item quantity="one">%1$s pair of glasses</item>
+        <item quantity="other">%1$s pairs of glasses</item>
+    </plurals>
+    <!-- How many challenges the learner has won, read out on the collection's button. -->
+    <plurals name="collection_wins_said">
+        <item quantity="one">%1$s challenge win</item>
+        <item quantity="other">%1$s challenge wins</item>
+    </plurals>
     <string name="collection_kind_trickster">The Trickster</string>
     <string name="collection_kind_boss">Challenge</string>
     <!-- The plan's last and biggest challenge, a fight with the Trickster. -->

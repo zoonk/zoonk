@@ -640,6 +640,21 @@ private struct CollectionDoor: View {
   let collection: BuddyStatus.CollectionPayload
   let open: () -> Void
 
+  /// What the door shows, read out after its name.
+  private var said: Text {
+    let pairs = String(
+      localized: "\(collection.pairs) pairs of glasses", table: "Buddy",
+      comment: "How many pairs of glasses the buddy owns, read out on the collection's button.")
+    let wins =
+      MedalTier(wins: collection.wins) == nil
+      ? nil
+      : String(
+        localized: "\(collection.wins) challenge wins", table: "Buddy",
+        comment: "How many challenges the learner has won, read out on the collection's button.")
+
+    return Text(verbatim: [pairs, wins].compactMap(\.self).joined(separator: ", "))
+  }
+
   @ScaledMetric(relativeTo: .caption) private var medal = 16.0
 
   var body: some View {
@@ -667,6 +682,7 @@ private struct CollectionDoor: View {
     .buttonStyle(.plain)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(CollectionCopy.title))
+    .accessibilityValue(said)
     .accessibilityAddTraits(.isLink)
   }
 }

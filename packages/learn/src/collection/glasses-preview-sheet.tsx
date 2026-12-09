@@ -93,7 +93,7 @@ export function GlassesPreviewSheet({
                 <BuddyGlassesName glasses={pair.glasses} />
               </DrawerTitle>
               <DrawerDescription>
-                <BuddyGlassesHowToEarn glasses={pair.glasses} />
+                <BuddyGlassesHowToEarn buddy={buddy} glasses={pair.glasses} />
               </DrawerDescription>
             </SheetHeader>
 
