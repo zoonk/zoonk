@@ -267,5 +267,7 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Choosing your first lessons" }),
+  ).toBeVisible();
 });

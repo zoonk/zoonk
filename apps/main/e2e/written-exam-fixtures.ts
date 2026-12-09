@@ -141,21 +141,32 @@ export async function createWrittenExamGoal({
 
   const { lesson } = await playableLessonFixture({ steps: ["check"] });
 
-  // One lesson studied and one left, so the written question comes between two sets.
-  await Promise.all([
+  // One lesson studied in a finished set and one left, so the written question comes between two sets.
+  const [studied] = await Promise.all([
     planItemFixture({ planId: plan.id, position: 0, skillId: skill.id, status: "done" }),
     planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 1, skillId: skill.id }),
     planItemFixture({ kind: "boss", planId: plan.id, position: 2, titleSnapshot: "Basics" }),
-    prisma.goalSet.create({
-      data: {
-        finishedAt: new Date(Date.now() - MS_PER_DAY),
-        goalId: goal.id,
-        number: 1,
-        openedAt: new Date(Date.now() - MS_PER_DAY),
-        phase: 0,
-      },
-    }),
   ]);
+
+  await prisma.goalSet.create({
+    data: {
+      finishedAt: new Date(Date.now() - MS_PER_DAY),
+      goalId: goal.id,
+      number: 1,
+      openedAt: new Date(Date.now() - MS_PER_DAY),
+      phase: 0,
+      stops: {
+        create: {
+          finishedAt: new Date(Date.now() - MS_PER_DAY),
+          key: `item:${studied.id}`,
+          kind: "lesson",
+          planItemId: studied.id,
+          position: 0,
+          status: "done",
+        },
+      },
+    },
+  });
 
   return { blueprintId: blueprint.id, goalId: goal.id, items, skillId: skill.id, user };
 }

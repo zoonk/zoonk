@@ -81,7 +81,10 @@ test.describe("Written exam practice", () => {
 
     try {
       // The run's model never answers in E2E, so the question stays in writing.
-      await startWrittenQuestion(waiting);
+      await waiting.goto("/today");
+      await waiting.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
+
+      await expect(waiting).toHaveURL(/\/session\?.*stop=essay/u);
 
       await expect(
         waiting.getByRole("heading", { level: 1, name: "Writing your question…" }),

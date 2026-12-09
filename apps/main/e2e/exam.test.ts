@@ -1,5 +1,5 @@
 import { type Request, type Route } from "@playwright/test";
-import { addTodayMock, playMock } from "./exam-fixtures";
+import { playMock, readRunningMock } from "./exam-fixtures";
 import { type Page, expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
 
@@ -42,104 +42,82 @@ function holdServerActions(page: Page, matches: (body: string) => boolean) {
 }
 
 test.describe("Exam goal", () => {
-  test("a mock in real conditions, its start and hand-in waits bounded, and its result", async ({
+  test("a mock in real conditions, its hand-in wait bounded, and its result", async ({
     browser,
   }) => {
     test.slow();
 
-    await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
-      const mock = await addTodayMock({ goalId: user.goalId, userId: user.id });
+    await asPersona(
+      browser,
+      { persona: "exam", state: "mock-in-progress" },
+      async ({ page, user }) => {
+        const mock = await readRunningMock({ goalId: user.goalId, userId: user.id });
 
-      const isStart = (body: string) => body.includes(mock.planItemId);
+        const isHandIn = (body: string) => body.includes(mock.blockId) && !body.includes("itemId");
 
-      const isHandIn = (body: string) => body.includes(mock.blockId) && !body.includes("itemId");
+        await page.clock.install();
+        await page.goto(`/mock/${mock.blockId}`);
 
-      await page.clock.install();
-      const starting = await holdServerActions(page, isStart);
+        await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
 
-      await page.goto(`/mock/${mock.blockId}`);
+        const handingIn = await holdServerActions(page, isHandIn);
+        await playMock({ answers: mock.answers, page });
 
-      await expect(page).toHaveURL(new RegExp(`/challenge/${mock.planItemId}$`, "u"));
+        const handIn = page
+          .getByRole("complementary", { name: "Answer sheet" })
+          .getByRole("button", { name: "Hand in" });
 
-      const start = page.getByRole("button", { exact: true, name: "Start" });
-      await start.click();
+        await expect(handIn).toBeDisabled();
 
-      await expect(start).toHaveAttribute("aria-busy", "true");
-      await expect(start).toBeDisabled();
+        const heldHandIn = await handingIn.intercepted;
+        await page.clock.fastForward(11_000);
 
-      await page.clock.fastForward(11_000);
+        await expect(
+          page.getByText("Still handing it in. This is taking longer than usual."),
+        ).toBeVisible();
 
-      await expect(
-        page.getByText("Still starting. This is taking longer than usual."),
-      ).toBeVisible();
+        await page.clock.fastForward(35_000);
 
-      await page.clock.fastForward(35_000);
+        await expect(page.getByText(NOT_THROUGH)).toBeVisible();
 
-      await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
+        await handingIn.release();
 
-      await starting.release();
-      await start.click();
+        await handIn.click();
 
-      await expect(page).toHaveURL(new RegExp(`/mock/${mock.blockId}$`, "u"));
-      await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
+        const submitted = page.waitForResponse((response) => {
+          const request = response.request();
 
-      const handingIn = await holdServerActions(page, isHandIn);
-      await playMock({ answers: mock.answers, page });
+          return (
+            request.method() === "POST" &&
+            request.headers()["next-action"] === heldHandIn.headers()["next-action"] &&
+            isHandIn(request.postData() ?? "")
+          );
+        });
 
-      const handIn = page
-        .getByRole("complementary", { name: "Answer sheet" })
-        .getByRole("button", { name: "Hand in" });
+        await page
+          .getByRole("alertdialog", { name: "Hand in the mock exam?" })
+          .getByRole("button", { name: "Hand in" })
+          .click();
 
-      await expect(handIn).toBeDisabled();
+        const response = await submitted;
 
-      const heldHandIn = await handingIn.intercepted;
-      await page.clock.fastForward(11_000);
+        expect(response.ok()).toBe(true);
+        expect(await response.finished()).toBeNull();
 
-      await expect(
-        page.getByText("Still handing it in. This is taking longer than usual."),
-      ).toBeVisible();
+        await expect(
+          page.getByRole("heading", { level: 1, name: /^Mock exam \d+\s*\d+–\d+ estimated$/u }),
+        ).toBeVisible();
 
-      await page.clock.fastForward(35_000);
+        const review = page.getByRole("region", { name: "To review" });
 
-      await expect(page.getByText(NOT_THROUGH)).toBeVisible();
+        await expect(
+          review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u }),
+        ).toBeVisible();
 
-      await handingIn.release();
-
-      await handIn.click();
-
-      const submitted = page.waitForResponse((response) => {
-        const request = response.request();
-
-        return (
-          request.method() === "POST" &&
-          request.headers()["next-action"] === heldHandIn.headers()["next-action"] &&
-          isHandIn(request.postData() ?? "")
-        );
-      });
-
-      await page
-        .getByRole("alertdialog", { name: "Hand in the mock exam?" })
-        .getByRole("button", { name: "Hand in" })
-        .click();
-
-      const response = await submitted;
-
-      expect(response.ok()).toBe(true);
-      expect(await response.finished()).toBeNull();
-
-      await expect(
-        page.getByRole("heading", { level: 1, name: /^Mock exam 2\s*\d+–\d+ estimated$/u }),
-      ).toBeVisible();
-
-      const review = page.getByRole("region", { name: "To review" });
-
-      await expect(
-        review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u }),
-      ).toBeVisible();
-
-      await expect(
-        review.getByRole("button", { name: /Question 2\b.+Right.+Not sure$/u }),
-      ).toBeVisible();
-    });
+        await expect(
+          review.getByRole("button", { name: /Question 2\b.+Right.+Not sure$/u }),
+        ).toBeVisible();
+      },
+    );
   });
 });

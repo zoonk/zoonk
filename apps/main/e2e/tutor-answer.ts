@@ -5,7 +5,6 @@ import { anyPlanOperationSchema } from "@zoonk/core/plans/plan-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { z } from "zod";
 
 function uiMessageEvent(event: object) {
@@ -106,24 +105,15 @@ export function toProposal(change: {
   };
 }
 
-/** How many days after UTC's today the rest day is: no time zone's date is more than a day off. */
-const REST_DAY_DAYS_AHEAD = 2;
-
-export async function proposeFutureRestDay(planId: string) {
-  const day = new Date(toUTCMidnight(new Date()).getTime() + REST_DAY_DAYS_AHEAD * MS_PER_DAY);
-  const name = day.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" });
-  const weekday = day.getUTCDay();
-
-  const change = await planChangeFixture({
+/** A change to more practice, as the buddy proposes it: it fits any goal's path. */
+export function proposeMorePractice(planId: string) {
+  return planChangeFixture({
     kind: "edited",
     payload: {
-      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [weekday] }],
+      operations: [{ bias: "morePractice", kind: "setPracticeBias" }],
       source: "planEdit",
     },
     planId,
-    reason: `${name}s are off.`,
     status: "proposed",
   });
-
-  return { change, name, weekday };
 }
