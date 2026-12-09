@@ -2,6 +2,7 @@ import "server-only";
 import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { isPhaseChallengeLocked } from "../../../checkpoints/_utils/phase-challenge-access";
+import { waitsInDay } from "../../../sessions/_utils/blocks-wait-in-day";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { getStoredBlockWait } from "../../../sessions/block-wait";
 import { type StartStudyBlockResult, startStudyBlock } from "../../../sessions/start-study-block";
@@ -144,7 +145,9 @@ async function findCheckpointRefusal({
     return { status: "blockFinished" };
   }
 
-  const reason = getStoredBlockWait({ block, blocks: session.blocks });
+  const reason = (await waitsInDay(prisma, session.goalId))
+    ? getStoredBlockWait({ block, blocks: session.blocks })
+    : null;
 
   if (reason) {
     return { reason, status: "earlierFirst" };

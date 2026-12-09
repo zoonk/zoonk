@@ -4,6 +4,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { loadMilestoneCounts } from "../milestones/award-milestones";
+import { hasSavedPath } from "../plans/path/compute-path";
 import { parsePlanPhases } from "../plans/planner/plan-state";
 import { getFightWeek } from "../plans/planner/weekly-trickster-plan";
 import { findOwnedStudyBlock } from "../sessions/_utils/study-session-access";
@@ -35,12 +36,15 @@ async function findCheckpointBlock({ blockId, userId }: { blockId: string; userI
 function getRetry({
   goal,
   item,
+  onPath,
   playedOn,
   result,
   weekly,
 }: {
   goal: Goal | null;
   item: Pick<PlanItem, "status"> | null;
+  /** A path has no days, so a fight that wasn't won is open again right away. */
+  onPath: boolean;
   playedOn: Date;
   result: CheckpointView["result"];
   weekly: boolean;
@@ -51,6 +55,10 @@ function getRetry({
 
   if (item.status !== "todo") {
     return item.status === "done" ? "passed" : null;
+  }
+
+  if (onPath) {
+    return "open";
   }
 
   const today = getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) });
@@ -64,14 +72,22 @@ function getRetry({
   return playedOn.getTime() === today.getTime() ? "tomorrow" : "open";
 }
 
-async function loadPhases(goalId: string | null): Promise<CheckpointPhase[]> {
+async function loadPlanFacts(
+  goalId: string | null,
+): Promise<{ onPath: boolean; phases: CheckpointPhase[] }> {
   if (!goalId) {
-    return [];
+    return { onPath: false, phases: [] };
   }
 
-  const plan = await prisma.plan.findUnique({ select: { phases: true }, where: { goalId } });
+  const plan = await prisma.plan.findUnique({
+    select: { inputsKey: true, phases: true },
+    where: { goalId },
+  });
 
-  return parsePlanPhases(plan?.phases).map((phase, index) => ({ index, name: phase.name }));
+  return {
+    onPath: hasSavedPath(plan?.inputsKey ?? null),
+    phases: parsePlanPhases(plan?.phases).map((phase, index) => ({ index, name: phase.name })),
+  };
 }
 
 function getResult({
@@ -148,9 +164,9 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
     return { status: "notFound" };
   }
 
-  const [detail, phases, counts, item, reinforcement, savedScore] = await Promise.all([
+  const [detail, { onPath, phases }, counts, item, reinforcement, savedScore] = await Promise.all([
     loadStudyBlock(owned),
-    loadPhases(studySession.goalId),
+    loadPlanFacts(studySession.goalId),
     loadMilestoneCounts(userId),
     planItemId && isUuid(planItemId)
       ? prisma.planItem.findUnique({ where: { id: planItemId } })
@@ -198,6 +214,7 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
         ? getRetry({
             goal: studySession.goal,
             item,
+            onPath,
             playedOn: studySession.localDate,
             result,
             weekly,

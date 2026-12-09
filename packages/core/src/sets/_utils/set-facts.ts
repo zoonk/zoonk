@@ -8,9 +8,14 @@ import {
 } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
+import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../library/exams/words/learner-exam";
 import { hasSavedPath } from "../../plans/path/compute-path";
 import { type PathItem, loadPathItems } from "../../plans/path/path-items";
 import { getStartOfWeek } from "../../plans/planner/plan-calendar";
@@ -45,7 +50,8 @@ export type SetFacts = {
   phaseNames: string[];
   planId: string;
   prerequisites: Map<string, string[]>;
-  sets: GoalSet[];
+  /** Every set the goal has had, oldest first, each with whether the learner studied a lesson in it. */
+  sets: (GoalSet & { studied: boolean })[];
   settings: PlanSettings;
   subscribed: boolean;
   timeZone: string;
@@ -84,26 +90,45 @@ async function loadPrerequisites({
   );
 }
 
-function getLongTaskFacts({
+/** An essay is a long task only for an exam whose paper asks a written answer the learner can practise. */
+async function hasWritingTasks({ client, goal }: { client: SetClient; goal: Goal }) {
+  const blueprint = goal.examBlueprintId
+    ? await loadLearnerBlueprint(
+        { examBlueprintId: goal.examBlueprintId, language: goal.language },
+        client,
+      )
+    : null;
+
+  if (!blueprint || (blueprint.ownerId !== goal.userId && blueprint.visibility !== "public")) {
+    return false;
+  }
+
+  const { structure } = readLearnerExamContent(blueprint);
+  return listPracticeWritingTasks({ classTest: Boolean(blueprint.ownerId), structure }).length > 0;
+}
+
+async function loadLongTaskFacts({
+  client,
   goal,
   settings,
   subscribed,
   timeZone,
   today,
 }: {
-  goal: Pick<Goal, "kind" | "targetDate">;
+  client: SetClient;
+  goal: Goal;
   settings: PlanSettings;
   subscribed: boolean;
   timeZone: string;
   today: Date;
-}): LongTaskFacts | null {
+}): Promise<LongTaskFacts | null> {
   if (goal.kind !== "exam") {
     return null;
   }
 
   return {
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
-    essayCadence: (settings.writtenSkillIds ?? []).length > 0 ? settings.writtenCadence : null,
+    essayCadence: (await hasWritingTasks({ client, goal })) ? settings.writtenCadence : null,
     mocksAllowed: subscribed,
     weekStart: getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone }),
   };
@@ -163,12 +188,20 @@ export async function loadSetFacts({
 
   const items = path ? [...path] : [];
 
-  const sets = await client.goalSet.findMany({
+  const rows = await client.goalSet.findMany({
     orderBy: { openedAt: "asc" },
     where: { goalId: goal.id },
   });
 
-  const open = sets.find((set) => set.finishedAt === null);
+  const studied = await client.goalSetStop.findMany({
+    distinct: ["setId"],
+    select: { setId: true },
+    where: { kind: "lesson", set: { goalId: goal.id }, status: "done" },
+  });
+
+  const studiedIds = new Set(studied.map((stop) => stop.setId));
+  const sets = rows.map((set) => ({ ...set, studied: studiedIds.has(set.id) }));
+  const open = rows.find((set) => set.finishedAt === null);
 
   const stops = open
     ? await client.goalSetStop.findMany({ orderBy: { position: "asc" }, where: { setId: open.id } })
@@ -181,7 +214,7 @@ export async function loadSetFacts({
     graph: parsePlanGraph(plan.graph),
     items,
     lessonsAskedAt: plan.lessonsAskedAt,
-    longTask: getLongTaskFacts({ goal, settings, subscribed, timeZone, today }),
+    longTask: await loadLongTaskFacts({ client, goal, settings, subscribed, timeZone, today }),
     oldLayout,
     openSet: open ? { ...open, stops } : null,
     pathPending: oldLayout && !path,

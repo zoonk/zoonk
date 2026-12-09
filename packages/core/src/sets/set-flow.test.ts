@@ -1,6 +1,11 @@
 import { prisma } from "@zoonk/db";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { mockSession } from "../_test-utils/mock-session";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlockStory } from "../sessions/get-study-block-story";
@@ -191,7 +196,8 @@ describe(skipStop, () => {
 
     const third = await findOpenSet(goal.id);
 
-    expect(third?.stops.map((saved) => saved.key)).toStrictEqual([...keys, "trickster"]);
+    // The set skipped whole brought the Trickster no closer: the third set closes as the second did.
+    expect(third?.stops.map((saved) => saved.key)).toStrictEqual([...keys, "practice"]);
     expect(third?.stops.every((saved) => saved.status === "todo")).toBe(true);
 
     await expect(
@@ -246,5 +252,51 @@ describe(skipStop, () => {
     await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
       next: { nextKey: "boss:0", set: { stops: [{ canSkip: false, status: "todo" }] } },
     });
+  });
+});
+
+/** Finishes a block that asked one Focus test question and reads what its finish owed the plan. */
+async function settleTestBlock({ goal, skills, user }: Fixture) {
+  mockSession(user.id);
+
+  const [item, session] = await Promise.all([
+    prisma.item.findFirstOrThrow({ where: { skillId: skills[0]?.id } }),
+    studySessionFixture({ goalId: goal.id, localDate: SET_TODAY, userId: user.id }),
+  ]);
+
+  const block = await studySessionBlockFixture({
+    kind: "review",
+    payload: { placementItemIds: [item.id] },
+    sessionId: session.id,
+    startedAt: SET_NOW,
+    status: "active",
+  });
+
+  await playBlock({ blockId: block.id, sessionId: session.id });
+
+  return prisma.followUp.findMany({
+    select: { input: true },
+    where: { key: session.id, kind: "settleSessionPlan", userId: user.id },
+  });
+}
+
+describe("a block that asked an exam goal's Focus test questions", () => {
+  it("owes the test's settlement when it's finished, on a path and without a rebalance", async () => {
+    setClock();
+
+    const [path, dated] = await Promise.all([
+      setGoalFixture({ goal: { kind: "exam" } }),
+      setGoalFixture({ goal: { kind: "exam" }, inputsKey: null, signIn: false }),
+    ]);
+
+    const owed = await settleTestBlock(path);
+
+    expect(owed).toMatchObject([{ input: { goalId: path.goal.id, rebalance: false } }]);
+
+    const old = await settleTestBlock(dated);
+
+    expect(old.every(({ input }) => !JSON.stringify(input).includes('"rebalance":false'))).toBe(
+      true,
+    );
   });
 });

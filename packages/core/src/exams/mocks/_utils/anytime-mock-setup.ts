@@ -117,7 +117,10 @@ export async function loadAnytimeMockSetup({
           structure,
           typed,
           unpicked: readUnpickedChoices({ blueprint, picks }),
-        }).map((option) => withMockWritingAvailability({ option, picks, structure: notice }))
+        })
+          // Every mock is the exam's real paper: a day's whole sitting, with its real clock.
+          .filter((option) => option.kind === "full")
+          .map((option) => withMockWritingAvailability({ option, picks, structure: notice }))
       : [],
     sizeSource: readMockSizeSource(blueprint),
     speaking: speaking !== null,

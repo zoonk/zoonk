@@ -3,7 +3,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { startedStop } from "../sets/_test-utils/play-stop";
-import { SET_NOW, pick, setGoalFixture } from "../sets/_test-utils/set-goal";
+import { SET_NOW, finishedSets, pick, setGoalFixture } from "../sets/_test-utils/set-goal";
 import { listGoalPreparation } from "./goal-preparation";
 
 function setClock() {
@@ -82,16 +82,13 @@ describe(listGoalPreparation, () => {
       data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
     });
 
-    const sets = (count: number) =>
-      prisma.goalSet.createMany({
-        data: Array.from({ length: count }, (_, index) => ({
-          finishedAt: index === count - 1 ? null : SET_NOW,
-          goalId: goal.id,
-          number: index + 1,
-          openedAt: new Date(SET_NOW.getTime() - (count - index) * 60_000),
-          phase: 0,
-        })),
+    const sets = async (count: number) => {
+      await finishedSets({ count: count - 1, goalId: goal.id });
+
+      await prisma.goalSet.create({
+        data: { goalId: goal.id, number: count, openedAt: SET_NOW, phase: 0 },
       });
+    };
 
     await sets(4);
 

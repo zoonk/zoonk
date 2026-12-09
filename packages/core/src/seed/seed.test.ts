@@ -98,8 +98,62 @@ describe(seedPathPersonaCopy, () => {
 
     expect(lessons.length).toBeGreaterThan(0);
 
-    expect(lessons.some(({ status }) => status === (persona === "explain" ? "todo" : "done"))).toBe(
-      true,
-    );
+    expect(lessons.some(({ status }) => status === "done")).toBe(true);
   });
+
+  it.each(SEED_PERSONA_NAMES)(
+    "turns %s's history into finished sets, the set it's in and records by finish day",
+    async (persona) => {
+      const { goalId } = await seedPathPersonaCopy({
+        copyKey: `path-sets-${persona}`,
+        email: `path-sets-${persona}@zoonk.test`,
+        persona,
+      });
+
+      const [sets, studied, blocks] = await Promise.all([
+        prisma.goalSet.findMany({
+          include: { stops: { orderBy: { position: "asc" } } },
+          orderBy: { openedAt: "asc" },
+          where: { goalId },
+        }),
+        prisma.planItem.count({
+          where: { kind: "lesson", lessonId: { not: null }, plan: { goalId }, status: "done" },
+        }),
+        prisma.studySessionBlock.findMany({
+          include: { session: { select: { localDate: true } }, stop: true },
+          where: { session: { goalId } },
+        }),
+      ]);
+
+      const stops = sets.flatMap((set) => set.stops);
+      const past = sets.slice(0, -1);
+
+      expect(sets.length).toBeGreaterThan(0);
+      expect(past.every((set) => set.finishedAt !== null)).toBe(true);
+
+      expect(
+        sets.flatMap((set) => (set.finishedAt ? set.stops : [])).map((stop) => stop.status),
+      ).not.toContain("todo");
+
+      expect(stops.filter((stop) => stop.kind === "lesson" && stop.status === "done")).toHaveLength(
+        studied,
+      );
+
+      expect(
+        blocks.filter((block) => block.status === "completed" && block.kind === "learn"),
+      ).toSatisfy((learned: typeof blocks) => learned.every((block) => block.stop !== null));
+
+      expect(
+        blocks.flatMap((block) =>
+          block.status === "completed" ? [block.finishedOn?.getTime()] : [],
+        ),
+      ).toStrictEqual(
+        blocks.flatMap((block) =>
+          block.status === "completed" ? [block.session.localDate.getTime()] : [],
+        ),
+      );
+
+      expect(blocks.map((block) => block.status)).not.toContain("pending");
+    },
+  );
 });

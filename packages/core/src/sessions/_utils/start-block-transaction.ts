@@ -17,6 +17,7 @@ import { getStoredBlockWait } from "../block-wait";
 import { type StudyBlockStartInput } from "../contract";
 import { type StartStudyBlockResult } from "../start-study-block";
 import { lockStudyBlockClocks, pausedBlockTiming } from "./block-timing";
+import { waitsInDay } from "./blocks-wait-in-day";
 import { oweStartedDaySettlements } from "./owe-started-day-settlements";
 import { type SessionSnapshot } from "./session-snapshot";
 import { startBlockClock } from "./start-block-clock";
@@ -142,7 +143,9 @@ async function lockStartableSession({
     throw new StudyBlockStartUnchangedError({ status: "notFound" });
   }
 
-  const wait = getStoredBlockWait({ block, blocks: locked.blocks });
+  const wait = (await waitsInDay(tx, locked.goalId))
+    ? getStoredBlockWait({ block, blocks: locked.blocks })
+    : null;
 
   if (wait) {
     throw new StudyBlockStartUnchangedError({ reason: wait, status: "earlierFirst" });

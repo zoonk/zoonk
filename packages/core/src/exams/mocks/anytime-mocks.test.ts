@@ -17,7 +17,7 @@ import { adaptPlanFromMock } from "./adapt-plan-from-mock";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
-import { type MockShape, type MockView, mockConditionsSchema } from "./mock-contract";
+import { type MockView, mockConditionsSchema } from "./mock-contract";
 import { checkMockSupply, listDueMockGoals, listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
@@ -55,7 +55,27 @@ const STRUCTURE = {
   })),
 };
 
-const MATH_SHAPE = { area: "Mathematics", day: null, kind: "area" } as const;
+const FULL_SHAPE = { area: null, day: null, kind: "full" } as const;
+
+/** An exam whose whole paper is one short section, for a test that sits it through. */
+const ONE_SECTION = {
+  ...STRUCTURE,
+  mock: {
+    ...STRUCTURE.mock,
+    sections: STRUCTURE.mock.sections.slice(0, 1),
+    timeLimitMinutes: 12,
+    totalQuestions: 8,
+  },
+  subjects: STRUCTURE.subjects.slice(0, 1),
+};
+
+const TWO_DAYS = {
+  ...STRUCTURE,
+  mock: {
+    ...STRUCTURE.mock,
+    sections: STRUCTURE.mock.sections.map((section, index) => ({ ...section, day: index + 1 })),
+  },
+};
 
 async function anytimeSetup({
   areas = AREAS,
@@ -157,8 +177,12 @@ async function answerSection({ id, rightOn }: { id: string; rightOn: ReadonlySet
   );
 }
 
-async function startMath(goalId: string) {
-  const started = await startAnytimeMock({ goalId, input: { shape: MATH_SHAPE } });
+function oneSectionSetup({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
+  return anytimeSetup({ areas: AREAS.slice(0, 1), itemsPerSkill, structure: ONE_SECTION });
+}
+
+async function startFull(goalId: string) {
+  const started = await startAnytimeMock({ goalId, input: { shape: FULL_SHAPE } });
 
   if (started.status !== "started") {
     throw new Error(`Expected a started mock, got ${started.status}`);
@@ -178,18 +202,7 @@ describe("mocks taken any time", () => {
   });
 
   it("prepares the other exam day even when the first day is already ready", async () => {
-    const { goal, plan, skills, user } = await anytimeSetup({
-      structure: {
-        ...STRUCTURE,
-        mock: {
-          ...STRUCTURE.mock,
-          sections: STRUCTURE.mock.sections.map((section, index) => ({
-            ...section,
-            day: index + 1,
-          })),
-        },
-      },
-    });
+    const { goal, plan, skills, user } = await anytimeSetup({ structure: TWO_DAYS });
 
     const secondDay = skills.slice(SKILLS_PER_AREA).map((skill) => skill.id);
 
@@ -313,11 +326,7 @@ describe("mocks taken any time", () => {
       mockPaperKey({ area: null, day: null, kind: "full" }),
     );
 
-    expect(
-      papers.filter(({ key }) =>
-        AREAS.some((area) => key === mockPaperKey({ area, day: null, kind: "area" })),
-      ),
-    ).toHaveLength(1);
+    expect(papers).toHaveLength(1);
 
     expect(written.reduce((sum, count) => sum + count, 0)).toBeLessThanOrEqual(1200);
   });
@@ -338,8 +347,8 @@ describe("mocks taken any time", () => {
   });
 
   it("keeps a right answer to a known notebook question from becoming independent evidence", async () => {
-    const { goal, user } = await anytimeSetup();
-    const id = await startMath(goal.id);
+    const { goal, user } = await oneSectionSetup();
+    const id = await startFull(goal.id);
     const running = await readMock(id);
     const question = running.current?.questions[0];
 
@@ -368,31 +377,12 @@ describe("mocks taken any time", () => {
     ).resolves.toMatchObject({ evidence: "replay", isCorrect: true });
   });
 
-  it("starts a subject mock chosen from options shown before the exam's words, by its official name", async () => {
-    const { goal } = await anytimeSetup();
-
-    await prisma.examBlueprintWords.create({
-      data: {
-        examBlueprintId: goal.examBlueprintId!,
-        language: goal.language,
-        words: { Matemática: MATH_SHAPE.area },
-      },
-    });
-
-    const shape = { ...MATH_SHAPE, area: "Matemática" };
-
-    await expect(startAnytimeMock({ goalId: goal.id, input: { shape } })).resolves.toMatchObject({
-      status: "started",
-    });
-  });
-
-  it("compares a mock with the last one of the same part of the exam", async () => {
-    const { goal, skills } = await anytimeSetup({ itemsPerSkill: 12 });
+  it("compares a mock with the last one", async () => {
+    const { goal, skills } = await oneSectionSetup({ itemsPerSkill: 12 });
     const everyTopic = new Set(skills.map((skill) => skill.id));
 
-    async function take(shape: MockShape, rightOn: ReadonlySet<string>) {
-      const started = await startAnytimeMock({ goalId: goal.id, input: { shape } });
-      const id = started.status === "started" ? started.id : "";
+    async function take(rightOn: ReadonlySet<string>) {
+      const id = await startFull(goal.id);
 
       await answerSection({ id, rightOn });
       await finishMock({ blockId: id, input: { timeZone: UTC } });
@@ -400,18 +390,16 @@ describe("mocks taken any time", () => {
       return readMock(id);
     }
 
-    const first = await take(MATH_SHAPE, everyTopic);
-    const half = await take({ area: null, day: null, kind: "half" }, new Set());
-    const second = await take(MATH_SHAPE, new Set());
+    const first = await take(everyTopic);
+    const second = await take(new Set());
 
     expect(first.result?.previous).toBeNull();
-    expect(half.result?.previous).toBeNull();
     expect(second.result?.previous).toBe(100);
   });
 
   it("grades it on its own, then offers to skip the lessons of topics it showed the learner knows", async () => {
-    const { goal, plan, skills, user } = await anytimeSetup();
-    const id = await startMath(goal.id);
+    const { goal, plan, skills, user } = await oneSectionSetup();
+    const id = await startFull(goal.id);
     const [first, second] = skills;
 
     await answerSection({ id, rightOn: new Set([first?.id ?? ""]) });
@@ -466,9 +454,9 @@ describe("mocks taken any time", () => {
   });
 
   it("withdraws the objective skip offer when the notice defines the topic as written", async () => {
-    const { goal, plan, skills } = await anytimeSetup();
+    const { goal, plan, skills } = await oneSectionSetup();
     const [first] = skills;
-    const id = await startMath(goal.id);
+    const id = await startFull(goal.id);
     await answerSection({ id, rightOn: new Set([first!.id]) });
     await finishMock({ blockId: id, input: { timeZone: UTC } });
     const before = await readMock(id);
@@ -542,9 +530,9 @@ describe("mocks taken any time", () => {
     ).resolves.toMatchObject({ status: "todo" });
   });
 
-  it("saves a short request across devices and starts it only after the reserve is full", async () => {
-    const { goal, skills, user } = await anytimeSetup({ itemsPerSkill: 3 });
-    const input = { shape: MATH_SHAPE };
+  it("saves a request across devices and starts it only after the reserve is full", async () => {
+    const { goal, skills, user } = await oneSectionSetup({ itemsPerSkill: 3 });
+    const input = { shape: FULL_SHAPE };
 
     await expect(startAnytimeMock({ goalId: goal.id, input })).resolves.toStrictEqual({
       status: "preparing",
@@ -557,7 +545,7 @@ describe("mocks taken any time", () => {
     ).resolves.toBe(1);
 
     await expect(getMockOptions({ goalId: goal.id })).resolves.toMatchObject({
-      view: { requested: { shape: MATH_SHAPE, status: "preparing" } },
+      view: { requested: { shape: FULL_SHAPE, status: "preparing" } },
     });
 
     await Promise.all(
@@ -569,7 +557,7 @@ describe("mocks taken any time", () => {
     );
 
     await expect(getMockOptions({ goalId: goal.id })).resolves.toMatchObject({
-      view: { requested: { shape: MATH_SHAPE, status: "ready" }, running: null },
+      view: { requested: { shape: FULL_SHAPE, status: "ready" }, running: null },
     });
 
     const starts = await Promise.all([
@@ -610,10 +598,7 @@ describe("mocks taken any time", () => {
     });
 
     await expect(
-      startAnytimeMock({
-        goalId: goal.id,
-        input: { shape: { area: null, day: null, kind: "half" } },
-      }),
+      startAnytimeMock({ goalId: goal.id, input: { shape: FULL_SHAPE } }),
     ).resolves.toStrictEqual({ status: "preparing" });
 
     await expect(
@@ -637,10 +622,7 @@ describe("mocks taken any time", () => {
     });
 
     await expect(
-      startAnytimeMock({
-        goalId: goal.id,
-        input: { shape: { area: null, day: null, kind: "half" } },
-      }),
+      startAnytimeMock({ goalId: goal.id, input: { shape: FULL_SHAPE } }),
     ).resolves.toStrictEqual({ status: "preparing" });
 
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
@@ -673,9 +655,9 @@ describe("mocks taken any time", () => {
     await expect(prisma.followUp.count({ where })).resolves.toBe(0);
   });
 
-  it("keeps one supply request for repeated starts of the same short paper", async () => {
+  it("keeps one supply request for repeated starts of the same paper", async () => {
     const { goal, user } = await anytimeSetup({ itemsPerSkill: 0 });
-    const start = () => startAnytimeMock({ goalId: goal.id, input: { shape: MATH_SHAPE } });
+    const start = () => startAnytimeMock({ goalId: goal.id, input: { shape: FULL_SHAPE } });
     const where = { key: goal.id, kind: "prepareMockSupply" as const, userId: user.id };
     await Promise.all([start(), start()]);
 
@@ -690,16 +672,15 @@ describe("mocks taken any time", () => {
   });
 
   it("keeps other choices eligible for priority after a waited-on paper is recounted", async () => {
-    const { goal, user } = await anytimeSetup({ itemsPerSkill: 0 });
-    const other = { area: null, day: null, kind: "full" } as const;
+    const { goal, user } = await anytimeSetup({ itemsPerSkill: 0, structure: TWO_DAYS });
+    const waited = { ...FULL_SHAPE, day: 1 };
+    const other = { ...FULL_SHAPE, day: 2 };
 
     await expect(
-      startAnytimeMock({ goalId: goal.id, input: { shape: MATH_SHAPE } }),
+      startAnytimeMock({ goalId: goal.id, input: { shape: waited } }),
     ).resolves.toStrictEqual({ status: "preparing" });
 
-    await expect(checkMockSupply(goal.id, { priority: mockPaperKey(MATH_SHAPE) })).resolves.toBe(
-      false,
-    );
+    await expect(checkMockSupply(goal.id, { priority: mockPaperKey(waited) })).resolves.toBe(false);
 
     await expect(
       startAnytimeMock({ goalId: goal.id, input: { shape: other } }),
@@ -731,7 +712,7 @@ describe("mocks taken any time", () => {
   });
 
   it("protects the next two scheduled papers, then uses the oldest compatible repeats", async () => {
-    const { goal, plan, skills, user } = await anytimeSetup({ itemsPerSkill: 10 });
+    const { goal, plan, skills, user } = await oneSectionSetup({ itemsPerSkill: 10 });
 
     const prior = await prisma.mockExam.createManyAndReturn({
       data: Array.from({ length: 10 }, (_, index) => ({
@@ -771,7 +752,7 @@ describe("mocks taken any time", () => {
       ),
     );
 
-    const started = await readMock(await startMath(goal.id));
+    const started = await readMock(await startFull(goal.id));
     const picked = new Set(started.current?.questions.map((question) => question.itemId));
 
     expect(started.reusedQuestions).toBe(6);
@@ -864,16 +845,15 @@ describe("mocks taken any time", () => {
     });
 
     await planFixture({ goalId: secondGoal.id, graph: parsePlanGraph(plan.graph) });
-    const languages = { ...MATH_SHAPE, area: "Languages" };
 
-    await expect(
-      startAnytimeMock({ goalId: secondGoal.id, input: { shape: languages } }),
-    ).resolves.toStrictEqual({ status: "preparing" });
+    await expect(startAnytimeMock({ goalId: secondGoal.id, input })).resolves.toStrictEqual({
+      status: "preparing",
+    });
 
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 24 * 60 * 60 * 1000));
 
     await expect(getMockOptions({ goalId: secondGoal.id })).resolves.toMatchObject({
-      view: { requested: { shape: languages, status: "ready" } },
+      view: { requested: { shape: input.shape, status: "ready" } },
     });
   });
 });
