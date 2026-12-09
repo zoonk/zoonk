@@ -27,7 +27,13 @@ function getFocusDetails({ details, state }: { details: JsonObject; state: PlanS
   return { ...details, languageFocus: focus };
 }
 
-function getLanguageDetails({ goal, state }: { goal: PlanContext["goal"]; state: PlanState }) {
+export function getLanguageDetails({
+  goal,
+  state,
+}: {
+  goal: PlanContext["goal"];
+  state: PlanState;
+}) {
   if (goal.kind !== "language") {
     return null;
   }

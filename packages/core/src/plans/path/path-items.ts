@@ -2,8 +2,12 @@ import "server-only";
 import { type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
+import { readOwnedGoal } from "../../learner/facts/owned-goal";
+import { getRequestInstant } from "../../learner/facts/request-instant";
+import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
+import { loadPlanContext } from "../_utils/plan-context";
 import { readUnitCallFact } from "../_utils/unit-call-fact";
+import { computePath, hasSavedPath } from "./compute-path";
 import { type PathItem, type PathItemKind, getItemKey } from "./path-item";
 
 export { type PathItem, getItemKey } from "./path-item";
@@ -92,16 +96,9 @@ async function loadWithdrawnLessonIds({
   return new Set(withdrawn.map((lesson) => lesson.id));
 }
 
-/** A goal's saved path in order, read fresh for writes and workflow steps; null without a plan. */
-export async function loadPathItems({
-  client = prisma,
-  goalId,
-}: {
-  client?: Pick<TransactionClient, "lesson" | "plan">;
-  goalId: string;
-}): Promise<PathItem[] | null> {
-  const plan = await client.plan.findUnique({
-    select: {
+function loadSavedPath(client: TransactionClient, goalId: string) {
+  return client.plan.findUnique({
+    include: {
       items: {
         omit: { createdAt: true, planId: true, updatedAt: true },
         orderBy: { position: "asc" },
@@ -109,17 +106,61 @@ export async function loadPathItems({
     },
     where: { goalId },
   });
-
-  return (
-    plan &&
-    toPathItems({
-      items: plan.items,
-      withdrawnLessonIds: await loadWithdrawnLessonIds({ client, items: plan.items }),
-    })
-  );
 }
 
-/** The GET read of `loadPathItems`, after ownership is authorized. */
+async function savedPathItems(plan: SavedPlan, client: TransactionClient) {
+  return toPathItems({
+    items: plan.items,
+    withdrawnLessonIds: await loadWithdrawnLessonIds({ client, items: plan.items }),
+  });
+}
+
+async function projectPath({
+  client,
+  goal,
+  now,
+  saved,
+}: {
+  client: TransactionClient;
+  goal: Parameters<typeof loadPlanContext>[0]["goal"] | null;
+  now: Date;
+  saved: SavedPlan;
+}): Promise<PathItem[] | null> {
+  const context = goal ? await loadPlanContext({ goal, now, saved }) : null;
+
+  if (!context || context.state.graph.skills.length === 0) {
+    return context ? [] : null;
+  }
+
+  const { built } = await computePath({ client, context, now });
+
+  return built.items.map(({ completedAt: _completedAt, facts: _facts, ...item }) => item);
+}
+
+/** A goal's path in order, read fresh for writes and workflow steps; null without a plan. */
+export async function loadPathItems({
+  client = prisma,
+  goalId,
+}: {
+  client?: TransactionClient;
+  goalId: string;
+}): Promise<PathItem[] | null> {
+  const plan = await loadSavedPath(client, goalId);
+
+  if (!plan) {
+    return null;
+  }
+
+  if (hasSavedPath(plan.inputsKey)) {
+    return savedPathItems(plan, client);
+  }
+
+  const goal = await client.goal.findUnique({ where: { id: goalId } });
+
+  return projectPath({ client, goal, now: new Date(), saved: plan });
+}
+
+/** The GET read of the path, after ownership is authorized. */
 export async function readPathItems(userId: string, goalId: string): Promise<PathItem[] | null> {
   "use cache: private";
 
@@ -127,11 +168,15 @@ export async function readPathItems(userId: string, goalId: string): Promise<Pat
 
   const plan = await readSavedPlan(userId, goalId);
 
-  return (
-    plan &&
-    toPathItems({
-      items: plan.items,
-      withdrawnLessonIds: await loadWithdrawnLessonIds({ client: prisma, items: plan.items }),
-    })
-  );
+  if (!plan) {
+    return null;
+  }
+
+  if (hasSavedPath(plan.inputsKey)) {
+    return savedPathItems(plan, prisma);
+  }
+
+  const [goal, now] = await Promise.all([readOwnedGoal(userId, goalId), getRequestInstant()]);
+
+  return projectPath({ client: prisma, goal, now, saved: plan });
 }

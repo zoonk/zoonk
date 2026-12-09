@@ -1,0 +1,162 @@
+import "server-only";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
+import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
+import { loadDeepeningPlannerLessons } from "../_utils/deepen-planner-lessons";
+import { loadExtraPlanGraph } from "../_utils/extra-plan-graph";
+import { type PlanContext, getStateTargetDate } from "../_utils/plan-context";
+import { getLanguageDetails } from "../_utils/plan-unchanged";
+import { loadPlannerInputs } from "../_utils/planner-inputs";
+import { loadQuickBaseLessons } from "../_utils/quick-bases";
+import { shapePlannerInputs } from "../_utils/replan-input";
+import { withoutPlannedLessons } from "../planner/core-first";
+import { readCourseWeights } from "../planner/course-weights";
+import { weighGraphForExam } from "../planner/exam-weights";
+import { findPathBases } from "../planner/plan-bases";
+import { type PlanState } from "../planner/plan-state";
+import { reopenWrittenTestOuts } from "../planner/written-test-outs";
+import { type BuildPathInput } from "./build-path";
+
+export async function loadOpenSetKeys(
+  client: Pick<TransactionClient, "goalSet">,
+  goalId: string,
+): Promise<string[]> {
+  const set = await client.goalSet.findFirst({
+    select: { stops: { orderBy: { position: "asc" }, select: { key: true } } },
+    where: { finishedAt: null, goalId },
+  });
+
+  return set?.stops.map((stop) => stop.key) ?? [];
+}
+
+async function loadHeldLessons({
+  client,
+  lessonIds,
+}: {
+  client: Pick<TransactionClient, "lesson">;
+  lessonIds: readonly string[];
+}) {
+  if (lessonIds.length === 0) {
+    return new Set<string>();
+  }
+
+  const rows = await client.lesson.findMany({
+    select: { id: true },
+    where: { id: { in: [...new Set(lessonIds)] }, setAsideAt: { not: null } },
+  });
+
+  return new Set(rows.map((lesson) => lesson.id));
+}
+
+export async function loadPathInputs({
+  client = prisma,
+  context,
+  now,
+  state,
+}: {
+  client?: Pick<TransactionClient, "goalSet" | "lesson">;
+  context: PlanContext;
+  now: Date;
+  state: PlanState;
+}) {
+  const { goal } = context;
+
+  const [{ resolved }, openSetKeys, quickLessons] = await Promise.all([
+    loadExtraPlanGraph({ context, now, state }),
+    loadOpenSetKeys(client, goal.id),
+    loadQuickBaseLessons(state.settings),
+  ]);
+
+  const details = getLanguageDetails({ goal, state }) ?? goal.details;
+  const languageFocus = state.goal.languageFocus ?? "balanced";
+  const targetLanguage = goal.targetLanguage;
+
+  const [loaded, unitCallMinutes] = await Promise.all([
+    loadPlannerInputs({
+      difficultyBias: state.settings.difficultyBias,
+      examPicks: state.settings,
+      goal: { ...goal, details },
+      graph: resolved,
+      languageFocus,
+      mockReplan: state.settings.mockReplan,
+      now,
+      path: true,
+      skippedAreas: state.settings.skippedAreas,
+      targetDate: goal.kind === "exam" ? getStateTargetDate(state) : null,
+      userId: goal.userId,
+    }),
+    goal.kind === "language" && targetLanguage && languageFocus === "conversation"
+      ? getSpeakingLevel({ goal, targetLanguage, userId: goal.userId }).then((level) =>
+          getUnitCallMinutes(level),
+        )
+      : undefined,
+  ]);
+
+  const lessons = await loadDeepeningPlannerLessons({
+    lessons: loaded.lessons,
+    settings: state.settings,
+    userId: goal.userId,
+  });
+
+  const { items, reopenedItemIds } = reopenWrittenTestOuts({
+    items: context.items,
+    unprovenSkillIds: loaded.unprovenWrittenSkillIds,
+  });
+
+  const { fullGraph, graph, inputs } = shapePlannerInputs({
+    context: { ...context, items },
+    examDomains: loaded.examDomains,
+    loaded: { ...loaded, lessons },
+    resolved,
+    state,
+    writtenSkillIds: loaded.writtenSkillIds,
+  });
+
+  const weighted = weighGraphForExam({
+    areaShares: loaded.areaShares,
+    courseWeights: readCourseWeights(details),
+    graph,
+    topicLevels: loaded.topicLevels,
+  });
+
+  const settings = { ...state.settings, writtenSkillIds: loaded.writtenSkillIds };
+
+  const bases = findPathBases({
+    ...inputs,
+    graph: { ...weighted, skills: weighted.skills.filter((skill) => !skill.extra) },
+    items,
+    quickLessons,
+    settings,
+    topicLevels: loaded.topicLevels ?? [],
+  });
+
+  const heldLessonIds = await loadHeldLessons({
+    client,
+    lessonIds: [
+      ...items.flatMap((item) => item.lessonId ?? []),
+      ...inputs.lessons.map((lesson) => lesson.lessonId),
+      ...[...quickLessons.values()].map((lesson) => lesson.lessonId),
+    ],
+  });
+
+  const input: BuildPathInput = {
+    ...inputs,
+    bases,
+    goal: { kind: goal.kind },
+    graph: weighted,
+    heldLessonIds,
+    items,
+    openSetKeys: new Set(openSetKeys),
+    quickLessons,
+    settings,
+    unitCallMinutes,
+  };
+
+  return {
+    bases,
+    examSubjects: loaded.examSubjects,
+    fullGraph: withoutPlannedLessons(fullGraph),
+    input,
+    reopenedItemIds,
+  };
+}

@@ -10,10 +10,12 @@ import {
 import { type PlannerLesson, assignLessonSkills, getStandInLessons } from "./plan-units";
 import { countCoreLessons } from "./studied-cores";
 
+type ChoiceBase = Pick<PlanBase, "choices" | "known" | "skillId">;
+
 type ChoiceInput = Pick<
   BuildPlanInput,
-  "bases" | "graph" | "items" | "lessons" | "missedSkillIds" | "settings"
->;
+  "graph" | "items" | "lessons" | "missedSkillIds" | "settings"
+> & { bases?: readonly ChoiceBase[] };
 
 export function getKeptBaseChoices(
   input: Pick<ChoiceInput, "missedSkillIds" | "settings">,
@@ -80,7 +82,7 @@ function applyBaseChoices({
   lessons,
   quickLessons = new Map(),
 }: {
-  bases: readonly PlanBase[];
+  bases: readonly ChoiceBase[];
   choices: readonly StoredBaseChoice[];
   graph: PlanGraph;
   items?: Parameters<typeof findChapterInProgress>[0];
@@ -141,7 +143,8 @@ function applyBaseChoices({
   };
 }
 
-type BaseInput = Pick<BuildPlanInput, "bases" | "graph" | "lessons" | "quickLessons"> & {
+type BaseInput = Pick<BuildPlanInput, "graph" | "lessons" | "quickLessons"> & {
+  bases?: readonly ChoiceBase[];
   items: Parameters<typeof findChapterInProgress>[0];
 };
 

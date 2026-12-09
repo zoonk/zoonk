@@ -108,17 +108,21 @@ export async function savePlanSnapshot({
   changeId,
   context,
   tx,
+  withDay = true,
 }: {
   changeId: string;
   context: PlanContext;
+  withDay?: boolean;
   tx: TransactionClient;
 }): Promise<void> {
-  const todaySession = await captureDaySession({
-    goalId: context.goal.id,
-    localDate: context.today,
-    tx,
-    userId: context.goal.userId,
-  });
+  const todaySession = withDay
+    ? await captureDaySession({
+        goalId: context.goal.id,
+        localDate: context.today,
+        tx,
+        userId: context.goal.userId,
+      })
+    : null;
 
   await tx.planChangeSnapshot.create({
     data: { changeId, plan: toPlanSnapshot({ context, todaySession }) },

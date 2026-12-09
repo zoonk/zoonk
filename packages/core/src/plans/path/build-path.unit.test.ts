@@ -93,18 +93,7 @@ describe(buildPath, () => {
     "defaults to the first lessons of a base with either exam date setting %o",
     (settings) => {
       const input = pathInput({
-        bases: [
-          {
-            area: "Foundations",
-            choices: ["deep", "essential", "quick", "skip"],
-            known: false,
-            minutes: { deep: 24, essential: 8, quick: 4 },
-            name: "A",
-            neededFor: ["B"],
-            skillId: "a",
-            studied: false,
-          },
-        ],
+        bases: [{ choices: ["deep", "essential", "quick", "skip"], known: false, skillId: "a" }],
         goal: { kind: "exam" },
         settings: parsePlanSettings(settings),
       });

@@ -32,7 +32,7 @@ import { getLevelFloor } from "./level-bands";
 import { loadPlanMockMisses } from "./mock-misses";
 import { loadExamFacts } from "./planner-exam-facts";
 import { loadGoalPlannerLessons } from "./planner-lessons";
-import { loadPlanWriting } from "./planner-writing";
+import { loadWritingIfScheduled } from "./planner-writing";
 import { loadStrongAreas } from "./strong-areas";
 import { findWrittenStartLessonId } from "./written-start";
 
@@ -172,6 +172,7 @@ export async function loadPlannerInputs({
   languageFocus,
   mockReplan,
   now,
+  path = false,
   skippedAreas,
   targetDate,
   userId,
@@ -193,12 +194,14 @@ export async function loadPlannerInputs({
   languageFocus: LanguageFocus;
   mockReplan: PlanSettings["mockReplan"];
   now: Date;
+  path?: boolean;
   skippedAreas: readonly string[];
   targetDate: Date | null;
   userId: string;
 }) {
   const skillIds = graph.skills.map((skill) => skill.skillId);
   const isExam = goal.kind === "exam";
+  const readinessAt = path ? now : targetDate;
 
   const examFactsRead = Promise.resolve(
     loadExamFacts({
@@ -222,7 +225,7 @@ export async function loadPlannerInputs({
   ] = await Promise.all([
     loadGoalPlannerLessons({ goal, graph, userId }),
     loadSkillPrerequisites(skillIds),
-    loadReadiness({ skillIds, targetDate: isExam ? targetDate : null, userId }),
+    loadReadiness({ skillIds, targetDate: isExam ? readinessAt : null, userId }),
     examFactsRead,
     examFactsRead.then(({ writtenSkillIds }) =>
       loadSkillEvidence({
@@ -241,22 +244,22 @@ export async function loadPlannerInputs({
     findWrittenStartLessonId(goal),
     loadCurrentLanguageLevel({ ...goal, userId }, { forPlanning: true }),
     isExam ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now }) : new Map<string, MockMiss>(),
-    loadCallPlan({ goal, languageFocus, userId }),
+    path
+      ? { unitCalls: undefined, weeklyCall: false }
+      : loadCallPlan({ goal, languageFocus, userId }),
   ]);
 
   const { writingNotice, writtenSkillIds, ...examFacts } = exam;
 
-  const writing =
-    writingNotice && goal.examBlueprintId
-      ? await loadPlanWriting({
-          examBlueprintId: goal.examBlueprintId,
-          graph,
-          skillIds: new Set(writtenSkillIds),
-          skippedAreas,
-          userId,
-          ...writingNotice,
-        })
-      : undefined;
+  const writing = await loadWritingIfScheduled({
+    goal,
+    graph,
+    path,
+    skippedAreas,
+    userId,
+    writingNotice,
+    writtenSkillIds,
+  });
 
   const { answeredWrong, claims, known: knownSkillIds } = evidence;
   const missedSkillIds = listClaimed({ claim: "gap", claims });
@@ -290,7 +293,7 @@ export async function loadPlannerInputs({
     startLessonId,
     strongAreas: new Set([...strongAreas].toSorted()),
     unprovenWrittenSkillIds,
-    ...(goal.kind !== "exam" && { weeklyCheckpointMinutes: WEEKLY_CHECKPOINT_MINUTES }),
+    ...(!path && goal.kind !== "exam" && { weeklyCheckpointMinutes: WEEKLY_CHECKPOINT_MINUTES }),
     ...(unitCalls && { unitCalls }),
     ...(weeklyCall && { weeklyConversationMinutes: CHECKPOINT_CALL_BLOCK_MINUTES }),
     writtenSkillIds,

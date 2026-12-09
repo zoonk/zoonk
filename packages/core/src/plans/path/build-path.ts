@@ -11,7 +11,7 @@ import { type PathItem, getItemKey } from "./path-item";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
 export type BuildPathInput = Omit<TeachingInput, "items"> & {
-  bases?: readonly PlanBase[];
+  bases?: readonly Pick<PlanBase, "choices" | "known" | "skillId">[];
   heldLessonIds?: ReadonlySet<string>;
   items: readonly ExistingPlanItem[];
   openSetKeys?: ReadonlySet<string>;

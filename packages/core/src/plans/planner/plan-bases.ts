@@ -163,7 +163,7 @@ function listFinished({
   );
 }
 
-export function findPlanBases(input: BaseInput): PlanBase[] {
+function findBaseDepths(input: BaseInput) {
   const { graph } = input;
   const skipped = new Set(input.settings.skippedAreas);
   const settled = getSettledSkillIds(input);
@@ -218,14 +218,9 @@ export function findPlanBases(input: BaseInput): PlanBase[] {
       {
         area: getSkillArea({ graph, skill }),
         choices: getOpenChoices({ depth: minutes.length > core, known, studied: done }),
+        core,
         known,
-        minutes: {
-          deep: sum(minutes) * input.paceFactor,
-          essential: sum(minutes.slice(0, core)) * input.paceFactor,
-          quick:
-            (input.quickLessons?.get(skill.skillId)?.minutes ?? QUICK_LESSON_MINUTES) *
-            input.paceFactor,
-        },
+        lessonMinutes: minutes,
         name: skill.name,
         neededFor: [
           ...new Set(
@@ -240,6 +235,25 @@ export function findPlanBases(input: BaseInput): PlanBase[] {
       },
     ];
   });
+}
+
+export function findPlanBases(input: BaseInput): PlanBase[] {
+  return findBaseDepths(input).map(({ core, lessonMinutes, ...base }) => ({
+    ...base,
+    minutes: {
+      deep: sum(lessonMinutes) * input.paceFactor,
+      essential: sum(lessonMinutes.slice(0, core)) * input.paceFactor,
+      quick:
+        (input.quickLessons?.get(base.skillId)?.minutes ?? QUICK_LESSON_MINUTES) * input.paceFactor,
+    },
+  }));
+}
+
+export function findPathBases(input: Omit<BaseInput, "paceFactor">) {
+  return findBaseDepths({ ...input, paceFactor: 1 }).map(({ core, lessonMinutes, ...base }) => ({
+    ...base,
+    lessons: { deep: lessonMinutes.length, essential: core, quick: 1 },
+  }));
 }
 
 export function getBaseChoices({
