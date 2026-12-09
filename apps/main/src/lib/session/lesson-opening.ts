@@ -9,7 +9,7 @@ const SET_PARAM = "set";
 /** A lesson opened as a stop of a goal's set: its page starts the stop as it loads. */
 export const stopLessonOpeningSchema = z.object({
   goalId: uuidSchema(),
-  setId: uuidSchema().nullable(),
+  setId: uuidSchema(),
   stopKey: z.string().min(1),
 });
 
@@ -24,13 +24,13 @@ export function getStopLessonHref({
   stop,
 }: {
   goalId: string;
-  setId: string | null;
+  setId: string;
   stop: ShownStop & { lessonId: string };
 }) {
   const query = new URLSearchParams({
     [SESSION_GOAL_PARAM]: goalId,
-    ...(setId && { [SET_PARAM]: setId }),
     [SESSION_STOP_PARAM]: stop.key,
+    [SET_PARAM]: setId,
   });
 
   return `/learn/${stop.lessonId}?${query}` as const;
@@ -45,7 +45,7 @@ export function readLessonOpening(
 
   const parsed = stopLessonOpeningSchema.safeParse({
     goalId: query[SESSION_GOAL_PARAM],
-    setId: query[SET_PARAM] ?? null,
+    setId: query[SET_PARAM],
     stopKey: query[SESSION_STOP_PARAM],
   });
 

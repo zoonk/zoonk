@@ -30,11 +30,11 @@ import com.zoonk.api.models.StudyBlockOpening
 import com.zoonk.api.models.StudyCompletionStory
 import java.util.UUID
 
-/** A stop as a request names it: with the set the screen read it in, null for a set not opened yet. */
+/** A stop as a request names it: with the set the screen read it in. */
 @Immutable
 data class StopRef(
     val goalId: UUID,
-    val setId: UUID?,
+    val setId: UUID,
     val key: String,
 )
 

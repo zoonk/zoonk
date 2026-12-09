@@ -49,7 +49,7 @@ type ExplanationPaletteItem = PaletteRow & { goalId: string; kind: "explanation"
 type ContinuePaletteItem = PaletteRow & {
   goalId: string;
   kind: "continue";
-  setId: string | null;
+  setId: string;
   stopKey: string;
 };
 
@@ -188,7 +188,7 @@ export function createContinuePaletteItem({
   goalId: string;
   label: string;
   meta?: string;
-  setId: string | null;
+  setId: string;
   stopKey: string;
 }): ContinuePaletteItem {
   return {

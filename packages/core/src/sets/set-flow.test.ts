@@ -9,7 +9,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlockStory } from "../sessions/get-study-block-story";
-import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/play-stop";
+import { expectSet, playBlock, playLesson, readSetId, startedStop } from "./_test-utils/play-stop";
 import {
   SET_NOW,
   SET_TODAY,
@@ -35,18 +35,14 @@ async function playFirstSet({ chapters, goal, lessons }: Fixture) {
   for (const [index, lesson] of lessons.slice(0, 3).entries()) {
     // One lesson at a time, as a learner plays them.
     // oxlint-disable-next-line no-await-in-loop
-    const set = await findOpenSet(goal.id);
-
-    // oxlint-disable-next-line no-await-in-loop
-    await startedStop({ goalId: goal.id, setId: set?.id ?? null, stopKey: `lesson:${lesson.id}` });
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
     // oxlint-disable-next-line no-await-in-loop
     await playLesson({ lessonId: lesson.id, steps: rows[index]?.steps ?? [] });
   }
 }
 
 async function skip({ goalId, stopKey }: { goalId: string; stopKey: string }) {
-  const set = await findOpenSet(goalId);
-  return skipStop({ goalId, setId: set?.id ?? null, stopKey, timeZone: SET_ZONE });
+  return skipStop({ goalId, setId: await readSetId(goalId), stopKey, timeZone: SET_ZONE });
 }
 
 describe("a set's closing practice", () => {
@@ -64,11 +60,7 @@ describe("a set's closing practice", () => {
     for (const [offset, lesson] of lessons.slice(4, 6).entries()) {
       // One lesson at a time, as a learner plays them.
       // oxlint-disable-next-line no-await-in-loop
-      await startedStop({
-        goalId: goal.id,
-        setId: second?.id ?? null,
-        stopKey: `lesson:${lesson.id}`,
-      });
+      await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
 
       // oxlint-disable-next-line no-await-in-loop
       await playLesson({
@@ -77,11 +69,7 @@ describe("a set's closing practice", () => {
       });
     }
 
-    const { opening, stop } = await startedStop({
-      goalId: goal.id,
-      setId: second?.id ?? null,
-      stopKey: "practice",
-    });
+    const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: "practice" });
 
     if (opening.kind !== "session" || !opening.blockId) {
       throw new Error("Expected the practice to open on the session screen");
@@ -214,7 +202,7 @@ describe(skipStop, () => {
     setClock();
     const { goal, lessons } = await setGoalFixture();
     const stopKey = `lesson:${lessons[0]?.id}`;
-    const { next, opening } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+    const { next, opening } = await startedStop({ goalId: goal.id, stopKey });
     const stale = { goalId: goal.id, setId: crypto.randomUUID(), stopKey, timeZone: SET_ZONE };
 
     await expect(skipStop(stale)).resolves.toMatchObject({ status: "changed" });

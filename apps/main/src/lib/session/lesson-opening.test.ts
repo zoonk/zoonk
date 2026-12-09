@@ -6,10 +6,10 @@ const GOAL = "c2f261a8-b154-47f5-ac96-a832828857c7";
 const SET = "289775ed-1f10-4589-9c4d-e429b219deaa";
 
 describe("a lesson's URL opening intent", () => {
-  it.each([null, SET])("names the stop and the set it was shown in (%s)", (setId) => {
+  it("names the stop and the set it was shown in", () => {
     const href = getStopLessonHref({
       goalId: GOAL,
-      setId,
+      setId: SET,
       stop: { key: `lesson:${LESSON}`, lessonId: LESSON },
     });
 
@@ -19,7 +19,7 @@ describe("a lesson's URL opening intent", () => {
 
     expect(readLessonOpening(Object.fromEntries(searchParams))).toStrictEqual({
       goalId: GOAL,
-      setId,
+      setId: SET,
       stopKey: `lesson:${LESSON}`,
     });
   });
@@ -28,6 +28,7 @@ describe("a lesson's URL opening intent", () => {
     { stop: `lesson:${LESSON}` },
     { goal: "wrong", stop: `lesson:${LESSON}` },
     { goal: GOAL, set: "wrong", stop: `lesson:${LESSON}` },
+    { goal: GOAL, stop: `lesson:${LESSON}` },
     { goal: GOAL, stop: "" },
   ])("never turns malformed study intent into a standalone start", (query) => {
     expect(readLessonOpening(query)).toBe("invalid");

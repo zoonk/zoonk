@@ -5,7 +5,13 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { isAnswerableStep } from "../lesson-player/lesson-run";
-import { answerLessonCheck, expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
+import {
+  answerLessonCheck,
+  expectSet,
+  playLesson,
+  readSetId,
+  startedStop,
+} from "./_test-utils/play-stop";
 import {
   SET_NOW,
   SET_TODAY,
@@ -51,7 +57,7 @@ describe(startStop, () => {
     setClock();
     const { goal, items, lessons } = await setGoalFixture();
     const stopKey = `lesson:${lessons[0]?.id}`;
-    const { next, opening, stop } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+    const { next, opening, stop } = await startedStop({ goalId: goal.id, stopKey });
 
     const block = await prisma.studySessionBlock.findFirstOrThrow({
       include: { session: true },
@@ -95,11 +101,11 @@ describe(startStop, () => {
     });
 
     await expect(
-      startStop({ ...stale, setId: null, stopKey: `lesson:${lessons[5]?.id}` }),
+      startStop({ ...stale, setId: await readSetId(goal.id), stopKey: `lesson:${lessons[5]?.id}` }),
     ).resolves.toMatchObject({ status: "changed" });
 
     await expect(
-      startStop({ ...stale, setId: null, stopKey: "review:2026-09-29" }),
+      startStop({ ...stale, setId: await readSetId(goal.id), stopKey: "review:2026-09-29" }),
     ).resolves.toMatchObject({ status: "changed" });
 
     await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(0);
@@ -117,7 +123,7 @@ describe(startStop, () => {
     await expect(
       startStop({
         goalId: goal.id,
-        setId: null,
+        setId: await readSetId(goal.id),
         stopKey: `lesson:${lessons[0]?.id}`,
         timeZone: SET_ZONE,
       }),
@@ -138,7 +144,7 @@ describe(startStop, () => {
 
     const input = {
       goalId: goal.id,
-      setId: null,
+      setId: await readSetId(goal.id),
       stopKey: `lesson:${lessons[0]?.id}`,
       timeZone: SET_ZONE,
     };
@@ -192,7 +198,7 @@ describe("finishing a stop", () => {
     const { chapters, goal, items, lessons } = await setGoalFixture();
     const [first] = chapters[0]?.rows ?? [];
     const stopKey = `lesson:${lessons[0]?.id}`;
-    const { opening } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+    const { opening } = await startedStop({ goalId: goal.id, stopKey });
 
     await playLesson({ lessonId: lessons[0]?.id ?? "", steps: first?.steps ?? [] });
 
@@ -224,11 +230,7 @@ describe("finishing a stop", () => {
     for (const [index, lesson] of lessons.slice(0, 3).entries()) {
       // One lesson at a time, as a learner plays them.
       // oxlint-disable-next-line no-await-in-loop
-      const { next } = await startedStop({
-        goalId: goal.id,
-        setId: opened.at(-1) ?? null,
-        stopKey: `lesson:${lesson.id}`,
-      });
+      const { next } = await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
 
       opened.push(next.set.id);
       // oxlint-disable-next-line no-await-in-loop
@@ -271,7 +273,7 @@ describe("a finish whose next lessons are still being prepared", () => {
 
     await prisma.planItem.update({ data: { lessonId: null }, where: { id: items[3]?.id } });
 
-    let setId: string | null = null;
+    let setId: string | undefined;
     let blockId = "";
 
     for (const [index, lesson] of lessons.slice(0, 3).entries()) {
@@ -316,7 +318,7 @@ describe("a lesson withdrawn after its set opened", () => {
     await expect(
       startStop({
         goalId: goal.id,
-        setId: null,
+        setId: await readSetId(goal.id),
         stopKey: `lesson:${lessons[0]?.id}`,
         timeZone: SET_ZONE,
       }),
@@ -343,7 +345,7 @@ describe("a lesson withdrawn after its set opened", () => {
     await expect(
       startStop({
         goalId: goal.id,
-        setId: null,
+        setId: await readSetId(goal.id),
         stopKey: `lesson:${lessonId}`,
         timeZone: SET_ZONE,
       }),
@@ -365,7 +367,7 @@ describe("a finish that leaves a goal with nothing to study or to win", () => {
     });
 
     const stopKey = `lesson:${lessons[0]?.id}`;
-    const { next, opening } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+    const { next, opening } = await startedStop({ goalId: goal.id, stopKey });
 
     await playLesson({ lessonId: lessons[0]?.id ?? "", steps: chapters[0]?.rows[0]?.steps ?? [] });
 
@@ -391,7 +393,7 @@ describe("a day's record", () => {
     setClock();
     const { chapters, goal, lessons } = await setGoalFixture();
     const stopKey = `lesson:${lessons[0]?.id}`;
-    const { opening } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+    const { opening } = await startedStop({ goalId: goal.id, stopKey });
     const tomorrow = new Date(SET_TODAY.getTime() + 24 * 60 * 60 * 1000);
 
     const first = await prisma.studySession.findUniqueOrThrow({
@@ -425,7 +427,7 @@ async function finishFirstLesson({ capped }: { capped: boolean }) {
   const { chapters, goal, lessons, user } = await setGoalFixture();
   const first = pick(lessons, 0);
 
-  await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${first.id}` });
+  await startedStop({ goalId: goal.id, stopKey: `lesson:${first.id}` });
 
   if (capped) {
     await prisma.usageRecord.createMany({

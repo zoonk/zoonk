@@ -12,7 +12,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { decidePathChange } from "../plans/decide-plan-change";
 import { getGoalPath } from "../plans/get-goal-plan";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
-import { expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
+import { expectSet, playLesson, readSetId, startedStop } from "./_test-utils/play-stop";
 import {
   SET_NOW,
   SET_TODAY,
@@ -118,7 +118,7 @@ describe("a plan the previous release laid out on dates", () => {
 
     await expect(owedPath(goal.id)).resolves.toBe(0);
 
-    const { opening } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+    const { opening } = await startedStop({ goalId: goal.id, stopKey });
 
     expect(opening).toStrictEqual({
       blockId: active.id,
@@ -170,7 +170,7 @@ describe("a plan the previous release laid out on dates", () => {
     await expect(
       skipStop({
         goalId: goal.id,
-        setId: null,
+        setId: await readSetId(goal.id),
         stopKey: `lesson:${pick(lessons, 1).id}`,
         timeZone: SET_ZONE,
       }),
@@ -183,10 +183,12 @@ describe("a plan the previous release laid out on dates", () => {
     setClock();
     const { goal, lessons } = await datedPlanFixture();
 
+    const setId = await readSetId(goal.id);
+
     const [started] = await Promise.all([
       startStop({
         goalId: goal.id,
-        setId: null,
+        setId,
         stopKey: `lesson:${pick(lessons, 1).id}`,
         timeZone: SET_ZONE,
       }),
@@ -229,7 +231,7 @@ describe("a plan the previous release laid out on dates", () => {
     const { active, chapters, goal, lessons } = await datedPlanFixture();
     const lesson = pick(lessons, 0);
 
-    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${lesson.id}` });
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
     await playLesson({ lessonId: lesson.id, steps: chapters[0]?.rows[0]?.steps ?? [] });
 
     await expect(

@@ -13,7 +13,7 @@ const LESSON = "766616a9-d57d-40b3-891f-067742f5837e";
 
 const OPENING = {
   goalId: "289775ed-1f10-4589-9c4d-e429b219deaa",
-  setId: null,
+  setId: "c2f261a8-b154-47f5-ac96-a832828857c7",
   stopKey: `lesson:${LESSON}`,
 };
 

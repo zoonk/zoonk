@@ -82,7 +82,7 @@ function useContinueFromPalette(learner: string | undefined) {
   const openStop = useOpenStop(learner);
   const [, startTransition] = useTransition();
 
-  return (tapped: { goalId: string; setId: string | null; stopKey: string }) => {
+  return (tapped: { goalId: string; setId: string; stopKey: string }) => {
     startTransition(async () => {
       const { data: opened } = await safeAsync(() => openStop(tapped));
 

@@ -16,7 +16,6 @@ import { type MissionDocument } from "../../sessions/missions/catalog";
 import { appendBlock, ensureDayRecord } from "./day-record";
 import { ensureOpenSet } from "./open-set";
 import { type SetFacts, loadSetFacts } from "./set-facts";
-import { namesCurrentSet } from "./set-id";
 import { settleOpenSet } from "./settle-stop";
 import { type StopBlockPlan } from "./stop-blocks";
 
@@ -33,7 +32,7 @@ export type StopStart = {
   plan: ReadyPlan | null;
   /** The path read before the transaction, for a plan still laid out on dates; null otherwise. */
   projected: readonly PathItem[] | null;
-  setId: string | null;
+  setId: string;
   stopKey: string;
   timeZone: string | undefined;
 };
@@ -163,12 +162,7 @@ export async function startSetStop(
   const set = facts && (await ensureOpenSet(tx, { facts, goal, now }));
   const stop = typeof set === "object" && set?.stops.find((saved) => saved.key === stopKey);
 
-  if (
-    !facts ||
-    !stop ||
-    stop.status !== "todo" ||
-    !namesCurrentSet({ openedBefore: facts.openSet !== null, set: { id: stop.setId }, setId })
-  ) {
+  if (!facts || !stop || stop.status !== "todo" || setId !== stop.setId) {
     return { status: "changed" };
   }
 
@@ -248,12 +242,7 @@ export async function passOverStop(
   const set = facts && (await ensureOpenSet(tx, { facts, goal, now }));
   const stop = typeof set === "object" && set?.stops.find((saved) => saved.key === stopKey);
 
-  if (
-    !facts ||
-    !stop ||
-    stop.status !== "todo" ||
-    !namesCurrentSet({ openedBefore: facts.openSet !== null, set: { id: stop.setId }, setId })
-  ) {
+  if (!facts || !stop || stop.status !== "todo" || setId !== stop.setId) {
     return;
   }
 

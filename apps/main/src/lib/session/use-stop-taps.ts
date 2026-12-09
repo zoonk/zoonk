@@ -22,7 +22,7 @@ import { answerHere, openingHere, stayingHere } from "./tap-answer";
 import { SESSION_PATH, useGoToStudyDestination, useOpenSession } from "./use-study-navigation";
 import { useTellStory } from "./use-tell-story";
 
-type TappedStop = { goalId: string; setId: string | null; stopKey: string };
+type TappedStop = { goalId: string; setId: string; stopKey: string };
 
 const STOP_WAITS: Readonly<Partial<Record<StopWritingKind, StopWait>>> = {
   essay: "essay",
@@ -143,7 +143,7 @@ export function useSkipStop({
       stop,
     }: {
       goalId: string;
-      setId: string | null;
+      setId: string;
       stop: Pick<GoalStop, "key" | "kind">;
     }): Promise<boolean> => {
       const answered = await answerHere(
@@ -196,12 +196,10 @@ export function useStopTaps({
   goalId,
   learner,
   onNext,
-  setId,
 }: {
   goalId: string;
   learner: string;
   onNext: (next: GoalNext) => void;
-  setId: string | null;
 }) {
   const startStop = useStartStop({ learner, onNext });
   const skipStop = useSkipStop({ onNext, surface: "today" });
@@ -224,10 +222,12 @@ export function useStopTaps({
 
         return prepared.answer !== null;
       },
-      skip: (stop: GoalStop) => skipStop({ goalId, setId, stop }),
-      start: (stop: GoalStop) => startStop({ goalId, setId, stopKey: stop.key }),
+      skip: ({ setId, stop }: { setId: string; stop: GoalStop }) =>
+        skipStop({ goalId, setId, stop }),
+      start: ({ setId, stop }: { setId: string; stop: GoalStop }) =>
+        startStop({ goalId, setId, stopKey: stop.key }),
       startStop,
     }),
-    [goalId, learner, onNext, setId, skipStop, startStop],
+    [goalId, learner, onNext, skipStop, startStop],
   );
 }

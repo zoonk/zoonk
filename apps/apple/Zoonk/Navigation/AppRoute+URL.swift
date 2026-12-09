@@ -65,11 +65,9 @@ enum AppLink: Equatable {
     case (1, "logbook", _, _): return .route(.logbook)
     case (2, "learn", let lessonId, _):
       // A lesson linked as a stop of a set is started with it, never on its own.
-      if let goal = value("goal"), let stop = value("stop") {
+      if let goal = value("goal"), let set = value("set"), let stop = value("stop") {
         return .route(
-          .lesson(
-            lessonId: lessonId,
-            stop: StopRequest(goalID: goal, setID: value("set"), stopKey: stop)))
+          .lesson(lessonId: lessonId, stop: StopRequest(goalID: goal, setID: set, stopKey: stop)))
       }
 
       guard !query.contains(where: { ["goal", "set", "stop"].contains($0.name) }),

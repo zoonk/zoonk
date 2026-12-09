@@ -100,12 +100,10 @@ export const stopSchema = z
 
 const goalSetSchema = z
   .object({
-    id: uuidSchema()
-      .nullable()
-      .meta({
-        description:
-          "The same before and after starting or skipping one of its stops opens it, so a request read before it opened still names it",
-      }),
+    id: uuidSchema().meta({
+      description:
+        "The same before and after starting or skipping one of its stops opens it, so a request read before it opened still names it",
+    }),
     kind: z
       .enum(GoalSetKind)
       .meta({

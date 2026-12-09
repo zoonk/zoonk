@@ -111,7 +111,7 @@ extension AppRouter {
 
 extension StudyMission.Opens {
   var stop: StopRequest? {
-    guard kind == "stop", let goalId, let stopKey else { return nil }
+    guard kind == "stop", let goalId, let setId, let stopKey else { return nil }
     return StopRequest(goalID: goalId, setID: setId, stopKey: stopKey)
   }
 }

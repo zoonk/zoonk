@@ -71,7 +71,7 @@ describe(getLearnerSummary, () => {
       title: lessons[0]?.title,
     });
 
-    const { next } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+    const { next } = await startedStop({ goalId: goal.id, stopKey });
 
     expect(next.set.id).toBe(before?.next?.setId);
 

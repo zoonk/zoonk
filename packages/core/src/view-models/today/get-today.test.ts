@@ -38,7 +38,7 @@ describe(getToday, () => {
 
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
 
-    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${pick(lessons, 0).id}` });
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(lessons, 0).id}` });
 
     await playLesson({
       lessonId: pick(lessons, 0).id,

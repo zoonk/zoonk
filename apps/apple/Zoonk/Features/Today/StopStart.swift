@@ -9,13 +9,12 @@ struct StopPlace: Hashable, Sendable {
 
 struct StopRequest: Hashable, Sendable {
   let goalID: String
-  /// Nil for a set not opened yet.
-  let setID: String?
+  let setID: String
   let stopKey: String
 
   var place: StopPlace { StopPlace(goalID: goalID, stopKey: stopKey) }
 
-  init(goalID: String, setID: String?, stopKey: String) {
+  init(goalID: String, setID: String, stopKey: String) {
     self.goalID = goalID
     self.setID = setID
     self.stopKey = stopKey

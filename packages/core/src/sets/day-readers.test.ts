@@ -43,7 +43,7 @@ describe("the day's missions of a goal on a path", () => {
 
     const first = pick(lessons, 0);
 
-    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${first.id}` });
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${first.id}` });
 
     await expect(readMissions(goal.id)).resolves.toStrictEqual(before);
 
@@ -106,7 +106,7 @@ describe("a study reminder for a goal on a path", () => {
       },
     });
 
-    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${first.id}` });
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${first.id}` });
 
     // A learner who started a moment ago is studying, so the reminder waits; later it says to go on.
     await expect(read()).resolves.toBeNull();

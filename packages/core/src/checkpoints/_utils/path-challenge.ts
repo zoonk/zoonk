@@ -215,25 +215,24 @@ export async function startPathChallenge({
 
   const missions = await loadNewDayMissions({ facts, goal, now });
 
-  const start: StopStart = {
-    afterWriting: input.afterWriting ?? false,
-    goal,
-    missions,
-    now,
-    plan: saved?.blockId ? null : plan,
-    projected: null,
-    setId: saved?.setId ?? null,
-    stopKey: stop.key,
-    timeZone: input.timeZone,
-  };
-
   const { data: started, error } = await safeAsync(() =>
     writeLearnerChange({ lockPlanIds: [facts.planId], userId }, async (tx) => {
       if (!saved) {
         return startOffSet(tx, { challenge, facts, input, missions, plan });
       }
 
-      const outcome = await startSetStop(tx, start);
+      const outcome = await startSetStop(tx, {
+        afterWriting: input.afterWriting ?? false,
+        goal,
+        missions,
+        now,
+        plan: saved.blockId ? null : plan,
+        projected: null,
+        setId: saved.setId,
+        stopKey: stop.key,
+        timeZone: input.timeZone,
+      });
+
       return outcome.status === "started" ? outcome : null;
     }),
   );

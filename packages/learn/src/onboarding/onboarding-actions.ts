@@ -212,7 +212,7 @@ export type OnboardingRoutes = {
 /** Starts a stop and opens it. False only for a failure to show. */
 export type OpenStop = (input: {
   goalId: string;
-  setId: string | null;
+  setId: string;
   stopKey: string;
 }) => Promise<boolean>;
 

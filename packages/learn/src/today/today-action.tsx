@@ -47,18 +47,18 @@ function SkipButton({ disabled, skip }: { disabled: boolean; skip: SessionAction
 type SessionAction = ReturnType<typeof useSessionAction>;
 
 /** The next stop's bar: one press starts it or goes on with it, and a long task can be skipped here. */
-function StartStop({ stop }: { stop: GoalStop }) {
+function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
   const t = useExtracted();
   const { actions } = useTodayScreen();
   const label = useStartLabel(stop);
   const switching = useGoalSwitchPending();
-  const open = actions.open(stop);
+  const open = actions.open({ setId, stop });
 
   const start = useSessionAction({
     action: "start" in open ? open.start : () => Promise.resolve(true),
   });
 
-  const skip = useSessionAction({ action: () => actions.skip(stop) });
+  const skip = useSessionAction({ action: () => actions.skip({ setId, stop }) });
   const wait = useSlowWait(start.isPending);
 
   const note = (start.failed || skip.failed || wait !== "none") && (
@@ -143,5 +143,5 @@ export function useTodayAction(): React.ReactNode {
   }
 
   const stop = findSetStop(next, ({ key }) => key === next.nextKey);
-  return stop && <StartStop key={stop.key} stop={stop} />;
+  return stop && <StartStop key={stop.key} setId={next.set.id} stop={stop} />;
 }

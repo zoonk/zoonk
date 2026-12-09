@@ -23,13 +23,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(store.view?.next, after, "Today shows the stop under way at once")
   }
 
-  func testASetNotOpenedYetIsStartedWithoutAnID() async throws {
-    let view = try SetFixtures.today("first-day")
-    let (next, stop) = try nextStop(of: view)
-
-    XCTAssertNil(StopRequest(stop, in: next, goalID: view.goal.id).setID)
-  }
-
   func testAStopThatsGoneOpensNothingAndDrawsWhatCameBack() async throws {
     let view = try SetFixtures.today("mid-set")
     let (next, stop) = try nextStop(of: view)

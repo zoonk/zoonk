@@ -13,6 +13,7 @@ import { loadWritingEvidence } from "../../learner/written-evidence";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
+import { readSetId } from "../../sets/_test-utils/play-stop";
 import { finishedSets } from "../../sets/_test-utils/set-goal";
 import { startStop } from "../../sets/start-stop";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
@@ -1067,7 +1068,12 @@ describe("written mock sittings", () => {
     await useExtraWriting(user.id);
 
     await expect(
-      startStop({ goalId: goal.id, setId: null, stopKey: "mock", timeZone: "UTC" }),
+      startStop({
+        goalId: goal.id,
+        setId: await readSetId(goal.id),
+        stopKey: "mock",
+        timeZone: "UTC",
+      }),
     ).resolves.toMatchObject({ opening: { kind: "mock" }, status: "started" });
 
     const mock = await prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } });

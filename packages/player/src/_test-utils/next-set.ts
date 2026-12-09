@@ -29,6 +29,11 @@ export const LESSON_NEXT: GoalNextSet = {
   following: null,
   nextKey: LESSON_STOP.key,
   review: null,
-  set: { id: null, kind: "lessons", stops: [LESSON_STOP], title: "Plants" },
+  set: {
+    id: "289775ed-1f10-4589-9c4d-e429b219deaa",
+    kind: "lessons",
+    stops: [LESSON_STOP],
+    title: "Plants",
+  },
   status: "set",
 };

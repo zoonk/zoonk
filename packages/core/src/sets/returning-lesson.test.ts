@@ -9,15 +9,8 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { getSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
 import { parsePlanSettings } from "../plans/path/plan-state";
 import { readBlockPayload } from "../sessions/block-payload";
-import { expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
-import {
-  SET_NOW,
-  SET_ZONE,
-  findOpenSet,
-  finishedSets,
-  pick,
-  setGoalFixture,
-} from "./_test-utils/set-goal";
+import { expectSet, playLesson, readSetId, startedStop } from "./_test-utils/play-stop";
+import { SET_NOW, SET_ZONE, finishedSets, pick, setGoalFixture } from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { skipStop } from "./skip-stop";
 import { startStop } from "./start-stop";
@@ -80,7 +73,7 @@ describe("a lesson the learner asked to redo", () => {
 
     await askToRedo({ lessonId: again.id, planId: plan.id });
 
-    const opened = await startedStop({ goalId: goal.id, setId: null, stopKey: fourth });
+    const opened = await startedStop({ goalId: goal.id, stopKey: fourth });
     const setId = opened.next.set.id;
 
     expect(opened.next.set.stops.map((stop) => stop.key)).toStrictEqual([
@@ -131,9 +124,9 @@ describe("a lesson the learner asked to redo", () => {
     for (const stopKey of [REDO_KEY, ...second, "practice"]) {
       // One skip at a time, as a learner taps them.
       // oxlint-disable-next-line no-await-in-loop
-      const open = await findOpenSet(goal.id);
+      const setId = await readSetId(goal.id);
       // oxlint-disable-next-line no-await-in-loop
-      await skipStop({ goalId: goal.id, setId: open?.id ?? null, stopKey, timeZone: SET_ZONE });
+      await skipStop({ goalId: goal.id, setId, stopKey, timeZone: SET_ZONE });
     }
 
     const third = await readNext(goal.id);
@@ -198,7 +191,7 @@ describe("a skill the learner keeps missing after going back to its lesson", () 
 
     const opened = await startedStop({
       goalId: goal.id,
-      setId: null,
+      setId: await readSetId(goal.id),
       stopKey: `lesson:${pick(second, 0).id}`,
     });
 

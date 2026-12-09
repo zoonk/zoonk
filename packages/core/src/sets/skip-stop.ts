@@ -15,7 +15,6 @@ import { ensureOpenSet } from "./_utils/open-set";
 import { isRequiredSet } from "./_utils/planned-set";
 import { loadSetDoneBeat } from "./_utils/set-done";
 import { loadSetFacts } from "./_utils/set-facts";
-import { namesCurrentSet } from "./_utils/set-id";
 import { settleOpenSet } from "./_utils/settle-stop";
 import { owePath } from "./_utils/start-in-set";
 import { findStopTarget } from "./_utils/stop-target";
@@ -103,11 +102,7 @@ async function skipSetStop(
   const opened = typeof set === "object" ? set : null;
   const stop = opened?.stops.find((saved) => saved.key === input.stopKey);
 
-  if (!facts || !opened || !stop || stop.status !== "todo") {
-    return { status: "changed" };
-  }
-
-  if (!namesCurrentSet({ openedBefore: facts.openSet !== null, set: opened, setId: input.setId })) {
+  if (!facts || !opened || !stop || stop.status !== "todo" || input.setId !== opened.id) {
     return { status: "changed" };
   }
 

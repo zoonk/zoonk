@@ -13,21 +13,3 @@ export function getGoalSetId({
 }: Pick<GoalSet, "goalId" | "kind" | "number">): string {
   return getHashedUuid(`goalSet:${goalId}:${kind}:${number}`);
 }
-
-/**
- * Whether a request names the goal's current set: by its id, or by null while no set is open, the
- * way a set not opened yet was named before its id was known. Compare it with facts read under the
- * learner's lock.
- */
-export function namesCurrentSet({
-  openedBefore,
-  setId,
-  set,
-}: {
-  /** The goal had this set open before the request's write. */
-  openedBefore: boolean;
-  set: Pick<GoalSet, "id">;
-  setId: string | null;
-}): boolean {
-  return setId === null ? !openedBefore : setId === set.id;
-}

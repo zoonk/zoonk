@@ -210,23 +210,6 @@ final class StudyAPITests: XCTestCase {
       .leavingOut(ActivityRendererRegistry.app.isUnplayable)
   }
 
-  /// Core tells a set not opened yet by its `null`, and refuses a body that leaves it out.
-  func testStartingAStopOfASetNotOpenedYetSendsItsNull() async throws {
-    let transport = StudyRecordingTransport()
-    let api = StudyAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
-
-    _ = try? await api.startStop(token: "token", request: Self.stop, afterWriting: false)
-    _ = try? await api.skipStop(token: "token", request: Self.stop)
-
-    XCTAssertEqual(transport.sent.value.count, 2)
-    for sent in transport.sent.value {
-      XCTAssertEqual(sent.contentLength, sent.body.count, "A server would wait for missing bytes")
-      XCTAssertEqual(sent.json["setId"] as? NSNull, NSNull())
-      XCTAssertEqual(sent.json["stopKey"] as? String, Self.stop.stopKey)
-      XCTAssertNil(sent.json["afterWriting"])
-    }
-  }
-
   func testAStartSaysWhyItsStopIsntOpen() async throws {
     let limit =
       #"{"error":{"code":"USAGE_LIMIT_REACHED","message":"","details":{"limit":{"period":"day","tier":"free"}}}}"#
@@ -279,7 +262,8 @@ final class StudyAPITests: XCTestCase {
   }
 
   private static let stop = StopRequest(
-    goalID: "56adb511-8f30-426f-b358-fb4a556aaeb1", setID: nil, stopKey: "lesson:l1")
+    goalID: "56adb511-8f30-426f-b358-fb4a556aaeb1",
+    setID: "289775ed-1f10-4589-9c4d-e429b219deaa", stopKey: "lesson:l1")
 
   private static func formValue(_ name: String, in body: Data) -> String? {
     let part = String(decoding: body, as: UTF8.self)

@@ -3,7 +3,7 @@ import { toIsoDate } from "../../plans/path/plan-date";
 import { readReviewKeyDate } from "../set-contract";
 import { type PlannedStop, planNextSet } from "./planned-set";
 import { type SetFacts } from "./set-facts";
-import { getGoalSetId, namesCurrentSet } from "./set-id";
+import { getGoalSetId } from "./set-id";
 import { type StopSet } from "./stop-blocks";
 
 type TargetStop = PlannedStop & {
@@ -66,7 +66,7 @@ export function findStopTarget({
 }: {
   facts: SetFacts;
   goalId: string;
-  setId: string | null;
+  setId: string;
   stopKey: string;
 }): StopTarget {
   const reviewDate = readReviewKeyDate(stopKey);
@@ -78,7 +78,7 @@ export function findStopTarget({
   const set = getCurrentSet({ facts, goalId });
   const stop = set?.stops.find((candidate) => candidate.key === stopKey);
 
-  if (!set || !stop || !namesCurrentSet({ openedBefore: facts.openSet !== null, set, setId })) {
+  if (!set || !stop || setId !== set.id) {
     return { kind: "changed" };
   }
 

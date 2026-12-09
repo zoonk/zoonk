@@ -118,8 +118,8 @@ struct GoalSet: Decodable, Hashable, Sendable {
     case lessons, mock, essay, test
   }
 
-  /// Nil until starting or skipping one of its stops opens it.
-  let id: String?
+  /// The same before and after starting or skipping one of its stops opens it.
+  let id: String
   let kind: Kind
   let stops: [GoalStop]
   let title: String?

@@ -79,14 +79,12 @@ test.describe("Study sessions API", () => {
 
     await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(0);
 
+    const setId = next.status === "set" ? next.set.id : "";
+
     const open = async () =>
       readBody({
         response: await api.post(`${path}/stops`, {
-          data: {
-            setId: next.status === "set" ? next.set.id : null,
-            stopKey: `lesson:${lesson.id}`,
-            timeZone: "UTC",
-          },
+          data: { setId, stopKey: `lesson:${lesson.id}`, timeZone: "UTC" },
         }),
         schema: startedStopSchema,
       });
@@ -101,7 +99,7 @@ test.describe("Study sessions API", () => {
     expect(starts[0]).toStrictEqual(starts[1]);
 
     await expect(prisma.goalSet.findMany({ where: { goalId: goal.id } })).resolves.toMatchObject([
-      { id: next.status === "set" ? next.set.id : "" },
+      { id: setId },
     ]);
 
     await api.dispose();

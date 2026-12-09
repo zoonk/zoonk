@@ -118,7 +118,7 @@ describe(getGoalPath, () => {
       where: { id: { in: items.slice(0, 3).map((item) => item.id) } },
     });
 
-    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${lessons[2]?.id}` });
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${lessons[2]?.id}` });
 
     // A lesson the learner added to the first chapter after the set opened.
     await prisma.planItem.update({ data: { status: "todo" }, where: { id: items[1]?.id } });

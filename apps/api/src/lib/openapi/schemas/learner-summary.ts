@@ -154,12 +154,10 @@ const learnerSummarySchema = z
     next: stopSchema
       .pick({ key: true, kind: true, minutes: true, number: true, title: true })
       .extend({
-        setId: uuidSchema()
-          .nullable()
-          .meta({
-            description:
-              "The set holding it, for `POST /goals/{goalId}/stops`, the same before and after the set opens",
-          }),
+        setId: uuidSchema().meta({
+          description:
+            "The set holding it, for `POST /goals/{goalId}/stops`, the same before and after the set opens",
+        }),
       })
       .nullable()
       .meta({

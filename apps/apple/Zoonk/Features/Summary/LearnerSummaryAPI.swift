@@ -30,8 +30,8 @@ struct LearnerNext: Equatable, Sendable {
   let minutes: Int?
   /// A mock's place among the goal's mocks.
   let number: Int?
-  /// The open set holding it; nil while the set opens with the stop's start.
-  let setID: String?
+  /// The set holding it, the same before and after the set opens.
+  let setID: String
   let title: String?
 
   /// Today's name for it.

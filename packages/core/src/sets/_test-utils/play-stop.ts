@@ -7,6 +7,7 @@ import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { answerStudyQuestion } from "../../sessions/answer-study-question";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { finishStudyBlock } from "../../sessions/finish-study-block";
+import { getGoalNext } from "../get-goal-next";
 import { type GoalNext } from "../set-contract";
 import { startStop } from "../start-stop";
 import { SET_ZONE } from "./set-goal";
@@ -21,17 +22,28 @@ export function expectSet(next: GoalNext | undefined): SetNext {
   return next;
 }
 
-/** Starts a stop the way a client does, and fails the test when it doesn't start. */
+/** The id of the set the goal's next stops are in, which a client sends back with a stop. */
+export async function readSetId(goalId: string): Promise<string> {
+  const read = await getGoalNext({ goalId, timeZone: SET_ZONE });
+  return expectSet(read.status === "ready" ? read.next : undefined).set.id;
+}
+
+/** Starts a stop the way a client does, from the set it read, and fails the test when it doesn't start. */
 export async function startedStop({
   goalId,
   setId,
   stopKey,
 }: {
   goalId: string;
-  setId: string | null;
+  setId?: string;
   stopKey: string;
 }) {
-  const result = await startStop({ goalId, setId, stopKey, timeZone: SET_ZONE });
+  const result = await startStop({
+    goalId,
+    setId: setId ?? (await readSetId(goalId)),
+    stopKey,
+    timeZone: SET_ZONE,
+  });
 
   if (result.status !== "started") {
     throw new Error(`Expected the stop to start, got ${JSON.stringify(result)}`);

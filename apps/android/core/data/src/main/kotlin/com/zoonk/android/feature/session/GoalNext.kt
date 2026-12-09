@@ -52,8 +52,8 @@ enum class SetKind { Lessons, Mock, Essay, Test }
 
 @Immutable
 data class GoalSetView(
-    /** Null until starting or skipping one of its stops opens it. */
-    val id: UUID?,
+    /** The same before and after starting or skipping one of its stops opens it. */
+    val id: UUID,
     val kind: SetKind,
     val title: String?,
     val stops: List<SetStop>,

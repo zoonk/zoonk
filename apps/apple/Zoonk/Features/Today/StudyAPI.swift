@@ -66,7 +66,7 @@ struct StudyAPI: StudyAPIClient {
 
   func startStop(token: String, request: StopRequest, afterWriting: Bool) async throws -> StopStart
   {
-    try await clients.perform(token: token, sendingNull: ["setId"]) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.startGoalStop(
         path: .init(goalId: request.goalID),
         body: .json(
@@ -118,7 +118,7 @@ struct StudyAPI: StudyAPIClient {
   }
 
   func skipStop(token: String, request: StopRequest) async throws -> StopSkip {
-    try await clients.perform(token: token, sendingNull: ["setId"]) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.skipGoalStop(
         path: .init(goalId: request.goalID),
         body: .json(

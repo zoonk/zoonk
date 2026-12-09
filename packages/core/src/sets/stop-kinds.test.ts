@@ -6,7 +6,7 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { finishMock } from "../exams/mocks/finish-mock";
 import { readOpenPathLessonStates } from "../plans/path/open-lesson-states";
 import { readBlockPayload } from "../sessions/block-payload";
-import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/play-stop";
+import { expectSet, playBlock, playLesson, readSetId, startedStop } from "./_test-utils/play-stop";
 import {
   SET_NOW,
   SET_TODAY,
@@ -69,7 +69,7 @@ describe("a lesson a test finds known", () => {
     const rows = pick(chapters, 0).rows;
     const [first, second, third] = lessons.slice(0, 3).map((lesson) => lesson.id);
     const known = { goalId: goal.id, id: pick(items, 1).id };
-    const opened = await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${first}` });
+    const opened = await startedStop({ goalId: goal.id, stopKey: `lesson:${first}` });
     const setId = opened.next.set.id;
 
     await playLesson({ lessonId: pick(lessons, 0).id, steps: pick(rows, 0).steps });
@@ -202,16 +202,14 @@ describe("a set's fight", () => {
 
     await skipStop({
       goalId: goal.id,
-      setId: null,
+      setId: await readSetId(goal.id),
       stopKey: `lesson:${lessons[0]?.id}`,
       timeZone: SET_ZONE,
     });
 
-    const opened = await findOpenSet(goal.id);
-
     const started = await startStop({
       goalId: goal.id,
-      setId: opened?.id ?? null,
+      setId: await readSetId(goal.id),
       stopKey: "boss:0",
       timeZone: SET_ZONE,
     });
@@ -222,10 +220,13 @@ describe("a set's fight", () => {
       prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
     ).resolves.toBe(0);
 
-    const open = await findOpenSet(goal.id);
-
     await expect(
-      skipStop({ goalId: goal.id, setId: open?.id ?? null, stopKey: "boss:0", timeZone: SET_ZONE }),
+      skipStop({
+        goalId: goal.id,
+        setId: await readSetId(goal.id),
+        stopKey: "boss:0",
+        timeZone: SET_ZONE,
+      }),
     ).resolves.toMatchObject({ status: "skipped" });
 
     await expect(
@@ -308,7 +309,12 @@ describe("a long task between two sets", () => {
     ]);
 
     await expect(
-      skipStop({ goalId: goal.id, setId: null, stopKey: "mock", timeZone: SET_ZONE }),
+      skipStop({
+        goalId: goal.id,
+        setId: await readSetId(goal.id),
+        stopKey: "mock",
+        timeZone: SET_ZONE,
+      }),
     ).resolves.toMatchObject({
       next: { nextKey: `lesson:${lessons[0]?.id}`, set: { kind: "lessons" } },
       status: "skipped",
@@ -321,7 +327,7 @@ describe("a long task between two sets", () => {
   it("starts the mock as the exam's whole paper with its real clock", async () => {
     setClock();
     const { goal } = await examGoalFixture({ plus: true });
-    const { opening, stop } = await startedStop({ goalId: goal.id, setId: null, stopKey: "mock" });
+    const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: "mock" });
 
     const mock = await prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } });
 
@@ -337,7 +343,7 @@ describe("a long task between two sets", () => {
   it("moves on to the next lessons once the mock is finished, and has the path follow its result", async () => {
     setClock();
     const { goal, lessons } = await examGoalFixture({ plus: true });
-    const { opening } = await startedStop({ goalId: goal.id, setId: null, stopKey: "mock" });
+    const { opening } = await startedStop({ goalId: goal.id, stopKey: "mock" });
     const blockId = opening.kind === "mock" ? opening.blockId : "";
 
     await expect(finishMock({ blockId, input: { timeZone: SET_ZONE } })).resolves.toStrictEqual({
@@ -379,7 +385,7 @@ describe("a long task between two sets", () => {
       { canSkip: true, fullPaper: false, key: "test", kind: "test", number: 1 },
     ]);
 
-    const { opening, stop } = await startedStop({ goalId: goal.id, setId: null, stopKey: "test" });
+    const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: "test" });
 
     const block = await prisma.studySessionBlock.findUniqueOrThrow({
       where: { id: opening.kind === "session" ? (opening.blockId ?? "") : "" },
@@ -399,7 +405,7 @@ describe("a long task between two sets", () => {
     setClock();
     const { goal, skills } = await examGoalFixture({ lessons: 31, plus: false });
     const next = await readNext(goal.id);
-    const { opening, stop } = await startedStop({ goalId: goal.id, setId: null, stopKey: "test" });
+    const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: "test" });
 
     const block = await prisma.studySessionBlock.findUniqueOrThrow({
       where: { id: opening.kind === "session" ? (opening.blockId ?? "") : "" },
@@ -438,7 +444,7 @@ describe(requestSetQuestionsFor, () => {
 
     await skipStop({
       goalId: goal.id,
-      setId: null,
+      setId: await readSetId(goal.id),
       stopKey: `lesson:${pick(lessons, 0).id}`,
       timeZone: SET_ZONE,
     });
@@ -486,20 +492,15 @@ describe("a language goal's phase call", () => {
 
     await skipStop({
       goalId: goal.id,
-      setId: null,
+      setId: await readSetId(goal.id),
       stopKey: `lesson:${pick(lessons, 0).id}`,
       timeZone: SET_ZONE,
     });
 
-    const open = await findOpenSet(goal.id);
+    const setId = await readSetId(goal.id);
 
     const start = () =>
-      startStop({
-        goalId: goal.id,
-        setId: open?.id ?? null,
-        stopKey: "boss:0",
-        timeZone: SET_ZONE,
-      });
+      startStop({ goalId: goal.id, setId, stopKey: "boss:0", timeZone: SET_ZONE });
 
     const first = await start();
 
@@ -551,17 +552,16 @@ describe("a language goal's phase call", () => {
       }),
     ]);
 
-    const call = { goalId: goal.id, setId: null, stopKey: "boss:0", timeZone: SET_ZONE };
+    const call = { goalId: goal.id, stopKey: "boss:0", timeZone: SET_ZONE };
     const { opening } = await startedStop(call);
     const blockId = opening.kind === "checkpoint" ? opening.blockId : "";
-    const open = await findOpenSet(goal.id);
 
     await Promise.all([
       prisma.subscription.delete({ where: { id: subscription.id } }),
       prisma.studySessionBlock.update({ data: { startedAt: SET_NOW }, where: { id: blockId } }),
     ]);
 
-    await expect(startStop({ ...call, setId: open?.id ?? null })).resolves.toMatchObject({
+    await expect(startStop({ ...call, setId: await readSetId(goal.id) })).resolves.toMatchObject({
       opening: { blockId },
       status: "started",
     });
@@ -570,7 +570,7 @@ describe("a language goal's phase call", () => {
       set: { stops: [{ canSkip: true, kind: "call" }] },
     });
 
-    await expect(skipStop({ ...call, setId: open?.id ?? null })).resolves.toMatchObject({
+    await expect(skipStop({ ...call, setId: await readSetId(goal.id) })).resolves.toMatchObject({
       next: { status: "finished" },
       status: "skipped",
     });
@@ -617,19 +617,19 @@ describe("a language unit's call", () => {
     for (const lesson of lessons.slice(0, 2)) {
       // One skip at a time, as a learner taps them.
       // oxlint-disable-next-line no-await-in-loop
+      const setId = await readSetId(goal.id);
+      // oxlint-disable-next-line no-await-in-loop
       await skipStop({
         goalId: goal.id,
-        setId: null,
+        setId,
         stopKey: `lesson:${lesson.id}`,
         timeZone: SET_ZONE,
       });
     }
 
-    const open = await findOpenSet(goal.id);
-
     const started = await startStop({
       goalId: goal.id,
-      setId: open?.id ?? null,
+      setId: await readSetId(goal.id),
       stopKey: `call:${unit.id}`,
       timeZone: SET_ZONE,
     });
@@ -660,9 +660,9 @@ describe("a set the learner skipped whole", () => {
     for (const stopKey of [...keys, "practice"]) {
       // One skip at a time, as a learner taps them.
       // oxlint-disable-next-line no-await-in-loop
-      const open = await findOpenSet(goal.id);
+      const setId = await readSetId(goal.id);
       // oxlint-disable-next-line no-await-in-loop
-      await skipStop({ goalId: goal.id, setId: open?.id ?? null, stopKey, timeZone: SET_ZONE });
+      await skipStop({ goalId: goal.id, setId, stopKey, timeZone: SET_ZONE });
     }
 
     const next = await readNext(goal.id);
@@ -674,17 +674,17 @@ describe("a set the learner skipped whole", () => {
       prisma.goalSet.count({ where: { goalId: goal.id, kind: "lessons" } }),
     ).resolves.toBe(6);
 
-    const open = await findOpenSet(goal.id);
+    const setId = await readSetId(goal.id);
 
     for (const stopKey of keys) {
       // oxlint-disable-next-line no-await-in-loop
-      await skipStop({ goalId: goal.id, setId: open?.id ?? null, stopKey, timeZone: SET_ZONE });
+      await skipStop({ goalId: goal.id, setId, stopKey, timeZone: SET_ZONE });
     }
 
     await expect(
       startStop({
         goalId: goal.id,
-        setId: open?.id ?? null,
+        setId: await readSetId(goal.id),
         stopKey: "practice",
         timeZone: SET_ZONE,
       }),

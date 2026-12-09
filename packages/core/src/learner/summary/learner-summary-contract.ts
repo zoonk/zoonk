@@ -95,8 +95,8 @@ export type LearnerSummaryPlaces = {
 
 /** The active goal's next stop as Today shows it, with what starting it takes. */
 export type LearnerSummaryNext = Pick<GoalStop, "key" | "kind" | "minutes" | "number" | "title"> & {
-  /** The open set holding it; null while the set opens with the stop's start. */
-  setId: string | null;
+  /** The set holding it, the same before and after the set opens. */
+  setId: string;
 };
 
 type LearnerSummaryAnalytics = {

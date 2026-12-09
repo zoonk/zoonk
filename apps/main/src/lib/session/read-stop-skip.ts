@@ -5,7 +5,7 @@ import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { getSetRows } from "@zoonk/learn/session/set-stops";
 
 /** A stop of the goal's open set, or the day's review, as the requests that start and skip it name it. */
-export type ShownStop = { goalId: string; setId: string | null; stop: GoalStop };
+export type ShownStop = { goalId: string; setId: string; stop: GoalStop };
 
 async function readStop(matches: (stop: GoalStop) => boolean): Promise<ShownStop | null> {
   const goalId = await getActiveGoalId();

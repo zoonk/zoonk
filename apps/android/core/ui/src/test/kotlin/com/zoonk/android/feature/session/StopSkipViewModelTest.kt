@@ -30,6 +30,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.File
+import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StopSkipViewModelTest {
@@ -133,6 +134,6 @@ internal class HeldStopSkip(
     }
 
     companion object {
-        val STOP = StopRef(TODAY_GOAL, null, "practice")
+        val STOP = StopRef(TODAY_GOAL, UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002"), "practice")
     }
 }

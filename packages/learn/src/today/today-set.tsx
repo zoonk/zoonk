@@ -20,7 +20,7 @@ function TodayStop({ next, stop }: { next: GoalNextSet; stop: GoalStop }) {
     <StopRow
       current={isNext ? "tile" : undefined}
       locked={locked}
-      open={opens ? actions.open(stop) : undefined}
+      open={opens ? actions.open({ setId: next.set.id, stop }) : undefined}
       stop={stop}
     />
   );

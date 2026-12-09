@@ -15,7 +15,7 @@ import { daysAgo, dueSkillFixture } from "../sessions/_test-utils/session-goal";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { countMissions } from "../sessions/missions";
 import { getToday } from "../view-models/today/get-today";
-import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/play-stop";
+import { expectSet, playBlock, playLesson, readSetId, startedStop } from "./_test-utils/play-stop";
 import {
   SET_NOW,
   SET_TODAY,
@@ -71,7 +71,7 @@ async function reviewFixture({ mistakes = 1 }: { mistakes?: number } = {}) {
 }
 
 async function finishFirstLesson({ chapters, goal, lessons }: Fixture) {
-  await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${lessons[0]?.id}` });
+  await startedStop({ goalId: goal.id, stopKey: `lesson:${lessons[0]?.id}` });
   await playLesson({ lessonId: lessons[0]?.id ?? "", steps: chapters[0]?.rows[0]?.steps ?? [] });
 }
 
@@ -83,7 +83,7 @@ function passOver({ planId, skillIds }: { planId: string; skillIds: string[] }) 
   });
 }
 
-async function startedReview({ goalId, setId }: { goalId: string; setId: string | null }) {
+async function startedReview({ goalId, setId }: { goalId: string; setId?: string }) {
   await startedStop({ goalId, setId, stopKey: REVIEW_KEY });
   const [block] = await reviewBlocks(goalId);
   return readBlockPayload(block ?? { payload: {} });
@@ -104,7 +104,12 @@ describe("the day's Review", () => {
     expect(before).toMatchObject({ nextKey: `lesson:${lessons[0]?.id}`, review: null });
 
     await expect(
-      startStop({ goalId: goal.id, setId: null, stopKey: REVIEW_KEY, timeZone: SET_ZONE }),
+      startStop({
+        goalId: goal.id,
+        setId: await readSetId(goal.id),
+        stopKey: REVIEW_KEY,
+        timeZone: SET_ZONE,
+      }),
     ).resolves.toMatchObject({ status: "changed" });
 
     await finishFirstLesson(fixture);
@@ -181,7 +186,7 @@ describe("the day's Review", () => {
 
     const skipped = await skipStop({
       goalId: goal.id,
-      setId: null,
+      setId: await readSetId(goal.id),
       stopKey: REVIEW_KEY,
       timeZone: SET_ZONE,
     });
@@ -195,7 +200,12 @@ describe("the day's Review", () => {
     await expect(reviewBlocks(goal.id)).resolves.toHaveLength(0);
 
     await expect(
-      startStop({ goalId: goal.id, setId: null, stopKey: REVIEW_KEY, timeZone: SET_ZONE }),
+      startStop({
+        goalId: goal.id,
+        setId: await readSetId(goal.id),
+        stopKey: REVIEW_KEY,
+        timeZone: SET_ZONE,
+      }),
     ).resolves.toMatchObject({ next: { review: null }, status: "changed" });
 
     vi.setSystemTime(new Date(SET_NOW.getTime() + MS_PER_DAY));
@@ -213,7 +223,12 @@ describe("the day's Review", () => {
     });
 
     await expect(
-      skipStop({ goalId: goal.id, setId: null, stopKey: REVIEW_KEY, timeZone: SET_ZONE }),
+      skipStop({
+        goalId: goal.id,
+        setId: await readSetId(goal.id),
+        stopKey: REVIEW_KEY,
+        timeZone: SET_ZONE,
+      }),
     ).resolves.toMatchObject({ next: { review: { status: "later" } }, status: "changed" });
   });
 
@@ -412,10 +427,20 @@ describe("the day's Review", () => {
     expect(test).toMatchObject({ nextKey: "test", review: null, set: { kind: "test" } });
 
     await expect(
-      startStop({ goalId: goal.id, setId: null, stopKey: REVIEW_KEY, timeZone: SET_ZONE }),
+      startStop({
+        goalId: goal.id,
+        setId: await readSetId(goal.id),
+        stopKey: REVIEW_KEY,
+        timeZone: SET_ZONE,
+      }),
     ).resolves.toMatchObject({ status: "changed" });
 
-    await skipStop({ goalId: goal.id, setId: null, stopKey: "test", timeZone: SET_ZONE });
+    await skipStop({
+      goalId: goal.id,
+      setId: await readSetId(goal.id),
+      stopKey: "test",
+      timeZone: SET_ZONE,
+    });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       nextKey: REVIEW_KEY,
@@ -524,7 +549,12 @@ describe("the day's Review", () => {
     });
 
     await expect(
-      startStop({ goalId: goal.id, setId: null, stopKey: REVIEW_KEY, timeZone: SET_ZONE }),
+      startStop({
+        goalId: goal.id,
+        setId: await readSetId(goal.id),
+        stopKey: REVIEW_KEY,
+        timeZone: SET_ZONE,
+      }),
     ).resolves.toMatchObject({ status: "changed" });
   });
 });

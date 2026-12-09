@@ -153,17 +153,18 @@ function useShownNext({ read, refresh }: { read: GoalNext; refresh: () => void }
  * holds opens Up next, which says when more come back.
  */
 function toStopOpen({
+  setId,
   start,
   stop,
   today,
 }: {
-  start: (stop: GoalStop) => Promise<boolean>;
+  setId: string;
+  start: (shown: { setId: string; stop: GoalStop }) => Promise<boolean>;
   stop: GoalStop;
   today: GoalTodayView;
 }): StopOpen {
-  const { goal, next } = today;
+  const { goal } = today;
   const { lessonId } = stop;
-  const setId = next.status === "set" ? next.set.id : null;
 
   if (stop.hold) {
     return { href: getSessionHref({ goalId: goal.id, limit: null, stopKey: stop.key }) };
@@ -174,7 +175,7 @@ function toStopOpen({
         href: getStopLessonHref({ goalId: goal.id, setId, stop: { ...stop, lessonId } }),
         lessonWritten: true,
       }
-    : { start: () => start(stop) };
+    : { start: () => start({ setId, stop }) };
 }
 
 /** The page keys it by goal, so a goal switch draws fresh. */
@@ -196,12 +197,7 @@ export function TodayClient({
   const { goal, userId } = today;
   const goalId = goal.id;
 
-  const taps = useStopTaps({
-    goalId,
-    learner: userId,
-    onNext,
-    setId: next.status === "set" ? next.set.id : null,
-  });
+  const taps = useStopTaps({ goalId, learner: userId, onNext });
 
   const focusTestActions = useFocusTestSuggestionActions(goalId);
   const missionLinks = useMissionLinks({ goalId, openStop: taps.startStop });
@@ -257,7 +253,7 @@ export function TodayClient({
           },
           missionLinks,
           mistakesHref: "/mistakes",
-          open: (stop) => toStopOpen({ start: taps.start, stop, today }),
+          open: ({ setId, stop }) => toStopOpen({ setId, start: taps.start, stop, today }),
           prepare: taps.prepare,
           readLesson: readLessonReadiness,
           refresh: refreshOnPlanChange,

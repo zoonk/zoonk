@@ -11,12 +11,7 @@ import { type GoalNext, goalNextSchema, stopSchema } from "./set-contract";
 
 export const skipStopBodySchema = z
   .object({
-    setId: uuidSchema()
-      .nullable()
-      .meta({
-        description:
-          "The `id` of the set the stop was read with. Null names the set the goal would open, and only while it has none open",
-      }),
+    setId: uuidSchema().meta({ description: "The `id` of the set the stop was read with" }),
     stopKey: z.string().min(1).meta({ description: "The stop's `key`" }),
     timeZone: answerTimeZoneSchema,
   })

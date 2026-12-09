@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { writingPromptRunFixture } from "../exams/essays/_test-utils/writing-prompt-run";
 import { readBlockPayload } from "../sessions/block-payload";
-import { expectSet, startedStop } from "./_test-utils/play-stop";
+import { expectSet, readSetId, startedStop } from "./_test-utils/play-stop";
 import { SET_NOW, SET_ZONE, finishedSets, pick, setGoalFixture } from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { skipStop } from "./skip-stop";
@@ -148,7 +148,8 @@ describe("an essay between two sets", () => {
     ]);
 
     const input = { count: 1, goalId: goal.id, taskKey: "short", unit: "answer", userId: user.id };
-    const start = { goalId: goal.id, setId: null, stopKey: "essay", timeZone: SET_ZONE };
+    const setId = await readSetId(goal.id);
+    const start = { goalId: goal.id, setId, stopKey: "essay", timeZone: SET_ZONE };
 
     await expect(startStop(start)).resolves.toMatchObject({
       status: "writingNeeded",
@@ -185,7 +186,7 @@ describe("an essay between two sets", () => {
       startStop({
         afterWriting: true,
         goalId: goal.id,
-        setId: null,
+        setId: await readSetId(goal.id),
         stopKey: "essay",
         timeZone: SET_ZONE,
       }),
@@ -196,7 +197,12 @@ describe("an essay between two sets", () => {
     const { goal, lessons } = await essayGoalFixture({ writes: true });
 
     await expect(
-      skipStop({ goalId: goal.id, setId: null, stopKey: "essay", timeZone: SET_ZONE }),
+      skipStop({
+        goalId: goal.id,
+        setId: await readSetId(goal.id),
+        stopKey: "essay",
+        timeZone: SET_ZONE,
+      }),
     ).resolves.toMatchObject({
       next: { nextKey: `lesson:${pick(lessons, 0).id}`, set: { kind: "lessons" } },
       status: "skipped",

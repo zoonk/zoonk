@@ -142,7 +142,7 @@ describe("a phase's challenge on a path", () => {
   it("starts through its stop while the open set holds it", async () => {
     const { goal, last, lessons } = await pathGoalFixture({ studied: 9 });
 
-    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${pick(lessons, 9).id}` });
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(lessons, 9).id}` });
 
     await expect(readChallenge(last.id)).resolves.toMatchObject({ status: "ready" });
 

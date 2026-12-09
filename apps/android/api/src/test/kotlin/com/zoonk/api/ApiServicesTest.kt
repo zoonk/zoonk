@@ -90,11 +90,11 @@ class ApiServicesTest {
     @Test
     fun aStopStillWrittenArrivesWithWhatItWaitsFor() =
         runTest {
-            val input = GoalStopStartInput(setId = null, stopKey = "mock")
+            val input = GoalStopStartInput(setId = UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002"), stopKey = "mock")
             server.enqueue(json("""{"generationId":null,"kind":"mock","status":"preparing"}""", code = 202))
             val answer = runCatching { services.goalSets.startGoalStop(goalId, input) }.exceptionOrNull()
             assertEquals(GoalStopWriting.Kind.MOCK, (answer as StopWritingAnswer).writing.kind)
-            assertEquals("""{"setId":null,"stopKey":"mock"}""", server.takeRequest().body?.utf8())
+            assertEquals("""{"setId":"2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002","stopKey":"mock"}""", server.takeRequest().body?.utf8())
         }
 
     @Test

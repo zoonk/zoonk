@@ -33,7 +33,7 @@ describe(listGoalPreparation, () => {
     const ids = lessons.map((lesson) => lesson.id);
 
     await unwrite(ids.slice(1));
-    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${pick(ids, 0)}` });
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(ids, 0)}` });
 
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),

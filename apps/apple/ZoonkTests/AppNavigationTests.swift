@@ -6,7 +6,7 @@ import XCTest
 
 final class AppNavigationTests: XCTestCase {
   func testIncompleteLessonOpeningsNeverBecomeStandaloneStarts() {
-    for query in ["block=", "goal=g", "set=s&stop=lesson:l1"] {
+    for query in ["block=", "goal=g", "set=s&stop=lesson:l1", "goal=g&stop=lesson:l1"] {
       XCTAssertNil(AppLink(url: URL(string: "https://www.zoonk.com/learn/l1?" + query)!))
     }
   }

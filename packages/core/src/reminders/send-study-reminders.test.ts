@@ -11,6 +11,7 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { withOneFreeConnection } from "../_test-utils/one-free-connection";
+import { readSetId } from "../sets/_test-utils/play-stop";
 import { finishedSets, pick, setGoalFixture } from "../sets/_test-utils/set-goal";
 import { startStop } from "../sets/start-stop";
 import { turnOffStudyReminderEmail } from "./email-unsubscribe";
@@ -356,7 +357,7 @@ describe("reading a study reminder's delivery", () => {
 
       const started = await startStop({
         goalId: goal.id,
-        setId: null,
+        setId: await readSetId(goal.id),
         stopKey: `lesson:${first.id}`,
         timeZone: "UTC",
       });
