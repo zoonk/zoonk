@@ -420,65 +420,6 @@
         }
       }
     },
-    "Continue today's session" : {
-      "comment" : "Search action that continues the day's session",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heutige Lerneinheit fortsetzen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar la sesión de hoy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer la séance du jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continua la sessione di oggi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日の学習を続ける"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘의 학습 이어가기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kontynuuj dzisiejszą naukę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar a sessão de hoje"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugünkü çalışmaya devam et"
-          }
-        }
-      }
-    },
     "Explore courses" : {
       "comment" : "Search row for the catalog",
       "localizations" : {
@@ -2071,6 +2012,9 @@
           }
         }
       }
+    },
+    "Couldn't open your next step. Try again." : {
+      "comment" : "Continue from search couldn't start the goal's next step"
     }
   },
   "version" : "1.0"

@@ -544,8 +544,7 @@ struct OnboardingAPI: Sendable {
 
   func placement(goalID: String, token: String) async throws -> GoalPlacement {
     let output = try await clients.perform(token: token) { client in
-      try await client.getGoalPlacement(
-        path: .init(goalId: goalID), query: .init(timeZone: TimeZone.current.identifier))
+      try await client.getGoalPlacement(path: .init(goalId: goalID))
     }
 
     switch output {

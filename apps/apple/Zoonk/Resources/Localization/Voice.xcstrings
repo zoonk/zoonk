@@ -3718,7 +3718,7 @@
       }
     },
     "Conversation" : {
-      "comment" : "A weekly practice call's title\nNames a call's screen until the call loads",
+      "comment" : "A practice call's title\nNames a call's screen until the call loads",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -163,7 +163,7 @@ struct ChallengeScreen: View {
       if isCall(challenge), challenge.kind == .weekly {
         Chip(
           Text(
-            "Conversation", tableName: "Practice", comment: "Over a weekly practice call's title")
+            "Conversation", tableName: "Practice", comment: "Over a practice call's title")
         )
         .padding(.bottom, 2)
       } else if challenge.rematch, challenge.status != .done, !challenge.mock {

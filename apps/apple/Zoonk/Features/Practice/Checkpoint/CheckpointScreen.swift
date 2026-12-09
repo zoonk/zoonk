@@ -603,7 +603,7 @@ enum CheckpointCopy {
   static func title(_ checkpoint: Components.Schemas.Checkpoint) -> LocalizedStringResource {
     if checkpoint.mock {
       return LocalizedStringResource(
-        "Mock exam", table: "Practice", comment: "Title of a weekly mock exam block.")
+        "Mock exam", table: "Practice", comment: "Title of a mock exam block.")
     }
 
     return checkpoint.isDuel

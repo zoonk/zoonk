@@ -22,10 +22,6 @@ struct FocusTestCheckpoint: View {
   @State private var decideFailed = false
   /// An accept that found today's numbers differ: the proposal again, with them.
   @State private var repriced: TodayView.PlanChange?
-  /// What the sessions switch last saved on this visit.
-  @State private var savedQuestions: FocusTestSessionQuestions?
-  @State private var isSwitching = false
-  @State private var switchFailed = false
   @State private var showsFocus = false
   @State private var showsQuestions = false
   @State private var sheetExit: SheetExit?
@@ -198,7 +194,7 @@ struct FocusTestCheckpoint: View {
         comment:
           "Title of the Focus test's result when the plan doesn't follow it: the learner chose their own focus or said Not now"
       )
-    case .current, .ifTimeShort, .proposed, .suggested, nil:
+    case .current, .proposed, .suggested, nil:
       return LocalizedStringResource(
         "Focus on these \(rows) subjects", table: "FocusTest",
         comment: "Title of the Focus test's result: the subjects to give more time")
@@ -220,7 +216,7 @@ struct FocusTestCheckpoint: View {
       String(
         localized: "Your plan stays as it is.", table: "FocusTest",
         comment: "Under the Focus test's result after the learner said Not now to it, or undid it")
-    case .ifTimeShort, .proposed, .suggested, nil:
+    case .proposed, .suggested, nil:
       nil
     }
   }
@@ -248,7 +244,7 @@ struct FocusTestCheckpoint: View {
       return Text(
         "None", tableName: "FocusTest",
         comment: "Beside “Your plan's focus”: the plan gives no subject more time.")
-    case .ifTimeShort, .proposed, .suggested:
+    case .proposed, .suggested:
       return nil
     }
   }
@@ -273,12 +269,10 @@ struct FocusTestCheckpoint: View {
   /// On a plan: the plan's focus and more questions, each opening what the learner can change.
   @ViewBuilder
   private var planRows: some View {
-    let questions = savedQuestions ?? focusTest.sessionQuestions
-    let sitsNow = focusTest.offer != nil
     let offered = focusTest.offer?.questions ?? 0
 
     Section {
-      if let focus, focus.state != .ifTimeShort, changeFocus != nil {
+      if let focus, changeFocus != nil {
         ExamSheetRow(
           title: Text(
             "Your plan's focus", tableName: "FocusTest",
@@ -312,62 +306,30 @@ struct FocusTestCheckpoint: View {
         }
       }
 
-      // Sessions have nothing left to ask once it's off.
-      if questions != .off || sitsNow {
+      if focusTest.offer != nil {
         ExamSheetRow(
           title: Text(
             "More questions", tableName: "FocusTest",
             comment: "A row on the Focus test's result: more of the test's questions"),
           systemImage: "text.badge.plus",
-          trailing: sitsNow && offered > 0 ? Text(verbatim: "\(offered)") : nil,
+          trailing: offered > 0 ? Text(verbatim: "\(offered)") : nil,
           isOpen: $showsQuestions,
           onDismiss: leaveSheet
         ) {
           Section {
-            if questions != .off {
-              SettingToggle(
-                isOn: Binding(
-                  get: { (savedQuestions ?? focusTest.sessionQuestions) != .paused },
-                  set: {
-                    setQuestions(
-                      $0 ? .on : .paused, from: savedQuestions ?? focusTest.sessionQuestions)
-                  }),
-                title: Text(
-                  "Ask a few more questions as I study", tableName: "FocusTest",
-                  comment:
-                    "Switch on the Focus test's result: \"a few more\" are test questions, asked while the learner studies their lessons"
-                ),
-                description: Text(
-                  "During your first week", tableName: "FocusTest",
-                  comment: "Under the switch for the Focus test's questions in sessions")
+            Button {
+              leave(to: .moreQuestions)
+            } label: {
+              Text(
+                "Answer more questions", tableName: "FocusTest",
+                comment: "Opens another Focus test sitting from its result on the plan"
               )
-              .disabled(isSwitching)
+              .frame(maxWidth: .infinity)
             }
-
-            if switchFailed {
-              FailureLine(
-                message: LocalizedStringResource(
-                  "That didn't save. Try again.", table: "FocusTest",
-                  comment: "A Focus test switch couldn't be saved"))
-            }
-          }
-
-          if sitsNow {
-            Section {
-              Button {
-                leave(to: .moreQuestions)
-              } label: {
-                Text(
-                  "Answer more questions", tableName: "FocusTest",
-                  comment: "Opens another Focus test sitting from its result on the plan"
-                )
-                .frame(maxWidth: .infinity)
-              }
-              .buttonStyle(.outline)
-              .controlSize(.large)
-              .disabled(pressed != nil)
-              .listRowBackground(Color.clear)
-            }
+            .buttonStyle(.outline)
+            .controlSize(.large)
+            .disabled(pressed != nil)
+            .listRowBackground(Color.clear)
           }
         }
       }
@@ -421,34 +383,6 @@ struct FocusTestCheckpoint: View {
         decision = status
       case .done(nil), .failed:
         decideFailed = true
-      case .obsolete:
-        break
-      }
-    }
-  }
-
-  private func setQuestions(
-    _ next: FocusTestSessionQuestions, from shown: FocusTestSessionQuestions
-  ) {
-    guard !isSwitching else {
-      return
-    }
-
-    isSwitching = true
-    switchFailed = false
-    savedQuestions = next
-
-    Task {
-      defer { isSwitching = false }
-
-      switch await plans.updateFocusTest(
-        goalId: goalID, FocusTestControls(sessionQuestions: next))
-      {
-      case .done(let saved):
-        savedQuestions = saved.sessionQuestions
-      case .failed:
-        savedQuestions = shown
-        switchFailed = true
       case .obsolete:
         break
       }

@@ -22,9 +22,20 @@ struct LearnerSummary: Equatable, Sendable {
   var waitingGoals: [LearnerWaitingGoal] = []
 }
 
+/// The active goal's next stop, as what's next for the goal names it.
 struct LearnerNext: Equatable, Sendable {
+  /// Names the stop in the request that starts it.
+  let key: String
   let kind: GoalStop.Kind
+  let minutes: Int?
+  /// A mock's place among the goal's mocks.
+  let number: Int?
+  /// The open set holding it; nil while the set opens with the stop's start.
+  let setID: String?
   let title: String?
+
+  /// Today's name for it.
+  var displayTitle: String { GoalStop.name(kind: kind, title: title, number: number) }
 }
 
 struct LearnerGoal: Equatable, Identifiable, Sendable {
@@ -317,7 +328,11 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
         belt: ProgressBelt(rawValue: level.color.rawValue) ?? .white, level: level.level)
     },
     next: summary.next.flatMap { next in
-      GoalStop.Kind(rawValue: next.kind.rawValue).map { LearnerNext(kind: $0, title: next.title) }
+      GoalStop.Kind(rawValue: next.kind.rawValue).map {
+        LearnerNext(
+          key: next.key, kind: $0, minutes: next.minutes, number: next.number, setID: next.setId,
+          title: next.title)
+      }
     },
     nextChangeAt: dateFromEpochMilliseconds(summary.nextChangeAt),
     places: LearnerPlaces(

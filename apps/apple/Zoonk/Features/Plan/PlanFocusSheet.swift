@@ -263,12 +263,13 @@ struct PlanFocusSheet: View {
     }
   }
 
-  /// Every lesson a path holds is in it already, so a focus that changed nothing had nothing to
-  /// bring in.
+  /// The plan already puts the chosen subjects as early as it can, so the focus moved nothing.
   private static func unchangedSentence(areas: [String]) -> String {
     let names = areas.formatted(.list(type: .and))
 
     return String(
-      localized: "Nothing changed. All \(names) lessons are already in your plan.", table: "Plan")
+      localized: "Nothing changed. Your plan already puts \(names) as early as it can.",
+      table: "Plan",
+      comment: "After saving a focus that moved nothing: the subjects the learner chose, as a list")
   }
 }

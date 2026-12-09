@@ -69,7 +69,7 @@ extension Components.Schemas.GlassesProgress.GlassesPayload {
         comment: "How the star glasses are earned")
     case .aviator:
       Text(
-        "Finish your first weekly Trickster fight", tableName: "Buddy",
+        "Finish your first Trickster fight", tableName: "Buddy",
         comment: "How the aviator glasses are earned")
     case .catEye:
       Text(
@@ -174,7 +174,7 @@ extension BuddyGlasses {
         comment: "How the star glasses are earned")
     case .aviator:
       Text(
-        "Finish your first weekly Trickster fight", tableName: "Settings",
+        "Finish your first Trickster fight", tableName: "Settings",
         comment: "How the aviator glasses are earned")
     case .catEye:
       Text(
