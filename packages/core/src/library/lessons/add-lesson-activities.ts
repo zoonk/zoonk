@@ -223,10 +223,10 @@ async function start(lessonId: string): Promise<LessonActivitiesDraftState> {
  * For a Library lesson written before lessons practised a skill by doing it: the planner picks which
  * of its practice screens become the activity built for the skill, the writer writes only those (once
  * more those whose content or programs fail), and the lesson check reviews the result. A language
- * lesson gets the dialogue and pattern table it lacks instead. Each call takes one stage and makes at
- * most one model call, so a workflow step runs each. A lesson drafted before, unchanged since,
- * replays its draft. Nothing changes in the lesson: a staff person proposes the fix and another
- * approves it.
+ * lesson gets the dialogue and pattern table it lacks instead, and a new dialogue in place of the
+ * one it has. Each call takes one stage and makes at most one model call, so a workflow step runs
+ * each. A lesson drafted before, unchanged since, replays its draft. Nothing changes in the lesson:
+ * a staff person proposes the fix and another approves it.
  */
 export function advanceLessonActivitiesDraft({
   analytics,

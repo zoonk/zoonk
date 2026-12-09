@@ -92,7 +92,8 @@ Lesson activities
                                            For published lessons written before lessons practised
                                            skills by doing them: pick the practice screens that
                                            become activities (a language lesson gets the dialogue
-                                           and pattern table it lacks), write and check them. Starts
+                                           and pattern table it lacks, and a new dialogue in place
+                                           of the one it has), write and check them. Starts
                                            one job for up to 1000 lessons, follows it until it ends
                                            (minutes), and writes its drafts to <dir> as proposal
                                            files of at most 250 fixes for staff fixes propose.
