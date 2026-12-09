@@ -85,16 +85,28 @@ nonisolated enum CharactersLeft {
   }
 }
 
+private enum CountLayout: Equatable {
+  case opening
+  case fullWidth
+  case held(CGFloat)
+
+  var height: CGFloat? {
+    if case .held(let height) = self { return height }
+    return nil
+  }
+}
+
 /// A field that takes at most `limit` characters, drawn by `content` from the binding and
 /// selection it's handed. Near the limit, the field's trailing end shows how many are left, beside
 /// the text so it never covers it: centered on a single line or in the bottom corner of a field
-/// that grows (`axis: .vertical`). Keeping room for the count prevents the text from rewrapping
-/// when the count appears. A code of exact length (`digitsOnly`) shows none.
+/// that grows (`axis: .vertical`). A growing field makes room for the count only while it shows
+/// and keeps its height when the text rewraps. A code of exact length (`digitsOnly`) shows none.
 struct FittedTextInput<Content: View>: View {
   @Binding var text: String
   let limit: Int
   var digitsOnly = false
   var axis: Axis = .horizontal
+  var growsWithText = false
   var opensWithCaretAtEnd = false
   @ViewBuilder let content: (Binding<String>, Binding<TextSelection?>) -> Content
 
@@ -103,6 +115,7 @@ struct FittedTextInput<Content: View>: View {
   @State private var selection: TextSelection?
   @State private var placedOpeningCaret = false
   @State private var pending: String?
+  @State private var countLayout: CountLayout = .opening
 
   var body: some View {
     let field = content(typed, $selection)
@@ -118,11 +131,16 @@ struct FittedTextInput<Content: View>: View {
       field
     } else {
       let left = CharactersLeft.shown(in: text, limit: limit)
+      let isMultiline = axis == .vertical
+      let holdsHeight = isMultiline && growsWithText
+      let measuring = holdsHeight && left != nil && countLayout == .fullWidth
+      let visible = measuring ? nil : left
 
       field
-        .padding(.trailing, gutter)
-        .overlay(alignment: axis == .vertical ? .bottomTrailing : .trailing) {
-          if let left {
+        .padding(.trailing, !isMultiline || visible != nil ? gutter : 0)
+        .frame(height: holdsHeight && left != nil ? countLayout.height : nil)
+        .overlay(alignment: isMultiline ? .bottomTrailing : .trailing) {
+          if let left = visible {
             Text(left, format: .number)
               .typeStyle(Self.countStyle)
               .foregroundStyle(left == 0 ? .destructiveText : .mutedForeground)
@@ -131,6 +149,14 @@ struct FittedTextInput<Content: View>: View {
               .allowsHitTesting(false)
               .accessibilityHidden(true)
           }
+        }
+        .onGeometryChange(for: CountLayout?.self) { proxy in
+          guard holdsHeight else { return nil }
+          if left == nil { return .fullWidth }
+          if measuring, proxy.size.height > 0 { return .held(proxy.size.height) }
+          return nil
+        } action: { next in
+          if let next { countLayout = next }
         }
         .accessibilityHint(hint(left), isEnabled: left != nil)
         .onChange(of: left == 0) { _, isFull in

@@ -21,7 +21,8 @@ struct MultilineTextField: View {
   private var field: some View {
     if let limit {
       FittedTextInput(
-        text: $text, limit: limit, axis: .vertical, opensWithCaretAtEnd: opensWithCaretAtEnd
+        text: $text, limit: limit, axis: .vertical, growsWithText: true,
+        opensWithCaretAtEnd: opensWithCaretAtEnd
       ) { text, selection in
         TextField(
           text: submitting(text), selection: selection, prompt: prompt?.fieldPrompt(),
