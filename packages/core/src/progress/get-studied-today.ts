@@ -3,6 +3,7 @@ import { readDayProgress } from "../learner/facts/day-progress";
 import { toIsoDate } from "../plans/planner/plan-calendar";
 import { getProgressSession } from "./_utils/progress-cache";
 import { getRequestProgressDateContext } from "./get-request-date-context";
+import { isLearningDay } from "./progress-metrics";
 
 export async function getStudiedToday(): Promise<boolean> {
   "use cache: private";
@@ -18,5 +19,5 @@ export async function getStudiedToday(): Promise<boolean> {
 
   const today = await readDayProgress(session.user.id, toIsoDate(dateContext.currentDate));
 
-  return (today?.timeSpentSeconds ?? 0) > 0;
+  return today ? isLearningDay(today) : false;
 }

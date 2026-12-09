@@ -11,7 +11,8 @@ import { readPreparationInputs } from "../learner/facts/preparation-inputs";
 import { readSavedPlan } from "../learner/facts/saved-plan";
 import { readActiveSubscription } from "../learner/facts/subscription";
 import { loadCeremony } from "../milestones/load-ceremony";
-import { loadStudyWeek } from "../progress/_utils/load-study-week";
+import { type StudyWeek, loadStudyWeek } from "../progress/_utils/load-study-week";
+import { toStudiedMinutes } from "../progress/studied-minutes";
 import { findReminderOffer } from "../reminders/_utils/reminder-offer";
 import { type ReminderOffer } from "../reminders/study-reminder-contract";
 import { readGoalLessons } from "../view-models/syllabus/_utils/load-goal-lessons";
@@ -41,7 +42,6 @@ import { EMPTY_WEEK, toStudyBlockViews, toStudySessionView } from "./_utils/sess
 import { type StudySessionRow, findOwnedStudySession } from "./_utils/study-session-access";
 import { scoreAnswers } from "./brain-power";
 import { type StudySessionTimeZoneInput } from "./contract";
-import { type WeekDay, toStudiedMinutes } from "./daily-goal";
 import { type ExtraTime } from "./extra-time";
 import { type Mission } from "./missions";
 import { getDayMissions } from "./missions/get-day-missions";
@@ -83,7 +83,7 @@ type StudySessionSummary = {
   status: "active" | "completed" | "planned";
   tomorrow: { title: string } | null;
   topHyperdrive: number;
-  week: { days: WeekDay[] };
+  week: Pick<StudyWeek, "days">;
 };
 
 export type StudySessionSummaryResult =

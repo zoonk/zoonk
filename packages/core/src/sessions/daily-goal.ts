@@ -1,7 +1,6 @@
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getStartOfWeek } from "../plans/planner/plan-calendar";
-
-const SECONDS_PER_MINUTE = 60;
+import { toStudiedMinutes } from "../progress/studied-minutes";
 
 const MAX_BLOCK_TIME_FACTOR = 2;
 
@@ -19,11 +18,6 @@ export type WeekDay = PlanDay & {
   /** Any study counts: partial days are days studied too. */
   studied: boolean;
 };
-
-/** Any study counts as a day studied, so time under a minute shows as one rather than 0. */
-export function toStudiedMinutes(seconds: number): number {
-  return seconds > 0 ? Math.max(1, Math.floor(seconds / SECONDS_PER_MINUTE)) : 0;
-}
 
 export function getWeekDayKind({
   date,

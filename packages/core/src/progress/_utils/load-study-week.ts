@@ -15,9 +15,9 @@ import {
   getNextStudyDate,
   getWeekDayKind,
   getWeekDays,
-  toStudiedMinutes,
 } from "../../sessions/daily-goal";
 import { DAY_BLOCK_WHERE } from "../../sessions/day-block-where";
+import { toStudiedMinutes } from "../studied-minutes";
 import { type WeeklyStudyTime } from "../weekly-study-time-contract";
 
 export type StudyWeek = {
@@ -177,27 +177,4 @@ export async function loadStudyWeek({
   });
 
   return buildStudyWeek({ facts, goal, localDate, weekStart });
-}
-
-export async function loadStudyWeekPair({
-  goal,
-  localDate,
-  weekStart,
-}: {
-  goal: WeekGoal;
-  localDate: Date;
-  weekStart: Date;
-}): Promise<{ week: StudyWeek; lastWeek: StudyWeek }> {
-  const lastWeekStart = new Date(weekStart.getTime() - MS_PER_WEEK);
-
-  const facts = await loadWeekFacts({
-    from: lastWeekStart,
-    goal,
-    until: new Date(weekStart.getTime() + MS_PER_WEEK),
-  });
-
-  return {
-    lastWeek: buildStudyWeek({ facts, goal, localDate, weekStart: lastWeekStart }),
-    week: buildStudyWeek({ facts, goal, localDate, weekStart }),
-  };
 }
