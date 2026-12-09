@@ -2,11 +2,8 @@
 
 import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
-import {
-  type OnboardingAnswerInput,
-  type OnboardingStep,
-  type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { useAppLocale } from "../_utils/locale";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
@@ -15,8 +12,9 @@ import { getExamTarget, readKnownSubjects } from "./_utils/onboarding-view-reads
 import { getGoalSubject } from "./goal-subject";
 import {
   type OnboardingActions,
+  type OnboardingAnswer,
   type OnboardingRoutes,
-  type RevealPlanActions,
+  type OpenStop,
   type RevealedPlan,
 } from "./onboarding-actions";
 import { OnboardingScreenTop } from "./onboarding-frame";
@@ -31,9 +29,7 @@ import { type LessonOpening, ProfileStepScreen, type ProfileStepState } from "./
 import { FollowUpsStep, LevelStep, PurposeStep, TextStep } from "./steps/question-steps";
 import { ReasonStep } from "./steps/reason-step";
 import { RoleStep } from "./steps/role-step";
-import { ScheduleStep } from "./steps/schedule-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
-import { type ScheduleDraft } from "./steps/use-schedule";
 import { getFirstLesson } from "./steps/wait-run";
 
 const QUESTION_STEPS = [
@@ -50,7 +46,7 @@ const QUESTION_STEPS = [
 
 type QuestionStep = (typeof QUESTION_STEPS)[number];
 
-function isQuestionStep(step: OnboardingStep): step is QuestionStep {
+function isQuestionStep(step: PathOnboardingStep): step is QuestionStep {
   return QUESTION_STEPS.some((question) => question === step);
 }
 
@@ -61,11 +57,11 @@ function QuestionStepScreen({
   subject,
   view,
 }: {
-  onAnswer: (input: OnboardingAnswerInput) => void;
+  onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   step: QuestionStep;
   subject: string;
-  view: OnboardingView;
+  view: PathOnboardingView;
 }) {
   const props = { onAnswer, pending };
 
@@ -115,7 +111,7 @@ function QuestionStepScreen({
           booked={view.bookedExam}
           dateProblem={view.dateProblem}
           exam={view.examDays}
-          initialDate={view.goal.targetDate}
+          initialDate={view.goal.examDate}
           timeZone={view.goal.timezone}
           subject={subject}
         />
@@ -157,40 +153,34 @@ export function OnboardingStepScreen(props: Parameters<typeof StepScreen>[0]) {
 
 function StepScreen({
   actions,
-  isGuest,
   onAnswer,
   onPlacementDone,
-  onViewChange,
+  openStop,
   pending,
   plan,
   profile,
   routes,
   run,
-  schedule,
   step,
   toToday,
   view,
 }: {
   actions: OnboardingActions;
-  isGuest: boolean;
-  onAnswer: (input: OnboardingAnswerInput) => Promise<boolean>;
+  onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   onPlacementDone: (attemptId?: string) => Promise<boolean>;
-  /** A change made on a screen without answering it, such as the aim, read back. */
-  onViewChange: (view: OnboardingView) => void;
+  openStop: OpenStop;
   pending: boolean;
   plan: {
     audience?: GoalAudience | null;
     buddy?: LearnBuddy | null;
     initialPlan: RevealedPlan | null;
-    planActions: RevealPlanActions;
   };
   profile: ProfileStepState & { lessonOpening: LessonOpening };
   routes: OnboardingRoutes;
-  schedule: { draft: ScheduleDraft | null; onChangeDate: (draft: ScheduleDraft) => void };
   run: GenerationRun | null;
-  step: OnboardingStep;
+  step: PathOnboardingStep;
   toToday: () => void;
-  view: OnboardingView;
+  view: PathOnboardingView;
 }) {
   const subject = getGoalSubject(view.goal, useAppLocale());
   const props = { onAnswer, pending };
@@ -230,43 +220,6 @@ function StepScreen({
   }
 
   switch (step) {
-    case "schedule":
-      return (
-        <ScheduleStep
-          {...props}
-          {...wait}
-          buddy={plan.buddy}
-          // Its answers are for one date, so a date saved while it shows asks them again.
-          key={view.goal.targetDate ?? "none"}
-          // An exam takes its notice's day when the learner gave none.
-          dated={view.goal.targetDate !== null || view.goal.kind === "exam"}
-          draft={schedule.draft}
-          exam={view.goal.kind === "exam"}
-          findTimeToCover={(week) => actions.findTimeToCover({ goalId: view.goal.id, ...week })}
-          getTimeAdvice={(week) => actions.getTimeAdvice({ goalId: view.goal.id, ...week })}
-          goal={view.goal}
-          languageAim={view.languageAim}
-          onChangeAim={async (aim) => {
-            const changed = await actions.changeAim({ aim, goalId: view.goal.id });
-
-            if (changed) {
-              onViewChange(changed);
-            }
-
-            return changed !== null;
-          }}
-          onChangeDate={schedule.onChangeDate}
-          planReadiness={view.planReadiness}
-          readWarmUp={actions.readWarmUp}
-          recommendedMinutes={view.recommendedMinutes}
-          run={run}
-          startsOnRecommended={view.startsOnRecommended}
-          together={{
-            count: view.goalIds.length,
-            place: Math.max(0, view.goalIds.indexOf(view.goal.id)),
-          }}
-        />
-      );
     case "buddy":
       return <BuddyStep {...props} />;
     case "placement":
@@ -287,22 +240,12 @@ function StepScreen({
           {...wait}
           actions={actions}
           buddy={plan.buddy}
-          goal={{
-            audience:
-              audience && plan.planActions.audience
-                ? { ...audience, ...plan.planActions.audience }
-                : null,
-            displayName: view.goal.displayName,
-            kind: view.goal.kind,
-          }}
+          builtAudience={audience?.built}
           goalId={view.goal.id}
+          goalName={view.goal.displayName}
           initialPlan={plan.initialPlan}
-          isGuest={isGuest}
-          planActions={plan.planActions}
-          focusTestHref={routes.focusTest(view.goal.id)}
-          planLinkHref={routes.planLink}
+          openStop={openStop}
           run={run}
-          signUpHref={routes.signUp}
           toToday={toToday}
         />
       );

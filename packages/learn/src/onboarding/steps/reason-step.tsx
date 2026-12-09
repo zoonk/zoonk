@@ -4,12 +4,12 @@ import {
   type LanguageReason,
   type LanguageReasonView,
 } from "@zoonk/core/language/aims/language-aims";
-import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useReasonCopy } from "../../language-aim/use-reason-copy";
 import { getCertificateExample } from "../_utils/certificate-example";
 import { type Choice, ChoiceList } from "../choice-list";
+import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 import { TextField } from "./text-field";
 
@@ -46,7 +46,7 @@ export function ReasonStep({
   targetLanguage,
   targetRegion,
 }: {
-  onAnswer: (input: OnboardingAnswerInput) => void;
+  onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   reasons: readonly LanguageReasonView[];
   subject: string;

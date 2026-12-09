@@ -2,8 +2,8 @@ import { type ExampleSet } from "../example-set";
 
 export const es: ExampleSet = {
   career: {
-    goal: "convertirme en analista de datos en 6 meses",
-    name: "Analista de datos en 6 meses",
+    goal: "convertirme en analista de datos",
+    name: "Analista de datos",
     skipped: "SQL básico",
     topics: [
       { lessons: 6, title: "JOINs en SQL" },
@@ -14,24 +14,13 @@ export const es: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      {
-        detail: "Repaso de lo que más viene",
-        kind: "review",
-        minutes: 6,
-        title: "Ecuaciones de primer grado",
-      },
-      {
-        detail: "Comprensión lectora",
-        kind: "practice",
-        minutes: 7,
-        title: "Preguntas de inferencias",
-      },
-      { detail: "Repaso de lo que más viene", kind: "review", minutes: 4, title: "Proporciones" },
-      { detail: "Redacción indirecta", kind: "lesson", minutes: 8, title: "Concordancia" },
-    ],
     goal: (month) => `estudiar para el EXANI-II de ${month}`,
     headline: "Pasar el EXANI-II",
+    lessons: {
+      next: "Porcentajes",
+      title: "Proporciones",
+      titles: ["Qué es una razón", "Regla de tres directa", "Regla de tres inversa"],
+    },
     mock: {
       firm: ["Inferencias", "Concordancia", "Ecuaciones"],
       mistakes: 8,

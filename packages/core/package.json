@@ -173,6 +173,7 @@
     "./goals/goal-contract": "./src/goals/goal-contract.ts",
     "./goals/goal-input-limits": "./src/goals/goal-input-limits.ts",
     "./goals/goal-opening": "./src/goals/goal-opening.ts",
+    "./goals/goal-path-contract": "./src/goals/goal-path-contract.ts",
     "./goals/goal-rebuild-follow-up": "./src/goals/goal-rebuild-follow-up.ts",
     "./goals/goal-research": "./src/goals/goal-research.ts",
     "./goals/goal-path-contract": "./src/goals/goal-path-contract.ts",

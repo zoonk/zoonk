@@ -25,12 +25,10 @@ export type CourseStartFailure = Exclude<CourseStartOutcome, { status: "started"
 export function useCourseStart({
   chapterId,
   courseId,
-  dailyMinutes = null,
   initialFailure = null,
 }: {
   chapterId?: string | null;
   courseId: string;
-  dailyMinutes?: number | null;
   initialFailure?: CourseStartFailure | null;
 }) {
   const locale = useAppLocale();
@@ -57,7 +55,6 @@ export function useCourseStart({
           ? startCourseAction({
               chapterId,
               courseId,
-              dailyMinutes,
               language: locale,
               level,
               timeZone: getLocalTimeZone(),
