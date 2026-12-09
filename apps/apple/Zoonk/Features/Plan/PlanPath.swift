@@ -74,6 +74,7 @@ struct PlanPathSection: View {
             comment: "Opens the Library course the plan is built from")
         }
       }
+      .layoutNest()
     }
   }
 }
