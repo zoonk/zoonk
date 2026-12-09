@@ -8,14 +8,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.placeCursorAtEnd
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.ui.testing.captureRender
@@ -42,19 +47,23 @@ class CharactersLeftScreenshots {
 
     @Before fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
 
+    /** The number comes as the learner types: the box keeps its height and the words scroll up by its row. */
     @Test
     @Config(qualifiers = PHONE)
-    fun goalBoxNearLimit() =
-        capture("goal-box-near-limit-phone") {
-            GoalBox(state = rememberTextFieldState(text(MAX_GOAL_LENGTH - 37)), onSubmit = {})
+    fun goalBoxNearLimit() {
+        val state = TextFieldState(text(MAX_GOAL_LENGTH - 137))
+        typed("goal-box-near-limit-phone", state, MAX_GOAL_LENGTH - 37) {
+            GoalBox(state = state, onSubmit = {})
         }
+    }
 
     @Test
     @Config(qualifiers = PHONE)
-    fun questionPanelNearLimit() =
-        capture("question-panel-near-limit-phone") {
+    fun questionPanelNearLimit() {
+        val state = TextFieldState(text(QUESTION_LIMIT - 112))
+        typed("question-panel-near-limit-phone", state, QUESTION_LIMIT - 12) {
             QuestionPanel(
-                state = rememberTextFieldState(text(QUESTION_LIMIT - 12)),
+                state = state,
                 onAsk = {},
                 isAsking = false,
                 label = "Ask a question",
@@ -62,6 +71,15 @@ class CharactersLeftScreenshots {
                 askLabel = "Ask",
                 maxLength = QUESTION_LIMIT,
             )
+        }
+    }
+
+    /** A field that opens already near its limit lays the number's row out from the start. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun goalBoxOpensNearLimit() =
+        capture("goal-box-opens-near-limit-phone") {
+            GoalBox(state = rememberTextFieldState(text(MAX_GOAL_LENGTH - 37)), onSubmit = {})
         }
 
     @Test
@@ -105,38 +123,73 @@ class CharactersLeftScreenshots {
             )
         }
 
-    /** The same words in fields with and without the number: the box keeps its height while they rewrap. */
+    /**
+     * The same words typed into fields with and without the number: the right one's number comes as they're typed,
+     * and its box keeps the left one's height, its words their width.
+     */
     @Test
     @Config(qualifiers = PHONE)
-    fun numberComesWithoutMovingTheBox() =
-        capture("number-comes-without-moving-phone") {
-            listOf(148, 163, 178).forEach { length ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(length + 40, length * 2).forEach { limit ->
-                        OutlinedTextField(
-                            state = rememberTextFieldState(text(length)),
-                            maxLength = limit,
-                            modifier = Modifier.weight(1f),
-                            lineLimits = TextFieldLineLimits.MultiLine(),
-                        )
+    fun numberComesWithoutMovingTheBox() {
+        val lengths = listOf(148, 163, 178)
+        val states = lengths.map { length -> listOf(length * 2, length + 20).map { TextFieldState(text(length - 30)) to it } }
+        compose.setContent {
+            RenderFrame {
+                states.forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { (state, limit) ->
+                            OutlinedTextField(
+                                state = state,
+                                maxLength = limit,
+                                modifier = Modifier.weight(1f),
+                                lineLimits = TextFieldLineLimits.MultiLine(),
+                            )
+                        }
                     }
                 }
             }
         }
+        compose.waitForIdle()
+        states.zip(lengths).forEach { (row, length) -> row.forEach { (state, _) -> state.setTextAndPlaceCursorAtEnd(text(length)) } }
+        write("number-comes-without-moving-phone")
+    }
+
+    private fun typed(
+        name: String,
+        state: TextFieldState,
+        length: Int,
+        content: @Composable () -> Unit,
+    ) {
+        compose.setContent { RenderFrame(content) }
+        compose.waitForIdle()
+        compose.onNode(hasSetTextAction()).requestFocus()
+        compose.waitForIdle()
+        state.edit {
+            append(text(length).substring(this.length))
+            placeCursorAtEnd()
+        }
+        write(name)
+    }
 
     private fun capture(
         name: String,
         content: @Composable () -> Unit,
     ) {
-        compose.setContent {
-            ZoonkTheme {
-                Surface {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) { content() }
-                }
-            }
-        }
+        compose.setContent { RenderFrame(content) }
+        write(name)
+    }
+
+    private fun write(name: String) {
         compose.waitForIdle()
         writeRender(File(folder, "$name.png"), compose.onRoot().captureRender().asAndroidBitmap())
+    }
+}
+
+@Composable
+private fun RenderFrame(content: @Composable () -> Unit) {
+    ZoonkTheme {
+        Surface {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) { content() }
+        }
     }
 }
 

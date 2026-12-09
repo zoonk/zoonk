@@ -91,7 +91,7 @@ import kotlinx.coroutines.flow.drop
  * text and TalkBack behave as Material's; the label is part of the field, so TalkBack reads it as the
  * field's label and a tap on it focuses the field. Material's own fields are reported by the
  * `MaterialTextField` lint check outside this file. [maxLength] caps the words as `fitTo` does and, near the cap,
- * shows how many characters are left inside the field's end ([CharactersLeftBeside]).
+ * shows how many characters are left inside the field's box, at its end ([CharactersLeftBeside]).
  */
 
 @Composable
