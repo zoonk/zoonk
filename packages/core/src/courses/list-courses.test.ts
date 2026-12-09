@@ -12,8 +12,8 @@ import {
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag } from "next/cache";
-import { describe, expect, it } from "vitest";
-import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
+import { describe, expect, it, vi } from "vitest";
+import { COURSE_LIST_CACHE_TAG, getCourseCurriculumCacheTag } from "../cache/tags";
 import { listCatalogChapterLessons } from "../catalog/chapter-lessons";
 import { listCatalogCourseChapters } from "../catalog/course-chapters";
 import { getCatalogLesson } from "../catalog/lesson";
@@ -45,6 +45,10 @@ describe(listCourses, () => {
     expect(ids).not.toContain(draftCourse.id);
     expect(ids).not.toContain(schoolCourse.id);
     expect(cacheTag).toHaveBeenCalledWith(COURSE_LIST_CACHE_TAG);
+    // A lesson split expires the course's curriculum, so the listed totals expire with it.
+    expect(vi.mocked(cacheTag).mock.calls.flat()).toContain(
+      getCourseCurriculumCacheTag(publishedCourse.id),
+    );
   });
 
   it("lists a shared course only once its page details are written, and never a private one", async () => {

@@ -125,7 +125,6 @@ async function findCourses({
   );
 }
 
-/** Outline totals can lag writes until the listing's default cache revalidation. */
 export async function listCourses(params: ListCoursesInput) {
   "use cache";
   cacheLife("days");
