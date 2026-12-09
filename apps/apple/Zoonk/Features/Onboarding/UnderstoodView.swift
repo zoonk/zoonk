@@ -276,7 +276,7 @@ private struct UnderstoodCard: View {
     }
     .sheet(item: $choosingAim) { choice in
       if let languageAim = languageAim(goal: choice.goal) {
-        AimChoicesSheet(languageAim: languageAim, readEnd: { _ in nil }) { aim in
+        AimChoicesSheet(languageAim: languageAim) { aim in
           await save(field: .targetScore, goal: choice.goal, value: aim)
         }
         .zoonkSheet()

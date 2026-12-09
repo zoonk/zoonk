@@ -1,28 +1,21 @@
 import SwiftUI
 
-/// Main's `RevealStructure`: everything the plan holds, in the groups the Plan shows it in: an
+/// Main's `RevealPathParts`: everything the plan holds, in the groups the Plan shows it in: an
 /// exam's subjects, or the path's phases. Each group opens to the names it holds, and nothing here
-/// leaves the screen or looks like it would: changing the plan is the readouts above.
+/// leaves the screen or looks like it would. `titled` beside the column, where no sheet names it.
 struct RevealStructure: View {
   let context: PlanContext
   let syllabus: Resource<GoalSyllabus>
-  /// What starts now, which heads the plan.
-  let firstStep: RevealFirstStep?
   /// What's open, kept above the panes so a rotation or a fold keeps it.
   @Binding var open: Set<String>
+  var titled = false
 
   var body: some View {
     switch syllabus.state {
     case .loaded(let syllabus) where syllabus.hasSubjectPages:
-      if let firstStep {
-        Section {
-          firstStep
-        }
-      }
-
       RevealSubjects(goal: context.goal, syllabus: syllabus, open: $open)
     case .loaded, .empty, .failed:
-      RevealPath(context: context, firstStep: firstStep, open: $open)
+      RevealPath(context: context, open: $open, titled: titled)
     case .idle, .loading:
       EmptyView()
     }
@@ -31,8 +24,8 @@ struct RevealStructure: View {
 
 private struct RevealPath: View {
   let context: PlanContext
-  let firstStep: RevealFirstStep?
   @Binding var open: Set<String>
+  let titled: Bool
 
   var body: some View {
     let phases = context.plan.phases
@@ -40,8 +33,6 @@ private struct RevealPath: View {
 
     if !phases.isEmpty {
       PageSection {
-        firstStep
-
         ForEach(Array(phases.enumerated()), id: \.element.id) { position, phase in
           RevealPhaseRow(
             context: context, phase: phase, rail: rail.state(phase),
@@ -50,19 +41,12 @@ private struct RevealPath: View {
         }
         .railPath()
       } header: {
-        // Main's is read aloud only: the readouts above already lead into the path.
-        Color.clear
-          .frame(height: 0)
-          .accessibilityElement()
-          .accessibilityLabel(
+        if titled {
+          SectionTitle(
             Text(
-              "Your path", tableName: "Plan",
-              comment: "Section of the plan's phases and chapters")
-          )
-          .accessibilityAddTraits(.isHeader)
+              "Your path", tableName: "Plan", comment: "Section of the plan's phases and chapters"))
+        }
       }
-      // Main's path follows the readouts closely: the readouts' row already leaves room under them.
-      .sectionSpacing(0)
     }
   }
 }
@@ -81,10 +65,8 @@ private struct RevealPhaseRow: View {
     // Open, its names sit on the rail through its node, the line walked down to the next one.
     let label = PlanPhaseLabel(
       context: context, phase: phase,
-      description: stackedLines(
-        names.isEmpty ? nil : chaptersLine(names.count),
-        phase.leftOutTopics.isEmpty ? nil : leftOutTopicsLine(phase.leftOutTopics.count)),
-      rail: (isExpanded && rail == .place ? .walked : rail, edge), showsEnd: false)
+      description: names.isEmpty ? nil : chaptersLine(names.count),
+      rail: (isExpanded && rail == .place ? .walked : rail, edge))
 
     if names.isEmpty {
       label
