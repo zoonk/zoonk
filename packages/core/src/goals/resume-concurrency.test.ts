@@ -75,7 +75,7 @@ describe(updatePathGoal, () => {
     expect(results).toMatchObject(
       goals.map(() => ({
         status: "fulfilled",
-        value: { change: { kind: "resumed" }, goal: { status: "active" }, status: "updated" },
+        value: { goal: { status: "active" }, status: "updated" },
       })),
     );
 

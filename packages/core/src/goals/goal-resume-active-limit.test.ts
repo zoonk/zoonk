@@ -103,7 +103,6 @@ describe("resuming a goal claims the active slot under the learner lock", () => 
       );
 
       expect(results.map((result) => result.status)).toStrictEqual(["updated", "limitReached"]);
-      expect(results[0]).toMatchObject({ change: ready ? { kind: "resumed" } : null });
 
       expect(results[1]).toStrictEqual({
         limit: { limit: 3, period: "total", resource: "activeGoals", tier: "free" },

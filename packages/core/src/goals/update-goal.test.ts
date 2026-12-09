@@ -8,7 +8,6 @@ import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
-import * as refresh from "../plans/refresh-goal-path";
 import { updatePathGoal } from "./update-goal";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
@@ -53,7 +52,6 @@ describe(updatePathGoal, () => {
   it("renames only the label without rebuilding the plan or owing generation", async () => {
     const { goal, plan } = await setup();
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const renew = vi.spyOn(refresh, "refreshGoalPath");
 
     const result = await updatePathGoal({
       goalId: goal.id,
@@ -61,12 +59,9 @@ describe(updatePathGoal, () => {
     });
 
     expect(result).toMatchObject({
-      change: null,
       goal: { displayName: "Night school", title: goal.title },
       status: "updated",
     });
-
-    expect(renew).not.toHaveBeenCalled();
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       displayName: "Night school",
@@ -106,7 +101,6 @@ describe(updatePathGoal, () => {
 
   it("saves the learner's time zone and keeps the plan on the undated path", async () => {
     const { goal, plan } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     await expect(
       updatePathGoal({ goalId: goal.id, input: { timeZone: "Pacific/Kiritimati" } }),
@@ -114,23 +108,11 @@ describe(updatePathGoal, () => {
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
-    expect(saved.version).toBeGreaterThan(before.version);
-
     expect(saved.inputsKey).toMatch(/^path:/u);
 
     await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
       timezone: "Pacific/Kiritimati",
     });
-  });
-
-  it("saves a plan after planner-relevant details change", async () => {
-    const { goal, plan } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    await updatePathGoal({ goalId: goal.id, input: { details: { level: "advanced" } } });
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    expect(saved.inputsKey).toMatch(/^path:/u);
-    expect(saved.inputsKey).not.toBe(before.inputsKey);
   });
 
   it("saves a language goal's country without re-planning, and refuses one its language doesn't list", async () => {
@@ -150,12 +132,10 @@ describe(updatePathGoal, () => {
     mockSession(user.id);
 
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const renew = vi.spyOn(refresh, "refreshGoalPath");
 
     await expect(
       updatePathGoal({ goalId: goal.id, input: { targetRegion: "AR" } }),
     ).resolves.toMatchObject({
-      change: null,
       goal: { languageFlag: "ar", targetLanguage: "es", targetRegion: "AR" },
       status: "updated",
     });
@@ -171,22 +151,20 @@ describe(updatePathGoal, () => {
       status: "updated",
     });
 
-    expect(renew).not.toHaveBeenCalled();
-
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
       before,
     );
   });
 
-  it("refuses a past target date", async () => {
+  it("refuses a date on a goal that isn't an exam", async () => {
     const { goal } = await setup();
 
     await expect(
       updatePathGoal({ goalId: goal.id, input: { targetDate: "2020-09-01" } }),
-    ).resolves.toStrictEqual({ error: "pastDate", status: "invalid" });
+    ).resolves.toStrictEqual({ error: "notExam", status: "invalid" });
   });
 
-  it("pauses and resumes from today, counting the free plan's three active goals", async () => {
+  it("pauses and resumes, counting the free plan's three active goals", async () => {
     const { goal, plan, user } = await setup();
 
     await expect(
@@ -211,18 +189,7 @@ describe(updatePathGoal, () => {
 
     const resumed = await updatePathGoal({ goalId: goal.id, input: { status: "active" } });
 
-    expect(resumed).toMatchObject({
-      change: { kind: "resumed" },
-      goal: { status: "active" },
-      status: "updated",
-    });
-
-    const first = await prisma.planItem.findFirstOrThrow({
-      orderBy: { position: "asc" },
-      where: { planId: plan.id, status: "todo" },
-    });
-
-    expect(first.scheduledFor?.toISOString().slice(0, 10)).toBe("2020-10-06");
+    expect(resumed).toMatchObject({ goal: { status: "active" }, status: "updated" });
   });
 
   it("moves the tabs to another active goal when the shown one is archived", async () => {

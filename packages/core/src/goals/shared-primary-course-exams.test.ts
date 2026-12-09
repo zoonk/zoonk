@@ -150,7 +150,7 @@ describe("exams sharing a primary course", () => {
       mockSession(user.id);
 
       await expect(startCoursePath({ courseId: course.id, input: {} })).resolves.toMatchObject({
-        goal: { examBlueprintId: null, kind: "exam", targetDate: null },
+        goal: { examBlueprintId: null, examDate: null, kind: "exam" },
         status: "created",
       });
 

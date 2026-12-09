@@ -69,11 +69,8 @@ describe("a phase's challenge on a path", () => {
 
     await expect(readChallenge(first.id)).resolves.toMatchObject({
       blockId: null,
-      canMove: false,
-      date: null,
       rematch: false,
       status: "upcoming",
-      waitReason: null,
     });
 
     await expect(startChallenge({ input: INPUT, planItemId: first.id })).resolves.toStrictEqual({

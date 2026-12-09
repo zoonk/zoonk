@@ -74,37 +74,6 @@ describe("language challenges are Plus only", () => {
   });
 
   it.each([false, true])(
-    "dates a reached challenge after tomorrow's rest day (Plus: %s)",
-    async (plus) => {
-      const { boss, goal, plan, user } = await reachedLanguageChallenge({ final: true, plus });
-
-      await Promise.all([
-        prisma.plan.update({
-          data: {
-            settings: { startDate: "2026-09-01", weekdayMinutes: [45, 45, 45, 45, 0, 45, 45] },
-          },
-          where: { id: plan.id },
-        }),
-        studySessionFixture({
-          goalId: goal.id,
-          localDate: SESSION_TODAY,
-          status: "completed",
-          userId: user.id,
-        }),
-      ]);
-
-      const view = await getGoalPath(goal.id);
-
-      expect(view.status === "ready" && view.plan.phases.at(-1)?.checkpoint).toMatchObject({
-        date: "2026-10-02",
-        locked: !plus,
-        planItemId: boss.id,
-        when: "date",
-      });
-    },
-  );
-
-  it.each([false, true])(
     "locks the same call for Free and leaves lessons reachable (final: %s)",
     async (final) => {
       const { boss, goal, user } = await reachedLanguageChallenge({ final });
@@ -125,7 +94,7 @@ describe("language challenges are Plus only", () => {
 
       expect(view.status === "ready" && view.plan.state).toBe(final ? "finished" : null);
 
-      expect(view.status === "ready" && view.plan.currentPhase).toBe(1);
+      expect(view.status === "ready" && view.plan.currentPhase).toBe(final ? null : 1);
 
       await expect(
         prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),

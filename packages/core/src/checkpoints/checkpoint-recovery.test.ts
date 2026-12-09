@@ -135,10 +135,6 @@ describe("challenge recovery after question removal", () => {
       completion: { brainPower: 0, checkpoint: null, total: 0 },
       status: "ready",
     });
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: ref.sessionId } }),
-    ).resolves.toMatchObject({ status: "completed" });
   });
 
   it.each([

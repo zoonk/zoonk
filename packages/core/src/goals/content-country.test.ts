@@ -127,7 +127,7 @@ describe("content-country changes", () => {
 
     await expect(
       updatePathGoal({ goalId: goal.id, input: { contentCountry: "XX" } }),
-    ).resolves.toMatchObject({ status: "countryNotOffered" });
+    ).resolves.toMatchObject({ status: "invalid" });
 
     await expect(
       prisma.followUp.count({ where: { kind: "rebuildGoalCurriculum", userId: user.id } }),

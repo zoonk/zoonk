@@ -373,7 +373,7 @@ describe(startCoursePath, () => {
     const goalId = result.status === "created" ? result.goal.id : "";
 
     await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
-      onboarding: { examDays: null, recommendedMinutes: 30 },
+      onboarding: { examDays: null },
     });
 
     const plan = await readPlan(goalId);

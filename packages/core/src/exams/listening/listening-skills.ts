@@ -8,11 +8,7 @@ import {
   toLearnerExamGoal,
 } from "../../library/exams/words/learner-exam";
 import { getSkillArea } from "../../plans/path/graph-areas";
-import {
-  type PlanGraph,
-  type PlanGraphSkill,
-  parsePlanGraph,
-} from "../../plans/path/plan-state";
+import { type PlanGraph, type PlanGraphSkill, parsePlanGraph } from "../../plans/path/plan-state";
 import { namesMatch } from "../_utils/name-match";
 import { type ListeningExam, toListeningExam } from "./listening-exam";
 

@@ -364,7 +364,7 @@ describe("phase checkpoint (boss)", () => {
     const reopened = await getCheckpoint(ref.blockId);
 
     expect(reopened).toMatchObject({
-      checkpoint: { result: { correct: 3, passed: false, total: 5 }, retry: "now" },
+      checkpoint: { result: { correct: 3, passed: false, total: 5 }, retry: "open" },
       status: "ready",
     });
   });

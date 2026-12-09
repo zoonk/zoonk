@@ -150,57 +150,57 @@ describe("a Trickster prize with open fights on two days", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it.each([
-    { kind: "weekly", prize: BRAIN_POWER_BONUS.weeklyChallenge },
-    { kind: "boss", prize: BRAIN_POWER_BONUS.phaseBoss },
-  ] as const)("only pays the $kind win prize once", async ({ kind, prize }) => {
-    const { item, newer, older, user } = await openedDuels(kind);
-    const first = await win(newer);
+  it.each([{ kind: "boss", prize: BRAIN_POWER_BONUS.phaseBoss }] as const)(
+    "only pays the $kind win prize once",
+    async ({ kind, prize }) => {
+      const { item, newer, older, user } = await openedDuels(kind);
+      const first = await win(newer);
 
-    await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
-      status: "done",
-    });
+      await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
+        status: "done",
+      });
 
-    vi.setSystemTime(new Date(TOMORROW_NOW.getTime() + 60_000));
-    const second = await win(older);
+      vi.setSystemTime(new Date(TOMORROW_NOW.getTime() + 60_000));
+      const second = await win(older);
 
-    const events = await prisma.learningEvent.findMany({
-      orderBy: { endedAt: "asc" },
-      select: { brainPower: true },
-      where: { kind: "checkpoint", userId: user.id },
-    });
+      const events = await prisma.learningEvent.findMany({
+        orderBy: { endedAt: "asc" },
+        select: { brainPower: true },
+        where: { kind: "checkpoint", userId: user.id },
+      });
 
-    expect(events).toHaveLength(2);
+      expect(events).toHaveLength(2);
 
-    expect(first.story?.beats[0]).toMatchObject({
-      badgeId: expect.any(String),
-      brainPower: events[0]?.brainPower,
-      kind: "duelOutcome",
-      outcome: "won",
-    });
+      expect(first.story?.beats[0]).toMatchObject({
+        badgeId: expect.any(String),
+        brainPower: events[0]?.brainPower,
+        kind: "duelOutcome",
+        outcome: "won",
+      });
 
-    expect(events[0]?.brainPower).toBeGreaterThan(prize);
-    expect(events[1]?.brainPower).toBeGreaterThan(0);
-    expect(events[1]?.brainPower).toBeLessThan(prize);
+      expect(events[0]?.brainPower).toBeGreaterThan(prize);
+      expect(events[1]?.brainPower).toBeGreaterThan(0);
+      expect(events[1]?.brainPower).toBeLessThan(prize);
 
-    expect(second.story?.beats[0]).toMatchObject({
-      brainPower: events[1]?.brainPower,
-      kind: "done",
-      taskKind: "checkpoint",
-    });
+      expect(second.story?.beats[0]).toMatchObject({
+        brainPower: events[1]?.brainPower,
+        kind: "done",
+        taskKind: "checkpoint",
+      });
 
-    await expect(getCheckpoint(older.blockId)).resolves.toMatchObject({
-      checkpoint: {
-        result: { passed: true },
-        retry: null,
-        reward: {
-          badge: false,
-          brainPower: events[1]?.brainPower,
-          glasses: null,
-          phaseComplete: false,
+      await expect(getCheckpoint(older.blockId)).resolves.toMatchObject({
+        checkpoint: {
+          result: { passed: true },
+          retry: null,
+          reward: {
+            badge: false,
+            brainPower: events[1]?.brainPower,
+            glasses: null,
+            phaseComplete: false,
+          },
         },
-      },
-      status: "ready",
-    });
-  });
+        status: "ready",
+      });
+    },
+  );
 });

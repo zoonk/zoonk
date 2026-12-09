@@ -15,12 +15,7 @@ import { sessionGoalFixture } from "../sessions/_test-utils/session-goal";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
 
-const TARGET_DATE = new Date(Date.now() + 160 * 86_400_000).toISOString().slice(0, 10);
-
-const ANSWERS: OnboardingAnswerInput[] = [
-  { level: "basic", question: "level" },
-  { question: "targetDate", targetDate: TARGET_DATE },
-];
+const ANSWERS: OnboardingAnswerInput[] = [{ level: "basic", question: "level" }];
 
 async function duringPublications<T>(lessonId: string, run: () => Promise<T>): Promise<T> {
   const finished = { value: false };

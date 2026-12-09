@@ -30,7 +30,11 @@ async function reachedBoss() {
     }),
   ]);
 
-  const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
+  const [boss] = await Promise.all([
+    checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 }),
+    checkpointItemFixture({ kind: "boss", phase: 1, planId: fixture.plan.id, position: 6 }),
+  ]);
+
   await prisma.plan.update({ data: { inputsKey: "path:test" }, where: { id: fixture.plan.id } });
   mockSession(user.id);
 

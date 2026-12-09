@@ -19,6 +19,7 @@ async function datedPlanFixture() {
   const [plan] = await Promise.all([
     planFixture({
       goalId: goal.id,
+      inputsKey: null,
       graph: {
         phases: [{ milestone: null, name: "Fundamentals" }],
         skills: [{ lessons: 2, name: "Fundamentals", outlined: true, phase: 0, skillId: skill.id }],

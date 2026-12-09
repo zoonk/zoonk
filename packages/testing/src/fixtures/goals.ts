@@ -86,7 +86,12 @@ export async function planFixture(
 export async function planFixture(attrs: PlanAttrs): Promise<Plan>;
 export async function planFixture({ items, ...attrs }: PlanAttrs & { items?: PlanItemAttrs[] }) {
   const plan = await prisma.plan.create({
-    data: { phases: [{ name: "Test phase", summary: "Test phase summary" }], ...attrs },
+    data: {
+      // A fixture's items are the path as saved; a plan from before paths passes `inputsKey: null`.
+      inputsKey: "path:fixture",
+      phases: [{ name: "Test phase", summary: "Test phase summary" }],
+      ...attrs,
+    },
   });
 
   if (!items) {
