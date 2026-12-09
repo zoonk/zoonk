@@ -4547,7 +4547,6 @@
       }
     },
     "%lld of %lld lessons" : {
-      "comment" : "Beside the plan's share done: lessons done of the plan's lessons",
       "localizations" : {
         "de" : {
           "stringUnit" : {
