@@ -6,11 +6,11 @@ import {
 import { type PlanLookUp } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup-plan";
 import { type Goal } from "@zoonk/db";
 import { readFinishedMockCount } from "../../../learner/facts/finished-mocks";
-import { getGoalPlan } from "../../../plans/get-goal-plan";
-import { type PlanPhaseView } from "../../../plans/plan-view-contract";
+import { getGoalPath } from "../../../plans/get-goal-plan";
+import { type PlanPathView } from "../../../plans/plan-path-view-contract";
 import { type LinkScope, toChallengeLink } from "../plan-day-context";
 
-function toChallengePhase(phase: PlanPhaseView | undefined) {
+function toChallengePhase(phase: PlanPathView["phases"][number]) {
   return phase ? { index: phase.index, kind: phase.kind, name: phase.name || null } : null;
 }
 
@@ -18,7 +18,7 @@ function toChallengePhase(phase: PlanPhaseView | undefined) {
 async function lookUpChallenges(goal: Goal): Promise<GoalTutorLookUpResult> {
   const what = "challenges";
 
-  const result = await getGoalPlan(goal.id);
+  const result = await getGoalPath(goal.id);
   const plan = result.status === "ready" && result.plan.ready ? result.plan : null;
 
   if (!plan) {

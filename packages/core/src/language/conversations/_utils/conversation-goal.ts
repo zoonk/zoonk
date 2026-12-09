@@ -2,7 +2,12 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { type CefrLevel, toCefrLevel } from "@zoonk/utils/cefr";
 import { readGoalDetails } from "../../_utils/language-goal";
+import { readLanguageFocus } from "../../aims/language-focus";
 import { getStartScore } from "../../levels/skill-level-rules";
+
+export function isConversationGoal(goal: Pick<Goal, "details" | "kind">): boolean {
+  return goal.kind === "language" && readLanguageFocus(readGoalDetails(goal)) === "conversation";
+}
 
 export async function getSpeakingLevel({
   goal,

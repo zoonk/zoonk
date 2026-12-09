@@ -10,8 +10,8 @@ import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { getLibraryCourse } from "../../library/courses/get-library-course";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
-import { getGoalPlan } from "../../plans/get-goal-plan";
-import { type PlanView } from "../../plans/plan-view-contract";
+import { getGoalPath } from "../../plans/get-goal-plan";
+import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { loadGoalCutoff } from "./goal-cutoff";
 import { loadCountryFacts, toContentCountryName } from "./plan-country-facts";
@@ -22,7 +22,7 @@ const PHASE_CHAPTERS_AHEAD = 8;
 const RECENT_MISTAKES = 3;
 const MAX_MISTAKE_TEXT = 300;
 
-function toPhase(plan: PlanView): PlanScopeContext["phase"] {
+function toPhase(plan: PlanPathView): PlanScopeContext["phase"] {
   const phase = plan.phases.find((candidate) => candidate.state === "current");
 
   if (!phase) {
@@ -44,7 +44,7 @@ function toPhase(plan: PlanView): PlanScopeContext["phase"] {
     endDate: null,
     index: phase.index,
     kind: phase.kind,
-    name: phase.name,
+    name: phase.name ?? "",
   };
 }
 
@@ -53,7 +53,7 @@ async function loadCourse({
   plan,
 }: {
   goal: Goal;
-  plan: PlanView;
+  plan: PlanPathView;
 }): Promise<{ course: PlanScopeContext["course"]; ownCourse: boolean; country: string | null }> {
   const planCourse = goal.kind === "exam" ? null : plan.course;
   const course = planCourse ? await getLibraryCourse({ courseId: planCourse.courseId }) : null;
@@ -82,7 +82,7 @@ async function loadCourse({
   };
 }
 
-function toSetup(plan: PlanView): NonNullable<PlanScopeContext["setup"]> {
+function toSetup(plan: PlanPathView): NonNullable<PlanScopeContext["setup"]> {
   return {
     areas: plan.areas.map((area) => ({
       focusPart: area.focusPart,
@@ -98,7 +98,7 @@ function toSetup(plan: PlanView): NonNullable<PlanScopeContext["setup"]> {
     ownLevel: plan.ownLevel,
     practiceBias: plan.steering.practiceBias,
     weekdayMinutes: [],
-    writtenCadence: plan.writtenPractice?.cadence ?? null,
+    writtenCadence: null,
   };
 }
 
@@ -219,7 +219,7 @@ export async function buildPlanContextSnapshot(
     conversation?: boolean;
   } = {},
 ): Promise<PlanScopeContext | null> {
-  const result = await getGoalPlan(goal.id);
+  const result = await getGoalPath(goal.id);
 
   if (result.status !== "ready") {
     return null;

@@ -52,7 +52,7 @@ function isReached({ item, items }: Pick<OwnedChallenge, "item" | "items">): boo
 }
 
 function isUnfinished(block: ChallengeBlock | null): block is ChallengeBlock {
-  return block?.status === "active";
+  return block?.status === "active" && block.startedAt !== null;
 }
 
 function findOpenStop({ goal, item }: Pick<OwnedChallenge, "goal" | "item">) {

@@ -9,7 +9,7 @@ import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../../sets/_utils/day-record";
 import { loadSetFacts } from "../../sets/_utils/set-facts";
 import { unfinishedExtraWritingWhere } from "./_utils/extra-writing-blocks";
-import { loadSessionProduce } from "./_utils/load-produce";
+import { loadProduce } from "./_utils/load-produce";
 import { toProduceBlock } from "./produce-block";
 
 export async function createWritingBlock({
@@ -35,13 +35,11 @@ export async function createWritingBlock({
     where: { goalId },
   });
 
-  const produce = await loadSessionProduce({
+  const produce = await loadProduce({
     goal,
-    onDemand: true,
     planGraph: parsePlanGraph(plan?.graph),
     planSettings: plan?.settings,
     taskKey,
-    today,
     userId,
   });
 

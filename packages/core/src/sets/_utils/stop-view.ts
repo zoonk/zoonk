@@ -21,7 +21,7 @@ export type StopLesson = {
 
 export type StopBlock = Pick<
   StudySessionBlock,
-  "estimatedMinutes" | "id" | "payload" | "sessionId" | "status"
+  "estimatedMinutes" | "id" | "payload" | "sessionId" | "startedAt" | "status"
 >;
 
 /** What a stop's row shows that only its content or its block knows. */
@@ -125,7 +125,7 @@ function getStatus({ block, stop }: { block: StopBlock | null; stop: StopSource 
     return saved;
   }
 
-  return block?.status === "active" ? "active" : "todo";
+  return block?.status === "active" && block.startedAt ? "active" : "todo";
 }
 
 function getAnsweredShare({

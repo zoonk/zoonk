@@ -64,6 +64,7 @@ async function loadStopBlocks({
       lessonId: true,
       payload: true,
       sessionId: true,
+      startedAt: true,
       status: true,
     },
     where: {

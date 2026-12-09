@@ -137,6 +137,7 @@ describe("swipe capsules", () => {
       },
       position: 0,
       sessionId: session.id,
+      status: "active",
     });
 
     mockSession(user.id);

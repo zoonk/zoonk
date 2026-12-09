@@ -1,14 +1,16 @@
 import { type StudySessionBlock, prisma } from "@zoonk/db";
-import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import "server-only";
 import { getAllowanceCacheTag } from "../cache/tags";
 import { isPhaseChallengeLocked } from "../checkpoints/_utils/phase-challenge-access";
 import { type UsageDecision } from "../entitlements/contract";
 import { type WritingNeedsChoice } from "../exams/essays/writing-contract";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
+import { oweMockPaper } from "../exams/mocks/_utils/mock-supply-request";
 import { type MockShape } from "../exams/mocks/mock-contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadMapReview } from "./_utils/load-map-review";
 import {
   StudyBlockStartUnchangedError,
@@ -103,7 +105,14 @@ export async function startStudyBlock({
   );
 
   if (attempt.error instanceof StudyBlockStartUnchangedError) {
-    return attempt.error.result;
+    const { result } = attempt.error;
+
+    if (result.status === "preparing" && session.goal) {
+      const { goal } = session;
+      await writeLearnerChange({ userId }, (tx) => oweMockPaper({ goal, paper: result.paper, tx }));
+    }
+
+    return result;
   }
 
   if (attempt.error) {

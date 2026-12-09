@@ -3,12 +3,15 @@ import { type Goal, type TransactionClient } from "@zoonk/db";
 import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type PathItem } from "../../plans/path/path-items";
-import { startBlockInTransaction } from "../../sessions/_utils/start-block-transaction";
+import {
+  StudyBlockStartUnchangedError,
+  startBlockInTransaction,
+} from "../../sessions/_utils/start-block-transaction";
 import {
   STUDY_SESSION_INCLUDE,
   type StudySessionRow,
 } from "../../sessions/_utils/study-session-access";
-import { readBlockPayload } from "../../sessions/block-payload";
+import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { type MissionDocument } from "../../sessions/missions/catalog";
 import { appendBlock, ensureDayRecord } from "./day-record";
 import { ensureOpenSet } from "./open-set";
@@ -112,7 +115,14 @@ async function resumeBlock(
 
   const { session: record } = block;
 
-  if (readBlockPayload(block).timing?.activeAt) {
+  const { checkpoint, timing } = readBlockPayload(block);
+  const opensCall = isCallCheckpoint({ checkpoint, goalKind: start.goal.kind });
+
+  if (opensCall && block.startedAt === null && !facts.subscribed) {
+    throw new StudyBlockStartUnchangedError({ status: "plusRequired" });
+  }
+
+  if (opensCall || timing?.activeAt) {
     return { blockId, sessionId: record.id, status: "started" };
   }
 

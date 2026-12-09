@@ -14,8 +14,10 @@ import {
   inLearnerScript,
 } from "../../language/reading-script/_utils/learner-script";
 import { getActivityDay } from "../../learner/_utils/activity-day";
+import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readLessonStates } from "../../learner/facts/lesson-states";
+import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readTodayFocusTest } from "../../learner/placement/focus-test-summary";
 import {
@@ -27,8 +29,8 @@ import { getCurrentMemoryInsight } from "../../memory/insights/get-current-memor
 import { type MemoryInsightView } from "../../memory/memory-contract";
 import { readPathItems } from "../../plans/path/path-items";
 import { isPathLesson, isPathLessonFinished } from "../../plans/path/path-progress";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { getGoalPreparation } from "../../preparation/get-goal-preparation";
+import { getStartOfWeek, toIsoDate } from "../../plans/planner/plan-calendar";
+import { measurePreparation } from "../../preparation/section-preparation";
 import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { type TodayStudySessionInput } from "../../sessions/contract";
 import { loadGoalMissions } from "../../sessions/missions/goal-missions";
@@ -62,21 +64,27 @@ export type GoalTodayResult =
 type Admitted = Extract<TodayAdmission, { status: "admitted" }>["owned"];
 
 /** Exam goals measure preparation; other goals the share of their path's lessons studied or known. */
-async function loadProgress({ goal, userId }: Admitted): Promise<TodayFields["progress"]> {
+async function loadProgress({
+  now,
+  owned: { goal, userId },
+  today,
+  timeZone,
+}: {
+  now: Date;
+  owned: Admitted;
+  today: Date;
+  timeZone: string;
+}): Promise<TodayFields["progress"]> {
   if (goal.kind === "explain") {
     return null;
   }
 
   if (goal.kind === "exam") {
-    const result = await getGoalPreparation(goal.id);
-
-    return result.status === "ready"
-      ? {
-          measure: "preparation",
-          value: result.preparation.value,
-          weekGain: result.preparation.weekGain,
-        }
-      : null;
+    const inputs = await readPreparationInputs(userId, goal.id);
+    const weekStart = getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone });
+    const value = measurePreparation({ ...inputs, asOf: now }).value;
+    const before = measurePreparation({ ...inputs, asOf: weekStart }).value;
+    return { measure: "preparation", value, weekGain: value - before };
   }
 
   const lessons = ((await readPathItems(userId, goal.id)) ?? []).filter((item) =>
@@ -160,7 +168,7 @@ async function readAdmittedToday({
   const [missions, week, progress, lessonStatus, notices] = await Promise.all([
     loadGoalMissions({ goal, next, now }),
     readLearnerWeek(userId, toIsoDate(today)),
-    loadProgress(owned),
+    loadProgress({ now, owned, timeZone: zone, today }),
     loadLessonStatus(next),
     loadNotices({ goal, today }),
   ]);

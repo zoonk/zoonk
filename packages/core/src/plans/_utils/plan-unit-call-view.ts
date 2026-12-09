@@ -1,7 +1,9 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
-import { isConversationGoal } from "../../language/conversations/_utils/planned-unit-calls";
+import {
+  getSpeakingLevel,
+  isConversationGoal,
+} from "../../language/conversations/_utils/conversation-goal";
 import { getScenarioRegion } from "../../language/conversations/_utils/unit-scenario";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";

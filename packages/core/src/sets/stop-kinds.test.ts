@@ -481,7 +481,7 @@ describe("a language goal's phase call", () => {
       stop: { blockId: block.id, kind: "call", status: "todo" },
     });
 
-    expect(block.status).toBe("pending");
+    expect(block).toMatchObject({ startedAt: null, status: "active" });
 
     await expect(start()).resolves.toMatchObject({
       opening: { blockId: block.id },
@@ -492,7 +492,10 @@ describe("a language goal's phase call", () => {
       prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
     ).resolves.toBe(1);
 
-    await prisma.goalSetStop.updateMany({ data: { blockId: null }, where: { setId: open?.id } });
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+    ).resolves.toMatchObject({ startedAt: null });
+
     await prisma.subscription.delete({ where: { id: subscription.id } });
 
     await expect(start()).resolves.toStrictEqual({ status: "plusRequired" });

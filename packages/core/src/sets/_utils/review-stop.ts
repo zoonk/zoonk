@@ -113,7 +113,14 @@ export async function loadReviewStop({
 
   if (record?.reviewClaimedAt) {
     const blocks = await client.studySessionBlock.findMany({
-      select: { estimatedMinutes: true, id: true, payload: true, sessionId: true, status: true },
+      select: {
+        estimatedMinutes: true,
+        id: true,
+        payload: true,
+        sessionId: true,
+        startedAt: true,
+        status: true,
+      },
       where: { kind: "review", sessionId: record.id },
     });
 

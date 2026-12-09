@@ -3,48 +3,7 @@ import { after } from "next/server";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../certificates/_utils/award-language-certificates";
 import { trackLessonCanDos } from "../../language/units/can-do-events";
-import { readPlanSummary, reduceCompletedSummary } from "../../plans/_utils/plan-summary";
 import { skipSettledLessonBlocks } from "./skip-tested-out-blocks";
-
-/** Lock each plan before reducing its summary, including callers that did not mark plan inputs first. */
-async function reduceCompletedPlans(
-  tx: TransactionClient,
-  {
-    checked,
-    userId,
-  }: { checked: readonly { lessonId: string | null; planId: string }[]; userId: string },
-): Promise<void> {
-  const lessons = checked.filter((item) => item.lessonId !== null);
-
-  if (lessons.length === 0) {
-    return;
-  }
-
-  const byPlan = Map.groupBy(lessons, (item) => item.planId);
-
-  const plans = await tx.$queryRaw<{ id: string; summary: unknown; version: number }[]>`
-    SELECT plan.id, plan.summary, plan.version FROM plans AS plan
-    JOIN goals AS goal ON goal.id = plan.goal_id
-    WHERE plan.id = ANY(${[...byPlan.keys()]}::uuid[]) AND goal.user_id = ${userId}::uuid
-    ORDER BY plan.id FOR UPDATE OF plan
-  `;
-
-  await Promise.all(
-    plans.map(async (plan) => {
-      const reduction = reduceCompletedSummary({
-        completed: byPlan.get(plan.id) ?? [],
-        summary: readPlanSummary({ plan: { ...plan, userId }, value: plan.summary }),
-      });
-
-      if (reduction.kind === "reduced") {
-        await tx.plan.update({
-          data: { coveredShare: reduction.coveredShare, summary: reduction.summary },
-          where: { id: plan.id },
-        });
-      }
-    }),
-  );
-}
 
 async function awardPlanCertificates(
   tx: TransactionClient,
@@ -67,7 +26,6 @@ export async function completePlanItem(
     where: { id: planItemId, plan: { goal: { userId } }, status: "todo" },
   });
 
-  await reduceCompletedPlans(tx, { checked, userId });
   const certificateCodes = await awardPlanCertificates(tx, checked);
   return { certificateCodes, completed: checked.length > 0 };
 }
@@ -110,13 +68,6 @@ export async function completeLessonPlanItems(
   if (checked.length === 0) {
     return { certificateCodes: [], languageGoals: [], planItemIds: [] };
   }
-
-  const alreadyCounted = new Set(provisional.map((item) => item.id));
-
-  await reduceCompletedPlans(tx, {
-    checked: checked.filter((item) => !alreadyCounted.has(item.id)),
-    userId,
-  });
 
   const certificateCodes = await awardPlanCertificates(tx, checked);
 

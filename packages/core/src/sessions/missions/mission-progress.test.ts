@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
@@ -155,11 +155,11 @@ describe("a day saved with fixMistake and pattern missions, which are no longer 
   });
 });
 
-describe("progress of saved plan-anchored missions", () => {
+describe("progress of saved missions", () => {
   it.each([
     ["review", "review"],
     ["challenge", "checkpoint"],
-  ] as const)("counts %s only when its offered block is finished", async (kind, blockKind) => {
+  ] as const)("counts %s only when work is finished", async (kind, blockKind) => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
     const planItemId = crypto.randomUUID();
@@ -184,9 +184,7 @@ describe("progress of saved plan-anchored missions", () => {
         }),
       });
 
-    await expect(read()).resolves.toMatchObject([
-      { done: 0, kind, opens: { blockId: block.id, kind: "block" }, status: "todo", total: 1 },
-    ]);
+    await expect(read()).resolves.toMatchObject([{ done: 0, kind, status: "todo", total: 1 }]);
 
     await prisma.studySessionBlock.update({ data: { status: "active" }, where: { id: block.id } });
 
@@ -222,6 +220,7 @@ describe("progress of saved plan-anchored missions", () => {
     });
 
     const block = await studySessionBlockFixture({
+      completedAt: new Date(),
       kind: "checkpoint",
       payload: toBlockPayload({
         milestoneReward: { bossWon, brainPower: { after: 10, before: 0 } },
@@ -252,6 +251,7 @@ describe("progress of saved plan-anchored missions", () => {
   it("finishes a chapter only after every captured remaining lesson is done", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
+    const plan = await planFixture({ goalId: goal.id });
     const lessons = await Promise.all([libraryLessonFixture(), libraryLessonFixture()]);
 
     const session = await studySessionFixture({
@@ -269,14 +269,9 @@ describe("progress of saved plan-anchored missions", () => {
       userId: user.id,
     });
 
-    const blocks = await Promise.all(
+    const items = await Promise.all(
       lessons.map((lesson, position) =>
-        studySessionBlockFixture({
-          kind: "learn",
-          lessonId: lesson.id,
-          position,
-          sessionId: session.id,
-        }),
+        planItemFixture({ lessonId: lesson.id, planId: plan.id, position }),
       ),
     );
 
@@ -288,24 +283,18 @@ describe("progress of saved plan-anchored missions", () => {
         }),
       });
 
-    await prisma.studySessionBlock.update({
-      data: { status: "completed" },
-      where: { id: blocks[0]?.id },
+    await prisma.planItem.update({
+      data: { completedAt: new Date(), status: "done" },
+      where: { id: items[0]?.id },
     });
 
     await expect(read()).resolves.toMatchObject([
-      {
-        done: 1,
-        kind: "finishChapter",
-        opens: { blockId: blocks[1]?.id, kind: "block" },
-        status: "todo",
-        total: 2,
-      },
+      { done: 1, kind: "finishChapter", status: "todo", total: 2 },
     ]);
 
-    await prisma.studySessionBlock.update({
-      data: { status: "completed" },
-      where: { id: blocks[1]?.id },
+    await prisma.planItem.update({
+      data: { completedAt: new Date(), status: "done" },
+      where: { id: items[1]?.id },
     });
 
     await expect(read()).resolves.toMatchObject([

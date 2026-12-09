@@ -202,9 +202,9 @@ export async function answerStudyQuestion({
   }
 
   if (previous && block.kind !== "checkpoint") {
-    return settleSavedSessionRecheck({ attempt: previous, session, timeZone: input.timeZone }).then(
-      () => ({ status: "alreadyAnswered" as const }),
-    );
+    return settleSavedSessionRecheck({ attempt: previous, session }).then(() => ({
+      status: "alreadyAnswered" as const,
+    }));
   }
 
   const storedAnswer = getStoredCheckpointAnswer({ block, previous });

@@ -87,7 +87,7 @@ export async function recordStudyAnswer({
   }
 
   if (recheck || passedOverMiss) {
-    await settleSavedSessionRecheck({ attempt: recorded.attempt, session, timeZone });
+    await settleSavedSessionRecheck({ attempt: recorded.attempt, session });
   }
 
   return { created: true, recorded, status: "ready" as const };

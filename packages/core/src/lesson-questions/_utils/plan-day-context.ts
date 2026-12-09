@@ -6,7 +6,7 @@ import {
 import { type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { type Goal, type PlanItemKind } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
-import { type PlanView } from "../../plans/plan-view-contract";
+import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { loadGoalNext } from "../../sets/_utils/load-goal-next";
 import { type GoalStop } from "../../sets/set-contract";
@@ -71,7 +71,7 @@ export async function loadPlanDayContext({
   scope,
 }: {
   goal: Goal;
-  plan: PlanView;
+  plan: PlanPathView;
   scope: LinkScope;
 }): Promise<Pick<PlanScopeContext, "catchUp" | "challenges" | "today">> {
   const now = new Date();

@@ -34,7 +34,7 @@ describe(startStudyBlock, () => {
 
     await expect(
       startStudyBlock({ blockId: pending.id, input: { timeZone: "UTC" }, sessionId: session.id }),
-    ).resolves.toStrictEqual({ status: "blockFinished" });
+    ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
       startStudyBlock({ blockId: active.id, input: { timeZone: "UTC" }, sessionId: session.id }),

@@ -115,8 +115,8 @@ describe("a goal's missions", () => {
     await expect(read(goal)).resolves.toContain("review: done");
 
     await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ totalBrainPower: 0n });
+      prisma.userProgress.findUnique({ where: { userId: user.id } }),
+    ).resolves.toBeNull();
   });
 
   it("count an activity on the day it was finished, not the day its session began", async () => {

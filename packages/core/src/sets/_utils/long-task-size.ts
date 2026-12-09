@@ -2,8 +2,10 @@ import "server-only";
 import { type Goal } from "@zoonk/db";
 import { countFinishedMocksBefore } from "../../exams/mocks/_utils/mock-number";
 import { countPlannedQuestions, getMockDays, outlineMock } from "../../exams/mocks/mock-plan";
-import { type MockIdentity } from "../../plans/planner/mock-identity";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
+import { type BlockCheckpoint } from "../../sessions/block-payload";
+
+type MockIdentity = NonNullable<BlockCheckpoint["mockIdentity"]>;
 
 /** A mock stop is always the exam's whole real paper, on the exam day its turn falls on. */
 export async function loadMockPaper({

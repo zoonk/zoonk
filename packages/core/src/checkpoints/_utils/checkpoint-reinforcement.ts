@@ -1,5 +1,6 @@
 import "server-only";
 import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { REINFORCEMENT_LESSONS, getMissedSkills } from "../checkpoint-rules";
 import { type CheckpointResult } from "./checkpoint-results";
@@ -39,7 +40,7 @@ export async function loadCheckpointReinforcement({
     orderBy: { id: "asc" },
     select: { id: true },
     take: REINFORCEMENT_LESSONS,
-    where: { lessonSkills: { some: { skillId: { in: skillIds } } }, steps: { some: {} } },
+    where: { ...startableLessonWhere(userId), skills: { some: { skillId: { in: skillIds } } } },
   });
 }
 

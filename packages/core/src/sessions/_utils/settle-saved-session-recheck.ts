@@ -1,17 +1,14 @@
 import { type Attempt, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { bringBackMissedLessons } from "../../plans/bring-back-missed-lessons";
+import { restorePathLessons } from "../../learner/_utils/restore-path-lessons";
 import { type StudySessionRow } from "./study-session-access";
 
 export async function settleSavedSessionRecheck({
   attempt,
   session,
-  timeZone: answerZone,
 }: {
   attempt: Attempt;
   session: StudySessionRow;
-  timeZone?: string | null;
 }): Promise<void> {
   const { answer, answeredAt, isCorrect, skillId } = attempt;
   const { goalId } = session;
@@ -40,10 +37,5 @@ export async function settleSavedSessionRecheck({
     return;
   }
 
-  await bringBackMissedLessons({
-    goalId,
-    now: new Date(),
-    skillIds: [skillId],
-    timeZone: getAnswerTimeZone({ goal: session.goal, timeZone: answerZone }),
-  });
+  await restorePathLessons({ goalId, now: new Date(), skillIds: [skillId] });
 }
