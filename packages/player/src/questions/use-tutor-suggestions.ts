@@ -43,10 +43,7 @@ export function useTutorSuggestions({
         { question: t("Why did I miss these questions?") },
       ];
     case "plan":
-      return [
-        { question: t("Why am I studying this today?") },
-        { question: t("What comes next?") },
-      ];
+      return [{ question: t("Why am I studying this?") }, { question: t("What comes next?") }];
     case "subject":
       return [
         { question: t("What's left to study here?") },

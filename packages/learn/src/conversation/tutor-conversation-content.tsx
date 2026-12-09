@@ -21,9 +21,7 @@ export type TutorConversationContent = TutorCards & {
 function useSuggestions(situation: TutorSituation): TutorConversationContent["suggestions"] {
   const t = useExtracted();
 
-  const why = situation.hasToday
-    ? t("Why am I studying this today?")
-    : t("What should I study next?");
+  const why = situation.hasToday ? t("Why am I studying this?") : t("What should I study next?");
 
   const doubt = situation.hasMistake
     ? {
@@ -38,10 +36,10 @@ function useSuggestions(situation: TutorSituation): TutorConversationContent["su
   return [
     { id: "today", label: why },
     {
-      id: "lighter",
+      id: "known",
       label: t({
         description: "A suggestion the learner sends to the buddy as their own message.",
-        message: "I want to study less this week",
+        message: "Can I skip what I already know?",
       }),
     },
     doubt,
