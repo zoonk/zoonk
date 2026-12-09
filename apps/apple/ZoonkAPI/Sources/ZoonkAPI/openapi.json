@@ -55561,14 +55561,6 @@
               "studiedToday"
             ]
           },
-          "firstSteps": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/BuddyFirstSteps"
-              }
-            ]
-          },
           "glasses": {
             "type": "array",
             "items": {
@@ -55623,25 +55615,25 @@
           },
           "today": {
             "nullable": true,
-            "description": "The same saved missions as the active goal's current session, including its original day while it carries over midnight. Null until a current session exists; reading the buddy never builds a session or starts generation. The bonus is earned once that session paid it; each goal's day pays its own.",
+            "description": "The active goal's day and its missions, the same as the goal's next set shows. Null without an active goal; reading the buddy never starts generation.",
             "type": "object",
             "properties": {
               "goalId": {
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                "description": "The goal whose session the missions are"
+                "description": "The goal whose day the missions are"
               },
               "localDate": {
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                "description": "That session's learner-local date, the night before's while it carries over"
+                "description": "That goal's learner-local study day, the night before's while it carries over"
               },
               "missions": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/StudyMission"
+                  "$ref": "#/components/schemas/GoalMission"
                 }
               }
             },
@@ -55656,108 +55648,12 @@
           "belt",
           "buddy",
           "energy",
-          "firstSteps",
           "glasses",
           "nextStage",
           "stage",
           "thisWeek",
           "today"
         ]
-      },
-      "BuddyFirstSteps": {
-        "type": "object",
-        "properties": {
-          "completedOn": {
-            "description": "The learner-local day the last step was done, present only on that day: the finished list is returned once more that day, and is null from the next day.",
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-          },
-          "done": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "steps": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "somethingNew",
-                    "review",
-                    "askBuddy",
-                    "essay",
-                    "call",
-                    "mock",
-                    "challenge",
-                    "__unknown_api_value__"
-                  ]
-                },
-                "opens": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/StudyMissionOpens"
-                    }
-                  ]
-                },
-                "status": {
-                  "type": "string",
-                  "enum": [
-                    "done",
-                    "today",
-                    "available",
-                    "later",
-                    "__unknown_api_value__"
-                  ]
-                },
-                "waitReason": {
-                  "type": "string",
-                  "enum": [
-                    "challenge",
-                    "lessons",
-                    "__unknown_api_value__"
-                  ],
-                  "description": "Why the block this mission or first step opens can't start yet: a phase challenge waits for the day's lessons before it, or for the challenge before it. Absent once it can start."
-                },
-                "when": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/BuddyFirstStepsStepsItemWhenChallenge"
-                    },
-                    {
-                      "$ref": "#/components/schemas/BuddyFirstStepsStepsItemWhenEssay"
-                    },
-                    {
-                      "$ref": "#/components/schemas/BuddyFirstStepsStepsItemWhenKind"
-                    },
-                    {
-                      "$ref": "#/components/schemas/BuddyFirstStepsStepsItemWhenUnknown"
-                    }
-                  ],
-                  "type": "object"
-                }
-              },
-              "required": [
-                "kind",
-                "status"
-              ]
-            }
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "done",
-          "steps",
-          "total"
-        ],
-        "description": "Account-level first steps applicable to the current goal, checked from the learner's history. Today marks a step included in the saved missions; available steps can be completed anytime. There is no separate reward. Once every applicable step is done the list stays for the rest of that learner-local day (completedOn), then is null; it is also null from the learner's fourteenth study day."
       },
       "GlassesProgress": {
         "type": "object",
@@ -91276,85 +91172,6 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "type": "object"
-      },
-      "BuddyFirstStepsStepsItemWhenChallenge": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "description": "Learner-local calendar date"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "challenge"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "BuddyFirstStepsStepsItemWhenEssay": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "description": "Learner-local calendar date"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "essay"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "BuddyFirstStepsStepsItemWhenKind": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "review",
-              "call",
-              "buddy",
-              "lesson",
-              "mock"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "BuddyFirstStepsStepsItemWhenUnknown": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "challenge",
-              "essay",
-              "review",
-              "call",
-              "buddy",
-              "lesson",
-              "mock",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string"
           }
         },
         "required": [

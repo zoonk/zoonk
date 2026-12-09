@@ -124,7 +124,6 @@ class BuddyChangesTest {
                 {"belt":{"bpPerLevel":100,"bpToNextLevel":40,"color":"white","isMaxLevel":false,"level":2,"progressInLevel":60,"totalBrainPower":160},
                  "buddy":{"glasses":"round","kind":"zu","name":null,"picked":true},
                  "energy":{"current":64,"state":"awake","studiedToday":false},
-                 "firstSteps":null,
                  "glasses":[{"current":1,"earned":true,"glasses":"round","target":1},{"current":1,"earned":true,"glasses":"star","target":1}],
                  "nextStage":{"belt":"yellow","brainPowerToGo":240,"stage":"young"},
                  "stage":"baby",

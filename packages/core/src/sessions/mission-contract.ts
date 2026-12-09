@@ -1,12 +1,12 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { areaIdSchema } from "./block-identity";
-import { FIRST_STEP_KINDS, MISSION_KINDS } from "./missions/catalog";
+import { MISSION_KINDS } from "./missions/catalog";
 
 const idSchema = uuidSchema();
 const countSchema = z.int().nonnegative();
 
-export const missionOpensSchema = z
+const missionOpensSchema = z
   .discriminatedUnion("kind", [
     z.object({ blockId: idSchema, kind: z.literal("block") }),
     z.object({ kind: z.literal("pronunciation") }),
@@ -38,9 +38,7 @@ const missionDetailSchema = z
   })
   .meta({ id: "StudyMissionDetail" });
 
-export const firstStepKindSchema = z.enum(FIRST_STEP_KINDS);
-
-export const missionWaitReasonSchema = z
+const missionWaitReasonSchema = z
   .enum(["challenge", "lessons"])
   .meta({
     description:

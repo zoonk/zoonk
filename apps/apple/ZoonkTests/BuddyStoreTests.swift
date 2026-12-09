@@ -167,7 +167,6 @@ extension BuddyStatus {
       progressInLevel: 50, totalBrainPower: 50),
     buddy: .init(glasses: .round, kind: .zu, name: nil, picked: false),
     energy: .init(current: 72, state: .awake, studiedToday: true),
-    firstSteps: nil,
     glasses: [],
     nextStage: nil,
     stage: .baby,

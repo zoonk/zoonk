@@ -32,7 +32,6 @@ const BUDDY_RESPONSE = {
   },
   buddy: { glasses: "round", kind: "zu", name: null, picked: false },
   energy: { current: null, state: "napping", studiedToday: false },
-  firstSteps: null,
   glasses: [],
   nextStage: null,
   stage: "baby",
@@ -858,32 +857,24 @@ describe("OpenAPI response schemas", () => {
     expect(missionSchema.parse(mission)).toStrictEqual(mission);
   });
 
-  it("requires first steps in buddy responses, including when retired", () => {
+  it("accepts the buddy without a goal and with the active goal's day", () => {
     expect(buddyStatusResponseSchema.parse(BUDDY_RESPONSE)).toStrictEqual(BUDDY_RESPONSE);
 
-    const retired = { ...BUDDY_RESPONSE, firstSteps: null };
-
-    expect(buddyStatusResponseSchema.parse(retired)).toStrictEqual(retired);
-  });
-
-  it("preserves first-step progress and targets in the buddy response", () => {
-    const buddy = {
-      ...BUDDY_RESPONSE,
-      firstSteps: {
-        done: 1,
-        steps: [
-          { kind: "somethingNew", status: "done" },
-          { kind: "review", opens: { blockId: UUID, kind: "block" }, status: "today" },
-          { kind: "mock", opens: { kind: "mockChooser" }, status: "available" },
-          { kind: "challenge", status: "later", when: { date: "2026-10-19", kind: "challenge" } },
-          { kind: "essay", status: "later", when: { kind: "essay" } },
-          { kind: "askBuddy", status: "later", when: { kind: "buddy" } },
-        ],
-        total: 6,
-      },
+    const mission = {
+      done: 0,
+      kind: "somethingNew",
+      opens: { goalId: UUID, kind: "stop", setId: UUID, stopKey: `lesson:${UUID}` },
+      status: "todo",
+      total: 1,
     };
 
-    expect(buddyStatusResponseSchema.parse(buddy)).toStrictEqual(buddy);
+    const withGoal = {
+      ...BUDDY_RESPONSE,
+      goalMissions: [mission],
+      today: { goalId: UUID, localDate: "2026-12-09", missions: [mission] },
+    };
+
+    expect(buddyStatusResponseSchema.parse(withGoal)).toStrictEqual(withGoal);
   });
 
   it.each([

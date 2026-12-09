@@ -14,7 +14,10 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { milestoneListResponseSchema } from "../src/lib/openapi/schemas/milestones";
+import {
+  buddyStatusResponseSchema,
+  milestoneListResponseSchema,
+} from "../src/lib/openapi/schemas/milestones";
 import { mistakePracticeResponseSchema } from "../src/lib/openapi/schemas/mistakes";
 import {
   studyAnswerFeedbackResponseSchema,
@@ -239,5 +242,36 @@ test.describe("Study sessions API", () => {
     const hidden = await api.post(`/v1/me/milestones/${strangerMilestone.id}/views`);
 
     expect(hidden.status()).toBe(404);
+  });
+
+  test("reads the buddy for a learner with no goal", async () => {
+    const { api } = await createBearerLearner({ baseURL, prefix: "buddy-no-goal" });
+
+    const buddy = await readBody({
+      response: await api.get("/v1/me/buddy?timeZone=UTC"),
+      schema: buddyStatusResponseSchema,
+    });
+
+    expect(buddy.today).toBeNull();
+  });
+
+  test("reads the buddy with the active goal's day", async () => {
+    const { api, userId } = await createBearerLearner({ baseURL, prefix: "buddy-goal" });
+
+    const [goal, { lesson }] = await Promise.all([
+      goalFixture({ timezone: "UTC", userId }),
+      playableLessonFixture({ lesson: { title: "Read a supply curve" } }),
+    ]);
+
+    const plan = await planFixture({ goalId: goal.id, inputsKey: "path:test" });
+
+    await planItemFixture({ lessonId: lesson.id, planId: plan.id, titleSnapshot: lesson.title });
+
+    const buddy = await readBody({
+      response: await api.get("/v1/me/buddy?timeZone=UTC"),
+      schema: buddyStatusResponseSchema,
+    });
+
+    expect(buddy.today?.goalId).toBe(goal.id);
   });
 });

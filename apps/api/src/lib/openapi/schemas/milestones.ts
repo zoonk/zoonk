@@ -1,13 +1,7 @@
 import { learningBuddySchema } from "@zoonk/core/profile/learning-profile-contract";
 import { studiedDaySchema } from "@zoonk/core/progress/studied-day-contract";
 import { milestoneSchema } from "@zoonk/core/sessions/completion-contract";
-import {
-  firstStepKindSchema,
-  goalMissionSchema,
-  missionOpensSchema,
-  missionSchema,
-  missionWaitReasonSchema,
-} from "@zoonk/core/sessions/mission-contract";
+import { goalMissionSchema } from "@zoonk/core/sessions/mission-contract";
 import { BuddyGlasses, MasteryState } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -46,38 +40,6 @@ const weekNumbersSchema = z.object({
 const buddyDietSchema = z
   .object({ fixes: countSchema, newIdeas: countSchema, reviews: countSchema })
   .meta({ id: "BuddyDiet" });
-
-const firstStepWhenSchema = z.discriminatedUnion("kind", [
-  z.object({ date: logicalDateSchema.optional(), kind: z.literal("challenge") }),
-  z.object({ date: logicalDateSchema.optional(), kind: z.literal("essay") }),
-  z.object({ kind: z.enum(["review", "call", "buddy", "lesson", "mock"]) }),
-]);
-
-const firstStepsSchema = z
-  .object({
-    completedOn: logicalDateSchema
-      .optional()
-      .meta({
-        description:
-          "The learner-local day the last step was done, present only on that day: the finished list is returned once more that day, and is null from the next day.",
-      }),
-    done: countSchema,
-    steps: z.array(
-      z.object({
-        kind: firstStepKindSchema,
-        opens: missionOpensSchema.optional(),
-        status: z.enum(["done", "today", "available", "later"]),
-        waitReason: missionWaitReasonSchema.optional(),
-        when: firstStepWhenSchema.optional(),
-      }),
-    ),
-    total: countSchema,
-  })
-  .meta({
-    description:
-      "Account-level first steps applicable to the current goal, checked from the learner's history. Today marks a step included in the saved missions; available steps can be completed anytime. There is no separate reward. Once every applicable step is done the list stays for the rest of that learner-local day (completedOn), then is null; it is also null from the learner's fourteenth study day.",
-    id: "BuddyFirstSteps",
-  });
 
 export const weeklyRecapResponseSchema = z
   .object({
@@ -140,7 +102,6 @@ export const buddyStatusResponseSchema = z
       state: z.enum(["napping", "awake", "glowing"]),
       studiedToday: z.boolean(),
     }),
-    firstSteps: firstStepsSchema.nullable(),
     glasses: z.array(glassesProgressSchema),
     goalMissions: z.array(goalMissionSchema).optional(),
     nextStage: z
@@ -154,17 +115,17 @@ export const buddyStatusResponseSchema = z
     thisWeek: buddyDietSchema,
     today: z
       .object({
-        goalId: uuidSchema().meta({ description: "The goal whose session the missions are" }),
+        goalId: uuidSchema().meta({ description: "The goal whose day the missions are" }),
         localDate: logicalDateSchema.meta({
           description:
-            "That session's learner-local date, the night before's while it carries over",
+            "That goal's learner-local study day, the night before's while it carries over",
         }),
-        missions: z.array(missionSchema),
+        missions: z.array(goalMissionSchema),
       })
       .nullable()
       .meta({
         description:
-          "The same saved missions as the active goal's current session, including its original day while it carries over midnight. Null until a current session exists; reading the buddy never builds a session or starts generation. The bonus is earned once that session paid it; each goal's day pays its own.",
+          "The active goal's day and its missions, the same as the goal's next set shows. Null without an active goal; reading the buddy never starts generation.",
       }),
   })
   .meta({ id: "BuddyStatus" });
