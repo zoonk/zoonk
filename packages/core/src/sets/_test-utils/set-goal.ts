@@ -14,6 +14,9 @@ export const SET_NOW = new Date("2026-09-30T12:00:00Z");
 export const SET_TODAY = new Date("2026-09-30T00:00:00Z");
 export const SET_ZONE = "UTC";
 
+/** Well before the tests' clock, so what a fixture's learner did before today is the goal's own. */
+const GOAL_CREATED_AT = new Date("2026-08-01T12:00:00Z");
+
 type GoalAttrs = Omit<Parameters<typeof goalFixture>[0], "userId">;
 
 type ChapterSpec = { lessons: number; phase?: number; title: string };
@@ -73,6 +76,7 @@ export async function setGoalFixture({
   const user = await userFixture();
 
   const goal = await goalFixture({
+    createdAt: GOAL_CREATED_AT,
     details: { placementDeclined: true },
     timezone: SET_ZONE,
     userId: user.id,

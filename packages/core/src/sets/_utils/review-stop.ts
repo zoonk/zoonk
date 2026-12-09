@@ -13,7 +13,10 @@ const RECENT_LESSONS = 5;
 
 type ReviewDay = Pick<StudySession, "id" | "reviewClaimedAt"> | null;
 
-/** The day's record of the goal, and whether a lesson of the goal was finished on that day. */
+/**
+ * The day's record of the goal, whether a lesson of the goal was finished on that day, and whether
+ * the goal has a finished lesson at all.
+ */
 async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) {
   const record: ReviewDay = await client.studySession.findUnique({
     select: { id: true, reviewClaimedAt: true },
@@ -31,7 +34,7 @@ async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) 
     (block) => getBlockFinishDay({ block, goal })?.getTime() === facts.today.getTime(),
   );
 
-  return { lessonDone, record };
+  return { lessonDone, record, studied: lessons.length > 0 };
 }
 
 function getAfterKey({
@@ -107,7 +110,7 @@ export async function loadReviewStop({
   longTask: boolean;
   stops: readonly GoalStop[];
 }) {
-  const { lessonDone, record } = await loadReviewDay({ client, facts, goal });
+  const { lessonDone, record, studied } = await loadReviewDay({ client, facts, goal });
   const key = getReviewKey(toIsoDate(facts.today));
   const afterKey = getAfterKey({ lessonDone, stops });
 
@@ -132,8 +135,9 @@ export async function loadReviewStop({
       : toReviewStop({ afterKey, block, key, review: { questions }, status });
   }
 
-  // The Review follows the day's first finished lesson, and a long task has no lesson to follow.
-  if (longTask) {
+  // The Review follows the day's first finished lesson: a long task has no lesson to follow, and a
+  // goal nobody has studied yet has nothing of its own to go back to.
+  if (longTask || !studied) {
     return null;
   }
 

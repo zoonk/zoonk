@@ -74,23 +74,14 @@ function reviewBlocks(goalId: string) {
 }
 
 describe("the day's Review", () => {
-  it("waits behind the day's first lesson, then comes next with mistakes before the skills due", async () => {
+  it("isn't offered before a goal's first finished lesson, then comes next with mistakes before the skills due", async () => {
     setClock();
     const fixture = await reviewFixture();
     const { goal, lessons, missed, skills } = fixture;
     const before = await readNext(goal.id);
 
-    expect(before.nextKey).toBe(`lesson:${lessons[0]?.id}`);
-
-    expect(before.review).toMatchObject({
-      afterKey: `lesson:${lessons[0]?.id}`,
-      blockId: null,
-      canSkip: true,
-      key: REVIEW_KEY,
-      kind: "review",
-      questions: 4,
-      status: "later",
-    });
+    // Nothing of the goal is studied yet, so there's nothing of its own to go back to.
+    expect(before).toMatchObject({ nextKey: `lesson:${lessons[0]?.id}`, review: null });
 
     await expect(
       startStop({ goalId: goal.id, setId: null, stopKey: REVIEW_KEY, timeZone: SET_ZONE }),
@@ -191,7 +182,15 @@ describe("the day's Review", () => {
 
     const tomorrow = await readNext(goal.id);
 
-    expect(tomorrow.review).toMatchObject({ key: "review:2026-10-01", status: "later" });
+    // On a later day it waits behind that day's first lesson.
+    expect(tomorrow.review).toMatchObject({
+      afterKey: `lesson:${lessons[1]?.id}`,
+      blockId: null,
+      canSkip: true,
+      key: "review:2026-10-01",
+      kind: "review",
+      status: "later",
+    });
 
     await expect(
       skipStop({ goalId: goal.id, setId: null, stopKey: REVIEW_KEY, timeZone: SET_ZONE }),
@@ -220,6 +219,51 @@ describe("the day's Review", () => {
     await expect(
       prisma.mistake.count({ where: { status: "open", userId: goal.userId } }),
     ).resolves.toBe(12);
+  });
+
+  it("holds only the goal's own mistakes, never one missed before the goal began", async () => {
+    setClock();
+    const fixture = await setGoalFixture();
+    const { goal, skills, user } = fixture;
+
+    const items = await prisma.item.findMany({
+      orderBy: { id: "asc" },
+      where: { skillId: pick(skills, 1).id },
+    });
+
+    // The same topic was in an earlier goal, where the learner missed a question on it.
+    const [inherited, own] = await Promise.all([
+      mistakeFixture({
+        createdAt: new Date(goal.createdAt.getTime() - MS_PER_DAY),
+        itemId: pick(items, 0).id,
+        skillId: pick(items, 0).skillId,
+        userId: user.id,
+      }),
+      mistakeFixture({
+        createdAt: daysAgo(2),
+        itemId: pick(items, 1).id,
+        skillId: pick(items, 1).skillId,
+        userId: user.id,
+      }),
+    ]);
+
+    await finishFirstLesson(fixture);
+
+    const { review, set } = await readNext(goal.id);
+
+    expect(review).toMatchObject({ questions: 1, status: "todo" });
+
+    await startedStop({ goalId: goal.id, setId: set.id, stopKey: REVIEW_KEY });
+
+    const [block] = await reviewBlocks(goal.id);
+
+    expect(readBlockPayload(block ?? { payload: {} }).drills).toMatchObject([
+      { mistakeId: own.id },
+    ]);
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: inherited.id } }),
+    ).resolves.toMatchObject({ status: "open" });
   });
 
   it("has no place beside a long task, and comes back with the lessons that follow it", async () => {

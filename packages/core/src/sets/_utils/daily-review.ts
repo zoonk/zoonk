@@ -32,7 +32,11 @@ type ReviewDay = {
   today: Date;
 };
 
-/** The goal's open mistakes on a question from before today, oldest first, each as its drill. */
+/**
+ * The goal's open mistakes on a question from before today, oldest first, each as its drill. A
+ * mistake is the goal's own when it was missed on one of its topics since the goal began, so a new
+ * goal never opens on what the learner missed in another one.
+ */
 async function loadMistakeDrills({
   goal,
   skillIds,
@@ -46,7 +50,7 @@ async function loadMistakeDrills({
     where: {
       ...openVisibleMistakeWhere,
       item: { format: { in: [...SESSION_ITEM_FORMATS] } },
-      missedAt: { lt: getStartOfLocalDay({ localDate: today, timeZone }) },
+      missedAt: { gte: goal.createdAt, lt: getStartOfLocalDay({ localDate: today, timeZone }) },
       skillId: { in: [...skillIds] },
       userId: goal.userId,
     },
