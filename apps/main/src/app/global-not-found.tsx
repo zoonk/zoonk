@@ -26,7 +26,7 @@ async function LocalizedNotFound() {
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
 
   return (
-    <ClientMessagesProvider scope="site">
+    <ClientMessagesProvider scope="notFound">
       <div className="contents" lang={locale}>
         <PublicNotFound />
       </div>
