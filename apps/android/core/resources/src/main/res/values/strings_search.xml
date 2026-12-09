@@ -18,10 +18,9 @@
     <string name="search_group_help">Help</string>
     <string name="search_group_ask">Ask</string>
 
-    <string name="search_continue">Continue today\'s session</string>
     <string name="search_take_mock">Take a mock exam</string>
-    <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
-    <string name="search_take_mock_detail">Full, half or one subject</string>
+    <!-- Under "Take a mock exam": the sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject. -->
+    <string name="search_take_mock_detail">whole exam or one part</string>
     <string name="search_practice_mistakes">Practice your mistakes</string>
     <string name="search_ask_buddy">Ask %1$s…</string>
     <string name="search_start_new_goal">Start a new goal</string>

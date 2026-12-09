@@ -62,14 +62,20 @@ fun stopKindName(kind: StopKind): String =
     )
 
 @Composable
-fun stopTitle(stop: SetStop): String {
-    val number = stop.number
-    return when {
-        stop.title != null -> stop.title.orEmpty()
-        stop.kind == StopKind.Mock && number != null -> stringResource(R.string.session_stop_mock_number, number)
-        else -> stopKindName(stop.kind)
+fun stopTitle(stop: SetStop): String = stopTitle(stop.kind, stop.title, stop.number)
+
+/** A stop's own title, or the name Today's row gives a stop that has none (Review, Practice, the Trickster, a mock). */
+@Composable
+fun stopTitle(
+    kind: StopKind,
+    title: String?,
+    number: Int?,
+): String =
+    when {
+        title != null -> title
+        kind == StopKind.Mock && number != null -> stringResource(R.string.session_stop_mock_number, number)
+        else -> stopKindName(kind)
     }
-}
 
 /** A long task, whose size shows before it starts. */
 val StopKind.isLong: Boolean get() = this == StopKind.Mock || this == StopKind.Essay || this == StopKind.Test
