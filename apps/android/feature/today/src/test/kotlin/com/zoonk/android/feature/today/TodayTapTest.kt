@@ -11,7 +11,6 @@ import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.TODAY_GOAL
-import com.zoonk.android.feature.session.day
 import com.zoonk.android.feature.session.todayRead
 import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.navigation.AppRoute

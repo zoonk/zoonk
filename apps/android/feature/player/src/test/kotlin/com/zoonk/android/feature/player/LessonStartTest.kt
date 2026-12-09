@@ -6,7 +6,6 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -17,14 +16,8 @@ import com.zoonk.android.feature.player.engine.SpokenMode
 import com.zoonk.android.feature.player.engine.spokenMode
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.GOAL
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.day
-import com.zoonk.android.feature.session.step
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.LibraryLessonStartInputOpening
 import com.zoonk.api.models.StudyBlockOpening
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -807,30 +800,6 @@ class LessonStartTest {
             runCurrent()
             assertTrue(graded)
             assertTrue(grading.isCompleted)
-        }
-
-    @Test fun writtenStepsNavigateBeforeAdmissionAndStartWithTheirExactOpening() =
-        runTest(dispatcher) {
-            for (saved in listOf(true, false)) {
-                val study = FakeStudyApi()
-                val shown = step(0).copy(opensInPlayer = true)
-                val opener = StudyOpener(study, study::writeLesson, AppCache(session, backgroundScope)) { "UTC" }
-                val result = opener.open(day(listOf(shown), saved = saved), shown, next = true, goalId = GOAL)
-                val route = (result as MutationResult.Done).value as AppRoute.Lesson
-                assertTrue(study.targets.isEmpty())
-                assertTrue(study.opened.isEmpty())
-                api.startGate = CompletableDeferred()
-                val vm = player(route.opening, tapped = true)
-                vm.open(lesson)
-                runCurrent()
-                assertNotNull(vm.state.value?.currentStep)
-                assertTrue(vm.state.value?.run is LessonRun.Idle)
-                val expected = ApiJson.decodeFromString(LibraryLessonStartInputOpening.serializer(), route.opening!!)
-                assertEquals(expected, api.startOpenings.last())
-                api.startGate!!.complete(Unit)
-                advanceUntilIdle()
-                assertTrue(vm.state.value?.run is LessonRun.Started)
-            }
         }
 
     @Test fun cachedLessonShowsImmediatelyAndFreshProgressReplacesItBeforeInput() =

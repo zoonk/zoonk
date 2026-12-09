@@ -77,31 +77,6 @@ class LessonStartScreenshots {
         capture("setup-about-you-continued")
     }
 
-    /** An undated goal's time question while the plan still works out when it finishes. */
-    @Test
-    fun timeQuestionAdviceHeld() {
-        val api =
-            FakeOnboardingApi().apply {
-                setup = { setupView(listOf("schedule", "plan")) }
-                adviceGate = CompletableDeferred()
-            }
-        show(api)
-        capture("setup-time-question")
-    }
-
-    /** A dated goal's time question while the plan still works out the time it needs. */
-    @Test
-    fun datedTimeQuestionCoverHeld() {
-        val api =
-            FakeOnboardingApi().apply {
-                setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
-                coverGate = CompletableDeferred()
-                coverGateAfter = 0
-            }
-        show(api)
-        capture("setup-time-question-dated")
-    }
-
     /** The plan is still being built and lesson 1 is written. */
     @Test
     fun planWaitLessonReady() {
@@ -139,7 +114,6 @@ class LessonStartScreenshots {
         val api =
             FakeOnboardingApi().apply {
                 setup = { setupView(listOf("plan")) }
-                revealDay = { revealTodayOf() }
             }
         show(api, FakePlanApi().apply { shownPlan = learnPlanOf() })
     }

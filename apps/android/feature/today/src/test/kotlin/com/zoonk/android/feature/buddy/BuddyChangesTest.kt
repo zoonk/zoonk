@@ -16,14 +16,10 @@ import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LearningProfileApi
 import com.zoonk.android.data.LearningProfileStore
-import com.zoonk.android.feature.plan.learnerSummary
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudyOpener
 import com.zoonk.android.feature.tutor.FakeTutorApi
 import com.zoonk.android.feature.tutor.tutorStore
 import com.zoonk.android.ui.characters.BuddyGlasses

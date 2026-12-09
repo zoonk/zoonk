@@ -210,7 +210,6 @@ class PlanCertificateClaimWindowTest {
         PlanClaimTest.claims = CertificateStore(claims, cache)
         PlanClaimTest.app.plans.end[page.goal.id].replace(
             GoalEnd(
-                next = null,
                 certificates = ApiJson.decodeFromString<PlanCertificates>("""{"earned":[],"unclaimed":[{"courseLevel":null}]}"""),
             ),
         )

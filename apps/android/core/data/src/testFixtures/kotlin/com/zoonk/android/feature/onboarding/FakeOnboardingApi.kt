@@ -36,11 +36,6 @@ import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlacementCompletion
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
-import com.zoonk.api.models.PlanTimeAdvice
-import com.zoonk.api.models.PlanTimeAdviceInput
-import com.zoonk.api.models.PlanTimeToCover
-import com.zoonk.api.models.PlanTimeToCoverInput
-import com.zoonk.api.models.PlanTimeToCoverSuggested
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.StartLanguageLevelTestOutInput
@@ -48,7 +43,6 @@ import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonObject
 import java.util.UUID
 
@@ -162,10 +156,10 @@ private fun planLinkOf(): PlanLink =
     ApiJson.decodeFromString(
         """
         {"dailyTimes":$DAILY_TIMES,"owner":null,
-         "outline":{"goalKind":"exam","hours":40.5,"language":"en","skillCount":24,"targetLanguage":null,
+         "outline":{"goalKind":"exam","hours":40.5,"language":"en","lessons":48,"skillCount":24,"targetLanguage":null,
           "subject":{"title":"Bar exam","description":"Pass the state bar on the first try."},
-          "phases":[{"hours":20.0,"milestone":"Every subject once","name":"Building the base"},
-                    {"hours":0.0,"milestone":null,"name":""}]}}
+          "phases":[{"hours":20.0,"lessons":30,"milestone":"Every subject once","name":"Building the base"},
+                    {"hours":0.0,"lessons":18,"milestone":null,"name":""}]}}
         """.trimIndent(),
     )
 
@@ -303,13 +297,6 @@ class FakeOnboardingApi : OnboardingApi {
     var generationId: (String) -> String? = { null }
     val generationReads = mutableListOf<String>()
 
-    var revealDay: (String) -> com.zoonk.api.models.PlanRevealToday = { throw ApiException(ApiError.NotFound) }
-
-    override suspend fun revealToday(
-        session: AuthenticatedSession,
-        goalId: String,
-    ): com.zoonk.api.models.PlanRevealToday = revealDay(goalId)
-
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,
         goalId: String,
@@ -332,45 +319,6 @@ class FakeOnboardingApi : OnboardingApi {
         session: AuthenticatedSession,
         goalId: String,
     ) = Unit
-
-    var advice: (PlanTimeAdviceInput) -> PlanTimeAdvice = { throw ApiException(ApiError.Unavailable) }
-
-    /** Holds every time advice until it completes. */
-    var adviceGate: CompletableDeferred<Unit>? = null
-
-    override suspend fun timeAdvice(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeAdviceInput,
-    ): PlanTimeAdvice {
-        adviceGate?.await()
-        return advice(input)
-    }
-
-    var cover: (PlanTimeToCoverInput) -> PlanTimeToCover = { throw ApiException(ApiError.Unavailable) }
-
-    val coverAsks = mutableListOf<PlanTimeToCoverInput>()
-
-    /** Holds every time search after the first [coverGateAfter] until it completes. */
-    var coverGate: CompletableDeferred<Unit>? = null
-    var coverGateAfter = 1
-    var coverMostAtOnce = 0
-    private var coverAtOnce = 0
-
-    override suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeToCoverInput,
-    ): PlanTimeToCover {
-        coverAsks += input
-        coverMostAtOnce = maxOf(coverMostAtOnce, ++coverAtOnce)
-        try {
-            if (coverAsks.size > coverGateAfter) coverGate?.await()
-            return cover(input)
-        } finally {
-            coverAtOnce--
-        }
-    }
 
     val uploadedPathnames = mutableListOf<String>()
     val attachRequests = mutableListOf<CreateUploadRequest>()
@@ -631,61 +579,6 @@ class FakeOnboardingApi : OnboardingApi {
     }
 }
 
-/** Core's rule: the time that covers everything when it's at most 4 hours a day, else the [focus] time it offers. */
-fun suggestionFor(
-    recommended: Long?,
-    focus: Long?,
-): PlanTimeToCoverSuggested? =
-    when {
-        recommended != null && recommended <= MOST_SUGGESTED -> suggestion(PlanTimeToCoverSuggested.Kind.EVERYTHING, recommended)
-        focus != null -> suggestion(PlanTimeToCoverSuggested.Kind.FOCUS, focus)
-        else -> null
-    }
-
-fun suggestion(
-    kind: PlanTimeToCoverSuggested.Kind,
-    minutes: Long,
-) = PlanTimeToCoverSuggested(
-    coveredShare = if (kind == PlanTimeToCoverSuggested.Kind.EVERYTHING) 1.0 else 0.6,
-    everyTopic = kind == PlanTimeToCoverSuggested.Kind.EVERYTHING,
-    kind = kind,
-    minutes = minutes,
-    split = null,
-)
-
-fun coverOf(
-    recommended: Long?,
-    ready: Boolean = true,
-    focus: Long? = null,
-) = PlanTimeToCover(
-    fittingDate = null,
-    most = null,
-    ready = ready,
-    recommendedMinutes = recommended,
-    suggested = suggestionFor(recommended, focus).takeIf { ready },
-    targetDate = LocalDate(2030, 11, 8),
-    targetDateNamedMonth = false,
-)
-
-fun adviceOf(
-    share: Double?,
-    endDate: LocalDate? = null,
-    targetDate: LocalDate? = LocalDate(2030, 11, 8),
-) = PlanTimeAdvice(
-    coveredShare = share,
-    endDate = endDate,
-    fullCourseEndDate = null,
-    measure = if (targetDate != null) PlanTimeAdvice.Measure.EXAM else PlanTimeAdvice.Measure.GOAL,
-    numbers = null,
-    ready = true,
-    targetDate = targetDate,
-    targetDateNamedMonth = false,
-)
-
-/** Core's `DAILY_TIME_CHOICES`: 5 and 10 minutes, quarter hours to 4 hours, then half hours to 8 hours. */
-val DAILY_TIMES = listOf(5, 10) + (15..240 step 15) + (270..480 step 30)
-private const val MOST_SUGGESTED = 240L
-
 fun languageAimOf(
     aim: String? = null,
     targetLanguage: String?,
@@ -699,3 +592,5 @@ fun languageAimOf(
        {"reason":"work","aim":"B2","hours":550},{"reason":"fluent","aim":"C1","hours":750},
        {"reason":"certificate","aim":null,"hours":null},{"reason":"other","aim":"B1","hours":375}]}
     """.trimIndent()
+
+val DAILY_TIMES = listOf(5, 10) + (15..240 step 15) + (270..480 step 30)
