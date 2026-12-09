@@ -15,7 +15,7 @@ import {
   validationErrorResponse,
 } from "../schemas/responses";
 import { suggestedGoalResultSchema } from "../schemas/suggested-goals";
-import { todayOperationResponseSchema } from "../schemas/today";
+import { todayResponseSchema } from "../schemas/today";
 import { AUTHENTICATED_SECURITY } from "../security";
 
 export const todayPaths = {
@@ -55,7 +55,7 @@ export const todayPaths = {
       requestParams: { query: todayStudySessionInputSchema, ...studyClientFeaturesParams },
       responses: {
         "200": {
-          content: { "application/json": { schema: todayOperationResponseSchema } },
+          content: { "application/json": { schema: todayResponseSchema } },
           description: "Today",
         },
         "400": validationErrorResponse,

@@ -1,4 +1,5 @@
 import "server-only";
+import { startOnce } from "@/workflows/_shared/run-token";
 import { sessionPreparationWorkflow } from "@/workflows/sessions/session-preparation-workflow";
 import { getRequestPlatform } from "@zoonk/core/analytics/request-platform";
 import { askForLessons, endLessonsAsk } from "@zoonk/core/lookahead/lessons-ask";
@@ -54,8 +55,12 @@ export async function startAskedPreparation({
   const platform = await getRequestPlatform();
 
   // A preparation that never starts can't end the ask, so the request does.
-  const { data: run, error } = await safeAsync(() =>
-    start(sessionPreparationWorkflow, [{ goalId, lessonsAskedAt, platform, userId }]),
+  const { data: runId, error } = await safeAsync(() =>
+    startOnce(
+      sessionPreparationWorkflow,
+      [{ goalId, lessonsAskedAt, platform, userId }],
+      `goal-preparation:${goalId}:${lessonsAskedAt}`,
+    ),
   );
 
   if (error) {
@@ -66,7 +71,7 @@ export async function startAskedPreparation({
     throw error;
   }
 
-  return run.runId;
+  return runId;
 }
 
 /** "Prepare lessons": the day reads as getting them from the ask on, until the preparation ends it. */

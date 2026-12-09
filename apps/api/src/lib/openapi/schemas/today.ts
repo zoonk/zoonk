@@ -21,7 +21,7 @@ import { logicalDateSchema } from "./study-sessions";
 import { suggestedGoalSchema } from "./suggested-goals";
 import { uploadRequestSchema } from "./upload-request";
 
-export const todayResponseSchema = z
+const todayDaySchema = z
   .object({
     allowance: allowanceResponseSchema.nullable().optional(),
     earlierWork: z
@@ -240,11 +240,11 @@ export const todayViewResponseSchema = todayViewSchema
     allowance: allowanceResponseSchema
       .nullable()
       .meta({ description: "What the learner's plan has left to use" }),
-    exam: todayResponseSchema.shape.exam,
+    exam: todayDaySchema.shape.exam,
     insight: memoryInsightSchema
       .nullable()
       .meta({ description: "At most one insight from recent study, until it's answered" }),
-    suggestedGoal: todayResponseSchema.shape.suggestedGoal,
+    suggestedGoal: todayDaySchema.shape.suggestedGoal,
     uploadRequest: uploadRequestSchema
       .nullable()
       .meta({
@@ -255,6 +255,6 @@ export const todayViewResponseSchema = todayViewSchema
   })
   .meta({ id: "TodayView" });
 
-export const todayOperationResponseSchema = todayResponseSchema
+export const todayResponseSchema = todayDaySchema
   .extend(todayViewResponseSchema.pick({ missions: true, next: true, week: true }).partial().shape)
   .meta({ id: "Today" });

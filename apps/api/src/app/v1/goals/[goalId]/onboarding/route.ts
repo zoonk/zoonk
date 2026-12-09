@@ -1,8 +1,12 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
+import { mergeGoalResponse } from "@/lib/goal-response";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import {
+  getOnboarding,
+  getPathOnboarding,
+} from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { NextResponse } from "next/server";
 
@@ -12,16 +16,28 @@ async function getGoalOnboarding(
 ) {
   const path = await readPathParams(context, goalPathParamsSchema);
 
-  const result = await getOnboarding({
+  const input = {
     goalId: path.goalId,
     locale: getLocaleFromRequest({ acceptLanguage: request.headers.get("accept-language") }),
-  });
+  };
+
+  const [result, previous] = await Promise.all([getPathOnboarding(input), getOnboarding(input)]);
 
   if (result.status === "unauthorized") {
     return errors.unauthorized();
   }
 
-  return result.status === "ready" ? NextResponse.json(result.onboarding) : errors.notFound();
+  if (result.status !== "ready") {
+    return errors.notFound();
+  }
+
+  const legacy = previous.status === "ready" ? previous.onboarding : undefined;
+
+  return NextResponse.json({
+    ...legacy,
+    ...result.onboarding,
+    goal: mergeGoalResponse(result.onboarding.goal, legacy?.goal),
+  });
 }
 
 export const GET = withApiErrorBoundary(getGoalOnboarding);

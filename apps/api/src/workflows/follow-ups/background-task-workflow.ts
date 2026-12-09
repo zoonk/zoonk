@@ -58,8 +58,10 @@ export type BackgroundTask = Exclude<
   }
 >;
 
-export function getBackgroundTaskToken({ key, kind, userId }: BackgroundTask): string {
-  return `${kind}:${userId}:${key}`;
+export function getBackgroundTaskToken(task: BackgroundTask): string {
+  const { key, kind, userId } = task;
+  const subject = kind === "checkDailyInsight" ? (task.input.setId ?? key) : key;
+  return `${kind}:${userId}:${subject}`;
 }
 
 type InsightTask = Extract<BackgroundTask, { kind: "checkDailyInsight" }>;

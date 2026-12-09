@@ -35,6 +35,7 @@ test.describe("Learner summary API", () => {
         activeGoalId: goal.id,
         goals: [{ daysLeft: null, id: goal.id, isActive: true, title: "Bake sourdough bread" }],
         identity: { isAnonymous: false, userId },
+        next: null,
         tier: "free",
         timeZone: "UTC",
       },
