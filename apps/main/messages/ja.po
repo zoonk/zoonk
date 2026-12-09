@@ -6963,6 +6963,11 @@ msgctxt "iES0bT"
 msgid "See prices"
 msgstr "料金を見る"
 
+#: src/i18n/characters-left-words.tsx
+msgctxt "GgsIdU"
+msgid "{count, plural, =0 {No characters left} one {# character left} other {# characters left}}"
+msgstr ""
+
 #: src/lib/belt-colors.ts
 #: src/lib/belt-label.ts
 msgctxt "_6Vlf7"

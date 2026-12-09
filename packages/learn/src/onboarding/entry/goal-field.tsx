@@ -1,5 +1,6 @@
 "use client";
 
+import { useCharactersLeft } from "@zoonk/ui/components/characters-left";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -58,7 +59,7 @@ export function useGoalFieldAction({
 
     if (field) {
       field.value = words;
-      setHasWords(Boolean(words.trim()));
+      field.dispatchEvent(new Event("input", { bubbles: true }));
       field.focus();
     }
   };
@@ -159,6 +160,12 @@ export function GoalFieldText({
 
   const kept = useKeptTyping(props);
 
+  const charactersLeft = useCharactersLeft<HTMLTextAreaElement>(props, {
+    blockEnd: "calc((var(--control-height) - 1rem) / 2)",
+    inlineEnd: "1rem",
+    lines: "many",
+  });
+
   useEffect(() => {
     const field = fieldRef.current;
 
@@ -176,36 +183,40 @@ export function GoalFieldText({
   }, [autoFocusOnPointer, fieldRef]);
 
   return (
-    <textarea
-      autoComplete="off"
-      className={cn(
-        GOAL_FIELD_TEXT_CLASS,
-        "placeholder:text-muted-foreground min-h-control field-sizing-content max-h-48 w-full min-w-0 resize-none bg-transparent outline-none",
-        className,
-      )}
-      enterKeyHint="go"
-      onBlur={(event) => {
-        onBlur?.(event);
-        delete event.currentTarget.dataset.autofocused;
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
+    <>
+      <textarea
+        autoComplete="off"
+        className={cn(
+          GOAL_FIELD_TEXT_CLASS,
+          "placeholder:text-muted-foreground min-h-control field-sizing-content max-h-48 w-full min-w-0 resize-none bg-transparent outline-none",
+          className,
+        )}
+        enterKeyHint="go"
+        onBlur={(event) => {
+          onBlur?.(event);
+          delete event.currentTarget.dataset.autofocused;
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
 
-        if (
-          !event.defaultPrevented &&
-          event.key === "Enter" &&
-          !event.shiftKey &&
-          !event.nativeEvent.isComposing
-        ) {
-          event.preventDefault();
-          event.currentTarget.form?.requestSubmit();
-        }
-      }}
-      ref={fieldRef}
-      rows={1}
-      {...props}
-      {...kept}
-    />
+          if (
+            !event.defaultPrevented &&
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.nativeEvent.isComposing
+          ) {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
+        ref={fieldRef}
+        rows={1}
+        {...props}
+        {...charactersLeft.field}
+        {...kept}
+      />
+      {charactersLeft.hint}
+    </>
   );
 }
 

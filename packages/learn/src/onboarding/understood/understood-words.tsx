@@ -2,6 +2,7 @@
 
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { Button } from "@zoonk/ui/components/button";
+import { useCharactersLeft } from "@zoonk/ui/components/characters-left";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
@@ -26,6 +27,11 @@ export function UnderstoodWords({
   const hintId = useId();
   const [value, setValue] = useState(words);
   const trimmed = value.trim();
+
+  const charactersLeft = useCharactersLeft<HTMLTextAreaElement>(
+    { "aria-describedby": hintId, maxLength: MAX_GOAL_PROMPT_LENGTH, value },
+    { blockEnd: "0.25rem", inlineEnd: "1rem", lines: "many" },
+  );
 
   if (!rewriting) {
     return <TypedGoal goal={words} />;
@@ -71,7 +77,9 @@ export function UnderstoodWords({
           }
         }}
         value={value}
+        {...charactersLeft.field}
       />
+      {charactersLeft.hint}
 
       <p className="text-muted-foreground text-sm" id={hintId}>
         {t("We'll read it again. To fix one detail, use its pencil below.")}

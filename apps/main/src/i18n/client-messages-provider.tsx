@@ -1,5 +1,6 @@
 import { getAppLocale } from "@/i18n/locale";
 import { NextIntlClientProvider } from "next-intl";
+import { CharactersLeftWords } from "./characters-left-words";
 import { LearnMessages } from "./learn-messages/learn-messages";
 import { getSiteMessages } from "./messages";
 
@@ -17,12 +18,16 @@ export async function ClientMessagesProvider({
   const locale = await getAppLocale();
 
   if (scope === "learn") {
-    return <LearnMessages locale={locale}>{children}</LearnMessages>;
+    return (
+      <LearnMessages locale={locale}>
+        <CharactersLeftWords>{children}</CharactersLeftWords>
+      </LearnMessages>
+    );
   }
 
   return (
     <NextIntlClientProvider messages={await getSiteMessages(locale)}>
-      {children}
+      <CharactersLeftWords>{children}</CharactersLeftWords>
     </NextIntlClientProvider>
   );
 }
