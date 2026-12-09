@@ -34,7 +34,7 @@
   "story_writing_complete": "2f9f8f4bae1f80e0fc87d499e02d8400efbc1b71ccac0377b1e242fb01399647"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="story_review_complete">復習完了</string>
     <string name="story_practice_complete">練習完了</string>
     <string name="story_writing_complete">ライティング完了</string>
@@ -85,7 +85,7 @@
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
     <string name="story_reminder_day">リマインダー</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
-    <plurals name="story_lessons_done">
+    <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
         <item quantity="other">レッスン完了</item>
     </plurals>
     <!-- A small chip over the title of an offer to go on with a finished subject at a harder level. -->
