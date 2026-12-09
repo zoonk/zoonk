@@ -8,9 +8,14 @@ import {
 } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
+import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../library/exams/words/learner-exam";
 import { hasSavedPath } from "../../plans/path/compute-path";
 import { type PathItem, loadPathItems } from "../../plans/path/path-items";
 import { getStartOfWeek } from "../../plans/planner/plan-calendar";
@@ -85,26 +90,45 @@ async function loadPrerequisites({
   );
 }
 
-function getLongTaskFacts({
+/** An essay is a long task only for an exam whose paper asks a written answer the learner can practise. */
+async function hasWritingTasks({ client, goal }: { client: SetClient; goal: Goal }) {
+  const blueprint = goal.examBlueprintId
+    ? await loadLearnerBlueprint(
+        { examBlueprintId: goal.examBlueprintId, language: goal.language },
+        client,
+      )
+    : null;
+
+  if (!blueprint || (blueprint.ownerId !== goal.userId && blueprint.visibility !== "public")) {
+    return false;
+  }
+
+  const { structure } = readLearnerExamContent(blueprint);
+  return listPracticeWritingTasks({ classTest: Boolean(blueprint.ownerId), structure }).length > 0;
+}
+
+async function loadLongTaskFacts({
+  client,
   goal,
   settings,
   subscribed,
   timeZone,
   today,
 }: {
-  goal: Pick<Goal, "kind" | "targetDate">;
+  client: SetClient;
+  goal: Goal;
   settings: PlanSettings;
   subscribed: boolean;
   timeZone: string;
   today: Date;
-}): LongTaskFacts | null {
+}): Promise<LongTaskFacts | null> {
   if (goal.kind !== "exam") {
     return null;
   }
 
   return {
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
-    essayCadence: (settings.writtenSkillIds ?? []).length > 0 ? settings.writtenCadence : null,
+    essayCadence: (await hasWritingTasks({ client, goal })) ? settings.writtenCadence : null,
     mocksAllowed: subscribed,
     weekStart: getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone }),
   };
@@ -190,7 +214,7 @@ export async function loadSetFacts({
     graph: parsePlanGraph(plan.graph),
     items,
     lessonsAskedAt: plan.lessonsAskedAt,
-    longTask: getLongTaskFacts({ goal, settings, subscribed, timeZone, today }),
+    longTask: await loadLongTaskFacts({ client, goal, settings, subscribed, timeZone, today }),
     oldLayout,
     openSet: open ? { ...open, stops } : null,
     pathPending: oldLayout && !path,

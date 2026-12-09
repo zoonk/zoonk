@@ -2,13 +2,13 @@ import "server-only";
 import { type Goal, type GoalSetStop, type StudySessionBlock, prisma } from "@zoonk/db";
 import { getCheckpointMinutes } from "../../checkpoints/checkpoint-minutes";
 import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "../../checkpoints/checkpoint-rules";
-import { loadSessionProduce } from "../../exams/essays/_utils/load-produce";
-import { toProduceBlock } from "../../exams/essays/produce-block";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
+import { type WritingSupplyInput } from "../../library/items/writing-prompt-pool";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
+import { planEssay } from "./essay-block";
 import { planPhaseEvent } from "./event-block";
 import { loadMockPaper } from "./long-task-size";
 import { type PlannedStop } from "./planned-set";
@@ -30,6 +30,7 @@ export type StopBlockPlan =
       starts: boolean;
       status: "ready";
     }
+  | { input: WritingSupplyInput; status: "essayNotWritten" }
   | { lessonId: string; status: "lessonNotWritten" }
   /** The stop has nothing to serve, so it's passed over as if skipped. */
   | { status: "nothing" };
@@ -215,26 +216,13 @@ async function planTest({ facts, goal, now }: StopInput): Promise<StopBlockPlan>
     : { status: "nothing" };
 }
 
-async function planEssay({ facts, goal }: StopInput): Promise<StopBlockPlan> {
-  const produce = await loadSessionProduce({
-    goal,
-    onDemand: true,
-    planGraph: facts.graph,
-    planSettings: facts.settings,
-    today: facts.today,
-    userId: goal.userId,
-  });
-
-  return produce
-    ? { block: toProduceBlock(produce), starts: true, status: "ready" }
-    : { status: "nothing" };
-}
-
 /**
  * The block a stop starts with, built from what's written now. It reads only: nothing is created
  * until the start's transaction saves it.
  */
-export function planStopBlock(input: StopInput): Promise<StopBlockPlan> {
+export function planStopBlock(
+  input: StopInput & { afterWriting?: boolean },
+): Promise<StopBlockPlan> {
   switch (input.stop.kind) {
     case "lesson":
       return planLesson(input);
@@ -249,7 +237,7 @@ export function planStopBlock(input: StopInput): Promise<StopBlockPlan> {
     case "test":
       return planTest(input);
     case "essay":
-      return planEssay(input);
+      return planEssay({ ...input, afterWriting: input.afterWriting ?? false });
     default:
       return input.stop.kind satisfies never;
   }
