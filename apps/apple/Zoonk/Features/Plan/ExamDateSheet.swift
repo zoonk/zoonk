@@ -54,18 +54,11 @@ struct ExamDateSheet: View {
         if let noticeDay = examDate.noticeDay {
           Section {
             VStack(alignment: .leading, spacing: 8) {
-              planNoticeDayText(noticeDay)
+              planNoticeDayText(date: noticeDay.date, estimated: noticeDay.estimated)
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
 
-              Button {
-                save(noticeDay.date)
-              } label: {
-                Text(
-                  "Use this date", tableName: "Plan", comment: "Takes the notice's day as the date")
-              }
-              .buttonStyle(.outline)
-              .controlSize(.small)
+              UseDateButton { save(noticeDay.date) }
             }
           }
         }
@@ -121,17 +114,6 @@ struct ExamDateSheet: View {
   private static func clamp(_ date: Date, to bounds: ClosedRange<Date>) -> Date {
     min(max(date, bounds.lowerBound), bounds.upperBound)
   }
-}
-
-/// The exam's day as its notice or official calendar gives it, or its likely day.
-func planNoticeDayText(_ noticeDay: GoalPlan.ExamDate.NoticeDay) -> Text {
-  let date = PlanDate.format(noticeDay.date, .sentence, today: PlanDate.today())
-
-  if noticeDay.estimated {
-    return Text("The exam's likely date is \(date).", tableName: "Plan")
-  }
-
-  return Text("The official exam date is \(date). Use it?", tableName: "Plan")
 }
 
 /// Adjust plan's row for the exam's day: its date, "~" when it's the likely day, or "Not set".

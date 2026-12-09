@@ -639,11 +639,7 @@ private struct UnderstoodRowView: View {
     VStack(alignment: .leading, spacing: 6) {
       ButtonRow {
         if let suggested = suggestedDate {
-          Button {
-            use(suggested)
-          } label: {
-            Text("Use this date", tableName: "Onboarding", comment: "Takes the exam notice's day")
-          }
+          UseDateButton(isBusy: isSaving) { use(suggested) }
         }
 
         ForEach(choiceDates, id: \.self) { date in

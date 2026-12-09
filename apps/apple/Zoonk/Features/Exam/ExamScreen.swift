@@ -254,84 +254,23 @@ private struct ExamHero: View {
 
     }
 
-    if !exam.isLastDays, let noticeDay = exam.noticeDay, studyDate(noticeDay.date) != nil {
+    let noticeDay = exam.noticeDay.flatMap { day in
+      studyDate(day.date) == nil ? nil : (date: day.date, estimated: day.estimated)
+    }
+
+    if !exam.isLastDays, noticeDay != nil || exam.noSitting != nil {
       Section {
-        VStack(alignment: .leading, spacing: 8) {
-          let day = PlanDate.longDay(noticeDay.date, today: PlanDate.today())
-          if noticeDay.estimated {
-            Text(
-              "Based on past exams, the likely date is \(day). Use it as your exam date?",
-              tableName: "Exam", comment: "An estimated date and what adopting it changes")
-          } else {
-            Text("The official exam date is \(day). Use it?", tableName: "Exam")
-          }
+        NoticeDatesCard(
+          noticeDay: noticeDay,
+          noSitting: exam.noSitting.map { (month: $0.month, closest: $0.closest) },
+          isBusy: change.isRunning, use: useDate
+        ) {
           if change.outcome == false {
             FailureLine(
               message: LocalizedStringResource(
                 "That didn't go through. Try again in a moment.", table: "Exam",
                 comment: "Changing the date failed"))
           }
-          Button {
-            useDate(noticeDay.date)
-          } label: {
-            Text("Use this date", tableName: "Exam", comment: "Moves the plan to the notice's day")
-          }
-          .buttonStyle(.outline)
-          .disabled(change.isRunning)
-        }
-      }
-    }
-
-    noSittingSection
-  }
-
-  @ViewBuilder
-  private var noSittingSection: some View {
-    if !exam.isLastDays, exam.noticeDay == nil, let noSitting = exam.noSitting {
-      let month = PlanDate.longText(noSitting.month, month: true)
-      Section {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(
-            "No exam date in \(month)", tableName: "Exam",
-            comment:
-              "An exam with no sitting in the learner's month; the argument is a month like 'May'"
-          )
-          .typeStyle(.body.weight(.semibold))
-          Group {
-            if noSitting.closest.count == 1 {
-              Text(
-                "Your plan keeps your date unless you switch to the closest one.",
-                tableName: "Exam", comment: "One closest sitting to pick")
-            } else {
-              Text(
-                "Your plan keeps your date unless you switch to one of the closest.",
-                tableName: "Exam", comment: "The closest sittings to pick from")
-            }
-          }
-          .foregroundStyle(.mutedForeground)
-        }
-
-        ForEach(noSitting.closest, id: \.self) { closest in
-          if studyDate(closest) != nil {
-            Button {
-              useDate(closest)
-            } label: {
-              Text(
-                "Use \(PlanDate.format(closest, .sentence, today: PlanDate.today()))",
-                tableName: "Exam",
-                comment:
-                  "[date-button] Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'"
-              )
-            }
-            .disabled(change.isRunning)
-          }
-        }
-
-        if change.outcome == false {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That didn't go through. Try again in a moment.", table: "Exam",
-              comment: "Changing the date failed"))
         }
       }
     }
@@ -348,9 +287,9 @@ private struct ExamHero: View {
   }
 }
 
-/// Main's `Days` in the exam's hero: a leaf for each exam day, with how many days are left beside
-/// them in the last 30; the day before and on the day, that day's leaf ringed with "Tomorrow" or "Today"; an exam
-/// known only by its month writes the month.
+/// Main's `Days` in the exam's hero: a leaf for each exam day, with how many days are left under
+/// them in the last 30; the day before and on the day, that day's leaf ringed with "Tomorrow" or
+/// "Today"; an exam known only by its month writes the month.
 private struct ExamDays: View {
   let exam: ExamView
 
