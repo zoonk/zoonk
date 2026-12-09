@@ -1,40 +1,59 @@
 import SwiftUI
 
-/// Only a course read to its end: an exam course's first screen already says the exam's date and
-/// that the plan runs until it, and how much fits depends on the learner's own time.
+/// Main's `CoursePlanWindow`: how many lessons the course has and its first ones, an example before
+/// anyone's level is known.
 struct CoursePlanSections: View {
+  private static let firstLessons = 3
+
   let chapters: [CourseChapter]
-  let firstDay: [CoursePlanEstimate.FirstDayLesson]
-  let minutes: Int
-  let weeks: Int
 
   var body: some View {
-    Section {
-      VStack(alignment: .leading, spacing: 8) {
-        Text(
-          planReadout(
-            AttributedString(
-              localized: "~\(weeks) weeks", table: "Courses",
-              locale: .appLanguage, comment: "How many weeks a course's plan takes"),
-            number: "~\(weeks.formatted(.number.locale(.appLanguage)))"))
+    let sorted = chapters.sorted { $0.position < $1.position }
+    let lessonCount = sorted.reduce(0) { $0 + ($1.lessonCount ?? $1.lessons.count) }
+    let first = sorted.first { !$0.lessons.isEmpty }
 
-        Text(
-          "Studying \(minutes) minutes a day. Your plan skips what you already know, so it can take less.",
-          tableName: "Courses", comment: "Under the weeks a course's plan takes"
-        )
-        .foregroundStyle(.mutedForeground)
+    if lessonCount > 0 {
+      Section {
+        VStack(alignment: .leading, spacing: 8) {
+          Text(
+            planReadout(
+              AttributedString(
+                localized: "\(lessonCount) lessons", table: "Courses", locale: .appLanguage,
+                comment: "How many lessons a course has"),
+              number: lessonCount.formatted(.number.locale(.appLanguage))))
+
+          Text(
+            "You study the next few, then a short practice on them. Your plan skips what you already know.",
+            tableName: "Courses", comment: "Under the lessons a course has")
+          .foregroundStyle(.mutedForeground)
+        }
+        .padding(.vertical, 4)
+        .layoutBlock(.readout)
+      } header: {
+        SectionTitle(
+          Text(
+            "A few lessons at a time", tableName: "Courses",
+            comment:
+              "Heading on a course's page: the learner studies the course in small groups of lessons."
+          ), role: .section)
       }
-      .padding(.vertical, 4)
-      .layoutBlock(.readout)
-    } header: {
-      SectionTitle(
-        Text(
-          "How long it takes", tableName: "Courses",
-          comment: "Header of how long a course takes to finish"), role: .section)
-    }
 
-    if !firstDay.isEmpty {
-      PlanFirstDay(chapters: chapters, lessons: firstDay)
+      if let first {
+        Section {
+          ForEach(first.lessons.prefix(Self.firstLessons)) { lesson in
+            ListRow(lesson.title) {
+              KindMark(kind: .lesson)
+            } trailing: {
+              Text(studyDuration(minutes: lesson.estimatedMinutes))
+            }
+          }
+        } header: {
+          SectionTitle(
+            Text(
+              "Your first lessons", tableName: "Courses",
+              comment: "Heading over the first few lessons a new learner of this course studies."))
+        }
+      }
     }
   }
 }
@@ -50,60 +69,4 @@ private func planReadout(_ text: AttributedString, number: String) -> Attributed
   }
 
   return readout
-}
-
-/// The total is the day's own time, and each row its share of it, so the rows add up to the total
-/// over them.
-private struct PlanFirstDay: View {
-  private static let shown = 3
-
-  let chapters: [CourseChapter]
-  let lessons: [CoursePlanEstimate.FirstDayLesson]
-
-  var body: some View {
-    let rows = zip(lessons, roundToTotal(lessons.map(\.dayMinutes))).map {
-      (lesson: $0, minutes: $1)
-    }
-    let folded = rows.dropFirst(Self.shown)
-
-    Section {
-      ForEach(rows.prefix(Self.shown), id: \.lesson.id) { row in
-        ListRow(
-          row.lesson.title,
-          description: chapters.first { $0.id == row.lesson.chapterID }.map { Text($0.title) }
-        ) {
-          KindMark(kind: .lesson)
-        } trailing: {
-          Text(studyDuration(minutes: row.minutes))
-        }
-      }
-
-      if !folded.isEmpty {
-        Text(
-          "+ \(folded.count) more lessons\u{00A0}· \(studyDuration(minutes: total(folded)))",
-          tableName: "Courses", comment: "The rest of an example plan's first day, folded"
-        )
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-        .layoutSectionText()
-      }
-    } header: {
-      SectionTitle(
-        Text(
-          "Your first day", tableName: "Courses",
-          comment: "Header of the lessons a course's plan starts with")
-      ) {
-        Text(
-          "\(lessons.count) lessons\u{00A0}· \(studyDuration(minutes: total(rows[...])))",
-          tableName: "Courses",
-          comment: "How many lessons an example plan's first day has, and how long")
-      }
-    }
-  }
-
-  private func total(_ rows: ArraySlice<(lesson: CoursePlanEstimate.FirstDayLesson, minutes: Int)>)
-    -> Int
-  {
-    rows.reduce(0) { $0 + $1.minutes }
-  }
 }

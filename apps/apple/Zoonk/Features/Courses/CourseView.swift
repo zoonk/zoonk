@@ -79,9 +79,8 @@ private struct CourseLandingList: View {
 
     CourseHeroSection(detail: detail, exam: example?.exam, goal: goal)
 
-    if let pace = example?.pace, case .toEnd(let weeks, let firstDay) = pace.estimate.reach {
-      CoursePlanSections(
-        chapters: detail.chapters, firstDay: firstDay, minutes: pace.minutes, weeks: weeks)
+    if example?.exam == nil {
+      CoursePlanSections(chapters: detail.chapters)
     }
   }
 
