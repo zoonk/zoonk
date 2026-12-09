@@ -48,6 +48,8 @@
   "mock_not_sure_tip": "16bf5e9389e4eb54b51062907c56dfe0b8c110c9a28453bd5e6f85d8453cc81e",
   "mock_not_sure_tip_forward_only": "8b7ccedd059c6afcf79462493fbb3b180ebf66f9094f1c2409dc135c3354691f",
   "mock_opens_at": "066b4c81cf01e97c964d21813a9a94e148e368abfd06b521afe193ee88b07319",
+  "mock_pace_on_pace": "a9aba94086c8c5fe2f135aad7330fc9a863cfe70c933fee545743540a0f7e3b6",
+  "mock_pace_speed_up": "6ad8f24e182fd1ac77ebeee1f1487fd9d0dfdc512f7703d2e74aa1ce12817298",
   "mock_place": "109420a7645c3c9c744d6c9d008a0447fd387b963b09e6ab8e2046835acce6fd",
   "mock_points_of": "1aa58bf2af61be9fe59464bc294e6e57a013a10c70094b514347408e4fe544a5",
   "mock_preparing_chooser_title": "c35083ca49b5f09c03a192ce3c5c9ed3553c9a1b0f8c1fb27b748b7eb5635ae9",
@@ -147,6 +149,10 @@
     <string name="mock_time_left_label">남은 시간</string>
     <!-- Under the section's countdown, such as "1:24:09". -->
     <string name="mock_time_left_caption">남은 시간</string>
+    <!-- Under a mock exam's countdown, in place of "time left": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English. -->
+    <string name="mock_pace_on_pace">시간 내 가능</string>
+    <!-- Under a mock exam's countdown, in place of "time left": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English. -->
+    <string name="mock_pace_speed_up">속도 높이기</string>
     <string name="mock_time_left_question">이 문제의 남은 시간</string>
     <string name="mock_progress_label">이 파트에서 푼 문제</string>
     <!-- Where the learner is among a section's questions: "12 of 45". -->
