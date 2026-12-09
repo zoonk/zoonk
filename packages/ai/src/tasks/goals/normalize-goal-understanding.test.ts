@@ -655,7 +655,7 @@ describe(normalizeGoalUnderstanding, () => {
     ).toStrictEqual({ route: "unclear" });
   });
 
-  it("keeps a long title, name or question within the 120 characters creating its goal takes, cut at a word", () => {
+  it("keeps a long title, name or question whole, since the card shows it and saving takes it", () => {
     const long =
       "Multivariable calculus, vector calculus and differential geometry, learned visually and from first principles, to read papers";
 
@@ -667,15 +667,12 @@ describe(normalizeGoalUnderstanding, () => {
       today: TODAY,
     });
 
-    const shortened =
-      "Multivariable calculus, vector calculus and differential geometry, learned visually and from first principles, to read…";
-
     expect(goals.route === "goals" && goals.goals[0]).toMatchObject({
-      displayName: shortened,
-      title: shortened,
+      displayName: long,
+      title: long,
     });
 
-    expect(explanation).toStrictEqual({ question: shortened, route: "explain" });
+    expect(explanation).toStrictEqual({ question: long, route: "explain" });
   });
 
   it("returns only what each other route needs", () => {

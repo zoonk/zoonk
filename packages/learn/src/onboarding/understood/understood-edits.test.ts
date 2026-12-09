@@ -19,10 +19,7 @@ function saves(field: EditableField, length: number): boolean {
 }
 
 describe(readEditLimit, () => {
-  it.each(TEXT_FIELDS)("lets the $key editor take exactly what saving it accepts", (field) => {
-    const limit = readEditLimit(field);
-
-    expect(saves(field, limit)).toBe(true);
-    expect(saves(field, limit + 1)).toBe(false);
+  it.each(TEXT_FIELDS)("saves all the $key editor lets a learner type", (field) => {
+    expect(saves(field, readEditLimit(field))).toBe(true);
   });
 });

@@ -31472,7 +31472,7 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 500
           }
         },
         "required": [
@@ -31507,7 +31507,7 @@
           "displayName": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 500
           },
           "status": {
             "description": "Pause, resume, archive or complete the goal",
@@ -31557,7 +31557,7 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 500
           },
           "weekendMinutes": {
             "description": "Minutes on Saturday and Sunday when they differ from the daily time; only study days take them",
@@ -70471,7 +70471,7 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 500
           }
         },
         "required": [
@@ -73823,7 +73823,7 @@
           "value": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 500
           }
         },
         "required": [
