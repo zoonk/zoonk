@@ -25,11 +25,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -43,14 +43,13 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PlanPlacementTest
 import kotlin.math.min
 
 /**
  * Main's `PlanSummary`, the Plan's top: the goal's measure as its readout over the plan's meter, with the exam's day
- * beside it (or the lessons the share counts). The measure opens what it counts. [suggestion] is what the plan suggests
- * now; a paused goal says so under it.
+ * beside it. The measure opens what it counts. [suggestion] is what the plan suggests now; a paused goal says so under
+ * it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -73,7 +72,7 @@ internal fun PlanSummary(
             itemVerticalAlignment = Alignment.Bottom,
         ) {
             standing?.let { StandingReadout(page, it) { open = true } }
-            PlanTopEnd(page, standing, onExamDate)
+            ExamDay(page, onExamDate)
         }
         PlanMeter(page, standing)
         suggestion?.let { Box(Modifier.padding(top = 16.dp)) { it() } }
@@ -118,10 +117,15 @@ private fun StandingReadout(
 ) {
     val locale = currentLocale()
     val style = planReadoutStyle()
+    val lessonsDone =
+        (standing as? Standing.Progress)
+            ?.takeIf { it.done + it.known > 0 && it.total > 0 }
+            ?.let { lessonsDoneSpoken(it.done + it.known, it.total) }
 
     Box(
         Modifier
             .clip(MaterialTheme.shapes.small)
+            .semantics { lessonsDone?.let { stateDescription = it } }
             .clickable(onClickLabel = standingTitle(standing), role = Role.Button, onClick = onOpen),
     ) {
         when (standing) {
@@ -149,30 +153,16 @@ private fun StandingReadout(
     }
 }
 
-/** Beside the goal's measure: an exam's day, or the way to add it; another plan's lessons its share counts. */
+/** Beside an exam goal's measure: the exam's day, or the way to add it. */
 @Composable
-private fun PlanTopEnd(
+private fun ExamDay(
     page: PlanPageState,
-    standing: Standing?,
     onExamDate: (() -> Unit)?,
 ) {
-    val examDate = page.plan.examDate
-    if (page.isExam && examDate != null) {
-        val opens = onExamDate ?: return
-        if (examDate.date != null) ExamDateReadout(examDate, opens) else AddExamDateButton(opens)
-        return
-    }
-    val progress = standing as? Standing.Progress ?: return
-    val done = progress.done + progress.known
-    val total = progress.total.toInt()
-    if (done <= 0 || total <= 0) return
-    val spoken = pluralStringResource(R.plurals.plan_lessons_done_of, total, done.toInt(), total)
-    Text(
-        pluralStringResource(R.plurals.plan_lesson_count, done.toInt(), done.toInt()),
-        Modifier.padding(bottom = 6.dp).clearAndSetSemantics { contentDescription = spoken },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.zoonkType.data,
-    )
+    if (!page.isExam) return
+    val examDate = page.plan.examDate ?: return
+    val opens = onExamDate ?: return
+    if (examDate.date != null) ExamDateReadout(examDate, opens) else AddExamDateButton(opens)
 }
 
 /** An exam's preparation as one bar; any other plan's phases, each as wide as its lessons. */
