@@ -5,7 +5,7 @@ import { readActiveGoal, readLearningProfile } from "../../../learner/facts/lear
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../../learner/get-owned-goal";
 import { getSession } from "../../../users/get-session";
-import { isGoalSetupLeft, isPlanRevealOwed } from "../../onboarding/onboarding-steps";
+import { isGoalPathSetupLeft, isPlanRevealOwed } from "../../onboarding/onboarding-steps";
 import { type TodayViewResult } from "../get-today-view";
 
 /** Do not persist an empty day before the background plan has items. */
@@ -68,9 +68,8 @@ export async function admitToday(
 
   const { id, kind, title } = owned.goal;
 
-  // A plan is built while the questions are still answered, on a time the learner hasn't chosen
-  // yet, and is shown once before its first day.
-  if (!built || isGoalSetupLeft(owned.goal) || (!revealing && isPlanRevealOwed(owned.goal))) {
+  // A plan is built while the questions are still answered, and is shown once before its first day.
+  if (!built || isGoalPathSetupLeft(owned.goal) || (!revealing && isPlanRevealOwed(owned.goal))) {
     return {
       goal: { displayName: owned.goal.displayName, id, kind, title },
       status: "preparing",
