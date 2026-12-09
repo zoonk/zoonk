@@ -58,10 +58,6 @@ export function useMockOptionName() {
       return option.areas[0] ?? option.area ?? t("One subject");
     }
 
-    if (option.kind === "half") {
-      return severalDays ? t("Half of day {day}", { day }) : t("Half the exam");
-    }
-
     const unpicked = option.leftOut.flatMap((part) =>
       part.part === "choice" && part.name ? [part.name] : [],
     );
@@ -83,10 +79,6 @@ export function useMockOptionName() {
  * The notice's own words for each session are labels, so they're listed apart, not set in a sentence.
  */
 function getMockOptionSessions(option: MockOptionView): string | null {
-  if ((option.sections?.length ?? 0) === 0 || option.kind === "half") {
-    return null;
-  }
-
   const sessions = (option.sections ?? []).flatMap(({ session }) => (session ? [session] : []));
   return sessions.join(" · ") || null;
 }

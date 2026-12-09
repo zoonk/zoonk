@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
@@ -13,7 +13,7 @@ export function useUndoChange({
   change,
   onUndone,
 }: {
-  change: Pick<PlanChangeView, "id">;
+  change: Pick<PathChangeView, "id">;
   onUndone?: () => void;
 }) {
   const { actions } = usePlanScreen();

@@ -19,14 +19,14 @@ import {
 import { useChangeSaveFailed } from "../_components/save-error";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { ChoiceList } from "../onboarding/choice-list";
-import { useAudienceText } from "../plan-diff/use-change-consequence";
+import { useAudienceText } from "../plan-diff/use-audience-text";
 import { useAudienceSwitchWords } from "./audience-words";
 import { PlanChangeDialog } from "./plan-change-dialog";
 import { type PlanAudience, usePlanScreen } from "./plan-context";
 import { RebuildRetryButton, useRebuildWords } from "./plan-rebuild-notice";
 
 /** The section's title, which Plan's row also opens it by. */
-export function useAudienceSectionTitle(): string {
+function useAudienceSectionTitle(): string {
   const t = useExtracted();
 
   return t({

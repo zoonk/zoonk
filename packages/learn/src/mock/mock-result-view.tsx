@@ -26,7 +26,6 @@ import {
   hasPlanChange,
   usePlanChange,
 } from "./mock-result-plan";
-import { useMissedMinimum } from "./mock-result-points";
 import { PreparationMeter, PreparationReadout } from "./mock-result-preparation";
 import { ScoreHeading } from "./mock-result-score";
 import { ResultSection } from "./mock-result-section";
@@ -71,7 +70,6 @@ function ResultReview() {
 function ScoreStep({ result }: { result: MockResult }) {
   const title = useMockTitle();
   const { runner } = useMockScreen();
-  const missed = useMissedMinimum(result.points);
   const verdict = useMockVerdict({ result, verdict: runner.view.verdict });
 
   return (
@@ -83,7 +81,7 @@ function ScoreStep({ result }: { result: MockResult }) {
           title={title(runner.view)}
         />
 
-        {!missed && verdict && (
+        {verdict && (
           <p className="text-reading font-medium" data-slot="mock-verdict">
             {verdict}
           </p>

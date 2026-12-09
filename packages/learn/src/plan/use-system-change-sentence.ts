@@ -1,9 +1,19 @@
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { type ExamDocument } from "@zoonk/core/exams/exam-document";
+import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted } from "next-intl";
+import { type ChangeEffect } from "../plan-diff/change-names";
 import { useRelearnSentence } from "./use-relearn-sentence";
 
-/** Without `id`: a change Today worked out has none until it's saved. */
-export type PlanChangeContent = Omit<PlanChangeView, "id">;
+export type SystemChange = Pick<PathChangeView, "kind" | "lessonsKnown"> & {
+  effect: ChangeEffect | null;
+};
+
+export type PlanChangeContent = SystemChange &
+  Pick<PathChangeView, "reason" | "source" | "status"> & {
+    examDocument: ExamDocument;
+    operations: readonly PlanOperation[];
+  };
 
 /** A change the plan made by itself says why in one sentence; what moved is the change's effect. */
 export function useSystemChangeSentence() {
@@ -16,34 +26,24 @@ export function useSystemChangeSentence() {
       { lessons },
     );
 
-  return function systemChangeSentence(change: PlanChangeContent): string | null {
-    switch (change.kind) {
-      case "missedDays":
-        return t("Your plan changed to make up for the days you missed.");
-      case "estimateUpdated":
-        return change.effect && change.effect.lessonsAdded !== change.effect.lessonsRemoved
-          ? t("Your plan changed to match the time your lessons take.")
-          : null;
-      case "testedOut":
-        return skippedSentence(change.lessonsSkipped);
-      case "relearn":
-        return change.lessonsSkipped > 0
-          ? t({
-              description:
-                "[joined-parts] One day's plan change: {skipped} says the lessons it skipped, {back} the topics that came back.",
-              message: "{skipped} {back}",
-              values: {
-                back: relearnSentence(change),
-                skipped: skippedSentence(change.lessonsSkipped),
-              },
-            })
-          : relearnSentence(change);
-      case "coverageChanged":
-        return change.effect?.fromPlacement
-          ? t("Your test answers changed your plan.")
-          : t("Your plan changed.");
-      default:
-        return null;
+  return function systemChangeSentence(change: SystemChange): string | null {
+    if (change.kind === "testedOut") {
+      return skippedSentence(change.lessonsKnown);
     }
+
+    if (change.kind !== "relearn") {
+      return null;
+    }
+
+    const back = relearnSentence(change.effect?.topics ?? []);
+
+    return change.lessonsKnown > 0
+      ? t({
+          description:
+            "[joined-parts] One plan change: {skipped} says the lessons it skipped, {back} the topics that came back.",
+          message: "{skipped} {back}",
+          values: { back, skipped: skippedSentence(change.lessonsKnown) },
+        })
+      : back;
   };
 }

@@ -1,4 +1,4 @@
-import { type SyllabusChapter } from "@zoonk/core/view-models/syllabus/syllabus-contract";
+import { type SyllabusChapter } from "./syllabus-types";
 
 export function getDoneChapters<Chapter extends Pick<SyllabusChapter, "state">>(
   chapters: readonly Chapter[],

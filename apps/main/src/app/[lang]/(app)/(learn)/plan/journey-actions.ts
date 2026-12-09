@@ -3,21 +3,31 @@
 import { postAsLearner } from "@/lib/api/learner-api";
 import { chooseExamOption } from "@zoonk/core/exams/choices/choose-exam-option";
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
-import { changeGoalPlan } from "@zoonk/core/plans/change-goal-plan";
-import { decidePlanChange } from "@zoonk/core/plans/decide-plan-change";
+import { changeGoalPath } from "@zoonk/core/plans/change-goal-plan";
+import { decidePathChange, decidePlanChange } from "@zoonk/core/plans/decide-plan-change";
+import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
 import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
 import {
   type PlanChangeAnswer,
   planChangeDecisionInputSchema,
 } from "@zoonk/core/plans/plan-decision-contract";
-import { type PlanChangePreview } from "@zoonk/core/plans/plan-preview-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
-import { previewPlanChange } from "@zoonk/core/plans/preview-plan-change";
-import { type PlanChangeReply } from "@zoonk/learn/journey/journey-screen";
+import { previewPathChange } from "@zoonk/core/plans/preview-plan-change";
+import { type PathChangePreview, type PlanChangeReply } from "@zoonk/learn/journey/journey-screen";
 import { refresh } from "next/cache";
 import { z } from "zod";
+
+/** The saved change as the Plan words it, with its effect and whether it can be undone. */
+async function readChange(goalId: string, changeId: string): Promise<PathChangeView | null> {
+  const result = await getGoalPath(goalId);
+
+  return result.status === "ready"
+    ? (result.plan.changes.find((change) => change.id === changeId) ?? null)
+    : null;
+}
 
 export async function changePlanAction(
   goalId: string,
@@ -29,46 +39,32 @@ export async function changePlanAction(
     return null;
   }
 
-  const result = await changeGoalPlan({ goalId, input: input.data });
+  const result = await changeGoalPath({ goalId, input: input.data });
 
-  // Such as an offer another device already accepted, or one its change no longer allows: the page
-  // reads the plan again, so it offers only what the plan still allows.
+  // Such as a choice another device already made, or one the plan no longer allows: the page reads
+  // the plan again, so it offers only what the plan still allows.
   if (result.status === "unchanged" || result.status === "invalid") {
     refresh();
+    return { status: result.status === "unchanged" ? "unchanged" : "refused" };
   }
 
-  if (result.status === "unchanged") {
-    return {
-      date: result.date ?? null,
-      minutes: result.minutes ?? null,
-      reason: result.reason,
-      status: "unchanged",
-    };
-  }
-
-  if (result.status === "invalid") {
-    return { status: "refused" };
-  }
-
-  if (result.status !== "applied") {
-    return null;
-  }
-
-  return { change: result.change, status: "applied" };
+  return result.status === "applied"
+    ? { change: await readChange(goalId, result.changeId), status: "applied" }
+    : null;
 }
 
 /** Nothing is saved, so it's safe to ask while the learner weighs their choice. */
 export async function previewPlanChangeAction(
   goalId: string,
   operations: unknown,
-): Promise<PlanChangePreview | null> {
+): Promise<PathChangePreview | null> {
   const input = planChangeInputSchema.safeParse({ operations });
 
   if (!input.success) {
     return null;
   }
 
-  const result = await unlessPlanConflict(() => previewPlanChange({ goalId, input: input.data }));
+  const result = await unlessPlanConflict(() => previewPathChange({ goalId, input: input.data }));
   return result?.status === "ready" ? result.preview : null;
 }
 
@@ -95,9 +91,16 @@ export async function answerPlanChangeAction(
 
 export async function decidePlanChangeAction(
   goalId: string,
-  answer: PlanChangeAnswer,
+  { changeId, quote, status }: PlanChangeAnswer,
 ): Promise<boolean> {
-  return (await answerPlanChangeAction(goalId, answer)) !== null;
+  const input = planChangeDecisionInputSchema.safeParse({ quote: quote ?? null, status });
+
+  if (!input.success) {
+    return false;
+  }
+
+  const result = await decidePathChange({ changeId, decision: input.data, goalId });
+  return result.status === "updated";
 }
 
 const toolChoiceWritingSchema = z.object({ generationId: z.string() });
@@ -124,7 +127,7 @@ export async function choosePlanToolsAction(
 export async function chooseExamOptionAction(
   goalId: string,
   input: unknown,
-): Promise<{ change: PlanChangeView | null } | null> {
+): Promise<{ change: PathChangeView | null } | null> {
   const parsed = examChoiceInputSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -133,7 +136,11 @@ export async function chooseExamOptionAction(
 
   const result = await unlessPlanConflict(() => chooseExamOption({ goalId, input: parsed.data }));
 
-  return result?.status === "applied" ? { change: result.change } : null;
+  if (result?.status !== "applied") {
+    return null;
+  }
+
+  return { change: result.change && (await readChange(goalId, result.change.id)) };
 }
 
 export async function continueNextLevelAction(goalId: string): Promise<boolean> {

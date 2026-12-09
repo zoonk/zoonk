@@ -12,13 +12,8 @@ const DATE_DAYS_AGO = -3;
 const HELD_BACK_DAYS_AGO = -4;
 const START_DAYS_AGO = -7;
 
-export function isoDaysFromNow(days: number): string {
+function isoDaysFromNow(days: number): string {
   return new Date(Date.now() + days * MS_PER_DAY).toISOString().slice(0, 10);
-}
-
-export async function readTargetDate(goalId: string): Promise<string | null> {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-  return goal.targetDate?.toISOString().slice(0, 10) ?? null;
 }
 
 export function countSetAside(goalId: string): Promise<number> {

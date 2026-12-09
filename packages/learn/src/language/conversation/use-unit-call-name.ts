@@ -6,8 +6,8 @@ export function useUnitCallName() {
   const t = useExtracted();
 
   return (call: {
-    characterName?: string;
-    scenarioTitle?: string;
+    characterName?: string | null;
+    scenarioTitle?: string | null;
   }): { situation: string | null; title: string } => ({
     situation: call.characterName ? (call.scenarioTitle ?? null) : null,
     title: call.characterName

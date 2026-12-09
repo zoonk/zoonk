@@ -124,7 +124,7 @@ export function FocusTestProposal({
       </OnboardingHeading>
 
       <FocusSubjects rows={rows} subjects={subjects} />
-      <PlanEffectDiff dateKind="exam" effect={proposal.effect} repriced={repriced} />
+      <PlanEffectDiff effect={proposal.effect} repriced={repriced} />
     </OnboardingColumn>
   );
 }

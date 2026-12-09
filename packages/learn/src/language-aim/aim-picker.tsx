@@ -9,7 +9,7 @@ import { useAimWords } from "./use-aim-words";
 /** `name` is how the row names its aim when the goal's own aim is a half band in it ("B1+"). */
 export type AimOption = { aim: LanguageAim; detail?: string; name?: string };
 
-export function AimName({ aim }: { aim: string }) {
+function AimName({ aim }: { aim: string }) {
   const words = useAimWords();
   const label = words.label(aim);
 
