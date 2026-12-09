@@ -1,12 +1,10 @@
-import { errors } from "@/lib/api-errors";
+import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { startGoalWork } from "@/lib/goal-content";
+import { resumeGoalWork, startGoalWork } from "@/lib/goal-content";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { continueGoalAtNextLevel } from "@zoonk/core/goals/continue-goal-at-next-level";
 import { NextResponse } from "next/server";
-
-const CREATED = 201;
 
 type Refusal = Exclude<
   Awaited<ReturnType<typeof continueGoalAtNextLevel>>,
@@ -40,14 +38,16 @@ async function postNextLevel(
   }
 
   const goal = { ...result.goal, examDate: null };
+  const isNew = result.status === "created";
 
-  if (result.status === "existing") {
-    return NextResponse.json({ generations: [], goal, research: [] });
-  }
+  const { generations, research } = await (isNew
+    ? startGoalWork([result.goal])
+    : resumeGoalWork(result.goal));
 
-  const { generations, research } = await startGoalWork([result.goal]);
-
-  return NextResponse.json({ generations, goal, research }, { status: CREATED });
+  return NextResponse.json(
+    { generations, goal, research },
+    { status: isNew ? httpStatus.created : httpStatus.ok },
+  );
 }
 
 export const POST = withApiErrorBoundary(postNextLevel);

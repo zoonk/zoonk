@@ -215,10 +215,20 @@ test.describe("Goal maps API", () => {
     expect(repeated.status()).toBe(200);
 
     await expect(repeated.json()).resolves.toMatchObject({
-      generations: [],
+      generations: body.generations,
       goal: { id: body.goal.id },
-      research: [],
     });
+
+    await prisma.goal.update({ data: { generationRunId: null }, where: { id: body.goal.id } });
+
+    const recovered = await apiContext.post(`/v1/goals/${goal.id}/next-level`);
+    const { generations } = replacementGoalResponseSchema.parse(await recovered.json());
+
+    expect(generations).toHaveLength(1);
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: body.goal.id } }),
+    ).resolves.toMatchObject({ generationRunId: generations[0]?.generationId });
 
     const finished = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
 
