@@ -89,7 +89,7 @@ export async function savePathItems({
       FROM unnest(
         ${retained.map((item) => item.id)}::uuid[],
         ${retained.map((item) => item.chapterId)}::uuid[],
-        ${retained.map((item) => item.completedAt?.toISOString() ?? null)}::timestamptz[],
+        ${retained.map((item) => item.completedAt?.toISOString() ?? null)}::timestamp[],
         ${retained.map((item) => (item.facts ? JSON.stringify(item.facts) : null))}::text[],
         ${retained.map((item) => item.lessons)}::smallint[],
         ${retained.map((item) => item.phase)}::smallint[],
