@@ -1,6 +1,6 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { scoreImageEdges } from "@/lib/image-edges";
-import { readEvalImage, saveEvalImage } from "@/lib/image-files";
+import { SHARED_LIBRARY_IMAGE, readEvalImage, saveEvalImage } from "@/lib/image-files";
 import { judgeImage } from "@/lib/image-judge";
 import { calculateScore } from "@/lib/score-calculation";
 import { defineScoreCategories } from "@/lib/score-categories";
@@ -84,6 +84,7 @@ async function generate({
   useFallback,
 }: CourseIconInput & { model: string; runId: string; useFallback?: boolean }) {
   const { data, prompt, provenance } = await generateCourseIcon({
+    analytics: SHARED_LIBRARY_IMAGE,
     description,
     model,
     title,

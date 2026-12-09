@@ -19,6 +19,9 @@ import promptTemplate from "./grade-essay.prompt.md";
  * for $6.10/1k, and a blind GPT-6.1 Sol read preferred Ember's grading to Haiku's (11 Nov 2026).
  * Gemini 3.5 Flash-Lite and GPT-6 Luna at high scored an off-topic essay instead of giving it the
  * zero it gets.
+ * Muse Ember 1.1 matched 1.0's pass/fail calls on 40 cases (9 Dec 2026) but scored further from
+ * examiners' marks in the held-out calibration (median error 31.7% against 24.2% on CACD law,
+ * 16.0% against 13.0% on Enem; worse on 6 of 7 sources), so 1.0 stays.
  */
 const defaultModel = "meta/muse-ember";
 const defaultReasoning: Reasoning = "high";
