@@ -4,13 +4,7 @@ import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { type E2EUser, createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import {
-  goalFixture,
-  layOutPlanFixture,
-  planChangeFixture,
-  planFixture,
-  planItemFixture,
-} from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -162,53 +156,6 @@ export async function createStudyDay({
   return { goal, lesson, session, user };
 }
 
-export async function carryLessons({ count, goalId }: { count: number; goalId: string }) {
-  const [plan, skill, lessons] = await Promise.all([
-    prisma.plan.findUniqueOrThrow({ where: { goalId } }),
-    skillFixture({ name: `Missed lessons ${randomUUID()}` }),
-    Promise.all(
-      Array.from({ length: count }, (_, index) =>
-        playableLessonFixture({
-          lesson: { estimatedMinutes: 3, title: `Missed lesson ${index + 1}` },
-          steps: ["check"],
-        }),
-      ),
-    ),
-  ]);
-
-  await prisma.planItem.updateMany({
-    data: { position: { increment: count } },
-    where: { kind: "boss", planId: plan.id },
-  });
-
-  const items = await Promise.all(
-    lessons.map(async ({ lesson }, index) => {
-      await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
-
-      return planItemFixture({
-        kind: "lesson",
-        lessonId: lesson.id,
-        planId: plan.id,
-        position: index + 1,
-        scheduledFor: new Date(toUTCMidnight(new Date()).getTime() + MS_PER_DAY),
-        skillId: skill.id,
-        titleSnapshot: lesson.title,
-      });
-    }),
-  );
-
-  await Promise.all([
-    planChangeFixture({
-      kind: "missedDays",
-      payload: { carriedItemIds: items.map((item) => item.id), days: 1, source: "system" },
-      planId: plan.id,
-    }),
-    layOutPlanFixture(plan.id),
-  ]);
-
-  return lessons.map(({ lesson }) => lesson);
-}
-
 type StoredMission = {
   anchor: Record<string, string>;
   detail?: Record<string, number | string>;
@@ -285,7 +232,7 @@ export async function pressUntil(
 }
 
 /**
- * A finished task's story and the day's end show one screen per press, each under its own title, so
+ * A finished task's story shows one screen per press, each under its own title, so
  * this presses once per screen until `arrived` shows.
  */
 export async function pressThrough(page: Page, press: () => Promise<void>, arrived: Locator) {
