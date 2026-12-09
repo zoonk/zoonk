@@ -36,7 +36,6 @@ final class UsageAnalyticsTests: XCTestCase {
         readyMistakes: 0, savedLessons: false, speaking: false),
       readAt: .now,
       tier: .plus,
-      timeZone: nil,
-      todayBlocksLeft: nil)
+      timeZone: nil)
   }
 }

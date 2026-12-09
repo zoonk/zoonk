@@ -360,7 +360,7 @@ struct PracticeBlockCheckpoint: Hashable, Sendable, Decodable {
 }
 
 struct PracticeBlock: Hashable, Sendable, Decodable {
-  typealias Kind = StudyBlock.Kind
+  typealias Kind = StudyBlockKind
 
   let capsules: [PracticeCapsule]
   let checkpoint: PracticeBlockCheckpoint?
@@ -370,7 +370,6 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
   let kind: Kind
   let mistakesOnly: Bool
   let netScored: Bool
-  let practiceNumber: Int?
   let questions: Int
   let status: Status
   let title: String?
@@ -379,22 +378,32 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
   enum Status: String, Decodable, Sendable { case active, completed, pending, skipped }
 }
 
-extension PracticeBlock: NamedBlock {
-  var challenge: BlockChallenge? {
-    checkpoint.map {
-      BlockChallenge(call: $0.call, mock: $0.mock, rematch: $0.rematch, weekly: $0.kind == .weekly)
+extension PracticeBlock {
+  /// Named as the stop that opened it, so Today's row and the questions read one name.
+  var displayTitle: String {
+    if fullReview {
+      return LearnKind.test.name
     }
-  }
 
-  var hasCapsules: Bool {
-    kind == .review && !capsules.isEmpty
-  }
+    if kind == .review {
+      return LearnKind.review.name
+    }
 
-  /// A question block is never a day's mistakes run or pattern drill.
-  var remedialTitle: String? { nil }
-  /// A question block is never written work.
-  var writingUnit: WritingPrompt.Unit? { nil }
-  var writingTask: WritingTaskName? { nil }
+    if mistakesOnly {
+      return String(
+        localized: "Practice mistakes", table: "Today", comment: "A block fixing mistakes")
+    }
+
+    if let title {
+      return String(
+        localized: "practiceSubject", defaultValue: "Practice: \(title)", table: "Today",
+        comment:
+          "A block practising one subject the learner chose. {subject} names it, like \"Percentages\"."
+      )
+    }
+
+    return LearnKind.practice.name
+  }
 }
 
 /// Questions never come with their answers.

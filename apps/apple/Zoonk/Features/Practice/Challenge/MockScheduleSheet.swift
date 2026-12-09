@@ -79,7 +79,7 @@ struct MockScheduleSheet: View {
       .bottomBar {
         if let dates, case .loaded = dates.state {
           VStack {
-            if request.outcome == false { FailureLine(message: TodayMainAction.saveFailure) }
+            if request.outcome == false { FailureLine(message: SuggestionSaveError.message) }
             BusyButton(isBusy: request.isRunning && selectedDate == nil) {
               save(nil)
             } label: {
@@ -143,7 +143,7 @@ struct MockScheduleNotice: View {
             Button(role: .close) { practice.dismissMockScheduleNotice(change) }
               .buttonStyle(.borderless)
           }
-          if request.outcome == false { FailureLine(message: TodayMainAction.saveFailure) }
+          if request.outcome == false { FailureLine(message: SuggestionSaveError.message) }
         }
       }
     }

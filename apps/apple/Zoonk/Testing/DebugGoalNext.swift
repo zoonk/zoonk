@@ -178,7 +178,7 @@
         PageHeader(Text(verbatim: "Today"))
 
         Section {
-          SetMeter(stops: next.set.stops, nextKey: next.nextKey)
+          SetMeter(next: next)
             .listRowSeparator(.hidden)
           DebugSetList(next: next)
         } header: {
@@ -216,7 +216,7 @@
 
     private func section(_ id: String, _ title: String, _ next: NextSet) -> some View {
       Section {
-        SetMeter(stops: next.set.stops, nextKey: next.nextKey)
+        SetMeter(next: next)
           .listRowSeparator(.hidden)
         DebugSetList(next: next)
       } header: {

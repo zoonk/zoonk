@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// One job: start or continue today's session.
 struct TodayScreen: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
@@ -42,10 +41,10 @@ struct TodayScreen: View {
   @ViewBuilder
   private var signedIn: some View {
     switch store.today.state {
-    case .loaded(.day(let view)):
-      TodayDayView(view: view)
-        // A new day (midnight, a goal switch) draws fresh: folds and busy taps were the old day's.
-        .id("\(view.goal.id):\(view.session.localDate)")
+    case .loaded(.goal(let view)):
+      TodayGoalView(view: view)
+        // Another goal draws fresh: open sheets and busy taps were the last one's.
+        .id(view.goal.id)
     case .loaded(.noGoal(let suggestion)):
       if let suggestion {
         TodaySuggestedGoal(suggestion: suggestion)
@@ -225,9 +224,6 @@ private struct TodaySuggestedGoal: View {
     .bottomBar(note: answer.failed ? BarNote(SuggestedGoalAnswer.failure) : nil) {
       SuggestedGoalButtons(suggestion: suggestion, answer: answer)
     }
-    .navigationSubtitle(
-      Text("Welcome back", tableName: "Today", comment: "Greets a learner back with no goal")
-    )
     .onDisappear { answer.leave() }
   }
 }
@@ -281,7 +277,7 @@ private struct TodayPreparing: View {
           }
         } description: {
           Text(
-            "It takes a minute or two. Your first day opens here as soon as it's ready.",
+            "It takes a minute or two. Your first lessons open here as soon as they're ready.",
             tableName: "Today", comment: "While a goal's plan is being built")
         } actions: {
           if stoppedFollowing {

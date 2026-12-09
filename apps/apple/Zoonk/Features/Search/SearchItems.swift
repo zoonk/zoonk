@@ -90,7 +90,7 @@ private func actions(_ summary: LearnerSummary) -> SearchGroup {
   let places = summary.places
   var items: [SearchItem] = []
 
-  if (summary.todayBlocksLeft ?? 0) > 0 {
+  if summary.next != nil {
     items.append(
       SearchItem(
         id: "continue",

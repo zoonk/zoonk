@@ -503,7 +503,7 @@ private final class Screen {
   let editor: PlanEditor
   let plan: GoalPlan
   let goal = LearnerGoal(
-    dailyMinutes: 30, id: "goal", kind: .learn, language: "en", status: .active,
+    id: "goal", kind: .learn, language: "en", status: .active,
     targetDate: "2027-06-01", displayName: "Investing", title: "Investing")
 
   init(api: PlanAPIStub) throws {

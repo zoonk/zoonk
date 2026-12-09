@@ -40,7 +40,7 @@ final class PlanPathRowTests: XCTestCase {
   private func context() throws -> PlanContext {
     PlanContext(
       goal: LearnerGoal(
-        dailyMinutes: 20, id: "goal", kind: .exam, language: "en", status: .active,
+        id: "goal", kind: .exam, language: "en", status: .active,
         targetDate: nil, displayName: "ENEM", title: "ENEM"),
       plan: try goalPlanFixture(), adjust: { _ in }, show: { _ in })
   }

@@ -16,16 +16,6 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
 
   enum TaskKind: String, Decodable, Sendable {
     case learn, review, practice, produce, checkpoint
-
-    init(_ kind: StudyBlock.Kind?) {
-      switch kind {
-      case .learn: self = .learn
-      case .review: self = .review
-      case .produce: self = .produce
-      case .checkpoint: self = .checkpoint
-      default: self = .practice
-      }
-    }
   }
 
   enum Mark: String, Decodable, Sendable {

@@ -183,7 +183,7 @@ struct OneGoalSummary: LearnerSummaryAPIClient {
       buddy: BuddyLook(), buddyName: nil,
       goals: [
         LearnerGoal(
-          dailyMinutes: 15, id: PageServer.goalID, kind: kind, language: "en", status: .active,
+          id: PageServer.goalID, kind: kind, language: "en", status: .active,
           targetDate: nil, displayName: "Biology", title: "Biology")
       ],
       identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
@@ -191,7 +191,7 @@ struct OneGoalSummary: LearnerSummaryAPIClient {
       places: LearnerPlaces(
         certificates: false, completedLessons: false, exam: kind == .exam, mindMaps: false,
         readyMistakes: 0, savedLessons: false, speaking: true),
-      readAt: .now, tier: .plus, timeZone: "America/Sao_Paulo", todayBlocksLeft: nil)
+      readAt: .now, tier: .plus, timeZone: "America/Sao_Paulo")
   }
 
   func switchGoal(token: String, goalID: String) async throws {}

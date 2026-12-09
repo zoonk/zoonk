@@ -1072,22 +1072,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
       "You've used your explanations. More on December 20, or subscribe to keep going.")
   }
 
-  func testASavedLessonKeepsAFractionalDailyBudget() async throws {
-    let response =
-      sessionLessonCompletion
-      .replacingOccurrences(of: "\"dailyGoal\":30", with: "\"dailyGoal\":240.5")
-    let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: JSONTransport(body: response)))
-
-    let outcome = try await api.completeLesson(
-      id: "lesson", runId: "run", skippedWritingStepIds: [], token: "token")
-    guard case .completed(let summary) = outcome else {
-      return XCTFail("Expected a saved lesson")
-    }
-    XCTAssertEqual(summary.block?.minutes.dailyGoal, 240.5)
-  }
-
   func testAFirstLessonWrittenDuringItsWarmUpWaitsForTheWaitBeforeItStarts() async {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let outline = LessonOutline(id: "lesson", title: "Swarms", description: "", estimatedMinutes: 5)
@@ -1561,7 +1545,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
       today: { "today" }, read: { _ in nil }, write: { _, _ in }),
     canRecord: Bool = true,
     onOpened: @escaping @MainActor (StudyBlockOpening) -> Void = { _ in },
-    sessionStarted: @escaping @MainActor (String) -> Void = { _ in },
     saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
     }
   ) -> LessonPlayerStore {
@@ -1574,8 +1557,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
         clients: APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
       cache: cache, preferences: preferences, saveReadingScript: saveReadingScript,
-      lessonResource: content, choices: choices, canRecord: canRecord, defaults: defaults,
-      sessionStarted: sessionStarted)
+      lessonResource: content, choices: choices, canRecord: canRecord, defaults: defaults)
   }
 }
 
@@ -1934,7 +1916,7 @@ private let sessionLessonCompletion = #"""
      "blockId": "0192f8a4-3c2b-7d1e-8f00-000000000001", "brainPower": 62, "capsulesOpened": 0,
      "ceremony": null, "certificates": [], "checkpoint": null,
      "blocks":[],"dayProgress":{"catchUp":{"doneToday":2,"lessonsLeft":5},"lead":"done","lessonsComing":false,"percent":33},"sessionId":"s1","localDate":"2026-09-30","goalId":null,"finishedChapterId":null,"alternativePosition":null,"held":null,"deferredLessonsCount":0,"minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},"next":null,"completedMissions": ["somethingNew"],
-     "correct": 1, "fullMeal": {"bonus": 50, "paid": true}, "milestones": [],
+     "correct": 1, "fullMeal": {"bonus": 0, "paid": false}, "milestones": [],
      "missions": [{"kind": "somethingNew", "status": "done", "done": 1, "total": 1}],
      "netScore": null, "nextBlockId": null,
      "reached": {"energy": null, "level": {"brainPower": 3501, "color": "yellow", "level": 3}},

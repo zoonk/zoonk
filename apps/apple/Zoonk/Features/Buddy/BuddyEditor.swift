@@ -272,7 +272,7 @@ struct BuddyGlassesPicker: View {
 
         if counted, option.glasses == .catEye {
           Text(
-            "\(option.current) of \(option.target) days with every mission done",
+            "\(option.current) of \(option.target) days studied",
             tableName: "Buddy", comment: "Progress toward the cat-eye glasses")
         } else if counted {
           Text(
