@@ -6,8 +6,11 @@ import { type Experimental_DecisionQuestion } from "ai";
 type EvaluationInput<TInput> = TInput & { model: string };
 type BooleanQuestion = Extract<Experimental_DecisionQuestion, { type: "boolean" }>;
 
-/** Evals score every case at even odds; product code picks its own thresholds from these results. */
-const EVAL_BOOLEAN_THRESHOLD = 0.5;
+/**
+ * Evals decide at the cutoff production decides with, so a model is ranked as it would behave there.
+ * A classifier production doesn't decide with is scored at even odds.
+ */
+const EVEN_ODDS = 0.5;
 
 const EVAL_TASK = "evals";
 
@@ -47,6 +50,7 @@ export function createBooleanEvaluation<TInput, TOutput>({
 }: {
   classifier: {
     question: BooleanQuestion & { instructions: string };
+    threshold?: number;
     toInput: (input: TInput) => Record<string, string>;
   };
   toOutput: (value: boolean) => TOutput;
@@ -62,7 +66,7 @@ export function createBooleanEvaluation<TInput, TOutput>({
     const { probability } = run.answers.answer;
 
     return {
-      data: toOutput(decideBoolean({ probability, threshold: EVAL_BOOLEAN_THRESHOLD })),
+      data: toOutput(decideBoolean({ probability, threshold: classifier.threshold ?? EVEN_ODDS })),
       probabilities: { true: probability },
       systemPrompt: classifier.question.instructions,
       usage: run.usage,
