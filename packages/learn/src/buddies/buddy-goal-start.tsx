@@ -3,6 +3,7 @@
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { TutorMessage, useTutorIdentity } from "../conversation/tutor-identity";
+import { getCarryingPaste } from "../onboarding/entry/carried-material";
 import { GoalBox } from "../onboarding/entry/goal-box";
 import { useGoalExamples } from "../onboarding/entry/goal-examples";
 import { GoalFieldSubmit, useGoalFieldAction } from "../onboarding/entry/goal-field";
@@ -31,10 +32,13 @@ function GoalChips({ onPick }: { onPick: (goal: string) => void }) {
 
 export function BuddyGoalStart({
   draft = "",
+  onOpenStart,
   onSend,
   status,
 }: {
   draft?: string;
+  /** Opens Start, where a long paste or a link carried from this box goes on as material. */
+  onOpenStart: () => void;
   onSend: (goal: string) => void;
   status: BuddyStatusView;
 }) {
@@ -65,7 +69,11 @@ export function BuddyGoalStart({
       <div className="mt-auto flex flex-col gap-2.5 pt-6 pb-3 lg:pb-6">
         <GoalChips onPick={goal.fill} />
 
-        <GoalBox defaultValue={draft} goal={goal}>
+        <GoalBox
+          defaultValue={draft}
+          goal={goal}
+          onPaste={getCarryingPaste({ field: goal.field.ref, onCarried: onOpenStart })}
+        >
           <GoalFieldSubmit>{t("Build my plan")}</GoalFieldSubmit>
         </GoalBox>
       </div>

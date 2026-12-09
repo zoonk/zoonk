@@ -1,0 +1,159 @@
+"use client";
+
+import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
+import { Button } from "@zoonk/ui/components/button";
+import { FileButton } from "@zoonk/ui/components/file-button";
+import { PaperclipIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId, useState } from "react";
+import {
+  AttachFailureNotice,
+  UploadsLeft,
+  UploadsLimit,
+  useShownUploads,
+} from "../onboarding/entry/attach-notices";
+import { AttachedChips } from "../onboarding/entry/attached-chips";
+import { GoalField } from "../onboarding/entry/goal-field";
+import { type StartAttachment } from "../onboarding/entry/material-goal";
+import { ACCEPTED_FILES, useAttachMaterial } from "../onboarding/entry/use-attach-material";
+import { type AttachedSource, type GoalAttachActions } from "../onboarding/onboarding-actions";
+
+/**
+ * One piece of material for a request: words typed or pasted in the box, or one file, photo, link
+ * or long paste in its place. The send button carries the request's own action.
+ */
+export function RequestMaterialBox({
+  action,
+  attach,
+  busy,
+  language,
+  onSource,
+}: {
+  action: string;
+  attach: GoalAttachActions;
+  busy: boolean;
+  language: string;
+  onSource: (source: AttachedSource) => void;
+}) {
+  const t = useExtracted();
+  const inputId = useId();
+  const uploads = useShownUploads();
+  const capped = Boolean(uploads?.limit);
+  const [items, setItems] = useState<StartAttachment[]>([]);
+  const [words, setWords] = useState("");
+  const [sending, setSending] = useState(false);
+  const typed = words.trim();
+
+  const material = useAttachMaterial({
+    attach,
+    canAttach: true,
+    items,
+    language,
+    linksCapped: capped,
+    maxSources: 1,
+    onAdded: () => null,
+    setItems,
+  });
+
+  const send = async () => {
+    setSending(true);
+    const ready = await material.prepare(items.length === 0 ? typed : undefined);
+    setSending(false);
+    const [source] = ready ?? [];
+
+    if (source) {
+      setWords("");
+      onSource(source);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <GoalField
+        className="flex-col items-stretch"
+        onDragOver={(event) => {
+          if (event.dataTransfer.types.includes("Files")) {
+            event.preventDefault();
+          }
+        }}
+        onDrop={(event) => {
+          if (event.dataTransfer.types.includes("Files")) {
+            event.preventDefault();
+            material.addFiles([...event.dataTransfer.files]);
+          }
+        }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+      >
+        {items.length > 0 ? (
+          <AttachedChips items={items} onRemove={material.remove} />
+        ) : (
+          <>
+            <label className="sr-only" htmlFor={inputId}>
+              {t("Your material")}
+            </label>
+            <textarea
+              className="placeholder:text-muted-foreground field-sizing-content max-h-48 min-h-12 w-full resize-none bg-transparent text-base outline-none"
+              id={inputId}
+              maxLength={MAX_PASTED_TEXT_LENGTH}
+              onChange={(event) => setWords(event.target.value)}
+              onPaste={(event) => {
+                const field = event.currentTarget;
+
+                const handled = material.paste({
+                  files: [...event.clipboardData.files],
+                  selectionLength: field.selectionEnd - field.selectionStart,
+                  text: event.clipboardData.getData("text/plain"),
+                  wordsLength: field.value.length,
+                });
+
+                if (handled) {
+                  event.preventDefault();
+                }
+              }}
+              placeholder={t("Type or paste the topics, or attach a file")}
+              value={words}
+            />
+          </>
+        )}
+
+        <div className="flex items-center justify-between gap-2">
+          {capped ? (
+            <span />
+          ) : (
+            <FileButton
+              accept={ACCEPTED_FILES}
+              aria-label={t("Add a file or a photo")}
+              className="text-muted-foreground"
+              disabled={items.length > 0}
+              onChange={(event) => {
+                const files = [...(event.target.files ?? [])];
+                event.target.value = "";
+                material.addFiles(files);
+              }}
+              size="icon-lg"
+              variant="ghost"
+            >
+              <PaperclipIcon aria-hidden="true" />
+            </FileButton>
+          )}
+
+          <Button
+            busy={busy || sending}
+            disabled={items.length === 0 && !typed}
+            focusableWhenDisabled
+            type="submit"
+          >
+            {action}
+          </Button>
+        </div>
+      </GoalField>
+
+      <AttachFailureNotice failure={material.failure} />
+      {capped && <UploadsLimit />}
+      {!capped && uploads && <UploadsLeft allowance={uploads.allowance} />}
+    </div>
+  );
+}

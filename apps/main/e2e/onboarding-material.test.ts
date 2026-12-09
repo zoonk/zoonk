@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
+import { LONG_NOTES, pasteInto } from "./paste";
 
 const DRAFT_URL = /\/start\?draft=[0-9a-f-]{36}$/u;
 
@@ -26,10 +27,10 @@ function cellCycleCard({ draftId, prompt }: { draftId: string; prompt: string })
   };
 }
 
-const NOTES = "Interphase: G1, S and G2.\n\nMitosis: prophase, metaphase, anaphase, telophase.";
+const NOTES_TITLE = "Interphase: G1, S and G2.";
 
 test.describe("A goal sent with the learner's material", () => {
-  test("asks to add again material it can't read anymore, keeps it on its card through a reload, and creates the goal with it", async ({
+  test("takes a long paste whole as material, asks to add it again once it can't be read, and creates the goal with it", async ({
     noProgressUser: user,
     userWithoutProgress: page,
   }) => {
@@ -37,55 +38,68 @@ test.describe("A goal sent with the learner's material", () => {
     const resumeReads = await stopRuns({ page });
 
     await page.goto("/start");
-    const attach = page.getByRole("button", { name: "Study your own material" });
     const goalBox = page.getByRole("textbox", { name: "I want to" });
-
-    const addNotes = async () => {
-      await attach.click();
-      await page.getByRole("button", { name: "Paste text" }).click();
-      await page.getByRole("textbox", { name: "Your text" }).fill(NOTES);
-      await page.getByRole("button", { name: "Add text" }).click();
-    };
-
-    await addNotes();
-    await page.getByRole("radio", { name: /^Prepare for an exam/u }).click();
-    await goalBox.fill(words);
-
-    await prisma.learnerSource.deleteMany({ where: { origin: "upload", userId: user.id } });
-    await page.getByRole("button", { name: "Build my plan" }).click();
-
+    const send = page.getByRole("button", { name: "Build my plan" });
     const attached = page.getByRole("list", { name: "Your material" });
-    const removeNotes = page.getByRole("button", { name: "Remove Your text" });
+    const removeNotes = page.getByRole("button", { name: `Remove ${NOTES_TITLE}` });
+
+    await goalBox.fill(words);
+    await pasteInto(goalBox, LONG_NOTES);
+
+    await expect(attached).toContainText(NOTES_TITLE);
+    await expect(goalBox).toHaveValue(words);
+
+    await attached.getByRole("button", { name: NOTES_TITLE }).click();
+
+    await expect(page.getByRole("dialog", { name: "Your text" })).toContainText("Week 24");
+
+    await page.getByRole("button", { exact: true, name: "Close" }).click();
+    await send.click();
+
+    await expect(page).toHaveURL(DRAFT_URL);
+
+    const sent = await prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } });
+
+    expect(sent.materialIntent).toBeNull();
+
+    await page.getByRole("button", { exact: true, name: "Back" }).click();
+    await prisma.learnerSource.deleteMany({ where: { origin: "upload", userId: user.id } });
+    await send.click();
 
     await expect(
-      page.getByText("We can't read “Your text” anymore. Remove it and add it again."),
+      page.getByText(`We can't read “${NOTES_TITLE}” anymore. Remove it and add it again.`),
     ).toBeVisible();
 
     await expect(attached).toContainText("Can't be read anymore");
     await expect(goalBox).toHaveValue(words);
 
     await removeNotes.click();
-    await addNotes();
+    await pasteInto(goalBox, LONG_NOTES);
 
     await expect(removeNotes).toBeVisible();
     await expect(attached).not.toContainText("Can't be read");
 
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await send.click();
 
     await expect(page).toHaveURL(DRAFT_URL);
 
     const [draft, upload] = await Promise.all([
-      prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } }),
+      prisma.onboardingDraft.findFirstOrThrow({
+        orderBy: { createdAt: "desc" },
+        where: { prompt: words },
+      }),
       prisma.learnerSource.findFirstOrThrow({ where: { origin: "upload", userId: user.id } }),
     ]);
 
-    expect(draft).toMatchObject({ materialIntent: "exam", sourceIds: [upload.sourceId] });
+    expect(draft.sourceIds).toStrictEqual([upload.sourceId]);
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
 
     await resumeReads();
 
+    // The reading of "test on Friday" stores the intent with the card; here it's written for it.
     await prisma.onboardingDraft.update({
       data: {
+        materialIntent: "exam",
         status: "understood",
         understanding: cellCycleCard({ draftId: draft.id, prompt: words }),
       },
@@ -120,5 +134,74 @@ test.describe("A goal sent with the learner's material", () => {
         where: { goalId_sourceId: { goalId: goal.id, sourceId: upload.sourceId } },
       }),
     ).resolves.toMatchObject({ origin: "upload" });
+  });
+});
+
+test.describe("Material sent with the learner's words, or without any", () => {
+  test("asks what the material is for when it goes without words, and sends the choice with it", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    await stopRuns({ page });
+    await page.goto("/start");
+
+    await pasteInto(page.getByRole("textbox", { name: "I want to" }), LONG_NOTES);
+    await page.getByRole("button", { name: "Build my plan" }).click();
+
+    await expect(page.getByRole("heading", { name: "What do you want to do?" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
+
+    await page.getByRole("radio", { name: /^Prepare for an exam/u }).click();
+
+    await expect(page).toHaveURL(DRAFT_URL);
+
+    const upload = await prisma.learnerSource.findFirstOrThrow({
+      where: { origin: "upload", userId: user.id },
+    });
+
+    await expect(
+      prisma.onboardingDraft.findFirstOrThrow({
+        orderBy: { createdAt: "desc" },
+        where: { userId: user.id },
+      }),
+    ).resolves.toMatchObject({ materialIntent: "exam", sourceIds: [upload.sourceId] });
+  });
+
+  test("asks the material a question sent with it, in the learner's own words", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const question = `what happens in the second checkpoint? ${uniqueTag()}`;
+    const asked: string[] = [];
+
+    await stopRuns({ page });
+
+    await page.route("**/v1/material-questions", (route) => {
+      asked.push(route.request().postData() ?? "");
+      return route.fulfill({ json: { answer: "The cell checks its DNA.", citations: [] } });
+    });
+
+    await page.goto("/start");
+    const goalBox = page.getByRole("textbox", { name: "I want to" });
+
+    await goalBox.fill(question);
+    await pasteInto(goalBox, LONG_NOTES);
+    await page.getByRole("button", { name: "Build my plan" }).click();
+
+    await expect(page).toHaveURL(DRAFT_URL);
+
+    await prisma.onboardingDraft.updateMany({
+      data: {
+        status: "understood",
+        understanding: { question: "The cell cycle checkpoints", status: "explain" },
+      },
+      where: { prompt: question, userId: user.id },
+    });
+
+    await page.getByRole("button", { name: "Try again" }).click();
+
+    await expect(page.getByText("The cell checks its DNA.")).toBeVisible();
+    expect(asked).toHaveLength(1);
+    expect(JSON.parse(asked[0] ?? "{}")).toMatchObject({ question });
   });
 });

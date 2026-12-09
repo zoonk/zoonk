@@ -6,6 +6,7 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
 import { asPersona } from "./learn-personas";
+import { LONG_NOTES, pasteInto } from "./paste";
 
 const PHOTO = "Cell cycle notes.jpg";
 const NOTES = "Interphase: G1, S and G2.\n\nMitosis: prophase, metaphase, anaphase, telophase.";
@@ -92,7 +93,7 @@ async function editGoal(page: Page) {
   await back.click();
 }
 
-/** Pastes notes on Start and sends a goal while they're still being added, until `finishAdding`. */
+/** Pastes notes on Start and sends a goal, which waits while they're added, until `finishAdding`. */
 async function sendWhileAdding(page: Page, answer: (route: Route) => Promise<void>) {
   const words = `test on Friday ${uniqueTag()}`;
   const { promise: added, resolve } = Promise.withResolvers<null>();
@@ -106,17 +107,11 @@ async function sendWhileAdding(page: Page, answer: (route: Route) => Promise<voi
 
   await page.goto("/start");
 
-  const attach = page.getByRole("button", { name: "Study your own material" });
+  const goalBox = page.getByRole("textbox", { name: "I want to" });
   const send = page.getByRole("button", { name: "Build my plan" });
 
-  await attach.click();
-  await page.getByRole("button", { name: "Paste text" }).click();
-  await page.getByRole("textbox", { name: "Your text" }).fill(NOTES);
-  await page.getByRole("button", { name: "Add text" }).click();
-
-  await expect(page.getByText("Adding your material…")).toBeVisible();
-
-  await page.getByRole("textbox", { name: "I want to" }).fill(words);
+  await goalBox.fill(words);
+  await pasteInto(goalBox, LONG_NOTES);
   await send.click();
 
   await expect(send).toHaveAttribute("aria-busy", "true");
@@ -149,8 +144,9 @@ test.describe("Material that's read after it's added", () => {
 
     await page.goto(`/start?draft=${draft.id}`);
     await editGoal(page);
-    await page.getByRole("radio", { name: /^Ask questions/u }).click();
+    await page.getByRole("textbox", { name: "I want to" }).fill("");
     await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("radio", { name: /^Ask questions/u }).click();
 
     await page.getByRole("textbox", { name: "Your question" }).fill("What happens in S?");
     await page.getByRole("button", { exact: true, name: "Ask" }).click();
@@ -252,8 +248,7 @@ async function pasteNotes(page: Page) {
   }
 
   await upload.click();
-  await page.getByRole("button", { name: "Paste text" }).click();
-  await page.getByRole("textbox", { name: "Your text" }).fill("My notes");
+  await page.getByRole("textbox", { name: "Your material" }).fill("My notes");
 }
 
 /** The upload and the answer are faked, so the card follows a seeded source; its reads are real. */
@@ -284,7 +279,7 @@ test.describe("Today's upload request with material that's read after it's added
       const answers = await attachAs(page, { id: photo.id, readStatus: "unreadable" });
 
       await openUploads(page);
-      await page.getByRole("button", { name: "Add text" }).click();
+      await page.getByRole("button", { name: "Upload a document" }).click();
 
       await expect(page.getByText(UNREADABLE_LINE).filter({ visible: true }).first()).toBeVisible();
       await expect(page.getByRole("button", { name: "Upload a document" })).toBeVisible();

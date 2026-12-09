@@ -1,20 +1,23 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { PageSectionTitle } from "../../_components/page";
 import { type Choice, ChoiceList } from "../choice-list";
+import { OnboardingColumn, OnboardingHeading, OnboardingTitle } from "../onboarding-frame";
+import { AttachedChips } from "./attached-chips";
+import { type StartAttachment } from "./material-goal";
 
 export type MaterialIntent = "exam" | "questions" | "understand";
 
-export function MaterialIntentChoice({
-  className,
-  onChange,
-  value,
+/**
+ * Material sent with no words doesn't say what it's for, so this asks once, under the material it's
+ * about; words sent with it say it themselves. Picking sends.
+ */
+export function MaterialIntentScreen({
+  items,
+  onChoose,
 }: {
-  className?: string;
-  onChange: (intent: MaterialIntent) => void;
-  value: MaterialIntent | null;
+  items: readonly StartAttachment[];
+  onChoose: (intent: MaterialIntent) => void;
 }) {
   const t = useExtracted();
 
@@ -40,14 +43,19 @@ export function MaterialIntentChoice({
   ];
 
   return (
-    <section className={cn("flex flex-col gap-3", className)}>
-      <PageSectionTitle>{t("What do you want to do?")}</PageSectionTitle>
+    <OnboardingColumn>
+      <OnboardingHeading>
+        <OnboardingTitle>{t("What do you want to do?")}</OnboardingTitle>
+      </OnboardingHeading>
+
+      <AttachedChips items={items} />
+
       <ChoiceList
         choices={choices}
         label={t("What you want to do with your material")}
-        onChange={onChange}
-        value={value}
+        onChange={onChoose}
+        value={null}
       />
-    </section>
+    </OnboardingColumn>
   );
 }

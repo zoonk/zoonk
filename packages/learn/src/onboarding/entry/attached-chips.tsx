@@ -4,21 +4,51 @@ import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CircleAlertIcon, FileTextIcon, XIcon } from "lucide-react";
+import {
+  CircleAlertIcon,
+  FileTextIcon,
+  ImageIcon,
+  LinkIcon,
+  type LucideIcon,
+  NotepadTextIcon,
+  XIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChangeSaveError } from "../../_components/save-error";
-import { type StartAttachment } from "./material-goal";
+import { type MaterialKind, type StartAttachment } from "./material-goal";
 
 function isUnreadable(item: StartAttachment): boolean {
   return Boolean(item.missing) || item.readStatus === "unreadable";
 }
 
-function ChipIcon({ item }: { item: StartAttachment }) {
+const KIND_ICONS = {
+  file: FileTextIcon,
+  image: ImageIcon,
+  link: LinkIcon,
+  text: NotepadTextIcon,
+} satisfies Record<MaterialKind, LucideIcon>;
+
+/** One slot for every state, so a read settling or a photo loading moves nothing. */
+function ChipMark({ item }: { item: StartAttachment }) {
   if (item.readStatus === "reading" && !item.missing) {
     return <Spinner aria-hidden="true" className="shrink-0" />;
   }
 
-  const Icon = isUnreadable(item) ? CircleAlertIcon : FileTextIcon;
+  if (isUnreadable(item)) {
+    return <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />;
+  }
+
+  if (item.preview) {
+    return (
+      <span
+        aria-hidden="true"
+        className="rounded-meter size-4 shrink-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${item.preview})` }}
+      />
+    );
+  }
+
+  const Icon = KIND_ICONS[item.kind ?? "file"];
   return <Icon aria-hidden="true" className="size-4 shrink-0" />;
 }
 
@@ -50,12 +80,49 @@ function useChipState(item: StartAttachment): string | null {
     : null;
 }
 
+const CHIP_FOCUS_CLASS =
+  "focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-[3px]";
+
+/** A pasted text opens to be read or put back; the other kinds only show what they are. */
+function ChipName({
+  item,
+  onOpen,
+  title,
+}: {
+  item: StartAttachment;
+  onOpen?: (id: string) => void;
+  title: string;
+}) {
+  const body = (
+    <>
+      <ChipMark item={item} />
+      <span className="max-w-56 truncate">{title}</span>
+    </>
+  );
+
+  if (item.text && onOpen) {
+    return (
+      <button
+        className={cn("flex min-w-0 items-center gap-1.5 text-left", CHIP_FOCUS_CLASS)}
+        onClick={() => onOpen(item.id)}
+        type="button"
+      >
+        {body}
+      </button>
+    );
+  }
+
+  return <span className="flex min-w-0 items-center gap-1.5">{body}</span>;
+}
+
 function AttachedChip({
   item,
+  onOpen,
   onRemove,
 }: {
   item: StartAttachment;
-  onRemove: (id: string) => void;
+  onOpen?: (id: string) => void;
+  onRemove?: (id: string) => void;
 }) {
   const t = useExtracted();
   const title = item.title || t("Your text");
@@ -65,25 +132,29 @@ function AttachedChip({
   return (
     <li
       className={cn(
-        "flex max-w-full items-center gap-1.5 rounded-md py-1 pr-1 pl-3 text-sm",
+        "flex h-9 max-w-full items-center gap-1 rounded-md pl-3 text-sm",
+        onRemove ? "pr-1" : "pr-3",
         unreadable ? "bg-destructive/10 text-destructive-text dark:bg-destructive/20" : "bg-muted",
       )}
     >
-      <ChipIcon item={item} />
-      <span className="truncate">{title}</span>
+      <ChipName item={item} onOpen={onOpen} title={title} />
       {state && <span className="sr-only">{`, ${state}`}</span>}
-      <Button
-        aria-label={t("Remove {title}", { title })}
-        className={cn(
-          "size-7",
-          unreadable && "hover:bg-destructive/20 hover:text-destructive-text",
-        )}
-        onClick={() => onRemove(item.id)}
-        size="icon"
-        variant="ghost"
-      >
-        <XIcon aria-hidden="true" />
-      </Button>
+
+      {onRemove && (
+        <Button
+          aria-label={t("Remove {title}", { title })}
+          className={cn(
+            "size-7 shrink-0",
+            unreadable && "hover:bg-destructive/20 hover:text-destructive-text",
+          )}
+          onClick={() => onRemove(item.id)}
+          size="icon"
+          type="button"
+          variant="ghost"
+        >
+          <XIcon aria-hidden="true" />
+        </Button>
+      )}
     </li>
   );
 }
@@ -156,33 +227,35 @@ export function UnreadableNote({ items }: { items: StartAttachment[] }) {
   );
 }
 
+/** Without `onRemove` the chips only show what goes with the goal. */
 export function AttachedChips({
   items,
+  onOpen,
   onRemove,
 }: {
-  items: StartAttachment[];
-  onRemove: (id: string) => void;
+  items: readonly StartAttachment[];
+  onOpen?: (id: string) => void;
+  onRemove?: (id: string) => void;
 }) {
   const t = useExtracted();
 
   return (
-    <>
-      <ul aria-label={t("Your material")} className="flex flex-wrap gap-2">
-        {items.map((item) => (
-          <AttachedChip item={item} key={item.id} onRemove={onRemove} />
-        ))}
-      </ul>
-
-      {items.length >= MAX_GOAL_SOURCES && (
-        <p className="text-muted-foreground text-sm" role="status">
-          {t({
-            description:
-              "Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.",
-            message: "{count, number} files is the most for one goal. Remove one to add another.",
-            values: { count: MAX_GOAL_SOURCES },
-          })}
-        </p>
-      )}
-    </>
+    <ul aria-label={t("Your material")} className="flex flex-wrap gap-2" data-slot="material-chips">
+      {items.map((item) => (
+        <AttachedChip item={item} key={item.id} onOpen={onOpen} onRemove={onRemove} />
+      ))}
+    </ul>
   );
+}
+
+/** The paperclip is off once a goal has as much material as it can use. */
+export function useMaterialFullLine() {
+  const t = useExtracted();
+
+  return t({
+    description:
+      "Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.",
+    message: "{count, number} files is the most for one goal. Remove one to add another.",
+    values: { count: MAX_GOAL_SOURCES },
+  });
 }

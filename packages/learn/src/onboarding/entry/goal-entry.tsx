@@ -1,8 +1,6 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { PageSectionTitle } from "../../_components/page";
@@ -15,38 +13,37 @@ import {
   OnboardingTitle,
 } from "../onboarding-frame";
 import { useOnboardingHost } from "../onboarding-host";
-import { GoalBox } from "./goal-box";
+import { GoalBox, type GoalPasteHandler } from "./goal-box";
 import { GoalEntrySubmit } from "./goal-entry-submit";
 import { GoalExamples } from "./goal-examples";
-import { useGoalFieldAction } from "./goal-field";
+import { type useGoalFieldAction } from "./goal-field";
 import { GoalErrorAlert } from "./goal-outcomes";
 
+/** The box's material: chips in it, the paperclip among its controls, and what to say under it. */
+export type GoalEntryMaterial = {
+  chips: React.ReactNode;
+  notices: React.ReactNode;
+  onDropFiles: (files: File[]) => void;
+  onPaste: GoalPasteHandler;
+  paperclip: React.ReactNode;
+};
+
 export function GoalEntry({
-  attachDisabled = false,
-  attachOpen,
-  attachRef,
-  attachment,
-  canSubmitEmpty = false,
   defaultGoal,
   error,
   fromSharedPlan = false,
+  goal,
   hasAccount,
-  onAttach,
-  onSubmit,
+  material,
   sending = false,
   signUpHref,
 }: {
-  attachDisabled?: boolean;
-  attachOpen?: boolean;
-  attachRef?: React.Ref<HTMLButtonElement>;
-  attachment?: React.ReactNode;
-  canSubmitEmpty?: boolean;
   defaultGoal: string;
   error: GoalError | null;
   fromSharedPlan?: boolean;
+  goal: ReturnType<typeof useGoalFieldAction>;
   hasAccount: boolean;
-  onAttach?: () => void;
-  onSubmit: (goal: string) => void;
+  material?: GoalEntryMaterial;
   /** Sent, and waiting for material still being added before it goes. */
   sending?: boolean;
   signUpHref: string;
@@ -55,12 +52,6 @@ export function GoalEntry({
   const host = useOnboardingHost();
   const section = host?.kind === "section";
   const formId = useId();
-
-  const goal = useGoalFieldAction({
-    canSendEmpty: canSubmitEmpty,
-    defaultValue: defaultGoal,
-    onSend: onSubmit,
-  });
 
   return (
     <OnboardingColumn
@@ -80,32 +71,23 @@ export function GoalEntry({
         </OnboardingHeading>
       )}
 
-      <GoalBox defaultValue={defaultGoal} goal={goal} id={formId}>
-        {onAttach && (
-          <Button
-            aria-expanded={attachOpen}
-            aria-label={t("Study your own material")}
-            className="text-muted-foreground me-auto shrink-0 @xl:ms-0 @xl:me-0"
-            disabled={attachDisabled}
-            edge="start"
-            // Keeps focus when the last material that fits closes the panel it was in.
-            focusableWhenDisabled
-            onClick={onAttach}
-            ref={attachRef}
-            size="icon-lg"
-            type="button"
-            variant="ghost"
-          >
-            <PaperclipIcon aria-hidden="true" />
-          </Button>
-        )}
+      <div className="flex flex-col gap-3">
+        <GoalBox
+          defaultValue={defaultGoal}
+          goal={goal}
+          id={formId}
+          material={material?.chips}
+          onDropFiles={material?.onDropFiles}
+          onPaste={material?.onPaste}
+        >
+          {material?.paperclip}
+          {section && <GoalEntrySubmit busy={sending} disabled={goal.disabled} />}
+        </GoalBox>
 
-        {section && <GoalEntrySubmit busy={sending} disabled={goal.disabled} />}
-      </GoalBox>
+        {material?.notices}
+      </div>
 
       {section && !hasAccount && <FreeStartNote className="min-[72rem]:hidden" />}
-
-      {attachment}
 
       <GoalErrorAlert error={error} signUpHref={signUpHref} />
 

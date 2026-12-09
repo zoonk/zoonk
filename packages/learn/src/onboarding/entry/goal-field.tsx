@@ -54,14 +54,19 @@ export function useGoalFieldAction({
     send(typeof words === "string" ? words : "");
   };
 
-  const fill = (words: string) => {
+  /** Puts `words` in the box as if typed, without taking focus. */
+  const replace = (words: string) => {
     const field = ref.current;
 
     if (field) {
       field.value = words;
       field.dispatchEvent(new Event("input", { bubbles: true }));
-      field.focus();
     }
+  };
+
+  const fill = (words: string) => {
+    replace(words);
+    ref.current?.focus();
   };
 
   const onInput = (event: React.InputEvent<HTMLTextAreaElement>) =>
@@ -72,6 +77,7 @@ export function useGoalFieldAction({
     disabled: mounted && !hasWords && !canSendEmpty,
     field: { name: GOAL_FIELD, onInput, ref },
     fill,
+    replace,
     send,
   };
 }

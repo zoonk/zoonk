@@ -1,8 +1,9 @@
 "use client";
 
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
+import { useEffect, useEffectEvent, useId, useState } from "react";
 import {
   GoalField,
   GoalFieldExample,
@@ -14,27 +15,92 @@ import { useLocalGoalExample } from "./use-local-goal-example";
 
 type GoalAction = ReturnType<typeof useGoalFieldAction>;
 
+/** What a paste brings: files (a copied photo) or text, and where in the words it lands. */
+export type GoalPaste = {
+  files: File[];
+  selectionLength: number;
+  text: string;
+  wordsLength: number;
+};
+
+/** True when the material took it, so it never lands in the words. */
+export type GoalPasteHandler = (paste: GoalPaste) => boolean;
+
+function hasFiles(transfer: DataTransfer | null): boolean {
+  return Boolean(transfer?.types.includes("Files"));
+}
+
+function toPaste(field: HTMLTextAreaElement, transfer: DataTransfer): GoalPaste {
+  return {
+    files: [...transfer.files],
+    selectionLength: field.selectionEnd - field.selectionStart,
+    text: transfer.getData("text/plain"),
+    wordsLength: field.value.length,
+  };
+}
+
+/**
+ * The limit stays out of the server's HTML: a browser cuts a paste at `maxLength` before the page's
+ * code arrives. Words already past it then go to `onPaste` whole, as a paste would.
+ */
+function useWordsLimit({
+  goal,
+  onPaste,
+}: {
+  goal: Pick<GoalAction, "field" | "replace">;
+  onPaste?: GoalPasteHandler;
+}) {
+  const mounted = useIsMounted();
+
+  const takeEarlyPaste = useEffectEvent(() => {
+    const words = goal.field.ref.current?.value ?? "";
+
+    if (!onPaste || words.length <= MAX_GOAL_PROMPT_LENGTH) {
+      return;
+    }
+
+    if (onPaste({ files: [], selectionLength: 0, text: words, wordsLength: 0 })) {
+      goal.replace("");
+    }
+  });
+
+  useEffect(() => {
+    takeEarlyPaste();
+  }, []);
+
+  return mounted ? MAX_GOAL_PROMPT_LENGTH : undefined;
+}
+
 /**
  * The box a goal is typed in on every app page that starts one (Today, the Plan, the buddy): "I want
- * to", an example from the learner's own country, then the box's own controls (`children`), which
- * take the line under the words when the box is narrow.
+ * to", an example from the learner's own country, the learner's material under the words, then the
+ * box's own controls (`children`), which take the line under them when the box is narrow. A long
+ * paste, a lone link and a file go to `onPaste` and `onDropFiles`, so nothing is cut at the limit.
  */
 export function GoalBox({
   children,
   defaultValue,
   goal,
   id,
+  material,
+  onDropFiles,
+  onPaste,
 }: {
   children?: React.ReactNode;
   defaultValue?: string;
-  goal: Pick<GoalAction, "action" | "field">;
+  goal: Pick<GoalAction, "action" | "field" | "replace">;
   /** The form's id, for a submit button drawn outside the box. */
   id?: string;
+  material?: React.ReactNode;
+  onDropFiles?: (files: File[]) => void;
+  onPaste?: GoalPasteHandler;
 }) {
   const t = useExtracted();
   const example = useLocalGoalExample();
   const inputId = useId();
   const exampleId = useId();
+  const [dragging, setDragging] = useState(false);
+  const maxLength = useWordsLimit({ goal, onPaste });
 
   const exampleText = t({
     description:
@@ -47,10 +113,32 @@ export function GoalBox({
   return (
     <GoalField
       action={goal.action}
-      className="@container grid grid-cols-[minmax(0,1fr)_auto]"
+      className="data-dragging:inset-ring-ring data-dragging:ring-ring/50 @container grid grid-cols-[minmax(0,1fr)_auto] data-dragging:ring-[3px]"
+      data-dragging={dragging || undefined}
       id={id}
+      onDragLeave={(event) => {
+        const into = event.relatedTarget;
+
+        if (!(into instanceof Node && event.currentTarget.contains(into))) {
+          setDragging(false);
+        }
+      }}
+      onDragOver={(event) => {
+        if (onDropFiles && hasFiles(event.dataTransfer)) {
+          event.preventDefault();
+          setDragging(true);
+        }
+      }}
+      onDrop={(event) => {
+        setDragging(false);
+
+        if (onDropFiles && hasFiles(event.dataTransfer)) {
+          event.preventDefault();
+          onDropFiles([...event.dataTransfer.files]);
+        }
+      }}
     >
-      <div className="col-span-2 flex min-w-0 items-start gap-2 @xl:col-span-1">
+      <div className="col-span-2 row-start-1 flex min-w-0 items-start gap-2 @xl:col-span-1">
         <GoalFieldLabel htmlFor={inputId}>{t("I want to")}</GoalFieldLabel>
 
         <div className="group/goal grid min-w-0 flex-1">
@@ -61,14 +149,23 @@ export function GoalBox({
             className="col-start-1 row-start-1 contain-inline-size"
             defaultValue={defaultValue}
             id={inputId}
-            maxLength={MAX_GOAL_PROMPT_LENGTH}
+            maxLength={maxLength}
+            onPaste={(event) => {
+              if (onPaste?.(toPaste(event.currentTarget, event.clipboardData))) {
+                event.preventDefault();
+              }
+            }}
             placeholder=" "
             {...goal.field}
           />
         </div>
       </div>
 
-      <div className="col-span-2 flex items-center justify-end gap-1 empty:hidden @xl:col-span-1">
+      <div className="col-span-2 row-start-2 min-w-0 empty:hidden" data-slot="goal-material">
+        {material}
+      </div>
+
+      <div className="col-span-2 row-start-3 flex items-center justify-end gap-1 empty:hidden @xl:col-span-1 @xl:col-start-2 @xl:row-start-1">
         {children}
       </div>
     </GoalField>
