@@ -33,6 +33,8 @@
   "exam_choice_left_out": "51ee9b7d5f55acd41993345ae765d0f949b8b1411987d4d75aad2ec1f057534c",
   "exam_choice_left_out_several": "726637134c5f96310f05eedad413e96a07fbdbb60c04e50c82da77471f334c89",
   "exam_choice_pick_up_to": "693d325247b44b8b070993e0ef9e04b4a23ca0bdddc79cb36cf812f0d46a381f",
+  "field_characters_left": "0ae7d6f5e36ba4d0fe2ec85c1a4326b4735911aa46419e9278bacc4696072f77",
+  "field_no_characters_left": "2efb9dbbbd214d1bd1ae941f78ff66526c5fd289b4e96061bed33bb6c4ab12fc",
   "gate_build_plan": "213a6aac116dc01a1430a4b4677720d2f76de9e094f4ad231a53f3b18e345f0f",
   "gate_log_in": "1c71d46eaf237666a02992594fcf206f0995899f0f72eff412c4c5535e8b2162",
   "gate_session_ended_description": "0bbc2de5edb86886ddb1ca0748a39a70874ea4a7a0c22105a921a52d20f00f1b",
@@ -213,4 +215,11 @@ Title of the panel that explains a checked answer in full. -->
         <item quantity="one">Üst üste %d doğru</item>
         <item quantity="other">Üst üste %d doğru</item>
     </plurals>
+    <!-- What TalkBack reads with a text field near its length limit: how many more characters the learner can type. -->
+    <plurals name="field_characters_left">
+        <item quantity="one">%d karakter daha yazabilirsin</item>
+        <item quantity="other">Yazabileceğin karakter sayısı: %d</item>
+    </plurals>
+    <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
+    <string name="field_no_characters_left">Karakter kalmadı</string>
 </resources>

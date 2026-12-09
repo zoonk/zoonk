@@ -584,6 +584,7 @@
     "./library/sources/source-change-notices": "./src/library/sources/source-change-notices.ts",
     "./library/sources/source-citation": "./src/library/sources/source-citation.ts",
     "./library/sources/source-contract": "./src/library/sources/source-contract.ts",
+    "./library/sources/source-limits": "./src/library/sources/source-limits.ts",
     "./library/sources/source-visibility": "./src/library/sources/source-visibility.ts",
     "./library/sources/stored-research-sources": "./src/library/sources/stored-research-sources.ts",
     "./library/sources/web-sources": "./src/library/sources/web-sources.ts",

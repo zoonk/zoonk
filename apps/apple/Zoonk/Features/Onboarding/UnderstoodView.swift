@@ -534,7 +534,7 @@ private struct RewritableWords: View {
       Section {
         MultilineTextField(
           text: $value, limit: SentGoal.promptLimit,
-          label: label, onSubmit: rewrite
+          label: label, opensWithCaretAtEnd: true, onSubmit: rewrite
         )
         .lineLimit(1...8)
         .submitLabel(.go)

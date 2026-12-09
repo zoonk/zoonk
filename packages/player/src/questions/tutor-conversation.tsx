@@ -35,7 +35,7 @@ type TutorConversationProps = ConversationLogProps & {
 };
 
 const COMPOSER_POSITION =
-  "sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] lg:bottom-0 z-10 -mx-4 bg-linear-to-t from-background from-75% to-transparent px-4 pt-6 pb-3 lg:pb-6";
+  "sticky bottom-(--tab-bar-height) lg:bottom-0 z-10 -mx-4 bg-linear-to-t from-background from-75% to-transparent px-4 pt-6 pb-3 lg:pb-6";
 
 function SignUpPrompt() {
   const t = useExtracted();

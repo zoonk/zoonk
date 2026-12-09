@@ -39,6 +39,26 @@ function androidExceptions(): AlignmentException[] {
 
 export const EXCEPTIONS: AlignmentException[] = [
   {
+    configuration: "phone touch en-US",
+    issue: 3079,
+    maxMeasured: 1564,
+    piece: "page",
+    reason:
+      "Android's goal box scrolls a goal past its line cap with no sign it continues, on main too",
+    relation: "cut",
+    scenario: "CharactersLeftScreenshots.goalBoxNearLimit",
+  },
+  {
+    configuration: "phone touch en-US",
+    issue: 3079,
+    maxMeasured: 172,
+    piece: "page",
+    reason:
+      "Android's question panel scrolls a question past its line cap with no sign it continues, on main too",
+    relation: "cut",
+    scenario: "CharactersLeftScreenshots.questionPanelNearLimit",
+  },
+  {
     configuration: "laptop keys",
     issue: 3775,
     maxMeasured: 3,

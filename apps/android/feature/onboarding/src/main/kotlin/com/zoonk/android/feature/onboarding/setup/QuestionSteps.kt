@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -65,7 +64,6 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.readOnlyFieldState
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -867,7 +865,7 @@ private fun AnswerField(
     val focus = remember { FocusRequester() }
     OutlinedTextField(
         state = state,
-        inputTransformation = InputTransformation.fitTo(MAX_ANSWER_LENGTH),
+        maxLength = MAX_ANSWER_LENGTH,
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
         label = label,
         placeholder = placeholder?.let { { Text(it) } },
