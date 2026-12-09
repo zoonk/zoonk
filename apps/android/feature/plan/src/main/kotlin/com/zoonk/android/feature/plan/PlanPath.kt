@@ -48,6 +48,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.goalcontent.planOutsideReason
 import com.zoonk.android.feature.today.FoldChevron
 import com.zoonk.android.ui.characters.Trickster
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -64,6 +65,7 @@ import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.markSize
@@ -941,7 +943,7 @@ internal fun MockRow(
             reschedule?.let { id ->
                 {
                     var open by remember { mutableStateOf(false) }
-                    Box {
+                    Box(Modifier.iconButtonEdge(ButtonEdge.End)) {
                         MoreButton(
                             onClick = { open = true },
                             contentDescription = stringResource(R.string.today_step_more_options, name),
