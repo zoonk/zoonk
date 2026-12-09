@@ -273,6 +273,14 @@ function readDatedClaims(events: readonly ClaimEvent[]): Map<string, DatedClaim>
   );
 }
 
+/** The skills whose claim no answer has confirmed yet, the longest-standing claim first. */
+export function listToConfirm(events: readonly ClaimEvent[]): string[] {
+  return [...readDatedClaims(events)]
+    .filter(([, { claim }]) => claim === "toConfirm")
+    .toSorted(([, a], [, b]) => a.since.getTime() - b.since.getTime())
+    .map(([skillId]) => skillId);
+}
+
 /** Studied skills have no claim to take on trust; practice misses reopen unstudied claims even after confirmation. */
 export function readSkillClaims(events: readonly ClaimEvent[]): Map<string, SkillClaim> {
   return new Map([...readDatedClaims(events)].map(([skillId, { claim }]) => [skillId, claim]));

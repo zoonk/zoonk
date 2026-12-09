@@ -105,10 +105,12 @@ async function loadWeakestSkills({
     .map((row) => row.skillId);
 }
 
-type PlanLesson = Pick<PlanItem, "skillId" | "status" | "titleSnapshot"> & { lessonId: string };
+export type PlanLesson = Pick<PlanItem, "skillId" | "status" | "titleSnapshot"> & {
+  lessonId: string;
+};
 
 /** Prefer a finished teaching lesson over a later unstarted lesson that happens to share the skill. */
-async function loadCapsuleSources({
+export async function loadCapsuleSources({
   planLessons,
   skillIds,
 }: {
@@ -155,7 +157,7 @@ async function loadCapsuleSources({
 }
 
 /** Each recording may appear in only one capsule; unheard first, then least recently heard. */
-function pickCapsuleRecordings({
+export function pickCapsuleRecordings({
   groups,
   listeningSkillIds,
   recordings,
