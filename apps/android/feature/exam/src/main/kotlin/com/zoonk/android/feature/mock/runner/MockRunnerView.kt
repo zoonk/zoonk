@@ -319,7 +319,8 @@ private fun RunnerProgress(
     val progressLabel = stringResource(R.string.mock_progress_label)
 
     Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth()) {
+        // The scroll clips what's drawn above the pane, so the pace mark's top needs this room.
+        Box(Modifier.fillMaxWidth().padding(top = 4.dp)) {
             LinearProgressIndicator(
                 progress = { if (counts.total > 0) counts.answered / counts.total.toFloat() else 0f },
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = progressLabel },
