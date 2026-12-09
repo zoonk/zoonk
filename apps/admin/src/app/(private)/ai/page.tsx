@@ -71,7 +71,7 @@ export default function AiPage({ searchParams }: PageProps<"/ai">) {
   return (
     <AdminPage>
       <AdminPageHeader title="AI" />
-      <AdminPageBody className="gap-10">
+      <AdminPageBody>
         <Suspense fallback={<AdminSectionSkeleton rows={8} />}>
           <AiTabs searchParams={searchParams} />
         </Suspense>

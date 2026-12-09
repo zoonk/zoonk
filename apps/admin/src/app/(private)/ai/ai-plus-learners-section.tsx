@@ -210,7 +210,7 @@ export async function AiPlusLearnersSection() {
   const sinceLabel = formatDay(since, { year: false });
 
   return (
-    <>
+    <div className="flex flex-col gap-10">
       <Summary learners={learners} prices={prices} />
 
       <AdminSection
@@ -234,6 +234,6 @@ export async function AiPlusLearnersSection() {
           ))}
         </AdminTableColumns>
       </AdminSection>
-    </>
+    </div>
   );
 }
