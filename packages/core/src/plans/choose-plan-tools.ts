@@ -4,7 +4,7 @@ import { trackPlanEdited } from "../analytics/track-plan-edited";
 import { getToolKey } from "../library/chapters/chapter-tools";
 import { type SetupLesson, findSetupLesson } from "../library/tools/find-or-create-setup-lesson";
 import { type SetupLessonWriting } from "../library/tools/setup-lesson-contract";
-import { findOwnedPlan, loadPlanChangeView } from "./_utils/owned-plan";
+import { findOwnedPlan } from "./_utils/owned-plan";
 import { findCurrentPhase } from "./_utils/phase-states";
 import { type PlanContext } from "./_utils/plan-context";
 import { loadPlanAtToken } from "./_utils/plan-token";
@@ -14,11 +14,11 @@ import { type PlanOperationError } from "./path/plan-operations";
 import { type PlanGraph } from "./path/plan-state";
 import { withPlanRetry } from "./plan-conflict";
 import { type PlanOperation } from "./plan-contract";
+import { type PathChangeView } from "./plan-path-view-contract";
 import { type PlanToolChoiceInput } from "./plan-tool-choice-contract";
-import { type PlanChangeView } from "./plan-view-contract";
 
 export type PlanToolChoiceResult =
-  | { change: PlanChangeView | null; status: "applied" }
+  | { change: PathChangeView | null; status: "applied" }
   | { status: "preparing"; writing: SetupLessonWriting }
   | { error: PlanOperationError | "unknownTool" | "retiredOperation"; status: "invalid" }
   | { status: "notFound" | "unauthorized" };
@@ -173,7 +173,7 @@ export async function choosePlanTools({
       return result;
     }
 
-    const change = result.status === "applied" ? await loadPlanChangeView(result.changeId) : null;
+    const change = result.status === "applied" ? result.change : null;
 
     trackPlanEdited({ changeKind: "setTools", goalId, userId: goal.userId });
 
