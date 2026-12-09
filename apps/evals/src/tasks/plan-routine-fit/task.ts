@@ -4,7 +4,6 @@ import {
   type PlanRoutineFitParams,
   fitPlanToRoutineFacts,
 } from "@zoonk/ai/tasks/plans/plan-routine-fit";
-import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "@zoonk/core/plans/daily-minutes";
 import { type PlanEditExpected, scorePlanEditIntent } from "../plan-edit-intent/scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -16,10 +15,7 @@ export const planRoutineFitTask: Task<
   description:
     "Fit a new plan's week to the learner's routine from memory: days off, lighter days and light weeks",
   generate: (params) =>
-    fitPlanToRoutineFacts({
-      ...params,
-      dailyMinutesLimits: { max: MAX_PICKABLE_DAILY_MINUTES, min: MIN_DAILY_MINUTES },
-    }),
+    fitPlanToRoutineFacts({ ...params, dailyMinutesLimits: { max: 480, min: 5 } }),
   id: "plan-routine-fit",
   name: "Plan routine fit",
   priorities: {
