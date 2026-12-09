@@ -30,7 +30,7 @@ env:
 
 jobs:
   measure:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     env:
       APP: ${{ inputs.app }}
@@ -42,16 +42,6 @@ jobs:
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
     steps:
-      - name: Start Postgres
-        run: |
-          {
-            status=0
-            docker run --detach --name db --publish 5432:5432 \
-              --env POSTGRES_PASSWORD=postgres postgres:18-alpine -c max_connections=200 \
-              || status=$?
-            echo "$status" > "$RUNNER_TEMP/db.exit"
-          } > "$RUNNER_TEMP/db.log" 2>&1 &
-
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -74,8 +64,8 @@ jobs:
           cache: true
           save-cache: false
 
-      - name: Wait for Postgres
-        uses: ./.github/actions/wait-for-postgres
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
 
       # The base runs first: the ref's migrations then apply on top of the same seeded learners.
       - name: Measure the base

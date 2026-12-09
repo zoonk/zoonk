@@ -47,25 +47,12 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     name: e2e (build)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     outputs:
       first-load-changed: ${{ steps.first-load.outputs.changed }}
       first-load-report: ${{ steps.first-load.outputs.report }}
     steps:
-      # Postgres pulls and starts while the code checks out and installs (see `vitest.yml`).
-      - name: Start Postgres
-        run: |
-          {
-            status=0
-            docker run --detach --name db --publish 5432:5432 --tmpfs /var/lib/postgresql \
-              --env POSTGRES_PASSWORD=postgres --env POSTGRES_DB=zoonk_e2e \
-              --env POSTGRES_INITDB_ARGS=--no-sync \
-              postgres:18-alpine -c max_connections=200 \
-              || status=$?
-            echo "$status" > "$RUNNER_TEMP/db.exit"
-          } > "$RUNNER_TEMP/db.log" 2>&1 &
-
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -114,8 +101,10 @@ jobs:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Wait for Postgres
-        uses: ./.github/actions/wait-for-postgres
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
 
       # Main's build prerenders the catalog from the database. Through turbo's cache, so unchanged
       # inputs restore the last build; `main` always builds, since only a build refreshes the
@@ -230,7 +219,7 @@ jobs:
   suites:
     name: e2e (${{ matrix.suite }})
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -247,18 +236,6 @@ jobs:
           - { suite: live-call-states, project: live-call-states, shard: "" }
 
     steps:
-      - name: Start Postgres
-        run: |
-          {
-            status=0
-            docker run --detach --name db --publish 5432:5432 --tmpfs /var/lib/postgresql \
-              --env POSTGRES_PASSWORD=postgres --env POSTGRES_DB=zoonk_e2e \
-              --env POSTGRES_INITDB_ARGS=--no-sync \
-              postgres:18-alpine -c max_connections=200 \
-              || status=$?
-            echo "$status" > "$RUNNER_TEMP/db.exit"
-          } > "$RUNNER_TEMP/db.log" 2>&1 &
-
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -279,8 +256,10 @@ jobs:
       - name: Setup Playwright headless shell
         uses: ./.github/actions/setup-playwright-browser
 
-      - name: Wait for Postgres
-        uses: ./.github/actions/wait-for-postgres
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
 
       # The build job's apps, from turbo's cache. A separate run, since turbo hashes a run's
       # arguments into every task in it, and a shard's would miss the build job's entry.
