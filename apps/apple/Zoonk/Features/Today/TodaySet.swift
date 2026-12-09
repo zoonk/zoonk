@@ -4,7 +4,6 @@ struct TodaySetSection: View {
   @Environment(AppRouter.self) private var router
 
   let next: NextSet
-  let allowance: LearnerAllowance?
   let busy: TodayGoalView.Tap?
   let failed: TodayGoalView.Tap?
   let start: (GoalStop) -> Void
@@ -32,7 +31,7 @@ struct TodaySetSection: View {
   @ViewBuilder
   private func row(_ stop: GoalStop) -> some View {
     let isNext = stop.key == next.nextKey
-    let isLocked = stop.hold(allowance) != nil
+    let isLocked = stop.hold != nil
 
     if next.opens(stop), isNext || !isLocked {
       Button {

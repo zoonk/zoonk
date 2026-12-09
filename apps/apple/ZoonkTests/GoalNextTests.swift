@@ -31,6 +31,13 @@ final class GoalNextTests: XCTestCase {
     }
   }
 
+  func testOnlyTheLessonsCoreHoldsAreHeld() throws {
+    let stops = try set("lesson-held").set.stops
+
+    XCTAssertEqual(stops.map { $0.hold != nil }, [false, true, true])
+    XCTAssertEqual(stops[1].hold?.helpLimit, .limitReached(period: .total, tier: .guest))
+  }
+
   func testTheDaysReviewTakesItsPlaceAmongTheSetsStops() throws {
     let next = try set("review-next")
 
