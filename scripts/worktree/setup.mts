@@ -59,6 +59,29 @@ function installDependencies(): Promise<string> {
   });
 }
 
+async function setUpGitLfs(): Promise<void> {
+  const installed = await run({ args: ["lfs", "version"], command: "git", cwd: worktree }).then(
+    () => true,
+    () => false,
+  );
+
+  if (!installed) {
+    log(
+      "Git LFS isn't installed, so saved eval results stay pointers. Install it (brew install git-lfs) before running evals.",
+    );
+
+    return;
+  }
+
+  await run({ args: ["lfs", "install", "--local"], command: "git", cwd: worktree }).catch(
+    (error: unknown) => {
+      log(
+        `Git LFS couldn't set up this checkout, so pushes may leave saved eval results behind: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    },
+  );
+}
+
 async function cleanUpRemovedWorktrees(source: URL): Promise<void> {
   const stopped = await listRemovedWorktrees(source)
     .then(stopProcessesInRemovedDirectories)
@@ -134,6 +157,7 @@ async function main(): Promise<void> {
 
   const primary = realpathSync(dirname(commonDirectory));
   copyEnvironment({ primary, worktree });
+  await setUpGitLfs();
   configureAndroidDebugSigning(worktree);
   const sdkLocation = writeAndroidSdkLocation({ worktree });
 

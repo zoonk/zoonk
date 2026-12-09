@@ -1,15 +1,3 @@
-{
-  "blockingProblems": [
-    "Screen 4: Step 2 types the computed 2 instead of a placeholder."
-  ],
-  "caseId": "pt-glicolise-from-slides",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 5,
-  "problems": [
-    "Screen 4: Step 2 types the computed 2 instead of a placeholder."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a1744bfb5cb36d7ce5950595df4ab44b64fd9323b12beee3beb3a883e9fbcee1
+size 339

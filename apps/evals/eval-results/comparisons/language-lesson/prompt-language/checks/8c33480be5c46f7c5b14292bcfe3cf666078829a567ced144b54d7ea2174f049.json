@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-en-b1-interview-opening",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1e76615c428e18f80c9e04270dd04446358707b03b0307d9e46198d43eeba1a9
+size 169

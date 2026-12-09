@@ -47,8 +47,8 @@ msgstr "홈"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-#: src/app/[lang]/(app)/(catalog)/courses/layout.tsx
 #: src/components/catalog/catalog-not-found.tsx
+#: src/lib/categories/category.ts
 msgctxt "s-Ncqj"
 msgid "Explore courses"
 msgstr "코스 둘러보기"
@@ -61,7 +61,7 @@ msgstr "목표 시작하기"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/pricing/plus-pricing.tsx
+#: src/components/pricing/pricing-words.ts
 #: src/components/public/public-footer.tsx
 #: src/components/public/public-nav-links.tsx
 msgctxt "5Wwopw"
@@ -469,6 +469,7 @@ msgstr "코스"
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 #: src/components/catalog/course-plan-window.tsx
+#: src/lib/metadata/course-opengraph-image.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {레슨 #개}}"
@@ -610,6 +611,7 @@ msgstr "코스 목차"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/outline-areas.tsx
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/outline-levels.tsx
 #: src/lib/certificates/certificate-view.ts
+#: src/lib/metadata/course-opengraph-image.tsx
 msgctxt "GG6-cA"
 msgid "{count, plural, one {# chapter} other {# chapters}}"
 msgstr "{count, plural, other {챕터 #개}}"
@@ -875,6 +877,7 @@ msgstr "목표를 이룰 때까지 매일 공부할 내용과 전체 학습 범�
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
+#: src/app/[lang]/share-card/route.tsx
 #: src/components/auth-gate.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/pricing/plus-pricing.tsx
@@ -1458,7 +1461,7 @@ msgstr "해지됨"
 #: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
 #: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
 #: src/components/pricing/plus-adds.tsx
-#: src/components/pricing/plus-plan.tsx
+#: src/components/pricing/pricing-words.ts
 msgctxt "lOdoIb"
 msgid "Plus"
 msgstr "Plus"
@@ -1493,8 +1496,8 @@ msgid "Uploads today"
 msgstr "오늘 업로드할 수 있는 파일"
 
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-#: src/components/pricing/free-plan.tsx
 #: src/components/pricing/plus-adds.tsx
+#: src/components/pricing/pricing-words.ts
 msgctxt "tf1lIh"
 msgid "Free"
 msgstr "무료"
@@ -1948,12 +1951,6 @@ msgctxt "mv7893"
 msgid "Start a lesson"
 msgstr "레슨 시작하기"
 
-#. The landing's headline: the goals people come with, one per line, then a line for any other goal. Each line must fit on one line of a phone at a very large size, so keep every line as short as {exam} and in the same form: {exam} is the first goal, already written for your country, such as “Passar no concurso” or “共通テスト対策”. Keep the language branches as they are: the page suggests a language other than its own. In Brazilian Portuguese: “<line>{exam}.</line> <line>Falar inglês.</line> <line>Mudar de carreira.</line> <more>Ou o que quiser.</more>”
-#: src/app/[lang]/(home)/_components/home-headline.tsx
-msgctxt "dvqrv8"
-msgid "<line>{exam}.</line> <line>{language, select, spanish {Speak Spanish.} other {Speak English.}}</line> <line>Switch careers.</line> <more>Or anything else.</more>"
-msgstr "<line>{exam}.</line> <line>{language, select, spanish {스페인어 말하기.} other {영어 말하기.}}</line> <line>직업 바꾸기.</line> <more>그 밖에 무엇이든.</more>"
-
 #. The home page's description for search results.
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "6iFbt_"
@@ -1968,12 +1965,14 @@ msgstr "Zoonk: 목표를 알려 주면 매일의 계획을 만들어요"
 
 #. The home page's one question. Portuguese says “objetivo” for goal.
 #: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/share-card/route.tsx
 msgctxt "AaFZIp"
 msgid "What's your goal?"
 msgstr "어떤 목표를 이루고 싶나요?"
 
 #. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
 #: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/share-card/route.tsx
 msgctxt "SBEyRG"
 msgid "learn to draw portraits"
 msgstr "인물화를 그리는 법 배우기"
@@ -2482,11 +2481,10 @@ msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "다시 소리 내어 말하기"
 
-#. The home share card's subhead, under a headline listing goals.
 #: src/app/[lang]/share-card/route.tsx
-msgctxt "3v2HCV"
-msgid "Tell Zoonk your goal and when you want to be ready. It builds a plan for each day that fits your time and starts from what you already know."
-msgstr "목표와 준비를 마치고 싶은 시기를 Zoonk에 알려 주세요. 이미 아는 내용을 바탕으로 공부할 수 있는 시간에 맞춰 매일의 계획을 세워 줘요."
+msgctxt "lnZvgd"
+msgid "I want to"
+msgstr "하고 싶은 것"
 
 #: src/app/[lang]/study-reminders/unsubscribe/page.tsx
 msgctxt "QacXkK"
@@ -2930,11 +2928,6 @@ msgid "I want to {goal}"
 msgstr "{goal}을(를) 이루고 싶어요"
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "marketing.vP4ZDp"
-msgid "One plan for whatever you're learning."
-msgstr "무엇을 배우든 계획 하나로 해결해요."
-
-#: src/components/marketing/marketing-index.tsx
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.asqGnV"
@@ -2947,11 +2940,6 @@ msgstr "솔루션"
 msgctxt "marketing.ZXp0z1"
 msgid "Features"
 msgstr "기능"
-
-#: src/components/marketing/marketing-index.tsx
-msgctxt "marketing.DCFJPI"
-msgid "Everything your plan does for you."
-msgstr "계획이 해주는 모든 것."
 
 #: src/components/marketing/marketing-index.tsx
 msgctxt "marketing.BIDEsL"
@@ -3054,40 +3042,218 @@ msgid "School and college"
 msgstr "학교 및 대학"
 
 #: src/components/marketing/marketing-names.ts
-#: src/components/marketing/pages/career-change.tsx
 msgctxt "marketing.FULV3_"
 msgid "I want a new career. I don't know what to study first."
 msgstr "새로운 직업을 갖고 싶은데, 무엇부터 공부해야 할지 모르겠어요."
 
 #: src/components/marketing/marketing-names.ts
-#: src/components/marketing/pages/exam-prep.tsx
+msgctxt "marketing.ljnXz0"
+msgid "Career change: what the job asks for, in order."
+msgstr "직무 전환: 원하는 직무에 필요한 내용을 순서대로"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.5fYqGL"
+msgid "I learned it, and I have nothing to show for it."
+msgstr "배웠는데도 보여 줄 게 없어요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.L3HTxE"
+msgid "Certificates for each course and level you finish."
+msgstr "마친 코스와 레벨마다 받는 인증서"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.xl7yfA"
+msgid "I study all week and can't tell if it stuck."
+msgstr "일주일 내내 공부해도 제대로 익혔는지 모르겠어요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.Y3fHsk"
+msgid "A challenge every week, against a rival."
+msgstr "매주 경쟁 상대와 함께하는 챌린지"
+
+#: src/components/marketing/marketing-names.ts
+#: src/components/marketing/pages/language-learning.tsx
+msgctxt "marketing.eMtbQ_"
+msgid "I freeze when I have to speak."
+msgstr "말해야 할 때면 머릿속이 하얘져요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.ALkj8m"
+msgid "Conversation practice, out loud, before the real one."
+msgstr "실제 대화 전에 소리 내어 하는 대화 연습."
+
+#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.x7U9z8"
 msgid "So much to study. Where do I start?"
 msgstr "공부할 게 너무 많은데, 어디서부터 시작해야 할까요?"
 
 #: src/components/marketing/marketing-names.ts
-#: src/components/marketing/pages/grow-your-business.tsx
+msgctxt "marketing.K9LfnT"
+msgid "Exam prep, one planned day at a time."
+msgstr "하루씩 계획하는 시험 준비."
+
+#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.nbh_ud"
 msgid "I need customers, and I'm guessing at how to get them."
 msgstr "고객이 필요한데, 어떻게 찾아야 할지 감으로만 하고 있어요."
 
 #: src/components/marketing/marketing-names.ts
-#: src/components/marketing/pages/language-learning.tsx
+msgctxt "marketing.coJ9cG"
+msgid "Grow your business: learn what each step takes."
+msgstr "사업 키우기: 단계마다 필요한 걸 배워요."
+
+#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.SYZQJ7"
 msgid "I know the words. Then someone talks to me."
 msgstr "단어는 알아요. 그런데 누가 말을 걸면 막막해요."
 
 #: src/components/marketing/marketing-names.ts
-#: src/components/marketing/pages/learn-anything.tsx
+msgctxt "marketing.fDPiHF"
+msgid "Language learning for the conversations you'll have."
+msgstr "실제 대화를 위한 언어 학습"
+
+#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.Yewtr7"
 msgid "I've always wanted to learn this. I never get past week one."
 msgstr "늘 이걸 배우고 싶었는데, 첫 주를 넘기지 못해요."
 
 #: src/components/marketing/marketing-names.ts
+msgctxt "marketing.52x0gK"
+msgid "Learn any subject, a few minutes a day."
+msgstr "하루 몇 분씩, 어떤 주제든 배워요."
+
+#: src/components/marketing/marketing-names.ts
 #: src/components/marketing/pages/school-and-college.tsx
+msgctxt "marketing.fTAgYh"
+msgid "I can't see how it all fits together."
+msgstr "전체가 어떻게 연결되는지 모르겠어요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.IwilAx"
+msgid "Mind maps of every lesson and chapter."
+msgstr "모든 레슨과 챕터의 마인드맵"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.0mzj7t"
+msgid "I keep making the same mistake."
+msgstr "같은 실수를 계속해요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.KkekIS"
+msgid "Review each mistake until it's fixed."
+msgstr "오답이 해결될 때까지 복습하기"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.uhVVmM"
+msgid "I'll find out if I'm ready on exam day."
+msgstr "시험 당일에 내가 준비됐는지 알 수 있어요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.s-e5GB"
+msgid "Mock exams timed like the real one."
+msgstr "실제 시험처럼 시간을 재는 모의고사."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.Jhkblz"
+msgid "I'm stuck, and there's nobody to ask."
+msgstr "막혔는데 물어볼 사람이 없어요."
+
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.N7w7bS"
+msgid "A personal tutor for the question you're on."
+msgstr "지금 풀고 있는 문제를 도와주는 개인 튜터."
+
+#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.ELAIoZ"
 msgid "I'm lost in class and the exam is in two weeks."
 msgstr "수업 내용을 따라가기 힘든데 시험이 2주 뒤예요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.L9spXo"
+msgid "School and college, with a plan from your own class material."
+msgstr "내 수업 자료로 세우는 중고등학교와 대학 학습 계획."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.vJfXOo"
+msgid "I don't have an hour to study."
+msgstr "공부할 시간이 한 시간이나 없어요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.HWJ2lL"
+msgid "Short lessons, a few minutes each."
+msgstr "짧은 레슨, 각 몇 분이면 끝나요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.Ec-gLP"
+msgid "Every course makes me start from chapter one."
+msgstr "어떤 코스든 첫 챕터부터 시작해야 해요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.NXoix6"
+msgid "Skip what you know with a short test."
+msgstr "짧은 테스트로 이미 아는 내용 건너뛰기."
+
+#: src/components/marketing/marketing-names.ts
+#: src/components/marketing/pages/language-learning.tsx
+msgctxt "marketing.aanQvL"
+msgid "I learn it on Monday. By Friday it's gone."
+msgstr "월요일에 배운 게 금요일이면 사라져요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.RbqTgC"
+msgid "Spaced review, right before you'd forget."
+msgstr "잊기 직전에 하는 복습"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.4Eymwn"
+msgid "I make a study plan on Sunday. By Wednesday it's dead."
+msgstr "일요일에 학습 계획을 세워도 수요일이면 이미 흐지부지돼요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.CZVqAJ"
+msgid "A study plan that moves when your week does."
+msgstr "한 주의 일정에 맞춰 함께 조정되는 학습 계획"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.nueDWk"
+msgid "I mean to study. Then the day is over."
+msgstr "공부하려고 했는데, 하루가 다 지나가 버려요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.d7vuv2"
+msgid "Study reminders at the time you pick."
+msgstr "원하는 시간에 받는 학습 알림."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.k12zhD"
+msgid "I write essays and nobody marks them."
+msgstr "에세이를 써도 채점해 주는 사람이 없어요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.j_eqHw"
+msgid "Writing feedback by your exam's own criteria."
+msgstr "시험의 평가 기준에 맞춘 글쓰기 피드백."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.UpS7Cg"
+msgid "What's on my test is in my teacher's slides."
+msgstr "시험에 나올 내용이 선생님의 슬라이드에 있어요."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.2UV3ZI"
+msgid "A study plan from your own material."
+msgstr "내 자료로 만드는 학습 계획"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.DCFJPI"
+msgid "Everything your plan does for you."
+msgstr "계획이 해주는 모든 것."
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.vP4ZDp"
+msgid "One plan for whatever you're learning."
+msgstr "무엇을 배우든 계획 하나로 해결해요."
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.wxncZC"
@@ -3255,6 +3421,7 @@ msgstr "배운 내용 오래 기억하기"
 
 #. Wraps a sentence a visitor might say in your language's quotation marks, such as “…” or « … ».
 #: src/components/marketing/marketing-page.tsx
+#: src/lib/metadata/page-opengraph-image.tsx
 msgctxt "marketing.TqQBjR"
 msgid "“{quote}”"
 msgstr "“{quote}”"
@@ -3352,11 +3519,6 @@ msgstr "원하는 직무를 Zoonk에 알려 주세요. 필요한 내용을 순�
 msgctxt "marketing.pOr9Pe"
 msgid "Tell us the job you want. We lay out what it asks for in the order you need it, and a short test skips what you already know."
 msgstr "원하는 직무를 알려 주세요. 필요한 내용을 원하는 순서대로 정리하고, 짧은 테스트로 이미 아는 내용은 건너뛰어요."
-
-#: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.ljnXz0"
-msgid "Career change: what the job asks for, in order."
-msgstr "직무 전환: 원하는 직무에 필요한 내용을 순서대로"
 
 #: src/components/marketing/pages/career-change.tsx
 msgctxt "marketing.GZLc4o"
@@ -3474,16 +3636,6 @@ msgstr "Zoonk에서 코스나 어학 레벨을 마치면 고유 링크가 있는
 msgctxt "marketing.OylSjS"
 msgid "Finish a course or a language level and earn a certificate with its own link, to share or add to LinkedIn. It isn't an official exam result."
 msgstr "코스나 어학 레벨을 마치면 고유 링크가 있는 인증서를 받을 수 있어요. 링크를 공유하거나 LinkedIn에 추가할 수 있어요. 공식 시험 결과는 아니에요."
-
-#: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.5fYqGL"
-msgid "I learned it, and I have nothing to show for it."
-msgstr "배웠는데도 보여 줄 게 없어요."
-
-#: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.L3HTxE"
-msgid "Certificates for each course and level you finish."
-msgstr "마친 코스와 레벨마다 받는 인증서"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.ftCHLv"
@@ -3608,16 +3760,6 @@ msgstr "모든 Zoonk 계획에는 매주 챌린지가 있어요. 경쟁 상대�
 msgctxt "marketing.1iO81l"
 msgid "Every week, five questions against a rival: get four right to win. At the end of each part of your plan, the challenge grows to ten, seven to win."
 msgstr "매주 경쟁 상대와 문제 5개를 풀어 4개를 맞히면 이겨요. 계획의 각 단계 끝에는 챌린지가 문제 10개로 늘어나고, 7개를 맞히면 이겨요."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.xl7yfA"
-msgid "I study all week and can't tell if it stuck."
-msgstr "일주일 내내 공부해도 제대로 익혔는지 모르겠어요."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.Y3fHsk"
-msgid "A challenge every week, against a rival."
-msgstr "매주 경쟁 상대와 함께하는 챌린지"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.uCVFSl"
@@ -3749,17 +3891,6 @@ msgid "Talk out loud with a character in the situation you'll face. You see what
 msgstr "마주할 상황에서 캐릭터와 소리 내어 말해 보세요. 대화의 목적과 사용할 표현을 확인하고, 말하는 도중에 도움을 요청할 수도 있어요."
 
 #: src/components/marketing/pages/conversation-practice.tsx
-#: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.eMtbQ_"
-msgid "I freeze when I have to speak."
-msgstr "말해야 할 때면 머릿속이 하얘져요."
-
-#: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.ALkj8m"
-msgid "Conversation practice, out loud, before the real one."
-msgstr "실제 대화 전에 소리 내어 하는 대화 연습."
-
-#: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.Q8mlvN"
 msgid "Any language your plan teaches."
 msgstr "계획에서 배우는 모든 언어."
@@ -3864,11 +3995,6 @@ msgstr "시험과 날짜를 Zoonk에 알려 주세요. 시험에 나오는 내�
 msgctxt "marketing.zpZ6q_"
 msgid "Tell us the exam and the date. We split everything on it into a plan for each day, sized to the time you have."
 msgstr "시험과 날짜를 알려 주세요. 시험에 나오는 내용을 하루씩 공부할 계획으로 나누고, 주어진 학습 시간에 맞춰요."
-
-#: src/components/marketing/pages/exam-prep.tsx
-msgctxt "marketing.K9LfnT"
-msgid "Exam prep, one planned day at a time."
-msgstr "하루씩 계획하는 시험 준비."
 
 #. {exams} lists exams people in the reader's country study for.
 #: src/components/marketing/pages/exam-prep.tsx
@@ -4015,11 +4141,6 @@ msgid "Tell us your next step: your first customers, an audience, more sales. Yo
 msgstr "다음 단계를 알려 주세요. 첫 고객을 찾거나, 더 많은 사람에게 알리거나, 매출을 늘리는 일처럼요. 필요한 내용을 배우는 짧은 레슨 계획을 받을 수 있어요."
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "marketing.coJ9cG"
-msgid "Grow your business: learn what each step takes."
-msgstr "사업 키우기: 단계마다 필요한 걸 배워요."
-
-#: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "marketing.dokj4j"
 msgid "No one can promise that, and we don't. Zoonk teaches what's behind it, like finding customers, making an offer and selling. What you do with them is yours."
 msgstr "아무도 장담할 수 없고, 저희도 마찬가지예요. Zoonk는 고객 찾기, 제안 만들기, 판매처럼 그 뒤에 필요한 것을 알려 줘요. 배운 내용을 어떻게 활용할지는 직접 정할 수 있어요."
@@ -4096,12 +4217,6 @@ msgid "Words come back right before you'd forget them."
 msgstr "단어를 잊기 직전에 다시 만나게 돼요."
 
 #: src/components/marketing/pages/language-learning.tsx
-#: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.aanQvL"
-msgid "I learn it on Monday. By Friday it's gone."
-msgstr "월요일에 배운 게 금요일이면 사라져요."
-
-#: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.wJkAon"
 msgid "Tell Zoonk why you're learning a language. It builds a plan around the situations you'll be in, with conversation practice out loud, pronunciation and reviews timed before you forget. Start free."
 msgstr "Zoonk에 언어를 배우는 이유를 알려 주세요. 앞으로 마주할 상황에 맞춰 계획을 세우고, 소리 내어 대화하고 발음을 연습하며 잊기 전에 복습할 수 있게 해 드려요. 무료로 시작해 보세요."
@@ -4110,11 +4225,6 @@ msgstr "Zoonk에 언어를 배우는 이유를 알려 주세요. 앞으로 마�
 msgctxt "marketing.8LU3Ga"
 msgid "Tell us why you're learning: a move, a job, a trip, an exam. Your plan is built around the situations you'll be in, and you practice them out loud."
 msgstr "이사, 취업, 여행, 시험 등 언어를 배우는 이유를 알려 주세요. 앞으로 마주할 상황에 맞춰 계획을 세우고, 그 상황을 소리 내어 연습해요."
-
-#: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.fDPiHF"
-msgid "Language learning for the conversations you'll have."
-msgstr "실제 대화를 위한 언어 학습"
 
 #: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.qI1sAK"
@@ -4222,11 +4332,6 @@ msgid "Tell us what you're curious about. You get a course from scratch in lesso
 msgstr "궁금한 내용을 알려 주세요. 처음부터 코스를 배울 수 있고, 하루에 몇 분씩 레슨을 듣거나 5분이면 읽을 수 있는 짧은 답변을 받을 수 있어요."
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "marketing.52x0gK"
-msgid "Learn any subject, a few minutes a day."
-msgstr "하루 몇 분씩, 어떤 주제든 배워요."
-
-#: src/components/marketing/pages/learn-anything.tsx
 msgctxt "marketing.13hsS4"
 msgid "Anything you can learn by reading and practicing: science, history, art, music theory, how money works, and much more."
 msgstr "읽고 연습해서 배울 수 있는 건 무엇이든 배울 수 있어요. 과학, 역사, 미술, 음악 이론, 돈의 흐름 등 여러 가지가 있어요."
@@ -4327,17 +4432,6 @@ msgid "Each lesson and each chapter has a mind map: the big idea in the middle a
 msgstr "모든 레슨과 챕터에는 마인드맵이 있어요. 한 페이지에서 중심 아이디어와 관련 내용을 함께 볼 수 있어요."
 
 #: src/components/marketing/pages/mind-maps.tsx
-#: src/components/marketing/pages/school-and-college.tsx
-msgctxt "marketing.fTAgYh"
-msgid "I can't see how it all fits together."
-msgstr "전체가 어떻게 연결되는지 모르겠어요."
-
-#: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.IwilAx"
-msgid "Mind maps of every lesson and chapter."
-msgstr "모든 레슨과 챕터의 마인드맵"
-
-#: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.nhE-sQ"
 msgid "Each lesson and each chapter has one. Open it from the lesson or the chapter."
 msgstr "레슨과 챕터마다 마인드맵이 있어요. 레슨이나 챕터에서 열어 보세요."
@@ -4416,16 +4510,6 @@ msgstr "Zoonk는 틀린 문제를 모두 저장하고, 왜 틀렸는지 파악�
 msgctxt "marketing.sxYU17"
 msgid "We save each question you miss, work out why you missed it and bring it back another day. It leaves your notebook only when you answer it right."
 msgstr "틀린 문제를 저장하고, 왜 틀렸는지 파악해 다른 날에 다시 내요. 정답을 맞혀야 오답 노트에서 사라져요."
-
-#: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.0mzj7t"
-msgid "I keep making the same mistake."
-msgstr "같은 실수를 계속해요."
-
-#: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.KkekIS"
-msgid "Review each mistake until it's fixed."
-msgstr "오답이 해결될 때까지 복습하기"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.iD6hMA"
@@ -4532,16 +4616,6 @@ msgstr "실제 시험과 같은 파트와 시간으로 전체 모의고사를 �
 msgctxt "marketing.Nh5ekG"
 msgid "A full practice exam with the real exam's sections and clock. Hand it in and get an estimated score range, section by section, and what to study next."
 msgstr "실제 시험과 같은 파트와 시간으로 전체 모의고사를 볼 수 있어요. 제출하면 파트별 예상 점수 범위와 다음에 공부할 내용을 확인할 수 있어요."
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.uhVVmM"
-msgid "I'll find out if I'm ready on exam day."
-msgstr "시험 당일에 내가 준비됐는지 알 수 있어요."
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.s-e5GB"
-msgid "Mock exams timed like the real one."
-msgstr "실제 시험처럼 시간을 재는 모의고사."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.zagaFJ"
@@ -4662,17 +4736,6 @@ msgid "Ask about the question you're on, your answer, the lesson or your plan. T
 msgstr "지금 풀고 있는 문제나 답, 레슨 또는 계획에 대해 질문해 보세요. 답변은 현재 진도에 맞춰 시작하고 알려 준 내용을 기억해요."
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.Jhkblz"
-msgid "I'm stuck, and there's nobody to ask."
-msgstr "막혔는데 물어볼 사람이 없어요."
-
-#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
-#: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.N7w7bS"
-msgid "A personal tutor for the question you're on."
-msgstr "지금 풀고 있는 문제를 도와주는 개인 튜터."
-
-#: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.ccbhNU"
 msgid "A free account can ask {day} questions a day, up to {month} a month. More come with a subscription."
 msgstr "무료 계정은 하루에 {day}개, 한 달에 최대 {month}개의 질문을 할 수 있어요. 구독하면 더 많이 물어볼 수 있어요."
@@ -4783,11 +4846,6 @@ msgid "Upload your slides, notes or syllabus and tell us the exam date. We build
 msgstr "슬라이드, 노트, 강의 계획서를 업로드하고 시험 날짜를 알려 주세요. 자료에 맞춰 남은 날짜에 학습할 계획을 만들어요."
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "marketing.L9spXo"
-msgid "School and college, with a plan from your own class material."
-msgstr "내 수업 자료로 세우는 중고등학교와 대학 학습 계획."
-
-#: src/components/marketing/pages/school-and-college.tsx
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.OQH807"
 msgid "PDF, Word and PowerPoint files, text files, photos, pasted text or a link to a page. Each file can be up to 20 MB, with up to 5 for each goal."
@@ -4890,16 +4948,6 @@ msgid "Each lesson takes a few minutes and gives you something to do on every sc
 msgstr "레슨마다 몇 분이면 끝나고, 모든 화면에서 직접 해 볼 거리가 있어요. 문제를 풀면서 답도 바로 확인할 수 있어요."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.vJfXOo"
-msgid "I don't have an hour to study."
-msgstr "공부할 시간이 한 시간이나 없어요."
-
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.HWJ2lL"
-msgid "Short lessons, a few minutes each."
-msgstr "짧은 레슨, 각 몇 분이면 끝나요."
-
-#: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.Er-57s"
 msgid "A few minutes. Your plan shows the minutes for each one."
 msgstr "몇 분이면 돼요. 계획에서 레슨마다 걸리는 시간을 확인할 수 있어요."
@@ -4990,16 +5038,6 @@ msgid "A short test at the start of your Zoonk plan finds what you already know 
 msgstr "Zoonk 계획을 시작할 때 보는 짧은 테스트로 이미 아는 내용을 찾아 건너뛰고, 나중에도 계획의 어느 부분이든 테스트를 보고 건너뛸 수 있어요. 무료로 시작해 보세요."
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.Ec-gLP"
-msgid "Every course makes me start from chapter one."
-msgstr "어떤 코스든 첫 챕터부터 시작해야 해요."
-
-#: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.NXoix6"
-msgid "Skip what you know with a short test."
-msgstr "짧은 테스트로 이미 아는 내용 건너뛰기."
-
-#: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.dYwLr9"
 msgid "Yes. The test at the start and testing out of a part are in every plan."
 msgstr "네. 처음에 보는 테스트와 각 부분을 건너뛰기 위한 테스트가 모든 계획에 포함돼요."
@@ -5085,11 +5123,6 @@ msgstr "Zoonk는 배운 내용을 며칠 뒤, 몇 주 뒤, 몇 달 뒤에 다시
 msgctxt "marketing.L44ly0"
 msgid "What you learn comes back in days, then weeks, then months, and sooner when you miss it. It's already in your day."
 msgstr "배운 내용은 며칠 뒤, 몇 주 뒤, 몇 달 뒤에 다시 나오고, 틀리면 더 일찍 다시 나와요. 이미 하루 계획에 들어 있어요."
-
-#: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.RbqTgC"
-msgid "Spaced review, right before you'd forget."
-msgstr "잊기 직전에 하는 복습"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.Ub9iDA"
@@ -5178,16 +5211,6 @@ msgid "Tell us your goal and the minutes you have each day. We plan each day, an
 msgstr "목표와 매일 쓸 수 있는 시간을 알려 주세요. 하루하루 계획을 세우고, 하루를 놓쳐도 계획이 함께 움직여요."
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.4Eymwn"
-msgid "I make a study plan on Sunday. By Wednesday it's dead."
-msgstr "일요일에 학습 계획을 세워도 수요일이면 이미 흐지부지돼요."
-
-#: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.CZVqAJ"
-msgid "A study plan that moves when your week does."
-msgstr "한 주의 일정에 맞춰 함께 조정되는 학습 계획"
-
-#: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.LO59XF"
 msgid "Yes. Change your minutes a day whenever you want, and your plan fits to them."
 msgstr "네. 하루 학습 시간을 원할 때 바꾸면 계획도 바뀐 시간에 맞춰 조정돼요."
@@ -5267,16 +5290,6 @@ msgstr "시간을 정하면 공부할 때 Zoonk가 이메일을 보내 드리고
 msgctxt "marketing.--SPu9"
 msgid "Pick a time and we email you when it's time to study. When you open Zoonk, today is already planned."
 msgstr "시간을 정하면 공부할 시간에 이메일을 보내 드려요. Zoonk를 열면 오늘 계획이 이미 세워져 있어요."
-
-#: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.nueDWk"
-msgid "I mean to study. Then the day is over."
-msgstr "공부하려고 했는데, 하루가 다 지나가 버려요."
-
-#: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.d7vuv2"
-msgid "Study reminders at the time you pick."
-msgstr "원하는 시간에 받는 학습 알림."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.RousSm"
@@ -5367,16 +5380,6 @@ msgstr "에세이를 쓰면 Zoonk가 시험의 평가 기준에 따라 점수를
 msgctxt "marketing.QXN2F7"
 msgid "Write your essay and we score it by the exam's criteria, with a comment on each and the language errors marked. Rewrite it and see what changed."
 msgstr "에세이를 쓰면 시험의 평가 기준에 따라 점수를 매기고, 각 기준에 대한 의견과 언어 오류를 표시해 드려요. 다시 써 보고 무엇이 달라졌는지 확인해 보세요."
-
-#: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.k12zhD"
-msgid "I write essays and nobody marks them."
-msgstr "에세이를 써도 채점해 주는 사람이 없어요."
-
-#: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.j_eqHw"
-msgid "Writing feedback by your exam's own criteria."
-msgstr "시험의 평가 기준에 맞춘 글쓰기 피드백."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.P3U2XF"
@@ -5478,16 +5481,6 @@ msgstr "PDF, 슬라이드, 노트 사진 또는 링크를 올리면 Zoonk가 짧
 msgctxt "marketing.9AsWRy"
 msgid "Upload your PDF, slides, photos of your notes or a link. We build a plan from them and teach what they cover."
 msgstr "PDF, 슬라이드, 노트 사진 또는 링크를 올리세요. 자료를 바탕으로 계획을 만들고 그 내용을 가르쳐 드려요."
-
-#: src/components/marketing/pages/your-own-material.tsx
-msgctxt "marketing.UpS7Cg"
-msgid "What's on my test is in my teacher's slides."
-msgstr "시험에 나올 내용이 선생님의 슬라이드에 있어요."
-
-#: src/components/marketing/pages/your-own-material.tsx
-msgctxt "marketing.2UV3ZI"
-msgid "A study plan from your own material."
-msgstr "내 자료로 만드는 학습 계획"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.DiL-a_"
@@ -6616,11 +6609,6 @@ msgctxt "72Jr7b"
 msgid "Speaking practice calls"
 msgstr "말하기 연습 대화"
 
-#: src/components/pricing/free-plan.tsx
-msgctxt "kTr3m7"
-msgid "{goals, plural, one {# goal} other {# goals}} · {lessons, plural, one {# lesson} other {# lessons}} a month"
-msgstr "{goals, plural, other {목표 #개}} · 월 {lessons, plural, other {레슨 #개}}"
-
 #. Beside the numbers 1 to 4, one per week, in a picture of a month of study.
 #: src/components/pricing/plus-adds.tsx
 msgctxt "g6-IGw"
@@ -6673,11 +6661,6 @@ msgstr "실제 시험과 시간 제한이 같은 모의고사"
 msgctxt "v0Vpb-"
 msgid "Your whole study plan, every day to your deadline"
 msgstr "마감일까지 매일 이어지는 전체 학습 계획"
-
-#: src/components/pricing/plus-benefits.tsx
-msgctxt "joZG7W"
-msgid "Every goal · every lesson"
-msgstr "모든 목표 · 모든 레슨"
 
 #. Button for a subscriber: opens the page where they change or cancel Plus.
 #: src/components/pricing/plus-plan.tsx
@@ -6818,6 +6801,16 @@ msgstr "환불받을 수 있나요?"
 msgctxt "C0JMHR"
 msgid "<link>Write to us</link> and we'll look into it. Purchases in the App Store or Google Play follow Apple's or Google's refund rules."
 msgstr "<link>문의</link>해 주시면 확인해 볼게요. App Store나 Google Play에서 구매한 경우 Apple 또는 Google의 환불 규정이 적용돼요."
+
+#: src/components/pricing/pricing-words.ts
+msgctxt "kTr3m7"
+msgid "{goals, plural, one {# goal} other {# goals}} · {lessons, plural, one {# lesson} other {# lessons}} a month"
+msgstr "{goals, plural, other {목표 #개}} · 월 {lessons, plural, other {레슨 #개}}"
+
+#: src/components/pricing/pricing-words.ts
+msgctxt "joZG7W"
+msgid "Every goal · every lesson"
+msgstr "모든 목표 · 모든 레슨"
 
 #: src/components/pricing/study-buddy-allowance.ts
 msgctxt "LKY79v"

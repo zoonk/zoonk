@@ -5,6 +5,7 @@ import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { getLocalizedAlternates, getLocalizedUrl } from "@/lib/metadata/localized-url";
+import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import {
   FEATURE_GROUPS,
@@ -26,33 +27,50 @@ import { SolutionTile } from "./marketing-marks";
 import {
   getFeatureGroupNames,
   getFeatureNames,
+  getMarketingHeroes,
+  getMarketingIndexTitles,
   getSolutionNames,
-  getSolutionPains,
 } from "./marketing-names";
 import { LastCall, PainQuote } from "./marketing-page";
 
 const INDEX_TITLE_CLASS = "text-display max-w-[12em]";
 
 export async function getSolutionsIndexMetadata(): Promise<Metadata> {
-  const [t, language] = await Promise.all([getExtracted("marketing"), lang()]);
+  const language = await lang();
+
+  const [t, titles] = await Promise.all([
+    getExtracted("marketing"),
+    getMarketingIndexTitles(language),
+  ]);
 
   return {
     alternates: getLocalizedAlternates({ href: "/solutions", language }),
     description: t(
       "Exam prep, language learning, a career change, your business, school, or any subject. Tell Zoonk your goal and it builds a plan of short lessons for each day.",
     ),
+    openGraph: getPageShareCardImage({
+      alt: titles.solutions,
+      href: "/solutions",
+      locale: language,
+    }),
     title: { absolute: t("Solutions: one plan for whatever you're learning | Zoonk") },
   };
 }
 
 export async function getFeaturesIndexMetadata(): Promise<Metadata> {
-  const [t, language] = await Promise.all([getExtracted("marketing"), lang()]);
+  const language = await lang();
+
+  const [t, titles] = await Promise.all([
+    getExtracted("marketing"),
+    getMarketingIndexTitles(language),
+  ]);
 
   return {
     alternates: getLocalizedAlternates({ href: "/features", language }),
     description: t(
       "Study plans, short lessons, mistake review, spaced review, mock exams, conversation practice and more. See everything built into a Zoonk plan.",
     ),
+    openGraph: getPageShareCardImage({ alt: titles.features, href: "/features", locale: language }),
     title: { absolute: t("Features: everything your study plan does for you | Zoonk") },
   };
 }
@@ -107,15 +125,17 @@ async function SolutionCard({
 }
 
 export async function SolutionsIndexPage() {
-  const [t, locale, names, pains, goals] = await Promise.all([
+  const locale = await getAppLocale();
+
+  const [t, names, heroes, titles, goals] = await Promise.all([
     getExtracted("marketing"),
-    getAppLocale(),
     getSolutionNames(),
-    getSolutionPains(),
+    getMarketingHeroes(locale),
+    getMarketingIndexTitles(locale),
     getExampleGoals(),
   ]);
 
-  const title = t("One plan for whatever you're learning.");
+  const title = titles.solutions;
 
   const jsonLd = itemListJsonLd({
     items: SOLUTION_SLUGS.map((slug) => ({
@@ -145,7 +165,7 @@ export async function SolutionsIndexPage() {
               key={slug}
               line={names[slug].line}
               name={names[slug].name}
-              pain={pains[slug]}
+              pain={heroes[slug].pain}
               slug={slug}
             />
           ))}
@@ -193,11 +213,13 @@ function FeatureTile({
 }
 
 export async function FeaturesIndexPage() {
-  const [t, locale, names, groups, goals] = await Promise.all([
+  const locale = await getAppLocale();
+
+  const [t, names, groups, titles, goals] = await Promise.all([
     getExtracted("marketing"),
-    getAppLocale(),
     getFeatureNames(),
     getFeatureGroupNames(),
+    getMarketingIndexTitles(locale),
     getExampleGoals(),
   ]);
 
@@ -216,7 +238,7 @@ export async function FeaturesIndexPage() {
       <PublicViewTracker contentId="all" page="feature" />
 
       <section className={cn(PUBLIC_CONTAINER_CLASS, "pt-8 pb-20 sm:pt-14 lg:pb-28")}>
-        <h1 className={INDEX_TITLE_CLASS}>{t("Everything your plan does for you.")}</h1>
+        <h1 className={INDEX_TITLE_CLASS}>{titles.features}</h1>
         <p className="text-lead mt-5 max-w-[30em]">
           {t("It's all built in. You say your goal, and these show up when you need them.")}
         </p>

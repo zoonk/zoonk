@@ -32,6 +32,7 @@ import {
 } from "@/lib/models";
 import { generateOutputs } from "@/lib/output-generator";
 import { getAllOutputsForTask, removeModelOutputRuns } from "@/lib/output-loader";
+import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { calculateScore, hasValidScore } from "@/lib/score-calculation";
 import {
   getMeteredCalls,
@@ -530,6 +531,8 @@ async function main() {
     await listSavedTasks();
     return;
   }
+
+  await pullSavedResults(...args.tasks.map((task) => taskResults(task.id)));
 
   try {
     await runEvals(args);

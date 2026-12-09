@@ -1,33 +1,3 @@
-{
-  "blockingProblems": [
-    "Screen 8: data: Cite the data's source or mark it as an example",
-    "Screen 10: Step 1 types the computed 2 instead of a placeholder.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new})²\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks."
-  ],
-  "caseId": "en-particle-in-a-box-advanced",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 9,
-  "problems": [
-    "Screen 8: data: Cite the data's source or mark it as an example",
-    "Screen 10: Step 1 types the computed 2 instead of a placeholder.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new})²\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new})²\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 1: Uses an em dash: \"Vials of cadmium selenide quantum dots—tiny semiconductor crystals—sit in a lab, all made of the same material. The 2-nanometer (nm) dots glow blue, while the 6 nm ones glow red. How can size alone set the color of the light they emit?\". Write it without one."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 12
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e970a706918cdb739fce117586750145ead3320ee97c149bf573b6ffa74bc05e
+size 4414

@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import {
   readingScriptInputSchema,
   readingScriptLanguageSchema,
@@ -15,6 +16,7 @@ export async function setReadingScriptAction(
   const sent = readingScriptLanguageSchema.safeParse(language);
 
   if (!sent.success || !input.success) {
+    logRefusedInput("setReadingScriptAction", sent.error ?? input.error);
     return false;
   }
 

@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-en-cambridge-b2-long-turn-photos",
-  "challenger": {
-    "costUsd": 0.0036376000000000004,
-    "durationMs": 9502.31137499999,
-    "hash": "714bc7693270f1dc31a5c2bcf85d35dd5b58bc5a5ba0919c318c624f7609d37b",
-    "systemPromptHash": "472b9c0b90c3524db3143009f0823468c379709a1b83c8b369f5e05574e3d84b",
-    "userPromptHash": "2ebc56964d51040b07f137f987dac3673664a81be299eaa64313fe556006d31f"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:dbaf1423c3a303e9873ba4f5de20aa7bb05ea69142cd8a4fc577ccafe4f21fd8
+size 463

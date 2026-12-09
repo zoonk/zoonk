@@ -1,27 +1,3 @@
-{
-  "blockingProblems": [
-    "Screen 8: data: Cite the data's source or mark it as an example",
-    "Screen 8: Shows raw text that reads as math: \"E_n/E_1\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Puts {L0} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {E0} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {L} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {result} inside $…$. Write a value's placeholder outside the formula.",
-    "The label \"Discrete energies $E_n$\" shows math as typed, since labels are plain text; name it in words."
-  ],
-  "caseId": "en-particle-in-a-box-advanced",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 9,
-  "problems": [
-    "Screen 8: data: Cite the data's source or mark it as an example",
-    "Screen 8: Shows raw text that reads as math: \"E_n/E_1\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Puts {L0} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {E0} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {L} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {result} inside $…$. Write a value's placeholder outside the formula.",
-    "Lesson: The label \"Discrete energies $E_n$\" shows math as typed, since labels are plain text; name it in words."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 12
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:db140f9c6e5b811728773794abafa304d6abeaf938a90a57601f9b064e9c29b2
+size 1793

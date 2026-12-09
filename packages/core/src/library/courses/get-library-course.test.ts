@@ -15,7 +15,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
 import { getCourseCurriculumCacheTag, getLibraryChapterCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
-import { getLibraryCourse } from "./get-library-course";
+import { getLibraryCourse, getPublicLibraryCourse } from "./get-library-course";
 
 describe(getLibraryCourse, () => {
   beforeEach(() => {
@@ -150,4 +150,54 @@ describe(getLibraryCourse, () => {
       });
     },
   );
+});
+
+describe(getPublicLibraryCourse, () => {
+  it("leaves out an owner's private rows without reading the session", async () => {
+    const owner = await userFixture();
+
+    const [course, publicChapter, privateChapter, publicLesson, privateLesson] = await Promise.all([
+      courseFixture(),
+      libraryChapterFixture(),
+      libraryChapterFixture({ ownerId: owner.id, visibility: "private" }),
+      libraryLessonFixture(),
+      libraryLessonFixture({ ownerId: owner.id, visibility: "private" }),
+    ]);
+
+    await Promise.all([
+      courseChapterFixture({ chapterId: publicChapter.id, courseId: course.id, position: 0 }),
+      courseChapterFixture({ chapterId: privateChapter.id, courseId: course.id, position: 1 }),
+      chapterLessonFixture({ chapterId: publicChapter.id, lessonId: publicLesson.id, position: 0 }),
+      chapterLessonFixture({
+        chapterId: publicChapter.id,
+        lessonId: privateLesson.id,
+        position: 1,
+      }),
+    ]);
+
+    mockSession(owner.id);
+    vi.mocked(getSession).mockClear();
+
+    const result = await getPublicLibraryCourse({ courseId: course.id });
+
+    expect(
+      result?.levels.flatMap((band) =>
+        band.chapters.map((chapter) => ({
+          id: chapter.id,
+          lessons: chapter.lessons.map((lesson) => lesson.id),
+        })),
+      ),
+    ).toStrictEqual([{ id: publicChapter.id, lessons: [publicLesson.id] }]);
+
+    expect(getSession).not.toHaveBeenCalled();
+  });
+
+  it("returns nothing for a private course, even to its owner", async () => {
+    const owner = await userFixture();
+    const course = await courseFixture({ userId: owner.id, visibility: "private" });
+
+    mockSession(owner.id);
+
+    await expect(getPublicLibraryCourse({ courseId: course.id })).resolves.toBeNull();
+  });
 });

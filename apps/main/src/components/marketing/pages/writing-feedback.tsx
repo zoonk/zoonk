@@ -39,8 +39,6 @@ export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
     lead: t(
       "Write your essay and we score it by the exam's criteria, with a comment on each and the language errors marked. Rewrite it and see what changed.",
     ),
-    pain: t("I write essays and nobody marks them."),
-    promise: t("Writing feedback by your exam's own criteria."),
     questions: [
       {
         answer: t(

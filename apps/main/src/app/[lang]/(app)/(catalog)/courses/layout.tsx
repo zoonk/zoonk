@@ -3,7 +3,7 @@ import { getGoalExample } from "@/components/public/goal-example";
 import { GoalForm } from "@/components/public/goal-form";
 import { getAppLocale } from "@/i18n/locale";
 import { getPathname } from "@/i18n/navigation";
-import { getCategories, getCategoryTitles } from "@/lib/categories/category";
+import { getCatalogTitle, getCategories, getCategoryTitles } from "@/lib/categories/category";
 import { countCatalogCourses } from "@zoonk/core/courses/count-catalog-courses";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
@@ -32,9 +32,10 @@ async function CatalogGoalBox() {
 }
 
 export default async function CoursesLayout({ children }: LayoutProps<"/[lang]/courses">) {
-  const [t, categories, categoryTitles, locale] = await Promise.all([
+  const [t, categories, catalogTitle, categoryTitles, locale] = await Promise.all([
     getExtracted(),
     getCategories(),
+    getCatalogTitle(),
     getCategoryTitles(),
     getAppLocale(),
   ]);
@@ -52,7 +53,7 @@ export default async function CoursesLayout({ children }: LayoutProps<"/[lang]/c
 
       <div className="flex w-full flex-col gap-5 lg:grid lg:grid-cols-[11.25rem_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-8">
         <CatalogHeader
-          allTitle={t("Explore courses")}
+          allTitle={catalogTitle}
           categoryTitles={categoryTitles}
           className="lg:col-span-2"
           courseCounts={courseCounts}

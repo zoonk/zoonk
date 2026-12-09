@@ -1,11 +1,3 @@
-{
-  "caseId": "en-diabetes-with-kidney-disease",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 16,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 16
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:bd2c0a75599acf5e348065ecf751e8c1628db32625f0724a0e4f764fa0aeb591
+size 194

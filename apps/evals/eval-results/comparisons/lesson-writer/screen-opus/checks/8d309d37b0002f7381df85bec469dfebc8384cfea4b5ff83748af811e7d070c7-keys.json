@@ -1,12 +1,3 @@
-{
-  "caseId": "en-ux-goals-spot-ai",
-  "costUsd": 0.056808,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"s2. The explanation says the measure and summary “only check whether the fix was built.”\",\"kind\":\"factualError\",\"workedAnswer\":\"Step 2 is correctly keyed: it chooses a screen location instead of naming the desired change. The explanation misstates what step 3 measures. Counting how many people see the fee measures exposure to the design, not merely whether it was built. That count does not show whether fewer people cancel.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:07fe35d140efc89be5de60f830251dab4938e794806cced1e5a0ff630f2acfc5
+size 670

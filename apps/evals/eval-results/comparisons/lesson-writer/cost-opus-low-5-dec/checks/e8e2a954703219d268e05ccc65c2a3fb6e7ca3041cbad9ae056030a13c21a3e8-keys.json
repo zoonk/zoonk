@@ -1,12 +1,3 @@
-{
-  "caseId": "en-python-range-beginner",
-  "costUsd": 0.058392,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[2]\",\"keyedAnswer\":\"2, 3, 4, 5\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed answer is correct, but the feedback for “2, 3, 4” says it stops two numbers early. Since `range(2, 6)` ends at 5, that choice omits only 5 and stops one number early.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:24767af18e10d7bffae3a30de395ffe600b8c5024085fde89d08761f332301c5
+size 475

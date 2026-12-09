@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-pt-b1",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 2,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b73dc1163a49358fe0b0029e2bc5f6d27b625f73db1f06ba53b9ba4742910ee9
+size 176

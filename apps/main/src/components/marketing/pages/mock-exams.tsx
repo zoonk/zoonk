@@ -42,8 +42,6 @@ export async function getMockExamsPage(): Promise<MarketingPageContent> {
     lead: t(
       "A full practice exam with the real exam's sections and clock. Hand it in and get an estimated score range, section by section, and what to study next.",
     ),
-    pain: t("I'll find out if I'm ready on exam day."),
-    promise: t("Mock exams timed like the real one."),
     questions: [
       {
         answer: t(

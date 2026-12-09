@@ -1,10 +1,3 @@
-{
-  "caseId": "en-de-a2-viewing",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1074d741755d64c1b32f0811834697e67ffe4d6f9fbc437d2f60160555cf2ac0
+size 159

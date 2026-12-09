@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-language-english-moving-abroad",
-  "challenger": {
-    "costUsd": 0.03881015,
-    "durationMs": 86773.585708,
-    "hash": "013dd3a90a6cdec4dc98c0e1f8e4be83d8d95b09681febf722d304b657aec449",
-    "systemPromptHash": "fec22d7736604dfc84fc0af28172436ff868318e7aa2216b8a453a7d709ceb8d",
-    "userPromptHash": "af7f2a475d4015c8a6318da3577653147d628053bc847924b4000a28a8c59abf"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:c296c087ff658b50f752668b70188f56d1b693fddc32507bcb68208d5ddf3554
+size 446

@@ -1,15 +1,3 @@
-{
-  "caseId": "pt-biology-beginner-deep",
-  "costUsd": 0,
-  "criteria": [
-    "orderAndPrerequisites"
-  ],
-  "name": "code checks",
-  "passed": 7,
-  "problems": [
-    "\"Avaliar conservação e restauração ecológica\" sits at the end of a chain of 13 prerequisites; list only what a skill can't be learned without (at most 12 deep)."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a947abff9a7bce1fed51d077f71d0ecfc7731d99c730865be1a35ce7bf5c9e7c
+size 393

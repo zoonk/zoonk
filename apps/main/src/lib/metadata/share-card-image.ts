@@ -21,18 +21,29 @@ export function getShareCardImage({
   return { ...SHARE_CARD_SIZE, alt, type: "image/png", url: getPathname({ href, locale }) };
 }
 
+/** A public page with a card of its own is served its card at `/share-card` + its path (`page-opengraph-image`). */
+export function getPageShareCardImage({
+  alt,
+  href,
+  locale,
+}: {
+  alt: string;
+  href: string;
+  locale: string;
+}) {
+  return { images: [getShareCardImage({ alt, href: `/share-card${href}`, locale })] };
+}
+
 /** Its chapters and lessons show the course's card, under the course's own language: one card per course. */
 export function getCourseShareCardImage({
-  alt,
   course,
   params,
 }: {
-  alt: string;
-  course: { language: string };
+  course: { language: string; title: string };
   params: { brandSlug: string; courseSlug: string };
 }) {
   return getShareCardImage({
-    alt,
+    alt: course.title,
     href: `${getCourseHref(params)}/share-card`,
     locale: getSupportedLocaleFromLanguage(course.language),
   });

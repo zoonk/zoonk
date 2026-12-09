@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { skipAlphabetIntro } from "@zoonk/core/language/alphabet/skip-alphabet-intro";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { revalidatePath } from "next/cache";
@@ -10,6 +11,7 @@ export async function skipAlphabetAction(goalId: unknown): Promise<boolean> {
   const parsed = goalIdSchema.safeParse(goalId);
 
   if (!parsed.success) {
+    logRefusedInput("skipAlphabetAction", parsed.error);
     return false;
   }
 

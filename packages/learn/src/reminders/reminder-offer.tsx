@@ -2,13 +2,12 @@
 
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { Switch } from "@zoonk/ui/components/switch";
-import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { BellIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { CreateAccountLink } from "../_components/create-account-link";
-import { useChangeSaveErrorMessage } from "../_components/save-error";
+import { useChangeSaveFailed } from "../_components/save-error";
 import { ReminderTimeSelect } from "./reminder-time";
 import { useOtherZoneName } from "./reminder-zone";
 
@@ -79,7 +78,7 @@ export function useReminderAnswer({
   actions: ReminderOfferActions | undefined;
   time: string;
 }) {
-  const saveError = useChangeSaveErrorMessage();
+  const saveFailed = useChangeSaveFailed();
   const [saved, setSaved] = useState({ on: false, time });
   const [asked, setAsked] = useState(saved);
   const [isSaving, startSaving] = useTransition();
@@ -104,7 +103,7 @@ export function useReminderAnswer({
         setSaved(next);
       } else {
         setAsked(saved);
-        showErrorToast(saveError);
+        saveFailed();
       }
     });
   };

@@ -1,13 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-python-range-beginner",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 5,
-  "problems": [
-    "Screen 2: Shows emphasis marks the app can't pair, so learners see them: \"Python counts from a start number and always stops right before the stop number. This is called **`range(start, stop)`**. So `range(1, 5)` gives `1`, `2`, `3`, and `4`, leaving out `5`. To reach `5`, set the stop to `6`. You get `stop - start` numbers.\"."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ce3c28fab55f9718829942d2231b502de7dc675381fbe8f10cfb69e126c3a05b
+size 533

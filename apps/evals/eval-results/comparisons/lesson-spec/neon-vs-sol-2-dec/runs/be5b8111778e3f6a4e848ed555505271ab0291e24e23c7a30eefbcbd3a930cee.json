@@ -1,7 +1,3 @@
-{
-  "caseId": "broad-en-dns",
-  "challenger": null,
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3ce459438c8d87b091a0234d5bf3ed0aa1a09b5a30489f23116039cdeb15d6cc
+size 104

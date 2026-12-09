@@ -1,12 +1,3 @@
-{
-  "caseId": "en-pl-a1-household-chores",
-  "costUsd": 0.036272,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [
-    "{\"itemLocator\":\"words[0]\",\"keyedAnswer\":\"sprzątam — I clean; pronunciation: SPROHN-tahm\",\"kind\":\"factualError\",\"workedAnswer\":\"The translation is correct, but “SPROHN” suggests an English r. After voiceless p, Polish rz sounds like sz (roughly English “sh”). Sprzątam is pronounced [ˈspʂɔn.tam].\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f84c137c5fbadf04fa0708bcdb8e45cb3c0d1c4cacb88aa11765801706c87839
+size 515

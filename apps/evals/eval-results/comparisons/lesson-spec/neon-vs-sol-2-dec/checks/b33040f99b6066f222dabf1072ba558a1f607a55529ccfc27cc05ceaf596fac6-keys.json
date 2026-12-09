@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-estabilidade-sourced",
-  "costUsd": 0.066288,
-  "name": "answer keys",
-  "passed": 7,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 7
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:bc39844856ab285329aac425712b8df647e1cbcfa890b1634f9b802b8b173836
+size 172

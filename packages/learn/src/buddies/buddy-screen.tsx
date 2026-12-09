@@ -3,7 +3,6 @@
 import { type ResolvedBuddy } from "@zoonk/core/profile/default-buddy";
 import { type ActorHandle, type BuddyActName } from "@zoonk/ui/components/buddy-actor";
 import { Button } from "@zoonk/ui/components/button";
-import { showErrorToast } from "@zoonk/ui/components/toast";
 import { getBuddyEnergyState } from "@zoonk/utils/buddy";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -16,7 +15,7 @@ import {
   useState,
   useTransition,
 } from "react";
-import { useChangeSaveErrorMessage } from "../_components/save-error";
+import { useChangeSaveFailed } from "../_components/save-error";
 import { useCountOf } from "../_utils/count-of";
 import { type AppearanceBuddy, BuddyEditor } from "../appearance/buddy-settings";
 import {
@@ -76,7 +75,7 @@ function useBuddyChanges({
 }) {
   const [current, setCurrent] = useOptimistic(initial);
   const [, startTransition] = useTransition();
-  const failedMessage = useChangeSaveErrorMessage();
+  const saveFailed = useChangeSaveFailed();
   const latestSave = useRef(0);
 
   function save(next: AppearanceBuddy) {
@@ -89,7 +88,7 @@ function useBuddyChanges({
 
       // A toast, not a line on the page, so a failed save moves nothing under it.
       if (request === latestSave.current && !saved) {
-        showErrorToast(failedMessage);
+        saveFailed();
       }
     });
   }

@@ -24,8 +24,6 @@ export async function reportWorkflowFailure({
   runId: string;
   workflowName: string;
 }): Promise<void> {
-  logError(message, error);
-
   captureException(error, {
     tags: {
       ...(errorCode && { "workflow.error_code": errorCode }),
@@ -33,6 +31,9 @@ export async function reportWorkflowFailure({
       "workflow.run_id": runId,
     },
   });
+
+  // After the tagged report: Sentry drops the console's copy of the same error as a duplicate.
+  logError(message, error);
 
   await flush(SENTRY_FLUSH_TIMEOUT_MS);
 }

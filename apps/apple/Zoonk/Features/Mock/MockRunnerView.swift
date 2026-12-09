@@ -9,6 +9,7 @@ struct MockRunnerView: View {
   @State private var answerSheetInSheet = false
   @State private var fitsTwoPages = false
   @State private var confirmsHandIn = false
+  @State private var pace: MockPaceReading?
   @Bindable var run: MockRun
   let view: MockView
   let current: MockCurrent
@@ -32,7 +33,7 @@ struct MockRunnerView: View {
     }
     .navigationTitle(MockLabels.title(number: view.number))
     .toolbar {
-      ToolbarItem(placement: .principal) { MockClock(deadline: current.deadline) }
+      ToolbarItem(placement: .principal) { MockClock(deadline: current.deadline, pace: pace) }
       ToolbarItem(placement: .primaryAction) {
         Button {
           // One left open beside the question before iPhone Duo closed is hidden, so this opens it.
@@ -53,6 +54,12 @@ struct MockRunnerView: View {
       }
     }
     .deadline(current.deadline, run: run)
+    .task(id: current.section) {
+      while !Task.isCancelled {
+        pace = run.pace(at: .now, previous: pace)
+        try? await Task.sleep(for: .seconds(1))
+      }
+    }
     .sheet(
       isPresented: Binding(
         get: { showsAnswerSheet && answerSheetInSheet },
@@ -143,6 +150,11 @@ struct MockRunnerView: View {
       value: Double(counts.answered),
       total: Double(max(counts.total, 1)), height: 4
     )
+    .overlay {
+      if let pace {
+        MeterTick(share: pace.mark, color: pace.speedUp ? .warning : Color(.foreground))
+      }
+    }
     .accessibilityLabel(
       Text(
         "Questions answered in this section", tableName: "Mock",

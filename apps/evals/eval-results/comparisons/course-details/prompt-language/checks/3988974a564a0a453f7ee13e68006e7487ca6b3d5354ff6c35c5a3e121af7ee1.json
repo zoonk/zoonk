@@ -1,11 +1,3 @@
-{
-  "caseId": "en-contract-law-beginner",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3a82c17e8aced45c6f36823de690d686bf0d04d6d4ad0f1e487c15910fd650a8
+size 184

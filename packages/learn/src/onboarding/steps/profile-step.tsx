@@ -5,13 +5,8 @@ import {
   type OnboardingAnswerInput,
   type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
 import { getString } from "@zoonk/utils/json";
-import { ChevronRightIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { LearnLink } from "../../learn-link";
 import { useExclusiveLabels } from "../../profile-questions/profile-body-parts";
 import {
   type ProfileDraft,
@@ -57,51 +52,8 @@ function initialDraft({
   return draft;
 }
 
-export type LessonOpening = { busy: boolean; open: (href: string) => void };
-
-/** The answer on screen joins the others, and the lesson opens once they're saved. */
-function LessonOffer({
-  answer,
-  href,
-  opening,
-}: {
-  answer: (() => void) | null;
-  href: string;
-  opening: LessonOpening;
-}) {
-  const t = useExtracted();
-
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <p className="text-muted-foreground text-sm">{t("Lesson 1 is ready.")}</p>
-      <LearnLink
-        className={cn(
-          buttonVariants({ variant: "link" }),
-          "inline-flex min-h-11 items-center gap-1",
-        )}
-        busy={opening.busy}
-        href={href}
-        lessonWritten
-        onNavigate={(event) => {
-          event.preventDefault();
-          answer?.();
-          opening.open(href);
-        }}
-      >
-        {t({
-          description: "[start-button] Button that starts a learning activity.",
-          message: "Start",
-        })}
-        <ChevronRightIcon aria-hidden="true" data-icon="inline-end" />
-      </LearnLink>
-    </div>
-  );
-}
-
 function ProfileStep({
   jobPrefill,
-  lessonHref,
-  lessonOpening,
   memoryEnabled,
   onAnswer,
   onConditions,
@@ -110,9 +62,6 @@ function ProfileStep({
   question,
 }: {
   jobPrefill: string | null;
-  /** Set while the first lesson is ready to open. */
-  lessonHref: string | null;
-  lessonOpening: LessonOpening;
   memoryEnabled: boolean;
   onAnswer: (input: OnboardingAnswerInput) => Promise<boolean>;
   /** The picks stay on the device, only to check rows on the supports screen that follows. */
@@ -144,15 +93,6 @@ function ProfileStep({
     <StepForm
       canContinue={input !== null}
       description={description}
-      notice={
-        lessonHref && (
-          <LessonOffer
-            answer={input ? () => void send() : null}
-            href={lessonHref}
-            opening={lessonOpening}
-          />
-        )
-      }
       onContinue={() => void send()}
       onSkip={() => {
         onConditions([]);
@@ -198,8 +138,6 @@ export function useProfileStepState(state: FlowState): ProfileStepState {
 }
 
 export function ProfileStepScreen({
-  lessonHref,
-  lessonOpening,
   onAnswer,
   onConditions,
   pending,
@@ -208,8 +146,6 @@ export function ProfileStepScreen({
   step,
   view,
 }: ProfileStepState & {
-  lessonHref: string | null;
-  lessonOpening: LessonOpening;
   onAnswer: (input: OnboardingAnswerInput) => Promise<boolean>;
   pending: boolean;
   step: ProfileQuestionView["id"];
@@ -222,8 +158,6 @@ export function ProfileStepScreen({
     progress && (
       <ProfileStep
         jobPrefill={getProfileJobPrefill(getString(view.goal.details, "role"))}
-        lessonHref={lessonHref}
-        lessonOpening={lessonOpening}
         memoryEnabled={view.profile.memoryEnabled}
         onAnswer={onAnswer}
         onConditions={onConditions}

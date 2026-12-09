@@ -1,21 +1,3 @@
-{
-  "categories": [
-    "science",
-    "tech"
-  ],
-  "description": "A física quântica descreve como a luz e a matéria se comportam na escala dos átomos. Você começa com contas e ideias de física necessárias e avança até probabilidades, medições, propriedades das partículas, emaranhamento e computação quântica, além de ver aplicações em chips, LEDs e lasers.",
-  "landingPage": {
-    "audience": [
-      "Estudantes do ensino médio",
-      "Quem está retomando matemática e física",
-      "Curiosos sobre átomos e tecnologia"
-    ],
-    "outcomes": [
-      "Comparar tamanhos de átomos com potências de dez",
-      "Calcular energia e comprimento de onda da luz",
-      "Explicar por que átomos emitem luz colorida",
-      "Explicar como partículas distantes têm resultados relacionados"
-    ],
-    "valueProposition": "Explicar as cores dos átomos e os efeitos quânticos por trás de chips e lasers"
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5f62bacc89f0d9b33be7686f8c62f6019007cfa62e7d0495c710c13a2f5e352d
+size 939

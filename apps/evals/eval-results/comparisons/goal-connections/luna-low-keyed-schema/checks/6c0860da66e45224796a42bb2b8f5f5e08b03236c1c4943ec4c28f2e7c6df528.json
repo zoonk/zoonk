@@ -1,17 +1,3 @@
-{
-  "caseId": "pt-anemia-insuficiencia-cardiaca",
-  "costUsd": 0,
-  "criteria": [
-    "settles"
-  ],
-  "name": "code checks",
-  "passed": 23,
-  "problems": [
-    "s1: null, though s4, s5 build on it",
-    "s2: null, though s3, s20 build on it",
-    "s3: null, though s8, s9, s10, s11 build on it"
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 26
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7515ef7fcbedd6ba4c640d199f0fa792bdb977c676398051d121f48cc61c472f
+size 353

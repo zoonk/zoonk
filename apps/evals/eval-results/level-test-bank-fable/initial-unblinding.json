@@ -1,18 +1,3 @@
-{
-  "pt-en-1": {
-    "A": "anthropic-claude-fable-5.2",
-    "B": "anthropic-claude-opus-5.5"
-  },
-  "en-pt-1": {
-    "A": "anthropic-claude-fable-5.2",
-    "B": "anthropic-claude-opus-5.5"
-  },
-  "es-en-1": {
-    "A": "anthropic-claude-opus-5.5",
-    "B": "anthropic-claude-fable-5.2"
-  },
-  "de-en-1": {
-    "A": "anthropic-claude-fable-5.2",
-    "B": "anthropic-claude-opus-5.5"
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:06fe748818f4e958ae7abd9f9e393ef72530d8a08753e41c778c48db3fdc4ec1
+size 386

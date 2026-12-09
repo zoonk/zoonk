@@ -1,19 +1,3 @@
-{
-  "caseId": "en-pt-b1-memory-coworker",
-  "challenger": {
-    "costUsd": 0.0358362,
-    "durationMs": 42204.816291999974,
-    "hash": "5db3546e7cf7cf0fe7fbf8037e1897f9863a46e233070c91f58c67bf54d153a2",
-    "systemPromptHash": "56da8db6d8b16353d50fb405cd61a20b52792d046f24c9045348a704ac8aaaf8",
-    "userPromptHash": "b1d1ef035d60fa878455145dcfa77e39db73b347ec48231a4bac25a640d890d6"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.0316692,
-    "durationMs": 37048.2905,
-    "hash": "4974f511bb2827147df866a49923ba0ad2315bbfe7e74111e05f096d3a1bd7a8",
-    "systemPromptHash": "56da8db6d8b16353d50fb405cd61a20b52792d046f24c9045348a704ac8aaaf8",
-    "userPromptHash": "b1d1ef035d60fa878455145dcfa77e39db73b347ec48231a4bac25a640d890d6"
-  },
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:de027d877b9282d8b89641a06c896a771f959ab512888aca5a431ae822bd0003
+size 760

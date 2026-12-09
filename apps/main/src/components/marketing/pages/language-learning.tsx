@@ -50,8 +50,6 @@ export async function getLanguageLearningPage(): Promise<MarketingPageContent> {
     lead: t(
       "Tell us why you're learning: a move, a job, a trip, an exam. Your plan is built around the situations you'll be in, and you practice them out loud.",
     ),
-    pain: t("I know the words. Then someone talks to me."),
-    promise: t("Language learning for the conversations you'll have."),
     questions: [
       {
         answer: t(

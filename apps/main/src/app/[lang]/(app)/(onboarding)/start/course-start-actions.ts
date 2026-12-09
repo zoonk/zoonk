@@ -11,6 +11,7 @@ import {
   getCourseStartHref,
   readDailyMinutes,
 } from "@/lib/public/public-hrefs";
+import { logRefusedInput } from "@/lib/refused-input";
 import { courseGoalStartInputSchema } from "@zoonk/core/goals/course-start-contract";
 import { findCourseGoalStart } from "@zoonk/core/goals/start-course-goal";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
@@ -67,6 +68,7 @@ export async function startCourseAction({
   });
 
   if (!input.success || !isUuid(courseId)) {
+    logRefusedInput("startCourseAction", input.error);
     return { status: "failed" };
   }
 

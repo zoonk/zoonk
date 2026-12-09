@@ -1,10 +1,3 @@
-{
-  "caseId": "en-ko-hangul",
-  "costUsd": 0.013632,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b3e1eef636ef259ba7480eee121841848ff71777d3bba754722955c24f88a4b7
+size 162

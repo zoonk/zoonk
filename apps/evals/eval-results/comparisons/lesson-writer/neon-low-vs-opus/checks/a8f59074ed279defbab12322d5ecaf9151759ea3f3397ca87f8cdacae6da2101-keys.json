@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-patrimonio-liquido-dense-brief",
-  "costUsd": 0.070856,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"R$ 3.000,00\",\"kind\":\"factualError\",\"workedAnswer\":\"Assets total R$ 8.000,00. Subtracting the debt of R$ 5.000,00 gives the keyed answer of R$ 3.000,00. The distractor feedback is incorrect: adding the debt instead would give R$ 13.000,00, not R$ 10.000,00.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:d20e69c2f64585fabff788e401e4057e3bdb00abf3ddb58668e169be1d6beb2c
+size 510

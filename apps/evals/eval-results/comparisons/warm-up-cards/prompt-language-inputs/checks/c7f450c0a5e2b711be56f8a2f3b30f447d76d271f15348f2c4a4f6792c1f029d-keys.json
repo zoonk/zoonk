@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-enem",
-  "costUsd": 0.026223999999999997,
-  "name": "answer keys",
-  "passed": 9,
-  "problems": [
-    "{\"itemLocator\":\"cards[1]\",\"keyedAnswer\":\"Energia disponível\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"Less energy is available at each successive trophic level, but “matéria dos organismos” can mean biomass, which also tends to decrease across trophic levels in terrestrial food chains. The stem asks for a tendency, so both answers fit. Matter cycling through the ecosystem does not imply equal biomass at each level.\"}"
-  ],
-  "run": 2,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:4f409053e1250e34ab407ffc63b73c5661d15abc3b1bc0d07b4a6adae6da2d67
+size 619

@@ -2,6 +2,7 @@
 
 import { redirect } from "@/i18n/navigation";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
+import { logRefusedInput } from "@/lib/refused-input";
 import { type ChallengeDestination } from "@zoonk/core/checkpoints/challenge-contract";
 import { moveChallenge, undoChallengeMove } from "@zoonk/core/checkpoints/move-challenge";
 import { type StartChallengeResult, startChallenge } from "@zoonk/core/checkpoints/start-challenge";
@@ -42,6 +43,7 @@ export async function startChallengeAction(
   const input = studyBlockStartInputSchema.safeParse({ afterWriting, timeZone });
 
   if (!id.success || !input.success) {
+    logRefusedInput("startChallengeAction", id.error ?? input.error);
     return null;
   }
 
@@ -86,6 +88,7 @@ export async function moveChallengeAction(
   const locale = localeSchema.safeParse(page.locale).data ?? DEFAULT_LOCALE;
 
   if (!id.success || !input.success) {
+    logRefusedInput("moveChallengeAction", id.error ?? input.error);
     return "notDone";
   }
 
@@ -136,6 +139,7 @@ export async function undoChallengeMoveAction(
   const locale = localeSchema.safeParse(page.locale).data ?? DEFAULT_LOCALE;
 
   if (!id.success || !change.success || !input.success) {
+    logRefusedInput("undoChallengeMoveAction", id.error ?? change.error ?? input.error);
     return "notDone";
   }
 
