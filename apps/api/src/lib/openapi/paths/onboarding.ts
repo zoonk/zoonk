@@ -4,13 +4,12 @@ import {
   onboardingAnswerInputSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { onboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
-import { onboardingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import {
   onboardingDraftViewSchema,
   onboardingResumeSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { z } from "zod";
-import { explanationResponseSchema } from "../schemas/onboarding";
+import { explanationResponseSchema, onboardingResponseSchema } from "../schemas/onboarding";
 import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
@@ -182,7 +181,7 @@ export const onboardingPaths = {
       responses: {
         ...goalErrors,
         "200": {
-          content: { "application/json": { schema: onboardingViewSchema } },
+          content: { "application/json": { schema: onboardingResponseSchema } },
           description: "The screens still ahead",
         },
       },
@@ -204,7 +203,7 @@ export const onboardingPaths = {
       responses: {
         ...goalErrors,
         "200": {
-          content: { "application/json": { schema: onboardingViewSchema } },
+          content: { "application/json": { schema: onboardingResponseSchema } },
           description: "The screens still ahead",
         },
         "422": {
