@@ -88,7 +88,7 @@ export const CATALOG_RULES = [
     question:
       'No screen, reminder or email reports a debt, a miss or a shortfall, or names the dated plan it came from: say what comes next ("Next up: Fractions") and lead a result with what was earned (.agents/skills/zoonk-design/references/words.md#nothing-owed).',
     role: "design",
-    text: /\b(?:behind|missed|miss(?:es|ing)? a day|catch(?:es|ing)? up|caught up|up to date|needs? adjusting|date passed|days? ahead|rest days?|days? off|end date|finish by|study days|time left|left today|done for (?:today|now)|stop for today|welcome back|lessons from earlier days|short of|below the minimum)\b|\b(?:min(?:ute)?s?|hours?)\}*\s+a day\b|\{time\}\s+a day\b/iu,
+    text: /\b(?:behind|missed|miss(?:es|ing)? a day|catch(?:es|ing)? up|caught up|up to date|needs? adjusting|date passed|days? ahead|rest days?|days? off|end date|finish by|study days|time left|left today|done for (?:today|now)|stop for today|welcome back|lessons from earlier days|short of|below the minimum|your days|each day's|plan (?:every|each) day|time you have each day|daily time|with dates)\b|\b(?:min(?:ute)?s?|hours?)\}*\s+a day\b|\{time\}\s+a day\b/iu,
   },
 ] as const satisfies readonly CatalogRule[];
 
