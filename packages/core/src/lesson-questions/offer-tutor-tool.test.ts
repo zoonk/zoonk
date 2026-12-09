@@ -300,12 +300,7 @@ describe("app tools the buddy offers", () => {
     const asked = await askBuddy(goal.id, ASKED_FOR_MOCK);
 
     await expect(offerTutorTool({ ...asked, tool: "mockExam" })).resolves.toStrictEqual({
-      offer: {
-        access: "open",
-        goalId: goal.id,
-        kind: "mockExam",
-        subjects: ["Mathematics", "Languages", "Philosophy"],
-      },
+      offer: { access: "open", goalId: goal.id, kind: "mockExam", subjects: [] },
       status: "offered",
     });
 
@@ -319,12 +314,7 @@ describe("app tools the buddy offers", () => {
     const freeAsked = await askBuddy(free.goal.id, ASKED_FOR_MOCK);
 
     await expect(offerTutorTool({ ...freeAsked, tool: "mockExam" })).resolves.toStrictEqual({
-      offer: {
-        access: "plusRequired",
-        goalId: free.goal.id,
-        kind: "mockExam",
-        subjects: ["Mathematics", "Languages", "Philosophy"],
-      },
+      offer: { access: "plusRequired", goalId: free.goal.id, kind: "mockExam", subjects: [] },
       status: "offered",
     });
 

@@ -196,9 +196,9 @@ export async function planFromBank({
   option,
   ...input
 }: BankInput & { option: MockOption }): Promise<BankPlan> {
-  // The written test sits only written questions, so it reads nothing from the reserve.
+  // A paper that sits only written questions reads nothing from the reserve.
   const bank =
-    option.kind === "written"
+    option.questions === 0
       ? { available: input.setup, reuse: input.reuse ?? false, text: [] }
       : await loadMockBank(input);
 
