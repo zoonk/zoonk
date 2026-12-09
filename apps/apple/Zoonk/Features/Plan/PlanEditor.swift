@@ -8,7 +8,8 @@ final class PlanEditor {
     case applied(AppliedPlanChange, sentence: String)
     /// Saved without moving a lesson: what the learner asked is all there is to say.
     case saved(sentence: String)
-    case invalid
+    /// The plan no longer allows it, and the screen's own words for that when it has them.
+    case invalid(sentence: String?)
     case undone
     /// What the change's own words say about why nothing changed, when they say it, and the edits
     /// it asked for, which change nothing until another change does.
@@ -43,17 +44,19 @@ final class PlanEditor {
 
   /// What the plan says once the change is saved: each edit's statement, unless the caller has
   /// its own.
-  /// `unchanged` words why a change left the plan as it is, when the API says why.
+  /// `unchanged` words why a change left the plan as it is, when the API says why; `refused`, that
+  /// the plan no longer allows it.
   @discardableResult
   func change(
     _ edits: [PlanEdit], sentence: String? = nil,
-    unchanged: ((UnchangedReason) -> String)? = nil
+    unchanged: ((UnchangedReason) -> String)? = nil, refused: String? = nil
   ) async -> Bool {
     let goalId = goalId
     let operations = edits.compactMap { try? PracticeJSON.recode($0, as: PlanChangeOperation.self) }
     let sentence = sentence ?? PlanChangeWords.statements(operations)
 
-    return await apply(sentence: sentence, edits: edits, unchanged: unchanged) { api, token in
+    return await apply(sentence: sentence, edits: edits, unchanged: unchanged, refused: refused) {
+      api, token in
       try await api.change(token: token, goalId: goalId, edits: edits)
     }
   }
@@ -68,10 +71,11 @@ final class PlanEditor {
     return unchangedEdits == edits
   }
 
-  /// Once the learner asks for something else, why their last ask changed nothing no longer holds.
-  func forgetUnchanged() {
-    if case .unchanged = latest {
-      latest = nil
+  /// Once the learner asks for something else, why their last ask saved nothing no longer holds.
+  func forgetUnsaved() {
+    switch latest {
+    case .unchanged, .invalid: latest = nil
+    default: break
     }
   }
 
@@ -92,7 +96,7 @@ final class PlanEditor {
   @discardableResult
   func apply(
     sentence: String, edits: [PlanEdit] = [],
-    unchanged: ((UnchangedReason) -> String)? = nil,
+    unchanged: ((UnchangedReason) -> String)? = nil, refused: String? = nil,
     _ request: @escaping (any PlanAPIClient, String) async throws -> PlanChangeOutcome
   ) async -> Bool {
     guard !isSaving else {
@@ -112,7 +116,7 @@ final class PlanEditor {
       latest = .saved(sentence: sentence)
       return true
     case .done(.invalid):
-      latest = .invalid
+      latest = .invalid(sentence: refused)
     case .done(.unchanged(let reason)):
       latest = .unchanged(sentence: reason.flatMap { unchanged?($0) }, edits: edits)
     case .done(.undone):

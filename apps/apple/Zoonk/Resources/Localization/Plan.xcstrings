@@ -31625,6 +31625,65 @@
         }
       }
     },
+    "Your plan changed while this was open, so nothing was saved. Here it is now." : {
+      "comment" : "Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während diese Ansicht geöffnet war, hat sich dein Plan geändert. Es wurde nichts gespeichert. So sieht er jetzt aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan cambió mientras esta pantalla estaba abierta, así que no se guardó nada. Esto es lo que incluye ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton plan a changé pendant que cette fenêtre était ouverte, donc rien n’a été enregistré. Voici son contenu actuel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano è cambiato mentre questa schermata era aperta, quindi non è stato salvato nulla. Ecco com’è adesso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この画面を開いている間に学習計画が変更されたため、保存されませんでした。現在の学習計画を表示しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 화면을 열어 둔 사이 계획이 바뀌어 아무것도 저장되지 않았어요. 현재 계획은 이렇게 되어 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy ten ekran był otwarty, twój plan się zmienił, więc niczego nie zapisano. Teraz widzisz aktualny plan."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano mudou enquanto esta tela estava aberta, então nada foi salvo. Veja como ele está agora."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ekran açıkken planın değiştiği için hiçbir şey kaydedilmedi. Planının şu anki hâli burada."
+          }
+        }
+      }
+    },
     "Your plan changed." : {
       "comment" : "A plan change, applied",
       "localizations" : {

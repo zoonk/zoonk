@@ -235,7 +235,7 @@ struct PlanFocusSheet: View {
       var next = selection
       if isPicked { next.remove(area.name) } else { next.insert(area.name) }
       picked = next
-      editor.forgetUnchanged()
+      editor.forgetUnsaved()
     } words: {
       areaWords(area, isPicked: isPicked)
     }
@@ -252,15 +252,29 @@ struct PlanFocusSheet: View {
       note: isPicked ? area.focusPart.map { Text("Only \($0)", tableName: "Plan") } : nil)
   }
 
-  /// A pick that changed nothing stays, with main's words for why at the sheet's foot.
   private func focus(on areas: [String]) async {
-    let saved = await editor.change(
-      [.focusAreas(areas)],
-      unchanged: areas.isEmpty ? nil : { _ in Self.unchangedSentence(areas: areas) })
-
-    if saved {
+    if await editor.focus(on: areas) {
       picked = nil
     }
+  }
+}
+
+extension PlanEditor {
+  /// Saves the subjects to focus on. True when the sheet's picks should start again from the plan:
+  /// they saved, or the plan changed while the sheet was open (an exam's subjects renamed, say), so
+  /// it refused names it no longer has and is read again. A pick that changed nothing stays, with
+  /// main's words for why at the sheet's foot.
+  func focus(on areas: [String]) async -> Bool {
+    let saved = await change(
+      [.focusAreas(areas)],
+      unchanged: areas.isEmpty ? nil : { _ in Self.unchangedSentence(areas: areas) },
+      refused: Self.refusedFocusSentence)
+
+    if case .invalid = latest {
+      return true
+    }
+
+    return saved
   }
 
   /// The plan already puts the chosen subjects as early as it can, so the focus moved nothing.
@@ -271,5 +285,14 @@ struct PlanFocusSheet: View {
       localized: "Nothing changed. Your plan already puts \(names) as early as it can.",
       table: "Plan",
       comment: "After saving a focus that moved nothing: the subjects the learner chose, as a list")
+  }
+
+  static var refusedFocusSentence: String {
+    String(
+      localized: "Your plan changed while this was open, so nothing was saved. Here it is now.",
+      table: "Plan",
+      comment:
+        "Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds."
+    )
   }
 }
