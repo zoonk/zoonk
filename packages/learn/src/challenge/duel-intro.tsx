@@ -143,7 +143,7 @@ function Prize() {
   );
 }
 
-/** A weekly bout and a phase's fight are one screen, told apart by the plates and the prize. */
+/** A set's short fight and a phase's fight are one screen, told apart by the plates and the prize. */
 export function DuelIntro({ soundsEnabled }: { soundsEnabled: boolean }) {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();
