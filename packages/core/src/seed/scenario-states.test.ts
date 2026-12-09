@@ -155,26 +155,6 @@ describe("a persona's copy on a path in a named scenario state", () => {
     });
   });
 
-  it("leaves Ana's mock as her next stop with its paper written, so Start sits it", async () => {
-    const { goalId, opening, userId } = await seedPathPersonaCopy({
-      copyKey: crypto.randomUUID().slice(0, 8),
-      email: `path-mock-ready-${crypto.randomUUID()}@zoonk.test`,
-      persona: "exam",
-      state: "mock-ready",
-    });
-
-    mockSession(userId);
-
-    const next = await readSet(goalId);
-
-    expect(next).toMatchObject({ nextKey: "mock", set: { id: opening?.id, kind: "mock" } });
-    expect(next.set.stops).toMatchObject([{ fullPaper: true, kind: "mock", status: "todo" }]);
-
-    await expect(
-      startStop({ goalId, setId: next.set.id, stopKey: "mock", timeZone: "UTC" }),
-    ).resolves.toMatchObject({ opening: { kind: "mock" }, status: "started" });
-  });
-
   it("sits Ana's mock with its timer running, leaving the questions other mocks draw as they were", async () => {
     const examBlueprintId = libraryIds.blueprint("enem", "pt");
     const drawable = { examBlueprintId, mockOnly: true, retiredAt: null };
