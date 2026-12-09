@@ -126,18 +126,43 @@ private struct MockStage: View {
 
 struct MockClock: View {
   let deadline: Date
+  var pace: MockPaceReading?
+
+  private var paceLine: String? {
+    guard let pace else { return nil }
+
+    return pace.speedUp
+      ? String(
+        localized: "speed up", table: "Mock",
+        comment:
+          "Under a mock exam's countdown, in place of \"time left\": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English."
+      )
+      : String(
+        localized: "on pace", table: "Mock",
+        comment:
+          "Under a mock exam's countdown, in place of \"time left\": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English."
+      )
+  }
 
   var body: some View {
     VStack(spacing: 0) {
       PlanDate.countdown(to: deadline)
         .typeStyle(.body.weight(.semibold).monospaced())
-      Text("time left", tableName: "Mock", comment: "Under the mock's clock")
-        .typeStyle(.small)
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
+      Group {
+        if let paceLine {
+          Text(verbatim: paceLine)
+        } else {
+          Text("time left", tableName: "Mock", comment: "Under the mock's clock")
+        }
+      }
+      .typeStyle(pace?.speedUp == true ? .small.weight(.medium) : .small)
+      .foregroundStyle(pace?.speedUp == true ? Color.warningText : .mutedForeground)
+      .accessibilityHidden(true)
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(Text("Time left", tableName: "Mock", comment: "The mock's clock"))
+    .accessibilityValue(paceLine.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
+    .announcesStatus(paceLine)
   }
 }
 
