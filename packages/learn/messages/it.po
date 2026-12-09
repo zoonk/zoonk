@@ -10222,7 +10222,7 @@ msgstr "Non è cambiato nulla. Il tuo piano colloca già {areas} il prima possib
 #: src/plan/plan-focus.tsx
 msgctxt "eIg8H0"
 msgid "Your plan changed while this was open, so nothing was saved. Here it is now."
-msgstr ""
+msgstr "Il tuo piano è cambiato mentre questa schermata era aperta, quindi non è stato salvato nulla. Ecco com’è ora."
 
 #: src/plan/plan-focus.tsx
 msgctxt "gRHXuD"

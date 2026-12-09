@@ -10222,7 +10222,7 @@ msgstr "Nic się nie zmieniło. Twój plan już umieszcza {areas} najwcześniej,
 #: src/plan/plan-focus.tsx
 msgctxt "eIg8H0"
 msgid "Your plan changed while this was open, so nothing was saved. Here it is now."
-msgstr ""
+msgstr "Twój plan zmienił się, gdy ten panel był otwarty, więc nic nie zapisano. Tak wygląda teraz."
 
 #: src/plan/plan-focus.tsx
 msgctxt "gRHXuD"

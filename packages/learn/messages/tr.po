@@ -10222,7 +10222,7 @@ msgstr "Hiçbir şey değişmedi. Planında {areas} zaten olabilecek en erken ye
 #: src/plan/plan-focus.tsx
 msgctxt "eIg8H0"
 msgid "Your plan changed while this was open, so nothing was saved. Here it is now."
-msgstr ""
+msgstr "Bu ekran açıkken planın değişti, bu yüzden hiçbir şey kaydedilmedi. Güncel hâli burada."
 
 #: src/plan/plan-focus.tsx
 msgctxt "gRHXuD"

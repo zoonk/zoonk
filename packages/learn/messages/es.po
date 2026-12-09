@@ -10222,7 +10222,7 @@ msgstr "No hubo cambios. Tu plan ya pone {areas} lo antes posible."
 #: src/plan/plan-focus.tsx
 msgctxt "eIg8H0"
 msgid "Your plan changed while this was open, so nothing was saved. Here it is now."
-msgstr ""
+msgstr "Tu plan cambió mientras tenías esto abierto, así que no se guardó nada. Esto es lo que incluye ahora."
 
 #: src/plan/plan-focus.tsx
 msgctxt "gRHXuD"

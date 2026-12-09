@@ -10222,7 +10222,7 @@ msgstr "変更はありません。学習計画では、{areas}はすでにで�
 #: src/plan/plan-focus.tsx
 msgctxt "eIg8H0"
 msgid "Your plan changed while this was open, so nothing was saved. Here it is now."
-msgstr ""
+msgstr "この画面を開いている間に学習計画が変更されたため、保存されませんでした。現在の内容を表示しています。"
 
 #: src/plan/plan-focus.tsx
 msgctxt "gRHXuD"
