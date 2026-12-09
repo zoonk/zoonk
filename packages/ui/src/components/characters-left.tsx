@@ -21,6 +21,8 @@ export function CharactersLeftWordsProvider({
 
 const DIGITS_WIDTH = "2rem";
 
+const NUMBER_INPUT_MODES = new Set<CappedFieldProps<Field>["inputMode"]>(["decimal", "numeric"]);
+
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
 type FieldValue = ComponentProps<"input">["value"];
@@ -72,7 +74,7 @@ export function useCharactersLeft<T extends Field>(
   const [typed, setTyped] = useState<number | null>(null);
   const { defaultValue, inputMode, maxLength, onInput, style, value } = props;
 
-  if (maxLength === undefined || maxLength < 0 || inputMode === "numeric") {
+  if (maxLength === undefined || maxLength < 0 || NUMBER_INPUT_MODES.has(inputMode)) {
     return { field: {}, hint: null };
   }
 
