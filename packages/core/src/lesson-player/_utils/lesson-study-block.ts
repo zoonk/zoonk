@@ -80,14 +80,29 @@ export async function lockRunBlock({
       },
     }));
 
-  if (!found) {
+  // A block another sitting of this run's lesson already finished: it paid the study time.
+  const settled =
+    found ??
+    (await tx.studySessionBlock.findFirst({
+      include,
+      orderBy: { completedAt: "desc" },
+      where: {
+        ...lesson,
+        completedAt: { gte: run.startedAt },
+        startedAt: { lte: run.startedAt },
+        status: "completed",
+        ...(askedRedoBlockId && { id: askedRedoBlockId }),
+      },
+    }));
+
+  if (!settled) {
     return null;
   }
 
-  await tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${found.id}::uuid FOR UPDATE`;
-  const block = await tx.studySessionBlock.findUnique({ where: { id: found.id } });
+  await tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${settled.id}::uuid FOR UPDATE`;
+  const block = await tx.studySessionBlock.findUnique({ where: { id: settled.id } });
 
-  return block && { ...block, session: found.session };
+  return block && { ...block, session: settled.session };
 }
 
 type RunBlock = NonNullable<Awaited<ReturnType<typeof lockRunBlock>>>;

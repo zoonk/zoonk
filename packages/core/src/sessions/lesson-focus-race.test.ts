@@ -26,8 +26,12 @@ async function twoSittings() {
   const block = await studySessionBlockFixture({
     kind: "learn",
     lessonId: lesson.id,
-    payload: { planItemId: item.id },
+    payload: {
+      planItemId: item.id,
+      timing: { activeAt: now.toISOString(), clock: null, elapsedMs: 0 },
+    },
     sessionId: session.id,
+    startedAt: now,
     status: "active",
   });
 
