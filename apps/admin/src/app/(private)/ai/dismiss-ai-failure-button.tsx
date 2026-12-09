@@ -10,11 +10,14 @@ import { dismissGenerationFailuresAction } from "./_actions/dismiss-generation-f
  * learner can ask a buddy question again.
  */
 export function DismissAiFailureButton({
+  label = "Dismiss",
   run,
   size = "sm",
   targetId,
   workflow,
 }: {
+  /** Beside its record, "Dismiss"; on a record's own page, what it dismisses. */
+  label?: string;
   run: string;
   size?: "bar" | "sm";
   targetId: string;
@@ -30,7 +33,7 @@ export function DismissAiFailureButton({
         icon={<CheckIcon aria-hidden="true" />}
         size={size}
       >
-        Dismiss
+        {label}
       </AdminActionSubmitButton>
     </form>
   );

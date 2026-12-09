@@ -3,6 +3,7 @@
 import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
 import { type GenerationWorkflow } from "@/data/ai/get-generation-failures";
 import { formatCount } from "@/lib/format";
+import { ROW_BUTTON_CLASS } from "@/lib/row-button-class";
 import { Button } from "@zoonk/ui/components/button";
 import { CheckIcon } from "lucide-react";
 import { dismissGenerationFailuresAction } from "./_actions/dismiss-generation-failures";
@@ -22,8 +23,13 @@ export function DismissAllAiFailuresDialog({
       description="They leave this list and Home's alert. Anything that fails again shows here again."
       title={`Dismiss ${formatCount(count, "failed or stuck run")}?`}
       trigger={
-        <Button icon={<CheckIcon aria-hidden="true" />} size="sm" variant="outline">
-          Dismiss all
+        <Button
+          className={ROW_BUTTON_CLASS}
+          icon={<CheckIcon aria-hidden="true" />}
+          size="sm"
+          variant="outline"
+        >
+          Dismiss all {count.toLocaleString("en")}
         </Button>
       }
     >

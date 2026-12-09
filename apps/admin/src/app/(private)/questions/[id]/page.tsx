@@ -81,6 +81,7 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
         actions={
           question.status === "failed" && !question.failureDismissedAt ? (
             <DismissAiFailureButton
+              label="Dismiss failure"
               run={String(question.generationRevision)}
               size="bar"
               targetId={question.id}

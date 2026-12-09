@@ -22,7 +22,7 @@ const columns: AdminTableColumn[] = [
   { label: "What was being written", twoLines: true },
   { label: "State", phone: "fact", size: "wide" },
   { align: "right", label: "Updated", phone: "hide", size: "text" },
-  { align: "right", label: "", size: "wide" },
+  { align: "right", label: "", phone: "fact", size: "wide" },
 ];
 
 function failureTitle(failure: GenerationFailure): string {
@@ -99,7 +99,7 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
                 <FailureState failure={failure} now={now} />
               </TableCell>
               <TableCell>{formatDateTime(failure.updatedAt)}</TableCell>
-              <TableCell className="max-md:col-span-full">
+              <TableCell>
                 <DismissAiFailureButton
                   run={failure.run}
                   targetId={failure.id}
