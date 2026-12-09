@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { hashJson } from "@/lib/comparisons/identity";
 import { manifestSchema } from "@/lib/comparisons/schemas";
 import { directory, listComparisons, readOptional } from "@/lib/comparisons/storage";
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
@@ -11,7 +12,7 @@ import { DEFAULT_REASONING, getModelById } from "@/lib/models";
 import { getAllOutputsForTask } from "@/lib/output-loader";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { type TaskStats, getStatsFromResults } from "@/lib/stats";
-import { getTestCaseRunIds } from "@/lib/test-case-runs";
+import { getBaseTestCaseId, getTestCaseRunIds } from "@/lib/test-case-runs";
 import { type RegisteredTask } from "@/lib/types";
 import { TASK_GROUPS } from "@/tasks";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
@@ -35,6 +36,10 @@ type Scored = {
   kind: string;
   modelId: string;
   reasoning: string;
+  /** Whether every run records the reasoning it ran at; runs before 21 Nov 2026 don't. */
+  reasoningKnown: boolean;
+  /** Scored runs per case, on the case's current input. */
+  runsPerCase: Map<string, number>;
   scored: number;
   stats: TaskStats;
 };
@@ -133,15 +138,37 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
     return model ? [{ model, modelId }] : [];
   });
 
+  const inputHashes = new Map(
+    task.testCases.map((testCase) => [testCase.id, hashJson(testCase.userInput)]),
+  );
+
+  /** A run on a case whose input changed since doesn't speak for the case as it is now. */
+  const onCurrentInput = (output: { caseInputHash?: string; testCaseId: string }) =>
+    !output.caseInputHash ||
+    output.caseInputHash === inputHashes.get(getBaseTestCaseId(output.testCaseId));
+
   const scored = await Promise.all(
     models.map(async ({ model, modelId }) => {
-      const evalResults = await getTaskResults(task.id, modelId, runIds);
+      const saved = await getTaskResults(task.id, modelId, runIds);
+      const currentOutputs = saved?.outputs.filter(onCurrentInput) ?? [];
+      const runs = new Set(currentOutputs.map((output) => output.testCaseId));
+      const results = saved?.results.filter((result) => runs.has(result.testCase.id)) ?? [];
 
-      if (!evalResults || evalResults.results.length === 0) {
+      if (!saved || results.length === 0) {
         return [];
       }
 
+      const evalResults = { ...saved, outputs: currentOutputs, results };
       const summary = aggregateEvalResults(evalResults);
+      const levels = new Set(currentOutputs.map((output) => output.generation?.reasoning));
+      const runsPerCase = new Map<string, number>();
+
+      for (const result of results) {
+        const caseId = getBaseTestCaseId(result.testCase.id);
+        runsPerCase.set(caseId, (runsPerCase.get(caseId) ?? 0) + 1);
+      }
+
+      const reasoningKnown = !levels.has(undefined) && levels.size === 1;
 
       return [
         {
@@ -149,7 +176,11 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
           gatewayModelId: model.gatewayModelId,
           kind: model.kind,
           modelId,
-          reasoning: model.reasoning ?? DEFAULT_REASONING,
+          reasoning: reasoningKnown
+            ? String([...levels][0])
+            : (model.reasoning ?? DEFAULT_REASONING),
+          reasoningKnown,
+          runsPerCase,
           scored: summary.scored,
           stats: getStatsFromResults({ evalResults, prices: GATEWAY_PRICES }),
         },
@@ -235,7 +266,7 @@ function isLead({
   const comparable =
     Boolean(defaultModel.stats.classification) &&
     rival.kind === defaultModel.kind &&
-    (rival.stats.classification?.total ?? 0) >= task.testCases.length * 2;
+    task.testCases.every((testCase) => (rival.runsPerCase.get(testCase.id) ?? 0) >= 2);
 
   return comparable && tradeTakes({ ours: defaultModel.stats, task, theirs: rival.stats });
 }
@@ -252,9 +283,19 @@ function auditChain({
   const { compared, saved, scored } = evidence;
   const current = new Set([...compared, ...scored.map((entry) => entry.gatewayModelId)]);
 
-  const unevaluated = chain.models.flatMap(({ model }) => {
+  const unevaluated = chain.models.flatMap(({ model, reasoning }) => {
     if (current.has(model)) {
-      return [];
+      const variants = scored.filter((entry) => entry.gatewayModelId === model);
+
+      const otherLevelsOnly =
+        variants.length > 0 &&
+        variants.every((entry) => entry.reasoningKnown && entry.reasoning !== reasoning);
+
+      return otherLevelsOnly
+        ? [
+            `scored only at ${variants.map((entry) => entry.reasoning).join(", ")} reasoning, while the chain sends ${reasoning} (a lead only if that isn't the model's own default): ${model}`,
+          ]
+        : [];
     }
 
     return saved.includes(model)
@@ -298,7 +339,10 @@ function auditChain({
         : []),
       ...leads,
     ],
-    oneRunDefault: Boolean(defaultModel && defaultModel.scored < task.testCases.length * 2),
+    oneRunDefault: Boolean(
+      defaultModel &&
+      task.testCases.some((testCase) => (defaultModel.runsPerCase.get(testCase.id) ?? 0) < 2),
+    ),
   };
 }
 
@@ -316,7 +360,7 @@ function isOwnChain({
   task: RegisteredTask;
 }): boolean {
   const name = path.basename(chain.aiTask);
-  return name === task.id || !evalIds.has(name);
+  return task.id === name || task.id.startsWith(`${name}-`) || !evalIds.has(name);
 }
 
 async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
