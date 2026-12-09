@@ -253,7 +253,7 @@ private struct TodayPreparing: View {
 
     Group {
       if !answersLeft, revealLeft, let view = setup.value {
-        PlanStep(view: view, placement: .today)
+        PlanStep(view: view)
       } else if answersLeft, let steps = setup.value?.steps {
         setupLeft(
           title: Text(

@@ -5,13 +5,6 @@ import XCTest
 /// The plan's reveal, in setup or on Today, has one way in: Start opens the first set's next stop.
 @MainActor
 final class RevealStartTests: XCTestCase {
-  func testOnlySetupRepeatsTheGoalNameBelowTheRevealTitle() {
-    let goalName = "Understand the stock market"
-
-    XCTAssertEqual(RevealHeading(goalName: goalName, placement: .setup).goalLine, goalName)
-    XCTAssertNil(RevealHeading(goalName: goalName, placement: .today).goalLine)
-  }
-
   func testRevealKeepsItsPlanPaneBesideTheColumnWithTheSidebarOpen() {
     let compactWindow: CGFloat = 1_032
     let wideWindow: CGFloat = 1_040
