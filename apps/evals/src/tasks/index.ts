@@ -87,7 +87,9 @@ import { memoryGateTask } from "./memory-gate/task";
 import { memoryInsightTask } from "./memory-insight/task";
 import { memoryReconcileTask } from "./memory-reconcile/task";
 import { memoryRelevanceTask } from "./memory-relevance/task";
+import { mindMapCheckTask } from "./mind-map-check/task";
 import { mindMapImageTask } from "./mind-map-image/task";
+import { mindMapStructureTask } from "./mind-map-structure/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
@@ -222,7 +224,9 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonImageTask,
       imageCheckTask,
       iconMatchTask,
+      mindMapStructureTask,
       mindMapImageTask,
+      mindMapCheckTask,
       courseIconTask,
     ],
   },
