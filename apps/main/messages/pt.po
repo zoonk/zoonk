@@ -6990,9 +6990,9 @@ msgid "See prices"
 msgstr "Ver preços"
 
 #: src/i18n/characters-left-words.tsx
-msgctxt "GgsIdU"
+msgctxt "shell.GgsIdU"
 msgid "{count, plural, =0 {No characters left} one {# character left} other {# characters left}}"
-msgstr "{count, plural, =0 {Não há caracteres restantes} one {# caractere restante} other {# caracteres restantes}}"
+msgstr "{count, plural, =0 {Não restam caracteres} one {Resta # caractere} other {Restam # caracteres}}"
 
 #: src/lib/belt-colors.ts
 #: src/lib/belt-label.ts

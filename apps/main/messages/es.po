@@ -6990,7 +6990,7 @@ msgid "See prices"
 msgstr "Ver precios"
 
 #: src/i18n/characters-left-words.tsx
-msgctxt "GgsIdU"
+msgctxt "shell.GgsIdU"
 msgid "{count, plural, =0 {No characters left} one {# character left} other {# characters left}}"
 msgstr "{count, plural, =0 {No quedan caracteres} one {Queda # carácter} other {Quedan # caracteres}}"
 

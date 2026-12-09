@@ -1787,7 +1787,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Zeichen mehr"
+            "value" : "Keine Zeichen mehr übrig"
           }
         },
         "es" : {
@@ -1799,7 +1799,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il ne reste aucun caractère"
+            "value" : "Plus aucun caractère"
           }
         },
         "it" : {
@@ -1811,7 +1811,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残り文字数はありません"
+            "value" : "文字は残っていません"
           }
         },
         "ko" : {
@@ -1829,13 +1829,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não há caracteres restantes"
+            "value" : "Não restam caracteres"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiç karakter kalmadı"
+            "value" : "Karakter kalmadı"
           }
         }
       }
