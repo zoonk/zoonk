@@ -1,8 +1,11 @@
 import "server-only";
 import { type PlanChange } from "@zoonk/db";
+import { type TestEventContext } from "../../analytics/test-event-catalog";
+import { testEventContext, trackTestEvents } from "../../analytics/test-events";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { forgetAssumedSkills, loadPlanItemSkillIds } from "../../learner/_utils/known-skills";
 import { findOldTestFocus, keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
+import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
 import { type ContextPlanItem, type PlanContext } from "../_utils/plan-context";
@@ -103,6 +106,8 @@ export async function undoPathChange({
       : [],
   ]);
 
+  const undoneTest: { context: TestEventContext | null } = { context: null };
+
   await commitPath({
     computed,
     context,
@@ -135,12 +140,14 @@ export async function undoPathChange({
       }
 
       if (payload.testReceipt) {
-        await undoTestOutResult({
+        undoneTest.context = await undoTestOutResult({
           goal: context.goal,
           lessonsSkipped: payload.lessonsSkipped ?? 0,
           receipt: payload.testReceipt,
           tx,
         });
+      } else if (payload.source === FOCUS_TEST_SOURCE) {
+        undoneTest.context = testEventContext(context.goal, { questions: null, test: "focus" });
       }
 
       if (!testedOut && context.goal.kind === "exam" && readFocusTestRecord(context.goal)) {
@@ -159,6 +166,19 @@ export async function undoPathChange({
     },
     onLessonStates,
   });
+
+  if (undoneTest.context) {
+    trackTestEvents(context.goal, [
+      {
+        name: "Test Result Undone",
+        properties: {
+          ...undoneTest.context,
+          change_id: change.id,
+          lessons_restored: payload.lessonsSkipped ?? 0,
+        },
+      },
+    ]);
+  }
 
   return true;
 }
