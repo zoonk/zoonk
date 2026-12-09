@@ -183,7 +183,7 @@ fun ListRow(
                                     .sizeIn(
                                         minWidth = markSize(),
                                         minHeight = markSize(),
-                                    ).offset(x = -2.dp * glyphScale())
+                                    ).offset(x = -MARK_NUDGE * glyphScale())
                                     .layoutPart(LayoutPart.LIST, if (lead != null) LayoutPart.Part.Lead else LayoutPart.Part.Mark),
                                 contentAlignment = Alignment.Center,
                             ) { content() }
@@ -364,6 +364,10 @@ private fun EndGlyph(
 @Composable
 fun listRowWordsStart(): Dp = LIST_ITEM_INSET + markSize() + LEADING_GAP
 
+/** The center line of a row's mark, from the row's start, for what's drawn through a list's marks (the Plan's path). */
+@Composable
+fun listRowMarkCenter(): Dp = LIST_ITEM_INSET + markSize() / 2 - MARK_NUDGE * glyphScale()
+
 /**
  * A mark and words that aren't a list row, in a row's leading slot and gap so their words start where
  * rows' do. The mark centers on the first line of [firstLine].
@@ -382,7 +386,10 @@ fun MarkedLine(
         modifier = modifier,
         mark = {
             CompositionLocalProvider(LocalMarkEdge provides ButtonEdge.Start) {
-                Box(Modifier.widthIn(min = markSize()).offset(x = -2.dp * glyphScale()), contentAlignment = Alignment.Center) { mark() }
+                Box(
+                    Modifier.widthIn(min = markSize()).offset(x = -MARK_NUDGE * glyphScale()),
+                    contentAlignment = Alignment.Center,
+                ) { mark() }
             }
         },
         title = content,
@@ -594,6 +601,9 @@ private val FOOTER_GAP = 8.dp
 
 /** Main's `gap-3` between a row's mark and its words. */
 private val LEADING_GAP = 12.dp
+
+/** How far a mark sits toward the row's start from its slot, so its ink lines up with the words on that edge. */
+private val MARK_NUDGE = 2.dp
 
 /** Main's `min-h-11` row, raised to Android's 48dp touch target. */
 private val MIN_HEIGHT = 48.dp

@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.listRowMarkCenter
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathPhase
@@ -80,7 +80,7 @@ internal fun Modifier.rail(
     if (state == null) return this
     val walked = MaterialTheme.colorScheme.tertiary
     val ahead = MaterialTheme.colorScheme.surfaceContainerHighest
-    val center = LIST_ITEM_INSET + markSize() / 2
+    val center = listRowMarkCenter()
     return drawWithContent {
         drawContent()
         val x = if (layoutDirection == LayoutDirection.Rtl) size.width - center.toPx() else center.toPx()
@@ -100,7 +100,7 @@ internal fun Modifier.rail(
 internal fun Modifier.railLine(state: RailState?): Modifier {
     if (state == null) return this
     val color = if (state == RailState.Walked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceContainerHighest
-    val center = LIST_ITEM_INSET + markSize() / 2
+    val center = listRowMarkCenter()
     return drawWithContent {
         drawContent()
         val x = if (layoutDirection == LayoutDirection.Rtl) size.width - center.toPx() else center.toPx()
