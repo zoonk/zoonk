@@ -17,8 +17,12 @@ export function findSectionControl(section: PlanEditorSection): HTMLElement | nu
   );
 }
 
-/** Whether the plan gives the learner anything to choose: a plan with nothing to adjust has no editor. */
+/** Whether the plan gives the learner anything to choose: a finished plan, or one with nothing to adjust, has no editor. */
 export function hasPlanChoices({ goal, plan }: { goal: PlanGoal; plan: PlanPathView }): boolean {
+  if (plan.state === "finished") {
+    return false;
+  }
+
   return (
     goal.kind === "exam" ||
     goal.kind === "language" ||

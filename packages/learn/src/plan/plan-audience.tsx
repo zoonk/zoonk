@@ -248,9 +248,9 @@ export function PlanAudienceChoice({
  */
 export function PlanAudienceRow({ onOpen }: { onOpen: () => void }) {
   const names = useAudienceNames();
-  const audience = usePlanScreen().goal.audience;
+  const { goal, plan } = usePlanScreen();
 
-  if (audience?.built !== "practitioner") {
+  if (goal.audience?.built !== "practitioner" || plan.state === "finished") {
     return null;
   }
 
