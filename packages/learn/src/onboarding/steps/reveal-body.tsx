@@ -247,7 +247,9 @@ export function RevealBody({
         )}
 
         <OnboardingHeading>
-          <OnboardingTitle className="text-balance">{t("Your plan is ready")}</OnboardingTitle>
+          <OnboardingTitle className="text-balance">
+            {preparing ? t("Choosing your first lessons") : t("Your plan is ready")}
+          </OnboardingTitle>
           {/* On Today the goal's name is already the page's, in its switcher. */}
           {!embedded && <OnboardingDescription>{goalName}</OnboardingDescription>}
         </OnboardingHeading>
