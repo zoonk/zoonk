@@ -4,6 +4,7 @@ import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { trackEvent } from "@zoonk/core/analytics/client";
+import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/sets/set-contract";
 import { type StudyBlockKind } from "@zoonk/db/enums";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -113,8 +114,15 @@ const BLOCK_KINDS: Readonly<Record<StopKind, StudyBlockKind>> = {
   trickster: "checkpoint",
 };
 
+/** A set whose every stop was skipped, such as a long task passed over, earned nothing to tell. */
+function earnedSomething({ beats }: CompletionStory): boolean {
+  return beats.some(
+    (beat) => beat.kind !== "setDone" || beat.stops.some(({ status }) => status !== "skipped"),
+  );
+}
+
 /**
- * Skips a stop. One that ended its set tells that set's story; otherwise `onNext` draws what's next.
+ * Skips a stop. One that ended a set the learner studied tells that set's story; otherwise `onNext` draws what's next.
  * Resolves to false only for a failure to show.
  */
 export function useSkipStop({
@@ -160,7 +168,7 @@ export function useSkipStop({
         });
       }
 
-      if (answer.status === "skipped" && answer.story) {
+      if (answer.status === "skipped" && answer.story && earnedSomething(answer.story)) {
         return tellStory({ goalId, goalNext: answer.next, story: answer.story });
       }
 
