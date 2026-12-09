@@ -47,6 +47,7 @@ import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.onboarding.questionsLeftCount
@@ -56,7 +57,7 @@ import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
 import com.zoonk.android.feature.onboarding.setup.rememberTodayReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
-import com.zoonk.android.feature.onboarding.start.MaterialButton
+import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.plan.ResumeFailure
 import com.zoonk.android.feature.session.StudyBlockSkipViewModel
@@ -147,6 +148,7 @@ fun TodayScreen(
                     isSending = welcome.isSending,
                     error = welcome.error,
                     onSend = { words -> welcome.send(words, language) },
+                    onPasteMaterial = { welcome.pasteToStart(it, welcomeWords.text.toString()) },
                 )
             }
 
@@ -344,6 +346,7 @@ private fun FirstGoal(
         isSending = sender.isSending,
         error = sender.error,
         onSend = { words -> sender.send(words, language) },
+        onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
         navigate = navigator::open,
         unfinished = { UnfinishedGoal(app.onboarding, navigator::open) },
     )
@@ -351,7 +354,8 @@ private fun FirstGoal(
 
 /**
  * Main's Today before any goal: the box and an example both read the words at their tap. The paperclip takes the
- * words to Start with the material panel open, since material is added there.
+ * words to Start with its menu open, and a long paste or a lone link takes them there with it, since material is
+ * added there.
  */
 @Composable
 internal fun FirstGoalPage(
@@ -365,6 +369,7 @@ internal fun FirstGoalPage(
     onSend: (String) -> Unit,
     navigate: (AppRoute) -> Unit,
     unfinished: @Composable () -> Unit = {},
+    onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
 ) {
     PageWithSupportingPane(
         atFoldOnly = true,
@@ -388,8 +393,9 @@ internal fun FirstGoalPage(
                     onSubmit = onSend,
                     note = if (guest) stringResource(R.string.onboarding_start_free) else null,
                     isSubmitting = isSending,
+                    onPasteMaterial = onPasteMaterial,
                     leading = {
-                        MaterialButton(
+                        PaperclipButton(
                             onClick = {
                                 val words = goal.text.trim().toString()
                                 navigate(AppRoute.StartGoal(goal = words.ifEmpty { null }, attach = true))

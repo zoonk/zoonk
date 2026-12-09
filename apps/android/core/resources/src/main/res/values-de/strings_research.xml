@@ -20,7 +20,6 @@
   "research_unverified_title": "37409c7c2043ad087a22f0ba3b5fa0908a892106a154db77bba667912c2a520a",
   "research_upload_label": "b6ca929ec292d5a2f7fc95f15da93cbe0e121d33b8d460f48f03e5eabe94ad33",
   "research_upload_open": "3f8c3b773efe967d87043ab786da22f19542f47d9d7597e723535e9e482f2d2a",
-  "research_upload_sending": "3c28749dcb4d8d1ea2980db3ab79c13e8a7db1896f5ffdd636f89a91763af17b",
   "research_upload_thanks": "408852d3e58c540dc72a6c6fa8e28f7edfc016a34dba49b8c56a27db72a96e89"
 }
 -->
@@ -30,7 +29,6 @@
     <!-- Opens the upload ask from Today's notice line. -->
     <string name="research_upload_open">Hochladen</string>
     <string name="research_upload_thanks">Danke. Wir lesen es gerade und aktualisieren deinen Plan in ein paar Minuten.</string>
-    <string name="research_upload_sending">Wir senden das Dokument zum Lesen…</string>
     <string name="research_not_now">Jetzt nicht</string>
     <string name="research_class_title">Füg dein Unterrichtsmaterial hinzu</string>
     <string name="research_class_body">Der Test deiner Lehrkraft ist nirgendwo veröffentlicht. Lad die Folien, Notizen oder Themenliste hoch, damit dein Plan zu deinem Unterricht passt.</string>
@@ -50,4 +48,5 @@
     <string name="research_unverified_guide_body">Was wir gefunden haben, passte nicht zu den Angaben zur Prüfung. Lad den offiziellen Prüfungsleitfaden hoch, damit dein Plan zur tatsächlichen Prüfung passt.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Was sich geändert hat</string>
+    <!-- In the box under a study request: the words typed or pasted are the material. -->
 </resources>

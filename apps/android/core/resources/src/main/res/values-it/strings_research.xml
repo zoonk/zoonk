@@ -20,7 +20,6 @@
   "research_unverified_title": "b98d52e7af3c051f452e91de55491c314cc16c10bfe045bc1ef4af150f309a26",
   "research_upload_label": "923fbaca86a9c535433682c2ee031435dea76d6d0e8eff52f179786c95385e34",
   "research_upload_open": "00035ae0ecab1cfcbdc8ac6470f7b033534251d44cf18f93f69733e6d2be3209",
-  "research_upload_sending": "18a1c44c9212b2bb02d16c0123a7f5edca532c0b3a33527dfb8734ddef38b9a1",
   "research_upload_thanks": "cdbbcecb1bce2a6cf439029f8a2c537e2f4e6a5d3001c525641a52f68ab51745"
 }
 -->
@@ -30,7 +29,6 @@
     <!-- Opens the upload ask from Today's notice line. -->
     <string name="research_upload_open">Carica</string>
     <string name="research_upload_thanks">Grazie. Lo stiamo leggendo e il tuo piano si aggiornerà tra pochi minuti.</string>
-    <string name="research_upload_sending">Stiamo inviando il documento per la lettura…</string>
     <string name="research_not_now">Non ora</string>
     <string name="research_class_title">Aggiungi il materiale delle tue lezioni</string>
     <string name="research_class_body">La verifica del tuo insegnante non è pubblicata da nessuna parte. Carica le slide, gli appunti o l’elenco degli argomenti, così il tuo piano segue le lezioni in classe.</string>
@@ -50,4 +48,5 @@
     <string name="research_unverified_guide_body">Quello che abbiamo trovato non corrispondeva ai dettagli dell’esame. Carica la guida ufficiale per avere un piano in linea con l’esame.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Cos’è cambiato</string>
+    <!-- In the box under a study request: the words typed or pasted are the material. -->
 </resources>

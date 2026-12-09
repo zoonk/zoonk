@@ -1,7 +1,7 @@
 package com.zoonk.android.feature.research
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
@@ -13,18 +13,21 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.start.AttachControls
+import com.zoonk.android.feature.onboarding.start.AttachButton
+import com.zoonk.android.feature.onboarding.start.AttachFailure
+import com.zoonk.android.feature.onboarding.start.ComposerNotes
+import com.zoonk.android.feature.onboarding.start.MaterialChips
+import com.zoonk.android.feature.onboarding.start.followedChips
 import com.zoonk.android.feature.onboarding.start.shownReadStatus
 import com.zoonk.android.feature.onboarding.start.unreadHint
 import com.zoonk.android.feature.subscription.ShownAllowance
-import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
-import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionResult
@@ -89,39 +92,65 @@ fun UploadRequestNotice(
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            if (answer.uploading) {
-                AttachControls(
-                    pending = !idle,
-                    failure = answer.attachFailure,
-                    onFile = { vm.attachFile(visit, shown, it) },
-                    onText = { vm.attachText(visit, shown, it) },
-                    onLink = { vm.attachLink(visit, shown, it) },
-                    onCreateAccount = onCreateAccount,
-                    onSubscribe = onSubscribe,
-                    pendingText = if (vm.work == UploadWork.Sending) stringResource(R.string.research_upload_sending) else null,
-                    draft = vm.draft,
-                    uploads = uploads,
-                )
-            } else {
-                SuggestionActions {
-                    SuggestionMainAction(
-                        copy.action,
-                        onClick = {
-                            onAnswering()
-                            vm.upload(visit)
-                            focus()
-                        },
-                        enabled = idle,
-                        leadingIcon = { ButtonIcon(R.drawable.ic_upload) },
-                    )
-                    SuggestionAction(stringResource(R.string.research_not_now), {
-                        onAnswering()
-                        vm.dismiss(visit)
-                    }, enabled = idle, secondary = true)
-                }
+            UploadBox(vm, store, visit, shown, copy.action, idle, uploads, onCreateAccount, onSubscribe, onAnswering)
+            answer.attachFailure?.let { failure ->
+                Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { AttachFailure(failure, onCreateAccount, onSubscribe) }
+            }
+            SuggestionActions {
+                SuggestionAction(stringResource(R.string.research_not_now), {
+                    onAnswering()
+                    vm.dismiss(visit)
+                }, enabled = idle, secondary = true)
             }
         }
         if (answer.saveFailed) SuggestionSaveError()
+    }
+}
+
+/**
+ * The ask's box: the words are the material, or one chip takes their place. Its send names what the ask is for, and
+ * waits while what's in the box is still being added.
+ */
+@Composable
+private fun UploadBox(
+    vm: UploadRequestViewModel,
+    store: OnboardingStore,
+    visit: Int,
+    request: TodayUploadRequest,
+    action: String,
+    idle: Boolean,
+    uploads: ShownAllowance?,
+    onCreateAccount: () -> Unit,
+    onSubscribe: () -> Unit,
+    onAnswering: () -> Unit,
+) {
+    val composer = vm.composer
+    val canUpload = uploads?.limit == null && composer.uploadsOpen
+    val chips = followedChips(store.sources, composer.chips)
+    GoalBox(
+        state = vm.words,
+        onSubmit = {
+            onAnswering()
+            vm.send(visit, request)
+        },
+        canSubmitEmpty = composer.chips.isNotEmpty(),
+        isSubmitting = !idle || composer.isAdding,
+        placeholder = stringResource(R.string.research_upload_placeholder),
+        hiddenLabel = stringResource(R.string.onboarding_your_text),
+        buttonBeside = false,
+        submitLabel = action,
+        showsWords = composer.chips.isEmpty(),
+        leading =
+            if (composer.chips.isEmpty() && canUpload) {
+                { AttachButton(onFile = { file, preview -> vm.addFile(visit, request, file, preview) }) }
+            } else {
+                null
+            },
+        attachments = if (chips.isEmpty()) null else ({ MaterialChips(chips, onRemove = vm::remove) }),
+        onPasteMaterial = { vm.paste(visit, request, it, canUpload) },
+    )
+    if (vm.addedOn == visit || composer.chips.isNotEmpty()) {
+        ComposerNotes(composer, uploads, hasAccount = true, signUpAsked = false, onCreateAccount, onSubscribe)
     }
 }
 

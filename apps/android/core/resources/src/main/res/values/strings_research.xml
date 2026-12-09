@@ -5,8 +5,9 @@
     <!-- Opens the upload ask from Today's notice line. -->
     <string name="research_upload_open">Upload</string>
     <string name="research_upload_thanks">Thanks. We\'re reading it now, and your plan will update in a few minutes.</string>
-    <string name="research_upload_sending">Sending it to be read…</string>
     <string name="research_not_now">Not now</string>
+    <!-- In the box under a study request: the words typed or pasted are the material. -->
+    <string name="research_upload_placeholder">Type or paste the topics, or attach a file</string>
     <string name="research_class_title">Add your class material</string>
     <string name="research_class_body">Your teacher\'s test isn\'t published anywhere. Upload the slides, notes or list of topics so your plan follows your class.</string>
     <string name="research_class_action">Upload your material</string>

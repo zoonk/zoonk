@@ -158,19 +158,23 @@
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">musicianship</string>
 
-    <!-- The paperclip beside the goal box. -->
-    <string name="onboarding_study_material">Study your own material</string>
-    <string name="onboarding_material_description">Your plan and lessons will use it.</string>
     <string name="onboarding_material_sign_up">Create a free account to add a PDF, a photo of your notes or any text to your goal.</string>
-    <string name="onboarding_upload_file">Upload a file</string>
-    <string name="onboarding_paste_text">Paste text</string>
-    <string name="onboarding_paste_link">Paste a link</string>
-    <string name="onboarding_paste_text_placeholder">Paste the syllabus, your notes or a chapter</string>
-    <string name="onboarding_add_text">Add text</string>
-    <string name="onboarding_link">Link</string>
-    <string name="onboarding_paste_link_placeholder">https://… an article, a class page or a PDF</string>
-    <string name="onboarding_add_link">Add link</string>
-    <string name="onboarding_adding_material">Adding your material…</string>
+    <!-- The goal box's paperclip, for screen readers. -->
+    <string name="onboarding_attach_material">Add a file or a photo</string>
+    <!-- The goal box's paperclip menu: the three ways to add material. -->
+    <string name="onboarding_attach_take_photo">Take photo</string>
+    <string name="onboarding_attach_photo_library">Photo library</string>
+    <string name="onboarding_attach_choose_file">Choose file</string>
+    <!-- Read by screen readers once material is added. %1$s is a file's name, a link or “Your text”. -->
+    <string name="onboarding_material_added">Added to your material: %1$s</string>
+    <!-- Screen reader action on a pasted text's chip: opens the whole text. -->
+    <string name="onboarding_open_text">Open</string>
+    <!-- On the sheet that shows a pasted text: moves it back into the goal box as words. -->
+    <string name="onboarding_put_back_text">Put back in the box</string>
+    <!-- On the sheet that shows a pasted text: takes it out of the goal's material. -->
+    <string name="onboarding_remove_text">Remove</string>
+    <!-- Under the goal box when a paste is longer than one piece of material can hold. -->
+    <string name="onboarding_paste_too_long">This text is too long to add. Save it as a file and attach that instead.</string>
     <!-- Removes an attached file or text. %1$s is its title. -->
     <string name="onboarding_remove_material">Remove %1$s</string>
     <string name="onboarding_attach_slow_down">You\'re adding material quickly. Try again in a few minutes.</string>

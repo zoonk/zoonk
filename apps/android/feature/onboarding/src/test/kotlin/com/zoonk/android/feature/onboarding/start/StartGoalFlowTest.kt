@@ -43,6 +43,7 @@ import com.zoonk.android.feature.onboarding.DRAFT_ID
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.UPLOAD_ID
 import com.zoonk.android.feature.onboarding.draftSource
 import com.zoonk.android.feature.onboarding.failedDraft
@@ -56,6 +57,7 @@ import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
+import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.OnboardingDraftEdit
@@ -78,6 +80,9 @@ import org.robolectric.annotation.Config
 import java.util.UUID
 
 private const val READ_CHECK_MS = 3_000L
+
+private val SYLLABUS =
+    "BIO 110 — Introductory Biology\n" + (1..30).joinToString("\n") { "Week $it: cells, genetics and evolution, with a lab on Thursday." }
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
@@ -227,7 +232,8 @@ class StartGoalFlowTest {
         val sent = api.understandCalls.single()
         assertEquals("test on Friday", sent.goal)
         assertEquals(listOf(source.id), sent.sourceIds)
-        assertEquals(GoalUnderstandingInput.MaterialIntent.EXAM, sent.materialIntent)
+        // The words say what the material is for again: the draft's earlier pick isn't sent back.
+        assertEquals(null, sent.materialIntent)
     }
 
     @Test
@@ -251,7 +257,7 @@ class StartGoalFlowTest {
 
         val sent = api.understandCalls.single()
         assertEquals(listOf(notes.id, photo.id), sent.sourceIds)
-        assertEquals(GoalUnderstandingInput.MaterialIntent.EXAM, sent.materialIntent)
+        assertEquals(null, sent.materialIntent)
     }
 
     @Test
@@ -262,7 +268,6 @@ class StartGoalFlowTest {
         rule.runOnUiThread {
             val vm = ViewModelProvider(requireNotNull(owner))[StartGoalViewModel::class.java]
             vm.setAttached(listOf(photo))
-            vm.setIntent(MaterialIntent.Exam)
         }
         rule.waitForIdle()
 
@@ -284,7 +289,7 @@ class StartGoalFlowTest {
         api.attachGate = CompletableDeferred()
         show()
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
-        addText()
+        addFile()
 
         rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
         rule.waitForIdle()
@@ -303,7 +308,7 @@ class StartGoalFlowTest {
         api.attachGate = CompletableDeferred()
         show()
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
-        addText()
+        addFile()
         rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
         rule.waitForIdle()
 
@@ -326,7 +331,7 @@ class StartGoalFlowTest {
         api.attachFailure = ApiException(ApiError.Unavailable)
         show()
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
-        addText()
+        addFile()
 
         rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
         api.attachGate?.complete(Unit)
@@ -337,12 +342,96 @@ class StartGoalFlowTest {
         rule.onNodeWithText("test on Friday").assertExists()
     }
 
-    private fun addText() {
-        rule.onNodeWithContentDescription(appString(R.string.onboarding_study_material)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_paste_text)).performClick()
-        rule.onAllNodes(hasSetTextAction())[1].performTextInput("Mitosis has four phases.")
-        rule.onNodeWithText(appString(R.string.onboarding_add_text)).performClick()
+    private fun vm() = ViewModelProvider(requireNotNull(owner))[StartGoalViewModel::class.java]
+
+    /** A file picked from the paperclip's menu, which is registered as it's added. */
+    private fun addFile() {
+        rule.runOnUiThread { vm().addFile(PickedFile("Notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en") }
         rule.waitForIdle()
+    }
+
+    /** A syllabus pasted into the box: past what the words keep, so it's held as material, not cut. */
+    private fun pasteSyllabus() {
+        rule.onNode(hasSetTextAction()).performTextInput(SYLLABUS)
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun aLongPasteIsHeldOnTheDeviceAndRegisteredBeforeTheGoalGoes() {
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        pasteSyllabus()
+
+        rule.onNodeWithText("BIO 110 — Introductory Biology").assertExists()
+        assertTrue(api.attachRequests.isEmpty())
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+
+        val text = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestTextValue).value
+        assertEquals(SYLLABUS, text.text)
+        assertEquals("BIO 110 — Introductory Biology", text.title)
+        val sent = api.understandCalls.single()
+        assertEquals("test on Friday", sent.goal)
+        assertEquals(listOf(UUID.fromString(UPLOAD_ID)), sent.sourceIds)
+        assertEquals(null, sent.materialIntent)
+    }
+
+    @Test
+    fun aHeldPasteThatCantBeRegisteredSendsNothingAndStaysInTheBox() {
+        api.attachFailure = ApiException(ApiError.Unavailable)
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        pasteSyllabus()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+
+        assertTrue(api.understandCalls.isEmpty())
+        rule.onNodeWithText(appString(R.string.onboarding_attach_failed)).assertExists()
+        rule.onNodeWithText("BIO 110 — Introductory Biology").assertExists()
+    }
+
+    @Test
+    fun materialWithNoWordsAsksWhatItsForAndBackKeepsIt() {
+        show()
+        pasteSyllabus()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText(appString(R.string.onboarding_intent_title)).assertIsDisplayed()
+        assertTrue(api.attachRequests.isEmpty())
+
+        rule.runOnUiThread { backDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        rule.onNodeWithText("BIO 110 — Introductory Biology").assertExists()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_intent_exam)).performClick()
+        rule.waitForIdle()
+
+        assertEquals(1, api.attachRequests.size)
+        val sent = api.understandCalls.single()
+        assertEquals(listOf(UUID.fromString(UPLOAD_ID)), sent.sourceIds)
+        assertEquals(GoalUnderstandingInput.MaterialIntent.EXAM, sent.materialIntent)
+    }
+
+    @Test
+    fun aQuestionSentWithMaterialIsAskedAboutItOnce() {
+        api.understood = { prompt ->
+            understoodDraft(prompt = prompt, understanding = """{"status":"explain","question":"Why mitosis"}""")
+                .copy(sources = listOf(draftSource("Notes.pdf", id = UUID.fromString(UPLOAD_ID))))
+        }
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("why does mitosis have four phases?")
+        addFile()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+
+        assertEquals(listOf("why does mitosis have four phases?"), api.asked)
+        rule.onNodeWithText(appString(R.string.onboarding_questions_title)).assertIsDisplayed()
+        assertTrue(api.created.isEmpty())
     }
 
     private fun hasStateDescription(state: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, state)
