@@ -40,7 +40,8 @@ final class GoalPlanTests: XCTestCase {
 
   /// The exam's day passing asks whether the plan goes on, until the learner says it does.
   func testAnExamIsOverOnceItsDayPassesUntilTheLearnerKeepsStudying() throws {
-    let past = #"{"date": "2020-01-10", "earlierNotice": false, "estimated": false, "namedMonth": false, "noSitting": null, "noticeDay": null}"#
+    let past =
+      #"{"date": "2020-01-10", "earlierNotice": false, "estimated": false, "namedMonth": false, "noSitting": null, "noticeDay": null}"#
     let ahead = past.replacingOccurrences(of: "2020-01-10", with: "2999-01-10")
 
     XCTAssertTrue(try goalPlanFixture(examDate: past).isExamOver)
@@ -52,7 +53,8 @@ final class GoalPlanTests: XCTestCase {
   /// A finished plan offers its next level after an exam choice still open; a course complete
   /// before the plan is offered only while the plan isn't finished.
   func testTheSuggestionsAreTheExamsChoicesACertificateAndTheNextLevel() throws {
-    let choice = #"{"group": "Foreign language", "options": [{"name": "English", "shortName": null}], "subjects": [], "take": 1}"#
+    let choice =
+      #"{"group": "Foreign language", "options": [{"name": "English", "shortName": null}], "subjects": [], "take": 1}"#
     let finished = try goalPlanFixture(state: "finished", examChoices: [choice])
     let open = try goalPlanFixture(examChoices: [choice])
 

@@ -599,9 +599,7 @@ private struct PlanReveal: View {
           VStack(alignment: .leading, spacing: 24) {
             if let first {
               UpNextLine(next: first.next, state: first.stop.wait == .writing ? .waiting : .ready)
-            } else if next.value == .preparing(writing: true)
-              || next.value == .preparing(writing: false)
-            {
+            } else if case .preparing = next.value {
               StopsLine(
                 stops: [.init(.later), .init(.later), .init(.later)], next: 0, state: .waiting,
                 runsOn: true, label: Text(verbatim: "")
@@ -654,7 +652,9 @@ private struct PlanReveal: View {
         ZoonkList {
           RevealStructure(context: context, syllabus: syllabus, open: $open, titled: false)
         }
-        .navigationTitle(Text("Your path", tableName: "Plan", comment: "Title of the plan's phases"))
+        .navigationTitle(
+          Text("Your path", tableName: "Plan", comment: "Title of the plan's phases")
+        )
         .toolbarTitleDisplayMode(.inline)
         .sheetClose { showsPath = false }
       }
@@ -681,7 +681,8 @@ private struct PlanReveal: View {
           "Continue", tableName: "Onboarding",
           comment: "Opens the plan's next lesson once its first one is under way")
       } else {
-        Text("Start", tableName: "Onboarding", comment: "[start-button] Opens the plan's first step")
+        Text(
+          "Start", tableName: "Onboarding", comment: "[start-button] Opens the plan's first step")
       }
     }
     .buttonStyle(.mainAction)

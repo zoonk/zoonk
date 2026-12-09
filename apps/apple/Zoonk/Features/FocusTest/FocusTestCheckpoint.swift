@@ -77,7 +77,7 @@ struct FocusTestCheckpoint: View {
 
       Section {
         PlanEffectDiff(effect: proposal.effect, repriced: repriced != nil)
-        .listRowBackground(Color.clear)
+          .listRowBackground(Color.clear)
       }
 
       FocusTestSaveFailure(failed: decideFailed)

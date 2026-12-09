@@ -38,7 +38,8 @@ final class MockPointsTests: XCTestCase {
   }
 
   func testEveryMinimumReached() {
-    XCTAssertTrue(points([test("Math", met: true), test("Writing", met: true)]).reachedEveryMinimum)
+    XCTAssertTrue(
+      points([test("Math", met: true), test("Writing", met: true)]).reachedEveryMinimum)
     XCTAssertFalse(points([test("Math", met: nil)]).reachedEveryMinimum)
   }
 

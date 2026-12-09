@@ -24,7 +24,8 @@ struct CoursePlanSections: View {
 
           Text(
             "You study the next few, then a short practice on them. Your plan skips what you already know.",
-            tableName: "Courses", comment: "Under the lessons a course has")
+            tableName: "Courses", comment: "Under the lessons a course has"
+          )
           .foregroundStyle(.mutedForeground)
         }
         .padding(.vertical, 4)

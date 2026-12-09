@@ -35,7 +35,8 @@ struct RevealFirstSet: Equatable {
   let stop: GoalStop
 
   init?(_ next: GoalNext?) {
-    guard case .set(let set) = next, let stop = set.set.stops.first(where: { $0.key == set.nextKey })
+    guard case .set(let set) = next,
+      let stop = set.set.stops.first(where: { $0.key == set.nextKey })
     else {
       return nil
     }

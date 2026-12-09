@@ -168,7 +168,9 @@ final class GoalSetupFlowTests: XCTestCase {
 
     try await waitForTestCondition("The answer never went out") { server.isHolding }
     server.reply([.targetDate])
-    try await waitForTestCondition("The gate never moved on") { flow.answers.current == .targetDate }
+    try await waitForTestCondition("The gate never moved on") {
+      flow.answers.current == .targetDate
+    }
   }
 
   func testAnAnswerThatDecidesWhatFollowsWaitsForItsReplyAndHoldsBack() async throws {

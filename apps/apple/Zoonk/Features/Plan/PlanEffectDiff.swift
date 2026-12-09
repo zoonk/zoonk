@@ -129,8 +129,8 @@ struct PlanEffectDiff: View {
         if moves, let effect {
           if summary {
             FactSegments(PlanChangeEffect.lessonCounts(effect))
-            .typeStyle(.data)
-            .monospacedDigit()
+              .typeStyle(.data)
+              .monospacedDigit()
           }
 
           if !topics.isEmpty {

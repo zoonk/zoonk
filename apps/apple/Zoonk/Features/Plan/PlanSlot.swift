@@ -653,7 +653,8 @@ extension PlanEnd {
 /// Main's `useOfferTitle`: the offer a finished goal leads with, as Today's and the story's name it.
 func planFinishedTitle(_ offer: NextLevelOffer?) -> String {
   offer?.title
-    ?? String(localized: "You finished your plan", table: "Plan", comment: "Title once the plan is over")
+    ?? String(
+      localized: "You finished your plan", table: "Plan", comment: "Title once the plan is over")
 }
 
 /// Main's `StudyNextSuggestion`: a finished goal's way on, the offer Today leads with, beside the

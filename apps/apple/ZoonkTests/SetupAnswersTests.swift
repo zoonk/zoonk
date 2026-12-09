@@ -209,7 +209,8 @@ final class SetupAnswersTests: XCTestCase {
     throws
   {
     let followUps = try input(["answers": ["Five"], "question": "followUps"])
-    var (refused, id) = try sendingNext(answered(start([.followUps]), followUps, steps: [.followUps]))
+    var (refused, id) = try sendingNext(
+      answered(start([.followUps]), followUps, steps: [.followUps]))
     refused.refuse(id, because: .refused)
 
     XCTAssertEqual(refused.current, .followUps)

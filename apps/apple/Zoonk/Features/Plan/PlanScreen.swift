@@ -259,7 +259,8 @@ private struct PlanContent: View {
     }
     .resumeGoalBar(isShown: goal.status == .paused)
     .examOverBar(
-      goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver)
+      goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver
+    )
     .announcesStatus(rebuildStatus)
     .onChange(of: goal.planRebuild) { old, new in
       rebuildReady = old == .preparing && new == ContentCountry.Rebuild.none
@@ -431,12 +432,6 @@ struct SuggestionOpening: Equatable {
   let inSheet: Bool
   /// The Plan's editor: the learner changes the plan by hand, and nothing lands under it.
   let editing: Bool
-
-  init(item: PlanSlotItem?, inSheet: Bool, editing: Bool) {
-    self.item = item
-    self.inSheet = inSheet
-    self.editing = editing
-  }
 }
 
 /// Main's notice above the roadmap while the plan is rebuilt for a new content country: the old plan
