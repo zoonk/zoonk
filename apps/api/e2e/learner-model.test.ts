@@ -311,7 +311,12 @@ test.describe("Learner model API", () => {
         response: await apiContext.get(`${path}/results/${requestId}`),
         schema: chapterTestOutRecordSchema,
       }),
-    ).resolves.toMatchObject({ ...said, changeId: result.changeId, undone: false });
+    ).resolves.toMatchObject({
+      ...said,
+      changeId: result.changeId,
+      undone: false,
+      week: { kind: "week" },
+    });
 
     await apiContext.dispose();
   });

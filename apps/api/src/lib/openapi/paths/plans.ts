@@ -2,7 +2,7 @@ import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract"
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
 import { planChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
-import { planLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
 import { contentWritingResponse } from "../schemas/content-writing";
 import { goalResponseSchema } from "../schemas/goals";
@@ -57,7 +57,7 @@ export const planPaths = {
   "/goals/{goalId}/plan/changes": {
     post: {
       description:
-        "Applies a change the learner made in the plan: daily time, a weekday's time or a rest day, a light week, the date, areas to focus on (more time and depth, starting right away), skip or bring back, areas to start past their basics, optional exam strategy, or steering. It re-plans from today and can be undone, and the server prepares the lessons it brings in soon. A change that wouldn't do what it asks isn't saved and answers `unchanged` with the reason: exam strategy the plan already holds (`setExtras`), focusing on subjects that would move nothing, or more or less of some subjects (`focusAreas`, `reduceAreas`) that would do the opposite in the plan the learner sees.",
+        "Changes what the learner studies or sets an exam date. The effect counts lessons added and removed and names affected topics. Applying a change prepares the lessons it brings into the next sets.",
       operationId: "createPlanChange",
       requestBody: {
         content: { "application/json": { schema: planChangeInputSchema } },
@@ -81,7 +81,7 @@ export const planPaths = {
   "/goals/{goalId}/plan/changes/{changeId}": {
     post: {
       description:
-        "The learner's answer to a change: applied or declined for a proposal, undone for the latest applied edit or a test-out (while the plan is still as it left it), or seen for an applied change the learner has acknowledged. Applying a proposal sends the `quote` the learner saw and works the change out against the plan as it is today first: when that differs from the `effect` it had, or `quote` isn't the change's current one (another app or a retried request already got today's numbers), nothing is applied and the answer is the change still `proposed`, with today's `effect` and `quote`, for the learner to answer again. Applying or undoing a change prepares the lessons it brings in soon on the server; ask for nothing after it. 409 when the change was already answered or the plan moved on.",
+        "Accepts, declines or undoes a change. An acceptance includes the quote for the effect the learner saw. If the effect has since changed, the response returns the current proposal for another decision. A change that is no longer available returns 409.",
       operationId: "decidePlanChange",
       requestBody: {
         content: { "application/json": { schema: planChangeDecisionInputSchema } },
@@ -173,10 +173,14 @@ export const planPaths = {
   "/plan-links/{planId}/goals": {
     post: {
       description:
-        "Starts the viewer's own goal from a plan link: the same kind, subject and exam, and the plan's public structure planned at the viewer's time. A new goal's run starts writing ahead what its plan needs (placement's questions, the first lessons); follow it through GET /goals/{goalId}/onboarding (`generationId`), or POST /goals/{goalId}/generations when it didn't start. Guests can start one. The owner gets their goal back (200). 422 PLAN_LINK_TITLE_REQUIRED when the plan has no public subject and no title was sent.",
+        "Starts a goal from a shared plan’s public outline. The owner receives their existing goal. For an exam, targetDate sets the exam date. A link without a public subject requires a title. The new goal’s preparation run is available on its onboarding view.",
       operationId: "createGoalFromPlanLink",
       requestBody: {
-        content: { "application/json": { schema: planLinkStartInputSchema } },
+        content: {
+          "application/json": {
+            schema: pathLinkStartInputSchema.meta({ id: "PlanLinkStartInput" }),
+          },
+        },
         required: true,
       },
       requestParams: { path: planLinkPathParamsSchema },

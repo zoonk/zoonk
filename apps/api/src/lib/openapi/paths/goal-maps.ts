@@ -1,6 +1,7 @@
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { chapterViewSchema } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
+import { pathChapterViewSchema } from "@zoonk/core/view-models/map/path-chapter-contract";
 import { syllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { replacementGoalResponseSchema } from "../schemas/goals";
@@ -30,7 +31,13 @@ export const goalMapPaths = {
       requestParams: { path: goalChapterPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: chapterViewSchema } },
+          content: {
+            "application/json": {
+              schema: pathChapterViewSchema
+                .extend({ lessons: chapterViewSchema.shape.lessons })
+                .meta({ id: "GoalChapter" }),
+            },
+          },
           description: "The chapter",
         },
         ...readErrors,
@@ -85,7 +92,7 @@ export const goalMapPaths = {
   "/goals/{goalId}/refresh-practice": {
     post: {
       description:
-        "\"Review\" on Content: the block of today's session that reviews the goal's skills that are fading or due today when one is still to do; otherwise a bonus block of practice on them, weakest first, added to today's session. A bonus block counts as extra time: about ten minutes, as many a day as the learner asks for, with capped Brain Power. Tapping again returns the same unfinished block.",
+        "Starts a practice block on the goal’s skills due for review, with up to ten questions. A repeated request returns the unfinished block.",
       operationId: "createRefreshPractice",
       requestBody: { content: { "application/json": { schema: studySessionTimeZoneInputSchema } } },
       requestParams: { path: goalPathParamsSchema },

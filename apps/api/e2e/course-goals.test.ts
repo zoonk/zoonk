@@ -138,7 +138,7 @@ test.describe("Course goals API", () => {
 
     const created = await readBody({
       response: await apiContext.post(`/v1/courses/${course.id}/goals`, {
-        data: { dailyMinutes: 20, timeZone: "America/Sao_Paulo" },
+        data: { timeZone: "America/Sao_Paulo" },
       }),
       schema: goalResponseSchema,
       status: 201,

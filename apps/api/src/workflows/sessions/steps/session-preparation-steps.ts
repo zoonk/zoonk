@@ -4,6 +4,7 @@ import {
   type PlanGenerationManifest,
   createPlanGenerationManifest,
 } from "@zoonk/core/lookahead/speculative-lessons";
+import { ensureOpenSetFor } from "@zoonk/core/sets/ensure-open-set-for";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
 
@@ -36,4 +37,10 @@ export async function countLessonsBeingWrittenStep(lessonIds: string[]): Promise
   return [...states.values()].filter(
     (state) => state.status === "notStarted" || state.status === "generating",
   ).length;
+}
+
+export async function ensureOpenSetStep(input: Parameters<typeof ensureOpenSetFor>[0]) {
+  "use step";
+
+  await ensureOpenSetFor(input);
 }

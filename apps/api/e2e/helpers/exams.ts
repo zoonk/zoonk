@@ -9,6 +9,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 
 export const MOCK_QUESTIONS = 6;
 
+const FULL_MOCK_BANK_SIZE = 24;
+
 export const citation = { passage: "", sourceId: "notice" };
 
 export const EXAM_IN_DAYS = 60;
@@ -148,7 +150,7 @@ export async function createReorderExamGoal(userId: string) {
   }
 
   await Promise.all([
-    ...Array.from({ length: 2 * MOCK_QUESTIONS }, () =>
+    ...Array.from({ length: FULL_MOCK_BANK_SIZE }, () =>
       itemFixture({
         content: choiceItemContent(),
         examBlueprintId: blueprint.id,

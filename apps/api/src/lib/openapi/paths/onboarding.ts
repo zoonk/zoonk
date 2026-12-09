@@ -97,7 +97,7 @@ export const onboardingPaths = {
     },
     patch: {
       description:
-        "One fix on the \"Here's what we understood\" card, recomputing the fields that depend on it: the learner's own date (any full date, such as the notice's day it offers) replaces the exam's dates, and null brings them back; a study time replaces the time the words gave. 409 while it's being read or once goals were created from it; 422 when the fix doesn't apply to that goal or its date is out of range. Fixing the words themselves is a new understanding.",
+        "One fix on the \"Here's what we understood\" card, recomputing the fields that depend on it: the learner's own date (any full date, such as the notice's day it offers) replaces the exam's dates, and null brings them back; dates apply to exam goals. 409 while it's being read or once goals were created from it; 422 when the fix doesn't apply to that goal or its date is out of range. Fixing the words themselves is a new understanding.",
       operationId: "reviseGoalUnderstanding",
       requestBody: {
         content: { "application/json": { schema: onboardingDraftEditSchema } },
@@ -193,7 +193,7 @@ export const onboardingPaths = {
   "/goals/{goalId}/onboarding/answers": {
     post: {
       description:
-        "Saves one onboarding answer and returns the screens still ahead. A placement answer with an attempt id requires a finished placement part. Skippable questions take null and are never asked again. The schedule re-plans, splits the day's time between goals typed together and starts writing the lessons and outlines the first days now hold, as `POST /goals/{goalId}/lesson-preparations` does. The buddy goes to the learner's profile. A language goal whose reason names a language certificate (IELTS, DELE, Celpe-Bras…) moves to an exam goal for it, whose research and curriculum start: the response is then that goal's onboarding (`goal.id` changes), and the next answers go to it.",
+        "Saves an answer and returns the remaining questions. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
       operationId: "answerOnboardingQuestion",
       requestBody: {
         content: { "application/json": { schema: onboardingAnswerInputSchema } },
@@ -208,8 +208,7 @@ export const onboardingPaths = {
         },
         "422": {
           ...unprocessableEntityResponse,
-          description:
-            "The answer can't be applied to the goal. A schedule whose dailyMinutes or weekendMinutes is shorter than the goals typed together need, at least 5 minutes each, gets `DAY_TOO_SHORT` with `details.minutes`, the least it takes, and `details.goals`, how many goals share it",
+          description: "The answer cannot be applied to this goal",
         },
       },
       security: AUTHENTICATED_SECURITY,
