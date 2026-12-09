@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { readSelectedItemFacts } from "../../plans/_utils/selected-item-contract";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
@@ -110,7 +110,7 @@ async function setup({ dailyMinutes = 30 }: { dailyMinutes?: number } = {}) {
 
   mockSession(user.id);
 
-  await createGoalPlan({
+  await createGoalPath({
     goalId: goal.id,
     graph: {
       phases: [{ milestone: null, name: "Trabalho" }],
@@ -162,7 +162,7 @@ async function learnSetup(skills: { lessons: number; outlined: number }[]) {
 
   mockSession(user.id);
 
-  await createGoalPlan({
+  await createGoalPath({
     goalId: goal.id,
     graph: {
       phases: [{ milestone: null, name: "Foundations" }],
@@ -252,12 +252,7 @@ describe("skill extensions", () => {
 
     expect(standIns.map((item) => item.skillId)).toStrictEqual(skills.map((skill) => skill.id));
 
-    const firstDay = (item: (typeof standIns)[number]) =>
-      readSelectedItemFacts(item.facts)?.days?.at(0)?.[0] ?? item.scheduledFor?.toISOString() ?? "";
-
-    const soon = standIns
-      .filter((item) => firstDay(item).slice(0, 10) <= "2020-10-12")
-      .map((item) => item.skillId);
+    const soon = standIns.slice(0, 2).map((item) => item.skillId);
 
     const requests = await listSkillExtensions({
       goalId: goal.id,
@@ -312,7 +307,7 @@ describe("skill extensions", () => {
 
     mockSession(user.id);
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Entrevista" }],

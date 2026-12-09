@@ -4,7 +4,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { SET_NOW, finishedSets, setGoalFixture } from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { type GoalNext, goalNextSchema } from "./set-contract";

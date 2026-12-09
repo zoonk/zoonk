@@ -11,7 +11,7 @@ import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
+import { changeGoalPath } from "../../plans/change-goal-plan";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 
 const TIME_ZONE = "UTC";
@@ -67,7 +67,7 @@ describe("skipping language activities", () => {
 
     await expect(skippedActivities(plan.id)).resolves.toStrictEqual([]);
 
-    const skipped = await changeGoalPlan({
+    const skipped = await changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ activities: ["writing"], kind: "skipActivities" }] },
     });
@@ -75,7 +75,7 @@ describe("skipping language activities", () => {
     expect(skipped.status).toBe("applied");
     await expect(skippedActivities(plan.id)).resolves.toStrictEqual(["writing"]);
 
-    await changeGoalPlan({
+    await changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ activities: ["writing"], kind: "restoreActivities" }] },
     });
@@ -87,7 +87,7 @@ describe("skipping language activities", () => {
     const { goal, lesson, user } = await languageLessonSetup();
     mockSession(user.id);
 
-    await changeGoalPlan({
+    await changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ activities: ["writing"], kind: "skipActivities" }] },
     });
@@ -99,7 +99,7 @@ describe("skipping language activities", () => {
       "summary",
     ]);
 
-    await changeGoalPlan({
+    await changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ activities: ["writing"], kind: "restoreActivities" }] },
     });
@@ -165,7 +165,7 @@ describe("skipping language activities", () => {
 
     mockSession(user.id);
 
-    await changeGoalPlan({
+    await changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ activities: ["speaking"], kind: "skipActivities" }] },
     });
@@ -202,7 +202,7 @@ describe("skipping language activities", () => {
     const { goal, lesson, user } = await languageLessonSetup();
     mockSession(user.id);
 
-    await changeGoalPlan({
+    await changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ activities: ["writing"], kind: "skipActivities" }] },
     });

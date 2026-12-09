@@ -5,9 +5,8 @@ import { keepRequestReads } from "../../_test-utils/keep-request-reads";
 import { mockSession } from "../../_test-utils/mock-session";
 import * as planContext from "../../plans/_utils/plan-context";
 import { loadPlanSnapshot } from "../../plans/_utils/restore-plan";
-import { loadTodayPlanChange } from "../../plans/_utils/today-plan-change";
-import { decidePlanChange } from "../../plans/decide-plan-change";
-import { getGoalPlan } from "../../plans/get-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
+import { getGoalPath } from "../../plans/get-goal-plan";
 import { parsePlanGraph, parsePlanPhases } from "../../plans/path/plan-state";
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
@@ -20,14 +19,14 @@ import { startPlacementSitting } from "./start-placement-sitting";
 const PHASES = [{ name: "First equations" }, { name: "Checking solutions" }];
 
 async function readPlanView(goalId: string) {
-  const result = await getGoalPlan(goalId);
+  const result = await getGoalPath(goalId);
 
   if (result.status !== "ready") {
     throw new Error("Expected the learner's plan");
   }
 
-  const { currentPhase, phases, status } = result.plan;
-  return { currentPhase, phases, status };
+  const { currentPhase, phases } = result.plan;
+  return { currentPhase, phases };
 }
 
 async function readSchedule(goalId: string) {
@@ -95,7 +94,7 @@ describe("placement Undo restores the plan", () => {
     vi.restoreAllMocks();
   });
 
-  it("keeps Undo on Plan and Today when the follow-up commits during the render", async () => {
+  it("keeps Undo on the Plan when the follow-up commits during the render", async () => {
     const user = await userFixture();
 
     const { goal, skills } = await learnerGoalFixture({
@@ -140,25 +139,15 @@ describe("placement Undo restores the plan", () => {
       }),
     );
 
-    const [plan, today] = await Promise.all([
-      getGoalPlan(goal.id),
-      loadTodayPlanChange({ goal, now: new Date() }),
-    ]);
-
-    expect
-      .soft(plan)
-      .toMatchObject({
-        plan: { changes: [expect.objectContaining({ canUndo: true, id: changeId })] },
-        status: "ready",
-      });
-
-    expect(today).toMatchObject({ canUndo: true, id: changeId });
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
+      plan: { changes: [expect.objectContaining({ canUndo: true, id: changeId })] },
+      status: "ready",
+    });
   });
 
   it.each([
     { length: "quick", surface: "result" },
     { length: "wholeCourse", surface: "result" },
-    { length: "quick", surface: "today" },
   ] as const)("restores both phases after $length Undo from $surface", async (scenario) => {
     const user = await userFixture();
 
@@ -175,7 +164,6 @@ describe("placement Undo restores the plan", () => {
 
     expect(shown.phases.map(({ name }) => name)).toStrictEqual(PHASES.map(({ name }) => name));
     expect(shown.currentPhase).toBe(0);
-    expect(shown.status).toBeNull();
 
     const finished = await finishPart({
       goalId: goal.id,
@@ -198,18 +186,11 @@ describe("placement Undo restores the plan", () => {
       state: { graph: before.graph },
     });
 
-    const todayChange =
-      scenario.surface === "today" ? await loadTodayPlanChange({ goal, now: new Date() }) : null;
-
-    expect(todayChange && { canUndo: todayChange.canUndo, id: todayChange.id }).toStrictEqual(
-      scenario.surface === "today" ? { canUndo: true, id: finished.completion.changeId } : null,
-    );
-
     await expect(
-      decidePlanChange({
-        changeId: todayChange?.id ?? finished.completion.changeId,
+      decidePathChange({
+        changeId: finished.completion.changeId,
         goalId: goal.id,
-        input: { status: "undone" },
+        decision: { status: "undone" },
       }),
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
@@ -251,10 +232,10 @@ describe("placement Undo restores the plan", () => {
     });
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: finished.completion.changeId,
         goalId: goal.id,
-        input: { status: "undone" },
+        decision: { status: "undone" },
       }),
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 

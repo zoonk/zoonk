@@ -5,7 +5,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
-import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
 import * as replan from "./_utils/replan";
@@ -36,7 +35,6 @@ async function setup() {
 
   await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
-  await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
 
   return { goal, library, plan, user };
 }

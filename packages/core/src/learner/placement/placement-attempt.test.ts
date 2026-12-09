@@ -4,7 +4,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { placementItemBank } from "../_test-utils/placement-tap-items";
 import { startPlacementSitting } from "./start-placement-sitting";
@@ -85,10 +85,10 @@ describe("released course attempts", () => {
     }
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: opened.placement.result.changeId,
         goalId: goal.id,
-        input: { status: "undone" },
+        decision: { status: "undone" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 

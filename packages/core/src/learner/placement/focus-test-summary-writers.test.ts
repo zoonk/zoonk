@@ -21,11 +21,10 @@ import {
   recordSubjectQuestions,
 } from "../../library/exams/record-subject-questions";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
-import { createGoalPlan } from "../../plans/create-goal-plan";
-import { getGoalPlan } from "../../plans/get-goal-plan";
-import { getPlanTimeAdvice } from "../../plans/get-time-advice";
-import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
+import { changeGoalPath } from "../../plans/change-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
+import { getGoalPath } from "../../plans/get-goal-plan";
+import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { loadPlacementPlan } from "../_utils/goal-skill-graph";
 import { loadPlacementWithSummary } from "./_utils/load-placement-state";
@@ -60,7 +59,7 @@ async function computeSummary({ id, userId }: { id: string; userId: string }) {
 }
 
 async function editAreas(goalId: string, kind: "restoreAreas" | "skipAreas", areas: string[]) {
-  return changeGoalPlan({ goalId, input: { operations: [{ areas, kind }] } });
+  return changeGoalPath({ goalId, input: { operations: [{ areas, kind }] } });
 }
 
 async function optionalBlueprint(blueprintId: string, options: string[]) {
@@ -128,7 +127,7 @@ async function answerDontKnow(goalId: string) {
 }
 
 function setTargetDate(goalId: string, targetDate: string | null) {
-  return changeGoalPlan({ goalId, input: { operations: [{ kind: "setTargetDate", targetDate }] } });
+  return changeGoalPath({ goalId, input: { operations: [{ kind: "setTargetDate", targetDate }] } });
 }
 
 /**
@@ -154,11 +153,11 @@ async function focusedPartGoal() {
     ...PLAN_SHOWN,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   const focusPart = (index: number, minutes: number) =>
-    changeGoalPlan({
+    changeGoalPath({
       goalId: goal.id,
       input: {
         operations: [
@@ -313,13 +312,13 @@ describe("the saved Focus test summary", () => {
     await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      answerOnboardingQuestion({
+      answerPathOnboardingQuestion({
         goalId: goal.id,
         input: { choices: [{ group: "Option", subjects: ["Português"] }], question: "examChoice" },
       }),
     ).resolves.toMatchObject({ status: "saved" });
 
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ status: "ready" });
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({ status: "ready" });
 
     const summary = await readSummary(goal.id);
 
@@ -359,13 +358,6 @@ describe("the saved Focus test summary", () => {
 
     expect(summary?.suggested[0]).toMatchObject({ name: "Ética" });
     await expect(readSummary(goal.id)).resolves.toStrictEqual(summary);
-
-    await expect(getPlanTimeAdvice({ goalId: goal.id, input: {} })).resolves.toMatchObject({
-      advice: {
-        focusSubjects: summary?.suggested.map(({ name, shortName }) => ({ name, shortName })),
-      },
-      status: "ready",
-    });
   });
 
   it("suggests subjects to focus only while the goal has an exam date", async () => {

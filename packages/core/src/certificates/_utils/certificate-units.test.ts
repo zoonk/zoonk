@@ -67,7 +67,6 @@ function units({
   taught = [],
   levelCourseId = COURSE,
   missing = [],
-  phases = [{}, {}],
   studiesPastTarget = false,
 }: {
   chapters?: LevelChapter[];
@@ -80,7 +79,6 @@ function units({
   taught?: CountedLesson[];
   levelCourseId?: string | null;
   missing?: UnwrittenLessons[];
-  phases?: { challengeLeftOut?: boolean }[];
   studiesPastTarget?: boolean;
 } = {}) {
   const taughtIds = new Set(taught.map((entry) => entry.lessonId));
@@ -112,7 +110,6 @@ function units({
     items,
     levelChapters: chapters,
     levelCourseId,
-    phases,
     planCreatedAt: PLAN_CREATED_AT,
     scope: {
       graphSkillIds: skillIds,
@@ -154,10 +151,6 @@ describe(listCertificateUnits, () => {
     );
 
     expect(finished(units({ items: challengeLeft }))).toStrictEqual([]);
-
-    expect(finished(units({ phases: [{ challengeLeftOut: true }, {}] }))).toStrictEqual([
-      "course:beginner",
-    ]);
   });
 
   it("certifies nothing tested out without one lesson studied", () => {
@@ -285,7 +278,7 @@ describe(listCertificateUnits, () => {
       item("boss", { status: "todo" }),
     ];
 
-    expect(finished(units({ items, phases: [{}] }))).toStrictEqual([]);
+    expect(finished(units({ items }))).toStrictEqual([]);
   });
 
   it("counts other courses' lessons toward the plan certificate only", () => {

@@ -11,7 +11,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
-import { getGoalPreparation } from "../preparation/get-goal-preparation";
+import { getPathGoalPreparation } from "../preparation/get-goal-preparation";
 import {
   SESSION_NOW,
   SESSION_TODAY,
@@ -148,7 +148,7 @@ describe("the weekly Trickster", () => {
       throw new Error("Expected a goal for the fight");
     }
 
-    await expect(getGoalPreparation(session.goalId)).resolves.toMatchObject({
+    await expect(getPathGoalPreparation(session.goalId)).resolves.toMatchObject({
       preparation: { components: { mocks: { activity: "trickster", taken: 1 } } },
       status: "ready",
     });
@@ -230,7 +230,7 @@ describe("the weekly Trickster", () => {
       },
     });
 
-    await expect(getGoalPreparation(session.goalId)).resolves.toMatchObject({
+    await expect(getPathGoalPreparation(session.goalId)).resolves.toMatchObject({
       preparation: { components: { mocks: { activity: "trickster", taken: 1, value: 1 } } },
       status: "ready",
     });

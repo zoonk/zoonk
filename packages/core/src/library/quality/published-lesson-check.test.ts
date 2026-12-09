@@ -18,7 +18,7 @@ import { describe, expect, it, vi } from "vitest";
 import { holdPlanLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
-import * as refresh from "../../plans/refresh-goal-plan";
+import * as refresh from "../../plans/refresh-goal-path";
 import {
   approve,
   proposeFix,
@@ -783,7 +783,7 @@ describe("set-aside selection admission", () => {
     const { lesson } = await setAsideScope();
 
     const renew = vi
-      .spyOn(refresh, "refreshGoalPlan")
+      .spyOn(refresh, "refreshGoalPath")
       .mockRejectedValueOnce(new Error("Refresh interrupted"));
 
     try {

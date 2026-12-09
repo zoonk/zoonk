@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { libraryIds } from "../../../db/src/prisma/seed/library/library-ids";
 import { mockSession } from "../_test-utils/mock-session";
 import { getMock } from "../exams/mocks/get-mock";
+import { readGoalConnections } from "../plans/goal-connections";
 import { getGoalNext } from "../sets/get-goal-next";
 import { startStop } from "../sets/start-stop";
-import { getTodayView } from "../view-models/today/get-today-view";
 import { finishSeededLessonWriting } from "./finish-seeded-lesson-writing";
 import { seedPathPersonaCopy } from "./seed";
 
@@ -63,7 +63,7 @@ describe("a persona's copy in a named scenario state", () => {
     const drawable = { examBlueprintId, mockOnly: true, retiredAt: null };
     const before = await prisma.item.count({ where: drawable });
 
-    const { goalId, opening, userId } = await seedPathPersonaCopy({
+    const { opening, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),
       email: `mock-${crypto.randomUUID()}@zoonk.test`,
       persona: "exam",
@@ -85,14 +85,10 @@ describe("a persona's copy in a named scenario state", () => {
 
     expect(new Date(deadline ?? 0).getTime()).toBeGreaterThan(Date.now());
 
-    await expect(getTodayView({ goalId })).resolves.toMatchObject({
-      today: { session: { state: "underway" } },
-    });
-
     await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
   });
 
-  it("asks one narrow question, its day's next lesson saying what it settles in it", async () => {
+  it("asks one narrow question, its lessons saying what they settle in it", async () => {
     const { goalId, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),
       email: `narrow-${crypto.randomUUID()}@zoonk.test`,
@@ -102,10 +98,10 @@ describe("a persona's copy in a named scenario state", () => {
 
     mockSession(userId);
 
-    const [goal, today] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ include: { plan: true }, where: { id: goalId } }),
-      getTodayView({ goalId }),
-    ]);
+    const goal = await prisma.goal.findUniqueOrThrow({
+      include: { plan: true },
+      where: { id: goalId },
+    });
 
     expect(goal).toMatchObject({
       details: expect.objectContaining({ breadth: "bounded" }),
@@ -113,9 +109,7 @@ describe("a persona's copy in a named scenario state", () => {
       title: "Viver de dividendos",
     });
 
-    const blocks = today.status === "ready" ? today.today.session.blocks : [];
-
-    expect(blocks.filter((block) => block.goalConnection).length).toBeGreaterThan(0);
+    expect(readGoalConnections(goal.plan?.graph).size).toBeGreaterThan(0);
   });
 });
 

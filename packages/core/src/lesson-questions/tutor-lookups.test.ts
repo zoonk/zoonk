@@ -12,9 +12,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { type MockConditions, type MockResult } from "../exams/mocks/mock-contract";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { changeGoalPlan } from "../plans/change-goal-plan";
-import { createGoalPlan } from "../plans/create-goal-plan";
-import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { changeGoalPath } from "../plans/change-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";
@@ -33,7 +33,7 @@ async function plannedLearner() {
   });
 
   const { goal } = await unplannedGoalFixture({ dailyMinutes: 12, userId: user.id });
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   return { goal, library, user };
@@ -131,10 +131,9 @@ describe(lookUpTutorData, () => {
     await mistakeFixture({ skillId: biology, userId: user.id });
 
     await expect(
-      changeGoalPlan({
+      changeGoalPath({
         goalId: goal.id,
         input: { operations: [{ areas: ["Biology"], kind: "skipAreas" }] },
-        trackAnalytics: false,
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
@@ -572,7 +571,7 @@ describe("the exam's question counts the buddy reads", () => {
 
     const [claimed, syllabus] = await Promise.all([
       claimLessonQuestionAnswer({ questionId: created.question.id }),
-      getSyllabusView({ goalId: goal.id }),
+      getPathSyllabusView({ goalId: goal.id }),
     ]);
 
     const shown =

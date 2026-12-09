@@ -38,13 +38,7 @@ async function dueBossFixture(
   if (bossFor) {
     const boss = bossFor(skills.map((skill) => skill.id));
 
-    const facts: SavedItemFacts = {
-      boss,
-      minutes: boss.minutes,
-      parts: { checkpoint: boss.minutes, practice: 0, unwritten: 0, written: 0 },
-      schemaVersion: 1,
-      skillIds: boss.testedSkillIds,
-    };
+    const facts: SavedItemFacts = { boss };
 
     await prisma.planItem.update({ data: { facts }, where: { id: item.id } });
   }

@@ -7,9 +7,9 @@ import { describe, expect, it } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
 import { analytics } from "../../_test-utils/test-boundaries";
-import { loadTodayPlanChange } from "../../plans/_utils/today-plan-change";
-import { decidePlanChange } from "../../plans/decide-plan-change";
-import { getGoalPlan } from "../../plans/get-goal-plan";
+import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
+import { getGoalPath } from "../../plans/get-goal-plan";
 import { finishLanguageLevelTestOut } from "./finish-language-level-test-out";
 import {
   type LanguageLevelTestOutResult,
@@ -132,7 +132,7 @@ describe("a language level test-out", () => {
 
     await expect(getNextAvailableLevelTestOut(goal.id)).resolves.toBe("C1");
 
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
       plan: { placementTest: { nextTestOutLevel: "C1" } },
     });
 
@@ -199,7 +199,7 @@ describe("a language level test-out", () => {
 
     await expect(getNextAvailableLevelTestOut(goal.id)).resolves.toBe("C2");
 
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
       plan: { placementTest: { nextTestOutLevel: "C2", state: "continue" } },
     });
 
@@ -233,7 +233,7 @@ describe("a language level test-out", () => {
 
     mockSession(user.id);
 
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
       plan: { placementTest: { kind: "language", nextTestOutLevel: null } },
       status: "ready",
     });
@@ -271,7 +271,7 @@ describe("a language level test-out", () => {
       ),
     );
 
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
       plan: { placementTest: { kind: "language", nextTestOutLevel: "B2" } },
       status: "ready",
     });
@@ -344,7 +344,7 @@ describe("a language level test-out", () => {
 
     const { changeId } = finished.test.result;
 
-    await expect(loadTodayPlanChange({ goal, now: new Date() })).resolves.toMatchObject({
+    await expect(loadPlanChangeView(changeId)).resolves.toMatchObject({
       canUndo: true,
       id: changeId,
     });
@@ -363,7 +363,7 @@ describe("a language level test-out", () => {
     ]);
 
     await expect(
-      decidePlanChange({ changeId, goalId: goal.id, input: { status: "undone" } }),
+      decidePathChange({ changeId, goalId: goal.id, decision: { status: "undone" } }),
     ).resolves.toMatchObject({ status: "updated" });
 
     await flush();

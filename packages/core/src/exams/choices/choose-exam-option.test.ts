@@ -11,8 +11,8 @@ import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { replanWaitingGoal } from "../../library/curriculum/replan-waiting-goals";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../../plans/create-goal-plan";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { createGoalPath } from "../../plans/create-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import {
   ENGLISH,
@@ -57,7 +57,7 @@ async function setup({ built = true }: { built?: boolean } = {}) {
   });
 
   if (built) {
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
   }
 
   mockSession(user.id);
@@ -168,10 +168,10 @@ describe("exam option choices", () => {
       { group: FOREIGN, subjects: [ENGLISH] },
     ]);
 
-    await decidePlanChange({
+    await decidePathChange({
       changeId: english.status === "applied" ? (english.change?.id ?? "") : "",
       goalId: goal.id,
-      input: { status: "undone", timeZone: TIME_ZONE },
+      decision: { status: "undone", timeZone: TIME_ZONE },
     });
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([
@@ -309,7 +309,7 @@ describe("exam option choices", () => {
         userId: user.id,
       });
 
-      await createGoalPlan({ goalId: goal.id, graph: library.graph });
+      await createGoalPath({ goalId: goal.id, graph: library.graph });
       mockSession(user.id);
 
       const pickAll = async (): Promise<string> => {
@@ -332,10 +332,10 @@ describe("exam option choices", () => {
       const changeId = pickFirst ? pickedFirst : await pickAll();
 
       if (undo) {
-        await decidePlanChange({
+        await decidePathChange({
           changeId,
           goalId: goal.id,
-          input: { status: "undone", timeZone: TIME_ZONE },
+          decision: { status: "undone", timeZone: TIME_ZONE },
         });
       }
 

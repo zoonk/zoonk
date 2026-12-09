@@ -13,9 +13,9 @@ import { mockSession } from "../_test-utils/mock-session";
 import { loadLessonSpecInputs } from "../library/curriculum/lesson-spec-inputs";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { parsePlanChangePayload } from "../plans/_utils/plan-change-payload";
-import { changeGoalPlan } from "../plans/change-goal-plan";
-import { createGoalPlan } from "../plans/create-goal-plan";
-import { decidePathChange, decidePlanChange } from "../plans/decide-plan-change";
+import { changeGoalPath } from "../plans/change-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { decidePathChange } from "../plans/decide-plan-change";
 import { getGoalPath } from "../plans/get-goal-plan";
 import { parsePlanSettings } from "../plans/path/plan-state";
 import { prepareDeepeningLesson } from "../plans/prepare-deepening-lesson";
@@ -152,7 +152,7 @@ async function setup(dailyMinutes: number, { finished = true } = {}) {
     }),
   ]);
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   if (finished) {
     await prisma.planItem.updateMany({
@@ -283,10 +283,10 @@ describe("deepening the topic in a lesson thread", () => {
       skillId: skill.skillId,
     });
 
-    await decidePlanChange({
+    await decidePathChange({
       changeId: first.change.id,
       goalId: goal.id,
-      input: { status: "declined", timeZone: "UTC" },
+      decision: { status: "declined", timeZone: "UTC" },
     });
 
     mockDeepening([]);
@@ -368,54 +368,6 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     expect(parsePlanSettings(restored.settings).lessonRedos ?? []).toStrictEqual([]);
-  });
-
-  it("brings donor lessons back when the learner adds study time", async () => {
-    const { goal, plan, skill, thread, user } = await setup(22);
-    await extraLesson({ skillId: skill.skillId, title: `Aplicações de ${TITLE}`, userId: user.id });
-    mockPlanWords([{ kind: "deepenTopic", objective: null, payFrom: [LAW, OTHER], revise: false }]);
-
-    const proposal = await proposeTutorPlanChange(
-      await asking({
-        goalId: goal.id,
-        request: `${ASK} Tira de ${LAW} e ${OTHER}.`,
-        threadId: thread.id,
-      }),
-    );
-
-    if (proposal.status !== "proposed") {
-      throw new Error(`Expected a funded deepening, got ${proposal.status}`);
-    }
-
-    const [operation] = proposal.change.operations;
-
-    if (operation?.kind !== "deepenTopic" || !operation.donorLessonIds?.length) {
-      throw new Error("The fixture must trade at least one lesson");
-    }
-
-    const donorsOnPlan = () =>
-      prisma.planItem.count({
-        where: { lessonId: { in: operation.donorLessonIds }, planId: plan.id, status: "todo" },
-      });
-
-    await expect(
-      decidePlanChange({
-        changeId: proposal.change.id,
-        goalId: goal.id,
-        input: { quote: proposal.change.quote, status: "applied", timeZone: "UTC" },
-      }),
-    ).resolves.toMatchObject({ change: { status: "applied" } });
-
-    await expect(donorsOnPlan()).resolves.toBe(0);
-
-    await expect(
-      changeGoalPlan({
-        goalId: goal.id,
-        input: { operations: [{ kind: "setDailyMinutes", minutes: 240 }], timeZone: "UTC" },
-      }),
-    ).resolves.toMatchObject({ status: "applied" });
-
-    await expect(donorsOnPlan()).resolves.toBe(operation.donorLessonIds.length);
   });
 
   it("reports the other requests when a matching topic takes the proposal", async () => {
@@ -506,7 +458,7 @@ describe("deepening the topic in a lesson thread", () => {
     await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: anchor.id } });
 
     await expect(
-      changeGoalPlan({
+      changeGoalPath({
         goalId: goal.id,
         input: { operations: [{ kind: "setDailyMinutes", minutes: 45 }], timeZone: "UTC" },
       }),

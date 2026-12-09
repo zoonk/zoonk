@@ -12,10 +12,10 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { getDailySpendBudgetMicros } from "../../entitlements/limits";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { getProfileQuestions } from "../../profile/questions/get-profile-questions";
-import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
-import { createOnboardingGoals } from "../../view-models/onboarding/create-onboarding-goals";
-import { getOnboarding } from "../../view-models/onboarding/get-onboarding";
-import { getOnboardingSteps } from "../../view-models/onboarding/onboarding-steps";
+import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
+import { createPathOnboardingGoals } from "../../view-models/onboarding/create-onboarding-goals";
+import { getPathOnboarding } from "../../view-models/onboarding/get-onboarding";
+import { getPathOnboardingSteps } from "../../view-models/onboarding/onboarding-steps";
 import { isPlacementSkipped } from "./placement-contract";
 
 const NARROW_QUESTION = "Which lab results matter for kidney failure in someone with diabetes";
@@ -53,7 +53,7 @@ async function startGoal(details: GoalDraft["details"] = {}, kind: "exam" | "lea
   const user = await userFixture();
   mockSession(user.id);
 
-  const result = await createOnboardingGoals({ dailyMinutes: 30, goals: [draft(details, kind)] });
+  const result = await createPathOnboardingGoals({ goals: [draft(details, kind)] });
 
   if (result.status !== "created" || !result.goals[0]) {
     throw new Error(`Goal wasn't created: ${result.status}`);
@@ -64,9 +64,9 @@ async function startGoal(details: GoalDraft["details"] = {}, kind: "exam" | "lea
 
 async function answer(
   goalId: string,
-  input: Parameters<typeof answerOnboardingQuestion>[0]["input"],
+  input: Parameters<typeof answerPathOnboardingQuestion>[0]["input"],
 ) {
-  await expect(answerOnboardingQuestion({ goalId, input })).resolves.toMatchObject({
+  await expect(answerPathOnboardingQuestion({ goalId, input })).resolves.toMatchObject({
     status: "saved",
   });
 }
@@ -96,7 +96,7 @@ async function answerAsNurse(goalId: string) {
 async function plannedSteps(goalId: string) {
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
 
-  return getOnboardingSteps({
+  return getPathOnboardingSteps({
     goal: {
       details: goal.details as Record<string, unknown>,
       kind: goal.kind,
@@ -198,8 +198,8 @@ describe("a background in the goal's field", () => {
     await answerAsNurseUpToTheLastScreen(goalId);
 
     await Promise.all([
-      answerOnboardingQuestion({ goalId, input: { forever: false, question: "skipProfile" } }),
-      answerOnboardingQuestion({ goalId, input: { forever: false, question: "skipProfile" } }),
+      answerPathOnboardingQuestion({ goalId, input: { forever: false, question: "skipProfile" } }),
+      answerPathOnboardingQuestion({ goalId, input: { forever: false, question: "skipProfile" } }),
     ]);
 
     const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
@@ -298,8 +298,7 @@ describe("a background in the goal's field", () => {
     await answerAsNurse(goalId);
     vi.mocked(judgeBackgroundPlacement).mockClear();
 
-    const next = await createOnboardingGoals({
-      dailyMinutes: 30,
+    const next = await createPathOnboardingGoals({
       goals: [draft({ answered: ["purpose", "level"], level: "none", purpose: "deep" })],
     });
 
@@ -345,7 +344,7 @@ describe("the work answer a goal already gave", () => {
 
     expect(fact).toMatchObject({ origin: "noticed", statement: "Is a student" });
 
-    const setup = await getOnboarding({ goalId });
+    const setup = await getPathOnboarding({ goalId });
 
     expect(setup.status === "ready" && setup.onboarding.steps).not.toContain("work");
 
@@ -377,8 +376,7 @@ describe("the work answer a goal already gave", () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    await createOnboardingGoals({
-      dailyMinutes: 30,
+    await createPathOnboardingGoals({
       goals: [draft({ classTest: true }), draft({ purpose: "work", role: "Cashier" })],
     });
 
@@ -423,7 +421,7 @@ describe("the work answer a goal already gave", () => {
     await learningProfileFixture({ memoryEnabled: false, userId: user.id });
     mockSession(user.id);
 
-    await createOnboardingGoals({ dailyMinutes: 30, goals: [draft({ classTest: true })] });
+    await createPathOnboardingGoals({ goals: [draft({ classTest: true })] });
 
     await expect(prisma.profileAnswer.count({ where: { userId: user.id } })).resolves.toBe(0);
   });

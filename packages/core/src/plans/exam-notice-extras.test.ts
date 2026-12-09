@@ -3,10 +3,8 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { openTodayView } from "../sessions/_test-utils/open-today-view";
-import { getTodayView } from "../view-models/today/get-today-view";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { EXAM_FIXTURE_DATE, readPlanScreen } from "./_test-utils/read-plan-screen";
+import { EXAM_FIXTURE_DATE } from "./_test-utils/read-plan-screen";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
 import { applyNoticeGraph } from "./apply-notice-graph";
 import { changeGoalPath } from "./change-goal-plan";
@@ -154,80 +152,11 @@ describe("exam strategy after a notice lands", () => {
     expect(notices).toMatchObject([{ payload: { effect: { noticeRemoved: ["Logic"] } } }]);
   });
 
-  it("stores the notice's extra without offering it when time is short", async () => {
+  it("stores the notice's extra", async () => {
     const { plan, strategy } = await createExam({});
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     expect(parsePlanGraph(saved.graph).extraSkills).toStrictEqual([strategy]);
-    await expect(readPlanScreen()).resolves.toMatchObject({ extraOffer: null });
-  });
-
-  it("shows the same strategy lesson before and after opening a shortened review day", async () => {
-    const { operations, plan, reading, strategy } = await createExam({
-      strategyLessons: 20,
-      targetDate: "2020-11-07",
-    });
-
-    await expect(
-      changeGoalPath({ goalId: reading.goalId, input: { operations } }),
-    ).resolves.toMatchObject({ status: "applied" });
-
-    const reviews = await prisma.planItem.findMany({
-      select: { scheduledFor: true },
-      where: { kind: "review", planId: plan.id, status: "todo" },
-    });
-
-    const lesson = await prisma.planItem.findFirstOrThrow({
-      orderBy: { scheduledFor: "asc" },
-      where: {
-        lessonId: { not: null },
-        planId: plan.id,
-        scheduledFor: { in: reviews.flatMap((review) => review.scheduledFor ?? []) },
-        skillId: strategy.skillId,
-        status: "todo",
-      },
-    });
-
-    if (!lesson.scheduledFor) {
-      throw new Error("Expected the planner to schedule strategy alongside a review");
-    }
-
-    vi.setSystemTime(new Date(lesson.scheduledFor).setUTCHours(12));
-
-    const request = { goalId: reading.goalId, timeZone: "UTC" };
-    const preview = await getTodayView(request);
-
-    if (preview.status !== "ready") {
-      throw new Error(`Expected Today's preview, got ${preview.status}`);
-    }
-
-    const scheduled = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      select: { lessonId: true },
-      where: {
-        lessonId: { not: null },
-        planId: plan.id,
-        scheduledFor: lesson.scheduledFor,
-        skillId: strategy.skillId,
-        status: "todo",
-      },
-    });
-
-    const expected = scheduled.map(({ lessonId }) => ({
-      lessonId,
-      subject: null,
-      subjectExtra: "notice",
-    }));
-
-    expect(preview.today.session.blocks.filter((block) => block.kind === "learn")).toMatchObject(
-      expected,
-    );
-
-    const opened = await openTodayView(request);
-
-    expect(opened.today.session.blocks.filter((block) => block.kind === "learn")).toMatchObject(
-      expected,
-    );
   });
 });

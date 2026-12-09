@@ -2,7 +2,7 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { bringBackMissedLessons } from "../plans/bring-back-missed-lessons";
+import { restorePathLessons } from "../learner/_utils/restore-path-lessons";
 import {
   SESSION_NOW,
   SESSION_TODAY,
@@ -85,12 +85,7 @@ describe("a subject the learner took out of their plan", () => {
   it("keeps its lessons out after a miss on it", async () => {
     const { goal, plan, speaking, speakingItem } = await speakingTakenOut();
 
-    await bringBackMissedLessons({
-      goalId: goal.id,
-      now: SESSION_NOW,
-      skillIds: [speaking?.id ?? ""],
-      timeZone: "UTC",
-    });
+    await restorePathLessons({ goalId: goal.id, now: SESSION_NOW, skillIds: [speaking?.id ?? ""] });
 
     const [item, changes] = await Promise.all([
       prisma.planItem.findUniqueOrThrow({ where: { id: speakingItem?.id } }),

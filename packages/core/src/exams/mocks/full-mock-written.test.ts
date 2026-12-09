@@ -13,7 +13,7 @@ import { loadWritingEvidence } from "../../learner/written-evidence";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
-import { getSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import {
   calibrationFixture,
   rowCalibrationFixture,
@@ -402,7 +402,7 @@ describe("written mock sittings", () => {
 
     const availability = { choiceGroups: ["Specialty"], status: "needsChoice" };
 
-    await expect(getSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
+    await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
       syllabus: {
         writtenPractice: {
           subjects: [
@@ -621,7 +621,7 @@ describe("written mock sittings", () => {
       ],
     });
 
-    await expect(getSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
+    await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
       status: "ready",
       syllabus: {
         writtenPractice: {
@@ -663,7 +663,7 @@ describe("written mock sittings", () => {
     async function readHistory() {
       const [syllabus, detail, projection, samples, finished, history, evidence] =
         await Promise.all([
-          getSyllabusView({ goalId: goal.id }),
+          getPathSyllabusView({ goalId: goal.id }),
           getWritingAttempt(attempt.id),
           loadWrittenProjection({
             goalId: goal.id,
@@ -971,7 +971,7 @@ describe("written mock sittings", () => {
       const [mock, projection, syllabus] = await Promise.all([
         view(id),
         loadWrittenProjection({ goalId: goal.id, objective: null, structure, userId: user.id }),
-        getSyllabusView({ goalId: goal.id }),
+        getPathSyllabusView({ goalId: goal.id }),
       ]);
 
       return {

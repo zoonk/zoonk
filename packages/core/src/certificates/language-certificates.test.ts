@@ -34,16 +34,16 @@ import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mergeSkills } from "../_test-utils/merge-skills";
 import { mockSession } from "../_test-utils/mock-session";
-import { updateGoal } from "../goals/update-goal";
+import { updatePathGoal } from "../goals/update-goal";
 import { finishLanguageLevelTest } from "../language/level-test/finish-language-level-test";
 import { type LevelTestBank } from "../language/level-test/level-test-contract";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
+import { restorePathLessons } from "../learner/_utils/restore-path-lessons";
 import { testOutKnownPlanItems } from "../learner/_utils/test-out-known-plan-items";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { bringBackMissedLessons } from "../plans/bring-back-missed-lessons";
-import { changeGoalPlan } from "../plans/change-goal-plan";
+import { changeGoalPath } from "../plans/change-goal-plan";
 import { type PlanGraphSkill, parsePlanGraph } from "../plans/path/plan-state";
-import { refreshGoalPlan } from "../plans/refresh-goal-plan";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { completeLessonPlanItems, completePlanItem } from "../sessions/_utils/plan-items";
 import { claimCourseCertificate } from "./claim-course-certificate";
 
@@ -520,7 +520,7 @@ describe("a skill's full size", () => {
       const fixture = await sixLessonSkillPlan({ estimate, studied });
 
       if (replanned) {
-        await refreshGoalPlan({ goalId: fixture.goal.id });
+        await refreshGoalPath({ goalId: fixture.goal.id });
       }
 
       await finishLesson(fixture, 6);
@@ -649,10 +649,9 @@ async function removeArea({ goal, user }: ItalianPlan, area: string) {
   mockSession(user.id);
 
   await expect(
-    changeGoalPlan({
+    changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ areas: [area], kind: "skipAreas" }] },
-      trackAnalytics: false,
     }),
   ).resolves.toMatchObject({ status: "applied" });
 }
@@ -691,9 +690,9 @@ describe("a skill's size through re-plans and merges", () => {
       where: { id: fixture.goal.id },
     });
 
-    await refreshGoalPlan({ goalId: fixture.goal.id });
+    await refreshGoalPath({ goalId: fixture.goal.id });
     await testOutSkill(fixture, 0);
-    await refreshGoalPlan({ goalId: fixture.goal.id });
+    await refreshGoalPath({ goalId: fixture.goal.id });
 
     const next = await prisma.planItem.findFirstOrThrow({
       orderBy: { position: "asc" },
@@ -725,7 +724,7 @@ describe("a skill's size through re-plans and merges", () => {
       });
 
       if (replanned) {
-        await refreshGoalPlan({ goalId: fixture.goal.id });
+        await refreshGoalPath({ goalId: fixture.goal.id });
       }
 
       await finishLesson(fixture, 6);
@@ -756,7 +755,7 @@ describe("a skill's size through re-plans and merges", () => {
       survivorId: fixture.skills[0]?.id ?? "",
     });
 
-    await refreshGoalPlan({ goalId: fixture.goal.id });
+    await refreshGoalPath({ goalId: fixture.goal.id });
     await finishLesson(fixture, 6);
     mockSession(fixture.user.id);
 
@@ -858,7 +857,7 @@ async function sharedLessonPlan(levels: [CefrLevel, CefrLevel]) {
     where: { id: fixture.goal.id },
   });
 
-  await refreshGoalPlan({ goalId: fixture.goal.id });
+  await refreshGoalPath({ goalId: fixture.goal.id });
   return fixture;
 }
 
@@ -879,7 +878,7 @@ describe("a level's size, each written lesson counted once", () => {
       }
 
       await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
-      await refreshGoalPlan({ goalId: fixture.goal.id });
+      await refreshGoalPath({ goalId: fixture.goal.id });
       await testOutSkill(fixture, 0);
 
       await expect(isCertified(fixture, course)).resolves.toBe(earned);
@@ -892,7 +891,7 @@ describe("a level's size, each written lesson counted once", () => {
       const fixture = await sharedLessonPlan(levels);
 
       await testOutSkill(fixture, 0);
-      await refreshGoalPlan({ goalId: fixture.goal.id });
+      await refreshGoalPath({ goalId: fixture.goal.id });
       const todo = await listTodoLessons(fixture);
 
       expect(todo).toHaveLength(4);
@@ -936,13 +935,13 @@ describe("a level's size, each written lesson counted once", () => {
         where: { id: fixture.goal.id },
       });
 
-      await refreshGoalPlan({ goalId: fixture.goal.id });
+      await refreshGoalPath({ goalId: fixture.goal.id });
       const [first] = await listTodoLessons(fixture);
 
       if (first?.lessonId) {
         await finishLessonId(fixture, first.lessonId);
         await testOutSkill(fixture, 0);
-        await refreshGoalPlan({ goalId: fixture.goal.id });
+        await refreshGoalPath({ goalId: fixture.goal.id });
       }
 
       const [next] = await listTodoLessons(fixture);
@@ -1023,7 +1022,7 @@ describe("a level's size, each written lesson counted once", () => {
 
       await writeLessons(fixture, { count: 6 - studied, skill: 0 });
       await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
-      await refreshGoalPlan({ goalId: fixture.goal.id });
+      await refreshGoalPath({ goalId: fixture.goal.id });
       await finishLesson(fixture, studied + 1);
 
       await expect(isCertified(fixture, false)).resolves.toBe(earned);
@@ -1042,11 +1041,10 @@ describe("a level's size, each written lesson counted once", () => {
     await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
     await testOutSkill(fixture, 0);
 
-    await bringBackMissedLessons({
+    await restorePathLessons({
       goalId: fixture.goal.id,
       now: new Date(),
       skillIds: [fixture.skills[0]?.id ?? ""],
-      timeZone: TIME_ZONE,
     });
 
     for (const index of [0, 1, 2, 3, 4, 5]) {
@@ -1098,7 +1096,7 @@ describe("a course level's half, its skills taken from the plan's graph", () => 
         where: { id: fixture.goal.id },
       });
 
-      await refreshGoalPlan({ goalId: fixture.goal.id });
+      await refreshGoalPath({ goalId: fixture.goal.id });
 
       const items = await prisma.planItem.findMany({
         orderBy: { position: "asc" },
@@ -1245,7 +1243,7 @@ describe("the level test", () => {
     const { goal } = await testTaker([]);
     const forged = [...answers("reading"), ...answers("listening")];
 
-    await updateGoal({
+    await updatePathGoal({
       goalId: goal.id,
       input: {
         details: {
@@ -1331,7 +1329,7 @@ describe("a learner the level test placed high", () => {
       }),
     );
 
-    await refreshGoalPlan({ goalId: goal.id });
+    await refreshGoalPath({ goalId: goal.id });
 
     await finishLesson(fixture, 8);
     await finishLesson(fixture, 9);

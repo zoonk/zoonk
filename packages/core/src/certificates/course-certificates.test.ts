@@ -24,7 +24,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
-import { updateGoal } from "../goals/update-goal";
+import { updatePathGoal } from "../goals/update-goal";
 import { testOutKnownPlanItems } from "../learner/_utils/test-out-known-plan-items";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
@@ -33,7 +33,7 @@ import { celebrateProgress } from "../milestones/celebrate-progress";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { completeLessonPlanItems, completePlanItem } from "../sessions/_utils/plan-items";
 import { reconcileAppleSubscription } from "../subscriptions/reconcile-apple-subscription";
-import { getFieldMapView } from "../view-models/map/get-field-map-view";
+import { getFieldPathMapView } from "../view-models/map/get-field-map-view";
 import { claimCourseCertificate } from "./claim-course-certificate";
 import { getPublicCertificate } from "./get-public-certificate";
 import { listCurrentUserCertificates } from "./list-certificates";
@@ -192,7 +192,7 @@ function listCertificates(userId: string) {
 }
 
 async function readMapCertificates() {
-  const result = await getFieldMapView();
+  const result = await getFieldPathMapView();
   return result.status === "ready" ? result.map.certificates : "not ready";
 }
 
@@ -460,7 +460,7 @@ describe("level and plan certificates", () => {
       setGraphSkill(fixture, { id: skill.id, lessons: 1, name: skill.name }),
     ]);
 
-    await updateGoal({ goalId: fixture.goal.id, input: { details: {} } });
+    await updatePathGoal({ goalId: fixture.goal.id, input: { details: {} } });
 
     await expect(claimCourseCertificate(fixture.goal.id)).resolves.toMatchObject({
       certificates: [

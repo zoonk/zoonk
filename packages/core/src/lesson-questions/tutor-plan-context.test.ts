@@ -9,7 +9,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../plans/create-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { createLessonQuestion } from "./create-lesson-question";
@@ -19,7 +19,7 @@ async function goalWithPlan() {
   const library = await planLibraryFixture({ skills: [{ area: "Physics", lessons: 4 }] });
   const { goal } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
 
   return { goal, user };

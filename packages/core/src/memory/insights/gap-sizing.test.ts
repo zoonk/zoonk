@@ -14,7 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { seenInsightQuote } from "../../plans/_test-utils/seen-quote";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { runSessionFollowUps } from "../_test-utils/session-follow-ups";
 import { readInsightPayload } from "./_utils/insight-view";
@@ -48,7 +48,7 @@ async function setup() {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   // Noon UTC keeps every answer of a day on that day, whenever the test runs.
   const todayNoon = new Date().setUTCHours(12, 0, 0, 0);

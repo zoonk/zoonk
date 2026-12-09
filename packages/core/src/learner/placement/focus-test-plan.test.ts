@@ -2,10 +2,7 @@ import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { decidePathChange } from "../../plans/decide-plan-change";
-import { getGoalPlan } from "../../plans/get-goal-plan";
-import { getPlanTimeAdvice } from "../../plans/get-time-advice";
 import { parsePlanSettings } from "../../plans/path/plan-state";
-import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
@@ -63,53 +60,6 @@ async function readFocus(goalId: string) {
 }
 
 describe("the Focus test on a plan whose time is short", () => {
-  it("sets its suggested focus when the daily time is saved, and says so on the time question", async () => {
-    const { goal } = await shortPlanExamGoalFixture();
-    const completion = await sit(goal.id, MISS_FOURTH);
-
-    expect(completion.focusTest?.checkpoint?.focus).toMatchObject({
-      rows: [{ areas: ["Raciocínio"] }, { areas: ["Atualidades"] }],
-      state: "ifTimeShort",
-    });
-
-    await expect(readFocus(goal.id)).resolves.toMatchObject({ planFocus: [], testFocus: null });
-
-    await expect(getPlanTimeAdvice({ goalId: goal.id, input: {} })).resolves.toMatchObject({
-      advice: {
-        focusSubjects: [
-          { name: "Raciocínio", shortName: null },
-          { name: "Atualidades", shortName: null },
-        ],
-      },
-    });
-
-    await expect(
-      answerOnboardingQuestion({
-        goalId: goal.id,
-        input: { dailyMinutes: 5, question: "schedule", timeZone: "UTC" },
-      }),
-    ).resolves.toMatchObject({ status: "saved" });
-
-    await expect(readFocus(goal.id)).resolves.toMatchObject({
-      planFocus: ["Raciocínio", "Atualidades"],
-      testFocus: ["Raciocínio", "Atualidades"],
-    });
-
-    const revealed = await getGoalPlan(goal.id);
-
-    expect(revealed).toMatchObject({
-      plan: { focusTest: { state: "checked", suggestsFocus: true } },
-    });
-
-    expect(
-      revealed.status === "ready"
-        ? revealed.plan.areas
-            .filter((area) => area.focused && !area.partOf)
-            .map((area) => area.name)
-        : [],
-    ).toStrictEqual(["Raciocínio", "Atualidades"]);
-  });
-
   it("proposes its focus on a plan the learner has seen, once, and keeps it when applied", async () => {
     const { goal, plan } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
     const completion = await sit(goal.id, [DONT_KNOW]);

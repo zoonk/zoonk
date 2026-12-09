@@ -19,7 +19,7 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { getUsageRule } from "../entitlements/limits";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../plans/create-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
 import { toIsoDate } from "../plans/path/plan-date";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
@@ -58,7 +58,7 @@ async function plannedLearner({ open = true }: { open?: boolean } = {}) {
   });
 
   const { goal } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   if (!open) {
     const other = await goalFixture({ userId: user.id });
@@ -422,30 +422,15 @@ describe("the learner's data the buddy looks up", () => {
       preparation: {
         estimatedScore: null,
         percent: expect.any(Number),
-        planStatus: expect.any(String),
         stage: "starting",
         weakestArea: null,
-        weekGain: expect.any(Number),
       },
       status: "found",
       stillNeeded: {
         areas: [
-          {
-            minutes: expect.any(Number),
-            skills: [math.name],
-            skillsLeft: 1,
-            skillsTotal: 1,
-            title: "Math chapter 1",
-          },
-          {
-            minutes: expect.any(Number),
-            skills: [biology.name],
-            skillsLeft: 1,
-            skillsTotal: 1,
-            title: "Biology chapter 2",
-          },
+          { skills: [math.name], skillsLeft: 1, skillsTotal: 1, title: "Math chapter 1" },
+          { skills: [biology.name], skillsLeft: 1, skillsTotal: 1, title: "Biology chapter 2" },
         ],
-        minutes: expect.any(Number),
         moreAreas: 0,
         skillsLeft: 2,
       },
@@ -458,11 +443,8 @@ describe("the learner's data the buddy looks up", () => {
       throw new Error(`Expected Math's progress, received ${mathOnly.status}`);
     }
 
-    const [mathArea] = mathOnly.stillNeeded?.areas ?? [];
-
     expect(mathOnly.stillNeeded).toStrictEqual({
       areas: [expect.objectContaining({ title: "Math chapter 1" })],
-      minutes: mathArea?.minutes,
       moreAreas: 0,
       skillsLeft: 1,
     });

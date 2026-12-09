@@ -9,7 +9,7 @@ import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import { runSessionFollowUps, writeSessionInsight } from "../_test-utils/session-follow-ups";
 import { saveDailyInsight } from "./daily-insight";
 import { respondToMemoryInsight } from "./respond-to-memory-insight";
@@ -40,7 +40,7 @@ async function setup() {
     skillPrerequisiteFixture({ prerequisiteId: prerequisite.id, skillId: weak?.id ?? "" }),
   ]);
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   // Noon UTC keeps every answer of a day on that day, whenever the test runs.
   const todayNoon = new Date().setUTCHours(12, 0, 0, 0);

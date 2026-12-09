@@ -8,7 +8,6 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
-import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
 import { createGoalPath } from "./create-goal-plan";
@@ -39,10 +38,6 @@ async function setup() {
 
   await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
-  const day = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
-
-  expect(day.status).toBe("ready");
-
   const proposal = await proposePathChange({
     goalId: goal.id,
     operations: [{ areas: ["Math"], kind: "skipAreas" }],

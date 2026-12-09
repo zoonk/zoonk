@@ -5,7 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getAllowance } from "../entitlements/get-allowance";
-import { getGoalPlan } from "../plans/get-goal-plan";
+import { getGoalPath } from "../plans/get-goal-plan";
 import {
   SESSION_NOW,
   SESSION_TODAY,
@@ -93,7 +93,7 @@ describe("language challenges are Plus only", () => {
         }),
       ]);
 
-      const view = await getGoalPlan(goal.id);
+      const view = await getGoalPath(goal.id);
 
       expect(view.status === "ready" && view.plan.phases.at(-1)?.checkpoint).toMatchObject({
         date: "2026-10-02",
@@ -121,11 +121,9 @@ describe("language challenges are Plus only", () => {
         status: "plusRequired",
       });
 
-      const view = await getGoalPlan(goal.id);
+      const view = await getGoalPath(goal.id);
 
-      expect(view.status === "ready" && view.plan.end).toStrictEqual(
-        final ? { finishedOn: null, kind: "finished" } : null,
-      );
+      expect(view.status === "ready" && view.plan.state).toBe(final ? "finished" : null);
 
       expect(view.status === "ready" && view.plan.currentPhase).toBe(1);
 
@@ -158,8 +156,8 @@ describe("language challenges are Plus only", () => {
       status: "ready",
     });
 
-    const view = await getGoalPlan(goal.id);
+    const view = await getGoalPath(goal.id);
 
-    expect(view.status === "ready" && view.plan.end).toBeNull();
+    expect(view.status === "ready" && view.plan.state).toBeNull();
   });
 });

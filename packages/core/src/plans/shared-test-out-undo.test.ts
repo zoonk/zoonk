@@ -59,7 +59,6 @@ async function setup(status: "active" | "paused" = "active") {
   const known = await memory();
 
   const skipped = await markPlanItemsTestedOut({
-    followToday: false,
     goalId: source.goal.id,
     items,
     knownSkillIds: new Set([skillId]),

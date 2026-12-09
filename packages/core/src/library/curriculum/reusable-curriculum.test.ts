@@ -20,7 +20,7 @@ import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passke
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { withApproval } from "../../_test-utils/staff-approval";
 import { loadCourseOutline, plansFromCourseOutline } from "../../goals/_utils/course-outline";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import { findBeyondNoticeSkillIds } from "../../plans/path/beyond-notice-skills";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { MissingExamWordsError } from "../exams/words/exam-words";
@@ -444,7 +444,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
       throw new Error("The exam's graph wasn't reused.");
     }
 
-    await createGoalPlan({ goalId: inputs.goal.id, graph: toGoalPlanGraph(reused) });
+    await createGoalPath({ goalId: inputs.goal.id, graph: toGoalPlanGraph(reused) });
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: inputs.goal.id } });
 
@@ -529,7 +529,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
       throw new Error("The exam's graph wasn't reused.");
     }
 
-    await createGoalPlan({ goalId: inputs.goal.id, graph: toGoalPlanGraph(reused) });
+    await createGoalPath({ goalId: inputs.goal.id, graph: toGoalPlanGraph(reused) });
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: inputs.goal.id } });
     const planned = parsePlanGraph(plan.graph);

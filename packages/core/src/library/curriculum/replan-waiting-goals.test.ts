@@ -7,7 +7,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { markPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { askForLessons } from "../../lookahead/lessons-ask";
 import * as planToken from "../../plans/_utils/plan-token";
-import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
+import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import {
   WAITING_START,
@@ -131,7 +131,7 @@ describe(replanGoalsWaitingOnSkills, () => {
     const { goal, plan } = await waitingGoal(skill);
 
     await prisma.goal.update({
-      data: { details: { answered: ["purpose", "level", "targetDate", "buddy", "placement"] } },
+      data: { details: { answered: ["purpose", "level", "targetDate", "buddy"] } },
       where: { id: goal.id },
     });
 
@@ -148,10 +148,7 @@ describe(replanGoalsWaitingOnSkills, () => {
     mockSession(goal.userId);
 
     await expect(
-      answerOnboardingQuestion({
-        goalId: goal.id,
-        input: { dailyMinutes: 25, question: "schedule" },
-      }),
+      answerPathOnboardingQuestion({ goalId: goal.id, input: { question: "placement" } }),
     ).resolves.toMatchObject({ status: "saved" });
 
     await expect(plannedLessons(plan.id)).resolves.toStrictEqual(lessons);

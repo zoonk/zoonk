@@ -19,8 +19,8 @@ import { deleteMemoryFact } from "../../memory/delete-memory-fact";
 import { undoMemoryChanges } from "../../memory/undo-memory-changes";
 import { updateMemoryFact } from "../../memory/update-memory-fact";
 import { exportCurrentUserData } from "../../users/export-current-user-data";
-import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
-import { getOnboarding } from "../../view-models/onboarding/get-onboarding";
+import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
+import { getPathOnboarding } from "../../view-models/onboarding/get-onboarding";
 import { answerProfileQuestion } from "./answer-profile-question";
 import { getProfileQuestions } from "./get-profile-questions";
 import { PROFILE_QUESTIONS, profileAnswerInputSchema } from "./profile-question-contract";
@@ -648,7 +648,7 @@ describe("profile onboarding", () => {
     ]);
 
     await expect(
-      answerOnboardingQuestion({
+      answerPathOnboardingQuestion({
         goalId: goals[0]!.id,
         input: { answer: null, question: "tools" },
       }),
@@ -661,7 +661,7 @@ describe("profile onboarding", () => {
     expect(saved.every((goal) => JSON.stringify(goal.details).includes('"tools"'))).toBe(true);
 
     const next = await goalFixture({ planRevealedAt: null, userId: user.id });
-    const view = await getOnboarding({ goalId: next.id, locale: "pt" });
+    const view = await getPathOnboarding({ goalId: next.id, locale: "pt" });
 
     expect(view).toMatchObject({
       onboarding: { profile: { memoryEnabled: true, questions: expect.any(Array) } },
@@ -688,8 +688,8 @@ describe("profile onboarding", () => {
     ]);
 
     const [ptView, enView] = await Promise.all([
-      getOnboarding({ goalId: portuguese.id, locale: "pt" }),
-      getOnboarding({ goalId: english.id, locale: "en" }),
+      getPathOnboarding({ goalId: portuguese.id, locale: "pt" }),
+      getPathOnboarding({ goalId: english.id, locale: "en" }),
     ]);
 
     if (ptView.status !== "ready" || enView.status !== "ready") {
@@ -707,14 +707,14 @@ describe("profile onboarding", () => {
     ).toBe(true);
 
     await expect(
-      answerOnboardingQuestion({
+      answerPathOnboardingQuestion({
         goalId: portuguese.id,
         input: { answer: { declined: true, form: null }, question: "addressForm" },
       }),
     ).resolves.toMatchObject({ status: "saved" });
 
     const next = await goalFixture({ language: "pt", planRevealedAt: null, userId: user.id });
-    const view = await getOnboarding({ goalId: next.id, locale: "pt" });
+    const view = await getPathOnboarding({ goalId: next.id, locale: "pt" });
 
     if (view.status !== "ready") {
       throw new Error(view.status);
@@ -729,7 +729,7 @@ describe("profile onboarding", () => {
     await save(watch);
     const before = await activeFacts(user.id);
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { forever: true, question: "skipProfile" },
     });
@@ -746,7 +746,7 @@ describe("profile onboarding", () => {
     ).resolves.toHaveLength(PROFILE_QUESTIONS.length);
 
     const next = await goalFixture({ planRevealedAt: null, userId: user.id });
-    const view = await getOnboarding({ goalId: next.id });
+    const view = await getPathOnboarding({ goalId: next.id });
 
     if (view.status !== "ready") {
       throw new Error(view.status);

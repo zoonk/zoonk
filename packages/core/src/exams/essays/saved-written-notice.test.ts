@@ -12,14 +12,14 @@ import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/sav
 import { findTaskSubjects } from "../../library/exams/written-task-subjects";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { loadGoalPreparation } from "../../preparation/_utils/load-goal-preparation";
 import {
   listWrittenBlueprintRepairs,
   listWrittenGoalRepairs,
 } from "../../staff/repair-written-preparation";
-import { getSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import reading from "../choices/_test-utils/cgu-2026-structure.json";
 import { CGU_WRITTEN_GRADING } from "../mocks/_test-utils/cgu-written";
 import { getMockOptions } from "../mocks/get-mock-options";
@@ -167,7 +167,7 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
 
   mockSession(user.id);
 
-  await expect(createGoalPlan({ goalId: goal.id, graph: library.graph })).resolves.toMatchObject({
+  await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).resolves.toMatchObject({
     status: "created",
   });
 
@@ -215,7 +215,7 @@ describe("written preparation for the saved CGU notice", () => {
 
       const [plan, syllabus, options, preparation] = await Promise.all([
         prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
-        getSyllabusView({ goalId: goal.id }),
+        getPathSyllabusView({ goalId: goal.id }),
         getMockOptions({ goalId: goal.id }),
         loadGoalPreparation({ goalId: goal.id }),
       ]);
@@ -319,24 +319,6 @@ describe("written preparation for the saved CGU notice", () => {
       expect(getWritingSkillIds({ graph: parsePlanGraph(plan.graph), structure })).toStrictEqual(
         new Set(written.map(({ skillId }) => skillId)),
       );
-
-      const schedule = parsePlanSettings(plan.settings).writingSchedule ?? [];
-
-      expect(schedule.filter(({ test }) => test).map(({ minutes }) => minutes)).toStrictEqual(
-        choice ? [210, 210] : [],
-      );
-
-      const answers = schedule.flatMap(({ tasks: scheduled }) => scheduled);
-
-      expect(new Set(answers.map(({ taskKey }) => taskKey))).toStrictEqual(
-        new Set(choice ? [short.key, long.key] : [short.key]),
-      );
-
-      expect(answers[0]).toMatchObject({
-        minutes: reread ? 70 : 105,
-        taskKey: short.key,
-        unit: "answer",
-      });
 
       const block = await createWritingBlock({ goalId: goal.id, taskKey: short.key });
 

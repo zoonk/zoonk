@@ -12,7 +12,6 @@ import { createLibraryLesson } from "../library/lessons/create-library-lesson";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { isPlanConflictError } from "../plans/plan-conflict";
 import { sessionGoalFixture } from "../sessions/_test-utils/session-goal";
-import { openStudyDay } from "../sessions/open-study-day";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
 
@@ -70,18 +69,6 @@ describe.each([true, false])("content publication bursts (guest: %s)", (isAnonym
 
     mockAccountSession({ isAnonymous, user });
 
-    if (!isAnonymous) {
-      const opened = await openStudyDay({
-        goalId: goal.id,
-        shownDate: new Date().toISOString().slice(0, 10),
-        timeZone: "UTC",
-      });
-
-      if (opened.status !== "opened") {
-        throw new Error(`Could not open Today: ${opened.status}`);
-      }
-    }
-
     const saving = duringPublications(lessons[0]!.id, () =>
       answerPathOnboardingQuestion({ goalId: goal.id, input }),
     );
@@ -91,23 +78,6 @@ describe.each([true, false])("content publication bursts (guest: %s)", (isAnonym
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       details: { answered: [input.question] },
     });
-  });
-
-  it("opens Today during the burst instead of returning retryable", async () => {
-    const user = await userFixture();
-    await prisma.user.update({ data: { isAnonymous }, where: { id: user.id } });
-    const { goal, lessons } = await sessionGoalFixture({ userId: user.id });
-    mockAccountSession({ isAnonymous, user });
-
-    await expect(
-      duringPublications(lessons[0]!.id, () =>
-        openStudyDay({
-          goalId: goal.id,
-          shownDate: new Date().toISOString().slice(0, 10),
-          timeZone: "UTC",
-        }),
-      ),
-    ).resolves.toMatchObject({ status: "opened" });
   });
 });
 

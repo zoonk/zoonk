@@ -3,10 +3,10 @@ import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { changeGoalPath } from "../../plans/change-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import { parsePlanSettings } from "../../plans/path/plan-state";
-import { proposePlanChange } from "../../plans/propose-plan-change";
+import { proposePathChange } from "../../plans/propose-plan-change";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { readFocusTestRecord } from "./focus-test-state";
@@ -47,10 +47,9 @@ describe("a legacy Focus test's ownership", () => {
   it("derives ownership on the first sitting after an unrelated change and Undo", async () => {
     const { goal, plan, areas } = await legacyGoalFixture();
 
-    const edited = await changeGoalPlan({
+    const edited = await changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [1] }] },
-      trackAnalytics: false,
     });
 
     if (edited?.status !== "applied" || !edited.change) {
@@ -58,10 +57,10 @@ describe("a legacy Focus test's ownership", () => {
     }
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: edited.change.id,
         goalId: goal.id,
-        input: { status: "undone" },
+        decision: { status: "undone" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
@@ -85,14 +84,13 @@ describe("a legacy Focus test's ownership", () => {
     async ({ editFocus, oldSnapshot }) => {
       const { goal, plan, areas } = await legacyGoalFixture();
 
-      const edited = await changeGoalPlan({
+      const edited = await changeGoalPath({
         goalId: goal.id,
         input: {
           operations: editFocus
             ? [{ areas: ["Ética"], kind: "focusAreas" }]
             : [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [1] }],
         },
-        trackAnalytics: false,
       });
 
       if (edited?.status !== "applied" || !edited.change) {
@@ -134,10 +132,10 @@ describe("a legacy Focus test's ownership", () => {
       expect(readFocusTestRecord(started)?.focus).toStrictEqual(editFocus ? null : areas);
 
       await expect(
-        decidePlanChange({
+        decidePathChange({
           changeId: edited.change.id,
           goalId: goal.id,
-          input: { status: "undone" },
+          decision: { status: "undone" },
         }),
       ).resolves.toMatchObject({ status: "updated" });
 
@@ -148,8 +146,7 @@ describe("a legacy Focus test's ownership", () => {
       expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual(areas);
 
       await expect(
-        proposePlanChange({
-          approval: "always",
+        proposePathChange({
           goalId: goal.id,
           operations: [{ areas: ["Informática", "Raciocínio"], kind: "focusAreas" }],
           reason: "",

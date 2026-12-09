@@ -12,9 +12,9 @@ import {
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { isGoalInPlacementWeek } from "../../lookahead/placement-week";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
-import { decidePlanChange } from "../../plans/decide-plan-change";
-import { getGoalPlan } from "../../plans/get-goal-plan";
+import { changeGoalPath } from "../../plans/change-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
+import { getGoalPath } from "../../plans/get-goal-plan";
 import {
   PLAN_SHOWN,
   type TestPlacement,
@@ -459,7 +459,7 @@ describe("an exam goal's Focus test", () => {
       });
 
       await expect(
-        changeGoalPlan({
+        changeGoalPath({
           goalId: goal.id,
           input: {
             operations: [
@@ -481,14 +481,14 @@ describe("an exam goal's Focus test", () => {
       });
 
       await expect(
-        changeGoalPlan({
+        changeGoalPath({
           goalId: goal.id,
           input: { operations: [{ areas: ["Português"], kind: "restoreAreas" }] },
         }),
       ).resolves.toMatchObject({ status: "applied" });
 
       if (action === "undo") {
-        const again = await changeGoalPlan({
+        const again = await changeGoalPath({
           goalId: goal.id,
           input: { operations: [{ areas: ["Português"], kind: "skipAreas" }] },
         });
@@ -497,10 +497,10 @@ describe("an exam goal's Focus test", () => {
           throw new Error("Skip failed");
         }
 
-        const undone = await decidePlanChange({
+        const undone = await decidePathChange({
           changeId: again.change.id,
           goalId: goal.id,
-          input: { status: "undone" },
+          decision: { status: "undone" },
         });
 
         if (undone.status !== "updated") {
@@ -510,7 +510,7 @@ describe("an exam goal's Focus test", () => {
 
       const beforeRead = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
 
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({
         plan: { focusTest: { sessionQuestions: "on", state: "checked" } },
         status: "ready",
       });

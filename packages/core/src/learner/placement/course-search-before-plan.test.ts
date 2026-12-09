@@ -3,8 +3,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { loadPlanContext } from "../../plans/_utils/plan-context";
-import { writePlan } from "../../plans/_utils/write-plan";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { decidePathChange } from "../../plans/decide-plan-change";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { coursePlacementSitting } from "../_test-utils/course-placement-sitting";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { finishGoalPlacement } from "./finish-goal-placement";
@@ -44,28 +44,7 @@ describe("a course start before lessons are laid out", () => {
       nextLesson: null,
     });
 
-    const context = await loadPlanContext({ goal });
-
-    if (!context) {
-      throw new Error("Expected a plan");
-    }
-
-    await prisma.$transaction((tx) =>
-      writePlan({
-        context,
-        plan: {
-          coveredShare: null,
-          estimateHours: null,
-          inputsKey: null,
-          items: planItems.map((item) => ({ ...item, id: null })),
-          phases: context.phases,
-          sourceSkillIds: [],
-          standInLessons: new Map(),
-          state: context.state,
-        },
-        tx,
-      }),
-    );
+    await refreshGoalPath({ goalId: goal.id });
 
     const statuses = () =>
       prisma.planItem.findMany({
@@ -83,10 +62,10 @@ describe("a course start before lessons are laid out", () => {
       "todo",
     ]);
 
-    const undo = await decidePlanChange({
+    const undo = await decidePathChange({
       changeId: result.completion.changeId,
       goalId: goal.id,
-      input: { status: "undone" },
+      decision: { status: "undone" },
     });
 
     expect(undo.status).toBe("updated");

@@ -14,7 +14,7 @@ import {
   stepOfKind,
 } from "../lesson-player/_test-utils/playable-lesson-setup";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../plans/create-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
@@ -50,7 +50,7 @@ async function plannedGoal(userId: string, title = "Get a UX job") {
     userId,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const [chapter] = library.chapters;
 

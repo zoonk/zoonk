@@ -149,7 +149,6 @@ describe("shared test-out notices", () => {
     const marking = markPlanInputsUntil({ planId: other.plan.id, signal: stop.signal });
 
     const testOut = markPlanItemsTestedOut({
-      followToday: false,
       goalId: source.goal.id,
       items,
       knownSkillIds: new Set([library.skills[0]?.id ?? ""]),

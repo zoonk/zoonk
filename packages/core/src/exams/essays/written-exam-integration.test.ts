@@ -11,7 +11,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { recordLearnerAnswer } from "../../learner/record-learner-answer";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { finishStudyBlock } from "../../sessions/finish-study-block";
-import { getSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import { CGU } from "../mocks/_test-utils/cgu-written";
 import { writingPromptRunFixture } from "./_test-utils/writing-prompt-run";
 import { createWritingBlock } from "./create-writing-block";
@@ -334,7 +334,7 @@ describe("CGU written exam preparation", () => {
       status: "ready",
     });
 
-    await expect(getSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
+    await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
       syllabus: {
         writtenPractice: {
           subjects: [

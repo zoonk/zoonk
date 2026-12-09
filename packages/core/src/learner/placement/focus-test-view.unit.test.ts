@@ -27,24 +27,20 @@ const SUBJECTS = [
 const ROWS: FocusRow[] = SUBJECTS.slice(0, 2).map(({ areas, ...subject }) => ({ areas, subject }));
 
 const PROPOSAL: PlanChangeView = {
-  behind: null,
   canApply: true,
   canUndo: false,
   createdAt: "2026-11-11T12:00:00.000Z",
-  days: null,
   effect: null,
   examDocument: "notice",
   id: "019c9bd7-bf11-73cb-9cc8-fe371298190d",
   kind: "edited",
-  lessonsSkipped: 0,
+  lessonsKnown: 0,
   officialDate: null,
   operations: [{ areas: ["Direito", "Português"], kind: "focusAreas" }],
   quote: "quote",
   reason: null,
-  seen: false,
   source: "focusTest",
   status: "proposed",
-  todaySession: null,
 };
 
 const SHORT: FocusPlan = {

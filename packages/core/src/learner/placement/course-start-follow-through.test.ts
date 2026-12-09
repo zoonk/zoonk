@@ -14,8 +14,8 @@ import {
   UNIT_PLAN_SELECT,
   loadCertificateUnits,
 } from "../../certificates/_utils/load-certificate-units";
-import { decidePlanChange } from "../../plans/decide-plan-change";
-import { getGoalPlan } from "../../plans/get-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
+import { getGoalPath } from "../../plans/get-goal-plan";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
 import { completeLessonPlanItems } from "../../sessions/_utils/plan-items";
@@ -96,7 +96,7 @@ describe("course placement after completion", () => {
 
       await refreshTestedOutPlan({ goalId, userId: user.id });
 
-      await expect(getGoalPlan(goalId)).resolves.toMatchObject({
+      await expect(getGoalPath(goalId)).resolves.toMatchObject({
         plan: { currentPhase: 1, phases: stops },
       });
 
@@ -108,15 +108,15 @@ describe("course placement after completion", () => {
         expect(after).toContainEqual(expect.objectContaining({ id: item.id, phase: item.phase }));
       }
 
-      await decidePlanChange({
+      await decidePathChange({
         changeId: finished.completion.changeId,
         goalId,
-        input: { status: "undone" },
+        decision: { status: "undone" },
       });
 
       await expect(items()).resolves.toStrictEqual(before);
 
-      await expect(getGoalPlan(goalId)).resolves.toMatchObject({
+      await expect(getGoalPath(goalId)).resolves.toMatchObject({
         plan: { currentPhase: 0, phases: stops },
       });
     },

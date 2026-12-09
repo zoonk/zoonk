@@ -45,7 +45,7 @@ import { writingPromptRunFixture } from "../exams/essays/_test-utils/writing-pro
 import { CGU } from "../exams/mocks/_test-utils/cgu-written";
 import { loadPlanContext } from "../plans/_utils/plan-context";
 import { resolvePlanInputDependents } from "../plans/_utils/plan-input-dependencies";
-import { computePlan } from "../plans/_utils/replan";
+import { computePath } from "../plans/path/compute-path";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { appliedFixFixture } from "../staff/content-fixes/_test-utils/applied-fix";
 import {
@@ -2624,7 +2624,7 @@ describe(recordChoiceOptions, () => {
         throw new Error("Expected the goal's plan");
       }
 
-      const { inputsKey } = await computePlan({ context, mode: "forced", now });
+      const { inputsKey } = await computePath({ context, now });
       return inputsKey;
     };
 

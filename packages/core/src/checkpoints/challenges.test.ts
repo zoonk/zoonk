@@ -39,10 +39,6 @@ async function bossSetup({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
       testedSkillIds: skillIds,
       waiting: false,
     },
-    minutes,
-    parts: { checkpoint: minutes, practice: 0, unwritten: 0, written: 0 },
-    schemaVersion: 1,
-    skillIds,
   };
 
   await Promise.all([

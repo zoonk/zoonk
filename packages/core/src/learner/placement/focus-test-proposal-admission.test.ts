@@ -2,8 +2,8 @@ import { prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
-import { decidePathChange, decidePlanChange } from "../../plans/decide-plan-change";
+import { changeGoalPath } from "../../plans/change-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import * as proposals from "../../plans/propose-plan-change";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";
@@ -17,11 +17,7 @@ async function overlappingFocus() {
   const areas = ["Português", "Ética"];
 
   await expect(
-    changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ areas, kind: "focusAreas" }] },
-      trackAnalytics: false,
-    }),
+    changeGoalPath({ goalId: goal.id, input: { operations: [{ areas, kind: "focusAreas" }] } }),
   ).resolves.toMatchObject({ status: "applied" });
 
   const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
@@ -94,10 +90,10 @@ describe("proposal admission for the full suggested focus", () => {
         }
 
         if (status === "declined") {
-          const decision = await decidePlanChange({
+          const decision = await decidePathChange({
             changeId: fast.completion.focusTest!.checkpoint!.focus!.proposal!.id,
             goalId: goal.id,
-            input: { status },
+            decision: { status },
           });
 
           if (decision.status !== "updated") {

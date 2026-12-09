@@ -24,8 +24,8 @@ import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/p
 import { seenQuote } from "../plans/_test-utils/seen-quote";
 import { loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { changeGoalPath } from "../plans/change-goal-plan";
-import { createGoalPlan } from "../plans/create-goal-plan";
-import { decidePathChange, decidePlanChange } from "../plans/decide-plan-change";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { decidePathChange } from "../plans/decide-plan-change";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
@@ -99,7 +99,7 @@ async function setup() {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   return { goal, library, plan, user };
@@ -195,7 +195,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const before = await prisma.planItem.findMany({
@@ -222,10 +222,10 @@ describe("plan changes the buddy proposes", () => {
 
     const changeId = result.status === "proposed" ? result.change.id : "";
 
-    await decidePlanChange({
+    await decidePathChange({
       changeId,
       goalId: goal.id,
-      input: { quote: await seenQuote(changeId), status: "applied" },
+      decision: { quote: await seenQuote(changeId), status: "applied" },
     });
 
     const after = await prisma.planItem.findMany({
@@ -377,7 +377,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const word = uniqueWord();
@@ -449,7 +449,7 @@ describe("plan changes the buddy proposes", () => {
         userId: user.id,
       });
 
-      await createGoalPlan({ goalId: goal.id, graph: library.graph });
+      await createGoalPath({ goalId: goal.id, graph: library.graph });
       mockSession(user.id);
 
       const [started] = await prisma.planItem.findMany({
@@ -503,10 +503,10 @@ describe("plan changes the buddy proposes", () => {
 
       const changeId = result.status === "proposed" ? result.change.id : "";
 
-      await decidePlanChange({
+      await decidePathChange({
         changeId,
         goalId: goal.id,
-        input: { quote: await seenQuote(changeId), status: "applied" },
+        decision: { quote: await seenQuote(changeId), status: "applied" },
       });
 
       const skill = await prisma.skill.findFirstOrThrow({ where: { name } });
@@ -722,7 +722,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const chapterId = library.chapters[0]?.id ?? "";
@@ -774,7 +774,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const chapterId = library.chapters[0]?.id ?? "";
@@ -861,7 +861,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const asked = await askBuddy({ goalId: goal.id, question: "I'll take the March exam instead" });
@@ -965,7 +965,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const asked = await askBuddy({ goalId: goal.id, question: "The test moved to Monday" });
@@ -1019,7 +1019,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const chosen = library.skills.slice(1).map((skill) => skill.id);
@@ -1098,7 +1098,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: graph as typeof library.graph });
+    await createGoalPath({ goalId: goal.id, graph: graph as typeof library.graph });
     mockSession(user.id);
 
     mockWords({
@@ -1233,7 +1233,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     mockWords({
@@ -1336,7 +1336,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     mockWords({

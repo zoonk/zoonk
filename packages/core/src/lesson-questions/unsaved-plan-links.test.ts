@@ -45,15 +45,7 @@ describe("Buddy reads selected items that the next POST has not saved yet", () =
   it("never fabricates a challenge link", async () => {
     const fixture = await selectedCheckpointFixture();
 
-    const read = await countDatabaseStatements(() =>
-      lookUpPlanData({
-        area: null,
-        goal: fixture.goal,
-        linkScope: { activeGoal: true },
-        query: null,
-        what: "challenges",
-      }),
-    );
+    const read = await countDatabaseStatements(() => lookUpPlanData({ goal: fixture.goal }));
 
     expect(read.writes).toBe(0);
 

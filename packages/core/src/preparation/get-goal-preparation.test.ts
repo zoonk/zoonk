@@ -16,7 +16,6 @@ import { markSkillsKnown } from "../learner/_utils/known-skills";
 import * as requestClock from "../learner/facts/request-instant";
 import { answerPlacementQuestion } from "../learner/placement/answer-placement-question";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
-import { measureSessionState } from "../sessions/_utils/capture-snapshot";
 import { getPathGoalPreparation } from "./get-goal-preparation";
 
 const NOW = new Date();
@@ -232,15 +231,6 @@ describe(getPathGoalPreparation, () => {
     });
 
     expect(preparation?.stage).not.toBe("solid");
-
-    const session = await measureSessionState({
-      goalId: goal.id,
-      now: NOW,
-      timeZone: "UTC",
-      userId: user.id,
-    });
-
-    expect(session.preparation).toBe(preparation?.value);
   });
 
   it("counts what the learner showed, never what they only said they know", async () => {

@@ -7,8 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import * as announcements from "../../plans/announce-tested-out-items";
-import { createGoalPlan } from "../../plans/create-goal-plan";
-import { decidePathChange, decidePlanChange } from "../../plans/decide-plan-change";
+import { createGoalPath } from "../../plans/create-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import * as settlement from "../../stats/_utils/settle-answered-activity";
@@ -33,7 +33,7 @@ async function plannedGoal({
     userId,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph });
+  await createGoalPath({ goalId: goal.id, graph });
   return goal;
 }
 
@@ -387,10 +387,10 @@ describe("a chapter test-out sent and read back", () => {
       status: "ready",
     });
 
-    await decidePlanChange({
+    await decidePathChange({
       changeId: changeId ?? "",
       goalId: goal.id,
-      input: { status: "undone" },
+      decision: { status: "undone" },
     });
 
     await expect(

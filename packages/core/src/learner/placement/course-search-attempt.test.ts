@@ -6,7 +6,7 @@ import {
   UNIT_PLAN_SELECT,
   loadCertificateUnits,
 } from "../../certificates/_utils/load-certificate-units";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { lowGuessTapItems } from "../_test-utils/placement-tap-items";
 import { loadClaimEvents } from "../_utils/load-skill-claims";
@@ -145,10 +145,10 @@ describe("course placement contracts", () => {
     expect(cert.units.length).toBeGreaterThan(0);
     expect(cert.units.every((unit) => !unit.finished)).toBe(true);
 
-    const undo = await decidePlanChange({
+    const undo = await decidePathChange({
       changeId: result.completion.changeId!,
       goalId,
-      input: { status: "undone" },
+      decision: { status: "undone" },
     });
 
     expect(undo.status).toBe("updated");

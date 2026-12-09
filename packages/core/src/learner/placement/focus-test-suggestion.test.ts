@@ -6,7 +6,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
 import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
-import { changeGoalPath, changeGoalPlan } from "../../plans/change-goal-plan";
+import { changeGoalPath } from "../../plans/change-goal-plan";
 import { decidePathChange } from "../../plans/decide-plan-change";
 import * as proposals from "../../plans/propose-plan-change";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
@@ -135,12 +135,11 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     await sit(goal.id, 1);
 
     await expect(
-      changeGoalPlan({
+      changeGoalPath({
         goalId: goal.id,
         input: {
           operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [1, 2, 3, 4, 5] }],
         },
-        trackAnalytics: false,
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
@@ -191,8 +190,7 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     });
 
     await expect(
-      proposals.proposePlanChange({
-        approval: "always",
+      proposals.proposePathChange({
         goalId: goal.id,
         operations: [{ areas: ["Direito", "Português"], kind: "focusAreas" }],
         reason: "",
