@@ -2,7 +2,6 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planChangeInvalid, planChangedWhileSaving } from "@/lib/plan-errors";
-import { readPathChangeResponse } from "@/lib/plan-path-response";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { changeGoalPath } from "@zoonk/core/plans/change-goal-plan";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
@@ -31,24 +30,14 @@ async function createChange(
   }
 
   if (result.status === "unchanged") {
-    return NextResponse.json({
-      change: null,
-      date: null,
-      minutes: null,
-      reason: null,
-      status: result.status,
-    });
+    return NextResponse.json({ change: null, reason: null, status: result.status });
   }
 
   if (result.status !== "applied") {
     return accessError(result.status);
   }
 
-  return NextResponse.json({
-    change: await readPathChangeResponse(path.goalId, result.change),
-    reason: null,
-    status: result.status,
-  });
+  return NextResponse.json({ change: result.change, reason: null, status: result.status });
 }
 
 export const POST = withApiErrorBoundary(createChange);

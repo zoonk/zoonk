@@ -15,8 +15,37 @@ import {
   weeklyActivitySchema,
 } from "./checkpoint-evidence";
 import { mockLeftOutSchema } from "./mock-left-out";
-import { logicalDateSchema, studyBlockDetailResponseSchema } from "./study-sessions";
-import { mockWrittenPartsSchema } from "./weekly-challenge";
+import { studyBlockDetailResponseSchema } from "./study-sessions";
+
+const mockWrittenTaskSchema = z.object({
+  count: z
+    .number()
+    .int()
+    .nullable()
+    .meta({ description: "Null when the description says how many" }),
+  description: z.string(),
+});
+
+const mockWrittenPartSchema = z
+  .object({
+    asked: z
+      .boolean()
+      .meta({
+        description:
+          "The mock asks it with the exam's own essay, written on the mock's clock and graded after hand-in; false: practiced in essay sessions, since the bank has no essay for it yet",
+      }),
+    minutes: z.number().int().nullable(),
+    name: z.string(),
+    tasks: z.array(mockWrittenTaskSchema),
+  })
+  .meta({ id: "MockWrittenPart" });
+
+const mockWrittenPartsSchema = z
+  .array(mockWrittenPartSchema)
+  .meta({
+    description:
+      "A full-length mock's parts answered in writing (a discursive test, a legal brief), as the notice states them; never objective questions, and never in `sections`",
+  });
 
 const unknownSizeSchema = z.int().min(0).nullable();
 
@@ -117,15 +146,6 @@ export const checkpointResponseSchema = z
   })
   .meta({ id: "Checkpoint" });
 
-export const checkpointMoveResponseSchema = z
-  .object({
-    changeId: uuidSchema()
-      .nullable()
-      .meta({ description: "The plan change to undo it with; null before the plan is built" }),
-    date: z.iso.date().meta({ description: "The learner-local day it moved to: the next Monday" }),
-  })
-  .meta({ id: "CheckpointMove" });
-
 export const challengeResponseSchema = z
   .object({
     access: z
@@ -162,17 +182,6 @@ export const challengeResponseSchema = z
       .meta({
         description:
           "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. A language goal's weekly challenge is a live call on the learner's current unit too, when its day was built for a Plus learner who speaks at A2 or above; it has no pass mark (`passMark` is null) and finishing it completes it. Null for every other challenge",
-      }),
-    canMove: z
-      .boolean()
-      .meta({
-        description: '"Move to Monday": the weekly challenge before it starts, from today on',
-      }),
-    date: logicalDateSchema
-      .nullable()
-      .meta({
-        description:
-          "A reached phase challenge's next capable day when it is upcoming, from the same estimate the Plan shows. Null before its preceding lessons finish or when today's day holds it. Weekly challenges and mocks keep their real calendar date.",
       }),
     estimatedMinutes: unknownSizeSchema.meta({
       description:
@@ -253,7 +262,6 @@ export const challengeResponseSchema = z
       }),
     timeZone: z.string().nullable(),
     title: z.string(),
-    today: logicalDateSchema.meta({ description: "The learner's today, to say when it is" }),
     topics: z
       .array(
         z.object({
@@ -268,10 +276,6 @@ export const challengeResponseSchema = z
         description:
           "What its questions ask about, in plan order: once its block is built, the topics of the questions it asks; before that, the topics its saved offer keeps. Empty without saved topics, for a mock, which lists its sections, and a language goal's call",
       }),
-    waitReason: studyBlockSchema.shape.waitReason.meta({
-      description:
-        "Why it waits in today's day, the saved session or, before that session is built, the day Today plans: earlier lessons (`lessons`) are still pending or active. The `challenge` enum value is retained for older clients and is never returned. Read it only when `status` is `ready` or `started`. Starting it then answers 409 `EARLIER_FIRST` with the same `details.reason`, unless a 402 (Plus required) or 403 (today's study time is used up) refusal comes first. Completed or skipped work releases it. Null when nothing before it waits",
-    }),
     weeklyActivity: weeklyActivitySchema.optional(),
     written: mockWrittenPartsSchema,
     wrongPenalty: z
@@ -283,4 +287,6 @@ export const challengeResponseSchema = z
           "The share of a right answer each wrong one takes away (1: a wrong answer cancels a right one); 0 when wrong answers cost nothing",
       }),
   })
-  .meta({ id: "Challenge" }) satisfies z.ZodType<ChallengeView>;
+  .meta({ id: "Challenge" }) satisfies z.ZodType<
+  Omit<ChallengeView, "canMove" | "date" | "today" | "waitReason">
+>;

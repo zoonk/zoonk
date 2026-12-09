@@ -1,5 +1,6 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
+import { learnerSummaryResponseSchema } from "@/lib/openapi/schemas/learner-summary";
 import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
 import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
 import { getRequestCountry } from "@zoonk/utils/locale-request";
@@ -34,7 +35,7 @@ async function getCurrentUserSummary(request: Request) {
   const next = await readNextStop(summary.activeGoalId);
 
   return NextResponse.json(
-    {
+    learnerSummaryResponseSchema.parse({
       summary: {
         ...summary,
         analytics: { ...summary.analytics, usageDataSharing },
@@ -44,7 +45,7 @@ async function getCurrentUserSummary(request: Request) {
         })),
         next,
       },
-    },
+    }),
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }

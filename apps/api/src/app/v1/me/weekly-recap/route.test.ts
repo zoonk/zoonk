@@ -30,7 +30,7 @@ describe("GET /v1/me/weekly-recap", () => {
     const body = weeklyRecapResponseSchema.parse(await response.json());
 
     expect(body.days).toHaveLength(7);
-    expect(body.days[0]).toMatchObject({ date: "2026-10-12", minutes: 1, studied: true });
+    expect(body.days[0]).toMatchObject({ date: "2026-10-12", studied: true });
     expect(body.days.slice(1).some((day) => day.studied)).toBe(false);
     expect(body.week.daysStudied).toStrictEqual(["2026-10-12"]);
   });

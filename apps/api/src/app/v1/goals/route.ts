@@ -1,15 +1,11 @@
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startGoalWork } from "@/lib/goal-content";
-import { mergeGoalResponse, readGoalResponse } from "@/lib/goal-response";
 import { goalCreateRequestSchema } from "@/lib/openapi/schemas/goals";
 import { goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
 import { readBody } from "@/lib/request-input";
 import { type GoalRefusal } from "@zoonk/core/goals/create-goals";
-import {
-  listCurrentUserGoalPaths,
-  listCurrentUserGoals,
-} from "@zoonk/core/goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { createPathOnboardingGoals } from "@zoonk/core/view-models/onboarding/create-onboarding-goals";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -26,34 +22,18 @@ function toRefusalView(refusal: GoalRefusal) {
 }
 
 async function listGoals() {
-  const [list, previous] = await Promise.all([listCurrentUserGoalPaths(), listCurrentUserGoals()]);
+  const list = await listCurrentUserGoalPaths();
 
   if (!list) {
     return errors.unauthorized();
   }
 
-  const previousGoals = new Map(previous?.goals.map((goal) => [goal.id, goal]));
-
-  return NextResponse.json({
-    ...previous,
-    ...list,
-    goals: list.goals.map((goal) => mergeGoalResponse(goal, previousGoals.get(goal.id))),
-  });
+  return NextResponse.json(list);
 }
 
 async function createGoal(request: NextRequest) {
-  const {
-    dailyMinutes: _day,
-    studyDays: _days,
-    studyTime: _time,
-    goals,
-    ...body
-  } = await readBody(request, goalCreateRequestSchema);
-
-  const result = await createPathOnboardingGoals({
-    ...body,
-    goals: goals.map(({ dailyMinutes: _minutes, ...goal }) => goal),
-  });
+  const body = await readBody(request, goalCreateRequestSchema);
+  const result = await createPathOnboardingGoals(body);
 
   if (result.status === "unauthorized") {
     return errors.unauthorized();
@@ -72,15 +52,12 @@ async function createGoal(request: NextRequest) {
     return first ? goalRefusedError(first.decision) : errors.internal();
   }
 
-  const [{ generations, research }, responses] = await Promise.all([
-    startGoalWork(result.goals, result.saved),
-    Promise.all(result.goals.map(readGoalResponse)),
-  ]);
+  const { generations, research } = await startGoalWork(result.goals, result.saved);
 
   return NextResponse.json(
     {
       generations,
-      goals: responses,
+      goals: result.goals,
       refused: result.refused.map((refusal) => toRefusalView(refusal)),
       research,
     },

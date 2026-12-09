@@ -16,11 +16,12 @@ import {
 import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { passMarksSchema } from "@zoonk/core/library/exams/pass-marks";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
-import { milestoneSchema, missionMomentSchema } from "@zoonk/core/sessions/completion-contract";
+import { milestoneSchema } from "@zoonk/core/sessions/completion-contract";
 import { reachedSchema } from "@zoonk/core/sessions/reached";
 import { MistakeCause } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { activityMissionsSchema } from "./activity";
 import {
   questionEntrySchema,
   questionImageSchema,
@@ -213,7 +214,7 @@ export const mockViewResponseSchema = z
     goalId: uuidSchema().nullable(),
     leftOut: mockLeftOutSchema,
     minutes: z.number().int(),
-    missionMoment: missionMomentSchema
+    missionMoment: activityMissionsSchema
       .nullable()
       .meta({
         description:

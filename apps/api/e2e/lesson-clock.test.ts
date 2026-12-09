@@ -1,8 +1,5 @@
 import { request } from "@playwright/test";
-import {
-  libraryLessonCompletionSchema,
-  libraryLessonRunSchema,
-} from "@zoonk/core/lesson-player/contract";
+import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
 import { lessonClockResultSchema } from "@zoonk/core/lesson-player/lesson-clock-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
@@ -11,6 +8,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { lessonCompletionResponseSchema } from "../src/lib/openapi/schemas/activity";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
@@ -31,11 +29,13 @@ test.describe("lesson visibility clock", () => {
       kind: "learn",
       lessonId: lesson.id,
       sessionId: session.id,
+      startedAt: new Date(),
+      status: "active",
     });
 
     const run = await readBody({
       response: await api.post(`/v1/library/lessons/${lesson.id}/starts`, {
-        data: { opening: { target: { blockId: block.id, kind: "block" } }, timeZone: "UTC" },
+        data: { studySessionId: session.id, timeZone: "UTC" },
       }),
       schema: libraryLessonRunSchema,
       status: 201,
@@ -94,7 +94,7 @@ test.describe("lesson visibility clock", () => {
       response: await api.post(`/v1/library/lessons/${lesson.id}/completions`, {
         data: { runId: run.runId, timeZone: "UTC" },
       }),
-      schema: libraryLessonCompletionSchema,
+      schema: lessonCompletionResponseSchema,
     });
 
     const completed = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });

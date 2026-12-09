@@ -8,7 +8,6 @@ import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { checkChallengeQuality } from "@zoonk/ai/tasks/quality/challenge-quality-check";
 import { generateStepVariant } from "@zoonk/ai/tasks/variants/step-variant";
-import { requestClaimQuestionsFor } from "@zoonk/core/lookahead/claim-questions";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -24,10 +23,6 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -39,8 +34,6 @@ import { callContentWorkflow } from "../calls/call-content-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { sessionPreparationWorkflow } from "./session-preparation-workflow";
-
-vi.mock("@zoonk/core/lookahead/claim-questions", { spy: true });
 
 const TIME_ZONE = "UTC";
 
@@ -84,7 +77,6 @@ function writePlacementQuestions() {
 
 async function nurseWithWrittenLessons() {
   const user = await userFixture();
-  const today = getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE });
 
   const [goal, chapter, skill] = await Promise.all([
     goalFixture({ details: { purpose: "work", role: "ICU nurse" }, userId: user.id }),
@@ -92,9 +84,12 @@ async function nurseWithWrittenLessons() {
     skillFixture(),
   ]);
 
-  const [plan, session, taught, challenge] = await Promise.all([
-    planFixture({ goalId: goal.id, settings: { tools: [{ choice: "none", name: "Python" }] } }),
-    studySessionFixture({ goalId: goal.id, localDate: today, userId: user.id }),
+  const [plan, taught, challenge] = await Promise.all([
+    planFixture({
+      goalId: goal.id,
+      inputsKey: "path:preparation-test",
+      settings: { tools: [{ choice: "none", name: "Python" }] },
+    }),
     playableLessonFixture({ steps: ["explanation"] }),
     playableLessonFixture({
       lesson: {
@@ -110,8 +105,6 @@ async function nurseWithWrittenLessons() {
 
   await Promise.all([
     lessonSkillFixture({ lessonId: taught.lesson.id, skillId: skill.id }),
-    studySessionBlockFixture({ lessonId: taught.lesson.id, position: 0, sessionId: session.id }),
-    studySessionBlockFixture({ lessonId: challenge.lesson.id, position: 1, sessionId: session.id }),
     planItemFixture({
       chapterId: chapter.id,
       lessonId: taught.lesson.id,
@@ -201,34 +194,23 @@ describe(sessionPreparationWorkflow, () => {
     vi.useRealTimers();
   });
 
-  it("starts a content run for each unwritten lesson of today's session and the next study day, for the client that asked", async () => {
+  it("writes the current set and starts the next set's first lesson in the background", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
-    const today = getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE });
 
-    const [plan, session, todayLesson, written, tomorrowLesson] = await Promise.all([
-      planFixture({ goalId: goal.id }),
-      studySessionFixture({ goalId: goal.id, localDate: today, userId: user.id }),
+    const [plan, todayLesson, written, nextSetLesson, laterLesson] = await Promise.all([
+      planFixture({ goalId: goal.id, inputsKey: "path:preparation-test" }),
       libraryLessonFixture(),
       libraryLessonFixture({ contentStatus: "completed" }),
+      libraryLessonFixture(),
       libraryLessonFixture(),
     ]);
 
     await Promise.all([
-      studySessionBlockFixture({ lessonId: todayLesson.id, position: 0, sessionId: session.id }),
-      studySessionBlockFixture({ lessonId: written.id, position: 1, sessionId: session.id }),
-      planItemFixture({
-        lessonId: todayLesson.id,
-        planId: plan.id,
-        position: 0,
-        scheduledFor: today,
-      }),
-      planItemFixture({
-        lessonId: tomorrowLesson.id,
-        planId: plan.id,
-        position: 1,
-        scheduledFor: new Date(today.getTime() + 86_400_000),
-      }),
+      planItemFixture({ lessonId: todayLesson.id, planId: plan.id, position: 0 }),
+      planItemFixture({ lessonId: written.id, planId: plan.id, position: 1 }),
+      planItemFixture({ lessonId: nextSetLesson.id, planId: plan.id, position: 2 }),
+      planItemFixture({ lessonId: laterLesson.id, planId: plan.id, position: 3 }),
     ]);
 
     const result = await sessionPreparationWorkflow({
@@ -239,7 +221,7 @@ describe(sessionPreparationWorkflow, () => {
     });
 
     expect(result).toStrictEqual({
-      laterLessonIds: [tomorrowLesson.id],
+      laterLessonIds: [nextSetLesson.id],
       lessonIds: [todayLesson.id],
       status: "prepared",
     });
@@ -263,12 +245,12 @@ describe(sessionPreparationWorkflow, () => {
       {
         analytics,
         forExam: false,
-        lessonId: tomorrowLesson.id,
+        lessonId: nextSetLesson.id,
         planGoalId: goal.id,
         planManifest: expect.objectContaining({
           goalId: goal.id,
           targets: expect.arrayContaining([
-            expect.objectContaining({ lessonId: tomorrowLesson.id }),
+            expect.objectContaining({ lessonId: nextSetLesson.id }),
           ]),
         }),
         wait: "later",
@@ -278,7 +260,7 @@ describe(sessionPreparationWorkflow, () => {
     expect(vi.mocked(createHook)).toHaveBeenCalledWith({ token: `session-prep:${user.id}` });
   });
 
-  it("writes the learner's personal layer over today's written lessons", async () => {
+  it("writes the learner's personal layer over the set's written lessons", async () => {
     const nurse = await nurseWithWrittenLessons();
     const { challenge, goal, taught, user } = nurse;
 
@@ -482,10 +464,7 @@ describe(sessionPreparationWorkflow, () => {
     ]);
   });
 
-  it.each([
-    { background: true, days: 2, lessonDays: 1, when: "after tomorrow's lesson" },
-    { background: false, days: 0, lessonDays: 0, when: "today" },
-  ])(
+  it.each([{ background: false, days: 0, lessonDays: 0, when: "today" }])(
     "outlines the next chapter of a language skill whose stand-in is due $when",
     async ({ background, days, lessonDays }) => {
       const user = await userFixture();
@@ -616,40 +595,6 @@ describe(sessionPreparationWorkflow, () => {
     );
 
     expect(generateConversationScenario).not.toHaveBeenCalled();
-  });
-
-  it("writes a few questions for a topic the learner was taken to know that practice can't ask", async () => {
-    const user = await userFixture();
-
-    const [goal, nucleus] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      skillFixture({ name: "Identificar as funções do núcleo" }),
-    ]);
-
-    const [session] = await Promise.all([
-      studySessionFixture({ goalId: goal.id, userId: user.id }),
-      planFixture({ goalId: goal.id }),
-    ]);
-
-    writePlacementQuestions();
-
-    vi.mocked(requestClaimQuestionsFor).mockResolvedValueOnce({
-      analytics: { distinctId: user.id, goalId: goal.id, platform: null },
-      skillIds: [nucleus.id],
-      status: "start",
-    });
-
-    await sessionPreparationWorkflow({ sessionId: session.id, userId: user.id });
-
-    expect(generatePlacementItems).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        skills: [expect.objectContaining({ name: nucleus.name, quickCount: 0, tapCount: 3 })],
-      }),
-    );
-
-    await expect(
-      prisma.item.count({ where: { format: "order", skillId: nucleus.id } }),
-    ).resolves.toBe(3);
   });
 
   it("writes the placement questions a subject the plan gained after placement lacks, in placement's first week only", async () => {

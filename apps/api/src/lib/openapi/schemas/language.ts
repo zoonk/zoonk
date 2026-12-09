@@ -10,6 +10,7 @@ import { LiveCallEndReason } from "@zoonk/db/live-call-enums";
 import { MAX_CEFR_SCORE } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { activityMissionsSchema } from "./activity";
 import { studyBlockQuestionSchema } from "./study-block-question";
 import { studyWeekBeatSchema } from "./study-week-beat";
 
@@ -188,5 +189,8 @@ export const languageLevelTestOutViewSchema = z
   .meta({ id: "LanguageLevelTestOut" });
 
 export const callCompletionResponseSchema = completedLanguageConversationSchema
-  .extend({ week: studyWeekBeatSchema.nullable().optional() })
+  .extend({
+    missionMoment: activityMissionsSchema.nullable(),
+    week: studyWeekBeatSchema.nullable().optional(),
+  })
   .meta({ ...completedLanguageConversationSchema.meta() });

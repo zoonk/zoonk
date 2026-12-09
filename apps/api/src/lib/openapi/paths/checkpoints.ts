@@ -7,23 +7,11 @@ import { z } from "zod";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import {
   challengeGenerationSchema,
-  challengeMoveResponseSchema,
   challengeStartResponseSchema,
-  challengeUndoResponseSchema,
 } from "../schemas/challenge-actions";
-import {
-  challengeResponseSchema,
-  checkpointMoveResponseSchema,
-  checkpointResponseSchema,
-} from "../schemas/checkpoints";
+import { challengeResponseSchema, checkpointResponseSchema } from "../schemas/checkpoints";
 import { preparingMockResponseSchema } from "../schemas/mocks";
-import {
-  challengeMovePathParamsSchema,
-  challengePathParamsSchema,
-  checkpointMovePathParamsSchema,
-  checkpointPathParamsSchema,
-} from "../schemas/paths";
-import { PLAN_CHANGED_WHILE_SAVING, planChangeInvalidResponse } from "../schemas/plan-errors";
+import { challengePathParamsSchema, checkpointPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
   forbiddenResponse,
@@ -35,10 +23,8 @@ import {
   validationErrorResponse,
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
-import { mockSchedulePaths } from "./mock-schedule";
 
 export const checkpointPaths = {
-  ...mockSchedulePaths,
   "/challenges/{planItemId}": {
     get: {
       description:
@@ -88,59 +74,6 @@ export const checkpointPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Write a challenge's questions",
-      tags: ["Study sessions"],
-    },
-  },
-  "/challenges/{planItemId}/moves": {
-    post: {
-      description:
-        "\"Move to Monday\" from the challenge itself, before its day or on it: the week's Big Challenge that hasn't started moves to the next Monday through the plan (a past day can't move). The plan change can be undone. A dated plan item is a new one once it moves, so the response names it.",
-      operationId: "moveChallenge",
-      requestBody: {
-        content: { "application/json": { schema: studySessionTimeZoneInputSchema } },
-        required: true,
-      },
-      requestParams: { path: challengePathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: challengeMoveResponseSchema } },
-          description: "Where it moved",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": {
-          ...conflictResponse,
-          description: `It isn't a weekly challenge, it started, or its day is past. ${PLAN_CHANGED_WHILE_SAVING}`,
-        },
-        "422": planChangeInvalidResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Move a challenge to Monday",
-      tags: ["Study sessions"],
-    },
-  },
-  "/challenges/{planItemId}/moves/{changeId}": {
-    delete: {
-      description:
-        "Undoes a move, from the challenge on its new day, while the plan is as the move left it: the challenge goes back to its day and, when that's today, back into today's session. The response names its plan item there.",
-      operationId: "undoChallengeMove",
-      requestParams: {
-        path: challengeMovePathParamsSchema,
-        query: studySessionTimeZoneInputSchema,
-      },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: challengeUndoResponseSchema } },
-          description: "The challenge is back on its day",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": { ...conflictResponse, description: "The plan changed since the move" },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Undo moving a challenge",
       tags: ["Study sessions"],
     },
   },
@@ -219,56 +152,6 @@ export const checkpointPaths = {
       security: AUTHENTICATED_SECURITY,
       summary: "Get a language checkpoint's call",
       tags: ["Language"],
-    },
-  },
-  "/checkpoints/{blockId}/moves": {
-    post: {
-      description:
-        "\"Move to Monday\": the week's Big Challenge (a mock or a mixed challenge) that hasn't started moves to the next Monday through the plan, and today's block steps aside. The plan change can be undone.",
-      operationId: "moveWeeklyChallenge",
-      requestBody: {
-        content: { "application/json": { schema: studySessionTimeZoneInputSchema } },
-        required: true,
-      },
-      requestParams: { path: checkpointPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: checkpointMoveResponseSchema } },
-          description: "Where it moved",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": {
-          ...conflictResponse,
-          description: `It already started, or isn't a weekly challenge. ${PLAN_CHANGED_WHILE_SAVING}`,
-        },
-        "422": planChangeInvalidResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Move the weekly challenge to Monday",
-      tags: ["Study sessions"],
-    },
-  },
-  "/checkpoints/{blockId}/moves/{changeId}": {
-    delete: {
-      description:
-        "Undoes a move while the plan is as the move left it: the challenge goes back to its day and, on that day, back into the session.",
-      operationId: "undoWeeklyChallengeMove",
-      requestParams: {
-        path: checkpointMovePathParamsSchema,
-        query: studySessionTimeZoneInputSchema,
-      },
-      responses: {
-        "204": { description: "The challenge is back on its day" },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": { ...conflictResponse, description: "The plan changed since the move" },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Undo moving the weekly challenge",
-      tags: ["Study sessions"],
     },
   },
 };

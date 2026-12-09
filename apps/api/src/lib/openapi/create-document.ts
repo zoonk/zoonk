@@ -24,7 +24,6 @@ import {
   type ZodOpenApiVersion,
   createDocument,
 } from "zod-openapi";
-import { withPathRequestBodies } from "./path-request-bodies";
 import { accountPaths } from "./paths/account";
 import { appAttestPaths } from "./paths/app-attest";
 import { baseMapPaths } from "./paths/base-maps";
@@ -85,10 +84,8 @@ import { skillOutlinePaths } from "./paths/skill-outlines";
 import { speechClipPaths } from "./paths/speech-clips";
 import { spokenTakePaths } from "./paths/spoken-takes";
 import { staffPaths } from "./paths/staff";
-import { studyBlockSkipPaths } from "./paths/study-block-skips";
 import { studyReminderPaths } from "./paths/study-reminder";
 import { studySessionPaths } from "./paths/study-sessions";
-import { studySummaryVisitPaths } from "./paths/study-summary-visits";
 import { subscriptionPaths } from "./paths/subscriptions";
 import { todayPaths } from "./paths/today";
 import { usernamePaths } from "./paths/usernames";
@@ -194,9 +191,7 @@ const paths = withInternalErrorResponses({
   ...onboardingPaths,
   ...researchSourcePaths,
   ...studyReminderPaths,
-  ...studyBlockSkipPaths,
   ...studySessionPaths,
-  ...studySummaryVisitPaths,
   ...todayPaths,
   ...warmUpPaths,
   ...writingGradePaths,
@@ -267,7 +262,7 @@ export function createOpenAPIDocument({
         version: "1.0.0",
       },
       openapi,
-      paths: openapi.startsWith("3.0.") ? paths : withPathRequestBodies(paths),
+      paths,
       servers: [{ description: "API v1", url: "/v1" }],
     },
     getDocumentOptions(openapi),

@@ -1,10 +1,9 @@
 import { accessError, createErrorResponse, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { mergeGoalResponse, readGoalResponse } from "@/lib/goal-response";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError, planChangeInvalid, targetRegionNotOffered } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { getGoal, getPathGoal } from "@zoonk/core/goals/get-goal";
+import { getPathGoal } from "@zoonk/core/goals/get-goal";
 import { pathGoalUpdateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { type NextRequest, NextResponse } from "next/server";
@@ -12,13 +11,9 @@ import { type NextRequest, NextResponse } from "next/server";
 async function readGoal(_request: Request, context: RouteContext<"/v1/goals/[goalId]">) {
   const path = await readPathParams(context, goalPathParamsSchema);
 
-  const [result, previous] = await Promise.all([getPathGoal(path.goalId), getGoal(path.goalId)]);
+  const result = await getPathGoal(path.goalId);
 
-  return result.status === "ready"
-    ? NextResponse.json(
-        mergeGoalResponse(result.goal, previous.status === "ready" ? previous.goal : undefined),
-      )
-    : accessError(result.status);
+  return result.status === "ready" ? NextResponse.json(result.goal) : accessError(result.status);
 }
 
 async function editGoal(request: NextRequest, context: RouteContext<"/v1/goals/[goalId]">) {
@@ -53,7 +48,7 @@ async function editGoal(request: NextRequest, context: RouteContext<"/v1/goals/[
     return accessError(result.status);
   }
 
-  return NextResponse.json({ change: null, goal: await readGoalResponse(result.goal) });
+  return NextResponse.json({ goal: result.goal });
 }
 
 export const GET = withApiErrorBoundary(readGoal);

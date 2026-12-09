@@ -2,7 +2,6 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { planChangePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planChangeConflict, planChangeInvalid } from "@/lib/plan-errors";
-import { readPathChangeResponse } from "@/lib/plan-path-response";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { decidePathChange } from "@zoonk/core/plans/decide-plan-change";
 import { pathChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
@@ -35,7 +34,7 @@ async function decideChange(
     return accessError(result.status);
   }
 
-  return NextResponse.json(await readPathChangeResponse(path.goalId, result.change));
+  return NextResponse.json(result.change);
 }
 
 export const POST = withApiErrorBoundary(decideChange);

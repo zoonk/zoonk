@@ -1,3 +1,4 @@
+import { serializeActivityResult } from "@/lib/activity-response";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { withApiImageUrls } from "@/lib/file-urls";
@@ -15,7 +16,7 @@ async function getMockRoute(_request: Request, context: RouteContext<"/v1/mocks/
     return examError(result);
   }
 
-  return NextResponse.json(withApiImageUrls(result.mock));
+  return NextResponse.json(withApiImageUrls(serializeActivityResult(result.mock)));
 }
 
 export const GET = withApiErrorBoundary(getMockRoute);

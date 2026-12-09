@@ -1,4 +1,5 @@
 import { learningBuddySchema } from "@zoonk/core/profile/learning-profile-contract";
+import { studiedDaySchema } from "@zoonk/core/progress/studied-day-contract";
 import { milestoneSchema } from "@zoonk/core/sessions/completion-contract";
 import {
   firstStepKindSchema,
@@ -10,7 +11,7 @@ import {
 import { BuddyGlasses, MasteryState } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { logicalDateSchema, studyWeekDaySchema } from "./study-sessions";
+import { logicalDateSchema } from "./study-sessions";
 
 const countSchema = z.number().int().min(0);
 
@@ -87,7 +88,7 @@ export const weeklyRecapResponseSchema = z
       minutes: z.number().int(),
       questions: z.number().int(),
     }),
-    days: z.array(studyWeekDaySchema),
+    days: z.array(studiedDaySchema),
     lastWeek: weekNumbersSchema,
     nextFocus: z.object({ title: z.string() }).nullable(),
     phasesFinished: z.array(z.object({ name: z.string(), phase: countSchema })),
@@ -153,7 +154,6 @@ export const buddyStatusResponseSchema = z
     thisWeek: buddyDietSchema,
     today: z
       .object({
-        fullMeal: z.object({ bonus: countSchema, earned: z.boolean() }),
         goalId: uuidSchema().meta({ description: "The goal whose session the missions are" }),
         localDate: logicalDateSchema.meta({
           description:

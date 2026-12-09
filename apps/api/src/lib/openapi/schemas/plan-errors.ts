@@ -1,4 +1,3 @@
-import { unfundedMoveSchema } from "@zoonk/core/plans/plan-error-contract";
 import { z } from "zod";
 import { errorSchema } from "./common";
 import { conflictResponse } from "./responses";
@@ -7,26 +6,14 @@ const planChangeInvalidErrorSchema = errorSchema
   .extend({
     error: errorSchema.shape.error.extend({
       code: z.literal("PLAN_CHANGE_INVALID"),
-      details: z.object({
-        reason: z
-          .string()
-          .describe(
-            "Why the change was refused. moveBeforeNextMonday means the requested destination is before next Monday in the learner's time zone: pick a day on or after next Monday. This date refusal takes precedence over collision and funding checks. mockCollision means two weekly events would share a day: the requested day already holds a weekly challenge or mock, another move in the plan or the request takes an event there, or the event already moved once. Preserve the prior plan and pick another day. baseChoiceClosed means a setBaseChoices choice isn't in that base's choices (a studied base is open only to deep study). Preserve unknown reasons.",
-          ),
-        unfundedMove: unfundedMoveSchema
-          .optional()
-          .describe(
-            "Present for reason unfundedMove: the requested calendar day and the mock's real duration. The prior plan is preserved, and the move needs a later day.",
-          ),
-      }),
+      details: z.object({ reason: z.string().describe("Why the operations cannot apply") }),
     }),
   })
   .meta({ id: "PlanChangeInvalidError" });
 
 export const planChangeInvalidResponse = {
   content: { "application/json": { schema: planChangeInvalidErrorSchema } },
-  description:
-    "The change cannot apply and the prior plan is unchanged. For moveBeforeNextMonday, pick a day on or after next Monday in the learner's time zone. For mockCollision, two weekly events would share the day: pick another day. For unfundedMove, details.unfundedMove gives the requested day and real mock duration it cannot fund: pick a later day.",
+  description: "The operations cannot apply and the plan is unchanged.",
 } as const;
 
 const outOfRangeDateSchema = z.object({

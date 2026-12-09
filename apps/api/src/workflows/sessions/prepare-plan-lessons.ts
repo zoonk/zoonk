@@ -18,7 +18,6 @@ import {
 export type PlanLessonPreparationInput = {
   goalId: string;
   guest: boolean;
-  guestSessionId?: string;
   lessonsAskedAt: number | null;
   timeZone: string;
   userId: string;

@@ -4,6 +4,7 @@ import {
   pronunciationRoundInputSchema,
   pronunciationRoundResultSchema,
 } from "@zoonk/core/language/pronunciation/pronunciation-contract";
+import { activityMissionsSchema } from "../schemas/activity";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
   pronunciationAnswerRequestSchema,
@@ -19,6 +20,10 @@ import {
   validationErrorResponse,
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
+
+const pronunciationRoundResultResponseSchema = pronunciationRoundResultSchema
+  .extend({ missionMoment: activityMissionsSchema.nullable() })
+  .meta({ ...pronunciationRoundResultSchema.meta() });
 
 const errorResponses = {
   "400": validationErrorResponse,
@@ -78,7 +83,7 @@ export const pronunciationPaths = {
       },
       requestParams: { path: pronunciationRoundPathParamsSchema },
       responses: {
-        "200": jsonResponse(pronunciationRoundResultSchema, "What the round earned"),
+        "200": jsonResponse(pronunciationRoundResultResponseSchema, "What the round earned"),
         ...errorResponses,
       },
       summary: "Finish a pronunciation round",

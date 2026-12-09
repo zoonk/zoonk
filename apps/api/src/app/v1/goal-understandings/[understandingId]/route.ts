@@ -1,6 +1,5 @@
 import { accessError, errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { readDraftResponse } from "@/lib/goal-understanding";
 import { goalUnderstandingPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { getPathOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
@@ -19,7 +18,7 @@ async function getGoalUnderstanding(_request: NextRequest, context: Context) {
     return accessError(result.status);
   }
 
-  return NextResponse.json(await readDraftResponse(result.draft));
+  return NextResponse.json(result.draft);
 }
 
 async function reviseGoalUnderstanding(request: NextRequest, context: Context) {
@@ -42,7 +41,7 @@ async function reviseGoalUnderstanding(request: NextRequest, context: Context) {
     return accessError(result.status);
   }
 
-  return NextResponse.json(await readDraftResponse(result.draft));
+  return NextResponse.json(result.draft);
 }
 
 export const GET = withApiErrorBoundary(getGoalUnderstanding);

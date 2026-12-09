@@ -92,11 +92,6 @@ describe("contract descriptions", () => {
 
     expect(descriptions.length).toBeGreaterThan(2000);
 
-    expect(descriptions).toContainEqual({
-      description: expect.stringContaining("An `afterEnd` day is after the goal's date"),
-      path: "/components/schemas/StudyWeekDay/properties/kind",
-    });
-
     const instructions = descriptions.flatMap(({ description, path }) =>
       findClientInstructions(description).map((match) => `${path}: ${match}`),
     );

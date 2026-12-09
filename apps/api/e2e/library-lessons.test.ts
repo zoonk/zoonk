@@ -2,11 +2,8 @@ import { randomUUID } from "node:crypto";
 import { type APIRequestContext, request } from "@playwright/test";
 import {
   lessonStepCheckResultSchema,
-  libraryLessonCompletionSchema,
-  libraryLessonOpenedSchema,
   libraryLessonRunSchema,
 } from "@zoonk/core/lesson-player/contract";
-import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -16,6 +13,10 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
+import {
+  activityStorySchema,
+  lessonCompletionResponseSchema,
+} from "../src/lib/openapi/schemas/activity";
 import { playableLibraryLessonResponseSchema } from "../src/lib/openapi/schemas/library-lessons";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
@@ -169,56 +170,6 @@ test.describe("Library lessons API", () => {
     await api.dispose();
   });
 
-  test("combines an exact block opening with the run and returns an alternative with no run", async () => {
-    const [{ api, userId }, { lesson }] = await Promise.all([
-      createBearerLearner({ baseURL, prefix: "combined-start" }),
-      playableLessonFixture({ steps: ["check"] }),
-    ]);
-
-    const session = await studySessionFixture({ userId });
-
-    const block = await studySessionBlockFixture({
-      kind: "learn",
-      lessonId: lesson.id,
-      sessionId: session.id,
-    });
-
-    const target = { blockId: block.id, kind: "block" };
-
-    const run = await readBody({
-      response: await api.post(`/v1/library/lessons/${lesson.id}/starts`, {
-        data: { opening: { target }, timeZone: "UTC" },
-      }),
-      schema: libraryLessonRunSchema,
-      status: 201,
-    });
-
-    expect(run.sessionId).toBe(session.id);
-
-    await prisma.studySessionBlock.update({
-      data: { status: "completed" },
-      where: { id: block.id },
-    });
-
-    const opened = await readBody({
-      response: await api.post(`/v1/library/lessons/${lesson.id}/starts`, {
-        data: { opening: { target }, timeZone: "UTC" },
-      }),
-      schema: libraryLessonOpenedSchema,
-    });
-
-    expect(opened).toStrictEqual({
-      opening: { blockId: null, kind: "session", sessionId: session.id },
-      status: "opened",
-    });
-
-    await expect(
-      prisma.usageRecord.count({ where: { kind: "lessonStart", targetId: lesson.id, userId } }),
-    ).resolves.toBe(1);
-
-    await api.dispose();
-  });
-
   test("sends a public lesson's screens only with a session, a guest's included", async () => {
     const [{ lesson, steps }, api] = await Promise.all([
       playableLessonFixture({ steps: [...LESSON_STEPS] }),
@@ -306,7 +257,7 @@ test.describe("Library lessons API", () => {
       api.post(`/v1/library/lessons/${lesson.id}/completions`, { data });
 
     const read = async (data: { dismissPlacementOffer?: true; runId: string }) =>
-      readBody({ response: await complete(data), schema: libraryLessonCompletionSchema });
+      readBody({ response: await complete(data), schema: lessonCompletionResponseSchema });
 
     const expected = { goalId: goal.id, kind: "quick" };
     const first = await read({ runId });
@@ -342,17 +293,21 @@ test.describe("Library lessons API", () => {
         data: { runId, skippedWritingStepIds },
       });
 
-      const completion = await readBody({ response, schema: libraryLessonCompletionSchema });
+      const completion = await readBody({ response, schema: lessonCompletionResponseSchema });
 
       expect(completion).toMatchObject({ correctCount: 0, incorrectCount: 0 });
 
       const story = await readBody({
         response: await api.get(`/v1/library/lessons/${lesson.id}/completions?runId=${runId}`),
-        schema: completionStorySchema,
+        schema: activityStorySchema,
       });
 
       expect(story).toStrictEqual(completion.story);
-      expect(story.beats).toMatchObject([{ kind: "done", seconds: completion.seconds }]);
+
+      expect(story.beats).toContainEqual(
+        expect.objectContaining({ kind: "done", seconds: completion.seconds }),
+      );
+
       expect(await prisma.attempt.count({ where: { userId } })).toBe(0);
       expect(await prisma.mistake.count({ where: { userId } })).toBe(0);
 
@@ -366,7 +321,7 @@ test.describe("Library lessons API", () => {
       });
 
       expect(
-        await readBody({ response: repeated, schema: libraryLessonCompletionSchema }),
+        await readBody({ response: repeated, schema: lessonCompletionResponseSchema }),
       ).toStrictEqual(completion);
 
       const nextRun = await startRun({ api, lessonId: lesson.id });
@@ -446,7 +401,7 @@ test.describe("Library lessons API", () => {
       api.post(`/v1/library/lessons/${lesson.id}/completions`, { data: { runId } }),
     ]);
 
-    const completion = await readBody({ response: first, schema: libraryLessonCompletionSchema });
+    const completion = await readBody({ response: first, schema: lessonCompletionResponseSchema });
 
     expect(completion).toMatchObject({
       correctCount: 1,

@@ -1,5 +1,4 @@
-import { type ExtraStudyBlockResult } from "@zoonk/core/sessions/add-extra-study-block";
-import { type StartStudyBlockResult } from "@zoonk/core/sessions/start-study-block";
+import { type UsageDecision } from "@zoonk/core/entitlements/contract";
 import { createErrorResponse, errors, httpStatus } from "./api-errors";
 import { usageDecisionError } from "./lesson-player-errors";
 
@@ -8,26 +7,20 @@ export const studySessionErrorCodes = {
   blockFinished: "BLOCK_FINISHED",
   blockNotActive: "BLOCK_NOT_ACTIVE",
   earlierFirst: "EARLIER_FIRST",
-  extraTimeUnavailable: "EXTRA_TIME_UNAVAILABLE",
   goalNotActive: "GOAL_NOT_ACTIVE",
   invalidItem: "INVALID_ITEM",
   lessonNotFinished: "LESSON_NOT_FINISHED",
   noAnswers: "NO_ANSWERS",
   notSkippable: "STOP_NOT_SKIPPABLE",
-  nothingToCatchUp: "NOTHING_TO_CATCH_UP",
   nothingToPractice: "NOTHING_TO_PRACTICE",
   plusRequired: "PLUS_REQUIRED",
   questionsNeeded: "QUESTIONS_NEEDED",
-  retryable: "STUDY_DAY_RETRYABLE",
-  summaryNotReady: "STUDY_SUMMARY_NOT_READY",
   unanswered: "UNANSWERED_QUESTIONS",
 } as const;
 
-type ExtraTimeReason = Extract<ExtraStudyBlockResult, { status: "unavailable" }>["reason"];
-
 type StudySessionRefusal =
-  | Extract<StartStudyBlockResult, { status: "earlierFirst" | "lessonRefused" }>
-  | { reason: ExtraTimeReason; status: "unavailable" }
+  | { reason: "challenge" | "lessons"; status: "earlierFirst" }
+  | { refusal: Exclude<UsageDecision, { status: "allowed" }>; status: "lessonRefused" }
   | {
       status:
         | "alreadyAnswered"
@@ -39,12 +32,9 @@ type StudySessionRefusal =
         | "noAnswers"
         | "notFound"
         | "notSkippable"
-        | "nothingToCatchUp"
         | "nothingToPractice"
         | "plusRequired"
         | "questionsNeeded"
-        | "retryable"
-        | "summaryNotReady"
         | "unanswered"
         | "unauthorized";
     };
@@ -64,10 +54,6 @@ const REFUSALS = {
     status: httpStatus.unprocessableEntity,
   },
   notSkippable: { message: "This stop can't be skipped", status: httpStatus.unprocessableEntity },
-  nothingToCatchUp: {
-    message: "There are no lessons left to catch up on",
-    status: httpStatus.unprocessableEntity,
-  },
   nothingToPractice: {
     message: "There is nothing more to practice today",
     status: httpStatus.unprocessableEntity,
@@ -78,14 +64,6 @@ const REFUSALS = {
   },
   questionsNeeded: {
     message: "Its questions aren't written yet: write them, then start it again",
-    status: httpStatus.conflict,
-  },
-  retryable: {
-    message: "The plan changed while the day opened. Try again.",
-    status: httpStatus.conflict,
-  },
-  summaryNotReady: {
-    message: "The session has never finished, has not been stopped and has no finished queue",
     status: httpStatus.conflict,
   },
   unanswered: {
@@ -105,15 +83,6 @@ export function studySessionError(refusal: StudySessionRefusal) {
 
   if (refusal.status === "notFound") {
     return errors.notFound();
-  }
-
-  if (refusal.status === "unavailable") {
-    return createErrorResponse({
-      code: studySessionErrorCodes.extraTimeUnavailable,
-      details: { reason: refusal.reason },
-      message: "More time isn't available right now",
-      status: httpStatus.conflict,
-    });
   }
 
   if (refusal.status === "earlierFirst") {

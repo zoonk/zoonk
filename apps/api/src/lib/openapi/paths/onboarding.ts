@@ -1,13 +1,10 @@
-import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
+import { goalUnderstandingInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import {
-  goalUnderstandingInputSchema,
-  onboardingAnswerInputSchema,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { onboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
-import {
-  onboardingDraftViewSchema,
   onboardingResumeSchema,
+  pathOnboardingDraftViewSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
+import { pathOnboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { z } from "zod";
 import { explanationResponseSchema, onboardingResponseSchema } from "../schemas/onboarding";
 import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../schemas/paths";
@@ -21,7 +18,6 @@ import {
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
-import { planRevealTodayResponseSchema } from "../schemas/study-day";
 import { AUTHENTICATED_SECURITY } from "../security";
 
 const location = z.object({
@@ -48,12 +44,12 @@ export const onboardingPaths = {
       },
       responses: {
         "201": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "Understood at once",
           headers: location,
         },
         "202": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "Saved; a run is reading it",
           headers: location,
         },
@@ -84,7 +80,7 @@ export const onboardingPaths = {
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "The typed goal",
         },
         "400": validationErrorResponse,
@@ -100,13 +96,13 @@ export const onboardingPaths = {
         "One fix on the \"Here's what we understood\" card, recomputing the fields that depend on it: the learner's own date (any full date, such as the notice's day it offers) replaces the exam's dates, and null brings them back; dates apply to exam goals. 409 while it's being read or once goals were created from it; 422 when the fix doesn't apply to that goal or its date is out of range. Fixing the words themselves is a new understanding.",
       operationId: "reviseGoalUnderstanding",
       requestBody: {
-        content: { "application/json": { schema: onboardingDraftEditSchema } },
+        content: { "application/json": { schema: pathOnboardingDraftEditSchema } },
         required: true,
       },
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "The card with the fix",
         },
         "400": validationErrorResponse,
@@ -132,11 +128,11 @@ export const onboardingPaths = {
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "Already understood",
         },
         "202": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "A run is reading it",
         },
         "400": validationErrorResponse,
@@ -196,7 +192,7 @@ export const onboardingPaths = {
         "Saves an answer and returns the remaining questions. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
       operationId: "answerOnboardingQuestion",
       requestBody: {
-        content: { "application/json": { schema: onboardingAnswerInputSchema } },
+        content: { "application/json": { schema: pathOnboardingAnswerInputSchema } },
         required: true,
       },
       requestParams: { path: goalPathParamsSchema },
@@ -213,29 +209,6 @@ export const onboardingPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Answer an onboarding question",
-      tags: ["Onboarding"],
-    },
-  },
-  "/goals/{goalId}/plan-reveal/today": {
-    get: {
-      description:
-        "The day the plan reveal's Start opens, read before the learner has seen their plan: `today` is the day Today will show, the same `StudyDay` as `GET /today`'s `session`, its lessons, review and practice included. It answers like `GET /today` otherwise: `PLAN_NOT_READY` while the plan is built or questions are left, 404 for a goal that isn't the learner's. Read-only: it never creates or settles the day; the learner opens it through `POST /goals/{goalId}/study-sessions` after Start.",
-      operationId: "getPlanRevealToday",
-      requestParams: { path: goalPathParamsSchema, query: studySessionTimeZoneInputSchema },
-      responses: {
-        ...goalErrors,
-        "200": {
-          content: { "application/json": { schema: planRevealTodayResponseSchema } },
-          description: "The day Today will show",
-        },
-        "409": {
-          ...conflictResponse,
-          description:
-            "The goal is paused, completed or archived, or its plan isn't ready (`PLAN_NOT_READY`, with the goal in `details`), as `GET /today` answers",
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Get the plan reveal's Today",
       tags: ["Onboarding"],
     },
   },
