@@ -152,12 +152,17 @@ async function createFeaturesCard(locale: string) {
 }
 
 /** A summary breaks only between its parts, never inside "20 lessons". */
-/** Each part of a summary on a line of its own, so it never breaks inside "20 lessons". */
-function getSummaryLines(summary: string): string[] {
-  return summary.split(/\s*[·・]\s*/u);
+/**
+ * Each part of a summary on a line of its own, so it never breaks inside "20 lessons", and each
+ * starts as a line does ("Every goal" / "Every lesson"), not as the middle of a sentence.
+ */
+function getSummaryLines({ locale, summary }: { locale: string; summary: string }): string[] {
+  return summary
+    .split(/\s*[·・]\s*/u)
+    .map((part) => `${part.charAt(0).toLocaleUpperCase(locale)}${part.slice(1)}`);
 }
 
-function PlanRow({ name, summary }: { name: string; summary: string }) {
+function PlanRow({ locale, name, summary }: { locale: string; name: string; summary: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <span
@@ -179,7 +184,7 @@ function PlanRow({ name, summary }: { name: string; summary: string }) {
           lineHeight: 1.3,
         }}
       >
-        {getSummaryLines(summary).map((line) => (
+        {getSummaryLines({ locale, summary }).map((line) => (
           <span key={line}>{line}</span>
         ))}
       </div>
@@ -202,9 +207,9 @@ async function createPricingCard(locale: string) {
             width: "100%",
           }}
         >
-          <PlanRow {...plans.free} />
+          <PlanRow locale={locale} {...plans.free} />
           <div style={{ background: PAPER_COLORS.edge, display: "flex", height: 1.5 }} />
-          <PlanRow {...plans.plus} />
+          <PlanRow locale={locale} {...plans.plus} />
         </div>
       </ArtTile>
     ),
