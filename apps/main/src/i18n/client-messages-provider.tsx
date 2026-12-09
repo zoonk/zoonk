@@ -1,18 +1,19 @@
 import { getAppLocale } from "@/i18n/locale";
+import { getFormattingLocale } from "@zoonk/utils/locale";
 import { NextIntlClientProvider } from "next-intl";
+import { InlineMessagesProvider } from "./inline-messages-provider";
 import { LearnMessages } from "./learn-messages/learn-messages";
-import { getSiteMessages } from "./messages";
+import { type ClientMessageScope, getClientMessages } from "./messages";
 
 /**
- * A nested provider replaces its parent's messages, so `learn` includes `site`'s. `learn` is a static
- * script per locale, not page data, so the browser keeps it between pages and no response carries it.
+ * `learn` is a static script. A nested route's inline catalog adds its own namespaces to the shell.
  */
 export async function ClientMessagesProvider({
   children,
   scope,
 }: {
   children: React.ReactNode;
-  scope: "learn" | "site";
+  scope: "learn" | ClientMessageScope;
 }) {
   const locale = await getAppLocale();
 
@@ -20,9 +21,15 @@ export async function ClientMessagesProvider({
     return <LearnMessages locale={locale}>{children}</LearnMessages>;
   }
 
+  const messages = await getClientMessages(locale, scope);
+
+  if (scope === "shell" || scope === "notFound") {
+    return <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>;
+  }
+
   return (
-    <NextIntlClientProvider messages={await getSiteMessages(locale)}>
+    <InlineMessagesProvider locale={getFormattingLocale(locale)} messages={messages}>
       {children}
-    </NextIntlClientProvider>
+    </InlineMessagesProvider>
   );
 }

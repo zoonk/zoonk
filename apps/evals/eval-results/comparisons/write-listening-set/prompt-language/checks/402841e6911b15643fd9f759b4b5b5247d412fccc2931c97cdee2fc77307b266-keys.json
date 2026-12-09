@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-toefl-campus-conversation",
-  "costUsd": 0.02804,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:845d1fbfcb3dbd7be4a3aa24d91f831253b7275e5634698aabb76464711b7d78
+size 177

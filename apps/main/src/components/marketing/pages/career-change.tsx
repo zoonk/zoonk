@@ -54,8 +54,6 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
     lead: t(
       "Tell us the job you want. We lay out what it asks for in the order you need it, and a short test skips what you already know.",
     ),
-    pain: t("I want a new career. I don't know what to study first."),
-    promise: t("Career change: what the job asks for, in order."),
     questions: [
       {
         answer: t(

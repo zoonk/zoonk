@@ -31,6 +31,7 @@ import {
 import { clockTimeSchema } from "./exams";
 import { itemSetSchema } from "./item-set";
 import { mockLeftOutSchema } from "./mock-left-out";
+import { mockSectionPaceSchema } from "./mock-pace";
 import {
   MOCK_QUESTION_FORMATS,
   mockAdaptSchema,
@@ -161,6 +162,7 @@ export const mockViewResponseSchema = z
             description:
               "`listening`: its questions are on recordings (each question's `set.listening`, played as many times as the exam does); `speaking`: the speaking paper, with no questions (see `speaking`); null for the others",
           }),
+        pace: mockSectionPaceSchema,
         plays: z
           .array(z.object({ played: z.number().int().min(0), setId: uuidSchema() }))
           .meta({

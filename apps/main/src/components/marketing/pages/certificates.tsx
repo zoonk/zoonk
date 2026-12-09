@@ -40,8 +40,6 @@ export async function getCertificatesPage(): Promise<MarketingPageContent> {
     lead: t(
       "Finish a course or a language level and earn a certificate with its own link, to share or add to LinkedIn. It isn't an official exam result.",
     ),
-    pain: t("I learned it, and I have nothing to show for it."),
-    promise: t("Certificates for each course and level you finish."),
     questions: [
       {
         answer: t("You earn them on every plan. Opening them to share comes with a subscription."),

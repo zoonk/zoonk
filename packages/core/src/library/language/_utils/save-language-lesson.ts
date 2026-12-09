@@ -2,7 +2,7 @@ import "server-only";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
 import { markPlansReadingLesson } from "../../lessons/_utils/mark-lesson-plans";
@@ -143,7 +143,7 @@ export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promis
   }
 
   if (saved) {
-    revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return saved;

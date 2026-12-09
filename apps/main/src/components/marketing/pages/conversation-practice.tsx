@@ -44,8 +44,6 @@ export async function getConversationPracticePage(): Promise<MarketingPageConten
     lead: t(
       "Talk out loud with a character in the situation you'll face. You see what the call is for and phrases to use, and you can ask for help mid-sentence.",
     ),
-    pain: t("I freeze when I have to speak."),
-    promise: t("Conversation practice, out loud, before the real one."),
     questions: [
       {
         answer: t("Any language your plan teaches."),

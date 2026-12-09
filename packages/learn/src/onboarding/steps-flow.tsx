@@ -60,7 +60,8 @@ function DayTooShortWords({ goals, minutes }: DayTooShort) {
 }
 
 function StepSaveError({ dayTooShort }: { dayTooShort: DayTooShort | null }) {
-  return <ChangeSaveError>{dayTooShort && <DayTooShortWords {...dayTooShort} />}</ChangeSaveError>;
+  const words = dayTooShort && <DayTooShortWords {...dayTooShort} />;
+  return <ChangeSaveError expected={Boolean(words)}>{words}</ChangeSaveError>;
 }
 
 type StepsFlowProps = {
@@ -325,7 +326,7 @@ export function StepsFlow({
               onViewChange={(view) => setState((previous) => ({ ...previous, view }))}
               pending={pending}
               plan={{ audience: summaryAudience, buddy, initialPlan: pagePlan, planActions }}
-              profile={{ ...profile, lessonOpening: queue.lessonOpening }}
+              profile={profile}
               routes={routes}
               run={generation}
               schedule={{

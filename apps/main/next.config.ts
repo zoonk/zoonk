@@ -4,6 +4,7 @@ import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -68,6 +69,7 @@ const unsubscribePageHeaders = localePrefixes.map((prefix) => ({
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  cacheLife: mainCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",
   experimental: {
     agentFeedback: true,
@@ -80,6 +82,7 @@ const nextConfig: NextConfig = {
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,
     requestInsights: true,
+    turbopackFileSystemCacheForBuild: !process.env.VERCEL,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },

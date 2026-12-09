@@ -1,13 +1,3 @@
-{
-  "caseId": "de-schuldenbremse",
-  "challenger": {
-    "costUsd": 0.00128764,
-    "durationMs": 10086.431042000004,
-    "hash": "fa0fc4f181ae71867cc96002ec763d07a55dc0a1b9f291cfc38fb4a0b216d519",
-    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
-    "userPromptHash": "8cf44474e9316243d3758df59fe94da44e4db043daa7f2243c35fb69294bd421"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ebc9ffda09ad4a4f63204b4100bafbbd5719493ffe1dcc4e0733594c07dc9808
+size 436

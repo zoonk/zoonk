@@ -1,15 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for a total beginner organizing the household's money
-      
-  - Right after the first explanation, one guess predicts something a beginner could get wrong, followed by another explanation or worked example
-  - Someone who reads only the guess's question, knowing nothing the lesson teaches, can't answer it: its setup never settles the answer by itself, and the right option is never the only one that echoes the question's words
-  - No option but the tempting one is right under another common reading, and a later screen says why the tempting one's reasoning doesn't give the answer
-
-      - A regression to avoid: an earlier plan asked which of two offers with the same gross pay leaves more money, one withholding R$ 300 and the other nothing, which its own setup answers
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:8dd1747ad9528614b39d3c9c71df9c41d8201729e5b20342501300dbda3dd112
+size 1298

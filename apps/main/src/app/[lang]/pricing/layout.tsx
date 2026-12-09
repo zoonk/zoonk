@@ -1,5 +1,7 @@
+import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
+
 export const ensureStatic = "navigation";
 
 export default function PricingLayout({ children }: LayoutProps<"/[lang]/pricing">) {
-  return children;
+  return <ClientMessagesProvider scope="pricing">{children}</ClientMessagesProvider>;
 }

@@ -30,7 +30,7 @@ const LANGUAGES_MENU_CLASS = cn(
  * The links are in the HTML, so search engines find every language's copy of the page.
  */
 function LanguageLinks({ pathname }: { pathname: string }) {
-  const t = useExtracted();
+  const t = useExtracted("publicFrame");
   const current = useAppLocale();
 
   return (

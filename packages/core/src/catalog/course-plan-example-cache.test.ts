@@ -4,9 +4,10 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import * as calendarDay from "@zoonk/utils/calendar-day";
+import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import * as logger from "@zoonk/utils/logger";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag, io } from "next/cache";
 import * as navigation from "next/navigation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type CachedRead, compileCachedModule } from "../_test-utils/compiled-cache";
@@ -18,16 +19,33 @@ import * as examDays from "./course-exam-days";
 import { type getCoursePlanExample } from "./course-plan-example";
 import * as planExample from "./course-plan-example-contract";
 
-type CacheEntry = { revalidateAt: number; result: Promise<unknown>; tags: Set<string> };
+type CacheEntry = {
+  madeAt: number;
+  revalidateAt: number;
+  result: Promise<unknown>;
+  tags: Set<string>;
+};
 
 /** Next.js' default cache profile works a shared entry out again 15 minutes after it was made. */
 const DEFAULT_REVALIDATE_MS = 15 * 60 * 1000;
+
+const MS_PER_SECOND = 1000;
+
+/**
+ * How long each profile core selects keeps a shared entry before working it out again, as in Main,
+ * which keeps catalog reads the longest.
+ */
+const PROFILE_REVALIDATE_MS: Record<string, number> = {
+  catalog: mainCatalogCacheLife.catalog.revalidate * MS_PER_SECOND,
+  days: MS_PER_DAY,
+  default: DEFAULT_REVALIDATE_MS,
+};
 
 type GetCoursePlanExample = typeof getCoursePlanExample;
 
 vi.mock("../plans/planner/build-plan", { spy: true });
 
-/** A cache stand-in that keeps shared entries for Next's default profile. */
+/** A cache stand-in that keeps each shared entry for the profile its read selects. */
 async function cachePlatform() {
   const sharedEntries = new Map<string, CacheEntry>();
   const requestEntries = new Map<string, CacheEntry>();
@@ -44,6 +62,7 @@ async function cachePlatform() {
     const entry: CacheEntry = kept
       ? found
       : {
+          madeAt: Date.now(),
           result: Promise.resolve().then(() => activeEntry.run(entry, () => read(...args))),
           revalidateAt: Date.now() + DEFAULT_REVALIDATE_MS,
           tags,
@@ -52,6 +71,23 @@ async function cachePlatform() {
     entries.set(key, entry);
     return entry.result;
   }
+
+  // Only this module's reads are compiled, so a profile another module selects has no entry here.
+  vi.mocked(cacheLife).mockImplementation((profile) => {
+    const entry = activeEntry.getStore();
+
+    if (!entry) {
+      return;
+    }
+
+    const revalidate = typeof profile === "string" ? PROFILE_REVALIDATE_MS[profile] : undefined;
+
+    if (revalidate === undefined) {
+      throw new Error(`The cache stand-in doesn't know the ${JSON.stringify(profile)} profile`);
+    }
+
+    entry.revalidateAt = entry.madeAt + revalidate;
+  });
 
   vi.mocked(cacheTag).mockImplementation((...tags) => {
     tags.forEach((tag) => activeEntry.getStore()?.tags.add(tag));
@@ -67,7 +103,7 @@ async function cachePlatform() {
       "./course-plan-example-contract": planExample,
       "@zoonk/utils/calendar-day": calendarDay,
       "@zoonk/utils/logger": logger,
-      "next/cache": { cacheTag },
+      "next/cache": { cacheLife, cacheTag, io },
       "next/navigation": navigation,
     },
     source: new URL("course-plan-example.ts", import.meta.url),

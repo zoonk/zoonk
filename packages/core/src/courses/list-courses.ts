@@ -2,7 +2,7 @@ import "server-only";
 import { type CourseGetPayload, getListedCourseWhere, prisma } from "@zoonk/db";
 import { clampQueryItems } from "@zoonk/db/utils";
 import { type CourseCategory } from "@zoonk/utils/categories";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
 import { withOutlineTotals } from "./_utils/course-outline-totals";
 import { getCoursePromise } from "./course-landing-page";
@@ -125,9 +125,9 @@ async function findCourses({
   );
 }
 
-/** Outline totals can lag writes until the listing's default cache revalidation. */
 export async function listCourses(params: ListCoursesInput) {
   "use cache";
+  cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
   const limit = clampQueryItems(params.limit ?? LIST_COURSES_LIMIT);
@@ -145,6 +145,7 @@ export async function listCoursesPage(
   params: ListCoursesPageInput,
 ): Promise<{ courses: CourseWithOrg[]; hasMore: boolean }> {
   "use cache";
+  cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
   const limit = clampQueryItems(params.limit ?? LIST_COURSES_LIMIT);

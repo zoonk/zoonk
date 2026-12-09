@@ -1,10 +1,3 @@
-{
-  "caseId": "en-ux-goals-spot-ai",
-  "costUsd": 0.043376,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:815f79a5f2fea5f70cb86fde1e8b075d84075d379db3ad54201dbf72cb95b906
+size 169

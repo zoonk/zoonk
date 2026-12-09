@@ -1,11 +1,3 @@
-{
-  "caseId": "en-es-ar-b1-neighbor",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 9,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 9
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:804f3ca7f5b79b11e1e1e065a841d8945566ac901ef7cb1257679dab6f190697
+size 180

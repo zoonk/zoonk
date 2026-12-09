@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { dismissMistakePattern } from "@zoonk/core/language/patterns/dismiss-mistake-pattern";
 import { mistakePatternPracticeInputSchema } from "@zoonk/core/language/patterns/pattern-contract";
 import { practiceMistakePattern } from "@zoonk/core/language/patterns/practice-mistake-pattern";
@@ -14,6 +15,7 @@ export async function practicePatternAction(
   const parsed = mistakePatternPracticeInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("practicePatternAction", parsed.error);
     return null;
   }
 

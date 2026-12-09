@@ -20,12 +20,14 @@ import basePrompt from "./step-variant.prompt.md";
  * A blind read split Ember and Flash 2 to 2 with 4 ties, so Ember falls back first at a third of
  * Flash's cost. Terra's 30 Oct outputs on 4 of those cases scored 9.38 at $2.04/1k, too small a
  * lead for eight times Luna's cost.
+ * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: at low reasoning, 8.20 against 8.08 on 8 cases at
+ * 3.3 s against 5.1 s p50 for $0.48 against $0.64/1k at list price.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "low";
 
 const fallbackModels = [
-  "meta/muse-ember",
+  "meta/muse-ember-1.1",
   "google/gemini-3.8-flash",
   "openai/gpt-6.1-terra",
 ] as const;

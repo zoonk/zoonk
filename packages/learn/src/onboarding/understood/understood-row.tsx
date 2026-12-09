@@ -12,6 +12,7 @@ import { LanguageFocusPicker } from "../../language-aim/language-focus";
 import { UseDateButton } from "../../plan/notice-day";
 import { AimRowPicker } from "./understood-aim-picker";
 import { CountryRowPicker } from "./understood-country-picker";
+import { readEditLimit } from "./understood-edits";
 import { RowEditorField, useDateBounds } from "./understood-row-field";
 import { SourceLink } from "./understood-source-link";
 import { type UnderstoodRow as Row } from "./use-understood-rows";
@@ -32,6 +33,7 @@ function RowEditor({
   country,
   defaultValue,
   label,
+  maxLength,
   onCancel,
   onSave,
   script,
@@ -42,6 +44,7 @@ function RowEditor({
   country: Row["country"];
   defaultValue: string;
   label: string;
+  maxLength: number;
   script: Row["script"];
   onCancel: () => void;
   /** False when it couldn't be saved, which keeps the editor open. */
@@ -80,6 +83,7 @@ function RowEditor({
       <RowEditorField
         country={country}
         label={label}
+        maxLength={maxLength}
         onCancel={onCancel}
         onChange={setValue}
         script={script}
@@ -262,6 +266,7 @@ export function UnderstoodRowItem({
               country={row.country}
               defaultValue={editValue}
               label={label}
+              maxLength={readEditLimit(row.editable)}
               script={row.script}
               onCancel={() => onEdit(false)}
               onSave={async (value) => {

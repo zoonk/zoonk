@@ -41,7 +41,7 @@ function readBillingPeriod(billingSwitch: string): "monthly" | "yearly" {
 }
 
 function AlreadyPlusMessage({ provider }: AlreadyPlus) {
-  const t = useExtracted();
+  const t = useExtracted("pricing");
 
   if (provider === "apple") {
     return t("You already have Plus through the App Store.");
@@ -60,7 +60,7 @@ function AlreadyPlusMessage({ provider }: AlreadyPlus) {
 
 /** The auth client loads on the tap, so the pricing page doesn't ship it up front. */
 export function SubscribeButton({ billingSwitch }: { billingSwitch: string }) {
-  const t = useExtracted();
+  const t = useExtracted("pricing");
   const locale = useAppLocale();
   const [requestState, setRequestState] = useState<RequestState>("idle");
   const isLoading = requestState === "loading";

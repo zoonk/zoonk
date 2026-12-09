@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-en-syntax-tree",
-  "costUsd": 0.061704,
-  "name": "answer keys",
-  "passed": 5,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:81e861d68365f7f59208d4bf2f58dea6107d4490a56d36c5148cf2d295359e7e
+size 170

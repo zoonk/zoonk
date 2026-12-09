@@ -44,8 +44,6 @@ export async function getMistakeReviewPage(): Promise<MarketingPageContent> {
     lead: t(
       "We save each question you miss, work out why you missed it and bring it back another day. It leaves your notebook only when you answer it right.",
     ),
-    pain: t("I keep making the same mistake."),
-    promise: t("Review each mistake until it's fixed."),
     questions: [
       {
         answer: t(

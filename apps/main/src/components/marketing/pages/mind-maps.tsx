@@ -44,8 +44,6 @@ export async function getMindMapsPage(): Promise<MarketingPageContent> {
     lead: t(
       "Each lesson and each chapter has a mind map: the big idea in the middle and its parts around it, on one page.",
     ),
-    pain: t("I can't see how it all fits together."),
-    promise: t("Mind maps of every lesson and chapter."),
     questions: [
       {
         answer: t("Each lesson and each chapter has one. Open it from the lesson or the chapter."),

@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-en-a1-th-sounds",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a20be68ab646c0f72efe29a1e63adef385cb673d1de9c4186bc5c774e0106e94
+size 161

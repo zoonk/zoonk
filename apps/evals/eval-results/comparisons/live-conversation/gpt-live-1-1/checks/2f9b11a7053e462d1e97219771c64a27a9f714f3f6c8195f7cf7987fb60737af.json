@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-en-a2-renting",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:0dfc74d086ddf9399dbe8698be823250310fcdf511c5fae5639fa03b0d6dd38c
+size 178

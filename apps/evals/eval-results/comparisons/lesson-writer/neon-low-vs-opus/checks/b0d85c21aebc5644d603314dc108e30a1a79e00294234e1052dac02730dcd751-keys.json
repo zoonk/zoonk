@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-patrimonio-liquido-dense-brief",
-  "costUsd": 0.081632,
-  "name": "answer keys",
-  "passed": 1,
-  "problems": [
-    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"R$ 3.000,00\",\"kind\":\"factualError\",\"workedAnswer\":\"R$ 4.000,00 + R$ 1.000,00 − R$ 2.000,00 = R$ 3.000,00. The key is correct, but the feedback says the money already belongs to other people. The debt is subtracted because the stationery shop owes it, not because a creditor owns its cash.\"}",
-    "{\"itemLocator\":\"screens[6]\",\"keyedAnswer\":\"R$ 4.500,00\",\"kind\":\"factualError\",\"workedAnswer\":\"Assets total R$ 10.000,00 and liabilities total R$ 5.500,00, leaving R$ 4.500,00 in equity. The explanation incorrectly says the money belongs to other people. The bank and supplier have claims for payment, not ownership of the workshop’s cash.\"}"
-  ],
-  "run": 2,
-  "side": "incumbent",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7bec2cc768fdf090143e6dd15a7b8424a5878384a65295306fe124dc7bfbe123
+size 909

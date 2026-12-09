@@ -22,7 +22,7 @@ const EM_WIDTH = { narrow: 0.56, wide: 1 };
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
-function countEms({ narrow, text }: { narrow: number; text: string }): number {
+export function countEms({ narrow, text }: { narrow: number; text: string }): number {
   return Array.from(graphemes.segment(text), ({ segment }) => segment).reduce(
     (sum, char) => sum + (WIDE_CHARACTER.test(char) ? EM_WIDTH.wide : narrow),
     0,

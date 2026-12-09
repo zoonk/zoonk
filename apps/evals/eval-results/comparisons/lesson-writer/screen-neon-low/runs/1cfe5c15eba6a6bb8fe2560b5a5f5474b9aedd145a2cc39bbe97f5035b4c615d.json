@@ -1,13 +1,3 @@
-{
-  "caseId": "en-particle-in-a-box-advanced",
-  "challenger": {
-    "costUsd": 0.157689,
-    "durationMs": 59736.63837499998,
-    "hash": "9a31a23424b6479ff08810f3d7ff250ff70152eea4dde251586a8c9ee0faaa11",
-    "systemPromptHash": "14eea4eace6baa4b4d86fed8e3b67493612d2d27cc3274c4e39741757838c535",
-    "userPromptHash": "b7cf8b813956a8b34219e38b2e6daf33b14446194d450bffdb76c74c65f8a8af"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a54ca1d5617da75c47cb9d83b46a38f7e9f4662a5db64573f3f85e333ffd17ca
+size 445

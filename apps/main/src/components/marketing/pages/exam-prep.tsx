@@ -54,8 +54,6 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
     lead: t(
       "Tell us the exam and the date. We split everything on it into a plan for each day, sized to the time you have.",
     ),
-    pain: t("So much to study. Where do I start?"),
-    promise: t("Exam prep, one planned day at a time."),
     questions: [
       {
         answer: t({

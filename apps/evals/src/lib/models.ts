@@ -79,11 +79,14 @@ const GENERATION_MODELS: ListedModel[] = [
   { id: "openai/gpt-5.6-luna", name: "gpt-5.6-luna" },
   { id: "openai/gpt-5.5", name: "gpt-5.5" },
   { id: "openai/gpt-5.4-mini", name: "gpt-5.4-mini" },
+  { id: "meta/muse-ember-1.1", name: "muse-ember-1.1" },
   { id: "meta/muse-ember", name: "muse-ember" },
   { id: "meta/muse-spark-open", name: "muse-spark-open" },
   { id: "xiaomi/mimo-v2.6-pro", name: "mimo-v2.6-pro" },
   { id: "xiaomi/mimo-v2.6-flash", name: "mimo-v2.6-flash" },
   { id: "moonshotai/kimi-k3.1-pro", name: "kimi-k3.1-pro" },
+  { id: "alibaba/qwen4-35b-a3b", name: "qwen4-35b-a3b" },
+  { id: "minimax/minimax-m4", name: "minimax-m4" },
   { id: "spacexai/grok-4.7", name: "grok-4.7" },
   { id: "amazon/ergo-1.0", name: "ergo-1.0" },
 ];
@@ -123,6 +126,9 @@ const IMAGE_MODELS: ListedModel[] = [
   { id: "microsoft/mai-image-2.7", name: "mai-image-2.7" },
   { id: "microsoft/mai-image-2.7-flash", name: "mai-image-2.7-flash" },
   { id: "bytedance/seedream-5.0-pro", name: "seedream-5.0-pro" },
+  { id: "google/gemini-nano-banana-3", name: "gemini-nano-banana-3" },
+  { id: "bfl/flux-3.1-image", name: "flux-3.1-image" },
+  { id: "bfl/flux-3-image", name: "flux-3-image" },
 ];
 
 const SPEECH_MODELS: ListedModel[] = [

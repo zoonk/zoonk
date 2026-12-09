@@ -1,12 +1,3 @@
-{
-  "wentWell": [
-    "Yes."
-  ],
-  "improve": {
-    "said": "apartment... price?",
-    "better": "How much is the rent?",
-    "why": "Para perguntar o preço do aluguel em inglês, é mais natural usar a frase pronta \"How much is the rent?\"."
-  },
-  "pronunciation": [],
-  "encouragement": "Você conseguiu falar com a Sarah e mostrar interesse pelo apartamento."
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:9a546f8a5be31c9762354f404678596dd4ead28a98917c7e689a02e1d978a330
+size 368

@@ -1,21 +1,3 @@
-{
-  "categories": [
-    "health",
-    "science"
-  ],
-  "description": "A farmacologia estuda como os remédios agem e são processados pelo corpo. Você vai percorrer doses e formas de uso, interações, efeitos adversos, antibióticos e resistência bacteriana, para conversar com mais clareza com profissionais de saúde.",
-  "landingPage": {
-    "audience": [
-      "Estudantes de cursos da saúde",
-      "Pessoas curiosas sobre remédios",
-      "Quem acompanha tratamentos com profissionais"
-    ],
-    "outcomes": [
-      "Descrever o caminho de um remédio pelo corpo",
-      "Comparar como doses e vias mudam os efeitos",
-      "Perceber riscos de interações e efeitos adversos",
-      "Explicar por que bactérias ficam resistentes a antibióticos"
-    ],
-    "valueProposition": "Reconhecer efeitos e riscos possíveis dos remédios para conversar melhor com profissionais de saúde"
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:fb00ec50eea18f579e95c89614346c4f7a27a957fc7e0125abaf096cd146a12e
+size 902

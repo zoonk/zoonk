@@ -42,6 +42,7 @@ function makeView({
             deadline: "2030-01-01T00:00:00.000Z",
             drafts: [],
             kind: null,
+            pace: null,
             plays: [],
             questions: questionIds.map((itemId, index) => ({
               area: null,

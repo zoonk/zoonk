@@ -1,10 +1,3 @@
-{
-  "caseId": "en-python",
-  "costUsd": 0.017936,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:41de2eb8288d3101dc9f4cfe626d73908631aaa14398bd84ccd1deebeb7bf3cf
+size 161

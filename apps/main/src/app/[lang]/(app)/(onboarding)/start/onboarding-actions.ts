@@ -3,6 +3,7 @@
 import { postAsLearner } from "@/lib/api/learner-api";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
+import { logRefusedInput } from "@/lib/refused-input";
 import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { updateGoal } from "@zoonk/core/goals/update-goal";
 import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
@@ -43,6 +44,7 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
   const parsed = goalCreateInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("createOnboardingGoalsAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -94,6 +96,7 @@ export async function startPlacementSittingAction({
   const parsed = placementSittingInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
+    logRefusedInput("startPlacementSittingAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -116,6 +119,7 @@ export async function answerPlacementAction({
   const parsed = placementAnswerInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
+    logRefusedInput("answerPlacementAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -136,6 +140,7 @@ export async function finishPlacementAction({
   const parsed = placementCompletionInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
+    logRefusedInput("finishPlacementAction", parsed.error);
     return null;
   }
 
@@ -156,6 +161,7 @@ export async function finishPlacementTestAction({
   const parsed = placementCompletionInputSchema.safeParse({ ...input, fromScratch: false });
 
   if (!parsed.success || !isUuid(goalId)) {
+    logRefusedInput("finishPlacementTestAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -193,6 +199,7 @@ export async function joinWaitlistAction(input: unknown): Promise<WaitlistOutcom
   const parsed = instrumentWaitlistJoinSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("joinWaitlistAction", parsed.error);
     return "failed";
   }
 

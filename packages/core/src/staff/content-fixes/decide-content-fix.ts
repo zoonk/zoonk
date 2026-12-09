@@ -11,7 +11,11 @@ import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
-import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import {
+  collectCourseContentTags,
+  notifyCourseContent,
+  revalidateCourseContent,
+} from "../../cache/revalidate-course-content";
 import { applyApprovedFix } from "./_utils/apply-approved-fix";
 import { getFixCacheTags } from "./_utils/apply-content-fix";
 import { logContentFix } from "./_utils/content-fix-view";
@@ -110,7 +114,15 @@ export async function getContentFixApprovalOptions({
 async function notifyApps(units: readonly FixUnit[]): Promise<boolean> {
   const { error } = await safeAsync(async () => {
     const tags = await Promise.all(units.map((unit) => getFixCacheTags(unit)));
-    await revalidateCourseContent([...new Set(tags.flat())]);
+
+    // Staff are told whether Main heard, so this notice is awaited instead of sent after the response.
+    const notice = await collectCourseContentTags(async () => {
+      revalidateCourseContent([...new Set(tags.flat())]);
+    });
+
+    if (notice.tags.length > 0) {
+      await notifyCourseContent(notice.tags);
+    }
   });
 
   if (error) {

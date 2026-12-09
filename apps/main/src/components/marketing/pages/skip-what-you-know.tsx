@@ -45,8 +45,6 @@ export async function getSkipWhatYouKnowPage(): Promise<MarketingPageContent> {
     lead: t(
       "A short test at the start finds what you already know and skips it. Later, you can test out of any part of your plan.",
     ),
-    pain: t("Every course makes me start from chapter one."),
-    promise: t("Skip what you know with a short test."),
     questions: [
       {
         answer: t("Yes. The test at the start and testing out of a part are in every plan."),

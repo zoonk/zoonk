@@ -1,12 +1,3 @@
-{
-  "caseId": "en-particle-in-a-box-advanced",
-  "costUsd": 0.09756,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"screens[10]\",\"keyedAnswer\":\"The confinement energy grows by a factor of 4, widening the gap and shifting emission toward blue.\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed choice is correct: (6/3)² = 4 for the confinement contribution. The diagram, however, shows the blue photon transition as four times the energy of the red one. Since λ = hc/ΔE, quadrupling the energy of a 650 nm photon would give a 162.5 nm ultraviolet photon, not blue light. Only the confinement contribution, not the full emission gap, should be shown quadrupling.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:52b89a1f98f4f7bbbc38bd9eb1b8f4068859c756b3458986bb10315552f6ad71
+size 768

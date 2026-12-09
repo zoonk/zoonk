@@ -27,6 +27,7 @@ import {
 import { comparisonTitle, outcomeText } from "@/lib/comparisons/titles";
 import { parsePastedResult, toOwnerResponse } from "@/lib/read-page/owner-result";
 import { buildReadPages } from "@/lib/read-page/page";
+import { pullSavedResults } from "@/lib/saved-results";
 import z from "zod";
 import { sourcesStamp } from "../../../scripts/pr/provenance.mts";
 
@@ -445,8 +446,15 @@ const command = commands[name];
 
 if (options.help || (!command && name !== "list")) {
   process.stdout.write(usage);
-} else if (name === "list") {
-  await list(identifier.parse(options.task));
 } else {
-  await command?.(identifier.parse(options.task), identifier.parse(options.id));
+  const taskId = identifier.parse(options.task);
+
+  if (name === "list") {
+    await pullSavedResults(`comparisons/${taskId}`);
+    await list(taskId);
+  } else {
+    const id = identifier.parse(options.id);
+    await pullSavedResults(`comparisons/${taskId}/${id}`);
+    await command?.(taskId, id);
+  }
 }

@@ -22,6 +22,7 @@ import { FreePlan } from "./free-plan";
 import { PLAN_CARD_CLASS } from "./plan-includes";
 import { type BillingPeriod, PlusLoginLink, PlusPlan, type PlusViewerState } from "./plus-plan";
 import { PlusQuestionItems, PlusQuestions } from "./plus-questions";
+import { getPricingName } from "./pricing-words";
 
 export async function getPlusPricingMetadata(): Promise<Pick<Metadata, "description" | "title">> {
   const t = await getExtracted();
@@ -37,14 +38,14 @@ export async function getPlusPricingMetadata(): Promise<Pick<Metadata, "descript
 }
 
 export async function PricingHero() {
-  const t = await getExtracted();
+  const [t, name] = await Promise.all([getExtracted(), getPricingName()]);
 
   return (
     <section
       aria-labelledby="pricing-title"
       className={cn(PUBLIC_CONTAINER_CLASS, FIRST_SCREEN_TOP_CLASS.pricing, "flex flex-col")}
     >
-      <Eyebrow>{t("Pricing")}</Eyebrow>
+      <Eyebrow>{name}</Eyebrow>
 
       <h1 className="text-headline mt-3 max-w-[16em]" id="pricing-title">
         {t("Follow your study plan all the way to your exam, move abroad or deadline.")}

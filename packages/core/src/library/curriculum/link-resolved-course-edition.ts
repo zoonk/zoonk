@@ -89,9 +89,6 @@ export async function linkResolvedCourseEdition({
   });
 
   if (linked) {
-    await revalidateCourseContent([
-      COURSE_LIST_CACHE_TAG,
-      ...ids.map((id) => getCourseCacheTag(id)),
-    ]);
+    revalidateCourseContent([COURSE_LIST_CACHE_TAG, ...ids.map((id) => getCourseCacheTag(id))]);
   }
 }

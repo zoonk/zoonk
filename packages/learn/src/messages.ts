@@ -16,35 +16,3 @@ export async function learnMessages(locale: string): Promise<LearnMessages> {
 
   return translations.default;
 }
-
-/**
- * Only the namespaces that render outside learn screens, such as on public pages and in the top
- * bar. Apps ship these everywhere and the rest of the catalog only where learn screens render.
- */
-export async function learnSiteMessages(locale: string): Promise<LearnMessages> {
-  const {
-    belts,
-    buddyNames,
-    daysLeft,
-    feedback,
-    goalErrors,
-    goalField,
-    goalSwitcher,
-    limits,
-    planPhases,
-    tricksterShield,
-  } = await learnMessages(locale);
-
-  return {
-    belts,
-    buddyNames,
-    daysLeft,
-    feedback,
-    goalErrors,
-    goalField,
-    goalSwitcher,
-    limits,
-    planPhases,
-    tricksterShield,
-  };
-}

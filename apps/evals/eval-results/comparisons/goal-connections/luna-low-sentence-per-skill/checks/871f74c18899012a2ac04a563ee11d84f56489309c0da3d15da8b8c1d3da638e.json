@@ -1,11 +1,3 @@
-{
-  "caseId": "de-begriff-reichsbuerger",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 12,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 12
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:21e7cafdfec5b2810212e9750d16de3413058b283245fccaaa806b21ce473548
+size 186

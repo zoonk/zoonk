@@ -45,8 +45,6 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
     lead: t(
       "Tell us your goal and the minutes you have each day. We plan each day, and when you miss one, the plan moves with you.",
     ),
-    pain: t("I make a study plan on Sunday. By Wednesday it's dead."),
-    promise: t("A study plan that moves when your week does."),
     questions: [
       {
         answer: t(

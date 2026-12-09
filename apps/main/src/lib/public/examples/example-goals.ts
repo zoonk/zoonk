@@ -3,7 +3,8 @@ import { type SolutionSlug } from "@/lib/public/marketing-pages";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type ExampleSet } from "./example-set";
-import { type ExampleExamDate, getExampleExamDate, getExampleSet } from "./get-example-set";
+import { type ExampleExamDate, getLocaleExampleExamDate } from "./get-example-set";
+import { getLocaleExampleSet } from "./locale-example-sets";
 
 function formatExamGoal({
   exam,
@@ -25,14 +26,12 @@ function formatExamGoal({
   );
 }
 
-export async function getExampleGoals(): Promise<Record<SolutionSlug, string>> {
-  const [locale, set, examDate] = await Promise.all([
-    getAppLocale(),
-    getExampleSet(),
-    getExampleExamDate(),
-  ]);
-
-  const { career, exam, goals } = set;
+/** Takes the locale, so the home share card, which can't read root params, uses it too. */
+export async function getLocaleExampleGoals(
+  locale: SupportedLocale,
+): Promise<Record<SolutionSlug, string>> {
+  const examDate = await getLocaleExampleExamDate(locale);
+  const { career, exam, goals } = getLocaleExampleSet(locale);
 
   return {
     "career-change": career.goal,
@@ -42,4 +41,8 @@ export async function getExampleGoals(): Promise<Record<SolutionSlug, string>> {
     "learn-anything": goals.anything,
     "school-and-college": goals.school,
   };
+}
+
+export async function getExampleGoals(): Promise<Record<SolutionSlug, string>> {
+  return getLocaleExampleGoals(await getAppLocale());
 }

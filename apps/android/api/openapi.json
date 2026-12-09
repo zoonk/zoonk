@@ -31559,7 +31559,7 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 500
           }
         },
         "required": [
@@ -31594,7 +31594,7 @@
           "displayName": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 500
           },
           "status": {
             "description": "Pause, resume, archive or complete the goal",
@@ -31644,7 +31644,7 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 500
           },
           "weekendMinutes": {
             "description": "Minutes on Saturday and Sunday when they differ from the daily time; only study days take them",
@@ -63510,6 +63510,36 @@
                   "speaking"
                 ]
               },
+              "pace": {
+                "nullable": true,
+                "description": "An even pace through the section, to compare against the answers given so far; null for a listening or speaking section, one with a clock on each question, and one with only essays",
+                "type": "object",
+                "properties": {
+                  "essaySeconds": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "An essay's share of the section's clock when it shares the clock with questions; 0 without essays"
+                  },
+                  "questionSeconds": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "description": "Each question's even share of what the clock leaves them"
+                  },
+                  "startedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                    "description": "When the section's clock started"
+                  }
+                },
+                "required": [
+                  "essaySeconds",
+                  "questionSeconds",
+                  "startedAt"
+                ],
+                "additionalProperties": false
+              },
               "plays": {
                 "type": "array",
                 "items": {
@@ -63700,6 +63730,7 @@
               "deadline",
               "drafts",
               "kind",
+              "pace",
               "plays",
               "questions",
               "resume",
@@ -70785,7 +70816,7 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 500
           }
         },
         "required": [
@@ -74137,7 +74168,7 @@
           "value": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 500
           }
         },
         "required": [

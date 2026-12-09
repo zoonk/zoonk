@@ -1,11 +1,3 @@
-{
-  "costUsd": 0.042319999999999997,
-  "keyFlaws": [
-    {
-      "itemLocator": "questions[15]",
-      "keyedAnswer": "o valor das recordações depende intrinsecamente do processo de eliminação seletiva.",
-      "kind": "noCorrectOption",
-      "workedAnswer": "The keyed option identifies an explicit premise: “When nothing is surrendered to oblivion, nothing can achieve significance.” The stem asks for an implicit premise, and none of the other options supplies one."
-    }
-  ]
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:37b6580c96ae2ce9b0c1418a74c16fd7e744d11044f79a658fe2f4876ec44d4a
+size 491

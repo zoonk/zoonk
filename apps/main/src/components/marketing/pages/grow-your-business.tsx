@@ -67,8 +67,6 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
     lead: t(
       "Tell us your next step: your first customers, an audience, more sales. You get a plan of short lessons on what it takes.",
     ),
-    pain: t("I need customers, and I'm guessing at how to get them."),
-    promise: t("Grow your business: learn what each step takes."),
     questions: [
       {
         answer: t(

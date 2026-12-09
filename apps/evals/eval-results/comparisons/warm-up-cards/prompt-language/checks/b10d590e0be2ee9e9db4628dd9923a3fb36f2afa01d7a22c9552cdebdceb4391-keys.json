@@ -1,10 +1,3 @@
-{
-  "caseId": "en-japanese",
-  "costUsd": 0.016528,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:6f71ee3f09db12123e94fd83a5552cd635517ed8b3862020333039bdcb548e15
+size 162

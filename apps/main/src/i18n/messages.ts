@@ -1,5 +1,5 @@
 import "server-only";
-import { learnMessages, learnSiteMessages } from "@zoonk/learn/messages";
+import { learnMessages } from "@zoonk/learn/messages";
 import { playerMessages } from "@zoonk/player/messages";
 import { isJsonObject } from "@zoonk/utils/json";
 import { mergeMessages } from "./merge-messages";
@@ -26,13 +26,22 @@ async function loadAllMessages(locale: string): Promise<Messages> {
   return mergeMessages(player, learn, app);
 }
 
-/** Marketing pages translate only on the server, so every page's HTML would carry these strings for nothing. */
-const SERVER_ONLY_NAMESPACE = "marketing";
+const CLIENT_NAMESPACES = {
+  device: ["deviceLogin"],
+  goal: ["publicGoal", "goalField"],
+  marketing: ["publicGoal", "goalField", "tricksterShield"],
+  notFound: ["publicFrame"],
+  pricing: ["pricing"],
+  shell: ["shell", "publicFrame", "feedback"],
+  unsubscribe: ["unsubscribe"],
+} as const;
 
-async function loadSiteMessages(locale: string): Promise<Messages> {
-  const [site, app] = await Promise.all([learnSiteMessages(locale), appMessages(locale)]);
-  const { [SERVER_ONLY_NAMESPACE]: _serverOnly, ...client } = app;
-  return mergeMessages(site, client);
+export type ClientMessageScope = keyof typeof CLIENT_NAMESPACES;
+
+async function loadClientMessages(locale: string, scope: ClientMessageScope): Promise<Messages> {
+  const messages = await getAllMessages(locale);
+  const namespaces = CLIENT_NAMESPACES[scope];
+  return Object.fromEntries(namespaces.map((namespace) => [namespace, messages[namespace]]));
 }
 
 /**
@@ -63,6 +72,6 @@ export function getAllMessages(locale: string): Promise<Messages> {
   return mergeOnce(`all:${locale}`, () => loadAllMessages(locale));
 }
 
-export function getSiteMessages(locale: string): Promise<Messages> {
-  return mergeOnce(`site:${locale}`, () => loadSiteMessages(locale));
+export function getClientMessages(locale: string, scope: ClientMessageScope): Promise<Messages> {
+  return mergeOnce(`${scope}:${locale}`, () => loadClientMessages(locale, scope));
 }

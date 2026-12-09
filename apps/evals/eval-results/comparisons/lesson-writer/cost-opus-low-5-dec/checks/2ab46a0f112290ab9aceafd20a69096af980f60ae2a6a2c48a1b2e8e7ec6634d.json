@@ -1,15 +1,3 @@
-{
-  "blockingProblems": [
-    "Screen 7: Variable new is outside its range."
-  ],
-  "caseId": "en-percent-change-beginner",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 10,
-  "problems": [
-    "Screen 7: Variable new is outside its range."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:4cb45cc310d695bd8d43c34288801d994cc6fa173417ca2f9e33af168b5259bf
+size 305

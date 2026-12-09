@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-language-english-moving-abroad",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:fa34584a25de120bd7e6bd783d267d29a1636e422ccb287ab877a5ee81a1c33d
+size 194

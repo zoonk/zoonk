@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-fr-delf-b2-monologue-at-level",
-  "costUsd": 0,
-  "criteria": [
-    "evidence"
-  ],
-  "name": "code checks",
-  "passed": 5,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:102bcf6e8dec9a9b9dacee3ffbcbba3660e6484495d832aa170d805841e3ce35
+size 211

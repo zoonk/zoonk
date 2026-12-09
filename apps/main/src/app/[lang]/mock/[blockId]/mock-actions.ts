@@ -1,6 +1,7 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
+import { logRefusedInput } from "@/lib/refused-input";
 import { adaptPlanFromMock } from "@zoonk/core/exams/mocks/adapt-plan-from-mock";
 import { endMockBreak } from "@zoonk/core/exams/mocks/end-mock-break";
 import { finishMock } from "@zoonk/core/exams/mocks/finish-mock";
@@ -44,6 +45,7 @@ export async function saveMockAnswerAction(
   const input = mockAnswerInputSchema.safeParse(answer);
 
   if (!id.success || !input.success) {
+    logRefusedInput("saveMockAnswerAction", id.error ?? input.error);
     return false;
   }
 
@@ -66,6 +68,7 @@ export async function submitMockSectionAction(
   const input = mockTimeZoneInputSchema.safeParse({ timeZone });
 
   if (!id.success || !index.success || !input.success) {
+    logRefusedInput("submitMockSectionAction", id.error ?? index.error ?? input.error);
     return null;
   }
 
@@ -85,6 +88,7 @@ export async function endMockBreakAction(blockId: unknown) {
   const id = blockIdSchema.safeParse(blockId);
 
   if (!id.success) {
+    logRefusedInput("endMockBreakAction", id.error);
     return null;
   }
 
@@ -101,6 +105,7 @@ export async function recordMockPlayAction(
   const set = blockIdSchema.safeParse(setId);
 
   if (!id.success || !set.success) {
+    logRefusedInput("recordMockPlayAction", id.error ?? set.error);
     return null;
   }
 
@@ -118,6 +123,7 @@ export async function startMockSpeakingAction(
   const id = blockIdSchema.safeParse(blockId);
 
   if (!id.success) {
+    logRefusedInput("startMockSpeakingAction", id.error);
     return null;
   }
 
@@ -137,6 +143,7 @@ export async function finishMockAction(blockId: unknown, timeZone: unknown) {
   const input = mockTimeZoneInputSchema.safeParse({ timeZone });
 
   if (!id.success || !input.success) {
+    logRefusedInput("finishMockAction", id.error ?? input.error);
     return null;
   }
 
@@ -152,6 +159,7 @@ export async function gradeMockEssaysAction(
   const input = mockTimeZoneInputSchema.safeParse({ timeZone });
 
   if (!id.success || !input.success) {
+    logRefusedInput("gradeMockEssaysAction", id.error ?? input.error);
     return null;
   }
 
@@ -174,6 +182,7 @@ export async function adaptPlanFromMockAction(
   const input = mockPlanOfferInputSchema.safeParse({ offer, timeZone });
 
   if (!id.success || !input.success) {
+    logRefusedInput("adaptPlanFromMockAction", id.error ?? input.error);
     return null;
   }
 

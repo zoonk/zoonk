@@ -55,11 +55,7 @@ async function getLibraryChapterMetadata({
   return {
     alternates: { canonical: urls.canonical },
     description: route.chapter.description,
-    openGraph: {
-      images: [
-        getCourseShareCardImage({ alt: "Zoonk chapter preview", course: route.course, params }),
-      ],
-    },
+    openGraph: { images: [getCourseShareCardImage({ course: route.course, params })] },
     robots: { follow: true, index: route.isListed && contentLocale === locale },
     title: t("{chapter}: {course} course", {
       chapter: route.chapter.title,

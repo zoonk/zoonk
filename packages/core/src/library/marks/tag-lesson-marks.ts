@@ -8,7 +8,7 @@ import {
   type ScreenMarks,
 } from "@zoonk/ai/tasks/lesson-marks/lesson-marks-schema";
 import { DbNull, type Lesson, prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { PICTURE_WAIT_MS } from "../../lesson-player/picture-wait";
 import {
@@ -179,7 +179,7 @@ async function saveMarks({
     ...mapUpdate,
   ]);
 
-  revalidateCacheTags([getLibraryLessonCacheTag(lesson.id)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lesson.id)]);
 }
 
 function withIdeaMarks({

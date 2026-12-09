@@ -1,6 +1,6 @@
 import "server-only";
 import { type Lesson, prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { parseHeldBackDrafts } from "./held-back-drafts";
@@ -105,7 +105,7 @@ export async function completeLessonContent({
   });
 
   if (count > 0) {
-    revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
     return true;
   }
 
@@ -144,7 +144,7 @@ export async function releaseStaleLessonClaims({
   const released = content.count + spec.count > 0;
 
   if (released) {
-    revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return released;

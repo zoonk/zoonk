@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-precisao-sensores",
-  "costUsd": 0.053248000000000004,
-  "name": "answer keys",
-  "passed": 5,
-  "problems": [
-    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"O sensor D.\",\"kind\":\"factualError\",\"workedAnswer\":\"D is correct, but its readings exceed the 100.0 g reference by 3.0, 3.1, and 3.2 g. The explanation should say “at least 3.0 g above,” not “more than 3.0 g above.”\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:6c05a7ade3b00cf38033df526d2da850e8a4c6ef0f61450543d783b5592c698e
+size 475

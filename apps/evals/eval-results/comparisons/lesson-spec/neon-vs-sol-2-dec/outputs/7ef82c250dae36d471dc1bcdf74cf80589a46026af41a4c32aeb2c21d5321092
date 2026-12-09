@@ -1,13 +1,3 @@
-
-      - MUST be in US English, for one learner starting as a line cook, built from their kitchen's handbook
-      - Follows MATERIAL: the two stages and their limits as written (135°F to 70°F within 2 hours, then to 41°F within 4 more, 6 hours in all), what to do when a batch misses 70°F at 2 hours (reheat to 165°F and start over, or throw it out), the handbook's methods (shallow pans 2 inches deep or less, an ice bath with stirring) and its memory aid; nothing contradicts them
-      - A check plans the trap of treating the 6 hours as one budget: a batch still at 80°F after 2 hours has failed, even with 4 hours left
-      - The application is a batch on the learner's own line with its cooling-log temperatures, and asks them to decide what to do with it
-      - No teaching picture, since the material has its own: the cooling log's temperatures over time are a table or a line chart the app draws, with exact values in the brief
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:7ef82c250dae36d471dc1bcdf74cf80589a46026af41a4c32aeb2c21d5321092
+size 1425

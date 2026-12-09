@@ -350,7 +350,6 @@ msgstr "続ける"
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
-#: src/onboarding/steps/profile-step.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/placement-test/test-offer.tsx
@@ -8436,6 +8435,18 @@ msgctxt "SYekLx"
 msgid "An extra mock exam"
 msgstr "追加の模試"
 
+#. Under a mock exam's countdown, in place of "time left": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English.
+#: src/mock/mock-clock.tsx
+msgctxt "vmP-PL"
+msgid "on time"
+msgstr "時間内"
+
+#. Under a mock exam's countdown, in place of "time left": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English.
+#: src/mock/mock-clock.tsx
+msgctxt "S6gY8E"
+msgid "speed up"
+msgstr "ペースアップ"
+
 #: src/mock/mock-clock.tsx
 msgctxt "nKFjcP"
 msgid "Time left"
@@ -10324,11 +10335,6 @@ msgstr "レッスンが終わるころには学習計画もできています。
 msgctxt "z2snrT"
 msgid "Start lesson 1"
 msgstr "レッスン1を始める"
-
-#: src/onboarding/steps/profile-step.tsx
-msgctxt "5o1SSN"
-msgid "Lesson 1 is ready."
-msgstr "レッスン1の準備ができました。"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "SNyNNm"
