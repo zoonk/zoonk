@@ -156,7 +156,7 @@ function useWaitLine() {
 }
 
 /** A mission is its name; only one that waits says why it can't be opened yet. */
-export function MissionStepLine({ mission }: { mission: Pick<MissionView, "waitReason"> }) {
+export function MissionStepLine({ waits }: { waits: boolean }) {
   const waitLine = useWaitLine();
-  return mission.waitReason ? waitLine() : null;
+  return waits ? waitLine() : null;
 }
