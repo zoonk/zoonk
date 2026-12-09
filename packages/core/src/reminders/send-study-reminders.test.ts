@@ -11,7 +11,7 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { withOneFreeConnection } from "../_test-utils/one-free-connection";
-import { pick, setGoalFixture } from "../sets/_test-utils/set-goal";
+import { finishedSets, pick, setGoalFixture } from "../sets/_test-utils/set-goal";
 import { startStop } from "../sets/start-stop";
 import { turnOffStudyReminderEmail } from "./email-unsubscribe";
 import {
@@ -350,14 +350,8 @@ describe("reading a study reminder's delivery", () => {
         prisma.subscription.create({
           data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
         }),
-        prisma.goalSet.createMany({
-          data: Array.from({ length: 5 }, (_, index) => ({
-            finishedAt: startedAt,
-            goalId: goal.id,
-            number: index + 1,
-            phase: 0,
-          })),
-        }),
+        // Five sets the learner studied, which is when a goal's first mock comes up.
+        finishedSets({ count: 5, goalId: goal.id }),
       ]);
     }
 
