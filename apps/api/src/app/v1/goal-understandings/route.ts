@@ -2,23 +2,21 @@ import { accessError, createErrorResponse, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import {
   getUnderstandingLocation,
+  readDraftResponse,
   runSavedDraft,
   startUnderstandingRun,
 } from "@/lib/goal-understanding";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { readBody } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
-import {
-  type OnboardingDraftView,
-  goalUnderstandingInputSchema,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
+import { goalUnderstandingInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { startPathGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
 
 /** A draft no run has recorded was paid for by its start; one whose run already ran is read again as a retry. */
-async function runDraft(draft: OnboardingDraftView) {
+async function runDraft(draft: Parameters<typeof runSavedDraft>[0]) {
   if (draft.generationId === null) {
     return { draft: await startUnderstandingRun(draft), status: "reading" as const };
   }
@@ -29,7 +27,7 @@ async function runDraft(draft: OnboardingDraftView) {
 async function createGoalUnderstanding(request: NextRequest) {
   const parsed = await readBody(request, goalUnderstandingInputSchema);
 
-  const result = await startGoalUnderstanding(parsed);
+  const result = await startPathGoalUnderstanding(parsed);
 
   if (result.status === "unauthorized" || isRefusedUsage(result)) {
     return usageDecisionError(result);
@@ -47,7 +45,7 @@ async function createGoalUnderstanding(request: NextRequest) {
   const headers = { Location: getUnderstandingLocation(result.draft.id) };
 
   if (result.status === "understood") {
-    return NextResponse.json(result.draft, { headers, status: CREATED });
+    return NextResponse.json(await readDraftResponse(result.draft), { headers, status: CREATED });
   }
 
   const run = await runDraft(result.draft);
@@ -57,11 +55,14 @@ async function createGoalUnderstanding(request: NextRequest) {
   }
 
   if (run.status === "reading") {
-    return NextResponse.json(run.draft, { headers, status: httpStatus.accepted });
+    return NextResponse.json(await readDraftResponse(run.draft), {
+      headers,
+      status: httpStatus.accepted,
+    });
   }
 
   if (run.status === "understood") {
-    return NextResponse.json(run.draft, { headers, status: CREATED });
+    return NextResponse.json(await readDraftResponse(run.draft), { headers, status: CREATED });
   }
 
   return accessError(run.status);

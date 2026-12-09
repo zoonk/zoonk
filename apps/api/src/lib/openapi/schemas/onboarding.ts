@@ -1,4 +1,5 @@
 import { onboardingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
+import { pathOnboardingViewSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { goalResponseSchema } from "./goals";
@@ -54,6 +55,15 @@ export const explanationResponseSchema = z
   })
   .meta({ id: "Explanation" });
 
-export const onboardingResponseSchema = onboardingViewSchema
-  .extend({ goal: goalResponseSchema })
+export const onboardingResponseSchema = pathOnboardingViewSchema
+  .extend({
+    ...onboardingViewSchema.pick({
+      decidesWhatFollows: true,
+      recommendedMinutes: true,
+      startsOnRecommended: true,
+      steps: true,
+      timeChoices: true,
+    }).shape,
+    goal: goalResponseSchema,
+  })
   .meta({ ...onboardingViewSchema.meta() });

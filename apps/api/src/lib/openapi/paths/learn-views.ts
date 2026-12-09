@@ -19,7 +19,7 @@ export const learnViewPaths = {
   "/goals/{goalId}/area-practice": {
     post: {
       description:
-        "\"Practice now\" on a chapter (or another area of the goal's preparation): a bonus block of practice on that area's studied skills, added to today's session. It can start before the day's session is done, but counts as extra time: about ten minutes, as many a day as the learner asks for, with capped Brain Power. Tapping again returns the unfinished block.",
+        "Starts a practice block on studied skills in the selected area, with up to ten questions. A repeated request returns the unfinished block.",
       operationId: "createAreaPractice",
       requestBody: { content: { "application/json": { schema: areaPracticeInputSchema } } },
       requestParams: { path: goalPathParamsSchema },

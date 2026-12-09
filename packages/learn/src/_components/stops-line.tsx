@@ -10,17 +10,12 @@ export type LineStop =
   | { kind: LearnKind; state: "done" | "known" | "later" | "next" | "skipped" }
   | { kind: "flag"; state: "done" };
 
-/**
- * The next stop: ready to start, still being written, failed to open, closed by a limit, or `later`,
- * a stop of another day, drawn in neutral.
- */
-export type NextStopState = "failed" | "later" | "locked" | "ready" | "waiting";
+/** The next stop: ready to start, still being written, failed to open, or closed by a limit. */
+export type NextStopState = "failed" | "locked" | "ready" | "waiting";
 
 const NEXT_TONE: Readonly<Record<NextStopState, string>> = {
   failed:
     "bg-warning/12 text-warning-text ring-warning shadow-[0_0_0_8px_color-mix(in_oklab,var(--warning)_18%,transparent)]",
-  later:
-    "bg-surface-3/40 text-foreground ring-border shadow-[0_0_0_8px_color-mix(in_oklab,var(--foreground)_5%,transparent)]",
   locked:
     "bg-surface-3/40 text-foreground ring-border shadow-[0_0_0_8px_color-mix(in_oklab,var(--foreground)_5%,transparent)]",
   ready:
@@ -41,9 +36,7 @@ function NextStop({ kind, state }: { kind: LearnKind; state: NextStopState }) {
       data-slot="stops-line-next"
       data-state={state}
     >
-      {(state === "ready" || state === "later") && (
-        <KindIcon className={NEXT_ICON_CLASS} kind={kind} />
-      )}
+      {state === "ready" && <KindIcon className={NEXT_ICON_CLASS} kind={kind} />}
       {state === "waiting" && (
         <LoaderIcon
           aria-hidden="true"

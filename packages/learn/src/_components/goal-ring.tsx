@@ -10,7 +10,7 @@ const TRACK_CLASS: Readonly<Record<GoalRingTrack, string>> = {
 };
 
 /** One size on every week row, from Today's narrow side panel to the summary. */
-export const GOAL_RING_SIZE_CLASS = "size-7.5";
+const GOAL_RING_SIZE_CLASS = "size-7.5";
 
 const BOX = 36;
 const CENTER = BOX / 2;

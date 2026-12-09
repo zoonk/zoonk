@@ -172,23 +172,25 @@ export const nextLevelOfferSchema = z
   ])
   .meta({ description: "Where a finished goal can go on", id: "NextLevelOffer" });
 
+const examLineSchema = z
+  .object({
+    daysLeft: z
+      .int()
+      .nonnegative()
+      .meta({ description: "Whole days until it, in the learner's zone; 0 on the day" }),
+    estimated: z
+      .boolean()
+      .meta({ description: "The date is the exam's likely day, not a confirmed one" }),
+    name: z.string(),
+  })
+  .nullable()
+  .meta({ description: "The goal's exam in its last 30 days; null outside them" });
+
 export const goalNextSchema = z
   .discriminatedUnion("status", [
     z
       .object({
-        exam: z
-          .object({
-            daysLeft: z
-              .int()
-              .nonnegative()
-              .meta({ description: "Whole days until it, in the learner's zone; 0 on the day" }),
-            estimated: z
-              .boolean()
-              .meta({ description: "The date is the exam's likely day, not a confirmed one" }),
-            name: z.string(),
-          })
-          .nullable()
-          .meta({ description: "The goal's exam in its last 30 days; null outside them" }),
+        exam: examLineSchema,
         following: z
           .object({ lessons: z.int().positive(), title: z.string() })
           .nullable()
@@ -224,6 +226,7 @@ export const goalNextSchema = z
       .meta({ id: "GoalNextSet" }),
     z
       .object({
+        exam: examLineSchema.optional(),
         status: z.literal("preparing"),
         writing: z
           .boolean()
@@ -237,7 +240,11 @@ export const goalNextSchema = z
         id: "GoalNextPreparing",
       }),
     z
-      .object({ offer: nextLevelOfferSchema.nullable(), status: z.literal("finished") })
+      .object({
+        exam: examLineSchema.optional(),
+        offer: nextLevelOfferSchema.nullable(),
+        status: z.literal("finished"),
+      })
       .meta({
         description: "Every lesson is studied or known and every challenge the goal needs is won",
         id: "GoalNextFinished",

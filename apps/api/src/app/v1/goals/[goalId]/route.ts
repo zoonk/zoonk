@@ -1,12 +1,12 @@
 import { accessError, createErrorResponse, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { mergeGoalResponse } from "@/lib/goal-response";
+import { mergeGoalResponse, readGoalResponse } from "@/lib/goal-response";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError, planChangeInvalid, targetRegionNotOffered } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { getGoal, getPathGoal } from "@zoonk/core/goals/get-goal";
-import { goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
-import { updateGoal } from "@zoonk/core/goals/update-goal";
+import { pathGoalUpdateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function readGoal(_request: Request, context: RouteContext<"/v1/goals/[goalId]">) {
@@ -23,11 +23,11 @@ async function readGoal(_request: Request, context: RouteContext<"/v1/goals/[goa
 
 async function editGoal(request: NextRequest, context: RouteContext<"/v1/goals/[goalId]">) {
   const [body, path] = await Promise.all([
-    readBody(request, goalUpdateInputSchema),
+    readBody(request, pathGoalUpdateInputSchema),
     readPathParams(context, goalPathParamsSchema),
   ]);
 
-  const result = await updateGoal({ goalId: path.goalId, input: body });
+  const result = await updatePathGoal({ goalId: path.goalId, input: body });
 
   if (result.status === "invalid") {
     return planChangeInvalid(result);
@@ -53,12 +53,7 @@ async function editGoal(request: NextRequest, context: RouteContext<"/v1/goals/[
     return accessError(result.status);
   }
 
-  const pathGoal = await getPathGoal(path.goalId);
-
-  return NextResponse.json({
-    change: result.change,
-    goal: pathGoal.status === "ready" ? mergeGoalResponse(pathGoal.goal, result.goal) : result.goal,
-  });
+  return NextResponse.json({ change: null, goal: await readGoalResponse(result.goal) });
 }
 
 export const GET = withApiErrorBoundary(readGoal);

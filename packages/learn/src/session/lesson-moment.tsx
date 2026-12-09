@@ -10,7 +10,7 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
 import { FailedMoment } from "./failed-moment";
 import { PendingMoment } from "./pending-moment";
-import { type StudyMomentView } from "./session-types";
+import { type StoryMoment, type StudyMomentView } from "./session-types";
 import { SessionStory } from "./story/session-story";
 import { Story } from "./story/story";
 import { getLessonStoryBeats } from "./story/story-beats";
@@ -54,7 +54,7 @@ export function LessonMoment({
   lessonId: string;
   /** An offer to check the learner's level, after a run of easy lessons. */
   offer?: ReactNode;
-  onContinue: () => Promise<boolean>;
+  onContinue: (moment?: StoryMoment) => Promise<boolean>;
   onRetry: () => void;
   onStartTestOut: (chapterId: string) => Promise<TestOutStart>;
 }) {
@@ -86,7 +86,7 @@ export function LessonMoment({
         headerEnd={headerEnd}
         hosted
         live
-        onDone={onContinue}
+        onDone={() => onContinue()}
         openingSound={false}
         track={track}
       />

@@ -35,7 +35,9 @@ export function toPathChangeView({
   const legacyEffect = payload.effect;
 
   return {
-    canApply: change.status === "proposed" && operations.length > 0,
+    canApply:
+      change.status === "proposed" &&
+      isPathProposal({ goalKind: goal.kind, kind: change.kind, operations: payload.operations }),
     canUndo:
       hasSnapshot &&
       canUndoChange({ change, planVersion }) &&
@@ -69,7 +71,7 @@ export function toPathChangeView({
   };
 }
 
-function isVisiblePathChange(change: PlanChangeRow, context: PlanContext) {
+export function isVisiblePathChange(change: PlanChangeRow, context: PlanContext) {
   const { operations } = parsePlanChangePayload(change.payload);
   const goalKind = context.goal.kind;
 

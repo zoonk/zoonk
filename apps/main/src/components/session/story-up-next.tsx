@@ -1,87 +1,29 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { noteAppWrite } from "@/lib/http/app-write-ledger";
-import { getCompletionLessonHref } from "@/lib/session/lesson-opening";
-import { toStudyBlockSkip } from "@/lib/session/study-block-skip";
-import { openStudyBlockAction } from "@/lib/session/study-session-actions";
-import { useSetStudyBlockSkipped } from "@/lib/session/use-study-block-skip";
-import {
-  getSessionHref,
-  useOpenDestination,
-  useStudyNavigation,
-} from "@/lib/session/use-study-navigation";
-import { findAlternativeStudyBlock } from "@zoonk/core/sessions/alternative-study-block";
-import { NextStop } from "@zoonk/learn/session/next-stop";
+import { findSetStop } from "@zoonk/learn/session/set-stops";
 import { type StoryHost } from "@zoonk/learn/session/story/story-host";
-import { getLocalTimeZone } from "@zoonk/utils/time-zone";
+import { GoalUpNext } from "./goal-up-next";
 
 type UpNextInput = Parameters<NonNullable<StoryHost["renderUpNext"]>>[0];
 
 /**
- * Up next as a story's last screen, drawn at once from the queue the finished task's result
- * carried, with the session's own menu. The story draws it only for a stop that's ready to start
- * (`SessionStory`), so it never waits here; a skip goes on at the session's screen, which reads
- * the day again.
+ * Up next as a story's last screen, drawn at once from what the finished task's result says comes
+ * next. The story draws it only for a stop with nothing to wait for (`SessionStory`).
  */
-export function StoryUpNext({ extra, hosted, moment, story }: UpNextInput) {
-  const router = useRouter();
-  const goalId = moment.goalId ?? undefined;
-  const navigation = useStudyNavigation(moment.sessionId, { goalId });
-  const open = useOpenDestination({ goalId });
-  const skip = useSetStudyBlockSkipped("nextStop");
-  const next = moment.next;
-
-  if (!next) {
-    return null;
-  }
-
-  const lessonHref = getCompletionLessonHref(moment);
-
-  const skipBlock = (block: Parameters<typeof toStudyBlockSkip>[0]) =>
-    skip(toStudyBlockSkip(block, { goalId: moment.goalId ?? "", localDate: moment.localDate }));
+export function StoryUpNext({ availability, extra, goalId, hosted, next, story }: UpNextInput) {
+  const stop = findSetStop(next, ({ key }) => key === next.nextKey);
 
   return (
-    <NextStop
-      actions={{
-        refresh: () => router.replace(getSessionHref({ goalId, limit: null })),
-        skip: moment.goalId ? skipBlock : undefined,
-        start: (step) => {
-          if (step.position !== next.block.position && "id" in step) {
-            return open(() =>
-              noteAppWrite(
-                openStudyBlockAction({
-                  target: { blockId: step.id, kind: "block" },
-                  timeZone: getLocalTimeZone(),
-                }),
-              ),
-            );
-          }
-
-          // A written lesson opens from its own page, which starts its block as it loads.
-          if (lessonHref) {
-            router.push(lessonHref);
-            return Promise.resolve(true);
-          }
-
-          return navigation.continueSession();
-        },
-        stop: navigation.stop,
-      }}
-      alternative={moment.held ? findAlternativeStudyBlock(moment) : null}
-      availability={moment.held}
-      block={next.block}
-      blocks={moment.blocks}
-      exitHref="/today"
-      extra={extra}
-      generationId={null}
-      goalId={moment.goalId ?? ""}
-      hosted={hosted}
-      lesson="ready"
-      minutesLeft={moment.minutes.left}
-      notWritten={null}
-      sessionBar={moment.sessionBar}
-      story={story}
-    />
+    stop && (
+      <GoalUpNext
+        availability={availability}
+        extra={extra}
+        goalId={goalId}
+        hosted={hosted}
+        next={next}
+        stop={stop}
+        story={story}
+      />
+    )
   );
 }

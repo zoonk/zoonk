@@ -1,13 +1,14 @@
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser, generateOneTimeToken } from "@zoonk/e2e/fixtures/users";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { mockCentralAuthTransport, mockCentralSignOut } from "./auth-transport";
 import { expect, test } from "./fixtures";
-import { createStudyDay } from "./study-day";
+import { createStudySet, findTodayStart } from "./study-set";
 
 test("signing in with a real token lands a learner on an interactive Today", async ({
   browser,
 }) => {
-  const { user } = await createStudyDay();
+  const { user } = await createStudySet();
   const baseURL = getBaseURL();
   const context = await browser.newContext({ baseURL });
   const initiated = await context.request.get("/login?next=%2Ftoday", { maxRedirects: 0 });
@@ -21,7 +22,9 @@ test("signing in with a real token lands a learner on an interactive Today", asy
 
     await expect(page).toHaveURL(/\/today$/u);
     await expect(page.getByRole("heading", { exact: true, name: "Today" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Start\b/u })).toBeEnabled();
+
+    await expectHydrated(findTodayStart(page));
+
     await expect(page.getByRole("heading", { name: "This page didn't load" })).toHaveCount(0);
   } finally {
     await context.close();

@@ -1811,7 +1811,7 @@
     },
     "/challenges/{planItemId}": {
       "get": {
-        "description": "A plan's phase boss or the week's Big Challenge (an exam's mock), by its plan item, before its day and on it: when it is, what it asks (questions, minutes, a mock's sections and start time), what it's worth, whether it can move to Monday, and where it stands today. On its day, start it to open its block of today's session.",
+        "description": "Returns a challenge by its plan item, with what it tests, what it earns and whether it is ready. Finish the phase’s lessons to open its challenge. A lost fight can be replayed immediately.",
         "operationId": "getChallenge",
         "security": [
           {
@@ -2267,7 +2267,7 @@
     },
     "/challenges/{planItemId}/starts": {
       "post": {
-        "description": "Starts a challenge on its day: today's session is planned if it isn't yet, and the challenge's block starts (a mock's sections are fixed and its clock starts). Phase challenges, including language calls, wait for earlier lessons in the same session to be completed or skipped. Weekly challenges and mocks can open in any order. The response says where it's played: a checkpoint (`/checkpoints/{blockId}`) or a mock (`/mocks/{blockId}`).",
+        "description": "Starts or resumes a challenge after the phase’s lessons are complete. A lost fight can start again immediately. The response names the block where the challenge is played.",
         "operationId": "startChallenge",
         "security": [
           {
@@ -2389,7 +2389,7 @@
             }
           },
           "409": {
-            "description": "It isn't in today's session, it's already finished, a phase challenge waits for earlier work (error code EARLIER_FIRST, with details.reason `lessons` or `challenge`; complete or skip that work, then start again), or the bank holds too few questions for it (error code QUESTIONS_NEEDED: POST /challenges/{planItemId}/generations writes them; follow the run until it ends, whether every call succeeded or not, then start it again with `afterWriting`). A written test requiring an exam choice answers `EXAM_CHOICE_REQUIRED` with `details.choiceGroups`.",
+            "description": "The phase’s lessons are still in progress, the challenge was completed, or its questions are being written (error code QUESTIONS_NEEDED). A written test can require an exam choice (EXAM_CHOICE_REQUIRED with details.choiceGroups).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2413,7 +2413,7 @@
     },
     "/checkpoints/{blockId}": {
       "get": {
-        "description": "A checkpoint of the learner's session (the phase boss, the final boss or the weekly Big Challenge), by its block ID: its questions without hints or answers, the pass mark, a mock's time and checklist, what it's worth and, once finished, how it went. Play it through the study session's block endpoints.",
+        "description": "Returns the checkpoint questions, pass mark, and result when available. A lost fight on a path can be replayed immediately.",
         "operationId": "getCheckpoint",
         "security": [
           {
@@ -2497,7 +2497,7 @@
     },
     "/checkpoints/{blockId}/language-call": {
       "get": {
-        "description": "Where a language goal's checkpoint call stands as its screen opens, read without making or writing anything: the call already made (finished or not), its intro (title, character, situation and goals, and whether today's study time already refuses Start), the unit's call not written yet, earlier work of the session first, Plus required, or `notLanguage` for a checkpoint of another goal. The learner's Start (`POST /v1/language-conversations` with `kind: \"checkpoint\"`) makes the call.",
+        "description": "Returns a language checkpoint’s call, introduction, or writing status. Starting a call is a separate request.",
         "operationId": "getLanguageCheckpointCall",
         "security": [
           {
@@ -4656,7 +4656,7 @@
     },
     "/courses/{courseId}/goals": {
       "post": {
-        "description": "Starts a Library course as the learner's goal, with nothing to type or confirm: a learn goal on the course (a language goal for a language course, or an exam goal for a course linked to a public exam blueprint) whose run builds the plan from the course's outline, its level bands as phases, starting at `chapterId` when one is sent (the chapters before it are left out). Onboarding (GET /goals/{goalId}/onboarding) then asks the level, an optional date, and the learner's time, and places them (a language's level test); a chapter start skips the level and placement. The optional `targetDate` sets a deadline; explicit null skips the date, while an omitted date defaults to the linked exam's next stored date when available. The response returns the goal before its plan is prepared (`plan.ready` is false). A new goal's run builds that plan and starts writing ahead what it needs (placement's questions, the first lessons); follow it through the onboarding's `generationId`, or POST /goals/{goalId}/generations when it didn't start. A course nobody outlined yet gets its plan from that run. It counts against the plan's goal limits (429 GOAL_LIMIT_REACHED or SLOW_DOWN, or 403 SIGN_UP_REQUIRED for a guest once the day's AI budget all guests share is spent); the learner's active goal already on the course comes back instead (200). Published public courses, and the learner's own private ones. Guests can start one.",
+        "description": "Starts a public course or the learner’s own course as a goal. Its published outline sets the order of lessons. A chapter start begins at that chapter and skips level selection. The linked exam supplies the date when available, or the learner can send its date in targetDate. The existing goal is returned on a repeated start. A new goal’s preparation run is available on its onboarding view.",
         "operationId": "startCourseGoal",
         "security": [
           {
@@ -16513,7 +16513,7 @@
     },
     "/goals/{goalId}/area-practice": {
       "post": {
-        "description": "\"Practice now\" on a chapter (or another area of the goal's preparation): a bonus block of practice on that area's studied skills, added to today's session. It can start before the day's session is done, but counts as extra time: about ten minutes, as many a day as the learner asks for, with capped Brain Power. Tapping again returns the unfinished block.",
+        "description": "Starts a practice block on studied skills in the selected area, with up to ten questions. A repeated request returns the unfinished block.",
         "operationId": "createAreaPractice",
         "security": [
           {
@@ -18020,7 +18020,7 @@
         }
       },
       "patch": {
-        "description": "Edits a goal. A new daily time, study days or date re-plans from today (past work never moves) and returns the plan change, which can be undone. Status pauses, resumes, archives or completes the goal: resuming counts against the learner's active goals and keeps the plan unless the pause left lessons on days now past, when it plans again from today and returns that change (`GET /goals/{goalId}/plan/resume-preview` shows it first); archiving the goal the tabs show moves them to another active goal. A language goal's `targetRegion` changes only the variety its buddy and practice calls use: no plan change.",
+        "description": "Updates a goal’s name, status or settings. TargetDate applies to exam goals. Resuming counts against the account’s active-goal limit. Archiving the current goal switches to another active goal when available.",
         "operationId": "updateGoal",
         "security": [
           {
@@ -18579,7 +18579,7 @@
     },
     "/goals/{goalId}/refresh-practice": {
       "post": {
-        "description": "\"Review\" on Content: the block of today's session that reviews the goal's skills that are fading or due today when one is still to do; otherwise a bonus block of practice on them, weakest first, added to today's session. A bonus block counts as extra time: about ten minutes, as many a day as the learner asks for, with capped Brain Power. Tapping again returns the same unfinished block.",
+        "description": "Starts a practice block on the goal’s skills due for review, with up to ten questions. A repeated request returns the unfinished block.",
         "operationId": "createRefreshPractice",
         "security": [
           {
@@ -19335,7 +19335,7 @@
     },
     "/goals/{goalId}/plan/changes": {
       "post": {
-        "description": "Applies a change the learner made in the plan: daily time, a weekday's time or a rest day, a light week, the date, areas to focus on (more time and depth, starting right away), skip or bring back, areas to start past their basics, optional exam strategy, or steering. It re-plans from today and can be undone, and the server prepares the lessons it brings in soon. A change that wouldn't do what it asks isn't saved and answers `unchanged` with the reason: exam strategy the plan already holds (`setExtras`), focusing on subjects that would move nothing, or more or less of some subjects (`focusAreas`, `reduceAreas`) that would do the opposite in the plan the learner sees.",
+        "description": "Changes what the learner studies or sets an exam date. The effect counts lessons added and removed and names affected topics. Applying a change prepares the lessons it brings into the next sets.",
         "operationId": "createPlanChange",
         "security": [
           {
@@ -19456,7 +19456,7 @@
     },
     "/goals/{goalId}/plan/changes/{changeId}": {
       "post": {
-        "description": "The learner's answer to a change: applied or declined for a proposal, undone for the latest applied edit or a test-out (while the plan is still as it left it), or seen for an applied change the learner has acknowledged. Applying a proposal sends the `quote` the learner saw and works the change out against the plan as it is today first: when that differs from the `effect` it had, or `quote` isn't the change's current one (another app or a retried request already got today's numbers), nothing is applied and the answer is the change still `proposed`, with today's `effect` and `quote`, for the learner to answer again. Applying or undoing a change prepares the lessons it brings in soon on the server; ask for nothing after it. 409 when the change was already answered or the plan moved on.",
+        "description": "Accepts, declines or undoes a change. An acceptance includes the quote for the effect the learner saw. If the effect has since changed, the response returns the current proposal for another decision. A change that is no longer available returns 409.",
         "operationId": "decidePlanChange",
         "security": [
           {
@@ -19895,7 +19895,7 @@
     },
     "/plan-links/{planId}/goals": {
       "post": {
-        "description": "Starts the viewer's own goal from a plan link: the same kind, subject and exam, and the plan's public structure planned at the viewer's time. A new goal's run starts writing ahead what its plan needs (placement's questions, the first lessons); follow it through GET /goals/{goalId}/onboarding (`generationId`), or POST /goals/{goalId}/generations when it didn't start. Guests can start one. The owner gets their goal back (200). 422 PLAN_LINK_TITLE_REQUIRED when the plan has no public subject and no title was sent.",
+        "description": "Starts a goal from a shared plan’s public outline. The owner receives their existing goal. For an exam, targetDate sets the exam date. A link without a public subject requires a title. The new goal’s preparation run is available on its onboarding view.",
         "operationId": "createGoalFromPlanLink",
         "security": [
           {
@@ -20029,7 +20029,7 @@
     },
     "/goals/{goalId}/plan/bases-advice": {
       "post": {
-        "description": "What the app recommends for the plan's bases (quick, essential or in depth), when the learner asks for it: it plans the goal with every base in depth to see whether their time covers everything then, so it's a request the learner makes, never part of reading the plan. `ready` is false while the plan is being built: ask again in a few seconds.",
+        "description": "Returns the recommendation for prerequisite topics. Ready is false while the plan is being built. When ready, the recommendation is the first lessons of each prerequisite.",
         "operationId": "createPlanBasesAdvice",
         "security": [
           {
@@ -20409,7 +20409,7 @@
     },
     "/goals/{goalId}/plan/change-previews": {
       "post": {
-        "description": "What a change would do before the learner makes it, with nothing saved: planned from today as `POST /goals/{goalId}/plan/changes` plans it, its effect (lessons added or removed, when the plan ends, the notice topics it brings in or leaves out) and what the learner's time would cover. It's for a change with a bigger effect, read before the learner confirms it, such as the bases' choices (`setBaseChoices`) or studying everything (`setFullCourse`, `setTargetDate` null).",
+        "description": "Returns the lessons added and removed and the affected topics for a proposed content or exam-date edit. Nothing is saved.",
         "operationId": "previewPlanChange",
         "security": [
           {
@@ -23312,7 +23312,7 @@
     },
     "/goals/{goalId}/mocks": {
       "get": {
-        "description": "The mocks the learner can take whenever they want for an exam goal, beside the plan's weekly ones: each exam day in full, half of each exam day and each objective subject, with their questions, the exam's minutes for them and about how long learners really take (a class test's sized to it); whether the learner's plan includes them (every mock exam comes with Plus); the one running, to continue first; the last requested option and whether it is ready to start; and the diagnostic mock offered during onboarding.",
+        "description": "Returns the available mock options for the exam, including the whole paper and eligible objective, written and subject parts at their exam lengths. Includes an active sitting and whether the requested option is ready.",
         "operationId": "listMocks",
         "security": [
           {
@@ -23404,7 +23404,7 @@
         }
       },
       "post": {
-        "description": "Starts the full requested option or resumes the running sitting. While a part needs questions, the request is saved and the clock stays stopped. The first ten on-demand sittings in a rolling 30 days use unseen questions. Later sittings may include questions last seen in earlier mocks, oldest first.",
+        "description": "Starts the requested mock option at its exam length, or resumes the running sitting. While a part needs questions, the request is saved and the clock stays stopped. The first ten on-demand sittings in a rolling 30 days use unseen questions. Later sittings may include questions last seen in earlier mocks, oldest first.",
         "operationId": "startAnytimeMock",
         "security": [
           {
@@ -24796,7 +24796,7 @@
         }
       },
       "patch": {
-        "description": "One fix on the \"Here's what we understood\" card, recomputing the fields that depend on it: the learner's own date (any full date, such as the notice's day it offers) replaces the exam's dates, and null brings them back; a study time replaces the time the words gave. 409 while it's being read or once goals were created from it; 422 when the fix doesn't apply to that goal or its date is out of range. Fixing the words themselves is a new understanding.",
+        "description": "One fix on the \"Here's what we understood\" card, recomputing the fields that depend on it: the learner's own date (any full date, such as the notice's day it offers) replaces the exam's dates, and null brings them back; dates apply to exam goals. 409 while it's being read or once goals were created from it; 422 when the fix doesn't apply to that goal or its date is out of range. Fixing the words themselves is a new understanding.",
         "operationId": "reviseGoalUnderstanding",
         "security": [
           {
@@ -25202,7 +25202,7 @@
     },
     "/goals/{goalId}/onboarding/answers": {
       "post": {
-        "description": "Saves one onboarding answer and returns the screens still ahead. A placement answer with an attempt id requires a finished placement part. Skippable questions take null and are never asked again. The schedule re-plans, splits the day's time between goals typed together and starts writing the lessons and outlines the first days now hold, as `POST /goals/{goalId}/lesson-preparations` does. The buddy goes to the learner's profile. A language goal whose reason names a language certificate (IELTS, DELE, Celpe-Bras…) moves to an exam goal for it, whose research and curriculum start: the response is then that goal's onboarding (`goal.id` changes), and the next answers go to it.",
+        "description": "Saves an answer and returns the remaining questions. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
         "operationId": "answerOnboardingQuestion",
         "security": [
           {
@@ -25282,7 +25282,7 @@
             }
           },
           "422": {
-            "description": "The answer can't be applied to the goal. A schedule whose dailyMinutes or weekendMinutes is shorter than the goals typed together need, at least 5 minutes each, gets `DAY_TOO_SHORT` with `details.minutes`, the least it takes, and `details.goals`, how many goals share it",
+            "description": "The answer cannot be applied to this goal",
             "content": {
               "application/json": {
                 "schema": {
@@ -29815,24 +29815,25 @@
         "additionalProperties": false
       },
       "CourseGoalStartInput": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CoursePathStartInput"
+          }
+        ]
+      },
+      "OwnLevel": {
+        "type": "string",
+        "enum": [
+          "none",
+          "basic",
+          "intermediate",
+          "advanced"
+        ],
+        "description": "The learner's own level (nothing yet, basic, intermediate or advanced): where placement starts"
+      },
+      "CoursePathStartInput": {
         "type": "object",
         "properties": {
-          "studyDays": {
-            "minItems": 1,
-            "maxItems": 7,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 6
-            },
-            "description": "Weekdays the learner studies, Sunday (0) to Saturday (6); every day when left out"
-          },
-          "studyTime": {
-            "type": "string",
-            "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-            "description": "Preferred local study time, such as \"20:00\""
-          },
           "timeZone": {
             "type": "string",
             "description": "The learner's IANA timezone"
@@ -29842,12 +29843,6 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "dailyMinutes": {
-            "description": "Minutes a day; 15 until the schedule screen asks",
-            "type": "integer",
-            "minimum": 5,
-            "maximum": 480
           },
           "language": {
             "description": "The language the learner studies in. When omitted, the course’s language is used",
@@ -29865,24 +29860,13 @@
             ]
           },
           "targetDate": {
-            "description": "Optional deadline: a day after the learner's today, and at most 3,650 days after it (a later one is refused with 422 TARGET_DATE_OUT_OF_RANGE). Absent, onboarding asks for ordinary courses and exam courses use their next stored edition date when a plan reaches it. Null skips the question and sets no deadline, including exams",
-            "nullable": true,
+            "description": "The day the exam takes place",
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           }
         },
         "additionalProperties": false
-      },
-      "OwnLevel": {
-        "type": "string",
-        "enum": [
-          "none",
-          "basic",
-          "intermediate",
-          "advanced"
-        ],
-        "description": "The learner's own level (nothing yet, basic, intermediate or advanced): where placement starts"
       },
       "EssaySubmissionInput": {
         "type": "object",
@@ -31985,12 +31969,6 @@
             "nullable": true,
             "type": "string"
           },
-          "dailyMinutes": {
-            "type": "integer",
-            "minimum": 5,
-            "maximum": 480,
-            "description": "Minutes a day for this goal"
-          },
           "details": {
             "type": "object",
             "additionalProperties": {
@@ -32014,26 +31992,8 @@
             ],
             "x-zoonk-closed-enum": true
           },
-          "studyDays": {
-            "minItems": 1,
-            "maxItems": 7,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 6
-            },
-            "description": "Weekdays the learner studies, Sunday (0) to Saturday (6); every day when left out"
-          },
-          "studyTime": {
-            "nullable": true,
-            "type": "string",
-            "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-            "description": "Preferred local study time, such as \"20:00\""
-          },
           "targetDate": {
-            "description": "The goal's new deadline, or null for none: after the learner's today (an earlier one is refused with 422 PLAN_CHANGE_INVALID `pastDate`) and at most 3,650 days after it (a later one with 422 TARGET_DATE_OUT_OF_RANGE). The goal's current date, even a passed one, can be sent again",
-            "nullable": true,
+            "description": "The day the exam takes place",
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
@@ -32052,12 +32012,6 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 120
-          },
-          "weekendMinutes": {
-            "description": "Minutes on Saturday and Sunday when they differ from the daily time; only study days take them",
-            "type": "integer",
-            "minimum": 5,
-            "maximum": 480
           }
         },
         "additionalProperties": false,
@@ -32201,9 +32155,6 @@
             "$ref": "#/components/schemas/PlanOperationSetBaseChoices"
           },
           {
-            "$ref": "#/components/schemas/PlanOperationFitLessons"
-          },
-          {
             "$ref": "#/components/schemas/PlanOperationSetAim"
           },
           {
@@ -32214,6 +32165,9 @@
           },
           {
             "$ref": "#/components/schemas/PlanOperationSetExtras"
+          },
+          {
+            "$ref": "#/components/schemas/PlanOperationFitLessons"
           }
         ],
         "type": "object"
@@ -32372,36 +32326,21 @@
         "additionalProperties": false
       },
       "PlanLinkStartInput": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PathLinkStartInput"
+          }
+        ]
+      },
+      "PathLinkStartInput": {
         "type": "object",
         "properties": {
-          "dailyMinutes": {
-            "description": "The time a day the learner chose, which answers setup's time question. Without it the plan starts on 15 minutes a day and setup asks",
-            "type": "integer",
-            "minimum": 5,
-            "maximum": 480
-          },
-          "studyDays": {
-            "minItems": 1,
-            "maxItems": 7,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 6
-            },
-            "description": "Weekdays the learner studies, Sunday (0) to Saturday (6); every day when left out"
-          },
-          "studyTime": {
-            "type": "string",
-            "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-            "description": "Preferred local study time, such as \"20:00\""
-          },
           "timeZone": {
             "type": "string",
             "description": "The learner's IANA timezone"
           },
           "targetDate": {
-            "description": "The learner's own date, if any: a day after their today, and at most 3,650 days after it (a later one is refused with 422 TARGET_DATE_OUT_OF_RANGE)",
+            "description": "The day the exam takes place",
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
@@ -43435,6 +43374,9 @@
                   "$ref": "#/components/schemas/PlanOperationOutput"
                 },
                 {
+                  "$ref": "#/components/schemas/PlanChangeOperationsItemFitPhaseDates"
+                },
+                {
                   "$ref": "#/components/schemas/PlanChangeOperationsItemSetAudience"
                 },
                 {
@@ -43451,9 +43393,6 @@
                 },
                 {
                   "$ref": "#/components/schemas/PlanChangeOperationsItemSetNoticeDate"
-                },
-                {
-                  "$ref": "#/components/schemas/PlanChangeOperationsItemFitPhaseDates"
                 },
                 {
                   "$ref": "#/components/schemas/PlanChangeOperationsItemSetExamChoice"
@@ -43578,9 +43517,6 @@
             "$ref": "#/components/schemas/PlanOperationOutputSetBaseChoices"
           },
           {
-            "$ref": "#/components/schemas/PlanOperationOutputFitLessons"
-          },
-          {
             "$ref": "#/components/schemas/PlanOperationOutputSetAim"
           },
           {
@@ -43591,6 +43527,9 @@
           },
           {
             "$ref": "#/components/schemas/PlanOperationOutputSetExtras"
+          },
+          {
+            "$ref": "#/components/schemas/PlanOperationOutputFitLessons"
           },
           {
             "$ref": "#/components/schemas/PlanOperationOutputUnknown"
@@ -48305,6 +48244,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "week": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityWeekBeat"
+              }
+            ]
           }
         },
         "required": [
@@ -48314,7 +48261,73 @@
           "brainPower",
           "correct",
           "missionMoment",
-          "total"
+          "total",
+          "week"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityWeekBeat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "days": {
+            "minItems": 7,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyStoryWeekDay"
+            },
+            "description": "The learner-local week that holds `today`, Monday first"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "week"
+            ]
+          },
+          "reminder": {
+            "nullable": true,
+            "description": "The daily reminder this learner can be asked about: no channel is on and none was ever offered. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
+            "type": "object",
+            "properties": {
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "push"
+                ]
+              },
+              "time": {
+                "type": "string",
+                "description": "The local time the activity was finished, such as \"19:15\", rounded to a quarter hour"
+              },
+              "timeZone": {
+                "type": "string",
+                "description": "The IANA zone `time` is in"
+              }
+            },
+            "required": [
+              "channel",
+              "time",
+              "timeZone"
+            ],
+            "additionalProperties": false
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The day the activity was finished on"
+          }
+        },
+        "required": [
+          "id",
+          "days",
+          "kind",
+          "reminder",
+          "today"
         ],
         "additionalProperties": false
       },
@@ -53393,34 +53406,7 @@
               "days": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "date": {
-                      "type": "string",
-                      "format": "date",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                      "description": "Learner-local calendar date without a time or UTC offset",
-                      "example": "2026-07-27"
-                    },
-                    "lessonCompletions": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991,
-                      "description": "Everything finished that day (lessons, replays, reviews, practice, calls, mocks and tests); above zero exactly on a learning day"
-                    },
-                    "timeSpentSeconds": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991,
-                      "description": "Seconds studied that day; zero on a day that isn't a learning day"
-                    }
-                  },
-                  "required": [
-                    "date",
-                    "lessonCompletions",
-                    "timeSpentSeconds"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/CurrentUserActivityResponseActivityDaysInner"
                 }
               }
             },
@@ -53435,6 +53421,40 @@
         },
         "required": [
           "activity"
+        ],
+        "additionalProperties": false
+      },
+      "CurrentUserActivityResponseActivityDaysInner": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Learner-local calendar date without a time or UTC offset",
+            "example": "2026-07-27"
+          },
+          "lessonCompletions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Everything finished that day (lessons, replays, reviews, practice, calls, mocks and tests); above zero exactly on a learning day"
+          },
+          "studied": {
+            "type": "boolean"
+          },
+          "timeSpentSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Seconds studied that day; zero on a day that isn't a learning day"
+          }
+        },
+        "required": [
+          "date",
+          "lessonCompletions",
+          "studied",
+          "timeSpentSeconds"
         ],
         "additionalProperties": false
       },
@@ -55716,6 +55736,14 @@
           "undone": {
             "type": "boolean",
             "description": "The learner undid the skip: its lessons are back in the plan"
+          },
+          "week": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityWeekBeat"
+              }
+            ]
           }
         },
         "required": [
@@ -58923,7 +58951,7 @@
             "description": "Where a finished goal can go on; null until it's finished",
             "allOf": [
               {
-                "$ref": "#/components/schemas/NextLevelOffer"
+                "$ref": "#/components/schemas/PathNextLevelOffer"
               }
             ]
           },
@@ -59910,6 +59938,10 @@
               "estimated"
             ],
             "additionalProperties": false
+          },
+          "over": {
+            "type": "boolean",
+            "description": "The learner's local date is past the confirmed exam date"
           }
         },
         "required": [
@@ -59918,7 +59950,69 @@
           "estimated",
           "namedMonth",
           "noSitting",
-          "noticeDay"
+          "noticeDay",
+          "over"
+        ],
+        "additionalProperties": false
+      },
+      "PathNextLevelOffer": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/NextLevelOfferLevel"
+          },
+          {
+            "$ref": "#/components/schemas/PathNextLevelAim"
+          },
+          {
+            "$ref": "#/components/schemas/NextLevelOfferRelated"
+          },
+          {
+            "$ref": "#/components/schemas/PathNextLevelOfferUnknown"
+          }
+        ],
+        "type": "object"
+      },
+      "PathNextLevelAim": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "aim"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "A2",
+              "B1",
+              "B2",
+              "C1"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "goalId",
+          "kind",
+          "to"
         ],
         "additionalProperties": false
       },
@@ -60017,17 +60111,17 @@
             "properties": {
               "deep": {
                 "type": "integer",
-                "minimum": 1,
+                "minimum": 0,
                 "maximum": 9007199254740991
               },
               "essential": {
                 "type": "integer",
-                "minimum": 1,
+                "minimum": 0,
                 "maximum": 9007199254740991
               },
               "quick": {
                 "type": "integer",
-                "minimum": 1,
+                "minimum": 0,
                 "maximum": 9007199254740991
               }
             },
@@ -60037,7 +60131,7 @@
               "quick"
             ],
             "additionalProperties": false,
-            "description": "What each way of studying it takes at the learner's pace"
+            "description": "What each choice takes at the learner's pace. Zero when no estimate is available"
           },
           "name": {
             "type": "string"
@@ -64177,6 +64271,13 @@
       "MistakePracticeCompletion": {
         "type": "object",
         "properties": {
+          "goalNext": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalNext"
+              }
+            ]
+          },
           "ceremony": {
             "nullable": true,
             "description": "The one milestone the learner hasn't been shown yet (a belt this work crossed, new glasses), until it's marked as shown; null when there's none",
@@ -68007,6 +68108,39 @@
             "maximum": 9007199254740991,
             "description": "About how long the level question's quick test (\"Not sure\") takes: a language goal's level test, or another goal's placement"
           },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingStep"
+            },
+            "description": "The screens still ahead, in order, always ending with the plan. `dateProblem` says why `targetDate` is back after an answer"
+          },
+          "warmUp": {
+            "nullable": true,
+            "description": "The goal's quiz deck for its waits. Null when none is coming (a private goal, or a deck that failed): open a wait on its progress. A deck that fails while a wait shows its skeleton turns the wait to its progress, the one switch it makes by itself",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "Read its cards at GET /v1/warm-ups/{warmUpId} once `ready`"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ready",
+                  "writing"
+                ],
+                "description": "`writing` once a run claimed the deck: open a wait on the quiz with a card skeleton and fill it when the run's `warmUpReady` names this deck. `ready` once its cards can be read"
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false
+          },
           "recommendedMinutes": {
             "type": "integer",
             "minimum": 0,
@@ -68017,13 +68151,6 @@
           "startsOnRecommended": {
             "type": "boolean",
             "description": "Whether the time question opens on recommendedMinutes instead of the plan's suggestion, which keeps its suggested mark and coverage."
-          },
-          "steps": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OnboardingStep"
-            },
-            "description": "The screens still ahead, in order, always ending with the plan. `dateProblem` says why `targetDate` is back after an answer"
           },
           "timeChoices": {
             "type": "array",
@@ -68076,32 +68203,6 @@
               "additionalProperties": false
             },
             "description": "The daily times the time question offers, in order, `recommendedMinutes` among them, each with how it splits among the goals typed together"
-          },
-          "warmUp": {
-            "nullable": true,
-            "description": "The goal's quiz deck for its waits. Null when none is coming (a private goal, or a deck that failed): open a wait on its progress. A deck that fails while a wait shows its skeleton turns the wait to its progress, the one switch it makes by itself",
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                "description": "Read its cards at GET /v1/warm-ups/{warmUpId} once `ready`"
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "ready",
-                  "writing"
-                ],
-                "description": "`writing` once a run claimed the deck: open a wait on the quiz with a card skeleton and fill it when the run's `warmUpReady` names this deck. `ready` once its cards can be read"
-              }
-            },
-            "required": [
-              "id",
-              "status"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
@@ -68124,11 +68225,11 @@
           "planRevealed",
           "profile",
           "quickTestMinutes",
+          "steps",
+          "warmUp",
           "recommendedMinutes",
           "startsOnRecommended",
-          "steps",
-          "timeChoices",
-          "warmUp"
+          "timeChoices"
         ],
         "additionalProperties": false
       },
@@ -75291,7 +75392,7 @@
           "kind"
         ],
         "additionalProperties": false,
-        "description": "Brings these areas back to their usual place: skipped ones back in the plan, and ones given less time (`reduceAreas`) their usual time"
+        "description": "Brings skipped areas back into the plan and restores the usual depth of reduced areas"
       },
       "PlanOperationReduceAreas": {
         "type": "object",
@@ -75319,7 +75420,7 @@
           "kind"
         ],
         "additionalProperties": false,
-        "description": "Less time for these areas, which stay in the plan (the learner wants less of them): they count half, so their depth and their share of the days go to the other areas first. A focus on one, or `restoreAreas`, gives it its usual time again"
+        "description": "Keeps these areas in the plan at less depth. Focusing or restoring them returns their usual depth"
       },
       "PlanOperationSkipActivities": {
         "type": "object",
@@ -75470,7 +75571,7 @@
         "properties": {
           "fullCourse": {
             "type": "boolean",
-            "description": "true: study everything, even after the exam. Until the exam the plan stays the one its date shapes (what the exam asks most first, mocks, the final stretch); what doesn't fit before it goes on after the exam at the learner's time. false: the plan ends at the exam and leaves out what doesn't fit. Exams only: other goals study everything by having no date (`setTargetDate` with null)"
+            "description": "Whether the learner chooses to keep studying after the exam"
           },
           "kind": {
             "type": "string",
@@ -75504,7 +75605,7 @@
                     "quick",
                     "skip"
                   ],
-                  "description": "deep: every lesson of it, core and depth, with the time what the plan keeps leaves. essential: its core, the first third of its lessons, before what builds on it (the default). quick: one short lesson that sums it up with a worked example. skip: none of it; what builds on it no longer waits for it, and its own topics leave the plan unless another skill teaches them. No choice ever pushes out a topic its core keeps",
+                  "description": "deep: every lesson. essential: the first lessons only (the default). quick: one short lesson with a worked example. skip: none of it",
                   "x-zoonk-closed-enum": true
                 },
                 "skillId": {
@@ -75534,23 +75635,6 @@
         ],
         "additionalProperties": false,
         "description": "How to study some of the plan's bases (`bases`: the skills its topics or final work build on, worth less to the goal than what builds on them). Bases not named keep their choice"
-      },
-      "PlanOperationFitLessons": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "fitLessons"
-            ],
-            "x-zoonk-closed-enum": true
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "additionalProperties": false,
-        "description": "Brings in the lessons the learner's own time fits by the plan's date, at the time, date and pace their plan has: the plan is planned again from today as a change of theirs plans it, so topics its date left out, or more depth, come in where they fit. The plan offers it as `fitOffer` (GET /v1/goals/{goalId}/plan) when it adds lessons"
       },
       "PlanOperationSetAim": {
         "type": "object",
@@ -75668,6 +75752,23 @@
         ],
         "additionalProperties": false,
         "description": "Sets the optional exam skills the learner chose. New skills must be offered by the current plan."
+      },
+      "PlanOperationFitLessons": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fitLessons"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Brings in the lessons the learner's own time fits by the plan's date, at the time, date and pace their plan has: the plan is planned again from today as a change of theirs plans it, so topics its date left out, or more depth, come in where they fit. The plan offers it as `fitOffer` (GET /v1/goals/{goalId}/plan) when it adds lessons"
       },
       "MistakePracticeAnswerInputItem": {
         "type": "object",
@@ -79421,6 +79522,22 @@
         ],
         "type": "object"
       },
+      "PlanChangeOperationsItemFitPhaseDates": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fitPhaseDates"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
       "PlanChangeOperationsItemSetAudience": {
         "type": "object",
         "properties": {
@@ -79703,22 +79820,6 @@
         ],
         "additionalProperties": false
       },
-      "PlanChangeOperationsItemFitPhaseDates": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "fitPhaseDates"
-            ],
-            "x-zoonk-closed-enum": true
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "additionalProperties": false
-      },
       "PlanChangeOperationsItemSetExamChoice": {
         "type": "object",
         "properties": {
@@ -79774,18 +79875,18 @@
               "setWrittenCadence",
               "setFullCourse",
               "setBaseChoices",
-              "fitLessons",
               "setAim",
               "setLanguageFocus",
               "setAreaStart",
               "setExtras",
+              "fitLessons",
+              "fitPhaseDates",
               "setAudience",
               "addSkills",
               "deepenTopic",
               "setTools",
               "followNotice",
               "setNoticeDate",
-              "fitPhaseDates",
               "setExamChoice",
               "__unknown_api_union_tag__"
             ],
@@ -80018,7 +80119,7 @@
           "kind"
         ],
         "additionalProperties": false,
-        "description": "Brings these areas back to their usual place: skipped ones back in the plan, and ones given less time (`reduceAreas`) their usual time"
+        "description": "Brings skipped areas back into the plan and restores the usual depth of reduced areas"
       },
       "PlanOperationOutputReduceAreas": {
         "type": "object",
@@ -80046,7 +80147,7 @@
           "kind"
         ],
         "additionalProperties": false,
-        "description": "Less time for these areas, which stay in the plan (the learner wants less of them): they count half, so their depth and their share of the days go to the other areas first. A focus on one, or `restoreAreas`, gives it its usual time again"
+        "description": "Keeps these areas in the plan at less depth. Focusing or restoring them returns their usual depth"
       },
       "PlanOperationOutputSkipActivities": {
         "type": "object",
@@ -80192,7 +80293,7 @@
         "properties": {
           "fullCourse": {
             "type": "boolean",
-            "description": "true: study everything, even after the exam. Until the exam the plan stays the one its date shapes (what the exam asks most first, mocks, the final stretch); what doesn't fit before it goes on after the exam at the learner's time. false: the plan ends at the exam and leaves out what doesn't fit. Exams only: other goals study everything by having no date (`setTargetDate` with null)"
+            "description": "Whether the learner chooses to keep studying after the exam"
           },
           "kind": {
             "type": "string",
@@ -80226,7 +80327,7 @@
                     "quick",
                     "skip"
                   ],
-                  "description": "deep: every lesson of it, core and depth, with the time what the plan keeps leaves. essential: its core, the first third of its lessons, before what builds on it (the default). quick: one short lesson that sums it up with a worked example. skip: none of it; what builds on it no longer waits for it, and its own topics leave the plan unless another skill teaches them. No choice ever pushes out a topic its core keeps"
+                  "description": "deep: every lesson. essential: the first lessons only (the default). quick: one short lesson with a worked example. skip: none of it"
                 },
                 "skillId": {
                   "type": "string",
@@ -80255,23 +80356,6 @@
         ],
         "additionalProperties": false,
         "description": "How to study some of the plan's bases (`bases`: the skills its topics or final work build on, worth less to the goal than what builds on them). Bases not named keep their choice"
-      },
-      "PlanOperationOutputFitLessons": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "fitLessons"
-            ],
-            "x-zoonk-closed-enum": true
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "additionalProperties": false,
-        "description": "Brings in the lessons the learner's own time fits by the plan's date, at the time, date and pace their plan has: the plan is planned again from today as a change of theirs plans it, so topics its date left out, or more depth, come in where they fit. The plan offers it as `fitOffer` (GET /v1/goals/{goalId}/plan) when it adds lessons"
       },
       "PlanOperationOutputSetAim": {
         "type": "object",
@@ -80387,6 +80471,23 @@
         "additionalProperties": false,
         "description": "Sets the optional exam skills the learner chose. New skills must be offered by the current plan."
       },
+      "PlanOperationOutputFitLessons": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fitLessons"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Brings in the lessons the learner's own time fits by the plan's date, at the time, date and pace their plan has: the plan is planned again from today as a change of theirs plans it, so topics its date left out, or more depth, come in where they fit. The plan offers it as `fitOffer` (GET /v1/goals/{goalId}/plan) when it adds lessons"
+      },
       "PlanOperationOutputUnknown": {
         "properties": {
           "kind": {
@@ -80407,18 +80508,18 @@
               "setWrittenCadence",
               "setFullCourse",
               "setBaseChoices",
-              "fitLessons",
               "setAim",
               "setLanguageFocus",
               "setAreaStart",
               "setExtras",
+              "fitLessons",
+              "fitPhaseDates",
               "setAudience",
               "addSkills",
               "deepenTopic",
               "setTools",
               "followNotice",
               "setNoticeDate",
-              "fitPhaseDates",
               "setExamChoice",
               "__unknown_api_union_tag__"
             ],
@@ -102999,6 +103100,29 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "PathNextLevelOfferUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "level",
+              "aim",
+              "related",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "kind"
         ],
         "type": "object"
       },

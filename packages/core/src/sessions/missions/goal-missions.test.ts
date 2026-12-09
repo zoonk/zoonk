@@ -1,48 +1,59 @@
 import { type Goal, prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import fixtures from "../../../fixtures/goal-next.json";
 import { freezeClock } from "../../_test-utils/frozen-clock";
-import { mockSession } from "../../_test-utils/mock-session";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { createLessonQuestion } from "../../lesson-questions/create-lesson-question";
+import { pick, setGoalFixture } from "../../sets/_test-utils/set-goal";
 import { loadGoalNext } from "../../sets/_utils/load-goal-next";
-import { goalNextSchema } from "../../sets/set-contract";
 import { loadGoalMissions, loadMissionDocument } from "./goal-missions";
 import { settleMissions } from "./settle-missions";
-
-// Each state of what comes next is its own contract fixture; building one is the sets' own test.
-vi.mock("../../sets/_utils/load-goal-next");
 
 const TIME_ZONE = "America/Sao_Paulo";
 const NOON = new Date("2026-12-10T15:00:00Z");
 const TODAY = new Date("2026-12-10T00:00:00Z");
 const TOMORROW = new Date("2026-12-11T00:00:00Z");
 
-const NEXT = goalNextSchema.parse(fixtures["review-next"]);
-
 async function learner() {
-  const user = await userFixture();
-  const goal = await goalFixture({ timezone: TIME_ZONE, userId: user.id });
+  const fixture = await setGoalFixture({
+    chapters: [{ lessons: 3, title: "Share prices" }],
+    goal: { timezone: TIME_ZONE },
+  });
 
-  await Promise.all([
-    learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-    planFixture({ goalId: goal.id }),
-  ]);
+  const { skills, user } = fixture;
+  const skill = pick(skills, 1);
+  const item = await prisma.item.findFirstOrThrow({ where: { skillId: skill.id } });
+  const yesterday = new Date(Date.now() - 86_400_000);
 
-  mockSession(user.id);
-  return { goal, user };
+  await mistakeFixture({
+    createdAt: yesterday,
+    itemId: item.id,
+    missedAt: yesterday,
+    skillId: skill.id,
+    userId: user.id,
+  });
+
+  return fixture;
+}
+
+async function readNext(goal: Goal) {
+  const next = await loadGoalNext({ goal, now: new Date() });
+
+  if (next?.status !== "set") {
+    throw new Error("Expected the goal's next set");
+  }
+
+  return next;
 }
 
 async function saveDay({ goal, localDate = TODAY }: { goal: Goal; localDate?: Date }) {
-  const missions = await loadMissionDocument({ goal, next: NEXT, now: new Date() });
+  const missions = await loadMissionDocument({ goal, next: await readNext(goal), now: new Date() });
   return studySessionFixture({ goalId: goal.id, localDate, missions, userId: goal.userId });
 }
 
@@ -57,7 +68,7 @@ function finishedReview({ finishedOn, sessionId }: { finishedOn: Date; sessionId
 }
 
 async function read(goal: Goal) {
-  const missions = await loadGoalMissions({ goal, next: NEXT, now: new Date() });
+  const missions = await loadGoalMissions({ goal, next: await readNext(goal), now: new Date() });
   return missions.map(({ kind, status }) => `${kind}: ${status}`);
 }
 
@@ -65,12 +76,13 @@ describe("a goal's missions", () => {
   beforeEach(() => {
     freezeClock();
     vi.setSystemTime(NOON);
-    vi.mocked(loadGoalNext).mockResolvedValue(NEXT);
   });
 
   it("are the same before and after the day's record saves them, and reading saves nothing", async () => {
     const { goal } = await learner();
-    const before = await read(goal);
+    const { result: before, writes } = await countDatabaseStatements(() => read(goal));
+
+    expect(writes).toBe(0);
 
     expect(before).toStrictEqual(["somethingNew: todo", "review: todo", "askBuddy: todo"]);
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);

@@ -21,10 +21,6 @@ export type TabMissionsReports = Readonly<Record<string, TabMissionsReport>>;
 
 export type TabMissionsScope = { day: LearnerSummaryDay; learnerId: string };
 
-export function toStudyDayDate(localDate: Date): string {
-  return localDate.toISOString().slice(0, 10);
-}
-
 function toReportKey({ day, userId }: { day: LearnerSummaryDay; userId: string }): string {
   return `${userId}:${day.goalId}:${day.localDate}`;
 }

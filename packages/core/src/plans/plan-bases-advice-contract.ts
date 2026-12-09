@@ -20,3 +20,17 @@ export const planBasesAdviceSchema = z
   .meta({ id: "PlanBasesAdvice" });
 
 export type PlanBasesAdvice = z.infer<typeof planBasesAdviceSchema>;
+
+export const pathBasesAdviceSchema = z
+  .object({
+    ready: z.boolean(),
+    recommended: z
+      .literal("essential")
+      .nullable()
+      .meta({
+        description: "The first lessons of each base, or null while the plan is being built",
+      }),
+  })
+  .meta({ id: "PathBasesAdvice" });
+
+export type PathBasesAdvice = z.infer<typeof pathBasesAdviceSchema>;

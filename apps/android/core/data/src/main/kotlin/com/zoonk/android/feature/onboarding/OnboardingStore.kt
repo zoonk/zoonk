@@ -286,10 +286,7 @@ class OnboardingStore(
             } else {
                 val main = input.goals.first()
                 val start =
-                    // The draft's time is a default unless the learner said one; setup asks it.
                     PlanLinkStartInput(
-                        studyDays = input.studyDays,
-                        studyTime = input.studyTime,
                         timeZone = input.timeZone,
                         targetDate = main.targetDate,
                         title = main.title,
@@ -356,14 +353,14 @@ class OnboardingStore(
     val planLinks =
         cache.keyed<String, PlanLink>(Audience.Viewer, setOf(DataDomain.Goals)) { session, planId -> api.planLink(session, planId) }
 
-    /** A signed-in learner's own goal from a shared plan, at [dailyMinutes] a day; the owner gets their own goal back. */
+    /** A signed-in learner's own goal from a shared plan; the owner gets their own goal back. */
     suspend fun startFromPlanLink(
         planId: String,
-        dailyMinutes: Int,
+        @Suppress("UNUSED_PARAMETER") dailyMinutes: Int,
     ): WriteOutcome<String> =
         write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             api
-                .createFromPlanLink(session, planId, PlanLinkStartInput(dailyMinutes.toLong(), timeZone = TimeZone.getDefault().id))
+                .createFromPlanLink(session, planId, PlanLinkStartInput(timeZone = TimeZone.getDefault().id))
                 .id
                 .toString()
         }

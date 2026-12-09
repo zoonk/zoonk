@@ -42,7 +42,7 @@ export const checkpointPaths = {
   "/challenges/{planItemId}": {
     get: {
       description:
-        "A plan's phase boss or the week's Big Challenge (an exam's mock), by its plan item, before its day and on it: when it is, what it asks (questions, minutes, a mock's sections and start time), what it's worth, whether it can move to Monday, and where it stands today. On its day, start it to open its block of today's session.",
+        "Returns a challenge by its plan item, with what it tests, what it earns and whether it is ready. Finish the phase’s lessons to open its challenge. A lost fight can be replayed immediately.",
       operationId: "getChallenge",
       requestParams: { path: challengePathParamsSchema, query: studySessionTimeZoneInputSchema },
       responses: {
@@ -147,7 +147,7 @@ export const checkpointPaths = {
   "/challenges/{planItemId}/starts": {
     post: {
       description:
-        "Starts a challenge on its day: today's session is planned if it isn't yet, and the challenge's block starts (a mock's sections are fixed and its clock starts). Phase challenges, including language calls, wait for earlier lessons in the same session to be completed or skipped. Weekly challenges and mocks can open in any order. The response says where it's played: a checkpoint (`/checkpoints/{blockId}`) or a mock (`/mocks/{blockId}`).",
+        "Starts or resumes a challenge after the phase’s lessons are complete. A lost fight can start again immediately. The response names the block where the challenge is played.",
       operationId: "startChallenge",
       requestBody: {
         content: { "application/json": { schema: studyBlockStartInputSchema } },
@@ -173,7 +173,7 @@ export const checkpointPaths = {
         "404": notFoundResponse,
         "409": {
           ...conflictResponse,
-          description: `It isn't in today's session, it's already finished, a phase challenge waits for earlier work (error code ${studySessionErrorCodes.earlierFirst}, with details.reason \`lessons\` or \`challenge\`; complete or skip that work, then start again), or the bank holds too few questions for it (error code ${studySessionErrorCodes.questionsNeeded}: POST /challenges/{planItemId}/generations writes them; follow the run until it ends, whether every call succeeded or not, then start it again with \`afterWriting\`). A written test requiring an exam choice answers \`EXAM_CHOICE_REQUIRED\` with \`details.choiceGroups\`.`,
+          description: `The phase’s lessons are still in progress, the challenge was completed, or its questions are being written (error code ${studySessionErrorCodes.questionsNeeded}). A written test can require an exam choice (EXAM_CHOICE_REQUIRED with details.choiceGroups).`,
         },
       },
       security: AUTHENTICATED_SECURITY,
@@ -184,7 +184,7 @@ export const checkpointPaths = {
   "/checkpoints/{blockId}": {
     get: {
       description:
-        "A checkpoint of the learner's session (the phase boss, the final boss or the weekly Big Challenge), by its block ID: its questions without hints or answers, the pass mark, a mock's time and checklist, what it's worth and, once finished, how it went. Play it through the study session's block endpoints.",
+        "Returns the checkpoint questions, pass mark, and result when available. A lost fight on a path can be replayed immediately.",
       operationId: "getCheckpoint",
       requestParams: { path: checkpointPathParamsSchema },
       responses: {
@@ -204,7 +204,7 @@ export const checkpointPaths = {
   "/checkpoints/{blockId}/language-call": {
     get: {
       description:
-        "Where a language goal's checkpoint call stands as its screen opens, read without making or writing anything: the call already made (finished or not), its intro (title, character, situation and goals, and whether today's study time already refuses Start), the unit's call not written yet, earlier work of the session first, Plus required, or `notLanguage` for a checkpoint of another goal. The learner's Start (`POST /v1/language-conversations` with `kind: \"checkpoint\"`) makes the call.",
+        "Returns a language checkpoint’s call, introduction, or writing status. Starting a call is a separate request.",
       operationId: "getLanguageCheckpointCall",
       requestParams: { path: checkpointPathParamsSchema },
       responses: {

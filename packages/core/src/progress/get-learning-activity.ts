@@ -132,3 +132,23 @@ export async function getCurrentUserActivity(): Promise<{ activity: LearningActi
   const activity = await getLearningActivity();
   return activity ? { activity } : null;
 }
+
+export async function getStudiedActivity() {
+  const activity = await getLearningActivity();
+
+  if (!activity) {
+    return null;
+  }
+
+  const { days, ...totals } = activity;
+
+  return {
+    activity: {
+      ...totals,
+      days: days.map(({ date, lessonCompletions }) => ({
+        date,
+        studied: isLearningDay({ lessonsCompleted: lessonCompletions }),
+      })),
+    },
+  };
+}

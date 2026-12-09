@@ -1,5 +1,4 @@
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
-import { type DatedEstimate } from "@zoonk/core/catalog/course-plan-example-contract";
 import { RouteZone } from "@zoonk/learn/_components/route-line";
 import { getExtracted } from "next-intl/server";
 import {
@@ -45,24 +44,21 @@ function AreaChapters({
  * listed: "chapters in no exam subject" is our data's gap, not the exam's.
  */
 export async function AreaOutline({
+  areas,
   courseId,
-  estimate,
   outline,
   params,
 }: {
+  areas: ReadonlyMap<string, string>;
   courseId: string;
-  estimate: DatedEstimate;
   outline: LibraryOutline;
   params: OutlineParams;
 }) {
   const t = await getExtracted();
   const chapters = outline.levels.flatMap((band) => band.chapters);
   const numbers = new Map(chapters.map((chapter, index) => [chapter.id, index + 1]));
-  const areaOf = new Map(estimate.chapters.map((row) => [row.chapterId, row.area]));
-  const groups = Map.groupBy(chapters, (chapter) => areaOf.get(chapter.id) ?? null);
-
-  const areas = estimate.areas.flatMap((area) => (area.area ? [area.area] : []));
-  const order = [...new Set(areas)].filter((area) => groups.has(area));
+  const groups = Map.groupBy(chapters, (chapter) => areas.get(chapter.id) ?? null);
+  const order = [...new Set(areas.values())].filter((area) => groups.has(area));
 
   const shared = { courseId, numbers, params };
 

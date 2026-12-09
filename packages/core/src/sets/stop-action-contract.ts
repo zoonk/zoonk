@@ -70,7 +70,7 @@ export const skippedStopSchema = z
           .nullable()
           .meta({
             description:
-              "What skipping the set's last stop finished; its `completionId` is the set's id. Null while the set has stops left, and for a review",
+              "What skipping the set's last stop finished; its `completionId` is the set's id. Null while the set has stops left, for a review, and for a set in which nothing was done",
           }),
       })
       .meta({ id: "GoalStopSkipped" }),

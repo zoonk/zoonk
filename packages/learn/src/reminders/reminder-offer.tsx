@@ -1,36 +1,19 @@
 "use client";
 
-import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { Switch } from "@zoonk/ui/components/switch";
-import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
-import { BellIcon, ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useCallback, useId, useRef, useState, useTransition } from "react";
-import { CreateAccountLink } from "../_components/create-account-link";
-import { useChangeSaveErrorMessage } from "../_components/save-error";
+import { useCallback, useId, useRef, useState } from "react";
 import { useFormatTimeOfDay } from "../_utils/time-format";
 import { ReminderTimeSelect } from "./reminder-time";
 import { useOtherZoneName } from "./reminder-zone";
 
-export type ReminderOfferActions = {
-  /** True only for the call that marked the offer shown. */
-  claim: () => Promise<boolean>;
-  setEmailReminder: (input: { on: boolean; time: string }) => Promise<boolean>;
-  signUpHref: string;
-};
-
 type ReminderClaim = "claimed" | "failed" | "unclaimed";
 
-/**
- * Once per learner, and its answer only after the claim lands: an answer the server never heard
- * would be asked again at the next day's end. A claim that's refused (shown before, here or on
- * another device) or fails hides the row.
- */
-export function useReminderClaim(claim: ReminderOfferActions["claim"] | undefined) {
+function useReminderClaim(claim: ReminderAskActions["claim"] | undefined) {
   const [status, setStatus] = useState<ReminderClaim>("unclaimed");
   const started = useRef(false);
 
@@ -44,148 +27,6 @@ export function useReminderClaim(claim: ReminderOfferActions["claim"] | undefine
   }, [claim]);
 
   return { claimOnce, status };
-}
-
-function RowFrame({
-  children,
-  detail,
-  labelId,
-}: {
-  children: React.ReactNode;
-  detail: string;
-  labelId: string;
-}) {
-  const t = useExtracted();
-
-  return (
-    <div
-      className="border-border flex w-full items-center gap-3 border-y py-3"
-      data-slot="reminder-row"
-    >
-      <BellIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="font-medium" id={labelId}>
-          {t("Remind me")}
-        </span>
-        <span className="text-muted-foreground text-xs leading-5 wrap-anywhere">{detail}</span>
-      </div>
-
-      {children}
-    </div>
-  );
-}
-
-export function useReminderAnswer({
-  actions,
-  time,
-}: {
-  actions: ReminderOfferActions | undefined;
-  time: string;
-}) {
-  const saveError = useChangeSaveErrorMessage();
-  const [saved, setSaved] = useState({ on: false, time });
-  const [asked, setAsked] = useState(saved);
-  const [isSaving, startSaving] = useTransition();
-
-  const save = (next: { on: boolean; time: string }) => {
-    if (!actions || isSaving) {
-      return;
-    }
-
-    setAsked(next);
-
-    // A time picked while the switch is off is only what turning it on would save.
-    if (!next.on && !saved.on) {
-      setSaved(next);
-      return;
-    }
-
-    startSaving(async () => {
-      const { data } = await safeAsync(() => actions.setEmailReminder(next));
-
-      if (data) {
-        setSaved(next);
-      } else {
-        setAsked(saved);
-        showErrorToast(saveError);
-      }
-    });
-  };
-
-  return { asked, isSaving, save };
-}
-
-function EmailRow({
-  answer,
-  timeZone,
-}: {
-  answer: ReturnType<typeof useReminderAnswer>;
-  timeZone: string;
-}) {
-  const t = useExtracted();
-  const zone = useOtherZoneName(timeZone);
-  const labelId = useId();
-  const selectId = useId();
-  const { asked, isSaving, save } = answer;
-
-  return (
-    <RowFrame
-      detail={
-        zone ??
-        t({
-          description: "Under “Remind me”: how the study reminder arrives and on which days.",
-          message: "By email, on your study days",
-        })
-      }
-      labelId={labelId}
-    >
-      <label className="sr-only" htmlFor={selectId}>
-        {t("Reminder time")}
-      </label>
-      <ReminderTimeSelect
-        disabled={isSaving}
-        id={selectId}
-        onChange={(time) => save({ ...asked, time })}
-        time={asked.time}
-      />
-      <Switch
-        aria-busy={isSaving || undefined}
-        aria-labelledby={labelId}
-        checked={asked.on}
-        disabled={isSaving}
-        onCheckedChange={(on) => save({ ...asked, on })}
-      />
-    </RowFrame>
-  );
-}
-
-/**
- * The study reminder as one row with its time and a switch, answered where the day ends. A guest
- * gets the way to an account in the switch's place. Nothing until the offer is claimed for this
- * visit.
- */
-export function ReminderRow({
-  actions,
-  answer,
-  reminder,
-}: {
-  actions: ReminderOfferActions;
-  answer: ReturnType<typeof useReminderAnswer>;
-  reminder: StudyReminderView;
-}) {
-  const t = useExtracted();
-  const labelId = useId();
-
-  if (reminder.email.address) {
-    return <EmailRow answer={answer} timeZone={reminder.timeZone} />;
-  }
-
-  return (
-    <RowFrame detail={t("By email, on your study days")} labelId={labelId}>
-      <CreateAccountLink href={actions.signUpHref} />
-    </RowFrame>
-  );
 }
 
 /** The daily reminder a learner can be asked about, as the week's screen of a story carries it. */

@@ -11,22 +11,19 @@ import { openAs, pressThrough } from "./study-day";
 
 const question = (number: number) => `Question ${number} of ${CHECKPOINT_QUESTIONS}`;
 
-test.describe("A checkpoint from today's session", () => {
-  test("continues back to the session by keyboard, to the day's summary", async ({ browser }) => {
+test.describe("A phase's challenge", () => {
+  test("plays by keyboard, and the story of the plan's last challenge ends on Today", async ({
+    browser,
+  }) => {
     const { block, boss, user } = await createCheckpointLearner();
     const page = await openAs(browser, user);
 
-    await page.goto("/today");
-
-    await expectHydrated(page.getByRole("button", { name: /^Start/u }));
-    await page.keyboard.press("Enter");
-
-    await expect(page).toHaveURL(new RegExp(`/challenge/${boss.id}\\?session=`, "u"));
+    await page.goto(`/challenge/${boss.id}`);
 
     await expectHydrated(page.getByRole("button", { exact: true, name: "Start" }));
     await page.keyboard.press("Enter");
 
-    await expect(page).toHaveURL(new RegExp(`/checkpoint/${block.id}\\?session=`, "u"));
+    await expect(page).toHaveURL(new RegExp(`/checkpoint/${block.id}`, "u"));
 
     await playDuel(page);
 
@@ -48,26 +45,11 @@ test.describe("A checkpoint from today's session", () => {
       page.getByRole("heading", { level: 1, name: "Course complete!" }),
     );
 
-    await expect(page.getByRole("link", { name: /^Continue/u })).toHaveAttribute(
-      "href",
-      "/session",
-    );
-
-    await pressThrough(
-      page,
-      enter,
-      page.getByRole("heading", { level: 1, name: "Done for today" }),
-    );
-
-    // The summary's address may name its goal once it's read (`?goal=`), so only its path counts.
-    await expect(page).toHaveURL((url) => url.pathname === "/session");
-
-    // The day's end shows its screens one at a time, and the last one holds Finish.
-    await pressThrough(page, enter, page.getByRole("link", { name: "Finish" }));
-
-    await page.keyboard.press("Enter");
+    // The plan is finished with nothing to offer after it, so the story ends on Today.
+    await enter();
 
     await expect(page).toHaveURL(/\/today$/u);
+    await expect(page.getByText("You finished your plan.")).toBeVisible();
 
     await page.context().close();
   });

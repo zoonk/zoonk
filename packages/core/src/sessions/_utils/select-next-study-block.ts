@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { type Allowance, getReachedCap } from "../../entitlements/contract";
 import { ownExplanationItems } from "../../lesson-player/_utils/lesson-rows";
 import { canStartStudyBlockOutOfOrder } from "../alternative-study-block";
-import { type NextStartAvailability } from "../completion-queue-contract";
+import { type HeldStart, type NextStartAvailability } from "../completion-queue-contract";
 import { type QueueBlock, getPlayableBlocks } from "../day-blocks";
 
 type Candidate = QueueBlock &
@@ -73,6 +73,17 @@ export async function selectNextStudyBlock<Block extends Candidate>({
     return { availability: { status: "allowed" }, block };
   }
 
+  return { availability: toHeldStart({ allowance, cap }), block: first };
+}
+
+/** The lesson-start cap a learner has reached, as a screen says it: its size and when it frees. */
+export function toHeldStart({
+  allowance,
+  cap,
+}: {
+  allowance: Allowance;
+  cap: NonNullable<ReturnType<typeof getReachedCap>>;
+}): HeldStart {
   const item = allowance.items.find(({ kind }) => kind === "lessonStart");
 
   const limits = {
@@ -82,17 +93,14 @@ export async function selectNextStudyBlock<Block extends Candidate>({
   };
 
   return {
-    availability: {
-      limit: {
-        availableAt:
-          (cap.period === "day" ? allowance.resets.day : cap.availableAt)?.toISOString() ?? null,
-        limit: limits[cap.period] ?? 0,
-        period: cap.period,
-        resource: "lessonStart",
-        tier: cap.tier,
-      },
-      status: "limitReached",
+    limit: {
+      availableAt:
+        (cap.period === "day" ? allowance.resets.day : cap.availableAt)?.toISOString() ?? null,
+      limit: limits[cap.period] ?? 0,
+      period: cap.period,
+      resource: "lessonStart",
+      tier: cap.tier,
     },
-    block: first,
+    status: "limitReached",
   };
 }

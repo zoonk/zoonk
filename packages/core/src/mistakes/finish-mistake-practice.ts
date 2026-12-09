@@ -17,6 +17,7 @@ import { finishStudyBlockFor } from "../sessions/finish-study-block";
 import { loadMissionMoment } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
+import { type GoalNext } from "../sets/set-contract";
 import { getSession } from "../users/get-session";
 import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
@@ -27,6 +28,7 @@ import {
   loadRecordedBlockPractice,
   practiceRunCutoff,
 } from "./_utils/practice-runs";
+import { loadPracticeUpNext } from "./_utils/practice-up-next";
 import { resolveHeldAnswers } from "./_utils/resolve-held-answers";
 import { getPracticeStoryOpening, settleLockedPracticeRun } from "./_utils/settle-practice-run";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
@@ -36,6 +38,8 @@ import { getPracticeTimeZone } from "./mistake-availability";
 type MistakePracticeSummary = ProgressCelebration & {
   brainPower: number;
   correct: number;
+  /** What comes next in the run's goal, or the learner's open goal, once the run has ended; absent before, and with no active goal. */
+  goalNext?: GoalNext;
   hasMorePractice: boolean;
   /** The missions the run completed, for the end of its screen; null when it completed none. */
   missionMoment: MissionMomentView | null;
@@ -307,9 +311,10 @@ export async function settleMistakePractice(
     });
   }
 
-  const [hasMorePractice, missionMoment] = await Promise.all([
+  const [hasMorePractice, missionMoment, upNext] = await Promise.all([
     hasPracticeRemaining({ goal, input, timeZone, userId }),
     source ? loadMissionMoment({ source, timeZone, userId }) : null,
+    loadPracticeUpNext({ ended: input.ended, goal, known: completion?.goalNext, timeZone, userId }),
   ]);
 
   const story =
@@ -318,7 +323,7 @@ export async function settleMistakePractice(
   const queue = completion ? studyCompletionQueueSchema.parse(completion) : null;
 
   return {
-    result: { ...result, ...celebration, hasMorePractice, missionMoment, queue, story },
+    result: { ...result, ...celebration, ...upNext, hasMorePractice, missionMoment, queue, story },
     status: "ready",
   };
 }

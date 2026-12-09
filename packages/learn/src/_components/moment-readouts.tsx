@@ -28,7 +28,7 @@ function readoutWords(chunks: React.ReactNode) {
   );
 }
 
-export function BrainPowerReadout({ points }: { points: number }) {
+function BrainPowerReadout({ points }: { points: number }) {
   const t = useExtracted();
   const format = useFormatter();
 

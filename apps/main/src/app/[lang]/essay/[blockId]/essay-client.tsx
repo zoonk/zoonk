@@ -7,7 +7,7 @@ import {
 } from "@/lib/essays/writing-requests";
 import { postToApp } from "@/lib/http/post-to-app";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
-import { useStudyNavigation } from "@/lib/session/use-study-navigation";
+import { useTellStory } from "@/lib/session/use-tell-story";
 import { type EssayDraft, type EssayView } from "@zoonk/core/exams/essays/essay-contract";
 import { type WritingActions, WritingScreen } from "@zoonk/learn/writing/writing-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -20,7 +20,7 @@ const HREFS = { exit: "/today" };
  * it. An answer sent again while its earlier send is out joins that request.
  */
 export function EssayClient({ essay }: { essay: EssayView }) {
-  const navigation = useStudyNavigation(essay.sessionId);
+  const tellStory = useTellStory();
   const router = useRouter();
   const grading = useRef<Promise<unknown>>(Promise.resolve());
   const sending = useRef(new Map<string, Promise<EssayDraft | null>>());
@@ -36,7 +36,7 @@ export function EssayClient({ essay }: { essay: EssayView }) {
       }
 
       onFinished();
-      return navigation.continueSession();
+      return tellStory(outcome.moment);
     },
     saveDraft: (draft, { keepalive }) =>
       saveWritingDraftFromBrowser({ blockId: essay.blockId, draft, keepalive }),

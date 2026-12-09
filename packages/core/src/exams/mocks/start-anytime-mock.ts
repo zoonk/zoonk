@@ -3,9 +3,11 @@ import "server-only";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
+import { loadSubmittedName } from "../../library/exams/words/submitted-names";
 import { type WritingNeedsChoice } from "../essays/writing-contract";
 import { getAnytimeMockAccess } from "./_utils/anytime-mock-access";
 import {
+  type AnytimeMockSetup,
   findRunningAnytimeMock,
   loadAnytimeMockSetup,
   resolveAnytimeOption,
@@ -26,10 +28,31 @@ export type StartAnytimeMockResult =
         | "unauthorized";
     };
 
-/**
- * Starts a mock from the Plan, whenever the learner wants one. Every mock is the exam's real paper:
- * a day's whole sitting with its real clock, so any shorter shape is `invalidOption`.
- */
+/** Options loaded before the exam's first words still name a subject the way its documents do. */
+async function resolveChosenOption({
+  goal,
+  input,
+  setup,
+}: {
+  goal: { examBlueprintId: string | null; language: string };
+  input: AnytimeMockInput;
+  setup: AnytimeMockSetup;
+}) {
+  const option = resolveAnytimeOption({ choice: input, setup });
+  const { area } = input.shape;
+
+  if (option || !area || !goal.examBlueprintId) {
+    return option;
+  }
+
+  const word = await loadSubmittedName({
+    examBlueprintId: goal.examBlueprintId,
+    language: goal.language,
+  });
+
+  return resolveAnytimeOption({ choice: { shape: { ...input.shape, area: word(area) } }, setup });
+}
+
 export async function startAnytimeMock({
   goalId,
   input,
@@ -61,7 +84,7 @@ export async function startAnytimeMock({
 
   await ensureGoalExamWords(goal);
   const setup = await loadAnytimeMockSetup({ goal, wording: "store" });
-  const option = resolveAnytimeOption({ choice: input, setup });
+  const option = await resolveChosenOption({ goal, input, setup });
 
   if (option?.availability) {
     const running = await findRunningAnytimeMock({ goalId, userId });

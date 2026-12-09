@@ -4,7 +4,6 @@ import { type QuestionAnswer, type StudyAnswerResult } from "@zoonk/core/session
 import { type DayBlockView, type DayView } from "@zoonk/core/sessions/day-view";
 import { type StudyBlockResult } from "@zoonk/core/sessions/get-study-block";
 import { type StudySessionResult } from "@zoonk/core/sessions/get-study-session";
-import { type StudySessionSummaryResult } from "@zoonk/core/sessions/get-study-session-summary";
 import { type ReactNode } from "react";
 
 export type StudySession = Extract<StudySessionResult, { status: "ready" }>["session"];
@@ -29,32 +28,11 @@ export type SayItRenderer = (props: {
 
 export type StudyAnswerFeedback = Extract<StudyAnswerResult, { status: "ready" }>["feedback"];
 
-export type StudySessionSummary = Extract<
-  StudySessionSummaryResult,
-  { status: "ready" }
->["summary"];
-
 export type StudyMomentView = StudyBlockCompletionView;
 
-/** The day's queue a story ends on, with the offers only a block's own result makes. */
-export type StoryMoment = Pick<
-  StudyMomentView,
-  | "alternativePosition"
-  | "blocks"
-  | "finishedChapterId"
-  | "goalId"
-  | "held"
-  | "localDate"
-  | "minutes"
-  | "next"
-  | "sessionBar"
-  | "sessionCompleted"
-  | "sessionId"
-> &
-  Partial<Pick<StudyMomentView, "finishedChapter" | "goalNext" | "testOutOffer">>;
-
-/** Whether the queue's next start is admitted, said with the result before it. */
-export type NextStartAvailability = NonNullable<NonNullable<StoryMoment["next"]>["availability"]>;
+/** What a story goes on to, with the offers only a block's own result makes. */
+export type StoryMoment = Pick<StudyMomentView, "goalId"> &
+  Partial<Pick<StudyMomentView, "finishedChapter" | "goalNext" | "held" | "testOutOffer">>;
 
 export type StudyQuestionAnswer = QuestionAnswer;
 

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  CalendarClockIcon,
-  HourglassIcon,
-  RotateCcwIcon,
-  TargetIcon,
-  TimerIcon,
-} from "lucide-react";
+import { CalendarClockIcon, HourglassIcon, RotateCcwIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { Disclosure } from "../_components/disclosure";
@@ -20,8 +14,6 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { deviceStorage, subscribeToDeviceStorage } from "../_utils/device-storage";
-import { type DayStep } from "./session-types";
-import { hasCapsules } from "./use-block-copy";
 
 function getStartsKey(goalId: string): string {
   return `zoonk:review-intro-starts:${goalId}`;
@@ -56,33 +48,6 @@ export function useNewToReviewsLine(goalId: string): string | null {
     : null;
 }
 
-/**
- * The one line under a review's name: what a review is at first, then what's in it (`detail`). The
- * first week's warm-up is only test questions: it checks, it doesn't review.
- */
-export function useReviewLine({
-  block,
-  detail,
-  goalId,
-}: {
-  block: DayStep;
-  detail: string | null;
-  goalId: string;
-}): string | null {
-  const t = useExtracted();
-  const newToReviews = useNewToReviewsLine(goalId);
-
-  if (block.kind !== "review" || block.maps) {
-    return detail;
-  }
-
-  if (!hasCapsules(block)) {
-    return t("A short test, so your plan skips what you know.");
-  }
-
-  return newToReviews ?? detail;
-}
-
 function IntroRow({
   description,
   icon,
@@ -105,32 +70,8 @@ function IntroRow({
   );
 }
 
-function WhyRow({ weakest }: { weakest: boolean }) {
-  const t = useExtracted();
-
-  if (weakest) {
-    return (
-      <IntroRow
-        description={t(
-          "Nothing is close to being forgotten, so you practice what's been hardest for you.",
-        )}
-        icon={<TargetIcon />}
-        title={t("Your hardest topics today")}
-      />
-    );
-  }
-
-  return (
-    <IntroRow
-      description={t("Each idea you study comes back right before you'd start to forget it.")}
-      icon={<HourglassIcon />}
-      title={t("Just before you forget")}
-    />
-  );
-}
-
 /** How a review picks its questions, behind one row, for the learner who asks. */
-export function ReviewIntro({ weakest = false }: { weakest?: boolean }) {
+export function ReviewIntro() {
   const t = useExtracted();
 
   return (
@@ -144,7 +85,11 @@ export function ReviewIntro({ weakest = false }: { weakest?: boolean }) {
         title={t("How reviews work")}
       >
         <ListGroup>
-          <WhyRow weakest={weakest} />
+          <IntroRow
+            description={t("Each idea you study comes back right before you'd start to forget it.")}
+            icon={<HourglassIcon />}
+            title={t("Just before you forget")}
+          />
           <IntroRow
             description={t(
               "Get it right and it returns in days, then weeks, then months. Miss it and it's back sooner.",
