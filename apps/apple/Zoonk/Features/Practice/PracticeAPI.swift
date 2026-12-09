@@ -143,21 +143,6 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func startStudyBlock(token: String, sessionId: String, blockId: String) async throws {
-    try await perform(token) { client in
-      switch try await client.createStudyBlockStart(
-        path: .init(sessionId: sessionId, blockId: blockId), body: .json(.init(timeZone: timeZone)))
-      {
-      case .ok: return
-      case .accepted: throw PracticeAPIError.preparing
-      case .unauthorized: throw APIError.unauthorized
-      case .conflict(let response):
-        throw PracticeAPIError.conflict(code: try? response.body.json.error.code)
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
   func answerStudy(
     token: String, sessionId: String, blockId: String, itemId: String, answer: PracticeAnswer,
     durationMs: Int

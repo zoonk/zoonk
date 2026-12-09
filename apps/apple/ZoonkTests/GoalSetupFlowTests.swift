@@ -5,7 +5,7 @@ import XCTest
 /// Setup moves on while its answers save in the background, in order, one at a time.
 @MainActor
 final class GoalSetupFlowTests: XCTestCase {
-  private typealias Step = Components.Schemas.OnboardingStep
+  private typealias Step = Components.Schemas.PathOnboardingStep
 
   private let level: [String: Any] = ["level": "basic", "question": "level"]
   private let skip: [String: Any] = ["forever": false, "question": "skipProfile"]
@@ -354,7 +354,7 @@ private final class HeldAnswers {
     return try await withTestContinuation { held.append($0) }
   }
 
-  func reply(_ steps: [Components.Schemas.OnboardingStep], goalID: String = "goal") {
+  func reply(_ steps: [Components.Schemas.PathOnboardingStep], goalID: String = "goal") {
     held.removeFirst().resume(returning: SetupReply(goalID: goalID, steps: steps))
   }
 

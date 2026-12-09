@@ -47,14 +47,12 @@ final class LessonPlayerStore {
 
   let lessonId: String
   private(set) var studySessionId: String?
-  private let opening: LessonOpening?
   private var activated: Bool
   /// Set the first time the learner taps or presses a key in the lesson on this visit (`act`). A
   /// run that starts after that keeps their screen; one that starts before resumes them at their
   /// furthest screen.
   private var acted = false
   private var workedHere: Set<String> = []
-  private let onOpened: @MainActor (StudyBlockOpening) -> Void
   private var starting: Task<Void, Never>?
   private var isVisible = true
   private var clock: (input: Components.Schemas.LessonClockInput, send: ClockSend)?
@@ -194,8 +192,7 @@ final class LessonPlayerStore {
 
   init(
     lessonId: String, studySessionId: String?, fromCatalog: Bool = false,
-    opening: LessonOpening? = nil, activated: Bool = false,
-    onOpened: @escaping @MainActor (StudyBlockOpening) -> Void = { _ in }, api: LessonPlayerAPI,
+    activated: Bool = false, api: LessonPlayerAPI,
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
     saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
@@ -214,9 +211,7 @@ final class LessonPlayerStore {
     self.lessonId = lessonId
     self.studySessionId = studySessionId
     self.fromCatalog = fromCatalog
-    self.opening = opening
     self.activated = activated
-    self.onOpened = onOpened
     self.api = api
     self.cache = cache
     self.preferences = preferences
@@ -532,10 +527,10 @@ final class LessonPlayerStore {
     await heldAnswersSent()
 
     let runStarted = runStarting(lesson.id)
-    let started = await write(invalidating: opening == nil ? [] : [.userProgress, .userSession]) {
+    let started = await write(invalidating: []) {
       token in
       try await api.startLesson(
-        id: lesson.id, studySessionId: studySessionId, opening: opening, token: token)
+        id: lesson.id, studySessionId: studySessionId, token: token)
     }
 
     let (_, challengeTeam) = await (sounds, team)
@@ -564,9 +559,6 @@ final class LessonPlayerStore {
       heldForRun = []
       sendUnsaved()
     case .failure(let refusal): self.state?.refuseRun(refusal)
-    case .opened(let opening):
-      onOpened(opening)
-      return
     }
     guard var state = self.state else { return }
 

@@ -14,7 +14,7 @@ final class LessonListPartsTests: XCTestCase {
   /// The contract's lesson keeps what its skill settles in a narrow goal's question.
   func testALessonKeepsWhatItSettlesInTheLearnersQuestion() throws {
     let wire = try JSONDecoder().decode(
-      Components.Schemas.ChapterLesson.self,
+      Components.Schemas.PathChapterLesson.self,
       from: Data(
         #"""
         {"goalConnection": "It tells iron deficiency apart in heart failure.",

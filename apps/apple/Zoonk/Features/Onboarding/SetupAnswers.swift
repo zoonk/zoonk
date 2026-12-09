@@ -4,7 +4,7 @@ import Foundation
 struct QueuedAnswer: Equatable, Sendable {
   let id: Int
   let answer: OnboardingAnswer
-  let step: Components.Schemas.OnboardingStep
+  let step: Components.Schemas.PathOnboardingStep
   /// "Skip all" and "Don't ask me these again" answer every About you question.
   let skipsProfile: Bool
 }
@@ -34,7 +34,7 @@ struct AnswerQueue: Equatable, Sendable {
 /// in the order given, one at a time. The steps are always the server's latest; they still list
 /// the steps whose answers are on their way.
 struct SetupAnswers: Equatable, Sendable {
-  typealias Step = Components.Schemas.OnboardingStep
+  typealias Step = Components.Schemas.PathOnboardingStep
 
   /// The goal the steps are for: an answer that moves it to another goal starts over there.
   let goalID: String

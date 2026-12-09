@@ -4,7 +4,7 @@ import XCTest
 
 /// Main's `answered-step.test.ts` case table, so setup's answers move on alike on every platform.
 final class SetupAnswersTests: XCTestCase {
-  private typealias Step = Components.Schemas.OnboardingStep
+  private typealias Step = Components.Schemas.PathOnboardingStep
 
   private func start(_ steps: [Step]) -> SetupAnswers {
     SetupAnswers(goalID: "goal", steps: steps)

@@ -15,7 +15,7 @@ extension ProfileQuestion {
   }
 }
 
-extension Components.Schemas.OnboardingStep {
+extension Components.Schemas.PathOnboardingStep {
   var profileQuestion: ProfileQuestion? {
     self == .unrecognized ? nil : ProfileQuestion(rawValue: rawValue)
   }

@@ -19,18 +19,10 @@ final class StudyAPITests: XCTestCase {
       return XCTFail("Expected a Done beat")
     }
     XCTAssertEqual(done.mistakesFixed, 1)
-    XCTAssertNil(practice.queue)
-
-    let dayData = try JSONSerialization.data(
-      withJSONObject: XCTUnwrap(objects["day-mistake-practice"]))
-    let dayPractice = try JSONDecoder().decode(
-      Components.Schemas.MistakePracticeCompletion.self, from: dayData)
-    XCTAssertEqual(dayPractice.queue?.value1.localDate, "2026-09-30")
 
     let blockData = try JSONSerialization.data(withJSONObject: XCTUnwrap(objects["certificate"]))
     let block = try JSONDecoder().decode(
       Components.Schemas.StudyBlockCompletion.self, from: blockData)
-    XCTAssertEqual(block.localDate, "2026-09-30")
     guard case .StudyStoryBeatCertificate(let beat)? = block.story?.value1.beats.last else {
       return XCTFail("Expected a certificate beat")
     }

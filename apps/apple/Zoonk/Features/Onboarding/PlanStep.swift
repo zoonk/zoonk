@@ -351,7 +351,7 @@ enum PlanBuildBarAction: Equatable, Sendable {
 }
 
 extension GenerationWait.FirstLesson {
-  init(_ read: Components.Schemas.Onboarding.FirstLessonPayload) {
+  init(_ read: Components.Schemas.PathOnboarding.FirstLessonPayload) {
     self.init(
       id: read.id, title: read.title, isReady: read.status == .ready || read.status == .done,
       isDone: read.status == .done, isStopped: read.status == .stopped

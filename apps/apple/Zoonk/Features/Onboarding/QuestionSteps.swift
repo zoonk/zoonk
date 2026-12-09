@@ -5,7 +5,7 @@ let onboardingAnswerLimit = 200
 /// A single choice moves on as soon as it's picked; boxes wait for Continue, and optional ones can be
 /// skipped.
 struct QuestionStep: View {
-  let step: Components.Schemas.OnboardingStep
+  let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let subject: String
   let onAnswer: ([String: Any]) -> Void
@@ -32,7 +32,7 @@ struct QuestionStep: View {
     case .targetDate:
       DateQuestion(
         subject: subject, booked: view.bookedExam, examDays: view.examDays,
-        initialDate: view.goal.targetDate,
+        initialDate: view.goal.examDate,
         problem: DateProblem(view.dateProblem),
         today: GoalDate.today(now: .now, timeZone: view.goal.timezone), onAnswer: onAnswer)
     case .followUps:
@@ -53,7 +53,7 @@ struct QuestionStep: View {
       .conditions, .learningSupport:
       EmptyView()
     // The path has no time question; the spec lists it until the old flow is gone.
-    case .schedule, .placement, .plan:
+    case .placement, .plan:
       EmptyView()
     }
   }
@@ -849,7 +849,7 @@ private struct DateQuestion: View {
   let subject: String
   /// An exam the learner books their own day for: not having booked it yet is the other answer.
   let booked: Bool
-  let examDays: Components.Schemas.Onboarding.ExamDaysPayload?
+  let examDays: Components.Schemas.PathOnboarding.ExamDaysPayload?
   let initialDate: String?
   let problem: DateProblem?
   /// The goal's today, `YYYY-MM-DD`.
@@ -862,7 +862,7 @@ private struct DateQuestion: View {
   init(
     subject: String,
     booked: Bool,
-    examDays: Components.Schemas.Onboarding.ExamDaysPayload?,
+    examDays: Components.Schemas.PathOnboarding.ExamDaysPayload?,
     initialDate: String?,
     problem: DateProblem?,
     today: String,
@@ -996,7 +996,7 @@ private struct DateQuestion: View {
 
   @ViewBuilder
   private func examDate(
-    _ examDays: Components.Schemas.Onboarding.ExamDaysPayload,
+    _ examDays: Components.Schemas.PathOnboarding.ExamDaysPayload,
     first: String,
     firstDay: Date
   ) -> some View {
@@ -1051,14 +1051,14 @@ enum DateProblem: Equatable {
   /// The exam isn't held in `month`; `closest` are the nearest sittings still open.
   case noSitting(month: String, closest: [String])
 
-  init?(_ payload: Components.Schemas.Onboarding.DateProblemPayload?) {
+  init?(_ payload: Components.Schemas.PathOnboarding.DateProblemPayload?) {
     switch payload {
-    case .OnboardingDateProblemPassed:
+    case .PathOnboardingDateProblemPassed:
       self = .passed
-    case .OnboardingDateProblemToday:
+    case .PathOnboardingDateProblemToday:
       self = .today
-    case .OnboardingDateProblemUnknown: return nil
-    case .OnboardingDateProblemNoSitting(let noSitting):
+    case .PathOnboardingDateProblemUnknown: return nil
+    case .PathOnboardingDateProblemNoSitting(let noSitting):
       self = .noSitting(month: noSitting.month, closest: noSitting.closest)
     case nil:
       return nil
@@ -1351,7 +1351,7 @@ enum LevelChoices {
 
 private struct SubjectsLevelQuestion: View {
   let subject: String
-  let subjects: [Components.Schemas.Onboarding.ExamSubjectsPayloadPayload]
+  let subjects: [Components.Schemas.PathOnboarding.ExamSubjectsPayloadPayload]
   let onAnswer: ([String: Any]) -> Void
 
   @State private var known: Set<String> = []

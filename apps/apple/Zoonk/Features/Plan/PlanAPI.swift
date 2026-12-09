@@ -28,7 +28,6 @@ protocol PlanAPIClient: Sendable {
   func languageStanding(token: String, goalId: String) async throws -> LanguageStanding
   func languageUnits(token: String, goalId: String) async throws -> LanguageUnitsOverview
   func planEnd(token: String, goalId: String) async throws -> PlanEnd
-  func resumeChangesPlan(token: String, goalId: String) async throws -> Bool
   func setStatus(token: String, goalId: String, status: GoalStatusChange) async throws
     -> GoalStatusOutcome
   func rename(token: String, goalId: String, displayName: String) async throws -> Bool
@@ -178,17 +177,6 @@ struct PlanAPI: PlanAPIClient {
       switch try await client.getGoalMap(path: .init(goalId: goalId)) {
       case .ok(let response):
         return try PracticeJSON.recode(try response.body.json)
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound: throw APIError.notFound
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func resumeChangesPlan(token: String, goalId: String) async throws -> Bool {
-    try await clients.perform(token: token) { client in
-      switch try await client.previewGoalResume(path: .init(goalId: goalId)) {
-      case .ok(let response): return try response.body.json
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
@@ -434,9 +422,10 @@ struct PlanAPI: PlanAPIClient {
 
   /// A change's body, sent as its own JSON: the generated types drop a `null` date, which is how a
   /// change clears it.
-  private func changeBody(_ edits: [PlanEdit]) throws -> (Components.Schemas.PlanChangeInput, Data)
-  {
+  private func changeBody(_ edits: [PlanEdit]) throws -> (
+    Components.Schemas.PathPlanChangeInput, Data
+  ) {
     let json = try JSONEncoder().encode(PlanChangeRequest(operations: edits, timeZone: timeZone))
-    return (try JSONDecoder().decode(Components.Schemas.PlanChangeInput.self, from: json), json)
+    return (try JSONDecoder().decode(Components.Schemas.PathPlanChangeInput.self, from: json), json)
   }
 }

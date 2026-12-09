@@ -18,7 +18,6 @@ final class PlanStore {
   @ObservationIgnored private var languageUnitLists: [String: Resource<LanguageUnitsOverview>] = [:]
   @ObservationIgnored private var outlines: [String: Resource<SkillOutline>] = [:]
   @ObservationIgnored private var plans: [String: Resource<PlanRead>] = [:]
-  @ObservationIgnored private var resumePreviews: [String: Resource<Bool>] = [:]
   @ObservationIgnored private var standings: [String: Resource<GoalStanding>] = [:]
   @ObservationIgnored private var planEnds: [String: Resource<PlanEnd>] = [:]
   @ObservationIgnored private var syllabi: [String: Resource<GoalSyllabus>] = [:]
@@ -149,12 +148,6 @@ final class PlanStore {
       domains: [.certificates, .goals, .learnerModel, .userProgress, .userSubscription]
     ) { api, token in
       try await api.planEnd(token: token, goalId: goalId)
-    }
-  }
-
-  func resumeChangesPlan(goalId: String) -> Resource<Bool> {
-    resource(&resumePreviews, goalId, domains: [.goals]) { api, token in
-      try await api.resumeChangesPlan(token: token, goalId: goalId)
     }
   }
 

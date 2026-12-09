@@ -536,11 +536,21 @@ private func goalLine(_ goal: LearnerGoal) -> String? {
     String(
       localized: "Finished", table: "Navigation", comment: "A goal the learner finished")
   case .active, .archived:
-    goal.daysLeft.flatMap { days in
-      goal.kind == .exam && days <= 30
-        ? daysLeftText(days, estimated: goal.targetDateEstimated).shown : nil
-    }
+    examCountdown(goal)
   }
+}
+
+private func examCountdown(_ goal: LearnerGoal) -> String? {
+  guard goal.kind == .exam, let rawDate = goal.targetDate,
+    let examDate = ProgressDate(rawDate)?.date()
+  else { return nil }
+
+  let calendar = Calendar.autoupdatingCurrent
+  let days = calendar.dateComponents(
+    [.day], from: calendar.startOfDay(for: .now), to: calendar.startOfDay(for: examDate)
+  ).day
+
+  return days.flatMap { (0...30).contains($0) ? daysLeftText($0, estimated: false).shown : nil }
 }
 
 extension EnvironmentValues {
