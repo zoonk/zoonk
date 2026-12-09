@@ -12,12 +12,6 @@ import { type SeedGoal, type SeedLearner, type SeedPlanItem } from "./types";
 
 const SUNDAY = 0;
 
-/**
- * Saved with the plan, so the planner lays out the same plan on any database, whatever pace other
- * learners' lessons there would sample.
- */
-const LESSON_PACE = { factor: 1, source: "typical" } as const;
-
 /** Past any plan's length: items move here first, since positions are unique in a plan. */
 const POSITION_OFFSET = 1_000_000;
 
@@ -34,10 +28,6 @@ export function scopeDay(
   day: number,
 ): Date {
   return localDayFrom({ date: now, days: day, timeZone: learner.timeZone });
-}
-
-function isoDay(scope: Pick<LearnerScope, "learner" | "now">, day: number): string {
-  return scopeDay(scope, day).toISOString().slice(0, "yyyy-mm-dd".length);
 }
 
 export function planItemId(learner: SeedLearner, goal: SeedGoal, position: number): string {
@@ -134,7 +124,6 @@ async function writePlanItems(
         phase: item.phase,
         planId,
         position,
-        scheduledFor: scopeDay(scope, day),
         skillId: null,
         status: item.status,
       };
@@ -233,7 +222,6 @@ export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<st
 
   const goalData = {
     createdAt: daysFrom(now, goal.createdDay),
-    dailyMinutes: goal.dailyMinutes,
     details: localizeObject(goal.details, wordsLanguage),
     displayName: title,
     examBlueprintId: goal.exam ? libraryIds.blueprint(goal.exam, learner.language) : null,
@@ -243,8 +231,7 @@ export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<st
     primaryCourseId: lookup.courseId,
     prompt: localizeText(goal.prompt, wordsLanguage),
     status: goal.status ?? "active",
-    studyTime: goal.studyTime,
-    targetDate: goal.targetDate ?? null,
+    targetDate: goal.kind === "exam" ? (goal.targetDate ?? null) : null,
     targetLanguage: goal.course.targetLanguage ?? null,
     timezone: learner.timeZone,
     title,
@@ -253,7 +240,6 @@ export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<st
   };
 
   const planData = {
-    estimateHours: null,
     goalId,
     graph: buildPlanGraph(scope, goal),
     phases: [],
@@ -263,8 +249,6 @@ export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<st
         subjects: choice.subjects.map((subject) => subject.in(learner.language)),
       })),
       focusAreas: (goal.plan.focusAreas ?? []).map((area) => localizeText(area, learner.language)),
-      pace: LESSON_PACE,
-      startDate: isoDay(scope, goal.createdDay),
     },
     ...SEED_PROVENANCE,
     generatedAt: daysFrom(now, goal.createdDay),

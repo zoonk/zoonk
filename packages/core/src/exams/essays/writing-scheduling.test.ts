@@ -82,7 +82,7 @@ describe("writing with an empty prompt bank", () => {
       const initial = blueprintFirst ? await examBlueprintFixture({ structure }) : null;
 
       const { goal } = await sessionGoalFixture({
-        goal: { dailyMinutes: 15, examBlueprintId: initial?.id ?? null, kind: "exam" },
+        goal: { examBlueprintId: initial?.id ?? null, kind: "exam" },
         userId: user.id,
       });
 

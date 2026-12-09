@@ -44,7 +44,6 @@ async function plannedGoal(userId: string, title = "Get a UX job") {
   });
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     settings: { startDate: "2020-09-28" },
     title,
     userId,

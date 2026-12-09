@@ -9,7 +9,7 @@ import { type SeedAttempt } from "./types";
 import { type LearnerScope } from "./write-goal";
 
 function studyHour(scope: Pick<LearnerScope, "learner">): number {
-  return Number(scope.learner.goal.studyTime.split(":")[0]);
+  return Number(scope.learner.goal.activityTime.split(":")[0]);
 }
 
 export function studyMoment(

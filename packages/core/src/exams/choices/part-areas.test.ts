@@ -28,7 +28,6 @@ async function setup({
   ]);
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     examBlueprintId: blueprint.id,
     kind: "exam",
     language: blueprint.language,

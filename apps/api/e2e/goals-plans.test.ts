@@ -55,7 +55,7 @@ async function createPlannedGoal(userId: string) {
     ]),
   );
 
-  const goal = await goalFixture({ dailyMinutes: 12, primaryCourseId: course.id, userId });
+  const goal = await goalFixture({ primaryCourseId: course.id, userId });
   const today = Math.floor(Date.now() / MS_PER_DAY) * MS_PER_DAY;
   const lastDay = new Date(today + (LESSONS / LESSONS_PER_DAY - 1) * MS_PER_DAY);
 
@@ -92,7 +92,6 @@ async function createPlannedGoal(userId: string) {
         lessonId: lesson.id,
         planId: plan.id,
         position,
-        scheduledFor: new Date(today + Math.floor(position / LESSONS_PER_DAY) * MS_PER_DAY),
         skillId: skill.id,
         titleSnapshot: lesson.title,
       }),
@@ -101,7 +100,6 @@ async function createPlannedGoal(userId: string) {
       kind: "boss",
       planId: plan.id,
       position: LESSONS,
-      scheduledFor: lastDay,
       titleSnapshot: "The basics",
     }),
   ]);

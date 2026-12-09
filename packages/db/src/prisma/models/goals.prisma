@@ -16,7 +16,9 @@ enum PlanItemKind {
   lesson
   chapter
   checkpoint
+  /// Unused: mocks are stored as MockExam rows and offered as set stops.
   mock
+  /// Unused: Review is offered from the goal's activity, separately from the path.
   review
   boss
 }
@@ -30,6 +32,7 @@ enum PlanItemStatus {
 
 enum PlanSetupTask {
   placement
+  /// Unused: setting a study routine is no longer part of setup.
   routine
   notice
 }
@@ -115,10 +118,12 @@ model Goal {
   /// A language goal's country (ISO 3166-1 alpha-2), only when the learner asked for one: their
   /// buddy and practice calls use its variety, while lessons stay those of `targetLanguage`.
   targetRegion               String?                @map("target_region") @db.VarChar(2)
+  /// The exam date. A date on another goal kind is ignored.
   targetDate                 DateTime?              @map("target_date") @db.Date
-  dailyMinutes               Int                    @default(15) @map("daily_minutes") @db.SmallInt
-  /// Local time, such as "20:00".
-  studyTime                  String?                @map("study_time") @db.VarChar(5)
+  /// Unused.
+  dailyMinutes               Int?                   @default(15) @map("daily_minutes") @ignore @db.SmallInt
+  /// Unused.
+  studyTime                  String?                @map("study_time") @ignore @db.VarChar(5)
   timezone                   String?
   examBlueprintId            String?                @map("exam_blueprint_id") @db.Uuid
   examBlueprint              ExamBlueprint?         @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull)
@@ -200,14 +205,14 @@ model Plan {
   phases               Json            @default("[]")
   graph                Json            @default("{}")
   settings             Json            @default("{}")
-  estimateHours        Float?          @map("estimate_hours")
+  /// Unused.
+  estimateHours        Float?          @map("estimate_hours") @ignore
   version              Int             @default(1)
   inputVersion         Int             @default(0) @map("input_version")
   /// Marks a layout stale; never rejects plan writes.
   sourceVersion        Int             @default(0) @map("source_version")
-  /// Valid for the plan version it was posted with (see `readPlanSummary`); a legacy value reads as
-  /// pending, never as a plan with no work.
-  summary              Json?
+  /// Unused.
+  summary              Json?           @ignore
   /// Full pre-cut skill dependencies, including aliases, for content-writer invalidation.
   sourceSkillIds       String[]        @default([]) @map("source_skill_ids") @db.Uuid
   model                String?
@@ -233,9 +238,8 @@ model Plan {
   noticeWaitUntil      DateTime?       @map("notice_wait_until")
   /// A notice recorded before then is the plan's own, so Today never shows it as news.
   noticeWaitEndedAt    DateTime?       @map("notice_wait_ended_at")
-  /// 0 to 1, as of the last planning, so a new day can tell when falling behind puts the date at
-  /// risk. Null for plans without a date.
-  coveredShare         Float?          @map("covered_share")
+  /// Unused.
+  coveredShare         Float?          @map("covered_share") @ignore
   /// A system refresh that would plan from the same inputs writes nothing, so opening the app with
   /// nothing new never moves the plan.
   inputsKey            String?         @map("inputs_key")
@@ -332,12 +336,13 @@ model PlanItem {
   skill         Skill?         @relation(fields: [skillId], references: [id], onDelete: SetNull)
   /// A stand-in's size in its skill's lessons; null for every other item.
   lessons       Int?           @db.SmallInt
-  /// Exact study time from the selected build; null until a legacy item is initialized.
+  /// The previous planner's estimate still used when issuing certificates for lessons it laid out.
   minutes       Float?
-  /// Versioned workload, projected membership and consumed teaching interval facts.
+  /// Facts for a language unit call or phase challenge.
   facts         Json?
   titleSnapshot String         @map("title_snapshot")
-  scheduledFor  DateTime?      @map("scheduled_for") @db.Date
+  /// Unused.
+  scheduledFor  DateTime?      @map("scheduled_for") @ignore @db.Date
   completedAt   DateTime?      @map("completed_at")
   createdAt     DateTime       @default(now()) @map("created_at")
   updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at")

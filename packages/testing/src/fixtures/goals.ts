@@ -13,8 +13,6 @@ import { type FixtureAttrs } from "./_utils/fixture-attrs";
 import { lessonSkillFixture } from "./library-lessons";
 import { skillFixture } from "./skills";
 
-const DEFAULT_DAILY_MINUTES = 20;
-
 const SETUP_ANSWERED = [
   "purpose",
   "role",
@@ -37,7 +35,6 @@ export async function goalFixture({
   Pick<Goal, "userId">) {
   return prisma.goal.create({
     data: {
-      dailyMinutes: DEFAULT_DAILY_MINUTES,
       details: { answered: SETUP_ANSWERED, ...details },
       displayName: title,
       kind: "learn",
@@ -59,8 +56,7 @@ export function daysAfterLearnerToday({ days, timeZone }: { days: number; timeZo
   return new Date(getDateInTimeZone({ date: new Date(), timeZone }).getTime() + days * MS_PER_DAY);
 }
 
-type PlanAttrs = FixtureAttrs<Plan, "graph" | "phases" | "settings" | "summary"> &
-  Pick<Plan, "goalId">;
+type PlanAttrs = FixtureAttrs<Plan, "graph" | "phases" | "settings"> & Pick<Plan, "goalId">;
 
 type PlanItemAttrs = Omit<Parameters<typeof planItemFixture>[0], "planId">;
 
@@ -287,8 +283,6 @@ async function snapshotPlan(planId: string) {
   });
 
   return {
-    coveredShare: plan.coveredShare,
-    estimateHours: plan.estimateHours,
     inputsKey: plan.inputsKey,
     items: plan.items.map((item) => ({
       chapterId: item.chapterId,
@@ -300,7 +294,6 @@ async function snapshotPlan(planId: string) {
       lessons: item.lessons,
       minutes: item.minutes,
       phase: item.phase,
-      scheduledFor: toIsoDay(item.scheduledFor),
       skillId: item.skillId,
       status: item.status,
       titleSnapshot: item.titleSnapshot,
@@ -308,11 +301,10 @@ async function snapshotPlan(planId: string) {
     phases: plan.phases,
     sourceSkillIds: plan.sourceSkillIds,
     state: {
-      goal: { dailyMinutes: plan.goal.dailyMinutes, targetDate: toIsoDay(plan.goal.targetDate) },
+      goal: { targetDate: toIsoDay(plan.goal.targetDate) },
       graph: plan.graph,
       settings: plan.settings,
     },
-    summary: plan.summary,
     todaySession: null,
   };
 }

@@ -23,7 +23,6 @@ import {
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { start } from "workflow/api";
@@ -33,8 +32,6 @@ import { callContentWorkflow } from "../calls/call-content-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { sessionPreparationWorkflow } from "./session-preparation-workflow";
-
-const TIME_ZONE = "UTC";
 
 async function nurseWithWrittenLessons() {
   const user = await userFixture();
@@ -328,7 +325,6 @@ describe(sessionPreparationWorkflow, () => {
 
   it("outlines at the flex tier the first chapters of a skill due soon that no course teaches yet", async () => {
     const user = await userFixture();
-    const today = getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE });
 
     const [goal, course, skill] = await Promise.all([
       goalFixture({ userId: user.id }),
@@ -357,24 +353,9 @@ describe(sessionPreparationWorkflow, () => {
     const [later, lesson] = await Promise.all([skillFixture(), libraryLessonFixture()]);
 
     await Promise.all([
-      planItemFixture({
-        lessonId: lesson.id,
-        planId: plan.id,
-        position: 0,
-        scheduledFor: new Date(today.getTime() + 86_400_000),
-      }),
-      planItemFixture({
-        planId: plan.id,
-        position: 1,
-        scheduledFor: new Date(today.getTime() + 3 * 86_400_000),
-        skillId: skill.id,
-      }),
-      planItemFixture({
-        planId: plan.id,
-        position: 2,
-        scheduledFor: new Date(today.getTime() + 30 * 86_400_000),
-        skillId: later.id,
-      }),
+      planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0 }),
+      planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
+      planItemFixture({ planId: plan.id, position: 2, skillId: later.id }),
     ]);
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
@@ -392,7 +373,6 @@ describe(sessionPreparationWorkflow, () => {
 
   it("outlines today's stand-in as the band the learner waits on", async () => {
     const user = await userFixture();
-    const today = getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE });
 
     const [goal, course, skill] = await Promise.all([
       goalFixture({ userId: user.id }),
@@ -418,7 +398,7 @@ describe(sessionPreparationWorkflow, () => {
       },
     });
 
-    await planItemFixture({ planId: plan.id, position: 0, scheduledFor: today, skillId: skill.id });
+    await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
@@ -427,11 +407,10 @@ describe(sessionPreparationWorkflow, () => {
     ]);
   });
 
-  it.each([{ background: false, days: 0, lessonDays: 0, when: "today" }])(
+  it.each([{ background: false, when: "today" }])(
     "outlines the next chapter of a language skill whose stand-in is due $when",
-    async ({ background, days, lessonDays }) => {
+    async ({ background }) => {
       const user = await userFixture();
-      const today = getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE });
 
       const [course, skill, chapter, lesson] = await Promise.all([
         courseFixture({ language: "pt", outlineStatus: "completed", targetLanguage: "en" }),
@@ -470,19 +449,8 @@ describe(sessionPreparationWorkflow, () => {
         courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
         prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
         chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
-        planItemFixture({
-          lessonId: lesson.id,
-          planId: plan.id,
-          position: 0,
-          scheduledFor: new Date(today.getTime() + lessonDays * 86_400_000),
-          skillId: skill.id,
-        }),
-        planItemFixture({
-          planId: plan.id,
-          position: 1,
-          scheduledFor: new Date(today.getTime() + days * 86_400_000),
-          skillId: skill.id,
-        }),
+        planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, skillId: skill.id }),
+        planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
       ]);
 
       await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });

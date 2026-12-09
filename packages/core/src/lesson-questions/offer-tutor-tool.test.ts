@@ -36,10 +36,7 @@ const ANSWER_RUN = {
   runId: "run-goal-tutor",
 };
 
-async function setup({
-  dailyMinutes = 12,
-  skippedAreas = [],
-}: { dailyMinutes?: number; skippedAreas?: string[] } = {}) {
+async function setup({ skippedAreas = [] }: { skippedAreas?: string[] } = {}) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
@@ -52,7 +49,6 @@ async function setup({
   });
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes,
     settings: { skippedAreas, startDate: "2020-09-28" },
     userId: user.id,
   });
@@ -251,7 +247,7 @@ describe("app tools the buddy offers", () => {
   });
 
   it("says when a tool can't help now instead of offering it", async () => {
-    const { goal } = await setup({ dailyMinutes: 120 });
+    const { goal } = await setup();
     const asked = await askBuddy(goal.id);
 
     await expect(

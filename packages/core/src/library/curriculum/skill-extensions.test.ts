@@ -92,11 +92,10 @@ async function courseSetup() {
   return { chapter, course, skill };
 }
 
-async function setup({ dailyMinutes = 30 }: { dailyMinutes?: number } = {}) {
+async function setup() {
   const [user, { chapter, course, skill }] = await Promise.all([userFixture(), courseSetup()]);
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes,
     details: { answered: ["reason", "level", "targetDate", "buddy", "placement", "schedule"] },
     kind: "language",
     language: "pt",
@@ -151,7 +150,6 @@ async function learnSetup(skills: { lessons: number; outlined: number }[]) {
   );
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 30,
     kind: "learn",
     primaryCourseId: course.id,
     settings: { startDate: "2020-09-28" },
@@ -294,7 +292,6 @@ describe("skill extensions", () => {
     });
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 30,
       kind: "language",
       language: "pt",
       primaryCourseId: course.id,
@@ -521,8 +518,7 @@ describe("skill extensions", () => {
   });
 
   it("swaps the next chapter's lessons in for part of the stand-in when the goal re-plans", async () => {
-    const { course, goal, plan, skill } = await setup({ dailyMinutes: 20 });
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const { course, goal, plan, skill } = await setup();
 
     await addChapter({
       courseId: course.id,
@@ -537,10 +533,7 @@ describe("skill extensions", () => {
       goalIds: [goal.id],
     });
 
-    const [items, after] = await Promise.all([
-      planItems(plan.id),
-      prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-    ]);
+    const items = await planItems(plan.id);
 
     const lessons = items.filter((item) => item.kind === "lesson");
 
@@ -549,8 +542,6 @@ describe("skill extensions", () => {
     expect(lessons.filter((item) => !item.lessonId).map((item) => item.skillId)).toStrictEqual([
       skill.id,
     ]);
-
-    expect(after.estimateHours).toBeCloseTo(before.estimateHours ?? 0);
   });
 
   it("puts the next chapter in the stand-in's place this week, before the rest of the skill", async () => {

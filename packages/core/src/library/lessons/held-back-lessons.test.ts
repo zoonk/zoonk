@@ -93,7 +93,6 @@ async function plannedLesson(lessonId: string) {
     studySessionFixture({
       goalId: goal.id,
       localDate: new Date(Date.UTC(2026, 0, 1)),
-      status: "completed",
       userId: user.id,
     }),
     planItemFixture({ lessonId, planId: plan.id, position: 0 }),

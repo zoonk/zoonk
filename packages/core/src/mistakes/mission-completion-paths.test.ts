@@ -88,9 +88,8 @@ async function expectMissionDone({ dayId, userId }: { dayId: string; userId: str
   ]);
 
   expect(day).toMatchObject({
-    endedAt: null,
     missions: { picks: [{ completedBy: expect.anything(), done: 1 }] },
-    status: "planned",
+    startedAt: null,
   });
 
   expect(Number(progress?.totalBrainPower ?? 0)).toBe(events._sum.brainPower ?? 0);

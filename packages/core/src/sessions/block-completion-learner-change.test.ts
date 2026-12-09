@@ -46,7 +46,6 @@ async function setup(kind: CompletionKind) {
     goalId: goal.id,
     missions: { picks: [], version: 1 },
     startedAt: new Date(),
-    status: "active",
     userId: user.id,
   });
 
@@ -156,7 +155,7 @@ async function assertCompleted({
 
   await expect(
     prisma.studySession.findUniqueOrThrow({ where: { id: day.session.id } }),
-  ).resolves.toMatchObject({ status: "active" });
+  ).resolves.toMatchObject({ startedAt: day.session.startedAt });
 }
 
 describe("block completions before the day finishes", () => {

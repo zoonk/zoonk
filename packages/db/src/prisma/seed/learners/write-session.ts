@@ -1,23 +1,16 @@
 import {
   type AttemptEvidence,
-  type MasteryState,
-  Prisma,
+  type Prisma,
   type StudyBlockKind,
-  type StudyBlockStatus,
-  type StudyFreshStart,
-  type StudySessionStatus,
 } from "../../../generated/prisma/client";
 import { localTimeFields } from "../_utils/dates";
 import { seedId } from "../_utils/seed-id";
-import { toLearnerSkillMemory } from "./memory-presets";
 import { type SeedLearner } from "./types";
 import { type LearnerScope, scopeDay } from "./write-goal";
 import { writeTodayHistory } from "./write-history";
 import { studyMoment, writeAttempts } from "./write-learning";
 
 type SeedSession = NonNullable<SeedLearner["session"]>;
-
-const ENERGY_GAINED_TODAY = 3;
 
 export type BuiltBlock = {
   canDo: string | null;
@@ -45,10 +38,7 @@ export type BuiltDay = {
   /** By the block's position. */
   answers: ReadonlyMap<number, readonly BlockAnswer[]>;
   blocks: readonly BuiltBlock[];
-  freshStart: StudyFreshStart | null;
   missions: Prisma.InputJsonObject;
-  planVersion: number | null;
-  plannedMinutes: number;
 };
 
 export type FinishedBlock = BuiltBlock & {
@@ -64,7 +54,7 @@ export type SeededToday = {
   /** The id the block at `position` gets: a math problem's numbers depend on its block. */
   blockId: (position: number) => string;
   sessionId: string;
-  write: (day: BuiltDay, deferCompletion?: boolean) => Promise<FinishedBlock[]>;
+  write: (day: BuiltDay) => Promise<FinishedBlock[]>;
 };
 
 function todaySessionId(learner: SeedLearner): string {
@@ -73,14 +63,6 @@ function todaySessionId(learner: SeedLearner): string {
 
 function todayBlockId(learner: SeedLearner, position: number): string {
   return seedId(`learner:${learner.key}:session:today:block:${position}`);
-}
-
-function getBlockStatus(session: SeedSession, turn: number): StudyBlockStatus {
-  if (turn < session.finished) {
-    return "completed";
-  }
-
-  return turn === session.finished && session.started ? "active" : "pending";
 }
 
 function isMistakesRun(block: BuiltBlock): boolean {
@@ -136,41 +118,6 @@ function orderOfStudy({
   };
 }
 
-function getSessionStatus({
-  blocks,
-  deferCompletion,
-  session,
-}: {
-  blocks: readonly BuiltBlock[];
-  deferCompletion: boolean;
-  session: SeedSession;
-}): StudySessionStatus {
-  if (!deferCompletion && blocks.length > 0 && session.finished >= blocks.length) {
-    return "completed";
-  }
-
-  return session.finished > 0 || session.started ? "active" : "planned";
-}
-
-function toStartSnapshot(scope: LearnerScope, earnedToday: number): Prisma.InputJsonObject {
-  const { learner, lookup, now } = scope;
-
-  const skillStates: Record<string, MasteryState> = Object.fromEntries(
-    learner.skills.map(({ memory, skill }) => [
-      lookup.skill(skill),
-      toLearnerSkillMemory(memory, now).state,
-    ]),
-  );
-
-  return {
-    brainPower: learner.brainPower - earnedToday,
-    energy: learner.history.energy - ENERGY_GAINED_TODAY,
-    masteryRewards: {},
-    preparation: null,
-    skillStates,
-  };
-}
-
 function placeBlocks(
   scope: LearnerScope,
   { blocks, order, progress }: { blocks: readonly BuiltBlock[] } & ReturnType<typeof orderOfStudy>,
@@ -178,23 +125,28 @@ function placeBlocks(
   const minutesBefore = (turn: number) =>
     order.slice(0, turn).reduce((sum, block) => sum + block.estimatedMinutes, 0);
 
-  return blocks.map((block, position) => {
+  return blocks.flatMap((block, position) => {
     const turn = order.indexOf(block);
-    const status = getBlockStatus(progress, turn);
-    const isStarted = status !== "pending";
+    const completed = turn < progress.finished;
+    const active = turn === progress.finished && progress.started;
 
-    return {
-      // Seeded work resumes with a paused clock instead of counting the time since its start.
-      block:
-        status === "active"
+    if (!completed && !active) {
+      return [];
+    }
+
+    return [
+      {
+        // Seeded work resumes with a paused clock instead of counting the time since its start.
+        block: active
           ? { ...block, payload: { ...block.payload, timing: { activeAt: null, elapsedMs: 0 } } }
           : block,
-      completedAt: status === "completed" ? studyMoment(scope, 0, minutesBefore(turn + 1)) : null,
-      id: todayBlockId(scope.learner, position),
-      position,
-      startedAt: isStarted ? studyMoment(scope, 0, minutesBefore(turn)) : null,
-      status,
-    };
+        completedAt: completed ? studyMoment(scope, 0, minutesBefore(turn + 1)) : null,
+        id: todayBlockId(scope.learner, position),
+        position,
+        startedAt: studyMoment(scope, 0, minutesBefore(turn)),
+        status: completed ? ("completed" as const) : ("active" as const),
+      },
+    ];
   });
 }
 
@@ -252,45 +204,37 @@ function toBlockAttempts(
 /** The id is stable, so each run moves the seeded session to today. */
 async function writeDay(
   scope: LearnerScope,
-  {
-    day,
-    deferCompletion,
-    goalId,
-    session,
-  }: { day: BuiltDay; deferCompletion: boolean; goalId: string; session: SeedSession },
+  { day, goalId, session }: { day: BuiltDay; goalId: string; session: SeedSession },
 ): Promise<FinishedBlock[]> {
   const { learner, prisma, userId } = scope;
   const id = todaySessionId(learner);
   const reached = await stopAtUnwrittenLesson(scope, { blocks: day.blocks, session });
   const { order, progress: seedProgress } = orderOfStudy({ blocks: day.blocks, session: reached });
   const placed = placeBlocks(scope, { blocks: day.blocks, order, progress: seedProgress });
-  const status = getSessionStatus({ blocks: day.blocks, deferCompletion, session: seedProgress });
-  const startedAt = status === "planned" ? null : studyMoment(scope, 0);
+  const startedAt = placed.length > 0 ? studyMoment(scope, 0) : null;
 
   const finished = placed.flatMap(({ block, completedAt, position, startedAt: blockStart }) =>
     completedAt && blockStart
-      ? [{ ...block, answers: day.answers.get(position) ?? [], completedAt, startedAt: blockStart }]
+      ? [
+          {
+            ...block,
+            answers: day.answers.get(position) ?? [],
+            completedAt,
+            position,
+            startedAt: blockStart,
+          },
+        ]
       : [],
   );
 
   const brainPower = await writeTodayHistory(scope, { blocks: finished, goalId });
-  const earnedToday = brainPower.reduce((sum, earned) => sum + earned, 0);
+
+  const powerByPosition = new Map(
+    finished.map(({ position }, index) => [position, brainPower[index]]),
+  );
 
   await prisma.studySession.create({
-    data: {
-      endedAt: status === "completed" ? (finished.at(-1)?.completedAt ?? null) : null,
-      freshStart: day.freshStart,
-      goalId,
-      id,
-      localDate: scopeDay(scope, 0),
-      missions: day.missions,
-      planVersion: day.planVersion,
-      plannedMinutes: day.plannedMinutes,
-      startSnapshot: startedAt ? toStartSnapshot(scope, earnedToday) : Prisma.DbNull,
-      startedAt,
-      status,
-      userId,
-    },
+    data: { goalId, id, localDate: scopeDay(scope, 0), missions: day.missions, startedAt, userId },
   });
 
   await Promise.all([
@@ -298,7 +242,7 @@ async function writeDay(
       data: placed.map(({ block, id: blockId, position, ...progress }) => ({
         ...block,
         ...progress,
-        brainPower: brainPower[position] ?? 0,
+        brainPower: powerByPosition.get(position) ?? 0,
         id: blockId,
         position,
         sessionId: id,
@@ -323,7 +267,6 @@ export function toSeededToday(
     now: scope.now,
     sessionId: todaySessionId(scope.learner),
     timeZone: scope.learner.timeZone,
-    write: (day, deferCompletion = false) =>
-      writeDay(scope, { day, deferCompletion, goalId, session }),
+    write: (day) => writeDay(scope, { day, goalId, session }),
   };
 }

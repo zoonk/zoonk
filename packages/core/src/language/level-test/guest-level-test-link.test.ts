@@ -51,7 +51,6 @@ async function createAnsweredTest(targetLanguage = "fr") {
 
   const goal = await prisma.goal.create({
     data: {
-      dailyMinutes: 20,
       details: { level: "A2" },
       displayName: "French",
       kind: "language",

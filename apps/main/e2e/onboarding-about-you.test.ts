@@ -22,7 +22,6 @@ const SKIPPED_ALL = [
 
 async function createGoalAtAboutYou(userId: string, answered: string[] = BEFORE_ABOUT_YOU) {
   const goal = await goalFixture({
-    dailyMinutes: 30,
     details: { answered, level: "none" },
     planRevealedAt: null,
     prompt: `learn algebra ${randomUUID()}`,

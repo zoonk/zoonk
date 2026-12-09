@@ -9,7 +9,6 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 
 const LEARN_KINDS = ["chapter", "lesson"] as const;
 const DATE_DAYS_AGO = -3;
-const HELD_BACK_DAYS_AGO = -4;
 const START_DAYS_AGO = -7;
 
 function isoDaysFromNow(days: number): string {
@@ -24,7 +23,6 @@ export function countSetAside(goalId: string): Promise<number> {
 
 export async function createPastDateGoal(kind: "exam" | "learn") {
   const date = isoDaysFromNow(DATE_DAYS_AGO);
-  const scheduledFor = new Date(isoDaysFromNow(HELD_BACK_DAYS_AGO));
   const startDate = isoDaysFromNow(START_DAYS_AGO);
 
   const [user, skill, lessons] = await Promise.all([
@@ -47,7 +45,6 @@ export async function createPastDateGoal(kind: "exam" | "learn") {
       graph: { skills: plannedSkills([{ ...skill, lessons: lessons.length }]) },
       items: lessons.map((lesson) => ({
         lessonId: lesson.id,
-        scheduledFor,
         skillId: skill.id,
         status: "skipped",
         titleSnapshot: lesson.title,

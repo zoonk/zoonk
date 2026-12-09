@@ -34,7 +34,7 @@ async function setup() {
   const weak = library.skills[1];
 
   const [{ goal, plan }] = await Promise.all([
-    unplannedGoalFixture({ dailyMinutes: 20, language: "en", userId: user.id }),
+    unplannedGoalFixture({ language: "en", userId: user.id }),
     skillPrerequisiteFixture({ prerequisiteId: prerequisite.id, skillId: weak?.id ?? "" }),
   ]);
 

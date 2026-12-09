@@ -153,7 +153,6 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
   );
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 240,
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
     id: `${FIXTURE_ID_PREFIX}${crypto.randomUUID().slice(-12)}`,

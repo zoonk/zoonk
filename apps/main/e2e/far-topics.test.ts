@@ -6,20 +6,15 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Page, expect, test } from "./fixtures";
 import { openAs } from "./study-day";
 
 const GENERATIONS_URL = "**/v1/goals/*/skills/*/outline/generations";
 const OUTLINE_URL = /\/v1\/goals\/[^/]+\/skills\/[^/]+\/outline$/u;
 
-/** Past the two weeks the plan writes ahead. */
-const START_DAYS = 60;
-
 async function createLearner() {
   const user = await createE2EUser(getBaseURL());
   const suffix = uniqueTag(6);
-  const start = new Date(Date.now() + START_DAYS * MS_PER_DAY);
 
   const [goal, course, chapter, now, far] = await Promise.all([
     goalFixture({ timezone: "UTC", title: `Learn statistics ${suffix}`, userId: user.id }),
@@ -54,13 +49,7 @@ async function createLearner() {
 
   await Promise.all([
     planItemFixture({ chapterId: chapter.id, planId: plan.id, position: 0, skillId: now.id }),
-    planItemFixture({
-      lessons: 12,
-      planId: plan.id,
-      position: 2,
-      scheduledFor: start,
-      skillId: far.id,
-    }),
+    planItemFixture({ lessons: 12, planId: plan.id, position: 2, skillId: far.id }),
   ]);
 
   return { far, user };

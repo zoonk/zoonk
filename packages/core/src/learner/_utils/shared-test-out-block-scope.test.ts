@@ -46,7 +46,6 @@ describe("test-out block scope across goals", () => {
     const day = await studySessionFixture({
       goalId: otherGoal.id,
       startedAt: NOW,
-      status: "active",
       userId: user.id,
     });
 

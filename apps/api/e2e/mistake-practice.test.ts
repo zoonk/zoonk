@@ -38,7 +38,7 @@ async function createMistakeGoal({
   userId: string;
 }) {
   const [goal, skills, lessons] = await Promise.all([
-    goalFixture({ dailyMinutes: 30, timezone: "UTC", userId }),
+    goalFixture({ timezone: "UTC", userId }),
     Promise.all([skillFixture({ name: "Discounts" }), skillFixture({ name: "Ratios" })]),
     Promise.all([
       libraryLessonFixture({
@@ -125,7 +125,7 @@ test.describe("Mistake practice API", () => {
 
     const [today, study] = await Promise.all([
       prisma.mistake.update({ data: { missedAt: new Date() }, where: { id: mistake.id } }),
-      studySessionFixture({ goalId: goal.id, startedAt: new Date(), status: "active", userId }),
+      studySessionFixture({ goalId: goal.id, startedAt: new Date(), userId }),
     ]);
 
     const anotherItem = await itemFixture({
@@ -259,7 +259,7 @@ test.describe("Mistake practice API", () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "spoken-mistake-limit" });
 
     const [session, lesson] = await Promise.all([
-      studySessionFixture({ startedAt: new Date(), status: "active", userId }),
+      studySessionFixture({ startedAt: new Date(), userId }),
       libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
       usageRecordsFixture({
         count: getUsageRule({ kind: "assist", tier: "free" }).day ?? 0,

@@ -38,7 +38,6 @@ async function readyToFinish(userId: string, kind: "boss" | "weekly" = "weekly")
         ],
         version: 1,
       },
-      status: "active",
       userId,
     }),
     itemFixture({ content: choiceItemContent(), skillId: skill.id }),

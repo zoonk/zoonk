@@ -68,7 +68,6 @@ async function learner({
   const user = await userFixture();
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     primaryCourseId: course.id,
     settings: { startDate: "2020-09-28" },
     timezone: "UTC",

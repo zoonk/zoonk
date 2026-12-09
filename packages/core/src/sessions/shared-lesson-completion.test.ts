@@ -39,12 +39,7 @@ async function setup() {
 
   const sessions = await Promise.all(
     goals.map((goal) =>
-      studySessionFixture({
-        goalId: goal.id,
-        startedAt: NOW,
-        status: "active",
-        userId: goal.userId,
-      }),
+      studySessionFixture({ goalId: goal.id, startedAt: NOW, userId: goal.userId }),
     ),
   );
 
@@ -63,7 +58,6 @@ async function setup() {
   const ended = await studySessionFixture({
     goalId: other.goalId,
     localDate: new Date("2020-09-27"),
-    status: "completed",
     userId: user.id,
   });
 

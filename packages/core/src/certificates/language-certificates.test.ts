@@ -905,54 +905,50 @@ describe("a level's size, each written lesson counted once", () => {
     },
   );
 
-  it.each([10])(
-    "earns no level below half for a dated plan whose lessons teach two levels, at %s minutes a day",
-    async (dailyMinutes) => {
-      freezeClock();
+  it("earns no level below half when lessons teach two levels", async () => {
+    freezeClock();
 
-      const fixture = await italianPlan({
-        items: [
-          ...Array.from({ length: 3 }, () => ({ skill: 0 })),
-          ...Array.from({ length: 3 }, () => ({ skill: 1 })),
-        ],
-        skills: [
-          { lessons: 3, level: "A1" },
-          { lessons: 3, level: "A2" },
-        ],
-      });
+    const fixture = await italianPlan({
+      items: [
+        ...Array.from({ length: 3 }, () => ({ skill: 0 })),
+        ...Array.from({ length: 3 }, () => ({ skill: 1 })),
+      ],
+      skills: [
+        { lessons: 3, level: "A1" },
+        { lessons: 3, level: "A2" },
+      ],
+    });
 
-      await shareLessons(fixture);
-      await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
-      await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 1 });
-      await prisma.planItem.deleteMany({ where: { planId: fixture.plan.id } });
+    await shareLessons(fixture);
+    await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
+    await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 1 });
+    await prisma.planItem.deleteMany({ where: { planId: fixture.plan.id } });
 
-      await prisma.goal.update({
-        data: {
-          dailyMinutes,
-          details: { level: "none", targetLevel: "A1" },
-          targetDate: daysAfterLearnerToday({ days: 1, timeZone: TIME_ZONE }),
-        },
-        where: { id: fixture.goal.id },
-      });
+    await prisma.goal.update({
+      data: {
+        details: { level: "none", targetLevel: "A1" },
+        targetDate: daysAfterLearnerToday({ days: 1, timeZone: TIME_ZONE }),
+      },
+      where: { id: fixture.goal.id },
+    });
 
+    await refreshGoalPath({ goalId: fixture.goal.id });
+    const [first] = await listTodoLessons(fixture);
+
+    if (first?.lessonId) {
+      await finishLessonId(fixture, first.lessonId);
+      await testOutSkill(fixture, 0);
       await refreshGoalPath({ goalId: fixture.goal.id });
-      const [first] = await listTodoLessons(fixture);
+    }
 
-      if (first?.lessonId) {
-        await finishLessonId(fixture, first.lessonId);
-        await testOutSkill(fixture, 0);
-        await refreshGoalPath({ goalId: fixture.goal.id });
-      }
+    const [next] = await listTodoLessons(fixture);
 
-      const [next] = await listTodoLessons(fixture);
+    if (next?.lessonId) {
+      await finishLessonId(fixture, next.lessonId);
+    }
 
-      if (next?.lessonId) {
-        await finishLessonId(fixture, next.lessonId);
-      }
-
-      await expect(listLevelKeys(fixture.user.id)).resolves.not.toContain("it:A1");
-    },
-  );
+    await expect(listLevelKeys(fixture.user.id)).resolves.not.toContain("it:A1");
+  });
 
   it.each([false])(
     "leaves out the lessons of an area removed after its test-out (course: %s)",

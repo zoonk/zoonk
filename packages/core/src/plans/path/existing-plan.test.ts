@@ -38,7 +38,7 @@ describe("a path projected from an existing dated plan", () => {
     await prisma.$transaction([
       prisma.plan.update({ data: { inputsKey: oldKey }, where: { id: plan.id } }),
       prisma.planItem.updateMany({
-        data: { scheduledFor: oldDate, status: "skipped" },
+        data: { status: "skipped" },
         where: { id: { in: [setAside.id, withdrawn.id] } },
       }),
       prisma.lesson.update({ data: { setAsideAt: oldDate }, where: { id: withdrawn.lessonId } }),

@@ -94,7 +94,7 @@ async function staleTabRun(scope: "block" | "mock") {
 }
 
 async function practiceBlock({ mistakeId, userId }: { mistakeId: string; userId: string }) {
-  const session = await studySessionFixture({ startedAt: new Date(), status: "active", userId });
+  const session = await studySessionFixture({ startedAt: new Date(), userId });
 
   const block = await studySessionBlockFixture({
     kind: "review",
@@ -144,7 +144,7 @@ describe("Scoped mistake practice", () => {
 
     const [assigned, session] = await Promise.all([
       questions(user.id),
-      studySessionFixture({ startedAt: new Date(), status: "active", userId: user.id }),
+      studySessionFixture({ startedAt: new Date(), userId: user.id }),
     ]);
 
     const [first, last, retired, outside] = assigned;
@@ -231,11 +231,7 @@ describe("Scoped mistake practice", () => {
     const user = await userFixture();
     const [played, unplayable, outside] = await questions(user.id);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "review",
@@ -302,11 +298,7 @@ describe("Scoped mistake practice", () => {
     const all = await questions(user.id);
     const assigned = all.slice(0, 2);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "practice",

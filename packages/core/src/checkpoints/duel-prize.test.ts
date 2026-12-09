@@ -54,7 +54,6 @@ async function openedDuels(kind: CheckpointKind) {
       },
       kind: weekly ? "checkpoint" : "boss",
       planId: plan.id,
-      scheduledFor: SESSION_TODAY,
     }),
     Promise.all(
       Array.from({ length: WEEKLY_TRICKSTER_QUESTIONS }, () =>
@@ -68,7 +67,6 @@ async function openedDuels(kind: CheckpointKind) {
       goalId: goal.id,
       localDate,
       startedAt,
-      status: "active",
       userId: user.id,
     });
 

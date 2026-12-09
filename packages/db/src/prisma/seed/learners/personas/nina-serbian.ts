@@ -8,9 +8,9 @@ export const ninaSerbian: SeedLearner = {
   brainPower: 40,
   email: "v2-serbian@zoonk.test",
   goal: {
+    activityTime: "08:00",
     course: serbianCourse,
     createdDay: -2,
-    dailyMinutes: 15,
     details: {
       answered: ["reason", "targetDate", "level", "buddy", "placement"],
       level: "A1",
@@ -28,7 +28,6 @@ export const ninaSerbian: SeedLearner = {
       phases: [{ name: en("Saying your first words") }, { name: en("Finding your way") }],
     },
     prompt: en("i want to learn serbian to talk with my partner's family in belgrade"),
-    studyTime: "08:00",
     title: en("Serbian for family visits"),
   },
   history: { accuracy: 0.8, days: 1, energy: 70, minutesPerDay: 12, skipChance: 0 },

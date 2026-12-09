@@ -10,7 +10,6 @@ import {
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Page, expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
 import { pressThrough, storyOnward } from "./study-day";
@@ -40,14 +39,7 @@ async function createLastLessonGoal(userId: string, kind: "exam" | "learn" = "le
   const [plan] = await Promise.all([
     planFixture({
       goalId: goal.id,
-      items: [
-        {
-          chapterId: chapter.id,
-          lessonId: lesson.id,
-          scheduledFor: new Date(Date.now() + MS_PER_DAY),
-          skillId: skill.id,
-        },
-      ],
+      items: [{ chapterId: chapter.id, lessonId: lesson.id, skillId: skill.id }],
     }),
     learningProfileFixture({ activeGoalId: goal.id, userId }),
   ]);
@@ -69,13 +61,7 @@ async function createFinishedLevelExamGoal(userId: string) {
       data: { status: "done" },
       where: { kind: { in: ["chapter", "lesson"] }, planId: plan.id },
     }),
-    planItemFixture({
-      kind: "mock",
-      planId: plan.id,
-      position: MOCK_POSITION,
-      scheduledFor: new Date(Date.now() + 7 * MS_PER_DAY),
-      titleSnapshot: "",
-    }),
+    planItemFixture({ kind: "mock", planId: plan.id, position: MOCK_POSITION, titleSnapshot: "" }),
   ]);
 
   return goal;

@@ -82,7 +82,6 @@ export async function createStudyDay({
   const { discounts, items, lesson, percentages } = content;
 
   const goal = await goalFixture({
-    dailyMinutes: 10,
     kind: "exam",
     targetDate: new Date(toUTCMidnight(new Date()).getTime() + DAYS_TO_EXAM * MS_PER_DAY),
     timezone: "UTC",
@@ -100,7 +99,7 @@ export async function createStudyDay({
       goalId: goal.id,
       items: [{ lessonId: lesson.id, skillId: discounts.id, titleSnapshot: lesson.title }],
     }),
-    studySessionFixture({ goalId: goal.id, plannedMinutes: 7, userId: user.id }),
+    studySessionFixture({ goalId: goal.id, userId: user.id }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
     attemptFixture({
       answer: { selectedIndex: 1 },

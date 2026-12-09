@@ -41,7 +41,6 @@ async function createReviewMatch() {
       skillId: skill.id,
     }),
     goalFixture({
-      dailyMinutes: 10,
       kind: "exam",
       targetDate: new Date(toUTCMidnight(new Date()).getTime() + DAYS_TO_EXAM * MS_PER_DAY),
       timezone: "UTC",
@@ -52,7 +51,7 @@ async function createReviewMatch() {
 
   const [, session] = await Promise.all([
     planFixture({ goalId: goal.id }),
-    studySessionFixture({ goalId: goal.id, plannedMinutes: 5, userId: user.id }),
+    studySessionFixture({ goalId: goal.id, userId: user.id }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);
 

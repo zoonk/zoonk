@@ -86,7 +86,7 @@ export async function createCheckpointLearner() {
         ),
       ),
     ),
-    studySessionFixture({ goalId: goal.id, planVersion: plan.version, userId: user.id }),
+    studySessionFixture({ goalId: goal.id, userId: user.id }),
     ...lessons.map((lesson, index) =>
       lessonSkillFixture({ lessonId: lesson.id, skillId: skills[index]?.id ?? "" }),
     ),

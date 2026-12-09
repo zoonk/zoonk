@@ -44,7 +44,6 @@ async function dueLearner() {
 
   const goal = await goalFixture({
     createdAt: new Date("2026-10-01T12:00:00Z"),
-    dailyMinutes: 25,
     timezone: "UTC",
     title: "Italian",
     userId: user.id,

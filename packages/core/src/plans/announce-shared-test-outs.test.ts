@@ -37,7 +37,6 @@ describe("shared test-out notices", () => {
     const day = await studySessionFixture({
       goalId: other.goal.id,
       startedAt: NOW,
-      status: "active",
       userId: user.id,
     });
 

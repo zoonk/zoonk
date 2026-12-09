@@ -12,7 +12,6 @@ import {
 } from "@zoonk/testing/fixtures/language";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import {
   challengeGenerationSchema,
   challengeStartResponseSchema,
@@ -44,7 +43,7 @@ async function createGoalAtBoss(
   }: { lessonsLeft?: number; questionsPerSkill?: number } = {},
 ) {
   const [goal, [skills, next], lessons] = await Promise.all([
-    goalFixture({ dailyMinutes: 30, timezone: "UTC", userId }),
+    goalFixture({ timezone: "UTC", userId }),
     Promise.all([
       Promise.all(SKILL_NAMES.map((name) => skillFixture({ name }))),
       skillFixture({ name: "Percent change" }),
@@ -79,12 +78,7 @@ async function createGoalAtBoss(
             titleSnapshot: lesson.title,
           };
         }),
-        {
-          kind: "boss" as const,
-          position: SKILL_NAMES.length,
-          scheduledFor: getDateInTimeZone({ date: new Date(), timeZone: "UTC" }),
-          titleSnapshot: "Boss",
-        },
+        { kind: "boss" as const, position: SKILL_NAMES.length, titleSnapshot: "Boss" },
       ],
       phases: [{ name: "Basics" }, { name: "Mix" }],
     }),

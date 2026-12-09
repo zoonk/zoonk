@@ -197,12 +197,7 @@ async function seedChallenge({ goal, localDate, now, state, userId }: SeedContex
   if (state === "lost") {
     await prisma.studySession.deleteMany({ where: { userId } });
 
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      localDate,
-      planVersion: goal.plan?.version,
-      userId,
-    });
+    const session = await studySessionFixture({ goalId: goal.id, localDate, userId });
 
     const block = await studySessionBlockFixture({
       kind: "checkpoint",

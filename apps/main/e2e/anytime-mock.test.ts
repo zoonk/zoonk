@@ -1,7 +1,6 @@
 import { type Page } from "@playwright/test";
 import { writtenAnswerSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { prisma } from "@zoonk/db";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { isJsonObject } from "@zoonk/utils/json";
 import { WRITTEN_ESSAY } from "./anytime-mock-exams";
@@ -185,17 +184,27 @@ test.describe("Mocks whenever the learner wants", () => {
     await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
   });
 
-  test("a scheduled mock follows its paper after a long queue and offers Start when it is written", async ({
+  test("a mock stop follows its paper after a long queue and offers Start when it is written", async ({
     browser,
   }) => {
-    const { blueprint, goal, plan, skills, user } = await createAnytimeMockLearner({
+    const { blueprint, goal, skills, user } = await createAnytimeMockLearner({
       plus: true,
       questionsPerSkill: 0,
     });
 
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
-    const mock = await planItemFixture({ kind: "mock", planId: plan.id, scheduledFor: today });
+
+    await prisma.goalSet.create({
+      data: {
+        goalId: goal.id,
+        kind: "mock",
+        number: 1,
+        phase: 0,
+        stops: { create: { key: "mock", kind: "mock", position: 0 } },
+      },
+    });
+
     const runId = "scheduled-paper";
     const namespace = `mock-paper:${goal.id}:${today.toISOString()}`;
     const events = [{ at: Date.now(), status: "started", step: "writeMockQuestions" }];
@@ -208,7 +217,7 @@ test.describe("Mocks whenever the learner wants", () => {
       const starting = { generationId: null, namespace: null, status: "starting" };
       let claimed = false;
 
-      await page.route(`**/v1/goals/${goal.id}/mock-writing?*`, (route) =>
+      await page.route(`**/v1/goals/${goal.id}/mock-writing`, (route) =>
         route.fulfill({
           json: claimed ? { generationId: runId, namespace, status: "writing" } : starting,
         }),
@@ -218,11 +227,11 @@ test.describe("Mocks whenever the learner wants", () => {
         (response) => new URL(response.url()).pathname === `/v1/goals/${goal.id}/mock-writing`,
       );
 
-      await page.goto(`/challenge/${mock.id}`);
+      await page.goto(`/session?goal=${goal.id}&stop=mock&writing=mockPaper`);
       await lookup;
       await page.clock.fastForward(60_000);
 
-      await expect(page.getByRole("progressbar")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Mock exam 1" })).toBeVisible();
 
       const stream = page.waitForRequest(
         (request) =>
@@ -237,8 +246,7 @@ test.describe("Mocks whenever the learner wants", () => {
 
       const start = page.getByRole("button", { exact: true, name: "Start" });
 
-      await expect(page.getByText(/Writing the questions · About/u)).toBeVisible();
-      await expect(page.getByRole("link", { name: "Keep studying" })).toBeVisible();
+      await expect(page.getByText("Writing the questions", { exact: true })).toBeVisible();
       await expect(start).toBeHidden();
 
       await Promise.all(

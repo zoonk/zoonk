@@ -41,8 +41,8 @@ async function readPlan(planId: string) {
   const [plan, items] = await Promise.all([
     prisma.plan.findUniqueOrThrow({ select: { inputsKey: true }, where: { id: planId } }),
     prisma.planItem.findMany({
-      orderBy: [{ scheduledFor: "asc" }, { position: "asc" }],
-      select: { kind: true, lessonId: true, scheduledFor: true, skillId: true },
+      orderBy: { position: "asc" },
+      select: { kind: true, lessonId: true, skillId: true },
       where: { planId },
     }),
   ]);

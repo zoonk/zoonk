@@ -43,7 +43,7 @@ async function sessionWithLesson() {
     libraryLessonFixture(),
   ]);
 
-  const item = await planItemFixture({ lessonId: lesson.id, planId: plan.id, scheduledFor: TODAY });
+  const item = await planItemFixture({ lessonId: lesson.id, planId: plan.id });
 
   await studySessionBlockFixture({ lessonId: lesson.id, sessionId: session.id });
 
@@ -71,12 +71,7 @@ describe("session preparation records admission for its children", () => {
       identityKey: `challenge:${chapter.id}`,
     });
 
-    await planItemFixture({
-      lessonId: challenge.id,
-      planId: plan.id,
-      position: 10,
-      scheduledFor: null,
-    });
+    await planItemFixture({ lessonId: challenge.id, planId: plan.id, position: 10 });
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
@@ -115,12 +110,7 @@ describe("session preparation records admission for its children", () => {
       visibility: "private",
     });
 
-    await planItemFixture({
-      lessonId: challenge.id,
-      planId: plan.id,
-      position: 10,
-      scheduledFor: null,
-    });
+    await planItemFixture({ lessonId: challenge.id, planId: plan.id, position: 10 });
 
     await expect(
       sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
@@ -190,17 +180,9 @@ describe("session preparation records admission for its children", () => {
         libraryLessonFixture(),
       ]);
 
-      const tomorrow = new Date("2026-10-01T00:00:00Z");
-      const scheduledFor = guest ? null : tomorrow;
-
       const [placeholder] = await Promise.all([
-        planItemFixture({ planId: plan.id, position: 1, scheduledFor, skillId: skill.id }),
-        planItemFixture({
-          lessonId: later.id,
-          planId: plan.id,
-          position: 3,
-          scheduledFor: new Date("2026-10-02T00:00:00Z"),
-        }),
+        planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
+        planItemFixture({ lessonId: later.id, planId: plan.id, position: 3 }),
         prisma.plan.update({
           data: {
             graph: {
@@ -253,7 +235,6 @@ describe("session preparation records admission for its children", () => {
               lessonId: second.id,
               planId: plan.id,
               position: 2,
-              scheduledFor,
               skillId: skill.id,
             }),
           ]);
@@ -328,12 +309,7 @@ describe("session preparation records admission for its children", () => {
           : null,
       ]);
 
-      await planItemFixture({
-        lessonId: tomorrow.id,
-        planId: plan.id,
-        position: 1,
-        scheduledFor: new Date("2026-10-01T00:00:00Z"),
-      });
+      await planItemFixture({ lessonId: tomorrow.id, planId: plan.id, position: 1 });
 
       await expect(
         sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),

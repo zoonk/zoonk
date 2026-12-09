@@ -70,22 +70,13 @@ export function checkpointItemFixture({
   phase = 0,
   planId,
   position,
-  scheduledFor = null,
 }: {
   kind: PlanItem["kind"];
   phase?: number;
   planId: string;
   position: number;
-  scheduledFor?: Date | null;
 }) {
-  return planItemFixture({
-    kind,
-    phase,
-    planId,
-    position,
-    scheduledFor,
-    titleSnapshot: `Test ${kind}`,
-  });
+  return planItemFixture({ kind, phase, planId, position, titleSnapshot: `Test ${kind}` });
 }
 
 export const NET_SCORED_EXAM_STRUCTURE = {

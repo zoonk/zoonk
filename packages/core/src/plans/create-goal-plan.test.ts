@@ -120,8 +120,6 @@ describe(createGoalPath, () => {
       ["boss", false, null],
     ]);
 
-    expect(items.every(({ scheduledFor }) => scheduledFor === null)).toBe(true);
-
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     expect(stored.graph).toMatchObject({ skills: library.graph.skills });

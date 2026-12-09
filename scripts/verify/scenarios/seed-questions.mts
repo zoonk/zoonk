@@ -126,12 +126,7 @@ export async function seedFocusMatch({ goal }: SeedContext) {
 export async function seedNumberedPractice({ goal, localDate, userId }: SeedContext) {
   await prisma.studySession.deleteMany({ where: { localDate, userId } });
 
-  const session = await studySessionFixture({
-    goalId: goal.id,
-    localDate,
-    planVersion: goal.plan?.version,
-    userId,
-  });
+  const session = await studySessionFixture({ goalId: goal.id, localDate, userId });
 
   const skill = await skillFixture({ name: "Mental arithmetic" });
 

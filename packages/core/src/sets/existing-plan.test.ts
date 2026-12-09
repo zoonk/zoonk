@@ -44,23 +44,12 @@ async function datedPlanFixture() {
 
   const { goal, items, lessons, plan } = fixture;
 
-  await Promise.all(
-    items.map((item, index) =>
-      prisma.planItem.update({
-        data: {
-          scheduledFor: new Date(SET_TODAY.getTime() + index * 24 * 60 * 60 * 1000),
-          ...(index === 2 && { status: "skipped" as const }),
-        },
-        where: { id: item.id },
-      }),
-    ),
-  );
+  await prisma.planItem.update({ data: { status: "skipped" }, where: { id: pick(items, 2).id } });
 
   const session = await studySessionFixture({
     goalId: goal.id,
     localDate: SET_TODAY,
     startedAt: SET_NOW,
-    status: "active",
     userId: goal.userId,
   });
 

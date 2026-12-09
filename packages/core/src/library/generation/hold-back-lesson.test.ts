@@ -27,13 +27,7 @@ async function dayWithPrivateLesson({ startedAt }: { startedAt: Date | null }) {
   const goal = await goalFixture({ timezone: "UTC", userId: user.id });
   const plan = await planFixture({ goalId: goal.id });
 
-  // Queuing a block makes a day active before anyone starts it.
-  const session = await studySessionFixture({
-    goalId: goal.id,
-    startedAt,
-    status: "active",
-    userId: user.id,
-  });
+  const session = await studySessionFixture({ goalId: goal.id, startedAt, userId: user.id });
 
   await Promise.all([
     planItemFixture({ lessonId: lesson.id, planId: plan.id }),
@@ -179,6 +173,6 @@ describe(holdBackLessonDraft, () => {
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-    ).resolves.toMatchObject({ endedAt: null, status: "active" });
+    ).resolves.toMatchObject({ startedAt: null });
   });
 });

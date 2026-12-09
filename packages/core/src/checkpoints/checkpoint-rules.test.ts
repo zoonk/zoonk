@@ -66,17 +66,15 @@ function planItem({
   kind = "lesson",
   phase,
   position,
-  scheduledFor = null,
   skillId = null,
 }: {
   id: string;
   kind?: PlanItemKind;
   phase: number;
   position: number;
-  scheduledFor?: Date | null;
   skillId?: string | null;
 }) {
-  return { chapterId: null, id, kind, lessonId: null, phase, position, scheduledFor, skillId };
+  return { chapterId: null, id, kind, lessonId: null, phase, position, skillId };
 }
 
 describe(getBossSkillIds, () => {

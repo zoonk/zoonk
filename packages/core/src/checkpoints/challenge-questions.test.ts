@@ -5,16 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import {
   SESSION_NOW,
-  SESSION_TODAY,
   checkpointItemFixture,
   sessionGoalFixture,
 } from "../sessions/_test-utils/session-goal";
 import { requestChallengeQuestions } from "./challenge-questions";
 
-async function thinChallengeSetup({
-  done = true,
-  scheduledFor = SESSION_TODAY,
-}: { done?: boolean; scheduledFor?: Date | null } = {}) {
+async function thinChallengeSetup({ done = true }: { done?: boolean } = {}) {
   const user = await userFixture();
   const fixture = await sessionGoalFixture({ itemsPerSkill: 1, lessons: 3, userId: user.id });
   const [first, second, third] = fixture.planItems;
@@ -27,12 +23,7 @@ async function thinChallengeSetup({
     }),
   ]);
 
-  const boss = await checkpointItemFixture({
-    kind: "boss",
-    planId: fixture.plan.id,
-    position: 2,
-    scheduledFor,
-  });
+  const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
 
   mockSession(user.id);
 

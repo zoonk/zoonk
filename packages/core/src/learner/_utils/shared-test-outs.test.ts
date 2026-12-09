@@ -67,12 +67,7 @@ async function setup() {
     planItemFixture({ lessonId: narrow.id, planId: foreign.id }),
   ]);
 
-  const day = await studySessionFixture({
-    goalId: other.goalId,
-    startedAt: NOW,
-    status: "active",
-    userId: user.id,
-  });
+  const day = await studySessionFixture({ goalId: other.goalId, startedAt: NOW, userId: user.id });
 
   const pending = await studySessionBlockFixture({
     lessonId: narrow.id,

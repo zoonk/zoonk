@@ -103,7 +103,7 @@ async function extraLesson({
   return lesson;
 }
 
-async function setup(dailyMinutes: number, { finished = true } = {}) {
+async function setup({ finished = true } = {}) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
@@ -124,7 +124,6 @@ async function setup(dailyMinutes: number, { finished = true } = {}) {
   }
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes,
     kind: "exam",
     settings: { focusAreas: [DEVELOPMENT], startDate: "2026-11-28" },
     targetDate: new Date("2026-12-11"),
@@ -180,7 +179,7 @@ describe("deepening the topic in a lesson thread", () => {
   });
 
   it("replaces only the same thread's card and keeps its exam area's lessons", async () => {
-    const { goal, library, plan, skill, thread, user } = await setup(22);
+    const { goal, library, plan, skill, thread, user } = await setup();
 
     const [relatedSkill, unrelatedSkill] = await Promise.all([
       skillFixture({ name: `${skill.name} avançado` }),
@@ -365,7 +364,7 @@ describe("deepening the topic in a lesson thread", () => {
   });
 
   it("reports the other requests when a matching topic takes the proposal", async () => {
-    const { goal, user } = await setup(40);
+    const { goal, user } = await setup();
 
     const thread = await prisma.lessonQuestionThread.create({
       data: { goalId: goal.id, kind: "plan", userId: user.id },
@@ -399,7 +398,7 @@ describe("deepening the topic in a lesson thread", () => {
   });
 
   it("explains when an unwritten topic is already scheduled", async () => {
-    const { anchor, goal, user } = await setup(40, { finished: false });
+    const { anchor, goal, user } = await setup({ finished: false });
 
     await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: anchor.id } });
 
@@ -427,7 +426,7 @@ describe("deepening the topic in a lesson thread", () => {
   });
 
   it("queues one lesson on a Library miss only after confirmation", async () => {
-    const { goal, thread, user } = await setup(40);
+    const { goal, thread, user } = await setup();
     mockDeepening();
 
     const proposal = await proposeTutorPlanChange(
@@ -479,7 +478,7 @@ describe("deepening the topic in a lesson thread", () => {
   });
 
   it("keeps the anchor's pending plan lesson without offering a redo of an earlier play", async () => {
-    const { anchor, goal, plan, thread, user } = await setup(40, { finished: false });
+    const { anchor, goal, plan, thread, user } = await setup({ finished: false });
 
     await learningEventFixture({
       contentIds: { lessonId: anchor.id },

@@ -294,7 +294,7 @@ describe("Original notebook questions", () => {
       } as Awaited<ReturnType<typeof assessPronunciation>>;
     });
 
-    const session = await studySessionFixture({ startedAt: new Date(), status: "active", userId });
+    const session = await studySessionFixture({ startedAt: new Date(), userId });
 
     const block = await studySessionBlockFixture({
       kind: "review",
@@ -381,7 +381,7 @@ describe("Original notebook questions", () => {
     const userId = user.id;
 
     const [session, item] = await Promise.all([
-      studySessionFixture({ startedAt: new Date(), status: "active", userId }),
+      studySessionFixture({ startedAt: new Date(), userId }),
       itemFixture({ content: choiceItemContent(), skillId: mistake.skillId! }),
     ]);
 

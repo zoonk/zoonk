@@ -6,7 +6,6 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { createLanguageLearner } from "./language-learner";
 
 export async function createLanguageChallenge({ plus = false }: { plus?: boolean }) {
@@ -41,7 +40,6 @@ export async function createWeeklyConversation() {
   const learner = await createLanguageLearner({ withSubscription: true });
   const { arriving, checkpoints, goal, items, plan, user } = learner;
   const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
-  const tricksterDay = session.localDate.getUTCDay() === 0 ? -1 : 1;
   const position = items.length + checkpoints.length;
 
   const [conversation, trickster] = await Promise.all([
@@ -56,7 +54,6 @@ export async function createWeeklyConversation() {
       kind: "checkpoint",
       planId: plan.id,
       position,
-      scheduledFor: session.localDate,
     }),
     planItemFixture({
       facts: {
@@ -69,7 +66,6 @@ export async function createWeeklyConversation() {
       kind: "checkpoint",
       planId: plan.id,
       position: position + 1,
-      scheduledFor: new Date(session.localDate.getTime() + tricksterDay * MS_PER_DAY),
     }),
     prisma.goal.update({ data: { timezone: "UTC" }, where: { id: goal.id } }),
     prisma.planItem.updateMany({

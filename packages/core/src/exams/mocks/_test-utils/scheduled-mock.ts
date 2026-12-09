@@ -8,7 +8,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { pickItemInMock } from "../../../_test-utils/shown-choice";
 import {
-  SESSION_TODAY,
   checkpointItemFixture,
   sessionGoalFixture,
 } from "../../../sessions/_test-utils/session-goal";
@@ -63,12 +62,7 @@ export async function scheduledMockSetup(
   });
 
   const [mockItem] = await Promise.all([
-    checkpointItemFixture({
-      kind: "mock",
-      planId: fixture.plan.id,
-      position: 10,
-      scheduledFor: SESSION_TODAY,
-    }),
+    checkpointItemFixture({ kind: "mock", planId: fixture.plan.id, position: 10 }),
     prisma.subscription.create({
       data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
     }),

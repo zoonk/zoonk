@@ -12,7 +12,6 @@ const BEFORE_ABOUT_YOU = ["purpose", "level", "buddy"];
 
 async function createGoalAtAboutYou(userId: string) {
   const goal = await goalFixture({
-    dailyMinutes: 30,
     details: { answered: BEFORE_ABOUT_YOU, level: "none" },
     planRevealedAt: null,
     prompt: `learn algebra ${randomUUID()}`,
@@ -423,7 +422,6 @@ test("starting lesson 1 from an About-you question opens it once the answers bef
   const lesson = await libraryLessonFixture({ contentStatus: "completed", title: "Solving for x" });
 
   const goal = await goalFixture({
-    dailyMinutes: 30,
     details: { answered: BEFORE_ABOUT_YOU, level: "none" },
     openingLessonId: lesson.id,
     planRevealedAt: null,

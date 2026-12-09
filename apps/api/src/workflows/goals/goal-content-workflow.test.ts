@@ -986,7 +986,6 @@ describe(goalContentWorkflow, () => {
     ]);
 
     expect(plan.inputsKey).toMatch(/^path:/u);
-    expect(items.every((item) => item.scheduledFor === null)).toBe(true);
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].serviceTier).toBe("priority");
 
@@ -1438,7 +1437,7 @@ describe(goalContentWorkflow, () => {
       },
     });
 
-    expect(laterFirst).toMatchObject({ phase: 1, scheduledFor: null });
+    expect(laterFirst).toMatchObject({ phase: 1 });
 
     const outlined = getStartMock().mock.calls.flatMap(([workflow, args]) =>
       workflow === courseOutlineWorkflow
@@ -1700,7 +1699,7 @@ describe(goalContentWorkflow, () => {
       prisma.planItem.findFirst({
         where: { lessonId: first?.lessonId, plan: { goalId: goal.id } },
       }),
-    ).resolves.toMatchObject({ scheduledFor: null });
+    ).resolves.toMatchObject({ position: 0 });
   });
 
   it("writes only the plan's first lesson ahead for a guest", async () => {
@@ -1745,7 +1744,7 @@ describe(goalContentWorkflow, () => {
       prisma.planItem.findFirst({
         where: { lessonId: first?.lessonId, plan: { goalId: goal.id } },
       }),
-    ).resolves.toMatchObject({ scheduledFor: null });
+    ).resolves.toMatchObject({ position: 0 });
 
     expect(getStartMock().mock.calls.some(([workflow]) => workflow === courseDetailsWorkflow)).toBe(
       false,
@@ -1890,7 +1889,7 @@ describe(goalContentWorkflow, () => {
 
     await Promise.all(
       skills.map((skill, position) =>
-        planItemFixture({ planId: plan.id, position, scheduledFor: new Date(), skillId: skill.id }),
+        planItemFixture({ planId: plan.id, position, skillId: skill.id }),
       ),
     );
 
@@ -1959,12 +1958,7 @@ describe(goalContentWorkflow, () => {
       where: { goalId: goal.id },
     });
 
-    await planItemFixture({
-      planId: plan.id,
-      position: 0,
-      scheduledFor: new Date(),
-      skillId: skill.id,
-    });
+    await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });
 
     await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
       speculativeLessonIds: [],
