@@ -181,7 +181,8 @@ internal fun ColumnScope.UnderstoodScreen(
                         edits.onRevise(key, draftEdit(field, index, value))
                     }
                 }
-                if (edits.editing == key && row.editable?.kind == EditorKind.Text && row.id != "targetScore") {
+                val aimPicker = row.id == "targetScore" && understood.languageAim != null
+                if (edits.editing == key && row.editable?.kind == EditorKind.Text && !aimPicker) {
                     saveEdit = {
                         editField.text
                             .trim()

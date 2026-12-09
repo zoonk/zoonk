@@ -176,6 +176,7 @@ class FakeOnboardingApi : OnboardingApi {
     var events: Flow<GenerationEvent> = flowOf()
     val generationSessions = mutableListOf<AuthenticatedSession?>()
     val understandCalls = mutableListOf<GoalUnderstandingInput>()
+    val revisions = mutableListOf<OnboardingDraftEdit>()
     val drafts = mutableListOf<String>()
     val created = mutableListOf<GoalCreateInput>()
     val fromPlans = mutableListOf<Pair<String, PlanLinkStartInput>>()
@@ -225,7 +226,10 @@ class FakeOnboardingApi : OnboardingApi {
         session: AuthenticatedSession,
         id: String,
         edit: OnboardingDraftEdit,
-    ): OnboardingDraft = draft
+    ): OnboardingDraft {
+        revisions += edit
+        return draft
+    }
 
     override suspend fun createGoals(
         session: AuthenticatedSession,
