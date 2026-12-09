@@ -6,7 +6,6 @@ import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPlanScope } from "../../plans/_utils/plan-scope";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
 import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
-import { parsePlanSettings } from "../../plans/path/plan-state";
 import {
   type CertifiableItem,
   type CertificateUnit,
@@ -334,7 +333,6 @@ export async function loadCertificateUnits(
         scope.keptSkills.some((skill) => skill.skillId === skillId),
       ),
     ),
-    studiesPastTarget: goal.kind === "exam" && parsePlanSettings(plan.settings).fullCourse,
   });
 
   const unitKeys = new Set(units.map((unit) => unit.key));

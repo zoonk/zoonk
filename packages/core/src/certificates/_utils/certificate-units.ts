@@ -41,8 +41,6 @@ export type CertificateUnit = {
   key: string;
 };
 
-type UnitDates = { studiesPastTarget: boolean; targetDate: Date | null };
-
 function getCourseLevelKey({ courseId, level }: { courseId: string; level: CourseLevel }) {
   return `${courseId}:${level}`;
 }
@@ -87,19 +85,15 @@ function isHalfOfSkillsStudied({
  */
 function isUnitDone({
   challenges,
-  dates,
   halfStudied,
   learn,
 }: {
   challenges: readonly CertifiableItem[];
-  dates: UnitDates;
   halfStudied: boolean;
   learn: readonly CertifiableItem[];
 }): boolean {
   return (
-    areLessonsFinished({ items: learn, ...dates }) &&
-    halfStudied &&
-    !challenges.some((item) => isTodo(item))
+    areLessonsFinished({ items: learn }) && halfStudied && !challenges.some((item) => isTodo(item))
   );
 }
 
@@ -146,9 +140,8 @@ export function listCertificateUnits({
   planCreatedAt,
   scope,
   skillLevels,
-  studiesPastTarget,
 }: {
-  goal: Pick<Goal, "id" | "kind" | "targetDate">;
+  goal: Pick<Goal, "id" | "kind">;
   heldKeys: ReadonlySet<string>;
   items: readonly CertifiableItem[];
   levelChapters: readonly LevelChapter[];
@@ -157,13 +150,11 @@ export function listCertificateUnits({
   scope: PlanScope;
   /** The levels at which the plan's primary course teaches each graph skill. */
   skillLevels: ReadonlyMap<string, readonly CourseLevel[]>;
-  studiesPastTarget: boolean;
 }): CertificateUnit[] {
   if (!COURSE_GOALS.has(goal.kind)) {
     return [];
   }
 
-  const dates = { studiesPastTarget, targetDate: goal.targetDate };
   const learn = items.filter((item) => LEARN_KINDS.has(item.kind));
   const challenges = items.filter((item) => item.kind === "boss");
 
@@ -183,7 +174,6 @@ export function listCertificateUnits({
           holdsWholeLevel({ chapterIds, level, levelChapters, planCreatedAt }) &&
           isUnitDone({
             challenges: unitChallenges,
-            dates,
             halfStudied: isHalfOfSkillsStudied({
               learn,
               scope,
@@ -219,7 +209,6 @@ export function listCertificateUnits({
       learn.some((item) => isStudied(item) && (!item.level || !covered.has(item.level))) &&
       isUnitDone({
         challenges,
-        dates,
         halfStudied: isHalfOfSkillsStudied({
           learn,
           scope,
