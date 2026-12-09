@@ -41,7 +41,8 @@ import basePrompt from "./speaking-score.prompt.md";
  * Muse Ember matched Luna (8.67 to 8.63) at $4.49/1k against $0.96/1k, and won a blind read 3 to 1
  * against Gemini 3.8 Flash (7.99, $8.15/1k), which dropped Portuguese accents.
  * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: 8.29 for both on 18 cases at 38 s against 55 s p50
- * for $4.02 against $4.86/1k at list price.
+ * for $4.02 against $4.86/1k at list price. Haiku 5.5 scored 7.51 at $2.14/1k on 18 cases × 2 runs
+ * (9 Dec 2026), against Luna's 8.78 at $0.97.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.8-flash"] as const;
