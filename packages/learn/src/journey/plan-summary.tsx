@@ -50,16 +50,26 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
     }
 
     if (standing.kind === "preparation") {
-      const share = getLessonShare(standing.lessons ?? { done: 0, known: 0, total: 0 });
+      const lessons = standing.lessons ?? { done: 0, known: 0, total: 0 };
 
       return (
-        <BigQuantity>
-          {t({
-            description: 'How much of the plan is done. {percent} is like "3%".',
-            message: "{percent} done",
-            values: { percent: formatProgressShare(share) },
-          })}
-        </BigQuantity>
+        <>
+          <BigQuantity>
+            {t({
+              description: 'How much of the plan is done. {percent} is like "3%".',
+              message: "{percent} done",
+              values: { percent: formatProgressShare(getLessonShare(lessons)) },
+            })}
+          </BigQuantity>
+          {lessons.done > 0 && (
+            <span className="sr-only">
+              {t(
+                "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}",
+                { done: lessons.done, total: lessons.total },
+              )}
+            </span>
+          )}
+        </>
       );
     }
 
@@ -139,7 +149,7 @@ export function PlanSummary({
     >
       <div className="flex flex-wrap items-stretch justify-between gap-x-3 gap-y-2">
         {standing && <StandingReadout onOpen={() => setOpen(true)} standing={standing} />}
-        <PlanTopEnd standing={standing} />
+        <PlanTopEnd />
       </div>
 
       <PlanMeter standing={standing} />

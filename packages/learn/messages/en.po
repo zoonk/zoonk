@@ -78,7 +78,7 @@ msgstr "Up next"
 
 #: src/_components/chapter-mark.tsx
 #: src/journey/chapter-cells.tsx
-#: src/journey/plan-top.tsx
+#: src/journey/plan-summary.tsx
 msgctxt "npC_pq"
 msgid "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
 msgstr "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
@@ -4888,12 +4888,6 @@ msgstr "Paused"
 msgctxt "GEqw6k"
 msgid "Add exam date"
 msgstr "Add exam date"
-
-#: src/journey/plan-top.tsx
-#: src/plan/use-bases-texts.ts
-msgctxt "sNh2SZ"
-msgid "{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}"
-msgstr "{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}"
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "6wpEuS"
@@ -10409,6 +10403,11 @@ msgstr "Plan updated"
 msgctxt "eMlnd5"
 msgid "Your plan changed after this, so it can't be undone. Adjust it again instead."
 msgstr "Your plan changed after this, so it can't be undone. Adjust it again instead."
+
+#: src/plan/use-bases-texts.ts
+msgctxt "sNh2SZ"
+msgid "{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}"
+msgstr "{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}"
 
 #: src/plan/use-bases-texts.ts
 msgctxt "J8A9uf"

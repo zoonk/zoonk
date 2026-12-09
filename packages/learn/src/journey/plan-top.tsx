@@ -62,43 +62,10 @@ function ExamDay() {
   );
 }
 
-/** How many lessons the share done is made of. */
-function LessonsDone() {
-  const t = useExtracted();
-  const { known, studied, total } = usePlanScreen().plan.numbers;
-  const done = known + studied;
-
-  if (done === 0) {
-    return null;
-  }
-
-  return (
-    <span
-      className="text-muted-foreground self-end font-mono text-xs tabular-nums"
-      data-slot="plan-lessons-done"
-    >
-      <span aria-hidden="true">
-        {t("{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}", { count: done })}
-      </span>
-      <span className="sr-only">
-        {t(
-          "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}",
-          { done, total },
-        )}
-      </span>
-    </span>
-  );
-}
-
-/** Beside the goal's measure: an exam's day, or the lessons a share of the plan counts. */
-export function PlanTopEnd({ standing }: { standing: JourneyStanding | null }) {
+/** Beside an exam goal's measure: the exam's day. */
+export function PlanTopEnd() {
   const { goal } = usePlanScreen();
-
-  if (goal.kind === "exam") {
-    return <ExamDay />;
-  }
-
-  return standing?.kind === "preparation" ? <LessonsDone /> : null;
+  return goal.kind === "exam" ? <ExamDay /> : null;
 }
 
 /** An exam's preparation as one bar; any other plan's phases, each as wide as its lessons. */
