@@ -10,7 +10,13 @@ describe(listCurrentUserMilestoneWins, () => {
     const [owner, stranger] = await Promise.all([userFixture(), userFixture()]);
     const earnedAt = new Date("2026-01-01T10:00:00.000Z");
     const planItemId = crypto.randomUUID();
-    const keys = [planItemId, ...Array.from({ length: 30 }, () => crypto.randomUUID())];
+    const untitledPlanItemId = crypto.randomUUID();
+
+    const keys = [
+      planItemId,
+      untitledPlanItemId,
+      ...Array.from({ length: 29 }, () => crypto.randomUUID()),
+    ];
 
     const [wins] = await Promise.all([
       prisma.milestone.createManyAndReturn({
@@ -26,6 +32,14 @@ describe(listCurrentUserMilestoneWins, () => {
           { earnedAt, key: "otherBadge", kind: "badge", userId: owner.id },
           { earnedAt, key: `trapHunter:${planItemId}`, kind: "badge", userId: stranger.id },
         ],
+      }),
+      learningEventFixture({
+        contentIds: { planItemId: untitledPlanItemId },
+        endedAt: earnedAt,
+        kind: "checkpoint",
+        lessonKind: "weeklyTrickster",
+        titleSnapshot: "",
+        userId: owner.id,
       }),
       learningEventFixture({
         contentIds: { planItemId },
@@ -75,6 +89,13 @@ describe(listCurrentUserMilestoneWins, () => {
       earnedAt: earnedAt.toISOString(),
       kind: "finalBoss",
       title: "The final challenge",
+    });
+
+    const untitledWin = wins.find(({ key }) => key === `trapHunter:${untitledPlanItemId}`);
+
+    expect(all.find(({ id }) => id === untitledWin?.id)).toMatchObject({
+      kind: "weeklyTrickster",
+      title: null,
     });
 
     expect(all.filter(({ title }) => title !== null)).toHaveLength(1);

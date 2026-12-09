@@ -6,7 +6,9 @@ import { evaluateUsage } from "../../entitlements/_utils/evaluate-usage";
 import { getUsageCounts } from "../../entitlements/_utils/usage-counts";
 import { type EntitlementTier } from "../../entitlements/contract";
 import { getEstimatedCostMicros, getExamPrepAccess } from "../../entitlements/limits";
+import { getSpeakingMockExam } from "../../exams/language-exam";
 import { getMockOptions } from "../../exams/mocks/get-mock-options";
+import { readGoalSpeakingFormat } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import { MAX_PRONUNCIATION_ROUND_SENTENCES } from "../../language/pronunciation/pronunciation-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
@@ -16,6 +18,7 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readTodayPlanSession } from "../../learner/facts/today-plan-session";
 import { readUsageTotals } from "../../learner/facts/usage-totals";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { listGoalMindMaps } from "../../mind-maps/list-goal-mind-maps";
 import { hasMindMapsPage } from "../../mind-maps/mind-map-contract";
 import { listReadyMistakes } from "../../mistakes/mistake-availability";
@@ -105,6 +108,33 @@ async function loadMockOffer({ goal, owned, tier }: GoalScope): Promise<Offer> {
       ));
 
   return available ? { actionable: true, opens: { kind: "mockChooser" } } : {};
+}
+
+async function loadExamHeartOffer(
+  { goal, owned, tier }: GoalScope,
+  canUse: CanUse,
+): Promise<Offer | undefined> {
+  if (goal.kind !== "exam" || tier === "guest" || owned.includes("heart")) {
+    return;
+  }
+
+  const examBlueprint = goal.examBlueprintId
+    ? await readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+    : null;
+
+  const speaking = await readGoalSpeakingFormat({ ...goal, examBlueprint });
+
+  if (!speaking && !getSpeakingMockExam(goal)) {
+    return;
+  }
+
+  return {
+    actionable:
+      (!speaking || getExamPrepAccess(tier).includesMockExams) &&
+      isLiveCallAvailable() &&
+      canUse("conversation"),
+    opens: { kind: "examSpeaking" },
+  };
 }
 
 async function loadWritingOffer(
@@ -273,8 +303,13 @@ export async function loadCollectionOffers({
       tier,
     }).status === "allowed";
 
-  const diamond: Offer | undefined =
-    tier === "guest" ? undefined : { actionable: canUse("tutorMessage"), opens: { kind: "buddy" } };
+  const canTutor = goal && goal.status !== "archived" && goal.kind !== "explain";
+
+  const buddy: Offer = canTutor
+    ? { actionable: canUse("tutorMessage"), opens: { kind: "buddy" } }
+    : {};
+
+  const diamond = tier === "guest" ? undefined : buddy;
 
   if (!goal) {
     return { ...ALWAYS_OFFERED, diamond };
@@ -282,13 +317,23 @@ export async function loadCollectionOffers({
 
   const scope = { goal, now, owned, tier, timeZone: getAnswerTimeZone({ goal }), userId };
 
-  const [day, language, flipUp, goggles, hexagon] = await Promise.all([
+  const [day, language, examHeart, flipUp, goggles, hexagon] = await Promise.all([
     loadDayOffers(scope, canUse),
     loadLanguageOffers(scope, canUse),
+    loadExamHeartOffer(scope, canUse),
     loadMistakeOffer(scope),
     goal.kind === "exam" ? loadMockOffer(scope) : undefined,
     loadMapOffer(scope),
   ]);
 
-  return { ...ALWAYS_OFFERED, ...day, ...language, diamond, flipUp, goggles, hexagon };
+  return {
+    ...ALWAYS_OFFERED,
+    ...day,
+    ...language,
+    ...(examHeart && { heart: examHeart }),
+    diamond,
+    flipUp,
+    goggles,
+    hexagon,
+  };
 }

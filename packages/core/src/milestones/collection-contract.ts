@@ -12,6 +12,7 @@ const collectionOpensSchema = z
     z.object({ blockId: id, kind: z.literal("block") }),
     z.object({ chapterId: id, kind: z.literal("call") }),
     z.object({ kind: z.literal("buddy") }),
+    z.object({ kind: z.literal("examSpeaking") }),
     z.object({ kind: z.literal("mindMaps") }),
     z.object({ kind: z.literal("mistakes") }),
     z.object({ kind: z.literal("mockChooser") }),

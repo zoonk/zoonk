@@ -70,6 +70,32 @@ describe(awardMilestones, () => {
 });
 
 describe(listCurrentUserMilestones, () => {
+  it("lets a signed-in learner preview Diamond until a goal opens the buddy tutor", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const withoutGoal = await listCurrentUserMilestones();
+
+    expect(withoutGoal).toMatchObject({ milestones: { next: null }, status: "ready" });
+
+    expect(
+      withoutGoal.status === "ready" &&
+        withoutGoal.milestones.glasses.find(({ glasses }) => glasses === "diamond"),
+    ).toStrictEqual({ glasses: "diamond", owned: false });
+
+    await goalFixture({ userId: user.id });
+
+    await expect(listCurrentUserMilestones()).resolves.toMatchObject({
+      milestones: {
+        glasses: expect.arrayContaining([
+          { glasses: "diamond", opens: { kind: "buddy" }, owned: false },
+        ]),
+        next: "diamond",
+      },
+      status: "ready",
+    });
+  });
+
   it("lists glasses with progress and the one ceremony to show, which shows only once", async () => {
     const user = await userFixture();
 

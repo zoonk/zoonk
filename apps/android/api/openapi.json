@@ -60840,6 +60840,9 @@
             "$ref": "#/components/schemas/CollectionOpensBuddy"
           },
           {
+            "$ref": "#/components/schemas/CollectionOpensExamSpeaking"
+          },
+          {
             "$ref": "#/components/schemas/CollectionOpensMindMaps"
           },
           {
@@ -101392,6 +101395,22 @@
         ],
         "additionalProperties": false
       },
+      "CollectionOpensExamSpeaking": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "examSpeaking"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
       "CollectionOpensMindMaps": {
         "type": "object",
         "properties": {
@@ -101485,6 +101504,7 @@
               "block",
               "call",
               "buddy",
+              "examSpeaking",
               "mindMaps",
               "mistakes",
               "mockChooser",

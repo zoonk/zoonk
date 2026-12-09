@@ -3,10 +3,10 @@ BEGIN;
 ALTER TYPE "BuddyGlasses" ADD VALUE 'diamond';
 ALTER TYPE "BuddyGlasses" ADD VALUE 'heart';
 ALTER TYPE "BuddyGlasses" ADD VALUE 'shutter';
-ALTER TYPE "BuddyGlasses" ADD VALUE 'halfMoon';
+ALTER TYPE "BuddyGlasses" ADD VALUE 'half_moon';
 ALTER TYPE "BuddyGlasses" ADD VALUE 'goggles';
 ALTER TYPE "BuddyGlasses" ADD VALUE 'hexagon';
-ALTER TYPE "BuddyGlasses" ADD VALUE 'flipUp';
+ALTER TYPE "BuddyGlasses" ADD VALUE 'flip_up';
 
 WITH boss_wins AS (
   SELECT user_id, lesson_kind, ended_at
@@ -19,11 +19,15 @@ WITH boss_wins AS (
     row_number() OVER (PARTITION BY user_id ORDER BY COALESCE(ended_at, started_at), id) AS position
   FROM learning_events
   WHERE kind = 'review' AND lesson_kind = 'capsule'
-), numbered_meals AS (
-  SELECT user_id, full_meal_at,
-    row_number() OVER (PARTITION BY user_id ORDER BY full_meal_at, id) AS position
+), meal_days AS (
+  SELECT user_id, local_date, min(full_meal_at) AS full_meal_at
   FROM study_sessions
   WHERE full_meal_at IS NOT NULL
+  GROUP BY user_id, local_date
+), numbered_meals AS (
+  SELECT user_id, full_meal_at,
+    row_number() OVER (PARTITION BY user_id ORDER BY full_meal_at, local_date) AS position
+  FROM meal_days
 ), proofs AS (
   SELECT user_id, 'star' AS key, min(ended_at) AS earned_at FROM boss_wins GROUP BY user_id
   UNION ALL

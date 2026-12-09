@@ -21,7 +21,7 @@ describe("Collection glasses migration", () => {
       const tables = [
         "milestones (user_id text, kind text, key text, earned_at int, shown_at int, UNIQUE (user_id, kind, key))",
         "learning_events (id int GENERATED ALWAYS AS IDENTITY, user_id text, kind text, lesson_kind text, ended_at int, started_at int, correct_answers int, incorrect_answers int, content_ids jsonb)",
-        "study_sessions (id int, user_id text, full_meal_at int)",
+        "study_sessions (id int, user_id text, local_date date, full_meal_at int)",
         "study_session_blocks (session_id int, kind text, status text, completed_at int, updated_at int)",
         "lesson_questions (thread_id int, created_at int)",
         "lesson_question_threads (id int, user_id text)",
@@ -49,7 +49,12 @@ describe("Collection glasses migration", () => {
         ('speaker', 'mock', 'examSpeaking', 1, 8, 2, '{}')`,
         tx.$executeRaw`INSERT INTO learning_events (user_id, kind, lesson_kind, ended_at)
         SELECT 'learner', 'review', 'capsule', day FROM generate_series(1, 51) day`,
-        tx.$executeRaw`INSERT INTO study_sessions SELECT day, 'learner', day FROM generate_series(1, 8) day`,
+        tx.$executeRaw`INSERT INTO study_sessions
+        SELECT day, 'learner', DATE '2026-01-01' + day, day FROM generate_series(1, 8) day
+        UNION ALL
+        SELECT day + 20, 'speaker', DATE '2026-01-01' + day, day FROM generate_series(1, 6) day
+        UNION ALL
+        VALUES (10, 'learner', DATE '2026-01-02', 2), (30, 'speaker', DATE '2026-01-02', 2)`,
         tx.$executeRaw`INSERT INTO study_session_blocks VALUES (1, 'produce', 'completed', 9, 10)`,
         tx.$executeRaw`INSERT INTO lesson_question_threads VALUES (1, 'learner'), (2, 'speaker')`,
         tx.$executeRaw`INSERT INTO lesson_questions VALUES (1, 11), (2, 13), (2, 12)`,
@@ -90,5 +95,14 @@ describe("Collection glasses migration", () => {
       ["speaker", "diamond", 12, 12],
       ["speaker", "heart", 6, 6],
     ]);
+  });
+
+  it("stores multiword glasses enum labels in snake case", async () => {
+    const [row] = await prisma.$queryRaw<{ labels: string[] }[]>`
+      SELECT enum_range(NULL::"BuddyGlasses")::text[] AS labels
+    `;
+
+    expect(row?.labels).toContain("half_moon");
+    expect(row?.labels).toContain("flip_up");
   });
 });

@@ -47,7 +47,7 @@ export async function listCurrentUserMilestoneWins({
       LIMIT ${PAGE_SIZE + 1}
     )
     SELECT page.id, page.earned_at AS "earnedAt", event.lesson_kind AS "lessonKind",
-      event.title_snapshot AS title
+      NULLIF(event.title_snapshot, '') AS title
     FROM page LEFT JOIN LATERAL (
       SELECT lesson_kind, title_snapshot
       FROM learning_events

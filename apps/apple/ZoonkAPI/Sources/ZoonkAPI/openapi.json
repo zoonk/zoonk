@@ -60343,6 +60343,9 @@
             "$ref": "#/components/schemas/CollectionOpensBuddy"
           },
           {
+            "$ref": "#/components/schemas/CollectionOpensExamSpeaking"
+          },
+          {
             "$ref": "#/components/schemas/CollectionOpensMindMaps"
           },
           {
@@ -99684,6 +99687,20 @@
           "kind"
         ]
       },
+      "CollectionOpensExamSpeaking": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "examSpeaking"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
       "CollectionOpensMindMaps": {
         "type": "object",
         "properties": {
@@ -99767,6 +99784,7 @@
               "block",
               "call",
               "buddy",
+              "examSpeaking",
               "mindMaps",
               "mistakes",
               "mockChooser",
