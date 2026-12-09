@@ -77,14 +77,29 @@ final class GoalNextTests: XCTestCase {
     XCTAssertEqual(nexts["finished"], .finished(nil))
     XCTAssertEqual(nexts["preparing-writing"], .preparing(writing: true))
 
-    guard case .finished(.level(let level)?) = nexts["finished-level"],
-      case .finished(.aim(let aim)?) = nexts["finished-aim"],
-      case .finished(.related(let related)?) = nexts["finished-related"]
+    guard case .finished(.level(let level)?, _) = nexts["finished-level"],
+      case .finished(.aim(let aim)?, _) = nexts["finished-aim"],
+      case .finished(.related(let related)?, _) = nexts["finished-related"]
     else { return XCTFail("An offer was lost") }
 
     XCTAssertEqual(level.title, "Living on dividends")
     XCTAssertEqual(aim.to, "B2")
     XCTAssertEqual(related.courses.map(\.title), ["Personal finance", "Accounting"])
+  }
+
+  /// An exam's last 30 days show on Today whatever comes next: a set, lessons still on the way, or
+  /// a finished goal.
+  func testTheExamLineComesWithLessonsOnTheWayAndAFinishedGoal() throws {
+    let exam = #"{"daysLeft": 12, "estimated": false, "name": "ENEM"}"#
+    let preparing = try JSONDecoder().decode(
+      GoalNext.self,
+      from: Data(#"{"status": "preparing", "writing": true, "exam": \#(exam)}"#.utf8))
+    let finished = try JSONDecoder().decode(
+      GoalNext.self, from: Data(#"{"status": "finished", "offer": null, "exam": \#(exam)}"#.utf8))
+
+    XCTAssertEqual(preparing.exam?.daysLeft, 12)
+    XCTAssertTrue(preparing.isWriting)
+    XCTAssertEqual(finished.exam?.name, "ENEM")
   }
 
   /// The story leaves out a beat it can't read, so a lost one would show as a missing screen.

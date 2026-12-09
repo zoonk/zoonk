@@ -97,7 +97,7 @@ struct TodayGoalView: View {
     .task(id: isCovered ? [] : view.writingLessonIDs) {
       await store.followWriting(lessonIDs: isCovered ? [] : view.writingLessonIDs)
     }
-    .task(id: view.next == .preparing(writing: true) && !isCovered) {
+    .task(id: view.next.isWriting && !isCovered) {
       await rereadWhilePreparing()
     }
     .task(id: view.week.today) {
@@ -148,7 +148,7 @@ struct TodayGoalView: View {
       }
     case .preparing:
       TodayNextWait(isWriting: isPreparing)
-    case .finished(let offer):
+    case .finished(let offer, _):
       TodayFinished(offer: offer)
     }
   }
@@ -212,7 +212,7 @@ struct TodayGoalView: View {
   /// The exam's last 30 days, the one line Today's title ever has. Its eve and its day have a notice
   /// of their own, which says the day.
   private var examLine: Text? {
-    guard case .set(let next) = view.next, let exam = next.exam, exam.daysLeft >= 2 else {
+    guard let exam = view.next.exam, exam.daysLeft >= 2 else {
       return nil
     }
 
@@ -234,7 +234,7 @@ struct TodayGoalView: View {
   }
 
   private var isPreparing: Bool {
-    view.next == .preparing(writing: true) && !writingStalled
+    view.next.isWriting && !writingStalled
   }
 
   private var isAfterExam: Bool { view.exam?.stage == .afterExam }
@@ -320,7 +320,7 @@ struct TodayGoalView: View {
   private func act(_ tap: Tap) {
     switch tap {
     case .keepGoing:
-      guard case .finished(let offer?) = view.next else { return }
+      guard case .finished(let offer?, _) = view.next else { return }
       save(tap) { await offer.accept(plans: plans, learner: learner) }
     case .main:
       if case .set(let next) = view.next, let stop = next.next { start(stop, as: tap) }
@@ -432,7 +432,7 @@ struct TodayGoalView: View {
   private func rereadWhilePreparing() async {
     writingStalled = false
 
-    guard view.next == .preparing(writing: true), !isCovered else {
+    guard view.next.isWriting, !isCovered else {
       return
     }
 

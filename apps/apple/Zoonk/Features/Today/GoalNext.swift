@@ -3,21 +3,37 @@ import Foundation
 enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   case set(NextSet)
   /// The goal has lessons left and the next ones aren't outlined; `writing` while a run does it.
-  case preparing(writing: Bool)
-  case finished(NextLevelOffer?)
+  case preparing(writing: Bool, exam: NextSet.Exam? = nil)
+  case finished(NextLevelOffer?, exam: NextSet.Exam? = nil)
 
-  private enum CodingKeys: String, CodingKey { case offer, status, writing }
+  private enum CodingKeys: String, CodingKey { case exam, offer, status, writing }
 
   init(from decoder: any Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
+    let exam = try fields.decodeIfPresent(NextSet.Exam.self, forKey: .exam)
 
     switch try fields.decode(String.self, forKey: .status) {
     case "set": self = .set(try NextSet(from: decoder))
-    case "preparing": self = .preparing(writing: try fields.decode(Bool.self, forKey: .writing))
+    case "preparing":
+      self = .preparing(writing: try fields.decode(Bool.self, forKey: .writing), exam: exam)
     case "finished":
-      self = .finished(try fields.decodeIfPresent(NextLevelOffer.self, forKey: .offer))
+      self = .finished(
+        try fields.decodeIfPresent(NextLevelOffer.self, forKey: .offer), exam: exam)
     default: throw UnsupportedAPIEnum()
     }
+  }
+
+  /// The goal's exam in its last 30 days, whatever comes next; nil outside them.
+  var exam: NextSet.Exam? {
+    switch self {
+    case .set(let next): next.exam
+    case .preparing(_, let exam), .finished(_, let exam): exam
+    }
+  }
+
+  /// A run is outlining the next lessons now.
+  var isWriting: Bool {
+    if case .preparing(true, _) = self { true } else { false }
   }
 
   init(_ next: Components.Schemas.GoalNext) throws {
