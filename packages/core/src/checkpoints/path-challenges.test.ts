@@ -84,7 +84,11 @@ describe("a phase's challenge on a path", () => {
 
     await finishedSets({ count: 1, goalId: goal.id });
 
-    await expect(readChallenge(first.id)).resolves.toMatchObject({ status: "ready" });
+    await expect(readChallenge(first.id)).resolves.toMatchObject({
+      passMark: 7,
+      questions: 10,
+      status: "ready",
+    });
 
     const destination = await start(first.id);
 

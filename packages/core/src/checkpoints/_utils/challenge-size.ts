@@ -86,14 +86,20 @@ export function loadChallengeSize({
   return block ? loadCheckpointSize(block) : getOfferSize(challenge);
 }
 
+/** A fight waits for all its planned questions, so a boss with no saved offer asks the full count. */
 function getOfferSize(challenge: OwnedChallenge): ChallengeSize {
   const offer = readBossOffer(challenge);
+
+  if (!offer) {
+    return getCheckpointSize(CHECKPOINT_QUESTIONS);
+  }
+
   const questions = getOfferQuestions(offer);
 
   if (questions === null) {
     return getCheckpointSize(null);
   }
 
-  const minutes = offer?.waiting ? 0 : (offer?.minutes ?? 0);
+  const minutes = offer.waiting ? 0 : offer.minutes;
   return { ...getCheckpointSize(questions), estimatedMinutes: minutes, minutes };
 }

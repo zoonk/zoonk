@@ -159,8 +159,9 @@ test.describe("Checkpoints API", () => {
       call: null,
       goalId: goal.id,
       kind: "boss",
+      passMark: 7,
       planItemId: boss.id,
-      questions: null,
+      questions: 10,
       status: "ready",
     });
 
