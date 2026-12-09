@@ -104,6 +104,7 @@ export async function loadReviewStop({
   facts,
   goal,
   longTask,
+  readReviewPlan,
   stops,
 }: Omit<NextContext, "now"> & {
   /** The open stop is a mock, an essay or a test, which the Review has no place beside. */
@@ -151,6 +152,7 @@ export async function loadReviewStop({
   const review = await buildDailyReview({
     goal,
     items: facts.items,
+    readPlan: readReviewPlan,
     timeZone: facts.timeZone,
     today: facts.today,
   });

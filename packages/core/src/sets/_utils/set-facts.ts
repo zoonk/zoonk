@@ -12,6 +12,7 @@ import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-wri
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { type SavedPlan } from "../../learner/facts/saved-plan";
 import {
   loadLearnerBlueprint,
   readLearnerExamContent,
@@ -143,10 +144,12 @@ export async function loadSetFacts({
   goal,
   now,
   projected,
+  known,
   timeZone: requestTimeZone,
 }: {
   client?: SetClient;
   goal: Goal;
+  known?: { path: readonly PathItem[] | null; plan: SavedPlan; subscribed: boolean };
   now: Date;
   /**
    * A write passes the path it read for a plan still laid out on dates, since the path is worked
@@ -156,18 +159,20 @@ export async function loadSetFacts({
   /** The request's zone, used only by a goal that has none stored. */
   timeZone?: string;
 }): Promise<SetFacts | null> {
-  const plan = await client.plan.findUnique({
-    select: {
-      graph: true,
-      id: true,
-      inputsKey: true,
-      items: { select: { id: true }, take: 1 },
-      lessonsAskedAt: true,
-      phases: true,
-      settings: true,
-    },
-    where: { goalId: goal.id },
-  });
+  const plan =
+    known?.plan ??
+    (await client.plan.findUnique({
+      select: {
+        graph: true,
+        id: true,
+        inputsKey: true,
+        items: { select: { id: true }, take: 1 },
+        lessonsAskedAt: true,
+        phases: true,
+        settings: true,
+      },
+      where: { goalId: goal.id },
+    }));
 
   if (!plan || plan.items.length === 0) {
     return null;
@@ -181,10 +186,12 @@ export async function loadSetFacts({
 
   // A plan laid out on dates is read through the path it will become, which saves nothing. That
   // path is worked out on connections of its own, so a write brings the one it read beforehand.
-  const outsideWrite = client === prisma;
+  const knownPath = known ? known.path : projected;
 
   const path =
-    oldLayout && !outsideWrite ? projected : await loadPathItems({ client, goalId: goal.id });
+    known || (oldLayout && client !== prisma)
+      ? knownPath
+      : await loadPathItems({ client, goalId: goal.id });
 
   const items = path ? [...path] : [];
 
@@ -207,8 +214,9 @@ export async function loadSetFacts({
     ? await client.goalSetStop.findMany({ orderBy: { position: "asc" }, where: { setId: open.id } })
     : [];
 
-  const subscription = await findActiveSubscriptionForUser({ client, now, userId: goal.userId });
-  const subscribed = subscription !== null;
+  const subscribed =
+    known?.subscribed ??
+    (await findActiveSubscriptionForUser({ client, now, userId: goal.userId })) !== null;
 
   return {
     graph: parsePlanGraph(plan.graph),

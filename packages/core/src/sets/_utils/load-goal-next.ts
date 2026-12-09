@@ -4,6 +4,7 @@ import { getExamCalendar, getGoalDateKind } from "../../exams/_utils/exam-calend
 import { getExamName } from "../../exams/exam-name";
 import { FINAL_STRETCH_DAYS, getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
+import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type GoalNext, type GoalStop } from "../set-contract";
 import { cutSet, withoutCut } from "./cut-set";
@@ -19,7 +20,13 @@ export type ShownSet = Pick<GoalSet, "chapterId" | "kind" | "phase" | "skillId">
   title: string | null;
 };
 
-export type NextContext = { client: SetClient; facts: SetFacts; goal: Goal; now: Date };
+export type NextContext = {
+  client: SetClient;
+  facts: SetFacts;
+  goal: Goal;
+  now: Date;
+  readReviewPlan?: () => Promise<GoalPlan>;
+};
 
 /**
  * What the next set of lessons teaches and how many it holds, worked out as if this set's lessons
@@ -135,11 +142,17 @@ async function toShownSet({
 }
 
 /** What comes next in a goal, from facts already loaded. It writes nothing. */
-export async function buildGoalNext({ client, facts, goal, now }: NextContext): Promise<GoalNext> {
-  const set = await toShownSet({ client, facts });
-
-  // The exam's days are told whatever comes next, so its line never drops out of Today.
-  const exam = await loadExamLine({ facts, goal });
+export async function buildGoalNext({
+  client,
+  facts,
+  goal,
+  now,
+  readReviewPlan,
+}: NextContext): Promise<GoalNext> {
+  const [set, exam] = await Promise.all([
+    toShownSet({ client, facts }),
+    loadExamLine({ facts, goal }),
+  ]);
 
   if (set === "preparing") {
     return { exam, status: "preparing", writing: facts.lessonsAskedAt !== null };
@@ -160,7 +173,14 @@ export async function buildGoalNext({ client, facts, goal, now }: NextContext): 
   const stops = await toStopViews({ client, facts, goal, now, set });
 
   const [review, following] = await Promise.all([
-    loadReviewStop({ client, facts, goal, longTask: set.kind !== "lessons", stops }),
+    loadReviewStop({
+      client,
+      facts,
+      goal,
+      longTask: set.kind !== "lessons",
+      readReviewPlan,
+      stops,
+    }),
     loadFollowing({ client, facts, set }),
   ]);
 

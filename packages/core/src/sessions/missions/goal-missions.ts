@@ -33,6 +33,7 @@ const OUTSIDE_KINDS = ["askBuddy", "call", "pronunciation"] as const;
 
 /** Facts a GET already read for its page; without them, they're read fresh. */
 type MissionReads = {
+  readItems?: () => Promise<readonly PathItem[] | null>;
   readPreparation?: () => ReturnType<typeof loadPreparationInputs>;
   readSubscription?: typeof findActiveSubscription;
   readUsage?: () => Promise<UsageTotals>;
@@ -133,7 +134,10 @@ export async function loadMissionDocument({
     return { picks: [], source: "path", version: 1 };
   }
 
-  const items = knownItems ?? (await loadPathItems({ goalId: goal.id })) ?? [];
+  const items =
+    knownItems ??
+    (input.readItems ? await input.readItems() : await loadPathItems({ goalId: goal.id })) ??
+    [];
 
   const [firstStepsLeft, outside, recent] = await Promise.all([
     loadFirstStepsLeft(input),

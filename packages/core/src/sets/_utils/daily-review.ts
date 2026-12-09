@@ -2,7 +2,11 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { isNetScored } from "../../exams/scoring/mock-scoring";
-import { getMistakeSkillIds, loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
+import {
+  type GoalPlan,
+  getMistakeSkillIds,
+  loadGoalPlan,
+} from "../../learner/_utils/goal-skill-graph";
 import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
@@ -140,9 +144,20 @@ function countQuestions(groups: readonly { itemIds: readonly string[] }[]): numb
  * most with every drill and capsule whole. Null when there's nothing to ask. What doesn't fit is
  * left where it was, for the notebook or a later day.
  */
-export async function buildDailyReview(day: ReviewDay): Promise<DailyReview | null> {
-  const [plan, audience] = await Promise.all([loadGoalPlan(day.goal.id), loadReviewAudience(day)]);
+export async function buildDailyReview(
+  day: ReviewDay & { readPlan?: () => Promise<GoalPlan> },
+): Promise<DailyReview | null> {
+  const [plan, audience] = await Promise.all([
+    day.readPlan ? day.readPlan() : loadGoalPlan(day.goal.id),
+    loadReviewAudience(day),
+  ]);
+
   const drills = await loadMistakeDrills({ ...day, skillIds: getMistakeSkillIds(plan.skills) });
+
+  if (drills.length === QUESTION_CAP) {
+    return { capsules: [], drills, questions: drills.length };
+  }
+
   const drilled = new Set(drills.flatMap((drill) => drill.itemIds));
   const claims = await loadClaimGroups({ audience, goal: day.goal, reserved: drilled });
 
