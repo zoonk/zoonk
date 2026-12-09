@@ -45,17 +45,6 @@ extension BuddyStatus.StagePayload {
   }
 }
 
-extension Components.Schemas.GlassesProgress.GlassesPayload {
-  var name: Text { pair?.name ?? Text(verbatim: "") }
-  var howToEarn: Text { pair?.howToEarn ?? Text(verbatim: "") }
-
-  private var pair: GlassesPair? { GlassesPair(rawValue: rawValue) }
-
-  var worn: BuddyGlasses {
-    BuddyGlasses(rawValue: rawValue) ?? .round
-  }
-}
-
 extension BuddyStatus {
   var choice: BuddyChoice {
     BuddyChoice(kind: buddy.kind, name: buddy.name, glasses: buddy.glasses)
@@ -84,10 +73,6 @@ extension BuddyStatus {
       : Text(
         "Study today to keep Energy up.", tableName: "Buddy",
         comment: "The buddy's Energy drops without studying today")
-  }
-
-  var earnedGlasses: Int {
-    glasses.filter(\.earned).count
   }
 }
 

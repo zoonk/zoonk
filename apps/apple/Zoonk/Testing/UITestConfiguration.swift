@@ -156,6 +156,16 @@
       BuddyConversations(conversations: [], currentId: nil, nextCursor: nil)
     }
 
+    func collection(token: String) async throws -> BuddyCollection {
+      BuddyCollection(
+        ceremony: nil, glasses: [.init(glasses: .round, owned: true)], next: nil, trophy: nil,
+        worn: .round)
+    }
+
+    func wins(cursor: String?, token: String) async throws -> ChallengeWinsPage {
+      ChallengeWinsPage(nextCursor: nil, wins: [])
+    }
+
     func save(_ buddy: BuddyChoice, token: String) async throws {}
 
     func wear(_ glasses: BuddyGlasses, token: String) async throws {}

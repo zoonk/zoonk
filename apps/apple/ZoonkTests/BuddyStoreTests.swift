@@ -137,6 +137,16 @@ private final class BuddyAPIStub: BuddyAPIClient, @unchecked Sendable {
     pages[cursor ?? ""] ?? BuddyConversations(conversations: [], currentId: nil, nextCursor: nil)
   }
 
+  func collection(token: String) async throws -> BuddyCollection {
+    BuddyCollection(
+      ceremony: nil, glasses: [.init(glasses: .round, owned: true)], next: nil, trophy: nil,
+      worn: .round)
+  }
+
+  func wins(cursor: String?, token: String) async throws -> ChallengeWinsPage {
+    ChallengeWinsPage(nextCursor: nil, wins: [])
+  }
+
   func save(_ buddy: BuddyChoice, token: String) async throws {
     if let saveFailure {
       throw saveFailure
@@ -169,7 +179,6 @@ extension BuddyStatus {
     collection: .init(pairs: 1, wins: 0),
     energy: .init(current: 72, state: .awake, studiedToday: true),
     firstSteps: nil,
-    glasses: [],
     nextStage: nil,
     stage: .baby,
     thisWeek: .init(fixes: 0, newIdeas: 0, reviews: 0),

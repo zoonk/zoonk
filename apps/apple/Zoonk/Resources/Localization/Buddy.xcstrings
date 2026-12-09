@@ -119,130 +119,6 @@
         }
       }
     },
-    "%@'s glasses" : {
-      "comment" : "Names the glasses the learner has collected for their study buddy, as a row and a menu item that opens them; %@ is the buddy's name. A name, not an action.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brillen von %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lentes de %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lunettes de %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gli occhiali di %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@のメガネ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@의 안경"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okulary: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Óculos de %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ için topladığın gözlükler"
-          }
-        }
-      }
-    },
-    "%lld of %lld" : {
-      "comment" : "Glasses earned of all of them",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld von %2$lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld sur %2$lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld su %2$lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld/%2$lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld/%2$lld"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld z %2$lld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld / %2$lld"
-          }
-        }
-      }
-    },
     "%lld of %lld days with every mission done" : {
       "comment" : "Progress toward the cat-eye glasses",
       "localizations" : {
@@ -3193,65 +3069,6 @@
         }
       }
     },
-    "Pick a pair you've earned." : {
-      "comment" : "What the glasses list does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähl eine Brille aus, die du dir verdient hast."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un par que hayas ganado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisis une paire que tu as gagnée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli un paio tra quelli che hai conquistato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "獲得したメガネから選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "얻은 안경 중에서 하나를 골라 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz jedną ze zdobytych par."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha um par que você já ganhou."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kazandığın gözlüklerden birini seç."
-          }
-        }
-      }
-    },
     "Retro" : {
       "comment" : "A pair of the buddy's glasses",
       "localizations" : {
@@ -3430,7 +3247,7 @@
       }
     },
     "Something went wrong. Try again." : {
-      "comment" : "The buddy conversations couldn't be read\nThe buddy's day couldn't be read",
+      "comment" : "The buddy conversations couldn't be read\nThe buddy's day couldn't be read\nThe collection couldn't be read",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4827,6 +4644,75 @@
     },
     "Shutter" : {
       "comment" : "Glasses with horizontal slats across the lenses (shutter shades)"
+    },
+    "%lld wins" : {
+      "comment" : "A medal of the Challenge wins trophy not reached yet, with the wins it needs."
+    },
+    "Ask %@ a question" : {
+      "comment" : "Opens the buddy's conversation; the argument is its name"
+    },
+    "Beat the Trickster" : {
+      "comment" : "Opens the week's Trickster fight"
+    },
+    "Challenge" : {
+      "comment" : "A challenge win's row: a challenge"
+    },
+    "Challenge wins" : {
+      "comment" : "The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count."
+    },
+    "Collection" : {
+      "comment" : "The page with the buddy's glasses and the Challenge wins trophy, and the button and menu item that open it"
+    },
+    "Continue" : {
+      "comment" : "Opens what the learner does next"
+    },
+    "Couldn't load more wins. Try again." : {
+      "comment" : "Earlier challenge wins didn't load"
+    },
+    "Do today's missions" : {
+      "comment" : "Opens Today, with its missions"
+    },
+    "Glasses for your buddy and a medal for every challenge you win." : {
+      "comment" : "What the collection page shows, under its title until someone logs in"
+    },
+    "Last challenge" : {
+      "comment" : "The plan's last and biggest challenge, a fight with the Trickster."
+    },
+    "Open mind maps" : {
+      "comment" : "Opens the mind maps page"
+    },
+    "Practice mistakes" : {
+      "comment" : "Opens mistake practice"
+    },
+    "Practice pronunciation" : {
+      "comment" : "Opens pronunciation practice"
+    },
+    "Practice writing" : {
+      "comment" : "A mission to practice an essay."
+    },
+    "Preview %@" : {
+      "comment" : "A pair of the buddy's glasses not earned yet; tapping it shows the pair on the buddy and how to earn it. The argument is the pair's name."
+    },
+    "Review" : {
+      "comment" : "[action] Opens today's review, where the learner reviews what they studied."
+    },
+    "Show earlier wins" : {
+      "comment" : "A button under the list of challenge wins that loads older wins."
+    },
+    "Start a call" : {
+      "comment" : "Opens a unit's call"
+    },
+    "Start the challenge" : {
+      "comment" : "Opens the plan's next challenge"
+    },
+    "Start the last challenge" : {
+      "comment" : "Opens the plan's last and biggest challenge"
+    },
+    "Take a mock exam" : {
+      "comment" : "Opens the mock chooser"
+    },
+    "The Trickster" : {
+      "comment" : "A challenge win's row: the weekly fight"
     }
   },
   "version" : "1.0"

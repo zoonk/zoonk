@@ -19,11 +19,12 @@ const OWNERS: Record<string, string> = {
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
     "Audio calibration on the device, not a request.",
-  "Features/Buddy/BuddyEditor.swift: saving": "The glasses' own sheet: closing it is leaving.",
   "Features/Buddy/BuddyScreen.swift: saving":
     "Zu's page, which holds its PaneBeside: above the day's pane.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":
     "A certificate's page has no split.",
+  "Features/Collection/CollectionScreen.swift: opening, wearing":
+    "The collection page has no split; a page pushed over the buddy goes away only when left.",
   "Features/Courses/CatalogStartActions.swift: goalSwitch":
     "The course, chapter and lesson pages' goal switch, attached to the view that holds their PaneSplit.",
   "Features/Essay/EssayScreen.swift: finishing":

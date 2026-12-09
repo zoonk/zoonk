@@ -35,6 +35,8 @@ struct WeeklyRecap: Decodable, Equatable, Sendable {
 
   let days: [StudyWeek.Day]
   let badges: [Milestone]
+  /// Every challenge won by the week's end, for the rim the week's wins reached.
+  let challengeWins: Int
   let buddyAte: BuddyAte
   let comparison: Comparison
   let nextFocus: NextFocus?
@@ -116,6 +118,7 @@ struct LogbookScreen: View {
 /// each thing that happened and the next lesson. A row with nothing to count isn't drawn.
 private struct WeeklySummary: View {
   @Environment(AppRouter.self) private var router
+  @ScaledMetric(relativeTo: .body) private var medal = 18.0
 
   let recap: WeeklyRecap
   let learnerName: String?
@@ -147,9 +150,7 @@ private struct WeeklySummary: View {
           row(
             Text("Mistakes fixed", tableName: "Session", comment: "Mistakes fixed this week"),
             mark: KindMark(kind: .mistakes), count: recap.buddyAte.fixes)
-          row(
-            Text("Trap hunter badges", tableName: "Session", comment: "Badges earned this week"),
-            mark: RowSymbol("text.magnifyingglass"), count: recap.badges.count)
+          challengeWinsRow
 
           if let turnaround = recap.turnaround {
             ListRow(
@@ -281,6 +282,28 @@ private struct WeeklySummary: View {
       $0.name.last.map { ".!?…".contains($0) } == true
         ? Text("You finished \($0.name)", tableName: "Session")
         : Text("You finished \($0.name).", tableName: "Session")
+    }
+  }
+
+  /// The week's challenge wins beside the trophy's medal as it stood at the week's end, opening the
+  /// collection.
+  @ViewBuilder
+  private var challengeWinsRow: some View {
+    if !recap.badges.isEmpty, let tier = MedalTier(wins: recap.challengeWins) {
+      Button {
+        router.open(.collection)
+      } label: {
+        ListRow(Text(CollectionCopy.challengeWins)) {
+          ChallengeMedal(tier: tier)
+            .frame(width: medal, height: medal)
+        } trailing: {
+          Text(recap.badges.count, format: .number)
+            .typeStyle(.rowTitle.monospaced())
+            .foregroundStyle(Color(.foreground))
+        }
+        .disclosureChevron()
+      }
+      .accessibilityElement(children: .combine)
     }
   }
 
