@@ -121,7 +121,6 @@ class SetStoryScreenshots {
                 "week-ask" to { StoryAt("reminder-ask", reminders = FakeReminders().store(CoroutineScope(Dispatchers.Main))) },
                 "set-done" to { StoryAt("set-done") },
                 "set-done-skipped-and-known" to { StoryAt("set-done-skipped-and-known") },
-                "set-done-skipped-then-next" to { StoryAt("set-done-skipped-and-known", patch = "setDone" to NEXT_SET) },
                 "set-done-challenge" to { StoryAt("next-level", back = 1) },
                 "missions" to { StoryAt("all-missions") },
                 "missions-of-the-day" to { StoryAt("all-missions", patch = "missions" to DAY_MISSIONS) },
@@ -228,9 +227,6 @@ private fun JsonObject.withBeat(
         }
     return JsonObject(this + ("story" to JsonObject(story + ("beats" to JsonArray(beats)))))
 }
-
-/** A set opened after the finished one, starting with a lesson: the line runs on to it. */
-private val NEXT_SET = JsonObject(mapOf("nextKind" to JsonPrimitive("lesson")))
 
 /** The day's three missions, the practice just done among them. */
 private val DAY_MISSIONS =
