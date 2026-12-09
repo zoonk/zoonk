@@ -58,6 +58,11 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
 
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
+
       - name: Compute cache key
         id: cache-keys
         run: echo "lockfile=${{ hashFiles('pnpm-lock.yaml') }}" >> "$GITHUB_OUTPUT"
@@ -88,10 +93,8 @@ jobs:
       - name: Setup Playwright headless shell
         uses: ./.github/actions/setup-playwright-browser
 
-      - name: Start Postgres
-        uses: ./.github/actions/start-postgres
-        with:
-          database: zoonk_e2e
+      - name: Wait for Postgres
+        uses: ./.github/actions/wait-for-postgres
 
       # Build (or restore from turbo's cache) without shard arguments, so all three shards share one
       # `build:e2e` entry, then run only this shard's tests through `e2e:suite`.

@@ -1,0 +1,29 @@
+name: Wait for Postgres
+description: >-
+  Waits for the database `start-postgres` started in the background, and fails with its log when
+  it didn't start.
+
+runs:
+  using: composite
+  steps:
+    - name: Wait for Postgres
+      shell: bash
+      run: |
+        started="$RUNNER_TEMP/postgres.exit"
+
+        for _ in $(seq 120); do
+          [ -s "$started" ] && break
+          sleep 0.5
+        done
+
+        if [ ! -s "$started" ]; then
+          echo "::error::Postgres was still starting after 60 seconds."
+          cat "$RUNNER_TEMP/postgres.log"
+          exit 1
+        fi
+
+        if [ "$(cat "$started")" != 0 ]; then
+          echo "::error::Postgres failed to start."
+          cat "$RUNNER_TEMP/postgres.log"
+          exit 1
+        fi

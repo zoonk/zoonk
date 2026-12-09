@@ -92,6 +92,11 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
           fetch-depth: ${{ matrix.clock && 2 || 1 }}
 
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_test
+
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
       - name: Setup Node.js
@@ -112,10 +117,8 @@ jobs:
         if: contains(matrix.part, 'player')
         uses: ./.github/actions/setup-playwright-browser
 
-      - name: Start Postgres
-        uses: ./.github/actions/start-postgres
-        with:
-          database: zoonk_test
+      - name: Wait for Postgres
+        uses: ./.github/actions/wait-for-postgres
 
       - name: Run Vitest
         if: ${{ !matrix.clock }}

@@ -58,6 +58,11 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
 
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
+
       # Hashed once, before dependencies are installed: a cache's post step evaluates its inputs
       # again, and `hashFiles` would then walk every node_modules.
       - name: Compute cache keys
@@ -101,10 +106,8 @@ jobs:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Start Postgres
-        uses: ./.github/actions/start-postgres
-        with:
-          database: zoonk_e2e
+      - name: Wait for Postgres
+        uses: ./.github/actions/wait-for-postgres
 
       # Main's build prerenders the catalog from the database. Through turbo's cache, so unchanged
       # inputs restore the last build; `main` always builds, since only a build refreshes the
@@ -241,6 +244,11 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
 
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
+
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -256,10 +264,8 @@ jobs:
       - name: Setup Playwright headless shell
         uses: ./.github/actions/setup-playwright-browser
 
-      - name: Start Postgres
-        uses: ./.github/actions/start-postgres
-        with:
-          database: zoonk_e2e
+      - name: Wait for Postgres
+        uses: ./.github/actions/wait-for-postgres
 
       # The build job's apps, from turbo's cache. A separate run, since turbo hashes a run's
       # arguments into every task in it, and a shard's would miss the build job's entry.

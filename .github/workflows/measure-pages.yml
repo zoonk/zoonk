@@ -45,6 +45,9 @@ jobs:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+
       - name: Check out the base
         if: env.BASE != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -64,8 +67,8 @@ jobs:
           cache: true
           save-cache: false
 
-      - name: Start Postgres
-        uses: ./.github/actions/start-postgres
+      - name: Wait for Postgres
+        uses: ./.github/actions/wait-for-postgres
 
       # The base runs first: the ref's migrations then apply on top of the same seeded learners.
       - name: Measure the base
