@@ -190,6 +190,7 @@ export function GoalFieldText({
           GOAL_FIELD_TEXT_CLASS,
           "placeholder:text-muted-foreground min-h-control field-sizing-content max-h-48 w-full min-w-0 resize-none bg-transparent outline-none",
           className,
+          charactersLeft.className,
         )}
         enterKeyHint="go"
         onBlur={(event) => {

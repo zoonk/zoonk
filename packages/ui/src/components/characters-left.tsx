@@ -75,7 +75,7 @@ export function useCharactersLeft<T extends Field>(
   const { defaultValue, inputMode, maxLength, onInput, style, value } = props;
 
   if (maxLength === undefined || maxLength < 0 || NUMBER_INPUT_MODES.has(inputMode)) {
-    return { field: {}, hint: null };
+    return { className: undefined, field: {}, hint: null };
   }
 
   const anchor = `--characters-left-${id.replaceAll(/[^\w-]/gu, "")}`;
@@ -102,14 +102,10 @@ export function useCharactersLeft<T extends Field>(
     },
     style: {
       ...style,
+      "--characters-left-room": `calc(${inlineEnd} + ${DIGITS_WIDTH})`,
       anchorName: anchor,
-      ...(keepsRoom && { paddingInlineEnd: `calc(${inlineEnd} + ${DIGITS_WIDTH})` }),
     },
   };
-
-  if (left === null) {
-    return { field, hint: null };
-  }
 
   const placement =
     lines === "many"
@@ -117,34 +113,40 @@ export function useCharactersLeft<T extends Field>(
       : { bottom: "anchor(bottom)", top: "anchor(top)" };
 
   return {
+    // Last in the field's classes, so it makes room over the field's own end padding while a
+    // caller's wider padding at a breakpoint still wins and holds the number.
+    className: keepsRoom ? "pe-(--characters-left-room)" : undefined,
     field,
     hint: (
       <>
-        <span
-          aria-hidden="true"
-          className={cn(
-            "text-muted-foreground pointer-events-none absolute hidden items-center font-mono text-xs leading-4 tabular-nums supports-[anchor-name:--a]:flex",
-            left === 0 && "text-destructive-text",
-          )}
-          data-slot="characters-left"
-          style={{
-            positionAnchor: anchor,
-            right: `calc(anchor(right) + ${inlineEnd})`,
-            ...placement,
-          }}
-        >
-          {left}
-        </span>
+        {left !== null && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "text-muted-foreground pointer-events-none absolute hidden items-center font-mono text-xs leading-4 tabular-nums supports-[anchor-name:--a]:flex",
+              left === 0 && "text-destructive-text",
+            )}
+            data-slot="characters-left"
+            style={{
+              positionAnchor: anchor,
+              right: `calc(anchor(right) + ${inlineEnd})`,
+              ...placement,
+            }}
+          >
+            {left}
+          </span>
+        )}
+
+        {described && (
+          <span className="sr-only" id={descriptionId}>
+            {words(left)}
+          </span>
+        )}
 
         {words && (
-          <>
-            <span className="sr-only" id={descriptionId}>
-              {words(left)}
-            </span>
-            <span aria-live="polite" className="sr-only">
-              {left === 0 ? words(0) : ""}
-            </span>
-          </>
+          <span aria-live="polite" className="sr-only">
+            {left === 0 ? words(0) : ""}
+          </span>
         )}
       </>
     ),
