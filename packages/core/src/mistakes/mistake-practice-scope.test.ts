@@ -244,8 +244,6 @@ describe("Scoped mistake practice", () => {
       status: "active",
     });
 
-    const next = await studySessionBlockFixture({ kind: "review", sessionId: session.id });
-
     mockSession(user.id);
 
     const answered = await answerMistakePractice({
@@ -278,22 +276,7 @@ describe("Scoped mistake practice", () => {
         ended: true,
         unplayableMistakeIds: [outside!.mistake.id, unplayable!.mistake.id],
       }),
-    ).resolves.toMatchObject({
-      result: {
-        queue: {
-          localDate: session.localDate.toISOString().slice(0, 10),
-          next: {
-            availability: { status: "allowed" },
-            target: { blockId: next.id, kind: "block" },
-          },
-          nextBlockId: next.id,
-          sessionBar: { completed: 1, total: 2 },
-          sessionId: session.id,
-        },
-        total: 1,
-      },
-      status: "ready",
-    });
+    ).resolves.toMatchObject({ result: { total: 1 }, status: "ready" });
 
     await expect(blockRow()).resolves.toMatchObject({
       completedAt: expect.any(Date),

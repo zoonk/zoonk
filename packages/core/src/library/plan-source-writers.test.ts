@@ -128,9 +128,7 @@ const RAW_WRITE = new RegExp(
 );
 
 const LOADER_FILES = [
-  "plans/_utils/boss-plan-facts.ts",
   "plans/_utils/exam-option-skills.ts",
-  "plans/_utils/load-listening-starts.ts",
   "plans/_utils/plan-tools.ts",
   "plans/_utils/planner-exam-facts.ts",
   "plans/_utils/planner-inputs.ts",
@@ -141,7 +139,6 @@ const LOADER_FILES = [
   "learner/_utils/goal-skill-graph.ts",
   "checkpoints/_utils/boss-recordings.ts",
   "checkpoints/_utils/checkpoint-candidates.ts",
-  "checkpoints/_utils/load-boss-bank-facts.ts",
   "library/items/item-field.ts",
   "library/items/item-sets.ts",
   "exams/listening/listening-exam.ts",
@@ -730,7 +727,6 @@ const PLAN_WRITE = new RegExp(
 const PLAN_SOURCE_FIELD = /\b(?:sourceSkillIds|source_skill_ids)\b/u;
 
 const PLAN_SOURCE_WRITERS: Record<string, string> = {
-  "plans/_utils/write-plan.ts": "layouts register their sources",
   "plans/path/commit-path.ts": "ordered paths register their sources",
 };
 
