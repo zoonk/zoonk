@@ -366,82 +366,6 @@ extension LocalizedStringResource {
   }
 }
 
-/// Main's `RevealNoticeDay`: research found the exam's day after the plan was built, or the month
-/// the learner named has no sitting; the plan keeps its date until the learner switches.
-private struct RevealNoticeDay: View {
-  @Environment(PlanStore.self) private var plans
-  @Binding var isSaving: Bool
-  @Binding var failed: Bool
-
-  let goalID: String
-  let plan: GoalPlan
-
-  var body: some View {
-    if plan.notice != .usual, let examDate = plan.examDate {
-      if let noticeDay = examDate.noticeDay {
-        Section {
-          planNoticeDayText(noticeDay)
-
-          BusyButton(isBusy: isSaving, isRow: true) {
-            use(noticeDay.date)
-          } label: {
-            Text("Use this date", tableName: "Plan", comment: "Takes the notice's day as the date")
-          }
-
-          failure
-        }
-      } else if let noSitting = examDate.noSitting {
-        let month = PlanDate.longText(noSitting.month, month: true)
-        Section {
-          Text(
-            "No exam date in \(month)", tableName: "Exam",
-            comment: "An exam with no sitting in the learner's month")
-
-          ForEach(noSitting.closest, id: \.self) { closest in
-            if studyDate(closest) != nil {
-              Button {
-                use(closest)
-              } label: {
-                Text(
-                  "Use \(PlanDate.format(closest, .sentence, today: PlanDate.today()))",
-                  tableName: "Exam",
-                  comment: "[date-button] Moves the plan to one of the closest sittings")
-              }
-            }
-          }
-
-          failure
-        }
-        .disabled(isSaving)
-      }
-    }
-  }
-
-  @ViewBuilder
-  private var failure: some View {
-    if failed {
-      FailureLine(
-        message: LocalizedStringResource(
-          "That didn't go through. Try again in a moment.", table: "Exam",
-          comment: "Changing the date failed"))
-    }
-  }
-
-  private func use(_ date: String) {
-    isSaving = true
-    failed = false
-
-    Task {
-      switch await plans.change(goalId: goalID, edits: [.examDate(date)]) {
-      case .done(.applied), .done(.saved), .done(.undone), .done(.unchanged), .obsolete: break
-      case .done(.invalid), .failed: failed = true
-      }
-
-      isSaving = false
-    }
-  }
-}
-
 /// Main's `NoticeReading`; `lastEdition` while the next edition's documents aren't out, so the plan
 /// follows the last one's.
 struct NoticeReadingView: View {
@@ -576,8 +500,6 @@ private struct PlanReveal: View {
   @State private var starting = VisitRequest<RevealStartFailure>()
   @State private var open = Set<String>()
   @State private var showsPath = false
-  @State private var isChangingDate = false
-  @State private var dateChangeFailed = false
 
   var body: some View {
     let summaryGoal = learner.summary.value?.goals.first { $0.id == view.goal.id }
@@ -613,9 +535,6 @@ private struct PlanReveal: View {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-
-        RevealNoticeDay(
-          isSaving: $isChangingDate, failed: $dateChangeFailed, goalID: goal.id, plan: plan)
 
         if let first {
           RevealFirstSetSection(first: first, isBusy: start.isRunning) { begin(first) }
