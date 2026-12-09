@@ -117,7 +117,7 @@ export async function readGoalStops(userId: string, goalId: string, timeZone: st
 }
 
 /** The goal's current stops with the day's Review sized, for a screen that shows its questions. */
-export async function readGoalAgenda(userId: string, goalId: string, timeZone: string) {
+async function readGoalAgenda(userId: string, goalId: string, timeZone: string) {
   "use cache: private";
 
   tagGoalDay(userId);
