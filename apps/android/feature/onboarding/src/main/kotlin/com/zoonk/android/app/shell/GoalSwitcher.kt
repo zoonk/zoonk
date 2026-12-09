@@ -419,7 +419,7 @@ private fun GoalLine(goal: LearnerSummaryGoal) {
 
             else -> {
                 val days = goal.examDate?.let { ChronoUnit.DAYS.between(today, it.toJavaLocalDate()).toInt() }
-                goalCountdown(days?.takeIf { it <= LAST_DAYS }, goal.targetDateEstimated)?.text
+                goalCountdown(days?.takeIf { it <= LAST_DAYS }, false)?.text
             }
         } ?: return
 

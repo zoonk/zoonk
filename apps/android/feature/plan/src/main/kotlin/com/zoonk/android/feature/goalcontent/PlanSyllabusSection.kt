@@ -35,9 +35,9 @@ import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.layoutEnd
-import com.zoonk.api.models.Syllabus
-import com.zoonk.api.models.SyllabusCourseWeights
-import com.zoonk.api.models.SyllabusSubject
+import com.zoonk.api.models.PathSyllabus
+import com.zoonk.api.models.PathSyllabusCourseWeights
+import com.zoonk.api.models.PathSyllabusSubject
 
 /**
  * The Plan's structure (main's `SyllabusSection`): an exam's subjects or the plan's modules, grouped
@@ -47,11 +47,11 @@ import com.zoonk.api.models.SyllabusSubject
  */
 @Composable
 fun PlanSyllabusSection(
-    syllabus: Syllabus,
+    syllabus: PathSyllabus,
     onOpenSubject: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val groups = groupSubjects(syllabus.subjects, modules = syllabus.kind == Syllabus.Kind.MODULES)
+    val groups = groupSubjects(syllabus.subjects, modules = syllabus.kind == PathSyllabus.Kind.MODULES)
     val exam = syllabus.isExam
     val extraLabel = optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
 
@@ -101,7 +101,7 @@ fun PlanSyllabusSection(
 
 @Composable
 private fun SubjectRow(
-    subject: SyllabusSubject,
+    subject: PathSyllabusSubject,
     alsoIn: String?,
     questions: Boolean,
     barWidth: Dp,
@@ -134,7 +134,7 @@ private fun SubjectRow(
             }
 
             notPlanned -> {
-                val reason = planOutsideReason(subject.notPlannedReason, module)
+                val reason = planOutsideReason(subject.notPlannedReason?.value, module)
                 DashedTrack(progressModifier.semantics { contentDescription = reason })
             }
 
@@ -192,14 +192,14 @@ private val TRACK_HEIGHT = 6.dp
 
 /** Optional study isn't on the exam, so its row counts the lessons done instead of a readiness share. */
 @Composable
-private fun lessonsDoneText(subject: SyllabusSubject): String {
+private fun lessonsDoneText(subject: PathSyllabusSubject): String {
     val total = subject.lessonsTotal.toInt()
     return pluralStringResource(R.plurals.plan_lessons_of, total, subject.lessonsDone.toInt(), total)
 }
 
 @Composable
 private fun QuestionsSourceNote(
-    syllabus: Syllabus,
+    syllabus: PathSyllabus,
     modifier: Modifier = Modifier,
 ) {
     val source = syllabus.questionsSource ?: return
@@ -218,8 +218,8 @@ private fun QuestionsSourceNote(
 /** How the learner's course weighs the exam's parts, which the plan's time follows. */
 @Composable
 private fun CourseWeightsNote(
-    subjects: List<SyllabusSubject>,
-    weights: SyllabusCourseWeights?,
+    subjects: List<PathSyllabusSubject>,
+    weights: PathSyllabusCourseWeights?,
     modifier: Modifier = Modifier,
 ) {
     val source = weights?.source ?: return

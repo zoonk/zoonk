@@ -34,16 +34,16 @@ import com.zoonk.api.models.FocusTestFocus
 import com.zoonk.api.models.FocusTestFocusRow
 import com.zoonk.api.models.FocusTestSessionQuestions
 import com.zoonk.api.models.FocusTestSubject
+import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeDecisionInput
 
 /** What the result can do on a plan that's already the learner's: answer its proposal, change its focus, pause its questions. */
 internal class PlanControls(
     val answer: ProposalAnswer?,
     val repriced: PlanChange?,
-    val deciding: PlanChangeDecisionInput.Status?,
+    val deciding: PathPlanChangeDecisionInput.Status?,
     val failed: Boolean,
-    val onDecide: (PlanChange, PlanChangeDecisionInput.Status) -> Unit,
+    val onDecide: (PlanChange, PathPlanChangeDecisionInput.Status) -> Unit,
     val onChangeFocus: () -> Unit,
     val questions: SessionQuestionsModel,
 )
@@ -173,16 +173,16 @@ private fun ColumnScope.FocusProposal(
             FinishFailed(plan.failed)
             TaskActions { main ->
                 OutlinedButton(
-                    onClick = { plan.onDecide(proposal, PlanChangeDecisionInput.Status.DECLINED) },
-                    busy = plan.deciding == PlanChangeDecisionInput.Status.DECLINED,
+                    onClick = { plan.onDecide(proposal, PathPlanChangeDecisionInput.Status.DECLINED) },
+                    busy = plan.deciding == PathPlanChangeDecisionInput.Status.DECLINED,
                     enabled = !pending,
                 ) {
                     Text(stringResource(R.string.focustest_not_now))
                 }
                 Button(
-                    onClick = { plan.onDecide(proposal, PlanChangeDecisionInput.Status.APPLIED) },
+                    onClick = { plan.onDecide(proposal, PathPlanChangeDecisionInput.Status.APPLIED) },
                     modifier = main,
-                    busy = plan.deciding == PlanChangeDecisionInput.Status.APPLIED,
+                    busy = plan.deciding == PathPlanChangeDecisionInput.Status.APPLIED,
                     enabled = !pending,
                 ) {
                     Text(stringResource(R.string.focustest_update_plan))
@@ -197,8 +197,8 @@ private fun ColumnScope.FocusProposal(
 private fun outcomeLine(answer: ProposalAnswer): String =
     stringResource(
         when (answer.status) {
-            PlanChangeDecisionInput.Status.APPLIED -> R.string.focustest_proposal_applied
-            PlanChangeDecisionInput.Status.UNDONE -> R.string.focustest_proposal_undone
+            PathPlanChangeDecisionInput.Status.APPLIED -> R.string.focustest_proposal_applied
+            PathPlanChangeDecisionInput.Status.UNDONE -> R.string.focustest_proposal_undone
             else -> R.string.focustest_proposal_declined
         },
     )
@@ -208,11 +208,11 @@ private fun Undo(
     answer: ProposalAnswer,
     plan: PlanControls,
 ) {
-    if (answer.status != PlanChangeDecisionInput.Status.APPLIED || !answer.change.canUndo) return
+    if (answer.status != PathPlanChangeDecisionInput.Status.APPLIED || !answer.change.canUndo) return
     TextButton(
-        onClick = { plan.onDecide(answer.change, PlanChangeDecisionInput.Status.UNDONE) },
+        onClick = { plan.onDecide(answer.change, PathPlanChangeDecisionInput.Status.UNDONE) },
         edge = ButtonEdge.Start,
-        busy = plan.deciding == PlanChangeDecisionInput.Status.UNDONE,
+        busy = plan.deciding == PathPlanChangeDecisionInput.Status.UNDONE,
         leadingIcon = { ButtonIcon(R.drawable.ic_undo) },
     ) {
         Text(stringResource(R.string.focustest_undo))

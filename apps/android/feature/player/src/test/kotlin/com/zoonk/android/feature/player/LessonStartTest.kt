@@ -18,7 +18,6 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.StudyBlockOpening
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -56,7 +55,6 @@ class LessonStartTest {
     @After fun reset() = Dispatchers.resetMain()
 
     private suspend fun TestScope.player(
-        opening: String?,
         tapped: Boolean,
         saved: SavedStateHandle = SavedStateHandle(),
         draftStore: DraftStore? = null,
@@ -69,7 +67,6 @@ class LessonStartTest {
             lessonId = LESSON_ID,
             studySessionId = null,
             firstAnswer = null,
-            opening = opening,
             tapped = tapped,
             store = LessonPlayerStore(api, cache),
             cache = cache,
@@ -84,7 +81,7 @@ class LessonStartTest {
     @Test fun aSaveTheServerTookAfterTheRunStartedWinsOverWhatTheRunSaid() =
         runTest(dispatcher) {
             var takenSince: Boolean? = null
-            val vm = player(null, tapped = true, runStarting = { { saved -> takenSince ?: saved } })
+            val vm = player(tapped = true, runStarting = { { saved -> takenSince ?: saved } })
             vm.open(lesson)
             advanceUntilIdle()
             assertEquals(false, vm.lessonSaved)
@@ -99,7 +96,7 @@ class LessonStartTest {
             lesson = playable(listOf(checkStep(ONE), explanationStep(LAST)))
             api.load = LessonLoad.Ready(lesson)
             val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
-            val first = player(null, tapped = true, draftStore = drafts)
+            val first = player(tapped = true, draftStore = drafts)
             first.open(lesson)
             advanceUntilIdle()
             api.checkFailures = 1
@@ -114,7 +111,7 @@ class LessonStartTest {
                 checkResult(true)
             }
 
-            val reopened = player(null, tapped = true, draftStore = drafts)
+            val reopened = player(tapped = true, draftStore = drafts)
             reopened.open(lesson)
             advanceUntilIdle()
 
@@ -140,7 +137,7 @@ class LessonStartTest {
             TodayChoices(drafts).set(session.current!!, TodayChoice.CantListen, true)
             TodayChoices(drafts).set(session.current!!, TodayChoice.CantTalk, true)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true, draftStore = drafts)
+            val vm = player(tapped = true, draftStore = drafts)
 
             vm.open(lesson)
             assertFalse(vm.todayChoicesRead)
@@ -160,7 +157,7 @@ class LessonStartTest {
             TodayChoices(drafts).set(session.current!!, TodayChoice.CantTalk, true)
             lesson = playable(listOf(explanationStep(FIRST), spokenStep(ONE), checkStep(TWO)))
             api.load = LessonLoad.Ready(lesson)
-            val vm = player(null, tapped = true, draftStore = drafts)
+            val vm = player(tapped = true, draftStore = drafts)
 
             vm.open(lesson)
             advanceUntilIdle()
@@ -187,7 +184,7 @@ class LessonStartTest {
         runTest(dispatcher) {
             lesson = playable(listOf(explanationStep(FIRST), spokenStep(ONE), checkStep(TWO)))
             api.load = LessonLoad.Ready(lesson)
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             advanceUntilIdle()
             vm.dispatch(LessonAction.Continue)
@@ -224,7 +221,7 @@ class LessonStartTest {
             api.load = LessonLoad.Ready(lesson)
             api.runAnswers = answered(ONE)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
             vm.act()
@@ -263,7 +260,7 @@ class LessonStartTest {
             api.load = LessonLoad.Ready(lesson)
             api.runAnswers = answered(ONE)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
             vm.act()
@@ -301,7 +298,7 @@ class LessonStartTest {
             api.load = LessonLoad.Ready(lesson)
             api.runAnswers = answered(ONE)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true, saved = SavedStateHandle(mapOf("rounds" to hashMapOf(ONE to 1))))
+            val vm = player(tapped = true, saved = SavedStateHandle(mapOf("rounds" to hashMapOf(ONE to 1))))
             vm.open(lesson)
             runCurrent()
             vm.act()
@@ -340,7 +337,7 @@ class LessonStartTest {
                         "answers" to hashMapOf(ONE to ApiJson.encodeToString(LessonAnswer.serializer(), answer)),
                     ),
                 )
-            val vm = player(null, tapped = true, saved = saved)
+            val vm = player(tapped = true, saved = saved)
             vm.open(lesson)
             runCurrent()
             vm.act()
@@ -370,7 +367,7 @@ class LessonStartTest {
             api.load = LessonLoad.Ready(lesson)
             api.runAnswers = answered(ONE)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
 
@@ -412,7 +409,7 @@ class LessonStartTest {
             api.load = LessonLoad.Ready(lesson)
             api.runAnswers = answered(ONE)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
             vm.act()
@@ -441,7 +438,7 @@ class LessonStartTest {
             // The learner answered the typed screen in an earlier visit.
             api.runAnswers = "[${runAnswerJson(typed, true, answeredAt = EARLIER_SITTING)}]"
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
 
@@ -476,7 +473,7 @@ class LessonStartTest {
             api.load = LessonLoad.Ready(lesson)
             api.runAnswers = answered(ONE, TWO)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
 
@@ -497,7 +494,7 @@ class LessonStartTest {
             api.load = LessonLoad.Ready(lesson)
             api.runAnswers = answered(ONE, TWO)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
 
@@ -522,7 +519,7 @@ class LessonStartTest {
             api.load = LessonLoad.Ready(lesson)
             api.runAnswers = answered(ONE, TWO)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
 
@@ -552,7 +549,7 @@ class LessonStartTest {
                         "transcript":"Tengo hambre","words":[],"wordsToPractice":[]}""",
                 )
             }
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
 
@@ -591,7 +588,7 @@ class LessonStartTest {
             api.startGate = CompletableDeferred()
             val old = ApiJson.encodeToString(LessonAnswer.serializer(), LessonAnswer.Typed("An older draft"))
             val saved = SavedStateHandle(mapOf("answers" to hashMapOf(ONE to old, TWO to old)))
-            val vm = player(null, tapped = true, saved = saved)
+            val vm = player(tapped = true, saved = saved)
             vm.open(lesson)
             runCurrent()
 
@@ -618,7 +615,7 @@ class LessonStartTest {
             api.startGate = CompletableDeferred()
             val draft = LessonAnswer.Typed("Because the droplets are small")
             val saved = SavedStateHandle(mapOf("answers" to hashMapOf(TWO to ApiJson.encodeToString(LessonAnswer.serializer(), draft))))
-            val vm = player(null, tapped = true, saved = saved)
+            val vm = player(tapped = true, saved = saved)
             vm.open(lesson)
             runCurrent()
 
@@ -645,7 +642,7 @@ class LessonStartTest {
             lesson = playable(listOf(spokenStep(ONE), explanationStep(LAST)))
             api.load = LessonLoad.Ready(lesson)
             val draft = ApiJson.encodeToString(LessonAnswer.serializer(), LessonAnswer.Spoken("Tengo hambre"))
-            val vm = player(null, tapped = true, saved = SavedStateHandle(mapOf("answers" to hashMapOf(ONE to draft))))
+            val vm = player(tapped = true, saved = SavedStateHandle(mapOf("answers" to hashMapOf(ONE to draft))))
             vm.open(lesson)
             advanceUntilIdle()
 
@@ -672,7 +669,7 @@ class LessonStartTest {
             api.runAnswers = "[${runAnswerJson(first, true, answeredAt = EARLIER_SITTING)}]"
             api.startGate = CompletableDeferred()
             api.startFailures = 1
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
             vm.act()
@@ -709,7 +706,7 @@ class LessonStartTest {
             lesson = playable(listOf(checkStep("quiz"), explanationStep("next")))
             api.load = LessonLoad.Ready(lesson)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
             vm.dispatch(
@@ -752,7 +749,7 @@ class LessonStartTest {
             lesson = playable(listOf(typedAnswerStep("write")))
             api.load = LessonLoad.Ready(lesson)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
             vm.dispatch(
@@ -781,7 +778,7 @@ class LessonStartTest {
                 throw com.zoonk.android.data
                     .ApiException(com.zoonk.android.data.ApiError.Network)
             }
-            val vm = player("""{"target":{"kind":"block","blockId":"00000000-0000-0000-0000-000000000001"}}""", tapped = false)
+            val vm = player(tapped = false)
             vm.open(lesson)
             runCurrent()
             val grading =
@@ -795,7 +792,7 @@ class LessonStartTest {
             runCurrent()
             assertEquals(com.zoonk.android.feature.player.engine.LessonPhase.Checking, vm.state.value?.phase)
             assertTrue(!graded)
-            assertEquals(1, api.startOpenings.size)
+            assertEquals(1, api.startRunIds.size)
             api.startGate!!.complete(Unit)
             runCurrent()
             assertTrue(graded)
@@ -806,7 +803,7 @@ class LessonStartTest {
         runTest(dispatcher) {
             lesson = playable(listOf(checkStep(ONE), checkStep(TWO)))
             val fresh = lesson.copy(resume = ApiJson.decodeFromString(answered(ONE)))
-            val vm = player(null, tapped = false)
+            val vm = player(tapped = false)
             vm.open(lesson)
             assertEquals(
                 ONE,
@@ -822,7 +819,7 @@ class LessonStartTest {
                     ?.id,
             )
             runCurrent()
-            assertTrue(api.startOpenings.isEmpty())
+            assertTrue(api.startRunIds.isEmpty())
 
             api.startGate = CompletableDeferred()
             vm.select(LessonAnswer.Check("right"))
@@ -841,7 +838,7 @@ class LessonStartTest {
             )
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
-            assertEquals(1, api.startOpenings.size)
+            assertEquals(1, api.startRunIds.size)
         }
 
     @Test fun finishingARestoredLessonStartsAndCompletesIt() =
@@ -849,7 +846,7 @@ class LessonStartTest {
             api.runAnswers = answered(ONE)
             lesson = playable(listOf(checkStep(ONE))).copy(resume = ApiJson.decodeFromString(api.runAnswers))
             api.load = LessonLoad.Ready(lesson)
-            val vm = player(null, tapped = false)
+            val vm = player(tapped = false)
             vm.open(lesson)
             advanceUntilIdle()
             assertEquals(
@@ -858,11 +855,11 @@ class LessonStartTest {
                     ?.completion
                     ?.status,
             )
-            assertTrue(api.startOpenings.isEmpty())
+            assertTrue(api.startRunIds.isEmpty())
 
             vm.dispatch(LessonAction.CompletionRetried)
             vm.state.first { it?.completion?.status != CompletionStatus.Saving }
-            assertEquals(1, api.startOpenings.size)
+            assertEquals(1, api.startRunIds.size)
             assertEquals(listOf(RUN_ID), api.completions)
             assertEquals(
                 CompletionStatus.Saved,
@@ -877,17 +874,17 @@ class LessonStartTest {
             lesson = playable(listOf(checkStep(ONE)))
             api.load = LessonLoad.Ready(lesson)
             api.startGate = CompletableDeferred()
-            val vm = player(null, tapped = false)
+            val vm = player(tapped = false)
             vm.open(lesson)
             runCurrent()
             assertNotNull(vm.state.value?.currentStep)
             vm.restoreAnswer(LessonAnswer.Check("right"))
             runCurrent()
-            assertTrue(api.startOpenings.isEmpty())
+            assertTrue(api.startRunIds.isEmpty())
             vm.act()
             vm.act()
             runCurrent()
-            assertEquals(1, api.startOpenings.size)
+            assertEquals(1, api.startRunIds.size)
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
             assertTrue(
@@ -898,41 +895,13 @@ class LessonStartTest {
             )
         }
 
-    @Test fun restoredStartWaitsAndOpenedReturnsToToday() =
-        runTest(dispatcher) {
-            val opening = """{"target":{"kind":"block","blockId":"00000000-0000-0000-0000-000000000001"}}"""
-            api.opened = ApiJson.decodeFromString(StudyBlockOpening.serializer(), """{"kind":"today"}""")
-            val vm = player(opening, tapped = false)
-            vm.open(lesson)
-            runCurrent()
-            assertNotNull(vm.state.value?.currentStep)
-            assertTrue(api.startOpenings.isEmpty())
-            vm.dispatch(com.zoonk.android.feature.player.engine.LessonAction.Continue)
-            advanceUntilIdle()
-            assertEquals(AppRoute.Today, vm.redirect.value)
-            assertTrue(vm.state.value?.run !is LessonRun.Started)
-            assertEquals(1, api.startOpenings.size)
-        }
-
-    @Test fun aRetryableStartRetriesTheSameOpeningOnce() =
-        runTest(dispatcher) {
-            val opening = """{"target":{"kind":"block","blockId":"00000000-0000-0000-0000-000000000001"}}"""
-            api.retryableStarts = 2
-            val vm = player(opening, tapped = true)
-            vm.open(lesson)
-            advanceUntilIdle()
-            assertEquals(2, api.startOpenings.size)
-            assertEquals(api.startOpenings.first(), api.startOpenings.last())
-            assertTrue(vm.state.value?.run is LessonRun.Refused)
-        }
-
     @Test fun aDeviceVerdictHeldThroughAFailedStartIsRecordedAfterTryAgain() =
         runTest(dispatcher) {
             api.startGate = CompletableDeferred()
             api.startFailures = 1
             lesson = playable(listOf(checkStep("quiz"), explanationStep("next"), explanationStep("last")))
             api.load = LessonLoad.Ready(lesson)
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
 
@@ -977,7 +946,7 @@ class LessonStartTest {
             api.startFailures = 1
             lesson = playable(listOf(checkStep("quiz"), explanationStep("next"), explanationStep("last")))
             api.load = LessonLoad.Ready(lesson)
-            val vm = player(null, tapped = true)
+            val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
 

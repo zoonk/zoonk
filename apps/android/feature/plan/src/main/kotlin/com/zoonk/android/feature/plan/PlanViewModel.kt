@@ -19,11 +19,11 @@ import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.keepGoing
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathBase
+import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanBase
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangePreview
-import com.zoonk.api.models.PlanChangeResult
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -94,7 +94,7 @@ class PlanViewModel(
     private val askedOperations = MutableStateFlow(emptyMap<PlanPart, List<PlanOp>>())
     private val trackedChanges = MutableStateFlow(emptyMap<UUID, EditorChange>())
     private val editorChangeIds = MutableStateFlow(emptySet<UUID>())
-    private val sheetAnswersState = MutableStateFlow(emptyMap<UUID, PlanChangeResult?>())
+    private val sheetAnswersState = MutableStateFlow(emptyMap<UUID, PathChangeResult?>())
     private val previewState = MutableStateFlow<PlanPreviewState>(PlanPreviewState.Idle)
     private val renameDialog = MutableStateFlow<RenameDialog?>(null)
 
@@ -137,7 +137,7 @@ class PlanViewModel(
      * What each sheet opening's save answered (null: it didn't save), kept here so the sheet showing
      * that opening finds it, after turning the device too, and an earlier opening's never reaches it.
      */
-    val sheetAnswers: StateFlow<Map<UUID, PlanChangeResult?>> = sheetAnswersState.asStateFlow()
+    val sheetAnswers: StateFlow<Map<UUID, PathChangeResult?>> = sheetAnswersState.asStateFlow()
 
     /** The change this opening of the editor made last, which it shows with Undo; answers can arrive out of order. */
     val latest: StateFlow<EditorChange?> =
@@ -360,7 +360,7 @@ class PlanViewModel(
         basesAdviceJob =
             viewModelScope.launch {
                 val advice = (store.basesAdvice(goalId) as? MutationResult.Done)?.value
-                val recommended = advice?.recommended?.takeIf { advice.ready }?.let { PlanBase.Choice.valueOf(it.name) }
+                val recommended = advice?.recommended?.takeIf { advice.ready }?.let { PathBase.Choice.valueOf(it.name) }
                 val status = if (recommended != null) BasesAdviceAsk.Status.Answered else BasesAdviceAsk.Status.Unanswered
                 basesAdviceState.compareAndSet(pending, pending.copy(status = status, recommended = recommended))
             }
@@ -372,7 +372,8 @@ class PlanViewModel(
     }
 
     /** Null when it couldn't be asked. */
-    suspend fun preview(operations: List<PlanOp>): PlanChangePreview? = (store.preview(goalId, operations) as? MutationResult.Done)?.value
+    suspend fun preview(operations: List<PlanOp>): PathPlanChangePreview? =
+        (store.preview(goalId, operations) as? MutationResult.Done)?.value
 
     /**
      * [write] saves [operations], which show as asked for until the plan shown has them; it answers null while it waits
@@ -383,7 +384,7 @@ class PlanViewModel(
         operations: List<PlanOp>,
         asker: PlanAsker?,
         started: Int,
-        write: suspend () -> MutationResult<PlanChangeResult>?,
+        write: suspend () -> MutationResult<PathChangeResult>?,
     ) {
         if (part in savingParts.value) return
         val opening = openings
@@ -404,7 +405,7 @@ class PlanViewModel(
             val shown = if (saved != null) store.awaitWritesShown(goalId) else null
             val sameOpening = opening == openings
             if (saved != null && shown == PlanShown.Current) {
-                if (saved.status == PlanChangeResult.Status.APPLIED) saved.change?.let { report(it, editor = sameOpening) }
+                if (saved.status == PathChangeResult.Status.APPLIED) saved.change?.let { report(it.asPlanChange(), editor = sameOpening) }
                 answer(asker, started, opened, saved)
             } else if (result is MutationResult.Failed || shown == PlanShown.Stale) {
                 if (sameOpening) markFailed(part, opened)
@@ -442,9 +443,9 @@ class PlanViewModel(
         asker: PlanAsker?,
         started: Int,
         opened: Int,
-        result: PlanChangeResult?,
+        result: PathChangeResult?,
     ) {
-        val applied = result?.takeIf { it.status == PlanChangeResult.Status.APPLIED }
+        val applied = result?.takeIf { it.status == PathChangeResult.Status.APPLIED }
         if (started != visit.number) return
         when (asker) {
             null -> {}
@@ -459,11 +460,11 @@ class PlanViewModel(
 
             is PlanAsker.Suggestion -> {
                 if (result == null) slotState.failed = asker.item.key
-                applied?.let { showInSlot(asker.item, it.change) }
+                applied?.let { showInSlot(asker.item, it.change?.asPlanChange()) }
             }
 
             is PlanAsker.SuggestedChoice -> {
-                applied?.change?.let { slotState.result = SlotResult(asker.item, it) }
+                applied?.change?.let { slotState.result = SlotResult(asker.item, it.asPlanChange()) }
             }
         }
     }

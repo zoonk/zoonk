@@ -92,12 +92,12 @@ import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
-import com.zoonk.api.models.Goal
-import com.zoonk.api.models.Onboarding
-import com.zoonk.api.models.OnboardingAnswerInput.OnboardingAnswerInputPlacementValue
-import com.zoonk.api.models.OnboardingAnswerInputPlacement
 import com.zoonk.api.models.OnboardingPlacement
-import com.zoonk.api.models.OnboardingStep
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathOnboarding
+import com.zoonk.api.models.PathOnboardingAnswerInput.PathOnboardingAnswerInputPlacementValue
+import com.zoonk.api.models.PathOnboardingAnswerInputPlacement
+import com.zoonk.api.models.PathOnboardingStep
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -185,18 +185,18 @@ fun GoalSetupScreen(
     val step = vm.flow.current
     rememberPoll(
         active =
-            (run.ended || run.isStopped) && step == OnboardingStep.PLAN && first != null &&
+            (run.ended || run.isStopped) && step == PathOnboardingStep.PLAN && first != null &&
                 !first.ready &&
                 !first.done &&
                 !first.stopped,
         key = run.id,
     ) { store.onboardings[vm.goalId].refreshed() }
-    val inQuestions = step != null && step != OnboardingStep.PLAN
-    val testing = vm.placementProgress.takeIf { step == OnboardingStep.PLACEMENT }
+    val inQuestions = step != null && step != PathOnboardingStep.PLAN
+    val testing = vm.placementProgress.takeIf { step == PathOnboardingStep.PLACEMENT }
     val questionBack = inQuestions && vm.flow.goingBack() != null && !vm.flow.waitingOnAnswer
 
     view?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
-    if (view?.goal?.kind == Goal.Kind.EXPLAIN) {
+    if (view?.goal?.kind == PathGoal.Kind.EXPLAIN) {
         LaunchedEffect(view.goal.id) {
             navigator.closeSection()
             navigator.open(AppRoute.Explain(view.goal.id.toString()))
@@ -334,8 +334,8 @@ fun GoalSetupScreen(
 
 @Composable
 private fun ColumnScope.SetupStep(
-    step: OnboardingStep,
-    view: Onboarding,
+    step: PathOnboardingStep,
+    view: PathOnboarding,
     vm: GoalSetupViewModel,
     store: OnboardingStore,
     plans: PlanStore,
@@ -351,13 +351,13 @@ private fun ColumnScope.SetupStep(
     val pending = vm.answerPending
     val onRetryRun = vm.follower::retry.takeIf { run.failure == GenerationFailure.Connection || vm.follower.canRestart }
     val onboardingId = view.goal.details.text("onboardingId")
-    if (step != OnboardingStep.PLAN && step != OnboardingStep.PLACEMENT) {
+    if (step != PathOnboardingStep.PLAN && step != PathOnboardingStep.PLACEMENT) {
         TrackOnboardingQuestion(view.goal.id.toString(), step.value, onboardingId)
     }
     val firstLesson = run.firstLesson.withRead(view.firstLesson, view.generationId, run.id)
     val startFirstLesson = firstLesson?.let { first -> { navigator.open(AppRoute.Lesson(first.id)) } }
     // Placement follows the run itself, so only the questions say it stopped.
-    val planStart = PlanStart(run, onRetryRun).takeIf { step != OnboardingStep.PLACEMENT && step != OnboardingStep.PLAN }
+    val planStart = PlanStart(run, onRetryRun).takeIf { step != PathOnboardingStep.PLACEMENT && step != PathOnboardingStep.PLAN }
 
     CompositionLocalProvider(
         LocalPlanStart provides planStart,
@@ -399,8 +399,8 @@ private fun ColumnScope.SetupStep(
 
 @Composable
 private fun ColumnScope.QuestionStep(
-    step: OnboardingStep,
-    view: Onboarding,
+    step: PathOnboardingStep,
+    view: PathOnboarding,
     vm: GoalSetupViewModel,
     store: OnboardingStore,
     plans: PlanStore,
@@ -415,32 +415,32 @@ private fun ColumnScope.QuestionStep(
     onReportLevelTest: () -> Unit,
 ) {
     when (step) {
-        OnboardingStep.UNKNOWN_DEFAULT_OPEN_API, OnboardingStep.SCHEDULE -> {}
+        PathOnboardingStep.UNKNOWN_DEFAULT_OPEN_API -> {}
 
-        OnboardingStep.ADDRESS_FORM,
-        OnboardingStep.WORK,
-        OnboardingStep.TOOLS,
-        OnboardingStep.STUDIES,
-        OnboardingStep.WATCH,
-        OnboardingStep.LISTEN,
-        OnboardingStep.PLAY,
-        OnboardingStep.READ,
-        OnboardingStep.ACTIVITIES,
-        OnboardingStep.CONDITIONS,
-        OnboardingStep.LEARNING_SUPPORT,
+        PathOnboardingStep.ADDRESS_FORM,
+        PathOnboardingStep.WORK,
+        PathOnboardingStep.TOOLS,
+        PathOnboardingStep.STUDIES,
+        PathOnboardingStep.WATCH,
+        PathOnboardingStep.LISTEN,
+        PathOnboardingStep.PLAY,
+        PathOnboardingStep.READ,
+        PathOnboardingStep.ACTIVITIES,
+        PathOnboardingStep.CONDITIONS,
+        PathOnboardingStep.LEARNING_SUPPORT,
         -> {
             key(step) { ProfileStep(step, view, vm) }
         }
 
-        OnboardingStep.CONTENT_COUNTRY -> {
-            CountryStep(subject, view.contentCountry, view.goal.kind == Goal.Kind.EXAM, view.goal.language, pending, vm::answer)
+        PathOnboardingStep.CONTENT_COUNTRY -> {
+            CountryStep(subject, view.contentCountry, view.goal.kind == PathGoal.Kind.EXAM, view.goal.language, pending, vm::answer)
         }
 
-        OnboardingStep.PURPOSE -> {
+        PathOnboardingStep.PURPOSE -> {
             PurposeStep(subject, pending, vm::answer)
         }
 
-        OnboardingStep.ROLE -> {
+        PathOnboardingStep.ROLE -> {
             RoleStep(
                 careerChange = view.goal.details.text("purpose") == "careerChange",
                 pending,
@@ -449,7 +449,7 @@ private fun ColumnScope.QuestionStep(
             )
         }
 
-        OnboardingStep.REASON -> {
+        PathOnboardingStep.REASON -> {
             ReasonStep(
                 subject,
                 view.languageAim,
@@ -460,7 +460,7 @@ private fun ColumnScope.QuestionStep(
             )
         }
 
-        OnboardingStep.TARGET -> {
+        PathOnboardingStep.TARGET -> {
             TextStep(
                 when (view.goal.details.text("examTarget")) {
                     "position" -> TextQuestion.Position
@@ -474,12 +474,12 @@ private fun ColumnScope.QuestionStep(
             )
         }
 
-        OnboardingStep.TARGET_DATE -> {
+        PathOnboardingStep.TARGET_DATE -> {
             DateStep(
                 subject,
                 view.bookedExam,
                 view.examDays,
-                view.goal.targetDate?.toJavaLocalDate(),
+                view.goal.examDate?.toJavaLocalDate(),
                 view.dateProblem,
                 view.goal.timezone,
                 pending,
@@ -487,15 +487,15 @@ private fun ColumnScope.QuestionStep(
             )
         }
 
-        OnboardingStep.FOLLOW_UPS -> {
+        PathOnboardingStep.FOLLOW_UPS -> {
             FollowUpsStep(view.followUps, pending, rememberUnsentWords(vm.goalId, step.value, count = view.followUps.size), vm::answer)
         }
 
-        OnboardingStep.EXAM_CHOICE -> {
+        PathOnboardingStep.EXAM_CHOICE -> {
             ExamChoiceStep(subject, view.examChoices, pending, vm::answer)
         }
 
-        OnboardingStep.LEVEL -> {
+        PathOnboardingStep.LEVEL -> {
             if (view.examSubjects.size > 1) {
                 SubjectsLevelStep(subject, view.examSubjects, view.goal.details.texts("knownSubjects"), pending, vm::answer)
             } else {
@@ -503,17 +503,17 @@ private fun ColumnScope.QuestionStep(
             }
         }
 
-        OnboardingStep.BUDDY -> {
+        PathOnboardingStep.BUDDY -> {
             BuddyStep(pending, vm::answer)
         }
 
-        OnboardingStep.PLACEMENT -> {
+        PathOnboardingStep.PLACEMENT -> {
             fun placementAnswer(attemptId: UUID? = null) =
-                OnboardingAnswerInputPlacementValue(
-                    OnboardingAnswerInputPlacement(OnboardingAnswerInputPlacement.Question.PLACEMENT, attemptId),
+                PathOnboardingAnswerInputPlacementValue(
+                    PathOnboardingAnswerInputPlacement(PathOnboardingAnswerInputPlacement.Question.PLACEMENT, attemptId),
                 )
             val placed = { vm.answer(placementAnswer()) }
-            if (view.goal.kind == Goal.Kind.EXAM) {
+            if (view.goal.kind == PathGoal.Kind.EXAM) {
                 FocusTestFlow(
                     goalId = view.goal.id.toString(),
                     subject = subject,
@@ -535,7 +535,7 @@ private fun ColumnScope.QuestionStep(
                         view.goal.details
                             .text("nativeLanguage")
                             ?.takeIf(String::isNotBlank) ?: view.goal.language,
-                    targetLanguage = view.goal.targetLanguage.takeIf { view.goal.kind == Goal.Kind.LANGUAGE },
+                    targetLanguage = view.goal.targetLanguage.takeIf { view.goal.kind == PathGoal.Kind.LANGUAGE },
                     placement = view.placement,
                     firstLesson = view.firstLesson?.title,
                     store = store,
@@ -547,12 +547,12 @@ private fun ColumnScope.QuestionStep(
                             continueWith = { vm.answer(placementAnswer(it)) },
                         ),
                     onSitting = { vm.placementProgress = it },
-                    onReportSaveFailure = if (view.goal.kind == Goal.Kind.LANGUAGE) onReportLevelTest else onReportPlacement,
+                    onReportSaveFailure = if (view.goal.kind == PathGoal.Kind.LANGUAGE) onReportLevelTest else onReportPlacement,
                 )
             }
         }
 
-        OnboardingStep.PLAN -> {
+        PathOnboardingStep.PLAN -> {
             PlanRevealStep(view.goal, isGuest, run, onRetryRun, plans, store, navigator, doors)
         }
     }
@@ -652,13 +652,13 @@ private fun MenuText(
 }
 
 /** Written to sit mid-sentence ("inglês"); the chip starts a line, so it starts with a capital. */
-private fun Onboarding.subject(locale: Locale): String =
+private fun PathOnboarding.subject(locale: Locale): String =
     goal.details.text("subject")?.replaceFirstChar { it.titlecase(locale) } ?: goal.displayName
 
-private fun Goal.levelChoice(): LevelChoice? {
+private fun PathGoal.levelChoice(): LevelChoice? {
     val level =
         details.text("level")?.let { saved ->
-            com.zoonk.api.models.OnboardingAnswerInputLevel.Level.entries.find {
+            com.zoonk.api.models.PathOnboardingAnswerInputLevel.Level.entries.find {
                 it.value ==
                     saved
             }
@@ -678,7 +678,7 @@ private fun Map<String, kotlinx.serialization.json.JsonElement>.texts(key: Strin
 @Composable
 private fun setupFailure(
     vm: GoalSetupViewModel,
-    step: OnboardingStep?,
+    step: PathOnboardingStep?,
     onReport: () -> Unit,
 ): (@Composable () -> Unit)? {
     val queue = vm.flow.queue
@@ -693,7 +693,7 @@ private fun setupFailure(
             ({ FailureLine(words) })
         }
 
-        vm.saveFailed && step != OnboardingStep.PLAN -> {
+        vm.saveFailed && step != PathOnboardingStep.PLAN -> {
             val words = stringResource(R.string.onboarding_save_failed)
             ({ FailureLine(words) })
         }

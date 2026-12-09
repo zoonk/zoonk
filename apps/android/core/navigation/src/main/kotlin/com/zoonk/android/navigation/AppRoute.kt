@@ -190,12 +190,10 @@ sealed interface AppRoute : NavKey {
         val goalId: String,
     ) : AppRoute
 
-    /** `dailyMinutes` is the time a day the course's example plan showed. */
     @Serializable
     data class CourseStart(
         val courseId: String,
         val chapterId: String? = null,
-        val dailyMinutes: Int? = null,
     ) : AppRoute
 
     /**
@@ -235,9 +233,7 @@ sealed interface AppRoute : NavKey {
         val sessionId: String? = null,
         val firstAnswer: String? = null,
         val fromCatalog: Boolean = false,
-        val opening: String? = null,
         val blockId: String? = null,
-        val shownDate: String? = null,
     ) : AppRoute
 
     /**

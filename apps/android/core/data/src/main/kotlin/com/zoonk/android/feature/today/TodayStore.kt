@@ -291,9 +291,9 @@ suspend fun read(
 fun Today.toRead(): TodayRead.Day =
     TodayRead.Day(
         today = this,
-        next = next?.toView() ?: throw ApiException(ApiError.Unavailable),
-        missions = missions.orEmpty().mapNotNull(GoalMission::toDayMission),
-        week = week ?: throw ApiException(ApiError.Unavailable),
+        next = next.toView() ?: throw ApiException(ApiError.Unavailable),
+        missions = missions.mapNotNull(GoalMission::toDayMission),
+        week = week,
     )
 
 private inline fun <reified T> JsonElement?.decode(): T? =

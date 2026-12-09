@@ -4,8 +4,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
-import com.zoonk.api.models.GoalChapter
-import com.zoonk.api.models.Syllabus
+import com.zoonk.api.models.PathGoalChapter
+import com.zoonk.api.models.PathSyllabus
 import java.util.Locale
 import java.util.UUID
 
@@ -142,7 +142,7 @@ private val examStrategy =
  * ENEM as a notice exam: two days of subjects, one taken out, a written test and an area outside the notice, with
  * the exam strategy the learner added when [strategy].
  */
-fun examSyllabus(strategy: Boolean = false): Syllabus =
+fun examSyllabus(strategy: Boolean = false): PathSyllabus =
     ApiJson.decodeFromString(
         """
         {"courseWeights":{"course":"Medicine","edition":null,"institution":"USP","source":{"title":null,"url":"https://www.fuvest.br/pesos"},
@@ -157,7 +157,7 @@ fun examSyllabus(strategy: Boolean = false): Syllabus =
     )
 
 /** A plan of its own modules, without a notice or topics. */
-fun modulesSyllabus(): Syllabus =
+fun modulesSyllabus(): PathSyllabus =
     ApiJson.decodeFromString(
         """
         {"courseWeights":null,"examDocument":"guide","fromMaterial":false,"goal":{"id":"$GOAL","kind":"learn","title":"Learn Python","displayName":"Learn Python"},
@@ -182,13 +182,18 @@ fun modulesSyllabus(): Syllabus =
         """.trimIndent(),
     )
 
-fun modulesWithTopicsLeftOut(): Syllabus {
+fun modulesWithTopicsLeftOut(): PathSyllabus {
     val syllabus = modulesSyllabus()
     return syllabus.copy(
         subjects =
             syllabus.subjects.map { subject ->
                 if (subject.key == "data") {
-                    subject.copy(leftOut = listOf("Reading and writing CSV files", "Cleaning messy data"))
+                    subject.copy(
+                        topics =
+                            listOf("Reading and writing CSV files", "Cleaning messy data").map { title ->
+                                ApiJson.decodeFromString("""{"name":"$title","status":"notPlanned","notPlannedReason":"skipped"}""")
+                            },
+                    )
                 } else {
                     subject
                 }
@@ -208,7 +213,7 @@ internal fun lesson(
 )}","minutes":$minutes,"plan":"$plan","skillIds":[],"state":"$state","title":"$title","written":true}"""
 
 /** A narrow goal's chapter: the lesson to open next says what its skill settles in the learner's question. */
-fun narrowGoalChapter(): GoalChapter =
+fun narrowGoalChapter(): PathGoalChapter =
     ApiJson.decodeFromString(
         """
         {"chapter":{"chapterId":"${chapterId(3)}","level":"beginner","position":3,"state":"current",
@@ -234,7 +239,7 @@ fun narrowGoalChapter(): GoalChapter =
         """.trimIndent(),
     )
 
-fun goalChapter(): GoalChapter =
+fun goalChapter(): PathGoalChapter =
     ApiJson.decodeFromString(
         """
         {"chapter":{"chapterId":"${chapterId(3)}","level":"beginner","position":3,"state":"current",
@@ -275,7 +280,7 @@ internal class FakeGoalContentApi : GoalContentApi {
     override suspend fun chapter(
         session: AuthenticatedSession,
         key: ChapterKey,
-    ): GoalChapter {
+    ): PathGoalChapter {
         chapters++
         return goalChapter()
     }

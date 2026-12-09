@@ -34,7 +34,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.OnboardingStep
+import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewOptionsInner
@@ -98,7 +98,7 @@ class SetupLayoutChangeTest {
 
         assertTrue(setupModel().flow.queue.failed)
         assertEquals(
-            listOf(OnboardingStep.ADDRESS_FORM),
+            listOf(PathOnboardingStep.ADDRESS_FORM),
             setupModel()
                 .flow.queue.answers
                 .map { it.step },
@@ -118,7 +118,7 @@ class SetupLayoutChangeTest {
 
         assertTrue(setupModel().flow.queue.failed)
         assertEquals(
-            listOf(OnboardingStep.ADDRESS_FORM),
+            listOf(PathOnboardingStep.ADDRESS_FORM),
             setupModel()
                 .flow.queue.answers
                 .map { it.step },

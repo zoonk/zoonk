@@ -29,9 +29,9 @@ import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.startError
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
-import com.zoonk.api.models.OnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeDecisionInput
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,7 +106,7 @@ class TutorViewModel internal constructor(
     /** When a refusal arrives, as [com.zoonk.android.ui.components.Limit.Reached.received] reads it. */
     private val clock: Clock = Clock.systemUTC(),
     /** Reads a new goal's words, as the goal box does: the draft it saved opens setup already reading them. */
-    private val sendGoal: suspend (goal: String, language: String) -> WriteOutcome<OnboardingDraft> = { _, _ -> WriteOutcome.Obsolete },
+    private val sendGoal: suspend (goal: String, language: String) -> WriteOutcome<PathOnboardingDraft> = { _, _ -> WriteOutcome.Obsolete },
     /** Null when the step isn't free to start anymore. */
     private val openMission: suspend (goalId: UUID, blockId: UUID) -> MutationResult<AppRoute?>,
 ) : ViewModel() {
@@ -371,7 +371,7 @@ class TutorViewModel internal constructor(
 
     fun decidePlanChange(
         change: PlanChange,
-        status: PlanChangeDecisionInput.Status,
+        status: PathPlanChangeDecisionInput.Status,
     ) {
         val goal = goalId ?: return
         val changeId = change.id
@@ -381,7 +381,7 @@ class TutorViewModel internal constructor(
             val result = store.decidePlanChange(UUID.fromString(goal), change, status)
             val saved = (result as? MutationResult.Done)?.value
             saved?.let { answered(it) }
-            val repriced = status == PlanChangeDecisionInput.Status.APPLIED && saved?.status == PlanChange.Status.PROPOSED
+            val repriced = status == PathPlanChangeDecisionInput.Status.APPLIED && saved?.status == PlanChange.Status.PROPOSED
             mutableState.update {
                 it.copy(
                     decidingChanges = it.decidingChanges - changeId,

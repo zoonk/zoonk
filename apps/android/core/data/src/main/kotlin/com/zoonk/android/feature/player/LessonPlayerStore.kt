@@ -15,7 +15,6 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.toLessonLoad
 import com.zoonk.android.ui.components.Limit
-import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AnswerExplanationRequest
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
@@ -28,20 +27,14 @@ import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonCompletionInput
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonStartInput
-import com.zoonk.api.models.LibraryLessonStartInputOpening
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.jsonObject
 import java.time.ZoneId
 import java.util.UUID
 
 sealed interface LessonStart {
     data class Started(
         val run: LibraryLessonRun,
-    ) : LessonStart
-
-    data class Opened(
-        val opening: com.zoonk.api.models.StudyBlockOpening,
     ) : LessonStart
 }
 
@@ -62,7 +55,6 @@ interface LessonPlayerApi {
         lessonId: String,
         studySessionId: String?,
         runId: String?,
-        opening: LibraryLessonStartInputOpening? = null,
     ): LessonStart
 
     suspend fun check(
@@ -157,25 +149,19 @@ class LiveLessonPlayerApi(
         lessonId: String,
         studySessionId: String?,
         runId: String?,
-        opening: LibraryLessonStartInputOpening?,
     ): LessonStart {
         val response =
             perform {
                 api.clients(session).libraryLessons.createLibraryLessonStart(
                     UUID.fromString(lessonId),
                     LibraryLessonStartInput(
-                        opening = opening,
                         runId = runId?.let(UUID::fromString),
                         studySessionId = studySessionId?.let(UUID::fromString),
                         timeZone = timeZone(),
                     ),
                 )
             }
-        return if ("runId" in response.jsonObject) {
-            LessonStart.Started(ApiJson.decodeFromJsonElement(response))
-        } else {
-            LessonStart.Opened(ApiJson.decodeFromJsonElement(response.jsonObject.getValue("opening")))
-        }
+        return LessonStart.Started(response)
     }
 
     override suspend fun check(

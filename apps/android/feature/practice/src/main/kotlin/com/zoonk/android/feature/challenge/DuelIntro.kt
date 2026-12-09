@@ -55,7 +55,7 @@ internal fun DuelIntro(
     onTheme: () -> Unit,
 ) {
     val won = challenge.status == Challenge.Status.DONE
-    val startable = challenge.status == Challenge.Status.READY && challenge.waitReason == null
+    val startable = challenge.status == Challenge.Status.READY
     var themed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(startable) {
         if (startable && !themed) {

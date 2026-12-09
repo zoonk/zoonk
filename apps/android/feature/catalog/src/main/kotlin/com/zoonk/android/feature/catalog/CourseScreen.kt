@@ -260,7 +260,7 @@ private fun CourseHero(
         Spacer(Modifier.size(16.dp))
         PlanLine(startsHere = false, untilExam = exam != null)
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, course.id.toString(), dailyMinutes = pace, onTryLesson = onTryLesson)
+        StartActions(app, navigator, course.id.toString(), onTryLesson = onTryLesson)
     }
 }
 
@@ -369,6 +369,6 @@ private fun CourseClosing(
         }
 
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, courseId, dailyMinutes = pace, secondary = true)
+        StartActions(app, navigator, courseId, secondary = true)
     }
 }

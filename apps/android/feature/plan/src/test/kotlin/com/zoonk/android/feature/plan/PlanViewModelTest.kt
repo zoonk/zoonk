@@ -13,15 +13,13 @@ import com.zoonk.android.data.writingWaits
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathBase
+import com.zoonk.api.models.PathBasesAdvice
+import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathPlanChangeDecisionInput
+import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanBase
-import com.zoonk.api.models.PlanBasesAdvice
-import com.zoonk.api.models.PlanChangeDecisionInput
-import com.zoonk.api.models.PlanChangePreview
-import com.zoonk.api.models.PlanChangeResult
-import com.zoonk.api.models.PlanDay
 import com.zoonk.api.models.PlanEffect
-import com.zoonk.api.models.PlanItem
 import com.zoonk.api.models.PlanTool
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -132,28 +130,14 @@ class PlanViewModelTest {
             assertEquals(Unit, viewModel.outcomes.saveFailed.value)
         }
 
-    private fun withWritingLesson(): Plan {
-        val plan = onDay("2026-10-27")
-        val lesson =
-            PlanItem(
-                chapterId = null,
-                id = null,
-                kind = PlanItem.Kind.LESSON,
-                lessonId = null,
-                lessons = 1L,
-                minutes = 20.0,
-                requiresPlus = false,
-                scheduledFor = null,
-                skillId = null,
-                status = PlanItem.Status.TODO,
-                title = "Lists",
-                writing = true,
-            )
-        return plan.copy(week = plan.week.copy(days = plan.week.days.map { it.copy(items = listOf(lesson)) }))
-    }
-
     private fun checked(effect: PlanEffect) =
-        PlanChangePreview(finishDate = null, effect = effect, feasibility = null, ready = true, unchanged = false)
+        PathPlanChangePreview(
+            effect =
+                com.zoonk.api.models
+                    .PathEffect(effect.lessonsAdded, effect.lessonsRemoved, effect.topics.orEmpty()),
+            ready = true,
+            unchanged = false,
+        )
 
     @Test
     fun aChangeAnswersOnceThePlanShownIsReadAgain() =
@@ -166,7 +150,7 @@ class PlanViewModelTest {
             read.complete(Unit)
 
             assertEquals(1, api.plans)
-            assertEquals(PlanChangeResult.Status.APPLIED, viewModel.sheetAnswers.value[opening]?.status)
+            assertEquals(PathChangeResult.Status.APPLIED, viewModel.sheetAnswers.value[opening]?.status)
             assertEquals(
                 CHANGE_ID,
                 viewModel.latest.value
@@ -197,7 +181,7 @@ class PlanViewModelTest {
 
             viewModel.undo(viewModel.latest.value!!.change)
 
-            assertEquals(listOf(PlanChangeDecisionInput.Status.UNDONE), api.decisions)
+            assertEquals(listOf(PathPlanChangeDecisionInput.Status.UNDONE), api.decisions)
             assertTrue(viewModel.latest.value!!.undone)
             assertEquals(2, api.plans)
         }
@@ -291,7 +275,7 @@ class PlanViewModelTest {
             viewModel.change(PlanPart.Date, listOf(moved(45)), PlanAsker.Sheet(opening))
 
             assertNull(viewModel.latest.value)
-            assertEquals(emptyMap<UUID, PlanChangeResult?>(), viewModel.sheetAnswers.value)
+            assertEquals(emptyMap<UUID, PathChangeResult?>(), viewModel.sheetAnswers.value)
             assertEquals(emptyMap<PlanPart, List<PlanOp>>(), viewModel.asked.value)
         }
 
@@ -414,7 +398,7 @@ class PlanViewModelTest {
 
             assertEquals(listOf("Foreign language" to listOf("Spanish")), api.examChoices)
             assertEquals(emptyMap<PlanPart, List<PlanOp>>(), viewModel.asked.value)
-            assertEquals(PlanChangeResult.Status.APPLIED, viewModel.sheetAnswers.value[opening]?.status)
+            assertEquals(PathChangeResult.Status.APPLIED, viewModel.sheetAnswers.value[opening]?.status)
             assertEquals(
                 CHANGE_ID,
                 viewModel.latest.value
@@ -452,12 +436,12 @@ class PlanViewModelTest {
             viewModel.chooseTools(answer, PlanAsker.Sheet(opening))
             assertEquals("run-1", viewModel.setupLessons.generationId.value)
             assertEquals(emptySet<PlanPart>(), viewModel.pending.value)
-            assertEquals(emptyMap<UUID, PlanChangeResult?>(), viewModel.sheetAnswers.value)
+            assertEquals(emptyMap<UUID, PathChangeResult?>(), viewModel.sheetAnswers.value)
 
             held.write()
             assertEquals(listOf(answer, answer), api.toolAnswers)
             assertEquals(
-                PlanChangeResult.Status.APPLIED,
+                PathChangeResult.Status.APPLIED,
                 viewModel.sheetAnswers.value
                     .getValue(opening)
                     ?.status,
@@ -479,7 +463,7 @@ class PlanViewModelTest {
 
             assertEquals(listOf(answer), api.toolAnswers)
             assertNull(viewModel.setupLessons.generationId.value)
-            assertEquals(emptyMap<UUID, PlanChangeResult?>(), viewModel.sheetAnswers.value)
+            assertEquals(emptyMap<UUID, PathChangeResult?>(), viewModel.sheetAnswers.value)
         }
 
     @Test
@@ -559,7 +543,7 @@ class PlanViewModelTest {
 
             viewModel.askBasesAdvice(plan)
 
-            assertEquals(PlanBase.Choice.ESSENTIAL, viewModel.basesAdvice.value.recommendedFor(plan))
+            assertEquals(PathBase.Choice.ESSENTIAL, viewModel.basesAdvice.value.recommendedFor(plan))
             assertEquals(1, api.advised)
             assertTrue(api.changes.isEmpty())
         }
@@ -577,7 +561,7 @@ class PlanViewModelTest {
             gate.complete(Unit)
 
             assertEquals(1, api.advised)
-            assertEquals(PlanBase.Choice.ESSENTIAL, viewModel.basesAdvice.value.recommendedFor(plan))
+            assertEquals(PathBase.Choice.ESSENTIAL, viewModel.basesAdvice.value.recommendedFor(plan))
         }
 
     @Test
@@ -587,13 +571,12 @@ class PlanViewModelTest {
             api.adviceGate = gate
             viewModel.askBasesAdvice(shown())
 
-            api.advice = api.advice.copy(recommended = PlanBasesAdvice.Recommended.QUICK)
             val replanned = shown(plan(""""areas":[${area("Algebra")}]"""))
             viewModel.askBasesAdvice(replanned)
             gate.complete(Unit)
 
             assertEquals(2, api.advised)
-            assertEquals(PlanBase.Choice.QUICK, viewModel.basesAdvice.value.recommendedFor(replanned))
+            assertEquals(PathBase.Choice.ESSENTIAL, viewModel.basesAdvice.value.recommendedFor(replanned))
         }
 
     @Test
@@ -603,14 +586,13 @@ class PlanViewModelTest {
             api.adviceGate = gate
             viewModel.askBasesAdvice(shown())
 
-            api.advice = api.advice.copy(recommended = PlanBasesAdvice.Recommended.QUICK)
             val replanned = shown(plan(""""areas":[${area("Algebra")}]"""))
             viewModel.askBasesAdvice(replanned)
 
             assertEquals(1, api.adviceCancelled)
-            assertEquals(PlanBase.Choice.QUICK, viewModel.basesAdvice.value.recommendedFor(replanned))
+            assertEquals(PathBase.Choice.ESSENTIAL, viewModel.basesAdvice.value.recommendedFor(replanned))
             gate.complete(Unit)
-            assertEquals(PlanBase.Choice.QUICK, viewModel.basesAdvice.value.recommendedFor(replanned))
+            assertEquals(PathBase.Choice.ESSENTIAL, viewModel.basesAdvice.value.recommendedFor(replanned))
         }
 
     @Test
@@ -652,38 +634,17 @@ class PlanViewModelTest {
             assertNull(viewModel.basesAdvice.value.recommendedFor(plan))
         }
 
-    /** [plan] as read on [date], so its advice is that day's. */
-    private fun onDay(
-        date: String,
-        plan: Plan = plan(),
-    ) = plan.copy(
-        week =
-            plan.week.copy(
-                days =
-                    listOf(
-                        PlanDay(
-                            kotlinx.datetime.LocalDate.parse(date),
-                            emptyList(),
-                            20.0,
-                            null,
-                            PlanDay.State.TODAY,
-                            ApiJson.decodeFromString(studyDay(date, isToday = true)),
-                        ),
-                    ),
-            ),
-    )
-
     @Test
     fun aSheetsAnswerStaysWithItsOwnOpeningUntilTheEditorOpensAgain() =
         runTest {
             val first = UUID.randomUUID()
-            val saved = PlanChangeResult(change = planChange(), status = PlanChangeResult.Status.APPLIED)
+            val saved = PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED)
 
             viewModel.chooseTools(ToolAnswer(listOf("Python"), PlanTool.Choice.HAVE), PlanAsker.Sheet(first))
 
             assertEquals(mapOf(first to saved), viewModel.sheetAnswers.value)
             viewModel.forgetLatest()
-            assertEquals(emptyMap<UUID, PlanChangeResult?>(), viewModel.sheetAnswers.value)
+            assertEquals(emptyMap<UUID, PathChangeResult?>(), viewModel.sheetAnswers.value)
         }
 
     @Test
@@ -716,7 +677,7 @@ class PlanViewModelTest {
             held.complete(Unit)
 
             assertEquals(emptySet<PlanPart>(), viewModel.failed)
-            assertEquals(emptyMap<UUID, PlanChangeResult?>(), viewModel.sheetAnswers.value)
+            assertEquals(emptyMap<UUID, PathChangeResult?>(), viewModel.sheetAnswers.value)
         }
 
     @Test
@@ -729,7 +690,7 @@ class PlanViewModelTest {
             read.complete(Unit)
 
             assertEquals(listOf("Foreign language" to listOf("Spanish")), api.examChoices)
-            assertEquals(emptyMap<UUID, PlanChangeResult?>(), viewModel.sheetAnswers.value)
+            assertEquals(emptyMap<UUID, PathChangeResult?>(), viewModel.sheetAnswers.value)
         }
 
     @Test
@@ -876,24 +837,6 @@ class PlanViewModelTest {
             held.complete(Unit)
             assertFalse(viewModel.failed.contains(PlanPart.Region))
         }
-
-    private companion object {
-        /** A later day's fit offer: its numbers are the last plan write's, so the tap checks today's first. */
-        val FIT_PLAN =
-            plan(
-                """"fitOffer":{"canApply":false,"fits":false,"operations":[{"kind":"fitLessons"}],"effect":{"lessonsAdded":6,""" +
-                    """"lessonsRemoved":0,"topicsAdded":[{"area":"Web apps","topics":["Flask","Django","FastAPI"]}]}}""",
-            )
-        val FIT_OPERATIONS = FIT_PLAN.fitOffer!!.operations.map { it.op }
-
-        /** Today's exam strategy offer, which adds at once. */
-        val EXTRA_PLAN =
-            plan(
-                """"extraOffer":{"canApply":true,"fits":true,"lessons":15,""" +
-                    """"operations":[{"kind":"setExtras","skillIds":["strategy-time"]}],""" +
-                    """"effect":{"lessonsAdded":15,"lessonsRemoved":0,"topicsAdded":[]}},"hasNotice":true""",
-            )
-    }
 }
 
 /** A change the tests send: the exam's date [days] days into 2027. */

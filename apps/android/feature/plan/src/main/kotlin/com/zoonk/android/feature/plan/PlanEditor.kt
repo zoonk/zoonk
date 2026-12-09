@@ -89,11 +89,11 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathBase
+import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanBase
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangePreview
-import com.zoonk.api.models.PlanChangeResult
 import com.zoonk.api.models.PlanTool
 import com.zoonk.api.models.ReadingScript
 import java.io.Serializable
@@ -123,10 +123,10 @@ internal data class PlanEdits(
     val chooseExamOption: (group: String, subjects: List<String>, PlanAsker?) -> Unit = { _, _, _ -> },
     val chooseTools: (ToolAnswer, PlanAsker?) -> Unit = { _, _ -> },
     val setupLessons: ContentWritingWait? = null,
-    val preview: suspend (List<PlanOp>) -> PlanChangePreview? = { null },
+    val preview: suspend (List<PlanOp>) -> PathPlanChangePreview? = { null },
     val basesAdvice: BasesAdviceAsk? = null,
     val askBasesAdvice: (Plan) -> Unit = {},
-    val sheetAnswers: Map<UUID, PlanChangeResult?> = emptyMap(),
+    val sheetAnswers: Map<UUID, PathChangeResult?> = emptyMap(),
     /** What the saves asked from here lead to, which the screen acts on. */
     val outcomes: PlanOutcomes = PlanOutcomes(),
 ) {
@@ -135,17 +135,17 @@ internal data class PlanEdits(
     fun hasFailed(part: PlanPart) = part in failed
 
     /** What a sheet [opening]'s save answered; null until it did, or when it didn't save. */
-    fun sheetAnswer(opening: UUID): PlanChangeResult? = sheetAnswers[opening]
+    fun sheetAnswer(opening: UUID): PathChangeResult? = sheetAnswers[opening]
 
     /** The change [opening]'s save applied, with its Undo, while it's this editor opening's. */
     fun sheetApplied(opening: UUID): EditorChange? =
-        sheetAnswer(opening)?.takeIf { it.status == PlanChangeResult.Status.APPLIED }?.change?.let { changes[it.id] }
+        sheetAnswer(opening)?.takeIf { it.status == PathChangeResult.Status.APPLIED }?.change?.let { changes[it.id] }
 
     /**
      * Whether [opening]'s save was kept with no change to show: a plan not built yet keeps it for when it is,
      * and removing a focus that moves no lesson saves only the focus.
      */
-    fun sheetKept(opening: UUID) = sheetAnswer(opening)?.let { it.status == PlanChangeResult.Status.APPLIED && it.change == null } == true
+    fun sheetKept(opening: UUID) = sheetAnswer(opening)?.let { it.status == PathChangeResult.Status.APPLIED && it.change == null } == true
 
     /** Whether [opening]'s save didn't, and [part] hasn't saved again since. */
     fun sheetFailed(
@@ -220,7 +220,7 @@ internal data class AudienceAsked(
 
 /** The choices not saved yet, by skill; [opening] tells this opening's save from an earlier one's. */
 internal data class BasesDraft(
-    val choices: Map<UUID, PlanBase.Choice> = emptyMap(),
+    val choices: Map<UUID, PathBase.Choice> = emptyMap(),
     val opening: UUID = UUID.randomUUID(),
 ) : Serializable
 

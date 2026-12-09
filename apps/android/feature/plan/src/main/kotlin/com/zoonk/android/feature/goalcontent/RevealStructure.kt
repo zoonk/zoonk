@@ -28,10 +28,10 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.theme.layoutEnd
+import com.zoonk.api.models.PathPhase
+import com.zoonk.api.models.PathSyllabus
+import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanPhase
-import com.zoonk.api.models.Syllabus
-import com.zoonk.api.models.SyllabusSubject
 
 /**
  * Main's `RevealStructure`: everything a new plan holds, in the groups the Plan shows it in: an exam's subjects, or the
@@ -41,7 +41,7 @@ import com.zoonk.api.models.SyllabusSubject
 @Composable
 fun RevealStructure(
     plan: Plan,
-    syllabus: Syllabus?,
+    syllabus: PathSyllabus?,
     modifier: Modifier = Modifier,
 ) {
     if (syllabus != null && syllabus.hasSubjectPages) {
@@ -69,7 +69,7 @@ private fun RevealPath(
 /** Main's `PathPartRow`: a phase by what the learner can do once it's done, how many chapters it holds, opening to their names. */
 @Composable
 private fun RevealPhase(
-    phase: PlanPhase,
+    phase: PathPhase,
     open: Boolean,
 ) {
     val names = phase.chapters.mapNotNull { it.title.takeIf(String::isNotEmpty) }
@@ -87,10 +87,10 @@ private fun RevealPhase(
 
 @Composable
 private fun RevealSubjects(
-    syllabus: Syllabus,
+    syllabus: PathSyllabus,
     modifier: Modifier,
 ) {
-    val groups = groupSubjects(syllabus.subjects, modules = syllabus.kind == Syllabus.Kind.MODULES)
+    val groups = groupSubjects(syllabus.subjects, modules = syllabus.kind == PathSyllabus.Kind.MODULES)
     val exam = syllabus.isExam
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -116,16 +116,16 @@ private fun RevealSubjects(
 /** Opens to its topics' names, else its chapters'. */
 @Composable
 private fun RevealSubject(
-    subject: SyllabusSubject,
+    subject: PathSyllabusSubject,
     withQuestions: Boolean,
     module: Boolean,
 ) {
     // The learner's own choices say why a subject isn't planned; lessons still being written aren't their business yet.
-    val notPlanned = subject.notPlannedReason != null && subject.notPlannedReason != "missing"
+    val notPlanned = subject.notPlannedReason?.value != null && subject.notPlannedReason?.value != "missing"
     val line =
         when {
             notPlanned -> {
-                planOutsideReason(subject.notPlannedReason, module)
+                planOutsideReason(subject.notPlannedReason?.value, module)
             }
 
             subject.topics.isNotEmpty() -> {

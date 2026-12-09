@@ -25,9 +25,9 @@ import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestFocus
+import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeDecisionInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -224,7 +224,7 @@ class FocusTestViewModelTest {
                         session: AuthenticatedSession,
                         goalId: UUID,
                         changeId: UUID,
-                        status: PlanChangeDecisionInput.Status,
+                        status: PathPlanChangeDecisionInput.Status,
                         quote: String?,
                     ): PlanChange {
                         held.await()
@@ -234,7 +234,7 @@ class FocusTestViewModelTest {
             val vm = viewModel(api, SavedStateHandle(), plans)
             val proposal = decodeFixture<PlanChange>("plan-change").copy(source = "focusTest", canApply = true)
 
-            vm.decide(proposal, PlanChangeDecisionInput.Status.APPLIED)
+            vm.decide(proposal, PathPlanChangeDecisionInput.Status.APPLIED)
             runCurrent()
             if (leaveFirst) vm.visit.end()
             held.complete(Unit)
@@ -291,7 +291,7 @@ class FocusTestViewModelTest {
             val api = FakeOnboardingApi().apply { placement = placementOf(next = null, focusTest = focusTestOf()) }
             val vm = viewModel(api, SavedStateHandle())
             val proposal = decodeFixture<PlanChange>("plan-change").copy(source = "focusTest", canApply = true)
-            vm.decide(proposal, PlanChangeDecisionInput.Status.APPLIED)
+            vm.decide(proposal, PathPlanChangeDecisionInput.Status.APPLIED)
             runCurrent()
             assertNotNull(vm.proposalAnswer)
 
@@ -315,11 +315,11 @@ class FocusTestViewModelTest {
                         session: AuthenticatedSession,
                         goalId: UUID,
                         changeId: UUID,
-                        status: PlanChangeDecisionInput.Status,
+                        status: PathPlanChangeDecisionInput.Status,
                         quote: String?,
                     ): PlanChange =
                         if (status ==
-                            PlanChangeDecisionInput.Status.UNDONE
+                            PathPlanChangeDecisionInput.Status.UNDONE
                         ) {
                             undone.await()
                         } else {
@@ -327,9 +327,9 @@ class FocusTestViewModelTest {
                         }
                 }
             val vm = viewModel(api, SavedStateHandle(), plans)
-            vm.decide(proposal, PlanChangeDecisionInput.Status.APPLIED)
+            vm.decide(proposal, PathPlanChangeDecisionInput.Status.APPLIED)
             runCurrent()
-            vm.decide(proposal, PlanChangeDecisionInput.Status.UNDONE)
+            vm.decide(proposal, PathPlanChangeDecisionInput.Status.UNDONE)
             runCurrent()
 
             vm.continueTest()

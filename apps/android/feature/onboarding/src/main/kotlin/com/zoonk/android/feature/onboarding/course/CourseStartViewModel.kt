@@ -14,7 +14,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.goalLimitReason
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
-import com.zoonk.api.models.OnboardingAnswerInputLevel
+import com.zoonk.api.models.PathOnboardingAnswerInputLevel
 import kotlinx.coroutines.launch
 
 internal sealed interface CourseStartFailure {
@@ -95,7 +95,7 @@ private fun levelOf(key: String): LevelChoice? =
     if (key == QUICK_TEST) {
         LevelChoice.QuickTest
     } else {
-        OnboardingAnswerInputLevel.Level.entries
+        PathOnboardingAnswerInputLevel.Level.entries
             .find { it.value == key }
             ?.let(LevelChoice::Own)
     }

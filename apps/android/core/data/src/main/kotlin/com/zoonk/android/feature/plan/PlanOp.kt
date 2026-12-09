@@ -1,27 +1,27 @@
 package com.zoonk.android.feature.plan
 
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.PathPlanOperation
+import com.zoonk.api.models.PathPlanOperationFocusAreas
+import com.zoonk.api.models.PathPlanOperationReduceAreas
+import com.zoonk.api.models.PathPlanOperationRestoreActivities
+import com.zoonk.api.models.PathPlanOperationRestoreAreas
+import com.zoonk.api.models.PathPlanOperationSetAim
+import com.zoonk.api.models.PathPlanOperationSetAreaStart
+import com.zoonk.api.models.PathPlanOperationSetBaseChoices
+import com.zoonk.api.models.PathPlanOperationSetBaseChoicesChoicesInner
+import com.zoonk.api.models.PathPlanOperationSetDifficultyBias
+import com.zoonk.api.models.PathPlanOperationSetExtras
+import com.zoonk.api.models.PathPlanOperationSetFullCourse
+import com.zoonk.api.models.PathPlanOperationSetLanguageFocus
+import com.zoonk.api.models.PathPlanOperationSetPracticeBias
+import com.zoonk.api.models.PathPlanOperationSetTargetDate
+import com.zoonk.api.models.PathPlanOperationSetWrittenCadence
+import com.zoonk.api.models.PathPlanOperationSkipActivities
+import com.zoonk.api.models.PathPlanOperationSkipAreas
 import com.zoonk.api.models.PlanChangeOperationsInner
 import com.zoonk.api.models.PlanFocusPart
-import com.zoonk.api.models.PlanOperation
-import com.zoonk.api.models.PlanOperationFocusAreas
 import com.zoonk.api.models.PlanOperationOutput
-import com.zoonk.api.models.PlanOperationReduceAreas
-import com.zoonk.api.models.PlanOperationRestoreActivities
-import com.zoonk.api.models.PlanOperationRestoreAreas
-import com.zoonk.api.models.PlanOperationSetAim
-import com.zoonk.api.models.PlanOperationSetAreaStart
-import com.zoonk.api.models.PlanOperationSetBaseChoices
-import com.zoonk.api.models.PlanOperationSetBaseChoicesChoicesInner
-import com.zoonk.api.models.PlanOperationSetDifficultyBias
-import com.zoonk.api.models.PlanOperationSetExtras
-import com.zoonk.api.models.PlanOperationSetFullCourse
-import com.zoonk.api.models.PlanOperationSetLanguageFocus
-import com.zoonk.api.models.PlanOperationSetPracticeBias
-import com.zoonk.api.models.PlanOperationSetTargetDate
-import com.zoonk.api.models.PlanOperationSetWrittenCadence
-import com.zoonk.api.models.PlanOperationSkipActivities
-import com.zoonk.api.models.PlanOperationSkipAreas
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -264,111 +264,115 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
     }
 
 /** The operation as the API takes it in a change or a preview, or null for one only the server makes. */
-fun PlanOp.toOperation(): PlanOperation? =
+fun PlanOp.toOperation(): PathPlanOperation? =
     when (this) {
         is PlanOp.TargetDate -> {
-            PlanOperation.PlanOperationSetTargetDateValue(
-                PlanOperationSetTargetDate(PlanOperationSetTargetDate.Kind.SET_TARGET_DATE, date.toKotlinLocalDate()),
+            PathPlanOperation.PathPlanOperationSetTargetDateValue(
+                PathPlanOperationSetTargetDate(PathPlanOperationSetTargetDate.Kind.SET_TARGET_DATE, date.toKotlinLocalDate()),
             )
         }
 
         is PlanOp.FocusAreas -> {
-            PlanOperation.PlanOperationFocusAreasValue(
-                PlanOperationFocusAreas(
+            PathPlanOperation.PathPlanOperationFocusAreasValue(
+                PathPlanOperationFocusAreas(
                     areas,
-                    PlanOperationFocusAreas.Kind.FOCUS_AREAS,
+                    PathPlanOperationFocusAreas.Kind.FOCUS_AREAS,
                     parts.map { PlanFocusPart(area = it.area, name = it.name, skillIds = it.skillIds) }.ifEmpty { null },
                 ),
             )
         }
 
         is PlanOp.SkipAreas -> {
-            PlanOperation.PlanOperationSkipAreasValue(PlanOperationSkipAreas(areas, PlanOperationSkipAreas.Kind.SKIP_AREAS))
+            PathPlanOperation.PathPlanOperationSkipAreasValue(PathPlanOperationSkipAreas(areas, PathPlanOperationSkipAreas.Kind.SKIP_AREAS))
         }
 
         is PlanOp.RestoreAreas -> {
-            PlanOperation.PlanOperationRestoreAreasValue(PlanOperationRestoreAreas(areas, PlanOperationRestoreAreas.Kind.RESTORE_AREAS))
+            PathPlanOperation.PathPlanOperationRestoreAreasValue(
+                PathPlanOperationRestoreAreas(areas, PathPlanOperationRestoreAreas.Kind.RESTORE_AREAS),
+            )
         }
 
         is PlanOp.ReduceAreas -> {
-            PlanOperation.PlanOperationReduceAreasValue(PlanOperationReduceAreas(areas, PlanOperationReduceAreas.Kind.REDUCE_AREAS))
+            PathPlanOperation.PathPlanOperationReduceAreasValue(
+                PathPlanOperationReduceAreas(areas, PathPlanOperationReduceAreas.Kind.REDUCE_AREAS),
+            )
         }
 
         is PlanOp.SkipActivities -> {
-            PlanOperation.PlanOperationSkipActivitiesValue(
-                PlanOperationSkipActivities(activities.map { contractEnum(it) }, PlanOperationSkipActivities.Kind.SKIP_ACTIVITIES),
+            PathPlanOperation.PathPlanOperationSkipActivitiesValue(
+                PathPlanOperationSkipActivities(activities.map { contractEnum(it) }, PathPlanOperationSkipActivities.Kind.SKIP_ACTIVITIES),
             )
         }
 
         is PlanOp.RestoreActivities -> {
-            PlanOperation.PlanOperationRestoreActivitiesValue(
-                PlanOperationRestoreActivities(
+            PathPlanOperation.PathPlanOperationRestoreActivitiesValue(
+                PathPlanOperationRestoreActivities(
                     activities.map {
                         contractEnum(it)
                     },
-                    PlanOperationRestoreActivities.Kind.RESTORE_ACTIVITIES,
+                    PathPlanOperationRestoreActivities.Kind.RESTORE_ACTIVITIES,
                 ),
             )
         }
 
         is PlanOp.PracticeBias -> {
-            PlanOperation.PlanOperationSetPracticeBiasValue(
-                PlanOperationSetPracticeBias(contractEnum(bias), PlanOperationSetPracticeBias.Kind.SET_PRACTICE_BIAS),
+            PathPlanOperation.PathPlanOperationSetPracticeBiasValue(
+                PathPlanOperationSetPracticeBias(contractEnum(bias), PathPlanOperationSetPracticeBias.Kind.SET_PRACTICE_BIAS),
             )
         }
 
         is PlanOp.DifficultyBias -> {
-            PlanOperation.PlanOperationSetDifficultyBiasValue(
-                PlanOperationSetDifficultyBias(contractEnum(bias), PlanOperationSetDifficultyBias.Kind.SET_DIFFICULTY_BIAS),
+            PathPlanOperation.PathPlanOperationSetDifficultyBiasValue(
+                PathPlanOperationSetDifficultyBias(contractEnum(bias), PathPlanOperationSetDifficultyBias.Kind.SET_DIFFICULTY_BIAS),
             )
         }
 
         is PlanOp.WrittenCadence -> {
-            PlanOperation.PlanOperationSetWrittenCadenceValue(
-                PlanOperationSetWrittenCadence(contractEnum(cadence), PlanOperationSetWrittenCadence.Kind.SET_WRITTEN_CADENCE),
+            PathPlanOperation.PathPlanOperationSetWrittenCadenceValue(
+                PathPlanOperationSetWrittenCadence(contractEnum(cadence), PathPlanOperationSetWrittenCadence.Kind.SET_WRITTEN_CADENCE),
             )
         }
 
         is PlanOp.FullCourse -> {
-            PlanOperation.PlanOperationSetFullCourseValue(
-                PlanOperationSetFullCourse(fullCourse, PlanOperationSetFullCourse.Kind.SET_FULL_COURSE),
+            PathPlanOperation.PathPlanOperationSetFullCourseValue(
+                PathPlanOperationSetFullCourse(fullCourse, PathPlanOperationSetFullCourse.Kind.SET_FULL_COURSE),
             )
         }
 
         is PlanOp.BaseChoices -> {
-            PlanOperation.PlanOperationSetBaseChoicesValue(
-                PlanOperationSetBaseChoices(
-                    choices.map { PlanOperationSetBaseChoicesChoicesInner(contractEnum(it.choice), it.skillId) },
-                    PlanOperationSetBaseChoices.Kind.SET_BASE_CHOICES,
+            PathPlanOperation.PathPlanOperationSetBaseChoicesValue(
+                PathPlanOperationSetBaseChoices(
+                    choices.map { PathPlanOperationSetBaseChoicesChoicesInner(contractEnum(it.choice), it.skillId) },
+                    PathPlanOperationSetBaseChoices.Kind.SET_BASE_CHOICES,
                 ),
             )
         }
 
         is PlanOp.AreaStart -> {
-            PlanOperation.PlanOperationSetAreaStartValue(
-                PlanOperationSetAreaStart(
+            PathPlanOperation.PathPlanOperationSetAreaStartValue(
+                PathPlanOperationSetAreaStart(
                     areas,
-                    PlanOperationSetAreaStart.Kind.SET_AREA_START,
-                    if (pastBasics) PlanOperationSetAreaStart.Start.PAST_BASICS else PlanOperationSetAreaStart.Start.BASICS,
+                    PathPlanOperationSetAreaStart.Kind.SET_AREA_START,
+                    if (pastBasics) PathPlanOperationSetAreaStart.Start.PAST_BASICS else PathPlanOperationSetAreaStart.Start.BASICS,
                 ),
             )
         }
 
         is PlanOp.Aim -> {
-            PlanOperation.PlanOperationSetAimValue(
-                PlanOperationSetAim(contractEnum(aim), PlanOperationSetAim.Kind.SET_AIM),
+            PathPlanOperation.PathPlanOperationSetAimValue(
+                PathPlanOperationSetAim(contractEnum(aim), PathPlanOperationSetAim.Kind.SET_AIM),
             )
         }
 
         is PlanOp.LanguageFocus -> {
-            PlanOperation.PlanOperationSetLanguageFocusValue(
-                PlanOperationSetLanguageFocus(contractEnum(focus), PlanOperationSetLanguageFocus.Kind.SET_LANGUAGE_FOCUS),
+            PathPlanOperation.PathPlanOperationSetLanguageFocusValue(
+                PathPlanOperationSetLanguageFocus(contractEnum(focus), PathPlanOperationSetLanguageFocus.Kind.SET_LANGUAGE_FOCUS),
             )
         }
 
         is PlanOp.Extras -> {
-            PlanOperation.PlanOperationSetExtrasValue(
-                PlanOperationSetExtras(kind = PlanOperationSetExtras.Kind.SET_EXTRAS, skillIds = skillIds),
+            PathPlanOperation.PathPlanOperationSetExtrasValue(
+                PathPlanOperationSetExtras(kind = PathPlanOperationSetExtras.Kind.SET_EXTRAS, skillIds = skillIds),
             )
         }
 

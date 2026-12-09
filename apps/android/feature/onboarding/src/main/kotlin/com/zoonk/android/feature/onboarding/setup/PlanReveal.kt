@@ -75,10 +75,10 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalAudience
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.Syllabus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -208,8 +208,8 @@ internal class FirstSet(
 /** What a reveal shows, read once for its page: the plan, its first set, and what Start does. */
 internal class RevealShown(
     val plan: Plan,
-    val goal: Goal,
-    val syllabus: Syllabus?,
+    val goal: PathGoal,
+    val syllabus: PathSyllabus?,
     /** The path waits for the syllabus, so it never shows the phases and then swaps to subjects. */
     val syllabusRead: Boolean,
     val first: FirstSet?,
@@ -232,7 +232,7 @@ internal fun firstSet(next: GoalNextView?): FirstSet? {
 @Composable
 internal fun rememberRevealShown(
     plan: Plan,
-    goal: Goal,
+    goal: PathGoal,
     plans: PlanStore,
     stops: GoalStopStore?,
     reveal: RevealViewModel,
@@ -266,7 +266,7 @@ internal fun rememberRevealShown(
 /** A goal whose lessons are being written for another audience reads its plan and first set again once they're ready. */
 @Composable
 private fun rememberRevealRebuild(
-    goal: Goal,
+    goal: PathGoal,
     plans: PlanStore,
     stops: GoalStopStore?,
 ) {
@@ -463,7 +463,7 @@ fun TodayPlanReveal(
     app: AppContainer,
     navigator: AppNavigator,
     reveal: RevealViewModel,
-    goal: Goal,
+    goal: PathGoal,
     buddy: BuddyLook,
     frame: RevealFrame,
     fallback: @Composable () -> Unit,
@@ -489,7 +489,7 @@ fun TodayPlanReveal(
     reveal: RevealViewModel,
     isGuest: Boolean,
     navigator: AppNavigator,
-    goal: Goal,
+    goal: PathGoal,
     buddy: BuddyLook,
     frame: RevealFrame,
     fallback: @Composable () -> Unit,

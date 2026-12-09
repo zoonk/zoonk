@@ -40,9 +40,9 @@ import com.zoonk.android.ui.components.pickedBorder
 import com.zoonk.android.ui.theme.disabledEmphasis
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.FocusTestSummary
+import com.zoonk.api.models.PathChangeResult
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanAreasInner
-import com.zoonk.api.models.PlanChangeResult
 import java.util.UUID
 
 /** An area the learner can put depth on, with the options the exam counts inside it. */
@@ -104,7 +104,7 @@ internal fun ColumnScope.ChooseFocusBody(
     val current = areas.filter { it.area.focused }.map { it.area.name }
     var chosen by rememberSaveable { mutableStateOf(current) }
     val answer = save?.let(edits::sheetAnswer)
-    val unchanged = answer?.status == PlanChangeResult.Status.UNCHANGED
+    val unchanged = answer?.status == PathChangeResult.Status.UNCHANGED
     val pending = edits.isPending(PlanPart.Focus)
     val focusTest = page.plan.focusTest
     val removes = chosen.isEmpty() && current.isNotEmpty()

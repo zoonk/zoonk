@@ -25,7 +25,7 @@ import com.zoonk.android.feature.session.route
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MemoryInsight
-import com.zoonk.api.models.PlanChangeResult
+import com.zoonk.api.models.PathChangeResult
 import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayFocusTest
@@ -327,7 +327,7 @@ class TodayViewModel(
             if (visit != started) return@launch
             when (result) {
                 is MutationResult.Done -> {
-                    val change = result.value.change?.takeIf { result.value.status == PlanChangeResult.Status.APPLIED }
+                    val change = result.value.change?.takeIf { result.value.status == PathChangeResult.Status.APPLIED }
                     if (change == null) {
                         examChoiceFailedOn = on
                     } else {

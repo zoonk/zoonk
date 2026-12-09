@@ -1,7 +1,7 @@
 package com.zoonk.android.feature.plan
 
 import com.zoonk.api.ApiRequestJson
-import com.zoonk.api.models.PlanOperation
+import com.zoonk.api.models.PathPlanOperation
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -36,7 +36,7 @@ class PlanOpTest {
             )
 
         sent.forEach { (op, json) ->
-            val encoded = ApiRequestJson.encodeToJsonElement(PlanOperation.serializer(), op.toOperation()!!)
+            val encoded = ApiRequestJson.encodeToJsonElement(PathPlanOperation.serializer(), op.toOperation()!!)
             assertEquals(Json.parseToJsonElement(json), encoded)
             assertEquals(op, PlanOp.of(encoded.jsonObject))
         }

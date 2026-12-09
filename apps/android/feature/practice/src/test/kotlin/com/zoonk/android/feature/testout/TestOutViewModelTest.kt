@@ -31,7 +31,7 @@ import com.zoonk.api.models.ChapterTestOutResult
 import com.zoonk.api.models.CreateChapterTestOutGeneration200Response
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.MistakePatternPracticeResultReached
-import com.zoonk.api.models.PlanChangeDecisionInput
+import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.SubmitChapterTestOut200Response
 import com.zoonk.api.models.TestOutGeneration
 import kotlinx.coroutines.CoroutineScope
@@ -377,7 +377,7 @@ class TestOutViewModelTest {
             viewModel.undo()
             advanceUntilIdle()
 
-            assertEquals(listOf(PlanChangeDecisionInput.Status.UNDONE), plansApi.decisions)
+            assertEquals(listOf(PathPlanChangeDecisionInput.Status.UNDONE), plansApi.decisions)
             assertEquals(UndoState.Done, viewModel.ui.value.undo)
         }
 

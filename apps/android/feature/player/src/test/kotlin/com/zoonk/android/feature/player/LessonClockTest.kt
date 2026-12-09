@@ -84,7 +84,7 @@ class LessonClockTest {
 
             assertEquals(listOf(update(1, PAUSED), update(2, RUNNING), update(3, PAUSED)), api.clockUpdates.map { it.second })
             assertEquals(listOf(ana, ana, ana), api.clockUpdates.map { it.first })
-            assertEquals(1, api.startOpenings.size)
+            assertEquals(1, api.startRunIds.size)
         }
 
     @Test fun ignoredRunningRestartsOnceWithTheRunAndUsesTheNewClock() =
@@ -172,7 +172,7 @@ class LessonClockTest {
             player.resume()
             advanceUntilIdle()
             assertEquals(update(2, RUNNING), api.clockUpdates.last().second)
-            assertEquals(1, api.startOpenings.size)
+            assertEquals(1, api.startRunIds.size)
         }
 
     @Test fun returningBeforeStartFinishesNeedsNoClockTransition() =
@@ -186,7 +186,7 @@ class LessonClockTest {
             advanceUntilIdle()
 
             assertTrue(api.clockUpdates.isEmpty())
-            assertEquals(1, api.startOpenings.size)
+            assertEquals(1, api.startRunIds.size)
         }
 
     @Test fun eachFreshStartResetsTheClockSequence() =

@@ -53,8 +53,8 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalNext
+import com.zoonk.api.models.PathGoal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -93,7 +93,7 @@ class PlanRevealStepFlowTest {
         /** The step shows only while the setup is the current screen, so going back leaves it, as the app's host does. */
         leaves: Boolean = false,
         onToday: Boolean = false,
-        goal: Goal = examGoal(),
+        goal: PathGoal = examGoal(),
     ) {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))

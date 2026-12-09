@@ -111,9 +111,7 @@ internal fun MockColumnsChart(
     navigator: AppNavigator,
 ) {
     val taken = exam.mocks.sortedBy { it.finishedAt }
-    val stubs = (exam.remainingPlannedMocks ?: 0).toInt()
     val labeled = taken.size + exam.runningMocks.size + (if (exam.nextMock != null) 1 else 0) <= LABELED_COLUMNS
-    val stubsLabel = if (stubs > 0) pluralStringResource(R.plurals.exam_mocks_planned, stubs, stubs) else null
 
     Layout(
         contents =
@@ -128,20 +126,19 @@ internal fun MockColumnsChart(
                         RunningColumn(mock) { navigator.open(AppRoute.Mock(mock.id.toString())) }
                     }
                     exam.nextMock?.let { next ->
-                        NextColumn(next.date?.toJavaLocalDate(), next.questions.toInt()) {
+                        NextColumn(null, next.questions.toInt()) {
                             navigator.open(AppRoute.Challenge(next.planItemId.toString()))
                         }
                     }
                 },
-                { if (stubs > 0) PlannedStubs(stubs) },
                 {
                     exam.days.firstOrNull()?.let { first ->
                         ExamFlag(first.date.toJavaLocalDate().takeUnless { exam.namedMonth }, exam.daysEstimated)
                     }
                 },
             ),
-        modifier = Modifier.fillMaxWidth().semantics { stubsLabel?.let { stateDescription = it } },
-        measurePolicy = mockRow(stubs),
+        modifier = Modifier.fillMaxWidth(),
+        measurePolicy = mockRow(0),
     )
 }
 
@@ -151,7 +148,8 @@ internal fun MockColumnsChart(
  * tall a font makes the labels around it.
  */
 private fun mockRow(stubs: Int) =
-    MultiContentMeasurePolicy { (columns, stubParts, flags), constraints ->
+    MultiContentMeasurePolicy { (columns, flags), constraints ->
+        val stubParts = emptyList<androidx.compose.ui.layout.Measurable>()
         val gap = COLUMN_GAP.roundToPx()
         val flag = flags.map { it.measure(Constraints(maxWidth = constraints.maxWidth / 3)) }
         val flagWidth = flag.sumOf { it.width }

@@ -195,7 +195,7 @@ internal class LessonPlayerHarness(
         }
         if (restoration != null) restoration.setContent(content) else rule.setContent(content)
         rule.waitUntil {
-            api.startGate?.let { api.startOpenings.isNotEmpty() } ?: viewModel.state.value
+            api.startGate?.let { api.startRunIds.isNotEmpty() } ?: viewModel.state.value
                 ?.run
                 .let { it is LessonRun.Started || it is LessonRun.Refused }
         }

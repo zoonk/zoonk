@@ -40,8 +40,8 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CertificateImageUrls
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.OwnedCertificate
+import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PlanCertificates
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -244,7 +244,7 @@ class PlanCertificateClaimWindowTest {
             return listOf(certificate)
         }
 
-        override suspend fun goals(session: AuthenticatedSession) = emptyList<Goal>()
+        override suspend fun goals(session: AuthenticatedSession) = emptyList<PathGoal>()
     }
 }
 

@@ -5,6 +5,12 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AppLinkTest {
+    @Test
+    fun aLessonWithAnUnopenedStopDoesNotStartOnItsOwn() {
+        assertNull(AppLink.parse("/learn/lesson-1?goal=g&set=s&stop=lesson:l1"))
+        assertNull(AppLink.parse("/learn/lesson-1?goal=g&day=2026-09-30&ref=lesson:l1"))
+    }
+
     private val mainPages: List<Pair<String, AppRoute>> =
         listOf(
             "/" to AppRoute.Today,
@@ -57,7 +63,7 @@ class AppLinkTest {
             "/start?draft=draft-1" to AppRoute.StartGoal(draftId = "draft-1"),
             "/start/goal-1" to AppRoute.GoalSetup("goal-1"),
             "/start/course/course-1" to AppRoute.CourseStart("course-1"),
-            "/start/course/course-1?chapter=chapter-2&minutes=30" to AppRoute.CourseStart("course-1", "chapter-2", 30),
+            "/start/course/course-1?chapter=chapter-2&minutes=30" to AppRoute.CourseStart("course-1", "chapter-2"),
             "/session" to AppRoute.Session(),
             "/session?block=block-1" to AppRoute.Session(blockId = "block-1"),
             "/session?goal=goal-1" to AppRoute.Session(goalId = "goal-1"),

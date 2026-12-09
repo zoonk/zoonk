@@ -2,22 +2,22 @@ package com.zoonk.android.feature.onboarding.setup
 
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingStep
-import com.zoonk.api.models.OnboardingStep.BUDDY
-import com.zoonk.api.models.OnboardingStep.EXAM_CHOICE
-import com.zoonk.api.models.OnboardingStep.LEVEL
-import com.zoonk.api.models.OnboardingStep.LISTEN
-import com.zoonk.api.models.OnboardingStep.PLACEMENT
-import com.zoonk.api.models.OnboardingStep.PLAN
-import com.zoonk.api.models.OnboardingStep.PURPOSE
-import com.zoonk.api.models.OnboardingStep.REASON
-import com.zoonk.api.models.OnboardingStep.ROLE
-import com.zoonk.api.models.OnboardingStep.SCHEDULE
-import com.zoonk.api.models.OnboardingStep.STUDIES
-import com.zoonk.api.models.OnboardingStep.TARGET
-import com.zoonk.api.models.OnboardingStep.TARGET_DATE
-import com.zoonk.api.models.OnboardingStep.WATCH
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingStep
+import com.zoonk.api.models.PathOnboardingStep.BUDDY
+import com.zoonk.api.models.PathOnboardingStep.EXAM_CHOICE
+import com.zoonk.api.models.PathOnboardingStep.LEVEL
+import com.zoonk.api.models.PathOnboardingStep.LISTEN
+import com.zoonk.api.models.PathOnboardingStep.PLACEMENT
+import com.zoonk.api.models.PathOnboardingStep.PLAN
+import com.zoonk.api.models.PathOnboardingStep.PURPOSE
+import com.zoonk.api.models.PathOnboardingStep.REASON
+import com.zoonk.api.models.PathOnboardingStep.ROLE
+import com.zoonk.api.models.PathOnboardingStep.STUDIES
+import com.zoonk.api.models.PathOnboardingStep.TARGET
+import com.zoonk.api.models.PathOnboardingStep.TARGET_DATE
+import com.zoonk.api.models.PathOnboardingStep.TOOLS
+import com.zoonk.api.models.PathOnboardingStep.WATCH
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,12 +30,12 @@ import org.junit.Test
 class SetupAnswersTest {
     @Test
     fun showsTheNextQuestionAtOnceAndKeepsTheAnswerOnItsWay() {
-        val answered = start(LEVEL, STUDIES, WATCH, SCHEDULE).answer(LEVEL_BASIC)
+        val answered = start(LEVEL, STUDIES, WATCH, TOOLS).answer(LEVEL_BASIC)
 
         assertEquals(STUDIES, answered.current)
         assertEquals(listOf(LEVEL), answered.history)
         assertEquals(listOf(LEVEL), answered.queue.answers.map { it.step })
-        assertEquals(listOf(STUDIES, WATCH, SCHEDULE), answered.stepsAhead)
+        assertEquals(listOf(STUDIES, WATCH, TOOLS), answered.stepsAhead)
     }
 
     @Test
@@ -65,39 +65,39 @@ class SetupAnswersTest {
 
     @Test
     fun skipsEveryQuestionAboutTheLearnerWithSkipAll() {
-        assertEquals(BUDDY, start(STUDIES, WATCH, LISTEN, BUDDY, SCHEDULE).answer(SKIP).current)
+        assertEquals(BUDDY, start(STUDIES, WATCH, LISTEN, BUDDY, TOOLS).answer(SKIP).current)
     }
 
     @Test
     fun asksTheRoleAWorkPurposeAddsAtTheFirstMoveAfterItsReplyListsIt() {
-        val onLevel = start(PURPOSE, LEVEL, TARGET_DATE, SCHEDULE).answer(input("""{"question":"purpose","purpose":"work"}"""))
-        val saved = onLevel.saveNext(LEVEL, ROLE, TARGET_DATE, SCHEDULE)
+        val onLevel = start(PURPOSE, LEVEL, TARGET_DATE, TOOLS).answer(input("""{"question":"purpose","purpose":"work"}"""))
+        val saved = onLevel.saveNext(LEVEL, ROLE, TARGET_DATE, TOOLS)
 
         assertEquals(ROLE, saved.answer(LEVEL_BASIC).current)
     }
 
     @Test
     fun keepsAGateWaitingWhileAnswersBeforeItAreOnTheirWayThenOpensWhereTheStepsSay() {
-        val onPlacement = start(LEVEL, PLACEMENT, SCHEDULE).answer(input("""{"question":"level","level":"none"}"""))
+        val onPlacement = start(LEVEL, PLACEMENT, TOOLS).answer(input("""{"question":"level","level":"none"}"""))
 
         assertEquals(PLACEMENT, onPlacement.current)
         assertTrue(onPlacement.waitsForAnswers)
 
-        val saved = onPlacement.saveNext(SCHEDULE)
+        val saved = onPlacement.saveNext(TOOLS)
 
-        assertEquals(SCHEDULE, saved.current)
+        assertEquals(TOOLS, saved.current)
         assertFalse(saved.waitsForAnswers)
     }
 
     @Test
     fun keepsAnAnswerThatDecidesWhatFollowsOnItsScreenUntilItIsSaved() {
-        val waiting = start(REASON, LEVEL, SCHEDULE).answer(CERTIFICATE, waits = true)
+        val waiting = start(REASON, LEVEL, TOOLS).answer(CERTIFICATE, waits = true)
 
         assertEquals(REASON, waiting.current)
         assertTrue(waiting.waitingOnAnswer)
         assertSame(waiting, waiting.answering(LEVEL_BASIC, LEVEL))
 
-        val saved = waiting.saveNext(LEVEL, SCHEDULE)
+        val saved = waiting.saveNext(LEVEL, TOOLS)
 
         assertEquals(LEVEL, saved.current)
         assertEquals(listOf(REASON), saved.history)
@@ -106,7 +106,7 @@ class SetupAnswersTest {
 
     @Test
     fun aWaitingAnswerWhoseSaveFailedIsReplacedByTheCorrection() {
-        val waiting = start(REASON, LEVEL, SCHEDULE).answer(CERTIFICATE, waits = true)
+        val waiting = start(REASON, LEVEL, TOOLS).answer(CERTIFICATE, waits = true)
         val failed = waiting.sending(waiting.queue.toSend!!.id).failed()
 
         assertFalse(failed.waitingOnAnswer)
@@ -121,7 +121,7 @@ class SetupAnswersTest {
 
     @Test
     fun letsTheLearnerGoBackFromAFailedWaitingAnswerAndAnswerThere() {
-        val onChoice = start(LEVEL, EXAM_CHOICE, SCHEDULE).answer(LEVEL_BASIC)
+        val onChoice = start(LEVEL, EXAM_CHOICE, TOOLS).answer(LEVEL_BASIC)
         val waiting = onChoice.answer(DECIDE_LATER, waits = true)
         val failed = waiting.sending(waiting.queue.toSend!!.id).failed()
 
@@ -130,17 +130,17 @@ class SetupAnswersTest {
 
         assertEquals(LEVEL, back.current)
         assertNull(back.queue.waitingOn)
-        assertEquals(SCHEDULE, corrected.current)
+        assertEquals(TOOLS, corrected.current)
         assertEquals(listOf(EXAM_CHOICE, LEVEL), corrected.queue.answers.map { it.step })
     }
 
     @Test
     fun goesOnAtTheOtherGoalWhenTheAnswerMovedTheGoal() {
-        val waiting = start(REASON, LEVEL, SCHEDULE).answer(CERTIFICATE, waits = true)
-        val moved = waiting.saveNext(TARGET, LEVEL, SCHEDULE, goalId = "exam")
+        val waiting = start(REASON, LEVEL, TOOLS).answer(CERTIFICATE, waits = true)
+        val moved = waiting.saveNext(TARGET, LEVEL, TOOLS, goalId = "exam")
 
         assertEquals(TARGET, moved.current)
-        assertEquals(emptyList<OnboardingStep>(), moved.history)
+        assertEquals(emptyList<PathOnboardingStep>(), moved.history)
         assertEquals("exam", moved.goalId)
     }
 
@@ -197,10 +197,10 @@ class SetupAnswersTest {
     }
 
     @Test
-    fun sendsAPurposeTheLearnerWentBackToPastARefusedTime() {
+    fun sendsAPurposeTheLearnerWentBackToPastARefusedToolAnswer() {
         val work = input("""{"question":"purpose","purpose":"work"}""")
-        val onSchedule = start(PURPOSE, SCHEDULE).answer(work, waits = true).saveNext(SCHEDULE)
-        val out = onSchedule.answer(input("""{"question":"schedule","dailyMinutes":5}"""))
+        val onSchedule = start(PURPOSE, TOOLS).answer(work, waits = true).saveNext(TOOLS)
+        val out = onSchedule.answer(input("""{"question":"tools","answer":null}"""))
         val sent = out.queue.toSend!!
         val refused = out.sending(sent.id).refused(sent.id, Refusal.DayTooShort(minutes = 10, goals = 2))
 
@@ -209,21 +209,21 @@ class SetupAnswersTest {
 
         assertEquals(PURPOSE, purposeAgain.current)
         assertEquals(overview, purposeAgain.queue.toSend?.input)
-        assertEquals(SCHEDULE, purposeAgain.saveNext(SCHEDULE).current)
+        assertEquals(TOOLS, purposeAgain.saveNext(TOOLS).current)
     }
 
     @Test
     fun bringsARefusedAnswersQuestionBackAndHoldsTheAnswersAfterItUntilItIsAnsweredAgain() {
-        val schedule = input("""{"question":"schedule","dailyMinutes":5}""")
-        val onPlan = start(SCHEDULE).answer(schedule)
+        val schedule = input("""{"question":"tools","answer":null}""")
+        val onPlan = start(TOOLS).answer(schedule)
         val sent = onPlan.queue.toSend!!
 
         val refused = onPlan.sending(sent.id).refused(sent.id, Refusal.DayTooShort(minutes = 10, goals = 2))
 
-        assertEquals(SCHEDULE, refused.current)
+        assertEquals(TOOLS, refused.current)
         assertEquals(RefusedAnswer(sent, Refusal.DayTooShort(minutes = 10, goals = 2)), refused.queue.refused)
 
-        val fixed = refused.answer(input("""{"question":"schedule","dailyMinutes":20}"""))
+        val fixed = refused.answer(input("""{"question":"tools","answer":{"choice":"none","names":["Python"]}}"""))
 
         assertEquals(PLAN, fixed.current)
         assertNull(fixed.queue.refused)
@@ -231,11 +231,11 @@ class SetupAnswersTest {
 
     @Test
     fun aRefusedGateShowsItselfThoughAnswersAfterItWait() {
-        val onBuddy = start(SCHEDULE, BUDDY, PLAN).answer(input("""{"question":"schedule","dailyMinutes":5}""")).answer(BUDDY_NONE)
+        val onBuddy = start(TOOLS, BUDDY, PLAN).answer(input("""{"question":"tools","answer":null}""")).answer(BUDDY_NONE)
         val sent = onBuddy.queue.toSend!!
         val refused = onBuddy.sending(sent.id).refused(sent.id, Refusal.DayTooShort(minutes = 10, goals = 2))
 
-        assertEquals(SCHEDULE, refused.current)
+        assertEquals(TOOLS, refused.current)
         assertEquals(listOf(BUDDY), refused.queue.answers.map { it.step })
         assertFalse(refused.waitsForAnswers)
     }
@@ -243,8 +243,8 @@ class SetupAnswersTest {
     @Test
     fun asksARefusedQuestionAgainAfterBackAndSendsNothingAfterItUntilItIsAnswered() {
         val overview = input("""{"question":"purpose","purpose":"overview"}""")
-        val onBuddy = start(PURPOSE, LEVEL, BUDDY, SCHEDULE).answer(overview).answer(LEVEL_BASIC)
-        val savedPurpose = onBuddy.saveNext(LEVEL, BUDDY, SCHEDULE)
+        val onBuddy = start(PURPOSE, LEVEL, BUDDY, TOOLS).answer(overview).answer(LEVEL_BASIC)
+        val savedPurpose = onBuddy.saveNext(LEVEL, BUDDY, TOOLS)
         val sent = savedPurpose.queue.toSend!!
 
         val refused = savedPurpose.sending(sent.id).refused(sent.id)
@@ -284,15 +284,6 @@ class SetupAnswersTest {
     }
 
     @Test
-    fun returnsToTheTimeQuestionAfterADateOpenedFromItWithoutAddingToBack() {
-        val onSchedule = SetupFlow(GOAL, SCHEDULE, listOf(TARGET_DATE, LEVEL), steps = listOf(SCHEDULE))
-        val answered = onSchedule.opening(TARGET_DATE).answer(input("""{"question":"targetDate","targetDate":null}"""))
-
-        assertEquals(SCHEDULE, answered.current)
-        assertEquals(listOf(TARGET_DATE, LEVEL), answered.history)
-    }
-
-    @Test
     fun startOverDropsTheAnswersNotSentYet() {
         val dropped = start(LEVEL, STUDIES, WATCH).answer(LEVEL_BASIC).answer(SKIP).dropped()
 
@@ -327,18 +318,18 @@ class SetupAnswersTest {
         val DECIDE_LATER = input("""{"question":"examChoice","choices":null}""")
         val BUDDY_NONE = input("""{"question":"buddy","buddy":null}""")
 
-        fun input(json: String): OnboardingAnswerInput = ApiJson.decodeFromString(OnboardingAnswerInput.serializer(), json)
+        fun input(json: String): PathOnboardingAnswerInput = ApiJson.decodeFromString(PathOnboardingAnswerInput.serializer(), json)
 
-        fun start(vararg steps: OnboardingStep) = SetupFlow(GOAL, steps.firstOrNull() ?: PLAN, steps = steps.toList())
+        fun start(vararg steps: PathOnboardingStep) = SetupFlow(GOAL, steps.firstOrNull() ?: PLAN, steps = steps.toList())
 
         fun SetupFlow.answer(
-            input: OnboardingAnswerInput,
+            input: PathOnboardingAnswerInput,
             waits: Boolean = false,
         ) = answering(input, current!!, waits)
 
         /** Sends the oldest answer and saves it with the steps the server would list after it. */
         fun SetupFlow.saveNext(
-            vararg steps: OnboardingStep,
+            vararg steps: PathOnboardingStep,
             goalId: String = GOAL,
         ): SetupFlow {
             val next = queue.toSend ?: error("Nothing to send")
@@ -351,9 +342,9 @@ class SetupAnswersTest {
 class StaleTapGuardTest {
     @Test
     fun aSecondTapRightAfterATapMovedTheScreenCountsForNothing() {
-        val guard = StaleTapGuard().apply { shown(OnboardingStep.LEVEL) }
+        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.LEVEL) }
         guard.pressed(upAt = 1_000)
-        guard.shown(OnboardingStep.STUDIES)
+        guard.shown(PathOnboardingStep.STUDIES)
 
         assertTrue(guard.ignores(downAt = 1_100))
         assertFalse(guard.ignores(downAt = 1_400))
@@ -361,18 +352,18 @@ class StaleTapGuardTest {
 
     @Test
     fun aScreenShownWithoutATapOnTheOneBeforeTakesTapsAtOnce() {
-        val guard = StaleTapGuard().apply { shown(OnboardingStep.LEVEL) }
+        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.LEVEL) }
         guard.pressed(upAt = 1_000)
-        guard.shown(OnboardingStep.STUDIES)
+        guard.shown(PathOnboardingStep.STUDIES)
         // A keyboard or TalkBack press moves on: no touch on the bar.
-        guard.shown(OnboardingStep.WATCH)
+        guard.shown(PathOnboardingStep.WATCH)
 
         assertFalse(guard.ignores(downAt = 1_100))
     }
 
     @Test
     fun aTapThatKeepsTheScreenGuardsNothing() {
-        val guard = StaleTapGuard().apply { shown(OnboardingStep.REASON) }
+        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.REASON) }
         guard.pressed(upAt = 1_000)
 
         assertFalse(guard.ignores(downAt = 1_050))
