@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
     <string name="collection_title">Collection</string>
     <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
@@ -31,12 +31,8 @@
     <string name="collection_wins_failed">Something went wrong. Try again.</string>
     <string name="collection_save_failed">That didn\'t save. Try again.</string>
     <string name="collection_open_failed">We couldn\'t open this step. Try again.</string>
-    <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->
-    <plurals name="collection_cat_eye_count" tools:ignore="ImpliedQuantity">
-        <item quantity="one">%1$s of %2$s days with every mission done</item>
-        <item quantity="other">%1$s of %2$s days with every mission done</item>
-    </plurals>
-    <string name="collection_retro_count">%1$s of %2$s reviews</string>
+    <!-- Progress toward a pair of glasses, under its meter. -->
+    <string name="collection_pair_count">%1$s of %2$s</string>
 
     <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
     <string name="collection_do_star">Start the challenge</string>

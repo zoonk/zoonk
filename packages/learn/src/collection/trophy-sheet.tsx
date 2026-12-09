@@ -79,20 +79,18 @@ function TrophyLadder({ count }: { count: number }) {
   );
 }
 
-/** A win's row: the fight's title, else its kind, else the day alone. */
+/** A win's row: the fight's title, else its kind, and the day it was won. */
 function WinRow({ win }: { win: ChallengeWin }) {
   const formatDate = useFormatMomentDate();
   const kindName = useChallengeWinKindName();
-  const date = formatDate(win.earnedAt);
-  const name = win.title ?? (win.kind ? kindName(win.kind) : null);
 
   return (
     <ListRow>
       <ListRowBody>
         <ListRowContent>
-          <ListRowTitle>{name ?? date}</ListRowTitle>
+          <ListRowTitle>{win.title ?? kindName(win.kind)}</ListRowTitle>
         </ListRowContent>
-        {name && <ListRowTrailing>{date}</ListRowTrailing>}
+        <ListRowTrailing>{formatDate(win.earnedAt)}</ListRowTrailing>
       </ListRowBody>
     </ListRow>
   );

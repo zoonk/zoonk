@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "collection_cat_eye_count": "c845fbcefd0f8c524c27cf7b378f09aa21426cd0774b0800a82bd75afffb79b4",
   "collection_challenge_wins": "06440f2c8cf68fa7bcf839af752deff074bda0226a10e88a8c78bb0ea53437f2",
   "collection_do_aviator": "9f1127aae0b49d85728275fc1e4f2a989d515608af71fd60f279bc189334a2dc",
   "collection_do_cat_eye": "210a12ffc3f81905492d663c214e851631d8ab4a1f4384a6fe25fe8ef3cbe9c7",
@@ -21,9 +20,9 @@
   "collection_kind_trickster": "13a7d8bdb60477311052c9e730b7a09b64faeff1bb65a36a729c8de4c003f374",
   "collection_more_wins_failed": "c8542875cbe0a32a291ffd4a2258912034f38b24645bda7ef862f0f62c795378",
   "collection_open_failed": "730ee9f5d9bd1793599892aee5d3d79b58cdb824f7e2adaec6d25a4359e83426",
+  "collection_pair_count": "22f23d61a82b877dc6e8fb7f65d93300d0a9f60d62ad7b57e0adc5246b13a90c",
   "collection_pairs_said": "5d95b2f6e1a243332aafd168a74e48a173b23139b8c2df6c402b00b2857aa32e",
   "collection_preview": "1e2414cfecd54845de6aa182b40b6884e5a5cf73691860bb4caa246c1a4edeb2",
-  "collection_retro_count": "88c176491701ed4982112b45f09f35648f2a6f934fa02f8ee8adacf2736b9b9f",
   "collection_save_failed": "8a1d5df10c2c65904cc1e3289b3fc43fd0e40fc0a923f55bc409fca89fc9398e",
   "collection_show_earlier_wins": "c97a30e27b085ec83fa3ee710b3f137a583f7d9374e194ddd18dbbe67d43b81a",
   "collection_title": "91d856cfbfeaf91f34e3864c946f595ee9def07c0249d02944c2d042ff123f8f",
@@ -32,7 +31,7 @@
   "collection_wins_said": "279a39720a02e81bac97a0f9577cd41c71949d2a3769bac99acea163c6bc835b"
 }
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
     <string name="collection_title">컬렉션</string>
     <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
@@ -61,11 +60,8 @@
     <string name="collection_wins_failed">문제가 생겼어요. 다시 시도해 보세요.</string>
     <string name="collection_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <string name="collection_open_failed">이 단계를 열지 못했어요. 다시 시도해 보세요.</string>
-    <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->
-    <plurals name="collection_cat_eye_count" tools:ignore="ImpliedQuantity">
-        <item quantity="other">모든 미션을 완료한 날 %1$s/%2$s일</item>
-    </plurals>
-    <string name="collection_retro_count">복습 %1$s/%2$s회</string>
+    <!-- Progress toward a pair of glasses, under its meter. -->
+    <string name="collection_pair_count">%1$s/%2$s</string>
     <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
     <string name="collection_do_star">챌린지 시작하기</string>
     <string name="collection_do_aviator">트릭스터 이기기</string>

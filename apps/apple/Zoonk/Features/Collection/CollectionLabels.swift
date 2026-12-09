@@ -93,21 +93,18 @@ extension GlassesPair {
     }
   }
 
-  /// A counted pair's progress, under its meter.
+  /// A counted pair's progress under its meter: the count alone, since the line under the title
+  /// says what it counts.
   func count(current: Int, target: Int) -> Text {
-    self == .catEye
-      ? Text(
-        "\(current) of \(target) days with every mission done", tableName: "Buddy",
-        comment: "Progress toward the cat-eye glasses")
-      : Text(
-        "\(current) of \(target) reviews", tableName: "Buddy",
-        comment: "Progress toward the retro glasses")
+    Text(
+      "\(current) of \(target)", tableName: "Buddy",
+      comment: "Progress toward a pair of glasses, under its meter")
   }
 }
 
 extension ChallengeWin {
-  /// The fight's title, else its kind; nil when the row has only its day to show.
-  var name: Text? {
+  /// The fight's title, else its kind, else a challenge.
+  var name: Text {
     if let title {
       return Text(title)
     }
@@ -116,14 +113,12 @@ extension ChallengeWin {
     case .weeklyTrickster:
       return Text(
         "The Trickster", tableName: "Buddy", comment: "A challenge win's row: the weekly fight")
-    case .boss:
-      return Text("Challenge", tableName: "Buddy", comment: "A challenge win's row: a challenge")
     case .finalBoss:
       return Text(
         "Last challenge", tableName: "Buddy",
         comment: "The plan's last and biggest challenge, a fight with the Trickster.")
-    case .unrecognized, nil:
-      return nil
+    case .boss, .unrecognized, nil:
+      return Text("Challenge", tableName: "Buddy", comment: "A challenge win's row: a challenge")
     }
   }
 }

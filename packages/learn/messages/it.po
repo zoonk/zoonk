@@ -113,6 +113,7 @@ msgid "Still checking. This is taking longer than usual."
 msgstr "Stiamo ancora controllando. Ci stiamo mettendo più del solito."
 
 #: src/_components/checklist.tsx
+#: src/collection/glasses-preview-sheet.tsx
 msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done} su {total}"
@@ -3130,17 +3131,6 @@ msgstr "Apri le mappe mentali"
 msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "Esercitati sugli errori"
-
-#. {target} is 7, so a noun that counts it stays plural in every form.
-#: src/collection/collection-labels.tsx
-msgctxt "JZBlWy"
-msgid "{current, plural, =0 {# of {target} days with every mission done} one {# of {target} days with every mission done} other {# of {target} days with every mission done}}"
-msgstr "{current, plural, =0 {# giorni su {target} con tutte le missioni completate} other {# su {target} giorni con tutte le missioni completate}}"
-
-#: src/collection/collection-labels.tsx
-msgctxt "0YvqkI"
-msgid "{current} of {target} reviews"
-msgstr "{current} su {target} ripassi"
 
 #. The plan's last and biggest challenge, a fight with the Trickster.
 #: src/collection/collection-labels.tsx

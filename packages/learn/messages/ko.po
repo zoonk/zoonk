@@ -113,6 +113,7 @@ msgid "Still checking. This is taking longer than usual."
 msgstr "아직 확인하고 있어요. 평소보다 시간이 더 걸리고 있어요."
 
 #: src/_components/checklist.tsx
+#: src/collection/glasses-preview-sheet.tsx
 msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done}/{total}"
@@ -3130,17 +3131,6 @@ msgstr "마인드맵 열기"
 msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "틀린 문제 연습"
-
-#. {target} is 7, so a noun that counts it stays plural in every form.
-#: src/collection/collection-labels.tsx
-msgctxt "JZBlWy"
-msgid "{current, plural, =0 {# of {target} days with every mission done} one {# of {target} days with every mission done} other {# of {target} days with every mission done}}"
-msgstr "{current, plural, =0 {모든 미션을 끝낸 날이 #일이에요 (목표 {target}일)} other {모든 미션을 끝낸 날은 #일이에요 (목표 {target}일)}}"
-
-#: src/collection/collection-labels.tsx
-msgctxt "0YvqkI"
-msgid "{current} of {target} reviews"
-msgstr "복습 {current}/{target}회"
 
 #. The plan's last and biggest challenge, a fight with the Trickster.
 #: src/collection/collection-labels.tsx

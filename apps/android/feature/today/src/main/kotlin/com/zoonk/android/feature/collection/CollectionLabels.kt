@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.collection
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
@@ -40,7 +39,7 @@ internal fun glassesAction(
         BuddyGlasses.Round -> stringResource(R.string.collection_do_round)
     }
 
-/** A counted pair's progress and its words under the meter, or null for a pair that isn't counted. */
+/** A counted pair's progress and its count under the meter (the line under the title says what it counts), or null for a pair that isn't counted. */
 internal class PairProgress(
     val share: Float,
     val words: String,
@@ -55,24 +54,17 @@ internal fun pairProgress(pair: CollectionGlasses): PairProgress? {
     val locale = currentLocale()
     val shownCurrent = formatNumber(current.toDouble(), locale)
     val shownTarget = formatNumber(target.toDouble(), locale)
-    val words =
-        if (pair.pair == BuddyGlasses.CatEye) {
-            pluralStringResource(R.plurals.collection_cat_eye_count, current.toInt(), shownCurrent, shownTarget)
-        } else {
-            stringResource(R.string.collection_retro_count, shownCurrent, shownTarget)
-        }
+    val words = stringResource(R.string.collection_pair_count, shownCurrent, shownTarget)
     return PairProgress((current.toFloat() / target).coerceIn(0f, 1f), words)
 }
 
-/** A win's row when the fight kept no title: which kind of fight it was. */
+/** A win's row when the fight kept no title: which kind of fight it was, else a challenge. */
 @Composable
-internal fun winKindName(kind: ChallengeWin.Kind?): String? =
+internal fun winKindName(kind: ChallengeWin.Kind?): String =
     when (kind) {
         ChallengeWin.Kind.WEEKLY_TRICKSTER -> stringResource(R.string.collection_kind_trickster)
-        ChallengeWin.Kind.BOSS -> stringResource(R.string.collection_kind_boss)
         ChallengeWin.Kind.FINAL_BOSS -> stringResource(R.string.collection_kind_final_boss)
-        ChallengeWin.Kind.UNKNOWN_DEFAULT_OPEN_API -> stringResource(R.string.collection_kind_boss)
-        null -> null
+        ChallengeWin.Kind.BOSS, ChallengeWin.Kind.UNKNOWN_DEFAULT_OPEN_API, null -> stringResource(R.string.collection_kind_boss)
     }
 
 /** Where a pair's feature opens, as main's collection links it: a page, or one of today's blocks. */

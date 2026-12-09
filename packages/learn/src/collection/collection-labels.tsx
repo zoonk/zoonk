@@ -52,43 +52,21 @@ export function useGlassesActionLabel(buddy: LearnBuddy | null): (glasses: Buddy
   };
 }
 
-/** A counted pair's progress, under its meter. */
-export function GlassesCountLine({
-  current,
-  glasses,
-  target,
-}: {
-  current: number;
-  glasses: BuddyGlasses;
-  target: number;
-}) {
-  const t = useExtracted();
-
-  return glasses === "catEye"
-    ? t({
-        description: "{target} is 7, so a noun that counts it stays plural in every form.",
-        message:
-          "{current, plural, =0 {# of {target} days with every mission done} one {# of {target} days with every mission done} other {# of {target} days with every mission done}}",
-        values: { current, target: String(target) },
-      })
-    : t("{current} of {target} reviews", { current: String(current), target: String(target) });
-}
-
-/** A win's row when the fight kept no title: which kind of fight it was. */
-export function useChallengeWinKindName(): (kind: ChallengeWinKind) => string {
+/** A win's row when the fight kept no title: which kind of fight it was, else a challenge. */
+export function useChallengeWinKindName(): (kind: ChallengeWinKind | null) => string {
   const t = useExtracted();
 
   return (kind) => {
-    switch (kind) {
+    switch (kind ?? "boss") {
       case "weeklyTrickster":
         return t("The Trickster");
-      case "boss":
-        return t("Challenge");
       case "finalBoss":
         return t({
           description: "The plan's last and biggest challenge, a fight with the Trickster.",
           message: "Last challenge",
         });
+      case "boss":
+        return t("Challenge");
       default:
         return t("Challenge");
     }

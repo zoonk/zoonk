@@ -88,7 +88,7 @@ private struct TrophyLadder: View {
   }
 }
 
-/// A win's row: the fight's title, else its kind, else the day alone. Earlier wins come with
+/// A win's row: the fight's title, else its kind, and its day. Earlier wins come with
 /// "Show earlier wins".
 private struct WinRows: View {
   @Environment(BuddyStore.self) private var store
@@ -99,18 +99,14 @@ private struct WinRows: View {
         ForEach(page.wins, id: \.id) { win in
           let date = PlanDate.moment(win.earnedAt)
 
-          if let name = win.name {
-            ListRow(name) {
-              EmptyView()
-            } trailing: {
-              Text(date)
-                .typeStyle(.data)
-                .foregroundStyle(.mutedForeground)
-            }
-            .accessibilityElement(children: .combine)
-          } else {
-            ListRow(date)
+          ListRow(win.name) {
+            EmptyView()
+          } trailing: {
+            Text(date)
+              .typeStyle(.data)
+              .foregroundStyle(.mutedForeground)
           }
+          .accessibilityElement(children: .combine)
         }
       }
 

@@ -239,24 +239,20 @@ private fun TrophyLadder(count: Long) {
     }
 }
 
-/** A win's row: the fight's title, else its kind, else the day alone. */
+/** A win's row: the fight's title, else its kind, and the day it was won. */
 @Composable
 private fun WinRow(win: ChallengeWin) {
-    val date = formatMomentDay(win.earnedAt, currentLocale())
     val name = win.title ?: winKindName(win.kind)
 
     ListRow(
-        headline = { Text(name ?: date) },
-        meta =
-            name?.let {
-                {
-                    Text(
-                        date,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.zoonkType.data.withTabularFigures(),
-                    )
-                }
-            },
+        headline = { Text(name) },
+        meta = {
+            Text(
+                formatMomentDay(win.earnedAt, currentLocale()),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
+            )
+        },
     )
 }
 

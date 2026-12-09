@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "collection_cat_eye_count": "b1c5d29629aead5b112edf40ab0d34b50c9de50e1d6cc11f1e556e114b73b8b7",
   "collection_challenge_wins": "bc4969717d5e64d1bc9c1be27d2a31c145ee5884f385670ef5bf5316aadfe522",
   "collection_do_aviator": "fbdc7d8d8331198401853ddc9b1b2ae552da666ec48d059e04b405537864ef7d",
   "collection_do_cat_eye": "6c680ec1e54630713f4b6398c8c509c406e6cb138d855ca104a7c5abfb2e5523",
@@ -21,9 +20,9 @@
   "collection_kind_trickster": "abc89007084dee661a11326eb4c2dacf8000acd5448343b089b3fede303e04bc",
   "collection_more_wins_failed": "fbfcfef1cfb620ac3b7161ec31049d4c7a6721e20da9a35e7defd17db5d8a7f9",
   "collection_open_failed": "470bf44a3ea365b1ce0cba2b3faec4fa9b12d76d35f865615ee835798fe6ddcf",
+  "collection_pair_count": "07ad5acae06e23835f6da34bf2381c77e303a4ca2d915ad840ec12d8d2568173",
   "collection_pairs_said": "58d19f1185309dd04b45c4065500dfb4ddae1fa21a39a0e4ac04f66e4c53aaa2",
   "collection_preview": "cdabd307529c54c5ef592b28304c6ea0ad1e1d74a71c7f755159e686f0be692c",
-  "collection_retro_count": "4d328a93ba39fec341e22fcd7694c45af86a86132d4ab531fffc532edb271b23",
   "collection_save_failed": "caf6488ee655bdbb9d308f7effa957f8a5c2dbb2d7c6e71061d6d55f0a26560f",
   "collection_show_earlier_wins": "e52edf8dd44357e6dbfd86621fceebeaadc8109f6bea0bda0f305da9f3f612e5",
   "collection_title": "326e4bf559eb06afc9cf16767d541e86ad407b2ca213b534ee1f30547ea26e75",
@@ -32,7 +31,7 @@
   "collection_wins_said": "026f4ba2330c9b68702029718a39e980f77a0ece5fd6c4619683a43c89794136"
 }
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
     <string name="collection_title">Koleksiyon</string>
     <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
@@ -64,12 +63,8 @@
     <string name="collection_wins_failed">Bir sorun oluştu. Tekrar dene.</string>
     <string name="collection_save_failed">Kaydedilemedi. Tekrar dene.</string>
     <string name="collection_open_failed">Bu adımı açamadık. Tekrar dene.</string>
-    <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->
-    <plurals name="collection_cat_eye_count" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Tüm görevlerin tamamlandığı gün: %1$s / %2$s</item>
-        <item quantity="other">Tüm görevlerin tamamlandığı gün: %1$s / %2$s</item>
-    </plurals>
-    <string name="collection_retro_count">%1$s / %2$s tekrar</string>
+    <!-- Progress toward a pair of glasses, under its meter. -->
+    <string name="collection_pair_count">%1$s / %2$s</string>
     <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
     <string name="collection_do_star">Meydan okumayı başlat</string>
     <string name="collection_do_aviator">Hilebaz’ı yen</string>

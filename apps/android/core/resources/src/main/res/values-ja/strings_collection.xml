@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "collection_cat_eye_count": "db0e67c5be6804518558fed407177c961f28ee3f4a4f8734f31b9c533efdacf7",
   "collection_challenge_wins": "48011eacedd9f81a00a660fb0b1aae14201fb09b53298a3c1ef48433b8bc1dd6",
   "collection_do_aviator": "c5896d11d309faba9cd7657533231532ec2c4412d41a09bc8382997d6ca6ac08",
   "collection_do_cat_eye": "85964f4edccb0c7b4fa7b06088b6406d33024110e094fd83f4b38daa260dc63c",
@@ -21,9 +20,9 @@
   "collection_kind_trickster": "dc7c89707d3e5431072f7bf0a4d43e9b87dfa988db07755b743ab142ae3d3c9b",
   "collection_more_wins_failed": "e0c7b0bd96a498bed51144ff2187ec1b5505066dac096b8b0485b7a1dbaaa78c",
   "collection_open_failed": "d7a41ff2a9ca5db849be6c7424b6e53200c9916cb1895e6b0309e29b09b2e35a",
+  "collection_pair_count": "e9b0acabfe2ace38c9cc04184979df62d919617b77f6e89fc0a26c80195a56ee",
   "collection_pairs_said": "299e61c7756a04446806f8b270c6e3b836b2f88db0d29bce7e90407342e0caf3",
   "collection_preview": "bdd75184dfb1940b70cb8ef3688db068399a4a667b7d8b20ffcee1887fa63642",
-  "collection_retro_count": "eb028b23904766db37774d5b8c494e714615e31b730777be753840bbd19faa0e",
   "collection_save_failed": "b4d88a068dd2f660afb6a6b28cc4ef5b2967daee984007328a51d49c48ac1faf",
   "collection_show_earlier_wins": "3bfa9fe27d70a984c66b989312105606badf9d58812c2278f3feb75e7550439c",
   "collection_title": "22c335443dd7123f5ae91f8834bca0a123fbe84e2477c80bb81822cfca55a2af",
@@ -32,7 +31,7 @@
   "collection_wins_said": "c5fea5984acb6a029abf4e167cfc75f2cc2baf03504a011ec4342ed37fb38cbc"
 }
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
     <string name="collection_title">コレクション</string>
     <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
@@ -61,11 +60,8 @@
     <string name="collection_wins_failed">うまくいきませんでした。もう一度お試しください。</string>
     <string name="collection_save_failed">保存できませんでした。もう一度お試しください。</string>
     <string name="collection_open_failed">このステップを開けませんでした。もう一度お試しください。</string>
-    <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->
-    <plurals name="collection_cat_eye_count" tools:ignore="ImpliedQuantity">
-        <item quantity="other">%2$s日のうち、すべてのミッションを達成した日：%1$s日</item>
-    </plurals>
-    <string name="collection_retro_count">復習を%1$s回完了（目標%2$s回）</string>
+    <!-- Progress toward a pair of glasses, under its meter. -->
+    <string name="collection_pair_count">%1$s/%2$s</string>
     <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
     <string name="collection_do_star">チャレンジを始める</string>
     <string name="collection_do_aviator">トリックスターに勝つ</string>

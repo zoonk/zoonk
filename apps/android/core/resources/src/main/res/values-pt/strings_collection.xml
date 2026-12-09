@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "collection_cat_eye_count": "ab65644fcbfa384824b553f64b54f593c566ff0034fbd5eec4d4908d18a874fc",
   "collection_challenge_wins": "42e7287089174c4dc6f071fe0b72b2b34f7af98ff5f0e6dc8611d3028ae0b6dd",
   "collection_do_aviator": "71f51bfb2993f1cc57d1aca5aeb89cdaa179a773fc19b7da9e755cfc86652d21",
   "collection_do_cat_eye": "9f5d5445123f9054cbf52dd95bc2ab6248b1367448f17eb4c9e31ec04c0e2d55",
@@ -21,9 +20,9 @@
   "collection_kind_trickster": "a131da8f731cac3288d36e4a8adea703a0a4c82ef2caf31f1eef437b4baaba69",
   "collection_more_wins_failed": "c1255ed1451e7584f828b73d02ca39f71cc73ce2ea5b2c7d7d77f5b1bc4a0ff7",
   "collection_open_failed": "745fdd87fb758b2df25ef0d5fc18e90b69e9b6d553cf63575b7f8c3043c712dd",
+  "collection_pair_count": "ae9d56961aee3090e956de3f3cd4dc97eb68db356ca333cddab47c0477057114",
   "collection_pairs_said": "40c684a339168734430530be34db70d2f6a46a89ab60e7f83b60b55703e234cf",
   "collection_preview": "0231ed76a5f581d272e3d3610759de1ecce9385c201b82897a153c2e8cf25239",
-  "collection_retro_count": "82368b02eed8af22db44277dfe3ae864b8b95fb2564e2d6c60ceb1a8f24d062a",
   "collection_save_failed": "e7e921acc40ae3f22cb83ab4ab28d30cb45be60225bef71404cf4a07d55b99c2",
   "collection_show_earlier_wins": "eb4137c901aed6f8bcf78f06086461f373bcb4862236a6650560e1f6062b3a2f",
   "collection_title": "1d13faea229d6a23705acd0a508f61930b106d05f7511b1b709a5496e0702dca",
@@ -32,7 +31,7 @@
   "collection_wins_said": "b2559cfcb0b9cefe133623e5513d2193c4557ecf3253f1e93e892361a3fbb151"
 }
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
     <string name="collection_title">Coleção</string>
     <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
@@ -67,13 +66,8 @@
     <string name="collection_wins_failed">Algo deu errado. Tente de novo.</string>
     <string name="collection_save_failed">Não deu para salvar. Tente de novo.</string>
     <string name="collection_open_failed">A gente não conseguiu abrir este passo. Tente de novo.</string>
-    <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->
-    <plurals name="collection_cat_eye_count" tools:ignore="ImpliedQuantity">
-        <item quantity="one">%1$s de %2$s dias com todas as missões concluídas</item>
-        <item quantity="many">%1$s de %2$s dias com todas as missões concluídas</item>
-        <item quantity="other">%1$s de %2$s dias com todas as missões concluídas</item>
-    </plurals>
-    <string name="collection_retro_count">%1$s de %2$s revisões</string>
+    <!-- Progress toward a pair of glasses, under its meter. -->
+    <string name="collection_pair_count">%1$s de %2$s</string>
     <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
     <string name="collection_do_star">Começar o desafio</string>
     <string name="collection_do_aviator">Vencer o Pegadinha</string>
