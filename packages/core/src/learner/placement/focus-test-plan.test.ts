@@ -135,17 +135,4 @@ describe("the Focus test on a plan whose time is short", () => {
       inputsKey: expect.stringMatching(/^path:/u),
     });
   });
-
-  it("proposes when the daily time was saved but the learner hasn't passed the reveal", async () => {
-    const { goal } = await shortPlanExamGoalFixture({
-      goal: { ...PLAN_SHOWN, planRevealedAt: null },
-    });
-
-    const completion = await sit(goal.id, [DONT_KNOW]);
-
-    expect(completion.focusTest?.checkpoint?.focus).toMatchObject({
-      proposal: { source: "focusTest", status: "proposed" },
-      state: "proposed",
-    });
-  });
 });

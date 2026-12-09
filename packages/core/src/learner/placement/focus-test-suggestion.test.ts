@@ -9,7 +9,6 @@ import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
 import { changeGoalPath } from "../../plans/change-goal-plan";
 import { decidePathChange } from "../../plans/decide-plan-change";
 import * as proposals from "../../plans/propose-plan-change";
-import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { settleFocusTestAfterSession } from "./_utils/settle-focus-test";
 import { answerPlacementQuestion } from "./answer-placement-question";
@@ -106,46 +105,6 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
       changes: ["proposed"],
       focus: "proposed",
     });
-  });
-
-  it("makes no claim while the plan has time for the suggestion, and proposes once missed days take it", async () => {
-    const { goal } = await shortPlanExamGoalFixture({ daysLeft: 10, goal: SHOWN, lessons: 1 });
-
-    await expect(sit(goal.id, 1)).resolves.toMatchObject({ proposal: null, state: "suggested" });
-
-    vi.setSystemTime(Date.now() + 3 * MS_PER_DAY);
-    const now = new Date();
-
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
-      currentInstant: now,
-      timeZone: TIME_ZONE,
-    });
-
-    await expect(read(goal.id)).resolves.toStrictEqual({ changes: [], focus: "suggested" });
-
-    await expect(sit(goal.id, 1)).resolves.toMatchObject({
-      proposal: { source: "focusTest", status: "proposed" },
-      state: "proposed",
-    });
-  });
-
-  it("makes no claim once rest days leave the suggestion unable to move the plan", async () => {
-    const { goal } = await shortPlanExamGoalFixture({ daysLeft: 10, goal: SHOWN, lessons: 1 });
-    await sit(goal.id, 1);
-
-    await expect(
-      changeGoalPath({
-        goalId: goal.id,
-        input: {
-          operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [1, 2, 3, 4, 5] }],
-        },
-      }),
-    ).resolves.toMatchObject({ status: "applied" });
-
-    await expect(read(goal.id)).resolves.toStrictEqual({ changes: [], focus: "suggested" });
-    await expect(sit(goal.id, 0)).resolves.toMatchObject({ proposal: null, state: "suggested" });
-    await expect(read(goal.id)).resolves.toStrictEqual({ changes: [], focus: "suggested" });
   });
 
   it.each(["removed"] as const)(

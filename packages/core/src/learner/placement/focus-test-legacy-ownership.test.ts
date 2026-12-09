@@ -49,7 +49,7 @@ describe("a legacy Focus test's ownership", () => {
 
     const edited = await changeGoalPath({
       goalId: goal.id,
-      input: { operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [1] }] },
+      input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }] },
     });
 
     if (edited?.status !== "applied" || !edited.change) {
@@ -89,7 +89,7 @@ describe("a legacy Focus test's ownership", () => {
         input: {
           operations: editFocus
             ? [{ areas: ["Ética"], kind: "focusAreas" }]
-            : [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [1] }],
+            : [{ bias: "harder", kind: "setDifficultyBias" }],
         },
       });
 

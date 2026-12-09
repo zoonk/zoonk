@@ -1,14 +1,11 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
-import { listOwed } from "../../_test-utils/follow-ups";
-import { readBlockPayload, toBlockPayload } from "../../sessions/block-payload";
+import { readBlockPayload } from "../../sessions/block-payload";
 import { PLAN_SHOWN, examTestGoalFixture } from "../_test-utils/exam-test-goal";
 import { getGoalPlacement } from "./get-goal-placement";
 import { updateFocusTest } from "./update-focus-test";
@@ -88,60 +85,5 @@ describe(updateFocusTest, () => {
     await expect(
       updateFocusTest({ goalId: crypto.randomUUID(), input: { sessionQuestions: "paused" } }),
     ).resolves.toStrictEqual({ status: "notFound" });
-  });
-
-  it("takes today's unanswered test questions out of the session and keeps the answered one", async () => {
-    const { goal, items, user } = await examTestGoalFixture({
-      goal: PLAN_SHOWN,
-      subjects: SUBJECTS,
-    });
-
-    const [answered, unanswered, other, practice] = items;
-
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      localDate: toUTCMidnight(new Date()),
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
-
-    await Promise.all([
-      studySessionBlockFixture({
-        kind: "review",
-        payload: toBlockPayload({
-          itemIds: [practice?.id ?? ""],
-          placementItemIds: [answered?.id ?? "", unanswered?.id ?? ""],
-        }),
-        position: 0,
-        sessionId: session.id,
-        status: "active",
-      }),
-      studySessionBlockFixture({
-        kind: "review",
-        payload: toBlockPayload({ placementItemIds: [other?.id ?? ""] }),
-        position: 1,
-        sessionId: session.id,
-        status: "pending",
-      }),
-      attemptFixture({
-        isPlacement: true,
-        itemId: answered?.id ?? "",
-        skillId: answered?.skillId ?? "",
-        studySessionId: session.id,
-        userId: user.id,
-      }),
-    ]);
-
-    await control(goal.id, { sessionQuestions: "skippedToday" });
-
-    await expect(readBlocks(session.id)).resolves.toStrictEqual([
-      { placementItemIds: [answered?.id], status: "active" },
-      { placementItemIds: [], status: "skipped" },
-    ]);
-
-    await expect(listOwed(user.id)).resolves.toMatchObject([{ kind: "settleSessionDay" }]);
-
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
 });

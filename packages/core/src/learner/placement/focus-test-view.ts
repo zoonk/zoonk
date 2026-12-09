@@ -137,10 +137,8 @@ export type FocusPlan = {
   handPicked: boolean;
   /** The test's waiting proposal on this plan. */
   proposal: PlanChangeView | null;
-  /** The daily time is saved, so the test proposes its focus; before that, saving the time sets it. */
-  timeSaved: boolean;
-  /** The plan's time doesn't cover everything by its date. */
-  timeShort: boolean;
+  /** The plan is shown, so the test proposes its focus. */
+  planShown: boolean;
 };
 
 function getFocusState({
@@ -150,12 +148,8 @@ function getFocusState({
   plan: FocusPlan;
   suggested: readonly string[];
 }): FocusTestFocus["state"] | null {
-  if (!plan.timeSaved) {
+  if (!plan.planShown) {
     return "ifTimeShort";
-  }
-
-  if (!plan.timeShort) {
-    return null;
   }
 
   if (plan.proposal) {

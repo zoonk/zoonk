@@ -41,10 +41,7 @@ export async function loadGoalExam(goalId: string, tx: TransactionClient) {
     tx,
     () => tx.goal.findUnique({ include: { examBlueprint: true }, where: { id: goalId } }),
     () =>
-      tx.plan.findUnique({
-        select: { coveredShare: true, graph: true, id: true, settings: true },
-        where: { goalId },
-      }),
+      tx.plan.findUnique({ select: { graph: true, id: true, settings: true }, where: { goalId } }),
   );
 
   const goal = storedGoal && (await toLearnerExamGoal(storedGoal, tx));

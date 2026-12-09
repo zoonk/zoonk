@@ -126,7 +126,7 @@ async function answerDontKnow(goalId: string) {
   });
 }
 
-function setTargetDate(goalId: string, targetDate: string | null) {
+function setTargetDate(goalId: string, targetDate: string) {
   return changeGoalPath({ goalId, input: { operations: [{ kind: "setTargetDate", targetDate }] } });
 }
 
@@ -156,7 +156,7 @@ async function focusedPartGoal() {
   await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
-  const focusPart = (index: number, minutes: number) =>
+  const focusPart = (index: number) =>
     changeGoalPath({
       goalId: goal.id,
       input: {
@@ -168,12 +168,11 @@ async function focusedPartGoal() {
               { area: "A", name: `Part ${index}`, skillIds: [library.skills[index]?.id ?? ""] },
             ],
           },
-          { kind: "setDailyMinutes", minutes },
         ],
       },
     });
 
-  await expect(focusPart(0, 6)).resolves.toMatchObject({ status: "applied" });
+  await expect(focusPart(0)).resolves.toMatchObject({ status: "applied" });
 
   await Promise.all(
     library.skills.map(async (skill, index) => {
@@ -361,15 +360,9 @@ describe("the saved Focus test summary", () => {
   });
 
   it("suggests subjects to focus only while the goal has an exam date", async () => {
-    const { goal } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
+    const { goal } = await shortPlanExamGoalFixture({ goal: { ...PLAN_SHOWN, targetDate: null } });
 
     await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
-
-    const dated = await readSummary(goal.id);
-
-    expect(dated?.suggested.length).toBeGreaterThan(0);
-
-    await expect(setTargetDate(goal.id, null)).resolves.toMatchObject({ status: "applied" });
 
     const undated = await readSummary(goal.id);
 
@@ -380,10 +373,10 @@ describe("the saved Focus test summary", () => {
 
     await expect(setTargetDate(goal.id, date)).resolves.toMatchObject({ status: "applied" });
 
-    const redated = await readSummary(goal.id);
+    const dated = await readSummary(goal.id);
 
-    expect(redated?.suggested).toStrictEqual(dated?.suggested);
-    expect(redated).toStrictEqual(await computeSummary(goal));
+    expect(dated?.suggested.length).toBeGreaterThan(0);
+    expect(dated).toStrictEqual(await computeSummary(goal));
   });
 
   it("keeps a numeric answer settled when the focused part changes", async () => {
@@ -391,7 +384,7 @@ describe("the saved Focus test summary", () => {
 
     await expect(readSummary(goal.id)).resolves.toMatchObject({ complete: true });
 
-    await expect(focusPart(1, 7)).resolves.toMatchObject({ status: "applied" });
+    await expect(focusPart(1)).resolves.toMatchObject({ status: "applied" });
 
     const summary = await readSummary(goal.id);
 

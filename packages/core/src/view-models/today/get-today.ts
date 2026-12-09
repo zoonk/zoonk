@@ -176,7 +176,7 @@ async function readAdmittedToday({
   const { practice, ...shown } = notices;
 
   // The test is offered in an exam goal's first week, until it's started or dismissed.
-  const focusTest = readTodayFocusTest({ goal, localDate: today, timeShort: true, timeZone: zone });
+  const focusTest = readTodayFocusTest({ goal, localDate: today, timeZone: zone });
 
   return {
     status: "ready",

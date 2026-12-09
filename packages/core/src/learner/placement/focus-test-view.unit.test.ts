@@ -47,15 +47,13 @@ const SHORT: FocusPlan = {
   declined: false,
   focusAreas: [],
   handPicked: false,
+  planShown: true,
   proposal: null,
-  timeSaved: true,
-  timeShort: true,
 };
 
 describe(toFocus, () => {
   it.each([
-    ["ifTimeShort", { ...SHORT, proposal: PROPOSAL, timeSaved: false, timeShort: false }],
-    [null, { ...SHORT, proposal: PROPOSAL, timeShort: false }],
+    ["ifTimeShort", { ...SHORT, planShown: false, proposal: PROPOSAL }],
     ["proposed", { ...SHORT, declined: true, proposal: PROPOSAL }],
     ["current", { ...SHORT, focusAreas: ["Português", "Direito"], handPicked: true }],
     ["handPicked", { ...SHORT, declined: true, focusAreas: ["Ética"], handPicked: true }],

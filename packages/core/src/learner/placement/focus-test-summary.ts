@@ -113,24 +113,15 @@ export function readFocusTestSummary({
 }
 
 /**
- * Today's one suggestion to take the test: in the goal's first week, while the test isn't started,
- * the plan has a date its time doesn't cover, and the learner hasn't dismissed it.
+ * Today's one suggestion to take the test: in the goal's first week, while the test isn't started
+ * and the learner hasn't dismissed it.
  */
-export function readTodayFocusTest({
-  goal,
-  localDate,
-  timeShort,
-  timeZone,
-}: TestDay & {
-  /** The plan has a date and its time doesn't cover everything by it. */
-  timeShort: boolean;
-}): TodayFocusTest | null {
+export function readTodayFocusTest({ goal, localDate, timeZone }: TestDay): TodayFocusTest | null {
   const record = readFocusTestRecord(goal);
   const summary = record?.summary;
 
   const suggests =
     goal.kind === "exam" &&
-    timeShort &&
     summary &&
     summary.total > 1 &&
     !record.dismissedAt &&
@@ -142,42 +133,4 @@ export function readTodayFocusTest({
     : null;
 
   return offer && { minutes: offer.minutes };
-}
-
-/** The subjects a short plan would focus, once the learner has a test answer to go by. */
-export function readFocusSubjects(
-  goal: Pick<Goal, "details">,
-): { name: string; shortName: string | null }[] {
-  const summary = readFocusTestRecord(goal)?.summary;
-
-  return summary && summary.asked > 0
-    ? summary.suggested.map(({ name, shortName }) => ({ name, shortName }))
-    : [];
-}
-
-/**
- * The focus saving the daily time leaves on a new plan: what the test suggests while the time
- * doesn't cover everything, none once it does. Null changes nothing, as for a focus the learner
- * picked and a goal with no test answer.
- */
-export function getDailyTimeFocus({
-  focusAreas,
-  goal,
-  timeShort,
-}: {
-  focusAreas: readonly string[];
-  goal: Pick<Goal, "details" | "kind">;
-  timeShort: boolean;
-}): string[] | null {
-  const record = readFocusTestRecord(goal);
-  const summary = record?.summary;
-
-  if (goal.kind !== "exam" || !summary || !isSameFocus(focusAreas, record.focus ?? [])) {
-    return null;
-  }
-
-  const suggested =
-    timeShort && summary.asked > 0 ? summary.suggested.flatMap((subject) => subject.areas) : [];
-
-  return isSameFocus(focusAreas, suggested) ? null : suggested;
 }
