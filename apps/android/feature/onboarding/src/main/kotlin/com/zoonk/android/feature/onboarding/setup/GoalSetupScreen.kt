@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -54,7 +53,6 @@ import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.focustest.FocusTestFlow
 import com.zoonk.android.feature.onboarding.LocalOnboardingAnnounce
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.start.text
 import com.zoonk.android.feature.placementtest.PlacementSetup
@@ -85,7 +83,6 @@ import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.onPageSpan
@@ -688,12 +685,7 @@ private fun setupFailure(
             { SaveErrorText(queue.failures, onRetry = vm::retry, onReport = onReport) }
         }
 
-        refused != null -> {
-            val words = refused.dayTooShort?.let { dayTooShortWords(it) } ?: stringResource(R.string.onboarding_save_failed)
-            ({ FailureLine(words) })
-        }
-
-        vm.saveFailed && step != PathOnboardingStep.PLAN -> {
+        refused != null || (vm.saveFailed && step != PathOnboardingStep.PLAN) -> {
             val words = stringResource(R.string.onboarding_save_failed)
             ({ FailureLine(words) })
         }
@@ -712,7 +704,3 @@ private fun FailureLine(words: String) {
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
-
-@Composable
-private fun dayTooShortWords(short: Refusal.DayTooShort): String =
-    pluralStringResource(R.plurals.onboarding_day_too_short, short.goals, formatMinutes(short.minutes, currentLocale()), short.goals)

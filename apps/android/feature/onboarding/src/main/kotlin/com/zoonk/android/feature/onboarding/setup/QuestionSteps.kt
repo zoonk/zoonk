@@ -74,7 +74,6 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.api.models.BuddyInput
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.ExamChoicePick
@@ -587,14 +586,6 @@ internal fun ColumnScope.DateStep(
             problem is PathOnboardingDateProblem.PathOnboardingDateProblemTodayValue
     val kept = initialDate.takeUnless { gone }
     var otherDate by rememberSaveable { mutableStateOf(examDay == null || (kept != null && kept != examDay)) }
-    val passedNote =
-        initialDate?.takeIf { gone }?.let {
-            if (problem is PathOnboardingDateProblem.PathOnboardingDateProblemTodayValue) {
-                stringResource(R.string.onboarding_date_is_today)
-            } else {
-                stringResource(R.string.onboarding_date_passed, formatDate(it, currentLocale(), DateStyle.Long))
-            }
-        }
     val answer = { date: LocalDate? ->
         onAnswer(
             PathOnboardingAnswerInput.PathOnboardingAnswerInputTargetDateValue(
@@ -607,9 +598,7 @@ internal fun ColumnScope.DateStep(
         val today = LocalDate.now(goalZone(timeZone))
         StepForm(
             title = pluralStringResource(R.plurals.onboarding_exam_dates_confirm, exam.days.size),
-            description =
-                listOfNotNull(passedNote, exam.estimated.takeIf { it }?.let { stringResource(R.string.onboarding_exam_expected) })
-                    .joinSentences(),
+            description = exam.estimated.takeIf { it }?.let { stringResource(R.string.onboarding_exam_expected) },
             subject = subject,
             skipLabel = stringResource(R.string.onboarding_another_date),
             skipIcon = R.drawable.ic_calendar_month,
@@ -635,7 +624,6 @@ internal fun ColumnScope.DateStep(
 
     StepForm(
         title = stringResource(R.string.onboarding_date_title_booked),
-        description = passedNote,
         subject = subject,
         pending = pending,
         onContinue = { answer(picked?.takeIf { it > today }) },

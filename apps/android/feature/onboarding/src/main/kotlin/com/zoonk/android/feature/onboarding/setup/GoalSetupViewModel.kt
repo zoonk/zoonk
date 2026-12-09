@@ -13,7 +13,6 @@ import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.placementtest.Sitting
 import com.zoonk.android.feature.profile.ProfileDraft
@@ -245,7 +244,7 @@ internal class GoalSetupViewModel(
                 is WriteOutcome.Refused -> {
                     unsentWords.remove(answer.id)
                     exitRequested.clear()
-                    update(flow.refused(answer.id, outcome.refusal as? Refusal.DayTooShort))
+                    update(flow.refused(answer.id))
                 }
 
                 WriteOutcome.Failed -> {

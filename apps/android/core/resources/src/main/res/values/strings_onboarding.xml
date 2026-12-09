@@ -31,11 +31,6 @@
     <string name="onboarding_error_could_not_read">We couldn\'t read your goal. Try again in a moment.</string>
     <string name="onboarding_error_could_not_save">We couldn\'t save your goal. Try again in a moment.</string>
     <string name="onboarding_save_failed">We couldn\'t save that. Try again.</string>
-    <!-- When the time a day is too short for every goal typed together. %1$s is a time, such as "20 min"; %2$d is how many goals. -->
-    <plurals name="onboarding_day_too_short">
-        <item quantity="one">Choose at least %1$s a day for your %2$d goal.</item>
-        <item quantity="other">Choose at least %1$s a day for your %2$d goals.</item>
-    </plurals>
 
     <string name="onboarding_go_to_plan">See plan</string>
     <!-- The new-goal page for a learner already studying as many goals at once as they can. -->
@@ -342,10 +337,6 @@
     <string name="onboarding_date_not_booked">Not booked yet</string>
     <string name="onboarding_date_remove">Remove date</string>
     <string name="onboarding_date_label">Date</string>
-    <!-- Leads the date question asked again because the goal's date passed. %1$s is that date, such as "May 5". -->
-    <string name="onboarding_date_passed">Your date, %1$s, has passed.</string>
-    <!-- Leads the date question asked again because the goal's date is today. -->
-    <string name="onboarding_date_is_today">Your date is today, so there are no days left to plan.</string>
     <string name="onboarding_exam_choice_title_one">Which one will you take?</string>
     <string name="onboarding_exam_choice_title_other">Which ones will you take?</string>
     <string name="onboarding_decide_later">Decide later</string>

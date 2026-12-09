@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.onboarding.setup
 
-import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.api.ApiJson
 import com.zoonk.api.ApiRequestJson
@@ -42,7 +41,6 @@ internal data class QueuedAnswer(
 @Serializable
 internal data class RefusedAnswer(
     val answer: QueuedAnswer,
-    val dayTooShort: Refusal.DayTooShort? = null,
 )
 
 @Serializable
@@ -93,7 +91,7 @@ internal val SetupFlow.stepsAhead: List<PathOnboardingStep> get() = steps.filter
 
 /**
  * A gate waits while any answer before it is on its way. Answers a refusal holds go nowhere until its question is
- * answered again, so a refused gate (the time question's `dayTooShort`) shows itself and is answered.
+ * answered again, so a refused gate shows itself and is answered.
  */
 internal val SetupFlow.waitsForAnswers: Boolean get() = current?.isGate == true && queue.answers.isNotEmpty() && queue.refused == null
 
@@ -191,10 +189,7 @@ internal fun SetupFlow.unsent(): SetupFlow = copy(queue = queue.copy(sending = n
  * A refused answer leaves the queue and its question comes back with what was sent and why; the answers after it wait
  * until that question is answered again.
  */
-internal fun SetupFlow.refused(
-    id: Int,
-    dayTooShort: Refusal.DayTooShort? = null,
-): SetupFlow {
+internal fun SetupFlow.refused(id: Int): SetupFlow {
     val answer = queue.answers.find { it.id == id } ?: return this
     val back = history.indexOf(answer.step)
     return copy(
@@ -203,7 +198,7 @@ internal fun SetupFlow.refused(
         queue =
             queue.copy(
                 answers = queue.answers - answer,
-                refused = RefusedAnswer(answer, dayTooShort),
+                refused = RefusedAnswer(answer),
                 sending = null,
                 waitingOn = null,
             ),

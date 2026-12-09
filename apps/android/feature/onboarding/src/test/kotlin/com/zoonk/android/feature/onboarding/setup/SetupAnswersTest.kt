@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.onboarding.setup
 
-import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingStep
@@ -202,7 +201,7 @@ class SetupAnswersTest {
         val onSchedule = start(PURPOSE, TOOLS).answer(work, waits = true).saveNext(TOOLS)
         val out = onSchedule.answer(input("""{"question":"tools","answer":null}"""))
         val sent = out.queue.toSend!!
-        val refused = out.sending(sent.id).refused(sent.id, Refusal.DayTooShort(minutes = 10, goals = 2))
+        val refused = out.sending(sent.id).refused(sent.id)
 
         val overview = input("""{"question":"purpose","purpose":"overview"}""")
         val purposeAgain = refused.goingBack()!!.answer(overview, waits = true)
@@ -218,10 +217,10 @@ class SetupAnswersTest {
         val onPlan = start(TOOLS).answer(schedule)
         val sent = onPlan.queue.toSend!!
 
-        val refused = onPlan.sending(sent.id).refused(sent.id, Refusal.DayTooShort(minutes = 10, goals = 2))
+        val refused = onPlan.sending(sent.id).refused(sent.id)
 
         assertEquals(TOOLS, refused.current)
-        assertEquals(RefusedAnswer(sent, Refusal.DayTooShort(minutes = 10, goals = 2)), refused.queue.refused)
+        assertEquals(RefusedAnswer(sent), refused.queue.refused)
 
         val fixed = refused.answer(input("""{"question":"tools","answer":{"choice":"none","names":["Python"]}}"""))
 
@@ -233,7 +232,7 @@ class SetupAnswersTest {
     fun aRefusedGateShowsItselfThoughAnswersAfterItWait() {
         val onBuddy = start(TOOLS, BUDDY, PLAN).answer(input("""{"question":"tools","answer":null}""")).answer(BUDDY_NONE)
         val sent = onBuddy.queue.toSend!!
-        val refused = onBuddy.sending(sent.id).refused(sent.id, Refusal.DayTooShort(minutes = 10, goals = 2))
+        val refused = onBuddy.sending(sent.id).refused(sent.id)
 
         assertEquals(TOOLS, refused.current)
         assertEquals(listOf(BUDDY), refused.queue.answers.map { it.step })
