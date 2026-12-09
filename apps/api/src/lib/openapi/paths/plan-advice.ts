@@ -22,7 +22,7 @@ export const planAdvicePaths = {
   "/goals/{goalId}/plan/bases-advice": {
     post: {
       description:
-        "What the app recommends for the plan's bases (quick, essential or in depth), when the learner asks for it: it plans the goal with every base in depth to see whether their time covers everything then, so it's a request the learner makes, never part of reading the plan. `ready` is false while the plan is being built: ask again in a few seconds.",
+        "Returns the recommendation for prerequisite topics. Ready is false while the plan is being built. When ready, the recommendation is the first lessons of each prerequisite.",
       operationId: "createPlanBasesAdvice",
       requestParams: { path: goalPathParamsSchema },
       responses: {

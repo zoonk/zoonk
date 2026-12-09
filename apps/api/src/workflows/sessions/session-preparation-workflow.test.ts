@@ -268,6 +268,10 @@ describe("session preparation records admission for its children", () => {
         expect.objectContaining({ courseId: course.id, forGuest: guest }),
       ]);
 
+      await expect(
+        prisma.goalSet.count({ where: { finishedAt: null, goalId: goal.id } }),
+      ).resolves.toBe(1);
+
       const calls: readonly unknown[][] = vi.mocked(start).mock.calls;
       const children = calls.filter(([workflow]) => workflow === lessonContentWorkflow);
       const immediate = { lessonId: lesson.id };

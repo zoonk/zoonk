@@ -121,7 +121,11 @@ function serializeWeekNumbers(week: WeeklyRecap["week"]) {
   return { ...week, daysStudied: week.daysStudied.map((date) => toLogicalDate(date)) };
 }
 
-export function serializeWeeklyRecap(recap: WeeklyRecap) {
+export function serializeWeeklyRecap(
+  recap: Omit<WeeklyRecap, "days"> & {
+    days: Pick<WeeklyRecap["days"][number], "date" | "studied">[];
+  },
+) {
   return {
     ...recap,
     badges: recap.badges.map((badge) => serializeMilestone(badge)),

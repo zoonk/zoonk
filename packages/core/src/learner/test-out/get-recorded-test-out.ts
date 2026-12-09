@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { canUndoChange } from "../../plans/_utils/plan-change-view";
+import { type WeekBeat, findWeekBeat } from "../../sessions/_utils/week-beat";
 import { findOwnedGoal } from "../_utils/owned-goal";
 import { findTestOutReceipt } from "./_utils/test-out-receipt";
 
@@ -14,6 +15,7 @@ type RecordedTestOut = {
   passed: boolean;
   total: number;
   undone: boolean;
+  week: WeekBeat | null;
 };
 
 export type RecordedTestOutResult =
@@ -43,11 +45,12 @@ export async function getRecordedTestOut({
     return { status: "notFound" };
   }
 
-  const [change, plan] = await Promise.all([
+  const [change, plan, week] = await Promise.all([
     receipt.changeId
       ? prisma.planChange.findFirst({ where: { id: receipt.changeId, plan: { goalId } } })
       : null,
     prisma.plan.findUnique({ select: { version: true }, where: { goalId } }),
+    findWeekBeat({ activityId: receipt.eventId, userId: owned.userId }),
   ]);
 
   return {
@@ -63,6 +66,7 @@ export async function getRecordedTestOut({
       passed: receipt.passed,
       total: receipt.total,
       undone: change?.status === "undone",
+      week,
     },
     status: "ready",
   };

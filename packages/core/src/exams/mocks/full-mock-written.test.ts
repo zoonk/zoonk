@@ -51,23 +51,6 @@ vi.mock(import("../essays/_utils/writing-calibration"), async (importOriginal) =
 
 const FULL = { area: null, day: null, kind: "full" } as const;
 const WRITTEN = { area: null, day: null, kind: "written" } as const;
-
-/** The notice with its written test alone, so the exam's whole paper is that test. */
-function writtenOnly(notice: ExamStructure = CGU): ExamStructure {
-  const structure = structuredClone(notice);
-
-  if (!structure.mock) {
-    throw new Error("Expected an exam notice");
-  }
-
-  structure.mock.sections = structure.mock.sections.filter(({ kind }) => kind === "written");
-  structure.mock.timeLimitMinutes = 210;
-  structure.mock.totalQuestions = null;
-  structure.subjects = structure.subjects.filter(({ name }) => name === "Writing");
-
-  return structure;
-}
-
 const UTC = { timeZone: "UTC" };
 const SESSION_LENGTH_MS = 210 * 60_000;
 
@@ -267,8 +250,8 @@ describe("written mock sittings", () => {
   });
 
   it("keeps a newer device's written answer when an offline edit arrives later", async () => {
-    const { goal, short } = await setup({ structure: writtenOnly() });
-    const id = await start(goal.id, FULL);
+    const { goal, short } = await setup();
+    const id = await start(goal.id, WRITTEN);
     const firstDevice = crypto.randomUUID();
     const secondDevice = crypto.randomUUID();
     const draft = { durationMs: 0, flagged: false, itemId: short.id };
@@ -318,31 +301,20 @@ describe("written mock sittings", () => {
     });
   });
 
-  it("offers the exam's whole paper and nothing shorter", async () => {
-    const { goal } = await setup({ shortOnly: true });
+  it.each([WRITTEN])("prepares a $kind paper missing a written prompt", async (shape) => {
+    const { goal, prompt, short, user } = await setup({ shortOnly: true });
 
-    await expect(getMockOptions({ goalId: goal.id })).resolves.toMatchObject({
+    const options = await getMockOptions({ goalId: goal.id });
+
+    expect(options).toMatchObject({
       status: "ready",
       view: {
-        options: [{ kind: "full", minutes: 510, sections: [{ questions: 170 }, { questions: 2 }] }],
+        options: [
+          { kind: "objective", minutes: 300, questions: 170 },
+          { kind: "written", minutes: 210, sections: [{ questions: 2 }] },
+          { kind: "full", minutes: 510, sections: [{ questions: 170 }, { questions: 2 }] },
+        ],
       },
-    });
-
-    await expect(
-      Promise.all(
-        [WRITTEN, { ...FULL, kind: "half" as const }].map((shape) =>
-          startAnytimeMock({ goalId: goal.id, input: { shape } }),
-        ),
-      ),
-    ).resolves.toStrictEqual([{ status: "invalidOption" }, { status: "invalidOption" }]);
-  });
-
-  it("prepares a paper missing a written prompt", async () => {
-    const shape = FULL;
-
-    const { goal, prompt, short, user } = await setup({
-      shortOnly: true,
-      structure: writtenOnly(),
     });
 
     const key = JSON.stringify([shape.kind, null, null]);
@@ -409,7 +381,7 @@ describe("written mock sittings", () => {
     });
   });
 
-  it("keeps both notice questions visible and refuses a paper whose written test needs a specialty", async () => {
+  it("keeps both notice questions visible and refuses a written test that needs a specialty", async () => {
     const structure: ExamStructure = structuredClone(CGU);
     const written = structure.mock?.sections.find(({ kind }) => kind === "written");
     const control = structure.subjects[0];
@@ -454,6 +426,12 @@ describe("written mock sittings", () => {
       throw new Error(options.status);
     }
 
+    expect(options.view.options.find(({ kind }) => kind === "written")).toMatchObject({
+      availability,
+      minutes: 210,
+      sections: [{ availability, questions: 2 }],
+    });
+
     expect(options.view.options.find(({ kind }) => kind === "full")).toMatchObject({
       availability,
       minutes: 510,
@@ -463,8 +441,10 @@ describe("written mock sittings", () => {
     await useExtraWriting(user.id);
 
     await expect(
-      startAnytimeMock({ goalId: goal.id, input: { shape: FULL } }),
-    ).resolves.toStrictEqual(availability);
+      Promise.all(
+        [FULL, WRITTEN].map((shape) => startAnytimeMock({ goalId: goal.id, input: { shape } })),
+      ),
+    ).resolves.toStrictEqual([availability, availability]);
 
     await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
       requestedMock: null,
@@ -473,6 +453,12 @@ describe("written mock sittings", () => {
     await expect(
       prisma.followUp.count({ where: { kind: "prepareMockSupply", userId: user.id } }),
     ).resolves.toBe(0);
+
+    await expect(listMockPrepWrites({ goalId: goal.id })).resolves.toMatchObject({
+      papers: expect.not.arrayContaining([
+        expect.objectContaining({ key: JSON.stringify(["written", null, null]) }),
+      ]),
+    });
 
     await expect(
       listMockPrepWrites({ goalId: goal.id, only: JSON.stringify(["full", null, null]) }),
@@ -485,35 +471,32 @@ describe("written mock sittings", () => {
     const { goal, user } = await setup({ plus: false });
 
     await expect(
-      startAnytimeMock({ goalId: goal.id, input: { shape: FULL } }),
+      startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),
     ).resolves.toStrictEqual({ status: "plusRequired" });
 
     await expect(prisma.writingAdmission.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
-  it("starts a written exam's mock without overlapping queries on its transaction connection", async () => {
-    const { goal } = await setup({ structure: writtenOnly() });
+  it("starts a written-only mock without overlapping queries on its transaction connection", async () => {
+    const { goal } = await setup();
 
-    const { overlaps } = await observeDatabaseQueries(() => start(goal.id, FULL));
+    const { overlaps } = await observeDatabaseQueries(() => start(goal.id, WRITTEN));
 
     expect(overlaps).toStrictEqual([]);
   });
 
   it("reuses the running sitting and admits both prompts once, then keeps an opened blank prompt out of the next sitting", async () => {
-    const { blueprint, goal, prompt, short, user, writing } = await setup({
-      shortOnly: true,
-      structure: writtenOnly(),
-    });
+    const { blueprint, goal, prompt, short, user, writing } = await setup({ shortOnly: true });
 
     await expect(
-      startAnytimeMock({ goalId: goal.id, input: { shape: FULL } }),
+      startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),
     ).resolves.toStrictEqual({ status: "preparing" });
 
     const long = await prompt("long");
-    const id = await start(goal.id, FULL);
+    const id = await start(goal.id, WRITTEN);
 
     await expect(
-      startAnytimeMock({ goalId: goal.id, input: { shape: FULL } }),
+      startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),
     ).resolves.toStrictEqual({ id, status: "running" });
 
     const admissions = await prisma.writingAdmission.findMany({ where: { userId: user.id } });
@@ -536,7 +519,7 @@ describe("written mock sittings", () => {
       },
       minutes: 210,
       questions: 0,
-      shape: FULL,
+      shape: WRITTEN,
     });
 
     await expect(gradeMockEssays({ blockId: id, input: UTC })).resolves.toStrictEqual({
@@ -670,7 +653,7 @@ describe("written mock sittings", () => {
     ).resolves.toBe(1);
 
     await expect(
-      startAnytimeMock({ goalId: goal.id, input: { shape: FULL } }),
+      startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),
     ).resolves.toStrictEqual({ status: "preparing" });
 
     const attempt = await prisma.attempt.findFirstOrThrow({
@@ -883,7 +866,18 @@ describe("written mock sittings", () => {
   });
 
   it("sits an exam with only a written test as a full mock", async () => {
-    const { goal, short } = await setup({ structure: writtenOnly() });
+    const structure = structuredClone(CGU);
+
+    if (!structure.mock) {
+      throw new Error("Expected an exam notice");
+    }
+
+    structure.mock.sections = structure.mock.sections.filter(({ kind }) => kind === "written");
+    structure.mock.timeLimitMinutes = 210;
+    structure.mock.totalQuestions = null;
+    structure.subjects = structure.subjects.filter(({ name }) => name === "Writing");
+
+    const { goal, short } = await setup({ structure });
     const id = await start(goal.id, FULL);
 
     await expect(view(id)).resolves.toMatchObject({
@@ -944,8 +938,7 @@ describe("written mock sittings", () => {
       },
     });
 
-    const { blueprint, goal, long, short, user } = await setup({ structure: writtenOnly(numeric) });
-
+    const { blueprint, goal, long, short, user } = await setup({ structure: numeric });
     const text = "The rule applies to this case.";
 
     vi.mocked(gradeWritingEvidence, { partial: true }).mockResolvedValue({
@@ -963,7 +956,7 @@ describe("written mock sittings", () => {
       throw new Error("Expected the long essay prompt");
     }
 
-    const id = await start(goal.id, FULL);
+    const id = await start(goal.id, WRITTEN);
 
     await expect(save({ id, itemId: short.id, text })).resolves.toMatchObject({ status: "saved" });
     await expect(save({ id, itemId: long.id, text })).resolves.toMatchObject({ status: "saved" });
@@ -1085,7 +1078,7 @@ describe("written mock sittings", () => {
     await useExtraWriting(user.id);
 
     await expect(
-      startAnytimeMock({ goalId: goal.id, input: { shape: FULL } }),
+      startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),
     ).resolves.toMatchObject({ status: "limitReached" });
 
     await expect(prisma.mockExam.count({ where: { userId: user.id } })).resolves.toBe(0);

@@ -1,9 +1,9 @@
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { NextStop, type NextStopActions } from "@zoonk/learn/session/next-stop";
-import { type DayStep } from "@zoonk/learn/session/session-types";
+import { UpNext } from "@zoonk/learn/session/up-next";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { LESSON_NEXT, LESSON_STOP } from "../_test-utils/next-set";
 import { render } from "../_test-utils/render";
 
 const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
@@ -33,36 +33,17 @@ const DECK: WarmUpDeck = {
   language: "en",
 };
 
-const BLOCK = {
-  estimatedMinutes: 6,
-  kind: "learn",
-  lessonId: crypto.randomUUID(),
-  position: 2,
-  title: "Photosynthesis",
-} as DayStep;
-
-const ACTIONS: NextStopActions = {
-  refresh: vi.fn(),
-  start: vi.fn(async () => true),
-  stop: vi.fn(async () => true),
-};
-
 describe("the next stop's wait for a lesson whose writing failed", () => {
   it("offers Try again and no quiz, since nothing is being waited for", async () => {
     render(
       <LearnProvider adapters={ADAPTERS}>
-        <NextStop
-          actions={ACTIONS}
-          alternative={null}
-          block={BLOCK}
-          blocks={[BLOCK]}
+        <UpNext
+          actions={{ refresh: vi.fn(), start: vi.fn(async () => true) }}
           exitHref="/"
-          generationId={null}
           goalId={crypto.randomUUID()}
           lesson="failed"
-          minutesLeft={20}
-          notWritten={null}
-          sessionBar={{ completed: 1, total: 3 }}
+          next={LESSON_NEXT}
+          stop={LESSON_STOP}
           warmUp={DECK}
         />
       </LearnProvider>,

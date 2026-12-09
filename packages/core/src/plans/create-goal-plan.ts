@@ -20,6 +20,7 @@ import { trackPlanCreated } from "./_utils/track-plan-created";
 import { checkNoticeLanding, getNoticeWaitEnd } from "./notice-wait";
 import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
+import { isPathLesson } from "./path/path-progress";
 import { withPlanRetry } from "./plan-conflict";
 import { listPlanSetupTasks } from "./plan-setup";
 import { followNoticeGraph } from "./planner/follow-notice-graph";
@@ -327,9 +328,16 @@ async function createGoalPlanLayout({
 
   const final = settled ?? built.computed;
 
-  if (built.status === "created" && built.isFirst && "estimate" in final.built) {
+  if (built.status === "created" && built.isFirst) {
     await trackPlanCreated({
-      estimateHours: final.built.estimate.totalMinutes / MINUTES_PER_HOUR,
+      ...("estimate" in final.built
+        ? { estimateHours: final.built.estimate.totalMinutes / MINUTES_PER_HOUR }
+        : {
+            estimateHours: null,
+            lessons: final.built.items
+              .filter(isPathLesson)
+              .reduce((total, item) => total + (item.lessons ?? 1), 0),
+          }),
       fromPlanLink: fromPlanLink !== undefined,
       goal: built.goal,
       phases: final.built.phases.length,

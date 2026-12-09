@@ -59,7 +59,7 @@ export const mockPaths = {
   "/goals/{goalId}/mocks": {
     get: {
       description:
-        "The mocks the learner can take whenever they want for an exam goal, beside the plan's weekly ones: each exam day in full, half of each exam day and each objective subject, with their questions, the exam's minutes for them and about how long learners really take (a class test's sized to it); whether the learner's plan includes them (every mock exam comes with Plus); the one running, to continue first; the last requested option and whether it is ready to start; and the diagnostic mock offered during onboarding.",
+        "Returns the available mock options for the exam, including the whole paper and eligible objective, written and subject parts at their exam lengths. Includes an active sitting and whether the requested option is ready.",
       operationId: "listMocks",
       requestParams: { path: goalPathParamsSchema },
       responses: {
@@ -76,7 +76,7 @@ export const mockPaths = {
     },
     post: {
       description:
-        "Starts the full requested option or resumes the running sitting. While a part needs questions, the request is saved and the clock stays stopped. The first ten on-demand sittings in a rolling 30 days use unseen questions. Later sittings may include questions last seen in earlier mocks, oldest first.",
+        "Starts the requested mock option at its exam length, or resumes the running sitting. While a part needs questions, the request is saved and the clock stays stopped. The first ten on-demand sittings in a rolling 30 days use unseen questions. Later sittings may include questions last seen in earlier mocks, oldest first.",
       operationId: "startAnytimeMock",
       requestBody: {
         content: { "application/json": { schema: anytimeMockInputSchema } },

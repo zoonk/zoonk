@@ -118,7 +118,7 @@ export async function startLibraryLesson({
     fetch(`/api/library/lessons/${encodeURIComponent(lessonId)}/starts`, {
       body: JSON.stringify({
         ...(runId && { runId }),
-        ...(!runId && opening && { opening }),
+        ...(!runId && opening && { stop: opening }),
         timeZone: getLocalTimeZone(),
         ...(studySessionId && { studySessionId }),
       }),

@@ -195,7 +195,7 @@ test("picked conditions are saved with Something else's words, and the next scre
 
   await expect(page.getByRole("checkbox", { name: /^Step by step/u })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: /^Short answers/u })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: /^Shorter study days/u })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /^Shorter study days/u })).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: /^Examples first/u })).not.toBeChecked();
 
   // The next screen shows while the answer saves.

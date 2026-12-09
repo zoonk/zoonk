@@ -24,7 +24,6 @@ import { loadPlanAtToken } from "../../plans/_utils/plan-token";
 import { settleNewPlan } from "../../plans/_utils/recommended-bases";
 import { unlessPlanConflict } from "../../plans/plan-conflict";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
 import { saveWorkAnswerFromGoals } from "../../profile/questions/infer-work-answer";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
 import { answerProfileOnboardingQuestion } from "./_utils/answer-profile-onboarding-question";
@@ -33,6 +32,7 @@ import { findOnboardingGoalIds } from "./_utils/onboarding-goals";
 import { readOnboardingPlacementEvent } from "./_utils/onboarding-placement-event";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 import { type OnboardingAnswerInput } from "./onboarding-contract";
+import { type PathOnboardingAnswerInput } from "./path-onboarding-contract";
 
 /**
  * A saved answer says which goal onboarding goes on with: `movedTo` is the exam goal a language
@@ -162,18 +162,16 @@ export async function settleGoalAnswer({
       goalIds
         .filter((id) => id !== goal.id)
         .map(async (id) => {
-          await refreshGoalPlan({ goalId: id, mode: "forced", onConflict: "yield" });
+          await refreshGoalPath({ goalId: id, onConflict: "yield" });
 
           await followSavedPlan(id);
         }),
     );
   } else {
-    await refreshGoalPlan({
+    await refreshGoalPath({
       goalId: goal.id,
       keepsOpenUndo: input.question === "placement",
-      mode: input.question === "targetDate" ? "forced" : "automatic",
       onConflict: "yield",
-      whenSetup: "skip",
     });
   }
 
@@ -193,10 +191,7 @@ export async function settleGoalAnswer({
 
 /** Requires an owned goal; remembers skipped answers too, and schedule answers settle its plan and shared time. A language goal whose reason is a certificate it knows moves to an exam goal for it. */
 function isPathAnswer({ goal, input }: { goal: Goal; input: OnboardingAnswerInput }) {
-  return (
-    input.question !== "schedule" &&
-    (input.question !== "targetDate" || (goal.kind === "exam" && input.targetDate !== null))
-  );
+  return input.question !== "schedule" && (input.question !== "targetDate" || goal.kind === "exam");
 }
 
 async function settleSavedOnboardingAnswer({
@@ -310,9 +305,7 @@ export function answerOnboardingQuestion(request: AnswerRequest): Promise<Onboar
   return saveOnboardingQuestion(request);
 }
 
-export type PathOnboardingAnswerInput =
-  | Exclude<OnboardingAnswerInput, { question: "schedule" | "targetDate" }>
-  | { question: "targetDate"; targetDate: string };
+export type { PathOnboardingAnswerInput } from "./path-onboarding-contract";
 
 export async function answerPathOnboardingQuestion({
   input,

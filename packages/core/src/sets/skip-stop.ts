@@ -174,7 +174,8 @@ async function skipOwnedStop({
 
   const beat = outcome.setId ? await loadSetDoneBeat({ setId: outcome.setId }) : null;
 
-  if (!beat) {
+  // A set whose every stop was skipped earned nothing, so it has no story to tell.
+  if (!beat?.stops.some((stop) => stop.status === "done")) {
     return { next, status: "skipped", story: null };
   }
 

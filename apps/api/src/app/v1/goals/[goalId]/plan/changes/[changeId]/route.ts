@@ -2,9 +2,10 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { planChangePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planChangeConflict, planChangeInvalid } from "@/lib/plan-errors";
+import { readPathChangeResponse } from "@/lib/plan-path-response";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { decidePlanChange } from "@zoonk/core/plans/decide-plan-change";
-import { planChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
+import { decidePathChange } from "@zoonk/core/plans/decide-plan-change";
+import { pathChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function decideChange(
@@ -12,21 +13,21 @@ async function decideChange(
   context: RouteContext<"/v1/goals/[goalId]/plan/changes/[changeId]">,
 ) {
   const [body, path] = await Promise.all([
-    readBody(request, planChangeDecisionInputSchema),
+    readBody(request, pathChangeDecisionInputSchema),
     readPathParams(context, planChangePathParamsSchema),
   ]);
 
-  const result = await decidePlanChange({
+  const result = await decidePathChange({
     changeId: path.changeId,
+    decision: body,
     goalId: path.goalId,
-    input: body,
   });
 
   if (result.status === "invalid") {
     return planChangeInvalid(result);
   }
 
-  if (result.status === "conflict") {
+  if (result.status === "conflict" || result.status === "gone") {
     return planChangeConflict();
   }
 
@@ -34,7 +35,7 @@ async function decideChange(
     return accessError(result.status);
   }
 
-  return NextResponse.json(result.change);
+  return NextResponse.json(await readPathChangeResponse(path.goalId, result.change));
 }
 
 export const POST = withApiErrorBoundary(decideChange);

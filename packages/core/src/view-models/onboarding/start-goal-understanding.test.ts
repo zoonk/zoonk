@@ -13,7 +13,7 @@ import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-ou
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { analytics } from "../../_test-utils/test-boundaries";
-import { startGoalUnderstanding } from "./start-goal-understanding";
+import { startGoalUnderstanding, startPathGoalUnderstanding } from "./start-goal-understanding";
 
 function uniqueGoal(text: string) {
   return `${text} ${randomUUID()}`;
@@ -163,6 +163,23 @@ describe(startGoalUnderstanding, () => {
       },
       userId: user.id,
     });
+  });
+
+  it("starts a path draft with no schedule even when the learner's words included one", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const goal = uniqueGoal("Learn biology with twenty minutes after work");
+
+    await goalUnderstandingFixture({
+      goal,
+      result: { ...CACHED_READING, dailyMinutes: 20, studyTimeNote: "After work" },
+      userId: user.id,
+    });
+
+    const result = await startPathGoalUnderstanding({ goal, language: "en" });
+
+    expect(result.status).toBe("understood");
+    expect("draft" in result && result.draft.understanding).not.toHaveProperty("schedule");
   });
 
   it("leaves a date past what a plan reaches off the card, so onboarding asks for one", async () => {

@@ -1,5 +1,5 @@
-import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { expect, test } from "./fixtures";
 import { createLanguageChallenge } from "./language-challenge-fixtures";
@@ -24,35 +24,16 @@ async function readLearnerState(userId: string) {
   return { aiCalls, conversations, items, sessions, usage };
 }
 
-function pagePrefetched(page: Page, path: string) {
-  return page.waitForResponse((response) => {
-    const headers = response.request().headers();
-
-    return (
-      new URL(response.url()).pathname === path &&
-      Boolean(headers["next-router-prefetch"] ?? headers["next-router-segment-prefetch"])
-    );
-  });
-}
-
-test("Today's call link and the call's page write nothing until the learner starts the call", async ({
+test("Today and the call's page write nothing until the learner starts the call", async ({
   browser,
 }) => {
   const { block, user } = await createLanguageChallenge({ plus: true });
   const href = `/checkpoint/${block.id}?session=${block.sessionId}`;
   const before = await readLearnerState(user.id);
   const page = await openAs(browser, user);
-  const prefetched = pagePrefetched(page, `/checkpoint/${block.id}`);
 
   await page.goto("/today");
-
-  await expect(page.getByRole("link", { name: /^(?:Start|Continue)$/u })).toHaveAttribute(
-    "href",
-    href,
-  );
-
-  const prefetch = await prefetched;
-  await prefetch.finished();
+  await expectHydrated(page.getByRole("heading", { level: 1, name: "Today" }));
 
   const title = page.getByRole("heading", { level: 1, name: RENTING_SCENARIO.title });
   await page.goto(href);

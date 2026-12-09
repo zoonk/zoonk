@@ -75,17 +75,21 @@ async function loadExamLine({ facts, goal }: Pick<NextContext, "facts" | "goal">
   };
 }
 
+/**
+ * A Review that's under way or free to start comes before the set's next stop: it's free once the
+ * day's first lesson is finished, wherever that lesson was, a set finished earlier today included.
+ */
 function getNextKey({
   review,
   stops,
 }: {
-  review: { afterKey: string | null; key: string; status: GoalStop["status"] } | null;
+  review: { key: string; status: GoalStop["status"] } | null;
   stops: readonly GoalStop[];
 }): string | null {
   const open = stops.find((stop) => stop.status === "todo" || stop.status === "active");
-  const reviewNext = review?.status === "active" || (review?.status === "todo" && review.afterKey);
+  const reviewNext = review?.status === "active" || review?.status === "todo";
 
-  return reviewNext ? review.key : (open?.key ?? (review?.status === "todo" ? review.key : null));
+  return reviewNext ? review.key : (open?.key ?? null);
 }
 
 async function toShownSet({
@@ -118,12 +122,16 @@ async function toShownSet({
 export async function buildGoalNext({ client, facts, goal, now }: NextContext): Promise<GoalNext> {
   const set = await toShownSet({ client, facts });
 
+  // The exam's days are told whatever comes next, so its line never drops out of Today.
+  const exam = await loadExamLine({ facts, goal });
+
   if (set === "preparing") {
-    return { status: "preparing", writing: facts.lessonsAskedAt !== null };
+    return { exam, status: "preparing", writing: facts.lessonsAskedAt !== null };
   }
 
   if (set === "finished") {
     return {
+      exam,
       offer: await getNextLevelOffer({
         goal,
         items: facts.items,
@@ -135,10 +143,9 @@ export async function buildGoalNext({ client, facts, goal, now }: NextContext): 
 
   const stops = await toStopViews({ client, facts, goal, now, set });
 
-  const [review, following, exam] = await Promise.all([
-    loadReviewStop({ client, facts, goal, stops }),
+  const [review, following] = await Promise.all([
+    loadReviewStop({ client, facts, goal, longTask: set.kind !== "lessons", stops }),
     loadFollowing({ client, facts, set }),
-    loadExamLine({ facts, goal }),
   ]);
 
   return {

@@ -51,7 +51,7 @@ function isOver({ status }: Pick<GoalStop, "status">): boolean {
 }
 
 /** The stop's mark: a check once it's done, its kind until then, the wait while it's written. */
-export function StopMark({ className, stop }: { className?: string; stop: GoalStop }) {
+function StopMark({ className, stop }: { className?: string; stop: GoalStop }) {
   const t = useExtracted();
 
   if (stop.status === "done" || stop.status === "known") {

@@ -1,10 +1,9 @@
 "use client";
 
-import { usePathname } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-event";
 import { logout } from "@/lib/logout";
-import { openStudyBlockAction } from "@/lib/session/study-session-actions";
-import { useOpenDestination } from "@/lib/session/use-study-navigation";
+import { SESSION_PATH } from "@/lib/session/use-study-navigation";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
 import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
@@ -21,10 +20,9 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
-import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePaletteGroups } from "./command-palette-groups";
 import { keepsRowsThrough } from "./command-palette-highlight";
 import { type PaletteItem, getPaletteItemSearchValue } from "./command-palette-items";
@@ -78,30 +76,6 @@ function usePalettePlan({ enabled, goalId }: { enabled: boolean; goalId: string 
   return loaded && loaded.goalId === goalId ? loaded.plan : NO_PLAN;
 }
 
-/** The palette has closed by then, so a block that couldn't be opened says so in a toast. */
-function useContinueFromPalette() {
-  const t = useExtracted();
-  const open = useOpenDestination();
-  const [, startTransition] = useTransition();
-
-  return (sessionId: string) => {
-    startTransition(async () => {
-      const { data: opened } = await safeAsync(() =>
-        open(() =>
-          openStudyBlockAction({
-            target: { kind: "next", sessionId },
-            timeZone: getLocalTimeZone(),
-          }),
-        ),
-      );
-
-      if (!opened) {
-        showErrorToast(t("Couldn't open your next step. Try again."));
-      }
-    });
-  };
-}
-
 type CommandPaletteProps = { isLoggedIn: boolean; learner?: LearnerPalette };
 
 /**
@@ -153,11 +127,11 @@ export function CommandPalette(props: CommandPaletteProps) {
 
 function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
   const t = useExtracted();
+  const router = useRouter();
   const locale = useAppLocale();
   const contentFeedback = useContentFeedback();
   const switchFailed = t("We couldn't switch goals. Try again.");
   const [, startGoalSwitch] = useGoalSwitchTransition();
-  const continueSession = useContinueFromPalette();
 
   const handleSearch = useCallback(
     (searchQuery: string) => searchCatalogAction({ language: locale, query: searchQuery }),
@@ -236,7 +210,7 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
     }
 
     if (item.kind === "continue") {
-      continueSession(item.sessionId);
+      router.push(SESSION_PATH);
     }
   }
 

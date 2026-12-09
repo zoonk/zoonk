@@ -45,6 +45,18 @@ const activeFacts = (userId: string) =>
   prisma.memoryFact.findMany({ where: { status: "active", userId } });
 
 describe("profile question capabilities", () => {
+  it("leaves a previously saved daily-time preference off the learning support options", async () => {
+    const user = await learner();
+
+    await learningProfileFixture({ learningNeeds: ["plainWords", "shorterDays"], userId: user.id });
+
+    const view = await getProfileQuestions({ locale: "en" });
+    const support = view?.questions.find(({ id }) => id === "learningSupport");
+
+    expect(support?.saved.picks).toStrictEqual(["plainWords"]);
+    expect(support?.options.every(({ id }) => id !== "shorterDays")).toBe(true);
+  });
+
   it("requires a session for reads, saves and skips", async () => {
     mockSession(null);
 

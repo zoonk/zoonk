@@ -4,9 +4,10 @@ import { type TransactionClient } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { getDailyTimeFocus } from "../../learner/placement/focus-test-summary";
+import { hasSavedPath } from "../path/compute-path";
 import { type PlanSettings, parsePlanSettings } from "../planner/plan-state";
 import { toRecommendedBaseChoices } from "../planner/recommended-base-choices";
-import { refreshGoalPlan } from "../refresh-goal-plan";
+import { refreshGoalPath } from "../refresh-goal-path";
 import { isPlanReady } from "./apply-plan-change";
 import { withPastBasicsAreas } from "./level-listening-starts";
 import { listChosenStartAreas, listListeningPastBasicsAreas } from "./load-listening-starts";
@@ -65,7 +66,7 @@ function withFocus({ focus, settings }: { focus: string[] | null; settings: Plan
 export async function settleNewPlan({ goalId }: { goalId: string }): Promise<void> {
   const context = await loadPlanAtToken(goalId);
 
-  if (!context || !isPlanReady(context)) {
+  if (!context || hasSavedPath(context.plan.inputsKey) || !isPlanReady(context)) {
     return;
   }
 
@@ -85,7 +86,7 @@ export async function settleNewPlan({ goalId }: { goalId: string }): Promise<voi
     async (tx) => {
       const plan = await tx.plan.findUnique({ include: { goal: true }, where: { goalId } });
 
-      if (!plan) {
+      if (!plan || hasSavedPath(plan.inputsKey)) {
         return unchanged(null);
       }
 
@@ -129,5 +130,5 @@ export async function settleNewPlan({ goalId }: { goalId: string }): Promise<voi
     await ensureQuickBaseLessons(settings);
   }
 
-  await refreshGoalPlan({ goalId, mode: "forced", onConflict: "yield" });
+  await refreshGoalPath({ goalId, onConflict: "yield" });
 }

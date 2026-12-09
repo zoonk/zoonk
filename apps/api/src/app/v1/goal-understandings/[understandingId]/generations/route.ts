@@ -1,11 +1,11 @@
 import { accessError, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { runSavedDraft } from "@/lib/goal-understanding";
+import { readDraftResponse, runSavedDraft } from "@/lib/goal-understanding";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { goalUnderstandingPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
-import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
+import { getPathOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createGoalUnderstandingGeneration(
@@ -13,7 +13,7 @@ async function createGoalUnderstandingGeneration(
   context: RouteContext<"/v1/goal-understandings/[understandingId]/generations">,
 ) {
   const path = await readPathParams(context, goalUnderstandingPathParamsSchema);
-  const current = await getOnboardingDraft({ draftId: path.understandingId });
+  const current = await getPathOnboardingDraft({ draftId: path.understandingId });
 
   if (current.status !== "ready") {
     return accessError(current.status);
@@ -26,11 +26,11 @@ async function createGoalUnderstandingGeneration(
   }
 
   if (run.status === "reading") {
-    return NextResponse.json(run.draft, { status: httpStatus.accepted });
+    return NextResponse.json(await readDraftResponse(run.draft), { status: httpStatus.accepted });
   }
 
   if (run.status === "understood") {
-    return NextResponse.json(run.draft);
+    return NextResponse.json(await readDraftResponse(run.draft));
   }
 
   return accessError(run.status);

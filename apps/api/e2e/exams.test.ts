@@ -381,34 +381,28 @@ test.describe("Exams API", () => {
       createBearerLearner({ baseURL, prefix: "anytime-mock-other" }),
     ]);
 
-    const { goal } = await createExamGoal(userId, 2 * MOCK_QUESTIONS);
+    const { goal } = await createExamGoal(userId, 4 * MOCK_QUESTIONS);
     const mocksPath = `/v1/goals/${goal.id}/mocks`;
     const half = { area: null, day: null, kind: "half" } as const;
 
     await readBody({ response: await api.get(mocksPath), schema: mockOptionsResponseSchema });
 
-    const [hidden, full] = await Promise.all([
+    const [hidden, unavailable, chooser] = await Promise.all([
       other.api.get(mocksPath),
+      api.post(mocksPath, { data: { shape: half } }),
       api
-        .post(mocksPath, { data: { shape: { ...half, kind: "full" } } })
-        .then((response) => readBody({ response, schema: anytimeMockResponseSchema })),
+        .get(mocksPath)
+        .then((response) => readBody({ response, schema: mockOptionsResponseSchema })),
     ]);
 
     expect(hidden.status()).toBe(404);
-    expect(full).toStrictEqual({ id: null, status: "preparing" });
+    expect(unavailable.status()).toBe(422);
+    expect(chooser.options.some((option) => option.kind === "half")).toBe(false);
 
-    const chooser = await readBody({
-      response: await api.get(mocksPath),
-      schema: mockOptionsResponseSchema,
-    });
-
-    expect(chooser.requested).toStrictEqual({
-      shape: { ...half, kind: "full" },
-      status: "preparing",
-    });
+    const full = { ...half, kind: "full" } as const;
 
     const started = await readBody({
-      response: await api.post(mocksPath, { data: { shape: half } }),
+      response: await api.post(mocksPath, { data: { shape: full } }),
       schema: anytimeMockResponseSchema,
       status: 201,
     });
@@ -423,7 +417,7 @@ test.describe("Exams API", () => {
     expect(running).toMatchObject({
       purpose: "practice",
       sessionId: null,
-      shape: half,
+      shape: full,
       status: "running",
     });
 
@@ -477,7 +471,7 @@ test.describe("Exams API", () => {
 
     const started = await readBody({
       response: await api.post(`/v1/goals/${goal.id}/mocks`, {
-        data: { shape: { area: null, day: null, kind: "half" } },
+        data: { shape: { area: null, day: null, kind: "full" } },
       }),
       schema: anytimeMockResponseSchema,
       status: 201,
@@ -645,7 +639,7 @@ test.describe("Exams API", () => {
 
     await prisma.subscription.deleteMany({ where: { referenceId: userId } });
 
-    const shape = { area: null, day: null, kind: "half" } as const;
+    const shape = { area: null, day: null, kind: "full" } as const;
     const placement = { length: "short", purpose: "placement" } as const;
 
     const [options, start, placementStart] = await Promise.all([

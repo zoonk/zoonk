@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalChapterPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getChapterView } from "@zoonk/core/view-models/chapter/get-chapter-view";
+import { getPathChapterView } from "@zoonk/core/view-models/map/get-path-chapter-view";
 import { NextResponse } from "next/server";
 
 async function getChapter(
@@ -11,7 +11,7 @@ async function getChapter(
 ) {
   const path = await readPathParams(context, goalChapterPathParamsSchema);
 
-  const result = await getChapterView(path);
+  const result = await getPathChapterView(path);
 
   if (result.status !== "ready") {
     return learnerAccessError(result.status === "unauthorized" ? "unauthorized" : "notFound");

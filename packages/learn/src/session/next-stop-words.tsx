@@ -18,7 +18,7 @@ import { type useNextStopStart } from "./next-stop-bar";
 import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
 import { useKindName } from "./use-kind-name";
 
-type StartAction = Pick<ReturnType<typeof useNextStopStart>, "busy" | "run" | "stopping">;
+type StartAction = Pick<ReturnType<typeof useNextStopStart>, "busy" | "run">;
 
 /** What stays free while a cap holds the next lesson: the step the wait would offer, as a row that opens it. */
 function FreeStep({ start, step }: { start: StartAction; step: NextStopAlternative }) {
@@ -26,11 +26,7 @@ function FreeStep({ start, step }: { start: StartAction; step: NextStopAlternati
 
   return (
     <ListGroup>
-      <ListRowButton
-        aria-busy={start.busy || undefined}
-        disabled={start.stopping || start.busy}
-        onClick={start.run}
-      >
+      <ListRowButton aria-busy={start.busy || undefined} disabled={start.busy} onClick={start.run}>
         <ListRowIcon>
           <KindIcon kind={step.kind} />
         </ListRowIcon>
@@ -125,7 +121,9 @@ export function StopWords({
 
         {isReady && stop.about}
         {isReady && extra}
-        <StatusRegion className="sr-only">{written && t("Your lesson is ready.")}</StatusRegion>
+        <StatusRegion className="sr-only">
+          {written && (stop.lessonId ? t("Your lesson is ready.") : t("Ready to start."))}
+        </StatusRegion>
         {children}
       </div>
     </>

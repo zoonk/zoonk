@@ -256,7 +256,7 @@ describe("writing an exam's mock questions ahead", () => {
 
     const asked = papers.flatMap((paper) => paper.writes.flatMap((write) => write.skillIds));
 
-    expect(papers.map(({ key }) => key)).toContain(JSON.stringify(["full", 1, null]));
+    expect(papers.map(({ key }) => key)).toContain(JSON.stringify(["objective", 1, null]));
     expect(asked.length).toBeGreaterThan(0);
     expect(asked.filter((skillId) => written.has(skillId))).toStrictEqual([]);
   });
@@ -267,7 +267,7 @@ describe("writing an exam's mock questions ahead", () => {
     const first = await supplyPass({ examBlueprintId: blueprint.id, goalId: goal.id });
     const { papers } = await listMockPrepWrites({ goalId: goal.id });
 
-    expect(first.map(({ key }) => key)).toContain(JSON.stringify(["full", 1, null]));
+    expect(first.map(({ key }) => key)).toContain(JSON.stringify(["objective", 1, null]));
     expect(papers.flatMap((paper) => paper.writes)).toStrictEqual([]);
   });
 });

@@ -2,7 +2,13 @@ import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-day";
-import { POINTS_GRADE, addGradedAnswer, createWrittenExamDay } from "./written-exam-fixtures";
+import {
+  POINTS_GRADE,
+  SHORT_TITLES,
+  addGradedAnswer,
+  createWrittenExamGoal,
+  startWrittenQuestion,
+} from "./written-exam-fixtures";
 
 async function savedDraftText(blockId: string): Promise<string | null> {
   const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
@@ -55,26 +61,25 @@ function isDraftSave(page: Page, status: (code: number) => boolean) {
 
 /** Today's tap admits the question; the editor opens on it. */
 async function openEditor(page: Page) {
-  await page.goto("/today");
-  await page.getByRole("button", { name: "Start" }).click();
+  const started = await startWrittenQuestion(page);
   await page.getByRole("button", { exact: true, name: "Write" }).click();
-  return page.getByLabel("Your answer");
+  return { ...started, field: page.getByLabel("Your answer") };
 }
 
 test.describe("Written answer drafts", () => {
   test("a device with an older copy asks before replacing a newer draft, and replaces nothing until answered", async ({
     browser,
   }) => {
-    const day = await createWrittenExamDay();
+    const learner = await createWrittenExamGoal();
 
     const [first, second] = await Promise.all([
-      openAs(browser, day.user),
-      openAs(browser, day.user),
+      openAs(browser, learner.user),
+      openAs(browser, learner.user),
     ]);
 
     try {
-      const firstField = await openEditor(first);
-      await second.goto(`/essay/${day.blockId}`);
+      const { blockId, field: firstField } = await openEditor(first);
+      await second.goto(`/essay/${blockId}`);
       await second.getByRole("button", { exact: true, name: "Write" }).click();
       const secondField = second.getByLabel("Your answer");
 
@@ -92,7 +97,7 @@ test.describe("Written answer drafts", () => {
 
       await expect(dialog).toBeVisible();
       await expect(secondField).toHaveValue("Stale device draft");
-      expect(await savedDraftText(day.blockId)).toBe("New server draft");
+      expect(await savedDraftText(blockId)).toBe("New server draft");
 
       const keep = dialog.getByRole("button", { name: "Keep this one" });
 
@@ -104,11 +109,11 @@ test.describe("Written answer drafts", () => {
       await expect(dialog).toBeVisible();
       await expect(dialog).toBeFocused();
       await expect(secondField).toHaveValue("Stale device draft");
-      expect(await savedDraftText(day.blockId)).toBe("New server draft");
+      expect(await savedDraftText(blockId)).toBe("New server draft");
 
       await second.keyboard.press("Enter");
 
-      await expect.poll(() => savedDraftText(day.blockId)).toBe("Stale device draft");
+      await expect.poll(() => savedDraftText(blockId)).toBe("Stale device draft");
 
       // The first device's next save finds it, asks, and takes it on "Use the other".
       const secondConflict = isDraftSave(first, (code) => code === 409);
@@ -121,22 +126,22 @@ test.describe("Written answer drafts", () => {
         .click();
 
       await expect(firstField).toHaveValue("Stale device draft");
-      expect(await savedDraftText(day.blockId)).toBe("Stale device draft");
+      expect(await savedDraftText(blockId)).toBe("Stale device draft");
     } finally {
       await Promise.all([first.context().close(), second.context().close()]);
     }
   });
 
   test("a save in one tab preserves the unsaved answer in another tab", async ({ browser }) => {
-    const day = await createWrittenExamDay();
-    const first = await openAs(browser, day.user);
+    const learner = await createWrittenExamGoal();
+    const first = await openAs(browser, learner.user);
     const context = first.context();
     const { promise: held, resolve: release } = Promise.withResolvers<null>();
 
     try {
-      const firstField = await openEditor(first);
+      const { blockId, field: firstField } = await openEditor(first);
       const second = await context.newPage();
-      await second.goto(`/essay/${day.blockId}`);
+      await second.goto(`/essay/${blockId}`);
       await second.getByRole("button", { exact: true, name: "Write" }).click();
 
       await first.route("**/draft", async (route) => {
@@ -157,12 +162,9 @@ test.describe("Written answer drafts", () => {
       await first.getByRole("link", { exact: true, name: "Leave" }).click();
 
       await expect(first).toHaveURL(/\/today/u);
-      expect(await savedDraftText(day.blockId)).toBe("First tab");
+      expect(await savedDraftText(blockId)).toBe("First tab");
 
-      const kept = await second.evaluate(
-        (id) => localStorage.getItem(`writing:${id}`),
-        day.blockId,
-      );
+      const kept = await second.evaluate((id) => localStorage.getItem(`writing:${id}`), blockId);
 
       expect(kept).toContain("Unsaved in the second tab");
     } finally {
@@ -172,21 +174,21 @@ test.describe("Written answer drafts", () => {
   });
 
   test("leaving right after typing saves the last edit for another device", async ({ browser }) => {
-    const day = await createWrittenExamDay();
-    const page = await openAs(browser, day.user);
+    const learner = await createWrittenExamGoal();
+    const page = await openAs(browser, learner.user);
 
     try {
-      const field = await openEditor(page);
+      const { blockId, field } = await openEditor(page);
       await field.fill("Final paragraph");
       await page.getByRole("link", { exact: true, name: "Leave" }).click();
 
       await expect(page).toHaveURL(/\/today/u);
-      expect(await savedDraftText(day.blockId)).toBe("Final paragraph");
+      expect(await savedDraftText(blockId)).toBe("Final paragraph");
 
-      const other = await openAs(browser, day.user);
+      const other = await openAs(browser, learner.user);
 
       try {
-        await other.goto(`/essay/${day.blockId}`);
+        await other.goto(`/essay/${blockId}`);
         await other.getByRole("button", { exact: true, name: "Continue" }).click();
 
         await expect(other.getByLabel("Your answer")).toHaveValue("Final paragraph");
@@ -199,18 +201,16 @@ test.describe("Written answer drafts", () => {
   });
 
   test("closing the tab right after typing saves the last edit", async ({ browser }) => {
-    const day = await createWrittenExamDay();
-    const page = await openAs(browser, day.user);
+    const learner = await createWrittenExamGoal();
+    const page = await openAs(browser, learner.user);
     const context = page.context();
 
     try {
-      const field = await openEditor(page);
+      const { blockId, field } = await openEditor(page);
       await field.fill("Typed just before closing the tab");
       await page.close({ runBeforeUnload: true });
 
-      await expect
-        .poll(() => savedDraftText(day.blockId))
-        .toBe("Typed just before closing the tab");
+      await expect.poll(() => savedDraftText(blockId)).toBe("Typed just before closing the tab");
     } finally {
       await context.close();
     }
@@ -219,13 +219,12 @@ test.describe("Written answer drafts", () => {
   test("offline, leaving asks first, and the text is saved when the connection is back with no new keystroke", async ({
     browser,
   }) => {
-    const day = await createWrittenExamDay();
-    const page = await openAs(browser, day.user);
+    const learner = await createWrittenExamGoal();
+    const page = await openAs(browser, learner.user);
     const notSaved = page.getByText("Not saved yet. It's kept on this device.");
 
     try {
-      await page.goto("/today");
-      await page.getByRole("button", { name: "Start" }).click();
+      const { blockId } = await startWrittenQuestion(page);
       const write = page.getByRole("button", { exact: true, name: "Write" });
 
       await expect(write).toBeEnabled();
@@ -252,7 +251,7 @@ test.describe("Written answer drafts", () => {
 
       await page.context().setOffline(false);
 
-      await expect.poll(() => savedDraftText(day.blockId)).toBe("Typed on the train");
+      await expect.poll(() => savedDraftText(blockId)).toBe("Typed on the train");
       await expect(notSaved).toBeHidden();
     } finally {
       await page.context().close();
@@ -262,15 +261,15 @@ test.describe("Written answer drafts", () => {
   test("a complete grade replayed for the first answer keeps the edits through leaving and rewriting", async ({
     browser,
   }) => {
-    const day = await createWrittenExamDay();
-    const page = await openAs(browser, day.user);
+    const learner = await createWrittenExamGoal();
+    const page = await openAs(browser, learner.user);
     const first = "The version sent first";
     const changed = "The version sent first, then edited";
 
     try {
-      const field = await openEditor(page);
+      const { blockId, field, sessionId } = await openEditor(page);
       await field.fill(first);
-      const admissionId = await admissionOf(day.blockId);
+      const admissionId = await admissionOf(blockId);
 
       const admission = await prisma.writingAdmission.findUniqueOrThrow({
         where: { id: admissionId },
@@ -287,7 +286,7 @@ test.describe("Written answer drafts", () => {
 
         graded = await addGradedAnswer({
           admissionId,
-          blockId: day.blockId,
+          blockId,
           grade: {
             ...POINTS_GRADE,
             content: { high: 30, low: 30 },
@@ -298,9 +297,9 @@ test.describe("Written answer drafts", () => {
             total: { high: 30, low: 30 },
           },
           itemId: admission.itemIds[0]!,
-          sessionId: day.sessionId,
+          sessionId,
           text: first,
-          userId: day.user.id,
+          userId: learner.user.id,
         });
 
         await route.abort();
@@ -335,7 +334,7 @@ test.describe("Written answer drafts", () => {
 
       await expect(page).toHaveURL(/\/today$/u);
 
-      await page.goto(`/essay/${day.blockId}`);
+      await page.goto(`/essay/${blockId}`);
       await page.reload();
 
       await expect(note).toBeVisible();
@@ -355,8 +354,8 @@ test.describe("A written question's start", () => {
   test("an address never shows a refusal: an unknown block is not found, and the learner's own shows its task", async ({
     browser,
   }) => {
-    const day = await createWrittenExamDay();
-    const page = await openAs(browser, day.user);
+    const learner = await createWrittenExamGoal();
+    const page = await openAs(browser, learner.user);
 
     try {
       await page.goto(`/essay/${crypto.randomUUID()}?writing=limit&task=Invented`);
@@ -364,11 +363,17 @@ test.describe("A written question's start", () => {
       await expect(page.getByText("No more grading today")).toHaveCount(0);
       await expect(page.getByText("Invented")).toHaveCount(0);
 
-      await page.goto(`/essay/${day.blockId}?writing=limit&task=Invented`);
+      const { blockId } = await startWrittenQuestion(page);
 
-      await expect(page.getByRole("heading", { name: "Write the 30-line question" })).toBeVisible();
+      const admissions = () =>
+        prisma.writingAdmission.count({ where: { userId: learner.user.id } });
+
+      const admitted = await admissions();
+      await page.goto(`/essay/${blockId}?writing=limit&task=Invented`);
+
+      await expect(page.getByRole("heading", { level: 1, name: SHORT_TITLES })).toBeVisible();
       await expect(page.getByText("No more grading today")).toHaveCount(0);
-      expect(await prisma.writingAdmission.count({ where: { userId: day.user.id } })).toBe(0);
+      expect(await admissions()).toBe(admitted);
     } finally {
       await page.context().close();
     }

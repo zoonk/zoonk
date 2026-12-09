@@ -38,6 +38,7 @@ const OPERATION_MESSAGES = {
   notLanguage: "Only a language goal's plan has a level it goes up to",
   nothingLeft: "A plan can't skip every area",
   pastDate: "That date has already passed",
+  retiredOperation: "This change cannot be applied to the lesson path",
   unfundedMove: "Not enough study time before that day for this mock exam. Pick a later day.",
   unknownArea: "That area isn't in this plan",
   unknownOption: "That option isn't one of the exam's choices",

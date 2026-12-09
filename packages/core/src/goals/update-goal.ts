@@ -21,7 +21,7 @@ import { type PlanChangeView } from "../plans/plan-view-contract";
 import { toIsoDate } from "../plans/planner/plan-calendar";
 import { type PlanOperationError } from "../plans/planner/plan-operations";
 import { getScheduleOperations } from "../plans/planner/schedule-operations";
-import { refreshGoalPlan } from "../plans/refresh-goal-plan";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { assertTargetDates } from "../plans/target-date-range";
 import {
   goalMetadata,
@@ -234,7 +234,7 @@ export async function updateGoal({
     updated.status === "active" &&
     (input.details !== undefined || input.timeZone !== undefined)
   ) {
-    await refreshGoalPlan({ goalId, onConflict: "yield" });
+    await refreshGoalPath({ goalId, onConflict: "yield" });
   }
 
   if (completed) {

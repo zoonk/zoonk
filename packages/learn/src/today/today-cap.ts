@@ -1,47 +1,54 @@
+import { type Allowance, getReachedCap } from "@zoonk/core/entitlements/contract";
 import { type HeldStart } from "@zoonk/core/sessions/completion-queue-contract";
-import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
+import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { findShownAllowance } from "../_components/allowance-item";
-import { type DayStep } from "../session/session-types";
-import { isFinished } from "./today-queue";
-
-type CapDay = Pick<TodayView, "allowance"> & {
-  session: { blocks: readonly DayStep[]; held: HeldStart | null; nextPosition: number | null };
-};
-
-/** A new lesson needs an allowance to start; one already started or finished doesn't. */
-function needsAdmission(block: DayStep): boolean {
-  return block.kind === "learn" && block.status === "pending";
-}
 
 /**
  * The free lessons left, from three left, and the refusal once they're used up. Null for a learner
  * whose lessons have no cap to plan around.
  */
-export function getLessonAllowance(today: Pick<TodayView, "allowance">) {
-  return findShownAllowance({ allowance: today.allowance, kind: "lessonStart" });
+export function getLessonAllowance({ allowance }: { allowance: Allowance | null }) {
+  return findShownAllowance({ allowance, kind: "lessonStart" });
 }
 
-/**
- * The positions of the blocks a learner can't start at the cap. Next skips them, so the next block
- * is one the learner can start, unless core holds it because nothing else can start: then it's
- * capped too.
- */
-export function getCappedPositions(today: CapDay): ReadonlySet<number> {
-  const allowance = getLessonAllowance(today);
+/** A new lesson needs an allowance to start; one already started or finished doesn't. */
+function needsAdmission({ kind, status }: Pick<GoalStop, "kind" | "status">): boolean {
+  return kind === "lesson" && status === "todo";
+}
 
-  if (!allowance?.limit) {
-    return new Set();
+/** The limit that holds a stop, known before any tap; null when it can start. */
+export function getLessonHold({
+  allowance,
+  stop,
+}: {
+  allowance: Allowance | null;
+  stop: Pick<GoalStop, "kind" | "status">;
+}): HeldStart | null {
+  const reached =
+    allowance && needsAdmission(stop) ? getReachedCap({ allowance, kind: "lessonStart" }) : null;
+
+  if (!allowance || !reached) {
+    return null;
   }
 
-  const { blocks, held, nextPosition } = today.session;
+  const item = allowance.items.find(({ kind }) => kind === "lessonStart");
 
-  return new Set(
-    blocks.flatMap((block) =>
-      !isFinished(block) &&
-      needsAdmission(block) &&
-      (block.position !== nextPosition || held !== null)
-        ? [block.position]
-        : [],
-    ),
-  );
+  const limits = {
+    day: item?.dailyLimit,
+    rolling30Days: item?.rollingLimit,
+    total: item?.totalLimit,
+  };
+
+  const availableAt = reached.period === "day" ? allowance.resets.day : reached.availableAt;
+
+  return {
+    limit: {
+      availableAt: availableAt?.toISOString() ?? null,
+      limit: limits[reached.period] ?? 0,
+      period: reached.period,
+      resource: "lessonStart",
+      tier: reached.tier,
+    },
+    status: "limitReached",
+  };
 }

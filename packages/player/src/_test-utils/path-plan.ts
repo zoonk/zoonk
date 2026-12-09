@@ -68,6 +68,7 @@ export const EXAM_PLAN: PlanPathView = {
     namedMonth: false,
     noSitting: null,
     noticeDay: null,
+    over: false,
   },
 };
 
