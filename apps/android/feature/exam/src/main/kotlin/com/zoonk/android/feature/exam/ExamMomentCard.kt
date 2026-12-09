@@ -101,8 +101,7 @@ fun ExamMomentCard(
 @Composable
 fun examMomentTitle(moment: ExamMoment): String =
     when (moment.stage) {
-        ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API -> moment.examName
-        ExamMoment.Stage.FINAL_STRETCH -> stringResource(R.string.exam_final_stretch)
+        ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API, ExamMoment.Stage.FINAL_STRETCH -> moment.examName
         ExamMoment.Stage.DAY_BEFORE -> stringResource(R.string.exam_tomorrow, moment.examName)
         ExamMoment.Stage.EXAM_DAY -> stringResource(R.string.exam_today, moment.examName)
         ExamMoment.Stage.AFTER_EXAM -> stringResource(R.string.exam_how_did_it_go)
@@ -112,8 +111,7 @@ fun examMomentTitle(moment: ExamMoment): String =
 val ExamMoment.Stage.icon: Int
     get() =
         when (this) {
-            ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API -> R.drawable.ic_flag
-            ExamMoment.Stage.FINAL_STRETCH -> R.drawable.ic_flag
+            ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API, ExamMoment.Stage.FINAL_STRETCH -> R.drawable.ic_flag
             ExamMoment.Stage.DAY_BEFORE -> R.drawable.ic_bedtime
             ExamMoment.Stage.EXAM_DAY -> R.drawable.ic_event_upcoming
             ExamMoment.Stage.AFTER_EXAM -> R.drawable.ic_contact_support
@@ -146,9 +144,11 @@ fun examMomentWords(moment: ExamMoment): AnnotatedString? {
 @Composable
 private fun momentBody(moment: ExamMoment): String? =
     when (moment.stage) {
-        ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API -> null
-        ExamMoment.Stage.FINAL_STRETCH -> stringResource(R.string.exam_final_stretch_detail)
+        // The last 30 days need no words: Today counts the days, and sets go on as before.
+        ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API, ExamMoment.Stage.FINAL_STRETCH -> null
+
         ExamMoment.Stage.DAY_BEFORE, ExamMoment.Stage.EXAM_DAY -> workLine(moment)
+
         ExamMoment.Stage.AFTER_EXAM -> if (moment.resultReported) null else stringResource(R.string.exam_add_result_detail)
     }
 

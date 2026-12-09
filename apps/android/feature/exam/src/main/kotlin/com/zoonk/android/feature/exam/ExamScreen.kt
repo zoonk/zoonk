@@ -238,13 +238,9 @@ private fun LazyListScope.examSections(
     if (exam.noticeDay != null || exam.noSitting != null) {
         item(key = "notice-day", contentType = "notice-day") { NoticeDatesCard(exam, viewModel) }
     }
-    // The day before and on the day, the page is what to bring; the final stretch says what's left.
+    // The day before and on the day, the page is what to bring.
     if (exam.stage == ExamView.Stage.DAY_BEFORE || exam.stage == ExamView.Stage.EXAM_DAY) {
         item(key = "moment", contentType = "checklist") { ExamChecklist(exam.moment.checklist, exam.moment.tools) }
-    } else if (exam.stage == ExamView.Stage.FINAL_STRETCH) {
-        item(key = "moment", contentType = "moment") {
-            ExamMomentCard(exam.moment, onOpen = null, titleStyle = MaterialTheme.typography.titleMedium)
-        }
     }
     if (exam.takesResult) {
         item(key = "result", contentType = "result") { ExamResultSection(exam, viewModel) }
