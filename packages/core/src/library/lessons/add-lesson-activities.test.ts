@@ -271,7 +271,7 @@ describe(advanceLessonActivitiesDraft, () => {
     await expect(
       prisma.step.findFirstOrThrow({
         select: { sources: { select: { contentHash: true, sourceId: true } } },
-        where: { ...CURRENT_STEPS, kind: "activity", lessonId: lesson.id },
+        where: { ...CURRENT_STEPS, kind: "activity", lessonId: lesson.id, position: PRACTICE },
       }),
     ).resolves.toStrictEqual({ sources: [{ contentHash: sourceHash, sourceId }] });
 
