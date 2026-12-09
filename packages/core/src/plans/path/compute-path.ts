@@ -76,6 +76,7 @@ export async function computePath({
   client,
   context,
   now = new Date(),
+  preview,
   relearnSkillIds,
   state = context.state,
   wording,
@@ -83,11 +84,22 @@ export async function computePath({
   client?: Pick<TransactionClient, "goalSet" | "lesson">;
   context: PlanContext;
   now?: Date;
+  /** A change's preview, which counts the quick lessons its save creates before they exist. */
+  preview?: boolean;
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanState;
   wording?: Wording;
 }) {
-  const loaded = await loadPathInputs({ client, context, now, relearnSkillIds, state, wording });
+  const loaded = await loadPathInputs({
+    client,
+    context,
+    now,
+    quickLessonStandIns: preview,
+    relearnSkillIds,
+    state,
+    wording,
+  });
+
   const built = buildPath(loaded.input);
   const { settings } = built;
   const saved = { ...state, graph: loaded.fullGraph, settings: built.settings };

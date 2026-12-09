@@ -52,6 +52,7 @@ export async function loadPathInputs({
   client = prisma,
   context,
   now,
+  quickLessonStandIns = false,
   relearnSkillIds,
   state,
   wording,
@@ -63,13 +64,15 @@ export async function loadPathInputs({
   state: PlanState;
   /** `read` for a path worked out only to be shown, which may show an exam's official words. */
   wording?: Wording;
+  /** For a preview: counts the quick lessons its change will create before they exist. */
+  quickLessonStandIns?: boolean;
 }) {
   const { goal } = context;
 
   const [{ resolved: source }, openSetKeys, quickLessons] = await Promise.all([
     loadExtraPlanGraph({ context, state, wording }),
     loadOpenSetKeys(client, goal.id),
-    loadQuickBaseLessons(state.settings),
+    loadQuickBaseLessons(state.settings, { standIns: quickLessonStandIns }),
   ]);
 
   // An older learn graph can name fewer phases than the stops its plan saved; the stops stay.
