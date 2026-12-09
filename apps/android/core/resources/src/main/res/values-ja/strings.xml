@@ -33,6 +33,8 @@
   "exam_choice_left_out": "8969c04b4c6ac86e5c95cd2431a1f693405f518de0ff5f1b95473246b3247186",
   "exam_choice_left_out_several": "56be4c65439379a915f2fcfd082478c4e94bc6953bf6c266e75f7be254339df2",
   "exam_choice_pick_up_to": "53ca83b6ccfe1bd091f1934dbf7c2bcf71d3444007a22a3f81e0e6afb3b8bc0e",
+  "field_characters_left": "e4c109268c2b9a8fce96670fd9ccb02a623c6d048f5bdfc94cca67724e3d87a9",
+  "field_no_characters_left": "8447c3dd0a046b11dcc87e7094673a61d0509a1abbcd9340e4772112a0c85907",
   "gate_build_plan": "20f75d4c0bb7ec85fcf20ee8464c404ceb43fef5c893e3af321acb4efd592d8e",
   "gate_log_in": "2b82847e0bd18e2fb23b070b8f116e61f0fbc79c98332a3b0164be3f7189fe53",
   "gate_session_ended_description": "561691a2304d3f5a44e3e2d7d6273d25b33002f279802c43a4002efd14208f88",
@@ -212,4 +214,10 @@ Title of the panel that explains a checked answer in full. -->
     <plurals name="verdict_streak">
         <item quantity="other">%d問連続正解</item>
     </plurals>
+    <!-- What TalkBack reads with a text field near its length limit: how many more characters the learner can type. -->
+    <plurals name="field_characters_left">
+        <item quantity="other">あと%d文字入力できます</item>
+    </plurals>
+    <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
+    <string name="field_no_characters_left">残り文字数はありません</string>
 </resources>

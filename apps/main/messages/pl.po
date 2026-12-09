@@ -6966,7 +6966,7 @@ msgstr "Zobacz ceny"
 #: src/i18n/characters-left-words.tsx
 msgctxt "GgsIdU"
 msgid "{count, plural, =0 {No characters left} one {# character left} other {# characters left}}"
-msgstr ""
+msgstr "{count, plural, =0 {Brak znaków} one {Pozostał # znak} few {Pozostały # znaki} many {Pozostało # znaków} other {Pozostało # znaku}}"
 
 #: src/lib/belt-colors.ts
 #: src/lib/belt-label.ts
