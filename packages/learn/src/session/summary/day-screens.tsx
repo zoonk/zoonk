@@ -14,6 +14,7 @@ import {
 import { StageGoal, StageWeek } from "../../_components/stage-objects";
 import { BrainPowerCount } from "../../_components/stage-readouts";
 import { StopsLine } from "../../_components/stops-line";
+import { toIsoDay } from "../../_utils/iso-date";
 import { useFormatDuration } from "../../_utils/time-format";
 import { useSessionSummary } from "./summary-context";
 
@@ -94,16 +95,18 @@ export function DayReadouts({ arrives, className }: { arrives: boolean; classNam
 
 export function DoneForToday({ arrives }: { arrives: boolean }) {
   const t = useExtracted();
-  const { goalKind, localDate, summary } = useSessionSummary();
+  const { localDate, summary } = useSessionSummary();
 
   return (
     <>
       <StageObject>
         <StageWeek
           arrives={arrives}
-          days={summary.week.days}
-          examGoal={goalKind === "exam"}
-          localDate={localDate}
+          days={summary.week.days.map((day) => ({
+            date: toIsoDay(day.date),
+            studied: day.studied,
+          }))}
+          today={toIsoDay(localDate)}
         />
       </StageObject>
       <StageTitle>{t("Done for today")}</StageTitle>
@@ -153,9 +156,8 @@ export function Tomorrow({ reminderRow }: { reminderRow: React.ReactNode }) {
           <StopsLine
             className="w-auto"
             label={t("Tomorrow")}
-            next={0}
             state="later"
-            stops={[{ done: false, kind: "lesson" }]}
+            stops={[{ kind: "lesson", state: "next" }]}
           />
           <span className="from-surface-3 h-0.5 flex-1 bg-linear-to-r to-transparent" />
         </span>

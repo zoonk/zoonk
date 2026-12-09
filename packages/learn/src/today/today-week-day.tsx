@@ -15,7 +15,6 @@ import {
   WEEK_DAY_CLASS,
   WeekDayLetter,
   WeekDayRing,
-  getDayShare,
   isMissed,
   useWeekDayStatus,
 } from "../_components/week-row";
@@ -41,8 +40,8 @@ function useWeekDate(): Date {
 
 function WeeklyDot({ day, weekly }: { day: WeekDay; weekly: Weekly }) {
   return (
-    <WeekDayRing day={day} localDate={useWeekDate()}>
-      {getDayShare(day) === 0 && <KindIcon className="size-3.5" kind={getWeeklyDayKind(weekly)} />}
+    <WeekDayRing isToday={day.isToday} studied={day.studied}>
+      <KindIcon className="size-3.5" kind={getWeeklyDayKind(weekly)} />
     </WeekDayRing>
   );
 }
@@ -83,7 +82,7 @@ function PlainDay({ day }: { day: WeekDay }) {
 
   return (
     <>
-      <WeekDayRing day={day} localDate={useWeekDate()} />
+      <WeekDayRing isToday={day.isToday} studied={day.studied} />
       <WeekDayLetter date={day.date} isToday={day.isToday} />
       <span className="sr-only">
         {t("{day}: {status}", { day: weekdayLabel(day.date), status: dayStatus(day) })}

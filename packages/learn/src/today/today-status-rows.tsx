@@ -126,7 +126,6 @@ function TodayStandingRow() {
   const { today } = useTodayScreen();
   const standing = useStanding();
   const { days } = today.session.week;
-  const localDate = days.find((day) => day.isToday)?.date ?? today.session.localDate;
 
   if (!standing || days.length === 0) {
     return null;
@@ -137,7 +136,6 @@ function TodayStandingRow() {
       label={
         <StandingRowContent
           days={days}
-          localDate={localDate}
           markedDate={today.weeklyActivities?.[0]?.date}
           standing={standing.kind}
         >

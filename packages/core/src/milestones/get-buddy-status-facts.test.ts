@@ -153,7 +153,7 @@ describe("Buddy request facts", () => {
 
       await Promise.all([
         learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-        dailyProgressFixtureMany([{ date: TODAY, timeSpentSeconds: 300, userId: user.id }]),
+        dailyProgressFixtureMany([{ date: TODAY, lessonsCompleted: 1, userId: user.id }]),
         studySessionFixture({
           goalId: goal.id,
           localDate: YESTERDAY,

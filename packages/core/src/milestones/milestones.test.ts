@@ -127,6 +127,7 @@ describe(getWeeklyRecap, () => {
           correctAnswers: 20,
           date: weekDay(0, 0),
           incorrectAnswers: 5,
+          lessonsCompleted: 2,
           timeSpentSeconds: 2700,
           userId: user.id,
         },
@@ -134,6 +135,7 @@ describe(getWeeklyRecap, () => {
           correctAnswers: 10,
           date: weekDay(2, 0),
           incorrectAnswers: 2,
+          lessonsCompleted: 1,
           timeSpentSeconds: 1500,
           userId: user.id,
         },
@@ -141,6 +143,7 @@ describe(getWeeklyRecap, () => {
           correctAnswers: 5,
           date: weekDay(-3, 0),
           incorrectAnswers: 5,
+          lessonsCompleted: 1,
           timeSpentSeconds: 1800,
           userId: user.id,
         },
@@ -250,7 +253,13 @@ describe(getWeeklyRecap, () => {
     const user = await userFixture();
 
     await dailyProgressFixtureMany([
-      { correctAnswers: 4, date: weekDay(1, 0), timeSpentSeconds: 600, userId: user.id },
+      {
+        correctAnswers: 4,
+        date: weekDay(1, 0),
+        lessonsCompleted: 1,
+        timeSpentSeconds: 600,
+        userId: user.id,
+      },
       { correctAnswers: 2, date: weekDay(8, 0), timeSpentSeconds: 300, userId: user.id },
     ]);
 
@@ -320,6 +329,7 @@ describe(getBuddyStatus, () => {
       data: {
         date: new Date(new Date().toISOString().slice(0, 10)),
         dayOfWeek: 0,
+        lessonsCompleted: 1,
         timeSpentSeconds: 300,
         userId: user.id,
       },
@@ -351,7 +361,9 @@ describe(getBuddyStatus, () => {
 
     await Promise.all([
       userProgressFixture({ currentEnergy: 2, totalBrainPower: 30n, userId: user.id }),
-      dailyProgressFixtureMany([{ date: today, timeSpentSeconds: 300, userId: user.id }]),
+      dailyProgressFixtureMany([
+        { date: today, lessonsCompleted: 1, timeSpentSeconds: 300, userId: user.id },
+      ]),
     ]);
 
     await expect(energyOf()).resolves.toStrictEqual({
@@ -393,7 +405,6 @@ describe(getBuddyStatus, () => {
     expect(after).toMatchObject({
       buddy: {
         today: {
-          fullMeal: { bonus: 50, earned: false },
           goalId: goal.id,
           localDate: session.localDate.toISOString().slice(0, 10),
           missions: [{ kind: "somethingNew", status: "done" }],

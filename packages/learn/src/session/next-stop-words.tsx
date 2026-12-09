@@ -14,18 +14,14 @@ import {
 import { StageKicker, StageTitle } from "../_components/stage";
 import { StatusRegion } from "../_components/status-region";
 import { useFormatDuration } from "../_utils/time-format";
-import { getBlockKind } from "./block-kind";
 import { type useNextStopStart } from "./next-stop-bar";
-import { ReviewIntro } from "./review-intro";
-import { type DayStep } from "./session-types";
-import { useBlockTitle } from "./use-block-copy";
+import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
 import { useKindName } from "./use-kind-name";
 
 type StartAction = Pick<ReturnType<typeof useNextStopStart>, "busy" | "run" | "stopping">;
 
 /** What stays free while a cap holds the next lesson: the step the wait would offer, as a row that opens it. */
-function FreeStep({ start, step }: { start: StartAction; step: DayStep }) {
-  const title = useBlockTitle();
+function FreeStep({ start, step }: { start: StartAction; step: NextStopAlternative }) {
   const formatDuration = useFormatDuration();
 
   return (
@@ -36,27 +32,26 @@ function FreeStep({ start, step }: { start: StartAction; step: DayStep }) {
         onClick={start.run}
       >
         <ListRowIcon>
-          <KindIcon kind={getBlockKind(step)} />
+          <KindIcon kind={step.kind} />
         </ListRowIcon>
         <ListRowContent>
-          <ListRowTitle>{title(step)}</ListRowTitle>
+          <ListRowTitle>{step.title}</ListRowTitle>
         </ListRowContent>
-        <ListRowTrailing>{formatDuration(step.estimatedMinutes)}</ListRowTrailing>
+        {step.minutes && <ListRowTrailing>{formatDuration(step.minutes)}</ListRowTrailing>}
       </ListRowButton>
     </ListGroup>
   );
 }
 
 /** The line over the title: the stop's kind, unless its title already says it, and its minutes. */
-function StopKicker({ block }: { block: DayStep }) {
+function StopKicker({ stop }: { stop: NextStopView }) {
   const formatDuration = useFormatDuration();
-  const title = useBlockTitle();
   const kindName = useKindName();
-  const kind = kindName(getBlockKind(block));
+  const kind = kindName(stop.kind);
 
   return (
-    <StageKicker detail={formatDuration(block.estimatedMinutes)}>
-      {kind === title(block) ? null : kind}
+    <StageKicker detail={stop.minutes && formatDuration(stop.minutes)}>
+      {kind === stop.title ? null : kind}
     </StageKicker>
   );
 }
@@ -68,20 +63,20 @@ function StopKicker({ block }: { block: DayStep }) {
  */
 export function LockedWords({
   alternative,
-  block,
   limit,
   start,
+  stop,
 }: {
-  alternative: DayStep | null;
-  block: DayStep;
+  alternative: NextStopAlternative | null;
   limit: LessonLimit;
   start: StartAction;
+  stop: NextStopView;
 }) {
   const words = useLessonLimitWords(limit);
 
   return (
     <>
-      {words.opened && <StopKicker block={block} />}
+      {words.opened && <StopKicker stop={stop} />}
       <StageTitle>{words.title}</StageTitle>
       <div className="row-start-5 mt-3 flex flex-col gap-6 lg:mt-4" data-slot="next-stop-limit">
         {words.line && <p className="text-muted-foreground text-base leading-6">{words.line}</p>}
@@ -98,32 +93,29 @@ const LINE_CLASS = "text-muted-foreground text-base leading-6 lg:text-xl";
  * stop has, or `children` (the wait, a write that failed, a lesson that wasn't written).
  */
 export function StopWords({
-  block,
   children,
   extra,
   failed,
   isReady,
-  line,
+  stop,
   written,
 }: {
-  block: DayStep;
   children: React.ReactNode;
   extra: React.ReactNode;
   failed: boolean;
   isReady: boolean;
-  line: string | null;
+  stop: NextStopView;
   written: boolean;
 }) {
   const t = useExtracted();
-  const title = useBlockTitle();
 
   return (
     <>
-      <StopKicker block={block} />
-      <StageTitle>{title(block)}</StageTitle>
+      <StopKicker stop={stop} />
+      <StageTitle>{stop.title}</StageTitle>
 
       <div className="row-start-5 mt-3 flex flex-col gap-6 lg:mt-4">
-        {isReady && line && <p className={LINE_CLASS}>{line}</p>}
+        {isReady && stop.line && <p className={LINE_CLASS}>{stop.line}</p>}
 
         {failed && (
           <p className={LINE_CLASS} role="status">
@@ -131,7 +123,7 @@ export function StopWords({
           </p>
         )}
 
-        {isReady && <ReviewIntro block={block} />}
+        {isReady && stop.about}
         {isReady && extra}
         <StatusRegion className="sr-only">{written && t("Your lesson is ready.")}</StatusRegion>
         {children}

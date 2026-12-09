@@ -6,6 +6,7 @@ import { getLearnerTimeZone } from "../../../learner/_utils/goal-time-zone";
 import { celebrateProgress } from "../../../milestones/celebrate-progress";
 import { type ProgressChange } from "../../../sessions/_utils/session-progress";
 import { settleSessionDay } from "../../../sessions/_utils/settle-session-day";
+import { findWeekBeat } from "../../../sessions/_utils/week-beat";
 import { withActivityMissionMoment } from "../../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../../sessions/missions/settle-learner-missions";
 import { settleMissions } from "../../../sessions/missions/settle-missions";
@@ -52,33 +53,27 @@ export async function finishConversationDay({
       settleDay: async () => {
         const zone = block?.session.goal?.timezone ?? timeZone;
 
-        const blockDay = block
-          ? await settleMissions({
-              blockId: block.id,
-              sessionId: block.sessionId,
-              source,
-              timeZone: zone,
-              userId,
-            })
-          : null;
-
         if (block) {
-          await settleSessionDay({ sessionId: block.sessionId, timeZone: zone, userId });
+          const { id: blockId, sessionId } = block;
+          await settleMissions({ blockId, sessionId, source, timeZone: zone, userId });
+          await settleSessionDay({ sessionId, timeZone: zone, userId });
         }
 
-        const learnerDay = await settleLearnerMissions({ source, timeZone, userId });
-        return blockDay?.fullMealPaid ? blockDay : learnerDay;
+        await settleLearnerMissions({ source, timeZone, userId });
       },
       userId,
     });
 
-    const conversation = await deliverConversationView({ owned: finished, userId });
+    const [conversation, week] = await Promise.all([
+      deliverConversationView({ owned: finished, userId }),
+      findWeekBeat({ activityId: conversationId, userId }),
+    ]);
 
     revalidateCacheTags([getUserProgressCacheTag(userId)]);
 
     return conversation
       ? withActivityMissionMoment({
-          result: { ...celebration, conversation, status: "completed" as const },
+          result: { ...celebration, conversation, status: "completed" as const, week },
           source,
           timeZone,
           userId,
@@ -96,6 +91,7 @@ export async function finishConversationDay({
         missionMoment: null,
         reached: NOTHING_REACHED,
         status: "completed" as const,
+        week: null,
       }
     : { status: "notFound" as const };
 }

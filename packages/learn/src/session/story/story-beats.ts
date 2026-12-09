@@ -19,11 +19,7 @@ type EarnedResult = {
   finishedChapter?: { chapterId: string; title: string } | null;
   /** Keeps its screens apart from another result's. */
   id: string;
-  missions: {
-    completed: Mission["kind"][];
-    fullMeal: { bonus: number; paid: boolean };
-    missions: Mission[];
-  } | null;
+  missions: { completed: Mission["kind"][]; missions: Mission[] } | null;
   reached: Reached;
 };
 
@@ -63,13 +59,13 @@ function getLegacyMilestone(ceremony: EarnedResult["ceremony"]): MilestoneBeat[]
 }
 
 function getLegacyMissions({ id, missions }: Pick<EarnedResult, "id" | "missions">): StoryBeat[] {
-  if (!missions || (missions.completed.length === 0 && !missions.fullMeal.paid)) {
+  if (!missions || missions.completed.length === 0) {
     return [];
   }
 
   return [
     {
-      bonus: { amount: missions.fullMeal.bonus, paid: missions.fullMeal.paid },
+      bonus: { amount: 0, paid: false },
       completed: missions.completed,
       id: `missions:${id}`,
       kind: "missions",
@@ -164,11 +160,6 @@ function getStoryBeats({
   return getShownBeats(story?.beats ?? getLegacyBeats(legacy));
 }
 
-/** Whether a missions screen is the day's last mission landing, which is a peak of its own. */
-export function isEveryMissionDone(beat: Extract<StoryBeat, { kind: "missions" }>): boolean {
-  return beat.bonus.paid && beat.offered.every((mission) => mission.status === "done");
-}
-
 /** The one sound a story screen plays when Continue first opens it. */
 export function getBeatSound(beat: StoryBeat): SoundName {
   switch (beat.kind) {
@@ -182,10 +173,9 @@ export function getBeatSound(beat: StoryBeat): SoundName {
     case "nextLevel":
       return "level";
     case "energy":
+    case "missions":
     case "week":
       return "mission";
-    case "missions":
-      return isEveryMissionDone(beat) ? "level" : "mission";
     case "milestone":
     case "certificate":
       return "fanfare";
@@ -202,7 +192,6 @@ type BlockResult = {
   completedMissions: Mission["kind"][];
   correct: number;
   finishedChapter: LegacyResult["finishedChapter"];
-  fullMeal: { bonus: number; paid: boolean };
   missions: Mission[];
   netScore: number | null;
   reached: Reached;
@@ -224,11 +213,7 @@ export function getBlockStoryBeats({
     legacy: {
       ...result,
       id: result.blockId,
-      missions: {
-        completed: result.completedMissions,
-        fullMeal: result.fullMeal,
-        missions: result.missions,
-      },
+      missions: { completed: result.completedMissions, missions: result.missions },
       seconds,
       taskKind,
     },

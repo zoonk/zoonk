@@ -48,16 +48,13 @@ describe("mission recovery belongs to the learner's open POST", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("reads ready progress without paying it, then two opens pay and mark it once without expiring tags", async () => {
+  it("reads ready progress without marking it, then two opens mark it once without expiring tags", async () => {
     const fixture = await setup();
     const read = await countDatabaseStatements(() => getTodayView(fixture.input));
 
     expect(read.writes).toBe(0);
 
-    expect(read.result).toMatchObject({
-      status: "ready",
-      today: { session: { fullMeal: { earned: false, ready: true } } },
-    });
+    expect(read.result.status).toBe("ready");
 
     const expirations = vi.mocked(revalidateTag).mock.calls.length;
     const opened = await Promise.all([openStudyDay(fixture.input), openStudyDay(fixture.input)]);
@@ -70,24 +67,13 @@ describe("mission recovery belongs to the learner's open POST", () => {
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: fixture.day.id } }),
-    ).resolves.toMatchObject({
-      fullMealAt: SESSION_NOW,
-      missions: { picks: [{ done: 1, kind: "practice", total: 1 }] },
-    });
-
-    await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: fixture.user.id } }),
-    ).resolves.toMatchObject({ totalBrainPower: 50n });
+    ).resolves.toMatchObject({ missions: { picks: [{ done: 1, kind: "practice", total: 1 }] } });
 
     expect(revalidateTag).toHaveBeenCalledTimes(expirations);
 
     const replay = await countDatabaseStatements(() => openStudyDay(fixture.input));
 
     expect(replay.writes).toBe(0);
-
-    expect(replay.result).toMatchObject({
-      session: { fullMeal: { earned: true } },
-      status: "opened",
-    });
+    expect(replay.result.status).toBe("opened");
   });
 });

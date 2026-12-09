@@ -7,9 +7,9 @@ import { type NextStopState } from "../_components/stops-line";
 import { useVisibleWait } from "../generation/use-visible-wait";
 import { useLearnAnalytics } from "../learn-context";
 import { useReadyHold } from "../wait/use-ready-hold";
-import { type NextStopActions, type NextStopLesson, type NextStopTap } from "./next-stop";
+import { type NextStopLesson, type NextStopTap, type NextStopView } from "./next-stop-screen";
 import { getDrawnLesson, useKeptDeck, useWrittenWhileWaiting } from "./next-stop-wait";
-import { type DayStep, type NextStartAvailability } from "./session-types";
+import { type LessonReadiness, type NextStartAvailability } from "./session-types";
 import { useLessonReadiness } from "./use-lesson-readiness";
 
 function toLessonLimit(availability: NextStartAvailability | null): LessonLimit | null {
@@ -61,21 +61,24 @@ function getStopState({
 export function useNextStop({
   actions,
   availability,
-  block,
   generationId,
   goalId,
   lesson,
   notWritten,
+  stop,
   tap,
   warmUp,
 }: {
-  actions: NextStopActions;
+  actions: {
+    readLesson?: (lessonId: string) => Promise<LessonReadiness | null>;
+    refresh: () => void;
+  };
   availability: NextStartAvailability | null;
-  block: DayStep;
   generationId: string | null;
   goalId: string;
   lesson: NextStopLesson;
   notWritten: LessonNotWritten | null;
+  stop: Pick<NextStopView, "id" | "lessonId">;
   tap: NextStopTap | null;
   warmUp: WarmUpDeck | null;
 }) {
@@ -86,7 +89,7 @@ export function useNextStop({
     enabled: !notWritten,
     generationId,
     lesson,
-    lessonId: block.kind === "learn" ? block.lessonId : null,
+    lessonId: stop.lessonId,
   });
 
   const shown = getDrawnLesson({ lesson: readiness.lesson, tap });
@@ -94,7 +97,7 @@ export function useNextStop({
   const limit = getLimit({ availability, refused });
   const isReady = shown === "ready" && !limit;
   const failed = shown === "failed" && !limit;
-  const written = useWrittenWhileWaiting({ block, lesson: readiness.lesson });
+  const written = useWrittenWhileWaiting({ lesson: readiness.lesson, stopId: stop.id });
   const kept = useKeptDeck(warmUp);
   const hold = useReadyHold(isReady);
   const held = Boolean(refused) || Boolean(limit) || failed;
@@ -114,7 +117,7 @@ export function useNextStop({
     refused,
     shown,
     showsWait,
-    stop: getStopState({ isReady, locked: Boolean(limit), shown }),
+    state: getStopState({ isReady, locked: Boolean(limit), shown }),
     written,
   };
 }

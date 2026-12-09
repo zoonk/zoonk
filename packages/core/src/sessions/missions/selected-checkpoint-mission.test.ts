@@ -108,11 +108,7 @@ describe("mission identity before a selected checkpoint has a saved plan ID", ()
           timeZone: "UTC",
           userId: user.id,
         }),
-      ).resolves.toMatchObject({ fullMealPaid: false, newlyDone: [] });
-
-      await expect(
-        prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-      ).resolves.toMatchObject({ fullMealAt: null });
+      ).resolves.toMatchObject({ newlyDone: [] });
     },
   );
 });

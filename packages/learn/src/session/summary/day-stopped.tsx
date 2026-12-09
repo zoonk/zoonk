@@ -89,7 +89,6 @@ export function DayStopped() {
                 "{done, plural, =0 {# of {total} done today} one {# of {total} done today} other {# of {total} done today}}",
                 { done: stops.done, total: String(stops.stops.length) },
               )}
-              next={stops.next}
               stops={stops.stops}
             />
           </StageObject>

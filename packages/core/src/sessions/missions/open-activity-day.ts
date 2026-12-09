@@ -1,0 +1,87 @@
+import "server-only";
+import { type Goal, prisma } from "@zoonk/db";
+import { getActivityDay } from "../../learner/_utils/activity-day";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { loadGoalNext } from "../../sets/_utils/load-goal-next";
+import { loadMissionDocument } from "./goal-missions";
+import { type MissionCompletionSource } from "./settle-missions";
+
+async function findSourceGoal({
+  source,
+  userId,
+}: {
+  source: MissionCompletionSource;
+  userId: string;
+}): Promise<Goal | null> {
+  const { id, kind } = source;
+
+  if (kind === "conversation") {
+    const call = await prisma.languageConversation.findFirst({
+      select: { goal: true },
+      where: { id, userId },
+    });
+
+    return call?.goal ?? null;
+  }
+
+  if (kind === "buddyQuestion") {
+    const question = await prisma.lessonQuestion.findFirst({
+      select: { goalId: true },
+      where: { id, thread: { userId } },
+    });
+
+    return findGoal({ goalId: question?.goalId, userId });
+  }
+
+  if (kind === "pronunciationRound") {
+    const round = await prisma.learningEvent.findFirst({
+      orderBy: { id: "desc" },
+      select: { goalId: true },
+      where: { lessonKind: "pronunciationReview", userId },
+    });
+
+    return findGoal({ goalId: round?.goalId, userId });
+  }
+
+  return null;
+}
+
+function findGoal({ goalId, userId }: { goalId: string | null | undefined; userId: string }) {
+  return goalId ? prisma.goal.findFirst({ where: { id: goalId, userId } }) : null;
+}
+
+/** An activity outside the set can be the goal's first of the day, before any stop saved its missions. */
+export async function openActivityDay({
+  now,
+  source,
+  userId,
+}: {
+  now: Date;
+  source: MissionCompletionSource;
+  userId: string;
+}): Promise<void> {
+  const goal = await findSourceGoal({ source, userId });
+  const next = goal && (await loadGoalNext({ goal, now }));
+
+  if (!goal || !next) {
+    return;
+  }
+
+  const day = { goalId: goal.id, localDate: getActivityDay({ finishedAt: now, goal }), userId };
+  const saved = await prisma.studySession.findUnique({ where: { userGoalDate: day } });
+
+  if (saved) {
+    return;
+  }
+
+  const missions = await loadMissionDocument({ goal, next, now });
+
+  await writeLearnerChange({ userId }, async (tx) => {
+    const { count } = await tx.studySession.createMany({
+      data: [{ ...day, missions }],
+      skipDuplicates: true,
+    });
+
+    return count > 0 ? null : unchanged(null);
+  });
+}

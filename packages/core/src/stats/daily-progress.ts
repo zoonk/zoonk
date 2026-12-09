@@ -2,14 +2,17 @@ import { type TransactionClient } from "@zoonk/db";
 
 type DailyScore = { brainPower: number; correctCount: number; incorrectCount: number };
 
-/** Exactly one daily row per learner across all goals. */
+/**
+ * Exactly one daily row per learner across all goals. Every call is credit for a finished activity,
+ * so the day's first one makes the day studied.
+ */
 export async function upsertDailyProgress(
   tx: TransactionClient,
   params: {
     clampedEnergy: number;
     date: Date;
     durationSeconds: number;
-    /** False for Brain Power that isn't a finished activity, such as the full meal. */
+    /** False for more answers in an activity an earlier call already counted. */
     finished: boolean;
     score: DailyScore;
     userId: string;
@@ -22,7 +25,7 @@ export async function upsertDailyProgress(
     dayOfWeek: params.date.getUTCDay(),
     energyAtEnd: params.clampedEnergy,
     incorrectAnswers: params.score.incorrectCount,
-    lessonsCompleted: Number(params.finished),
+    lessonsCompleted: 1,
     timeSpentSeconds: params.durationSeconds,
     userId: params.userId,
   };

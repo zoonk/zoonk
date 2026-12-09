@@ -33,6 +33,11 @@ export function useKindName() {
         return t("Call");
       case "mindMap":
         return t("Mind maps");
+      case "test":
+        return t({
+          description: "[noun] Names the kind of study step that is a test on every topic.",
+          message: "Test",
+        });
       default:
         return kind satisfies never;
     }

@@ -143,7 +143,7 @@ export const PATTERNS: readonly Pattern[] = [
     follow: [
       "One big number per block (`BigQuantity`), its unit small and muted.",
       "Under it a meter of parts sized by what they measure (`MeterParts`): progress blue, the learner's place as a blue ring, a kind in its hue, the rest on the track.",
-      "The day's blocks are equal parts (`DayMeter`), the same meter on Today and at every block's end inside a session, where only the block just finished fills.",
+      "A set's stops are equal parts (`SetMeter`), the same meter on Today and over a task: done filled, the next a ring that fills as it's answered, later ones on the track.",
       "At a task's end, under its title (`MomentHeader`), `MomentReadouts`: the score and the Brain Power earned (`BrainPowerReadout`, its violet number large and its words small).",
     ],
     id: "readouts",

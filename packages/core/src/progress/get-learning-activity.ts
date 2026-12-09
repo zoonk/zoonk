@@ -17,7 +17,7 @@ import {
   getLearningActivityTotals,
 } from "./get-learning-activity-totals";
 import { getRequestProgressDateContext } from "./get-request-date-context";
-import { LEARNING_DAY_WHERE } from "./progress-metrics";
+import { LEARNING_DAY_WHERE, isLearningDay } from "./progress-metrics";
 
 /** Dates are learner-local labels; a day with anything finished is a learning day. */
 export type LearningActivityDay = {
@@ -96,7 +96,7 @@ async function findLearningActivityDays({
           endDate,
           rows: await readLifetimeDailyProgress(userId),
           startDate,
-        }).filter((row) => row.lessonsCompleted > 0)
+        }).filter((row) => isLearningDay(row))
       : await listLearningActivityRows({ endDate, startDate, userId });
 
   return buildLearningActivityDays({ endDate, rows, startDate });

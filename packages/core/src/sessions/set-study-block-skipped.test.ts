@@ -719,7 +719,6 @@ describe(setStudyBlockSkipped, () => {
     });
 
     expect(day.sessionCompleted).toBe(false);
-    expect(day.fullMealPaid).toBe(false);
 
     expect(day.missions).toStrictEqual([
       expect.objectContaining({ kind: "review", status: "todo" }),

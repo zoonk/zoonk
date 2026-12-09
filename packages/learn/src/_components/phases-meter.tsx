@@ -1,21 +1,31 @@
+import { type PlanPathFields } from "@zoonk/core/plans/plan-path-view-contract";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
-import { cn } from "@zoonk/ui/lib/utils";
 
 const PERCENT = 100;
 
 export type PhasePart = {
-  /** The phase the learner is in: its done share is drawn lighter, on a darker track. */
-  current?: boolean;
   key: number | string;
   /** How much of the phase is done, 0 to 1. */
   share?: number;
-  /** A phase the time left can't cover: an outline of dashes, with nothing to fill. */
-  uncovered?: boolean;
-  /** The phase's size beside the others, such as its days. */
+  /** The phase's size beside the others: its lessons. */
   weight: number;
 };
 
-/** A plan's phases as one meter: a part per phase, as wide as the phase is long, filled as far as it's done. */
+/** A plan's phases as the meter's parts, each as wide as its share of the plan's lessons. */
+export function getPhaseParts(
+  phases: readonly Pick<
+    PlanPathFields["phases"][number],
+    "index" | "lessonShare" | "lessonsDone" | "lessonsTotal"
+  >[],
+): PhasePart[] {
+  return phases.map((phase) => ({
+    key: phase.index,
+    share: phase.lessonsTotal > 0 ? phase.lessonsDone / phase.lessonsTotal : 0,
+    weight: phase.lessonShare * PERCENT,
+  }));
+}
+
+/** A plan's phases as one meter: a part per phase, as wide as its lessons, filled as far as it's done. */
 export function PhasesMeter({
   className,
   parts,
@@ -26,22 +36,18 @@ export function PhasesMeter({
   return (
     <MeterParts as="span" className={className} data-slot="phases-meter">
       {parts.map((part) => {
-        const share = part.uncovered ? 0 : Math.min(1, Math.max(0, part.share ?? 0));
+        const share = Math.min(1, Math.max(0, part.share ?? 0));
 
         return (
           <MeterPart
             as="span"
             className="relative min-w-0 basis-6 overflow-hidden"
-            dashed={part.uncovered}
             key={part.key}
             weight={part.weight}
           >
             {share > 0 && (
               <span
-                className={cn(
-                  "rounded-meter absolute inset-y-0 left-0 max-w-full min-w-1.5",
-                  part.current ? "bg-success/30" : "bg-success",
-                )}
+                className="bg-success rounded-meter absolute inset-y-0 left-0 max-w-full min-w-1.5"
                 style={{ width: `${share * PERCENT}%` }}
               />
             )}

@@ -989,6 +989,9 @@ importers:
 
   apps/playground:
     dependencies:
+      '@zoonk/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@zoonk/learn':
         specifier: workspace:*
         version: link:../../packages/learn

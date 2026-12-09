@@ -7,7 +7,6 @@ import {
 } from "../../checkpoints/_utils/phase-challenge-access";
 import { type oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
-import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import { isLearnerSkipped, readBlockPayload } from "../block-payload";
 import { isDayBlock } from "../day-blocks";
 import { type Mission } from "../missions";
@@ -24,7 +23,7 @@ import { refreshPlanAroundSession } from "./refresh-plan";
 import { type SessionAnswer, loadSessionAnswers } from "./session-answers";
 import { trackSessionCompleted } from "./session-events";
 import { recordSessionEnd, sumSessionSeconds } from "./session-ledger";
-import { type SessionState, readFullMealReward } from "./session-snapshot";
+import { type SessionState } from "./session-snapshot";
 import { STUDY_SESSION_INCLUDE, type StudySessionRow } from "./study-session-access";
 
 type SessionDay = { session: StudySessionRow; timeZone: string; userId: string };
@@ -257,15 +256,13 @@ async function completeIfFinished({
 export type SessionCompletionEffects = { owe?: typeof oweFollowUps; trackAnalytics?: boolean };
 
 type SettledSessionDay = {
-  fullMealPaid: boolean;
-  fullMealReward: BrainPowerReward | null;
   missionResult: BlockMissionResult;
   missions: Mission[];
   session: StudySessionRow;
   sessionCompleted: boolean;
 };
 
-/** Settles missions and completes the session when nothing remains; the full-meal reward pays once per goal's day. */
+/** Settles missions and completes the session when nothing remains. */
 export async function settleSessionDay({
   blockId,
   owe,
@@ -277,7 +274,7 @@ export async function settleSessionDay({
   userId,
 }: SessionCompletionEffects & {
   blockId?: string;
-  /** Ending an unasked challenge closes the session without paying a completion reward. */
+  /** Ending an unasked challenge closes the session without completing a mission. */
   rewardMissions?: boolean;
   sessionId: string;
   /** The activity that finished the block, when its screen says what it did to the missions. */
@@ -303,23 +300,15 @@ export async function settleSessionDay({
           trackAnalytics,
           userId,
         })
-      : getDayMissions({ session, timeZone }).then((missions) => ({
-          blockResult: null,
-          fullMealPaid: false,
-          fullMealReward: null,
-          missions,
-        })),
+      : getDayMissions({ session, timeZone }).then((missions) => ({ blockResult: null, missions })),
   ]);
 
-  const { missions, fullMealPaid, fullMealReward } = settled;
   const day = { session, timeZone, userId };
   const sessionCompleted = await completeIfFinished({ ...day, answers, owe, trackAnalytics });
 
   return {
-    fullMealPaid,
-    fullMealReward: fullMealReward ?? readFullMealReward(session.startSnapshot),
-    missionResult: settled.blockResult ?? { completed: [], fullMealPaid: false },
-    missions,
+    missionResult: settled.blockResult ?? { completed: [] },
+    missions: settled.missions,
     session,
     sessionCompleted,
   };

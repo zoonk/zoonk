@@ -23,29 +23,56 @@ const award = beat.extend({
   shownAt: z.iso.datetime().nullable().optional(),
 });
 
+export const doneBeatSchema = beat.extend({
+  brainPower: count,
+  correct: count,
+  kind: z.literal("done"),
+  marks: z.array(z.enum(["right", "wrong", "partial"])).optional(),
+  mistakesFixed: count.optional(),
+  netScore: z.int().nullable(),
+  seconds,
+  taskKind: z.enum(StudyBlockKind),
+  total: count,
+});
+
+export const duelOutcomeBeatSchema = beat.extend({
+  answered: count,
+  badgeId: uuidSchema().nullable(),
+  brainPower: count,
+  correct: count,
+  kind: z.literal("duelOutcome"),
+  outcome: z.enum(["won", "lost"]),
+  passMark: count,
+  seconds,
+});
+
+export const chapterBeatSchema = beat.extend({
+  chapterId: uuidSchema(),
+  kind: z.literal("chapter"),
+  lessons: count.optional(),
+  title: z.string(),
+});
+
+export const setDoneBeatSchema = beat.extend({
+  brainPower: count.meta({ description: "Brain Power the set's stops earned, added up" }),
+  kind: z.literal("setDone"),
+  lessonsDone: count.meta({ description: "Lessons studied in it, without the known ones" }),
+  nextKind: stopKindSchema
+    .nullable()
+    .meta({ description: "The kind of the stop that comes next; null when none is ready" }),
+  setId: uuidSchema(),
+  stops: z.array(
+    z
+      .object({ kind: stopKindSchema, status: z.enum(["done", "skipped", "known"]) })
+      .meta({ id: "StudyStorySetStop" }),
+  ),
+  title: z.string().nullable().meta({ description: "The set's `title`" }),
+});
+
 export const storyBeatSchema = z
   .discriminatedUnion("kind", [
-    beat.extend({
-      brainPower: count,
-      correct: count,
-      kind: z.literal("done"),
-      marks: z.array(z.enum(["right", "wrong", "partial"])).optional(),
-      mistakesFixed: count.optional(),
-      netScore: z.int().nullable(),
-      seconds,
-      taskKind: z.enum(StudyBlockKind),
-      total: count,
-    }),
-    beat.extend({
-      answered: count,
-      badgeId: uuidSchema().nullable(),
-      brainPower: count,
-      correct: count,
-      kind: z.literal("duelOutcome"),
-      outcome: z.enum(["won", "lost"]),
-      passMark: count,
-      seconds,
-    }),
+    doneBeatSchema,
+    duelOutcomeBeatSchema,
     beat.extend({
       brainPower: count,
       color: z.enum(BELT_COLORS_ORDER),
@@ -70,12 +97,7 @@ export const storyBeatSchema = z
       code: z.string(),
       kind: z.literal("certificate"),
     }),
-    beat.extend({
-      chapterId: uuidSchema(),
-      kind: z.literal("chapter"),
-      lessons: count.optional(),
-      title: z.string(),
-    }),
+    chapterBeatSchema,
     beat.extend({
       days: z
         .array(
@@ -111,21 +133,7 @@ export const storyBeatSchema = z
         }),
       today: z.iso.date().meta({ description: "The day the activity was finished on" }),
     }),
-    beat.extend({
-      brainPower: count.meta({ description: "Brain Power the set's stops earned, added up" }),
-      kind: z.literal("setDone"),
-      lessonsDone: count.meta({ description: "Lessons studied in it, without the known ones" }),
-      nextKind: stopKindSchema
-        .nullable()
-        .meta({ description: "The kind of the stop that comes next; null when none is ready" }),
-      setId: uuidSchema(),
-      stops: z.array(
-        z
-          .object({ kind: stopKindSchema, status: z.enum(["done", "skipped", "known"]) })
-          .meta({ id: "StudyStorySetStop" }),
-      ),
-      title: z.string().nullable().meta({ description: "The set's `title`" }),
-    }),
+    setDoneBeatSchema,
     beat.extend({ kind: z.literal("nextLevel"), offer: nextLevelOfferSchema }),
   ])
   .meta({ id: "StudyStoryBeat" });

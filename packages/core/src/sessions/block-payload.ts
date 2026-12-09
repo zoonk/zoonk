@@ -126,14 +126,8 @@ const blockPayloadSchema = z.object({
   missionResult: z
     .object({
       completed: savedMissionKindsSchema,
-      fullMealPaid: z.boolean(),
-      glasses: z.array(z.string()).optional(),
       story: z
-        .object({
-          bonus: z.object({ amount: z.int().nonnegative(), paid: z.boolean() }),
-          completed: savedMissionKindsSchema,
-          offered: z.array(missionSchema),
-        })
+        .object({ completed: savedMissionKindsSchema, offered: z.array(missionSchema) })
         .optional(),
     })
     .nullable()

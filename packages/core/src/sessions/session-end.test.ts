@@ -184,11 +184,10 @@ describe("ending a session", () => {
 
     expect(stopped.summary).toMatchObject({
       belt: { after: { color: "yellow" }, before: { color: "white" }, colorChanged: true },
-      brainPower: 90,
+      brainPower: 40,
       capsulesSealed: [{ lessonId: lessons[0]?.id, title: "Lesson 1" }],
       extraTime: { available: false, reason: "sessionNotFinished" },
       finished: false,
-      fullMeal: true,
       minutes: 2,
       status: "active",
       tomorrow: { title: "Lesson 2" },

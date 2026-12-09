@@ -62,7 +62,7 @@ function PlanWeek() {
       <ol className={WEEK_ROW_CLASS}>
         {days.map((day) => (
           <li className={cn(WEEK_DAY_CLASS, "py-1")} key={day.date.toISOString()}>
-            <WeekDayRing day={day} localDate={localDate} />
+            <WeekDayRing isToday={day.isToday} studied={day.studied} />
             <WeekDayLetter date={day.date} isToday={day.isToday} />
             <span className="sr-only">
               {t("{day}: {status}", { day: formatWeekday(day.date), status: dayStatus(day) })}

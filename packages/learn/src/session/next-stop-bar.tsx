@@ -2,6 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
+import { EnterButton } from "../_components/enter-button";
 import { type LessonLimit, LimitMainLink } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
@@ -12,9 +13,7 @@ import { isFocusLost } from "../_utils/is-focus-lost";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { WaitSlot, useWaitScreen } from "../wait/wait-screen";
 import { StopFailed } from "./action-failed";
-import { type NextStopTap } from "./next-stop";
-import { AlternativeButton } from "./next-stop-wait";
-import { type DayStep } from "./session-types";
+import { type NextStopAlternative, type NextStopTap, type NextStopView } from "./next-stop-screen";
 import { type StoryEnd } from "./story/story";
 import { useSessionAction } from "./use-session-action";
 
@@ -30,14 +29,14 @@ function useTapFocus(focus: boolean) {
   return ref;
 }
 
-function useStartLabel({ failed, step }: { failed: boolean; step: DayStep }): string {
+function useStartLabel({ failed, started }: { failed: boolean; started: boolean }): string {
   const t = useExtracted();
 
   if (failed) {
     return t("Try again");
   }
 
-  return step.status === "active"
+  return started
     ? t("Continue")
     : t({
         description: "[start-button] Button that starts a learning activity.",
@@ -51,16 +50,16 @@ function StartButton({
   failed,
   focus,
   onStart,
-  step,
+  started,
 }: {
   busy: boolean;
   disabled: boolean;
   failed: boolean;
   focus: boolean;
   onStart: () => void;
-  step: DayStep;
+  started: boolean;
 }) {
-  const label = useStartLabel({ failed, step });
+  const label = useStartLabel({ failed, started });
   const ref = useTapFocus(focus);
 
   return (
@@ -83,27 +82,25 @@ function ignore() {
 
 export function useNextStopStart({
   alternative,
-  block,
   limited,
-  start: openStep,
   state,
+  stop,
   stopping,
   tap,
 }: {
-  alternative: DayStep | null;
-  block: DayStep;
+  alternative: NextStopAlternative | null;
   limited: boolean;
-  start: (step: DayStep) => Promise<boolean>;
   state: "failed" | "ready" | "waiting";
+  stop: NextStopView;
   /** "Stop for today" is on its way, so Start no longer answers: the bar takes the learner one way. */
   stopping: boolean;
   tap: NextStopTap | null;
 }) {
   const opening = tap?.state === "opening";
-  const step = state === "waiting" ? (alternative ?? block) : block;
+  const shown = state === "waiting" ? (alternative ?? stop) : stop;
 
   const start = useSessionAction({
-    action: () => openStep(step),
+    action: () => shown.start(),
     enterKey: !limited && !opening && !stopping && (state !== "waiting" || alternative !== null),
   });
 
@@ -150,20 +147,20 @@ function BarNote({
 /** What the bar's main place holds: the cap's way on, Start, or the wait's own step. */
 function MainPlace({
   alternative,
-  block,
   focus,
   limit,
-  start,
-  state,
   quiz,
+  start,
+  started,
+  state,
 }: {
-  alternative: DayStep | null;
-  block: DayStep;
+  alternative: NextStopAlternative | null;
   focus: boolean;
   limit: LessonLimit | null;
-  start: ReturnType<typeof useNextStopStart>;
-  state: "failed" | "ready" | "waiting";
   quiz: React.ReactNode;
+  start: ReturnType<typeof useNextStopStart>;
+  started: boolean;
+  state: "failed" | "ready" | "waiting";
 }) {
   if (limit) {
     return <LimitMainLink limit={limit} />;
@@ -177,46 +174,43 @@ function MainPlace({
         failed={state === "failed"}
         focus={focus}
         onStart={start.run}
-        step={block}
+        started={started}
       />
     );
   }
 
   return alternative ? (
-    <AlternativeButton
-      alternative={alternative}
-      busy={start.busy}
-      disabled={start.stopping}
-      onStart={start.run}
-    />
+    <EnterButton busy={start.busy} disabled={start.stopping} enter="host" onClick={start.run}>
+      {alternative.action}
+    </EnterButton>
   ) : (
     quiz
   );
 }
 
 /**
- * Up next's bar: back into the story and one way on. "Stop for today" is the header menu's
- * (`stopDay`), so the bar only says when it failed and holds Start while it runs.
+ * Up next's bar: back into the story and one way on. "Stop for today" is the old day's menu item,
+ * so the bar only says when it failed (`stopFailed`) and holds Start while it runs.
  */
 export function NextStopActionBar({
   alternative,
-  block,
   limit,
   notWritten,
   start,
+  started,
   state,
-  stopDay,
+  stopFailed,
   story,
   tap,
   written,
 }: {
-  alternative: DayStep | null;
-  block: DayStep;
+  alternative: NextStopAlternative | null;
   limit: LessonLimit | null;
   notWritten: LessonNotWritten | null;
   start: ReturnType<typeof useNextStopStart>;
+  started: boolean;
   state: "failed" | "ready" | "waiting";
-  stopDay: { failed: boolean };
+  stopFailed: boolean;
   story: StoryEnd | null;
   tap: NextStopTap | null;
   written: boolean;
@@ -227,14 +221,12 @@ export function NextStopActionBar({
     <WaitSlot enterKey={!alternative} />
   );
 
-  const hasNote = start.failed || stopDay.failed || start.wait !== "none";
+  const hasNote = start.failed || stopFailed || start.wait !== "none";
 
   return (
     <TaskActionBar
       note={
-        hasNote && (
-          <BarNote startFailed={start.failed} stopFailed={stopDay.failed} wait={start.wait} />
-        )
+        hasNote && <BarNote startFailed={start.failed} stopFailed={stopFailed} wait={start.wait} />
       }
     >
       <QuestionActions
@@ -244,12 +236,12 @@ export function NextStopActionBar({
       >
         <MainPlace
           alternative={alternative}
-          block={block}
           focus={Boolean(tap?.focus) || written}
           limit={limit}
-          start={start}
-          state={state}
           quiz={quiz}
+          start={start}
+          started={started}
+          state={state}
         />
       </QuestionActions>
     </TaskActionBar>

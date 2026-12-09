@@ -3,7 +3,6 @@
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import {
   QuestionActions,
   QuestionBack,
@@ -12,73 +11,81 @@ import {
 } from "../../_components/question-actions";
 import { ChangeSaveError } from "../../_components/save-error";
 import { TaskActionBar } from "../../_components/task-layout";
-import { useStillMounted } from "../../_utils/use-still-mounted";
-import { toBuddyGlasses } from "../../ceremonies/use-ceremony-copy";
 import { LearnLink } from "../../learn-link";
+import { type ShownReminderAsk } from "../../reminders/reminder-offer";
+import { TaskMainLink } from "../../shell/task-frame";
 import { NextStepFailed } from "../action-failed";
-import { useSessionAction } from "../use-session-action";
 import { type StoryBeat } from "./story-beats";
 import { type StoryLink } from "./story-frame";
 import { useStoryHost } from "./story-host";
+import { useBeatChoice } from "./use-beat-choice";
 
 const SECOND_LINK_CLASS = cn(
   buttonVariants({ size: "xl", variant: "outline" }),
   "max-w-full shrink-0 max-lg:px-4",
 );
 
-function useGlassesChoice({
-  beat,
-  onChoose,
-  onNext,
-}: {
-  beat: StoryBeat | undefined;
-  onChoose?: (worn: boolean) => void;
-  onNext: () => void;
-}) {
-  const host = useStoryHost();
-  const stillMounted = useStillMounted();
-
-  const glasses =
-    beat?.kind === "milestone" && beat.milestoneKind === "glasses"
-      ? toBuddyGlasses(beat.key)
-      : null;
-
-  const wear = glasses && host?.wearGlasses ? host.wearGlasses : null;
-
-  const save = useSessionAction({
-    action: async () => {
-      const saved = Boolean(wear && glasses && (await wear(glasses).catch(() => false)));
-
-      if (saved && stillMounted()) {
-        onChoose?.(true);
-        onNext();
-      }
-
-      return saved;
-    },
-  });
-
-  return wear ? save : null;
-}
-
 function barNote({
-  glassesFailed,
+  choiceFailed,
   failed,
   lastNote,
 }: {
-  glassesFailed: boolean | undefined;
+  choiceFailed: boolean | undefined;
   failed: boolean;
   lastNote: React.ReactNode;
 }) {
-  if (glassesFailed) {
+  if (choiceFailed) {
     return <ChangeSaveError />;
   }
 
   return failed ? <NextStepFailed /> : lastNote;
 }
 
+function ignore() {
+  // The links are already on screen.
+}
+
+/** The bar's main place: what the screen offers, the story's last links, or Continue. */
+function MainPlace({
+  busy,
+  choice,
+  lastActions,
+  onNext,
+  signUpHref,
+}: {
+  busy: boolean;
+  choice: ReturnType<typeof useBeatChoice>;
+  lastActions: React.ReactNode;
+  onNext: () => void;
+  /** A reminder needs an address, so a learner without an account makes one first. */
+  signUpHref: string | null | undefined;
+}) {
+  const t = useExtracted();
+
+  if (signUpHref) {
+    return <TaskMainLink href={signUpHref}>{t("Create a free account")}</TaskMainLink>;
+  }
+
+  if (choice) {
+    return (
+      <QuestionMainAction action="continue" busy={choice.isPending} onPress={choice.run}>
+        {choice.label}
+      </QuestionMainAction>
+    );
+  }
+
+  return lastActions ?? <QuestionMainAction action="continue" busy={busy} onPress={onNext} />;
+}
+
+/** A question of its own ("Same time tomorrow?", the next level) is its two answers, with no way back between them. */
+function isQuestion(beat: StoryBeat): boolean {
+  return beat.kind === "nextLevel" || beat.kind === "week";
+}
+
 /** An earned screen's bar: Back, the screen's own second action, then Continue or the story's last links. */
 export function BeatBar({
+  answer,
+  ask,
   beat,
   busy,
   canGoBack,
@@ -87,12 +94,15 @@ export function BeatBar({
   lastNote,
   lastSecondAction,
   link: Link = LearnLink,
+  onAnswer,
   onBack,
-  onChoose,
   onNext,
   secondAction,
-  worn,
 }: {
+  /** What the learner already chose here: going back shows Continue, not the choice again. */
+  answer?: boolean;
+  /** The daily reminder the week's screen asks about; null when it doesn't. */
+  ask: ShownReminderAsk | null;
   beat: StoryBeat;
   busy: boolean;
   canGoBack: boolean;
@@ -101,36 +111,30 @@ export function BeatBar({
   lastNote: React.ReactNode;
   lastSecondAction: React.ReactNode;
   link?: StoryLink;
+  onAnswer?: (answer: boolean) => void;
   onBack: () => void;
-  /** A glasses screen's choice: worn, or left for now. */
-  onChoose?: (worn: boolean) => void;
   onNext: () => void;
   secondAction: React.ReactNode;
-  /** Glasses the learner already put on here: going back shows Continue, not the choice again. */
-  worn?: boolean;
 }) {
   const t = useExtracted();
   const host = useStoryHost();
-  const [chosen, setChosen] = useState(false);
   // A story that ends on links has no Continue to run after the choice: the links take its place.
-  const leave = lastActions ? () => setChosen(true) : onNext;
-  const choice = useGlassesChoice({ beat, onChoose, onNext: leave });
-  const glasses = chosen || worn ? null : choice;
+  const leave = lastActions ? ignore : onNext;
+  const choice = useBeatChoice({ answer, ask, beat, onAnswer, onNext: leave });
+  const signUpHref = beat.kind === "week" && choice ? ask?.signUpHref : null;
 
   return (
-    <TaskActionBar note={barNote({ failed, glassesFailed: glasses?.failed, lastNote })}>
+    <TaskActionBar note={barNote({ choiceFailed: choice?.failed, failed, lastNote })}>
       <QuestionActions
-        back={<QuestionBack disabled={!canGoBack || glasses?.isPending} onClick={onBack} />}
+        back={
+          choice && isQuestion(beat) ? undefined : (
+            <QuestionBack disabled={!canGoBack || choice?.isPending} onClick={onBack} />
+          )
+        }
         secondary={
           <>
-            {glasses && (
-              <QuestionSecondAction
-                disabled={glasses.isPending}
-                onClick={() => {
-                  onChoose?.(false);
-                  leave();
-                }}
-              >
+            {choice && (
+              <QuestionSecondAction disabled={choice.isPending} onClick={choice.decline}>
                 {t("Not now")}
               </QuestionSecondAction>
             )}
@@ -146,27 +150,17 @@ export function BeatBar({
               </Link>
             )}
 
-            {!glasses && lastSecondAction}
+            {!choice && lastSecondAction}
           </>
         }
       >
-        {lastActions && !glasses ? (
-          lastActions
-        ) : (
-          <QuestionMainAction
-            action="continue"
-            busy={busy || Boolean(glasses?.isPending)}
-            onPress={glasses ? glasses.run : onNext}
-          >
-            {glasses
-              ? t({
-                  description:
-                    "Puts the new glasses on the learner's buddy. The buddy wears them, not the learner.",
-                  message: "Wear them",
-                })
-              : null}
-          </QuestionMainAction>
-        )}
+        <MainPlace
+          busy={busy}
+          choice={choice}
+          lastActions={lastActions}
+          onNext={onNext}
+          signUpHref={signUpHref}
+        />
       </QuestionActions>
     </TaskActionBar>
   );

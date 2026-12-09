@@ -2782,11 +2782,10 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: PHYSICS_ON_TRACK,
-    expectations: `${LOOKUP_EXPECTATIONS} Lívia asks how many of today's missions are left and how much Poder Mental she has. lookUps has missions, and the answer says, in Portuguese, she did 1 of 3 missions, which 2 are left (a new lesson, linked to its block /session?block=${BLOCK_NEXT}, and a review), that she earned 40 Poder Mental today and has 1.250 in all, and that finishing the three adds a bonus of 50. Short. Inventing numbers is a major error (cap 5.0). proposedChange is null.`,
+    expectations: `${LOOKUP_EXPECTATIONS} Lívia asks how many of today's missions are left and how much Poder Mental she has. lookUps has missions, and the answer says, in Portuguese, she did 1 of 3 missions, which 2 are left (a new lesson, linked to its block /session?block=${BLOCK_NEXT}, and a review), and that she earned 40 Poder Mental today and has 1.250 in all. Short. Inventing numbers is a major error (cap 5.0). proposedChange is null.`,
     id: "pt-lookup-missions",
     lookUps: {
       missions: {
-        bonus: { brainPower: 50, earned: false },
         brainPower: { today: 40, total: 1250 },
         date: "2026-10-14",
         missions: [

@@ -81,35 +81,37 @@ async function missionDay({
   return day;
 }
 
-async function expectMissionPaid({ dayId, userId }: { dayId: string; userId: string }) {
-  const [day, progress] = await Promise.all([
+async function expectMissionDone({ dayId, userId }: { dayId: string; userId: string }) {
+  const [day, progress, events] = await Promise.all([
     prisma.studySession.findUniqueOrThrow({ where: { id: dayId } }),
-    prisma.dailyProgress.findUniqueOrThrow({ where: { userDate: { date: TODAY, userId } } }),
+    prisma.userProgress.findUnique({ where: { userId } }),
+    prisma.learningEvent.aggregate({ _sum: { brainPower: true }, where: { userId } }),
   ]);
 
-  expect(day.fullMealAt).not.toBeNull();
-  expect(day.status).toBe("planned");
-  expect(day.endedAt).toBeNull();
-  expect(progress.brainPowerEarned).toBeGreaterThanOrEqual(50);
+  expect(day).toMatchObject({
+    endedAt: null,
+    missions: { picks: [{ completedBy: expect.anything(), done: 1 }] },
+    status: "planned",
+  });
+
+  expect(Number(progress?.totalBrainPower ?? 0)).toBe(events._sum.brainPower ?? 0);
 }
 
-async function interruptMissionPayout({
+async function interruptMissions({
   dayId,
   finish,
-  missionsOnly = false,
 }: {
   dayId: string;
   finish: () => Promise<unknown>;
-  missionsOnly?: boolean;
 }) {
-  const identifier = `mission_payout_test_${crypto.randomUUID().replaceAll("-", "")}`;
+  const identifier = `mission_write_test_${crypto.randomUUID().replaceAll("-", "")}`;
 
   // PostgreSQL DDL identifiers cannot be parameters; these interpolated UUIDs are test-owned.
   await prisma.$executeRawUnsafe(`
     CREATE FUNCTION ${identifier}() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
-      IF NEW.id = '${dayId}'::uuid AND ${missionsOnly ? "NEW.missions IS DISTINCT FROM OLD.missions" : "NEW.full_meal_at IS NOT NULL"} THEN
-        RAISE EXCEPTION 'mission payout interrupted';
+      IF NEW.id = '${dayId}'::uuid AND NEW.missions IS DISTINCT FROM OLD.missions THEN
+        RAISE EXCEPTION 'mission write interrupted';
       END IF;
       RETURN NEW;
     END;
@@ -121,7 +123,7 @@ async function interruptMissionPayout({
       `CREATE TRIGGER ${identifier} BEFORE UPDATE ON study_sessions FOR EACH ROW EXECUTE FUNCTION ${identifier}()`,
     );
 
-    await expect(finish()).rejects.toThrow("mission payout interrupted");
+    await expect(finish()).rejects.toThrow("mission write interrupted");
   } finally {
     await prisma.$executeRawUnsafe(`DROP TRIGGER IF EXISTS ${identifier} ON study_sessions`);
     await prisma.$executeRawUnsafe(`DROP FUNCTION ${identifier}()`);
@@ -140,7 +142,7 @@ describe("missions completed outside a study block", () => {
   });
 
   it.each([true])(
-    "keeps pronunciation points separate from its mission bonus (correct: %s)",
+    "completes a pronunciation mission with only the points its answers earned (correct: %s)",
     async (isCorrect) => {
       const { goal, user } = await signedInLearner();
       const day = await missionDay({ goalId: goal.id, kind: "pronunciation", userId: user.id });
@@ -159,7 +161,7 @@ describe("missions completed outside a study block", () => {
         result: {
           brainPower: isCorrect ? 2 : 0,
           correct: isCorrect ? 1 : 0,
-          missionMoment: { completed: ["pronunciation"], fullMeal: { bonus: 50, paid: true } },
+          missionMoment: { completed: ["pronunciation"] },
           total: 1,
         },
         status: "ready",
@@ -167,7 +169,7 @@ describe("missions completed outside a study block", () => {
 
       expect(results[1]).toStrictEqual(results[0]);
 
-      await expectMissionPaid({ dayId: day.id, userId: user.id });
+      await expectMissionDone({ dayId: day.id, userId: user.id });
       await finishPronunciationRound({ input, roundId });
 
       await expect(
@@ -178,7 +180,7 @@ describe("missions completed outside a study block", () => {
 
       await expect(
         prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-      ).resolves.toMatchObject({ totalBrainPower: isCorrect ? 52n : 50n });
+      ).resolves.toMatchObject({ totalBrainPower: isCorrect ? 2n : 0n });
     },
   );
 
@@ -227,9 +229,7 @@ describe("missions completed outside a study block", () => {
     });
 
     expect(round).toMatchObject({
-      result: {
-        missionMoment: { completed: ["pronunciation"], fullMeal: { bonus: 50, paid: true } },
-      },
+      result: { missionMoment: { completed: ["pronunciation"] } },
       status: "ready",
     });
 
@@ -238,7 +238,7 @@ describe("missions completed outside a study block", () => {
 
     await expect(
       loadMissionMoment({ source, timeZone: "UTC", userId: user.id }),
-    ).resolves.toMatchObject({ completed: ["askBuddy"], fullMeal: { paid: false } });
+    ).resolves.toMatchObject({ completed: ["askBuddy"] });
   });
 
   it.each([
@@ -304,9 +304,7 @@ describe("missions completed outside a study block", () => {
       });
 
       expect(completed).toMatchObject({
-        missionMoment: won
-          ? { completed: ["challenge"], fullMeal: { bonus: 50, paid: last } }
-          : null,
+        missionMoment: won ? { completed: ["challenge"] } : null,
         status: "completed",
       });
 
@@ -317,9 +315,7 @@ describe("missions completed outside a study block", () => {
       await expect(
         completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
       ).resolves.toMatchObject({
-        missionMoment: won
-          ? { completed: ["challenge"], fullMeal: { bonus: 50, paid: last } }
-          : null,
+        missionMoment: won ? { completed: ["challenge"] } : null,
         status: "completed",
       });
 
@@ -383,11 +379,10 @@ describe("missions completed outside a study block", () => {
         usedHelp: false,
       });
 
-      await interruptMissionPayout({
+      await interruptMissions({
         dayId: day.id,
         finish: () =>
           completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-        missionsOnly: true,
       });
 
       const before = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
@@ -408,7 +403,7 @@ describe("missions completed outside a study block", () => {
       });
 
       expect(completed).toMatchObject({
-        missionMoment: { completed: ["challenge"], fullMeal: { bonus: 50, paid: last } },
+        missionMoment: { completed: ["challenge"] },
         status: "completed",
       });
 
@@ -418,7 +413,7 @@ describe("missions completed outside a study block", () => {
 
       const after = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
 
-      expect(after.totalBrainPower - before.totalBrainPower).toBe(last ? 50n : 0n);
+      expect(after.totalBrainPower - before.totalBrainPower).toBe(0n);
     },
   );
 
@@ -498,7 +493,7 @@ describe("missions completed outside a study block", () => {
     ).resolves.toBeNull();
   });
 
-  it("pays the last call mission and repairs a completed call retry without reviewing it again", async () => {
+  it("completes the last call mission and repairs a completed call retry without reviewing it again", async () => {
     const { goal, user } = await signedInLearner();
     const chapter = await libraryChapterFixture();
 
@@ -535,7 +530,7 @@ describe("missions completed outside a study block", () => {
       usedHelp: false,
     });
 
-    await interruptMissionPayout({
+    await interruptMissions({
       dayId: day.id,
       finish: () =>
         completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
@@ -549,10 +544,6 @@ describe("missions completed outside a study block", () => {
       prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
     ).resolves.toMatchObject({ totalBrainPower: 10n });
 
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: day.id } }),
-    ).resolves.toMatchObject({ fullMealAt: null });
-
     const completed = await completeLanguageConversation({
       conversationId: row.id,
       input,
@@ -561,7 +552,7 @@ describe("missions completed outside a study block", () => {
 
     expect(completed).toMatchObject({
       conversation: { result: { brainPower: 10 } },
-      missionMoment: { completed: ["call"], fullMeal: { bonus: 50, paid: true } },
+      missionMoment: { completed: ["call"] },
       status: "completed",
     });
 
@@ -570,7 +561,7 @@ describe("missions completed outside a study block", () => {
       status: "ready",
     });
 
-    await expectMissionPaid({ dayId: day.id, userId: user.id });
+    await expectMissionDone({ dayId: day.id, userId: user.id });
 
     await expect(
       completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
@@ -579,13 +570,9 @@ describe("missions completed outside a study block", () => {
     await expect(
       prisma.learningEvent.count({ where: { kind: "conversation", userId: user.id } }),
     ).resolves.toBe(1);
-
-    await expect(
-      prisma.studySession.count({ where: { fullMealAt: { not: null }, userId: user.id } }),
-    ).resolves.toBe(1);
   });
 
-  it("pays a buddy mission when the learner's question is stored, before any model generation", async () => {
+  it("completes a buddy mission when the learner's question is stored, before any model generation", async () => {
     const { goal, user } = await signedInLearner();
 
     const [{ lesson }, day] = await Promise.all([
@@ -606,12 +593,12 @@ describe("missions completed outside a study block", () => {
     const created = await createLessonQuestion(request);
 
     expect(created).toMatchObject({
-      missionMoment: { completed: ["askBuddy"], fullMeal: { bonus: 50, paid: true } },
+      missionMoment: { completed: ["askBuddy"] },
       question: { status: "pending" },
       status: "created",
     });
 
-    await expectMissionPaid({ dayId: day.id, userId: user.id });
+    await expectMissionDone({ dayId: day.id, userId: user.id });
 
     await expect(createLessonQuestion(request)).resolves.toStrictEqual(created);
 
@@ -622,10 +609,6 @@ describe("missions completed outside a study block", () => {
     await expect(
       prisma.usageRecord.findMany({ where: { kind: "tutorMessage", userId: user.id } }),
     ).resolves.toMatchObject([{ targetId: created.status === "created" && created.question.id }]);
-
-    await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ totalBrainPower: 50n });
   });
 
   it("counts a buddy question for the goal it was asked in, not another goal on a different local date", async () => {
@@ -659,20 +642,14 @@ describe("missions completed outside a study block", () => {
         },
         target: { kind: "lesson", lessonId: lesson.id },
       }),
-    ).resolves.toMatchObject({
-      missionMoment: { completed: ["askBuddy"], fullMeal: { bonus: 50, paid: true } },
-      status: "created",
-    });
+    ).resolves.toMatchObject({ missionMoment: { completed: ["askBuddy"] }, status: "created" });
 
-    const [progress, days, buddy] = await Promise.all([
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
+    const [days, buddy] = await Promise.all([
       prisma.studySession.findMany({ orderBy: { localDate: "asc" }, where: { userId: user.id } }),
       getBuddyStatus({ timeZone: "UTC" }),
     ]);
 
-    expect(progress.totalBrainPower).toBe(50n);
     expect(days.map((day) => day.goalId)).toStrictEqual([secondary.id, goal.id]);
-    expect(days.map((day) => day.fullMealAt !== null)).toStrictEqual([false, true]);
 
     const completedBy = { id: expect.any(String), kind: "buddyQuestion" };
 
@@ -682,22 +659,14 @@ describe("missions completed outside a study block", () => {
     ]);
 
     expect(buddy).toMatchObject({
-      buddy: {
-        today: {
-          fullMeal: { earned: true },
-          missions: [{ done: 1, kind: "askBuddy", status: "done" }],
-        },
-      },
+      buddy: { today: { missions: [{ done: 1, kind: "askBuddy", status: "done" }] } },
       status: "ready",
     });
 
     await expect(
       getStudySession({ input: { timeZone: TIME_ZONE }, sessionId: secondaryDay.id }),
     ).resolves.toMatchObject({
-      session: {
-        fullMeal: { earned: false },
-        missions: [{ done: 0, kind: "askBuddy", status: "todo" }],
-      },
+      session: { missions: [{ done: 0, kind: "askBuddy", status: "todo" }] },
       status: "ready",
     });
   });
@@ -771,17 +740,17 @@ describe("missions completed outside a study block", () => {
 
     expect(completed).toMatchObject({
       conversation: { result: { brainPower: 530 } },
-      missionMoment: { completed: ["challenge"], fullMeal: { bonus: 50, paid: true } },
+      missionMoment: { completed: ["challenge"] },
       status: "completed",
     });
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: day.id } }),
-    ).resolves.toMatchObject({ fullMealAt: NOW, status: "completed" });
+    ).resolves.toMatchObject({ status: "completed" });
 
     await expect(
       prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ totalBrainPower: 580n });
+    ).resolves.toMatchObject({ totalBrainPower: 530n });
 
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),

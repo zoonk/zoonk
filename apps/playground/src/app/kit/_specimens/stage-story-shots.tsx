@@ -11,31 +11,13 @@ import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { ArrowUpIcon, BrainIcon, RotateCcwIcon } from "lucide-react";
 import { DUEL_SIZES } from "./duel-fixtures";
-import { DAY_MS, MONDAY } from "./specimen-dates";
+import { readBeat } from "./next-fixtures";
 import { type StageShot } from "./stage-screen";
-import { Answers, BrainPower, Buddy, LESSON, Time } from "./stage-shot-parts";
+import { Answers, BrainPower, Buddy, LESSON } from "./stage-shot-parts";
 
-const TODAY_INDEX = 4;
-const WEEK_DONE = [true, true, false, true, true, false, false];
-
-const DAY_TASKS = 3;
-const DAY_MINUTES = 14;
+const WEEK = readBeat("first-lesson-of-the-day", "week");
 const DUEL_ANSWERS = 8;
 const DUEL_ANSWER_POINTS = 36;
-
-const WEEK = WEEK_DONE.map((done, index) => ({
-  completed: done ? DAY_TASKS : 0,
-  date: new Date(MONDAY + index * DAY_MS),
-  goalMinutes: 15,
-  hitGoal: done,
-  isToday: index === TODAY_INDEX,
-  kind: "study" as const,
-  minutes: done ? DAY_MINUTES : 0,
-  studied: done,
-  total: DAY_TASKS,
-}));
-
-const LOCAL_DATE = new Date(MONDAY + TODAY_INDEX * DAY_MS);
 const DUEL_WON = 5;
 const DUEL_ROUNDS = 7;
 
@@ -122,13 +104,9 @@ export function getStoryShots(arrives: boolean): Record<string, StageShot> {
       body: (
         <>
           <StageObject>
-            <StageWeek arrives={arrives} days={WEEK} localDate={LOCAL_DATE} />
+            <StageWeek arrives={arrives} days={WEEK.days} today={WEEK.today} />
           </StageObject>
-          <StageTitle>Done for today</StageTitle>
-          <StageReadouts>
-            <Time minutes={DAY_MINUTES} />
-            <BrainPower arrives={arrives} points={79} />
-          </StageReadouts>
+          <StageTitle>2 days this week</StageTitle>
         </>
       ),
     },

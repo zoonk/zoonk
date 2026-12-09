@@ -3,7 +3,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { ClockIcon, NotebookTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { GoalRing } from "../_components/goal-ring";
 import {
   ListGroup,
   ListRowContent,
@@ -13,7 +12,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { WEEK_ROW_CLASS, isMissed } from "../_components/week-row";
+import { WEEK_ROW_CLASS } from "../_components/week-row";
 import { moveFocusWithArrows } from "../_utils/arrow-focus";
 import { useFormatDuration } from "../_utils/time-format";
 import { useTodayScreen } from "./today-context";
@@ -29,7 +28,6 @@ function WeekDays() {
   const weeklies = today.weeklyActivities ?? [];
   const { days } = today.session.week;
   const todayIndex = days.findIndex((day) => day.isToday);
-  const localDate = days[todayIndex]?.date ?? today.session.localDate;
   const focusIndex = Math.max(0, todayIndex);
 
   return (
@@ -50,13 +48,6 @@ function WeekDays() {
           </li>
         ))}
       </ol>
-
-      {days.some((day) => isMissed(day, localDate)) && (
-        <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-          <GoalRing className="size-3.5" share={0} track="missed" />
-          {t("Not studied")}
-        </p>
-      )}
     </div>
   );
 }

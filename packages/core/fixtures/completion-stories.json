@@ -109,14 +109,14 @@
   },
   "all-missions": {
     "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a02",
-    "brainPower": 80,
+    "brainPower": 30,
     "capsulesOpened": 0,
     "ceremony": null,
     "certificates": [],
     "checkpoint": null,
     "completedMissions": ["practice"],
     "correct": 2,
-    "fullMeal": { "bonus": 50, "paid": true },
+    "fullMeal": { "bonus": 0, "paid": false },
     "milestones": [],
     "missions": [{ "kind": "practice", "done": 1, "total": 1, "status": "done" }],
     "netScore": null,
@@ -159,7 +159,7 @@
           "kind": "missions",
           "completed": ["practice"],
           "offered": [{ "kind": "practice", "done": 1, "total": 1, "status": "done" }],
-          "bonus": { "amount": 50, "paid": true }
+          "bonus": { "amount": 0, "paid": false }
         }
       ]
     }

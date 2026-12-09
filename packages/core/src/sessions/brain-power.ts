@@ -20,7 +20,6 @@ const FIRST_REPEAT_POINTS = 1;
 export const BRAIN_POWER_BONUS = {
   capsuleOpened: 5,
   finalBoss: 800,
-  fullMeal: 50,
   lessonFinished: 10,
   phaseBoss: 500,
   skillMastered: 25,

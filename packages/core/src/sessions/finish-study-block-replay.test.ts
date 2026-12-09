@@ -270,6 +270,7 @@ describe("finishing a block that already finished", () => {
               outcome: "lost",
               seconds: 360,
             }),
+            expect.objectContaining({ kind: "week" }),
             expect.objectContaining({ color: "yellow", kind: "level" }),
             expect.objectContaining({ kind: "milestone", milestoneKind: "belt" }),
           ],
@@ -296,7 +297,9 @@ describe("finishing a block that already finished", () => {
     await expect(
       finishStudyBlock({ blockId: day.block.id, input, sessionId: day.session.id }),
     ).resolves.toMatchObject({
-      completion: { story: { beats: [{ brainPower: 2, correct: 1, kind: "done" }] } },
+      completion: {
+        story: { beats: [{ brainPower: 2, correct: 1, kind: "done" }, { kind: "week" }] },
+      },
       status: "ready",
     });
   });
@@ -317,12 +320,12 @@ describe("finishing a block that already finished", () => {
     await expect(day.finish()).resolves.toMatchObject({
       completion: {
         completedMissions: ["practice"],
-        fullMeal: { bonus: 50, paid: true },
         sessionCompleted: true,
         story: {
           beats: [
             expect.objectContaining({ kind: "done" }),
-            expect.objectContaining({ bonus: { amount: 50, paid: true }, kind: "missions" }),
+            expect.objectContaining({ kind: "week" }),
+            expect.objectContaining({ completed: ["practice"], kind: "missions" }),
           ],
         },
       },
@@ -333,7 +336,7 @@ describe("finishing a block that already finished", () => {
   it("says the belt level and the tenth of Energy it reached, with its ceremony until it's shown", async () => {
     const day = await setup(null, { missions: PRACTICE_MISSION });
 
-    const progress = { currentEnergy: 79.9, lastActiveAt: new Date(), totalBrainPower: 2490n };
+    const progress = { currentEnergy: 79.9, lastActiveAt: new Date(), totalBrainPower: 2499n };
 
     await prisma.userProgress.upsert({
       create: { ...progress, userId: day.user.id },

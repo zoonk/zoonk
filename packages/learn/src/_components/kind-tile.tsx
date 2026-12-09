@@ -2,6 +2,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import {
   BookOpenIcon,
   DumbbellIcon,
+  ListChecksIcon,
   type LucideIcon,
   MessagesSquareIcon,
   NetworkIcon,
@@ -21,14 +22,15 @@ export type LearnKind =
   | "mistakes"
   | "mock"
   | "practice"
-  | "review";
+  | "review"
+  | "test";
 
 type KindMarks = { fill: string; icon: LucideIcon; text: string };
 
 /**
  * Kinds that do the same job share a hue and differ by their icon: review, practice and mistakes
- * go back over what was learned, a mock and a challenge test what the learner knows, and an essay
- * makes something as a conversation does.
+ * go back over what was learned, a mock, a challenge and a test check what the learner knows, and an
+ * essay makes something as a conversation does.
  */
 const KIND_MARKS = {
   challenge: { fill: "bg-kind-mock", icon: SwordsIcon, text: "text-kind-mock" },
@@ -44,6 +46,7 @@ const KIND_MARKS = {
   mock: { fill: "bg-kind-mock", icon: TimerIcon, text: "text-kind-mock" },
   practice: { fill: "bg-kind-review", icon: DumbbellIcon, text: "text-kind-review" },
   review: { fill: "bg-kind-review", icon: RotateCcwIcon, text: "text-kind-review" },
+  test: { fill: "bg-kind-mock", icon: ListChecksIcon, text: "text-kind-mock" },
 } as const satisfies Readonly<Record<LearnKind, KindMarks>>;
 
 export function kindFillClass(kind: LearnKind): string {

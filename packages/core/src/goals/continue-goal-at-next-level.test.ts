@@ -12,10 +12,17 @@ import { continueGoalAtNextLevel } from "./continue-goal-at-next-level";
 import { startGoalAudienceBuild } from "./goal-audience-wait";
 import { startCourseGoal } from "./start-course-goal";
 
+const SAVED_PATH = { inputsKey: "path:saved" };
+
 async function setup(options: Omit<Parameters<typeof courseGoalFixture>[0], "userId"> = {}) {
   const user = await userFixture();
   const fixture = await courseGoalFixture({ ...options, userId: user.id });
-  await learningProfileFixture({ activeGoalId: fixture.goal.id, userId: user.id });
+
+  await Promise.all([
+    learningProfileFixture({ activeGoalId: fixture.goal.id, userId: user.id }),
+    prisma.plan.update({ data: SAVED_PATH, where: { id: fixture.plan.id } }),
+  ]);
+
   mockSession(user.id);
   return { ...fixture, user };
 }
@@ -43,7 +50,7 @@ describe(continueGoalAtNextLevel, () => {
   });
 
   it("completes the finished goal and starts the course's next level in its place", async () => {
-    const { course, goal, plan, user } = await setup({
+    const { course, goal, user } = await setup({
       details: {
         level: "none",
         onboardingId: "onboarding-1",
@@ -51,11 +58,6 @@ describe(continueGoalAtNextLevel, () => {
         reason: "Curious",
       },
       statuses: [...FINISHED],
-    });
-
-    await prisma.plan.update({
-      data: { settings: { weekdayMinutes: [0, 20, 20, 20, 20, 20, 0] } },
-      where: { id: plan.id },
     });
 
     const flush = runDeferredWork();
@@ -78,7 +80,6 @@ describe(continueGoalAtNextLevel, () => {
       kind: "learn",
       primaryCourseId: course.id,
       prompt: goal.prompt,
-      studyDays: [1, 2, 3, 4, 5],
       title: "Quantum physics",
     });
 
@@ -101,8 +102,14 @@ describe(continueGoalAtNextLevel, () => {
       { replacesGoalId: goal.id },
     );
 
-    await expect(continueGoalAtNextLevel(goal.id)).resolves.toStrictEqual({
-      status: "noNextLevel",
+    await prisma.userLearningProfile.update({
+      data: { activeGoalId: goal.id },
+      where: { userId: user.id },
+    });
+
+    await expect(continueGoalAtNextLevel(goal.id)).resolves.toMatchObject({
+      goal: { id: next?.id, isActive: true },
+      status: "existing",
     });
 
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
@@ -163,8 +170,9 @@ describe(continueGoalAtNextLevel, () => {
 
     await prisma.goal.update({ data: { details: {} }, where: { id: next?.id } });
 
-    await expect(continueGoalAtNextLevel(goal.id)).resolves.toStrictEqual({
-      status: "noNextLevel",
+    await expect(continueGoalAtNextLevel(goal.id)).resolves.toMatchObject({
+      goal: { id: next?.id },
+      status: "existing",
     });
 
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
@@ -180,8 +188,10 @@ describe(continueGoalAtNextLevel, () => {
 
     expect(results.map((result) => result.status).toSorted()).toStrictEqual([
       "created",
-      "noNextLevel",
+      "existing",
     ]);
+
+    expect(new Set(results.map((result) => "goal" in result && result.goal.id)).size).toBe(1);
 
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
 
@@ -232,7 +242,10 @@ describe(continueGoalAtNextLevel, () => {
       const source =
         start === "unlinked" ? await courseFixture({ isPublished: true, language: "pt" }) : null;
 
-      await prisma.course.update({ data: { isPublished: true }, where: { id: fixture.course.id } });
+      await Promise.all([
+        prisma.course.update({ data: { isPublished: true }, where: { id: fixture.course.id } }),
+        prisma.plan.update({ data: SAVED_PATH, where: { id: fixture.plan.id } }),
+      ]);
 
       if (source) {
         const second = await courseFixture({ isPublished: true });

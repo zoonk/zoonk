@@ -4,6 +4,7 @@ import { loadPreparingMockPositions } from "../_utils/preparing-mock-blocks";
 import { type StudySessionRow } from "../_utils/study-session-access";
 import { type Mission } from "../missions";
 import { readMissionDocument } from "./catalog";
+import { loadMissionCounts } from "./goal-missions";
 import { type DayProgressReader, asSavedMission, loadMissionDayViews } from "./mission-day-views";
 
 /** Read-only shared mission projection; never replaces a saved pick. */
@@ -29,6 +30,11 @@ export async function getDayMissions({
 
   if (!document) {
     return [];
+  }
+
+  if (document.source === "path") {
+    const { goal, localDate } = storedSession;
+    return goal ? loadMissionCounts({ client, goal, localDate, picks: document.picks }) : [];
   }
 
   const blocks = displayBlocks ?? storedSession.blocks;

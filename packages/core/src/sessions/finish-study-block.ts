@@ -8,7 +8,6 @@ import {
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
-import { findReminderOffer } from "../reminders/_utils/reminder-offer";
 import { getSession } from "../users/get-session";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { readFocusedBlockSeconds } from "./_utils/block-timing";
@@ -236,16 +235,12 @@ export async function finishLessonBlock({
     trackBlockCompleted({ block: owned.block, seconds: finish.seconds, session: owned.session });
   }
 
-  const [testOutOffer, finishedChapter, reminderOffer] = await Promise.all([
+  const [testOutOffer, finishedChapter] = await Promise.all([
     lessonId && goalId ? findTestOutOffer({ goalId, lessonId, userId: owned.userId }) : null,
     // Read again: marking the block done may have finished the chapter after `finish` was read.
     prisma.learningEvent
       .findUniqueOrThrow({ select: { contentIds: true }, where: { id: finish.id } })
       .then((event) => readFinishedChapter(event.contentIds)),
-    findReminderOffer({
-      goalStudyTime: owned.session.goal?.studyTime ?? null,
-      userId: owned.userId,
-    }),
   ]);
 
   const completion = await completeBlockMoment({
@@ -260,7 +255,7 @@ export async function finishLessonBlock({
       correct: finish.correctAnswers,
       finishedChapter,
       netScore: null,
-      reminderOffer,
+      reminderOffer: null,
       testOutOffer,
       topHyperdrive: 0,
       total: finish.correctAnswers + finish.incorrectAnswers,

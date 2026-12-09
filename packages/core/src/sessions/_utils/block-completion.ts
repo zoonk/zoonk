@@ -5,11 +5,9 @@ import { loadCeremony } from "../../milestones/load-ceremony";
 import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
 import { loadBlockGoalNext } from "../../sets/_utils/block-goal-next";
-import { withSetDone } from "../../sets/_utils/set-done";
 import { type BlockPayload } from "../block-payload";
 import { isTricksterDuel } from "../brain-power";
 import { type StudyBlockCompletion } from "../completion-contract";
-import { getMissionBonus } from "../missions";
 import { type MissionCompletionSource } from "../missions/settle-missions";
 import { NOTHING_REACHED, getReached } from "../reached";
 import { basicStory, doneBeat } from "../story-facts";
@@ -84,8 +82,6 @@ export async function completeBlockMoment({
   const settled = await settleSessionDay({ blockId, sessionId, source, timeZone, userId });
 
   const { missionResult } = settled;
-  const bonus = getMissionBonus(settled.missions);
-  const fullMeal = missionResult.fullMealPaid ? bonus : 0;
 
   const bossWon =
     result.checkpoint && isTricksterDuel(result.checkpoint) && result.checkpoint.passed;
@@ -98,10 +94,7 @@ export async function completeBlockMoment({
 
   // The completion carries the settled queue, so its next step and aside never depend on an earlier lesson prefetch.
   const [milestones, queue] = await Promise.all([
-    awardMilestones({
-      ...getBlockMilestoneAwards({ bonusReward: settled.fullMealReward, payload, reward }),
-      userId,
-    }),
+    awardMilestones({ ...getBlockMilestoneAwards({ bonusReward: null, payload, reward }), userId }),
     loadCompletionQueue({ blockId, sessionId, timeZone, userId }),
   ]);
 
@@ -122,31 +115,21 @@ export async function completeBlockMoment({
         opening: doneBeat({ ...result, completionId: blockId, seconds, taskKind: block.kind }),
       }));
 
-  const awarded = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
-  const story = awarded && (await withSetDone({ blockId, story: awarded }));
+  const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
   const goalNext = await loadBlockGoalNext({ blockId, timeZone });
 
   return {
     ...queue,
     ...result,
     blockId,
-    brainPower: result.brainPower + fullMeal,
     ceremony,
     certificates,
     completedMissions: missionResult.completed,
-    fullMeal: { bonus, paid: missionResult.fullMealPaid },
+    fullMeal: { bonus: 0, paid: false },
     milestones,
     missions: settled.missions,
     ...(story && { story }),
     ...(goalNext && { goalNext }),
-    reached: energy
-      ? getReached({
-          brainPower: {
-            after: reward.brainPower.after + fullMeal,
-            before: reward.brainPower.before,
-          },
-          energy,
-        })
-      : NOTHING_REACHED,
+    reached: energy ? getReached({ brainPower: reward.brainPower, energy }) : NOTHING_REACHED,
   };
 }

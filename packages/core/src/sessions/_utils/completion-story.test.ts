@@ -1,0 +1,101 @@
+import { prisma } from "@zoonk/db";
+import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it } from "vitest";
+import { mockSession } from "../../_test-utils/mock-session";
+import { courseGoalFixture } from "../../view-models/_test-utils/course-goal";
+import { toBlockPayload } from "../block-payload";
+import { type StoryFacts, doneBeat } from "../story-facts";
+import { keepBlockStory, withLiveAwards } from "./completion-story";
+
+async function finishedBlock(facts: (goalId: string) => Partial<StoryFacts>) {
+  const user = await userFixture();
+
+  const { goal, plan } = await courseGoalFixture({
+    statuses: ["done", "done", "done", "done"],
+    userId: user.id,
+  });
+
+  await prisma.plan.update({ data: { inputsKey: "path:saved" }, where: { id: plan.id } });
+  const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+  const completedAt = new Date();
+  const block = await studySessionBlockFixture({ sessionId: session.id });
+
+  await prisma.studySessionBlock.update({
+    data: {
+      completedAt,
+      payload: toBlockPayload({
+        storyFacts: {
+          brainPower: { after: 0, before: 0 },
+          energy: { after: 0, before: 0 },
+          opening: doneBeat({
+            brainPower: 0,
+            completionId: block.id,
+            correct: 1,
+            taskKind: "practice",
+            total: 1,
+          }),
+          ...facts(goal.id),
+        },
+      }),
+      status: "completed",
+    },
+    where: { id: block.id },
+  });
+
+  mockSession(user.id);
+  return { block, completedAt, goal, user };
+}
+
+const FINISHED_SET = {
+  brainPower: 90,
+  lessonsDone: 2,
+  nextKind: null,
+  setId: crypto.randomUUID(),
+  stops: [
+    { kind: "lesson", status: "done" },
+    { kind: "lesson", status: "known" },
+    { kind: "lesson", status: "done" },
+    { kind: "practice", status: "skipped" },
+  ],
+  title: "Inside the atom",
+} satisfies StoryFacts["finishedSet"];
+
+describe("a finish that ends its set and its goal", () => {
+  it("plays the finished set and the next level after an award carried from earlier", async () => {
+    const { block, completedAt, goal, user } = await finishedBlock((goalId) => ({
+      finishedGoalId: goalId,
+      finishedSet: FINISHED_SET,
+    }));
+
+    await milestoneFixture({
+      earnedAt: new Date(completedAt.getTime() - 60_000),
+      key: "yellow",
+      kind: "belt",
+      userId: user.id,
+    });
+
+    const kept = await keepBlockStory({ blockId: block.id, userId: user.id });
+
+    if (!kept.story) {
+      throw new Error("Expected the block's story");
+    }
+
+    const { beats } = await withLiveAwards({ completedAt, story: kept.story, userId: user.id });
+
+    expect(beats).toMatchObject([
+      { kind: "done" },
+      { carried: true, key: "yellow", kind: "milestone" },
+      { ...FINISHED_SET, kind: "setDone" },
+      { kind: "nextLevel", offer: { goalId: goal.id, kind: "level", level: "beginner" } },
+    ]);
+
+    await expect(keepBlockStory({ blockId: block.id, userId: user.id })).resolves.toStrictEqual(
+      kept,
+    );
+  });
+});

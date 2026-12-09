@@ -183,7 +183,7 @@ describe("a lesson begun outside the session when midnight comes", () => {
     });
 
     expect(outcome).toMatchObject({
-      completion: { studyBlock: { fullMeal: { paid: true }, sessionCompleted: true } },
+      completion: { studyBlock: { sessionCompleted: true } },
       status: "completed",
     });
 

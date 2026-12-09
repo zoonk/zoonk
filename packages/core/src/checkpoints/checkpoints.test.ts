@@ -357,7 +357,6 @@ describe("phase checkpoint (boss)", () => {
       completion: {
         checkpoint: { correct: 3, passMark: 4, passed: false, total: 5 },
         completedMissions: [],
-        fullMeal: { paid: false },
         missions: expect.arrayContaining([
           expect.objectContaining({ done: 0, kind: "challenge", status: "todo", total: 1 }),
         ]),

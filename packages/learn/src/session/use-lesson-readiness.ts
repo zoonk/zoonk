@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { usePoll } from "../_utils/use-poll";
-import { type NextStopActions } from "./next-stop";
 import { type LessonReadiness } from "./session-types";
 import { type ShownLesson, getShownLesson } from "./shown-lesson";
 
@@ -15,7 +14,10 @@ export function useLessonReadiness({
   lesson,
   lessonId,
 }: ShownLesson & {
-  actions: Pick<NextStopActions, "readLesson" | "refresh">;
+  actions: {
+    readLesson?: (lessonId: string) => Promise<LessonReadiness | null>;
+    refresh: () => void;
+  };
   enabled: boolean;
   lessonId: string | null;
 }) {

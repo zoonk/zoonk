@@ -42,11 +42,5 @@ export function ConversationMissionMoment({ moment }: { moment: MissionMomentVie
     return null;
   }
 
-  return (
-    <MissionMoment
-      completed={moment.completed}
-      fullMeal={moment.fullMeal}
-      missions={moment.missions}
-    />
-  );
+  return <MissionMoment completed={moment.completed} missions={moment.missions} />;
 }

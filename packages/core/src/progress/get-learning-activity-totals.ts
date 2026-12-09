@@ -8,6 +8,7 @@ import {
   getTotalLearningDays,
   getTotalLearningTime,
   getTotalLessonsCompleted,
+  isLearningDay,
 } from "./progress-metrics";
 
 export type LearningActivityTotals = {
@@ -24,7 +25,7 @@ async function findLearningActivityTotals({
     const rows = await readLifetimeDailyProgress(userId);
 
     return {
-      learningDays: rows.filter((row) => row.lessonsCompleted > 0).length,
+      learningDays: rows.filter((row) => isLearningDay(row)).length,
       totalLearningSeconds: rows.reduce((sum, row) => sum + row.timeSpentSeconds, 0),
       totalLessonCompletions: rows.reduce((sum, row) => sum + row.lessonsCompleted, 0),
     };

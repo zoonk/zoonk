@@ -24,11 +24,10 @@ export type SessionState = z.infer<typeof sessionStateSchema>;
 /** Retain paid mastery bonuses so a skill that declines and recovers is never rewarded twice in a session. */
 const sessionSnapshotSchema = sessionStateSchema.extend({
   fullMealReward: brainPowerRewardSchema.optional(),
-  fullMealSource: z.object({ id: z.string(), kind: z.string() }).optional(),
   masteryRewards: z.record(z.string(), rewardSchema).default({}),
 });
 
-/** A full meal paid before the session's first block started leaves only its reward here. */
+/** The previous release paid a day's missions, and can leave only that reward here. */
 const fullMealSnapshotSchema = z.object({ fullMealReward: brainPowerRewardSchema });
 
 export function readFullMealReward(value: unknown) {

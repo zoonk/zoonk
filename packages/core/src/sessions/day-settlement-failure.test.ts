@@ -19,7 +19,6 @@ import { runOwedSettlements } from "./_test-utils/owed-settlements";
 import { SESSION_NOW, SESSION_TODAY } from "./_test-utils/session-goal";
 import { settleSessionDay } from "./_utils/settle-session-day";
 import { toBlockPayload } from "./block-payload";
-import { BRAIN_POWER_BONUS } from "./brain-power";
 import { finishStudyBlock } from "./finish-study-block";
 import { openStudyDay } from "./open-study-day";
 import { startStudyBlock } from "./start-study-block";
@@ -127,7 +126,7 @@ async function failPlanPageLesson({ brainPower }: { brainPower?: bigint } = {}) 
 }
 
 describe("a finished block's day settles even when its request fails after the block commits", () => {
-  it("completes the day and pays its full meal for a learner who leaves without retrying", async () => {
+  it("completes the day and its missions for a learner who leaves without retrying", async () => {
     freezeClock();
     vi.setSystemTime(SESSION_NOW);
     const { block, goal, request, session, user } = await practiceDay();
@@ -146,14 +145,13 @@ describe("a finished block's day settles even when its request fails after the b
 
     expect(saved).toMatchObject({
       endedAt: SESSION_NOW,
-      fullMealAt: SESSION_NOW,
       missions: { picks: [{ done: 1, kind: "practice" }] },
       status: "completed",
     });
 
-    expect(ledger).toMatchObject({ brainPower: BRAIN_POWER_BONUS.fullMeal, endedAt: SESSION_NOW });
+    expect(ledger).toMatchObject({ brainPower: 0, endedAt: SESSION_NOW });
 
-    expect(progress.totalBrainPower).toBe(BigInt(finished.brainPower + BRAIN_POWER_BONUS.fullMeal));
+    expect(progress.totalBrainPower).toBe(BigInt(finished.brainPower));
 
     await expect(
       prisma.followUp.findMany({ select: { key: true, kind: true }, where: { userId: user.id } }),
@@ -183,7 +181,7 @@ describe("a finished block's day settles even when its request fails after the b
     expect(today.status === "opened" && today.session.id).not.toBe(session.id);
   });
 
-  it("awards the belts a block and its recovered full meal crossed", async () => {
+  it("awards the belts a block crossed", async () => {
     freezeClock();
     vi.setSystemTime(SESSION_NOW);
     const crossedByBlock = await practiceDay({ brainPower: 2499n });
@@ -191,12 +189,6 @@ describe("a finished block's day settles even when its request fails after the b
     await runOwedSettlements(crossedByBlock.user.id);
 
     await expect(readBelts(crossedByBlock.user.id)).resolves.toStrictEqual([{ key: "yellow" }]);
-
-    const crossedByMeal = await practiceDay({ brainPower: 2470n });
-    await failFinish(crossedByMeal.request);
-    await runOwedSettlements(crossedByMeal.user.id);
-
-    await expect(readBelts(crossedByMeal.user.id)).resolves.toStrictEqual([{ key: "yellow" }]);
   });
 
   it("awards the belt of a block that a stop settled", async () => {

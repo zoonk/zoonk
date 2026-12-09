@@ -1,7 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { finishLearningEvent, startLearningEvent } from "../../stats/record-learning-event";
-import { BRAIN_POWER_BONUS } from "../brain-power";
 import { hasOnlySkippedBlocks } from "../day-blocks";
 import { type StudySessionRow } from "./study-session-access";
 
@@ -19,7 +18,6 @@ export function recordSessionStart(
   { now, session, timeZone }: { now: Date; session: StudySessionRow; timeZone: string },
 ) {
   return startLearningEvent(tx, {
-    brainPower: session.fullMealAt === null ? 0 : BRAIN_POWER_BONUS.fullMeal,
     contentIds: { studySessionId: session.id },
     goalId: session.goalId,
     kind: "session",
@@ -27,16 +25,6 @@ export function recordSessionStart(
     timeZone,
     titleSnapshot: session.goal?.title ?? null,
     userId: session.userId,
-  });
-}
-
-export async function addSessionBrainPower(
-  tx: TransactionClient,
-  { brainPower, sessionId, userId }: { brainPower: number; sessionId: string; userId: string },
-) {
-  await tx.learningEvent.updateMany({
-    data: { brainPower: { increment: brainPower } },
-    where: sessionRowWhere({ sessionId, userId }),
   });
 }
 

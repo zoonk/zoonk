@@ -64,7 +64,7 @@ const studyReminderSchema = z
   })
   .meta({
     description:
-      "Every reminder setting, with defaults before the learner saves any: off, at the active goal's study time or 19:00",
+      "Every reminder setting, with defaults before the learner saves any: off, at 19:00",
     id: "StudyReminder",
   });
 
