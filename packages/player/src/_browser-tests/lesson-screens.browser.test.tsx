@@ -232,6 +232,68 @@ describe("lesson screens", () => {
     expect(requestExampleLine).toHaveBeenCalledOnce();
   });
 
+  it("shows the everyday example to a learner with none of their own, and their own in its place", async () => {
+    const intro = explanationStep({ text: "A percent is a part of a hundred.", title: "Percents" });
+
+    const everydayLine = "Cut a pizza in four, and a 25% discount is one slice you keep.";
+
+    const discount = explanationStep({
+      exampleLineSlot: { line: everydayLine },
+      text: "A 25% discount takes a quarter off the price.",
+      title: "Discounts",
+    });
+
+    const interest = explanationStep({
+      exampleLineSlot: { line: "Renting a bike for longer costs more, even though it's one bike." },
+      text: "Paying in installments with interest costs more than paying the price at once.",
+      title: "Interest",
+    });
+
+    const lesson = buildLesson([intro, discount, interest]);
+    const ownLine = "Your guitar paid in ten installments costs more than paid at once.";
+    const written = Promise.withResolvers<ExampleLine | null>();
+    const lessonLines = { written: false };
+
+    const getExampleLine = vi.fn<NonNullable<LessonPlayerAdapters["getExampleLine"]>>(
+      ({ stepId }) =>
+        Promise.resolve({
+          line: lessonLines.written
+            ? { [discount.id]: "Too late.", [interest.id]: ownLine }[stepId]!
+            : null,
+        }),
+    );
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson, {
+        getExampleLine,
+        requestExampleLine: () => written.promise,
+      }),
+      lesson,
+    });
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    const everyday = page.getByRole("complementary", { name: "Everyday example" });
+
+    await expect.element(everyday).toHaveTextContent(everydayLine);
+
+    getExampleLine.mockClear();
+    lessonLines.written = true;
+    written.resolve({ line: "Too late." });
+
+    await vi.waitFor(() => expect(getExampleLine).toHaveBeenCalledTimes(2));
+
+    await expect.element(everyday).toHaveTextContent(everydayLine);
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect
+      .element(page.getByRole("complementary", { name: "Your example" }))
+      .toHaveTextContent(ownLine);
+
+    await expect.element(everyday).not.toBeInTheDocument();
+  });
+
   it("shows nothing when the background write doesn't go through, without asking again", async () => {
     const intro = explanationStep({ text: "A percent is a part of a hundred.", title: "Percents" });
 

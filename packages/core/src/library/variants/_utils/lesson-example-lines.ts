@@ -59,7 +59,7 @@ function getSlot(content: unknown) {
   const parsed = safeParseStepContent("explanation", content);
 
   return parsed.success && parsed.data.exampleLineSlot
-    ? { idea: parsed.data.exampleLineSlot.idea, text: parsed.data.text }
+    ? { ...parsed.data.exampleLineSlot, text: parsed.data.text }
     : undefined;
 }
 
@@ -221,7 +221,7 @@ export async function writeLessonLines({
     language,
     learnerHomeCountry: context.learnerHomeCountry,
     plainWords: context.plainWords,
-    screens: missing.map(({ idea, text }) => ({ idea, text })),
+    screens: missing.map(({ idea, line, text }) => ({ idea, line, text })),
     wait,
   });
 

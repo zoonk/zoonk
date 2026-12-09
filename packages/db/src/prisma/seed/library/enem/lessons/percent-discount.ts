@@ -28,9 +28,9 @@ export const percentDiscountLesson: SeedLesson = {
     {
       content: {
         exampleLineSlot: {
-          idea: t(
-            "A price with a discount the learner might see while shopping",
-            "Um preço com desconto que a pessoa veria fazendo compras",
+          line: t(
+            "When you eat 25% of a pizza, one slice in four is gone and three are still on the table.",
+            "Quando você come 25% de uma pizza, um pedaço em cada quatro se foi e três ainda estão na mesa.",
           ),
         },
         text: t(

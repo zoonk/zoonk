@@ -20,7 +20,7 @@ const spec = temperatureSpec();
 
 function quoteAfterRepair({ quote, text, title }: { quote: string; text: string; title: string }) {
   const explanation: WrittenScreen = {
-    exampleLineIdea: null,
+    everydayExample: null,
     explore: null,
     image: null,
     kind: "explanation",
@@ -55,6 +55,37 @@ function quoteAfterRepair({ quote, text, title }: { quote: string; text: string;
 }
 
 describe(repairWrittenLesson, () => {
+  it.each([
+    { everydayExample: "Two coffees at 3 and one at 4 cost 3 + 3 + 4 = 10.", kept: true },
+    { everydayExample: "Two coffees at 3 and one at 4 cost 3 + 3 + 4 = 12.", kept: false },
+    { everydayExample: "Like your commute, [insert example].", kept: false },
+  ])(
+    "keeps an everyday example only when code finds no flaw in it: $everydayExample",
+    (example) => {
+      const { everydayExample, kept } = example;
+
+      const explanation: WrittenScreen = {
+        everydayExample,
+        explore: null,
+        image: null,
+        kind: "explanation",
+        text: "Adding puts amounts together.",
+        title: "Adding",
+        visual: null,
+      };
+
+      const { screens } = repairWrittenLesson({
+        language: "en",
+        lesson: { screens: [explanation], summary: hubMap(["One idea."]) },
+        spec,
+      });
+
+      expect(screens).toStrictEqual([
+        { ...explanation, everydayExample: kept ? everydayExample : null },
+      ]);
+    },
+  );
+
   it("repairs feedback without changing what the code runner compares", () => {
     const fields = { expectedOutput: "Thank you!.", starterCode: 'print("Thank you!.")' };
 
@@ -168,7 +199,7 @@ describe(repairWrittenLesson, () => {
     const sentence = "The balance ends at $ -12,34 after the refund.";
 
     const explanation: WrittenScreen = {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -255,7 +286,7 @@ describe(repairWrittenLesson, () => {
     const code = ["```python", 'print("$-5")', "```"];
 
     const explanation: WrittenScreen = {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",

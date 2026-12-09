@@ -227,7 +227,7 @@ export function LessonPlayerProvider({
       adapters,
       buddy,
       challengeTeam,
-      exampleLinesWriting: exampleLines.writing,
+      exampleLines: exampleLines.lines,
       lesson: {
         estimatedMinutes: lesson.estimatedMinutes,
         id: lesson.id,
@@ -251,7 +251,7 @@ export function LessonPlayerProvider({
       adapters,
       buddy,
       challengeTeam,
-      exampleLines.writing,
+      exampleLines.lines,
       lesson,
       linkComponent,
       outline,

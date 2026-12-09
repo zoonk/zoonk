@@ -405,6 +405,7 @@ class LessonPlayerViewModel(
         // Written content is usable while admission runs; server work still waits for its run.
         openedAt = now()
         showLesson(lesson)
+        readExampleLines()
         work.launch {
             reading.join()
             leaveOutUnanswerable(opening = true)
@@ -956,13 +957,7 @@ class LessonPlayerViewModel(
      * response can be lost or built from memory that changed meanwhile.
      */
     private fun writeExampleLines() {
-        val slots =
-            lesson
-                ?.steps
-                .orEmpty()
-                .filter { it.hasExampleLineSlot }
-                .map(LessonStep::id)
-        val first = slots.firstOrNull() ?: return
+        val first = exampleLines().firstOrNull()?.first ?: return
 
         if (exampleLinesWrite != null) return
 
@@ -972,10 +967,21 @@ class LessonPlayerViewModel(
                 cache.mutate(invalidating = setOf(DataDomain.Allowance)) { session ->
                     if (session == owner) store.api.writeExampleLines(session, first)
                 }
-                slots.forEach { store.exampleLine(it).invalidate() }
+                exampleLines().forEach { (_, line) -> line.invalidate() }
                 writingExampleLines = false
+                readExampleLines()
             }
     }
+
+    /** Before its screen shows, so the screen already has the line it stays on. */
+    private fun readExampleLines() = exampleLines().forEach { (_, line) -> work.launch { line.load() } }
+
+    private fun exampleLines(): List<Pair<String, Resource<String>>> =
+        lesson
+            ?.steps
+            .orEmpty()
+            .filter { it.hasExampleLineSlot }
+            .map { it.id to store.exampleLine(it.id) }
 
     /** Why the typed answer in view misses: it may run AI, so only on the learner's tap. */
     fun explainAnswer() {

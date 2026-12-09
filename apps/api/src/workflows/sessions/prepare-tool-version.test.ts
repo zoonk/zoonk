@@ -43,7 +43,7 @@ describe(prepareToolVersion, () => {
       await gate.promise;
 
       return taskResult({
-        exampleLineIdea: null,
+        everydayExample: null,
         explore: null,
         image: null,
         kind: "explanation" as const,

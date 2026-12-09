@@ -64,9 +64,9 @@ export const electronCloudLesson: SeedLesson = {
     {
       content: {
         exampleLineSlot: {
-          idea: t(
-            "A blur that shows where something is likely to be, not where it is",
-            "Um borrão que mostra onde algo provavelmente está, não onde está",
+          line: t(
+            "A worn patch on a lawn shows where people usually walk, not where anyone is right now.",
+            "A grama gasta num parque mostra por onde as pessoas costumam passar, não onde alguém está agora.",
           ),
         },
         text: t(

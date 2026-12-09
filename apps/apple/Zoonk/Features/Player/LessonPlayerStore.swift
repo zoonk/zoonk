@@ -620,7 +620,8 @@ final class LessonPlayerStore {
 
   /// The learner's first action writes the example lines, never the lesson's opening.
   private func writeExampleLinesOnce() {
-    guard exampleLinesWriting == nil, let first = lesson?.steps.first(where: \.hasExampleLineSlot)
+    guard exampleLinesWriting == nil,
+      let first = lesson?.steps.first(where: { $0.exampleLineSlot != nil })
     else {
       return
     }
@@ -628,18 +629,20 @@ final class LessonPlayerStore {
     let api = api
     exampleLinesWriting = Task {
       _ = await write { token in try await api.requestExampleLines(stepId: first.id, token: token) }
+      await loadExampleLines()
     }
   }
 
-  func loadExampleLine(stepId: String) async {
-    guard exampleLines[stepId] == nil, let identity else {
-      return
-    }
+  /// Read as the lesson opens, so a screen already has its line when it shows, and again once the
+  /// lesson's write settles.
+  func loadExampleLines() async {
+    guard let identity, let lesson else { return }
 
-    await exampleLinesWriting?.value
-    let line = await api.getExampleLine(stepId: stepId, token: identity.bearerToken)
-    guard isCurrent(identity), let line else { return }
-    exampleLines[stepId] = line
+    for step in lesson.steps where step.exampleLineSlot != nil && exampleLines[step.id] == nil {
+      let line = await api.getExampleLine(stepId: step.id, token: identity.bearerToken)
+      guard isCurrent(identity), !Task.isCancelled else { return }
+      exampleLines[step.id] = line
+    }
   }
 
   /// A screen this build can't play is passed with Continue and sent with the lesson's completion.

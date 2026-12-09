@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -371,7 +372,9 @@ internal fun ExplanationView(
                 )
             }
         }
-        if (part.showsScreen && explanation.exampleLineSlot != null) actions.exampleLine(step.id)?.let { ExampleLine(it) }
+        explanation.exampleLineSlot?.takeIf { part.showsScreen }?.let { slot ->
+            key(step.id) { ExampleLine(everyday = slot.line, own = actions.exampleLine(step.id)) }
+        }
         if (part.showsScreen && marking != null) DidntGetItButton()
     }
 }
@@ -387,11 +390,17 @@ private fun DidntGetItButton() {
     )
 }
 
-/** Main's `ExampleLine`: the explanation's idea in the learner's own life, once it's written; nothing when none fits. */
+/**
+ * Main's `ExampleLine`: the learner's own example when it's ready as the screen shows, otherwise the everyday one every
+ * learner reads, which then stays: a sentence never changes under someone reading it.
+ */
 @Composable
-private fun ExampleLine(line: Resource<String>) {
-    val state by line.collectShown()
-    val text = state.value ?: return
+private fun ExampleLine(
+    everyday: String?,
+    own: Resource<String>?,
+) {
+    val showsOwn = remember { everyday == null || own?.state?.value?.value != null }
+    val text = (if (showsOwn) own?.collectShown()?.value?.value else everyday) ?: return
     val style = MaterialTheme.typography.bodyLarge
 
     Row(
@@ -400,8 +409,8 @@ private fun ExampleLine(line: Resource<String>) {
     ) {
         VerticalDivider(Modifier.fillMaxHeight().padding(end = 4.dp), thickness = 2.dp)
         Icon(
-            painter = painterResource(R.drawable.ic_person),
-            contentDescription = stringResource(R.string.player_your_example),
+            painter = painterResource(if (showsOwn) R.drawable.ic_person else R.drawable.ic_lightbulb),
+            contentDescription = stringResource(if (showsOwn) R.string.player_your_example else R.string.player_everyday_example),
             modifier = Modifier.size(with(LocalDensity.current) { style.lineHeight.toDp() }),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

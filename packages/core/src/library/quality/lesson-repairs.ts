@@ -10,6 +10,8 @@ import { type TextLayout } from "@zoonk/utils/text-flaws";
 import { repairMarkdown, repairTerminalPunctuation } from "@zoonk/utils/text-repairs";
 import { dropEquivalentOptions } from "../_utils/option-checks";
 import { getQuotableTexts, holdsQuote } from "../steps/question-bases";
+import { findArithmeticErrors } from "./_utils/arithmetic";
+import { findTextFlaws } from "./_utils/screen-flaws";
 import { mapScreenTexts } from "./_utils/screen-texts";
 import { normalizeMapVisual } from "./map-visuals";
 
@@ -106,6 +108,31 @@ function repairMap({
   return { ...screen, visual: normalizeMapVisual({ language, visual: screen.visual }) };
 }
 
+/**
+ * The everyday example helps a screen that already teaches its idea without it, so one with a flaw
+ * code can see is left out instead of sending the lesson to be fixed.
+ */
+function dropFlawedExample({
+  language,
+  screen,
+}: {
+  language: string;
+  screen: WrittenScreen;
+}): WrittenScreen {
+  if (screen.kind !== "explanation" || !screen.everydayExample) {
+    return screen;
+  }
+
+  const text = screen.everydayExample;
+
+  const flaws = [
+    ...findTextFlaws({ layout: "blocks", text }),
+    ...findArithmeticErrors({ language, text }),
+  ];
+
+  return flaws.length > 0 ? { ...screen, everydayExample: null } : screen;
+}
+
 type PictureRequest = { alt: string; prompt: string };
 
 function getPicture(screen: WrittenScreen | undefined): PictureRequest | null {
@@ -140,7 +167,9 @@ export function repairWrittenLesson({
   lesson: WrittenLesson;
   spec: LessonSpec;
 }): WrittenLesson {
-  const repaired = lesson.screens.map((screen) => repairScreenText(screen));
+  const repaired = lesson.screens.map((screen) =>
+    dropFlawedExample({ language, screen: repairScreenText(screen) }),
+  );
 
   const screens = repaired.map((screen) =>
     repairMap({

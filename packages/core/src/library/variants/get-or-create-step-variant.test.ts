@@ -38,7 +38,7 @@ function mockVariant(data: WrittenVariant, wait?: Promise<unknown>) {
 }
 
 const version: WrittenVariant = {
-  exampleLineIdea: "Ignored: the original's slot stays.",
+  everydayExample: "Ignored: the original's slot stays.",
   explore: null,
   image: null,
   kind: "explanation",

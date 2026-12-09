@@ -67,6 +67,7 @@
   "player_done": "6cae236c3f8b5671934e5d6bf39e1e4b0923d62405eb2e9d5366d831b544ea92",
   "player_drawing_picture": "b42a7f87cbf8073658d7c7e8f91bb8bef0fa168b199c56c4692e7585383c3561",
   "player_enter_hint": "bedcd1ab46fe5cfe0fe532db6b75033677bd979df6bb0609761161391eb62e9c",
+  "player_everyday_example": "dc3935162ffd0be497a4058fa666f7b117a3be11eede3e1be40e79699659db64",
   "player_example": "3fe6f03616c902c5eed20b2360a87308e59490c4b1e8485e86c383ec87c4fbc7",
   "player_explain_answer": "fef1c62e8f3ce9b11a7211f50b48789dd0a3df44d1a30d872da93a04ae6df14e",
   "player_explain_answer_failed": "766bee27e842264d3e5a8712a83b00293fcfb2483e6ed12a6ef73d39016d96af",
@@ -273,6 +274,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_worked_example_steps">Pasos</string>
     <string name="player_worked_example_result">Resultado</string>
     <string name="player_your_example">Tu ejemplo</string>
+    <string name="player_everyday_example">Ejemplo cotidiano</string>
     <string name="player_summary">Resumen</string>
     <plurals name="player_summary_ideas">
         <item quantity="one">%1$s idea que te llevas de esta lección</item>

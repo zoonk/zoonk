@@ -19,7 +19,7 @@ function getCarriedFields(original: unknown): Record<string, unknown> {
 function toWrittenScreen(written: WrittenVariant): WrittenScreen {
   switch (written.kind) {
     case "explanation":
-      return { ...written, exampleLineIdea: null, explore: null };
+      return { ...written, everydayExample: null, explore: null };
     case "check":
       return { ...written, basis: null, standsAlone: null };
     case "workedExample":

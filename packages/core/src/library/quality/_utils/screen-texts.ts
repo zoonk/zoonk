@@ -91,7 +91,8 @@ export function mapScreenTexts(screen: WrittenScreen, map: TextMap): WrittenScre
       return { ...screen, text: prose(screen.text) };
     case "explanation": {
       const title = label(screen.title);
-      return { ...screen, text: prose(screen.text), title };
+      const everydayExample = mapOptional(screen.everydayExample, prose);
+      return { ...screen, everydayExample, text: prose(screen.text), title };
     }
     case "workedExample": {
       const title = label(screen.title);

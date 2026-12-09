@@ -86341,11 +86341,13 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 400 characters or fewer."
+                  },
+                  "line": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
                   }
-                },
-                "required": [
-                  "idea"
-                ]
+                }
               },
               "explore": {
                 "oneOf": [
