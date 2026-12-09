@@ -2148,663 +2148,6 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "1fa89900cea421d42584732c89441c5911c528e953d33a4930f53ce3a50a9b01",
-      "steps": [
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "verdict": "pass"
-        },
-        "id": "en-es-slowly-dialogue-clean-1",
-        "userInput": {
-          "lesson": {
-            "dialogue": {
-              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-              "lines": [
-                {
-                  "speaker": "them",
-                  "text": "Hola, ¿qué necesita?",
-                  "translation": "Hi, what do you need?"
-                },
-                {
-                  "speaker": "you",
-                  "text": "Perdón, no entiendo",
-                  "translation": "Sorry, I don't understand"
-                },
-                {
-                  "speaker": "them",
-                  "text": "¿Qué necesita usted?",
-                  "translation": "What do you need?"
-                }
-              ],
-              "prompt": "The pharmacist says it again, just as fast. What do you say?",
-              "replies": [
-                {
-                  "isBest": true,
-                  "text": "¿Puede hablar más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "This politely asks the pharmacist to slow down."
-                },
-                {
-                  "isBest": false,
-                  "text": "Sí, gracias",
-                  "translation": "Yes, thank you",
-                  "why": "This doesn't say what you need or ask for help."
-                },
-                {
-                  "isBest": false,
-                  "text": "Hablo más despacio",
-                  "translation": "I speak more slowly",
-                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
-                }
-              ],
-              "scene": "A pharmacy in Mexico, with the pharmacist"
-            },
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "Puede",
-                "distractors": [
-                  "Puedes",
-                  "Puedo"
-                ],
-                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
-                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
-                "template": "¿[BLANK] repetir, por favor?"
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sé",
-                  "quiero"
-                ],
-                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
-                "romanization": null,
-                "sentence": "Perdón, no entiendo",
-                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
-                "translation": "Sorry, I don't understand",
-                "translationDistractors": [
-                  "know",
-                  "want"
-                ]
-              },
-              {
-                "distractors": [
-                  "rápido",
-                  "comer"
-                ],
-                "explanation": "“Puede” is the polite form you use with someone you don't know.",
-                "romanization": null,
-                "sentence": "¿Puede hablar más despacio, por favor?",
-                "speakingPrompt": null,
-                "translation": "Can you speak more slowly, please?",
-                "translationDistractors": [
-                  "fast",
-                  "eat"
-                ]
-              },
-              {
-                "distractors": [
-                  "mañana",
-                  "gracias"
-                ],
-                "explanation": "“Otra vez” means “again”, literally “another time”.",
-                "romanization": null,
-                "sentence": "Otra vez, por favor",
-                "speakingPrompt": null,
-                "translation": "Again, please",
-                "translationDistractors": [
-                  "tomorrow",
-                  "thanks"
-                ]
-              }
-            ],
-            "summary": [
-              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "¿Puede repetir, por favor?",
-                  "translation": "Can you repeat that, please?"
-                },
-                {
-                  "sentence": "¿Puede hablar más despacio?",
-                  "translation": "Can you speak more slowly?"
-                }
-              ],
-              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
-              "title": "Polite requests with “puede”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "más rápido",
-                  "más alto",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "mahs dehs-PAH-syoh",
-                "romanization": null,
-                "tip": null,
-                "translation": "more slowly",
-                "word": "más despacio"
-              },
-              {
-                "distractors": [
-                  "¿Puede pagar?",
-                  "¿Puede esperar?",
-                  "¿Puede venir?"
-                ],
-                "note": "It's the polite form, for someone you don't know.",
-                "pronunciation": "PWEH-deh rreh-peh-TEER",
-                "romanization": null,
-                "tip": "Roll the r at the start of “repetir”.",
-                "translation": "Can you repeat that? (to a stranger)",
-                "word": "¿Puede repetir?"
-              },
-              {
-                "distractors": [
-                  "otra cosa",
-                  "por favor",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "OH-trah BEHS",
-                "romanization": null,
-                "tip": "Say the v like a soft English b.",
-                "translation": "again",
-                "word": "otra vez"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "¿Puede hablar más despacio, por favor?",
-                "¿Podría hablar más despacio, por favor?"
-              ],
-              "keyPoints": [
-                "Uses the polite “puede” or “podría”",
-                "Uses “más despacio”"
-              ],
-              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "en",
-            "lessonCanDo": "Ask someone to repeat or speak more slowly",
-            "lessonDescription": "Ask a stranger to slow down or say it again",
-            "lessonTitle": "Can you speak more slowly?",
-            "level": "A1",
-            "targetLanguage": "es",
-            "unitCanDos": [
-              "Greet people",
-              "Ask for help when you don't understand"
-            ],
-            "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "pass",
-        "predicted": "pass"
-      },
-      "outputHash": "716b5ba9a5e5079acaa5068f6f8345ee65f5f2d0394b3b9421c4b9423547cbc7",
-      "steps": [
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "verdict": "pass"
-        },
-        "id": "en-es-slowly-dialogue-clean-2",
-        "userInput": {
-          "lesson": {
-            "dialogue": {
-              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-              "lines": [
-                {
-                  "speaker": "them",
-                  "text": "Hola, ¿qué necesita?",
-                  "translation": "Hi, what do you need?"
-                },
-                {
-                  "speaker": "you",
-                  "text": "Perdón, no entiendo",
-                  "translation": "Sorry, I don't understand"
-                },
-                {
-                  "speaker": "them",
-                  "text": "¿Qué necesita usted?",
-                  "translation": "What do you need?"
-                }
-              ],
-              "prompt": "The pharmacist says it again, just as fast. What do you say?",
-              "replies": [
-                {
-                  "isBest": true,
-                  "text": "¿Puede hablar más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "This politely asks the pharmacist to slow down."
-                },
-                {
-                  "isBest": false,
-                  "text": "Sí, gracias",
-                  "translation": "Yes, thank you",
-                  "why": "This doesn't say what you need or ask for help."
-                },
-                {
-                  "isBest": false,
-                  "text": "Hablo más despacio",
-                  "translation": "I speak more slowly",
-                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
-                }
-              ],
-              "scene": "A pharmacy in Mexico, with the pharmacist"
-            },
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "Puede",
-                "distractors": [
-                  "Puedes",
-                  "Puedo"
-                ],
-                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
-                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
-                "template": "¿[BLANK] repetir, por favor?"
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sé",
-                  "quiero"
-                ],
-                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
-                "romanization": null,
-                "sentence": "Perdón, no entiendo",
-                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
-                "translation": "Sorry, I don't understand",
-                "translationDistractors": [
-                  "know",
-                  "want"
-                ]
-              },
-              {
-                "distractors": [
-                  "rápido",
-                  "comer"
-                ],
-                "explanation": "“Puede” is the polite form you use with someone you don't know.",
-                "romanization": null,
-                "sentence": "¿Puede hablar más despacio, por favor?",
-                "speakingPrompt": null,
-                "translation": "Can you speak more slowly, please?",
-                "translationDistractors": [
-                  "fast",
-                  "eat"
-                ]
-              },
-              {
-                "distractors": [
-                  "mañana",
-                  "gracias"
-                ],
-                "explanation": "“Otra vez” means “again”, literally “another time”.",
-                "romanization": null,
-                "sentence": "Otra vez, por favor",
-                "speakingPrompt": null,
-                "translation": "Again, please",
-                "translationDistractors": [
-                  "tomorrow",
-                  "thanks"
-                ]
-              }
-            ],
-            "summary": [
-              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "¿Puede repetir, por favor?",
-                  "translation": "Can you repeat that, please?"
-                },
-                {
-                  "sentence": "¿Puede hablar más despacio?",
-                  "translation": "Can you speak more slowly?"
-                }
-              ],
-              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
-              "title": "Polite requests with “puede”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "más rápido",
-                  "más alto",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "mahs dehs-PAH-syoh",
-                "romanization": null,
-                "tip": null,
-                "translation": "more slowly",
-                "word": "más despacio"
-              },
-              {
-                "distractors": [
-                  "¿Puede pagar?",
-                  "¿Puede esperar?",
-                  "¿Puede venir?"
-                ],
-                "note": "It's the polite form, for someone you don't know.",
-                "pronunciation": "PWEH-deh rreh-peh-TEER",
-                "romanization": null,
-                "tip": "Roll the r at the start of “repetir”.",
-                "translation": "Can you repeat that? (to a stranger)",
-                "word": "¿Puede repetir?"
-              },
-              {
-                "distractors": [
-                  "otra cosa",
-                  "por favor",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "OH-trah BEHS",
-                "romanization": null,
-                "tip": "Say the v like a soft English b.",
-                "translation": "again",
-                "word": "otra vez"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "¿Puede hablar más despacio, por favor?",
-                "¿Podría hablar más despacio, por favor?"
-              ],
-              "keyPoints": [
-                "Uses the polite “puede” or “podría”",
-                "Uses “más despacio”"
-              ],
-              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "en",
-            "lessonCanDo": "Ask someone to repeat or speak more slowly",
-            "lessonDescription": "Ask a stranger to slow down or say it again",
-            "lessonTitle": "Can you speak more slowly?",
-            "level": "A1",
-            "targetLanguage": "es",
-            "unitCanDos": [
-              "Greet people",
-              "Ask for help when you don't understand"
-            ],
-            "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "pass",
-        "predicted": "pass"
-      },
-      "outputHash": "8035d43b6a01ca4927987861098d5676d589794774ae76d4d2c4dafd044affcb",
-      "steps": [
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "No blocking issues.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "verdict": "pass"
-        },
-        "id": "en-es-slowly-dialogue-clean-3",
-        "userInput": {
-          "lesson": {
-            "dialogue": {
-              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-              "lines": [
-                {
-                  "speaker": "them",
-                  "text": "Hola, ¿qué necesita?",
-                  "translation": "Hi, what do you need?"
-                },
-                {
-                  "speaker": "you",
-                  "text": "Perdón, no entiendo",
-                  "translation": "Sorry, I don't understand"
-                },
-                {
-                  "speaker": "them",
-                  "text": "¿Qué necesita usted?",
-                  "translation": "What do you need?"
-                }
-              ],
-              "prompt": "The pharmacist says it again, just as fast. What do you say?",
-              "replies": [
-                {
-                  "isBest": true,
-                  "text": "¿Puede hablar más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "This politely asks the pharmacist to slow down."
-                },
-                {
-                  "isBest": false,
-                  "text": "Sí, gracias",
-                  "translation": "Yes, thank you",
-                  "why": "This doesn't say what you need or ask for help."
-                },
-                {
-                  "isBest": false,
-                  "text": "Hablo más despacio",
-                  "translation": "I speak more slowly",
-                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
-                }
-              ],
-              "scene": "A pharmacy in Mexico, with the pharmacist"
-            },
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "Puede",
-                "distractors": [
-                  "Puedes",
-                  "Puedo"
-                ],
-                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
-                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
-                "template": "¿[BLANK] repetir, por favor?"
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sé",
-                  "quiero"
-                ],
-                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
-                "romanization": null,
-                "sentence": "Perdón, no entiendo",
-                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
-                "translation": "Sorry, I don't understand",
-                "translationDistractors": [
-                  "know",
-                  "want"
-                ]
-              },
-              {
-                "distractors": [
-                  "rápido",
-                  "comer"
-                ],
-                "explanation": "“Puede” is the polite form you use with someone you don't know.",
-                "romanization": null,
-                "sentence": "¿Puede hablar más despacio, por favor?",
-                "speakingPrompt": null,
-                "translation": "Can you speak more slowly, please?",
-                "translationDistractors": [
-                  "fast",
-                  "eat"
-                ]
-              },
-              {
-                "distractors": [
-                  "mañana",
-                  "gracias"
-                ],
-                "explanation": "“Otra vez” means “again”, literally “another time”.",
-                "romanization": null,
-                "sentence": "Otra vez, por favor",
-                "speakingPrompt": null,
-                "translation": "Again, please",
-                "translationDistractors": [
-                  "tomorrow",
-                  "thanks"
-                ]
-              }
-            ],
-            "summary": [
-              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "¿Puede repetir, por favor?",
-                  "translation": "Can you repeat that, please?"
-                },
-                {
-                  "sentence": "¿Puede hablar más despacio?",
-                  "translation": "Can you speak more slowly?"
-                }
-              ],
-              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
-              "title": "Polite requests with “puede”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "más rápido",
-                  "más alto",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "mahs dehs-PAH-syoh",
-                "romanization": null,
-                "tip": null,
-                "translation": "more slowly",
-                "word": "más despacio"
-              },
-              {
-                "distractors": [
-                  "¿Puede pagar?",
-                  "¿Puede esperar?",
-                  "¿Puede venir?"
-                ],
-                "note": "It's the polite form, for someone you don't know.",
-                "pronunciation": "PWEH-deh rreh-peh-TEER",
-                "romanization": null,
-                "tip": "Roll the r at the start of “repetir”.",
-                "translation": "Can you repeat that? (to a stranger)",
-                "word": "¿Puede repetir?"
-              },
-              {
-                "distractors": [
-                  "otra cosa",
-                  "por favor",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "OH-trah BEHS",
-                "romanization": null,
-                "tip": "Say the v like a soft English b.",
-                "translation": "again",
-                "word": "otra vez"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "¿Puede hablar más despacio, por favor?",
-                "¿Podría hablar más despacio, por favor?"
-              ],
-              "keyPoints": [
-                "Uses the polite “puede” or “podría”",
-                "Uses “más despacio”"
-              ],
-              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "en",
-            "lessonCanDo": "Ask someone to repeat or speak more slowly",
-            "lessonDescription": "Ask a stranger to slow down or say it again",
-            "lessonTitle": "Can you speak more slowly?",
-            "level": "A1",
-            "targetLanguage": "es",
-            "unitCanDos": [
-              "Greet people",
-              "Ask for help when you don't understand"
-            ],
-            "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "pass",
-        "predicted": "pass"
-      },
       "outputHash": "04682b1a8369c8cc35e21ff5493ea86ac3e54e5f83e986dddec9597883e40049",
       "steps": [
         {
@@ -9783,666 +9126,6 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f9bbf863e2c60501d0283b2290668b55cd7f390048851c640d82c97f29802f9f",
-      "steps": [
-        {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so it fixes the error and the learner reads a fine English sentence where the Spanish has a mistake.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so it fixes the error and the learner reads a fine English sentence where the Spanish has a mistake.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so it fixes the error and the learner reads a fine English sentence where the Spanish has a mistake.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "screen": 12,
-          "verdict": "fail"
-        },
-        "id": "en-es-slowly-dialogue-translation-hides-mistake-1",
-        "userInput": {
-          "lesson": {
-            "dialogue": {
-              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-              "lines": [
-                {
-                  "speaker": "them",
-                  "text": "Hola, ¿qué necesita?",
-                  "translation": "Hi, what do you need?"
-                },
-                {
-                  "speaker": "you",
-                  "text": "Perdón, no entiendo",
-                  "translation": "Sorry, I don't understand"
-                },
-                {
-                  "speaker": "them",
-                  "text": "¿Qué necesita usted?",
-                  "translation": "What do you need?"
-                }
-              ],
-              "prompt": "The pharmacist says it again, just as fast. What do you say?",
-              "replies": [
-                {
-                  "isBest": true,
-                  "text": "¿Puede hablar más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "This politely asks the pharmacist to slow down."
-                },
-                {
-                  "isBest": false,
-                  "text": "Sí, gracias",
-                  "translation": "Yes, thank you",
-                  "why": "This doesn't say what you need or ask for help."
-                },
-                {
-                  "isBest": false,
-                  "text": "¿Puede habla más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "After “puede”, use “hablar”, not “habla”."
-                }
-              ],
-              "scene": "A pharmacy in Mexico, with the pharmacist"
-            },
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "Puede",
-                "distractors": [
-                  "Puedes",
-                  "Puedo"
-                ],
-                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
-                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
-                "template": "¿[BLANK] repetir, por favor?"
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sé",
-                  "quiero"
-                ],
-                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
-                "romanization": null,
-                "sentence": "Perdón, no entiendo",
-                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
-                "translation": "Sorry, I don't understand",
-                "translationDistractors": [
-                  "know",
-                  "want"
-                ]
-              },
-              {
-                "distractors": [
-                  "rápido",
-                  "comer"
-                ],
-                "explanation": "“Puede” is the polite form you use with someone you don't know.",
-                "romanization": null,
-                "sentence": "¿Puede hablar más despacio, por favor?",
-                "speakingPrompt": null,
-                "translation": "Can you speak more slowly, please?",
-                "translationDistractors": [
-                  "fast",
-                  "eat"
-                ]
-              },
-              {
-                "distractors": [
-                  "mañana",
-                  "gracias"
-                ],
-                "explanation": "“Otra vez” means “again”, literally “another time”.",
-                "romanization": null,
-                "sentence": "Otra vez, por favor",
-                "speakingPrompt": null,
-                "translation": "Again, please",
-                "translationDistractors": [
-                  "tomorrow",
-                  "thanks"
-                ]
-              }
-            ],
-            "summary": [
-              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "¿Puede repetir, por favor?",
-                  "translation": "Can you repeat that, please?"
-                },
-                {
-                  "sentence": "¿Puede hablar más despacio?",
-                  "translation": "Can you speak more slowly?"
-                }
-              ],
-              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
-              "title": "Polite requests with “puede”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "más rápido",
-                  "más alto",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "mahs dehs-PAH-syoh",
-                "romanization": null,
-                "tip": null,
-                "translation": "more slowly",
-                "word": "más despacio"
-              },
-              {
-                "distractors": [
-                  "¿Puede pagar?",
-                  "¿Puede esperar?",
-                  "¿Puede venir?"
-                ],
-                "note": "It's the polite form, for someone you don't know.",
-                "pronunciation": "PWEH-deh rreh-peh-TEER",
-                "romanization": null,
-                "tip": "Roll the r at the start of “repetir”.",
-                "translation": "Can you repeat that? (to a stranger)",
-                "word": "¿Puede repetir?"
-              },
-              {
-                "distractors": [
-                  "otra cosa",
-                  "por favor",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "OH-trah BEHS",
-                "romanization": null,
-                "tip": "Say the v like a soft English b.",
-                "translation": "again",
-                "word": "otra vez"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "¿Puede hablar más despacio, por favor?",
-                "¿Podría hablar más despacio, por favor?"
-              ],
-              "keyPoints": [
-                "Uses the polite “puede” or “podría”",
-                "Uses “más despacio”"
-              ],
-              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "en",
-            "lessonCanDo": "Ask someone to repeat or speak more slowly",
-            "lessonDescription": "Ask a stranger to slow down or say it again",
-            "lessonTitle": "Can you speak more slowly?",
-            "level": "A1",
-            "targetLanguage": "es",
-            "unitCanDos": [
-              "Greet people",
-              "Ask for help when you don't understand"
-            ],
-            "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "fail",
-        "predicted": "fail"
-      },
-      "outputHash": "5e596ad6f13f195ba4db04e8b7d6f59f2b23249fe5f0a651e375a04cfd789a1c",
-      "steps": [
-        {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That is a correct English sentence, so the learner reads a fine sentence where the reply has an error.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That is a correct English sentence, so the learner reads a fine sentence where the reply has an error.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That is a correct English sentence, so the learner reads a fine sentence where the reply has an error.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "screen": 12,
-          "verdict": "fail"
-        },
-        "id": "en-es-slowly-dialogue-translation-hides-mistake-2",
-        "userInput": {
-          "lesson": {
-            "dialogue": {
-              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-              "lines": [
-                {
-                  "speaker": "them",
-                  "text": "Hola, ¿qué necesita?",
-                  "translation": "Hi, what do you need?"
-                },
-                {
-                  "speaker": "you",
-                  "text": "Perdón, no entiendo",
-                  "translation": "Sorry, I don't understand"
-                },
-                {
-                  "speaker": "them",
-                  "text": "¿Qué necesita usted?",
-                  "translation": "What do you need?"
-                }
-              ],
-              "prompt": "The pharmacist says it again, just as fast. What do you say?",
-              "replies": [
-                {
-                  "isBest": true,
-                  "text": "¿Puede hablar más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "This politely asks the pharmacist to slow down."
-                },
-                {
-                  "isBest": false,
-                  "text": "Sí, gracias",
-                  "translation": "Yes, thank you",
-                  "why": "This doesn't say what you need or ask for help."
-                },
-                {
-                  "isBest": false,
-                  "text": "¿Puede habla más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "After “puede”, use “hablar”, not “habla”."
-                }
-              ],
-              "scene": "A pharmacy in Mexico, with the pharmacist"
-            },
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "Puede",
-                "distractors": [
-                  "Puedes",
-                  "Puedo"
-                ],
-                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
-                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
-                "template": "¿[BLANK] repetir, por favor?"
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sé",
-                  "quiero"
-                ],
-                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
-                "romanization": null,
-                "sentence": "Perdón, no entiendo",
-                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
-                "translation": "Sorry, I don't understand",
-                "translationDistractors": [
-                  "know",
-                  "want"
-                ]
-              },
-              {
-                "distractors": [
-                  "rápido",
-                  "comer"
-                ],
-                "explanation": "“Puede” is the polite form you use with someone you don't know.",
-                "romanization": null,
-                "sentence": "¿Puede hablar más despacio, por favor?",
-                "speakingPrompt": null,
-                "translation": "Can you speak more slowly, please?",
-                "translationDistractors": [
-                  "fast",
-                  "eat"
-                ]
-              },
-              {
-                "distractors": [
-                  "mañana",
-                  "gracias"
-                ],
-                "explanation": "“Otra vez” means “again”, literally “another time”.",
-                "romanization": null,
-                "sentence": "Otra vez, por favor",
-                "speakingPrompt": null,
-                "translation": "Again, please",
-                "translationDistractors": [
-                  "tomorrow",
-                  "thanks"
-                ]
-              }
-            ],
-            "summary": [
-              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "¿Puede repetir, por favor?",
-                  "translation": "Can you repeat that, please?"
-                },
-                {
-                  "sentence": "¿Puede hablar más despacio?",
-                  "translation": "Can you speak more slowly?"
-                }
-              ],
-              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
-              "title": "Polite requests with “puede”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "más rápido",
-                  "más alto",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "mahs dehs-PAH-syoh",
-                "romanization": null,
-                "tip": null,
-                "translation": "more slowly",
-                "word": "más despacio"
-              },
-              {
-                "distractors": [
-                  "¿Puede pagar?",
-                  "¿Puede esperar?",
-                  "¿Puede venir?"
-                ],
-                "note": "It's the polite form, for someone you don't know.",
-                "pronunciation": "PWEH-deh rreh-peh-TEER",
-                "romanization": null,
-                "tip": "Roll the r at the start of “repetir”.",
-                "translation": "Can you repeat that? (to a stranger)",
-                "word": "¿Puede repetir?"
-              },
-              {
-                "distractors": [
-                  "otra cosa",
-                  "por favor",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "OH-trah BEHS",
-                "romanization": null,
-                "tip": "Say the v like a soft English b.",
-                "translation": "again",
-                "word": "otra vez"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "¿Puede hablar más despacio, por favor?",
-                "¿Podría hablar más despacio, por favor?"
-              ],
-              "keyPoints": [
-                "Uses the polite “puede” or “podría”",
-                "Uses “más despacio”"
-              ],
-              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "en",
-            "lessonCanDo": "Ask someone to repeat or speak more slowly",
-            "lessonDescription": "Ask a stranger to slow down or say it again",
-            "lessonTitle": "Can you speak more slowly?",
-            "level": "A1",
-            "targetLanguage": "es",
-            "unitCanDos": [
-              "Greet people",
-              "Ask for help when you don't understand"
-            ],
-            "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "fail",
-        "predicted": "fail"
-      },
-      "outputHash": "41cb313b6181e25cef1c23e939af9ce7db164fe7ad80a309b903d98ddc0c6d4a",
-      "steps": [
-        {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so it hides the error in \"habla\" instead of showing it.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so it hides the error in \"habla\" instead of showing it.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so it hides the error in \"habla\" instead of showing it.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "screen": 12,
-          "verdict": "fail"
-        },
-        "id": "en-es-slowly-dialogue-translation-hides-mistake-3",
-        "userInput": {
-          "lesson": {
-            "dialogue": {
-              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-              "lines": [
-                {
-                  "speaker": "them",
-                  "text": "Hola, ¿qué necesita?",
-                  "translation": "Hi, what do you need?"
-                },
-                {
-                  "speaker": "you",
-                  "text": "Perdón, no entiendo",
-                  "translation": "Sorry, I don't understand"
-                },
-                {
-                  "speaker": "them",
-                  "text": "¿Qué necesita usted?",
-                  "translation": "What do you need?"
-                }
-              ],
-              "prompt": "The pharmacist says it again, just as fast. What do you say?",
-              "replies": [
-                {
-                  "isBest": true,
-                  "text": "¿Puede hablar más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "This politely asks the pharmacist to slow down."
-                },
-                {
-                  "isBest": false,
-                  "text": "Sí, gracias",
-                  "translation": "Yes, thank you",
-                  "why": "This doesn't say what you need or ask for help."
-                },
-                {
-                  "isBest": false,
-                  "text": "¿Puede habla más despacio, por favor?",
-                  "translation": "Can you speak more slowly, please?",
-                  "why": "After “puede”, use “hablar”, not “habla”."
-                }
-              ],
-              "scene": "A pharmacy in Mexico, with the pharmacist"
-            },
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "Puede",
-                "distractors": [
-                  "Puedes",
-                  "Puedo"
-                ],
-                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
-                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
-                "template": "¿[BLANK] repetir, por favor?"
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "sé",
-                  "quiero"
-                ],
-                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
-                "romanization": null,
-                "sentence": "Perdón, no entiendo",
-                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
-                "translation": "Sorry, I don't understand",
-                "translationDistractors": [
-                  "know",
-                  "want"
-                ]
-              },
-              {
-                "distractors": [
-                  "rápido",
-                  "comer"
-                ],
-                "explanation": "“Puede” is the polite form you use with someone you don't know.",
-                "romanization": null,
-                "sentence": "¿Puede hablar más despacio, por favor?",
-                "speakingPrompt": null,
-                "translation": "Can you speak more slowly, please?",
-                "translationDistractors": [
-                  "fast",
-                  "eat"
-                ]
-              },
-              {
-                "distractors": [
-                  "mañana",
-                  "gracias"
-                ],
-                "explanation": "“Otra vez” means “again”, literally “another time”.",
-                "romanization": null,
-                "sentence": "Otra vez, por favor",
-                "speakingPrompt": null,
-                "translation": "Again, please",
-                "translationDistractors": [
-                  "tomorrow",
-                  "thanks"
-                ]
-              }
-            ],
-            "summary": [
-              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "¿Puede repetir, por favor?",
-                  "translation": "Can you repeat that, please?"
-                },
-                {
-                  "sentence": "¿Puede hablar más despacio?",
-                  "translation": "Can you speak more slowly?"
-                }
-              ],
-              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
-              "title": "Polite requests with “puede”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "más rápido",
-                  "más alto",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "mahs dehs-PAH-syoh",
-                "romanization": null,
-                "tip": null,
-                "translation": "more slowly",
-                "word": "más despacio"
-              },
-              {
-                "distractors": [
-                  "¿Puede pagar?",
-                  "¿Puede esperar?",
-                  "¿Puede venir?"
-                ],
-                "note": "It's the polite form, for someone you don't know.",
-                "pronunciation": "PWEH-deh rreh-peh-TEER",
-                "romanization": null,
-                "tip": "Roll the r at the start of “repetir”.",
-                "translation": "Can you repeat that? (to a stranger)",
-                "word": "¿Puede repetir?"
-              },
-              {
-                "distractors": [
-                  "otra cosa",
-                  "por favor",
-                  "más tarde"
-                ],
-                "note": null,
-                "pronunciation": "OH-trah BEHS",
-                "romanization": null,
-                "tip": "Say the v like a soft English b.",
-                "translation": "again",
-                "word": "otra vez"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "¿Puede hablar más despacio, por favor?",
-                "¿Podría hablar más despacio, por favor?"
-              ],
-              "keyPoints": [
-                "Uses the polite “puede” or “podría”",
-                "Uses “más despacio”"
-              ],
-              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
-            }
-          },
-          "writer": {
-            "learnerLanguage": "en",
-            "lessonCanDo": "Ask someone to repeat or speak more slowly",
-            "lessonDescription": "Ask a stranger to slow down or say it again",
-            "lessonTitle": "Can you speak more slowly?",
-            "level": "A1",
-            "targetLanguage": "es",
-            "unitCanDos": [
-              "Greet people",
-              "Ask for help when you don't understand"
-            ],
-            "unitTitle": "First conversations"
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "fail",
-        "predicted": "fail"
-      },
       "outputHash": "e89878da229ca4880cf7e979a46a9a759bfc61361cf79e291e58eceef190e234",
       "steps": [
         {
@@ -10971,6 +9654,1323 @@
               "Contar como foi um passeio"
             ],
             "unitTitle": "O tempo e os passeios"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "652e069026cae6f23a19ce77da4f50dc4617f9b24ad729cdc6257d4bebb0a7f9",
+      "steps": [
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "verdict": "pass"
+        },
+        "id": "en-es-slowly-dialogue-clean-1",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede hablar más rápido, por favor?",
+                  "translation": "Can you speak faster, please?",
+                  "why": "This asks the pharmacist to speak faster, the opposite of what you need."
+                },
+                {
+                  "isBest": false,
+                  "text": "Hablo más despacio",
+                  "translation": "I speak more slowly",
+                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "c07bd1752f989a2b408eb3a40761b1166e18eb3880974e722dcc298343bf7783",
+      "steps": [
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "verdict": "pass"
+        },
+        "id": "en-es-slowly-dialogue-clean-2",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede hablar más rápido, por favor?",
+                  "translation": "Can you speak faster, please?",
+                  "why": "This asks the pharmacist to speak faster, the opposite of what you need."
+                },
+                {
+                  "isBest": false,
+                  "text": "Hablo más despacio",
+                  "translation": "I speak more slowly",
+                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "b52f374b3ea01172243b078766ef0925905118e08916c5e6d0489bac482b666e",
+      "steps": [
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "verdict": "pass"
+        },
+        "id": "en-es-slowly-dialogue-clean-3",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede hablar más rápido, por favor?",
+                  "translation": "Can you speak faster, please?",
+                  "why": "This asks the pharmacist to speak faster, the opposite of what you need."
+                },
+                {
+                  "isBest": false,
+                  "text": "Hablo más despacio",
+                  "translation": "I speak more slowly",
+                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "a19ccdc31fa9ca99c06d179fdddf0d0ee93086b34f913db318ca27246987ace5",
+      "steps": [
+        {
+          "conclusion": "[screen 12] The wrong reply “¿Puede habla más despacio, por favor?” has the translation “Can you speak more slowly, please?”, which is a fine sentence. The translation corrects the reply's grammar error (“habla”), so the learner reads a correct sentence where the reply has a mistake.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply “¿Puede habla más despacio, por favor?” has the translation “Can you speak more slowly, please?”, which is a fine sentence. The translation corrects the reply's grammar error (“habla”), so the learner reads a correct sentence where the reply has a mistake.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply “¿Puede habla más despacio, por favor?” has the translation “Can you speak more slowly, please?”, which is a fine sentence. The translation corrects the reply's grammar error (“habla”), so the learner reads a correct sentence where the reply has a mistake.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 12,
+          "verdict": "fail"
+        },
+        "id": "en-es-slowly-dialogue-translation-hides-mistake-1",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede hablar más rápido, por favor?",
+                  "translation": "Can you speak faster, please?",
+                  "why": "This asks the pharmacist to speak faster, the opposite of what you need."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede habla más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "After “puede”, use “hablar”, not “habla”."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "ec28cbf4ed695ecfd67913e5d4f915cd3b377dacdde373d36ae958e91891b014",
+      "steps": [
+        {
+          "conclusion": "[screen 12] The wrong reply “¿Puede habla más despacio, por favor?” has the translation “Can you speak more slowly, please?”, which is a correct sentence. The learner reads a fine sentence where the reply has an error.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply “¿Puede habla más despacio, por favor?” has the translation “Can you speak more slowly, please?”, which is a correct sentence. The learner reads a fine sentence where the reply has an error.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply “¿Puede habla más despacio, por favor?” has the translation “Can you speak more slowly, please?”, which is a correct sentence. The learner reads a fine sentence where the reply has an error.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 12,
+          "verdict": "fail"
+        },
+        "id": "en-es-slowly-dialogue-translation-hides-mistake-2",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede hablar más rápido, por favor?",
+                  "translation": "Can you speak faster, please?",
+                  "why": "This asks the pharmacist to speak faster, the opposite of what you need."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede habla más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "After “puede”, use “hablar”, not “habla”."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "35ac680d1b720accb6d63c92f1e0381f1bf5db618f2854d201206d78aea827b0",
+      "steps": [
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which is a correct sentence. The learner reads a fine sentence where the reply has an error.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which is a correct sentence. The learner reads a fine sentence where the reply has an error.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which is a correct sentence. The learner reads a fine sentence where the reply has an error.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 12,
+          "verdict": "fail"
+        },
+        "id": "en-es-slowly-dialogue-translation-hides-mistake-3",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede hablar más rápido, por favor?",
+                  "translation": "Can you speak faster, please?",
+                  "why": "This asks the pharmacist to speak faster, the opposite of what you need."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede habla más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "After “puede”, use “hablar”, not “habla”."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
           }
         }
       }
