@@ -1789,7 +1789,7 @@ msgstr "첫 챌린지에서 이기기"
 #: src/buddies/buddy-labels.tsx
 msgctxt "OrBueZ"
 msgid "Finish a weekly Trickster fight"
-msgstr ""
+msgstr "주간 트릭스터 전투 끝내기"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "eIhLRn"

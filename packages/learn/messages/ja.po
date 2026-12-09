@@ -1789,7 +1789,7 @@ msgstr "チャレンジで初めて勝つ"
 #: src/buddies/buddy-labels.tsx
 msgctxt "OrBueZ"
 msgid "Finish a weekly Trickster fight"
-msgstr ""
+msgstr "週間トリックスター戦を終える"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "eIhLRn"

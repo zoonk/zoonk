@@ -39,6 +39,8 @@
   "exam_format_one_day": "760415b759a530eef091cceea1a70a2bae355f6dbf268737f05eb3ff697c501c",
   "exam_format_two_days": "122eec85e7a97093c97d755891214268ebf288d02efd546009423f337bd42f5d",
   "exam_how_did_it_go": "5f1cbc7ef2042effd91354ec569400615787d1945e0d338ad2841275431b528b",
+  "exam_map_from_past_exams": "8eb0c98c32f507349166b08571d80f7338aad59ff5813c7cb26e8335bcb9f48c",
+  "exam_map_title": "4df81e659568dd86cd26abbb248201c417d047d8b537352df89224e8363152c9",
   "exam_mock_continue_label": "f56a5f6bcc1dec69fd01246d4daf7f275c3ca1d46f478874064442d994944bef",
   "exam_mocks": "42f9aeafa0972c49589556e2fe3773f48c2a09af80ab2a052061582ba87a3ab7",
   "exam_mocks_planned": "5470f9fe4ef2440f17c60b9147a743c99ff470357529a5394938fe71759e9cdd",
@@ -84,6 +86,7 @@
   "exam_today": "64a686f8a7049026be6b94663972a9156155368f3e84ae6ad318479fa7377fa9",
   "exam_tomorrow": "1a96e32e925fd5715f1e6813958417a05030f4e170600e4f20c391b1dba40b46",
   "exam_tools_title": "410ec5166a774318cf4dc3425861683df09b2177a0aa7fbd2888f492fc8543b2",
+  "exam_topic_times": "89c2ad63fb65bf137d170de1457c00cd52a2814c2a500a95628e76987c3a7b73",
   "exam_use_date": "3e57f7109fe63876358d7d1f7bc5af119497b1a21a1f61c0b0188e89f2ff4f66",
   "exam_use_this_date": "2ddbf588a4c3e9fe2c79cb67eceb26d44be6b81fb662f5fc9178420316fac9b6",
   "exam_work_days": "5d4ed22c227c1b03b65738e9860af66ba49bb35fb80d723bf01b94613cabb57c",
@@ -172,6 +175,15 @@
         <item quantity="other">%d soru</item>
     </plurals>
     <string name="exam_by_subject">Branşa göre</string>
+    <!-- Title over an exam's subjects and their topics, on the exam page. -->
+    <string name="exam_map_title">Sınavda neler var</string>
+    <!-- How many times past exams asked a topic. -->
+    <plurals name="exam_topic_times">
+        <item quantity="one">%d kez</item>
+        <item quantity="other">%d kez</item>
+    </plurals>
+    <!-- Under a subject's topics: their counts and "Asked a lot" marks come from past exams. -->
+    <string name="exam_map_from_past_exams">Geçmiş sınavlardan</string>
     <string name="exam_format_one_day">Sınav günü</string>
     <string name="exam_format_two_days">İki gün</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->

@@ -1789,7 +1789,7 @@ msgstr "Vinci la tua prima sfida"
 #: src/buddies/buddy-labels.tsx
 msgctxt "OrBueZ"
 msgid "Finish a weekly Trickster fight"
-msgstr ""
+msgstr "Completa uno scontro settimanale con il Briccone"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "eIhLRn"

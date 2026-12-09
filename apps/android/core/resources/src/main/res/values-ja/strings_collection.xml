@@ -26,6 +26,7 @@
   "collection_save_failed": "b4d88a068dd2f660afb6a6b28cc4ef5b2967daee984007328a51d49c48ac1faf",
   "collection_show_earlier_wins": "3bfa9fe27d70a984c66b989312105606badf9d58812c2278f3feb75e7550439c",
   "collection_title": "22c335443dd7123f5ae91f8834bca0a123fbe84e2477c80bb81822cfca55a2af",
+  "collection_wins_failed": "052d141153c27d98f3cacd62a88cbefba19b07b656ea9622c5f9256b017d381b",
   "collection_wins_needed": "399c97092d8e34294c8fa763716e9229dc559a8f7ae78c78dee2a7276d67b2ed"
 }
 -->
@@ -47,6 +48,7 @@
     <!-- A button under the list of challenge wins that loads older wins. -->
     <string name="collection_show_earlier_wins">過去の勝利を表示</string>
     <string name="collection_more_wins_failed">勝利をさらに読み込めませんでした。もう一度お試しください。</string>
+    <string name="collection_wins_failed">うまくいきませんでした。もう一度お試しください。</string>
     <string name="collection_save_failed">保存できませんでした。もう一度お試しください。</string>
     <string name="collection_open_failed">このステップを開けませんでした。もう一度お試しください。</string>
     <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->

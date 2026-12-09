@@ -26,6 +26,7 @@
   "collection_save_failed": "caf6488ee655bdbb9d308f7effa957f8a5c2dbb2d7c6e71061d6d55f0a26560f",
   "collection_show_earlier_wins": "e52edf8dd44357e6dbfd86621fceebeaadc8109f6bea0bda0f305da9f3f612e5",
   "collection_title": "326e4bf559eb06afc9cf16767d541e86ad407b2ca213b534ee1f30547ea26e75",
+  "collection_wins_failed": "0f26b25e7e5d8feed47812f69547ef729d139348e9e8241168cacc9d56b62393",
   "collection_wins_needed": "847ac27bcf19c70d1fb7c4d6ccdabd89b08c1422395a418b99948ab12abf9f43"
 }
 -->
@@ -48,6 +49,7 @@
     <!-- A button under the list of challenge wins that loads older wins. -->
     <string name="collection_show_earlier_wins">Önceki galibiyetleri göster</string>
     <string name="collection_more_wins_failed">Daha fazla galibiyet yüklenemedi. Yeniden dene.</string>
+    <string name="collection_wins_failed">Bir sorun oluştu. Tekrar dene.</string>
     <string name="collection_save_failed">Kaydedilemedi. Tekrar dene.</string>
     <string name="collection_open_failed">Bu adımı açamadık. Tekrar dene.</string>
     <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->

@@ -26,6 +26,7 @@
   "collection_save_failed": "f707eab9b5e63f55314a5d4f8519dd523062bdb15a8ba8085c3638833a08c638",
   "collection_show_earlier_wins": "9aab0517dbcf1f420363b79c0a44f4f37c8365f2dc75896438702b013d53f1df",
   "collection_title": "1720a3e2fbb1a34ea6cf7ce857e9de938b6713d5a1a64ae7ab8d857af0629ceb",
+  "collection_wins_failed": "a8dbd3764b6b2284ea07eb94f11f21bffb8b25ce136a037d2bf4d26a35ffea02",
   "collection_wins_needed": "6799baffddef0cd54b32a61c2ddc9456b1de2e7eb03b4d3e8524c1e43b5d250e"
 }
 -->
@@ -50,6 +51,7 @@
     <!-- A button under the list of challenge wins that loads older wins. -->
     <string name="collection_show_earlier_wins">Pokaż wcześniejsze zwycięstwa</string>
     <string name="collection_more_wins_failed">Nie udało się wczytać kolejnych zwycięstw. Spróbuj ponownie.</string>
+    <string name="collection_wins_failed">Coś poszło nie tak. Spróbuj ponownie.</string>
     <string name="collection_save_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
     <string name="collection_open_failed">Nie udało się przejść do tego kroku. Spróbuj ponownie.</string>
     <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->

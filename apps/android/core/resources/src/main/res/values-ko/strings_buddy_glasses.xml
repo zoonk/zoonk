@@ -5,7 +5,7 @@
   "buddy_glasses_aviator": "e03f097d561abcb6bc13092128514cacbd3ebc23b7224043b2c6a5b41e050c2e",
   "buddy_glasses_cat_eye": "ea48dc1dc103304a916b0de5a9a30cf0625d96f80973326cf16aefb99ef0eea4",
   "buddy_glasses_diamond": "f26ea2cc69c09c2d2b571ef7f153b6be5247b216aca8038e73831b574122921d",
-  "buddy_glasses_earn_aviator": "d27b8583dfabe77d2ac02aa0e1a0114a6c5e6ff413fc45af042e2793fb2061a6",
+  "buddy_glasses_earn_aviator": "42e56156313faa75f9581809997645542119115d91917686eab141a44064b374",
   "buddy_glasses_earn_cat_eye": "509bd693b58bb48690178ee51a41365e73589591199281d162949ccbd502194b",
   "buddy_glasses_earn_diamond": "2399877af22fa0c9ac54cb076db7e2aacf5fdbf6bcd2e94e841cf57801c8677a",
   "buddy_glasses_earn_flip_up": "f19167d5af2255c8a911e0029c6d0e3a5ab53a4bdcb32d93a1810771a9279cf4",
@@ -79,7 +79,7 @@
     <string name="buddy_glasses_worn_flip_up">올림 안경</string>
     <string name="buddy_glasses_earn_round">짝꿍이 처음부터 갖고 있어요</string>
     <string name="buddy_glasses_earn_star">첫 챌린지에서 이기기</string>
-    <string name="buddy_glasses_earn_aviator">첫 주간 트릭스터 대결 완료하기</string>
+    <string name="buddy_glasses_earn_aviator">주간 트릭스터 전투 끝내기</string>
     <string name="buddy_glasses_earn_cat_eye">하루 미션을 모두 끝낸 날 7일 채우기</string>
     <string name="buddy_glasses_earn_retro">복습 50회 끝내기</string>
     <string name="buddy_glasses_earn_monocle">계획의 마지막 챌린지에서 이기기</string>

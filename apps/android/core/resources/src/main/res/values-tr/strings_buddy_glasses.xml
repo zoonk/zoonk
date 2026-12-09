@@ -5,7 +5,7 @@
   "buddy_glasses_aviator": "6785d5100e9cc9e741481f00a778d941a011d033a8e49184b8b8c05c45d3692a",
   "buddy_glasses_cat_eye": "de3a04c0008622ee5b02531a225e3a4f2f5e294606d38cfe4a1cd0e876061501",
   "buddy_glasses_diamond": "3d3f907276962fafc63c10e2b21f5fad228bcc851150ef6cbc38634f103e190f",
-  "buddy_glasses_earn_aviator": "9a7522b29386c9559fdd628238da4ad8cb284a77fef2a8712a410aa8edab9e7c",
+  "buddy_glasses_earn_aviator": "3ef1bf60d7e326e8a0885988d5330873cc26fe1bfa0a297c401bc533da3a81dc",
   "buddy_glasses_earn_cat_eye": "156fc32bd842cf7f738d43746c920a97da0be3e80a6f05e47a99831a3b065399",
   "buddy_glasses_earn_diamond": "46be3977ca2a908f8c78651268e168287ebc4d0ce5ab576dc39c187c558ab670",
   "buddy_glasses_earn_flip_up": "b5d4aec706b593ba5a305c07dd41fd1c0384618e40316b249c5122f73137dd0d",
@@ -79,7 +79,7 @@
     <string name="buddy_glasses_worn_flip_up">Kaldırılabilir camlı gözlük</string>
     <string name="buddy_glasses_earn_round">Arkadaşınla birlikte gelir</string>
     <string name="buddy_glasses_earn_star">İlk meydan okumanı kazan</string>
-    <string name="buddy_glasses_earn_aviator">İlk haftalık Hilebaz savaşını tamamla</string>
+    <string name="buddy_glasses_earn_aviator">Haftalık Hilebaz savaşını tamamla</string>
     <string name="buddy_glasses_earn_cat_eye">7 farklı günde tüm görevleri tamamla</string>
     <string name="buddy_glasses_earn_retro">50 tekrar tamamla</string>
     <string name="buddy_glasses_earn_monocle">Planındaki son meydan okumayı kazan</string>

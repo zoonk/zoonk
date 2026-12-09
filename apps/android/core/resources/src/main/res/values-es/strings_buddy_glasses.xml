@@ -5,7 +5,7 @@
   "buddy_glasses_aviator": "2bb56ef342e81fc04b9b91a8764e3530ad739ca84b84f7002a80555bf6dffecd",
   "buddy_glasses_cat_eye": "8ed801c480030b63a2fff930b0eb240d685f717647a374be805eb7b4b5e5c1d5",
   "buddy_glasses_diamond": "90c7b3f5e2d12798278e22430765d93a5b4e08886116c55e0605e8b492ff5708",
-  "buddy_glasses_earn_aviator": "eb22e745c3be7ad12321b07bb7f6352cbc9c70a8c22c3ab6c82b1cddef791c1c",
+  "buddy_glasses_earn_aviator": "083124cd14795fc32843664f1f5219207f92e12e196293468d7df854a5084cfb",
   "buddy_glasses_earn_cat_eye": "7ea06914ced1c8565b1c351ba3ba1906786331b7490ce0631b76d309f89be0e0",
   "buddy_glasses_earn_diamond": "c7474a1b5057c13a13430ccddda73c71811b2c58f095ac6766d377e75295400f",
   "buddy_glasses_earn_flip_up": "47722ef93c4bbd3cc1d85dc97e4a1a7ec28119b694c0c28dd2b743e615a9e24c",
@@ -79,7 +79,7 @@
     <string name="buddy_glasses_worn_flip_up">Lentes abatibles</string>
     <string name="buddy_glasses_earn_round">Vienen con tu compa</string>
     <string name="buddy_glasses_earn_star">Gana tu primer desafío</string>
-    <string name="buddy_glasses_earn_aviator">Completa tu primer combate semanal contra el Tramposo</string>
+    <string name="buddy_glasses_earn_aviator">Completa una pelea semanal contra el Tramposo</string>
     <string name="buddy_glasses_earn_cat_eye">Completa todas las misiones del día en 7 días diferentes</string>
     <string name="buddy_glasses_earn_retro">Completa 50 repasos</string>
     <string name="buddy_glasses_earn_monocle">Gana el último desafío de tu plan</string>

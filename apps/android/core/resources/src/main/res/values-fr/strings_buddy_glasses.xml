@@ -5,7 +5,7 @@
   "buddy_glasses_aviator": "94cac9dab5af6944734ccf5c5d2e946fc4ba914c4423e3511327d3aae67450dc",
   "buddy_glasses_cat_eye": "0673eeefdeea1ffd80cc785245e2c9acfbf235796e424562f93a78c85d5ea2ab",
   "buddy_glasses_diamond": "a42d1abf1821ff58e3799e99497c68a29bc8c2386ad7fbc60e36beca28c6c9ca",
-  "buddy_glasses_earn_aviator": "27a5edf68bc4f17168e9e8b60be810471bd224f78e6ce28fc02103c709de695b",
+  "buddy_glasses_earn_aviator": "838a3ad49f587b6cbe2dc94a28d07cdbc435abea6e4d0883ee6cdaf40e891f44",
   "buddy_glasses_earn_cat_eye": "23eb4cb95e8069c545176f5df8d07f6f52713b645cce8a72e2f051d1751e0f00",
   "buddy_glasses_earn_diamond": "f4048b823c4ab5868251052c70b013cc173d7fe6ed545e88df7f4c707845d565",
   "buddy_glasses_earn_flip_up": "3badbca44c9ec96552118bb3fc81159371aca8c680e0ab12ffd8af22becdd235",
@@ -79,7 +79,7 @@
     <string name="buddy_glasses_worn_flip_up">Lunettes relevables</string>
     <string name="buddy_glasses_earn_round">Incluses avec ton binôme</string>
     <string name="buddy_glasses_earn_star">Gagner ton premier défi</string>
-    <string name="buddy_glasses_earn_aviator">Terminer ton premier combat hebdomadaire contre le Farceur</string>
+    <string name="buddy_glasses_earn_aviator">Terminer un combat hebdomadaire contre le Farceur</string>
     <string name="buddy_glasses_earn_cat_eye">Terminer toutes les missions pendant 7 jours différents</string>
     <string name="buddy_glasses_earn_retro">Terminer 50 révisions</string>
     <string name="buddy_glasses_earn_monocle">Gagner le dernier défi de ton plan</string>

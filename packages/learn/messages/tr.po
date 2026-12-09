@@ -1789,7 +1789,7 @@ msgstr "İlk meydan okumanı kazan"
 #: src/buddies/buddy-labels.tsx
 msgctxt "OrBueZ"
 msgid "Finish a weekly Trickster fight"
-msgstr ""
+msgstr "Haftalık Hilebaz savaşını tamamla"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "eIhLRn"

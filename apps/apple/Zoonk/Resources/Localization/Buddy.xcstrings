@@ -2243,6 +2243,65 @@
         }
       }
     },
+    "Finish a weekly Trickster fight" : {
+      "comment" : "How the aviator glasses are earned",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wöchentlichen Kampf gegen den Trickser abschließen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa una pelea semanal contra el Tramposo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer un combat hebdomadaire contre le Farceur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa uno scontro settimanale con il Briccone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週間トリックスター戦を終える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주간 트릭스터 전투 끝내기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ tygodniową walkę ze Spryciarzem"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir uma luta semanal contra o Pegadinha"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık Hilebaz savaşını tamamla"
+          }
+        }
+      }
+    },
     "Finish every mission on 7 different days" : {
       "comment" : "How the cat-eye glasses are earned",
       "localizations" : {
@@ -6726,9 +6785,6 @@
           }
         }
       }
-    },
-    "Finish a weekly Trickster fight" : {
-      "comment" : "How the aviator glasses are earned"
     }
   },
   "version" : "1.0"

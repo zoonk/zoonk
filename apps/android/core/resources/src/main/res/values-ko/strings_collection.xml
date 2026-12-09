@@ -26,6 +26,7 @@
   "collection_save_failed": "8a1d5df10c2c65904cc1e3289b3fc43fd0e40fc0a923f55bc409fca89fc9398e",
   "collection_show_earlier_wins": "c97a30e27b085ec83fa3ee710b3f137a583f7d9374e194ddd18dbbe67d43b81a",
   "collection_title": "91d856cfbfeaf91f34e3864c946f595ee9def07c0249d02944c2d042ff123f8f",
+  "collection_wins_failed": "5207614e5550aa199ebb07e6bcfbd299a4b37052cc5df3caca038104ba32b6af",
   "collection_wins_needed": "b051b77fc9182be3333681f90c403e6e2916d94b43707e2d6c8beb4be6f87c15"
 }
 -->
@@ -47,6 +48,7 @@
     <!-- A button under the list of challenge wins that loads older wins. -->
     <string name="collection_show_earlier_wins">이전 우승 기록 보기</string>
     <string name="collection_more_wins_failed">우승 기록을 더 불러오지 못했어요. 다시 시도해 보세요.</string>
+    <string name="collection_wins_failed">문제가 생겼어요. 다시 시도해 보세요.</string>
     <string name="collection_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <string name="collection_open_failed">이 단계를 열지 못했어요. 다시 시도해 보세요.</string>
     <!-- %2$s is 7, so a noun that counts it stays plural in every form. -->
