@@ -1,4 +1,5 @@
 import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "../plans/daily-minutes";
+import { type GoalCreateInput } from "./goal-contract";
 
 const MINUTES_STEP = 5;
 
@@ -83,4 +84,31 @@ export function getBudgetForGoal({
     budgets.find((budget) => splitDailyBudget({ budget, count })[place] === minutes) ?? least;
 
   return day > MAX_PICKABLE_DAILY_MINUTES ? null : day;
+}
+
+type DayTooShort = { goals: number; minutes: number; status: "dayTooShort" };
+
+export function assignDailyMinutes(input: GoalCreateInput): number[] | DayTooShort {
+  if (input.goals.length === 1) {
+    return [input.goals[0]?.dailyMinutes ?? input.dailyMinutes];
+  }
+
+  const shared = input.goals.filter((goal) => goal.dailyMinutes === undefined).length;
+  const explicit = input.goals.reduce((total, goal) => total + (goal.dailyMinutes ?? 0), 0);
+  const minimum = explicit + shared * MIN_DAILY_MINUTES;
+
+  if (input.dailyMinutes < minimum) {
+    return { goals: input.goals.length, minutes: minimum, status: "dayTooShort" };
+  }
+
+  const remaining = input.dailyMinutes - explicit;
+  const split = splitDailyBudget({ budget: remaining, count: shared });
+
+  return input.goals.map((goal, index) => {
+    const sharedBefore = input.goals
+      .slice(0, index)
+      .filter((other) => other.dailyMinutes === undefined);
+
+    return goal.dailyMinutes ?? split[sharedBefore.length] ?? remaining;
+  });
 }

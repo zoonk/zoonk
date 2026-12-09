@@ -11,23 +11,29 @@ import { DEFAULT_DAILY_MINUTES } from "../plans/daily-minutes";
 import { fromIsoDate, toIsoDate } from "../plans/planner/plan-calendar";
 import { getTargetDateBounds } from "../plans/target-date-range";
 import { getSession } from "../users/get-session";
-import { getOnboarding } from "../view-models/onboarding/get-onboarding";
+import { getOnboarding, getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { hasOnboardingQuestions } from "../view-models/onboarding/onboarding-steps";
 import { loadCourseExam } from "./_utils/course-exam";
 import { getCourseGoalKind } from "./_utils/course-goal-kind";
 import { loadCourseOutline } from "./_utils/course-outline";
 import { getCourseGoalIds } from "./_utils/find-course-goal";
-import { type CourseGoalStartInput } from "./course-start-contract";
+import {
+  type CourseGoalStartInput,
+  type CoursePathStartInput,
+  coursePathStartInputSchema,
+} from "./course-start-contract";
 import { type CourseStart } from "./course-start-details";
-import { type GoalRefusal, createGoals } from "./create-goals";
-import { type GoalDraft, type GoalView } from "./goal-contract";
+import { type GoalRefusal, createGoals, createPathGoals } from "./create-goals";
+import { type GoalDraft, type GoalPathView, type GoalView } from "./goal-contract";
 import { resolveCourseStartLanguage } from "./resolve-course-start-language";
 
-export type CourseGoalStartResult =
-  | { goal: GoalView; status: "created" }
-  | { goal: GoalView; inOnboarding: boolean; status: "existing" }
+export type CourseGoalStartResult<View = GoalView> =
+  | { goal: View; status: "created" }
+  | { goal: View; inOnboarding: boolean; status: "existing" }
   | { refusals: GoalRefusal[]; status: "refused" }
   | { status: "notFound" | "unauthorized" };
+
+export type CoursePathStartResult = CourseGoalStartResult<GoalPathView> | { status: "notExam" };
 
 function findStartableCourse({ courseId, userId }: { courseId: string; userId: string }) {
   return prisma.course.findFirst({
@@ -74,8 +80,16 @@ async function resolveStart({
   return { course, decision };
 }
 
-async function toExistingResult(goalId: string): Promise<CourseGoalStartResult> {
-  const result = await getOnboarding({ goalId });
+async function toExistingResult(
+  goalId: string,
+  ordered: boolean,
+): Promise<CourseGoalStartResult<GoalView | GoalPathView> | { status: "notExam" }>;
+
+async function toExistingResult(
+  goalId: string,
+  ordered = false,
+): Promise<CourseGoalStartResult<GoalView | GoalPathView> | { status: "notExam" }> {
+  const result = ordered ? await getPathOnboarding({ goalId }) : await getOnboarding({ goalId });
 
   if (result.status !== "ready") {
     return result;
@@ -85,8 +99,9 @@ async function toExistingResult(goalId: string): Promise<CourseGoalStartResult> 
   return { goal, inOnboarding: hasOnboardingQuestions(steps), status: "existing" };
 }
 
-export async function findCourseGoalStart(
+async function findCourseStart(
   courseId: string,
+  ordered: boolean,
 ): Promise<{ goalId: string; inOnboarding: boolean; isActive: boolean } | null> {
   const session = await getSession();
 
@@ -101,7 +116,7 @@ export async function findCourseGoalStart(
     return null;
   }
 
-  const existing = await toExistingResult(goalId);
+  const existing = await toExistingResult(goalId, ordered);
 
   return existing.status === "existing"
     ? { goalId, inOnboarding: existing.inOnboarding, isActive: existing.goal.isActive }
@@ -153,17 +168,17 @@ function findDefaultExamDay(exam: Awaited<ReturnType<typeof loadCourseExam>>): s
   return getPlanExamDays({ details: {}, edition, goalDate: null, today }).days[0]?.date ?? null;
 }
 
-async function setDefaultExamDate({
+async function setDefaultExamDate<View extends GoalView | GoalPathView>({
   exam,
   goal,
   input,
   userId,
 }: {
   exam: Awaited<ReturnType<typeof loadCourseExam>>;
-  goal: GoalView;
+  goal: View;
   input: CourseGoalStartInput;
   userId: string;
-}): Promise<GoalView> {
+}): Promise<View> {
   const day =
     goal.examBlueprintId && input.targetDate === undefined ? findDefaultExamDay(exam) : null;
 
@@ -197,20 +212,34 @@ async function setDefaultExamDate({
     });
   });
 
-  return { ...goal, targetDate: day };
+  return { ...goal, ...("examDate" in goal ? { examDate: day } : { targetDate: day }) };
 }
 
 /**
  * Guests can start one. It counts against the goal limits, and the learner's goal already on the
  * course comes back instead of a second one.
  */
-export async function startCourseGoal({
+function startCourse(request: {
+  courseId: string;
+  input: CourseGoalStartInput;
+  ordered: false;
+}): Promise<CourseGoalStartResult>;
+
+function startCourse(request: {
+  courseId: string;
+  input: CoursePathStartInput;
+  ordered: true;
+}): Promise<CoursePathStartResult>;
+
+async function startCourse({
   courseId,
   input,
+  ordered,
 }: {
   courseId: string;
   input: CourseGoalStartInput;
-}): Promise<CourseGoalStartResult> {
+  ordered: boolean;
+}): Promise<CourseGoalStartResult<GoalView | GoalPathView> | { status: "notExam" }> {
   const session = await getSession();
 
   if (!session) {
@@ -236,43 +265,82 @@ export async function startCourseGoal({
     return { status: "notFound" };
   }
 
-  const courseStart: CourseStart = {
-    chapterId,
-    ...(input.dailyMinutes !== undefined && { dailyMinutes: input.dailyMinutes }),
+  const courseStart: CourseStart = { chapterId, dailyMinutes: input.dailyMinutes };
+
+  const draft = toCourseGoalDraft({ course, decision, examBlueprintId: exam?.blueprint.id, input });
+
+  if (ordered && input.targetDate !== undefined && draft.kind !== "exam") {
+    return { status: "notExam" };
+  }
+
+  const origin = {
+    courseStart: {
+      audience: course.audience,
+      country: course.country,
+      courseId,
+      details: courseStart,
+      sourceCourseId: decision.kind === "learnerLanguage" ? courseId : undefined,
+    },
   };
 
-  const created = await createGoals(
-    {
-      dailyMinutes: input.dailyMinutes ?? DEFAULT_DAILY_MINUTES,
-      goals: [toCourseGoalDraft({ course, decision, examBlueprintId: exam?.blueprint.id, input })],
-      studyDays: input.studyDays,
-      studyTime: input.studyTime,
-      timeZone: input.timeZone,
-    },
-    {
-      courseStart: {
-        audience: course.audience,
-        country: course.country,
-        courseId,
-        details: courseStart,
-        sourceCourseId: decision.kind === "learnerLanguage" ? courseId : undefined,
-      },
-    },
-  );
+  const shared = { goals: [draft], timeZone: input.timeZone };
+
+  const created = ordered
+    ? await createPathGoals(shared, origin)
+    : await createGoals(
+        {
+          ...shared,
+          dailyMinutes: input.dailyMinutes ?? DEFAULT_DAILY_MINUTES,
+          studyDays: input.studyDays,
+          studyTime: input.studyTime,
+        },
+        origin,
+      );
 
   if (created.status === "existing") {
-    return toExistingResult(created.goalId);
+    return toExistingResult(created.goalId, ordered);
   }
 
   if (created.status === "refused") {
     return { refusals: created.refused, status: "refused" };
   }
 
-  const [goal] = created.status === "created" ? created.goals : [];
-
-  if (!goal) {
+  if (created.status !== "created") {
     return { status: created.status === "unauthorized" ? "unauthorized" : "notFound" };
   }
 
-  return { goal: await setDefaultExamDate({ exam, goal, input, userId }), status: "created" };
+  const [goal] = created.goals;
+
+  return goal
+    ? { goal: await setDefaultExamDate({ exam, goal, input, userId }), status: "created" }
+    : { status: "notFound" };
+}
+
+export function findCourseGoalStart(courseId: string) {
+  return findCourseStart(courseId, false);
+}
+
+export function findCoursePathStart(courseId: string) {
+  return findCourseStart(courseId, true);
+}
+
+export function startCourseGoal(request: {
+  courseId: string;
+  input: CourseGoalStartInput;
+}): Promise<CourseGoalStartResult> {
+  return startCourse({ ...request, ordered: false });
+}
+
+export function startCoursePath({
+  courseId,
+  input,
+}: {
+  courseId: string;
+  input: CoursePathStartInput;
+}): Promise<CoursePathStartResult> {
+  const parsed = coursePathStartInputSchema.safeParse(input);
+
+  return parsed.success
+    ? startCourse({ courseId, input: parsed.data, ordered: true })
+    : Promise.resolve({ status: "notFound" });
 }

@@ -19,7 +19,7 @@ import { getCourseGoalIds } from "./find-course-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
-import { newPlanSettings } from "./new-plan-settings";
+import { newPathSettings, newPlanSettings } from "./new-plan-settings";
 
 export type CourseGoalOrigin = {
   audience?: Goal["audience"];
@@ -45,7 +45,7 @@ function toCardColumns(card?: CardPlace) {
 type GoalRecord = {
   card?: CardPlace;
   courseStart?: CourseGoalOrigin;
-  dailyMinutes: number;
+  dailyMinutes?: number;
   draft: GoalDraft;
   id: string;
   input: Pick<GoalCreateInput, "studyDays" | "studyTime" | "timeZone">;
@@ -55,7 +55,7 @@ type GoalRecord = {
 };
 
 type NewGoalRecord = GoalRecord & {
-  input: GoalCreateInput;
+  input: Partial<GoalCreateInput>;
   /** Material a request sent for its main goal, read only when the goal's card kept none. */
   sentSourceIds?: readonly string[];
   viewer: EntitlementViewer;
@@ -150,13 +150,16 @@ export async function insertGoalWithPlan(
   await tx.plan.create({
     data: {
       goalId: id,
-      settings: newPlanSettings({
-        dailyMinutes,
-        examSubjects,
-        kind: draft.kind,
-        studyDays: input.studyDays,
-        timeZone,
-      }),
+      settings:
+        dailyMinutes === undefined
+          ? newPathSettings({ examSubjects, kind: draft.kind })
+          : newPlanSettings({
+              dailyMinutes,
+              examSubjects,
+              kind: draft.kind,
+              studyDays: input.studyDays,
+              timeZone,
+            }),
     },
   });
 }

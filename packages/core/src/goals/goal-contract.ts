@@ -21,7 +21,7 @@ import {
 } from "./goal-input-limits";
 import { studyTimeSchema } from "./study-time";
 
-const MAX_GOALS_AT_ONCE = 3;
+export const MAX_GOALS_AT_ONCE = 3;
 const MAX_LANGUAGE_LENGTH = 10;
 
 const languageTagSchema = z
@@ -112,7 +112,7 @@ const detailsSchema = z
     description: `What onboarding understood: exam, date, target score, course or position, level, reason, purpose, role. At most ${MAX_GOAL_DETAILS_LENGTH} characters as JSON`,
   });
 
-export const goalDraftSchema = z
+export const goalDraftFields = z
   .object({
     contentCountry: countryCodeSchema
       .nullable()
@@ -161,7 +161,9 @@ export const goalDraftSchema = z
       }),
     title: z.string().trim().min(1).max(MAX_GOAL_TITLE_LENGTH),
   })
-  .strict()
+  .strict();
+
+export const goalDraftSchema = goalDraftFields
   .refine((goal) => goal.kind !== "language" || goal.targetLanguage !== undefined, {
     error: "Language goals need a target language",
     path: ["targetLanguage"],

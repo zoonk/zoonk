@@ -86,3 +86,28 @@ export const goalSchema = z
     title: z.string(),
   })
   .meta({ id: "Goal" }) satisfies z.ZodType<GoalView>;
+
+export const pathGoalSchema = goalSchema
+  .omit({ dailyMinutes: true, studyDays: true, studyTime: true, targetDate: true })
+  .extend({
+    examDate: isoDateSchema
+      .nullable()
+      .meta({
+        description: "The date of the exam. Null for other goals or if its date is unknown",
+      }),
+    plan: goalSchema.shape.plan
+      .unwrap()
+      .omit({ endDate: true })
+      .extend({
+        lessonsDone: z
+          .int()
+          .nonnegative()
+          .meta({ description: "Lessons studied or already known" }),
+        lessonsTotal: z
+          .int()
+          .nonnegative()
+          .meta({ description: "Every lesson on the current path" }),
+      })
+      .nullable(),
+  })
+  .meta({ id: "PathGoal" });

@@ -11,7 +11,8 @@ import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { readRecentCountries } from "../learner/facts/recent-countries";
 import { readActiveSubscription } from "../learner/facts/subscription";
 import { getSession } from "../users/get-session";
-import { loadGoalViews, toGoalPathView } from "./_utils/goal-view";
+import { readGoalPathView } from "./_utils/goal-path-view";
+import { loadGoalViews } from "./_utils/goal-view";
 import { type GoalPathView, type GoalView } from "./goal-contract";
 
 export type GoalList = { activeGoalId: string | null; dailyMinutes: number; goals: GoalView[] };
@@ -80,7 +81,7 @@ export async function listCurrentUserGoalPaths(): Promise<{
   return (
     list && {
       activeGoalId: list.activeGoalId,
-      goals: list.goals.map((goal) => toGoalPathView(goal)),
+      goals: await Promise.all(list.goals.map((goal) => readGoalPathView(goal))),
     }
   );
 }

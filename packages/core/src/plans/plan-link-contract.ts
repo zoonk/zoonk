@@ -39,3 +39,17 @@ export type PlanLinkOutline = {
   skillCount: number;
   targetLanguage: string | null;
 };
+
+export const pathLinkStartInputSchema = planLinkStartInputSchema
+  .omit({ dailyMinutes: true, studyDays: true, studyTime: true })
+  .extend({
+    targetDate: z.iso.date().optional().meta({ description: "The day the exam takes place" }),
+  })
+  .meta({ id: "PathLinkStartInput" });
+
+export type PathLinkStartInput = z.infer<typeof pathLinkStartInputSchema>;
+
+export type PathLinkOutline = Omit<PlanLinkOutline, "hours" | "phases"> & {
+  lessons: number;
+  phases: (Omit<PlanLinkOutline["phases"][number], "hours"> & { lessons: number })[];
+};

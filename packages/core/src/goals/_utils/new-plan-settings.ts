@@ -25,6 +25,10 @@ function toScopeSettings(value: unknown): { examSubjects?: string[] } {
   return subjects.length > 0 ? { examSubjects: subjects } : {};
 }
 
+export function newPathSettings({ examSubjects, kind }: { examSubjects: unknown; kind: GoalKind }) {
+  return { ...toScopeSettings(examSubjects), ...(kind === "language" && { stopsAtAim: true }) };
+}
+
 /** A new goal's plan: it starts today in the learner's time zone, on the days they study. */
 export function newPlanSettings({
   dailyMinutes,
@@ -40,9 +44,8 @@ export function newPlanSettings({
   timeZone: string;
 }) {
   return {
-    ...toScopeSettings(examSubjects),
+    ...newPathSettings({ examSubjects, kind }),
     startDate: toIsoDate(getDateInTimeZone({ date: new Date(), timeZone })),
-    ...(kind === "language" && { stopsAtAim: true }),
     weekdayMinutes: getWeekdayMinutes({ dailyMinutes, studyDays }),
   };
 }

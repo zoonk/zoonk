@@ -10,8 +10,9 @@ import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { readRecentCountries } from "../learner/facts/recent-countries";
 import { readActiveSubscription } from "../learner/facts/subscription";
 import { getOwnedGoal } from "../learner/get-owned-goal";
+import { readGoalPathView } from "./_utils/goal-path-view";
 import { loadGoalViews } from "./_utils/goal-view";
-import { type GoalView } from "./goal-contract";
+import { type GoalPathView, type GoalView } from "./goal-contract";
 
 export type GoalResult =
   | { goal: GoalView; status: "ready" }
@@ -45,4 +46,16 @@ export async function getGoal(goalId: string): Promise<GoalResult> {
   });
 
   return goal ? { goal, status: "ready" } : { status: "notFound" };
+}
+
+export async function getPathGoal(
+  goalId: string,
+): Promise<{ goal: GoalPathView; status: "ready" } | { status: "notFound" | "unauthorized" }> {
+  "use cache: private";
+
+  const result = await getGoal(goalId);
+
+  return result.status === "ready"
+    ? { goal: await readGoalPathView(result.goal), status: "ready" }
+    : result;
 }

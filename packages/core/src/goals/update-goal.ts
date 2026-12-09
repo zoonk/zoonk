@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
-import { isCountryCode } from "@zoonk/utils/countries";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import {
   getGoalsCacheTag,
@@ -24,9 +23,12 @@ import { type PlanOperationError } from "../plans/planner/plan-operations";
 import { getScheduleOperations } from "../plans/planner/schedule-operations";
 import { refreshGoalPlan } from "../plans/refresh-goal-plan";
 import { assertTargetDates } from "../plans/target-date-range";
-import { goalMetadata, saveMetadataInTransaction } from "./_utils/goal-metadata";
-import { isGoalRegion } from "./_utils/goal-region";
-import { ActiveGoalLimitError, findActiveGoalLimit } from "./_utils/goal-status";
+import {
+  goalMetadata,
+  saveMetadataInTransaction,
+  validateRegionAndCountry,
+} from "./_utils/goal-metadata";
+import { findActiveGoalLimit, refuseOverLimit } from "./_utils/goal-status";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { trackGoalReached } from "./_utils/track-goal-reached";
 import { type GoalUpdateInput, type GoalView } from "./goal-contract";
@@ -189,14 +191,6 @@ async function saveGoal({
   };
 }
 
-function refuseOverLimit(error: unknown): { limit: AllowanceLimit; status: "limitReached" } {
-  if (error instanceof ActiveGoalLimitError) {
-    return { limit: error.limit, status: "limitReached" };
-  }
-
-  throw error;
-}
-
 export async function updateGoal({
   goalId,
   input,
@@ -212,17 +206,10 @@ export async function updateGoal({
 
   const { goal, userId } = owned;
 
-  if (input.targetRegion && !isGoalRegion({ goal, region: input.targetRegion })) {
-    return { status: "regionNotOffered" };
-  }
+  const invalid = validateRegionAndCountry({ goal, input });
 
-  if (
-    input.contentCountry !== undefined &&
-    (goal.kind === "exam" ||
-      goal.kind === "language" ||
-      (input.contentCountry !== null && !isCountryCode(input.contentCountry)))
-  ) {
-    return { status: "countryNotOffered" };
+  if (invalid) {
+    return { status: invalid };
   }
 
   const isActivating = input.status === "active" && goal.status !== "active";
@@ -273,3 +260,5 @@ export async function updateGoal({
       }
     : { status: "notFound" };
 }
+
+export { updatePathGoal } from "./update-path-goal";

@@ -38,3 +38,12 @@ export const courseGoalStartInputSchema = goalCreateInputSchema
   .meta({ id: "CourseGoalStartInput" });
 
 export type CourseGoalStartInput = z.infer<typeof courseGoalStartInputSchema>;
+
+export const coursePathStartInputSchema = courseGoalStartInputSchema
+  .omit({ dailyMinutes: true, studyDays: true, studyTime: true })
+  .extend({
+    targetDate: z.iso.date().optional().meta({ description: "The day the exam takes place" }),
+  })
+  .meta({ id: "CoursePathStartInput" });
+
+export type CoursePathStartInput = z.infer<typeof coursePathStartInputSchema>;
