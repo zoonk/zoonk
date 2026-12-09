@@ -2,15 +2,15 @@ import SwiftUI
 
 /// Main's `SetMeter`: one equal part per stop of a set. A done or known one is filled, the next one a
 /// ring that fills as it's answered, and the rest are on the track. A skipped stop has no part, so it
-/// never reads as something left to do. The day's review isn't a stop of the set.
+/// never reads as something left to do. The day's review isn't a stop of the set, so while it comes
+/// next the ring stays on the stop after it.
 struct SetMeter: View {
-  let stops: [GoalStop]
-  let nextKey: String?
+  let next: NextSet
   /// 6 in a page, 4 over a task.
   var height = 6.0
 
   var body: some View {
-    let counted = stops.filter { $0.status != .skipped }
+    let counted = next.set.stops.filter { $0.status != .skipped }
 
     if counted.count > 1 {
       let done = counted.count(where: \.isOver)
@@ -19,7 +19,7 @@ struct SetMeter: View {
         parts: counted.map { stop in
           MeterParts.Part(
             fill: stop.isOver ? .color(.success) : .share(stop.answeredShare),
-            ringed: stop.key == nextKey && !stop.isOver)
+            ringed: stop.key == next.placeKey && !stop.isOver)
         }, height: height
       )
       .accessibilityElement()

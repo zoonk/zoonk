@@ -76,7 +76,7 @@ extension AppRoute {
   }
 
   fileprivate static let planDescription = LocalizedStringResource(
-    "What you'll study each day until your goal, and what it covers.", table: "Navigation",
+    "What you'll study to reach your goal, and what it covers.", table: "Navigation",
     comment: "What the plan shows, under its title until it can open")
 
   @MainActor
@@ -118,8 +118,6 @@ extension AppRoute {
         .catalogDestinations()
     case .session:
       SessionScreen()
-    case .sessionSummary(let sessionId):
-      SessionScreen(summarySessionID: sessionId)
     case .logbook:
       LogbookScreen()
     case .lesson(
@@ -131,8 +129,8 @@ extension AppRoute {
       QuestionBlockScreen(sessionId: sessionId, blockId: blockId)
     case .mistakePractice(let scope):
       MistakePracticeScreen(scope: scope)
-    case .pattern(let patternId, let inDay, let sessionId, let blockId):
-      PatternScreen(patternId: patternId, inDay: inDay, sessionId: sessionId, blockId: blockId)
+    case .pattern(let patternId):
+      PatternScreen(patternId: patternId)
     case .testOut(let chapterId, let resultId):
       TestOutScreen(chapterId: chapterId, resultId: resultId)
     case .focusTest(let goalId, let startsTest):
@@ -154,9 +152,7 @@ extension AppRoute {
     case .mindMap(let goalId, let chapterId):
       MindMapScreen(goalId: goalId, chapterId: chapterId)
     case .mindMapStudy(let goalId, let tab, let start):
-      MindMapReader(goalId: goalId, source: .library(tab), start: start)
-    case .mindMapReview(let review):
-      MindMapReader(goalId: review.goalId, source: .review(review), start: nil)
+      MindMapReader(goalId: goalId, tab: tab, start: start)
     case .pronunciation(let goalId):
       PronunciationScreen(goalId: goalId)
     case .conversation(let conversationId):

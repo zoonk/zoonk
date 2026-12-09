@@ -33,7 +33,7 @@ struct WeeklyRecap: Decodable, Equatable, Sendable {
     let to: Double
   }
 
-  let days: [StudyWeek.Day]
+  let days: [StudiedWeek.Day]
   let badges: [Milestone]
   let buddyAte: BuddyAte
   let comparison: Comparison
@@ -332,7 +332,7 @@ private struct WeekRings: View {
     WeekDaysRow {
       ForEach(recap.days, id: \.date) { day in
         VStack(spacing: 6) {
-          WeekDayRing(day: day, localDate: today, size: ringSize)
+          StudiedDayRing(studied: day.studied, isToday: day.date == today, size: ringSize)
             .layoutAnchor("week-ring")
 
           Text(PlanDate.weekdayLetter(day.date))
@@ -345,7 +345,7 @@ private struct WeekRings: View {
         .accessibilityValue(
           day.studied
             ? Text("Studied", tableName: "Session", comment: "[day-status] A day studied this week")
-            : Text("Not studied", tableName: "Session", comment: "A day not studied"))
+            : Text(verbatim: ""))
       }
     }
     .dynamicTypeSize(...DynamicTypeSize.accessibility1)

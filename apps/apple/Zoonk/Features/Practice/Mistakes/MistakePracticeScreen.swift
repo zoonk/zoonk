@@ -80,7 +80,7 @@ struct MistakePracticeScreen: View {
   private var skipSource: StudySkipSource? {
     switch state.phase {
     case .ending, .ended: nil
-    default: isFinishing ? nil : scope.blockId.map { .task(.block($0)) }
+    default: isFinishing ? nil : scope.blockId.map { .task(blockID: $0) }
     }
   }
 

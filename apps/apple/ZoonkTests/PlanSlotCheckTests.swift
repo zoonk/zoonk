@@ -63,7 +63,7 @@ final class PlanSlotCheckTests: XCTestCase {
 
   private static func goal(kind: LearnerGoal.Kind) -> LearnerGoal {
     LearnerGoal(
-      dailyMinutes: 30, id: "goal", kind: kind, language: "en", status: .active,
+      id: "goal", kind: kind, language: "en", status: .active,
       targetDate: "2026-01-04", displayName: "ENEM", title: "ENEM")
   }
 

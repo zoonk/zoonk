@@ -1661,65 +1661,6 @@
         }
       }
     },
-    "Finish every mission on 7 different days" : {
-      "comment" : "How the cat-eye glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An 7 verschiedenen Tagen alle Missionen abschließen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa todas las misiones del día en 7 días diferentes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminer toutes les missions pendant 7 jours différents"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa tutte le missioni del giorno in 7 giorni diversi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "合計7日、その日のミッションをすべて終える"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하루 미션을 모두 끝낸 날 7일 채우기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończ wszystkie misje w 7 różnych dniach"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conclua todas as missões em 7 dias diferentes"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 farklı günde tüm görevleri tamamla"
-          }
-        }
-      }
-    },
     "Finish your first weekly Trickster fight" : {
       "comment" : "How the aviator glasses are earned",
       "localizations" : {
@@ -4361,6 +4302,9 @@
           }
         }
       }
+    },
+    "Study on 7 different days" : {
+      "comment" : "How the cat-eye glasses are earned"
     }
   },
   "version" : "1.0"

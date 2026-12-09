@@ -3,15 +3,9 @@ import XCTest
 @testable import Zoonk
 
 final class GoalNextTests: XCTestCase {
-  private func fixture(_ name: String) throws -> Data {
-    try Data(
-      contentsOf: testSourceURL().deletingLastPathComponent()
-        .appendingPathComponent("../../../packages/core/fixtures/\(name).json"))
-  }
-
   private func goalNexts() throws -> [String: GoalNext] {
     try JSONDecoder().decode(
-      [String: Components.Schemas.GoalNext].self, from: fixture("goal-next")
+      [String: Components.Schemas.GoalNext].self, from: SetFixtures.data("goal-next")
     ).mapValues { try GoalNext($0) }
   }
 
@@ -22,7 +16,7 @@ final class GoalNextTests: XCTestCase {
 
   func testEveryFixtureKeepsItsStopsThroughTheGeneratedClient() throws {
     let generated = try JSONDecoder().decode(
-      [String: Components.Schemas.GoalNext].self, from: fixture("goal-next"))
+      [String: Components.Schemas.GoalNext].self, from: SetFixtures.data("goal-next"))
 
     for (name, next) in try goalNexts() {
       guard case .set(let set) = next else { continue }
@@ -45,6 +39,38 @@ final class GoalNextTests: XCTestCase {
     XCTAssertEqual(next.set.stops.count, 4)
   }
 
+  func testEveryTodayFixtureReadsWithWhatComesNext() throws {
+    let views = try JSONDecoder().decode(
+      [String: TodayView].self, from: SetFixtures.data("today"))
+
+    XCTAssertEqual(views["mid-set"]?.week.daysStudied, 3)
+    XCTAssertEqual(
+      views["mid-set"]?.missions.first?.opens?.stop?.stopKey,
+      try set("mid-set-review-later").nextKey)
+    XCTAssertEqual(views["mock-next"]?.next.open?.next?.kind, .mock)
+    XCTAssertEqual(views["mock-next"]?.next.open?.exam?.daysLeft, 23)
+    XCTAssertNil(views["preparing"]?.next.open)
+    XCTAssertNil(views["finished"]?.next.open)
+  }
+
+  func testTheSetKeepsItsPlaceWhileTheReviewComesNext() throws {
+    let next = try set("review-next")
+
+    XCTAssertNotEqual(next.placeKey, next.nextKey)
+    XCTAssertEqual(next.placeKey, next.set.stops.first(where: \.canStart)?.key)
+  }
+
+  func testASetsPracticeOpensOnceItsLessonsAreOver() throws {
+    let next = try set("mid-set-review-later")
+    let practice = try XCTUnwrap(next.set.stops.first { $0.kind == .practice })
+    let later = try XCTUnwrap(next.set.stops.last { $0.kind == .lesson })
+
+    XCTAssertFalse(next.opens(practice))
+    XCTAssertTrue(next.opens(later), "Lessons are free to take in any order")
+    XCTAssertFalse(
+      next.opens(try XCTUnwrap(next.review?.stop)), "It waits for the day's first lesson")
+  }
+
   func testAFinishedGoalKeepsItsOffer() throws {
     let nexts = try goalNexts()
 
@@ -64,7 +90,7 @@ final class GoalNextTests: XCTestCase {
   /// The story leaves out a beat it can't read, so a lost one would show as a missing screen.
   func testEveryStoryFixtureKeepsItsBeats() throws {
     let stories = try XCTUnwrap(
-      JSONSerialization.jsonObject(with: fixture("completion-stories")) as? [String: Any])
+      JSONSerialization.jsonObject(with: SetFixtures.data("completion-stories")) as? [String: Any])
     var screens = Set<String>()
 
     for (name, value) in stories {
