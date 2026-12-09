@@ -14822,6 +14822,9 @@
           }
         }
       }
+    },
+    "Speaking" : {
+      "comment" : "Title of an exam's speaking paper, on the exam page, beside the paper's name"
     }
   },
   "version" : "1.0"

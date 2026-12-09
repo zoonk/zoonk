@@ -793,8 +793,7 @@ struct SubjectTopicRow: View {
             .foregroundStyle(topic.notPlannedReason == nil ? Color(.foreground) : .mutedForeground)
 
           if topic.frequency == "high" {
-            Text("Asked a lot", tableName: "Plan", comment: "A topic past exams asked often")
-              .chip()
+            FrequencyChip()
           }
         }
 

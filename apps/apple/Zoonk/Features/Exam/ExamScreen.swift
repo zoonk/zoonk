@@ -70,11 +70,14 @@ struct ExamList: View {
   /// mock's start are in one.
   @State private var result = ExamResultForm()
   @State private var callStart = CallStart()
+  @State private var speakingStart = SpeakingPaperStart()
   @State private var dateChange = VisitRequest<Bool>()
   /// False when the result didn't save, while the learner is on the page.
   @State private var resultSave = VisitRequest<Bool>()
   @State private var checklist: Set<ExamView.ChecklistItem> = []
   @State private var isReporting = false
+  /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
+  @State private var landedAtSpeaking = false
 
   var body: some View {
     // A refused start's notice follows the limit's clock: once the limit opens, the bar offers the
@@ -87,6 +90,7 @@ struct ExamList: View {
     }
     .onDisappear {
       callStart.leave()
+      speakingStart.leave()
       dateChange.leave()
       resultSave.leave()
     }
@@ -118,7 +122,8 @@ struct ExamList: View {
       isPresented: $isReporting, context: FeedbackContext(screen: "exam"), isReport: true)
   }
 
-  /// Main's wide page: the countdown over the mocks, with the subjects and the exam's rows beside.
+  /// Main's wide page: the countdown over the mocks, the map and speaking, with the subjects and the
+  /// exam's rows beside.
   /// The page's list keeps its sections as that pane comes and goes, so the date note's sheet stays
   /// open through a rotation, a resize or a fold.
   private var panes: some View {
@@ -128,7 +133,7 @@ struct ExamList: View {
           ExamSubjectsSection(exam: exam)
           about
         }
-        .onAppear { openAtSpeaking(proxy) }
+        .task { await openAtSpeaking(proxy) }
       }
     } content: { isBeside in
       ScrollViewReader { proxy in
@@ -137,20 +142,34 @@ struct ExamList: View {
             switch part {
             case .moment: moment
             case .mocks: ExamMocksSection(exam: exam)
+            case .map: map
+            case .speaking:
+              ExamSpeakingSection(
+                exam: exam, callStart: callStart, paperStart: speakingStart,
+                pinsAction: pinsSpeakingAction)
             case .subjects: ExamSubjectsSection(exam: exam)
             case .about: about
             }
           }
         }
-        .onAppear { openAtSpeaking(proxy) }
+        .task { await openAtSpeaking(proxy) }
       }
     }
   }
 
-  /// Main's `?section=speaking`: the page opens with its Speaking section at the top.
-  private func openAtSpeaking(_ proxy: ScrollViewProxy) {
-    if opensAtSpeaking {
+  /// Main's `?section=speaking`: the page opens with its Speaking section at the top. The list
+  /// places rows it hasn't drawn by an estimate, so it scrolls again once they're measured.
+  private func openAtSpeaking(_ proxy: ScrollViewProxy) async {
+    guard opensAtSpeaking, !landedAtSpeaking else {
+      return
+    }
+
+    proxy.scrollTo(ExamSpeakingSection.place, anchor: .top)
+    try? await Task.sleep(for: .milliseconds(150))
+
+    if !Task.isCancelled {
       proxy.scrollTo(ExamSpeakingSection.place, anchor: .top)
+      landedAtSpeaking = true
     }
   }
 
@@ -227,16 +246,18 @@ struct ExamList: View {
     return limit.isOpen(at: now) ? nil : BarNote(limit.sentence(.callTime, now: now))
   }
 
-  /// Main's order: the map with the mocks, then speaking, then its aside: from the day before on
-  /// the mocks as one row, then the format and the scoring as rows that open a sheet.
+  /// An exam with no format shows what's on it after the mocks, as main's page does.
   @ViewBuilder
-  private var about: some View {
+  private var map: some View {
     if exam.format.isEmpty, let map = exam.map, !map.subjects.isEmpty {
       ExamMapSection(map: map)
     }
+  }
 
-    ExamSpeakingSection(exam: exam, callStart: callStart, pinsAction: pinsSpeakingAction)
-
+  /// Main's aside: from the day before on the mocks as one row, then the format and the scoring as
+  /// rows that open a sheet.
+  @ViewBuilder
+  private var about: some View {
     let offersMock = options?.offersMock == true && exam.runningMocks.isEmpty
     let mocksRow = exam.isLastDays && (MockColumns.has(exam) || offersMock)
     let formatRow = !exam.format.isEmpty && !exam.isLastDays
@@ -908,76 +929,123 @@ private struct ExamFormatSection: View {
   }
 }
 
+/// Main's `ExamMapSection`, for an exam with no format: its subjects under the notice's groups, each
+/// opening to its topics, with "Asked a lot" only where it sets some apart, and where the question
+/// counts come from.
 private struct ExamMapSection: View {
   let map: ExamView.Map
 
   var body: some View {
-    Section {
-      ForEach(map.subjects) { subject in
-        DisclosureGroup {
-          ForEach(subject.topics, id: \.name) { topic in
-            LabeledContent {
-              if let appearances = topic.appearances {
-                Text("\(appearances) times", tableName: "Exam", comment: "Times a topic was asked")
-                  .monospacedDigit()
-              }
-            } label: {
-              Text(topic.name)
-            }
-          }
-        } label: {
-          LabeledContent {
-            if let share = subject.share {
-              Text(
-                "\(share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) of the exam",
-                tableName: "Exam", comment: "A subject's weight")
-            } else if let questions = subject.questions {
-              Text(
-                "\(questions) questions", tableName: "Exam",
-                comment: "[assessment-count] The number of questions in an exam or a mock exam.")
-            }
-          } label: {
-            Text(subject.name)
-          }
-          .monospacedDigit()
+    let groups = map.groups
+    let showFrequency = setsApart(map.subjects.map { $0.frequency == "high" })
+
+    ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
+      Section {
+        if let name = group.name {
+          SectionLabel(Text(name))
+            .listRowSeparator(.hidden)
         }
-      }
-    } header: {
-      SectionTitle(Text("What's on the exam", tableName: "Exam", comment: "The exam's subjects"))
-    } footer: {
-      SectionFooter {
-        if map.hasFrequency {
-          Text("From past exams", tableName: "Exam", comment: "Where topic counts come from")
+
+        ForEach(group.subjects) { subject in
+          ExamMapSubjectRow(
+            subject: subject, showFrequency: showFrequency, hasFrequency: map.hasFrequency)
+        }
+      } header: {
+        if index == 0 {
+          SectionTitle(
+            Text("What's on the exam", tableName: "Exam", comment: "The exam's subjects"))
+        }
+      } footer: {
+        if index == groups.count - 1, let source = map.questionsSource {
+          SectionFooter {
+            QuestionsSourceText(edition: source.edition, url: source.url)
+              .tint(.mutedForeground)
+          }
         }
       }
     }
   }
 }
 
+private struct ExamMapSubjectRow: View {
+  let subject: ExamView.Map.Subject
+  let showFrequency: Bool
+  let hasFrequency: Bool
+
+  var body: some View {
+    let showTopicFrequency = setsApart(subject.topics.map { $0.frequency == "high" })
+
+    DisclosureGroup {
+      ForEach(subject.topics, id: \.name) { topic in
+        LabeledContent {
+          if let appearances = topic.appearances {
+            Text("\(appearances) times", tableName: "Exam", comment: "Times a topic was asked")
+              .monospacedDigit()
+          } else if showTopicFrequency, topic.frequency == "high" {
+            FrequencyChip()
+          }
+        } label: {
+          Text(topic.name)
+        }
+      }
+
+      if hasFrequency,
+        showTopicFrequency || subject.topics.contains(where: { $0.appearances != nil })
+      {
+        Text("From past exams", tableName: "Exam", comment: "Where topic counts come from")
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+      }
+    } label: {
+      LabeledContent {
+        HStack(spacing: 8) {
+          if showFrequency, subject.frequency == "high" {
+            FrequencyChip()
+          }
+
+          weight
+        }
+      } label: {
+        Text(subject.name)
+      }
+      .monospacedDigit()
+    }
+  }
+
+  @ViewBuilder private var weight: some View {
+    if let questions = subject.questions {
+      Text(
+        "\(questions) questions", tableName: "Exam",
+        comment: "[assessment-count] The number of questions in an exam or a mock exam.")
+    } else if let share = subject.share {
+      Text(
+        "\(share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) of the exam",
+        tableName: "Exam", comment: "A subject's weight")
+    }
+  }
+}
+
+/// Main's speaking on the exam page: the speaking paper's tasks in place, or the speaking mock.
 private struct ExamSpeakingSection: View {
   static let place = "exam-speaking"
 
-  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(ExamStore.self) private var store
   let exam: ExamView
   let callStart: CallStart
+  let paperStart: SpeakingPaperStart
   let pinsAction: Bool
 
   var body: some View {
-    if let mock = exam.speakingMock {
+    if let paper = exam.speaking {
+      SpeakingPaperSection(paper: paper, goalId: exam.goalId, start: paperStart) {
+        [store, goalId = exam.goalId] in
+        await store.speakingRefused(goalId: goalId)
+      }
+      .id(Self.place)
+    } else if let mock = exam.speakingMock {
       SpeakingMockSection(
         goalId: exam.goalId, mock: mock, paused: exam.speakingMockPaused, start: callStart,
         pinsAction: pinsAction)
-    } else if learner.summary.value?.places.speaking == true {
-      Section {
-        NavigationLink(value: AppRoute.speaking) {
-          Label {
-            Text("Speaking practice", tableName: "Exam", comment: "Opens the speaking paper")
-          } icon: {
-            Image(systemName: "mic")
-          }
-        }
-        .id(Self.place)
-      }
     }
   }
 }
@@ -1243,10 +1311,14 @@ private struct ExamAreaRow: View {
 private enum ExamPart: Hashable {
   case moment
   case mocks
+  case map
+  case speaking
   case subjects
   case about
 
+  /// Main's: the map and speaking stay in the page's column, before what its aside holds.
   static func order(isBeside: Bool) -> [ExamPart] {
-    isBeside ? [.moment, .mocks] : [.moment, .mocks, .subjects, .about]
+    isBeside
+      ? [.moment, .mocks, .map, .speaking] : [.moment, .mocks, .map, .speaking, .subjects, .about]
   }
 }
