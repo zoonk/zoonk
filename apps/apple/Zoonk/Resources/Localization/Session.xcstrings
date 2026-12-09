@@ -6600,6 +6600,12 @@
     },
     "Ten questions at most, even after days away." : {
       "comment" : "How reviews work: how long one is"
+    },
+    "This lesson didn't finish writing." : {
+      "comment" : "A lesson whose writing failed, offered again with Try again"
+    },
+    "Try again" : {
+      "comment" : "Starts writing a lesson that didn't finish"
     }
   },
   "version" : "1.0"

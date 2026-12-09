@@ -21,30 +21,32 @@ A new step or board gets an entry in the player's preview catalog (`packages/pla
 Every task (a lesson, a review, a practice, a call, a mock, a fight) ends as a story: one screen for each thing the work earned, in the order core sends its beats, then what's next. No result is a dialog over the page, and no screen stacks two things that were earned. `Story` draws it; a result with a page of its own (a mock's report, a call's stars) opens it through `ResultStory`.
 
 - **One layout, the stage** (`Stage`): one object in the middle of the room (`StageObject`), a title (`StageTitle`), at most one label (`StageLabel`) or one row of up to three readouts (`StageReadouts`), and one action in the bar. The rooms are the same on every screen, so stepping through moves only what each screen is about.
-- **The order:** Done (or a duel's showdown), a level, Energy, missions, a milestone, a certificate, a finished chapter, then Up next or the day's end. Core owns it; a client never reorders, merges or adds a screen.
-- **Done** shows Brain Power, the answers as marks and the time the task took, from what the server recorded.
+- **The order:** Done (or a duel's showdown), the week, a level, Energy, missions, a milestone, a certificate, a finished chapter, a finished set, the next level, then Up next. Core owns it; a client never reorders, merges or adds a screen.
+- **Done** shows Brain Power, the answers as marks and the time the task took, from what the server recorded. The buddy always cheers, whatever the score.
 - **A drawing shows the fact it celebrates.** The object is the thing earned, drawn from the learner's real state: the buddy wearing the belt just earned (`BuddyArt`), the certificate with its real title, the mission that was done. A belt is the knotted `Belt` and Energy the `EnergyBattery`, wherever they're drawn. A picture that contradicts its title is a bug, in a specimen or a fixture too.
 - **Warmer, never busier.** Louder means a solid fill or a tint whose color is the reward and one short motion ([motion](../../zoonk-motion/SKILL.md)), never a new color. A graded result leads with its number, the words naming it small above.
 - **Once.** A screen plays its beat, sound and haptic when Continue first opens it. Back, a reload, a revisit and another device show it still and silent, opening on the last screen. Sound waits for the learner's Sounds setting and motion for Reduce Motion ([sound](../../zoonk-motion/references/sound.md)).
 - While the result saves, the last button is busy and the story waits; a failed save says so in the bar's note with "Try again".
 
-**Up next** is one piece (`NextStop`) with the same controls wherever it's drawn: the day as a line of stops, the next one large with its kind and minutes, its title and one sentence. Its bar holds the way back and Start; "Stop for today" is in the header's ⋯ menu once the day has begun, as inside every task, and ✕ leaves without ending the day. A wait, a write that failed and a limit are that same screen, shown before any tap. Outside a session it draws the chapter's line in the day's place.
+**The week** (`WeekScreen`) plays after the day's first finished activity in any goal. After the learner's first finished lesson it carries the reminder's ask, once per learner: "Same time tomorrow?" with a bell on tomorrow's ring, one channel (push on the phones, email on the web), "Not now" and "Remind me". The phone's permission dialog shows only after "Remind me".
 
-**The day's end** follows the last task's story (`SessionSummary`): Done for today with the week's rings, the time studied and the day's Brain Power; the goal's number when today raised it; then Tomorrow, with the reminder as one row. A day stopped early is one screen, "Done for now", with Continue beside a quiet Finish.
+**A finished set** (`SetDoneScreen`) follows its last stop's Done: its stops as checks running on to the next set, titled by its name, with "N lessons done" and its Brain Power; a skipped stop is an open ring and a known lesson counts in neither. **The next level** (`NextLevelScreen`) follows a goal's last stop.
+
+**Up next** is one piece (`NextStopScreen`) with the same controls wherever it's drawn: the set as a line of stops, the next one large with its kind and minutes, its title and one sentence. Its bar holds the way back and Start, and ✕ leaves. A wait, a write that failed and a limit are that same screen, shown before any tap.
 
 ## The Trickster
 
-A week has one challenge, the Trickster: a short fight each week and a bigger one at a phase's end, which replaces that week's. Rows are named by what the learner does ("The Trickster", "Conversation", "Mock exam").
+His fights come where [challenges](plan-and-progress.md#plan-states-and-challenges) say.
 
 - **His intro is a stage** (`DuelIntro`): him, the title, his shield as the plates it takes to break, and the prize.
 - **An answer is a beat of the fight** (`DuelBand`), never "Correct" or "Not quite" and never the right answer, which waits for the end. A hit cracks the shield and lands a plate; a block lands a ring; one count says what's left. He reacts in the band on a phone and in the aside from `lg`.
-- **The showdown is the fight's Done** (`DuelShowdown`). A win breaks the shield and pays the prize. A loss keeps what the learner earned, counts against the target ("5 of 7 to win") and offers the rematch. The screens the work earned follow either one.
+- **The showdown is the fight's Done** (`DuelShowdown`). A win breaks the shield and pays the prize. A loss leads with what the learner earned (the right answers, Brain Power), with "7 right to win" as a muted line, and offers the rematch. The screens the work earned follow either one.
 
 ## One place per role
 
 - **The buddy's button is the bar's last item,** after the main action, on every screen with a bar: pass it as the bar's `ask` and the bar seats it. Where a task's aside shows, that seat is the aside's foot, level with the bar: the same corner of the window. A tab root keeps the buddy in the tab bar. No screen draws a second way to ask.
 - **A step's second choice is the bar's outline button** (`QuestionSecondAction`), before the main action. Never a text link under the bar.
-- **One button with words per row.** On a phone the bar's row holds the main action and icons (the way back, replay, the buddy). Any other button with words takes its own line above that row, so it never narrows the main action. Only a bar of exactly two buttons and no icon puts both words in one row. An action off the main path (such as "Stop for today") goes in the header's ⋯ menu instead.
+- **One button with words per row.** On a phone the bar's row holds the main action and icons (the way back, replay, the buddy). Any other button with words takes its own line above that row, so it never narrows the main action. Only a bar of exactly two buttons and no icon puts both words in one row. An action off the main path (such as "Skip") goes in the header's ⋯ menu instead.
 - **A control used over and over stays in the thumb's reach.** A listening or speaking step keeps replay in the bar on a phone, after Check too, beside the controls at the top. Before moving or removing a control, ask what a learner holding a phone in one hand loses.
 
 ## What holds these

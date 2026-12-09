@@ -67,6 +67,8 @@ extension GoalStop.Kind {
 private struct StopMark: View {
   let stop: GoalStop
 
+  @ScaledMetric(relativeTo: .body) private var faceSize = 16.0
+
   var body: some View {
     switch stop.status {
     case .done:
@@ -82,6 +84,10 @@ private struct StopMark: View {
       if stop.wait == .writing {
         ProgressView()
           .controlSize(.mini)
+          .accessibilityHidden(true)
+      } else if stop.kind == .trickster {
+        TricksterCharacter(faceOnly: true)
+          .frame(width: faceSize, height: faceSize)
           .accessibilityHidden(true)
       } else {
         KindMark(kind: stop.learnKind)

@@ -36,6 +36,7 @@ struct UpNextWords: View {
   /// In the stop's title's place, such as the words of a cap that holds it, with that cap's line.
   /// Held, the kind and minutes would belong to a lesson the screen doesn't offer.
   var held: (title: String, line: String?)?
+  var isReady = true
 
   var body: some View {
     if let held {
@@ -45,9 +46,11 @@ struct UpNextWords: View {
         StageStartWords(
           chip: stop.title == nil ? nil : Text(verbatim: stop.kind.name),
           value: stop.minutes.map { Text(studyDuration(minutes: $0)) },
-          title: stop.displayTitle, line: line ?? stop.summary)
+          title: stop.displayTitle, line: line ?? (isReady ? stop.summary : nil))
 
-        StopFacts(stop: stop)
+        if isReady {
+          StopFacts(stop: stop)
+        }
       }
     }
   }
@@ -58,6 +61,7 @@ struct UpNextActions: View {
   let stop: GoalStop
   var back: (() -> Void)?
   var isBusy = false
+  var failed = false
   let start: () -> Void
 
   var body: some View {
@@ -70,11 +74,17 @@ struct UpNextActions: View {
     }
 
     BusyButton(isBusy: isBusy, action: start) {
-      stop.status == .active
-        ? Text("Continue", tableName: "Session", comment: "Opens the session's next block")
-        : Text(
+      if failed {
+        Text(
+          "Try again", tableName: "Session",
+          comment: "Starts writing a lesson that didn't finish")
+      } else if stop.status == .active {
+        Text("Continue", tableName: "Session", comment: "Opens the session's next block")
+      } else {
+        Text(
           "Start", tableName: "Session",
           comment: "[start-button] Opens the session's next block, not begun yet")
+      }
     }
     .buttonStyle(.mainAction)
   }

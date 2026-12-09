@@ -2,7 +2,6 @@ import {
   type CatchUpView,
   type SessionWeek,
 } from "@repo/packages/core/src/sessions/_utils/session-view.ts";
-import { BRAIN_POWER_BONUS } from "@repo/packages/core/src/sessions/brain-power.ts";
 import { type DayBlockView, type DayView } from "@repo/packages/core/src/sessions/day-view.ts";
 import { type Mission } from "@repo/packages/core/src/sessions/missions.ts";
 import { type TodayView } from "@repo/packages/core/src/view-models/today/get-today-view.ts";
@@ -209,11 +208,6 @@ function buildToday({
       reason: "sessionNotFinished" as const,
     },
     freshStart: null,
-    fullMeal: {
-      bonus: BRAIN_POWER_BONUS.fullMeal,
-      earned: unstartedMissions.every((mission) => mission.status === "done"),
-      ready: false,
-    },
     goalId: CAREER_GOAL_ID,
     held: null,
     hyperdrive: { level: 0, streak: 0 },
@@ -438,7 +432,7 @@ function Screen({
         actions={ACTIONS}
         buddy={{ ...ZU, studiedToday: today.studiedToday }}
         completedLessons
-        missions={{ fullMeal: today.session.fullMeal, missions: dayMissions }}
+        missions={{ missions: dayMissions }}
         notices={notices}
         planEnd={career.date}
         readAt={0}

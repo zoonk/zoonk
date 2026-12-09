@@ -72,6 +72,12 @@ final class TodayVisitTests: XCTestCase {
     try await visit.server.waitForHeldRequest()
     try await visit.server.release()
     await store.today.refresh()
+    let busy = String(localized: "In progress", table: "DesignSystem")
+    try await waitForTestCondition("The first retry never settled") {
+      !accessibilityElements(in: visit.window).contains {
+        $0.accessibilityLabel == retry && $0.accessibilityValue == busy
+      }
+    }
 
     try await visit.activate(retry)
     try await waitForTestCondition("Today never sent the second retry") {

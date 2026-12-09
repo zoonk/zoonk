@@ -3,7 +3,6 @@ import { getGlassesProgress } from "@repo/packages/core/src/milestones/milestone
 // The buddy tab (/buddy) on a phone: Zu's conversation with "I want to study less this week",
 // Zu's answer, and the real "Change to your plan" card (proposed, or applied with Undo).
 import { type PlanChangeView } from "@repo/packages/core/src/plans/plan-view-contract.ts";
-import { BRAIN_POWER_BONUS } from "@repo/packages/core/src/sessions/brain-power.ts";
 import {
   type BuddyConversationList,
   BuddyScreen,
@@ -41,11 +40,10 @@ function buddyStatus(): BuddyStatusView {
       bossesWon: 0,
       capsulesOpened: 0,
       finalBossesWon: 0,
-      fullMeals: 2,
+      daysStudied: 2,
     }),
     thisWeek: { fixes: 0, newIdeas: 6, reviews: 2 },
     today: {
-      fullMeal: { bonus: BRAIN_POWER_BONUS.fullMeal, earned: false },
       goalId: CAREER_GOAL_ID,
       localDate: TODAY_ISO,
       missions: [
