@@ -9,7 +9,6 @@ final class LessonPlayerDependencies {
   /// False when it didn't save.
   let saveReadingScript: @MainActor (ReadingScript, _ language: String) async -> Bool
   let blockFinished: @MainActor (_ sessionID: String, BlockMoment) -> Void
-  let sessionStarted: @MainActor (_ sessionID: String) -> Void
   let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
   private var lessons: [String: Resource<LessonLoad>] = [:]
 
@@ -19,7 +18,6 @@ final class LessonPlayerDependencies {
     saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
     },
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void,
-    sessionStarted: @escaping @MainActor (_ sessionID: String) -> Void,
     runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
       _ in { _ in }
     }
@@ -30,7 +28,6 @@ final class LessonPlayerDependencies {
     self.saveSounds = saveSounds
     self.saveReadingScript = saveReadingScript
     self.blockFinished = blockFinished
-    self.sessionStarted = sessionStarted
     self.runStarting = runStarting
   }
 
@@ -95,18 +92,15 @@ struct LessonPlayerScreen: View {
               return
             }
             router.dismissTask()
-            let destination = StudyDestination(opening)
-            router.openStudy(destination == .changed ? .today : destination)
+            router.openStudy(StudyDestination(opening))
           },
           api: player.api, cache: player.cache, preferences: player.preferences,
           saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
           lessonResource: player.lesson(id: lessonId, hostedAs: host),
           canRecord: recording.input != nil, blockFinished: player.blockFinished,
-          sessionStarted: player.sessionStarted, runStarting: player.runStarting),
+          runStarting: player.runStarting),
         ending: ending, isHosted: host != nil,
-        skipSource: (opening?.skipTarget ?? blockId.map(StudySkipTarget.block)).map {
-          .task($0, sessionID: sessionId)
-        }
+        skipSource: (opening?.blockID ?? blockId).map { .task(blockID: $0) }
       )
       .id(lessonId)
     }

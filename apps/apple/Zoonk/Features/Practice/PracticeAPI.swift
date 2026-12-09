@@ -223,18 +223,6 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func stopSession(token: String, sessionId: String) async throws {
-    try await perform(token) { client in
-      switch try await client.createStudySessionStop(
-        path: .init(sessionId: sessionId), body: .json(.init(timeZone: timeZone)))
-      {
-      case .ok: return
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
   func mistakes(token: String, goalId: String?, fixed: Bool, cursor: String?) async throws
     -> Components.Schemas.MistakeList
   {

@@ -178,9 +178,9 @@ enum RevealAction: Equatable {
 struct RevealStarter {
   let router: AppRouter
   let markRevealed: () async throws -> Void
-  /// The step opens over Today, and the session screen reads the day from it.
+  /// The step opens over Today, and is the next stop Today reads.
   let readToday: () async -> Void
-  let open: (StudyBlock, StudyDay) async -> MutationResult<StudyDestination>
+  let open: () async -> MutationResult<StudyDestination>
 
   func start(on day: StudyDay?) async -> RevealStartFailure? {
     let shown = router.shown
@@ -200,21 +200,12 @@ struct RevealStarter {
       return nil
     }
 
-    guard let day, let next = day.revealStart else {
+    guard day?.revealStart != nil else {
       router.showRoot(of: .today)
       return nil
     }
 
-    if day.waitsForStart(next) {
-      router.showRoot(of: .today)
-      router.showIntro(of: next)
-      return nil
-    }
-
-    switch await open(next, day) {
-    // The day changed under the reveal: it reads the day again, as Today would.
-    case .done(.changed):
-      break
+    switch await open() {
     case .done(let destination) where !Task.isCancelled && router.shown == shown:
       router.showRoot(of: .today)
       router.openStudy(destination)

@@ -748,9 +748,7 @@ private struct PlanReveal: View {
         try await onboarding.markPlanRevealed(goalID: goalID)
       },
       readToday: { [today] in await today.today.refresh() },
-      open: { [today, goalID = view.goal.id] block, day in
-        await today.open(block, as: .block, on: day, goalID: goalID)
-      })
+      open: { [today] in await today.startNext() })
 
     start.run { await starter.start(on: day) }
   }
@@ -761,7 +759,6 @@ extension GoalOnboarding {
     let audience = summaryGoal.map(\.audience) ?? GoalAudience(goal.audience)
 
     return LearnerGoal(
-      dailyMinutes: plan.schedule.dailyMinutes,
       id: goal.id,
       kind: LearnerGoal.Kind(rawValue: goal.kind.rawValue) ?? .learn,
       language: goal.language,

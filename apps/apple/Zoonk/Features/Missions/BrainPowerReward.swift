@@ -1,50 +1,5 @@
 import SwiftUI
 
-/// Main's `BrainPowerAmount`: the Brain Power a task or the day's missions give, its mark and
-/// number in Brain Power's violet, then its short form; earned, the number is a chip. VoiceOver
-/// hears it through the row it sits in.
-struct BrainPowerAmount: View {
-  let points: Int
-  let earned: Bool
-  var measuresRowValue = false
-
-  @Environment(\.stacksContent) private var isStacked
-
-  var body: some View {
-    let valuePart: RowValuePart = measuresRowValue && isStacked ? .glyphs : .declared
-
-    valuePart.report(
-      HStack(spacing: 6) {
-        Label {
-          Text(points, format: .number.sign(strategy: .always()))
-        } icon: {
-          Image(systemName: earned ? "checkmark" : "brain")
-        }
-        .labelStyle(.titleAndIcon)
-        .typeStyle(.small.weight(.semibold).monospaced())
-        .foregroundStyle(earned ? Color(.background) : .brainText)
-        .padding(.horizontal, earned ? 6 : 0)
-        .padding(.vertical, 2)
-        .background {
-          // `brainText`, since the page's color on `brain` is under AA in light.
-          if earned {
-            Capsule().fill(.brainText)
-          }
-        }
-
-        let unit = Text(
-          "BP", tableName: "Today",
-          comment:
-            "Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives."
-        )
-        let part: RowValuePart = measuresRowValue && !isStacked ? .text(unit) : .declared
-        part.report(unit)
-          .typeStyle(.small)
-          .foregroundStyle(.mutedForeground)
-      })
-  }
-}
-
 /// What a task's end earned, under its title: "+12 Brain Power". One sentence, so a translation
 /// puts the counting number where its language does.
 struct EarnedBrainPower: View {

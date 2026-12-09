@@ -312,7 +312,7 @@ private func makeDetail(questions: [PracticeQuestion]) -> QuestionBlockDetail {
     block: PracticeBlock(
       capsules: [], checkpoint: nil, estimatedMinutes: 5,
       fullReview: false, id: "block", kind: .practice, mistakesOnly: false, netScored: false,
-      practiceNumber: nil, questions: 3, status: .active, title: nil, topics: []),
+      questions: 3, status: .active, title: nil, topics: []),
     hints: true, questions: questions, trueFalseLabels: .trueFalse)
 }
 

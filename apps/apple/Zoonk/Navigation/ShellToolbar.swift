@@ -300,7 +300,10 @@ struct GoalSwitcher: View {
             ForEach(followed, id: \.id) { goal in
               Toggle(isOn: isShown(goal)) {
                 Text(goal.displayName)
-                Text(goalLine(goal))
+
+                if let line = goalLine(goal) {
+                  Text(verbatim: line)
+                }
               }
               // A menu's own checkmark row; the app's switch style draws these dimmed.
               .toggleStyle(.automatic)
@@ -523,26 +526,20 @@ private var startGoalTitle: Text {
     comment: "Opens Today, where the learner starts a goal")
 }
 
-private func goalLine(_ goal: LearnerGoal) -> String {
+/// Nil for a goal under way with nothing to say of it: only an exam's last 30 days are counted.
+private func goalLine(_ goal: LearnerGoal) -> String? {
   switch goal.status {
   case .paused:
-    return String(
+    String(
       localized: "Paused", table: "Navigation", comment: "[goal-tag] A goal the learner paused")
   case .completed:
-    return String(
+    String(
       localized: "Finished", table: "Navigation", comment: "A goal the learner finished")
   case .active, .archived:
-    let time = studyDuration(minutes: goal.dailyMinutes)
-    let perDay = String(
-      localized: "\(time) a day", table: "Navigation",
-      comment: "How long the learner studies a goal each day, such as 45 min a day")
-
-    guard let days = goal.daysLeft else {
-      return perDay
+    goal.daysLeft.flatMap { days in
+      goal.kind == .exam && days <= 30
+        ? daysLeftText(days, estimated: goal.targetDateEstimated).shown : nil
     }
-
-    let left = daysLeftText(days, estimated: goal.targetDateEstimated).shown
-    return "\(perDay)\u{00A0}· \(left)"
   }
 }
 

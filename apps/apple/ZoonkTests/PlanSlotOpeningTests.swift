@@ -59,7 +59,7 @@ final class PlanSlotOpeningTests: XCTestCase {
     let dependencies = AppDependencies.hosted()
     let certificates = CertificatesStore(api: claims, cache: dependencies.cache)
     let goal = LearnerGoal(
-      dailyMinutes: 30, id: "goal", kind: .learn, language: "en", status: .active,
+      id: "goal", kind: .learn, language: "en", status: .active,
       targetDate: nil, displayName: "Finance", title: "Finance")
     let context = PlanContext(
       goal: goal, plan: try goalPlanFixture(end: "finished"), adjust: { _ in }, show: { _ in },
@@ -424,7 +424,7 @@ private struct OneLearnGoal: LearnerSummaryAPIClient {
       buddy: BuddyLook(), buddyName: nil,
       goals: [
         LearnerGoal(
-          dailyMinutes: 30, id: "goal", kind: .learn, language: "en", status: .active,
+          id: "goal", kind: .learn, language: "en", status: .active,
           targetDate: nil, displayName: "Finance", title: "Finance")
       ],
       identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
@@ -432,7 +432,7 @@ private struct OneLearnGoal: LearnerSummaryAPIClient {
       places: LearnerPlaces(
         certificates: false, completedLessons: false, exam: false, mindMaps: false,
         readyMistakes: 0, savedLessons: false, speaking: false),
-      readAt: .now, tier: .free, timeZone: "America/Sao_Paulo", todayBlocksLeft: nil)
+      readAt: .now, tier: .free, timeZone: "America/Sao_Paulo")
   }
 
   func switchGoal(token: String, goalID: String) async throws {}
