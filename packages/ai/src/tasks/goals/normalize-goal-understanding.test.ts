@@ -655,6 +655,29 @@ describe(normalizeGoalUnderstanding, () => {
     ).toStrictEqual({ route: "unclear" });
   });
 
+  it("keeps a long title, name or question within the 120 characters creating its goal takes, cut at a word", () => {
+    const long =
+      "Multivariable calculus, vector calculus and differential geometry, learned visually and from first principles, to read papers";
+
+    const goals = readGoals([rawGoal({ displayName: long, title: long })]);
+
+    const explanation = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({ question: long, route: "explain" }),
+      today: TODAY,
+    });
+
+    const shortened =
+      "Multivariable calculus, vector calculus and differential geometry, learned visually and from first principles, to read…";
+
+    expect(goals.route === "goals" && goals.goals[0]).toMatchObject({
+      displayName: shortened,
+      title: shortened,
+    });
+
+    expect(explanation).toStrictEqual({ question: shortened, route: "explain" });
+  });
+
   it("returns only what each other route needs", () => {
     expect(
       normalizeGoalUnderstanding({

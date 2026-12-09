@@ -2,6 +2,7 @@ import { isCountryCode } from "@zoonk/utils/countries";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";
+import { shortenAtWord } from "@zoonk/utils/string";
 import {
   type GoalUnderstanding,
   type RawGoalUnderstanding,
@@ -12,7 +13,7 @@ import {
 
 const MAX_GOALS = 3;
 const MAX_FOLLOW_UPS = 2;
-/** The learner's app sends the title back to POST /goals, which takes up to 120 characters. */
+/** The learner's app sends titles, names and questions back as a goal's title, up to 120 characters. */
 const MAX_TITLE_LENGTH = 120;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2200;
@@ -22,6 +23,10 @@ const STUDY_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 function cleanText(value: string | null): string | undefined {
   const text = value?.trim();
   return text || undefined;
+}
+
+function cleanTitle(value: string | null): string | undefined {
+  return cleanText(value && shortenAtWord({ maxLength: MAX_TITLE_LENGTH, text: value }));
 }
 
 /** A copied "medicina" made a plan line read "medicina na UFMG…" (Oct 2026). */
@@ -213,7 +218,7 @@ function normalizeGoal({
   today: string;
 }): UnderstoodGoal | null {
   const goal = { ...read, countryDependent: isCountryDependent(read) };
-  const title = cleanText(goal.title.slice(0, MAX_TITLE_LENGTH));
+  const title = cleanTitle(goal.title);
 
   const { targetLanguage, targetRegion } = cleanTargetLanguage({
     code: goal.targetLanguage,
@@ -230,7 +235,7 @@ function normalizeGoal({
     breadth: goal.kind === "learn" ? (goal.breadth ?? undefined) : undefined,
     contentCountry: hasOwnCountry(goal) ? cleanCountry(goal.contentCountry) : undefined,
     countryDependent: goal.countryDependent,
-    displayName: cleanText(goal.displayName ?? null),
+    displayName: cleanTitle(goal.displayName ?? null),
     examCountries: cleanExamCountries(goal),
     ...cleanExamFields({ goal, targetDate }),
     institution: cleanText(goal.institution),
@@ -330,7 +335,7 @@ export function normalizeGoalUnderstanding({
 }): GoalUnderstanding {
   switch (raw.route) {
     case "explain": {
-      const question = cleanText(raw.question);
+      const question = cleanTitle(raw.question);
       return question ? { question, route: "explain" } : { route: "unclear" };
     }
     case "instrument": {
