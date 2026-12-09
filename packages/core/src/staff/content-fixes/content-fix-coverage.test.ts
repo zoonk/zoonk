@@ -31,6 +31,7 @@ const NOT_FIXED: Record<string, string> = {
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,
   AiCall: BOOKKEEPING,
+  AiFailureDismissal: BOOKKEEPING,
   AnonymousExamResult: ONE_LEARNERS,
   AnonymousFirstAnswer: ONE_LEARNERS,
   AnonymousLessonPace: ONE_LEARNERS,

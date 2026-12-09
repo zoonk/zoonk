@@ -1,6 +1,7 @@
 import "server-only";
 import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
+import { mediaResponse } from "@zoonk/utils/media-response";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
@@ -108,7 +109,14 @@ export async function readOwnFile({
   };
 }
 
-export function toOwnFileResponse(file: ServedOwnFile): Response {
+/** `range` is the request's `Range` header, which a media element sends to play a clip. */
+export function toOwnFileResponse({
+  file,
+  range,
+}: {
+  file: ServedOwnFile;
+  range: string | null;
+}): Promise<Response> | Response {
   if (file.status === "notModified") {
     return new Response(null, {
       headers: { "Cache-Control": OWN_FILE_CACHE_CONTROL, ETag: file.etag },
@@ -116,12 +124,14 @@ export function toOwnFileResponse(file: ServedOwnFile): Response {
     });
   }
 
-  return new Response(file.stream, {
+  return mediaResponse({
+    contentType: file.contentType,
     headers: {
       "Cache-Control": OWN_FILE_CACHE_CONTROL,
-      "Content-Type": file.contentType,
       ETag: file.etag,
       "X-Content-Type-Options": "nosniff",
     },
+    range,
+    stream: file.stream,
   });
 }

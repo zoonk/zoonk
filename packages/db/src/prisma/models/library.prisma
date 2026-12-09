@@ -249,6 +249,11 @@ model Step {
   pictureAvailableAt DateTime?               @map("picture_available_at")
   /// Set when its picture, or an option's, failed its checks and was taken out, so nothing waits for it.
   pictureRemovedAt   DateTime?               @map("picture_removed_at")
+  /// Set when a screen whose lines learners can hear is written, and cleared once every line has a
+  /// shared clip, so the daily sweep voices one whose voicing never ran or failed.
+  clipsOwedAt        DateTime?               @map("clips_owed_at")
+  /// Runs that ended with a line still silent; one that keeps failing isn't voiced again.
+  clipFailures       Int                     @default(0) @map("clip_failures") @db.SmallInt
   /// The screen's citation, shown to learners. What its writer read is in `sources`.
   sourceId           String?                 @map("source_id") @db.Uuid
   source             Source?                 @relation(fields: [sourceId], references: [id], onDelete: SetNull)
@@ -282,6 +287,7 @@ model Step {
   @@index([sentenceId])
   @@index([mediaAssetId])
   @@index([sourceId])
+  @@index([clipsOwedAt])
   @@map("library_steps")
 }
 

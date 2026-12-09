@@ -171,7 +171,7 @@ test("work after a release passes once the body names its scheduled task or a st
 test("release words inside code, or a release build, don't count as work that waits", () => {
   expect(
     namesReleaseTrigger(
-      "## Verification\n\nAndroid lint and release build pass.\n\n```prisma\n/// Required once released.\n```\n\nThe field keeps `/// Required once released.`",
+      "Android lint and release build pass.\n\n```prisma\n/// Required once released.\n```\n\nThe field keeps `/// Required once released.`",
     ),
   ).toBe(true);
 });

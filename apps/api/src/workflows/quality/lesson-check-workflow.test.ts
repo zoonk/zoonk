@@ -19,6 +19,7 @@ import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
+import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
 import { type LessonCheckInput, lessonCheckWorkflow } from "./lesson-check-workflow";
 import { checkPublishedLessonStep, citePublishedLessonStep } from "./steps/lesson-check-steps";
@@ -216,7 +217,7 @@ describe(lessonCheckWorkflow, () => {
       status: "republished",
     });
 
-    expect(seen).toStrictEqual([false, false, false]);
+    expect(seen).toStrictEqual([false, false, false, false]);
     await expect(learnersGetTheFix(lesson.id)).resolves.toBe(true);
 
     const current = await prisma.step.findMany({
@@ -230,7 +231,11 @@ describe(lessonCheckWorkflow, () => {
       text: expect.stringContaining("A vaccine never gives you the disease."),
     });
 
-    expect(start).toHaveBeenCalledTimes(2);
+    expect(start).toHaveBeenCalledTimes(3);
+
+    expect(start).toHaveBeenCalledWith(lessonClipsWorkflow, [{ lessonId: lesson.id }], {
+      hook: { token: getLessonClipsToken(lesson.id) },
+    });
 
     expect(start).toHaveBeenCalledWith(lessonImagesWorkflow, [
       { analytics: { contentScope: "shared" }, lessonId: lesson.id },

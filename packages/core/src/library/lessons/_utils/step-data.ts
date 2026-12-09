@@ -1,5 +1,6 @@
 import { type StepKind } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
+import { owedClipsData } from "../screen-clips";
 
 type LibraryStepInput = {
   position: number;
@@ -25,6 +26,7 @@ export function toStepData(step: LibraryStepInput) {
     sentenceId: step.sentenceId ?? null,
     skillId: step.skillId ?? null,
     wordId: step.wordId ?? null,
+    ...owedClipsData(step.content),
     ...toProvenanceData(step.provenance),
   };
 }

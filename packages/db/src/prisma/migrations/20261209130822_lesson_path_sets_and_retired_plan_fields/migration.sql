@@ -11,13 +11,16 @@ CREATE TYPE "GoalSetStopStatus" AS ENUM ('todo', 'done', 'skipped', 'known');
 ALTER TYPE "FollowUpKind" ADD VALUE 'refresh_path';
 
 -- AlterTable
-ALTER TABLE "goals" ALTER COLUMN "daily_minutes" SET DEFAULT 15;
+ALTER TABLE "goals" ALTER COLUMN "daily_minutes" DROP NOT NULL,
+ALTER COLUMN "daily_minutes" SET DEFAULT 15;
 
 -- AlterTable
 ALTER TABLE "study_session_blocks" ADD COLUMN     "finished_on" DATE;
 
 -- AlterTable
 ALTER TABLE "study_sessions" ADD COLUMN     "review_claimed_at" TIMESTAMP(3),
+ALTER COLUMN "status" DROP NOT NULL,
+ALTER COLUMN "planned_minutes" DROP NOT NULL,
 ALTER COLUMN "planned_minutes" SET DEFAULT 0,
 ALTER COLUMN "missions" SET DEFAULT '{}';
 

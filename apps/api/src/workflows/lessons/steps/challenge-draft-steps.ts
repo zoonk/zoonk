@@ -147,7 +147,7 @@ export async function finishChallengeDraftStep({
   const published = {
     check: null,
     imageScope: null,
-    owesSentenceOrders: false,
+    isLanguage: false,
     status: "published",
   } as const;
 

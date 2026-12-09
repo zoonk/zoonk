@@ -3,6 +3,7 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { loadLessonDataTables } from "../../../library/data-tables/load-data-tables";
+import { owedClipsData } from "../../../library/lessons/screen-clips";
 import { type DataTables } from "../../../library/quality/_utils/table-cells";
 import { normalizeStepContentValue } from "../../../library/steps/contract/normalize-step-content";
 import { isRelationKind } from "../../../library/steps/contract/step-contract";
@@ -301,7 +302,7 @@ export const stepSet = defineFixHandler({
     const marks = await remarkedStep(tx, { content, id: stored.id, media: context.media });
 
     const step = await tx.step.update({
-      data: { content, ...(marks && { marks }) },
+      data: { content, ...owedClipsData(content), ...(marks && { marks }) },
       where: { id: stored.id },
     });
 

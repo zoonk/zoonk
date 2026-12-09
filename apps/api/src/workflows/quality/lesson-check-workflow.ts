@@ -10,6 +10,8 @@ import {
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
+import { startOnce } from "../_shared/run-token";
+import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
 import { markAndDraw } from "../lessons/mark-and-draw";
 import {
   checkPublishedDraftStep,
@@ -118,6 +120,7 @@ async function settlePublishedLesson({
 
   if (settled.status === "republished") {
     const { analytics, lessonId } = context;
+    await startOnce(lessonClipsWorkflow, [{ analytics, lessonId }], getLessonClipsToken(lessonId));
     const imageScope = await readLessonImageScopeStep(lessonId);
 
     if (imageScope) {

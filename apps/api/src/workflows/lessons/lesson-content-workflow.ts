@@ -9,11 +9,7 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
-import { claimRunToken, startOnce } from "../_shared/run-token";
-import {
-  getSentenceOrdersToken,
-  sentenceOrdersWorkflow,
-} from "../language/sentence-orders-workflow";
+import { claimRunToken } from "../_shared/run-token";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
@@ -21,6 +17,7 @@ import { markAndDraw } from "./mark-and-draw";
 import { publishLanguageDraft } from "./publish-language-draft";
 import { readLessonData } from "./read-lesson-data";
 import { readLessonLaws } from "./read-lesson-laws";
+import { startLanguageLessonRuns } from "./start-language-lesson-runs";
 import { admitLessonContentStep, claimLessonContentStep } from "./steps/claim-lesson-content-step";
 import { failLessonContentStep } from "./steps/fail-lesson-content-step";
 import {
@@ -334,12 +331,8 @@ export async function lessonContentWorkflow(
     const completed = await completeLessonContentStep({ lessonId, workflowRunId });
     const ready = await finish({ lessonId, status: completed ? "ready" : "missing" });
 
-    if (outcome.owesSentenceOrders) {
-      await startOnce(
-        sentenceOrdersWorkflow,
-        [{ analytics: input.analytics, lessonId, wait: "soon" }],
-        getSentenceOrdersToken(lessonId),
-      );
+    if (outcome.isLanguage) {
+      await startLanguageLessonRuns({ analytics: input.analytics, lessonId });
     }
 
     if (outcome.check && (outcome.check.review || outcome.check.cite)) {

@@ -13,7 +13,6 @@ import {
   findOwedLevelTestAudio,
   listLevelTestPassagesToVoice,
   settleLevelTestAudio,
-  storeLevelTestPassage,
 } from "@zoonk/core/language/level-test/prepare-level-test-audio";
 import {
   type LevelTestBankClaim,
@@ -144,12 +143,4 @@ export async function listLevelTestPassagesStep(pair: LanguagePair): Promise<str
   "use step";
 
   return listLevelTestPassagesToVoice(pair);
-}
-
-export async function storeLevelTestPassageStep(
-  input: Parameters<typeof storeLevelTestPassage>[0],
-): Promise<void> {
-  "use step";
-
-  await storeLevelTestPassage(input);
 }
