@@ -79,7 +79,6 @@ When you're:
 - **Working in Admin or the staff CLI (`pnpm zoonk`):** [Admin](apps/admin/AGENTS.md), [CLI](apps/cli/AGENTS.md)
 - **Working in the Apple app:** [Apple app](apps/apple/AGENTS.md)
 - **Working in the Android app:** [Android app](apps/android/AGENTS.md)
-- **Changing a build, a deployment, `next.config.ts` or what a page prerenders:** [Vercel costs](.agents/guides/vercel-costs.md)
 - **Changing Turborepo configuration:** the installed `turbo` package's `docs/README.md`, which matches its version
 - **Choosing which checks to run:** [Checks for a change](.agents/guides/checks.md)
 - **Starting the app, signing in, setting up databases:** [Running the app locally](.agents/guides/local-app.md)
