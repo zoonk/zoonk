@@ -45,6 +45,7 @@ struct LessonExampleLine: View {
           .foregroundStyle(.mutedForeground)
         LessonRichText(line)
       }
+      .typeStyle(.lessonContext)
       .padding(.leading, 12)
       .overlay(alignment: .leading) {
         Rectangle().fill(.border).frame(width: 2)
