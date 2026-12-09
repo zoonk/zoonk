@@ -234,6 +234,7 @@ private struct CollectionHero: View {
     HStack(spacing: 16) {
       BuddyFigure(look: look, height: height, expression: .happy)
         .accessibilityHidden(true)
+        .layoutBlock(.graphic)
         .frame(maxWidth: trophy == nil ? nil : .infinity)
 
       if let trophy {
@@ -255,6 +256,7 @@ private struct CollectionHero: View {
           .contentShape(.rect(cornerRadius: Radius.xl, style: .continuous))
         }
         .buttonStyle(GlassesTileStyle(fill: .clear))
+        .layoutCellControl("button")
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(CollectionCopy.challengeWins))
         .accessibilityValue(Text(trophy.count, format: .number))
@@ -342,6 +344,7 @@ private struct GlassesTile: View {
         .contentShape(shape)
     }
     .buttonStyle(GlassesTileStyle(fill: owned ? .muted : .clear))
+    .layoutCellControl("tile")
     .accessibilityLabel(
       owned
         ? pair.name

@@ -189,6 +189,7 @@ private struct BuddyCard: View {
       .answerSurface(isPicked ? .picked : .idle, cornerRadius: Radius.xl)
     }
     .buttonStyle(.plain)
+    .layoutCellControl("card")
     .accessibilityAddTraits(isPicked ? .isSelected : [])
   }
 }

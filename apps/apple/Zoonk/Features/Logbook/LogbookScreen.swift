@@ -204,6 +204,7 @@ private struct WeeklySummary: View {
     VStack(alignment: .leading, spacing: 6) {
       title
         .typeStyle(.pageTitle)
+        .layoutBlock(.heading, text: title)
         .accessibilityAddTraits(.isHeader)
 
       if let line {
@@ -251,6 +252,7 @@ private struct WeeklySummary: View {
         }
       }
     }
+    .layoutBlock(.readout)
   }
 
   private var title: Text {

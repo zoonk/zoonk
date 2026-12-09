@@ -32,14 +32,19 @@ struct GlassesPreviewSheet: View {
 
           BuddyFigure(look: tried, height: height, expression: .happy)
             .accessibilityHidden(true)
+            .layoutBlock(.graphic)
 
           if pair.isCounted, let current = item.current, let target = item.target, target > 0 {
+            let progress = pair.count(current: current, target: target)
+
             VStack(spacing: 8) {
               Meter(value: Double(current), total: Double(target))
                 .frame(maxWidth: 240)
                 .accessibilityHidden(true)
+                .layoutBlock(.graphic)
 
-              pair.count(current: current, target: target)
+              progress
+                .layoutBlock(.readout, text: progress)
                 .typeStyle(.data)
                 .foregroundStyle(.mutedForeground)
                 .multilineTextAlignment(.center)

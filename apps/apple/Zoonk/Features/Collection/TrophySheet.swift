@@ -16,14 +16,17 @@ struct TrophySheet: View {
           VStack(spacing: 8) {
             ChallengeMedal(tier: MedalTier(trophy.tier))
               .frame(width: medal, height: medal)
+              .layoutBlock(.graphic)
 
             BigQuantity(trophy.count.formatted(.number.locale(.appLanguage)), style: .momentReadout)
+              .layoutBlock(.readout)
           }
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(Text(CollectionCopy.challengeWins))
           .accessibilityValue(Text(trophy.count, format: .number))
 
           TrophyLadder(count: trophy.count)
+            .layoutBlock(.graphic)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
