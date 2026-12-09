@@ -21,13 +21,15 @@
   "collection_kind_trickster": "6c2ee24ad8936a9e134acc0e56301af2b6ed4606b148c8974ac5f303bf90943b",
   "collection_more_wins_failed": "1d751f080e16ed0b908b20be0bfacd80eeb8f8df4eac62a7d38a1fa9006bfbc9",
   "collection_open_failed": "f0a4e509f5723fb51e969d4a9e2f1d74cd7b54bac0bb42eaa88b47f1c39fb620",
+  "collection_pairs_said": "90a3484b9ec4dd26292da415788eee34cec535b8cdb787719915b5f901419348",
   "collection_preview": "51d706967f6f9971e9822a913c15b5d2c81683b0bf4edffc67cd8e04605ee353",
   "collection_retro_count": "33c30d3fec78515c8aa0843b2349641d48e78dcfc8e09e8b6f25f93e3f0811d7",
   "collection_save_failed": "f707eab9b5e63f55314a5d4f8519dd523062bdb15a8ba8085c3638833a08c638",
   "collection_show_earlier_wins": "9aab0517dbcf1f420363b79c0a44f4f37c8365f2dc75896438702b013d53f1df",
   "collection_title": "1720a3e2fbb1a34ea6cf7ce857e9de938b6713d5a1a64ae7ab8d857af0629ceb",
   "collection_wins_failed": "a8dbd3764b6b2284ea07eb94f11f21bffb8b25ce136a037d2bf4d26a35ffea02",
-  "collection_wins_needed": "6799baffddef0cd54b32a61c2ddc9456b1de2e7eb03b4d3e8524c1e43b5d250e"
+  "collection_wins_needed": "6799baffddef0cd54b32a61c2ddc9456b1de2e7eb03b4d3e8524c1e43b5d250e",
+  "collection_wins_said": "66b680de75464b50dd9874926a4f358141987f96c53d55e9a589fdc7021c37a1"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -43,6 +45,20 @@
         <item quantity="few">%1$s zwycięstwa</item>
         <item quantity="many">%1$s zwycięstw</item>
         <item quantity="other">%1$s zwycięstwa</item>
+    </plurals>
+    <!-- How many pairs of glasses the buddy owns, read out on the collection's button. -->
+    <plurals name="collection_pairs_said">
+        <item quantity="one">%1$s para okularów</item>
+        <item quantity="few">%1$s pary okularów</item>
+        <item quantity="many">%1$s par okularów</item>
+        <item quantity="other">%1$s pary okularów</item>
+    </plurals>
+    <!-- How many challenges the learner has won, read out on the collection's button. -->
+    <plurals name="collection_wins_said">
+        <item quantity="one">%1$s wygrana w wyzwaniu</item>
+        <item quantity="few">%1$s wygrane w wyzwaniu</item>
+        <item quantity="many">%1$s wygranych w wyzwaniu</item>
+        <item quantity="other">%1$s wygranej w wyzwaniu</item>
     </plurals>
     <string name="collection_kind_trickster">Spryciarz</string>
     <string name="collection_kind_boss">Wyzwanie</string>

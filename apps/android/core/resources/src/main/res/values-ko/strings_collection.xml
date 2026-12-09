@@ -21,13 +21,15 @@
   "collection_kind_trickster": "13a7d8bdb60477311052c9e730b7a09b64faeff1bb65a36a729c8de4c003f374",
   "collection_more_wins_failed": "c8542875cbe0a32a291ffd4a2258912034f38b24645bda7ef862f0f62c795378",
   "collection_open_failed": "730ee9f5d9bd1793599892aee5d3d79b58cdb824f7e2adaec6d25a4359e83426",
+  "collection_pairs_said": "5d95b2f6e1a243332aafd168a74e48a173b23139b8c2df6c402b00b2857aa32e",
   "collection_preview": "1e2414cfecd54845de6aa182b40b6884e5a5cf73691860bb4caa246c1a4edeb2",
   "collection_retro_count": "88c176491701ed4982112b45f09f35648f2a6f934fa02f8ee8adacf2736b9b9f",
   "collection_save_failed": "8a1d5df10c2c65904cc1e3289b3fc43fd0e40fc0a923f55bc409fca89fc9398e",
   "collection_show_earlier_wins": "c97a30e27b085ec83fa3ee710b3f137a583f7d9374e194ddd18dbbe67d43b81a",
   "collection_title": "91d856cfbfeaf91f34e3864c946f595ee9def07c0249d02944c2d042ff123f8f",
   "collection_wins_failed": "5207614e5550aa199ebb07e6bcfbd299a4b37052cc5df3caca038104ba32b6af",
-  "collection_wins_needed": "b051b77fc9182be3333681f90c403e6e2916d94b43707e2d6c8beb4be6f87c15"
+  "collection_wins_needed": "b051b77fc9182be3333681f90c403e6e2916d94b43707e2d6c8beb4be6f87c15",
+  "collection_wins_said": "279a39720a02e81bac97a0f9577cd41c71949d2a3769bac99acea163c6bc835b"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -40,6 +42,14 @@
     <!-- A medal of the Challenge wins trophy not reached yet, with the wins it needs. -->
     <plurals name="collection_wins_needed">
         <item quantity="other">%1$s회 승리</item>
+    </plurals>
+    <!-- How many pairs of glasses the buddy owns, read out on the collection's button. -->
+    <plurals name="collection_pairs_said">
+        <item quantity="other">안경 %1$s개</item>
+    </plurals>
+    <!-- How many challenges the learner has won, read out on the collection's button. -->
+    <plurals name="collection_wins_said">
+        <item quantity="other">챌린지 승리 %1$s회</item>
     </plurals>
     <string name="collection_kind_trickster">트릭스터</string>
     <string name="collection_kind_boss">챌린지</string>

@@ -7,7 +7,7 @@
   "buddy_glasses_diamond": "0e67d0c10335c4959c4a07a4c319388dd6ab71f6ddf72627256efc6a8836dbed",
   "buddy_glasses_earn_aviator": "77ed03aec722a3bba3251a2021a48ae35b604de3fb8bbe1193d07d32a5b6bc44",
   "buddy_glasses_earn_cat_eye": "00244d51f84a3d2d253bd62cd0946e51bd20c5535319ce1dfb6f576d4a8cd210",
-  "buddy_glasses_earn_diamond": "bd14112fa92d01f0fb4aae29f1aee8a7bcf95ff74f1d0fb4a03e54ca104676b1",
+  "buddy_glasses_earn_diamond": "b122e68db7cf9d417ee5a6552979b5a8b95783603d092a2247bf06bc0238f31a",
   "buddy_glasses_earn_flip_up": "85e49aff09da33711e87040f97739da751e1bab2e1d4c5589ba911f597f8a1ca",
   "buddy_glasses_earn_goggles": "3278fd2bd384ef42544a2b785fb7962427813fe37906c921fe0ef691506d7acc",
   "buddy_glasses_earn_half_moon": "44c37b965b54dd01adb044fecd219e9b4d70306694100bc8a1ae41c927c3439b",
@@ -83,7 +83,8 @@
     <string name="buddy_glasses_earn_cat_eye">Ukończ wszystkie misje w 7 różnych dniach</string>
     <string name="buddy_glasses_earn_retro">Ukończ 50 powtórek</string>
     <string name="buddy_glasses_earn_monocle">Wygraj ostatnie wyzwanie w swoim planie</string>
-    <string name="buddy_glasses_earn_diamond">Zadaj Kumpelowi pierwsze pytanie</string>
+    <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
+    <string name="buddy_glasses_earn_diamond">Zadaj pierwsze pytanie. Odpowie %1$s</string>
     <string name="buddy_glasses_earn_heart">Ukończ pierwszą rozmowę</string>
     <string name="buddy_glasses_earn_shutter">Ukończ pierwsze ćwiczenie wymowy</string>
     <string name="buddy_glasses_earn_half_moon">Ukończ pierwsze zadanie pisemne</string>

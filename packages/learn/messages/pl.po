@@ -1692,13 +1692,13 @@ msgstr "Kolekcja"
 #: src/buddies/buddy-header.tsx
 msgctxt "L2Iv9q"
 msgid "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
-msgstr ""
+msgstr "{count, plural, one {# para okularów} few {# pary okularów} many {# par okularów} other {# par okularów}}"
 
 #. How many challenges the learner has won, read out on the collection's button.
 #: src/buddies/buddy-header.tsx
 msgctxt "D1qh8f"
 msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
-msgstr ""
+msgstr "{count, plural, one {# wygrana w wyzwaniu} few {# wygrane w wyzwaniach} many {# wygranych wyzwań} other {# wygranych wyzwań}}"
 
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
@@ -1821,7 +1821,7 @@ msgstr "Wygraj ostatnie wyzwanie w swoim planie"
 #: src/buddies/buddy-labels.tsx
 msgctxt "gfAkrN"
 msgid "Ask {buddy} your first question"
-msgstr ""
+msgstr "Zadaj pierwsze pytanie. Odpowie {buddy}"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "FZKSvL"

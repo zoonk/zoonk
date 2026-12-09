@@ -7,7 +7,7 @@
   "buddy_glasses_diamond": "26b38d54267d1ee9c5b1aea92ec6ebb306b54cf43e49746a5e7741b8608577f0",
   "buddy_glasses_earn_aviator": "441cfa3e6481338024f972de3dc53b05bff1697d106916f4fe98b61bde0f1979",
   "buddy_glasses_earn_cat_eye": "32d9beed3be2f1bcf1f4f9fb800345b0cf5a2268e0902ea76ca01c735b91fafc",
-  "buddy_glasses_earn_diamond": "6fddd0eb93c346f098c518073c7075a98e9485c6ff7c8e5f86b6088d875b0704",
+  "buddy_glasses_earn_diamond": "28810254158a1ae8acfb448b355af79195398a78807eae4e404dcf6555281f16",
   "buddy_glasses_earn_flip_up": "8afa3af037d5c1eefc1c9be8d996750f670592303b4cc011cf84f1c4a8ad717c",
   "buddy_glasses_earn_goggles": "a84f0d9d0c9d2bfbb8b0cf174fc71e8571676e2e34f996014de02d11c5aa2e98",
   "buddy_glasses_earn_half_moon": "768fbbf7bc02d707ebf89e33dd33961d2352631bbfdf52ecc762d968f8fa0472",
@@ -83,7 +83,8 @@
     <string name="buddy_glasses_earn_cat_eye">合計7日、その日のミッションをすべて終える</string>
     <string name="buddy_glasses_earn_retro">復習を50回終える</string>
     <string name="buddy_glasses_earn_monocle">学習計画の最後のチャレンジに勝つ</string>
-    <string name="buddy_glasses_earn_diamond">相棒に初めて質問する</string>
+    <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
+    <string name="buddy_glasses_earn_diamond">%1$sに最初の質問をする</string>
     <string name="buddy_glasses_earn_heart">初めての会話を終える</string>
     <string name="buddy_glasses_earn_shutter">初めての発音練習を終える</string>
     <string name="buddy_glasses_earn_half_moon">初めてのライティングタスクを終える</string>

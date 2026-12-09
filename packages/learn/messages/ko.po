@@ -1692,13 +1692,13 @@ msgstr "컬렉션"
 #: src/buddies/buddy-header.tsx
 msgctxt "L2Iv9q"
 msgid "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
-msgstr ""
+msgstr "{count, plural, other {안경 #개}}"
 
 #. How many challenges the learner has won, read out on the collection's button.
 #: src/buddies/buddy-header.tsx
 msgctxt "D1qh8f"
 msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
-msgstr ""
+msgstr "{count, plural, other {챌린지 우승 #회}}"
 
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
@@ -1821,7 +1821,7 @@ msgstr "계획의 마지막 챌린지에서 이기기"
 #: src/buddies/buddy-labels.tsx
 msgctxt "gfAkrN"
 msgid "Ask {buddy} your first question"
-msgstr ""
+msgstr "{buddy}에게 첫 질문하기"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "FZKSvL"

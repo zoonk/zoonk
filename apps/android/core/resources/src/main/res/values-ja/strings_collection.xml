@@ -21,13 +21,15 @@
   "collection_kind_trickster": "dc7c89707d3e5431072f7bf0a4d43e9b87dfa988db07755b743ab142ae3d3c9b",
   "collection_more_wins_failed": "e0c7b0bd96a498bed51144ff2187ec1b5505066dac096b8b0485b7a1dbaaa78c",
   "collection_open_failed": "d7a41ff2a9ca5db849be6c7424b6e53200c9916cb1895e6b0309e29b09b2e35a",
+  "collection_pairs_said": "299e61c7756a04446806f8b270c6e3b836b2f88db0d29bce7e90407342e0caf3",
   "collection_preview": "bdd75184dfb1940b70cb8ef3688db068399a4a667b7d8b20ffcee1887fa63642",
   "collection_retro_count": "eb028b23904766db37774d5b8c494e714615e31b730777be753840bbd19faa0e",
   "collection_save_failed": "b4d88a068dd2f660afb6a6b28cc4ef5b2967daee984007328a51d49c48ac1faf",
   "collection_show_earlier_wins": "3bfa9fe27d70a984c66b989312105606badf9d58812c2278f3feb75e7550439c",
   "collection_title": "22c335443dd7123f5ae91f8834bca0a123fbe84e2477c80bb81822cfca55a2af",
   "collection_wins_failed": "052d141153c27d98f3cacd62a88cbefba19b07b656ea9622c5f9256b017d381b",
-  "collection_wins_needed": "399c97092d8e34294c8fa763716e9229dc559a8f7ae78c78dee2a7276d67b2ed"
+  "collection_wins_needed": "399c97092d8e34294c8fa763716e9229dc559a8f7ae78c78dee2a7276d67b2ed",
+  "collection_wins_said": "c5fea5984acb6a029abf4e167cfc75f2cc2baf03504a011ec4342ed37fb38cbc"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -40,6 +42,14 @@
     <!-- A medal of the Challenge wins trophy not reached yet, with the wins it needs. -->
     <plurals name="collection_wins_needed">
         <item quantity="other">%1$s勝</item>
+    </plurals>
+    <!-- How many pairs of glasses the buddy owns, read out on the collection's button. -->
+    <plurals name="collection_pairs_said">
+        <item quantity="other">%1$s組のメガネ</item>
+    </plurals>
+    <!-- How many challenges the learner has won, read out on the collection's button. -->
+    <plurals name="collection_wins_said">
+        <item quantity="other">チャレンジで%1$s回勝利</item>
     </plurals>
     <string name="collection_kind_trickster">トリックスター</string>
     <string name="collection_kind_boss">チャレンジ</string>

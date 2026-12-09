@@ -255,7 +255,7 @@ msgstr "안경"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 msgctxt "rSFhKv"
 msgid "badges, trophy, medal"
-msgstr ""
+msgstr "배지, 트로피, 메달"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx

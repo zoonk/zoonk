@@ -1692,13 +1692,13 @@ msgstr "コレクション"
 #: src/buddies/buddy-header.tsx
 msgctxt "L2Iv9q"
 msgid "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
-msgstr ""
+msgstr "{count, plural, other {メガネ#個}}"
 
 #. How many challenges the learner has won, read out on the collection's button.
 #: src/buddies/buddy-header.tsx
 msgctxt "D1qh8f"
 msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
-msgstr ""
+msgstr "{count, plural, other {チャレンジに#回勝利}}"
 
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
@@ -1821,7 +1821,7 @@ msgstr "学習計画の最後のチャレンジに勝つ"
 #: src/buddies/buddy-labels.tsx
 msgctxt "gfAkrN"
 msgid "Ask {buddy} your first question"
-msgstr ""
+msgstr "{buddy}に最初の質問をする"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "FZKSvL"

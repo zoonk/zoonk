@@ -9,6 +9,7 @@
   "search_buddy_keyword": "15c2e05cc04cfce6ea0cac23803942be6a3630db7a02950d1d05d7fa9fbe8bef",
   "search_clear": "063aea3d2b74ac622fc235a0a41b76edb6df38aefbbad545b0cd7eba40168cd7",
   "search_close": "6a2364db159d61b89c1ab61e4c9b3d33a4e51afe7c07bd29c623a196c81616f0",
+  "search_collection_keywords": "3fa4b4f5f8b1f63a8dff695dbb6308a133260ce32b7458a3ba206f598b4b87be",
   "search_continue": "7140c96c161e39f0a63e60d755afdc3be668feaa080fc793fd500d756183acc3",
   "search_continue_failed": "a8e36bb685bc86a130dd071b40a2f347f0a583a7e82158673f63acd3ed2546a5",
   "search_group_account": "829c1cabd2d852e69c9b5893449a5e89478192c6e2eeba26c0d1a64798603437",
@@ -73,6 +74,8 @@
     <string name="search_ask_buddy">Frag %1$s…</string>
     <string name="search_start_new_goal">Neues Ziel starten</string>
     <string name="search_buddy_keyword">Buddy</string>
+    <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
+    <string name="search_collection_keywords">Abzeichen, Trophäe, Medaille</string>
     <string name="search_mistakes_notebook">Fehlerheft</string>
     <string name="search_logbook">Logbuch</string>
     <string name="search_switch_goal">Zu %1$s wechseln</string>

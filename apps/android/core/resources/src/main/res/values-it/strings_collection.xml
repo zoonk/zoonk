@@ -21,13 +21,15 @@
   "collection_kind_trickster": "214ffde5a8a4d7b451e039d7299844c17b0aa4cd7849308184e2b0767a3bb039",
   "collection_more_wins_failed": "f539cbdaca3bcf97f5306311ef1ead8bb59fb1922b4f28ed3f88dce1297d1067",
   "collection_open_failed": "a579222c47866aa259cb31ff09d32e15d5ebcb99191af5ea2a86c960e3b0144b",
+  "collection_pairs_said": "fe299b3dc746a83525426a25b73daa2992c140758d4ea551609628c5914b6f94",
   "collection_preview": "17d7d081e537d1be13de1c3adc91d33824c95148c85d7cd32fd28257db3fc56b",
   "collection_retro_count": "bd95bec35b5d92ff612430c1245bfe2edf3e0ee1a6beac9b837ca2d28542187b",
   "collection_save_failed": "796ffb64df9e65b33e4d2708749ac0267f1f13f2c44d67b1bbe9f8d0819beae9",
   "collection_show_earlier_wins": "d8ee3d501ed13b1bfbc24b7f5e54f969099712abd6a843c845391d9a5143e583",
   "collection_title": "55b36db4033e411c37110237a12038fffdf0699b7ced86cdfeef6cddb617c3ad",
   "collection_wins_failed": "e424619c2d0050176144ae4887ad2bd6a02dd05196c1ad7a5bddd593aedb293c",
-  "collection_wins_needed": "cc6cb241daa73a1fb16e4704336edf9525c968b1b411521a54bdbbc7a4b30060"
+  "collection_wins_needed": "cc6cb241daa73a1fb16e4704336edf9525c968b1b411521a54bdbbc7a4b30060",
+  "collection_wins_said": "5245cc8cd01dde9d098ed7e9d11802827471ac94ec966153f11bb424329482a4"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -42,6 +44,18 @@
         <item quantity="one">%1$s vittoria</item>
         <item quantity="many">%1$s vittorie</item>
         <item quantity="other">%1$s vittorie</item>
+    </plurals>
+    <!-- How many pairs of glasses the buddy owns, read out on the collection's button. -->
+    <plurals name="collection_pairs_said">
+        <item quantity="one">%1$s paio di occhiali</item>
+        <item quantity="many">%1$s paia di occhiali</item>
+        <item quantity="other">%1$s paia di occhiali</item>
+    </plurals>
+    <!-- How many challenges the learner has won, read out on the collection's button. -->
+    <plurals name="collection_wins_said">
+        <item quantity="one">%1$s sfida vinta</item>
+        <item quantity="many">%1$s sfide vinte</item>
+        <item quantity="other">%1$s sfide vinte</item>
     </plurals>
     <string name="collection_kind_trickster">Il Briccone</string>
     <string name="collection_kind_boss">Sfida</string>

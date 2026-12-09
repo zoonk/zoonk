@@ -7,7 +7,7 @@
   "buddy_glasses_diamond": "f26ea2cc69c09c2d2b571ef7f153b6be5247b216aca8038e73831b574122921d",
   "buddy_glasses_earn_aviator": "42e56156313faa75f9581809997645542119115d91917686eab141a44064b374",
   "buddy_glasses_earn_cat_eye": "509bd693b58bb48690178ee51a41365e73589591199281d162949ccbd502194b",
-  "buddy_glasses_earn_diamond": "2399877af22fa0c9ac54cb076db7e2aacf5fdbf6bcd2e94e841cf57801c8677a",
+  "buddy_glasses_earn_diamond": "34ce6a03512d470406e90924291941286cbe84a7ccf9b02eedb8e5e6a2185fec",
   "buddy_glasses_earn_flip_up": "f19167d5af2255c8a911e0029c6d0e3a5ab53a4bdcb32d93a1810771a9279cf4",
   "buddy_glasses_earn_goggles": "a2c30bdbd2627f353e20e27b95604f57eb9a8a3d04632959fbd1039dcbbc41c5",
   "buddy_glasses_earn_half_moon": "66d5cf97b9fd99b8a28454822cfd377ca593facdd5d5969c72d13b51728a28f6",
@@ -83,7 +83,8 @@
     <string name="buddy_glasses_earn_cat_eye">하루 미션을 모두 끝낸 날 7일 채우기</string>
     <string name="buddy_glasses_earn_retro">복습 50회 끝내기</string>
     <string name="buddy_glasses_earn_monocle">계획의 마지막 챌린지에서 이기기</string>
-    <string name="buddy_glasses_earn_diamond">짝꿍에게 처음 질문하기</string>
+    <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
+    <string name="buddy_glasses_earn_diamond">%1$s에게 첫 질문하기</string>
     <string name="buddy_glasses_earn_heart">첫 대화 완료하기</string>
     <string name="buddy_glasses_earn_shutter">첫 발음 연습 완료하기</string>
     <string name="buddy_glasses_earn_half_moon">첫 글쓰기 과제 완료하기</string>

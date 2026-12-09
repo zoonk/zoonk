@@ -9,6 +9,7 @@
   "search_buddy_keyword": "454cf3b74bf658390ff400692b197521eb0c3df69e7cf1240b939c378facc670",
   "search_clear": "1f92e52a0d148910495246459fb8187a3133b8db4671155c5295df6e01706bfd",
   "search_close": "77919f3a64a3b151ea005f007b6881d2721c9eff85e441eb92604573a4f8f4ff",
+  "search_collection_keywords": "cd4a5d4711bdeb45eb8bf6347d2e336e7c80f31f62a91438eb325b6653f9fa1c",
   "search_continue": "16830cd2d2f6fa652f23275591c114cc43f321e1d865fa701e580da9cd1fed38",
   "search_continue_failed": "ef4c870966fa92daf608aa77453d52a17efcd19d51c5c819af866c1e2ee09ff5",
   "search_group_account": "69ea4af971e1f98c06e968fe52b4aa9011857c80712e31bf032380bd24efdd46",
@@ -73,6 +74,8 @@
     <string name="search_ask_buddy">Pergunte para %1$s…</string>
     <string name="search_start_new_goal">Começar um novo objetivo</string>
     <string name="search_buddy_keyword">Colega</string>
+    <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
+    <string name="search_collection_keywords">insígnias, troféu, medalha</string>
     <string name="search_mistakes_notebook">Caderno de erros</string>
     <string name="search_logbook">Diário de bordo</string>
     <string name="search_switch_goal">Mudar para %1$s</string>

@@ -21,13 +21,15 @@
   "collection_kind_trickster": "abc89007084dee661a11326eb4c2dacf8000acd5448343b089b3fede303e04bc",
   "collection_more_wins_failed": "fbfcfef1cfb620ac3b7161ec31049d4c7a6721e20da9a35e7defd17db5d8a7f9",
   "collection_open_failed": "470bf44a3ea365b1ce0cba2b3faec4fa9b12d76d35f865615ee835798fe6ddcf",
+  "collection_pairs_said": "58d19f1185309dd04b45c4065500dfb4ddae1fa21a39a0e4ac04f66e4c53aaa2",
   "collection_preview": "cdabd307529c54c5ef592b28304c6ea0ad1e1d74a71c7f755159e686f0be692c",
   "collection_retro_count": "4d328a93ba39fec341e22fcd7694c45af86a86132d4ab531fffc532edb271b23",
   "collection_save_failed": "caf6488ee655bdbb9d308f7effa957f8a5c2dbb2d7c6e71061d6d55f0a26560f",
   "collection_show_earlier_wins": "e52edf8dd44357e6dbfd86621fceebeaadc8109f6bea0bda0f305da9f3f612e5",
   "collection_title": "326e4bf559eb06afc9cf16767d541e86ad407b2ca213b534ee1f30547ea26e75",
   "collection_wins_failed": "0f26b25e7e5d8feed47812f69547ef729d139348e9e8241168cacc9d56b62393",
-  "collection_wins_needed": "847ac27bcf19c70d1fb7c4d6ccdabd89b08c1422395a418b99948ab12abf9f43"
+  "collection_wins_needed": "847ac27bcf19c70d1fb7c4d6ccdabd89b08c1422395a418b99948ab12abf9f43",
+  "collection_wins_said": "026f4ba2330c9b68702029718a39e980f77a0ece5fd6c4619683a43c89794136"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -41,6 +43,16 @@
     <plurals name="collection_wins_needed">
         <item quantity="one">%1$s galibiyet</item>
         <item quantity="other">%1$s galibiyet</item>
+    </plurals>
+    <!-- How many pairs of glasses the buddy owns, read out on the collection's button. -->
+    <plurals name="collection_pairs_said">
+        <item quantity="one">%1$s çift gözlük</item>
+        <item quantity="other">%1$s gözlük çifti</item>
+    </plurals>
+    <!-- How many challenges the learner has won, read out on the collection's button. -->
+    <plurals name="collection_wins_said">
+        <item quantity="one">%1$s meydan okuması galibiyeti</item>
+        <item quantity="other">%1$s meydan okuması galibiyetleri</item>
     </plurals>
     <string name="collection_kind_trickster">Hilebaz</string>
     <string name="collection_kind_boss">Meydan okuma</string>

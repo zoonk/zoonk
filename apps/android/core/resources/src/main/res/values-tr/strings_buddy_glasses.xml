@@ -7,7 +7,7 @@
   "buddy_glasses_diamond": "3d3f907276962fafc63c10e2b21f5fad228bcc851150ef6cbc38634f103e190f",
   "buddy_glasses_earn_aviator": "3ef1bf60d7e326e8a0885988d5330873cc26fe1bfa0a297c401bc533da3a81dc",
   "buddy_glasses_earn_cat_eye": "156fc32bd842cf7f738d43746c920a97da0be3e80a6f05e47a99831a3b065399",
-  "buddy_glasses_earn_diamond": "46be3977ca2a908f8c78651268e168287ebc4d0ce5ab576dc39c187c558ab670",
+  "buddy_glasses_earn_diamond": "34de816b04d46bdda271b71dba5daeef86aa7af815c4a6761c1952032a0c05e8",
   "buddy_glasses_earn_flip_up": "b5d4aec706b593ba5a305c07dd41fd1c0384618e40316b249c5122f73137dd0d",
   "buddy_glasses_earn_goggles": "3e3cdcae42a456157e6544a029719677cf4746acb698d9020603349688f5ebe2",
   "buddy_glasses_earn_half_moon": "ca4771f89406afc5a19fed38b407a8a56e6c4614a8c620588ca2b54f6a797543",
@@ -83,7 +83,8 @@
     <string name="buddy_glasses_earn_cat_eye">7 farklı günde tüm görevleri tamamla</string>
     <string name="buddy_glasses_earn_retro">50 tekrar tamamla</string>
     <string name="buddy_glasses_earn_monocle">Planındaki son meydan okumayı kazan</string>
-    <string name="buddy_glasses_earn_diamond">Ders arkadaşına ilk sorunu sor</string>
+    <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
+    <string name="buddy_glasses_earn_diamond">İlk sorunu %1$s ile konuş</string>
     <string name="buddy_glasses_earn_heart">İlk sohbetini tamamla</string>
     <string name="buddy_glasses_earn_shutter">İlk telaffuz çalışmanı tamamla</string>
     <string name="buddy_glasses_earn_half_moon">İlk yazma bölümünü tamamla</string>
