@@ -48,8 +48,6 @@ export async function getChallengesPage(): Promise<MarketingPageContent> {
     lead: t(
       "Every week, five questions against a rival: get four right to win. At the end of each part of your plan, the challenge grows to ten, seven to win.",
     ),
-    pain: t("I study all week and can't tell if it stuck."),
-    promise: t("A challenge every week, against a rival."),
     questions: [
       {
         answer: t(

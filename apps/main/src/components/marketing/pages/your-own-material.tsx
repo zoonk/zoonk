@@ -46,8 +46,6 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
     lead: t(
       "Upload your PDF, slides, photos of your notes or a link. We build a plan from them and teach what they cover.",
     ),
-    pain: t("What's on my test is in my teacher's slides."),
-    promise: t("A study plan from your own material."),
     questions: [
       {
         answer: t(

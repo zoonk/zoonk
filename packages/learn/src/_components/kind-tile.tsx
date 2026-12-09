@@ -46,6 +46,11 @@ const KIND_MARKS = {
   review: { fill: "bg-kind-review", icon: RotateCcwIcon, text: "text-kind-review" },
 } as const satisfies Readonly<Record<LearnKind, KindMarks>>;
 
+/** For a picture drawn outside the DOM, such as a share card, which colors it itself. */
+export function getKindIcon(kind: LearnKind): LucideIcon {
+  return KIND_MARKS[kind].icon;
+}
+
 export function kindFillClass(kind: LearnKind): string {
   return KIND_MARKS[kind].fill;
 }

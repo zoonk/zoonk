@@ -5,10 +5,11 @@ import { countEms } from "@/lib/certificates/certificate-layout";
 import { optimizeImage } from "@zoonk/core/images/optimize-image";
 import { safeAsync } from "@zoonk/utils/error";
 import { ImageResponse } from "next/og";
+import { type ReactNode } from "react";
 import { truncateCatalogImageText } from "./catalog-opengraph-description";
 import { OpenGraphBrand } from "./open-graph-brand";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
-import { getOpenGraphWordBreak } from "./open-graph-word-break";
+import { getOpenGraphText, getOpenGraphWordBreak } from "./open-graph-word-break";
 import { PAPER_COLORS } from "./paper-palette";
 import { shareCardFonts } from "./share-card-fonts";
 import { SHARE_CARD_SIZE } from "./share-card-image";
@@ -42,6 +43,9 @@ const WRAPPED_FILL = 0.85;
 
 export type CatalogSubjectChip = { label: string; text: string; tint: string };
 
+/** What a card says on its left: an optional line above the title, the title, and facts under it. */
+type ShareCardText = { facts?: string | null; language: string; lead?: ReactNode; title: string };
+
 type CatalogOpenGraphImageParams = {
   facts: string | null;
   fallbackImagePath: string;
@@ -56,16 +60,46 @@ type CatalogImageSource =
   | { kind: "remote"; url: string }
   | { kind: "root" };
 
-export async function createCatalogOpenGraphImage(params: CatalogOpenGraphImageParams) {
-  const imageSrc = await getRenderableImageSrc({
-    fallbackImagePath: params.fallbackImagePath,
-    imageUrl: params.imageUrl,
-  });
-
-  return new ImageResponse(<CatalogOpenGraphImage imageSrc={imageSrc} {...params} />, {
+/** A card in the catalog's shape: the words on the left and a square of art on the right. */
+export function createShareCardImage({ art, ...text }: ShareCardText & { art: ReactNode }) {
+  return new ImageResponse(<ShareCardLayout art={art} {...text} />, {
     ...SHARE_CARD_SIZE,
     fonts: shareCardFonts,
   });
+}
+
+export async function createCatalogOpenGraphImage({
+  fallbackImagePath,
+  imageUrl,
+  subject,
+  ...text
+}: CatalogOpenGraphImageParams) {
+  const imageSrc = await getRenderableImageSrc({ fallbackImagePath, imageUrl });
+
+  return createShareCardImage({
+    ...text,
+    art: (
+      <ArtTile>
+        <CoverImage src={imageSrc} />
+      </ArtTile>
+    ),
+    lead: subject && <SubjectChip subject={subject} />,
+  });
+}
+
+/**
+ * A `"use cache"` entry can't hold a `Response`, so a cached card keeps its bytes and headers and
+ * answers with a new one each time.
+ */
+export async function readShareCard(image: Response) {
+  const headers: [string, string][] = [];
+  image.headers.forEach((value, key) => headers.push([key, value]));
+
+  return { headers, png: new Uint8Array(await image.arrayBuffer()) };
+}
+
+export function answerShareCard({ headers, png }: Awaited<ReturnType<typeof readShareCard>>) {
+  return new Response(png, { headers });
 }
 
 function getEmWidth(text: string): number {
@@ -121,7 +155,7 @@ function getImageSource(source: string | null | undefined): CatalogImageSource |
   return null;
 }
 
-async function getRenderableImageSrc({
+export async function getRenderableImageSrc({
   fallbackImagePath,
   imageUrl,
 }: {
@@ -207,7 +241,6 @@ function SubjectChip({ subject }: { subject: CatalogSubjectChip }) {
         fontSize: 28,
         fontWeight: 500,
         letterSpacing: "-0.01em",
-        marginBottom: 22,
         padding: "6px 16px 8px",
       }}
     >
@@ -216,34 +249,48 @@ function SubjectChip({ subject }: { subject: CatalogSubjectChip }) {
   );
 }
 
-function ArtTile({ imageSrc }: { imageSrc: string }) {
+export function ArtTile({
+  background = PAPER_COLORS.paper,
+  children,
+}: {
+  background?: string;
+  children: ReactNode;
+}) {
   return (
     <div
       style={{
-        background: PAPER_COLORS.paper,
+        alignItems: "center",
+        background,
         border: `1.5px solid ${PAPER_COLORS.edge}`,
         borderRadius: 44,
         boxShadow: `0 24px 56px -16px ${PAPER_COLORS.shadow}`,
         display: "flex",
         flexShrink: 0,
         height: ART_SIZE,
+        justifyContent: "center",
         overflow: "hidden",
         width: ART_SIZE,
       }}
     >
-      {/* oxlint-disable-next-line next/no-img-element -- ImageResponse renders plain img elements, not next/image. */}
-      <img alt="" src={imageSrc} style={{ height: "100%", objectFit: "cover", width: "100%" }} />
+      {children}
     </div>
   );
 }
 
-function CatalogOpenGraphImage({
+export function CoverImage({ src }: { src: string }) {
+  return (
+    // oxlint-disable-next-line next/no-img-element -- ImageResponse renders plain img elements, not next/image.
+    <img alt="" src={src} style={{ height: "100%", objectFit: "cover", width: "100%" }} />
+  );
+}
+
+function ShareCardLayout({
+  art,
   facts,
-  imageSrc,
   language,
-  subject,
+  lead,
   title,
-}: CatalogOpenGraphImageParams & { imageSrc: string }) {
+}: ShareCardText & { art: ReactNode }) {
   const safeTitle = truncateCatalogImageText({
     language,
     maxLength: getMaxTitleLength(title),
@@ -273,7 +320,7 @@ function CatalogOpenGraphImage({
         <OpenGraphBrand size={40} />
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
-          {subject && <SubjectChip subject={subject} />}
+          {lead && <div style={{ display: "flex", marginBottom: 22 }}>{lead}</div>}
 
           <div
             style={{
@@ -285,7 +332,7 @@ function CatalogOpenGraphImage({
               textWrap: "balance",
             }}
           >
-            {safeTitle}
+            {getOpenGraphText({ language, text: safeTitle })}
           </div>
 
           {facts && (
@@ -311,7 +358,7 @@ function CatalogOpenGraphImage({
           padding: `0 ${CARD_INSET}px ${ART_BOTTOM_ON_TEXT_BASELINE}px ${ART_GAP}px`,
         }}
       >
-        <ArtTile imageSrc={imageSrc} />
+        {art}
       </div>
     </div>
   );

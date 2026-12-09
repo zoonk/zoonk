@@ -9,7 +9,12 @@ import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { DEFAULT_LOCALE, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
-import { type CatalogSubjectChip, createCatalogOpenGraphImage } from "./catalog-opengraph-image";
+import {
+  type CatalogSubjectChip,
+  answerShareCard,
+  createCatalogOpenGraphImage,
+  readShareCard,
+} from "./catalog-opengraph-image";
 import { SUBJECT_COLORS } from "./paper-palette";
 
 type CourseRoute = { brandSlug: string; courseSlug: string };
@@ -85,17 +90,14 @@ async function getCourseCard(route: CourseRoute) {
     title: course?.title ?? "Zoonk",
   });
 
-  const headers: [string, string][] = [];
-  image.headers.forEach((value, key) => headers.push([key, value]));
-
-  return { headers, png: new Uint8Array(await image.arrayBuffer()) };
+  return readShareCard(image);
 }
 
 export async function createCourseOpenGraphImage(route: CourseRoute): Promise<Response> {
-  const { headers, png } = await getCourseCard({
+  const card = await getCourseCard({
     brandSlug: decodeRouteParam(route.brandSlug),
     courseSlug: decodeRouteParam(route.courseSlug),
   });
 
-  return new Response(png, { headers });
+  return answerShareCard(card);
 }
