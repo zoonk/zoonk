@@ -13,7 +13,7 @@ import { settleLearnerMissions } from "../../sessions/missions/settle-learner-mi
 import { answerRight, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
-import { startMock } from "./start-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 
 async function setDayMissions({
   planItemId,

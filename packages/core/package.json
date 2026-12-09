@@ -125,7 +125,6 @@
     "./exams/mocks/record-mock-play": "./src/exams/mocks/record-mock-play.ts",
     "./exams/mocks/save-mock-answer": "./src/exams/mocks/save-mock-answer.ts",
     "./exams/mocks/start-anytime-mock": "./src/exams/mocks/start-anytime-mock.ts",
-    "./exams/mocks/start-mock": "./src/exams/mocks/start-mock.ts",
     "./exams/mocks/start-mock-speaking": "./src/exams/mocks/start-mock-speaking.ts",
     "./exams/mocks/submit-mock-section": "./src/exams/mocks/submit-mock-section.ts",
     "./exams/move-language-goal": "./src/exams/move-language-goal.ts",

@@ -21,7 +21,7 @@ import { type MockShape, type MockView, mockConditionsSchema } from "./mock-cont
 import { checkMockSupply, listDueMockGoals, listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
-import { startMock } from "./start-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
 const AREAS = ["Mathematics", "Languages"] as const;

@@ -8,7 +8,7 @@ import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
 import { mockConditionsSchema } from "./mock-contract";
 import { startAnytimeMock } from "./start-anytime-mock";
-import { startMock } from "./start-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { submitMockSection } from "./submit-mock-section";
 
 function afterTheClock({ minutes, running }: { minutes: number; running: { minutes: number } }) {

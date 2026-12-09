@@ -7,7 +7,7 @@ import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { mockConditionsSchema } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startMock } from "./start-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 
 const STORED_ORDER = choiceItemContent().options.map((option) => option.text);
 const RIGHT = "Right answer";

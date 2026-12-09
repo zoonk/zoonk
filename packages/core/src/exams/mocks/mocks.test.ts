@@ -12,7 +12,7 @@ import { answerRight, runningMock, scheduledMockSetup } from "./_test-utils/sche
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startMock } from "./start-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { submitMockSection } from "./submit-mock-section";
 
 describe("mock exams", () => {

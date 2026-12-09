@@ -1,11 +1,10 @@
-import "server-only";
 import { type StudySessionBlock } from "@zoonk/db";
-import { startStudyBlock } from "../../sessions/start-study-block";
-import { type WritingNeedsChoice } from "../essays/writing-contract";
-import { findOwnedMock } from "./_utils/owned-mock";
-import { type MockTimeZoneInput } from "./mock-contract";
+import { startStudyBlock } from "../../../sessions/start-study-block";
+import { type WritingNeedsChoice } from "../../essays/writing-contract";
+import { findOwnedMock } from "../_utils/owned-mock";
+import { type MockTimeZoneInput } from "../mock-contract";
 
-export type StartMockResult =
+type StartMockResult =
   | WritingNeedsChoice
   | {
       status:
@@ -40,6 +39,7 @@ async function startMockBlock({
   return started.status === "needsChoice" ? started : { status: started.status };
 }
 
+/** Starts a mock's study block the way the app's block start does. */
 export async function startMock({
   blockId,
   input,

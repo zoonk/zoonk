@@ -6,7 +6,7 @@ import { answerRight, scheduledMockSetup } from "../mocks/_test-utils/scheduled-
 import { getMockOptions } from "../mocks/get-mock-options";
 import { mockConditionsSchema } from "../mocks/mock-contract";
 import { startAnytimeMock } from "../mocks/start-anytime-mock";
-import { startMock } from "../mocks/start-mock";
+import { startMock } from "../mocks/_test-utils/start-mock-block";
 import { getExamView } from "./get-exam-view";
 
 async function examOf(goalId: string) {

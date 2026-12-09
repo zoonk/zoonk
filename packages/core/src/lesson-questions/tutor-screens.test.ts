@@ -11,7 +11,7 @@ import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
 import { scheduledMockSetup } from "../exams/mocks/_test-utils/scheduled-mock";
-import { startMock } from "../exams/mocks/start-mock";
+import { startMock } from "../exams/mocks/_test-utils/start-mock-block";
 import { submitMockSection } from "../exams/mocks/submit-mock-section";
 import { SESSION_NOW, sessionGoalFixture } from "../sessions/_test-utils/session-goal";
 import { buddyTarget } from "./_test-utils/buddy-target";

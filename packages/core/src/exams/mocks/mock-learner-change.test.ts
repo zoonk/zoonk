@@ -25,7 +25,7 @@ import { endMockBreak } from "./end-mock-break";
 import { finishMock } from "./finish-mock";
 import { type MockConditions, mockConditionsSchema } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startMock } from "./start-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { submitMockSection } from "./submit-mock-section";
 
 const EMPTY_SECTION = {

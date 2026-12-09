@@ -9,7 +9,7 @@ import { startStudyBlock } from "../../sessions/start-study-block";
 import { answerRight, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishMock } from "./finish-mock";
 import { mockConditionsSchema } from "./mock-contract";
-import { startMock } from "./start-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 
 describe("starting a mock linked to a study block", () => {
   beforeEach(() => {

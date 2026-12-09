@@ -10,7 +10,7 @@ import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { completeMock } from "./_utils/complete-mock";
 import { getAskedItemIds } from "./_utils/mock-sections";
 import { findOwnedMock } from "./_utils/owned-mock";
-import { startMock } from "./start-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 
 async function openOtherBlock(blockId: string) {
   const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
