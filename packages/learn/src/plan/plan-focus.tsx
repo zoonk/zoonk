@@ -128,6 +128,7 @@ function AreaChoice({
 
 function FocusChoices({ onSaved }: { onSaved: () => void }) {
   const t = useExtracted();
+  const format = useFormatter();
   const formId = useId();
   const { focusTestHref, plan } = usePlanScreen();
   const testHref = plan.focusTest ? focusTestHref : undefined;
@@ -139,7 +140,7 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
 
   const save = () =>
     change([{ areas: chosen, kind: "focusAreas" }], (saved) => {
-      if (saved?.status === "applied" && saved.change) {
+      if ((saved?.status === "applied" && saved.change) || saved?.status === "unchanged") {
         setOutcome(saved);
       } else if (saved) {
         onSaved();
@@ -150,9 +151,18 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
     return <PlanChangeApplied change={outcome.change} icon={CrosshairIcon} onDone={onSaved} />;
   }
 
+  const unchanged = outcome?.status === "unchanged";
+
   return (
     <>
       <DrawerContent className="flex flex-col gap-5 pt-2">
+        {unchanged && chosen.length > 0 && (
+          <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
+            {t("Nothing changed. Your plan already puts {areas} as early as it can.", {
+              areas: format.list(chosen, { type: "conjunction" }),
+            })}
+          </p>
+        )}
         {plan.focusTest && testHref && <FocusTestLink focusTest={plan.focusTest} href={testHref} />}
         <form
           id={formId}
@@ -179,11 +189,13 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
                 disabled={isPending}
                 key={area.name}
                 name={area.name}
-                onCheckedChange={(checked) =>
+                onCheckedChange={(checked) => {
+                  setOutcome(null);
+
                   setChosen(
                     checked ? [...chosen, area.name] : chosen.filter((name) => name !== area.name),
-                  )
-                }
+                  );
+                }}
                 part={area.focusPart}
                 parts={area.parts}
               />
@@ -195,7 +207,7 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
       <DrawerFooter>
         <EnterButton
           busy={isPending}
-          disabled={sameAreas(chosen, current)}
+          disabled={sameAreas(chosen, current) || unchanged}
           form={formId}
           size="lg"
           type="submit"
