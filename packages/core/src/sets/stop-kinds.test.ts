@@ -2,10 +2,11 @@ import { prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { readOpenPathLessonStates } from "../plans/path/open-lesson-states";
 import { readBlockPayload } from "../sessions/block-payload";
 import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/play-stop";
 import { SET_NOW, SET_ZONE, findOpenSet, pick, setGoalFixture } from "./_test-utils/set-goal";
-import { settleOpenSet } from "./_utils/settle-stop";
+import { writeOpenLessonStates } from "./_utils/open-lesson-states";
 import { getGoalNext } from "./get-goal-next";
 import { requestSetQuestionsFor } from "./set-questions";
 import { skipStop } from "./skip-stop";
@@ -35,7 +36,7 @@ function finishedSets({ count, goalId }: { count: number; goalId: string }) {
   });
 }
 
-/** A plan write that marks lessons known, or brings them back, settles the open set with it. */
+/** A plan write that marks lessons known, holds one back or brings one back tells the open set. */
 function writePlanItem({
   goalId,
   id,
@@ -43,11 +44,15 @@ function writePlanItem({
 }: {
   goalId: string;
   id: string;
-  status: "testedOut" | "todo";
+  status: "skipped" | "testedOut" | "todo";
 }) {
   return prisma.$transaction(async (tx) => {
     await tx.planItem.update({ data: { status }, where: { id } });
-    await settleOpenSet(tx, { goalId, now: new Date() });
+
+    await writeOpenLessonStates(tx, {
+      goalId,
+      lessons: await readOpenPathLessonStates(tx, goalId),
+    });
   });
 }
 
@@ -86,6 +91,17 @@ describe("a lesson a test finds known", () => {
 
     expect(undone.set.stops.map((stop) => stop.status)).toStrictEqual(["done", "todo", "todo"]);
     expect(undone.nextKey).toBe(`lesson:${second}`);
+
+    await writePlanItem({ ...known, status: "skipped" });
+
+    const held = await readNext(goal.id);
+
+    expect(held.set.stops.map((stop) => stop.status)).toStrictEqual(["done", "skipped", "todo"]);
+
+    await prisma.goalSetStop.updateMany({
+      data: { status: "todo" },
+      where: { setId: setId ?? "", status: "skipped" },
+    });
 
     await writePlanItem({ ...known, status: "testedOut" });
     await startedStop({ goalId: goal.id, setId, stopKey: `lesson:${third}` });
