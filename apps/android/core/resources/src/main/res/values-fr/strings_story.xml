@@ -34,7 +34,7 @@
   "story_writing_complete": "31864c83ee2ff28dd7fe0a9fe9bf4f001751253830f4fe969d20a82d1013c449"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="story_review_complete">Révision terminée</string>
     <string name="story_practice_complete">Entraînement terminé</string>
     <string name="story_writing_complete">Rédaction terminée</string>
@@ -93,7 +93,7 @@
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
     <string name="story_reminder_day">rappel</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
-    <plurals name="story_lessons_done">
+    <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
         <item quantity="one">leçon terminée</item>
         <item quantity="many">leçons terminées</item>
         <item quantity="other">leçons terminées</item>
