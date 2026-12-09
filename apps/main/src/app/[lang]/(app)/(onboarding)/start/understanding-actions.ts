@@ -92,6 +92,7 @@ export async function startUnderstandingAction(input: unknown): Promise<StartUnd
   const parsed = goalUnderstandingInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logError("[startUnderstandingAction] Refused a typed goal:", parsed.error);
     return { status: "failed" };
   }
 
@@ -155,6 +156,7 @@ export async function reviseUnderstandingAction(
   const parsed = onboardingDraftEditSchema.safeParse(edit);
 
   if (!parsed.success || !isUuid(draftId)) {
+    logError("[reviseUnderstandingAction] Refused a fix the card sent:", parsed.error ?? draftId);
     return null;
   }
 
@@ -167,5 +169,13 @@ export async function reviseUnderstandingAction(
     return null;
   }
 
-  return result.status === "revised" ? result.draft : null;
+  if (result.status !== "revised") {
+    logError(
+      `[reviseUnderstandingAction] A fix to ${parsed.data.field} wasn't saved: ${result.status}`,
+    );
+
+    return null;
+  }
+
+  return result.draft;
 }
