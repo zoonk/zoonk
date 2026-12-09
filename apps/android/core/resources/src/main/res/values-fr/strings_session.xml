@@ -12,7 +12,7 @@
   "session_block_practice_subject": "5ec87517342623cdc2cdf13496654f3680bc725feb51a57c248a79198fc0895f",
   "session_block_questions": "fc51249ac76a3ab09ec7680f68facf9f50fc68117d61e8189912ea3638079bba",
   "session_block_rematch": "e48e26bc4c21ee12252e182e66a478f031c088f21453891f6360f7f60c5ddf11",
-  "session_block_review": "45e1ada82aa3f44adac69ac34845ea6037f9402bf4a9ca53211d1c8aed341e70",
+  "session_block_review": "afd863ddd1c62ca758a71c1097e539cc65ed2cc653f3482a4e33f5d273ef9dbd",
   "session_block_what_you_know": "29d769ef1d128879ac05973a5a2fbe6fbd656be928a1040aa77421b7776b19cc",
   "session_day_done_caption": "315447dd045326d37b9f9e46f35bcbba773a18973784538b6112aef31b0449a6",
   "session_next_continue": "7a9fa061c18068c3a1ff2d144812949a01fed3626f2bb5b9ac9b9174e9cc5543",
@@ -43,7 +43,7 @@
 -->
 <resources>
     <!-- [noun] Title or type label for a review activity. -->
-    <string name="session_block_review">Réviser</string>
+    <string name="session_block_review">Révision</string>
     <!-- A second go at the Trickster after losing. -->
     <string name="session_block_rematch">Revanche</string>
     <!-- A language plan's live call with the Trickster. -->

@@ -234,7 +234,7 @@ msgstr "Entraînement"
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "R-J5ox"
 msgid "Review"
-msgstr "Réviser"
+msgstr "Révision"
 
 #. A test with questions on every topic, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts

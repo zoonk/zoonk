@@ -11,7 +11,7 @@
   "story_kind_mistakes": "52b85860951ecbd88030a4a5be9875e6636bd45eb9255ea6d27d214316a10439",
   "story_kind_mock": "359d9ffc766117c0e58e3dc52e18e3ecd1c908242261cc82421cffc92c6ad224",
   "story_kind_practice": "efe8c49a157f58a67453cdd614ce594f647e582d03b9f17ee105dc2e2b82eb7e",
-  "story_kind_review": "4a46079a7b3b5439498a618d2e0ee6c66c41c4d3e0a03def219de726142ef293",
+  "story_kind_review": "0210e9658b8b858812793ecaaa1efa99be2b7cf10c76994cfe64d770a56ee661",
   "story_kind_writing": "0fb7309e1ec949622a55dcc0dceaeae00ad86e41673c93ed785b9fbc998c34b0",
   "story_lessons_done": "b4e19a5f0d67c252235ba7db082e4dd674e7f20e855333b83bf8bbade9422ac8",
   "story_level_brain_power": "1e9f23b2a3fe7b37d77e5f37f46de33921dd9100e9c7c6c97ee17ec353c73836",
@@ -71,7 +71,7 @@
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Aula</string>
     <!-- [noun] Title or type label for a review activity. -->
-    <string name="story_kind_review">Revisar</string>
+    <string name="story_kind_review">Revisão</string>
     <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="story_kind_practice">Prática</string>
     <string name="story_kind_mistakes">Erros</string>

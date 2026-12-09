@@ -990,7 +990,7 @@ msgstr "Entraînement"
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.R-J5ox"
 msgid "Review"
-msgstr "Réviser"
+msgstr "Révision"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.2yz8Wb"
@@ -12082,7 +12082,7 @@ msgstr "Test"
 #: src/session/use-review-title.ts
 msgctxt "R-J5ox"
 msgid "Review"
-msgstr "Réviser"
+msgstr "Révision"
 
 #. Read by screen readers right after a goal's name. {variety} is the language and country the learner chose, such as “Spanish (Argentina)”.
 #: src/shell/goal-mark.tsx

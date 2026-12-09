@@ -11,7 +11,7 @@
   "story_kind_mistakes": "8f40c56505dbfbfcdfe226a0315dc98ce9b75b5cc50522816d83e09cabf591c3",
   "story_kind_mock": "3d646e43cf9ac04674db2bc3b69511b687945fa967a898d8fff24fda6192ddc2",
   "story_kind_practice": "9afd0c2fd5e1f5535cb102b660115f4da6d82c8d15639d85d33cc330976f2fc8",
-  "story_kind_review": "6dba6def2321e07728cbf262d3be0274fce42cdccf6ecfb18cd97a31dbdf63aa",
+  "story_kind_review": "7821f47bc9d387278c7b5754166daa6af0f78734f9d7d482243bd34629de73a7",
   "story_kind_writing": "91d52ef773b31aab5a6d19c29060aad3fad8ad8d1727ab65a71fedc711d40c23",
   "story_lessons_done": "ba9edd6c6173f6e670926c57a398d05991624adc1847851ea7a5a0dae65265c3",
   "story_level_brain_power": "ca2dd3a5c071d9c226cd738b2242aa65546f2988df2aaf6e4b83b1a7486d735e",
@@ -71,7 +71,7 @@
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Lezione</string>
     <!-- [noun] Title or type label for a review activity. -->
-    <string name="story_kind_review">Ripassa</string>
+    <string name="story_kind_review">Ripasso</string>
     <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="story_kind_practice">Esercizi</string>
     <string name="story_kind_mistakes">Errori</string>

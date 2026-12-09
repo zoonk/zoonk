@@ -2769,7 +2769,7 @@ msgstr "Exemple"
 #: src/components/marketing/scenes/day-scenes.tsx
 msgctxt "marketing.R-J5ox"
 msgid "Review"
-msgstr "Réviser"
+msgstr "Révision"
 
 #. [action] Button to practice mistakes saved from a mock exam.
 #: src/components/marketing/example-lessons.ts

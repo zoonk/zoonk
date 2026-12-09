@@ -12,7 +12,7 @@
   "session_block_practice_subject": "2ddb049f7ce6e418d140ac98df66dbd45b35df99e42d2440ad3bc6514b972565",
   "session_block_questions": "e72add223f041622f35aece2a52531f2feaa8e0ea5828f1ead9cdf1c54e81b45",
   "session_block_rematch": "ec7cd73376170a970c64eb2c35c72cefc284bba8450a976e305e8da2f5765ec6",
-  "session_block_review": "7fc5c5283f969fe429d9b618d636efb51543240ddb2592a0e8412798410c24ed",
+  "session_block_review": "4043edfe57bfffbcad95ab158a96d08c48e9e0d32b1dc4c3c6e7c681bcb140b9",
   "session_block_what_you_know": "cb5e042632c802c3c1ff5141ba94599313830eb1e175367f47d4018519a545f5",
   "session_day_done_caption": "6b3ccca0d39190741c0b42a022bb21dfcecfda854f05588d2284977a59574bf3",
   "session_next_continue": "9d4ac3fc01a84e9ee87083349c1437c1adb2dcbd249b6444b6ba084c6ebb2d95",
@@ -43,7 +43,7 @@
 -->
 <resources>
     <!-- [noun] Title or type label for a review activity. -->
-    <string name="session_block_review">Ripassa</string>
+    <string name="session_block_review">Ripasso</string>
     <!-- A second go at the Trickster after losing. -->
     <string name="session_block_rematch">Rivincita</string>
     <!-- A language plan's live call with the Trickster. -->

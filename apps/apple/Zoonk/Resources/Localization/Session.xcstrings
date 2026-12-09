@@ -5773,13 +5773,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réviser"
+            "value" : "Révision"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ripassa"
+            "value" : "Ripasso"
           }
         },
         "ja" : {
@@ -5803,7 +5803,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revisar"
+            "value" : "Revisão"
           }
         },
         "tr" : {

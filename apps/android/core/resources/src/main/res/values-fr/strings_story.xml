@@ -11,7 +11,7 @@
   "story_kind_mistakes": "b9497c6f158720a2af44f71cdbebfd425a926ee80285d40a16e3ac63c498115d",
   "story_kind_mock": "a7da981da574fb353bb421a173b007841e706531f0e59e0f52fdc90b6f04e600",
   "story_kind_practice": "ce475d76b2c0f17ceea6e32cb272def31cb8a247209cd2ccd1f9d4a97d79fb93",
-  "story_kind_review": "9ac978b14c3d3eb825e70022e361b216cb098a8c0aca40cd5a1936a0034490c1",
+  "story_kind_review": "c1644b8f5c975a700a681f790f89af8b435dd8f7409b6648449644043209defb",
   "story_kind_writing": "530bf3c6c4402c35c2b972fd2efb281af8471f83b160c30df815a7493ddcc25f",
   "story_lessons_done": "54fc7e1b07ae14f389b561c47a9a7dc97ed8b3a4ce0f473114271809e4837b26",
   "story_level_brain_power": "e4596a13a87cbf81cd1a8865391313a0f3691d17793995bf0457ff6d71f61c1f",
@@ -71,7 +71,7 @@
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Leçon</string>
     <!-- [noun] Title or type label for a review activity. -->
-    <string name="story_kind_review">Réviser</string>
+    <string name="story_kind_review">Révision</string>
     <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="story_kind_practice">Entraînement</string>
     <string name="story_kind_mistakes">Erreurs</string>
