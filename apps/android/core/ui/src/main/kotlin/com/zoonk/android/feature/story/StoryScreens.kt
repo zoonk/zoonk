@@ -443,6 +443,13 @@ private fun glassesCopy(glasses: BuddyGlasses?): Pair<Int, Int> =
         BuddyGlasses.CatEye -> R.string.ceremony_glasses_cat_eye to R.string.ceremony_glasses_cat_eye_detail
         BuddyGlasses.Retro -> R.string.ceremony_glasses_retro to R.string.ceremony_glasses_retro_detail
         BuddyGlasses.Monocle -> R.string.ceremony_glasses_monocle to R.string.ceremony_glasses_monocle_detail
+        BuddyGlasses.Diamond -> R.string.ceremony_glasses_diamond to R.string.ceremony_glasses_diamond_detail
+        BuddyGlasses.Heart -> R.string.ceremony_glasses_heart to R.string.ceremony_glasses_heart_detail
+        BuddyGlasses.Shutter -> R.string.ceremony_glasses_shutter to R.string.ceremony_glasses_shutter_detail
+        BuddyGlasses.HalfMoon -> R.string.ceremony_glasses_half_moon to R.string.ceremony_glasses_half_moon_detail
+        BuddyGlasses.Goggles -> R.string.ceremony_glasses_goggles to R.string.ceremony_glasses_goggles_detail
+        BuddyGlasses.Hexagon -> R.string.ceremony_glasses_hexagon to R.string.ceremony_glasses_hexagon_detail
+        BuddyGlasses.FlipUp -> R.string.ceremony_glasses_flip_up to R.string.ceremony_glasses_flip_up_detail
         BuddyGlasses.Round, null -> R.string.ceremony_glasses_new to R.string.ceremony_glasses_new_detail
     }
 

@@ -110,6 +110,13 @@ val BuddyGlasses.label: Int
             BuddyGlasses.CatEye -> R.string.buddy_glasses_cat_eye
             BuddyGlasses.Retro -> R.string.buddy_glasses_retro
             BuddyGlasses.Monocle -> R.string.buddy_glasses_monocle
+            BuddyGlasses.Diamond -> R.string.buddy_glasses_diamond
+            BuddyGlasses.Heart -> R.string.buddy_glasses_heart
+            BuddyGlasses.Shutter -> R.string.buddy_glasses_shutter
+            BuddyGlasses.HalfMoon -> R.string.buddy_glasses_half_moon
+            BuddyGlasses.Goggles -> R.string.buddy_glasses_goggles
+            BuddyGlasses.Hexagon -> R.string.buddy_glasses_hexagon
+            BuddyGlasses.FlipUp -> R.string.buddy_glasses_flip_up
         }
 
 /** What the buddy wears, as a row's line says it ("Round glasses", "A monocle"). */
@@ -122,6 +129,13 @@ val BuddyGlasses.worn: Int
             BuddyGlasses.CatEye -> R.string.buddy_glasses_worn_cat_eye
             BuddyGlasses.Retro -> R.string.buddy_glasses_worn_retro
             BuddyGlasses.Monocle -> R.string.buddy_glasses_worn_monocle
+            BuddyGlasses.Diamond -> R.string.buddy_glasses_worn_diamond
+            BuddyGlasses.Heart -> R.string.buddy_glasses_worn_heart
+            BuddyGlasses.Shutter -> R.string.buddy_glasses_worn_shutter
+            BuddyGlasses.HalfMoon -> R.string.buddy_glasses_worn_half_moon
+            BuddyGlasses.Goggles -> R.string.buddy_glasses_worn_goggles
+            BuddyGlasses.Hexagon -> R.string.buddy_glasses_worn_hexagon
+            BuddyGlasses.FlipUp -> R.string.buddy_glasses_worn_flip_up
         }
 
 private val BuddyGlasses.howToEarn: Int
@@ -132,6 +146,13 @@ private val BuddyGlasses.howToEarn: Int
             BuddyGlasses.CatEye -> R.string.buddy_glasses_earn_cat_eye
             BuddyGlasses.Retro -> R.string.buddy_glasses_earn_retro
             BuddyGlasses.Monocle -> R.string.buddy_glasses_earn_monocle
+            BuddyGlasses.Diamond -> R.string.buddy_glasses_earn_diamond
+            BuddyGlasses.Heart -> R.string.buddy_glasses_earn_heart
+            BuddyGlasses.Shutter -> R.string.buddy_glasses_earn_shutter
+            BuddyGlasses.HalfMoon -> R.string.buddy_glasses_earn_half_moon
+            BuddyGlasses.Goggles -> R.string.buddy_glasses_earn_goggles
+            BuddyGlasses.Hexagon -> R.string.buddy_glasses_earn_hexagon
+            BuddyGlasses.FlipUp -> R.string.buddy_glasses_earn_flip_up
             BuddyGlasses.Round -> R.string.buddy_glasses_earn_round
         }
 
