@@ -37,6 +37,41 @@ type CappedFieldProps<T extends Field> = {
   value?: FieldValue;
 };
 
+/**
+ * The room a field of many lines makes for the count rewraps its words narrower, which would make a
+ * long text many lines taller and push what's below it down. So the field keeps the height it had
+ * when the count came, and its words scroll inside it, until the count goes again.
+ */
+function heldHeightAfter({
+  field,
+  held,
+  limit,
+  wasShown,
+}: {
+  field: Field;
+  held: number | null;
+  limit: number;
+  wasShown: boolean;
+}): number | null {
+  const shown = charactersLeftNearLimit({ length: field.value.length, limit }) !== null;
+
+  if (!shown) {
+    return null;
+  }
+
+  return wasShown ? held : field.getBoundingClientRect().height;
+}
+
+function describedBy(own: string | undefined, count: string | false): string | undefined {
+  return [own, count].filter(Boolean).join(" ") || undefined;
+}
+
+function placementFor({ blockEnd, lines }: { blockEnd: string; lines: "many" | "one" }) {
+  return lines === "many"
+    ? { bottom: `calc(anchor(bottom) + ${blockEnd})` }
+    : { bottom: "anchor(bottom)", top: "anchor(top)" };
+}
+
 function typedLength({
   defaultValue,
   typed,
@@ -72,6 +107,7 @@ export function useCharactersLeft<T extends Field>(
   const id = useId();
   const words = use(CharactersLeftWordsContext);
   const [typed, setTyped] = useState<number | null>(null);
+  const [heldHeight, setHeldHeight] = useState<number | null>(null);
   const { defaultValue, inputMode, maxLength, onInput, style, value } = props;
 
   if (maxLength === undefined || maxLength < 0 || NUMBER_INPUT_MODES.has(inputMode)) {
@@ -90,27 +126,35 @@ export function useCharactersLeft<T extends Field>(
   const keepsRoom = lines === "one" || left !== null;
 
   const field = {
-    "aria-describedby":
-      [props["aria-describedby"], described && descriptionId].filter(Boolean).join(" ") ||
-      undefined,
+    "aria-describedby": describedBy(props["aria-describedby"], described && descriptionId),
     onInput: (event: React.InputEvent<T>) => {
       onInput?.(event);
+      const target = event.currentTarget;
 
       if (value === undefined) {
-        setTyped(event.currentTarget.value.length);
+        setTyped(target.value.length);
+      }
+
+      if (lines === "many") {
+        setHeldHeight(
+          heldHeightAfter({
+            field: target,
+            held: heldHeight,
+            limit: maxLength,
+            wasShown: left !== null,
+          }),
+        );
       }
     },
     style: {
       ...style,
       "--characters-left-room": `calc(${inlineEnd} + ${DIGITS_WIDTH})`,
       anchorName: anchor,
+      ...(left !== null && heldHeight !== null && { maxHeight: heldHeight }),
     },
   };
 
-  const placement =
-    lines === "many"
-      ? { bottom: `calc(anchor(bottom) + ${blockEnd})` }
-      : { bottom: "anchor(bottom)", top: "anchor(top)" };
+  const placement = placementFor({ blockEnd, lines });
 
   return {
     // Last in the field's classes, so it makes room over the field's own end padding while a
