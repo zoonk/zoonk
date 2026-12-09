@@ -29,9 +29,12 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -311,6 +314,25 @@ class OnboardingScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun levelTestWaiting() = captureLevelTestWaiting("phone-screen")
+
+    /** Start's goal box with nothing in it yet. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerEmpty() {
+        compose.setContent { ZoonkTheme { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal()) } } }
+        compose.waitForIdle()
+        write("start-composer-empty-phone-screen", compose.onRoot().captureRender(scenario = "composer-empty").asAndroidBitmap())
+    }
+
+    /** Start opened from a paperclip outside it: the ways to add material, open. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerAttachOpen() {
+        compose.setContent { ZoonkTheme { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal(attach = true)) } } }
+        compose.waitForIdle()
+        val root = compose.onAllNodes(isRoot()).onLast()
+        write("start-composer-attach-phone-screen", root.captureRender(scenario = "composer-attach").asAndroidBitmap())
+    }
 
     /** The card names the draft's material; back on the entry, five sources leave the paperclip off. */
     @Test
