@@ -7408,8 +7408,8 @@ msgid "Remember things about you"
 msgstr "自分のことを覚えてもらう"
 
 #: src/memory/memory-screen.tsx
-msgctxt "OtU3vD"
-msgid "Makes lessons and plans fit your life. Turn it off and your notes stay here, unused."
+msgctxt "zZ7gc2"
+msgid "Makes lessons and plans fit your life. When off, your notes stay here, unused."
 msgstr "レッスンや学習計画を生活に合わせます。オフにすると、メモはここに残り、使われません。"
 
 #: src/memory/memory-screen.tsx

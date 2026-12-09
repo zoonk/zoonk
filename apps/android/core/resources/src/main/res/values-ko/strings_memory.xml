@@ -27,7 +27,7 @@
   "memory_updated": "e43d811b41b1c96275a8b20b96b47580069e0fa10bb49301f152cbb026687053",
   "memory_updated_more": "80d0da63e9f33e9646a7880960600015277717b141669a362fcde9637702687d",
   "memory_use": "75bce337c4e40cb0d1d4322aa4e70f9a34bcaa44164210cf6f8217de22d96512",
-  "memory_use_description": "e8fc31ad841c5b6b7195dcb27e7f6b6f8e5e9ec6ca94072942ab2ed409680f2b"
+  "memory_use_description": "90100f9328a25bf7b8e09958f80f72de0cb6953674729ff9024372e04c151d18"
 }
 -->
 <resources>
@@ -67,5 +67,5 @@
     <string name="memory_undo_failed">되돌리지 못했어요. 그사이에 내용이 바뀌었어요.</string>
     <string name="memory_undo_retry">되돌리지 못했어요. 다시 시도해 보세요.</string>
     <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
-    <string name="memory_use_description">생활에 맞게 레슨과 계획을 조정해요. 끄면 메모는 여기에 남고 사용되지 않아요.</string>
+    <string name="memory_use_description">레슨과 계획을 생활에 맞게 조정해요. 끄면 메모는 여기에 남아 있고 사용되지 않아요.</string>
 </resources>

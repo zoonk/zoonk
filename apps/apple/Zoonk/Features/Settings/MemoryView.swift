@@ -25,7 +25,7 @@ struct MemoryView: View {
               "Remember things about you", tableName: "Settings",
               comment: "Switch that turns memory on or off"),
             description: Text(
-              "Makes lessons and plans fit your life. Turn it off and your notes stay here, unused.",
+              "Makes lessons and plans fit your life. When off, your notes stay here, unused.",
               tableName: "Settings",
               comment:
                 "Under memory's switch: what it gives, and what turning it off does to the notes listed"

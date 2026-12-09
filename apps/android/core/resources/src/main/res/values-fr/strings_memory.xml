@@ -27,7 +27,7 @@
   "memory_updated": "c10493b342954890cce0fd7eea07b0624614223df9258578fa37d74c4bec3fa8",
   "memory_updated_more": "213a9d2049cafcc0e33f219957b2a9e71a5b6170d76ca1a88ea7fbb9e385279f",
   "memory_use": "f36422ad09f31542747b63d94970d4d98b0858d66e7eee7bd10821fba34582b5",
-  "memory_use_description": "3e91568eb39f0e72c6c3b98633300f6e0e1e97342aa55949d9a5e7b5e885137e"
+  "memory_use_description": "8b54f9f420f19c3354a5721f769eee8b46b4dc5a228d195b28ace4f1bf53ea6e"
 }
 -->
 <resources>
@@ -69,5 +69,5 @@
     <string name="memory_undo_failed">Impossible d’annuler. Cette information a changé depuis.</string>
     <string name="memory_undo_retry">Impossible d’annuler. Réessaie.</string>
     <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
-    <string name="memory_use_description">Adapte les leçons et les plans à ton quotidien. Désactive cette option et tes notes restent ici, sans être utilisées.</string>
+    <string name="memory_use_description">Les leçons et les plans s’adaptent à ta vie. Si cette option est désactivée, tes notes restent ici sans être utilisées.</string>
 </resources>

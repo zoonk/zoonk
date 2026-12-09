@@ -27,7 +27,7 @@
   "memory_updated": "ac602a4e7c0f66fb45d940ed4290840dbbd81cfb3c2045d524b879e7b6c8fdff",
   "memory_updated_more": "ce709ea5b0d67159e6f0672c54e92c96f5a8d4db2338d9e1c0a806a0b247f618",
   "memory_use": "f562d72ea39791f385890a767c1dc3c8a3c1b1d7111075618718010b49263e6b",
-  "memory_use_description": "4f25e32d9ee32c161f80dd9defd34848a8cda6316333ec78a70f849934de945a"
+  "memory_use_description": "831b7aa045b979d496ab03578aaff311461de8d6233eb327b444181819c6d464"
 }
 -->
 <resources>
@@ -68,5 +68,5 @@
     <string name="memory_undo_failed">Geri alınamadı. Bu bilgi sonradan değişti.</string>
     <string name="memory_undo_retry">Geri alınamadı. Tekrar dene.</string>
     <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
-    <string name="memory_use_description">Dersleri ve planları hayatına uyarlar. Kapatırsan notların burada kalır ama kullanılmaz.</string>
+    <string name="memory_use_description">Dersleri ve planları hayatına uygun hale getirir. Kapalıyken notların burada kalır, kullanılmaz.</string>
 </resources>

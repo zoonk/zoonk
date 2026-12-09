@@ -27,7 +27,7 @@
   "memory_updated": "c3716f340c3a00ef57b7ceb7cd7ee3882ac71bd339e2aa792e07de3678298a3b",
   "memory_updated_more": "4551ee343457ab6c34c7efe9790928f2e62b86d32114ac8cce164bd9c55779a2",
   "memory_use": "971b4b6695b6f883dc1abdd688f895cc98f739b2492153931d790b1450815355",
-  "memory_use_description": "733e8dc50d2705f456c8913352a495abea4e9b9cbc3c7be8a40d4c3a2164084d"
+  "memory_use_description": "7ee7d798ea6cbee443ea8ea25f33144f928bff6936cbcbe6c014cc036e30c932"
 }
 -->
 <resources>
@@ -70,5 +70,5 @@
     <string name="memory_undo_failed">Nie udało się cofnąć zmiany. W międzyczasie dane się zmieniły.</string>
     <string name="memory_undo_retry">Nie udało się cofnąć zmiany. Spróbuj ponownie.</string>
     <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
-    <string name="memory_use_description">Dopasowuje lekcje i plany do twojego życia. Po wyłączeniu notatki zostaną tutaj, ale nie będą używane.</string>
+    <string name="memory_use_description">Dopasowuje lekcje i plany do twojego życia. Gdy funkcja jest wyłączona, twoje notatki zostają tutaj i nie są używane.</string>
 </resources>

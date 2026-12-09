@@ -7408,9 +7408,9 @@ msgid "Remember things about you"
 msgstr "Retenir des choses sur toi"
 
 #: src/memory/memory-screen.tsx
-msgctxt "OtU3vD"
-msgid "Makes lessons and plans fit your life. Turn it off and your notes stay here, unused."
-msgstr "Adapte les leçons et les plans à ton quotidien. Désactive cette option et tes notes restent ici, sans être utilisées."
+msgctxt "zZ7gc2"
+msgid "Makes lessons and plans fit your life. When off, your notes stay here, unused."
+msgstr "Les leçons et les plans s’adaptent à ta vie. Si cette option est désactivée, tes notes restent ici sans être utilisées."
 
 #: src/memory/memory-screen.tsx
 msgctxt "QQtAa-"

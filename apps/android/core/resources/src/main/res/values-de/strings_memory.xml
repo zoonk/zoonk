@@ -27,7 +27,7 @@
   "memory_updated": "ea550414d629d90c3b697b65843e481ee10222b85f78ab0c0e8764619ef51065",
   "memory_updated_more": "588aa8759f218ee9df8fc3e06781eb06bfc7e94755aa2b470afab331fe8ddd98",
   "memory_use": "9d6db97bf7273da09f004f4acad130700e7f6d5e05d93986d86d38163c517917",
-  "memory_use_description": "ff8d4a5406b63bba2c6112815f47c4d371c87512f87ffcf7415d2b26a5c36ca8"
+  "memory_use_description": "31b5ce5792750577d2b7237dbe0e2ba5264543abe18c6462c394a6a907e5d298"
 }
 -->
 <resources>
@@ -68,5 +68,5 @@
     <string name="memory_undo_failed">Das ließ sich nicht rückgängig machen. Der Eintrag wurde inzwischen geändert.</string>
     <string name="memory_undo_retry">Das ließ sich nicht rückgängig machen. Versuch es noch einmal.</string>
     <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
-    <string name="memory_use_description">Passt Lektionen und Pläne an dein Leben an. Wenn du es ausschaltest, bleiben deine Notizen hier und werden nicht verwendet.</string>
+    <string name="memory_use_description">So passen Lektionen und Pläne zu deinem Alltag. Ist die Funktion ausgeschaltet, bleiben deine Notizen hier und werden nicht verwendet.</string>
 </resources>

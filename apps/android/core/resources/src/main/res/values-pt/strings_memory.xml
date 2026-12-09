@@ -27,7 +27,7 @@
   "memory_updated": "1806c4632943665e0ee90d1352cad6e5f3205e777f7fe65f66a1cf38a1ee850d",
   "memory_updated_more": "f58981d098536c1fc4dbc25c0733f323aac21e6125016a9ee5eb289e6a42efb7",
   "memory_use": "b9e7ea03d643ae49bd730d391d57d11a1b54dab0ef08e915488fc359342605b4",
-  "memory_use_description": "e93d1efb53c661a068af99ae507b7b11e63d33c3592586387477148fcf586d62"
+  "memory_use_description": "53886d173f92801378b7e6f502ee91ebd7586cbb8e2c465c91e7eebcf40aaf77"
 }
 -->
 <resources>
@@ -69,5 +69,5 @@
     <string name="memory_undo_failed">Não foi possível desfazer. A informação mudou desde então.</string>
     <string name="memory_undo_retry">Não foi possível desfazer. Tente de novo.</string>
     <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
-    <string name="memory_use_description">Faz as aulas e os planos se adaptarem à sua vida. Se você desativar, suas anotações ficam aqui sem uso.</string>
+    <string name="memory_use_description">Adapta as aulas e os planos à sua vida. Quando desativado, suas anotações ficam aqui, sem uso.</string>
 </resources>

@@ -2014,31 +2014,31 @@
         }
       }
     },
-    "Makes lessons and plans fit your life. Turn it off and your notes stay here, unused." : {
+    "Makes lessons and plans fit your life. When off, your notes stay here, unused." : {
       "comment" : "Under memory's switch: what it gives, and what turning it off does to the notes listed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passt Lektionen und Pläne an dein Leben an. Wenn du es ausschaltest, bleiben deine Notizen hier und werden nicht verwendet."
+            "value" : "So passen Lektionen und Pläne zu deinem Alltag. Ist die Funktion ausgeschaltet, bleiben deine Notizen hier und werden nicht verwendet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hace que las lecciones y los planes se adapten a tu vida. Si la desactivas, tus notas se quedan aquí sin usarse."
+            "value" : "Hace que las lecciones y los planes se adapten a tu vida. Si está desactivado, tus notas se quedan aquí sin usarse."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adapte les leçons et les plans à ton quotidien. Désactive cette option et tes notes restent ici, sans être utilisées."
+            "value" : "Les leçons et les plans s’adaptent à ta vie. Si cette option est désactivée, tes notes restent ici sans être utilisées."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adatta lezioni e piani alla tua vita. Disattivala e le tue note resteranno qui, inutilizzate."
+            "value" : "Adatta lezioni e piani alla tua vita. Se disattivata, le tue note restano qui, inutilizzate."
           }
         },
         "ja" : {
@@ -2050,25 +2050,25 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "생활에 맞게 레슨과 계획을 조정해요. 끄면 메모는 여기에 남고 사용되지 않아요."
+            "value" : "레슨과 계획을 생활에 맞게 조정해요. 끄면 메모는 여기에 남아 있고 사용되지 않아요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopasowuje lekcje i plany do twojego życia. Po wyłączeniu notatki zostaną tutaj, ale nie będą używane."
+            "value" : "Dopasowuje lekcje i plany do twojego życia. Gdy funkcja jest wyłączona, twoje notatki zostają tutaj i nie są używane."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faz as aulas e os planos se adaptarem à sua vida. Se você desativar, suas anotações ficam aqui sem uso."
+            "value" : "Adapta as aulas e os planos à sua vida. Quando desativado, suas anotações ficam aqui, sem uso."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dersleri ve planları hayatına uyarlar. Kapatırsan notların burada kalır ama kullanılmaz."
+            "value" : "Dersleri ve planları hayatına uygun hale getirir. Kapalıyken notların burada kalır, kullanılmaz."
           }
         }
       }

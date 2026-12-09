@@ -73,7 +73,7 @@ export function MemorySwitchRow({
   const label = t("Remember things about you");
 
   const description = t(
-    "Makes lessons and plans fit your life. Turn it off and your notes stay here, unused.",
+    "Makes lessons and plans fit your life. When off, your notes stay here, unused.",
   );
 
   return (

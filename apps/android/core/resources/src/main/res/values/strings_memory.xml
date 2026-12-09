@@ -37,5 +37,5 @@
     <string name="memory_undo_failed">Couldn\'t undo. It changed since.</string>
     <string name="memory_undo_retry">Couldn\'t undo. Try again.</string>
     <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
-    <string name="memory_use_description">Makes lessons and plans fit your life. Turn it off and your notes stay here, unused.</string>
+    <string name="memory_use_description">Makes lessons and plans fit your life. When off, your notes stay here, unused.</string>
 </resources>

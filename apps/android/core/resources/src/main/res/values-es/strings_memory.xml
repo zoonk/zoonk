@@ -27,7 +27,7 @@
   "memory_updated": "90149d2e4e904ce504bd6460c2306a0845ca23caaebbc3f263576fdd439dfafd",
   "memory_updated_more": "0ff23ad08139feae4614c324c4c84fc02fcf2887accef731a847d6f61e24d5db",
   "memory_use": "32288d9b2b1fbb79353c4f97fab447f307f35896c4bfd87d52b51a623ef7db99",
-  "memory_use_description": "acb50e42cc68610f4761306735d7a3c140413a7a18b10d1bef7e1dc45257e5fc"
+  "memory_use_description": "3c0fcd21d53c77c9da013ac43b7feffcf74aa07d4bd6a3a7d9c9353ca6f883ea"
 }
 -->
 <resources>
@@ -69,5 +69,5 @@
     <string name="memory_undo_failed">No pudimos deshacerlo. Volvió a cambiar.</string>
     <string name="memory_undo_retry">No se pudo deshacer. Inténtalo de nuevo.</string>
     <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
-    <string name="memory_use_description">Hace que las lecciones y los planes se adapten a tu vida. Si la desactivas, tus notas se quedan aquí sin usarse.</string>
+    <string name="memory_use_description">Hace que las lecciones y los planes se adapten a tu vida. Si está desactivado, tus notas se quedan aquí sin usarse.</string>
 </resources>
