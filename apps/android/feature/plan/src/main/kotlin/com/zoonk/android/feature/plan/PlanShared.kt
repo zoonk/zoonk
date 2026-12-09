@@ -97,7 +97,7 @@ private fun SharedPhaseRow(
         headline = { Text(name, fontWeight = FontWeight.SemiBold) },
         onClick = milestone?.let { { open = !open } },
         expanded = if (milestone != null) open else null,
-        leading = { PhaseNode(PathPhase.State.UPCOMING) },
+        leading = { PhaseNode(PhaseProgress.NotStarted) },
         meta = { Text(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons)) },
         // Main's PathRowBody gives its titles 9rem. Scale the base size before multiplying because Android scales text nonlinearly.
         headlineBasis = with(LocalDensity.current) { 16.sp.toDp() * 9 },

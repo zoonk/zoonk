@@ -185,6 +185,7 @@
   "plan_goal_limit_reached": "6ca4976d4d4bf4301caf4e39824c268e54d7e696698e91c44f6e3036a5c9333c",
   "plan_going_deeper": "94fb0cff69cebfe4114dc7eda9f884837ed8d4d7e83be869c1e4eaaf323f3d46",
   "plan_how_calculated": "25827d5969869d99dfe361df9fc4b07849612b7a6ebfa656275201902691f853",
+  "plan_in_progress_suffix": "1abf8c449f6b419cd9ac1e5d4c9d3c755c4d1649ebfe7985f5ab60d55c2e8ea7",
   "plan_keep_studying": "716930c38be9bec15a782e37c666f8fcec348cc911d62a9d833bc6c04bc5c032",
   "plan_lesson_count": "269bc0494e0615ff689b24b0b2263e4fa571739a4580bedd8eea84845d2550d3",
   "plan_lessons": "65b934f8502d6bae30024110402ab5c46f99ce9fed92f06c648472609e95628f",
@@ -392,6 +393,8 @@
     <string name="plan_readout_done">完了：%1$s</string>
     <string name="plan_you_are_here_suffix">、現在地</string>
     <string name="plan_done_suffix">、完了</string>
+    <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
+    <string name="plan_in_progress_suffix">、学習中</string>
     <string name="plan_up_next_suffix">、次のフェーズ</string>
     <string name="plan_phase_number">フェーズ%1$d</string>
     <string name="plan_phase_foundations">基礎</string>

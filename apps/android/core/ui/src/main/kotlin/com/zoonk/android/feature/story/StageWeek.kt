@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -31,6 +30,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.today.StudiedWeek
 import com.zoonk.android.feature.today.WeekDayRing
 import com.zoonk.android.ui.components.GoalRing
+import com.zoonk.android.ui.components.WeekDayLetter
 import com.zoonk.android.ui.components.celebrates
 import com.zoonk.android.ui.components.stageSize
 import com.zoonk.android.ui.format.currentLocale
@@ -79,11 +79,7 @@ internal fun StageWeek(
                         else -> WeekDayRing(day, week.today, size = if (today) todaySize else daySize)
                     }
                 }
-                Text(
-                    names.narrow.getValue(weekday),
-                    color = if (today) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                )
+                WeekDayLetter(names.narrow.getValue(weekday), today)
             }
         }
     }

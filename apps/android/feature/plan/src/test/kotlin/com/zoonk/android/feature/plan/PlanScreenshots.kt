@@ -189,6 +189,28 @@ class PlanScreenshots {
     fun expanded() = capture("plan-expanded")
 
     @Test
+    @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
+    fun startedPhaseBeforeTheCurrentPhone() = capture("plan-started-phase-phone", exam = startedPhaseBeforeTheCurrent())
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
+    fun startedPhaseBeforeTheCurrentExpanded() = capture("plan-started-phase-expanded", exam = startedPhaseBeforeTheCurrent())
+
+    /** The first phase half studied while the second is the one the learner is in. */
+    private fun startedPhaseBeforeTheCurrent(): PlanPageState {
+        val plan = learnPlan()
+        val first = plan.phases.first()
+        val started =
+            first.copy(
+                state = PathPhase.State.UPCOMING,
+                lessonsDone = 3,
+                chapters = first.chapters.map { it.copy(state = PathChapter.State.UPCOMING, lessonsDone = 3) },
+                checkpoint = first.checkpoint?.copy(state = PathPhaseCheckpoint.State.UPCOMING),
+            )
+        return page().copy(plan = plan.copy(phases = listOf(started) + plan.phases.drop(1)))
+    }
+
+    @Test
     @Config(qualifiers = "w852dp-h1600dp-xhdpi")
     fun openBook() {
         show()

@@ -22,10 +22,12 @@ internal fun PhasesMeter(
     )
 }
 
+/** What TalkBack hears after a phase's name: the learner's place, or its mark ([progress]). */
 @Composable
-internal fun phaseStateWords(state: PathPhase.State): String =
-    when (state) {
-        PathPhase.State.CURRENT -> stringResource(R.string.plan_you_are_here_suffix)
-        PathPhase.State.DONE -> stringResource(R.string.plan_done_suffix)
+internal fun phaseStateWords(phase: PathPhase): String =
+    when {
+        phase.state == PathPhase.State.CURRENT -> stringResource(R.string.plan_you_are_here_suffix)
+        phase.progress == PhaseProgress.Finished -> stringResource(R.string.plan_done_suffix)
+        phase.progress == PhaseProgress.Started -> stringResource(R.string.plan_in_progress_suffix)
         else -> ""
     }

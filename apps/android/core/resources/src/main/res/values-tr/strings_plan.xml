@@ -185,6 +185,7 @@
   "plan_goal_limit_reached": "6f6813c41802cd4017c9f24532bf7356c606ebb0f0f1fa7d0eba0c2495f65cb2",
   "plan_going_deeper": "c6676339e3672f28169c69eeacc170db63d3e8ebf0115415c2c81d71034c6a19",
   "plan_how_calculated": "a7883158c74e8d82bf53ae3ebbda9c3460dc06097cb136e16b3ca038162bb012",
+  "plan_in_progress_suffix": "01cf73945050f7f142b7b4f5551b70657b54f9e9e56ec9d360a1131cf8d0a13f",
   "plan_keep_studying": "92981b39491ef5320d97f9d110c6f5f05a77389626abda9207090300a4662580",
   "plan_lesson_count": "c6fe336d115619fdb45ccfcb82391c93685073931f92d19eebcadd82b82f38e5",
   "plan_lessons": "56bedeaeea4bc07e669e164401573bfd11ca76dad04f68ec64e4f57c0d1b661b",
@@ -395,6 +396,8 @@
     <string name="plan_readout_done">%1$s tamamlandı</string>
     <string name="plan_you_are_here_suffix">, buradasın</string>
     <string name="plan_done_suffix">, tamamlandı</string>
+    <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
+    <string name="plan_in_progress_suffix">, devam ediyor</string>
     <string name="plan_up_next_suffix">, sıradaki</string>
     <string name="plan_phase_number">%1$d. aşama</string>
     <string name="plan_phase_foundations">Temeller</string>

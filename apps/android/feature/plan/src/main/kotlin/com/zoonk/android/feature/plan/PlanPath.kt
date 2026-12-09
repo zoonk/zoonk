@@ -189,7 +189,7 @@ internal fun PhaseRow(
     edge: RailEdge? = null,
 ) {
     val name = phaseRowName(phase, byPlace)
-    val state = if (nextChapter != null) stringResource(R.string.plan_up_next_suffix) else phaseStateWords(phase.state)
+    val state = if (nextChapter != null) stringResource(R.string.plan_up_next_suffix) else phaseStateWords(phase)
     val color = if (phase.state == PathPhase.State.DONE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
 
     ListRow(
@@ -206,7 +206,7 @@ internal fun PhaseRow(
         highlighted = highlighted,
         expanded = expanded,
         leading = {
-            if (nextChapter != null) ChapterMark(nextChapter, isNext = true) else PhaseNode(phase.state)
+            if (nextChapter != null) ChapterMark(nextChapter, isNext = true) else PhaseNode(phase.progress)
         },
         meta = nextChapter?.cells?.let { cells -> { ChapterCells(cells) } },
         // Main's PathRowBody gives its titles 9rem. Scale the base size before multiplying because Android scales text nonlinearly.

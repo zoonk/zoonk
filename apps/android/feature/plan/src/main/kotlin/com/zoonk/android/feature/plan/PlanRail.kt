@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.listRowMarkCenter
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathPhase
@@ -80,7 +80,7 @@ internal fun Modifier.rail(
     if (state == null) return this
     val walked = MaterialTheme.colorScheme.tertiary
     val ahead = MaterialTheme.colorScheme.surfaceContainerHighest
-    val center = LIST_ITEM_INSET + markSize() / 2
+    val center = listRowMarkCenter()
     return drawWithContent {
         drawContent()
         val x = if (layoutDirection == LayoutDirection.Rtl) size.width - center.toPx() else center.toPx()
@@ -100,7 +100,7 @@ internal fun Modifier.rail(
 internal fun Modifier.railLine(state: RailState?): Modifier {
     if (state == null) return this
     val color = if (state == RailState.Walked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceContainerHighest
-    val center = LIST_ITEM_INSET + markSize() / 2
+    val center = listRowMarkCenter()
     return drawWithContent {
         drawContent()
         val x = if (layoutDirection == LayoutDirection.Rtl) size.width - center.toPx() else center.toPx()
@@ -111,17 +111,17 @@ internal fun Modifier.railLine(state: RailState?): Modifier {
 @Composable
 internal fun railNode(): Dp = NODE * glyphScale()
 
-/** Main's `PhaseNode`: a blue check once done, a blue ring while the learner is in it, a gray ring after. */
+/** Main's `PhaseNode`: a phase's [PhaseProgress], a blue check once finished, a blue ring once started, a gray ring before. */
 @Composable
-internal fun PhaseNode(state: PathPhase.State) {
+internal fun PhaseNode(progress: PhaseProgress) {
     val node = railNode()
     val walked = MaterialTheme.colorScheme.tertiary
     val ahead = MaterialTheme.colorScheme.surfaceContainerHighest
     val ground = MaterialTheme.colorScheme.background
 
     Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
-        when (state) {
-            PathPhase.State.DONE -> {
+        when (progress) {
+            PhaseProgress.Finished -> {
                 Canvas(Modifier.size(node)) { drawCircle(walked) }
                 Icon(
                     painterResource(R.drawable.ic_check),
@@ -132,7 +132,7 @@ internal fun PhaseNode(state: PathPhase.State) {
             }
 
             else -> {
-                val ring = if (state == PathPhase.State.CURRENT) walked else ahead
+                val ring = if (progress == PhaseProgress.Started) walked else ahead
                 Canvas(Modifier.size(node * RING_SHARE)) {
                     val stroke = RING_STROKE.toPx() * (size.minDimension / (NODE * RING_SHARE).toPx())
                     drawCircle(ground)

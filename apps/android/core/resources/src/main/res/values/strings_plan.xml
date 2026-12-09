@@ -62,6 +62,8 @@
     <string name="plan_readout_done">%1$s done</string>
     <string name="plan_you_are_here_suffix">, you are here</string>
     <string name="plan_done_suffix">, done</string>
+    <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
+    <string name="plan_in_progress_suffix">, in progress</string>
     <string name="plan_up_next_suffix">, up next</string>
 
     <string name="plan_phase_number">Phase %1$d</string>

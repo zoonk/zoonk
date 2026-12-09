@@ -185,6 +185,7 @@
   "plan_goal_limit_reached": "6fec34e6363293b6e9ec58993c7846b26f0df99ddd3037474944618e46feb554",
   "plan_going_deeper": "e3e109be3fe7ec674c0c2978585b0eb43c0719512892bffb1460a38e167b9bbf",
   "plan_how_calculated": "a485439a26eb8c1743e9703fad1e9d41ae602c74099bf0b98b2ca98be11b0149",
+  "plan_in_progress_suffix": "aa792cb593ed46aaaef20caa761afa82a8e459164276e00a48e82c1023f839ce",
   "plan_keep_studying": "32260f5cb903766c4a408e7616dfb96099799ffffd1116f0929b32d359996a23",
   "plan_lesson_count": "4e89c8a4fde36ca0333b9d75b8cf17ee83024ff248f9819e3cd3e1950e7644f7",
   "plan_lessons": "a3dea9772a49b7321133098db86caebe5e3e7e915c264727e296fdde3fb04712",
@@ -398,6 +399,8 @@
     <string name="plan_readout_done">Completato al %1$s</string>
     <string name="plan_you_are_here_suffix">, sei qui</string>
     <string name="plan_done_suffix">, completato</string>
+    <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
+    <string name="plan_in_progress_suffix">, in corso</string>
     <string name="plan_up_next_suffix">, a seguire</string>
     <string name="plan_phase_number">Fase %1$d</string>
     <string name="plan_phase_foundations">Basi</string>

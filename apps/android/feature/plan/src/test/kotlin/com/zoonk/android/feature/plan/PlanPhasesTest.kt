@@ -16,6 +16,26 @@ class PlanPhasesTest {
     }
 
     @Test
+    fun aPhaseMarkSaysHowFarItsOwnLessonsHaveCome() {
+        val phases =
+            plan(
+                """
+                "phases":[
+                  ${phase(0, "Left with lessons done", "upcoming", "2026-10-01", "2026-10-14", 3, 6)},
+                  ${phase(1, "Untouched", "upcoming", "2026-10-15", "2026-10-31", 0, 5)},
+                  ${phase(2, "The place, nothing done yet", "current", "2026-11-01", "2026-11-14", 0, 4)},
+                  ${phase(3, "Done", "done", "2026-11-15", "2026-11-30", 5, 5)}
+                ]
+                """.trimIndent(),
+            ).phases
+
+        assertEquals(
+            listOf(PhaseProgress.Started, PhaseProgress.NotStarted, PhaseProgress.Started, PhaseProgress.Finished),
+            phases.map { it.progress },
+        )
+    }
+
+    @Test
     fun thePlanIsReadAgainOnlyWhileTheCurrentPhaseIsBeingWritten() {
         assertTrue(plan.isPhaseBeingWritten)
         assertFalse(

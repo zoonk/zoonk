@@ -185,6 +185,7 @@
   "plan_goal_limit_reached": "0ad4559c2ffdec2c8eadb0cf434d078e302d59f35d3d983857281068180a0301",
   "plan_going_deeper": "fea689e4d7bfde9c769d43469297ec6852a449c7904b82a9e18ea74a798d9f24",
   "plan_how_calculated": "0739cd6e655c7f2749b75c10ea4dd2ba2866b4d58c54f8ac05514fc0539dfa06",
+  "plan_in_progress_suffix": "fb226d8a713fe89c6861741d8ac9a279b8727f9655e8f785eebb7db30ec20feb",
   "plan_keep_studying": "9ada847af1875e7b362a18294cd07ef0c4e36c5486b80281ea65723d7f92fdd2",
   "plan_lesson_count": "378162a9a7361d66ec3a1a56288954fce419702a7ec261ce960a9eaae7dde36a",
   "plan_lessons": "99948753edd71a789e3be2c03926c6c38f227595fc5cf4d5185c4e955bd97c4f",
@@ -395,6 +396,8 @@
     <string name="plan_readout_done">%1$s erledigt</string>
     <string name="plan_you_are_here_suffix">, du bist hier</string>
     <string name="plan_done_suffix">, abgeschlossen</string>
+    <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
+    <string name="plan_in_progress_suffix">, in Arbeit</string>
     <string name="plan_up_next_suffix">, als Nächstes</string>
     <string name="plan_phase_number">Phase %1$d</string>
     <string name="plan_phase_foundations">Grundlagen</string>
