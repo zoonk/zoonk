@@ -239,7 +239,7 @@ struct PlanBuilding: View {
                   "Your answers are saved.", table: "Onboarding",
                   comment: "Shown when a goal's plan stopped building, over the way to try again")
                 : LocalizedStringResource(
-                  "We're choosing what to learn first and fitting it into your days. A new subject can take a minute or two.",
+                  "We're choosing what you learn first. A new subject can take a minute or two.",
                   table: "Onboarding", comment: "Shown while a goal's plan is built")),
           buddy: stopped ? .think : nil)
 
@@ -483,10 +483,9 @@ struct NoticeReadingView: View {
   }
 }
 
-/// Main's `RevealBody`: the plan's first set as a line of stops, "Your plan is ready" with the
-/// goal's name, the set's lessons with the one Start opens highlighted, and what the rest of the
-/// plan holds behind one row (beside the column on a wide screen). Start reads what's next for the
-/// goal, the way Today's does.
+/// Main's `RevealBody`: the plan's first set as a line of stops, "Your plan is ready", the set's
+/// lessons with the one Start opens highlighted, and what the rest of the plan holds behind one row
+/// (beside the column on a wide screen). Start reads what's next for the goal, the way Today's does.
 private struct PlanReveal: View {
   let view: GoalOnboarding
   let plan: GoalPlan

@@ -192,13 +192,7 @@ private struct UnderstoodCard: View {
       RewritableWords(
         words: draft.prompt, rewriting: $rewriting, isDisabled: isCreating, onRewrite: onRewrite)
 
-      StepHeader(
-        title: Text("Here's what we understood", tableName: "Onboarding"),
-        description: startable.count > 1
-          ? Text(
-            "These goals share your daily time.", tableName: "Onboarding",
-            comment: "Under several understood goals")
-          : nil)
+      StepHeader(title: Text("Here's what we understood", tableName: "Onboarding"))
 
       ForEach(startable, id: \.self) { index in
         Section {

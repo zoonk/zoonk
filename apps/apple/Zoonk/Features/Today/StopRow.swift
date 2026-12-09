@@ -215,7 +215,7 @@ struct StopRow: View {
 
       title
         .layoutPart(.label, text: title)
-        .typeStyle(.rowTitle.weight(stop.isOver ? .regular : .medium))
+        .typeStyle(.rowTitle)
         .foregroundStyle(stop.isOver || isLocked ? Color.mutedForeground : Color(.foreground))
 
       if failed {
@@ -251,16 +251,18 @@ struct StopTile: View {
 
   var body: some View {
     let capHeight = style.uiFont(dynamicTypeSize, legibility: legibility).capHeight
-    let value = StopValue(stop: stop, isLocked: isLocked, isBusy: isBusy)
+    let value = valuePart.report(StopValue(stop: stop, isLocked: isLocked, isBusy: isBusy))
 
     HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
       StopMark(stop: stop)
         .markColumn()
+        .layoutPart(.mark)
         .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
 
       VStack(alignment: .leading, spacing: 8) {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
           Text(verbatim: stop.displayTitle)
+            .layoutPart(.label, text: Text(verbatim: stop.displayTitle))
             .typeStyle(style)
             .wholeWords(stop.displayTitle, in: style)
             .foregroundStyle(isLocked ? Color.mutedForeground : Color(.foreground))
@@ -279,6 +281,7 @@ struct StopTile: View {
 
         if showsSummary, let line = stop.tileLine {
           Text(verbatim: line)
+            .layoutPart(.note, text: Text(verbatim: line))
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
         }
@@ -287,6 +290,7 @@ struct StopTile: View {
 
         if failed {
           StopFailure()
+            .layoutPart(.note)
         }
       }
       .multilineTextAlignment(.leading)
@@ -295,6 +299,8 @@ struct StopTile: View {
     .padding(.vertical, 4)
     .frame(maxWidth: .infinity, alignment: .leading)
     .contentShape(.rect)
+    .layoutStacks(isStacked)
+    .layoutRow(.listGroup)
     .currentRow()
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
@@ -304,6 +310,10 @@ struct StopTile: View {
     .accessibilityHint(Text(verbatim: showsSummary ? stop.tileLine ?? "" : ""))
     .accessibilityValue(
       Text("Next", tableName: "Today", comment: "[schedule-label] The day's next block"))
+  }
+
+  private var valuePart: RowValuePart {
+    isLocked ? .glyphs : stop.minutes.map { .text(Text(studyDuration(minutes: $0))) } ?? .inferred
   }
 }
 
@@ -327,7 +337,7 @@ struct FollowingRow: View {
 
       title
         .layoutPart(.label, text: title)
-        .typeStyle(.rowTitle.weight(.regular))
+        .typeStyle(.rowTitle)
         .foregroundStyle(.mutedForeground)
     } value: {
       lessons

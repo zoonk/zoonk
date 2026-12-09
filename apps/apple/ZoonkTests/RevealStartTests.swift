@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -16,6 +17,23 @@ final class RevealStartTests: XCTestCase {
     XCTAssertNotNil(PaneSpace(width: wideWindow).pages(primaryShare: 0.55, stacked: false))
     XCTAssertNil(content.pages(primaryShare: 0.55, stacked: false, breakpointWidth: compactWindow))
     XCTAssertNil(content.pages(primaryShare: 0.55, stacked: true, breakpointWidth: wideWindow))
+  }
+
+  func testOnlySetupsRevealNamesTheGoalUnderItsTitle() async throws {
+    try await readsWhatVoiceOverReads()
+    let setup = try show(ZoonkList { RevealHeading(goalName: "Learn Spanish") }.zoonkStyles())
+    let today = try show(
+      ZoonkList { RevealHeading(goalName: "Learn Spanish") }
+        .environment(\.revealStart, VisitRequest())
+        .zoonkStyles())
+
+    try await waitForTestCondition("Setup's reveal didn't name the goal") {
+      self.spoken(in: setup).contains("Learn Spanish")
+    }
+    try await waitForTestCondition("Today's reveal didn't draw its title") {
+      self.spoken(in: today).contains("Your plan is ready")
+    }
+    XCTAssertFalse(spoken(in: today).contains("Learn Spanish"))
   }
 
   func testStartEndsTheRevealThenOpensTheFirstLesson() async throws {

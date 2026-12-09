@@ -1,16 +1,14 @@
 import SwiftUI
 
 /// Main's `PhasesMeter`: a plan's phases as one meter, a part per phase as wide as its lessons,
-/// filled as far as it's done, the current one lighter.
+/// filled as far as it's done.
 struct PhasesMeter: View {
   let phases: [PlanPhase]
 
   var body: some View {
     MeterParts(
       parts: phases.map { phase in
-        MeterParts.Part(
-          weight: phase.lessonShare * 100,
-          fill: .phase(phase.doneShare, current: phase.state == .current))
+        MeterParts.Part(weight: phase.lessonShare * 100, fill: .phase(phase.doneShare))
       }, minimumWidth: 24)
   }
 }

@@ -1,9 +1,12 @@
 import SwiftUI
 
-/// "Your plan is ready" with the goal's name under it. While its first lessons are chosen it says so.
+/// "Your plan is ready" with the goal's name under it, which Today leaves out: the name is already
+/// in its switcher. While its first lessons are chosen it says so.
 struct RevealHeading: View {
   let goalName: String
   var preparing = false
+
+  @Environment(\.revealStart) private var todayStart
 
   var body: some View {
     StepHeader(
@@ -12,7 +15,7 @@ struct RevealHeading: View {
           "Choosing your first lessons", tableName: "Onboarding",
           comment: "The plan's first screen while its first lessons are being chosen")
         : Text(.planReady),
-      description: Text(verbatim: goalName),
+      description: todayStart == nil ? Text(verbatim: goalName) : nil,
       linesUpWithSteps: false)
   }
 }
