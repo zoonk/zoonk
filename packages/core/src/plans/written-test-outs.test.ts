@@ -120,12 +120,7 @@ describe("a skill that joins an exam's written part", () => {
 
     expect(after.length).toBeGreaterThan(0);
 
-    expect(after).toStrictEqual(
-      after.map(() => ({
-        completedAt: null,
-        status: "todo",
-      })),
-    );
+    expect(after).toStrictEqual(after.map(() => ({ completedAt: null, status: "todo" })));
 
     await expect(
       prisma.learnerSkill.findUniqueOrThrow({
@@ -154,11 +149,6 @@ describe("a skill that joins an exam's written part", () => {
 
     expect(after.length).toBeGreaterThan(0);
 
-    expect(after).toStrictEqual(
-      after.map(() => ({
-        completedAt: null,
-        status: "todo",
-      })),
-    );
+    expect(after).toStrictEqual(after.map(() => ({ completedAt: null, status: "todo" })));
   });
 });

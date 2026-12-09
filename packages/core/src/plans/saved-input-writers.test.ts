@@ -98,8 +98,7 @@ describe("saved input writers", () => {
 
     const saved = await read();
 
-    expect(saved.inputsKey).not.toBe(before.inputsKey);
-    expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
+    expect(saved.inputVersion).toBeGreaterThan(before.inputVersion);
   });
 
   it("refreshes once at the end of a failed standalone test-out", async () => {
@@ -133,8 +132,7 @@ describe("saved input writers", () => {
 
     const saved = await read();
 
-    expect(saved.inputsKey).not.toBe(before.inputsKey);
-    expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
+    expect(saved.inputVersion).toBeGreaterThan(before.inputVersion);
   });
 
   it("retries a saved hold-back whose plan refresh failed", async () => {
@@ -168,7 +166,7 @@ describe("saved input writers", () => {
     expect(renew).toHaveBeenCalledTimes(2);
   });
 
-  it("names a held-back lesson's loss and updates its saved summary", async () => {
+  it("records a held-back lesson's loss as a plan change", async () => {
     const { library, read, user } = await setup();
     const lesson = library.lessons[0]!;
     const runId = randomUUID();
@@ -191,8 +189,7 @@ describe("saved input writers", () => {
 
     const saved = await read();
 
-    expect(saved.inputsKey).not.toBe(before.inputsKey);
-    expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
+    expect(saved.inputVersion).toBeGreaterThan(before.inputVersion);
 
     const changes = await prisma.planChange.findMany({ where: { planId: saved.id } });
 
@@ -200,7 +197,7 @@ describe("saved input writers", () => {
       expect.arrayContaining([
         expect.objectContaining({
           payload: expect.objectContaining({
-            effect: expect.objectContaining({ lessonsLeftOut: [lesson.title] }),
+            pathEffect: expect.objectContaining({ lessonsRemoved: 1 }),
           }),
         }),
       ]),

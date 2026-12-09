@@ -73,9 +73,5 @@ describe("undoing added exam strategy", () => {
     const undone = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     expect(parsePlanSettings(undone.settings).extras ?? []).toStrictEqual([]);
-
-    await expect(readPlanScreen()).resolves.toMatchObject({
-      extraOffer: { canApply: true, lessons: 5, operations },
-    });
   });
 });

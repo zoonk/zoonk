@@ -150,9 +150,7 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
       }),
     ).rejects.toThrow("request died after the commit");
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      dailyMinutes: 5,
-    });
+    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(1);
 
     await expectOwedLessons({ goalId: goal.id, userId: user.id });
   });
@@ -195,7 +193,7 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
           timeZone: "UTC",
         },
       }),
-    ).resolves.toStrictEqual({ change: null, status: "applied" });
+    ).resolves.toStrictEqual({ status: "unchanged" });
 
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
   });

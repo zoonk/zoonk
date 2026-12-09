@@ -80,7 +80,6 @@ describe("plan decisions preserve the first committed answer", () => {
     const fixture = await setup();
     const before = await readPlan(fixture);
 
-
     const held = holdLearnerLock({
       beforeCommit: (tx) =>
         tx.planChange.update({ data: { status: "declined" }, where: { id: fixture.changeId } }),

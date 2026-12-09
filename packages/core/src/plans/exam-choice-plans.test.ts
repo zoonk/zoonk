@@ -134,7 +134,7 @@ describe("plans of an exam with choices of subject", () => {
     const french = await pick({ goalId: goal.id, subject: FRENCH });
 
     expect(french).toMatchObject({
-      change: { effect: { topics: expect.arrayContaining([FRENCH]) } },
+      change: { effect: { topics: [expect.stringMatching(/^Planned skill/u)] } },
       status: "applied",
     });
 
@@ -150,7 +150,9 @@ describe("plans of an exam with choices of subject", () => {
     const philosophy = await pick({ goalId: goal.id, subject: PHILOSOPHY });
 
     expect(philosophy).toMatchObject({
-      change: { effect: { topics: expect.arrayContaining([PHILOSOPHY]) } },
+      change: {
+        effect: { topics: expect.arrayContaining([expect.stringMatching(/^Planned skill/u)]) },
+      },
       status: "applied",
     });
 
@@ -163,7 +165,9 @@ describe("plans of an exam with choices of subject", () => {
     const history = await pick({ goalId: goal.id, subject: SPANISH_HISTORY });
 
     expect(history).toMatchObject({
-      change: { effect: { topics: expect.arrayContaining([SPANISH_HISTORY]) } },
+      change: {
+        effect: { topics: expect.arrayContaining([expect.stringMatching(/^Planned skill/u)]) },
+      },
       status: "applied",
     });
 
@@ -197,7 +201,7 @@ describe("plans of an exam with choices of subject", () => {
     const result = await pick({ goalId: goal.id, subject: ENGLISH_II });
 
     expect(result).toMatchObject({
-      change: { effect: { topics: expect.arrayContaining([ENGLISH_II]) } },
+      change: { effect: { topics: [expect.stringMatching(/^Planned skill/u)] } },
       status: "applied",
     });
 

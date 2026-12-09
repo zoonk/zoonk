@@ -284,8 +284,8 @@ describe("plan links", () => {
     expect(link).toMatchObject({ outline: { goalKind: "exam", subject: null } });
 
     expect(link.status === "ready" && link.outline.phases).toStrictEqual([
-      { milestone: "Can do Basics", name: "Basics" },
-      { milestone: "Can do Advanced", name: "Advanced" },
+      { lessons: 2, milestone: "Can do Basics", name: "Basics" },
+      { lessons: 1, milestone: "Can do Advanced", name: "Advanced" },
     ]);
 
     expect(JSON.stringify(link)).not.toContain("Acme");

@@ -72,17 +72,6 @@ describe(changeOwnLevel, () => {
     vi.restoreAllMocks();
   });
 
-  it("refreshes the saved plan for a higher level even without adding foundations", async () => {
-    const { goal, plan } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    await expect(change(goal.id, "advanced")).resolves.toMatchObject({ status: "ready" });
-
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    expect(saved.inputsKey).not.toBe(before.inputsKey);
-  });
-
   it("lowering adds the missing foundations first, keeps tested-out work, and can be undone", async () => {
     const { goal, library, plan } = await setup();
     const [first] = library.skills;

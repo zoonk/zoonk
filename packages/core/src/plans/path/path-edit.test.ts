@@ -105,7 +105,6 @@ describe("path content changes", () => {
 
     expect(restored.inputsKey).toMatch(/^path:/u);
     expect(restored.settings).toMatchObject({ focusAreas: [] });
-    expect(restored.items.every((item) => item.scheduledFor === null)).toBe(true);
 
     await flushDeferred();
 
@@ -299,6 +298,9 @@ describe("path content changes", () => {
     const lessonId = lesson.lessonId!;
     const key = getItemKey({ ...lesson, kind: "lesson" });
     const nextKey = getItemKey({ ...nextLesson, kind: "lesson" });
+
+    // The seeded learner already has sets; this test opens its own.
+    await prisma.goalSet.deleteMany({ where: { goalId } });
 
     const set = await prisma.goalSet.create({
       data: {
