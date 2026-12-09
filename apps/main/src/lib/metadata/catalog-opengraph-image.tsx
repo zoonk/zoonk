@@ -5,14 +5,18 @@ import { type ReactNode } from "react";
 import { truncateCatalogImageText } from "./catalog-opengraph-description";
 import { OpenGraphBrand } from "./open-graph-brand";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
-import { getOpenGraphText, getOpenGraphWordBreak } from "./open-graph-word-break";
+import {
+  getOpenGraphPieces,
+  getOpenGraphText,
+  getOpenGraphWordBreak,
+} from "./open-graph-word-break";
 import { PAPER_COLORS } from "./paper-palette";
 import { shareCardFonts } from "./share-card-fonts";
 import { SHARE_CARD_SIZE } from "./share-card-image";
 import { getRenderableImageSrc } from "./share-card-image-src";
 
 const MAX_TITLE_LENGTH = 76;
-const ART_SIZE = 420;
+export const ART_SIZE = 420;
 const CARD_INSET = 64;
 const ART_GAP = 56;
 
@@ -118,8 +122,8 @@ function getMaxTitleLength(title: string): number {
 }
 
 function getLongestWordEms({ language, title }: { language: string; title: string }): number {
-  const words = new Intl.Segmenter(language, { granularity: "word" }).segment(title);
-  return Math.max(0, ...Array.from(words, ({ segment }) => getEmWidth(segment)));
+  const pieces = getOpenGraphPieces({ language, text: title });
+  return Math.max(0, ...pieces.map((piece) => getEmWidth(piece)));
 }
 
 /**
@@ -245,6 +249,7 @@ function ShareCardLayout({
           <div
             style={{
               display: "flex",
+              flexWrap: "wrap",
               fontSize: getTitleFontSize({ hasLead: Boolean(lead), language, title }),
               fontWeight: getOpenGraphTitleWeight(title),
               letterSpacing: "-0.04em",

@@ -1,39 +1,30 @@
 import "server-only";
 import {
+  getFeatureNames,
   getMarketingHeroes,
   getMarketingIndexTitles,
+  getSolutionNames,
 } from "@/components/marketing/marketing-names";
 import { getPlanSummaries, getPricingName } from "@/components/pricing/pricing-words";
 import { getDefaultChapterImage } from "@/lib/catalog/default-images";
 import { getCatalogTitle, getCategoryTitles } from "@/lib/categories/category";
-import { FEATURE_MARKS } from "@/lib/public/feature-marks";
 import {
   FEATURE_GROUPS,
-  type FeatureSlug,
   MARKETING_PATHS,
   type MarketingSlug,
   SOLUTION_SLUGS,
-  type SolutionSlug,
   isFeatureSlug,
   isSolutionSlug,
 } from "@/lib/public/marketing-pages";
-import { SOLUTION_MARKS } from "@/lib/public/solution-marks";
-import { getKindIcon } from "@zoonk/learn/_components/kind-tile";
 import { COURSE_CATEGORIES, type CourseCategory, isValidCategory } from "@zoonk/utils/categories";
-import { type LucideIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { ArtTile, CoverImage, createShareCardImage } from "./catalog-opengraph-image";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { getOpenGraphText } from "./open-graph-word-break";
-import {
-  KIND_COLORS,
-  PAPER_COLORS,
-  SUBJECT_COLORS,
-  TONE_COLORS,
-  WORRY_TINT,
-} from "./paper-palette";
+import { PAPER_COLORS, WORRY_TINT } from "./paper-palette";
 import { ShareCardIcon } from "./share-card-icon";
 import { getRenderableImageSrc } from "./share-card-image-src";
+import { MarkList, getFeatureMark, getMark, getSolutionMark } from "./share-card-marks";
 
 /** Every public page with a card of its own, by its path: the card is served at `/share-card` + it. */
 export const PAGE_SHARE_CARD_PATHS: readonly string[] = [
@@ -43,14 +34,10 @@ export const PAGE_SHARE_CARD_PATHS: readonly string[] = [
   ...COURSE_CATEGORIES.map((category) => `/courses/${category}`),
 ];
 
-type Mark = { icon: LucideIcon; text: string; tint: string };
-type GridMark = { mark: Mark; slug: MarketingSlug };
-
 const WORRY_WEIGHT = 500;
-const GRID_TILE = 104;
-const GRID_TILE_RADIUS = 25;
-const GRID_ICON = 52;
-const GRID_GAP = 22;
+
+/** Two of each group's features, in the order a learner meets them, as the features page lists them. */
+const LISTED_FEATURES = FEATURE_GROUPS.flatMap((group) => group.slugs.slice(0, 2));
 
 /**
  * Each subject's picture, read and converted while the module loads, as `shareCardFonts` are: Next
@@ -74,59 +61,6 @@ const SUBJECT_IMAGES = new Map(
 /** The courses card shows the first subjects' pictures, as the catalog's first row does. */
 const CATALOG_PREVIEW = ["science", "languages", "math", "history"] as const;
 
-function getSolutionMark(slug: SolutionSlug): Mark {
-  const { icon, subject } = SOLUTION_MARKS[slug];
-  return { icon, ...SUBJECT_COLORS[subject] };
-}
-
-function getFeatureMark(slug: FeatureSlug): Mark {
-  const mark = FEATURE_MARKS[slug];
-
-  if (typeof mark === "string") {
-    return { icon: getKindIcon(mark), ...KIND_COLORS[mark] };
-  }
-
-  return { icon: mark.icon, ...TONE_COLORS[mark.tone] };
-}
-
-function getMark(slug: MarketingSlug): Mark {
-  return isSolutionSlug(slug) ? getSolutionMark(slug) : getFeatureMark(slug);
-}
-
-function MarkTile({ mark }: { mark: Mark }) {
-  return (
-    <div
-      style={{
-        alignItems: "center",
-        background: mark.tint,
-        borderRadius: GRID_TILE_RADIUS,
-        display: "flex",
-        height: GRID_TILE,
-        justifyContent: "center",
-        width: GRID_TILE,
-      }}
-    >
-      <ShareCardIcon color={mark.text} icon={mark.icon} size={GRID_ICON} strokeWidth={1.8} />
-    </div>
-  );
-}
-
-function MarkGrid({ rows }: { rows: GridMark[][] }) {
-  return (
-    <ArtTile>
-      <div style={{ display: "flex", flexDirection: "column", gap: GRID_GAP }}>
-        {rows.map((row) => (
-          <div key={row[0]?.slug} style={{ display: "flex", gap: GRID_GAP }}>
-            {row.map(({ mark, slug }) => (
-              <MarkTile key={slug} mark={mark} />
-            ))}
-          </div>
-        ))}
-      </div>
-    </ArtTile>
-  );
-}
-
 /** A visitor's worry, drawn as their message, as the page's first screen draws it. */
 function Worry({ language, text }: { language: string; text: string }) {
   return (
@@ -134,11 +68,14 @@ function Worry({ language, text }: { language: string; text: string }) {
       style={{
         background: WORRY_TINT,
         borderRadius: "24px 24px 24px 6px",
+        display: "flex",
+        flexWrap: "wrap",
         fontSize: 34,
         fontWeight: getOpenGraphTitleWeight(text, WORRY_WEIGHT),
         letterSpacing: "-0.01em",
         lineHeight: 1.3,
         padding: "12px 22px 14px",
+        textWrap: "balance",
       }}
     >
       {getOpenGraphText({ language, text })}
@@ -175,25 +112,49 @@ async function createMarketingCard({ locale, slug }: { locale: string; slug: Mar
 }
 
 async function createSolutionsCard(locale: string) {
-  const { solutions } = await getMarketingIndexTitles(locale);
-  const marks = SOLUTION_SLUGS.map((slug) => ({ mark: getSolutionMark(slug), slug }));
+  const [{ solutions }, names] = await Promise.all([
+    getMarketingIndexTitles(locale),
+    getSolutionNames(locale),
+  ]);
+
+  const items = SOLUTION_SLUGS.map((slug) => ({
+    mark: getSolutionMark(slug),
+    name: names[slug].name,
+    slug,
+  }));
 
   return createShareCardImage({
-    art: <MarkGrid rows={[marks.slice(0, 3), marks.slice(3)]} />,
+    art: <MarkList items={items} language={locale} />,
     language: locale,
     title: solutions,
   });
 }
 
-/** One row per group, as the features page lists them, in the order a learner meets them. */
 async function createFeaturesCard(locale: string) {
-  const { features } = await getMarketingIndexTitles(locale);
+  const [{ features }, names] = await Promise.all([
+    getMarketingIndexTitles(locale),
+    getFeatureNames(locale),
+  ]);
 
-  const rows = FEATURE_GROUPS.map((group) =>
-    group.slugs.slice(0, 3).map((slug) => ({ mark: getFeatureMark(slug), slug })),
-  );
+  const items = LISTED_FEATURES.map((slug) => ({
+    mark: getFeatureMark(slug),
+    name: names[slug].name,
+    slug,
+  }));
 
-  return createShareCardImage({ art: <MarkGrid rows={rows} />, language: locale, title: features });
+  return createShareCardImage({
+    art: <MarkList items={items} language={locale} />,
+    language: locale,
+    title: features,
+  });
+}
+
+/** A summary breaks only between its parts, never inside "20 lessons". */
+function keepPartsWhole(summary: string): string {
+  return summary
+    .split(" · ")
+    .map((part) => part.replaceAll(" ", "\u00A0"))
+    .join(" · ");
 }
 
 function PlanRow({ name, summary }: { name: string; summary: string }) {
@@ -212,7 +173,7 @@ function PlanRow({ name, summary }: { name: string; summary: string }) {
       <span
         style={{ color: PAPER_COLORS.muted, fontSize: 24, lineHeight: 1.3, textWrap: "balance" }}
       >
-        {summary}
+        {keepPartsWhole(summary)}
       </span>
     </div>
   );

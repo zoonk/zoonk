@@ -1,3 +1,4 @@
+import { getAppLocale } from "@/i18n/locale";
 import {
   type FeatureGroupId,
   type FeatureSlug,
@@ -8,8 +9,12 @@ import { getExtracted } from "next-intl/server";
 
 type PageName = { line: string; name: string };
 
-export async function getSolutionNames(): Promise<Record<SolutionSlug, PageName>> {
-  const t = await getExtracted("marketing");
+/** Takes the locale, so the index page's share card, which can't read root params, names them too. */
+export async function getSolutionNames(locale?: string): Promise<Record<SolutionSlug, PageName>> {
+  const t = await getExtracted({
+    locale: locale ?? (await getAppLocale()),
+    namespace: "marketing",
+  });
 
   return {
     "career-change": {
@@ -157,8 +162,12 @@ export async function getMarketingIndexTitles(locale: string) {
   };
 }
 
-export async function getFeatureNames(): Promise<Record<FeatureSlug, PageName>> {
-  const t = await getExtracted("marketing");
+/** Takes the locale, so the index page's share card, which can't read root params, names them too. */
+export async function getFeatureNames(locale?: string): Promise<Record<FeatureSlug, PageName>> {
+  const t = await getExtracted({
+    locale: locale ?? (await getAppLocale()),
+    namespace: "marketing",
+  });
 
   return {
     certificates: { line: t("One for each course or level you finish"), name: t("Certificates") },
