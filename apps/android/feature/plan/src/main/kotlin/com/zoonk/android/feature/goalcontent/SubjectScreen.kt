@@ -164,7 +164,7 @@ internal fun SubjectContent(
                         openFarTopic = { chapter ->
                             chapter.skillId?.let {
                                 farTopics.open(
-                                    FarTopic(it, chapter.title, chapter.plannedLessons, chapter.nextDate),
+                                    FarTopic(it, chapter.title, chapter.plannedLessons),
                                 )
                             }
                         },

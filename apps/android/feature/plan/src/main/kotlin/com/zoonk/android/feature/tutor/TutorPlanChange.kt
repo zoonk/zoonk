@@ -119,7 +119,7 @@ private fun statusLine(
             if (change.effect?.audience != null) {
                 stringResource(R.string.country_rebuild_title)
             } else {
-                planChangeAppliedLine(change.todaySession, change.effect)
+                planChangeAppliedLine(change.effect)
             }
         }
 

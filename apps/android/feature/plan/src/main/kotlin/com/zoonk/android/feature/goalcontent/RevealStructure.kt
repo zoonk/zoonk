@@ -23,7 +23,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.FoldedNames
-import com.zoonk.android.feature.plan.LeftOutTopicsLine
 import com.zoonk.android.feature.plan.PhaseRow
 import com.zoonk.android.feature.plan.RailEdge
 import com.zoonk.android.feature.plan.RailState
@@ -32,8 +31,8 @@ import com.zoonk.android.feature.plan.findPlacePhase
 import com.zoonk.android.feature.plan.isWritingAhead
 import com.zoonk.android.feature.plan.optionalStudyLabel
 import com.zoonk.android.feature.plan.phaseRail
+import com.zoonk.android.feature.plan.phaseRowName
 import com.zoonk.android.feature.plan.railLine
-import com.zoonk.android.feature.plan.sameWords
 import com.zoonk.android.feature.plan.under
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -49,8 +48,8 @@ import com.zoonk.api.models.SyllabusSubject
 
 /**
  * Main's `RevealStructure`: everything a new plan holds, in the groups the Plan shows it in: an exam's subjects, or the
- * path's phases. Each group opens to the names it holds, and nothing here leaves the screen or looks like it would:
- * changing the plan is the readouts above. Draw it once [syllabus] has answered, so the list doesn't swap kinds.
+ * path's phases. Each group opens to the names it holds, and nothing here leaves the screen or looks like it would.
+ * Draw it once [syllabus] has answered, so the list doesn't swap kinds.
  */
 @Composable
 fun RevealStructure(
@@ -70,65 +69,32 @@ private fun RevealPath(
     plan: Plan,
     modifier: Modifier,
 ) {
-    val phases = plan.phases
+    val phases = plan.phases.filter { phase -> phase.chapters.any { it.title.isNotEmpty() } }
     if (phases.isEmpty()) return
-    val place = findPlacePhase(phases)
-    val title = stringResource(R.string.plan_your_path)
-    // Main's sr-only "Your path": TalkBack finds the section by its heading; nothing is drawn.
-    Column(modifier.fillMaxWidth()) {
-        Box(
-            Modifier.size(1.dp).semantics {
-                heading()
-                contentDescription = title
-            },
-        )
-        Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            phases.forEachIndexed { index, phase ->
-                val edge =
-                    when (index) {
-                        0 -> RailEdge.Start
-                        phases.lastIndex -> RailEdge.End
-                        else -> null
-                    }
-                RevealPhase(plan, phase, phaseRail(phase, place), edge)
-            }
+    Column(modifier.fillMaxWidth().bleed(LIST_ITEM_INSET)) {
+        phases.forEachIndexed { index, phase ->
+            if (index > 0) ListDivider()
+            RevealPhase(phase, open = index == 0)
         }
     }
 }
 
-/** A phase's name and how many chapters it holds, opening to their names; the Plan says when each comes. */
+/** Main's `PathPartRow`: a phase by what the learner can do once it's done, how many chapters it holds, opening to their names. */
 @Composable
 private fun RevealPhase(
-    plan: Plan,
     phase: PlanPhase,
-    rail: RailState,
-    edge: RailEdge?,
+    open: Boolean,
 ) {
-    val names = phase.chapters.filterNot { it.isWritingAhead }.map { chapterTitle(it) }
-    val count =
-        names
-            .takeIf {
-                it.isNotEmpty()
-            }?.let { sameWords(pluralStringResource(R.plurals.onboarding_course_chapters, it.size, it.size)) }
-    if (names.isEmpty()) {
-        PhaseRow(plan, phase, line = count, leftOutTopics = phase.leftOut.size, rail = rail, edge = edge, dated = false)
-        return
-    }
-
-    var expanded by rememberSaveable(phase.index) { mutableStateOf(false) }
+    val names = phase.chapters.mapNotNull { it.title.takeIf(String::isNotEmpty) }
+    var expanded by rememberSaveable(phase.index) { mutableStateOf(open) }
     Column {
-        PhaseRow(
-            plan,
-            phase,
-            line = count,
+        ListRow(
+            headline = { Text(phaseRowName(phase)) },
+            supporting = { Text(pluralStringResource(R.plurals.onboarding_course_chapters, names.size, names.size)) },
             onClick = { expanded = !expanded },
             expanded = expanded,
-            leftOutTopics = phase.leftOut.size,
-            rail = if (rail == RailState.Place && expanded) RailState.Walked else rail,
-            edge = edge.takeUnless { expanded && it == RailEdge.End },
-            dated = false,
         )
-        if (expanded) FoldedNames(names, indent = 0.dp, Modifier.railLine(rail.under()))
+        if (expanded) FoldedNames(names, indent = 0.dp)
     }
 }
 
@@ -160,7 +126,7 @@ private fun RevealSubjects(
     }
 }
 
-/** Opens to its topics' names, else its chapters', and the topics the plan's date leaves out. */
+/** Opens to its topics' names, else its chapters'. */
 @Composable
 private fun RevealSubject(
     subject: SyllabusSubject,
@@ -192,7 +158,7 @@ private fun RevealSubject(
             }
         }
     val questions = subject.questions?.toInt()?.takeIf { it > 0 && withQuestions }
-    val names = subject.topics.map { it.name }.ifEmpty { subject.chapters.map { it.title } } + subject.leftOut
+    val names = subject.topics.map { it.name }.ifEmpty { subject.chapters.map { it.title } }
     var expanded by rememberSaveable(subject.key) { mutableStateOf(false) }
 
     Column {
@@ -205,16 +171,7 @@ private fun RevealSubject(
             },
             onClick = if (names.isNotEmpty()) ({ expanded = !expanded }) else null,
             expanded = if (names.isNotEmpty()) expanded else null,
-            // Open, the fold under it names what the left-out line counts.
-            supporting =
-                if (line == null && (subject.leftOut.isEmpty() || expanded)) {
-                    null
-                } else {
-                    {
-                        line?.let { Text(it) }
-                        if (!expanded) LeftOutTopicsLine(subject.leftOut.size)
-                    }
-                },
+            supporting = line?.let { { Text(it) } },
             meta =
                 questions?.let {
                     {

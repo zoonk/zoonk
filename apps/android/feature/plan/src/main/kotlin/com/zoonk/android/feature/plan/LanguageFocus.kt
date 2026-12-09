@@ -43,8 +43,8 @@ fun languageFocusLineResource(callsRequirePlus: Boolean): Int =
     if (callsRequirePlus) R.string.plan_focus_conversation_line_free else R.string.plan_focus_conversation_line
 
 /**
- * Main's `LanguageFocusChoices`: the two choices, each with what it comes to under it ([dates], such as when the plan
- * would end with it). [onPick] hears every tap, the current choice's too.
+ * Main's `LanguageFocusChoices`: the two choices, each with what it comes to under it. [onPick] hears every tap, the
+ * current choice's too.
  */
 @Composable
 fun LanguageFocusChoices(
@@ -54,7 +54,6 @@ fun LanguageFocusChoices(
     modifier: Modifier = Modifier,
     pending: Boolean = false,
     busyValue: String? = null,
-    dates: Map<String, String> = emptyMap(),
 ) {
     val line = stringResource(languageFocusLineResource(callsRequirePlus))
     ChoiceList(
@@ -63,7 +62,7 @@ fun LanguageFocusChoices(
                 Choice(
                     focus,
                     languageFocusName(focus),
-                    if (focus == CONVERSATION) listOfNotNull(line, dates[focus]).factsLine() else dates[focus],
+                    if (focus == CONVERSATION) line else null,
                 )
             },
         value = value,

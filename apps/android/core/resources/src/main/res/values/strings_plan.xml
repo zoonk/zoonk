@@ -504,8 +504,8 @@
     </plurals>
     <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
     <plurals name="plan_bases_quick">
-        <item quantity="one">%1$d prerequisite · one short lesson · %2$s</item>
-        <item quantity="other">%1$d prerequisites · one short lesson each · %2$s</item>
+        <item quantity="one">%1$d prerequisite · one short lesson</item>
+        <item quantity="other">%1$d prerequisites · one short lesson each</item>
     </plurals>
     <plurals name="plan_bases_skip">
         <item quantity="one">%1$d prerequisite · skipped</item>
@@ -928,4 +928,31 @@
     <string name="plan_change_balanced_focus">Your plan now practices reading, listening, writing and speaking evenly.</string>
     <!-- Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units. -->
     <string name="plan_change_skipped_calls_reason">You skipped most of your calls lately.</string>
+    <!-- Beside the share of a plan done: how many lessons that share counts, such as "12 lessons". -->
+    <plurals name="plan_lesson_count">
+        <item quantity="one">%d lesson</item>
+        <item quantity="other">%d lessons</item>
+    </plurals>
+    <!-- A button in the place an exam's date shows, while nobody knows the date yet. -->
+    <string name="plan_add_exam_date">Add exam date</string>
+    <!-- Read aloud for an exam's confirmed date, such as "Exam day: March 14, 2027". -->
+    <string name="plan_exam_day_on">Exam day: %1$s</string>
+    <!-- Read aloud for an exam's date that isn't confirmed yet, such as "Exam day: about March 14, 2027". -->
+    <string name="plan_exam_day_about">Exam day: about %1$s</string>
+    <!-- The value of the exam date row while the exam's date isn't known. -->
+    <string name="plan_exam_date_not_set">Not set</string>
+    <!-- Status of a goal the learner paused. -->
+    <string name="plan_paused">Paused</string>
+    <!-- Lessons a change adds to the learner's plan, as a signed count. -->
+    <plurals name="plan_effect_lessons_added">
+        <item quantity="one">+%d lesson</item>
+        <item quantity="other">+%d lessons</item>
+    </plurals>
+    <!-- Lessons a change takes out of the learner's plan, as a signed count with a minus sign. -->
+    <plurals name="plan_effect_lessons_removed">
+        <item quantity="one">−%d lesson</item>
+        <item quantity="other">−%d lessons</item>
+    </plurals>
+    <!-- Beside a written part's points estimate: the least points it asks for, like "Minimum: 600". -->
+    <string name="plan_written_minimum">Minimum: %1$s</string>
 </resources>

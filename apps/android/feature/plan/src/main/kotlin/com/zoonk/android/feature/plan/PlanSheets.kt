@@ -90,15 +90,7 @@ internal fun ColumnScope.PlanChangeApplied(
         title = title,
         description = description,
         body = {
-            PlanChangeSummary(
-                change = latest.change,
-                targetDate =
-                    page.plan.schedule.targetDate
-                        ?.toJavaLocalDate(),
-                fullCourse = page.plan.schedule.fullCourse,
-                icon = icon,
-                dateKind = page.dateKind,
-            )
+            PlanChangeSummary(change = latest.change, icon = icon)
         },
         actions = {
             Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.plan_sheet_done)) }

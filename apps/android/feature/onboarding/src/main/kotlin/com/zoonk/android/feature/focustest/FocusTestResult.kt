@@ -14,7 +14,6 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.setup.FinishFailed
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
-import com.zoonk.android.feature.plan.GoalDateKind
 import com.zoonk.android.feature.plan.PlanEffectDiff
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
@@ -169,7 +168,7 @@ private fun ColumnScope.FocusProposal(
     SetupContent {
         TestHeader(stringResource(R.string.focustest_proposal_title), stringResource(R.string.focustest_proposal_picked))
         FocusSubjects(rows, subjects)
-        PlanEffectDiff(proposal.effect, dateKind = GoalDateKind.Exam, repriced = plan.repriced != null)
+        PlanEffectDiff(proposal.effect, repriced = plan.repriced != null)
         OnboardingActions {
             FinishFailed(plan.failed)
             TaskActions { main ->

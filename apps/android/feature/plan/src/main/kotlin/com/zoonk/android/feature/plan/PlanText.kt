@@ -63,15 +63,12 @@ fun nearPlanDate(
 @Composable
 fun phaseName(
     phase: PlanPhase,
-    mocksRequirePlus: Boolean,
     byPlace: Boolean = false,
 ): String {
     val number = (phase.index + 1).toInt()
-    val short = phase.short
     return when {
         byPlace -> stringResource(R.string.plan_phase_number, number)
         phase.name.isNotEmpty() -> phase.name
-        short != null -> shortFocusName(short.focus, mocksRequirePlus)
         else -> phaseKindName(phase.kind, number)
     }
 }
@@ -83,9 +80,8 @@ fun phaseName(
 @Composable
 fun phaseRowName(
     phase: PlanPhase,
-    mocksRequirePlus: Boolean,
     byPlace: Boolean = false,
-): String = phase.milestone?.takeIf { it.isNotBlank() } ?: phaseName(phase, mocksRequirePlus, byPlace)
+): String = phase.milestone?.takeIf { it.isNotBlank() } ?: phaseName(phase, byPlace)
 
 @Composable
 fun phaseKindName(
@@ -93,66 +89,16 @@ fun phaseKindName(
     number: Int,
 ): String =
     when (kind) {
-        PlanPhase.Kind.UNKNOWN_DEFAULT_OPEN_API -> ""
         PlanPhase.Kind.FOUNDATIONS -> stringResource(R.string.plan_phase_foundations)
+
         PlanPhase.Kind.GAPS -> stringResource(R.string.plan_phase_gaps)
+
         PlanPhase.Kind.PRACTICE -> stringResource(R.string.plan_phase_practice)
-        PlanPhase.Kind.FINAL_STRETCH -> stringResource(R.string.plan_phase_final_stretch)
-        PlanPhase.Kind.AFTER_EXAM -> stringResource(R.string.plan_phase_after_exam)
+
         PlanPhase.Kind.LEARN -> stringResource(R.string.plan_phase_number, number)
-    }
 
-@Composable
-fun shortFocusName(
-    focus: ShortExamFocus,
-    mocksRequirePlus: Boolean,
-): String =
-    when (focus) {
-        ShortExamFocus.UNKNOWN_DEFAULT_OPEN_API -> {
-            ""
-        }
-
-        ShortExamFocus.MAP_AND_GAPS -> {
-            stringResource(R.string.plan_short_map_and_gaps)
-        }
-
-        ShortExamFocus.PRACTICE -> {
-            stringResource(R.string.plan_phase_practice)
-        }
-
-        ShortExamFocus.MOCK_AND_PRACTICE -> {
-            stringResource(if (mocksRequirePlus) R.string.plan_short_full_review_and_practice else R.string.plan_short_mock_and_practice)
-        }
-
-        ShortExamFocus.MOCK_AND_REVIEW -> {
-            stringResource(if (mocksRequirePlus) R.string.plan_short_full_review else R.string.plan_short_mock)
-        }
-
-        ShortExamFocus.LIGHT_REVIEW -> {
-            stringResource(R.string.plan_short_light_review)
-        }
-    }
-
-@Composable
-fun shortDays(
-    plan: Plan,
-    phase: PlanPhase,
-): String? {
-    val short = phase.short ?: return null
-    val days = plan.shortPlan?.days?.toInt() ?: return null
-    return shortDayRange(days, short.firstDay.toInt(), short.lastDay.toInt())
-}
-
-@Composable
-fun shortDayRange(
-    days: Int,
-    first: Int,
-    last: Int = first,
-): String =
-    if (first == last) {
-        stringResource(R.string.plan_short_day, first, days)
-    } else {
-        stringResource(R.string.plan_short_days, first, last, days)
+        // A path's phases are only these; the spec still lists the calendar's own kinds.
+        else -> ""
     }
 
 /** Core leaves the title empty for lessons being written in the goal's own course. */
@@ -167,35 +113,16 @@ fun chapterTitle(chapter: PlanPhaseChaptersInner): String =
 @Composable
 fun chapterLine(chapter: PlanPhaseChaptersInner): String? =
     when {
-        chapter.writing && chapter.far -> farTopicLine(chapter.plannedLessons?.toInt(), chapter.nextDate?.toJavaLocalDate())
+        chapter.writing && chapter.far -> farTopicLine(chapter.lessonsTotal.toInt())
         chapter.writing -> stringResource(R.string.plan_lessons_on_the_way)
         chapter.testedOut && chapter.skills.isEmpty() -> stringResource(R.string.plan_skipped_known)
         chapter.deeper -> stringResource(R.string.plan_going_deeper)
         else -> null
     }
 
-/** Main's `useFarTopicLine`: how many lessons, and when they start (the day this month, else the month). */
+/** Main's far topic line: about how many lessons it holds. */
 @Composable
-fun farTopicLine(
-    lessons: Int?,
-    nextDate: LocalDate?,
-    today: LocalDate = LocalDate.now(),
-): String? {
-    val month = nextDate != null && (isInAnotherYear(nextDate, today) || nextDate.month != today.month)
-    val start =
-        nextDate?.let {
-            val locale = currentLocale()
-            when {
-                !month -> formatDay(it, "MMMd", locale)
-                isInAnotherYear(it, today) -> formatDay(it, "yMMMM", locale)
-                else -> formatDay(it, "MMMM", locale)
-            }
-        }
-    if (lessons == null) return start?.let { stringResource(if (month) R.string.plan_far_from_month else R.string.plan_far_from, it) }
-    val count = pluralStringResource(R.plurals.plan_far_lessons, lessons, lessons)
-    return start?.let { stringResource(if (month) R.string.plan_far_count_from_month else R.string.plan_far_count_from, count, it) }
-        ?: count
-}
+fun farTopicLine(lessons: Int?): String? = lessons?.let { pluralStringResource(R.plurals.plan_far_lessons, it, it) }
 
 @Composable
 fun lessonsDoneSpoken(

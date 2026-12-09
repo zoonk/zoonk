@@ -76,7 +76,6 @@ data class FarTopic(
     val skillId: UUID,
     val title: String,
     val lessons: Long?,
-    val nextDate: LocalDate?,
 )
 
 sealed interface FarTopicShown {
@@ -283,7 +282,7 @@ internal fun FarTopicContent(
             )
             // A start with nothing left to start would be a line with no action.
             if (open.shown != FarTopicShown.Unavailable) {
-                farTopicLine(topic.lessons?.toInt(), topic.nextDate?.toJavaLocalDate())?.let {
+                farTopicLine(topic.lessons?.toInt())?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
             }

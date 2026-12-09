@@ -40,9 +40,8 @@ import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.readOnlyFieldState
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.PlanBase
-import com.zoonk.api.models.PlanBaseMinutes
+import com.zoonk.api.models.PlanBaseLessons
 import com.zoonk.api.models.PlanBases
 import com.zoonk.api.models.PlanChangePreview
 import kotlinx.coroutines.delay
@@ -140,7 +139,7 @@ internal fun ColumnScope.BasesChoices(
             }
         },
         actions = {
-            if (operations.isNotEmpty()) PreviewOutcome(page.dateKind, check, onRetry = { attempt++ })
+            if (operations.isNotEmpty()) PreviewOutcome(check, onRetry = { attempt++ })
             Button(
                 busy = pending,
                 onClick = { edits.change(PlanPart.Bases, operations, PlanAsker.Sheet(draft.opening)) },
@@ -177,7 +176,7 @@ private fun AllBasesChoice(
                     if (choice == PlanBase.Choice.SKIP) {
                         null
                     } else {
-                        formatMinutes(minutesOf(items) { it.chooseFor(choice, it.choice) }.toInt(), locale)
+                        lessonCount(lessonsOf(items) { it.chooseFor(choice, it.choice) }.toInt())
                     },
             )
         }
@@ -218,7 +217,7 @@ private fun SubjectChoice(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val value = sharedChoice(listOpen(items), choiceOf)
-    val minutes = minutesOf(items, choiceOf)
+    val lessons = lessonsOf(items, choiceOf)
     val studied = items.all { it.studied }
     val names = joinList(items.map { if (it.studied) stringResource(R.string.plan_base_studied_name, it.name) else it.name })
     val options = openChoices(items)
@@ -238,10 +237,8 @@ private fun SubjectChoice(
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             supportingText = {
                 Text(
-                    if (minutes >
-                        0
-                    ) {
-                        stringResource(R.string.plan_base_names_time, names, formatMinutes(minutes.toInt(), currentLocale()))
+                    if (lessons > 0) {
+                        stringResource(R.string.plan_base_names_time, names, lessonCount(lessons.toInt()))
                     } else {
                         names
                     },
@@ -265,7 +262,6 @@ private fun SubjectChoice(
 
 @Composable
 private fun PreviewOutcome(
-    dateKind: GoalDateKind,
     check: Check,
     onRetry: () -> Unit,
 ) {
@@ -288,7 +284,7 @@ private fun PreviewOutcome(
                 if (preview.unchanged) {
                     Note(stringResource(R.string.plan_stays_as_it_is))
                 } else {
-                    PlanEffectDiff(preview.effect, dateKind = dateKind)
+                    PlanEffectDiff(preview.effect)
                 }
             }
         }
@@ -347,7 +343,7 @@ private const val PREVIEW_DELAY_MS = 300L
 @Composable
 private fun basesSummary(bases: PlanBases): String {
     val count = bases.items.size
-    val time = formatMinutes(bases.items.sumOf { it.choice.minutesIn(it.minutes) }.toInt(), currentLocale())
+    val time = lessonCount(lessonsOf(bases.items) { it.choice }.toInt())
     val plural =
         when (
             bases.items
@@ -378,26 +374,32 @@ private fun baseChoiceName(choice: PlanBase.Choice): String {
 }
 
 /** A studied prerequisite takes only the depth beyond its core. */
-internal fun PlanBase.minutesFor(choice: PlanBase.Choice): Long =
-    when {
-        !studied -> choice.minutesIn(minutes)
-        choice == PlanBase.Choice.DEEP -> (minutes.deep - minutes.essential).coerceAtLeast(0)
+internal fun PlanBase.lessonsFor(choice: PlanBase.Choice): Long {
+    val lessons = lessons ?: return 0
+    return when {
+        !studied -> choice.lessonsIn(lessons)
+        choice == PlanBase.Choice.DEEP -> (lessons.deep - lessons.essential).coerceAtLeast(0)
         else -> 0
     }
+}
 
-private fun PlanBase.Choice.minutesIn(minutes: PlanBaseMinutes): Long =
+private fun PlanBase.Choice.lessonsIn(lessons: PlanBaseLessons): Long =
     when (this) {
         PlanBase.Choice.UNKNOWN_DEFAULT_OPEN_API -> 0
-        PlanBase.Choice.DEEP -> minutes.deep
-        PlanBase.Choice.ESSENTIAL -> minutes.essential
-        PlanBase.Choice.QUICK -> minutes.quick
+        PlanBase.Choice.DEEP -> lessons.deep
+        PlanBase.Choice.ESSENTIAL -> lessons.essential
+        PlanBase.Choice.QUICK -> lessons.quick
         PlanBase.Choice.SKIP -> 0
     }
 
-internal fun minutesOf(
+/** Main's `countBaseLessons`: the lessons the bases hold at each one's choice, without the ones already studied. */
+internal fun lessonsOf(
     items: List<PlanBase>,
     choiceOf: (PlanBase) -> PlanBase.Choice,
-): Long = items.sumOf { it.minutesFor(choiceOf(it)) }
+): Long = items.sumOf { it.lessonsFor(choiceOf(it)) }
+
+@Composable
+private fun lessonCount(count: Int): String = pluralStringResource(R.plurals.plan_lesson_count, count, count)
 
 /** A choice the prerequisite isn't open to keeps its current one. */
 internal fun PlanBase.chooseFor(

@@ -32,26 +32,20 @@ import com.zoonk.api.models.PlanChangeDecisionInput
 import com.zoonk.api.models.PlanChangeInput
 import com.zoonk.api.models.PlanChangePreview
 import com.zoonk.api.models.PlanChangeResult
-import com.zoonk.api.models.PlanTimeToCover
-import com.zoonk.api.models.PlanTimeToCoverInput
 import com.zoonk.api.models.PlanToolChoiceInput
 import com.zoonk.api.models.PlanWatch
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineGeneration
-import com.zoonk.api.models.StudyNext
 import com.zoonk.api.models.Syllabus
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
-import java.io.IOException
 import java.time.ZoneId
 import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
@@ -165,12 +159,6 @@ interface PlanApi {
         status: PlanChangeDecisionInput.Status,
         quote: String?,
     ): PlanChange
-
-    /** Plans the goal at each daily time; saves nothing. */
-    suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): PlanTimeToCover
 
     suspend fun chooseExamOption(
         session: AuthenticatedSession,
@@ -324,15 +312,6 @@ class LivePlanApi(
         )
     }
 
-    override suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ) = perform {
-        // The server plans the goal at each daily time, which can outlast the usual 30 s read: wait the web's 45 s.
-        withTimeoutOrNull(TIME_TO_COVER_WAIT) { api.streamingClients(session).plans.findPlanTimeToCover(goalId, PlanTimeToCoverInput()) }
-            ?: throw IOException("Time to cover took longer than $TIME_TO_COVER_WAIT")
-    }
-
     override suspend fun chooseExamOption(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -376,7 +355,7 @@ class LivePlanApi(
     override suspend fun end(
         session: AuthenticatedSession,
         goalId: UUID,
-    ) = perform { api.clients(session).learner.getGoalMap(goalId) }.let { map -> GoalEnd(map.next, map.certificates) }
+    ) = perform { api.clients(session).learner.getGoalMap(goalId) }.let { map -> GoalEnd(map.certificates) }
 
     override suspend fun continueAtNextLevel(
         session: AuthenticatedSession,
@@ -390,9 +369,8 @@ class LivePlanApi(
     private fun deviceTimeZone() = ZoneId.systemDefault().id
 }
 
-/** From the goal map: what to study next once the plan is finished, and the certificates its finished units earned or still owe. */
+/** From the goal map: the certificates a goal's finished units earned or still owe. */
 data class GoalEnd(
-    val next: StudyNext?,
     val certificates: PlanCertificates?,
 )
 
@@ -417,7 +395,7 @@ class PlanStore(
     val resumeChangesPlan: KeyedResources<UUID, Boolean> =
         cache.keyed(Audience.SignedIn, setOf(DataDomain.Goals)) { session, goalId -> session?.let { api.resumeChangesPlan(it, goalId) } }
 
-    /** Read once the plan has ended (`plan.end`), and for an exam, whose course can finish before its exam-day mocks. */
+    /** Read once the plan is finished, and for an exam, whose course can finish before its plan does. */
     val end: KeyedResources<UUID, GoalEnd> =
         cache.keyed(Audience.SignedIn, READ_DOMAINS + DataDomain.Certificates) { session, goalId -> session?.let { api.end(it, goalId) } }
 
@@ -568,9 +546,6 @@ class PlanStore(
         operations: List<PlanOp>,
     ): MutationResult<PlanChangePreview> = cache.mutate { api.preview(it, goalId, operations) }
 
-    /** Plans the goal at each daily time, so only from the learner's tap. It saves nothing, so nothing is read again. */
-    suspend fun timeToCover(goalId: UUID): MutationResult<PlanTimeToCover> = cache.mutate { api.timeToCover(it, goalId) }
-
     /** A far topic's lesson plan as it stands: read when its sheet opens and while it's written, never written. */
     suspend fun outline(
         goalId: UUID,
@@ -646,5 +621,3 @@ class PlanStore(
         internal val CLOCK_MARGIN = 1.minutes
     }
 }
-
-private val TIME_TO_COVER_WAIT = 45.seconds

@@ -46,7 +46,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.ChapterMark
-import com.zoonk.android.feature.plan.LeftOutTopicsRow
 import com.zoonk.android.feature.plan.MoreChaptersRow
 import com.zoonk.android.feature.plan.WrittenCadenceChoice
 import com.zoonk.android.feature.plan.farTopicLine
@@ -354,28 +353,7 @@ internal fun LazyListScope.subjectChapters(
                 ListDivider()
                 MoreChaptersRow(pluralStringResource(R.plurals.goalcontent_more_chapters, hidden, hidden)) { showAll = true }
             }
-            if (subject.leftOut.isNotEmpty()) {
-                ListDivider()
-                LeftOutTopicsRow(subject.leftOut, indent = 0.dp)
-            }
         }
-    }
-
-    if (subject.leftOut.isNotEmpty()) {
-        item(key = "left-out-why", contentType = "left-out-why") { LeftOutWhy(actions.adjustPlan) }
-    }
-}
-
-/** Main's `LeftOutWhy`: why the fold above leaves topics out, and the way to fit them in. */
-@Composable
-private fun LeftOutWhy(adjustPlan: () -> Unit) {
-    Column(Modifier.padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            stringResource(R.string.goalcontent_left_out_why),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        OutlinedButton(onClick = adjustPlan) { Text(stringResource(R.string.goalcontent_adjust_plan)) }
     }
 }
 
@@ -455,7 +433,7 @@ private fun ChapterRowMark(
     isNext: Boolean,
 ) {
     if (chapter.writing && !isNext) {
-        val line = writingLine(chapter.far, chapter.plannedLessons, nextDate = null)
+        val line = writingLine(chapter.far, chapter.plannedLessons)
         Box(
             Modifier.size(markSize()).semantics { line?.let { contentDescription = it } },
             contentAlignment = Alignment.Center,
@@ -478,13 +456,12 @@ private fun ChapterRowMark(
     )
 }
 
-/** A topic not written yet: a far one says how many lessons and from when, any other that they're on the way. */
+/** A topic not written yet: a far one says about how many lessons, any other that they're on the way. */
 @Composable
 internal fun writingLine(
     far: Boolean,
     lessons: Long?,
-    nextDate: KotlinLocalDate?,
-): String? = if (far) farTopicLine(lessons?.toInt(), nextDate?.toJavaLocalDate()) else stringResource(R.string.plan_lessons_on_the_way)
+): String? = if (far) farTopicLine(lessons?.toInt()) else stringResource(R.string.plan_lessons_on_the_way)
 
 /** Main's `SubjectMore`: what else the subject holds, one row each: its mind maps, and what the exam asks of it. */
 @Composable
@@ -706,7 +683,7 @@ internal fun TopicChapterLink(
                 null
             }
         }
-    val line = if (chapterId == null) writingLine(chapter.far, chapter.plannedLessons, chapter.nextDate) else null
+    val line = if (chapterId == null) writingLine(chapter.far, chapter.plannedLessons) else null
 
     Row(
         modifier =

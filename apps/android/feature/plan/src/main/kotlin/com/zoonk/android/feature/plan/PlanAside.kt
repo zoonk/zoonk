@@ -107,55 +107,6 @@ private fun LinkRow(
 
 enum class PlanSection { Language, Country, Date, Time, Days, Choices, Practice, Audience }
 
-/**
- * The daily time in the "Daily study time" setting's words. Alone in that row the time is a value;
- * anywhere else ([perDay]) it says "a day".
- */
-@Composable
-internal fun dailyTimeWords(
-    page: PlanPageState,
-    perDay: Boolean = false,
-): String {
-    val locale = currentLocale()
-    val shape = page.plan.schedule.shape
-    val weekdays = formatMinutes(shape.weekdays.toInt(), locale)
-    val weekend =
-        shape.weekend?.let { formatMinutes(it.toInt(), locale) }
-            ?: return if (perDay) stringResource(R.string.plan_time_per_day, weekdays) else weekdays
-    return stringResource(R.string.plan_time_weekends, weekdays, weekend)
-}
-
-internal fun studyDaysText(
-    weekdayMinutes: List<Int>,
-    locale: java.util.Locale,
-    everyDay: String = "",
-    range: (String, String) -> String = { first, last -> "$first – $last" },
-): String {
-    val mondayFirst = (0 until DAYS_PER_WEEK).map { (it + 1) % DAYS_PER_WEEK }
-    val days = mondayFirst.filter { weekdayMinutes.getOrElse(it) { 0 } > 0 }
-
-    fun short(day: Int) = weekdayNames(locale).shortInSentence.getValue(planWeekday(day))
-    val positions = days.map(mondayFirst::indexOf)
-    val oneRun = positions.zipWithNext().all { (a, b) -> b == a + 1 }
-    return when {
-        days.size == DAYS_PER_WEEK -> everyDay
-        days.size >= MIN_RANGE_DAYS && oneRun -> range(short(days.first()), short(days.last()))
-        else -> days.joinToString(", ", transform = ::short)
-    }
-}
-
-@Composable
-fun studyDaysWords(
-    weekdayMinutes: List<Int>,
-    locale: java.util.Locale,
-): String {
-    val everyDay = stringResource(R.string.plan_every_day)
-    val rangeFormat = stringResource(R.string.plan_day_range)
-    return studyDaysText(weekdayMinutes, locale, everyDay) { first, last -> rangeFormat.format(first, last) }
-}
-
-private const val MIN_RANGE_DAYS = 3
-
 @Composable
 internal fun activityName(activity: PlanSteering.SkippedActivities): String {
     return stringResource(

@@ -41,36 +41,6 @@ internal fun findPlacePhase(phases: List<PlanPhase>): Long? =
         phases.firstOrNull { it.state == PlanPhase.State.CURRENT }?.index,
     ).minOrNull()
 
-internal enum class PhaseEventPlace { Lessons, Mock, Checkpoint }
-
-/**
- * Main's `orderPhaseEvents`: the phase's next mock and its Trickster in the order the learner meets them, a won Trickster
- * first, then by day, the mock first on the same day.
- */
-internal fun PlanPhase.orderedEvents(): List<PhaseEventPlace> {
-    val mockDay = mocks.nextDate
-    val trickster = checkpoint ?: return listOfNotNull(mockDay?.let { PhaseEventPlace.Mock })
-    if (mockDay == null) return listOf(PhaseEventPlace.Checkpoint)
-    val tricksterDay = trickster.date
-    val tricksterFirst =
-        trickster.state == PlanPhaseCheckpoint.State.DONE || (tricksterDay != null && tricksterDay < mockDay)
-    return if (tricksterFirst) {
-        listOf(PhaseEventPlace.Checkpoint, PhaseEventPlace.Mock)
-    } else {
-        listOf(PhaseEventPlace.Mock, PhaseEventPlace.Checkpoint)
-    }
-}
-
-/**
- * Main's `findPhaseEventPlace`: the row inside the phase under way that holds the learner's place, its lessons until
- * they're done, then the first of its next mock and its Trickster still ahead; none once all of them are behind the
- * learner.
- */
-internal fun PlanPhase.eventPlace(): PhaseEventPlace? {
-    if (lessonsDone < lessonsTotal) return PhaseEventPlace.Lessons
-    return orderedEvents().firstOrNull { it == PhaseEventPlace.Mock || checkpoint?.state == PlanPhaseCheckpoint.State.UPCOMING }
-}
-
 /** Main's `usePhaseRail`: where a phase sits against the learner's [place] ([findPlacePhase]). */
 internal fun phaseRail(
     phase: PlanPhase,
@@ -152,15 +122,6 @@ internal fun PhaseNode(state: PlanPhase.State) {
 
     Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
         when (state) {
-            PlanPhase.State.LEFT_OUT -> {
-                Icon(
-                    painterResource(R.drawable.ic_fast_forward_filled),
-                    contentDescription = null,
-                    modifier = Modifier.size(node * NODE_GLYPH),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
             PlanPhase.State.DONE -> {
                 Canvas(Modifier.size(node)) { drawCircle(walked) }
                 Icon(
