@@ -63,6 +63,25 @@ describe("plan changes", () => {
     expect(stored.settings).toMatchObject({ focusAreas: [] });
   });
 
+  it("answers a focus that moves no lesson unchanged, and saves nothing", async () => {
+    const { goal, plan } = await setup();
+    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
+    await expect(
+      changeGoalPath({
+        goalId: goal.id,
+        input: { operations: [{ areas: ["Math"], kind: "focusAreas" }] },
+      }),
+    ).resolves.toStrictEqual({ reason: "alreadyIn", status: "unchanged" });
+
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      settings: before.settings,
+      version: before.version,
+    });
+
+    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+  });
+
   it("refuses changes that can't apply and changes to other learners' plans", async () => {
     const { goal } = await setup();
 

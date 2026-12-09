@@ -261,7 +261,7 @@ export async function shortPlanExamGoalFixture({
     }),
     planLibraryFixture({
       phases: ["Prova"],
-      skills: SHORT_PLAN_SUBJECTS.map((area) => ({ area, lessons })),
+      skills: SHORT_PLAN_SUBJECTS.toReversed().map((area) => ({ area, lessons })),
     }),
   ]);
 

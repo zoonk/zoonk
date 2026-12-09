@@ -139,9 +139,9 @@ async function focusedPartGoal() {
 
   const library = await planLibraryFixture({
     skills: [
-      { area: "A", lessons: 4 },
-      { area: "A", lessons: 4 },
       { area: "B", lessons: 4 },
+      { area: "A", lessons: 4 },
+      { area: "A", lessons: 4 },
     ],
   });
 
@@ -172,7 +172,7 @@ async function focusedPartGoal() {
       },
     });
 
-  await expect(focusPart(0)).resolves.toMatchObject({ status: "applied" });
+  await expect(focusPart(1)).resolves.toMatchObject({ status: "applied" });
 
   await Promise.all(
     library.skills.map(async (skill, index) => {
@@ -384,7 +384,7 @@ describe("the saved Focus test summary", () => {
 
     await expect(readSummary(goal.id)).resolves.toMatchObject({ complete: true });
 
-    await expect(focusPart(1)).resolves.toMatchObject({ status: "applied" });
+    await expect(focusPart(2)).resolves.toMatchObject({ status: "applied" });
 
     const summary = await readSummary(goal.id);
 

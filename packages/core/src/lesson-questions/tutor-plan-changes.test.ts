@@ -691,7 +691,12 @@ describe("plan changes the buddy proposes", () => {
           ],
         },
       }),
-      planLibraryFixture({ skills: [{ area: "Ethics", lessons: 4 }] }),
+      planLibraryFixture({
+        skills: [
+          { area: "Ethics", lessons: 4 },
+          { area: "Constitutional law", lessons: 2 },
+        ],
+      }),
     ]);
 
     const { goal, plan } = await unplannedGoalFixture({
@@ -751,15 +756,21 @@ describe("plan changes the buddy proposes", () => {
 
     mockWords({
       leftOut: ["aim for 60 points"],
-      operations: [{ areas: ["Ethics"], kind: "focusAreas" }],
-      summary: "Ethics comes first.",
+      operations: [{ areas: ["Constitutional law"], kind: "focusAreas" }],
+      summary: "Constitutional law comes first.",
       understood: true,
     });
 
-    const again = await askBuddy({ goalId: goal.id, question: "Put ethics first, and aim for 60" });
+    const again = await askBuddy({
+      goalId: goal.id,
+      question: "Put constitutional law first, and aim for 60",
+    });
 
     await expect(
-      proposeTutorPlanChange({ ...again, request: "Put ethics first, and aim for 60 points" }),
+      proposeTutorPlanChange({
+        ...again,
+        request: "Put constitutional law first, and aim for 60 points",
+      }),
     ).resolves.toMatchObject({
       change: { officialDate: null, status: "proposed" },
       leftOut: ["aim for 60 points"],
