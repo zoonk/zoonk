@@ -7,7 +7,7 @@ import {
   withoutLockedPhaseChallenges,
 } from "../../checkpoints/_utils/phase-challenge-access";
 import { findGoalFor, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { readBlockPayload } from "../block-payload";
 import { type DayBlockRef, resolveDayBlock } from "../day-block";
 import { type SetStudyBlockSkippedInput } from "../set-study-block-skipped-contract";

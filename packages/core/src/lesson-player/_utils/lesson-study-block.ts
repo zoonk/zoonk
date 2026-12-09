@@ -8,7 +8,7 @@ import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { readFinishedChapter } from "../../mind-maps/finished-chapters";
 import { settleLessonRedo } from "../../plans/_utils/settle-lesson-redo";
 import { MAX_PACE_FACTOR, MIN_PACE_FACTOR } from "../../plans/planner/plan-pace";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
+import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { assembleStory, withLiveAwards } from "../../sessions/_utils/completion-story";
 import { findDayLessonBlock } from "../../sessions/_utils/day-lesson-block";
 import { refitSessionLessons } from "../../sessions/_utils/refit-session-lessons";

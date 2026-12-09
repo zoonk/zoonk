@@ -1,6 +1,6 @@
 import { type GoalSet, type GoalSetStop } from "@zoonk/db";
 import { type PathItem } from "../../plans/path/path-items";
-import { type WrittenCadence } from "../../plans/planner/plan-state";
+import { type WrittenCadence } from "../../plans/path/plan-state";
 import { getClosingStop } from "./closing-stop";
 import { cutSet, isLearnItem } from "./cut-set";
 import { type LongTask, getDueLongTask } from "./due-long-task";

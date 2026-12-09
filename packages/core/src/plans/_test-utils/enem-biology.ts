@@ -5,7 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { vi } from "vitest";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
-import { type PlanGraph } from "../planner/plan-state";
+import { type PlanGraph } from "../path/plan-state";
 import { planLibraryFixture, unplannedGoalFixture } from "./plan-library";
 
 const TODAY = new Date("2026-10-09T00:00:00Z");

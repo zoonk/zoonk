@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
-import { addDays, getEndOfWeek, toIsoDate } from "../plans/planner/plan-calendar";
+import { addDays, getEndOfWeek, toIsoDate } from "../plans/path/plan-date";
 import { getChallenge } from "./get-challenge";
 import { moveChallenge, undoChallengeMove } from "./move-challenge";
 

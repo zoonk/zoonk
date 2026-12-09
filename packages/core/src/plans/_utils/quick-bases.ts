@@ -4,15 +4,11 @@ import {
   ensureQuickLessons,
   findQuickLessons,
 } from "../../library/quick-lessons/quick-lessons";
-import { type PlanSettings } from "../planner/plan-state";
-import { type PlannerLesson } from "../planner/plan-units";
+import { type PlanSettings } from "../path/plan-state";
+import { type PlannerLesson } from "../path/plan-units";
 
 function listQuickBases(settings: Pick<PlanSettings, "baseChoices">): string[] {
   return settings.baseChoices.flatMap((entry) => (entry.choice === "quick" ? [entry.skillId] : []));
-}
-
-export function hasQuickBases(settings: Pick<PlanSettings, "baseChoices">): boolean {
-  return listQuickBases(settings).length > 0;
 }
 
 function toPlannerLesson([skillId, ref]: [string, QuickLessonRef]): [string, PlannerLesson] {

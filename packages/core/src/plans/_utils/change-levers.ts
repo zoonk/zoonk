@@ -1,18 +1,17 @@
+import { type PathOperation, isPathOperation } from "../path/path-operations";
+import { type StudyOperation, isStudyOperation } from "../path/study-operations";
 import { NOTICE_SOURCE } from "../plan-change-contract";
 import { type PlanOperation } from "../plan-contract";
-import { type StudyOperation, isStudyOperation } from "../planner/study-operations";
 
 /** Operations that each move one lever whatever they carry. */
 const SINGLE_LEVERS = {
-  fitLessons: "fitLessons",
-  fitPhaseDates: "phaseDates",
   followNotice: "notice",
   setAim: "aim",
   setAudience: "audience",
   setLanguageFocus: "languageFocus",
 } as const;
 
-type SingleLeverOperation = Extract<PlanOperation, { kind: keyof typeof SINGLE_LEVERS }>;
+type SingleLeverOperation = Extract<PathOperation, { kind: keyof typeof SINGLE_LEVERS }>;
 
 function isSingleLever(operation: PlanOperation): operation is SingleLeverOperation {
   return operation.kind in SINGLE_LEVERS;
@@ -37,7 +36,9 @@ function toStudyLevers(operation: StudyOperation): string[] {
   }
 }
 
-function toLevers(operation: PlanOperation): string[] {
+function toLevers(
+  operation: PathOperation | Extract<PlanOperation, { kind: "setTargetDate" }>,
+): string[] {
   if (isSingleLever(operation)) {
     return [SINGLE_LEVERS[operation.kind]];
   }
@@ -47,13 +48,6 @@ function toLevers(operation: PlanOperation): string[] {
   }
 
   switch (operation.kind) {
-    case "setDailyMinutes":
-    case "setWeekdayMinutes":
-      return ["time"];
-    case "addLightWeek":
-      return [`lightWeek:${operation.startDate}`];
-    case "moveWeeklyEvent":
-      return [`weeklyEvent:${operation.from}`];
     case "setTargetDate":
     case "setNoticeDate":
       return ["date"];
@@ -90,7 +84,11 @@ export function getChangeLevers({
 }): ReadonlySet<string> {
   return new Set([
     ...(source === NOTICE_SOURCE ? ["notice"] : []),
-    ...operations.flatMap((operation) => toLevers(operation)),
+    ...operations
+      .filter(
+        (operation) => isPathOperation(operation, "exam") || operation.kind === "setTargetDate",
+      )
+      .flatMap((operation) => toLevers(operation)),
   ]);
 }
 

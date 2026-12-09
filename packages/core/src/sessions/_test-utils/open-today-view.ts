@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { getTodayView } from "../../view-models/today/get-today-view";
 import { openStudyDay } from "../open-study-day";
 

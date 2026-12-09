@@ -42,7 +42,7 @@ import { testOutKnownPlanItems } from "../learner/_utils/test-out-known-plan-ite
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { bringBackMissedLessons } from "../plans/bring-back-missed-lessons";
 import { changeGoalPlan } from "../plans/change-goal-plan";
-import { type PlanGraphSkill, parsePlanGraph } from "../plans/planner/plan-state";
+import { type PlanGraphSkill, parsePlanGraph } from "../plans/path/plan-state";
 import { refreshGoalPlan } from "../plans/refresh-goal-plan";
 import { completeLessonPlanItems, completePlanItem } from "../sessions/_utils/plan-items";
 import { claimCourseCertificate } from "./claim-course-certificate";

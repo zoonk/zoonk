@@ -3,10 +3,10 @@ import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-wri
 import { loadScheduledAnswers } from "../../learner/facts/scheduled-answers";
 import { getWritingSkillIds } from "../../learner/writing-skills";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
-import { getPlanCalendar, toIsoDate } from "../../plans/planner/plan-calendar";
+import { getPlanCalendar, toIsoDate } from "../../plans/path/plan-date";
 import { getScheduledWrittenTest } from "../../plans/planner/plan-days";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
-import { planWritingScope } from "../../plans/planner/plan-writing-scope";
+import { parsePlanSettings } from "../../plans/path/plan-state";
+import { planWritingScope } from "../../plans/path/plan-writing-scope";
 import { keepWritingSchedule, resolveWritingDay } from "../../plans/planner/writing-schedule";
 import { type PlannedCheckpoint, type PlannedLesson } from "../session-builder";
 import { type loadDayPlan } from "./day-plan";

@@ -4,7 +4,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { PLAN_SHOWN, examTestGoalFixture } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { getGoalPlacement } from "./get-goal-placement";

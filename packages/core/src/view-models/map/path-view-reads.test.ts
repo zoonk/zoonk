@@ -3,7 +3,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { session as sessionBoundary } from "../../_test-utils/test-boundaries";
 import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
-import { seedPersonaCopy } from "../../seed/seed";
+import { seedPathPersonaCopy } from "../../seed/seed";
 import { pick, setGoalFixture } from "../../sets/_test-utils/set-goal";
 import { getPathProgressView } from "../progress/get-progress-view";
 import { getPathSyllabusView } from "../syllabus/get-syllabus-view";
@@ -13,7 +13,7 @@ import { pathChapterViewSchema } from "./path-chapter-contract";
 
 describe("ordered goal views", () => {
   it("reads the path views of a dated goal without writing or returning a schedule", async () => {
-    const { goalId, userId } = await seedPersonaCopy({
+    const { goalId, userId } = await seedPathPersonaCopy({
       copyKey: "dated-path-views",
       email: "dated-path-views@zoonk.test",
       persona: "stocks",

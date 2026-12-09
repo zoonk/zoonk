@@ -1,4 +1,4 @@
-import { type PlannerLesson } from "../../../plans/planner/plan-units";
+import { type PlannerLesson } from "../../../plans/path/plan-units";
 
 export const FEW_LESSONS = 4;
 

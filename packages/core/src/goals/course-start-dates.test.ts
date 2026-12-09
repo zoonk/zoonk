@@ -8,11 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { followNoticeReading } from "../plans/_test-utils/notice-landing";
 import { planLibraryFixture } from "../plans/_test-utils/plan-library";
-import { parsePlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
-import { answerOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
-import { getOnboarding } from "../view-models/onboarding/get-onboarding";
+import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
+import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
+import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { startCourseWithPlan } from "./_test-utils/start-course-with-plan";
-import { courseGoalStartInputSchema } from "./course-start-contract";
+import { coursePathStartInputSchema } from "./course-start-contract";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -124,7 +124,7 @@ async function readGoal(goalId: string) {
 }
 
 async function readSteps(goalId: string) {
-  const result = await getOnboarding({ goalId });
+  const result = await getPathOnboarding({ goalId });
 
   expect(result.status).toBe("ready");
 
@@ -146,7 +146,7 @@ describe("course-start deadlines", () => {
     async (targetDate) => {
       const { course } = await courseLibrary();
 
-      const input = courseGoalStartInputSchema.parse({
+      const input = coursePathStartInputSchema.parse({
         dailyMinutes: 5,
         level: "none",
         targetDate,
@@ -170,46 +170,6 @@ describe("course-start deadlines", () => {
     },
   );
 
-  it("keeps the course path undated when the learner adds or clears a course date", async () => {
-    const { course } = await courseLibrary();
-
-    const result = await startCourseWithPlan({
-      courseId: course.id,
-      input: { dailyMinutes: 5, level: "none" },
-    });
-
-    expect(result.status).toBe("created");
-
-    const goalId = result.status === "created" ? result.goal.id : "";
-    const undated = await readGoal(goalId);
-
-    expect(undated.scheduledLessons).toBe(COURSE_LESSONS);
-
-    await expect(
-      answerOnboardingQuestion({
-        goalId,
-        input: { question: "targetDate", targetDate: "2020-09-29" },
-      }),
-    ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
-
-    await answerOnboardingQuestion({ goalId, input: { dailyMinutes: 5, question: "schedule" } });
-
-    const dated = await readGoal(goalId);
-
-    expect(dated.goal.targetDate).toStrictEqual(new Date("2020-09-29"));
-    expect(dated.scheduledLessons).toBe(0);
-
-    await expect(
-      answerOnboardingQuestion({ goalId, input: { question: "targetDate", targetDate: null } }),
-    ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
-
-    const cleared = await readGoal(goalId);
-
-    expect(cleared.goal.targetDate).toBeNull();
-    expect(cleared.scheduledLessons).toBe(0);
-    await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
-  });
-
   it("starts a linked public exam goal with the next notice date and follows its revised date", async () => {
     const { blueprint, course } = await examCourse();
     const result = await startCourseWithPlan({ courseId: course.id, input: { level: "none" } });
@@ -225,7 +185,7 @@ describe("course-start deadlines", () => {
     expect(saved.settings.noticeDate).toBe(EXAM_DATE);
     await expect(readSteps(goalId)).resolves.toContain("targetDate");
 
-    await expect(getOnboarding({ goalId })).resolves.toMatchObject({
+    await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
       onboarding: { examDays: { days: [EXAM_DATE], estimated: false } },
     });
 
@@ -249,7 +209,7 @@ describe("course-start deadlines", () => {
 
       const result = await startCourseWithPlan({
         courseId: course.id,
-        input: courseGoalStartInputSchema.parse({ level: "none", targetDate }),
+        input: coursePathStartInputSchema.parse({ level: "none", targetDate }),
       });
 
       expect(result).toMatchObject({ goal: { targetDate }, status: "created" });
@@ -294,7 +254,7 @@ describe("course-start deadlines", () => {
         answered: expect.not.arrayContaining(["targetDate"]),
       });
 
-      await expect(getOnboarding({ goalId })).resolves.toMatchObject({
+      await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
         onboarding: {
           goal: { targetDate: EXAM_DATE },
           steps: expect.arrayContaining(["targetDate"]),
@@ -303,7 +263,7 @@ describe("course-start deadlines", () => {
       });
 
       await expect(
-        answerOnboardingQuestion({ goalId, input: { question: "targetDate", targetDate } }),
+        answerPathOnboardingQuestion({ goalId, input: { question: "targetDate", targetDate } }),
       ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
 
       const answered = await readGoal(goalId);

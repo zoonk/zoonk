@@ -11,7 +11,7 @@ import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
 } from "../../../library/exams/words/learner-exam";
-import { type PlanGraph, type PlanSettings } from "../../../plans/planner/plan-state";
+import { type PlanGraph, type PlanSettings } from "../../../plans/path/plan-state";
 import { type GoalSkillNode } from "../../_utils/goal-skill-graph";
 import { type TestProgress, getAreaOrder, getTestProgress } from "../focus-test-progress";
 import { type FocusTestRecord, readFocusTestRecord } from "../focus-test-state";

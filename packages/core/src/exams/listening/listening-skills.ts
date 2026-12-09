@@ -7,12 +7,12 @@ import {
   loadLearnerBlueprint,
   toLearnerExamGoal,
 } from "../../library/exams/words/learner-exam";
-import { getSkillArea } from "../../plans/planner/graph-areas";
+import { getSkillArea } from "../../plans/path/graph-areas";
 import {
   type PlanGraph,
   type PlanGraphSkill,
   parsePlanGraph,
-} from "../../plans/planner/plan-state";
+} from "../../plans/path/plan-state";
 import { namesMatch } from "../_utils/name-match";
 import { type ListeningExam, toListeningExam } from "./listening-exam";
 

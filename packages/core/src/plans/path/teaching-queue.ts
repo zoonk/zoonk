@@ -1,13 +1,13 @@
 import { type GoalKind } from "@zoonk/db";
-import { markAnnouncedUnits } from "../planner/announced-lessons";
-import { findBeyondNoticeSkillIds } from "../planner/beyond-notice-skills";
-import { markChapterInProgress, putChapterInProgressFirst } from "../planner/chapter-in-progress";
-import { buildDeepeningLessonUnits } from "../planner/deepen-units";
-import { getHarderStartSkillIds, getSkillArea, keepWrittenTestsIn } from "../planner/graph-areas";
-import { type ExistingPlanItem } from "../planner/plan-items";
-import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "../planner/plan-state";
-import { type PlannerLesson } from "../planner/plan-units";
-import { getSettledSkillIds } from "../planner/settled-skills";
+import { markAnnouncedUnits } from "../path/announced-lessons";
+import { findBeyondNoticeSkillIds } from "../path/beyond-notice-skills";
+import { markChapterInProgress, putChapterInProgressFirst } from "../path/chapter-in-progress";
+import { buildDeepeningLessonUnits } from "../path/deepen-units";
+import { getHarderStartSkillIds, getSkillArea, keepWrittenTestsIn } from "../path/graph-areas";
+import { type ExistingPlanItem } from "../path/plan-items";
+import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "../path/plan-state";
+import { type PlannerLesson } from "../path/plan-units";
+import { getSettledSkillIds } from "../path/settled-skills";
 import {
   FOCUS_WEIGHT_FACTOR,
   type MockMiss,
@@ -16,8 +16,8 @@ import {
   inheritValues,
   keepTeachingOrder,
   orderSkills,
-} from "../planner/skill-order";
-import { putStartLessonFirst } from "../planner/start-lesson";
+} from "../path/skill-order";
+import { putStartLessonFirst } from "../path/start-lesson";
 
 export type TeachingInput = {
   announcements?: readonly string[];
@@ -26,7 +26,7 @@ export type TeachingInput = {
   graph: PlanGraph;
   items: readonly Pick<
     ExistingPlanItem,
-    "chapterId" | "completedAt" | "kind" | "lessonId" | "scheduledFor" | "skillId" | "status"
+    "chapterId" | "completedAt" | "kind" | "lessonId" | "skillId" | "status"
   >[];
   lessons: readonly PlannerLesson[];
   missedSkillIds?: ReadonlySet<string>;
@@ -192,12 +192,10 @@ function compareExamSkills(a: RankedSkill, b: RankedSkill): number {
 export function buildTeachingQueue({
   examPriority,
   input: given,
-  paceFactor,
   preserveCourseOrder,
 }: {
   examPriority: boolean;
   input: TeachingInput;
-  paceFactor: number;
   preserveCourseOrder: boolean;
 }) {
   const input = {
@@ -220,12 +218,7 @@ export function buildTeachingQueue({
     announcements: input.announcements ?? [],
     lessons: input.lessons,
     skills: input.graph.skills,
-    units: buildDeepeningLessonUnits({
-      ...input,
-      paceFactor,
-      preserveCourseOrder,
-      skills: ordered,
-    }),
+    units: buildDeepeningLessonUnits({ ...input, preserveCourseOrder, skills: ordered }),
   });
 
   // A language plan's topics take turns, so a started chapter waits for its topic's next turn.

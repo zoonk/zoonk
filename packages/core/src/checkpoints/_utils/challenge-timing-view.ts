@@ -1,4 +1,4 @@
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { type ChallengeView } from "../challenge-contract";
 import { readBossOffer } from "./challenge-offer";
 import { type ChallengeTiming } from "./challenge-timing";

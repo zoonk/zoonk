@@ -5,19 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { openTodayView } from "../sessions/_test-utils/open-today-view";
 import { getTodayView } from "../view-models/today/get-today-view";
-import { AHEAD_START, readPlanScreen } from "./_test-utils/ahead-plan";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
+import { EXAM_FIXTURE_DATE, readPlanScreen } from "./_test-utils/read-plan-screen";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
 import { applyNoticeGraph } from "./apply-notice-graph";
-import { changeGoalPlan } from "./change-goal-plan";
-import { parsePlanGraph, parsePlanSettings } from "./planner/plan-state";
+import { changeGoalPath } from "./change-goal-plan";
+import { parsePlanGraph, parsePlanSettings } from "./path/plan-state";
 
 async function createExam({
-  dailyMinutes,
   strategyLessons = 5,
   targetDate = "2020-10-05",
 }: {
-  dailyMinutes: number;
   strategyLessons?: number;
   targetDate?: string;
 }) {
@@ -65,7 +63,6 @@ async function createExam({
   }
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes,
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
     kind: "exam",
@@ -111,20 +108,16 @@ async function createExam({
 describe("exam strategy after a notice lands", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(AHEAD_START);
+    vi.setSystemTime(EXAM_FIXTURE_DATE);
   });
 
   afterEach(() => vi.useRealTimers());
 
-  it("offers the whole extra when it fits and preserves the accepted lessons at the next landing", async () => {
-    const { operations, plan, reading, strategy } = await createExam({ dailyMinutes: 40 });
-
-    await expect(readPlanScreen()).resolves.toMatchObject({
-      extraOffer: { canApply: true, lessons: 5, operations },
-    });
+  it("keeps accepted extra lessons at the next notice landing", async () => {
+    const { operations, plan, reading, strategy } = await createExam({});
 
     await expect(
-      changeGoalPlan({ goalId: reading.goalId, input: { operations } }),
+      changeGoalPath({ goalId: reading.goalId, input: { operations } }),
     ).resolves.toMatchObject({ status: "applied" });
 
     await expect(
@@ -162,7 +155,7 @@ describe("exam strategy after a notice lands", () => {
   });
 
   it("stores the notice's extra without offering it when time is short", async () => {
-    const { plan, strategy } = await createExam({ dailyMinutes: 5 });
+    const { plan, strategy } = await createExam({});
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
@@ -172,13 +165,12 @@ describe("exam strategy after a notice lands", () => {
 
   it("shows the same strategy lesson before and after opening a shortened review day", async () => {
     const { operations, plan, reading, strategy } = await createExam({
-      dailyMinutes: 40,
       strategyLessons: 20,
       targetDate: "2020-11-07",
     });
 
     await expect(
-      changeGoalPlan({ goalId: reading.goalId, input: { operations } }),
+      changeGoalPath({ goalId: reading.goalId, input: { operations } }),
     ).resolves.toMatchObject({ status: "applied" });
 
     const reviews = await prisma.planItem.findMany({

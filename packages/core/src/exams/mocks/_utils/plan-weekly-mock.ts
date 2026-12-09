@@ -8,7 +8,7 @@ import {
   canHoldMock,
   getNextMockDay,
 } from "../../../plans/planner/mock-identity";
-import { type PlanGraph, parsePlanGraph, parsePlanPhases } from "../../../plans/planner/plan-state";
+import { type PlanGraph, parsePlanGraph, parsePlanPhases } from "../../../plans/path/plan-state";
 import { getFinalStretchStart, isInFinalStretch } from "../../final-stretch/final-stretch-rules";
 import { loadFinalStretchStart } from "../../final-stretch/load-final-stretch-start";
 import { getMockFormatMix } from "../mock-format-mix";

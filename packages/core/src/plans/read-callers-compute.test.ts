@@ -6,17 +6,17 @@ import { mockSession } from "../_test-utils/mock-session";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { admitPlanLessons, createPlanGenerationManifest } from "../lookahead/speculative-lessons";
 import { SESSION_NOW } from "../sessions/_test-utils/session-goal";
-import { createGoalPlan } from "./create-goal-plan";
-import { buildPlan } from "./planner/build-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { buildPath } from "./path/build-path";
 
-vi.mock("./planner/build-plan", { spy: true });
+vi.mock("./path/build-path", { spy: true });
 
 async function savedPlan() {
   const user = await userFixture();
   const fixture = await unplannedCheckpointFixture({ userId: user.id });
   mockSession(user.id);
-  await createGoalPlan({ goalId: fixture.goal.id, graph: fixture.graph });
-  vi.mocked(buildPlan).mockClear();
+  await createGoalPath({ goalId: fixture.goal.id, graph: fixture.graph });
+  vi.mocked(buildPath).mockClear();
   return { ...fixture, user };
 }
 
@@ -35,12 +35,12 @@ describe("row-5 callers read their saved artifacts", () => {
 
     await prisma.$transaction(async (tx) => {
       await markLearnerChanged(tx, { planInputs: true, userId: user.id });
-      await tx.goal.update({ data: { dailyMinutes: 18 }, where: { id: goal.id } });
+      await tx.goal.update({ data: { displayName: "Edited goal" }, where: { id: goal.id } });
     });
 
     const admitted = await admitPlanLessons({ goalId: goal.id, lessonIds, manifest });
 
     expect(admitted).toStrictEqual(lessonIds);
-    expect(buildPlan).toHaveBeenCalledTimes(0);
+    expect(buildPath).toHaveBeenCalledTimes(0);
   });
 });

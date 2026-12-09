@@ -18,7 +18,7 @@ import { applyPathEdit } from "../../plans/path/edit-path";
 import { withPlanRetry } from "../../plans/plan-conflict";
 import { type PathChangeView } from "../../plans/plan-path-view-contract";
 import { type PlanChangeView } from "../../plans/plan-view-contract";
-import { type PlanOperationError } from "../../plans/planner/plan-operations";
+import { type PlanOperationError } from "../../plans/path/plan-operations";
 import { findChosenOptions } from "./choice-groups";
 import { type ExamChoiceInput } from "./exam-choice-contract";
 import { type ExamChoice, isSamePick } from "./exam-choices";

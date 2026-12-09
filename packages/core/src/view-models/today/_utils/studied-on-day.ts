@@ -1,5 +1,5 @@
 import { readDayProgress } from "../../../learner/facts/day-progress";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../../plans/path/plan-date";
 
 export async function hasStudiedOn({ localDate, userId }: { localDate: Date; userId: string }) {
   const today = await readDayProgress(userId, toIsoDate(localDate));

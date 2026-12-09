@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import { holdPlanLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture } from "../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../plans/create-goal-plan";
-import { updateGoal } from "./update-goal";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { updatePathGoal } from "./update-goal";
 
 async function countryGoal(countryDependent?: boolean) {
   const user = await userFixture();
@@ -30,7 +30,7 @@ describe("content-country changes", () => {
     const pid = await lock.pid;
 
     const pending = Promise.allSettled(
-      [1, 2].map(() => updateGoal({ goalId: goal.id, input: { contentCountry: "PT" } })),
+      [1, 2].map(() => updatePathGoal({ goalId: goal.id, input: { contentCountry: "PT" } })),
     );
 
     try {
@@ -65,8 +65,8 @@ describe("content-country changes", () => {
 
   it("keeps the last country, rebuilds an older goal, and does not rebuild a general goal", async () => {
     const legacy = await countryGoal();
-    await updateGoal({ goalId: legacy.goal.id, input: { contentCountry: "PT" } });
-    await updateGoal({ goalId: legacy.goal.id, input: { contentCountry: "DE" } });
+    await updatePathGoal({ goalId: legacy.goal.id, input: { contentCountry: "PT" } });
+    await updatePathGoal({ goalId: legacy.goal.id, input: { contentCountry: "DE" } });
 
     await expect(
       prisma.goal.findUniqueOrThrow({ where: { id: legacy.goal.id } }),
@@ -77,7 +77,7 @@ describe("content-country changes", () => {
     ).resolves.toBe(1);
 
     const general = await countryGoal(false);
-    await updateGoal({ goalId: general.goal.id, input: { contentCountry: "PT" } });
+    await updatePathGoal({ goalId: general.goal.id, input: { contentCountry: "PT" } });
 
     await expect(
       prisma.followUp.count({ where: { kind: "rebuildGoalCurriculum", userId: general.user.id } }),
@@ -90,7 +90,7 @@ describe("content-country changes", () => {
       const { goal, user } = await countryGoal();
 
       await Promise.all(
-        [1, 2].map(() => updateGoal({ goalId: goal.id, input: { contentCountry } })),
+        [1, 2].map(() => updatePathGoal({ goalId: goal.id, input: { contentCountry } })),
       );
 
       await expect(
@@ -114,19 +114,19 @@ describe("content-country changes", () => {
     const language = await goalFixture({ kind: "language", userId: user.id });
 
     await expect(
-      updateGoal({ goalId: other.id, input: { contentCountry: "PT" } }),
+      updatePathGoal({ goalId: other.id, input: { contentCountry: "PT" } }),
     ).resolves.toMatchObject({ status: "notFound" });
 
     await expect(
-      updateGoal({ goalId: exam.id, input: { contentCountry: "PT" } }),
+      updatePathGoal({ goalId: exam.id, input: { contentCountry: "PT" } }),
     ).resolves.toMatchObject({ status: "countryNotOffered" });
 
     await expect(
-      updateGoal({ goalId: language.id, input: { contentCountry: "PT" } }),
+      updatePathGoal({ goalId: language.id, input: { contentCountry: "PT" } }),
     ).resolves.toMatchObject({ status: "countryNotOffered" });
 
     await expect(
-      updateGoal({ goalId: goal.id, input: { contentCountry: "XX" } }),
+      updatePathGoal({ goalId: goal.id, input: { contentCountry: "XX" } }),
     ).resolves.toMatchObject({ status: "countryNotOffered" });
 
     await expect(
@@ -149,7 +149,7 @@ describe("content-country changes", () => {
     ]);
 
     await prisma.goal.update({ data: { primaryCourseId: oldCourse.id }, where: { id: goal.id } });
-    await createGoalPlan({ goalId: goal.id, graph: oldLibrary.graph });
+    await createGoalPath({ goalId: goal.id, graph: oldLibrary.graph });
 
     const first = await prisma.planItem.findFirstOrThrow({
       where: { kind: "lesson", planId: plan.id },
@@ -157,7 +157,7 @@ describe("content-country changes", () => {
 
     await prisma.planItem.update({ data: { status: "done" }, where: { id: first.id } });
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: nextLibrary.graph,
       primaryCourseId: nextCourse.id,
@@ -196,7 +196,7 @@ describe("content-country changes", () => {
     });
 
     await expect(
-      createGoalPlan({
+      createGoalPath({
         followUp: { id: owed.id, revision: 0 },
         goalId: goal.id,
         graph: library.graph,

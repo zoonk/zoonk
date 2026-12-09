@@ -14,7 +14,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { getChallenge } from "../../checkpoints/get-challenge";
 import { followUpSchema } from "../../follow-ups/follow-up-contract";
 import { examStructureSchema } from "../../library/exams/blueprint-contract";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { openTodayView } from "../../sessions/_test-utils/open-today-view";
 import { loadSessionBuildInput } from "../../sessions/_utils/load-build-inputs";
 import { hasSessionLessonReservation } from "../../sessions/_utils/session-lesson-reservation";

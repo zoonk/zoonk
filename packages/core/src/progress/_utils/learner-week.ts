@@ -4,7 +4,7 @@ import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { type z } from "zod";
 import { getUserProgressCacheTag } from "../../cache/tags";
-import { addDays, fromIsoDate, getStartOfWeek, toIsoDate } from "../../plans/planner/plan-calendar";
+import { addDays, fromIsoDate, getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
 import { type weekSchema } from "../../view-models/today/today-contract";
 import { isLearningDay } from "../progress-metrics";
 

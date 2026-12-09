@@ -16,7 +16,7 @@ import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { settleExamBackgroundPlacement } from "../learner/placement/background-placement";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readTestedLanguage } from "../library/exams/blueprint-language";
-import { toIsoDate } from "../plans/planner/plan-calendar";
+import { toIsoDate } from "../plans/path/plan-date";
 import { assertTargetDates, withPlannableDate } from "../plans/target-date-range";
 import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
 import {
@@ -25,8 +25,7 @@ import {
   createGoal,
   selectCreatedGoal,
 } from "./_utils/create-goal-records";
-import { findActiveGoalId, loadGoalViews, toGoalPathView } from "./_utils/goal-view";
-import { assignDailyMinutes } from "./daily-budget";
+import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { type GoalReading } from "./goal-breadth";
 import {
   type GoalCreateInput,
@@ -37,21 +36,18 @@ import {
 import { type PathGoalCreateInput, pathGoalCreateInputSchema } from "./goal-path-contract";
 
 type CreateOrigin = { courseStart?: CourseGoalOrigin; keptReading?: GoalReading };
-type SharedCreateInput = Omit<GoalCreateInput, "dailyMinutes">;
+type SharedCreateInput = GoalCreateInput;
 
 export type GoalRefusal = { decision: RefusedUsage; index: number };
 
 /** The runs each goal has saved, which a card confirmed again follows instead of paying again. */
 export type SavedRuns = { generationId: string | null; goalId: string; researchId: string | null };
 
-type DayTooShort = { goals: number; minutes: number; status: "dayTooShort" };
-
-export type GoalCreateResult<View = GoalView> =
+type GoalCreateResult<View = GoalView> =
   | { goals: View[]; refused: GoalRefusal[]; saved: SavedRuns[]; status: "created" }
   | { refused: GoalRefusal[]; status: "refused" }
   | { status: "invalidReference" }
-  | { status: "unauthorized" }
-  | DayTooShort;
+  | { status: "unauthorized" };
 
 async function hasValidReferences({ goals, userId }: { goals: GoalDraft[]; userId: string }) {
   const blueprintIds = [...new Set(goals.flatMap((goal) => goal.examBlueprintId ?? []))];
@@ -197,30 +193,7 @@ type CreatedGoals = {
   refused: GoalRefusal[];
 };
 
-export function createGoals(
-  requested: GoalCreateInput,
-  origin?: { courseStart?: never; keptReading: GoalReading },
-): Promise<GoalCreateResult>;
-export function createGoals(
-  requested: GoalCreateInput,
-  origin: { courseStart: CourseGoalOrigin; keptReading?: never },
-): Promise<CourseGoalCreateResult>;
-export async function createGoals(
-  requested: GoalCreateInput,
-  origin: CreateOrigin = {},
-): Promise<CourseGoalCreateResult> {
-  const viewer = await getEntitlementViewer();
-
-  if (!viewer) {
-    return { status: "unauthorized" };
-  }
-
-  const input = readNewGoalDates(requested);
-  const minutes = assignDailyMinutes({ ...input, dailyMinutes: requested.dailyMinutes });
-  return Array.isArray(minutes) ? saveGoals({ input, minutes, origin, viewer }) : minutes;
-}
-
-export type PathGoalCreateResult = Exclude<GoalCreateResult<GoalPathView>, DayTooShort>;
+export type PathGoalCreateResult = GoalCreateResult<GoalPathView>;
 
 export function createPathGoals(
   requested: PathGoalCreateInput,
@@ -243,29 +216,20 @@ export async function createPathGoals(requested: PathGoalCreateInput, origin: Cr
     return { status: "invalidReference" as const };
   }
 
-  const saved = await saveGoals({
-    input: readNewGoalDates(parsed.data),
-    minutes: [],
-    origin,
-    viewer,
-  });
+  const saved = await saveGoals({ input: readNewGoalDates(parsed.data), origin, viewer });
 
-  return saved.status === "created"
-    ? { ...saved, goals: saved.goals.map((goal) => toGoalPathView(goal)) }
-    : saved;
+  return saved;
 }
 
 async function saveGoals({
   input,
-  minutes,
   origin: { courseStart, keptReading },
   viewer,
 }: {
   input: SharedCreateInput;
-  minutes: readonly number[];
   origin: CreateOrigin;
   viewer: NonNullable<Awaited<ReturnType<typeof getEntitlementViewer>>>;
-}): Promise<Exclude<CourseGoalCreateResult, DayTooShort>> {
+}): Promise<CourseGoalCreateResult> {
   const { userId } = viewer;
 
   if (!(await hasValidReferences({ goals: input.goals, userId }))) {
@@ -288,7 +252,6 @@ async function saveGoals({
       const decision = await createGoal({
         card: readCardPlace({ draft, index }),
         courseStart,
-        dailyMinutes: minutes[index],
         draft,
         id,
         input,

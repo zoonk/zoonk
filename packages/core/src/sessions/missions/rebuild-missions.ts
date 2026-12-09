@@ -3,7 +3,7 @@ import { type Goal, type TransactionClient } from "@zoonk/db";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { countUsage } from "../../entitlements/_utils/usage-counts";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { type loadDayPlan } from "../_utils/day-plan";
 import { type StudySessionRow } from "../_utils/study-session-access";
 import { sumBlockMinutes } from "../block-minutes";

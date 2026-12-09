@@ -5,7 +5,7 @@ import {
   type SavedItemFacts,
   readSelectedItemFacts,
 } from "../../plans/_utils/selected-item-contract";
-import { parsePlanGraph, parsePlanPhases } from "../../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanPhases } from "../../plans/path/plan-state";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { getBossQuestionSkills } from "../checkpoint-minutes";
 import { getBossSkillIds } from "../checkpoint-rules";

@@ -21,7 +21,7 @@ export type SeededSet = Omit<PlannedSet, "stops"> & {
   stops: SeededStop[];
 };
 
-export type SeededHistory = {
+type SeededHistory = {
   /** When the persona finished each lesson or challenge of the path, by its key. */
   doneAt: ReadonlyMap<string, Date>;
   /** When each of the persona's mocks was finished, oldest first. */

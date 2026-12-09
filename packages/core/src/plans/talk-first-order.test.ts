@@ -3,8 +3,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { refreshGoalPlan } from "./refresh-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 async function setup(details: Record<string, unknown>) {
   const user = await userFixture();
@@ -20,7 +20,6 @@ async function setup(details: Record<string, unknown>) {
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 10,
     details: { level: "none", targetScore: "A2", ...details },
     kind: "language",
     settings: { startDate: "2020-09-28", stopsAtAim: true },
@@ -61,7 +60,7 @@ describe("a language plan's talk-first order", () => {
     const { goal, graph, plan, skillIds } = await setup({ languageFocus: "conversation" });
     await tagSpoken(skillIds[2]);
 
-    await createGoalPlan({ goalId: goal.id, graph });
+    await createGoalPath({ goalId: goal.id, graph });
 
     await expect(firstLessonSkill(plan.id)).resolves.toBe(skillIds[2]);
   });
@@ -69,11 +68,11 @@ describe("a language plan's talk-first order", () => {
   it("keeps a balanced plan's inputs key and lessons when its situations get their modes", async () => {
     const { goal, graph, plan, skillIds } = await setup({});
 
-    await createGoalPlan({ goalId: goal.id, graph });
+    await createGoalPath({ goalId: goal.id, graph });
     const before = await readPlan(plan.id);
 
     await tagSpoken(skillIds[2]);
-    await refreshGoalPlan({ goalId: goal.id, mode: "forced" });
+    await refreshGoalPath({ goalId: goal.id });
 
     await expect(readPlan(plan.id)).resolves.toStrictEqual(before);
     expect(before.items.find((item) => item.kind === "lesson")?.skillId).toBe(skillIds[0]);

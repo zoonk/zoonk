@@ -14,16 +14,11 @@ import {
   readLearnerExamContent,
 } from "../../../library/exams/words/learner-exam";
 import { listTaughtStandInSkills } from "../../../lookahead/plan-outline-needs";
-import { hasGoalPlanDeadline } from "../../../plans/_utils/plan-end";
 import { loadWrittenPracticeView } from "../../../plans/_utils/written-practice-view";
+import { getSkillArea } from "../../../plans/path/graph-areas";
 import { type PathItem } from "../../../plans/path/path-item";
-import { getSkillArea } from "../../../plans/planner/graph-areas";
-import { LEARN_KINDS } from "../../../plans/planner/plan-item-rules";
-import {
-  type PlanGraph,
-  parsePlanGraph,
-  parsePlanSettings,
-} from "../../../plans/planner/plan-state";
+import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
+import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
 import { loadAreaCourses, loadChapterTitles, withSkills } from "./syllabus-content";
 import {
   type SyllabusInput,
@@ -42,7 +37,6 @@ const itemSelect = {
   lessonId: true,
   lessons: true,
   phase: true,
-  scheduledFor: true,
   skillId: true,
   status: true,
   titleSnapshot: true,
@@ -57,7 +51,6 @@ function toSyllabusItem(item: SyllabusItem): SyllabusItem {
     lessonId: item.lessonId,
     lessons: item.lessons,
     phase: item.phase,
-    scheduledFor: item.scheduledFor,
     skillId: item.skillId,
     status: item.status,
     titleSnapshot: item.titleSnapshot,
@@ -67,7 +60,6 @@ function toSyllabusItem(item: SyllabusItem): SyllabusItem {
 function toSkills(graph: PlanGraph): SyllabusSkill[] {
   return graph.skills.map((skill) => ({
     area: getSkillArea({ graph, skill }),
-    ...(skill.deferredLessons && { deferredLessons: skill.deferredLessons }),
     ...(skill.extra && { extra: true }),
     name: skill.name,
     skillId: skill.skillId,
@@ -88,15 +80,10 @@ function fromSavedPlan(
           ? path
               .filter((item) => LEARN_KINDS.has(item.kind) && item.status !== "skipped")
               .map((item) =>
-                toSyllabusItem({
-                  ...item,
-                  id: item.id ?? item.key,
-                  scheduledFor: null,
-                  titleSnapshot: item.title,
-                }),
+                toSyllabusItem({ ...item, id: item.id ?? item.key, titleSnapshot: item.title }),
               )
           : saved.items
-              .filter((item) => LEARN_KINDS.has(item.kind))
+              .filter((item) => LEARN_KINDS.has(item.kind) && item.status !== "skipped")
               .map((item) => toSyllabusItem(item)),
         settings: saved.settings,
       }
@@ -119,7 +106,7 @@ function readSyllabusPlan(
       items: {
         orderBy: { position: "asc" },
         select: itemSelect,
-        where: { kind: { in: [...LEARN_KINDS] } },
+        where: { kind: { in: [...LEARN_KINDS] }, status: { not: "skipped" } },
       },
       settings: true,
     },
@@ -216,20 +203,11 @@ export async function loadSyllabusInput(
   return {
     areaCourses,
     chapterTitles,
-    deadline: path === undefined && hasGoalPlanDeadline({ goal, settings }),
     items,
     knownSkillIds: listKnownSkills({ events: claimEvents, passedOver }),
     notice,
-    ordered: path !== undefined,
     pastBasicsSkillIds,
-    skills: toSkills(
-      path === undefined
-        ? graph
-        : {
-            ...graph,
-            skills: graph.skills.map((skill) => ({ ...skill, deferredLessons: undefined })),
-          },
-    ),
+    skills: toSkills(graph),
     skippedAreas: settings.skippedAreas,
     skippedBaseIds,
     taughtSkillIds,

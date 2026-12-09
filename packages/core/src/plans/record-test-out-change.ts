@@ -1,14 +1,12 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { owePlanStartLessons } from "../follow-ups/owe-goal-lessons";
-import { keepOpenSessionSelection } from "../sessions/_utils/skip-tested-out-blocks";
 import { writeOpenLessonStates } from "../sets/_utils/open-lesson-states";
 import { listChangeTopics } from "./_utils/living-plan-change";
 import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanContext } from "./_utils/plan-context";
 import { savePlanSnapshot } from "./_utils/plan-snapshot";
 import { countLessons } from "./_utils/stand-in-lessons";
-import { hasSavedPath } from "./path/compute-path";
 import { type OnPathLessonStates, readOpenPathLessonStates } from "./path/open-lesson-states";
 
 type Input = {
@@ -59,7 +57,6 @@ export async function recordTestOutChange(input: Input): Promise<void> {
         ({ id, status }) => skipped.has(id) && status === "testedOut",
       );
 
-      const ordered = Boolean(input.onLessonStates) || hasSavedPath(context.plan.inputsKey);
       const versionAfter = context.plan.version + 1;
 
       const lessonsSkipped = countLessons(
@@ -84,25 +81,12 @@ export async function recordTestOutChange(input: Input): Promise<void> {
           createdAt: now,
           kind: "testedOut",
           payload: toPlanChangePayload({
-            ...(ordered
-              ? {
-                  pathEffect: {
-                    lessonsAdded: 0,
-                    lessonsRemoved: 0,
-                    topics: [...new Set(topicsLeftOut.flatMap(({ topics }) => topics))],
-                  },
-                }
-              : {
-                  effect: {
-                    endDateAfter: null,
-                    endDateBefore: null,
-                    lessonsAdded: 0,
-                    lessonsRemoved: lessonsSkipped,
-                    topicsLeftOut,
-                  },
-                  todaySession: "unchanged",
-                }),
             lessonsSkipped,
+            pathEffect: {
+              lessonsAdded: 0,
+              lessonsRemoved: 0,
+              topics: [...new Set(topicsLeftOut.flatMap(({ topics }) => topics))],
+            },
             planItemIds: items.map(({ id }) => id),
             testReceipt: receipt,
             ...(input.lineSkillIds && { lineSkillIds: [...input.lineSkillIds] }),
@@ -119,14 +103,10 @@ export async function recordTestOutChange(input: Input): Promise<void> {
       });
 
       // Undo restores tested-out snapshot items named in the change to todo, including new stand-ins.
-      await savePlanSnapshot({ changeId: change.id, context, tx, withDay: !ordered });
+      await savePlanSnapshot({ changeId: change.id, context, tx });
 
-      if (ordered) {
-        const write = input.onLessonStates ?? writeOpenLessonStates;
-        await write(tx, { goalId: goal.id, lessons: await readOpenPathLessonStates(tx, goal.id) });
-      } else {
-        await keepOpenSessionSelection(tx, { goalId: goal.id, planVersion: versionAfter });
-      }
+      const write = input.onLessonStates ?? writeOpenLessonStates;
+      await write(tx, { goalId: goal.id, lessons: await readOpenPathLessonStates(tx, goal.id) });
 
       if (goal.id !== goalId) {
         await owePlanStartLessons({ db: tx, goalId: goal.id, userId });

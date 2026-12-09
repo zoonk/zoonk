@@ -1,7 +1,7 @@
 import { type Goal } from "@zoonk/db";
-import { getPlanCalendar } from "../../plans/planner/plan-calendar";
+import { getPlanCalendar } from "../../plans/path/plan-date";
 import { getExamDayRules, getPlannedMinutes } from "../../plans/planner/plan-days";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 
 /** Uses learner-local date labels; returns no teaching from the exam day onward, except whole checkpoints finishing later. */
 export function getGoalDayMinutes({

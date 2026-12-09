@@ -1,19 +1,13 @@
 import { toTopicKey } from "../../../library/exams/topic-key";
 import { getWorkProgress, isWorkFinished } from "../../../plans/_utils/work-progress";
 import { type NotPlannedReason, type SyllabusTopic } from "../syllabus-contract";
-import {
-  type KeyedChapter,
-  chapterKeyOf,
-  getEarliestTodoDate,
-  withoutKey,
-} from "./syllabus-chapters";
+import { type KeyedChapter, chapterKeyOf, withoutKey } from "./syllabus-chapters";
 import { type SyllabusItem, type SyllabusSkill } from "./syllabus-input";
 
 export function getNotPlannedReason({
   hasItems,
   hasSkills,
   known = false,
-  ordered = false,
   pastBasics = false,
   skipped,
   skippedBase = false,
@@ -23,7 +17,6 @@ export function getNotPlannedReason({
   /** Every skill that teaches it is one the learner showed they know: practice keeps it in. */
   known?: boolean;
   /** Every skill that teaches it is one of a subject's basics the plan starts past. */
-  ordered?: boolean;
   pastBasics?: boolean;
   skipped: boolean;
   /** Every skill that teaches it is a base the learner chose to skip. */
@@ -45,7 +38,7 @@ export function getNotPlannedReason({
     return "skippedBase";
   }
 
-  const absent = ordered ? "missing" : "time";
+  const absent = "missing";
   return pastBasics ? "pastBasics" : absent;
 }
 
@@ -62,11 +55,6 @@ function getTopicStatus(items: readonly SyllabusItem[], deferred = false): Sylla
   }
 
   return done > 0 ? "inProgress" : "toStudy";
-}
-
-function isRestSetAside(items: readonly SyllabusItem[]): boolean {
-  const progress = new Set(items.map((item) => getWorkProgress(item.status)));
-  return progress.has("setAside") && !progress.has("todo");
 }
 
 function findTopicSkills({ skills, topic }: { skills: readonly SyllabusSkill[]; topic: string }) {
@@ -91,7 +79,6 @@ export function buildTopic({
   items,
   knownSkillIds,
   mapped,
-  ordered,
   pastBasicsSkillIds,
   skills,
   skipped,
@@ -103,7 +90,6 @@ export function buildTopic({
   items: { all: readonly SyllabusItem[]; own: readonly SyllabusItem[] };
   knownSkillIds: ReadonlySet<string>;
   mapped: boolean;
-  ordered?: boolean;
   pastBasicsSkillIds: ReadonlySet<string>;
   /** Fall back to all skills only when this subject teaches none of the topic. */
   skills: { all: readonly SyllabusSkill[]; own: readonly SyllabusSkill[] };
@@ -111,7 +97,7 @@ export function buildTopic({
   skippedBaseIds?: ReadonlySet<string>;
   topic: string;
 }): Omit<SyllabusTopic, "frequency" | "heading"> {
-  const empty = { chapters: [], name: topic, nextDate: null };
+  const empty = { chapters: [], name: topic };
 
   if (!mapped) {
     return { ...empty, notPlannedReason: null, status: null };
@@ -123,14 +109,12 @@ export function buildTopic({
   const lessons = own.length > 0 ? items.own : items.all;
   const taught = lessons.filter((item) => item.skillId && skillIds.has(item.skillId));
 
-  const deferred = teaching.some((skill) => (skill.deferredLessons ?? 0) > 0);
   const known = teaching.every((skill) => knownSkillIds.has(skill.skillId));
 
   const reason = getNotPlannedReason({
-    hasItems: taught.length > 0 || deferred,
+    hasItems: taught.length > 0,
     hasSkills: teaching.length > 0,
     known,
-    ordered,
     pastBasics: teaching.every((skill) => pastBasicsSkillIds.has(skill.skillId)),
     skipped,
     skippedBase: teaching.every((skill) => skippedBaseIds.has(skill.skillId)),
@@ -143,7 +127,6 @@ export function buildTopic({
     return {
       ...topicChapters({ chapters, items: studied }),
       name: topic,
-      nextDate: null,
       notPlannedReason: reason,
       status: getTopicStatus(studied),
     };
@@ -154,29 +137,15 @@ export function buildTopic({
   }
 
   // Known topics still require practice even when their lessons are skipped.
-  if (taught.length === 0 && !deferred) {
+  if (taught.length === 0) {
     return { ...empty, notPlannedReason: null, status: "known" };
-  }
-
-  // Set-aside lessons leave the topic out for time while preserving studied progress.
-  if (!deferred && isRestSetAside(taught)) {
-    return studied.length > 0
-      ? {
-          ...topicChapters({ chapters, items: studied }),
-          name: topic,
-          nextDate: null,
-          notPlannedReason: "time",
-          status: getTopicStatus(taught),
-        }
-      : { ...empty, notPlannedReason: "time", status: "notPlanned" };
   }
 
   return {
     ...topicChapters({ chapters, items: taught }),
     name: topic,
-    nextDate: getEarliestTodoDate(taught),
     notPlannedReason: null,
-    status: getTopicStatus(taught, deferred),
+    status: getTopicStatus(taught),
   };
 }
 
@@ -221,10 +190,6 @@ function getHeadingStatus(children: readonly BuiltTopic[]): SyllabusTopic["statu
     : "toStudy";
 }
 
-function getEarliestDate(topics: readonly BuiltTopic[]): string | null {
-  return topics.flatMap((topic) => topic.nextDate ?? []).toSorted()[0] ?? null;
-}
-
 /** Unmapped headings inherit coverage from numbered descendants; headings with none planned retain their own status. */
 export function withHeadingStatuses<TTopic extends BuiltTopic>(
   topics: readonly TTopic[],
@@ -244,11 +209,6 @@ export function withHeadingStatuses<TTopic extends BuiltTopic>(
       return topic;
     }
 
-    return {
-      ...topic,
-      nextDate: getEarliestDate(children),
-      notPlannedReason: null,
-      status: getHeadingStatus(children),
-    };
+    return { ...topic, notPlannedReason: null, status: getHeadingStatus(children) };
   });
 }

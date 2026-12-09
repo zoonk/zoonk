@@ -31,22 +31,17 @@ export async function createSeededUnwrittenLesson({
   userId,
 }: {
   goalId: string;
-  pathNow?: Date;
+  pathNow: Date;
   userId: string;
 }) {
   const id = crypto.randomUUID();
-  const next = pathNow ? await findNextLesson({ goalId, now: pathNow }) : null;
+  const next = await findNextLesson({ goalId, now: pathNow });
 
   return prisma.$transaction(async (tx) => {
     const item = await tx.planItem.findFirst({
       include: { lesson: { include: { skills: true } } },
       orderBy: { position: "asc" },
-      where: {
-        kind: "lesson",
-        lessonId: next?.lessonId ?? { not: null },
-        plan: { goalId },
-        status: "todo",
-      },
+      where: { kind: "lesson", lessonId: next.lessonId, plan: { goalId }, status: "todo" },
     });
 
     if (!item?.lesson) {
@@ -79,16 +74,9 @@ export async function createSeededUnwrittenLesson({
 
     await tx.planItem.update({ data: { lessonId: id }, where: { id: item.id } });
 
-    if (next) {
-      await tx.goalSetStop.update({
-        data: { key: getItemKey({ ...item, kind: "lesson", lessonId: id }), lessonId: id },
-        where: { setKey: { key: next.key, setId: next.setId } },
-      });
-    }
-
-    await tx.studySessionBlock.updateMany({
-      data: { lessonId: id },
-      where: { kind: "learn", lessonId: lesson.id, session: { goalId, userId }, status: "pending" },
+    await tx.goalSetStop.update({
+      data: { key: getItemKey({ ...item, kind: "lesson", lessonId: id }), lessonId: id },
+      where: { setKey: { key: next.key, setId: next.setId } },
     });
 
     return id;

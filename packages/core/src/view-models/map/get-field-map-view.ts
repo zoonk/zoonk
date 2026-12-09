@@ -55,10 +55,7 @@ async function readPlanCertificates({
 }
 
 /** Requires an owned goal (active by default); completed plans may offer next study, refresh goals lead with fading skills. */
-async function readFieldMap(
-  input: { goalId?: string },
-  ordered: boolean,
-): Promise<FieldMapViewResult> {
+async function readFieldMap(input: { goalId?: string }): Promise<FieldMapViewResult> {
   const resolved = await resolveViewGoal(input.goalId);
 
   if (resolved.status !== "ready") {
@@ -68,9 +65,7 @@ async function readFieldMap(
   const { goal } = resolved;
   const loaded = await loadGoalMap({ goal });
 
-  const map = ordered
-    ? { ...loaded, ...(await readPathMapProgress({ goal, map: loaded })) }
-    : loaded;
+  const map = { ...loaded, ...(await readPathMapProgress({ goal, map: loaded })) };
 
   const [course, courses, certificates] = await Promise.all([
     loadPlanCourse({ goal, items: map.items }),
@@ -100,14 +95,6 @@ async function readFieldMap(
   };
 }
 
-export async function getFieldMapView(
-  input: { goalId?: string } = {},
-): Promise<FieldMapViewResult> {
-  "use cache: private";
-
-  return readFieldMap(input, false);
-}
-
 export async function getFieldPathMapView(
   input: { goalId?: string } = {},
 ): Promise<
@@ -115,7 +102,7 @@ export async function getFieldPathMapView(
 > {
   "use cache: private";
 
-  const result = await readFieldMap(input, true);
+  const result = await readFieldMap(input);
 
   return result.status === "ready"
     ? { map: fieldPathMapViewSchema.parse(result.map), status: "ready" }

@@ -7,7 +7,7 @@ import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { toPlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { hasSavedPath } from "../../plans/path/compute-path";
 import { getSeenChange } from "../../plans/planner/plan-effect";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { oweStartedDaySettlements } from "../../sessions/_utils/owe-started-day-settlements";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";

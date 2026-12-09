@@ -1,6 +1,6 @@
 import { type Goal } from "@zoonk/db";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
-import { LEARN_KINDS, isWritingItem } from "../../plans/planner/plan-item-rules";
+import { LEARN_KINDS, isWritingItem } from "../../plans/path/plan-item-rules";
 import { getFreshStart } from "../fresh-start";
 import { getPracticeShare } from "../practice-share";
 import { type PlannedBlock } from "../session-builder";

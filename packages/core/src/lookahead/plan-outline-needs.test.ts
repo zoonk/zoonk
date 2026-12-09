@@ -15,7 +15,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
-import { addDays, toIsoDate } from "../plans/planner/plan-calendar";
+import { addDays, toIsoDate } from "../plans/path/plan-date";
 import { toPlanCourseScope } from "./plan-course-scope";
 import {
   listPlanOutlineNeeds,

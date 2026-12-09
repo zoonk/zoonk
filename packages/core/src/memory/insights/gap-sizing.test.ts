@@ -15,7 +15,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { seenInsightQuote } from "../../plans/_test-utils/seen-quote";
 import { createGoalPlan } from "../../plans/create-goal-plan";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { runSessionFollowUps } from "../_test-utils/session-follow-ups";
 import { readInsightPayload } from "./_utils/insight-view";
 import { getCurrentMemoryInsight } from "./get-current-memory-insight";

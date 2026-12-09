@@ -1,8 +1,8 @@
 import "server-only";
 import { type Goal, type Plan } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
-import { parsePlanSettings } from "../../../plans/planner/plan-state";
+import { toIsoDate } from "../../../plans/path/plan-date";
+import { parsePlanSettings } from "../../../plans/path/plan-state";
 import { listMissingMockWriting } from "../written-test-plan";
 import { type AnytimeMockSetup } from "./anytime-mock-setup";
 import { readScheduledStructure } from "./read-mock-structure";

@@ -23,7 +23,7 @@ import { readActiveSubscription } from "../learner/facts/subscription";
 import { readUsageTotals } from "../learner/facts/usage-totals";
 import { readUserProgress } from "../learner/facts/user-progress";
 import { readPathItems } from "../plans/path/path-items";
-import { getStartOfWeek, toIsoDate } from "../plans/planner/plan-calendar";
+import { getStartOfWeek, toIsoDate } from "../plans/path/plan-date";
 import { type ResolvedBuddy, resolveProfileBuddy } from "../profile/default-buddy";
 import { isLearningDay } from "../progress/progress-metrics";
 import { hasUserLearningProgress } from "../progress/user-progress";

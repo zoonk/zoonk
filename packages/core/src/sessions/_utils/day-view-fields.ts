@@ -1,6 +1,6 @@
 import { type Goal, type StudyFreshStart } from "@zoonk/db";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
-import { addDays } from "../../plans/planner/plan-calendar";
+import { addDays } from "../../plans/path/plan-date";
 import { getHyperdriveLevel, scoreAnswers } from "../brain-power";
 import { getNextBlock } from "../day-blocks";
 import { getExtraTime } from "../extra-time";

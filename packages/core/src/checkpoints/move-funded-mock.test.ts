@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { parsePlanChangePayload } from "../plans/_utils/plan-change-payload";
 import { readSelectedItemFacts } from "../plans/_utils/selected-item-contract";
-import { getItemKey } from "../plans/planner/plan-items";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+import { getItemKey } from "../plans/path/plan-items";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { seedPersonaCopy } from "../seed/seed";
 import { moveChallenge, undoChallengeMove } from "./move-challenge";
 

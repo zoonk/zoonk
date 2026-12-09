@@ -22,7 +22,7 @@ import {
   loadPlanPhaseFacts,
 } from "../../goals/_utils/plan-phase-facts";
 import { countReadyMistakes } from "../../mistakes/mistake-availability";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { CONTINUING_ANSWER_SESSION_WHERE } from "../../sessions/_utils/current-session";
 import { getSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";

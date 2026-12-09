@@ -3,7 +3,7 @@ import "server-only";
 import { type findActiveSubscription } from "../../auth/subscription";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
-import { getItemKey } from "../../plans/planner/plan-items";
+import { getItemKey } from "../../plans/path/plan-items";
 import { type SessionPlanItem } from "../../sessions/_utils/session-plan-item";
 import {
   type BlockCheckpoint,

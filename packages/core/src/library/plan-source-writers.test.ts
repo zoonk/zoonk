@@ -46,7 +46,7 @@ import { CGU } from "../exams/mocks/_test-utils/cgu-written";
 import { loadPlanContext } from "../plans/_utils/plan-context";
 import { resolvePlanInputDependents } from "../plans/_utils/plan-input-dependencies";
 import { computePlan } from "../plans/_utils/replan";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { appliedFixFixture } from "../staff/content-fixes/_test-utils/applied-fix";
 import {
   applyFixChanges,

@@ -7,7 +7,7 @@ import { type RefusedUsage } from "../entitlements/contract";
 import { loadSkillsToConfirm } from "../learner/_utils/load-skill-claims";
 import { findGoalFor } from "../learner/_utils/owned-goal";
 import { loadCourseStarts, priorityCourseStarts } from "../plans/_utils/course-starts";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { getTestSkillIds } from "../sessions/_utils/review-skills";
 import { pickPlacementItemSkills } from "./placement-item-skills";
 

@@ -9,11 +9,11 @@ import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
 import * as replan from "./_utils/replan";
-import { changeGoalPlan } from "./change-goal-plan";
+import { changeGoalPath } from "./change-goal-plan";
 import { changeOwnLevel } from "./change-own-level";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
-import { proposePlanChange } from "./propose-plan-change";
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
+import { proposePathChange } from "./propose-plan-change";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -22,27 +22,26 @@ async function setup() {
   const library = await planLibraryFixture({ skills: [{ lessons: 8 }, { lessons: 6 }] });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     details: { level: "intermediate" },
     settings: { startDate: "2020-09-28" },
     timezone: "UTC",
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
   await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
 
   return { goal, library, plan, user };
 }
 
-async function proposeShorterDays() {
+async function proposeRemovingMath() {
   const fixture = await setup();
 
-  const proposal = await proposePlanChange({
+  const proposal = await proposePathChange({
     goalId: fixture.goal.id,
-    operations: [{ kind: "setDailyMinutes", minutes: 5 }],
-    reason: "Shorter days.",
+    operations: [{ areas: ["Math"], kind: "skipAreas" }],
+    reason: "Remove the math topic.",
     source: "memory",
   });
 
@@ -87,16 +86,16 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
   });
 
   it("applying a proposal still owes them when the request dies after the commit", async () => {
-    const { changeId, goal, plan, user } = await proposeShorterDays();
+    const { changeId, goal, plan, user } = await proposeRemovingMath();
 
     await forgetOwedLessons({ planId: plan.id, userId: user.id });
     dieAfterCommit();
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId,
+        decision: { quote: await seenQuote(changeId), status: "applied", timeZone: "UTC" },
         goalId: goal.id,
-        input: { quote: await seenQuote(changeId), status: "applied", timeZone: "UTC" },
       }),
     ).rejects.toThrow("request died after the commit");
 
@@ -108,19 +107,23 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
   });
 
   it("undoing a change still owes them when the request dies after the commit", async () => {
-    const { changeId, goal, plan, user } = await proposeShorterDays();
+    const { changeId, goal, plan, user } = await proposeRemovingMath();
 
-    await decidePlanChange({
+    await decidePathChange({
       changeId,
+      decision: { quote: await seenQuote(changeId), status: "applied", timeZone: "UTC" },
       goalId: goal.id,
-      input: { quote: await seenQuote(changeId), status: "applied", timeZone: "UTC" },
     });
 
     await forgetOwedLessons({ planId: plan.id, userId: user.id });
     dieAfterCommit();
 
     await expect(
-      decidePlanChange({ changeId, goalId: goal.id, input: { status: "undone", timeZone: "UTC" } }),
+      decidePathChange({
+        changeId,
+        decision: { status: "undone", timeZone: "UTC" },
+        goalId: goal.id,
+      }),
     ).rejects.toThrow("request died after the commit");
 
     await expect(
@@ -137,9 +140,9 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
     dieAfterCommit();
 
     await expect(
-      changeGoalPlan({
+      changeGoalPath({
         goalId: goal.id,
-        input: { operations: [{ kind: "setDailyMinutes", minutes: 5 }], timeZone: "UTC" },
+        input: { operations: [{ areas: ["Math"], kind: "skipAreas" }], timeZone: "UTC" },
       }),
     ).rejects.toThrow("request died after the commit");
 
@@ -177,7 +180,6 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
     const user = await userFixture();
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       settings: { startDate: "2020-09-28" },
       userId: user.id,
     });
@@ -185,7 +187,7 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
     mockSession(user.id);
 
     await expect(
-      changeGoalPlan({
+      changeGoalPath({
         goalId: goal.id,
         input: { operations: [{ kind: "setDailyMinutes", minutes: 30 }], timeZone: "UTC" },
       }),
@@ -204,7 +206,7 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
     const [base] = library.skills;
 
     await expect(
-      changeGoalPlan({
+      changeGoalPath({
         goalId: goal.id,
         input: {
           operations: [

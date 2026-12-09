@@ -13,7 +13,7 @@ import { findTaskSubjects } from "../../library/exams/written-task-subjects";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../../plans/create-goal-plan";
-import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { loadGoalPreparation } from "../../preparation/_utils/load-goal-preparation";
 import { getTodayStudySession } from "../../sessions/_test-utils/open-today";
 import {

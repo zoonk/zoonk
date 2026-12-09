@@ -12,7 +12,7 @@ import { getDailySpendBudgetMicros } from "../entitlements/limits";
 import { updateMemoryFact } from "../memory/update-memory-fact";
 import { updateMemorySettings } from "../memory/update-memory-settings";
 import { changeOwnLevel } from "../plans/change-own-level";
-import { decidePlanChange } from "../plans/decide-plan-change";
+import { decidePathChange } from "../plans/decide-plan-change";
 import { answerProfileQuestion } from "../profile/questions/answer-profile-question";
 import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contract";
 import { skipProfileQuestions } from "../profile/questions/skip-profile-questions";
@@ -503,10 +503,10 @@ describe("judging the current evidence", () => {
     await updateMemoryFact({ factId: fact.id, input: { category: "context" } });
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: offer.id,
+        decision: { quote: null, status: "applied", timeZone: "UTC" },
         goalId: goal.id,
-        input: { quote: null, status: "applied", timeZone: "UTC" },
       }),
     ).resolves.toMatchObject({ change: { status: "replaced" }, status: "updated" });
 
@@ -604,7 +604,12 @@ describe("judging the current evidence", () => {
 
     expect(JSON.stringify(change.payload)).not.toContain(judged.audienceEvidenceHash);
 
-    await decidePlanChange({ changeId: change.id, goalId: goal.id, input: { status: "declined" } });
+    await decidePathChange({
+      changeId: change.id,
+      decision: { status: "declined" },
+      goalId: goal.id,
+    });
+
     await finishJudging(goal.id);
 
     await expect(prisma.planChange.findMany({ where: { planId: plan.id } })).resolves.toMatchObject(

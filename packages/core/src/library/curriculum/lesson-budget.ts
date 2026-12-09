@@ -1,6 +1,6 @@
-import { daysBetween } from "../../plans/planner/plan-calendar";
+import { daysBetween } from "../../plans/path/plan-date";
 import { getExamWindows, getLearningShare } from "../../plans/planner/plan-phases";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
+import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { isShortExam } from "../../plans/planner/short-exam-plan";
 
 const MOST_CLASS_TEST_MINUTES = 120;

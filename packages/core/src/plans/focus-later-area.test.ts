@@ -3,13 +3,13 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { changeGoalPlan } from "./change-goal-plan";
-import { createGoalPlan } from "./create-goal-plan";
+import { changeGoalPath } from "./change-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
 /** Each later skill builds on the one before it in the area before, as a capstone does. */
-async function setup({ dailyMinutes, targetDate }: { dailyMinutes: number; targetDate: string }) {
+async function setup({ targetDate }: { targetDate: string }) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
@@ -26,14 +26,13 @@ async function setup({ dailyMinutes, targetDate }: { dailyMinutes: number; targe
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes,
     kind: "learn",
     settings: { startDate: "2020-09-28" },
     targetDate: new Date(`${targetDate}T00:00:00Z`),
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   const capstone = new Set(library.skills.slice(4).map((skill) => skill.id));
@@ -57,11 +56,11 @@ describe("focusing on a later area of a plan short on time", () => {
   });
 
   it("brings it in, studying what it builds on first", async () => {
-    const { countCapstone, goal } = await setup({ dailyMinutes: 10, targetDate: "2020-10-08" });
+    const { countCapstone, goal } = await setup({ targetDate: "2020-10-08" });
 
     await expect(countCapstone()).resolves.toBe(0);
 
-    const result = await changeGoalPlan({
+    const result = await changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ areas: ["Capstone"], kind: "focusAreas" }] },
     });
@@ -77,91 +76,5 @@ describe("focusing on a later area of a plan short on time", () => {
     });
 
     await expect(countCapstone()).resolves.toBeGreaterThan(0);
-  });
-
-  it("names the daily time that brings it in when even its way in doesn't fit", async () => {
-    const { countCapstone, goal } = await setup({ dailyMinutes: 10, targetDate: "2020-10-03" });
-
-    const result = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ areas: ["Capstone"], kind: "focusAreas" }] },
-    });
-
-    expect(result).toMatchObject({ reason: "cantMove", status: "unchanged" });
-
-    const minutes = result.status === "unchanged" ? (result.minutes ?? 0) : 0;
-
-    expect(minutes).toBeGreaterThan(10);
-
-    await changeGoalPlan({
-      goalId: goal.id,
-      input: {
-        operations: [
-          { kind: "setDailyMinutes", minutes },
-          { areas: ["Capstone"], kind: "focusAreas" },
-        ],
-      },
-    });
-
-    await expect(countCapstone()).resolves.toBeGreaterThan(0);
-  });
-
-  it("says a focused area that still doesn't fit is out of the plan", async () => {
-    const { goal } = await setup({ dailyMinutes: 10, targetDate: "2020-10-03" });
-
-    const result = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ areas: ["Methods", "Capstone"], kind: "focusAreas" }] },
-    });
-
-    expect(result).toMatchObject({
-      change: {
-        effect: {
-          areaStarts: expect.arrayContaining([
-            {
-              after: null,
-              area: "Capstone",
-              before: null,
-              leftOut: true,
-              minutes: expect.any(Number),
-            },
-          ]),
-        },
-      },
-      status: "applied",
-    });
-  });
-
-  it("says what brings in a subject the learner named that still doesn't fit", async () => {
-    const { capstone, goal } = await setup({ dailyMinutes: 10, targetDate: "2020-10-03" });
-    const [project = ""] = capstone;
-
-    const result = await changeGoalPlan({
-      goalId: goal.id,
-      input: {
-        operations: [
-          {
-            areas: ["Methods", "Capstone"],
-            kind: "focusAreas",
-            parts: [{ area: "Capstone", name: "Final project", skillIds: [project] }],
-          },
-        ],
-      },
-    });
-
-    expect(result).toMatchObject({
-      change: {
-        effect: {
-          areaStarts: expect.arrayContaining([
-            expect.objectContaining({
-              area: "Final project",
-              leftOut: true,
-              minutes: expect.any(Number),
-            }),
-          ]),
-        },
-      },
-      status: "applied",
-    });
   });
 });

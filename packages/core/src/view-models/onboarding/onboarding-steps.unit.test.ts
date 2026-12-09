@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   getMissingQuestions,
-  getOnboardingSteps,
   getPathOnboardingSteps,
-  isGoalSetupLeft,
+  isGoalPathSetupLeft,
 } from "./onboarding-steps";
 
 const NEW_PROFILE = { hasBuddy: false, hasEarlierGoals: false };
@@ -11,22 +10,22 @@ const NEW_PROFILE = { hasBuddy: false, hasEarlierGoals: false };
 const SET_UP_PROFILE = { hasBuddy: false, hasEarlierGoals: true };
 
 function examSteps(details: Record<string, unknown>) {
-  return getOnboardingSteps({
+  return getPathOnboardingSteps({
     goal: { details, kind: "exam", replacesGoalId: null, targetDate: null },
     profile: SET_UP_PROFILE,
   });
 }
 
 function languageSteps(details: Record<string, unknown>) {
-  return getOnboardingSteps({
+  return getPathOnboardingSteps({
     goal: { details, kind: "language", replacesGoalId: null, targetDate: null },
     profile: SET_UP_PROFILE,
   });
 }
 
-describe(getOnboardingSteps, () => {
-  it("asks a learn goal what it's for, how much they know and their time", () => {
-    const steps = getOnboardingSteps({
+describe(getPathOnboardingSteps, () => {
+  it("asks a learn goal what it's for and how much they know", () => {
+    const steps = getPathOnboardingSteps({
       goal: {
         details: { subject: "Quantum physics" },
         kind: "learn",
@@ -36,19 +35,11 @@ describe(getOnboardingSteps, () => {
       profile: NEW_PROFILE,
     });
 
-    expect(steps).toStrictEqual([
-      "purpose",
-      "level",
-      "targetDate",
-      "buddy",
-      "placement",
-      "schedule",
-      "plan",
-    ]);
+    expect(steps).toStrictEqual(["purpose", "level", "buddy", "placement", "plan"]);
   });
 
   it("asks nothing of the next level of a finished plan: only its plan is ahead", () => {
-    const steps = getOnboardingSteps({
+    const steps = getPathOnboardingSteps({
       goal: {
         details: { courseLevel: "beginner", level: "basic" },
         kind: "learn",
@@ -62,7 +53,7 @@ describe(getOnboardingSteps, () => {
   });
 
   it("skips what the typed goal already said", () => {
-    const steps = getOnboardingSteps({
+    const steps = getPathOnboardingSteps({
       goal: {
         details: { level: "basic", purpose: "work", role: "Marketing analyst" },
         kind: "learn",
@@ -72,11 +63,11 @@ describe(getOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["placement", "schedule", "plan"]);
+    expect(steps).toStrictEqual(["placement", "plan"]);
   });
 
   it("asks for the role only when the goal is for work", () => {
-    const steps = getOnboardingSteps({
+    const steps = getPathOnboardingSteps({
       goal: { details: { purpose: "work" }, kind: "learn", replacesGoalId: null, targetDate: null },
       profile: SET_UP_PROFILE,
     });
@@ -85,7 +76,7 @@ describe(getOnboardingSteps, () => {
   });
 
   it("asks a career change for the role they want, even when the words gave their current one", () => {
-    const asks = getOnboardingSteps({
+    const asks = getPathOnboardingSteps({
       goal: {
         details: { purpose: "careerChange", role: "Teacher" },
         kind: "learn",
@@ -95,7 +86,7 @@ describe(getOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    const knows = getOnboardingSteps({
+    const knows = getPathOnboardingSteps({
       goal: {
         details: { purpose: "careerChange", targetPosition: "UX designer" },
         kind: "learn",
@@ -110,7 +101,7 @@ describe(getOnboardingSteps, () => {
   });
 
   it("asks an exam for its target but never for a date, which comes from the notice", () => {
-    const withoutTarget = getOnboardingSteps({
+    const withoutTarget = getPathOnboardingSteps({
       goal: {
         details: { examName: "ENEM", examTarget: "admission" },
         kind: "exam",
@@ -120,7 +111,7 @@ describe(getOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    const withTarget = getOnboardingSteps({
+    const withTarget = getPathOnboardingSteps({
       goal: {
         details: { examName: "ENEM", examTarget: "admission", targetCourse: "Nursing" },
         kind: "exam",
@@ -130,13 +121,13 @@ describe(getOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    expect(withoutTarget).toStrictEqual(["target", "level", "placement", "schedule", "plan"]);
-    expect(withTarget).toStrictEqual(["level", "placement", "schedule", "plan"]);
+    expect(withoutTarget).toStrictEqual(["target", "level", "placement", "plan"]);
+    expect(withTarget).toStrictEqual(["level", "placement", "plan"]);
   });
 
   it("keeps a typed exam's populated notice date without asking for it", () => {
     expect(
-      getOnboardingSteps({
+      getPathOnboardingSteps({
         goal: {
           details: { level: "none" },
           kind: "exam",
@@ -145,18 +136,18 @@ describe(getOnboardingSteps, () => {
         },
         profile: SET_UP_PROFILE,
       }),
-    ).toStrictEqual(["schedule", "plan"]);
+    ).toStrictEqual(["plan"]);
   });
 
   it.each(["passed", "today"] as const)(
-    "asks for a new date when the goal's is %s, even after the learner answered it",
+    "asks for a new date when the exam's is %s, even after the learner answered it",
     (dateProblem) => {
       expect(
-        getOnboardingSteps({
+        getPathOnboardingSteps({
           goal: {
             dateProblem,
-            details: { answered: ["purpose", "targetDate", "level", "schedule", "placement"] },
-            kind: "learn",
+            details: { answered: ["purpose", "targetDate", "level", "placement"] },
+            kind: "exam",
             replacesGoalId: null,
             targetDate: "2020-10-01",
           },
@@ -175,18 +166,17 @@ describe(getOnboardingSteps, () => {
       targetDate: "2027-02-15",
     };
 
-    expect(getOnboardingSteps({ goal, profile: SET_UP_PROFILE })).toStrictEqual([
+    expect(getPathOnboardingSteps({ goal, profile: SET_UP_PROFILE })).toStrictEqual([
       "targetDate",
-      "schedule",
       "plan",
     ]);
 
     expect(
-      getOnboardingSteps({
+      getPathOnboardingSteps({
         goal: { ...goal, details: { answered: ["targetDate"], level: "none" } },
         profile: SET_UP_PROFILE,
       }),
-    ).toStrictEqual(["schedule", "plan"]);
+    ).toStrictEqual(["plan"]);
   });
 
   it("asks only for the target the exam has: a position for a civil service exam, nothing for a pass", () => {
@@ -196,7 +186,7 @@ describe(getOnboardingSteps, () => {
   });
 
   it("asks a class test from the learner's own material for its date, which no notice gives", () => {
-    const steps = getOnboardingSteps({
+    const steps = getPathOnboardingSteps({
       goal: {
         details: { examName: "Biology test", materialIntent: "exam" },
         kind: "exam",
@@ -206,18 +196,15 @@ describe(getOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    expect(steps.slice(0, 2)).toStrictEqual(["targetDate", "level"]);
+    expect(steps).toContain("targetDate");
   });
 
   it("asks a typed class test for its date too, since no notice gives a school's own test", () => {
-    expect(examSteps({ classTest: true, subject: "기말고사" }).slice(0, 2)).toStrictEqual([
-      "targetDate",
-      "level",
-    ]);
+    expect(examSteps({ classTest: true, subject: "기말고사" })).toContain("targetDate");
   });
 
   it("asks a language goal why, unless it said so", () => {
-    const steps = getOnboardingSteps({
+    const steps = getPathOnboardingSteps({
       goal: {
         details: { level: "basic" },
         kind: "language",
@@ -227,7 +214,7 @@ describe(getOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["reason", "targetDate", "placement", "schedule", "plan"]);
+    expect(steps).toStrictEqual(["reason", "placement", "plan"]);
   });
 
   it("asks a language goal why until its words give the level it aims for", () => {
@@ -243,7 +230,7 @@ describe(getOnboardingSteps, () => {
   });
 
   it("asks the AI's follow-ups for unusual goals", () => {
-    const steps = getOnboardingSteps({
+    const steps = getPathOnboardingSteps({
       goal: {
         details: {
           followUps: [{ answer: null, question: "Which instrument does the band need?" }],
@@ -255,11 +242,11 @@ describe(getOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    expect(steps.slice(0, 4)).toStrictEqual(["purpose", "level", "followUps", "targetDate"]);
+    expect(steps.slice(0, 3)).toStrictEqual(["purpose", "level", "followUps"]);
   });
 
   it("skips placement for someone starting from nothing", () => {
-    const steps = getOnboardingSteps({
+    const steps = getPathOnboardingSteps({
       goal: {
         details: { level: "none", purpose: "overview" },
         kind: "learn",
@@ -269,11 +256,11 @@ describe(getOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["targetDate", "schedule", "plan"]);
+    expect(steps).toStrictEqual(["plan"]);
   });
 
   it("offers the buddy once, in the first onboarding, to learners without one", () => {
-    const answered = { answered: ["purpose", "targetDate", "level", "schedule", "placement"] };
+    const answered = { answered: ["purpose", "targetDate", "level", "placement"] };
 
     const goal = {
       details: answered,
@@ -284,18 +271,18 @@ describe(getOnboardingSteps, () => {
 
     const firstGoal = { ...SET_UP_PROFILE, hasEarlierGoals: false };
 
-    expect(getOnboardingSteps({ goal, profile: firstGoal })).toStrictEqual(["buddy", "plan"]);
+    expect(getPathOnboardingSteps({ goal, profile: firstGoal })).toStrictEqual(["buddy", "plan"]);
 
-    expect(getOnboardingSteps({ goal, profile: { ...firstGoal, hasBuddy: true } })).toStrictEqual([
-      "plan",
-    ]);
+    expect(
+      getPathOnboardingSteps({ goal, profile: { ...firstGoal, hasBuddy: true } }),
+    ).toStrictEqual(["plan"]);
 
-    expect(getOnboardingSteps({ goal, profile: SET_UP_PROFILE })).toStrictEqual(["plan"]);
+    expect(getPathOnboardingSteps({ goal, profile: SET_UP_PROFILE })).toStrictEqual(["plan"]);
   });
 
   it("remembers a buddy answer, picked or skipped", () => {
     expect(
-      getOnboardingSteps({
+      getPathOnboardingSteps({
         goal: {
           details: { answered: ["buddy"] },
           kind: "learn",
@@ -307,8 +294,8 @@ describe(getOnboardingSteps, () => {
     ).not.toContain("buddy");
   });
 
-  it("asks a course start for its optional date, level and time, then places the learner", () => {
-    const steps = getOnboardingSteps({
+  it("asks a course start for its level and places the learner", () => {
+    const steps = getPathOnboardingSteps({
       goal: {
         details: { courseStart: { chapterId: null } },
         kind: "learn",
@@ -318,11 +305,11 @@ describe(getOnboardingSteps, () => {
       profile: NEW_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["level", "targetDate", "buddy", "placement", "schedule", "plan"]);
+    expect(steps).toStrictEqual(["level", "buddy", "placement", "plan"]);
   });
 
   it("gives a language course its level test, without asking why they learn it", () => {
-    const steps = getOnboardingSteps({
+    const steps = getPathOnboardingSteps({
       goal: {
         details: { courseStart: { chapterId: null } },
         kind: "language",
@@ -332,14 +319,14 @@ describe(getOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["level", "targetDate", "placement", "schedule", "plan"]);
+    expect(steps).toStrictEqual(["level", "placement", "plan"]);
   });
 
   it.each(["exam"] as const)(
     "asks the learner starting a %s course to answer its populated default date",
     (kind) => {
       expect(
-        getOnboardingSteps({
+        getPathOnboardingSteps({
           goal: {
             details: { answered: ["level"], courseStart: { chapterId: null }, level: "none" },
             kind,
@@ -347,8 +334,9 @@ describe(getOnboardingSteps, () => {
             targetDate: "2027-01-31",
           },
           profile: SET_UP_PROFILE,
+          publicDate: "2027-01-31",
         }),
-      ).toStrictEqual(["targetDate", "schedule", "plan"]);
+      ).toStrictEqual(["targetDate", "plan"]);
     },
   );
 
@@ -356,7 +344,7 @@ describe(getOnboardingSteps, () => {
     "skips an exam course's date question once its date %s is answered",
     (targetDate) => {
       expect(
-        getOnboardingSteps({
+        getPathOnboardingSteps({
           goal: {
             details: {
               answered: ["targetDate", "level"],
@@ -369,12 +357,12 @@ describe(getOnboardingSteps, () => {
           },
           profile: SET_UP_PROFILE,
         }),
-      ).toStrictEqual(["schedule", "plan"]);
+      ).toStrictEqual(["plan"]);
     },
   );
 
-  it("asks a chapter start for its optional date and time: they chose where to begin", () => {
-    const steps = getOnboardingSteps({
+  it("goes to the plan when the learner picks a starting chapter", () => {
+    const steps = getPathOnboardingSteps({
       goal: {
         details: { courseStart: { chapterId: "0190c9e2-8f1a-7000-8000-000000000001" } },
         kind: "learn",
@@ -384,12 +372,12 @@ describe(getOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["targetDate", "schedule", "plan"]);
+    expect(steps).toStrictEqual(["plan"]);
   });
 
   it("keeps an exam course's unanswered exam choices in onboarding", () => {
     expect(
-      getOnboardingSteps({
+      getPathOnboardingSteps({
         goal: {
           details: { courseStart: { chapterId: null }, level: "none" },
           hasUnpickedChoice: true,
@@ -398,13 +386,14 @@ describe(getOnboardingSteps, () => {
           targetDate: "2027-01-31",
         },
         profile: SET_UP_PROFILE,
+        publicDate: "2027-01-31",
       }),
-    ).toStrictEqual(["targetDate", "examChoice", "schedule", "plan"]);
+    ).toStrictEqual(["targetDate", "examChoice", "plan"]);
   });
 
   it("has no screens for a quick explanation", () => {
     expect(
-      getOnboardingSteps({
+      getPathOnboardingSteps({
         goal: { details: {}, kind: "explain", replacesGoalId: null, targetDate: null },
         profile: NEW_PROFILE,
       }),
@@ -412,12 +401,12 @@ describe(getOnboardingSteps, () => {
   });
 });
 
-describe(isGoalSetupLeft, () => {
+describe(isGoalPathSetupLeft, () => {
   const courseStart = { chapterId: null };
 
   it("holds a default plan back while its questions are left, whether words or a course started it", () => {
     expect(
-      isGoalSetupLeft({
+      isGoalPathSetupLeft({
         details: {
           answered: ["purpose", "targetDate", "level"],
           level: "basic",
@@ -431,7 +420,7 @@ describe(isGoalSetupLeft, () => {
     ).toBe(true);
 
     expect(
-      isGoalSetupLeft({
+      isGoalPathSetupLeft({
         details: { answered: ["level"], courseStart, level: "basic" },
         kind: "learn",
         planRevealedAt: null,
@@ -443,8 +432,8 @@ describe(isGoalSetupLeft, () => {
 
   it("lets the plan go once its questions are answered, buddy or not", () => {
     expect(
-      isGoalSetupLeft({
-        details: { answered: ["level", "targetDate", "placement", "schedule"], courseStart },
+      isGoalPathSetupLeft({
+        details: { answered: ["level", "targetDate", "placement"], courseStart },
         kind: "learn",
         planRevealedAt: null,
         replacesGoalId: null,
@@ -456,7 +445,7 @@ describe(isGoalSetupLeft, () => {
   it("lets a language goal set up before aims go, though its words gave a reason and no level", () => {
     const setUp = {
       details: {
-        answered: ["targetDate", "level", "buddy", "placement", "schedule"],
+        answered: ["targetDate", "level", "buddy", "placement"],
         level: "basic",
         reason: "Talk with my partner's family",
       },
@@ -465,8 +454,8 @@ describe(isGoalSetupLeft, () => {
       targetDate: null,
     };
 
-    expect(isGoalSetupLeft({ ...setUp, planRevealedAt: new Date("2026-10-01") })).toBe(false);
-    expect(isGoalSetupLeft({ ...setUp, planRevealedAt: null })).toBe(true);
+    expect(isGoalPathSetupLeft({ ...setUp, planRevealedAt: new Date("2026-10-01") })).toBe(false);
+    expect(isGoalPathSetupLeft({ ...setUp, planRevealedAt: null })).toBe(true);
   });
 });
 
@@ -495,40 +484,35 @@ function examQuestions({
 
 describe(getMissingQuestions, () => {
   it("asks an undated booked exam for its date once, and never an official one", () => {
-    expect(examQuestions({ details: { examDay: "booked" } })).toStrictEqual([
-      "targetDate",
-      "schedule",
-    ]);
+    expect(examQuestions({ details: { examDay: "booked" } })).toStrictEqual(["targetDate"]);
 
     expect(
       examQuestions({ details: { answered: ["targetDate"], examDay: "booked" } }),
-    ).toStrictEqual(["schedule"]);
+    ).toStrictEqual([]);
 
     expect(
       examQuestions({ details: { examDay: "booked" }, targetDate: "2027-03-01" }),
-    ).toStrictEqual(["schedule"]);
+    ).toStrictEqual([]);
 
-    expect(examQuestions({ details: { examDay: "official" } })).toStrictEqual(["schedule"]);
+    expect(examQuestions({ details: { examDay: "official" } })).toStrictEqual([]);
   });
 
   it("asks an official exam for its date once its organizer was looked up and states none", () => {
     expect(examQuestions({ daysUnknown: true, details: { examDay: "official" } })).toStrictEqual([
       "targetDate",
-      "schedule",
     ]);
   });
 
   it("asks a country-dependent exam whose country nobody gave for it, once", () => {
     expect(examQuestions({ details: { countryDependent: true } })).toStrictEqual([
       "contentCountry",
-      "schedule",
     ]);
 
     expect(
       examQuestions({ details: { answered: ["contentCountry"], countryDependent: true } }),
-    ).toStrictEqual(["schedule"]);
+    ).toStrictEqual([]);
 
-    expect(examQuestions({ details: { countryDependent: false } })).toStrictEqual(["schedule"]);
+    expect(examQuestions({ details: { countryDependent: false } })).toStrictEqual([]);
   });
 
   it("asks a choice that makes up the whole exam again after Decide later, and any other only once", () => {
@@ -540,7 +524,7 @@ describe(getMissingQuestions, () => {
         hasUnpickedChoice: true,
         hasUnpickedRequiredChoice: true,
       }),
-    ).toStrictEqual(["examChoice", "schedule"]);
+    ).toStrictEqual(["examChoice"]);
 
     expect(
       examQuestions({
@@ -548,7 +532,7 @@ describe(getMissingQuestions, () => {
         hasUnpickedChoice: true,
         hasUnpickedRequiredChoice: false,
       }),
-    ).toStrictEqual(["schedule"]);
+    ).toStrictEqual([]);
   });
 });
 

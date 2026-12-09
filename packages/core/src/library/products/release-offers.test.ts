@@ -14,7 +14,7 @@ import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-util
 import { seenQuote } from "../../plans/_test-utils/seen-quote";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { decidePlanChange } from "../../plans/decide-plan-change";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import {
   findWhatsNewChapter,
   offerWhatsNew,

@@ -2,7 +2,7 @@ import "server-only";
 import { AnyNull, type StudySessionBlock, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag, getUserProgressCacheTag } from "../../cache/tags";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { readBlockPayload } from "../../sessions/block-payload";
 
 function scheduledAnswer({

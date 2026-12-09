@@ -1,6 +1,6 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { daysBetween, fromIsoDate } from "../../plans/planner/plan-calendar";
-import { type PlanPhase } from "../../plans/planner/plan-state";
+import { daysBetween, fromIsoDate } from "../../plans/path/plan-date";
+import { type PlanPhase } from "../../plans/path/plan-state";
 
 export const EXAM_STAGES = [
   "preparing",

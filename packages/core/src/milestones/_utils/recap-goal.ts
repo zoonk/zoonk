@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isPhaseFinished } from "../../plans/_utils/phase-states";
-import { parsePlanPhases } from "../../plans/planner/plan-state";
+import { parsePlanPhases } from "../../plans/path/plan-state";
 
 /** A phase finishes only when all work is completed, not set aside. */
 export async function loadPhasesFinished({

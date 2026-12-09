@@ -10,8 +10,8 @@ import { withApproval } from "../_test-utils/staff-approval";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { loadPlacementPlan } from "../learner/_utils/goal-skill-graph";
 import { mergeSkillForAdmin } from "../library/skills/merge-skill";
-import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
-import { getGoalPreparation } from "./get-goal-preparation";
+import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { getPathGoalPreparation } from "./get-goal-preparation";
 
 describe("preparation after taking a subject out", () => {
   it.each(["direct", "expanded", "merged", "phaseArea"])(
@@ -115,7 +115,7 @@ describe("preparation after taking a subject out", () => {
         mockSession(user.id);
       }
 
-      const result = await getGoalPreparation(goal.id);
+      const result = await getPathGoalPreparation(goal.id);
 
       expect(result.status).toBe("ready");
 
@@ -135,7 +135,7 @@ describe("preparation after taking a subject out", () => {
         result.preparation.sections.map((section) => section.section).toSorted(),
       ).toStrictEqual(subjects.slice(1).toSorted());
 
-      const syllabus = await getSyllabusView({ goalId: goal.id });
+      const syllabus = await getPathSyllabusView({ goalId: goal.id });
 
       expect(syllabus.status).toBe("ready");
 
@@ -149,7 +149,7 @@ describe("preparation after taking a subject out", () => {
 
       expect(
         syllabus.syllabus.subjects.find((subject) => subject.name === "No time"),
-      ).toMatchObject({ notPlannedReason: "time", preparation: 0 });
+      ).toMatchObject({ notPlannedReason: null, preparation: 0 });
 
       const pastBasics = syllabus.syllabus.subjects.find(
         (subject) => subject.name === "Past basics",

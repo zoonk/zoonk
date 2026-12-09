@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { getGoalPlan } from "./get-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { getGoalPath } from "./get-goal-plan";
 import { claimNoticeLanding, endNoticeWait } from "./notice-wait";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -66,13 +66,13 @@ async function builtExam({
   });
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph, waitsForNotice });
+  await createGoalPath({ goalId: goal.id, graph: library.graph, waitsForNotice });
 
   return goal;
 }
 
 async function readPlan(goalId: string) {
-  const result = await getGoalPlan(goalId);
+  const result = await getGoalPath(goalId);
 
   if (result.status !== "ready") {
     throw new Error(`The plan isn't ready: ${result.status}`);

@@ -1,5 +1,5 @@
 import { type PlanItem } from "@zoonk/db";
-import { LEARN_KINDS, isWritingItem } from "../planner/plan-item-rules";
+import { LEARN_KINDS, isWritingItem } from "../path/plan-item-rules";
 
 export type UpNextCandidate = Pick<PlanItem, "chapterId" | "kind" | "lessonId" | "status"> & {
   id: string | null;
@@ -29,7 +29,7 @@ function findNextItem<Item extends Omit<UpNextCandidate, "id">>(
   return chooseNextItem({ first, written, writtenIsLater: written !== first });
 }
 
-export function listTodayItems<Item extends UpNextCandidate>({
+function listTodayItems<Item extends UpNextCandidate>({
   items,
   todayBlocks,
 }: {

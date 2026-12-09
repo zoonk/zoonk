@@ -1,5 +1,5 @@
 import { EXAM_WEEK_DAYS } from "../../exams/exam-week";
-import { type DifficultyBias, parsePlanSettings } from "../../plans/planner/plan-state";
+import { type DifficultyBias, parsePlanSettings } from "../../plans/path/plan-state";
 
 /** In the last exam week, stop raising practice above the exam's difficulty. */
 export function getPracticeDifficulty({

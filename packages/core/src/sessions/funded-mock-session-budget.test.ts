@@ -20,7 +20,7 @@ import { parsePlanChangePayload } from "../plans/_utils/plan-change-payload";
 import { changeGoalPlan } from "../plans/change-goal-plan";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { getGoalPlan } from "../plans/get-goal-plan";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { upsertDailyProgress } from "../stats/daily-progress";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { answerBlockInOrder } from "./_test-utils/answer-block";

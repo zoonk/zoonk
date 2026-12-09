@@ -16,7 +16,7 @@ import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { hasGoalPlanDeadline } from "../../plans/_utils/plan-end";
 import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { loadGoalMap } from "../_utils/goal-map";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { loadChapterNumbering } from "../syllabus/_utils/chapter-numbers";

@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { changeGoalPlan } from "./change-goal-plan";
-import { createGoalPlan } from "./create-goal-plan";
-import { LEARN_KINDS } from "./planner/plan-item-rules";
+import { changeGoalPath } from "./change-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { LEARN_KINDS } from "./path/plan-item-rules";
 
 /** A Monday in 2020, before other tests' learning events, so pace estimates don't move dates. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -24,14 +24,13 @@ async function placedLearner() {
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 60,
     settings: { startDate: "2020-09-28" },
     targetDate: new Date("2020-10-02T00:00:00Z"),
     timezone: "UTC",
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   const known = library.skills[1];
@@ -59,7 +58,7 @@ describe("a placed learner's phase challenges", () => {
   it("keeps a challenge only for a phase with something to study, and after its lessons", async () => {
     const { goal, plan } = await placedLearner();
 
-    await changeGoalPlan({
+    await changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ kind: "setDailyMinutes", minutes: 5 }], timeZone: "UTC" },
     });

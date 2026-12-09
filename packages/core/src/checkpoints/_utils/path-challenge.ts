@@ -6,7 +6,7 @@ import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { hasSavedPath } from "../../plans/path/compute-path";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,

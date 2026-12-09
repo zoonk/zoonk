@@ -115,17 +115,6 @@ export const goalUnderstandingViewSchema = z
   .discriminatedUnion("status", [
     z.object({
       goals: z.array(understoodGoalSchema).min(1).meta({ description: "The main goal first" }),
-      schedule: z.object({
-        dailyMinutes: z
-          .int()
-          .meta({ description: "Minutes a day for all the goals: what the learner said, or 15" }),
-        studyDays: z.array(z.int()).nullable(),
-        studyTime: z.string().nullable(),
-        studyTimeNote: z
-          .string()
-          .nullable()
-          .meta({ description: "When the learner studies, in their words" }),
-      }),
       status: z.literal("goals"),
     }),
     z.object({
@@ -244,7 +233,7 @@ const pathUnderstoodGoalSchema = understoodGoalSchema
   .extend({ draft: pathGoalDraftSchema })
   .meta({ id: "PathUnderstoodGoal" });
 
-export const pathGoalUnderstandingViewSchema = z
+const pathGoalUnderstandingViewSchema = z
   .discriminatedUnion("status", [
     z.object({ goals: z.array(pathUnderstoodGoalSchema).min(1), status: z.literal("goals") }),
     goalUnderstandingViewSchema.options[1],

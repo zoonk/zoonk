@@ -4,7 +4,7 @@ import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { type DifficultyBias } from "../plans/planner/plan-state";
+import { type DifficultyBias } from "../plans/path/plan-state";
 import { getTodayStudySession } from "./_test-utils/open-today";
 import {
   SESSION_NOW,

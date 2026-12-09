@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { readSelectedItemFacts } from "../../plans/_utils/selected-item-contract";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 
 /** The lessons the plan gives a day, including one it splits between that day and later ones. */
 export async function loadDayLessonIds({

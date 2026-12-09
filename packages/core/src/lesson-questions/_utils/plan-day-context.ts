@@ -16,7 +16,7 @@ import { WEEKLY_CHALLENGE_KINDS } from "../../checkpoints/_utils/load-weekly-cha
 import { isPastPlusOnlyMock } from "../../checkpoints/plus-only-mock";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PlanItemView, type PlanView } from "../../plans/plan-view-contract";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { isCatchingUp, loadCatchUpItems } from "../../sessions/_utils/catch-up";
 import { loadStudySessionView } from "../../sessions/_utils/load-session-view";
 import { findSavedDaySession } from "../../sessions/_utils/saved-day-session";

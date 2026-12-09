@@ -9,7 +9,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { settleMistakePracticeBlock } from "../mistakes/_utils/settle-practice-run";
 import { isBalancedLanguageDue } from "../plans/_utils/balanced-language-due";
 import { readUnitCallFact } from "../plans/_utils/unit-call-fact";
-import { toIsoDate } from "../plans/planner/plan-calendar";
+import { toIsoDate } from "../plans/path/plan-date";
 import { getSession } from "../users/get-session";
 import { isStudyBlockSkipDayOpen } from "./_utils/block-skip";
 import { lockStudyBlockClocks, pausedBlockTiming } from "./_utils/block-timing";

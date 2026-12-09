@@ -17,7 +17,7 @@ import { getLanguageDetails } from "../_utils/plan-unchanged";
 import { type PlanChangeRecord, revalidatePlanTags } from "../_utils/replan";
 import { keepGoalConnections } from "../goal-connections";
 import { PlanConflictError } from "../plan-conflict";
-import { type ComputedPath, contentSettings } from "./compute-path";
+import { type ComputedPath } from "./compute-path";
 import { loadOpenSetKeys } from "./load-path-inputs";
 import { type OnPathLessonStates, readOpenPathLessonStates } from "./open-lesson-states";
 import { isPathOperation, isPathProposal } from "./path-operations";
@@ -132,7 +132,7 @@ async function writePathMetadata({
       graph,
       inputsKey: computed.inputsKey,
       phases: built.phases,
-      settings: contentSettings(state.settings),
+      settings: state.settings,
       sourceSkillIds,
       version: { increment: 1 },
     },
@@ -217,7 +217,7 @@ export async function commitPath({
     await afterChange?.(tx, created.id);
 
     if (isUndoableChange(created)) {
-      await savePlanSnapshot({ changeId: created.id, context, tx, withDay: false });
+      await savePlanSnapshot({ changeId: created.id, context, tx });
     }
 
     return created.id;

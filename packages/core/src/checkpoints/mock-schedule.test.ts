@@ -6,7 +6,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import * as mockBlocks from "./_utils/mock-schedule-blocks";
 import { changeMockSchedule, getMockSchedule, undoMockSchedule } from "./mock-schedule";

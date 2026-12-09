@@ -10,10 +10,8 @@ import {
 } from "../../plans/path/path-progress";
 import { getSession } from "../../users/get-session";
 import { type GoalPathView, type GoalView } from "../goal-contract";
-import { toGoalPathView } from "./goal-view";
 
-export async function readGoalPathView(view: GoalView): Promise<GoalPathView> {
-  const projected = toGoalPathView(view);
+export async function readGoalPathView(projected: GoalView): Promise<GoalPathView> {
   const session = await getSession();
 
   if (!session || !projected.plan) {
@@ -21,14 +19,14 @@ export async function readGoalPathView(view: GoalView): Promise<GoalPathView> {
   }
 
   const userId = session.user.id;
-  const goal = await readOwnedGoal(userId, view.id);
+  const goal = await readOwnedGoal(userId, projected.id);
 
   if (!goal) {
     return projected;
   }
 
   const [items, required] = await Promise.all([
-    readPathItems(userId, view.id),
+    readPathItems(userId, projected.id),
     arePhaseChallengesRequired({
       goalKind: goal.kind,
       readSubscription: readActiveSubscription,

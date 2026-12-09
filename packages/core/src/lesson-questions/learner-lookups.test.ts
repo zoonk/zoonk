@@ -20,7 +20,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getUsageRule } from "../entitlements/limits";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
-import { toIsoDate } from "../plans/planner/plan-calendar";
+import { toIsoDate } from "../plans/path/plan-date";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";

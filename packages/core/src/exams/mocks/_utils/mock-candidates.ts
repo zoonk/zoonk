@@ -12,7 +12,7 @@ import { GRADABLE_ITEM_FORMATS } from "../../../learner/_utils/choice-items";
 import { getLessonSkillRows, toIdKey } from "../../../library/_utils/shared-rows";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { fitsExamChoice, getExamChoiceFormats } from "../../../library/exams/exam-choice-format";
-import { parsePlanGraph } from "../../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { getItemFormatKey, getMockFormatMix } from "../mock-format-mix";
 import { type MockCandidate } from "../mock-plan";
 import { unavailableMockUse } from "./mock-item-uses";

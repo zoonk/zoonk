@@ -1,7 +1,7 @@
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type CourseOutlineChapter } from "../../goals/_utils/course-plan-graph";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { type PlanGraph } from "../../plans/path/plan-state";
 
 export function getCourseEstimateAreas({
   chapters,

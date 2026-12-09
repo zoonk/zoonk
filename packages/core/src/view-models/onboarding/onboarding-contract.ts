@@ -6,22 +6,20 @@ import {
   examChoicePickSchema,
 } from "../../exams/choices/exam-choice-contract";
 import { type SuggestedCountry, countryCodeSchema } from "../../goals/country-contract";
-import { type DaySplit } from "../../goals/daily-budget";
 import { type GoalView } from "../../goals/goal-contract";
 import { MAX_GOAL_PROMPT_LENGTH, MAX_GOAL_SOURCES } from "../../goals/goal-input-limits";
 import { reasonAnswerSchema } from "../../language/aims/language-aim-schemas";
 import { type OnboardingLanguageAim } from "../../language/aims/language-aims";
+import { answerTimeZoneSchema as timeZoneSchema } from "../../learner/contract";
 import { type SourceReadStatus } from "../../library/sources/source-contract";
 import { type GoalWarmUp } from "../../library/warm-ups/warm-up-contract";
 import { type NoSitting } from "../../plans/plan-view-contract";
-import { type PlanReadiness } from "../../plans/time-advice-contract";
 import { learningProfileUpdateSchema } from "../../profile/learning-profile-contract";
 import { profileOnboardingAnswerSchemas } from "../../profile/questions/profile-onboarding-contract";
 import { type ProfileQuestionsView } from "../../profile/questions/profile-question-contract";
 import { learnerLanguageSchema } from "./learner-language-schema";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 import { type OnboardingPlacement } from "./onboarding-placement-contract";
-import { scheduleAnswerSchema, timeZoneSchema } from "./schedule-answer-schema";
 import { type GoalUnderstandingView } from "./understood-goal-contract";
 
 export { onboardingPlacementSchema } from "./onboarding-placement-contract";
@@ -29,7 +27,6 @@ export type {
   GoalUnderstandingView,
   OnboardingExamDate,
   UnderstoodGoalView,
-  UnderstoodSchedule,
 } from "./understood-goal-contract";
 
 const MAX_KNOWN_SUBJECTS = 40;
@@ -137,7 +134,6 @@ export const ONBOARDING_QUESTIONS = [
   "followUps",
   "examChoice",
   "level",
-  "schedule",
 ] as const;
 
 export type OnboardingQuestion = (typeof ONBOARDING_QUESTIONS)[number];
@@ -199,19 +195,14 @@ export type OnboardingView = {
   /** Searched again after all questions; null before then or when no public course fits. */
   libraryCourse: OnboardingLibraryCourse | null;
   /** As the time answers say it, so the time question opens on its wait while the plan can't answer. */
-  planReadiness: PlanReadiness;
+  planReadiness: { ready: boolean; readingNotice: boolean };
   /** The learner pressed the reveal's action. Until then resume brings the reveal back, and a reveal an action opened plays its moment. */
   planRevealed: boolean;
   placement: OnboardingPlacement | null;
   /** How long the level question's quick test takes: a language goal's is its level test. */
   quickTestMinutes: number;
-  /** Initial choice only; preserve course-page selections and never imply the recommendation guarantees plan coverage. */
-  recommendedMinutes: number;
-  startsOnRecommended: boolean;
   /** Onboarding screens still ahead, in order, ending with the plan. */
   steps: OnboardingStep[];
-  /** The daily times the time question offers, `recommendedMinutes` among them. */
-  timeChoices: { minutes: number; split: DaySplit | null }[];
   /**
    * The goal's deck for its waits: `writing` once a run claimed it, so a wait opens on the quiz with
    * its card still coming, and `ready` once its cards can be read. Null when none is coming (a
@@ -296,7 +287,6 @@ export const onboardingAnswerInputSchema = z
         requestPlacement: z.literal(true).optional(),
       })
       .strict(),
-    scheduleAnswerSchema,
     z
       .object({
         attemptId: uuidSchema()

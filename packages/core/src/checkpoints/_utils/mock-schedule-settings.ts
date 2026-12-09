@@ -1,7 +1,7 @@
 import { loadWeeklyOutline } from "../../exams/mocks/_utils/plan-weekly-mock";
 import { readScheduledStructure } from "../../exams/mocks/_utils/read-mock-structure";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { type PlanSettings } from "../../plans/planner/plan-state";
+import { toIsoDate } from "../../plans/path/plan-date";
+import { type PlanSettings } from "../../plans/path/plan-state";
 import { type OwnedChallenge } from "./owned-challenge";
 
 type Source = { challenge: OwnedChallenge; date: Date; settings: PlanSettings };

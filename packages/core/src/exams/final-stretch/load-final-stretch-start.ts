@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { parsePlanPhases } from "../../plans/planner/plan-state";
+import { parsePlanPhases } from "../../plans/path/plan-state";
 import { getFinalStretchStart } from "./final-stretch-rules";
 
 export async function loadFinalStretchStart(

@@ -1,7 +1,7 @@
 import { type Goal, type StudySessionBlock } from "@zoonk/db";
 import { readSelectedItemFacts } from "../../plans/_utils/selected-item-contract";
-import { isStandIn } from "../../plans/planner/plan-item-rules";
-import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { isStandIn } from "../../plans/path/plan-item-rules";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { readBlockPayload } from "../block-payload";
 import { getSessionDayMinutes } from "../fresh-start";
 import { getSessionUsedMinutes } from "../session-minutes";

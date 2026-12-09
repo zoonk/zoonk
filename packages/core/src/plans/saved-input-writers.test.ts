@@ -10,8 +10,8 @@ import { findCourseWeightsLookup, recordCourseWeights } from "../goals/course-we
 import { submitChapterTestOut } from "../learner/test-out/submit-chapter-test-out";
 import { holdBackLessonDraft } from "../library/generation/hold-back-lesson";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import * as refresh from "./refresh-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import * as refresh from "./refresh-goal-path";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -27,7 +27,6 @@ async function setup(examBlueprintId?: string) {
   ]);
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     details: {
       answered: ["purpose", "target", "level", "targetDate", "buddy", "placement", "schedule"],
       institution: "Test university",
@@ -42,7 +41,7 @@ async function setup(examBlueprintId?: string) {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
   const read = () => prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
   return { goal, library, read, user };
@@ -149,7 +148,7 @@ describe("saved input writers", () => {
     });
 
     const renew = vi
-      .spyOn(refresh, "refreshGoalPlan")
+      .spyOn(refresh, "refreshGoalPath")
       .mockRejectedValueOnce(new Error("Refresh interrupted"));
 
     const input = {

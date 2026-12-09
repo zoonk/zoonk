@@ -13,7 +13,7 @@ import {
   getReaderScriptView,
 } from "../../../language/reading-script/_utils/reader-script";
 import { toLearnerBlueprint } from "../../../library/exams/words/learner-exam";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../../plans/path/plan-date";
 import { isGoalPathSetupLeft } from "../../../view-models/onboarding/onboarding-steps";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { type LearnerSummaryGoal } from "../learner-summary-contract";

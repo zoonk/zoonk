@@ -15,7 +15,7 @@ import {
   getPlacementQuickFormat,
 } from "../learner/placement/placement-quick-format";
 import { getWeeklyActivity } from "../plans/_utils/selected-item-contract";
-import { parsePlanGraph, parsePlanPhases } from "../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanPhases } from "../plans/path/plan-state";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { loadExamPrepAccess } from "../sessions/_utils/load-exam-access";
 import { getSkippedSkillIds } from "../sessions/_utils/review-skills";

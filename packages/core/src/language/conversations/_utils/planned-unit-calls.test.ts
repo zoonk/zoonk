@@ -17,7 +17,7 @@ import { completeLibraryLesson } from "../../../lesson-player/complete-library-l
 import { startLibraryLesson } from "../../../lesson-player/start-library-lesson";
 import { isBalancedLanguageDue } from "../../../plans/_utils/balanced-language-due";
 import { readPlanUnitCalls } from "../../../plans/_utils/plan-unit-call-view";
-import { parsePlanGraph, parsePlanPhases } from "../../../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanPhases } from "../../../plans/path/plan-state";
 import { proposeBalancedLanguageFocus } from "../../../plans/propose-balanced-language-focus";
 import { buildCheckpointBlock } from "../../../sessions/_utils/planned-checkpoint-block";
 import { readBlockPayload } from "../../../sessions/block-payload";

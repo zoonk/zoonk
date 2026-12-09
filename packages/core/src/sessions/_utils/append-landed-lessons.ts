@@ -1,7 +1,7 @@
 import "server-only";
 import { type StudySessionBlock, prisma } from "@zoonk/db";
 import { PlanConflictError } from "../../plans/plan-conflict";
-import { getItemKey } from "../../plans/planner/plan-items";
+import { getItemKey } from "../../plans/path/plan-items";
 import { getVisibleSessionTotal } from "../session-minutes";
 import { hasSameBlocks } from "./day-block-content";
 import { withSessionAppendLock } from "./extra-blocks";

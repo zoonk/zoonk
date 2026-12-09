@@ -5,8 +5,8 @@ import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPlanScope } from "../../plans/_utils/plan-scope";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
-import { LEARN_KINDS, isStandIn } from "../../plans/planner/plan-item-rules";
-import { parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
+import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
+import { parsePlanPhases, parsePlanSettings } from "../../plans/path/plan-state";
 import {
   type CertifiableItem,
   type CertificateUnit,

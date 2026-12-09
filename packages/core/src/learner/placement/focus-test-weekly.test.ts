@@ -10,7 +10,7 @@ import {
 } from "../../plans/_utils/plan-change-payload";
 import { changeGoalPlan } from "../../plans/change-goal-plan";
 import { decidePlanChange } from "../../plans/decide-plan-change";
-import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { proposePlanChange } from "../../plans/propose-plan-change";
 import { rebalancePlanAfterSession } from "../../preparation/rebalance-plan";
 import { PLAN_SHOWN, shortPlanExamGoalFixture } from "../_test-utils/exam-test-goal";

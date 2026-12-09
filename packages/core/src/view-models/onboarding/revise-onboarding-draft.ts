@@ -31,13 +31,11 @@ async function applyEdit({
   attempt = 1,
   draft,
   edit,
-  ordered,
   userId,
 }: {
   attempt?: number;
   draft: OnboardingDraft;
   edit: OnboardingDraftEdit;
-  ordered: boolean;
   userId: string;
 }): Promise<ReviseOnboardingDraftResult> {
   const understanding =
@@ -47,12 +45,8 @@ async function applyEdit({
     return { status: "conflict" };
   }
 
-  if (ordered && edit.field === "studyTime") {
-    return { status: "invalid" };
-  }
-
   if (edit.field === "targetDate") {
-    if (ordered && understanding.goals[edit.goal]?.draft.kind !== "exam") {
+    if (understanding.goals[edit.goal]?.draft.kind !== "exam") {
       return { status: "invalid" };
     }
 
@@ -123,7 +117,7 @@ async function applyEdit({
   }
 
   return attempt < MAX_ATTEMPTS
-    ? applyEdit({ attempt: attempt + 1, draft: current, edit, ordered, userId })
+    ? applyEdit({ attempt: attempt + 1, draft: current, edit, userId })
     : { status: "conflict" };
 }
 
@@ -134,11 +128,9 @@ async function applyEdit({
 async function reviseDraft({
   draftId,
   edit,
-  ordered,
 }: {
   draftId: string;
   edit: OnboardingDraftEdit;
-  ordered: boolean;
 }): Promise<ReviseOnboardingDraftResult> {
   const session = await getSession();
 
@@ -149,17 +141,13 @@ async function reviseDraft({
   const userId = session.user.id;
   const draft = await findOwnedDraft({ draftId, userId });
 
-  return draft ? applyEdit({ draft, edit, ordered, userId }) : { status: "notFound" };
-}
-
-export function reviseOnboardingDraft(input: Omit<Parameters<typeof reviseDraft>[0], "ordered">) {
-  return reviseDraft({ ...input, ordered: false });
+  return draft ? applyEdit({ draft, edit, userId }) : { status: "notFound" };
 }
 
 export async function revisePathOnboardingDraft(input: {
   draftId: string;
   edit: PathOnboardingDraftEdit;
 }) {
-  const result = await reviseDraft({ ...input, ordered: true });
+  const result = await reviseDraft({ ...input });
   return "draft" in result ? { ...result, draft: toPathDraftView(result.draft) } : result;
 }

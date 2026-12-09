@@ -6,8 +6,8 @@ import { toExamOutline } from "../library/curriculum/exam-curriculum-outline";
 import { findExamSkillGraph } from "../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
 import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
-import { createGoalPlan } from "../plans/create-goal-plan";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { loadCourseOutline, plansFromCourseOutline } from "./_utils/course-outline";
 import { toCoursePlanGraph } from "./_utils/course-plan-graph";
 import { readCourseStart, unpinnedCourseSourceId } from "./course-start-details";
@@ -72,6 +72,6 @@ export async function prepareCourseGoalPlan({
       ? await prunePlanNoticeGraph({ graph, subjects: toExamOutline(blueprint).subjects })
       : { graph };
 
-    await createGoalPlan({ goalId, graph: pruned.graph, platform });
+    await createGoalPath({ goalId, graph: pruned.graph, platform });
   }
 }

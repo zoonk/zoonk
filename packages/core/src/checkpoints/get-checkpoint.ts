@@ -5,7 +5,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { loadMilestoneCounts } from "../milestones/award-milestones";
 import { hasSavedPath } from "../plans/path/compute-path";
-import { parsePlanPhases } from "../plans/planner/plan-state";
+import { parsePlanPhases } from "../plans/path/plan-state";
 import { getFightWeek } from "../plans/planner/weekly-trickster-plan";
 import { findOwnedStudyBlock } from "../sessions/_utils/study-session-access";
 import { type BlockPayload, readBlockPayload } from "../sessions/block-payload";

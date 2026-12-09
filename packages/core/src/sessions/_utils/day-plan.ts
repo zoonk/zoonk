@@ -11,8 +11,8 @@ import {
 import { loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { getLearnerTier } from "../../lookahead/learner-lookahead";
-import { fromIsoDate } from "../../plans/planner/plan-calendar";
-import { parsePlanGraph, parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
+import { fromIsoDate } from "../../plans/path/plan-date";
+import { parsePlanGraph, parsePlanPhases, parsePlanSettings } from "../../plans/path/plan-state";
 import { readBlockPayload } from "../block-payload";
 import { getGoalDayMinutes } from "./day-minutes";
 import { getSessionChallenges } from "./day-stretch";

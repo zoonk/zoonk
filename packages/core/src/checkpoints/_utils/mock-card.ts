@@ -16,8 +16,8 @@ import {
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
 import { type MockIdentity, findScheduledMock } from "../../plans/planner/mock-identity";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { toIsoDate } from "../../plans/path/plan-date";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { toMockConditions } from "../weekly-challenge-rules";
 
 /** Future mocks show exam conditions, since the bank will grow before their questions are selected. */

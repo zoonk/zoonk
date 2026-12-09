@@ -10,10 +10,10 @@ import {
   fromIsoDate,
   getWeekdayMinutes,
   toIsoDate,
-} from "../../plans/planner/plan-calendar";
+} from "../../plans/path/plan-date";
 import { type PlanEffect } from "../../plans/planner/plan-effect";
-import { type PlanChangeRefusal } from "../../plans/planner/plan-operations";
-import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { type PlanChangeRefusal } from "../../plans/path/plan-operations";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { isWeeklyMoveDateAllowed } from "../../plans/planner/weekly-move-date";
 import { type StudySessionTimeZoneInput } from "../../sessions/contract";
 import { type ChallengeStatus } from "../challenge-contract";

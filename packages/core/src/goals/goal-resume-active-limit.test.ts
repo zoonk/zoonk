@@ -6,25 +6,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { holdLearnerLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../plans/create-goal-plan";
-import { createOnboardingGoals } from "../view-models/onboarding/create-onboarding-goals";
-import { type GoalUpdateInput } from "./goal-contract";
-import { updateGoal } from "./update-goal";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { createPathOnboardingGoals } from "../view-models/onboarding/create-onboarding-goals";
+import { updatePathGoal } from "./update-goal";
 
 const MONDAY = new Date("2020-09-28T12:00:00Z");
 const A_WEEK_LATER = new Date("2020-10-06T12:00:00Z");
 const ANY_STATEMENT = /./u;
 
 async function goalFor({ ready, userId }: { ready: boolean; userId: string }): Promise<Goal> {
-  const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 12,
-    settings: { startDate: "2020-09-28" },
-    userId,
-  });
+  const { goal } = await unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId });
 
   if (ready) {
     const library = await planLibraryFixture({ skills: [{ lessons: 4 }] });
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
   }
 
   return goal;
@@ -42,7 +37,7 @@ async function pausedGoals({ count, ready }: { count: number; ready: boolean }) 
   await learningProfileFixture({ activeGoalId: goals[0]?.id, userId: user.id });
 
   await Promise.all(
-    goals.map((goal) => updateGoal({ goalId: goal.id, input: { status: "paused" } })),
+    goals.map((goal) => updatePathGoal({ goalId: goal.id, input: { status: "paused" } })),
   );
 
   await Promise.all([goalFixture({ userId: user.id }), goalFixture({ userId: user.id })]);
@@ -104,7 +99,7 @@ describe("resuming a goal claims the active slot under the learner lock", () => 
 
       const results = await queueBehindLearnerLock(
         user.id,
-        goals.map((goal) => () => updateGoal({ goalId: goal.id, input: { status: "active" } })),
+        goals.map((goal) => () => updatePathGoal({ goalId: goal.id, input: { status: "active" } })),
       );
 
       expect(results.map((result) => result.status)).toStrictEqual(["updated", "limitReached"]);
@@ -125,11 +120,10 @@ describe("resuming a goal claims the active slot under the learner lock", () => 
 
     const [created, resumed] = await queueBehindLearnerLock<{ status: string }>(user.id, [
       () =>
-        createOnboardingGoals({
-          dailyMinutes: 15,
+        createPathOnboardingGoals({
           goals: [{ kind: "learn", language: "en", prompt: "Learn chemistry", title: "Chemistry" }],
         }),
-      () => updateGoal({ goalId: paused?.id ?? "", input: { status: "active" } }),
+      () => updatePathGoal({ goalId: paused?.id ?? "", input: { status: "active" } }),
     ]);
 
     expect(created).toMatchObject({ status: "created" });
@@ -137,14 +131,14 @@ describe("resuming a goal claims the active slot under the learner lock", () => 
     await expect(countActive(user.id)).resolves.toBe(3);
   });
 
-  it.each<{ input: GoalUpdateInput; ready: boolean }>([
-    { input: { dailyMinutes: 30, displayName: "Changed" }, ready: false },
-    { input: { targetDate: "2021-06-01" }, ready: false },
-    { input: { details: { reason: "Travel" }, timeZone: "America/Sao_Paulo" }, ready: false },
-    { input: { dailyMinutes: 30, displayName: "Changed" }, ready: true },
-    { input: { targetDate: "2021-06-01" }, ready: true },
-    { input: { details: { reason: "Travel" }, timeZone: "America/Sao_Paulo" }, ready: true },
-  ])(
+  it.each<{ input: Omit<Parameters<typeof updatePathGoal>[0]["input"], "status">; ready: boolean }>(
+    [
+      { input: { displayName: "Changed" }, ready: false },
+      { input: { details: { reason: "Travel" }, timeZone: "America/Sao_Paulo" }, ready: false },
+      { input: { displayName: "Changed" }, ready: true },
+      { input: { details: { reason: "Travel" }, timeZone: "America/Sao_Paulo" }, ready: true },
+    ],
+  )(
     "changes nothing when a resume with $input is refused (ready plan: $ready)",
     async ({ input, ready }) => {
       const { goals, user } = await pausedGoals({ count: 2, ready });
@@ -152,8 +146,8 @@ describe("resuming a goal claims the active slot under the learner lock", () => 
       const before = await readGoalAndPlan(second?.id ?? "");
 
       const [resumed, refused] = await queueBehindLearnerLock(user.id, [
-        () => updateGoal({ goalId: first?.id ?? "", input: { status: "active" } }),
-        () => updateGoal({ goalId: second?.id ?? "", input: { ...input, status: "active" } }),
+        () => updatePathGoal({ goalId: first?.id ?? "", input: { status: "active" } }),
+        () => updatePathGoal({ goalId: second?.id ?? "", input: { ...input, status: "active" } }),
       ]);
 
       expect(resumed).toMatchObject({ status: "updated" });

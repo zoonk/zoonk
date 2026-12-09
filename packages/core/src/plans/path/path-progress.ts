@@ -1,13 +1,13 @@
-import { LEARN_KINDS } from "../planner/plan-item-rules";
-import { type PathItem } from "./path-item";
+import { type PlanItem } from "@zoonk/db";
+import { LEARN_KINDS } from "../path/plan-item-rules";
 
-type Work = Pick<PathItem, "kind" | "phase" | "status">;
+type Work = Pick<PlanItem, "kind" | "phase" | "status">;
 
-export function isPathLesson(item: Pick<PathItem, "kind" | "status">) {
+export function isPathLesson(item: Pick<PlanItem, "kind" | "status">) {
   return LEARN_KINDS.has(item.kind) && item.status !== "skipped";
 }
 
-export function isPathLessonFinished(item: Pick<PathItem, "status">) {
+export function isPathLessonFinished(item: Pick<PlanItem, "status">) {
   return item.status === "done" || item.status === "testedOut";
 }
 

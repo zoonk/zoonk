@@ -3,10 +3,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { getGoalPlan } from "./get-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { getGoalPath } from "./get-goal-plan";
 
 const SKILL_SIZE = 30;
 const WRITTEN = 3;
@@ -24,14 +24,13 @@ describe("a topic whose lessons aren't written yet", () => {
     });
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 5,
       targetDate: new Date(Date.now() + 60 * MS_PER_DAY),
       timezone: "UTC",
       userId: user.id,
     });
 
     mockSession(user.id);
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     const standIns = await prisma.planItem.findMany({
       orderBy: { position: "asc" },
@@ -45,8 +44,8 @@ describe("a topic whose lessons aren't written yet", () => {
     expect([...saved.values()].every((lessons) => lessons >= 1 && lessons < left)).toBe(true);
 
     const [viewed, syllabus] = await Promise.all([
-      getGoalPlan(goal.id),
-      getSyllabusView({ goalId: goal.id }),
+      getGoalPath(goal.id),
+      getPathSyllabusView({ goalId: goal.id }),
     ]);
 
     const writingRows =

@@ -8,11 +8,12 @@ import {
 import { readGoalRebuildRequest, setGoalRebuildAudience } from "../../goals/goal-rebuild-follow-up";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type PlanOperation } from "../plan-contract";
-import { type AudienceCause, type AudienceMove, type LessonAudience } from "../planner/plan-effect";
 import { parsePlanChangePayload, toPlanChangePayload } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";
 import { replaceWaitingProposals } from "./replace-waiting-proposals";
 import { revalidatePlanTags } from "./replan";
+
+export type LessonAudience = "general" | "practitioner";
 
 export const AUDIENCE_SOURCE = "audience";
 
@@ -45,40 +46,6 @@ async function readCurrentAudience({
 }): Promise<LessonAudience> {
   const owed = await readGoalRebuildRequest({ db, goal });
   return (owed?.failed ? null : owed?.audience) ?? getBuiltAudience(goal);
-}
-
-function getCause(evidence: AudienceEvidence): AudienceCause {
-  if (evidence === "goDeeper") {
-    return "goDeeper";
-  }
-
-  return evidence === "hardWindow" ? "hardLessons" : "background";
-}
-
-export function toAudienceMove({
-  audience,
-  evidence,
-  goal,
-}: {
-  audience: LessonAudience;
-  evidence?: AudienceEvidence;
-  goal: Pick<Goal, "audience">;
-}): AudienceMove {
-  return {
-    after: audience,
-    before: getBuiltAudience(goal),
-    ...(evidence && { cause: getCause(evidence) }),
-  };
-}
-
-export function toAudienceEffect(move: AudienceMove) {
-  return {
-    audience: move,
-    endDateAfter: null,
-    endDateBefore: null,
-    lessonsAdded: 0,
-    lessonsRemoved: 0,
-  };
 }
 
 async function hasSameEvidence({
@@ -174,8 +141,8 @@ export async function writeAudienceProposal({
       payload: toPlanChangePayload({
         ...(day && { audienceDay: day }),
         audienceEvidence: evidence,
-        effect: toAudienceEffect(toAudienceMove({ audience, evidence, goal })),
         operations,
+        pathEffect: { lessonsAdded: 0, lessonsRemoved: 0, topics: [] },
         source: AUDIENCE_SOURCE,
       }),
       planId,

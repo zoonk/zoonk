@@ -1,5 +1,5 @@
 import { type PlanItem } from "@zoonk/db";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { type CheckpointKind } from "../../sessions/brain-power";
 
 export type ChallengeReachItem = Pick<PlanItem, "kind" | "position" | "status"> & {

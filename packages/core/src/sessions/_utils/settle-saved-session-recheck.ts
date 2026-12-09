@@ -2,7 +2,7 @@ import { type Attempt, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { bringBackMissedLessons } from "../../plans/bring-back-missed-lessons";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { type StudySessionRow } from "./study-session-access";
 
 export async function settleSavedSessionRecheck({

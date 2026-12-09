@@ -15,7 +15,7 @@ import {
   type PlanSettings,
   parsePlanGraph,
   parsePlanSettings,
-} from "../../../plans/planner/plan-state";
+} from "../../../plans/path/plan-state";
 import { getKnownSubjects, getOwnLevel } from "../placement-contract";
 import { isOwnMaterialTest } from "../placement-material";
 import { getPlacementQuickFormat } from "../placement-quick-format";

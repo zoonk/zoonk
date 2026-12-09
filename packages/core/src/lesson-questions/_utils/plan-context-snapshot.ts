@@ -12,7 +12,7 @@ import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { getGoalPlan } from "../../plans/get-goal-plan";
 import { type PlanView } from "../../plans/plan-view-contract";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { type PlanStatus } from "../../preparation/plan-status";
 import { loadGoalCutoff } from "./goal-cutoff";
 import { loadCountryFacts, toContentCountryName } from "./plan-country-facts";

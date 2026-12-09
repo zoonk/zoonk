@@ -6,8 +6,6 @@ import { sharedWithSchema } from "../../plans/shared-exams-contract";
 
 const countSchema = z.int().min(0);
 const shareSchema = z.number().min(0).max(1);
-const isoDateSchema = z.iso.date();
-
 export const notPlannedReasonSchema = z
   .enum(["skipped", "pastBasics", "skippedBase", "known", "time", "missing"])
   .nullable()
@@ -39,9 +37,6 @@ const syllabusChapterSchema = z
       }),
     lessonsDone: countSchema,
     lessonsTotal: countSchema,
-    nextDate: isoDateSchema
-      .nullable()
-      .meta({ description: "The next day the plan studies it; null once it's done" }),
     plannedLessons: z
       .int()
       .min(1)
@@ -99,9 +94,6 @@ const syllabusTopicSchema = z
           "The heading the notice lists it under inside its subject, such as physics in ENEM's natural sciences: topics with the same heading come together, in order. Null when the subject has no headings",
       }),
     name: z.string().meta({ description: "The subject's name in the learner's language" }),
-    nextDate: isoDateSchema
-      .nullable()
-      .meta({ description: "When the plan studies it next; null once studied or when unknown" }),
     notPlannedReason: notPlannedReasonSchema,
     status: z
       .enum(["studied", "known", "inProgress", "toStudy", "notPlanned"])
@@ -182,9 +174,6 @@ export const syllabusSubjectSchema = z
           "When the notice's syllabus for it is a skills matrix (ENEM's competencies and abilities) and its `topics` are the contents the matrix is paired with: the matrix's statements, word for word, as detail. Empty otherwise",
       }),
     name: z.string().meta({ description: "The notice's own name for it, or the module's" }),
-    nextDate: isoDateSchema
-      .nullable()
-      .meta({ description: "The next day the plan studies it; null once done or out of the plan" }),
     notPlannedReason: notPlannedReasonSchema,
     preparation: shareSchema
       .nullable()
@@ -238,7 +227,6 @@ const pathNotPlannedReasonSchema = z
   .nullable();
 
 const pathSyllabusChapterSchema = syllabusChapterSchema
-  .omit({ nextDate: true })
   .extend({
     far: z
       .boolean()
@@ -255,7 +243,6 @@ const pathSyllabusChapterSchema = syllabusChapterSchema
   .meta({ id: "PathSyllabusChapter" });
 
 const pathSyllabusTopicSchema = syllabusTopicSchema
-  .omit({ nextDate: true })
   .extend({
     chapters: z.array(pathSyllabusChapterSchema),
     notPlannedReason: pathNotPlannedReasonSchema,
@@ -264,7 +251,7 @@ const pathSyllabusTopicSchema = syllabusTopicSchema
   .meta({ id: "PathSyllabusTopic" });
 
 export const pathSyllabusSubjectSchema = syllabusSubjectSchema
-  .omit({ leftOut: true, nextDate: true })
+  .omit({ leftOut: true })
   .extend({
     chapters: z.array(pathSyllabusChapterSchema),
     lessonsTotal: countSchema.meta({

@@ -7,7 +7,7 @@ import { LANGUAGE_AIMS, toLanguageAimView } from "../language/aims/language-aims
 import { loadPlanCourse } from "../plans/_utils/plan-course";
 import { type PathItem, loadPathItems } from "../plans/path/path-items";
 import { isPathFinished } from "../plans/path/path-progress";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { type PathNextLevelOffer } from "./next-level-offer-contract";
 
 type OfferInput = { goal: Goal; items: readonly PathItem[]; phaseChallengesRequired: boolean };

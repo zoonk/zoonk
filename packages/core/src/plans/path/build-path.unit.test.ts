@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type ExistingPlanItem } from "../planner/plan-items";
-import { type PlanGraphSkill, parsePlanSettings } from "../planner/plan-state";
+import { type ExistingPlanItem } from "../path/plan-items";
+import { type PlanGraphSkill, parsePlanSettings } from "../path/plan-state";
 import { type BuildPathInput, buildPath } from "./build-path";
 
 function skill(skillId: string, fields: Partial<PlanGraphSkill> = {}): PlanGraphSkill {
@@ -35,7 +35,6 @@ function savedLesson(id: string, position: number): ExistingPlanItem {
     lessonId: id,
     phase: 0,
     position,
-    scheduledFor: null,
     skillId: id,
     status: "todo",
     titleSnapshot: id,

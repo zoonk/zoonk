@@ -1,5 +1,5 @@
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { getStartOfWeek } from "../plans/planner/plan-calendar";
+import { getStartOfWeek } from "../plans/path/plan-date";
 import { toStudiedMinutes } from "../progress/studied-minutes";
 
 const MAX_BLOCK_TIME_FACTOR = 2;

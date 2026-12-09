@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { isConversationGoal } from "../language/conversations/_utils/planned-unit-calls";
 import { isBalancedLanguageDue } from "./_utils/balanced-language-due";
 import { BALANCED_LANGUAGE_SOURCE } from "./plan-change-contract";
-import { proposePlanChange } from "./propose-plan-change";
+import { proposePathChange } from "./propose-plan-change";
 
 export async function proposeBalancedLanguageFocus({
   goalId,
@@ -18,8 +18,7 @@ export async function proposeBalancedLanguageFocus({
     return;
   }
 
-  await proposePlanChange({
-    approval: "always",
+  await proposePathChange({
     goalId,
     isDue: ({ goal: current }) => current.userId === userId && isConversationGoal(current),
     operations: [{ focus: "balanced", kind: "setLanguageFocus" }],

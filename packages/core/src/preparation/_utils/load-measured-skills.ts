@@ -6,8 +6,8 @@ import {
   type loadGoalPlan,
 } from "../../learner/_utils/goal-skill-graph";
 import { readSurvivorOf } from "../../learner/_utils/plan-library-rows";
-import { getSkillArea } from "../../plans/planner/graph-areas";
-import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { getSkillArea } from "../../plans/path/graph-areas";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 
 export type PlanReader = typeof loadGoalPlan;
 

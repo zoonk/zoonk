@@ -12,8 +12,8 @@ import { getLocalDateInstants, getStartOfLocalDay } from "../learner/_utils/loca
 import { findOwnedGoal, getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readPathItems } from "../plans/path/path-items";
-import { addDays, getStartOfWeek } from "../plans/planner/plan-calendar";
-import { LEARN_KINDS } from "../plans/planner/plan-item-rules";
+import { addDays, getStartOfWeek } from "../plans/path/plan-date";
+import { LEARN_KINDS } from "../plans/path/plan-item-rules";
 import { LEARNING_DAY_WHERE, isLearningDay } from "../progress/progress-metrics";
 import { toStudiedMinutes } from "../progress/studied-minutes";
 import { type WeekDay } from "../sessions/daily-goal";

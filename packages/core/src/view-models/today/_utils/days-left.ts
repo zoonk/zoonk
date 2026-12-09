@@ -1,4 +1,4 @@
-import { daysBetween } from "../../../plans/planner/plan-calendar";
+import { daysBetween } from "../../../plans/path/plan-date";
 
 /** From the session's learner-local day; null without a date or after it passed. */
 export function getDaysLeft({

@@ -4,7 +4,7 @@ import { loadSessionWeeklyChallenge } from "../../checkpoints/_utils/load-weekly
 import { loadSessionWeeklyConversation } from "../../checkpoints/_utils/weekly-conversation";
 import { getMockPaperSkillIds } from "../../exams/mocks/_utils/plan-weekly-mock";
 import { loadPlannedUnitCalls } from "../../language/conversations/_utils/planned-unit-calls";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { type PlannedCheckpoint } from "../session-builder";
 import { type loadDayPlan } from "./day-plan";
 import { getLeadingChallenges } from "./day-stretch";

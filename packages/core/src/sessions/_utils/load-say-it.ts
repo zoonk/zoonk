@@ -5,7 +5,7 @@ import { readLanguageFocus } from "../../language/aims/language-focus";
 import { findPlayableStepRows } from "../../lesson-player/_utils/lesson-rows";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { loadLessonReplays } from "../../mistakes/mistake-replay";
-import { type PlanSettings } from "../../plans/planner/plan-state";
+import { type PlanSettings } from "../../plans/path/plan-state";
 import { type SayItLesson, readBlockPayload, readSayItLesson } from "../block-payload";
 import { type SayItCandidate, type SayItWork } from "./say-it-blocks";
 

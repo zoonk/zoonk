@@ -17,8 +17,8 @@ import {
   getEndOfWeek,
   getWeekdayMinutes,
   toIsoDate,
-} from "../plans/planner/plan-calendar";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+} from "../plans/path/plan-date";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { getSession } from "../users/get-session";
 import { findMockProgress, removeUnstartedMockBlocks } from "./_utils/mock-schedule-blocks";
 import { rescheduleMock } from "./_utils/mock-schedule-settings";

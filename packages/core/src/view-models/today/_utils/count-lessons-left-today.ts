@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { LEARN_KINDS } from "../../../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
 import {
   type SessionPlanItem,
   getSessionItemIdentity,

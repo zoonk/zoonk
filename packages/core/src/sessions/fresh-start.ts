@@ -1,5 +1,5 @@
 import { type StudyFreshStart } from "@zoonk/db";
-import { daysBetween } from "../plans/planner/plan-calendar";
+import { daysBetween } from "../plans/path/plan-date";
 import { isFullReviewDay } from "./full-review";
 
 /** Count days since the last study day: Monday to Thursday is three days, with two full days away. */

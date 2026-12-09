@@ -15,8 +15,8 @@ import {
   uniqueWord,
 } from "../library/identity/_test-utils/identity-mocks";
 import * as planContext from "./_utils/plan-context";
-import { createGoalPlan } from "./create-goal-plan";
-import { refreshGoalPlan } from "./refresh-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 async function setDailyMinutes({
   goalId,
@@ -66,7 +66,7 @@ describe("a plan worked out while the learner changes what it's planned from", (
 
     landAfterGoalRead(() => setDailyMinutes({ goalId: goal.id, minutes: 60, userId: user.id }));
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Phase" }],
@@ -83,7 +83,7 @@ describe("a plan worked out while the learner changes what it's planned from", (
       },
     });
 
-    await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
       status: "unchanged",
     });
   });
@@ -95,11 +95,11 @@ describe("a plan worked out while the learner changes what it's planned from", (
 
     landAfterGoalRead(() => setDailyMinutes({ goalId: goal.id, minutes: 60, userId: goal.userId }));
 
-    await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
       status: "refreshed",
     });
 
-    await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
       status: "unchanged",
     });
   });

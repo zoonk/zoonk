@@ -5,8 +5,6 @@ import { goalDraftSchema, targetRegionSchema } from "../../goals/goal-contract";
 import { readingScriptSchema } from "../../language/reading-script/reading-script-contract";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 
-const STUDY_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
-
 const ONBOARDING_DRAFT_TEXT_FIELDS = [
   "institution",
   "reason",
@@ -95,22 +93,7 @@ const goalEditOptions = [
     .strict(),
 ] as const;
 
-export const onboardingDraftEditSchema = z
-  .discriminatedUnion("field", [
-    ...goalEditOptions,
-    z
-      .object({
-        field: z.literal("studyTime"),
-        value: z
-          .string()
-          .regex(STUDY_TIME_PATTERN)
-          .meta({ description: "HH:mm, shared by every goal of the card" }),
-      })
-      .strict(),
-  ])
-  .meta({ id: "OnboardingDraftEdit" });
-
-export type OnboardingDraftEdit = z.infer<typeof onboardingDraftEditSchema>;
+export type OnboardingDraftEdit = PathOnboardingDraftEdit;
 
 export const pathOnboardingDraftEditSchema = z
   .discriminatedUnion("field", goalEditOptions)

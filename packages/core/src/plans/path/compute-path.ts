@@ -2,30 +2,14 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type PlanContext } from "../_utils/plan-context";
 import { hashKeyed } from "../_utils/plan-inputs-key";
-import { LEARN_KINDS } from "../planner/plan-item-rules";
-import { type PlanSettings, type PlanState } from "../planner/plan-state";
+import { LEARN_KINDS } from "../path/plan-item-rules";
+import { type PlanState } from "../path/plan-state";
 import { type BuiltPath, buildPath } from "./build-path";
 import { loadPathInputs } from "./load-path-inputs";
 import { getItemKey } from "./path-item";
 
 export function hasSavedPath(inputsKey: string | null): boolean {
   return inputsKey?.startsWith("path:") ?? false;
-}
-
-export function contentSettings({
-  checkpointOverflow: _checkpointOverflow,
-  lightWeeks: _lightWeeks,
-  mockFunding: _mockFunding,
-  mockSchedule: _mockSchedule,
-  movedEvents: _movedEvents,
-  pace: _pace,
-  shortMockMinutes: _shortMockMinutes,
-  startDate: _startDate,
-  weekdayMinutes: _weekdayMinutes,
-  writingSchedule: _writingSchedule,
-  ...settings
-}: PlanSettings) {
-  return settings;
 }
 
 type EffectItem = Pick<BuiltPath["items"][number], "key" | "lessons" | "skillId">;
@@ -102,7 +86,7 @@ export async function computePath({
 }) {
   const loaded = await loadPathInputs({ client, context, now, relearnSkillIds, state });
   const built = buildPath(loaded.input);
-  const settings = contentSettings(built.settings);
+  const { settings } = built;
   const saved = { ...state, graph: loaded.fullGraph, settings: built.settings };
 
   const inputsKey = `path:${hashKeyed({

@@ -1,7 +1,7 @@
 import { type PlanItemKind, type PlanItemStatus } from "@zoonk/db";
 import { interleave } from "@zoonk/utils/interleave";
 import { listCoreLessonItems } from "../plans/_utils/core-lessons";
-import { LEARN_KINDS } from "../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../plans/path/plan-item-rules";
 
 export const CHECKPOINT_QUESTIONS = 10;
 

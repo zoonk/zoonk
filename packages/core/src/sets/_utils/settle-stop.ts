@@ -3,7 +3,7 @@ import { type Goal, type GoalSetStop, type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { ensureOpenSet } from "./open-set";
 import { readReturningKey } from "./returning-lesson";
 import { type OpenSet, type SetFacts, loadSetFacts } from "./set-facts";

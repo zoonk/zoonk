@@ -5,7 +5,7 @@ import { readExamPicks } from "../../exams/choices/exam-choices";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { refreshTestSummary } from "../../learner/placement/_utils/test-sitting";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 
 export function readExamName(details: unknown): string | null {
   return getString(details, "examName")?.trim() || null;

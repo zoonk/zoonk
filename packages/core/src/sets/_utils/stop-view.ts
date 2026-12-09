@@ -5,7 +5,7 @@ import {
   WEEKLY_TRICKSTER_QUESTIONS,
 } from "../../checkpoints/checkpoint-rules";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
+import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../../sessions/block-minutes";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalStop, type StopKind } from "../set-contract";

@@ -96,12 +96,7 @@ export async function undoPathChange({
   const [computed, skillIds] = await Promise.all([
     computePath({
       context: { ...context, items },
-      state: testedOut
-        ? context.state
-        : {
-            ...snapshot.state,
-            goal: { ...snapshot.state.goal, dailyMinutes: context.goal.dailyMinutes },
-          },
+      state: testedOut ? context.state : snapshot.state,
     }),
     testedOut && !payload.startedPastSkillIds
       ? loadPlanItemSkillIds({ goalId: context.goal.id, planItemIds: payload.planItemIds })

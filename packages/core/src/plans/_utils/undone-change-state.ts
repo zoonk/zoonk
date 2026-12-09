@@ -47,7 +47,6 @@ export async function toUndone({ change, tx }: { change: PlanChange; tx: Transac
       ...asked,
       fromProposal: false,
       seenAt: null,
-      todaySession: null,
       versionAfter: null,
     }),
     status: "proposed" as const,

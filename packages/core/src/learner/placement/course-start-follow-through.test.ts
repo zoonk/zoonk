@@ -18,7 +18,7 @@ import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites
 import { finishChallengesFixture } from "../../plans/_test-utils/finish-challenges";
 import { decidePlanChange } from "../../plans/decide-plan-change";
 import { getGoalPlan } from "../../plans/get-goal-plan";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
 import { dueSkillFixture } from "../../sessions/_test-utils/session-goal";
 import { planSignals } from "../../sessions/_utils/living-plan-session";

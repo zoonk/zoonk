@@ -14,16 +14,15 @@ import { ensureQuickBaseLessons } from "../_utils/quick-bases";
 import { replaceWaitingProposals } from "../_utils/replace-waiting-proposals";
 import { type PlanChangeRecord, revalidatePlanTags } from "../_utils/replan";
 import { type ProposalAnswer, savePlanProposal } from "../_utils/save-plan-proposal";
-import { type DeepenCard } from "../deepen-card-contract";
+import { type PlanOperationError } from "../path/plan-operations";
 import { withPlanRetry } from "../plan-conflict";
 import { type PlanOperation } from "../plan-contract";
 import { type PathChangePreview, type PathChangeView } from "../plan-path-view-contract";
-import { getSkillArea } from "../planner/graph-areas";
-import { type PlanOperationError } from "../planner/plan-operations";
 import { commitPath } from "./commit-path";
 import { computePath, getPathEffect } from "./compute-path";
 import { type OnPathLessonStates } from "./open-lesson-states";
 import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
+import { readDeepeningCard } from "./path-deepening-card";
 import { isPathOperation } from "./path-operations";
 
 type PathEditInput = {
@@ -32,38 +31,6 @@ type PathEditInput = {
 };
 
 type InvalidEdit = { error: PlanOperationError | "retiredOperation"; status: "invalid" };
-
-function readDeepeningCard(
-  edit: Extract<Awaited<ReturnType<typeof evaluatePathEdit>>, { status: "evaluated" }>,
-): DeepenCard | undefined {
-  const operation = edit.operations.find((candidate) => candidate.kind === "deepenTopic");
-
-  if (!operation) {
-    return undefined;
-  }
-
-  const { graph, items } = edit.computed.built;
-  const lessons = new Map(items.map(({ lessonId, title }) => [lessonId, title]));
-  const anchor = lessons.get(operation.anchorLessonId);
-
-  const picked = operation.lessonIds.flatMap((id) => {
-    const title = lessons.get(id);
-    return title ? [{ kind: "ready" as const, title }] : [];
-  });
-
-  const skill = graph.skills.find(({ skillId }) => skillId === operation.skillId);
-
-  return {
-    donors: [],
-    incoming: [
-      ...(operation.redo && anchor ? [{ kind: "redo" as const, title: anchor }] : []),
-      ...picked,
-      ...(operation.write > 0 ? [{ kind: "new" as const, title: null }] : []),
-    ],
-    keptArea: skill ? getSkillArea({ graph, skill }) : null,
-    topic: operation.objective,
-  };
-}
 
 async function evaluatePathEdit({
   context,
@@ -152,12 +119,14 @@ export async function previewPathChange({
 async function commitPathEdit({
   context,
   edit,
+  extraWrites,
   onLessonStates,
   reason,
   source,
 }: {
   context: PlanContext;
   edit: Extract<Awaited<ReturnType<typeof evaluatePathEdit>>, { status: "evaluated" }>;
+  extraWrites?: Parameters<typeof commitPath>[0]["extraWrites"];
   onLessonStates?: OnPathLessonStates;
   reason: string;
   source: string;
@@ -182,6 +151,7 @@ async function commitPathEdit({
         tx,
       });
 
+      await extraWrites?.(tx);
       await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
     },
     onLessonStates,
@@ -195,14 +165,18 @@ type AppliedEdit =
 
 export async function applyPathEdit({
   context,
+  extraWrites,
   onLessonStates,
   operations,
   reason = "",
+  source = "learner",
 }: {
   context: PlanContext;
+  extraWrites?: Parameters<typeof commitPath>[0]["extraWrites"];
   onLessonStates?: OnPathLessonStates;
   operations: readonly PlanOperation[];
   reason?: string;
+  source?: string;
 }): Promise<AppliedEdit> {
   const edit = await evaluatePathEdit({ context, operations, writes: true });
 
@@ -217,9 +191,10 @@ export async function applyPathEdit({
   const changeId = await commitPathEdit({
     context,
     edit,
+    extraWrites,
     onLessonStates,
     reason,
-    source: "learner",
+    source,
   });
 
   if (!changeId) {
@@ -254,6 +229,10 @@ export async function changeGoalPath({
 
 export async function proposePathChange({
   answer,
+  extraWrites,
+  isDue,
+  noticeId,
+  retryOnConflict = true,
   goalId,
   operations,
   provenance = null,
@@ -261,6 +240,10 @@ export async function proposePathChange({
   source,
   timeZone,
 }: {
+  extraWrites?: Parameters<typeof savePlanProposal>[0]["extraWrites"];
+  isDue?: (context: PlanContext) => boolean;
+  noticeId?: string | null;
+  retryOnConflict?: boolean;
   answer?: Omit<ProposalAnswer, "keepOfferSize">;
   goalId: string;
   operations: readonly PlanOperation[];
@@ -273,11 +256,15 @@ export async function proposePathChange({
   | { status: "notDue" | "notFound" | "unchanged" }
   | { changeId: string; replaced: string[]; status: "proposed" }
 > {
-  return withPlanRetry(async () => {
+  const propose = async () => {
     const context = await loadPlanAtToken(goalId, { timeZone });
 
     if (!context) {
-      return { status: "notFound" };
+      return { status: "notFound" } as const;
+    }
+
+    if (isDue && !isDue(context)) {
+      return { status: "notDue" } as const;
     }
 
     const edit = await evaluatePathEdit({ context, operations, writes: false });
@@ -287,18 +274,20 @@ export async function proposePathChange({
     }
 
     if (edit.unchanged) {
-      return { status: "unchanged" };
+      return { status: "unchanged" } as const;
     }
 
     const officialDate = await findOfficialDate({ context, operations: edit.operations });
-    const deepen = readDeepeningCard(edit);
+    const deepen = readDeepeningCard({ built: edit.computed.built, operations: edit.operations });
 
     const change = await savePlanProposal({
       answer,
       context,
+      extraWrites,
       operations: edit.operations,
       payload: toPlanChangePayload({
         ...(deepen && { deepen }),
+        noticeId,
         officialDate,
         operations: edit.operations,
         pathEffect: edit.computed.effect,
@@ -310,13 +299,15 @@ export async function proposePathChange({
     });
 
     if (!change) {
-      return { status: "notDue" };
+      return { status: "notDue" } as const;
     }
 
     revalidatePlanTags(context.goal.userId);
 
-    return { changeId: change.id, replaced: change.replaced, status: "proposed" };
-  });
+    return { changeId: change.id, replaced: change.replaced, status: "proposed" } as const;
+  };
+
+  return retryOnConflict ? withPlanRetry(propose) : propose();
 }
 
 export async function loadPathEditResult({

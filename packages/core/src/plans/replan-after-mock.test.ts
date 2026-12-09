@@ -8,16 +8,12 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockConditionsSchema, mockResultSchema } from "../exams/mocks/mock-contract";
 import { PLAN_SHOWN } from "../learner/_test-utils/exam-test-goal";
-import { getTodayStudySession } from "../sessions/_test-utils/open-today";
-import { getTodayView } from "../view-models/today/get-today-view";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { loadMockMisses, loadPlanMockMisses } from "./_utils/mock-misses";
-import * as guard from "./_utils/mock-replan-guard";
-import { loadTodayPlanChange } from "./_utils/today-plan-change";
-import { createGoalPlan } from "./create-goal-plan";
-import { parsePlanPhases, parsePlanSettings } from "./planner/plan-state";
+import { createGoalPath } from "./create-goal-plan";
+import { parsePlanSettings } from "./path/plan-state";
 import { refreshGoalPath } from "./refresh-goal-path";
-import { catchUpMockReplan, replanAfterMock, replanPathAfterMock } from "./replan-after-mock";
+import { catchUpMockReplan, replanPathAfterMock } from "./replan-after-mock";
 
 /** A Wednesday, so the plan's first days teach (see `shortPlanExamGoalFixture`). */
 const START = new Date("2026-11-11T12:00:00Z");
@@ -27,7 +23,7 @@ const UTC = "UTC";
 
 type Outcome = "blank" | "right" | "wrong";
 
-async function setup({ dailyMinutes = 6 }: { dailyMinutes?: number } = {}) {
+async function setup() {
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
   vi.setSystemTime(START);
 
@@ -62,7 +58,6 @@ async function setup({ dailyMinutes = 6 }: { dailyMinutes?: number } = {}) {
 
   const { goal, plan } = await unplannedGoalFixture({
     ...PLAN_SHOWN,
-    dailyMinutes,
     examBlueprintId: blueprint.id,
     kind: "exam",
     targetDate: new Date(START.getTime() + 45 * MS_PER_DAY),
@@ -71,7 +66,7 @@ async function setup({ dailyMinutes = 6 }: { dailyMinutes?: number } = {}) {
   });
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const items = await Promise.all(
     library.skills.map((skill) =>
@@ -228,7 +223,6 @@ async function readPlan(planId: string) {
     firstDay,
     inputVersion: plan.inputVersion,
     items,
-    phaseEnds: parsePlanPhases(plan.phases).map((phase) => phase.endDate),
     settings: parsePlanSettings(plan.settings),
     version: plan.version,
   };
@@ -288,215 +282,6 @@ function relearnedStatuses({
     .map((item) => item.status);
 }
 
-describe(replanAfterMock, () => {
-  it("moves a topic the mock missed, not yet taught, earlier with the same phase dates and coverage, and leaves an aced one where it was", async () => {
-    const fixture = await setup();
-    const missed = lastTopic(fixture, "Direito");
-    const aced = fixture.library.skills[TOPICS_PER_AREA - 2]!;
-    const before = await readPlan(fixture.plan.id);
-
-    const mock = await finishedMock({
-      answers: [
-        { outcome: "wrong", skill: missed },
-        { outcome: "right", skill: aced },
-      ],
-      fixture,
-    });
-
-    await expect(
-      replanAfterMock({ goalId: fixture.goal.id, mockId: mock.id, now: new Date(), timeZone: UTC }),
-    ).resolves.toStrictEqual([missed.name]);
-
-    const after = await readPlan(fixture.plan.id);
-
-    expect(after.firstDay(missed)).toBeLessThan(before.firstDay(missed));
-    expect(after.firstDay(aced)).toBeGreaterThanOrEqual(before.firstDay(aced));
-    expect(after.phaseEnds).toStrictEqual(before.phaseEnds);
-    expect(after.coveredShare).toBeGreaterThanOrEqual(before.coveredShare ?? 0);
-    expect(after.settings.mockReplan).toStrictEqual({ applied: true, mockId: mock.id });
-
-    expect(after.changes.slice(before.changes.length).map((change) => change.kind)).toStrictEqual([
-      "mockReordered",
-    ]);
-
-    await expect(
-      loadTodayPlanChange({ goal: fixture.goal, now: new Date(), timeZone: UTC }),
-    ).resolves.toBeNull();
-  });
-
-  it("moves a missed topic's lesson up with the earlier lesson of the chapter run it shares", async () => {
-    const fixture = await setup();
-    const first = fixture.library.skills[TOPICS_PER_AREA - 2]!;
-    const missed = lastTopic(fixture, "Direito");
-    // Each topic has two lessons: the first topic's second and the missed topic's first teach both.
-    const earlier = fixture.library.lessons[(TOPICS_PER_AREA - 2) * 2 + 1]!;
-    const later = fixture.library.lessons[(TOPICS_PER_AREA - 1) * 2]!;
-
-    await prisma.lessonSkill.createMany({
-      data: [
-        { lessonId: earlier.id, skillId: missed.id },
-        { lessonId: later.id, skillId: first.id },
-      ],
-    });
-
-    const before = await readPlan(fixture.plan.id);
-    const mock = await finishedMock({ answers: [{ outcome: "wrong", skill: missed }], fixture });
-
-    await replanAfterMock({
-      goalId: fixture.goal.id,
-      mockId: mock.id,
-      now: new Date(),
-      timeZone: UTC,
-    });
-
-    const after = await readPlan(fixture.plan.id);
-    const was = before.items.findIndex((item) => item.lessonId === later.id);
-
-    const position = (lessonId: string) =>
-      after.items.findIndex((item) => item.lessonId === lessonId);
-
-    expect(position(later.id)).toBeLessThan(was);
-    expect(position(earlier.id)).toBeLessThan(position(later.id));
-  });
-
-  it("commits an earlier lesson position on the same date", async () => {
-    const fixture = await setup({ dailyMinutes: 90 });
-    const missed = lastTopic(fixture, "Direito");
-    const before = await readPlan(fixture.plan.id);
-    const mock = await finishedMock({ answers: [{ outcome: "wrong", skill: missed }], fixture });
-
-    await replanAfterMock({
-      goalId: fixture.goal.id,
-      mockId: mock.id,
-      now: new Date(),
-      timeZone: UTC,
-    });
-
-    const after = await readPlan(fixture.plan.id);
-
-    const links = await prisma.lessonSkill.findMany({ where: { skillId: missed.id } });
-    const lessonIds = new Set(links.map(({ lessonId }) => lessonId));
-
-    const first = (plan: typeof before) =>
-      plan.items.find(({ lessonId }) => lessonIds.has(lessonId ?? ""));
-
-    expect(first(after)?.scheduledFor).toStrictEqual(first(before)?.scheduledFor);
-    expect(first(after)?.position).toBeLessThan(first(before)?.position ?? -1);
-
-    await expect(
-      prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } }),
-    ).resolves.toMatchObject({ result: { movedTopics: [missed.name] } });
-  });
-
-  it("moves nothing for questions left blank", async () => {
-    const fixture = await setup();
-    const blank = lastTopic(fixture, "Direito");
-    const before = await readPlan(fixture.plan.id);
-    const mock = await finishedMock({ answers: [{ outcome: "blank", skill: blank }], fixture });
-
-    await expect(
-      replanAfterMock({ goalId: fixture.goal.id, mockId: mock.id, now: new Date(), timeZone: UTC }),
-    ).resolves.toStrictEqual([]);
-
-    const after = await readPlan(fixture.plan.id);
-
-    expect(after.items).toStrictEqual(before.items);
-    expect(after.changes).toHaveLength(before.changes.length);
-    expect(after.settings.mockReplan).toStrictEqual({ applied: true, mockId: mock.id });
-  });
-
-  it("brings back a topic taken as known in the same plan write that moves the missed one", async () => {
-    const { fixture, missed, mock, taught } = await relearnSetup();
-    const before = await readPlan(fixture.plan.id);
-
-    const moved = await replanAfterMock({
-      goalId: fixture.goal.id,
-      mockId: mock.id,
-      now: new Date(),
-      timeZone: UTC,
-    });
-
-    const after = await readPlan(fixture.plan.id);
-
-    expect(moved).toContain(missed.name);
-    expect(after.version).toBe(before.version + 1);
-
-    expect(after.changes.slice(before.changes.length).map((change) => change.kind)).toStrictEqual([
-      "relearn",
-    ]);
-
-    expect(relearnedStatuses({ after, taught })).toStrictEqual(["todo", "todo"]);
-    expect(after.firstDay(missed)).toBeLessThan(before.firstDay(missed));
-  });
-
-  it("re-plans once for a mock however often its finish is retried", async () => {
-    const fixture = await setup();
-    const missed = lastTopic(fixture, "Direito");
-    const mock = await finishedMock({ answers: [{ outcome: "wrong", skill: missed }], fixture });
-    const before = await readPlan(fixture.plan.id);
-    const replan = { goalId: fixture.goal.id, mockId: mock.id, timeZone: UTC };
-
-    await replanAfterMock({ ...replan, now: new Date() });
-
-    await expect(replanAfterMock({ ...replan, now: new Date() })).resolves.toStrictEqual([]);
-
-    const after = await readPlan(fixture.plan.id);
-
-    expect(after.version).toBe(before.version + 1);
-    expect(after.changes).toHaveLength(before.changes.length + 1);
-  });
-
-  it("keeps the calendar schedule when the move would cost coverage or phase dates", async () => {
-    const fixture = await setup();
-    const missed = lastTopic(fixture, "Direito");
-    const mock = await finishedMock({ answers: [{ outcome: "wrong", skill: missed }], fixture });
-    const before = await readPlan(fixture.plan.id);
-
-    const holds = vi.spyOn(guard, "holdsSchedule").mockReturnValue(false);
-    onTestFinished(() => holds.mockRestore());
-
-    await expect(
-      replanAfterMock({ goalId: fixture.goal.id, mockId: mock.id, now: new Date(), timeZone: UTC }),
-    ).resolves.toStrictEqual([]);
-
-    const refused = await readPlan(fixture.plan.id);
-
-    expect(refused.items).toStrictEqual(before.items);
-    expect(refused.version).toBe(before.version);
-    expect(refused.changes).toHaveLength(before.changes.length);
-    expect(refused.settings.mockReplan).toBeUndefined();
-    expect(holds).toHaveBeenCalledOnce();
-
-    holds.mockRestore();
-
-    await replanAfterMock({
-      goalId: fixture.goal.id,
-      mockId: mock.id,
-      now: new Date(),
-      timeZone: UTC,
-    });
-
-    const applied = await readPlan(fixture.plan.id);
-
-    expect(applied.settings.mockReplan).toStrictEqual({ applied: true, mockId: mock.id });
-    expect(applied.firstDay(missed)).toBeLessThan(before.firstDay(missed));
-  });
-});
-
-/** Opens today's day and runs the mock re-plan it owes, as the follow-ups workflow does. */
-async function openToday({ id: goalId, userId }: { id: string; userId: string }) {
-  await getTodayStudySession({ goalId, timeZone: UTC });
-
-  const owed = await prisma.followUp.findMany({ where: { kind: "catchUpMockReplan", userId } });
-  await prisma.followUp.deleteMany({ where: { id: { in: owed.map(({ id }) => id) } } });
-
-  if (owed.length > 0) {
-    await catchUpMockReplan({ goalId, timeZone: UTC, userId });
-  }
-
-  return owed.map(({ input }) => input);
-}
-
 describe("path mock recovery", () => {
   it("runs queued work for a dated goal once and restores tested-out lessons to the path", async () => {
     const { fixture, mock, taught } = await relearnSetup();
@@ -504,19 +289,18 @@ describe("path mock recovery", () => {
 
     expect(relearnedStatuses({ after: before, taught })).toStrictEqual(["testedOut", "testedOut"]);
 
-    await getTodayView({ goalId: fixture.goal.id, timeZone: UTC });
+    await prisma.plan.update({ data: { inputsKey: "old-layout" }, where: { id: fixture.plan.id } });
 
-    await expect(readPlan(fixture.plan.id)).resolves.toMatchObject({ version: before.version });
-
-    await expect(openToday(fixture.goal)).resolves.toStrictEqual([
-      { goalId: fixture.goal.id, timeZone: UTC },
-    ]);
+    await catchUpMockReplan({
+      goalId: fixture.goal.id,
+      timeZone: UTC,
+      userId: fixture.goal.userId,
+    });
 
     const opened = await readPlan(fixture.plan.id);
 
     expect(opened.settings.mockReplan).toStrictEqual({ applied: true, mockId: mock.id });
     expect(relearnedStatuses({ after: opened, taught })).toStrictEqual(["todo", "todo"]);
-    expect(opened.items.every(({ scheduledFor }) => scheduledFor === null)).toBe(true);
 
     expect(opened.changes.slice(before.changes.length).map(({ kind }) => kind)).toStrictEqual([
       "relearn",
@@ -554,7 +338,6 @@ describe("path mock recovery", () => {
     expect(after.settings.mockReplan).toStrictEqual({ applied: true, mockId: mock.id });
     expect(after.items.find(({ lessonId }) => lessonId === lesson.lessonId)?.status).toBe("done");
     expect(relearnedStatuses({ after, taught }).toSorted()).toStrictEqual(["done", "todo"]);
-    expect(after.items.every(({ scheduledFor }) => scheduledFor === null)).toBe(true);
   });
 });
 

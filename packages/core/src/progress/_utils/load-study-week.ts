@@ -8,7 +8,7 @@ import {
 } from "../../checkpoints/_utils/phase-challenge-access";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readActiveSubscription } from "../../learner/facts/subscription";
-import { getStartOfWeek } from "../../plans/planner/plan-calendar";
+import { getStartOfWeek } from "../../plans/path/plan-date";
 import { getGoalDayMinutes } from "../../sessions/_utils/day-minutes";
 import {
   type WeekDay,

@@ -1,0 +1,212 @@
+import { type GoalKind } from "@zoonk/db";
+import { type AddedSkill, type PlanOperation } from "../plan-contract";
+import { applyAreaOperation, isAreaOperation } from "./area-operations";
+import { applyDeepening } from "./deepen-units";
+import { applyLanguageOperation } from "./language-operations";
+import { type PathOperation } from "./path-operations";
+import { toIsoDate } from "./plan-date";
+import { type PlanState } from "./plan-state";
+import { setTools } from "./plan-tools";
+import { applyStudyOperation, isStudyOperation } from "./study-operations";
+
+export type PlanOperationError =
+  | "audienceChangeUnavailable"
+  | "badMove"
+  | "baseChoiceClosed"
+  | "extraUnavailable"
+  | "mockCollision"
+  | "moveBeforeNextMonday"
+  | "noStudyDays"
+  | "notExam"
+  | "notLanguage"
+  | "nothingLeft"
+  | "pastDate"
+  | "unfundedMove"
+  | "unknownArea";
+
+export type PlanChangeRefusal = { error: PlanOperationError; status: "invalid" };
+
+type OperationResult = { error: PlanOperationError } | { state: PlanState };
+
+function addSkills({
+  skills,
+  state,
+}: {
+  skills: readonly AddedSkill[];
+  state: PlanState;
+}): PlanState {
+  const present = new Set(
+    [...state.graph.skills, ...(state.graph.extraSkills ?? [])].map((skill) => skill.skillId),
+  );
+
+  const graphSkills = skills
+    .filter((added) => !present.has(added.skillId))
+    .reduce((list, added) => {
+      const index = Math.max(
+        0,
+        list.findIndex((skill) => skill.skillId === added.beforeSkillId),
+      );
+
+      const anchor = list[index];
+
+      const skill = {
+        area: added.area ?? anchor?.area ?? null,
+        ...(added.courseId && { courseIds: [added.courseId] }),
+        lessons: added.lessons,
+        name: added.name,
+        phase: added.phase ?? anchor?.phase ?? 0,
+        skillId: added.skillId,
+        topics: [],
+        weight: anchor?.weight ?? null,
+      };
+
+      return [...list.slice(0, index), skill, ...list.slice(index)];
+    }, state.graph.skills);
+
+  return { ...state, graph: { ...state.graph, skills: graphSkills } };
+}
+
+function withTargetDate({
+  noticeDate,
+  state,
+  targetDate,
+  today,
+}: {
+  noticeDate?: string;
+  state: PlanState;
+  targetDate: string;
+  today: string;
+}): OperationResult {
+  if (targetDate <= today) {
+    return { error: "pastDate" };
+  }
+
+  return {
+    state: {
+      ...state,
+      goal: { ...state.goal, targetDate },
+      settings: { ...state.settings, ...(noticeDate === undefined ? {} : { noticeDate }) },
+    },
+  };
+}
+
+function setExamChoice({
+  operation,
+  state,
+}: {
+  operation: Extract<PlanOperation, { kind: "setExamChoice" }>;
+  state: PlanState;
+}): PlanState {
+  const choice = { group: operation.group, subjects: operation.subjects };
+  const current = state.settings.examChoices;
+  const isPicked = current.some((item) => item.group === operation.group);
+
+  const examChoices = isPicked
+    ? current.map((item) => (item.group === operation.group ? choice : item))
+    : [...current, choice];
+
+  return { ...state, settings: { ...state.settings, examChoices } };
+}
+
+function applyOperation({
+  goalKind,
+  operation,
+  state,
+  today,
+}: {
+  goalKind: GoalKind;
+  operation: Exclude<PathOperation, { kind: "deepenTopic" | "setAudience" }>;
+  state: PlanState;
+  today: string;
+}): OperationResult {
+  if (isAreaOperation(operation)) {
+    return applyAreaOperation({ operation, state });
+  }
+
+  if (isStudyOperation(operation)) {
+    return applyStudyOperation({ goalKind, operation, state });
+  }
+
+  switch (operation.kind) {
+    case "setTargetDate":
+      return goalKind === "exam"
+        ? withTargetDate({ state, targetDate: operation.targetDate, today })
+        : { error: "notExam" };
+    case "skipActivities":
+      return {
+        state: {
+          ...state,
+          settings: {
+            ...state.settings,
+            skippedActivities: [
+              ...new Set([...state.settings.skippedActivities, ...operation.activities]),
+            ],
+          },
+        },
+      };
+    case "restoreActivities":
+      return {
+        state: {
+          ...state,
+          settings: {
+            ...state.settings,
+            skippedActivities: state.settings.skippedActivities.filter(
+              (activity) => !operation.activities.includes(activity),
+            ),
+          },
+        },
+      };
+    case "addSkills":
+      return { state: addSkills({ skills: operation.skills, state }) };
+    case "setTools":
+      return { state: setTools({ state, tools: operation.tools }) };
+    case "followNotice":
+      return { state };
+    case "setNoticeDate":
+      return withTargetDate({
+        noticeDate: operation.targetDate,
+        state,
+        targetDate: operation.targetDate,
+        today,
+      });
+    case "setExamChoice":
+      return { state: setExamChoice({ operation, state }) };
+    case "setAim":
+    case "setLanguageFocus":
+      return applyLanguageOperation({ goalKind, operation, state });
+    default:
+      return operation satisfies never;
+  }
+}
+
+/** The first operation that can't apply stops the change, so none of it applies. */
+export function applyPlanOperations({
+  goalKind,
+  operations,
+  state,
+  today,
+}: {
+  goalKind: GoalKind;
+  operations: readonly PathOperation[];
+  state: PlanState;
+  today: Date;
+}): OperationResult {
+  const options = { goalKind, today: toIsoDate(today) };
+
+  return operations.reduce<OperationResult>(
+    (result, operation) => {
+      if ("error" in result) {
+        return result;
+      }
+
+      if (operation.kind === "setAudience") {
+        return { error: "audienceChangeUnavailable" };
+      }
+
+      return operation.kind === "deepenTopic"
+        ? applyDeepening({ operation, state: result.state })
+        : applyOperation({ ...options, operation, state: result.state });
+    },
+    { state },
+  );
+}

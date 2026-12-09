@@ -10,7 +10,7 @@ import { tagViewGoalReads } from "../../_utils/resolve-view-goal";
 import { loadSyllabusInput } from "./load-syllabus";
 
 /** Caller must resolve ownership; private-cache keys share one plan/answer snapshot across page readers. */
-export async function readSyllabusInput(userId: string, goalId: string, ordered = false) {
+export async function readSyllabusInput(userId: string, goalId: string) {
   "use cache: private";
 
   tagViewGoalReads(userId);
@@ -19,7 +19,7 @@ export async function readSyllabusInput(userId: string, goalId: string, ordered 
   const [goal, savedPlan, path] = await Promise.all([
     readOwnedGoal(userId, goalId),
     readSavedPlan(userId, goalId),
-    ordered ? readPathItems(userId, goalId) : null,
+    readPathItems(userId, goalId),
   ]);
 
   if (!goal || !savedPlan) {

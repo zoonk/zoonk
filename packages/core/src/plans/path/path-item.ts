@@ -1,6 +1,6 @@
 import { type PlanItem, type PlanItemKind } from "@zoonk/db";
-import { getUnitCallKey } from "../planner/plan-items";
-import { getBossKey, getLessonKey, getSkillKey } from "../planner/plan-units";
+import { getUnitCallKey } from "../path/plan-items";
+import { getBossKey, getLessonKey, getSkillKey } from "../path/plan-units";
 
 export type PathItemKind = Exclude<PlanItemKind, "mock" | "review">;
 

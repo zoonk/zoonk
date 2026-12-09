@@ -16,9 +16,9 @@ import {
 } from "../../mind-maps/_utils/scope-lesson-maps";
 import { sortBySyllabus } from "../../mind-maps/_utils/syllabus-order";
 import { loadExamFacts } from "../../plans/_utils/planner-exam-facts";
-import { readCourseWeights } from "../../plans/planner/course-weights";
-import { weighGraphForExam } from "../../plans/planner/exam-weights";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { readCourseWeights } from "../../plans/path/course-weights";
+import { weighGraphForExam } from "../../plans/path/exam-weights";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { loadChapterNumbering } from "../../view-models/syllabus/_utils/chapter-numbers";
 import { type StudyMapRef } from "../map-review-contract";
 import { type ReviewMapCandidate, pickMapReview } from "./pick-map-review";

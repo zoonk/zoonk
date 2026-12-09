@@ -1,6 +1,6 @@
 import "server-only";
 import { type StudySessionBlock, prisma } from "@zoonk/db";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { loadLessonsForSkills } from "../../sessions/_utils/load-plan-lessons";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { REINFORCEMENT_LESSONS, getMissedSkills } from "../checkpoint-rules";

@@ -9,8 +9,8 @@ import {
 import { getGoalFieldInput } from "../library/items/item-field";
 import { loadExampleLineContext } from "../library/variants/_utils/example-line-context";
 import { readSelectedItemFacts } from "../plans/_utils/selected-item-contract";
-import { isStandIn } from "../plans/planner/plan-item-rules";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+import { isStandIn } from "../plans/path/plan-item-rules";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import {
   type StudySessionRow,
   findOwnedStudySession,

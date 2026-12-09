@@ -14,14 +14,14 @@ import {
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
-import { getSkillArea } from "../planner/graph-areas";
+import { getSkillArea } from "../path/graph-areas";
 import {
   addSharedOptionSkills,
   getOptionSkillSubject,
   joinOptionSkills,
   setAsideOptionSkills,
-} from "../planner/option-skills";
-import { type PlanGraph, type PlanGraphSkill, parsePlanGraph } from "../planner/plan-state";
+} from "../path/option-skills";
+import { type PlanGraph, type PlanGraphSkill, parsePlanGraph } from "../path/plan-state";
 
 function matchOptionAreas({
   graph,

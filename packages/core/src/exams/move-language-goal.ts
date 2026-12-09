@@ -13,7 +13,7 @@ import {
 import { loadGoalViews } from "../goals/_utils/goal-view";
 import { type GoalView } from "../goals/goal-contract";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { toIsoDate } from "../plans/planner/plan-calendar";
+import { toIsoDate } from "../plans/path/plan-date";
 import { getSession } from "../users/get-session";
 import { detectLanguageExam } from "./language-exam";
 

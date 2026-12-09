@@ -4,10 +4,9 @@ import { noSittingSchema, noticeDaySchema } from "../exams/notice-date-schemas";
 import { pathNextLevelOfferSchema } from "../goals/next-level-offer-contract";
 import { pathOperationSchema } from "./path-plan-contract";
 import { pathEffectSchema } from "./path/path-effect-contract";
-import { planChangeSchema } from "./plan-change-contract";
+import { BASE_CHOICES } from "./path/plan-state";
 import { quoteSeenSchema } from "./plan-decision-contract";
 import { type PlanView } from "./plan-view-contract";
-import { BASE_CHOICES } from "./planner/plan-state";
 
 const countSchema = z.int().nonnegative();
 const lessonsSchema = z.int().positive();
@@ -200,22 +199,20 @@ export const planPathFieldsSchema = z.object({
 
 export type PlanPathFields = z.infer<typeof planPathFieldsSchema>;
 
-export const pathChangeViewSchema = planChangeSchema
-  .pick({
-    canUndo: true,
-    createdAt: true,
-    id: true,
-    officialDate: true,
-    reason: true,
-    source: true,
-  })
-  .extend({
+export const pathChangeViewSchema = z
+  .object({
     canApply: z.boolean(),
+    canUndo: z.boolean(),
+    createdAt: z.iso.datetime(),
     effect: pathEffectSchema.nullable(),
+    id: uuidSchema(),
     kind: z.string(),
     lessonsKnown: countSchema,
+    officialDate: z.object({ date: z.iso.date(), source: z.string().nullable() }).nullable(),
     operations: z.array(pathOperationSchema),
     quote: quoteSeenSchema,
+    reason: z.string().nullable(),
+    source: z.string(),
     status: z.enum(["proposed", "applied", "declined", "undone", "replaced"]),
   })
   .meta({ id: "PathPlanChange" });
@@ -228,21 +225,4 @@ export type PathChangeView = z.infer<typeof pathChangeViewSchema>;
 export type PathChangePreview = z.infer<typeof pathChangePreviewSchema>;
 
 /** `PlanView` as a path, without what placed work on days or measured time. */
-export type PlanPathView = Omit<
-  PlanView,
-  | "changes"
-  | "end"
-  | "estimate"
-  | "extraOffer"
-  | "feasibility"
-  | "fitOffer"
-  | "fundedMocks"
-  | "schedule"
-  | "shortPlan"
-  | "status"
-  | "suggestedTime"
-  | "week"
-  | "weekTime"
-  | keyof PlanPathFields
-> &
-  PlanPathFields & { changes: PathChangeView[] };
+export type PlanPathView = PlanView & PlanPathFields & { changes: PathChangeView[] };

@@ -1,0 +1,26 @@
+import { getSkillArea } from "./graph-areas";
+import { type PlanGraph, type PlanSettings } from "./plan-state";
+
+export type FocusTarget = { name: string; skillIds: ReadonlySet<string> };
+
+export function getFocusTargets({
+  areas,
+  graph,
+  settings,
+}: {
+  areas: readonly string[];
+  graph: PlanGraph;
+  settings: Pick<PlanSettings, "focusParts">;
+}): FocusTarget[] {
+  return areas.map((area) => {
+    const part = settings.focusParts.find((focusPart) => focusPart.area === area);
+
+    const skillIds = part
+      ? part.skillIds
+      : graph.skills
+          .filter((skill) => getSkillArea({ graph, skill }) === area)
+          .map((skill) => skill.skillId);
+
+    return { name: part?.name ?? area, skillIds: new Set(skillIds) };
+  });
+}

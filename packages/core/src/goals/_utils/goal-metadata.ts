@@ -26,7 +26,7 @@ function mergeDetails({
   return { ...withoutCoreDetails(details), ...onlyCoreDetails(stored) };
 }
 
-export function goalMetadata({ current, input }: { current: Goal; input: GoalUpdateInput }) {
+function goalMetadata({ current, input }: { current: Goal; input: GoalUpdateInput }) {
   const details = mergeDetails({ current, details: input.details });
   const resolvedDetails = details ?? (isJsonObject(current.details) ? current.details : {});
 
@@ -45,7 +45,6 @@ export function goalMetadata({ current, input }: { current: Goal; input: GoalUpd
     details: countryDetails,
     displayName: input.displayName,
     status: input.status,
-    studyTime: input.studyTime,
     targetRegion: input.targetRegion,
     timezone: input.timeZone,
     title: input.title,

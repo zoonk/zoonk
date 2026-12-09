@@ -4,20 +4,18 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { analytics, session as sessionBoundary } from "../../_test-utils/test-boundaries";
-import { seedPersonaCopy } from "../../seed/seed";
+import { seedPathPersonaCopy } from "../../seed/seed";
 import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-library";
 import { parsePlanChangePayload } from "../_utils/plan-change-payload";
 import { getPathQuote } from "../_utils/plan-change-quote";
-import { changeGoalPlan } from "../change-goal-plan";
 import { createGoalPath } from "../create-goal-plan";
 import { getPathBasesAdvice } from "../get-bases-advice";
 import { pathChangeInputSchema } from "../path-plan-contract";
+import { getSkillArea } from "../path/graph-areas";
+import { parsePlanGraph } from "../path/plan-state";
 import { pathChangeViewSchema } from "../plan-path-view-contract";
-import { getSkillArea } from "../planner/graph-areas";
-import { parsePlanGraph } from "../planner/plan-state";
 import { recordTestOutChange } from "../record-test-out-change";
 import { refreshGoalPath } from "../refresh-goal-path";
-import { refreshGoalPlan } from "../refresh-goal-plan";
 import { decidePathChange } from "./decide-path-change";
 import { changeGoalPath, previewPathChange, proposePathChange } from "./edit-path";
 import { getItemKey } from "./path-item";
@@ -27,7 +25,7 @@ describe("path content changes", () => {
   it("previews lesson counts without a write, saves a content choice, and undoes it to a path", async () => {
     const flushDeferred = runDeferredWork();
 
-    const { goalId, userId } = await seedPersonaCopy({
+    const { goalId, userId } = await seedPathPersonaCopy({
       copyKey: "edit-path",
       email: "edit-path@zoonk.test",
       persona: "stocks",
@@ -95,9 +93,7 @@ describe("path content changes", () => {
 
     expect(undo).toMatchObject({ change: { status: "undone" }, status: "updated" });
 
-    const refresh = await countDatabaseStatements(() =>
-      refreshGoalPlan({ goalId, mode: "forced" }),
-    );
+    const refresh = await countDatabaseStatements(() => refreshGoalPath({ goalId }));
 
     expect(refresh.result).toStrictEqual({ status: "unchanged" });
     expect(refresh.writes).toBe(0);
@@ -135,60 +131,6 @@ describe("path content changes", () => {
         input: { operations: [{ kind: "setTargetDate", targetDate: "2030-01-01" }] },
       }),
     ).resolves.toStrictEqual({ error: "retiredOperation", status: "invalid" });
-  });
-
-  it("undoes the content choice in an applied calendar edit", async () => {
-    const { goalId, userId } = await seedPersonaCopy({
-      copyKey: "old-edit",
-      email: "old-edit@zoonk.test",
-      persona: "stocks",
-    });
-
-    sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
-
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
-    const graph = parsePlanGraph(plan.graph);
-    const skill = graph.skills.at(-1)!;
-    const area = getSkillArea({ graph, skill });
-
-    const change = await changeGoalPlan({
-      goalId,
-      input: {
-        operations: [
-          { areas: [area], kind: "focusAreas" },
-          { kind: "setDailyMinutes", minutes: 25 },
-        ],
-      },
-      trackAnalytics: false,
-    });
-
-    if (change.status !== "applied" || !change.change?.canUndo) {
-      throw new Error("The dated edit must have a restorable snapshot.");
-    }
-
-    await expect(prisma.plan.findUnique({ where: { goalId } })).resolves.toMatchObject({
-      settings: { focusAreas: [area] },
-    });
-
-    await expect(refreshGoalPath({ goalId })).resolves.toStrictEqual({ status: "refreshed" });
-
-    await expect(
-      decidePathChange({ changeId: change.change.id, decision: { status: "undone" }, goalId }),
-    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
-
-    await expect(
-      prisma.plan.findUnique({ include: { items: true }, where: { goalId } }),
-    ).resolves.toMatchObject({
-      inputsKey: expect.stringMatching(/^path:/u),
-      items: expect.not.arrayContaining([
-        expect.objectContaining({ scheduledFor: expect.any(Date) }),
-      ]),
-      settings: { focusAreas: [] },
-    });
-
-    await expect(prisma.goal.findUnique({ where: { id: goalId } })).resolves.toMatchObject({
-      dailyMinutes: 25,
-    });
   });
 
   it("starts with essential bases even for a dated goal and tracks the path's creation once", async () => {
@@ -335,7 +277,7 @@ describe("path content changes", () => {
   });
 
   it("returns a tested-out lesson to its place in an open set when undo restores it", async () => {
-    const { goalId, userId } = await seedPersonaCopy({
+    const { goalId, userId } = await seedPathPersonaCopy({
       copyKey: "undo-open-set",
       email: "undo-open-set@zoonk.test",
       persona: "stocks",

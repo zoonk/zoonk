@@ -10,7 +10,6 @@ import {
 const examDate = z.iso.date().optional().meta({ description: "The day the exam takes place" });
 
 export const pathGoalDraftSchema = goalDraftFields
-  .omit({ dailyMinutes: true })
   .extend({ targetDate: examDate })
   .refine((goal) => goal.kind === "exam" || goal.targetDate === undefined, {
     error: "Only exam goals have an exam date",
@@ -32,7 +31,6 @@ export const pathGoalDraftSchema = goalDraftFields
   .meta({ id: "PathGoalDraft" });
 
 export const pathGoalCreateInputSchema = goalCreateInputSchema
-  .omit({ dailyMinutes: true, studyDays: true, studyTime: true })
   .extend({ goals: pathGoalDraftSchema.array().min(1).max(MAX_GOALS_AT_ONCE) })
   .meta({ id: "PathGoalCreateInput" });
 

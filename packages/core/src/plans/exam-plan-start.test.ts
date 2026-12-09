@@ -15,7 +15,7 @@ import { answerPlacementQuestion } from "../learner/placement/answer-placement-q
 import { finishGoalPlacement } from "../learner/placement/finish-goal-placement";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
 
 /** A Monday in 2020, before the learning events other tests write, six weeks before the exam. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -37,7 +37,6 @@ async function setup() {
   const [foundation, rewrite] = library.skills;
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 60,
     kind: "exam",
     settings: { startDate: TODAY },
     targetDate: new Date("2020-11-08T00:00:00Z"),
@@ -98,7 +97,7 @@ describe("an exam plan after placement", () => {
     const { bank, goal, library, plan } = await setup();
     const [foundation, rewrite] = library.skills;
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     await Promise.all(
       bank.map(({ answer, item }) =>
@@ -116,7 +115,7 @@ describe("an exam plan after placement", () => {
     );
 
     await outlineSkills(library.skills.map((skill) => skill.id));
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     const planned = await prisma.planItem.findMany({
       include: { lesson: { select: { skills: { select: { skillId: true } } } } },
@@ -153,7 +152,6 @@ async function shortExamSetup() {
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 10,
     kind: "exam",
     settings: { startDate: TODAY },
     targetDate: new Date("2020-10-26T00:00:00Z"),
@@ -168,7 +166,7 @@ async function shortExamSetup() {
     timeZone: "UTC",
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   return { goal, library, plan };
 }

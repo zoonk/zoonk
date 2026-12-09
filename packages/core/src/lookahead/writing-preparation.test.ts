@@ -9,7 +9,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { CGU } from "../exams/mocks/_test-utils/cgu-written";
-import { toIsoDate } from "../plans/planner/plan-calendar";
+import { toIsoDate } from "../plans/path/plan-date";
 import { listWritingPreparation } from "./writing-preparation";
 
 describe(listWritingPreparation, () => {

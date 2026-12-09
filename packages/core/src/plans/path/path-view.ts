@@ -29,9 +29,9 @@ import {
 } from "../_utils/plan-view";
 import { getWrittenPracticeView } from "../_utils/written-practice-view";
 import { getNoticeWaitState } from "../notice-wait";
+import { getBaseChoices } from "../path/plan-bases";
+import { toIsoDate } from "../path/plan-date";
 import { type PlanPathView } from "../plan-path-view-contract";
-import { getBaseChoices } from "../planner/plan-bases";
-import { toIsoDate } from "../planner/plan-calendar";
 import { loadPathInputs } from "./load-path-inputs";
 import { readPathChangeViews } from "./path-change-view";
 import { loadPlanPathData } from "./path-items";
@@ -163,7 +163,7 @@ export async function buildPathView({
     loadGraphPartAreas({ goal, graph }),
     readPendingRedos(context),
     readPlanPlacementTest(context, now),
-    readSyllabusInput(goal.userId, goal.id, true),
+    readSyllabusInput(goal.userId, goal.id),
     loadPlanTools({ currentPhase: current, goal, items }),
   ]);
 

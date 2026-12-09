@@ -9,7 +9,7 @@ import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type CourseOutlineChapter, toCoursePlanGraph } from "../../goals/_utils/course-plan-graph";
 import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
 import { readCourseStart } from "../../goals/course-start-details";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { type CurriculumScope } from "./curriculum-scope";
 import { type GoalSkillGraph } from "./save-goal-skills";
 

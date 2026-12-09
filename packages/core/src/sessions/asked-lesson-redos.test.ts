@@ -17,7 +17,7 @@ import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { addLessonRedos, readLessonRedos } from "../plans/_utils/lesson-redos";
 import { decidePlanChange } from "../plans/decide-plan-change";
 import { getGoalPlan } from "../plans/get-goal-plan";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
 import { followPlanChangeToday } from "./_utils/refresh-day-session";
 import { openStudyDay } from "./open-study-day";

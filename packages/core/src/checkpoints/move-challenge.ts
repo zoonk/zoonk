@@ -1,6 +1,6 @@
 import "server-only";
 import { decidePlanChange } from "../plans/decide-plan-change";
-import { type PlanChangeRefusal } from "../plans/planner/plan-operations";
+import { type PlanChangeRefusal } from "../plans/path/plan-operations";
 import { type StudySessionTimeZoneInput } from "../sessions/contract";
 import {
   type ChallengeMove,

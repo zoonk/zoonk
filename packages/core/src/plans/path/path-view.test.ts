@@ -3,7 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { session as sessionBoundary } from "../../_test-utils/test-boundaries";
-import { seedPersonaCopy } from "../../seed/seed";
+import { seedPathPersonaCopy } from "../../seed/seed";
 import { unplannedGoalFixture } from "../_test-utils/plan-library";
 import { getGoalPath } from "../get-goal-plan";
 import { planPathFieldsSchema } from "../plan-path-view-contract";
@@ -66,7 +66,7 @@ describe(getGoalPath, () => {
   });
 
   it("reads the same path lesson totals before and after saving a dated plan's path", async () => {
-    const { goalId, userId } = await seedPersonaCopy({
+    const { goalId, userId } = await seedPathPersonaCopy({
       copyKey: "read-path-view",
       email: "read-path-view@zoonk.test",
       persona: "stocks",

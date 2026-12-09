@@ -2,8 +2,8 @@ import "server-only";
 import { type Goal } from "@zoonk/db";
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { findMockFundingOn } from "../../../plans/planner/mock-funding";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
-import { parsePlanSettings } from "../../../plans/planner/plan-state";
+import { toIsoDate } from "../../../plans/path/plan-date";
+import { parsePlanSettings } from "../../../plans/path/plan-state";
 import { type SelectedDayPlan } from "../../../sessions/_utils/selected-day-plan";
 
 /** Internal saved-ledger read, called only for an owned goal; previews provide their selected settings. */

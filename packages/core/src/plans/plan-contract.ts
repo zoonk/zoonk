@@ -1,10 +1,7 @@
-import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { lowercaseUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 import { examChoicePickSchema } from "../exams/choices/exam-choice-contract";
 import { LANGUAGE_ACTIVITY_TYPES } from "../language/activities/language-activities";
-import { answerTimeZoneSchema } from "../learner/contract";
-import { MAX_PICKABLE_DAILY_MINUTES, MINUTES_PER_DAY, MIN_DAILY_MINUTES } from "./daily-minutes";
 import { deepenTopicOperationSchema } from "./deepen-operation-contract";
 import {
   setAimOperationSchema,
@@ -17,11 +14,11 @@ import {
   PRACTICE_BIASES,
   WRITTEN_CADENCES,
   toolChoiceSchema,
-} from "./planner/plan-state";
+} from "./path/plan-state";
 
 export const MAX_OPERATIONS = 10;
 const MAX_AREAS = 20;
-const MAX_PART_NAME_LENGTH = 80;
+export const MAX_PART_NAME_LENGTH = 80;
 const MAX_PART_SKILLS = 200;
 const MAX_BASE_CHOICES = 200;
 
@@ -52,32 +49,6 @@ const activitiesSchema = z
   .array(z.enum(LANGUAGE_ACTIVITY_TYPES))
   .min(1)
   .max(LANGUAGE_ACTIVITY_TYPES.length);
-
-function scheduleOperationSchemas(maxDailyMinutes: number) {
-  return [
-    z
-      .object({
-        kind: z.literal("setDailyMinutes"),
-        minutes: z.int().min(MIN_DAILY_MINUTES).max(maxDailyMinutes),
-      })
-      .strict(),
-    z
-      .object({
-        kind: z.literal("setWeekdayMinutes"),
-        minutes: z.int().min(0).max(maxDailyMinutes).meta({ description: "0 makes a rest day" }),
-        weekdays: z
-          .array(
-            z
-              .int()
-              .min(0)
-              .max(DAYS_PER_WEEK - 1),
-          )
-          .min(1)
-          .max(DAYS_PER_WEEK),
-      })
-      .strict(),
-  ] as const;
-}
 
 const setAreaStartOperationSchema = z
   .object({
@@ -195,61 +166,22 @@ export const contentOperationSchemas = [
   setExtrasOperationSchema,
 ] as const;
 
-function makePlanOperationSchema(maxDailyMinutes: number) {
-  return z.discriminatedUnion("kind", [
-    ...scheduleOperationSchemas(maxDailyMinutes),
-    z
-      .object({
-        kind: z.literal("addLightWeek"),
-        startDate: z.iso.date().meta({ description: "First day of a week at half the time" }),
-      })
-      .strict(),
-    z
-      .object({
-        from: z.iso
-          .date()
-          .meta({ description: "The day the week's checkpoint or mock is planned" }),
-        kind: z.literal("moveWeeklyEvent"),
-        to: z.iso.date().meta({ description: "A later day to take it, within a week" }),
-      })
-      .strict(),
-    z
-      .object({
-        kind: z.literal("setTargetDate"),
-        targetDate: z.iso
-          .date()
-          .nullable()
-          .meta({
-            description:
-              "The new date, or null for none: after the learner's today (an earlier one is refused with 422 PLAN_CHANGE_INVALID `pastDate`) and at most 3,650 days after it (a later one with 422 TARGET_DATE_OUT_OF_RANGE)",
-          }),
-      })
-      .strict(),
-    ...contentOperationSchemas,
-    z
-      .object({ kind: z.literal("fitLessons") })
-      .strict()
-      .meta({
-        description:
-          "Brings in the lessons the learner's own time fits by the plan's date, at the time, date and pace their plan has: the plan is planned again from today as a change of theirs plans it, so topics its date left out, or more depth, come in where they fit. The plan offers it as `fitOffer` (GET /v1/goals/{goalId}/plan) when it adds lessons",
-      }),
-  ]);
-}
-
-const planOperationSchema = makePlanOperationSchema(MAX_PICKABLE_DAILY_MINUTES).meta({
-  id: "PlanOperation",
+// These kinds can still appear in saved changes from before the path.
+const retiredOperationSchema = z.looseObject({
+  kind: z.enum([
+    "setDailyMinutes",
+    "setWeekdayMinutes",
+    "addLightWeek",
+    "moveWeeklyEvent",
+    "fitLessons",
+    "fitPhaseDates",
+  ]),
 });
 
-const savedPlanOperationSchema = makePlanOperationSchema(MINUTES_PER_DAY).meta({
-  id: "PlanOperationOutput",
+const savedDateOperationSchema = z.object({
+  kind: z.literal("setTargetDate"),
+  targetDate: z.iso.date().nullable(),
 });
-
-export const savedPlanOfferOperationsSchema = z
-  .array(savedPlanOperationSchema)
-  .min(1)
-  .max(MAX_OPERATIONS);
-
-export type LearnerPlanOperation = z.infer<typeof planOperationSchema>;
 
 const addSkillsOperationSchema = z.object({
   kind: z.literal("addSkills"),
@@ -297,8 +229,9 @@ export const extraOperationSchemas = [
 ] as const;
 
 export const anyPlanOperationSchema = z.union([
-  savedPlanOperationSchema,
-  z.object({ kind: z.literal("fitPhaseDates") }),
+  ...contentOperationSchemas,
+  retiredOperationSchema,
+  savedDateOperationSchema,
   ...extraOperationSchemas,
 ]);
 
@@ -306,26 +239,3 @@ export type { DeepenTopicOperation } from "./deepen-operation-contract";
 
 export type PlanOperation = z.infer<typeof anyPlanOperationSchema>;
 export type AddedSkill = z.infer<typeof addSkillsOperationSchema>["skills"][number];
-
-/**
- * Only a request caps a part's name: stored plan changes share the operation schema, and a model's
- * name joining an area's parts runs as long as it needs.
- */
-export const planChangeInputSchema = z
-  .object({
-    operations: z.array(planOperationSchema).min(1).max(MAX_OPERATIONS),
-    timeZone: answerTimeZoneSchema,
-  })
-  .strict()
-  .refine(
-    ({ operations }) =>
-      operations.every(
-        (operation) =>
-          operation.kind !== "focusAreas" ||
-          (operation.parts ?? []).every((part) => part.name.length <= MAX_PART_NAME_LENGTH),
-      ),
-    { error: `A part's name is at most ${MAX_PART_NAME_LENGTH} characters` },
-  )
-  .meta({ id: "PlanChangeInput" });
-
-export type PlanChangeInput = z.infer<typeof planChangeInputSchema>;

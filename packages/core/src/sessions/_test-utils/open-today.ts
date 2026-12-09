@@ -2,7 +2,7 @@ import "server-only";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { getSession } from "../../users/get-session";
 import { type TodayStudySessionInput } from "../contract";
 import { type StudySessionResult } from "../get-study-session";

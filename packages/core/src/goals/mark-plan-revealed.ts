@@ -4,7 +4,7 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { updateLearningProfile } from "../profile/update-learning-profile";
 import { writeRevealedAudienceProposal } from "./_utils/goal-audience-proposal";
 import { findActiveGoalId } from "./_utils/goal-view";

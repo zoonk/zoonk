@@ -15,8 +15,8 @@ import {
 import { chooseExamOption } from "../exams/choices/choose-exam-option";
 import { loadUnpickedChoices } from "../exams/choices/load-exam-choices";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { parsePlanGraph } from "./planner/plan-state";
+import { createGoalPath } from "./create-goal-plan";
+import { parsePlanGraph } from "./path/plan-state";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 const TIME_ZONE = "America/Mexico_City";
@@ -29,7 +29,6 @@ async function setup() {
   const library = await planLibraryFixture({ skills: AREAS.map((area) => ({ area, lessons: 1 })) });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 30,
     examBlueprintId: blueprint.id,
     kind: "exam",
     language: "es",
@@ -38,7 +37,7 @@ async function setup() {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   return { goal, plan };
