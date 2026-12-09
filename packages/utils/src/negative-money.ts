@@ -11,14 +11,21 @@ const SIGN_AFTER_MARK = new RegExp(
 );
 
 const SIGNED_AMOUNT = /^\s?[-−–]\d/u;
+const MARK_LETTER = /\p{Lu}/u;
+const FORMULA_END = /[\p{Ll}\d})]/u;
 
-/** Until their signs move, the player pairs two signed prices as a formula: "R$-200 para R$-300". */
-function isSignedPricePair(cell: string, span: MathSpan): boolean {
+/**
+ * Until its sign moves, the player can open a formula at a signed price: at "R$-200" whatever
+ * follows, and at a bare "$-40" when the closing `$` is another signed price ("($-40) or ($-30)").
+ */
+function opensAtSignedPrice(cell: string, span: MathSpan): boolean {
+  if (span.display || cell[span.start] !== "$" || !SIGNED_AMOUNT.test(cell.slice(span.start + 1))) {
+    return false;
+  }
+
   return (
-    !span.display &&
-    cell[span.start] === "$" &&
-    SIGNED_AMOUNT.test(cell.slice(span.start + 1)) &&
-    SIGNED_AMOUNT.test(cell.slice(span.end))
+    MARK_LETTER.test(cell[span.start - 1] ?? "") ||
+    (SIGNED_AMOUNT.test(cell.slice(span.end)) && !FORMULA_END.test(cell[span.end - 2] ?? ""))
   );
 }
 
@@ -31,7 +38,7 @@ function findFormulas(cell: string, from = 0): MathSpan[] {
 
   const span = { ...found, end: found.end + from, start: found.start + from };
 
-  return isSignedPricePair(cell, span)
+  return opensAtSignedPrice(cell, span)
     ? findFormulas(cell, span.start + 1)
     : [span, ...findFormulas(cell, span.end)];
 }
