@@ -23,7 +23,6 @@
   "goalcontent_from_material": "d8a7bb9519036180ff33f1bdca301d314bc948193fc1c41aae5258251104e3b2",
   "goalcontent_known": "3bd6b979255fa780814b072d6428a5fb1bf83a7ef8a15f2a2be0c9c4c304273d",
   "goalcontent_known_before": "08dc3af16e0411c5236fd517895aa19e470c8025a9427f66f0c9777208baaf24",
-  "goalcontent_left_out_why": "11f5b4867a4e8dc015fb3cc41cea542f888d2b32151c00db6f399d31a7cc141e",
   "goalcontent_lessons_known_skipped": "9a037a79ff2ee462c6506bdf1e490ab48e4d159069d1d3a95020b45707479515",
   "goalcontent_lessons_skipped": "67341de513beb168102f4fbb8999c709f0b5c22fd9fc7b21e1f1c95591535506",
   "goalcontent_material_covers": "e6270079fccf03f2a916e97de1e8031d7149515f8f09d5002ae2a37070191016",
@@ -35,7 +34,6 @@
   "goalcontent_more_chapters": "da02a20f48967355f00ef2396faee2df785b8d16d8f6585c213f66dd6f6369be",
   "goalcontent_new": "a1077b29b1a3654de119a652c00766cd9214768d99cbed015af0c2ea3da2f898",
   "goalcontent_next_chapter": "18796d8ec429ee169f6de888a735a140535f14b20127f77ea47c5602d3ea33f5",
-  "goalcontent_next_date": "8ec082deaa789e4f31b1a33662fe260237bf915e729b0141e50e49b37ef4125d",
   "goalcontent_next_unit": "bfee075a5fd1e44a3e702c3ac731577ec75d1a809aff87e6b9bf5a54c0738193",
   "goalcontent_not_in_guide": "0f6835c4fa76bd3121a3b27375fca9599c1a24d5b9c2b76c3931046e60dc8ba2",
   "goalcontent_not_in_notice": "dfbe827f7642bd5216e20d46eebfdaffb144e96e9e12790a913632ca8745f7c7",
@@ -170,8 +168,6 @@
     <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">問題数</string>
     <string name="goalcontent_chapters">章</string>
-    <!-- The next day the plan studies a subject. -->
-    <string name="goalcontent_next_date">次の学習日</string>
     <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">スキップ</string>
     <plurals name="goalcontent_lessons_skipped">
@@ -190,8 +186,6 @@
     <!-- Titles the list of what a subject or module contains, on its page while it's out of the learner's plan, so they can decide whether to add it back. Their plan doesn't teach it, so the title names its contents without promising they'll learn them. -->
     <string name="goalcontent_covers">扱う内容</string>
     <string name="goalcontent_adjust_plan">学習計画を調整する</string>
-    <!-- Under the folded list of a module's or a subject's topics that the learner's plan leaves out: they don't fit in the study time before the date the learner set. Followed by a button to change the plan. -->
-    <string name="goalcontent_left_out_why">設定した日までの学習計画に入りきりません。</string>
     <string name="goalcontent_add_back">学習計画に戻す</string>
     <string name="goalcontent_save_failed">保存できませんでした。もう一度お試しください。</string>
     <plurals name="goalcontent_chapters_done">

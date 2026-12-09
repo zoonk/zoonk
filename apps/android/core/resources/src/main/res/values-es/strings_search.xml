@@ -9,7 +9,6 @@
   "search_buddy_keyword": "d4a50ff4eef76f4d104f4595d71207cdcaf33630287016d849157a2154d3cc2b",
   "search_clear": "9711eee1babd1e1b90ea6cfca265f68b74e5c2421345750b89262acd02fac229",
   "search_close": "ac5c882fa4b9c86057fa6c45d2cabf6ed29f0d49dc2fd1a18c87b6e57464da35",
-  "search_continue": "03de24d2b37c7887f1c5d673b85fe9fd5d1a537e6cd60aaa8d3a9891c00388c6",
   "search_continue_failed": "5eebb88ed7acc3ec0fb5d29febd2601ffcf33e7ebeb89064d3fc90d3115e9bf2",
   "search_group_account": "a7b17783224a8c8f64efed929c62f7ad6f8c11ded2ee35039a439bfa7dbc82e3",
   "search_group_actions": "26ca1f02d26d76e5c8d51ca0a6c60a87680b0c47949e0192b767e59717e2ee99",
@@ -26,7 +25,7 @@
   "search_language": "e96d8b0c338ed3d039c71f9c25959459ab79a5c479f9685ba2f599dad086fd54",
   "search_log_in": "40c1ab1a9b6d2c77399d38c27e2ea20b0d99213e19c7128c4e76983f9644a6bd",
   "search_log_out": "b8d651a6bce909534d5b11b61a77f7d77dd529fb2183e51e3d6cc28091f6e118",
-  "search_logbook": "9eafe4b82c1d273e1c711edb8465084da0f9a24ec84e183bb64907dba7888f65",
+  "search_logbook": "08908fc2f1ec1ad10d650b4b784322275254dda34caa5479162912512fb15b90",
   "search_memory": "957d292f5f00fa7ec032f929eb3b54926b2f83a03a1d67a019cb67060572c3de",
   "search_mistakes_notebook": "ae0cf89a447481b53a80a739fc7a8ea987c69ff96663a1bbf07efcb3bfc05f09",
   "search_mock_exam": "1fba93e75e5a2c279988bd6c50cae15d1d872b9232a271fcc435881f75b8c89b",
@@ -45,7 +44,7 @@
   "search_subscription": "60bbe7b7c741dd528a12c2a3d1e79030cf4f3178250031c4f386880d7a7d6d50",
   "search_switch_goal": "8307eca81fff24899c2efb5373f4107ca5f2a812062c9051a4440cc3968af65e",
   "search_take_mock": "addc81d822f8b914ba77811679586ac8a1e2ef871182f56f20a2f92e7f308b42",
-  "search_take_mock_detail": "d304aea8b4fbb0f62f18510121a7ae1dc7cf26d65ab89e86736e26a46bd58abc"
+  "search_take_mock_detail": "f77d9a51e43035f4f0936d1d0e644883a4c15830fdc1a6ab3988c6d2cba34d5e"
 }
 -->
 <resources>
@@ -65,16 +64,15 @@
     <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">Ayuda</string>
     <string name="search_group_ask">Preguntar</string>
-    <string name="search_continue">Continuar la sesión de hoy</string>
     <string name="search_take_mock">Hacer un simulacro</string>
-    <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
-    <string name="search_take_mock_detail">Día completo, medio día o una materia</string>
+    <!-- Under "Take a mock exam": the sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject. -->
+    <string name="search_take_mock_detail">simulacro del examen completo o de una sola parte</string>
     <string name="search_practice_mistakes">Practicar tus errores</string>
     <string name="search_ask_buddy">Preguntar a %1$s…</string>
     <string name="search_start_new_goal">Crear un nuevo objetivo</string>
     <string name="search_buddy_keyword">Compa</string>
     <string name="search_mistakes_notebook">Cuaderno de errores</string>
-    <string name="search_logbook">Bitácora</string>
+    <string name="search_logbook">Resumen semanal</string>
     <string name="search_switch_goal">Cambiar a %1$s</string>
     <string name="search_mock_exam">Simulacro de examen %1$s</string>
     <string name="search_home">Página de inicio</string>

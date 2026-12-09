@@ -32,8 +32,6 @@
   "exam_day_time": "23a2aeb28391966196e81bbd289b8d8bdd9f42ddb4785fc9e2118242d19f80a7",
   "exam_days": "e520e6e8f47dce5b00f2a390a068ce0c0e621416b2dbd388f5f3d72c0fd5e843",
   "exam_did_you_pass": "b08c0b74f17fa2f714140d4779cc875a303d95f76b7e604df5632ac52e6fd15f",
-  "exam_final_stretch": "167a53fca215d85381233ec5efd1f44747ce4b3c7a11e2a7be64129c35249598",
-  "exam_final_stretch_detail": "a39f909781ea4cdfceb37f3056ba2d1f6f0c5bb44becadd9f1393c02f492b2f8",
   "exam_format_day": "0d951be16af8812a6b7332babb9f4500b65a00bc313aa96f1624391af000e20c",
   "exam_format_days": "2e7d99e382687f3f66d679e15d48ea9c971a68d6a1a4d9299bc3db63cec2a573",
   "exam_format_one_day": "d06cbd296299bf7fdf298845ba2de24d6e962ab167d39d240c63e4c86686675b",
@@ -41,7 +39,6 @@
   "exam_how_did_it_go": "f6f3f18cdeb0d892158feefe0e9a0040a1d5ac81f2ff8a1e2b3b1372c4eaac16",
   "exam_mock_continue_label": "66543e1f695d42f7b32e85ce7c5306dc7126b76ecfa43c2e222b472fba817a3e",
   "exam_mocks": "f6daddd9ec1cdf4a7ead6b204ab24ce6afc56fb93c1a2c1fccfbe2e01986c8c8",
-  "exam_mocks_planned": "98d1579eb5574c4a86b9b25aefb08bbe57a5f841391e8b6c0e7a796f538402dc",
   "exam_mocks_right_answers": "94cd1619cd740ed35e39264f04263647b076cfc8faa9cbc1af5d6ab2a6bbe609",
   "exam_mocks_score": "891f505f1191f951566eab6b47422dfc8cb63591e0e7e2269bb3e21e77ca129c",
   "exam_mocks_taken": "ab3fcd74014508f1cfa59076dbf2a4a2175eabff70188dea0cf9b4b44a0b5d7e",
@@ -54,7 +51,6 @@
   "exam_passed_no": "e71d62513781732ea0999cc44984d167762149720b7925f873bdb1a8c7a52a94",
   "exam_passed_unknown": "615df2771aee3805256209b4ff1df34383fb4d33e03ca01ef5c1bae86ccc5351",
   "exam_passed_yes": "0fb0b587e7e8d7c2b663c5c0b7374e507f8c80be24170339b42f9393e42c92b1",
-  "exam_prepared": "ec45eb4a472be82cc68652be95cf64ee1b711c99702e06cb0a605a3bd5553754",
   "exam_questions": "f520ff62aab0efbb2397af6068d2262bd11557c3276c9cdc1ea5c6c0df9fe5f3",
   "exam_result_detail": "a58640edf4aed8ebe4c5b551cc5586a96cb778f3efdc20dee25bfe59b2307b79",
   "exam_result_saved": "b3b57854af30b40e9b2210f442c2b8ea198e70cf67d4466dca92811b92e652ae",
@@ -91,8 +87,6 @@
 }
 -->
 <resources>
-    <string name="exam_final_stretch">막바지 준비</string>
-    <string name="exam_final_stretch_detail">이제부터는 복습과 모의고사에 집중해요.</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
     <string name="exam_tomorrow">내일은 %1$s 보는 날이에요</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
@@ -110,7 +104,6 @@
     <plurals name="exam_mocks">
         <item quantity="other">모의고사 %d회</item>
     </plurals>
-    <string name="exam_prepared">이 시험을 위해 준비해 왔어요.</string>
     <!-- %1$s is the exam's date, %2$s the time it starts. -->
     <string name="exam_day_time">%1$s · %2$s</string>
     <string name="exam_checklist_title">시험 당일 준비</string>
@@ -213,9 +206,6 @@
     <string name="exam_mocks_right_answers">정답</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">점수</string>
-    <plurals name="exam_mocks_planned">
-        <item quantity="other">시험 전 모의고사 %d회 더 예정</item>
-    </plurals>
     <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
     <plurals name="exam_mock_continue_label">
         <item quantity="other">%1$s 계속하기: %2$d/%3$d개 답변 완료</item>

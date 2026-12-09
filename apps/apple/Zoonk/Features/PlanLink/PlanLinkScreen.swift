@@ -320,7 +320,9 @@ private struct PlanLinkReadout: View {
     FigureLine(
       AttributedString(
         localized: "**\(lessons)** lessons", table: "PlanLink",
-        comment: "How many lessons a shared plan holds, its number drawn large"))
+        comment:
+          "How many lessons a shared plan holds, its number drawn large. One and many differ only in the noun's number"
+      ))
   }
 
   private var count: FigureLine {

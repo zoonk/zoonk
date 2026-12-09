@@ -8,7 +8,6 @@
   "session_block_new_lesson": "beb967c81cd72301145415551a9e074b3370fe08f8f21c81d8754c161a248fd2",
   "session_block_practice": "d5887d070824a58c0ab4c709a9753ef40ec521bb045a2e9a355dab3552d12ebc",
   "session_block_practice_mistakes": "baede99d83366237c9445164dd7ba2bbdb3345d3ef6ccb4a7269bfb8f744fc56",
-  "session_block_practice_number": "d36d0e5edbeded27798ece442f72b14de5fd98557f2267fe2c279b8f3b8de0a9",
   "session_block_practice_pattern": "066356da128800a8e88e70832f3d62d9a38a2e7c93c3282da3075cf34212963a",
   "session_block_practice_subject": "2ddb049f7ce6e418d140ac98df66dbd45b35df99e42d2440ad3bc6514b972565",
   "session_block_questions": "e72add223f041622f35aece2a52531f2feaa8e0ea5828f1ead9cdf1c54e81b45",
@@ -26,11 +25,18 @@
   "session_review_intro_early": "c3fb4ef32bfd8faaa6abb918f1118bc405c85ed5bd7b27e68851a9314f085a59",
   "session_review_intro_forget": "cb406bd5985c2ae4245d26f368a2f2c935ea805b87b08a86e2f81df8f25564ce",
   "session_review_intro_forget_title": "cc988b55099f560722be1b09104c14cc4ca128088db07578445c2e7eae599b6c",
-  "session_review_intro_short": "dc0f0cf90a3483a7b6e9f58d6c85d8cecb7f3071bf83910be0acd220b1f99ce5",
-  "session_review_intro_short_title": "92b28806313d199c2d4ef600cb9f4b650cad8aa0aeeeedcc18a256b9dfe8b383",
+  "session_review_intro_short": "391ffe5b8b5cebe54e62d016c54d9b36cfb918cf4479dfc421972c9f820a543c",
+  "session_review_intro_short_title": "56569f27fbd5d4f3dd60733394e390ec9f86774cbc39b9620398bd80cee15a52",
   "session_review_intro_spacing": "ce54e02486aa25e1856fb377b3c762d3d18a0fbb2c85377779263e25f18abc06",
   "session_review_intro_spacing_title": "6863273105f9acd3a97b7aac7879d61e0b0056a966a58809f0f1e4f798826bb8",
   "session_review_intro_title": "a5cc449a60ab6fc3d33e5d20985ce1ed88bfe86faae24ad6c18a749e2a9f0c91",
+  "session_set_lessons": "7c1eb3f4892c60933ce6dec6730ac718d9b58eb914148b6270c53f0cbd8f7066",
+  "session_set_then": "48b0a66bd8cd7ed79ad45892e9802b188370d0305ad049dd584ae45470ad2558",
+  "session_stop_known": "802f1674613bb528682477f1829168d23bec5ed40f979cd09e45c339e07fa5aa",
+  "session_stop_mock_number": "afcbea7e9db2d04fdc0db5cbde5a016f81f79ec154abc803c3bb857bf02b12c1",
+  "session_stop_real_paper": "21812f520cb0836f964adf70fe1dffdba2e368921f4431e528962edd889cd319",
+  "session_stop_test": "6c34ee67e77c4f2f40827331a954fd4121fe7c1c733c855d81c0d68e367d357f",
+  "session_stop_test_every_topic": "4a9a04c6f1b57f40924ca8700c2c615af9f7a57c97d9ddcd997c9d74b635d12a",
   "session_summary_tomorrow": "1c0ce29a9efe0feacc34ead9e3d1cb74630d6e141e9e3cc813876802b8df3f2f",
   "session_test_out_this_chapter": "64d2917aa2d270a2e3245ae95c6c2474d459745db74955eb7769f1e9c2a18d28"
 }
@@ -51,8 +57,6 @@
     <string name="session_block_practice_mistakes">Esercitati sugli errori</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->
     <string name="session_block_practice">Esercizi</string>
-    <!-- [block-label] One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2". -->
-    <string name="session_block_practice_number">Esercitazione %1$d</string>
     <!-- A block practising one subject the learner chose. {subject} names it, like "Percentages". -->
     <string name="session_block_practice_subject">Esercitazione: %1$s</string>
     <plurals name="session_block_fix_mistakes">
@@ -79,8 +83,8 @@
     <string name="session_review_intro_forget">Ogni concetto che studi torna poco prima che inizi a dimenticarlo.</string>
     <string name="session_review_intro_spacing_title">Se rispondi bene, ripassi più avanti</string>
     <string name="session_review_intro_spacing">Se rispondi bene, lo rivedi dopo qualche giorno, poi dopo settimane e infine mesi. Se sbagli, lo rivedi prima.</string>
-    <string name="session_review_intro_short_title">All’inizio e sempre brevi</string>
-    <string name="session_review_intro_short">I ripassi aprono la sessione e ne occupano solo una piccola parte, anche dopo giorni di pausa.</string>
+    <string name="session_review_intro_short_title">Sempre breve</string>
+    <string name="session_review_intro_short">Al massimo 10 domande, anche dopo qualche giorno di pausa.</string>
     <string name="session_review_intro_early">Domande su quello che hai già studiato, per ricordarlo a lungo.</string>
     <string name="session_next_writing_note">Di solito prepariamo la tua lezione in pochi minuti.</string>
     <string name="session_next_lesson_ready">La tua lezione è pronta.</string>
@@ -95,10 +99,21 @@
         <item quantity="other">%1$s su %2$s completati</item>
     </plurals>
     <!-- A full-length practice run of the learner's exam, numbered in the order they come, as in "Mock exam 2". -->
+    <string name="session_stop_mock_number">Simulazione %1$d</string>
     <!-- [noun] Names the kind of study step that is a test on every topic, as a small chip. -->
+    <string name="session_stop_test">Test</string>
     <!-- The name of a study step: a long test with questions on every topic of the learner's exam. -->
+    <string name="session_stop_test_every_topic">Test su tutti gli argomenti</string>
     <!-- A small chip beside "120 questions" on a mock exam: it has the real exam's questions and time. -->
+    <string name="session_stop_real_paper">La prova d’esame vera</string>
     <!-- What TalkBack says for a lesson a test found the learner already knows. -->
+    <string name="session_stop_known">Lo sapevi già</string>
     <!-- The last, quiet row of a list of lessons: %1$s names what the lessons after these teach. -->
+    <string name="session_set_then">Poi: %1$s</string>
     <!-- Ends the row "Then: Picking dividend payers": how many lessons it has. -->
+    <plurals name="session_set_lessons">
+        <item quantity="one">%1$s lezione</item>
+        <item quantity="many">%1$s lezioni</item>
+        <item quantity="other">%1$s lezioni</item>
+    </plurals>
 </resources>

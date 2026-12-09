@@ -3,6 +3,7 @@
 {
   "story_answers_right": "d24d31db630f49cce51b04b5bcb362a731390bdb831084229e98ec9e8031b579",
   "story_certificate_kind": "3065f862bdf5578af847c8270f6733d01cfb44dfa72b10cb8b7a22c304e64bbb",
+  "story_days_this_week": "055fb911bb36611a89818eda9028465433feb6c283ccfe34337e4a3742934c84",
   "story_kind_call": "042bb557b967bc1367509834772e353dca728b6153ed25c19154b6cff71d3816",
   "story_kind_challenge": "915edfbf1bc2e0026c26df02a74c400d6448c40c7ddd269751a1b3797748f7e4",
   "story_kind_lesson": "fe068645840551cf2d0fed01001b5d1c5271432848ad203b0c6d50f1f36e68bc",
@@ -12,11 +13,20 @@
   "story_kind_practice": "ec6adebdc299646620ae6cb854ad0223b06a5af67e788c932ea85f973aa42895",
   "story_kind_review": "915e5a22a08582f87288e3bd4a65d492cffb8c161f6d53c46e3b87890a9945c6",
   "story_kind_writing": "ec15451f6b1e692d3d9c6a38d7610c032e8ecb2ea5c90fee8506fac6ac83a2bc",
+  "story_lessons_done": "5126d7bbab3afb2de6e55b8dc9cf5b6464f1790975ab36cb38e489a3aed27b7b",
   "story_level_brain_power": "46f25c5ab991fd1e41954bbe18bdbfece6eb1cf07997b2a557ea281b517e24ee",
   "story_mission_done": "597feb773a3d03546cd82e7f7defce4a24efcf1422f1ce507a21e6cdb1126322",
   "story_missions_done": "f4c1baeaaf1f1e143d9568faa33d5e3f5b3e4f15f8e592a806b341d51b6aa68a",
   "story_mistakes_fixed": "6d490ad1a9f205db1bf3e31e8d976abdfdb6c53becb44c0ae0e4d76e47de619f",
+  "story_next_level": "635c123e0318e6948cc7378fd240c40a80f9e84e9c42fc77aaadfd6010ff2fb1",
+  "story_next_level_aim": "be7f2c628fe664e7eee1e7e4f385e84f3111daee80a1695e55f9621fa2ec7107",
+  "story_next_level_keep_going": "1a36096150532a56d6ab172fbcd119857fcfbbc494799d808f37d0e590a8ab8e",
+  "story_next_level_line": "158fcc948eccdc8f9c76fffbbcdd624334370c5fcbb358bff9afed5d2c55ab77",
+  "story_next_level_related": "c140b0343b56ac6ec25800b5ff74b9a13d4c8d88b361941da896fb965d95414d",
   "story_practice_complete": "9c9deba783b021c9620ffafe075b51f729315fa6251538e08b1afbbe9b0baaf2",
+  "story_reminder_day": "4a2e6fcd1be17bbc698a5380cc820dc9c2a9cf6becd4adeb67049de4f2c5872f",
+  "story_reminder_push": "b98ba77cc2afc8642f91ad717fe9e88b4fd22c589b1447a64e700612513be8af",
+  "story_reminder_title": "7a4072a4759bee279d24cbfdbef1da1d7975b1d107265a1199311b7584e82567",
   "story_review_complete": "c86ef54479c666caa21524cb62218b76cee3c4f7e26fd28ec93899d721c1b49a",
   "story_score": "76df015aa6f17211f09e45a17385bb54c8e4e69d2a219e4db45db6c518201503",
   "story_time": "bf61144efe9e7943e98cfea86df7870ad3d5de419f175704afdf815116b7bd10",
@@ -65,13 +75,26 @@
     <string name="story_kind_call">会話</string>
     <string name="story_kind_mind_maps">マインドマップ</string>
     <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->
+    <plurals name="story_days_this_week">
+        <item quantity="other">今週%1$d日</item>
+    </plurals>
     <!-- A story screen's title after the learner's first lesson, over a time of day: it offers a daily reminder at that time. -->
+    <string name="story_reminder_title">明日も同じ時間にしますか？</string>
     <!-- Under a time of day: what "Remind me" turns on, a notification on this phone every day. -->
+    <string name="story_reminder_push">毎日のプッシュ通知リマインダー</string>
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
+    <string name="story_reminder_day">リマインダー</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
+    <plurals name="story_lessons_done">
+        <item quantity="other">レッスン完了</item>
+    </plurals>
     <!-- A small chip over the title of an offer to go on with a finished subject at a harder level. -->
-    <!-- %1$s is what the learner just finished studying, such as "Living on dividends". -->
+    <string name="story_next_level">次のレベル</string>
     <!-- Offers a learner who finished a language plan the next level up. %1$s is a language level, such as "B2". -->
+    <string name="story_next_level_aim">目指すレベル：%1$s</string>
+    <string name="story_next_level_line">完了したところから始まります。</string>
     <!-- A title over courses related to a subject the learner just finished. -->
+    <string name="story_next_level_related">関連コース</string>
     <!-- [next-level-button] Goes on with the finished subject at its next level. -->
+    <string name="story_next_level_keep_going">続ける</string>
 </resources>

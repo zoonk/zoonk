@@ -24,9 +24,6 @@
   "citation_slide": "bf2608208a6c0dbbde536e61f371880ffdd60e7151e79d99a0679f8a1af2e6e5",
   "citation_sources_chip": "380a6e7b53a82267bb1871a389062fd6e1c96981c3697ce9940bc085fa61c8a7",
   "close_sheet": "f646a1fe0e76a118e37a6f4b7a030fe63fd0d3f3ccf477dafe24de6815080d14",
-  "daily_time_less": "80bf1affe1c68a31b4e6735d40f8413cc2a5d0cb9d10f7150c21e09ed93aa845",
-  "daily_time_more": "633b36ae14a227c9ff37d27dc0953dbaa34fb71f1beb00018ee55fd72ea18038",
-  "daily_time_suggested": "43a4458f92bf7a1f0c657851ed02716f2aa1e60b3ebc694dad953ab1240584f0",
   "diff_line_spoken": "0c7fabae29f76db590508c9797e924cefac962f1ed9ac0eb4fd22f15587e4e3c",
   "disclosure_collapsed": "511fdf52a175e5bbbf35326ca3c8f288edfba55e748cdc5cf19e7c7b4a30f0d3",
   "disclosure_expanded": "4513287709d2e39883fd436e4692d660daad062bc4acb01924839b34432d4c89",
@@ -43,7 +40,6 @@
   "gate_start_goal_title": "4002ac385485171eb5179f2389e184bb6aa2c7b6fd057ae4759cd739602eced0",
   "goal_with_variety": "f4f65b9fe207c18c27727bc4e2522753a5873f78e48a31e4f73b79bf4e2f6413",
   "lesson_summaries_title": "8a50eec5e7da82a28df0aca27d5581934afc1ca63c5a4c018e1fe9d46eaee3fd",
-  "lessons_anytime": "4a7256f4539dd71d3de39ec889a3b2d1f63b1c7c2d3becf12628cbf6d394a3ca",
   "lessons_coming_up": "14f09091f3794a1e94b987491fae18c7ab62b07223d0235d292f8b72798a9c7b",
   "lessons_done": "d54118fe12fece3f3a2cbfba52b8b271a2619db9a7e8fc26e6595d7a17c8287a",
   "lessons_in_your_plan": "dd0d3273764d9e27ffc56182184a57394c72d9b27eaf8f8482a761dc6b49e494",
@@ -87,9 +83,7 @@
   "verdict_saved": "d1f9230b5d4eb0003b5ca1f4dd98dd4e01b160deca7672525f5e54446911d6e6",
   "verdict_saved_said": "95edd68c5914ac304bba3797ad35f360d652dcf64362c8c4a031e44fb471bdbf",
   "verdict_streak": "d9c2dbf54bc4c0206ad620507abb03561378cbd39a45fc390695fe55a35519ba",
-  "web_page_unavailable": "cde65fe8b0f7747667cde1f95931b65871c0808278467bd23d04b57fe233504b",
-  "weekend_time_differs": "db7dfd7c27861470e94b5ccab0b8f2b1aa4b837b052b037552499e1eaab157eb",
-  "weekend_time_label": "7e7d77f135e7ff0ce8e28fb15872e71ed092931110ef1a485e08591ff39fde7b"
+  "web_page_unavailable": "cde65fe8b0f7747667cde1f95931b65871c0808278467bd23d04b57fe233504b"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -148,9 +142,6 @@
     <string name="suggestion_other_options">Zobacz inne opcje</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">Wybierz maksymalnie %1$d.</string>
-    <!-- A switch to study a different amount of time a day on weekends. -->
-    <string name="weekend_time_differs">Inny czas nauki w weekendy</string>
-    <string name="weekend_time_label">Czas nauki w weekendy</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
     <string name="exam_choice_left_out">Wybierz jedną opcję, by znalazła się w twoim planie.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
@@ -160,8 +151,6 @@
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
     <string name="lessons_in_your_plan">W twoim planie</string>
-    <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
-    <string name="lessons_anytime">W dowolnym momencie</string>
     <!-- [list-number] A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -180,9 +169,6 @@
     <string name="web_page_unavailable">Żadna aplikacja nie może otworzyć tej strony.</string>
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">Zamknij panel</string>
-    <string name="daily_time_suggested">%1$s (propozycja)</string>
-    <string name="daily_time_less">Mniej czasu</string>
-    <string name="daily_time_more">Więcej czasu</string>
     <!-- {date} is a month and year, like "May 2026". -->
     <string name="citation_sources_chip">Źródła · Sprawdzono: %1$s</string>
     <!-- {date} is a full date, like "May 5, 2026". -->

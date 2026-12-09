@@ -4,11 +4,8 @@
   "planlink_eyebrow": "f630918e1a5341d389021bd901e54d9a1e1f9ee209d2ed8823b33e62d562861d",
   "planlink_failed": "8662489df8c6dc86839f4e34c3dd985408c569de7d1d87b00e8e33ba78ccc472",
   "planlink_goals_held": "8f2aab9359e1328b930371235084ae7163824c89418cd50fe7b06c97fcffbb65",
-  "planlink_hours_of_study": "dd9bfe9f1b17b7543809b66009b0907ebcc53cca1fc794452d685dee1c3dcb39",
   "planlink_make_it_yours": "165d378a83af8b04ea593dfbc9c5c13c407022805cac63410bd5f83157fd00a7",
   "planlink_make_room": "4997febc48a42f0a118cab28bb7bf6883bb6c015867db901d06200903c51d2a0",
-  "planlink_minutes_label": "ff29e44d314750655d60a87e1ba630ae103132bd97aecf9b335a9c2dfd06b8f4",
-  "planlink_minutes_of_study": "3b7cf57c119b7febc53829e716082301d43ac57865be631999410fef9e92dafb",
   "planlink_phases": "cb2aa462f60d89030b6d9bbcbf48280c30b9b69ed228202a7dedf653119db2b0",
   "planlink_refused": "7b6d46eb35d18ca674af5a20a5a868ec119c25a9235df4099524dcf6ca541495",
   "planlink_signed_out": "55ae5dc3291c7cc40a31e873bf3d068b64d6cddbc4575bb8c6f88c7400a21b01",
@@ -23,7 +20,6 @@
     <string name="planlink_eyebrow">共有された学習計画</string>
     <!-- A shared plan without a subject. -->
     <string name="planlink_study_plan">学習計画</string>
-    <string name="planlink_minutes_label">1日の学習時間は？</string>
     <!-- Starts the learner's own plan from a shared one. -->
     <string name="planlink_start">自分の学習計画を始める</string>
     <string name="planlink_make_it_yours">同じ目標で、自分用の学習計画を作成できます。すでに知っていることから始められます。</string>
@@ -31,10 +27,6 @@
     <string name="planlink_signed_out">同じ目標で、毎日の学習時間に合わせた自分用の学習計画を作成します。無料で始められ、アカウントも必要ありません。</string>
     <string name="planlink_refused">今は別の目標を始められません。まず、取り組み中の目標を1つ終えるか、一時停止してください。</string>
     <string name="planlink_failed">うまくいきませんでした。少し待ってからもう一度お試しください。</string>
-    <!-- A shared plan's size under an hour, its number big: "45 min of study". -->
-    <string name="planlink_minutes_of_study">学習時間：%1$s分</string>
-    <!-- A shared plan's size in whole hours, its number big: "40 hr of study". -->
-    <string name="planlink_hours_of_study">学習時間：%1$s時間</string>
     <plurals name="planlink_phases">
         <item quantity="other">%dフェーズ</item>
     </plurals>

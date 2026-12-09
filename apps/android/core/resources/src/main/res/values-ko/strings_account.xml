@@ -51,14 +51,10 @@
   "account_username_required": "42539a9502de31bee3766b58eeffa164cb7f08ac556e2de5f284a4edc665699b",
   "account_username_rules": "bcf492735c77bc7eaef8749a887b4f4bbaf890dc91104441c2a7aaeaaceca670",
   "account_username_taken": "c8b47a367230685516469d27eadc3e3a1aec52b2df657e722648b8ca0e9f146d",
-  "account_welcome_description": "93734888df24b8fbe72922f84976e90274aaca1a8bcc4603fb0e41065004e733",
-  "account_welcome_note": "42824a6ef39a7b3e2292b2436a58be5554daf37aed56e2d0887438d90c7545cf",
-  "account_welcome_title": "8511ce21d69cc9b77f81ca91749e483e8a89a57c88464347626c1f67cd618506"
+  "account_welcome_note": "42824a6ef39a7b3e2292b2436a58be5554daf37aed56e2d0887438d90c7545cf"
 }
 -->
 <resources>
-    <string name="account_welcome_title">목표한 날까지 매일 무엇을 공부할지 알려 드려요.</string>
-    <string name="account_welcome_description">Zoonk에 목표와 날짜를 알려 주세요. 일정에 맞춰 계획을 세우고, 하루 공부를 못 하면 조정해 줘요.</string>
     <string name="account_welcome_note">계정 없이 무료로 시작해 보세요.</string>
     <string name="account_terms">이용 약관</string>
     <string name="account_privacy">개인정보 처리방침</string>

@@ -769,6 +769,65 @@
         }
       }
     },
+    "A few lessons at a time" : {
+      "comment" : "Heading on a course's page: the learner studies the course in small groups of lessons.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein paar Lektionen auf einmal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unas cuantas lecciones a la vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelques leçons à la fois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poche lezioni alla volta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンを少しずつ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번에 몇 개씩 레슨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilka lekcji naraz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poucas aulas por vez"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her seferinde birkaç ders"
+          }
+        }
+      }
+    },
     "A few quick questions, then your plan and your first lesson." : {
       "comment" : "Under a course page's last call",
       "localizations" : {
@@ -2659,6 +2718,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temel bilgiler"
+          }
+        }
+      }
+    },
+    "Exam around %@" : {
+      "comment" : "An exam course's estimated next sitting: its days",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfung etwa am %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha aproximada del examen: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examen vers le %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esame intorno al %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験日：%@ごろ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험일 %@쯤"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egzamin około %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova por volta de %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınav %@ civarında"
+          }
+        }
+      }
+    },
+    "Exam on %@" : {
+      "comment" : "An exam course's next sitting: its days",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfung am %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examen: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examen le %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esame il %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験日：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험일 %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egzamin %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova em %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınav %@ tarihinde"
           }
         }
       }
@@ -5790,6 +5967,180 @@
         }
       }
     },
+    "We build you a study plan for your exam. It starts from what you already know, a few lessons at a time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dir einen Plan für deine Prüfung. Er setzt bei dem an, was du schon weißt, und umfasst immer ein paar Lektionen auf einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te preparamos un plan de estudio para tu examen. Parte de lo que ya sabes, con unas cuantas lecciones a la vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous préparons un plan d’étude pour ton examen. Il commence par ce que tu connais déjà, avec quelques leçons à la fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti prepariamo un piano di studio per il tuo esame. Parte da ciò che sai già, con poche lezioni alla volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験に向けた学習計画を作ります。すでに知っていることから始まり、レッスンをいくつかずつ進めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험에 맞는 학습 계획을 세워 드려요. 이미 아는 내용부터 시작해 레슨을 한 번에 몇 개씩 공부해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ułożymy dla ciebie plan nauki do egzaminu. Zacznie się od tego, co już znasz, i będzie obejmować po kilka lekcji naraz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente cria um plano de estudos para sua prova. Ele começa pelo que você já sabe, com algumas aulas por vez."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınavın için bir çalışma planı hazırlıyoruz. Plan zaten bildiklerinden başlıyor ve sana her seferinde birkaç ders sunuyor."
+          }
+        }
+      }
+    },
+    "We build you a study plan that starts at this chapter, a few lessons at a time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dir einen Plan, der bei diesem Kapitel beginnt, immer mit ein paar Lektionen auf einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te preparamos un plan de estudio que empieza en este capítulo, con unas cuantas lecciones a la vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous préparons un plan d’étude qui commence à ce chapitre, avec quelques leçons à la fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti prepariamo un piano di studio che parte da questo capitolo, con poche lezioni alla volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この章から始まる学習計画を作り、レッスンをいくつかずつ進めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 챕터부터 시작하는 학습 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ułożymy dla ciebie plan nauki, który zaczyna się od tego rozdziału, i podamy ci po kilka lekcji naraz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente cria um plano de estudos que começa neste capítulo, com algumas aulas por vez."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu üniteden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz."
+          }
+        }
+      }
+    },
+    "We build you a study plan that starts from what you already know, a few lessons at a time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dir einen Plan, der bei dem ansetzt, was du schon weißt, immer mit ein paar Lektionen auf einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te preparamos un plan de estudio que parte de lo que ya sabes, con unas cuantas lecciones a la vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous préparons un plan d’étude qui commence par ce que tu connais déjà, avec quelques leçons à la fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti prepariamo un piano di studio che parte da ciò che sai già, con poche lezioni alla volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでに知っていることから始まる学習計画を作り、レッスンをいくつかずつ進めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 아는 내용부터 시작하는 학습 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ułożymy dla ciebie plan nauki, który zaczyna się od tego, co już znasz, i podamy ci po kilka lekcji naraz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente cria um plano de estudos que começa pelo que você já sabe, com algumas aulas por vez."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaten bildiklerinden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz."
+          }
+        }
+      }
+    },
     "We couldn't switch goals. Try again." : {
       "comment" : "Continuing the plan of a goal that follows this course didn't go through",
       "localizations" : {
@@ -6203,6 +6554,124 @@
         }
       }
     },
+    "You get a plan from this chapter to the end of the course, a few lessons at a time." : {
+      "comment" : "Under a chapter page's last call",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bekommst einen Plan ab diesem Kapitel bis zum Kursende, immer ein paar Lektionen auf einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendrás un plan desde este capítulo hasta el final del curso, con unas cuantas lecciones a la vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu obtiens un plan qui couvre ce chapitre jusqu’à la fin du cours, avec quelques leçons à la fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai un piano che parte da questo capitolo e prosegue fino alla fine del corso, con poche lezioni alla volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この章からコースの最後まで、レッスンをいくつかずつ進める学習計画を作ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 챕터부터 코스 끝까지 이어지는 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostaniesz plan od tego rozdziału aż do końca kursu, po kilka lekcji naraz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você recebe um plano que vai deste capítulo até o fim do curso, com algumas aulas por vez."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu üniteden kursun sonuna kadar olan planını alırsın; dersler sana her seferinde birkaç tane sunulur."
+          }
+        }
+      }
+    },
+    "You study the next few, then a short practice on them. Your plan skips what you already know." : {
+      "comment" : "Under the lessons a course has",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du lernst die nächsten Lektionen und machst danach eine kurze Übung dazu. Dein Plan überspringt, was du schon kennst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estudia las siguientes lecciones y luego practica un poco con ellas. Tu plan deja fuera lo que ya sabes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu étudies les prochaines leçons, puis tu fais un petit exercice dessus. Ton plan écarte ce que tu connais déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studia le prossime lezioni, poi fai un breve esercizio su quello che hai imparato. Il piano salta ciò che sai già."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のレッスンを進めてから、短い練習に取り組みます。学習計画では、すでに知っている内容がスキップされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 레슨 몇 개를 공부한 뒤 짧은 연습을 해요. 이미 아는 내용은 계획에서 건너뛰어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uczysz się kolejnych lekcji, a potem krótko je powtarzasz. Plan pomija to, co już znasz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você estuda as próximas aulas e depois faz uma prática rápida sobre elas. Seu plano pula o que você já sabe."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki birkaç dersi çalışırsın, ardından bunlarla ilgili kısa bir alıştırma yaparsın. Planın zaten bildiklerini atlar."
+          }
+        }
+      }
+    },
     "You're offline" : {
       "comment" : "Title when catalog content cannot load because the device is offline.",
       "localizations" : {
@@ -6258,6 +6727,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İnternet bağlantın yok"
+          }
+        }
+      }
+    },
+    "Your first lessons" : {
+      "comment" : "Heading over the first few lessons a new learner of this course studies.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine ersten Lektionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus primeras lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes premières leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue prime lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のレッスン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초반 레슨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwsze lekcje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas primeiras aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk derslerin"
           }
         }
       }
@@ -6320,27 +6848,6 @@
           }
         }
       }
-    },
-    "A few lessons at a time" : {
-      "comment" : "Heading on a course's page: the learner studies the course in small groups of lessons."
-    },
-    "You study the next few, then a short practice on them. Your plan skips what you already know." : {
-      "comment" : "Under the lessons a course has"
-    },
-    "Your first lessons" : {
-      "comment" : "Heading over the first few lessons a new learner of this course studies."
-    },
-    "We build you a study plan for your exam. It starts from what you already know, a few lessons at a time." : {},
-    "We build you a study plan that starts at this chapter, a few lessons at a time." : {},
-    "We build you a study plan that starts from what you already know, a few lessons at a time." : {},
-    "You get a plan from this chapter to the end of the course, a few lessons at a time." : {
-      "comment" : "Under a chapter page's last call"
-    },
-    "Exam around %@" : {
-      "comment" : "An exam course's estimated next sitting: its days"
-    },
-    "Exam on %@" : {
-      "comment" : "An exam course's next sitting: its days"
     }
   },
   "version" : "1.0"

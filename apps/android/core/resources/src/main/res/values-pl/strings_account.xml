@@ -51,14 +51,10 @@
   "account_username_required": "2079b730652a532d54179bb06bbf2ee4d866b51da61265e37edbcb87a59132fa",
   "account_username_rules": "8ef9083ad8275c1253a1666ae8eb0ab6728288b635dc4cfc980248f442349d65",
   "account_username_taken": "61ebc5e8d49d410b475bf335bad35a3988ccb4991212eaf7b6f9de340dc24e68",
-  "account_welcome_description": "92e472bb19e2c9389fc35c829872f40d2c85c2afd8043927020360f3774c599c",
-  "account_welcome_note": "6fb853eddde99b48735ed1d46e46fba658e8a75632151e21ef11b74502bcb079",
-  "account_welcome_title": "ada7b5195919a98ca7acf1c1073984e3c81d8c9c4c1db369f32c07df6866ec5d"
+  "account_welcome_note": "6fb853eddde99b48735ed1d46e46fba658e8a75632151e21ef11b74502bcb079"
 }
 -->
 <resources>
-    <string name="account_welcome_title">Wiesz, czego się uczyć każdego dnia aż do wielkiego dnia.</string>
-    <string name="account_welcome_description">Podaj Zoonkowi swój cel i termin. Plan dopasowuje się do twojego rozkładu dnia i zmienia się, gdy zrobisz dzień przerwy.</string>
     <string name="account_welcome_note">Możesz zacząć za darmo, bez konta.</string>
     <string name="account_terms">Regulamin</string>
     <string name="account_privacy">Polityka prywatności</string>

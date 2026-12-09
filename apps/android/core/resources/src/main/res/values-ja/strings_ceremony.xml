@@ -5,9 +5,9 @@
   "ceremony_belt_detail": "54fd93c0ad7107792b8d3976f732e59661bbd800448d6e3781fb9f8f293442eb",
   "ceremony_belt_reached": "c2cd1f3f11b9f6556c3a07945235e3e3ecd0b1782bec577d778c8ade235e4dc1",
   "ceremony_glasses_aviator": "cc4d05840479cdebb5461f0133beef9b179d32b3deb6548f2286e588748783a2",
-  "ceremony_glasses_aviator_detail": "0656b5280fcd5095b2823a40ac2b0e16aa727b78c67326ecf74e1d76117b1daf",
+  "ceremony_glasses_aviator_detail": "6ebb52b4a5e6b53881415612f3244829e7fec4370068bc2c1e5e7c953be0945c",
   "ceremony_glasses_cat_eye": "83af968962bf3eb97ac8b3a63588c47ac9c9c8e3176ed92c8c8adb767094012f",
-  "ceremony_glasses_cat_eye_detail": "dadf02fbbed03a4e60c0957757ada7ec26338065b40ea645bc440400c5d9bf7f",
+  "ceremony_glasses_cat_eye_detail": "19f54a58a72f11029e8bedd4321043f9de83aeaba73c51bb8c3660a4f123aac4",
   "ceremony_glasses_monocle": "c13ce5d8e38b3616840f00f86b7f2d961360a3f5f30ba6f66ca11b026536616e",
   "ceremony_glasses_monocle_detail": "b8970bd580bcf6933919579e52b3d6d92667724772266fabb61a12af51af5933",
   "ceremony_glasses_new": "011f65bf62195276b2186e6b281b6d2dbe4e4e307d2705b3a9d6cab45332d569",
@@ -41,9 +41,9 @@
     <string name="ceremony_glasses_star">星形のメガネ！</string>
     <string name="ceremony_glasses_star_detail">チャレンジで初めて勝ったごほうびです。</string>
     <string name="ceremony_glasses_aviator">アビエーター型メガネ！</string>
-    <string name="ceremony_glasses_aviator_detail">初めての週間トリックスター戦を終えた記念です。</string>
+    <string name="ceremony_glasses_aviator_detail">初めてトリックスターとの戦いを終えた記念です。</string>
     <string name="ceremony_glasses_cat_eye">キャットアイ型メガネ！</string>
-    <string name="ceremony_glasses_cat_eye_detail">すべてのミッションを達成した日が合計7日になったごほうびです。</string>
+    <string name="ceremony_glasses_cat_eye_detail">別々の日に7日学習した記念です。</string>
     <string name="ceremony_glasses_retro">レトロなメガネ！</string>
     <string name="ceremony_glasses_retro_detail">復習を50回終えたごほうびです。</string>
     <string name="ceremony_glasses_monocle">片眼鏡！</string>

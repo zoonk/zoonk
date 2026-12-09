@@ -23,7 +23,6 @@
   "goalcontent_from_material": "9c8bdaaeeb73f07372b89e95af3c53bea91a9ba3b178a3f74fac325ba151b355",
   "goalcontent_known": "1f206163056a1fba12ac3c9108f5b3c003f9482878c8d27ac975555f33609914",
   "goalcontent_known_before": "710de6d91f587772af03772c5fceb92b1963b407aca01486421efb53e910abb4",
-  "goalcontent_left_out_why": "9f1f05d3d139dd0bbe0495d357836c5e37cbfb814f53d75a1b7bd9c55340d04c",
   "goalcontent_lessons_known_skipped": "123a3d6a22f52056c2200f8dcd0922f4343cf36deaa25dac59167dbf8487b2c5",
   "goalcontent_lessons_skipped": "6c05d734d69048b8605e84d5ac60cbe421062b73756248fe911a6f2428b35162",
   "goalcontent_material_covers": "8a16bdfcfbca9094a2d31803afe6a5492e4cceafa5f0e22ee0dfc2a07303afd4",
@@ -35,7 +34,6 @@
   "goalcontent_more_chapters": "0fba75557ce1fb2a6344b53c3726fe490235a05e05d9fa41605e5a1d02a5c510",
   "goalcontent_new": "9c48b296cfa5ebbdb66fcee7ab400e08f79c0e72778bf4a5b4db343c617cd389",
   "goalcontent_next_chapter": "d72d3ef27bac0a6620aa3632ecd88eac7e36b67352cdb83a6106bcd3b046ab79",
-  "goalcontent_next_date": "7dc0031da4630c6c367a8e0194962940496203fbc40fca739e1356f0eab07738",
   "goalcontent_next_unit": "c7be93e67b38e9724af4d9d836e0d81d19b69eeb3ae4c6511bb54696a4c4aad7",
   "goalcontent_not_in_guide": "1671f358e80c3039473692589ee35b81a1123c65dc12c5b6f42f964ba1e0b858",
   "goalcontent_not_in_notice": "39651a845a9e10181ed34e4f7fea5ec78692c5b4f845f6b04476e2354e2269e0",
@@ -180,8 +178,6 @@
     <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Soru sayısı</string>
     <string name="goalcontent_chapters">Üniteler</string>
-    <!-- The next day the plan studies a subject. -->
-    <string name="goalcontent_next_date">Sonraki çalışma günü</string>
     <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">Atlandı</string>
     <plurals name="goalcontent_lessons_skipped">
@@ -201,8 +197,6 @@
     <!-- Titles the list of what a subject or module contains, on its page while it's out of the learner's plan, so they can decide whether to add it back. Their plan doesn't teach it, so the title names its contents without promising they'll learn them. -->
     <string name="goalcontent_covers">Kapsamı</string>
     <string name="goalcontent_adjust_plan">Planı ayarla</string>
-    <!-- Under the folded list of a module's or a subject's topics that the learner's plan leaves out: they don't fit in the study time before the date the learner set. Followed by a button to change the plan. -->
-    <string name="goalcontent_left_out_why">Belirlediğin tarihe kadar yetişmiyorlar.</string>
     <string name="goalcontent_add_back">Geri ekle</string>
     <string name="goalcontent_save_failed">Kaydedilemedi. Tekrar dene.</string>
     <plurals name="goalcontent_chapters_done">

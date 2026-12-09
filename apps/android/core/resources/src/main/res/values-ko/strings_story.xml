@@ -3,6 +3,7 @@
 {
   "story_answers_right": "c95432ba8dd8fec1c9807cd6f8b3f27ad98b03358d5a628330730aece7e1941e",
   "story_certificate_kind": "3ad01f272789d23932cf1f8945cb4594e933cd19332d6ba05c8efa1add0a0091",
+  "story_days_this_week": "e047ad8323ce0ad73232240de9bd297d21fbe8cedb755a927687a20cea4c44cd",
   "story_kind_call": "5ece5841c51a6f44c754aa23c455df5079e4232b4c26dddbdfe2c05e6c2c759a",
   "story_kind_challenge": "7d11a0da664e46d8d2ae2c1ccc1fb5c4fd09ad41342d57cc04088d18ea7cd20e",
   "story_kind_lesson": "44e85f17e137b9192e26d9f77c893055d4289fcd74575f243a09e87c2b6001d9",
@@ -12,11 +13,20 @@
   "story_kind_practice": "21240ca2c204cb51d9e15fc3ec2e77343de06bd48e929cc74686d127a01c1d46",
   "story_kind_review": "96df1d4f8b1e62bbbd56010d88cca613f46dbc236d54fd8d78fbc3bad120358e",
   "story_kind_writing": "97b823ebcd1e1fb74aff593b3e1fb17170bb40baee7f819282f910c1c0da5c47",
+  "story_lessons_done": "6a6ef5474089b790d6a5e5b1384ea97f18ac7ff260fc7cee315fb9bd830ce5b4",
   "story_level_brain_power": "b37b920475088150632513bf825fa2defa41a752f8494d1b25c36707aa848e42",
   "story_mission_done": "176d1d30491ef048fd2e3c7fe36f7dfe2def6546b3b28210c4e48f158817dceb",
   "story_missions_done": "fbdbede9f8a569d5e279cd79fc830f9d2d7afe41803832dab45163cbe043069e",
   "story_mistakes_fixed": "953e269fdb4b918575e7a78b52331cad3d0dd1dfc01133503782fd2697308064",
+  "story_next_level": "0f4e93f16c1ba328c1b3bba9347ed1b59498de6fa16cc76715262c90bd725cb4",
+  "story_next_level_aim": "cddbdfe74244f337cdadb9434e4ff1d8926b0d7bb79c63803af8c60516842f25",
+  "story_next_level_keep_going": "37bf405dad0583a8338347747887e3dea5dee7a0f64f5fb322c9045e28ba0db3",
+  "story_next_level_line": "920d54561366c9d3c8255e38fb2eb53d1b31f6e12f737d57ec69e4881aebf89c",
+  "story_next_level_related": "ae2a351a0fa802b7b215fe593a4b9e30b96685bac665f93a3cbbbbdb601cbbc3",
   "story_practice_complete": "a086f9632f81eff5683574898e9b81068a7b1c4d8ee5910ecfbced31c25b4eab",
+  "story_reminder_day": "c8a6bab8cd9498e4f2b88c2fb57f279e456d70a0046388e0c269a7c0741bc713",
+  "story_reminder_push": "253d1b5440b3c6dad878a2f6225e4824d4a5083f8c4189bbcb83e729167e104c",
+  "story_reminder_title": "2c8c1336c4e2d26f4c747674394e7a26d673bf9cd4ae122e1a6f066a510dba37",
   "story_review_complete": "2715edf7158bacbacfe6fd959219d277f687c8c2d97b384da346cd2f55095ff5",
   "story_score": "6fc141c66cb0cb4ce09c13003f0d88ca0f69b61a2ef15564ac1cadb373850c07",
   "story_time": "8f17fd049f39277e4454f2555c64d3b192429b433061499df24c1e8e30d3f7dd",
@@ -42,6 +52,12 @@
     <plurals name="story_mistakes_fixed">
         <item quantity="other">실수 %d개 수정 완료</item>
     </plurals>
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">미션 완료</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
+    <plurals name="story_missions_done">
+        <item quantity="other">미션 %d개 완료</item>
+    </plurals>
     <!-- Opens the certificate the learner just earned. -->
     <string name="story_view">보기</string>
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
@@ -58,20 +74,27 @@
     <string name="story_kind_writing">쓰기</string>
     <string name="story_kind_call">대화</string>
     <string name="story_kind_mind_maps">마인드맵</string>
-    <!-- A story screen's title: the task just finished one mission. -->
-    <string name="story_mission_done">미션 완료</string>
-    <!-- A screen's title when a task finished more than one of today's missions. -->
-    <plurals name="story_missions_done">
-        <item quantity="other">미션 %d개 완료</item>
-    </plurals>
     <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->
+    <plurals name="story_days_this_week">
+        <item quantity="other">이번 주 %1$d일 공부</item>
+    </plurals>
     <!-- A story screen's title after the learner's first lesson, over a time of day: it offers a daily reminder at that time. -->
+    <string name="story_reminder_title">내일도 같은 시간에?</string>
     <!-- Under a time of day: what "Remind me" turns on, a notification on this phone every day. -->
+    <string name="story_reminder_push">매일 푸시 알림</string>
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
+    <string name="story_reminder_day">알림</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
+    <plurals name="story_lessons_done">
+        <item quantity="other">레슨 완료</item>
+    </plurals>
     <!-- A small chip over the title of an offer to go on with a finished subject at a harder level. -->
-    <!-- %1$s is what the learner just finished studying, such as "Living on dividends". -->
+    <string name="story_next_level">다음 레벨</string>
     <!-- Offers a learner who finished a language plan the next level up. %1$s is a language level, such as "B2". -->
+    <string name="story_next_level_aim">목표: %1$s</string>
+    <string name="story_next_level_line">완료한 지점부터 시작해요.</string>
     <!-- A title over courses related to a subject the learner just finished. -->
+    <string name="story_next_level_related">관련 코스</string>
     <!-- [next-level-button] Goes on with the finished subject at its next level. -->
+    <string name="story_next_level_keep_going">계속하기</string>
 </resources>

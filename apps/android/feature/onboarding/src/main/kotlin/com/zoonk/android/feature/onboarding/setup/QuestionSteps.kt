@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -597,7 +596,10 @@ internal fun ColumnScope.DateStep(
     if (exam != null && examDay != null && !otherDate) {
         val today = LocalDate.now(goalZone(timeZone))
         StepForm(
-            title = pluralStringResource(R.plurals.onboarding_exam_dates_confirm, exam.days.size),
+            title =
+                stringResource(
+                    if (exam.days.size > 1) R.string.onboarding_exam_dates_confirm else R.string.onboarding_exam_date_confirm,
+                ),
             description = exam.estimated.takeIf { it }?.let { stringResource(R.string.onboarding_exam_expected) },
             subject = subject,
             skipLabel = stringResource(R.string.onboarding_another_date),

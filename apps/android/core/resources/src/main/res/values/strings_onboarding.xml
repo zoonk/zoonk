@@ -424,11 +424,10 @@
         <item quantity="one">%d subject</item>
         <item quantity="other">%d subjects</item>
     </plurals>
-    <!-- Over the exam's days its calendar gives, which the learner confirms. -->
-    <plurals name="onboarding_exam_dates_confirm">
-        <item quantity="one">Is this your exam date?</item>
-        <item quantity="other">Are these your exam dates?</item>
-    </plurals>
+    <!-- Asks the learner to confirm the exam's day -->
+    <string name="onboarding_exam_date_confirm">Is this your exam date?</string>
+    <!-- Asks the learner to confirm the days of an exam held over several days -->
+    <string name="onboarding_exam_dates_confirm">Are these your exam dates?</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">I don\'t know yet</string>
 </resources>
