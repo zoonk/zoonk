@@ -82,16 +82,15 @@ struct DuelShowdown: View {
             AnswerMarks(marks: (0..<facts.answered).map { $0 < facts.correct ? .right : .wrong })
               .accessibilityHidden(true)
           }
-        } else {
+        } else if facts.correct > 0 {
           StageReadout(
             label: Text(
-              "\(facts.passMark) right to win", tableName: "Practice",
+              "Right answers", tableName: "Practice",
               comment:
-                "Under the plates of a quiz duel's shield the learner broke: how many right answers win."
-            )
+                "Under the checks of the right answers in a quiz duel the learner didn't win.")
           ) {
-            TricksterShieldPlates(broken: facts.correct, segments: facts.passMark, size: .band)
-              .frame(width: 144)
+            AnswerMarks(marks: Array(repeating: .right, count: facts.correct))
+              .accessibilityHidden(true)
           }
         }
 
@@ -107,6 +106,16 @@ struct DuelShowdown: View {
               .background(Color.warning.opacity(0.25), in: .circle)
           }
         }
+      }
+
+      if !won {
+        Text(
+          "\(facts.passMark) right to win", tableName: "Practice",
+          comment: "Under a quiz duel the learner didn't win: how many right answers win it."
+        )
+        .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
+        .multilineTextAlignment(.center)
       }
 
       if !won, let rematch = facts.rematch {

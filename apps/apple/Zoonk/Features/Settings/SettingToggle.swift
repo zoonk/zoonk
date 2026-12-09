@@ -39,6 +39,6 @@ struct SettingToggle: View {
   private var toggle: some View {
     Toggle(isOn: isOn) { title }
       .labelsHidden()
-      .tint(.success)
+      .tint(Color(.foreground))
   }
 }

@@ -16530,7 +16530,7 @@
       }
     },
     "%lld right to win" : {
-      "comment" : "Under the plates of a quiz duel's shield the learner broke: how many right answers win.",
+      "comment" : "Under a quiz duel the learner didn't win: how many right answers win it.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -16551,6 +16551,9 @@
           }
         }
       }
+    },
+    "Right answers" : {
+      "comment" : "Under the checks of the right answers in a quiz duel the learner didn't win."
     }
   },
   "version" : "1.0"

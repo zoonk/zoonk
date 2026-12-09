@@ -106,8 +106,9 @@ struct SetupProgress: Equatable {
 }
 
 extension SetupProgress {
-  /// Placement is optional, so it never counts: the total can't jump when a beginner skips it.
-  private static let questions = stepScreens.subtracting([.placement])
+  /// Placement is optional, so it never counts: the total can't jump when a beginner skips it. The
+  /// plan the questions lead to is the last dash.
+  private static let questions = stepScreens.subtracting([.placement]).union([.plan])
 
   /// Core's `QUESTIONS_THAT_ADD_QUESTIONS`: until they're answered, the count could still grow.
   private static let questionsThatAddQuestions: Set<Components.Schemas.OnboardingStep> = [
@@ -312,7 +313,7 @@ private struct GoalSteps: View {
         : testTop?.question == nil ? .title : nil
     )
     .taskOptions(
-      isShown: step != .plan && testTop == nil && flow.leavingFrom != .finishLater,
+      isShown: testTop == nil && flow.leavingFrom != .finishLater,
       label: Text(
         "More", tableName: "Onboarding", comment: "[other-options] Opens onboarding's menu")
     ) {
@@ -325,7 +326,7 @@ private struct GoalSteps: View {
       }
     }
     .toolbar {
-      if canGoBack, step != .plan, testTop == nil {
+      if canGoBack, testTop == nil {
         ToolbarItem(placement: .navigation) {
           Button(action: back) {
             Label {
@@ -345,7 +346,7 @@ private struct GoalSteps: View {
       }
 
       // As on main, Back takes the ✕'s place once there's a step to go back to; "Finish later" stays in the menu.
-      if !canGoBack || step == .plan || testTop != nil || flow.leavingFrom == .close {
+      if !canGoBack || testTop != nil || flow.leavingFrom == .close {
         ToolbarItem(placement: .cancellationAction) {
           TestClose(top: testTop, isBusy: flow.leavingFrom == .close) { leave(from: .close) }
             .disabled(flow.leavingFrom == .finishLater)
@@ -656,7 +657,7 @@ private struct StepScreen: View {
       }
       .questionShown(step, of: view)
     case .plan:
-      PlanStep(view: view, placement: .setup)
+      PlanStep(view: view)
     default:
       QuestionStep(step: step, view: view, subject: subject, onAnswer: onAnswer)
         .onboardingColumn()

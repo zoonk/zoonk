@@ -1,20 +1,9 @@
 import SwiftUI
 
-enum RevealPlacement {
-  case setup
-  case today
-}
-
-/// "Your plan is ready", with the goal's name under it in setup: on Today the goal's name is the
-/// page's already. While its first lessons are chosen it says so.
+/// "Your plan is ready" with the goal's name under it. While its first lessons are chosen it says so.
 struct RevealHeading: View {
   let goalName: String
-  let placement: RevealPlacement
   var preparing = false
-
-  var goalLine: String? {
-    placement == .setup ? goalName : nil
-  }
 
   var body: some View {
     StepHeader(
@@ -23,7 +12,7 @@ struct RevealHeading: View {
           "Choosing your first lessons", tableName: "Onboarding",
           comment: "The plan's first screen while its first lessons are being chosen")
         : Text(.planReady),
-      description: goalLine.map { Text(verbatim: $0) },
+      description: Text(verbatim: goalName),
       linesUpWithSteps: false)
   }
 }

@@ -129,16 +129,18 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(object?["focus"] as? String, "conversation")
   }
 
-  func testUndoThePlanMovedPastFlagsIt() async {
+  func testUndoThePlanMovedPastSaysSoInsteadOfAFailedSave() async {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
-    await editor.change([.difficultyBias("easier")], sentence: "Daily time changed.")
+    await editor.change([.difficultyBias("easier")], sentence: "Lessons made easier.")
 
     await api.setUndoes(false)
     await editor.undo()
 
-    XCTAssertTrue(editor.failed)
-    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Daily time changed."))
+    XCTAssertFalse(editor.failed)
+    XCTAssertTrue(editor.undoRefused)
+    XCTAssertEqual(
+      editor.latest, .applied(AppliedPlanChange.stub.withoutUndo, sentence: "Lessons made easier."))
   }
 
   func testExpiredSessionSignsOutInsteadOfSaving() async {

@@ -1,22 +1,21 @@
 import SwiftUI
 
 /// Where a finished goal can go on: its path runs from the finish flag to a new first stop, over the
-/// offer. The story's last screen, and Today's page for a finished goal.
+/// offer, or ends on the flag over the related courses. The story's last screen, and Today's page for a finished goal.
 struct NextLevelStage: View {
   @Environment(AppRouter.self) private var router
 
   let offer: NextLevelOffer
   var arrives = false
+  /// On Today, under the page's title, the line needs no room of its own above it.
+  var isUnderTitle = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
-      StopsLine(
-        stops: [.init(.done), .init(.done), .init(.flag), .init(.later)], next: 3, runsOn: true,
-        label: Text(verbatim: ""), arrives: arrives
-      )
-      .frame(maxWidth: 480)
-      .accessibilityHidden(true)
-      .stageStartRoom()
+      line
+        .frame(maxWidth: 480)
+        .accessibilityHidden(true)
+        .modifier(StartRoom(isOn: !isUnderTitle))
 
       words
 
@@ -40,6 +39,18 @@ struct NextLevelStage: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
+  /// The path runs from the finish flag on to the next level's first stop; with no next level, it
+  /// ends on the flag.
+  private var line: StopsLine {
+    offer.isOneStep
+      ? StopsLine(
+        stops: [.init(.done), .init(.done), .init(.flag), .init(.later)], next: 3, runsOn: true,
+        label: Text(verbatim: ""), arrives: arrives)
+      : StopsLine(
+        stops: [.init(.done), .init(.done), .init(.flag)], size: .large,
+        label: Text(verbatim: ""), arrives: arrives)
+  }
+
   @ViewBuilder
   private var words: some View {
     if offer.isOneStep {
@@ -61,16 +72,25 @@ struct NextLevelStage: View {
   }
 }
 
+private struct StartRoom: ViewModifier {
+  let isOn: Bool
+
+  func body(content: Content) -> some View {
+    if isOn {
+      content.stageStartRoom()
+    } else {
+      content
+    }
+  }
+}
+
 extension NextLevelOffer {
-  /// What the offer is called wherever it shows: the story, Today and the Plan.
+  /// What the offer is called wherever it shows: the story, Today and the Plan. The next level is
+  /// called by the goal's own name, under the "Next level" chip.
   var title: String {
     switch self {
     case .level(let level):
-      String(
-        localized: "Go deeper into \(level.title)", table: "Session",
-        comment:
-          "Title of the offer to study the next level of what the learner just finished. The argument is the goal's name, like \"Living on dividends\"."
-      )
+      level.title
     case .aim(let aim):
       String(
         localized: "Aim for \(aim.to)", table: "Session",

@@ -131,6 +131,11 @@ struct AppliedPlanChange: Decodable, Equatable, Identifiable, Sendable {
   let id: String
   /// `applied`, or `undone` for the latest change a new one set back by hand.
   let status: String
+
+  /// The same change once the plan refused to undo it.
+  var withoutUndo: AppliedPlanChange {
+    AppliedPlanChange(canUndo: false, effect: effect, id: id, status: status)
+  }
 }
 
 enum PlanChangeOutcome: Equatable, Sendable {

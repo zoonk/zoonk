@@ -228,6 +228,8 @@ struct TodayExamChoiceSection: View {
           comment: "A change couldn't be saved")
       )
       .typeStyle(.note)
+    } else if editor?.undoRefused == true {
+      UndoRefusedLine()
     }
   }
 

@@ -62,6 +62,8 @@ const OWNERS: Record<string, string> = {
     "The Adjust plan sheet, presented above the Plan's split.",
   "Features/Plan/ExamDateSheet.swift: editor":
     "The exam date's own sheet, presented above the Plan's split or Adjust plan: closing it is leaving.",
+  "Features/Plan/PlanFocusSheet.swift: editor":
+    "Where to focus's own sheet, presented above Adjust plan: closing it is leaving.",
   "Features/Plan/GoalOptionsToolbar.swift: changes": "The Plan's options, applied above its split.",
   "Features/Plan/GoalOptionsToolbar.swift: saving": "The Plan's bar, outside its split.",
   "Features/Plan/PlanBasesView.swift: saving":

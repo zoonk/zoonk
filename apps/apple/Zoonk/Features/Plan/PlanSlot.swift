@@ -228,6 +228,8 @@ struct PlanSuggestionSection: View {
 
     if answer.editor.failed {
       SuggestionSaveError()
+    } else if answer.editor.undoRefused {
+      UndoRefusedLine()
     }
   }
 
@@ -251,6 +253,8 @@ struct PlanSuggestionSection: View {
 
     if answer.editor.failed {
       SuggestionSaveError()
+    } else if answer.editor.undoRefused {
+      UndoRefusedLine()
     }
   }
 
@@ -702,6 +706,13 @@ private struct PlanFinishedSlot: View {
   }
 
   @ViewBuilder private var words: some View {
+    if level != nil {
+      Chip(
+        Text(
+          "Next level", tableName: "Session",
+          comment: "Over the title of an offer to study the next level of a finished goal."))
+    }
+
     SuggestionHeader(Text(planFinishedTitle(context.plan.next)))
 
     if level != nil {

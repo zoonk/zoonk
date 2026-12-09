@@ -141,7 +141,7 @@ extension ExamMoment {
     }
   }
 
-  /// Nil while it says nothing: before the final stretch, and once the result is in.
+  /// Nil while it says nothing: before the day before, and once the result is in.
   struct Words {
     let title: String
     /// What the learner did shows first, in the text color, when they did the work.
@@ -151,13 +151,6 @@ extension ExamMoment {
 
   var words: Words? {
     switch stage {
-    case .finalStretch:
-      Words(
-        title: String(
-          localized: "The final stretch", table: "Exam", comment: "The exam's last weeks"),
-        body: String(
-          localized: "From now on, review and mock exams.", table: "Exam",
-          comment: "What the final stretch does"))
     case .dayBefore:
       Words(
         title: String(
@@ -175,7 +168,7 @@ extension ExamMoment {
         body: String(
           localized: "Add your official result when it comes out.", table: "Exam",
           comment: "Asks for the official result once the exam is over"))
-    case .preparing, .afterExam:
+    case .preparing, .finalStretch, .afterExam:
       nil
     }
   }

@@ -54,7 +54,7 @@ struct TodayGoalView: View {
       ZoonkList {
         UnfinishedGoalSection()
         status(leadsNotice: false)
-        TodayPracticeSection(goalID: view.goal.id, language: language)
+        TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
       }
     } content: { isBeside in
       ZoonkList {
@@ -127,16 +127,13 @@ struct TodayGoalView: View {
     }
   }
 
-  @ViewBuilder
   private var header: some View {
-    if !isFinished {
-      Section {
-        PageHeader(
-          LocalizedStringResource("Today", table: "Today", comment: "Today tab's title"),
-          supporting: examLine)
-      }
-      .sectionSpacing(0)
+    Section {
+      PageHeader(
+        LocalizedStringResource("Today", table: "Today", comment: "Today tab's title"),
+        supporting: examLine)
     }
+    .sectionSpacing(0)
   }
 
   @ViewBuilder
@@ -160,11 +157,11 @@ struct TodayGoalView: View {
     if horizontalSizeClass == .regular {
       BlockGridSection {
         status(leadsNotice: true)
-        TodayPracticeSection(goalID: view.goal.id, language: language)
+        TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
       }
     } else {
       status(leadsNotice: true)
-      TodayPracticeSection(goalID: view.goal.id, language: language)
+      TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
     }
   }
 
@@ -227,6 +224,11 @@ struct TodayGoalView: View {
         comment:
           "Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it"
       )
+  }
+
+  /// A mock as the next stop is the tile above, so "Take a mock exam" doesn't say it twice.
+  private var mockIsNext: Bool {
+    if case .set(let next) = view.next { next.next?.kind == .mock } else { false }
   }
 
   private var isFinished: Bool {

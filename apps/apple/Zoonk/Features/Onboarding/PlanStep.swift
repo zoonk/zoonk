@@ -4,7 +4,6 @@ import SwiftUI
 /// read its official documents, so the learner sees the plan they follow.
 struct PlanStep: View {
   let view: GoalOnboarding
-  let placement: RevealPlacement
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(PlanStore.self) private var plans
@@ -35,7 +34,7 @@ struct PlanStep: View {
       }
     } ready: {
       if let read {
-        PlanReveal(view: view, plan: read, placement: placement)
+        PlanReveal(view: view, plan: read)
       }
     }
     .taskThroughPush(id: wait) {
@@ -567,7 +566,6 @@ struct NoticeReadingView: View {
 private struct PlanReveal: View {
   let view: GoalOnboarding
   let plan: GoalPlan
-  let placement: RevealPlacement
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -610,7 +608,7 @@ private struct PlanReveal: View {
             }
 
             RevealHeading(
-              goalName: goal.displayName, placement: placement, preparing: first == nil)
+              goalName: goal.displayName, preparing: first == nil)
           }
         }
         .listRowBackground(Color.clear)
