@@ -171,7 +171,7 @@ function ExamFlag() {
   return (
     <li
       aria-hidden={date ? undefined : true}
-      className="flex max-w-1/3 shrink-0 flex-col items-center gap-1.5"
+      className="ms-auto flex max-w-1/3 shrink-0 flex-col items-center gap-1.5"
     >
       <ColumnLabel />
       <span className="flex h-24 items-end pb-5">
