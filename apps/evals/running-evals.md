@@ -112,6 +112,14 @@ Generation runs at most four calls at a time so a model's own requests don't slo
 
 A saved output's cost is every text call its run made, including drafts it set aside; an output saved before runs were metered counts only its kept answer. A case run that fails keeps its calls beside the outputs: `--saved` counts them in "Spent", and "Cost / 1k runs" spreads them over the runs that succeeded.
 
+## Auditing Model Choices
+
+`eval:audit` reads every task's production chain (`defaultModel`, `defaultReasoning` and `fallbackModels` in the AI task its eval calls) against the saved scores and comparisons, without calling a model. It lists, per task, the chain models never evaluated on that task or scored only before its cases changed, the families (OpenAI, Anthropic, Google) with no current score, and, for code-checked tasks, any model as right as the default for less money, or less wait when the task puts latency first. It ends with the defaults that have fewer than two scored runs per case and the AI tasks no eval calls. Each line is a lead for a [model check](../../.agents/skills/zoonk-model-check/SKILL.md), not a verdict: it finds the chain by the eval's imports, so an eval that imports a helper from another task's module shows that module's chain too.
+
+```bash
+pnpm --filter evals eval:audit
+```
+
 ## Language Coverage
 
 `eval:languages` lists every task's cases per language and how many came from production samples. It fails when a task has no English or no Portuguese case, or a case whose language can't be told. Code Quality runs it on every pull request:
