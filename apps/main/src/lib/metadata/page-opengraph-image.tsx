@@ -22,13 +22,7 @@ import { getKindIcon } from "@zoonk/learn/_components/kind-tile";
 import { COURSE_CATEGORIES, type CourseCategory, isValidCategory } from "@zoonk/utils/categories";
 import { type LucideIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import {
-  ArtTile,
-  CoverImage,
-  createCatalogOpenGraphImage,
-  createShareCardImage,
-  getRenderableImageSrc,
-} from "./catalog-opengraph-image";
+import { ArtTile, CoverImage, createShareCardImage } from "./catalog-opengraph-image";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { getOpenGraphText } from "./open-graph-word-break";
 import {
@@ -39,6 +33,7 @@ import {
   WORRY_TINT,
 } from "./paper-palette";
 import { ShareCardIcon } from "./share-card-icon";
+import { getRenderableImageSrc } from "./share-card-image-src";
 
 /** Every public page with a card of its own, by its path: the card is served at `/share-card` + it. */
 export const PAGE_SHARE_CARD_PATHS: readonly string[] = [
@@ -56,6 +51,25 @@ const GRID_TILE = 104;
 const GRID_TILE_RADIUS = 25;
 const GRID_ICON = 52;
 const GRID_GAP = 22;
+
+/**
+ * Each subject's picture, read and converted while the module loads, as `shareCardFonts` are: Next
+ * doesn't wait for a file read when it prerenders a card, and leaves one still waiting on it to
+ * render on every request.
+ */
+const SUBJECT_IMAGES = new Map(
+  await Promise.all(
+    COURSE_CATEGORIES.map(
+      async (category) =>
+        [
+          category,
+          await getRenderableImageSrc({
+            fallbackImagePath: getDefaultChapterImage({ categories: [{ category }] }),
+          }),
+        ] as const,
+    ),
+  ),
+);
 
 /** The courses card shows the first subjects' pictures, as the catalog's first row does. */
 const CATALOG_PREVIEW = ["science", "languages", "math", "history"] as const;
@@ -231,16 +245,8 @@ async function createPricingCard(locale: string) {
 }
 
 async function createCatalogCard(locale: string) {
-  const [title, images] = await Promise.all([
-    getCatalogTitle(locale),
-    Promise.all(
-      CATALOG_PREVIEW.map((category) =>
-        getRenderableImageSrc({
-          fallbackImagePath: getDefaultChapterImage({ categories: [{ category }] }),
-        }),
-      ),
-    ),
-  ]);
+  const title = await getCatalogTitle(locale);
+  const images = CATALOG_PREVIEW.map((category) => SUBJECT_IMAGES.get(category) ?? "");
 
   return createShareCardImage({
     art: (
@@ -268,11 +274,13 @@ async function createCategoryCard({
 }) {
   const titles = await getCategoryTitles(locale);
 
-  return createCatalogOpenGraphImage({
-    facts: null,
-    fallbackImagePath: getDefaultChapterImage({ categories: [{ category }] }),
+  return createShareCardImage({
+    art: (
+      <ArtTile>
+        <CoverImage src={SUBJECT_IMAGES.get(category) ?? ""} />
+      </ArtTile>
+    ),
     language: locale,
-    subject: null,
     title: titles[category] ?? "",
   });
 }
