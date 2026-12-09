@@ -13,6 +13,7 @@ import { type CachedRead, compileCachedModule } from "../_test-utils/compiled-ca
 import * as cacheTags from "../cache/tags";
 import { getExamBlueprintCacheTag } from "../cache/tags";
 import { buildPlan } from "../plans/planner/build-plan";
+import * as chapterAreas from "./_utils/exam-chapter-areas";
 import * as estimate from "./course-estimate";
 import * as examDays from "./course-exam-days";
 import { type getCoursePlanExample } from "./course-plan-example";
@@ -62,6 +63,7 @@ async function cachePlatform() {
     globals: { Date },
     imports: {
       "../cache/tags": cacheTags,
+      "./_utils/exam-chapter-areas": chapterAreas,
       "./course-estimate": estimate,
       "./course-exam-days": examDays,
       "./course-plan-example-contract": planExample,

@@ -5,8 +5,9 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
+import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
 import { signedInCourseGoal } from "../_test-utils/course-goal";
 import { getPlanTabView } from "./get-plan-view";
 
@@ -35,6 +36,30 @@ describe(getPlanTabView, () => {
     await expect(getPlanTabView()).resolves.toMatchObject({
       status: "ready",
       view: { goal: { id: active.goal.id }, plan: { planId: active.plan.id } },
+    });
+  });
+
+  it("opens the plan and marks the goal ready once its path questions are answered", async () => {
+    const user = await userFixture();
+    const { goal } = await learnerGoalFixture({ phases: [1], userId: user.id });
+
+    await prisma.goal.update({
+      data: {
+        details: {
+          answered: ["contentCountry", "level", "purpose", "reason", "role"],
+          placementDeclined: true,
+        },
+        planRevealedAt: null,
+      },
+      where: { id: goal.id },
+    });
+
+    mockAccountSession({ user });
+
+    await expect(getPlanTabView({ goalId: goal.id })).resolves.toMatchObject({ status: "ready" });
+
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      goals: expect.arrayContaining([expect.objectContaining({ id: goal.id, isSettingUp: false })]),
     });
   });
 

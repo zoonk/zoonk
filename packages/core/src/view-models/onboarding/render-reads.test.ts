@@ -1,13 +1,20 @@
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getLessonFit } from "./get-lesson-fit";
+import { getPathOnboarding } from "./get-onboarding";
 import { getOnboardingDraft, getPathOnboardingDraft } from "./get-onboarding-draft";
 import { getOnboardingResume } from "./get-onboarding-resume";
 import { pathOnboardingDraftViewSchema } from "./onboarding-view-schemas";
+import {
+  pathOnboardingAnswerInputSchema,
+  pathOnboardingViewSchema,
+} from "./path-onboarding-contract";
 import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
 
 describe("onboarding supporting reads", () => {
@@ -90,6 +97,49 @@ describe("onboarding supporting reads", () => {
 
     expect(counts.writes).toBe(0);
     expect(counts.result).toMatchObject({ resume: { kind: "draft" }, status: "ready" });
+  });
+
+  it("accepts an unknown exam date and advances the path setup", async () => {
+    const user = await userFixture();
+
+    const goal = await goalFixture({
+      details: { answered: ["contentCountry", "level", "reason", "target"], classTest: true },
+      kind: "exam",
+      planRevealedAt: null,
+      targetDate: null,
+      userId: user.id,
+    });
+
+    await planFixture({ goalId: goal.id });
+    mockSession(user.id);
+
+    const before = await getPathOnboarding({ goalId: goal.id });
+
+    expect(before).toMatchObject({
+      onboarding: { steps: expect.arrayContaining(["targetDate"]) },
+      status: "ready",
+    });
+
+    const input = pathOnboardingAnswerInputSchema.parse({ question: "targetDate" });
+
+    await expect(answerPathOnboardingQuestion({ goalId: goal.id, input })).resolves.toMatchObject({
+      status: "saved",
+    });
+
+    const { result, writes } = await countDatabaseStatements(() =>
+      getPathOnboarding({ goalId: goal.id }),
+    );
+
+    expect(writes).toBe(0);
+
+    expect(result).toMatchObject({ onboarding: { goal: { examDate: null } }, status: "ready" });
+
+    const onboarding = pathOnboardingViewSchema.parse(
+      result.status === "ready" && result.onboarding,
+    );
+
+    expect(onboarding.steps).not.toContain("targetDate");
+    expect(onboarding.steps).not.toContain("schedule");
   });
 
   it("reads a lesson's public home chapter and course without writing", async () => {

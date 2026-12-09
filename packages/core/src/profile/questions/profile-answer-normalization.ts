@@ -68,7 +68,7 @@ export function normalizeProfileAnswer(input: ProfileAnswerInput): ProfileAnswer
         ...input,
         answer: {
           ...input.answer,
-          needs: uniqueIds(input.answer.needs),
+          needs: uniqueIds(input.answer.needs.filter((need) => need !== "shorterDays")),
           note: input.answer.note?.trim() || null,
         },
       };
