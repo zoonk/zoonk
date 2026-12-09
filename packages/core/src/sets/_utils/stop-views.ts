@@ -1,6 +1,7 @@
 import "server-only";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalStop } from "../set-contract";
+import { loadEssayTask } from "./essay-block";
 import { type NextContext, type ShownSet } from "./load-goal-next";
 import { loadMockPaper } from "./long-task-size";
 import { type SetClient } from "./set-facts";
@@ -134,6 +135,11 @@ async function loadSize({
       number: tests + 1,
       questions: test ? getBlockItemIds(test.payload).length : null,
     };
+  }
+
+  if (set.kind === "essay") {
+    const task = await loadEssayTask({ facts, goal });
+    return { minutes: task?.minutes ?? null, number: null, questions: null };
   }
 
   return null;

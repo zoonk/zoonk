@@ -44944,7 +44944,7 @@
           },
           "minutes": {
             "nullable": true,
-            "description": "About how many minutes it takes; a mock's and a test's full length. Null when unknown",
+            "description": "About how many minutes it takes; a mock's, a test's and an essay's full length. Null when unknown",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -46518,7 +46518,7 @@
           },
           "minutes": {
             "nullable": true,
-            "description": "About how many minutes it takes; a mock's and a test's full length. Null when unknown",
+            "description": "About how many minutes it takes; a mock's, a test's and an essay's full length. Null when unknown",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -46698,7 +46698,7 @@
           },
           "minutes": {
             "nullable": true,
-            "description": "About how many minutes it takes; a mock's and a test's full length. Null when unknown",
+            "description": "About how many minutes it takes; a mock's, a test's and an essay's full length. Null when unknown",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
