@@ -1,7 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { goalSchema } from "@zoonk/core/goals/goal-view-schema";
-import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -18,7 +16,8 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { courseEstimateResponseSchema } from "../src/lib/openapi/schemas/course-estimates";
+import { coursePathEstimateResponseSchema } from "../src/lib/openapi/schemas/course-estimates";
+import { goalResponseSchema } from "../src/lib/openapi/schemas/goals";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
@@ -74,57 +73,28 @@ test.describe("Course goals API", () => {
     await prisma.$disconnect();
   });
 
-  test("estimates a public course signed out, counts what fits and writes no goal", async () => {
-    const [anonymous, { course }] = await Promise.all([
+  test("counts a public course's lessons for a signed-out visitor without creating a goal", async () => {
+    const [anonymous, { chapters, course }] = await Promise.all([
       request.newContext({ baseURL }),
-      createOutlinedCourse({ everyBand: true, lessonsPerChapter: 12 }),
+      createOutlinedCourse({ lessonsPerChapter: 12 }),
     ]);
 
-    const query = "dailyMinutes=30&studyDays=1,2,3,4,5";
-
     const estimate = await readBody({
-      response: await anonymous.get(`/v1/courses/${course.id}/estimate?${query}`),
-      schema: courseEstimateResponseSchema,
+      response: await anonymous.get(`/v1/courses/${course.id}/estimate`),
+      schema: coursePathEstimateResponseSchema,
     });
 
-    expect(estimate).not.toBeNull();
-
-    if (!estimate || !("weeks" in estimate)) {
-      throw new Error("Expected a course estimate");
-    }
-
-    const date = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
-
-    const dated = await readBody({
-      response: await anonymous.get(
-        `/v1/courses/${course.id}/estimate?${query}&targetDate=${date}`,
-      ),
-      schema: courseEstimateResponseSchema,
+    expect(estimate).toStrictEqual({
+      chapters: chapters.map((chapter) => ({ chapterId: chapter.id, lessons: 12 })),
+      lessons: 24,
     });
-
-    if (!dated || !("fittingLessons" in dated)) {
-      throw new Error("Expected deadline estimate");
-    }
-
-    const { max } = getTargetDateBounds(new Date().toISOString().slice(0, 10));
-
-    const afterMax = new Date(Date.parse(`${max}T00:00:00Z`) + 86_400_000)
-      .toISOString()
-      .slice(0, 10);
-
-    const invalidDate = await anonymous.get(
-      `/v1/courses/${course.id}/estimate?${query}&targetDate=${afterMax}`,
-    );
-
-    expect(invalidDate.status()).toBe(400);
-    expect(await invalidDate.json()).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
 
     await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
 
     await anonymous.dispose();
   });
 
-  test("returns null for private, unpublished and outline-free courses and rejects invalid pace", async () => {
+  test("returns null for private, unpublished and outline-free courses", async () => {
     const [anonymous, owner] = await Promise.all([request.newContext({ baseURL }), userFixture()]);
 
     const courses = await Promise.all([
@@ -135,27 +105,12 @@ test.describe("Course goals API", () => {
 
     await Promise.all(
       courses.map(async (course) => {
-        await readBody({
-          response: await anonymous.get(
-            `/v1/courses/${course.id}/estimate?dailyMinutes=30&studyDays=1,2,3`,
-          ),
-          schema: courseEstimateResponseSchema,
-        }).then((result) => expect(result).toBeNull());
-      }),
-    );
-
-    const course = courses[0]!;
-
-    await Promise.all(
-      [
-        "dailyMinutes=4&studyDays=1",
-        "dailyMinutes=30&studyDays=1,1",
-        "dailyMinutes=30&studyDays=7",
-        "dailyMinutes=30&studyDays=1&targetDate=not-a-date",
-      ].map(async (query) => {
-        const response = await anonymous.get(`/v1/courses/${course.id}/estimate?${query}`);
-
-        expect(response.status()).toBe(400);
+        await expect(
+          readBody({
+            response: await anonymous.get(`/v1/courses/${course.id}/estimate`),
+            schema: coursePathEstimateResponseSchema,
+          }),
+        ).resolves.toBeNull();
       }),
     );
 
@@ -185,13 +140,13 @@ test.describe("Course goals API", () => {
       response: await apiContext.post(`/v1/courses/${course.id}/goals`, {
         data: { dailyMinutes: 20, timeZone: "America/Sao_Paulo" },
       }),
-      schema: goalSchema,
+      schema: goalResponseSchema,
       status: 201,
     });
 
     expect(created).toMatchObject({
-      dailyMinutes: 20,
       details: { courseStart: { chapterId: null } },
+      examDate: null,
       kind: "learn",
       plan: { ready: false },
       primaryCourseId: course.id,
@@ -199,7 +154,7 @@ test.describe("Course goals API", () => {
 
     const again = await readBody({
       response: await apiContext.post(`/v1/courses/${course.id}/goals`, { data: {} }),
-      schema: goalSchema,
+      schema: goalResponseSchema,
     });
 
     expect(again.id).toBe(created.id);
@@ -227,7 +182,7 @@ test.describe("Course goals API", () => {
       response: await apiContext.post(`/v1/courses/${course.id}/goals`, {
         data: { chapterId: second?.id },
       }),
-      schema: goalSchema,
+      schema: goalResponseSchema,
       status: 201,
     });
 

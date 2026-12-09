@@ -9,8 +9,9 @@ import { mockFundingSchema } from "@zoonk/core/plans/mock-funding-contract";
 import { planNumbersSchema } from "@zoonk/core/plans/numbers-contract";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { planCourseSchema } from "@zoonk/core/plans/plan-course-contract";
+import { planPathFieldsSchema } from "@zoonk/core/plans/plan-path-view-contract";
 import { TOOL_CHOICES, TOOL_SYSTEMS } from "@zoonk/core/plans/plan-tools-contract";
-import { type PlanView, planPlacementTestSchema } from "@zoonk/core/plans/plan-view-contract";
+import { planPlacementTestSchema } from "@zoonk/core/plans/plan-view-contract";
 import { writtenPracticeSchema } from "@zoonk/core/plans/written-practice-contract";
 import { GoalKind } from "@zoonk/db";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
@@ -72,6 +73,9 @@ const planDaySchema = z
 
 export const planResponseSchema = z
   .object({
+    ...planPathFieldsSchema
+      .pick({ challengesLeft: true, examDate: true, keepsStudying: true, next: true, state: true })
+      .partial().shape,
     access: z.object({
       callsRequirePlus: z
         .boolean()
@@ -177,18 +181,24 @@ export const planResponseSchema = z
         description:
           "An exam plan built before research read the exam's notice: reading while the reveal waits for that reading; usual once the wait ended without it (the plan follows the exam's usual structure and the reading arrives as a change to apply); null otherwise",
       }),
-    numbers: planNumbersSchema.nullable(),
+    numbers: planNumbersSchema
+      .partial()
+      .extend(planPathFieldsSchema.shape.numbers.partial().shape)
+      .meta({ id: "PlanPathNumbers" })
+      .nullable(),
     ownLevel: ownLevelSchema
       .nullable()
       .meta({ description: "The level the learner gave; null when they didn't say" }),
     pendingRedos: z
       .array(
-        z.object({
-          date: isoDateSchema.nullable(),
-          id: z.string(),
-          lessonId: uuidSchema(),
-          lessonTitle: z.string(),
-        }),
+        z
+          .object({
+            date: isoDateSchema.nullable(),
+            id: z.string(),
+            lessonId: uuidSchema(),
+            lessonTitle: z.string(),
+          })
+          .meta({ id: "PlanPendingRedosInner" }),
       )
       .optional()
       .describe(
@@ -237,7 +247,7 @@ export const planResponseSchema = z
           "When the exam's written tests (an essay, a discursive test) are practiced, which the learner chooses; the total practice stays the same. Null for plans without written tests and for a test days away",
       }),
   })
-  .meta({ id: "Plan" }) satisfies z.ZodType<PlanView>;
+  .meta({ id: "Plan" });
 
 export const planLinkResponseSchema = z
   .object({
@@ -246,8 +256,16 @@ export const planLinkResponseSchema = z
       goalKind: z.enum(GoalKind),
       hours: z.number().min(0),
       language: z.string(),
+      lessons: z.int().nonnegative().optional(),
       phases: z.array(
-        z.object({ hours: z.number().min(0), milestone: z.string().nullable(), name: z.string() }),
+        z
+          .object({
+            hours: z.number().min(0),
+            lessons: z.int().nonnegative().optional(),
+            milestone: z.string().nullable(),
+            name: z.string(),
+          })
+          .meta({ id: "PlanLinkOutlinePhasesInner" }),
       ),
       skillCount: z.int().min(0),
       subject: z

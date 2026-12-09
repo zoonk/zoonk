@@ -437,7 +437,7 @@ describe(followUpsWorkflow, () => {
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
-  it("runs and acknowledges a goal's owed time suggestion after a plan conflict", async () => {
+  it("acknowledges an owed time suggestion without running it", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
@@ -450,14 +450,9 @@ describe(followUpsWorkflow, () => {
       },
     });
 
-    vi.mocked(refreshPlanSuggestion)
-      .mockRejectedValueOnce(new PlanConflictError())
-      .mockResolvedValueOnce();
-
     await followUpsWorkflow({ userId: user.id });
 
-    expect(refreshPlanSuggestion).toHaveBeenCalledTimes(2);
-    expect(refreshPlanSuggestion).toHaveBeenLastCalledWith({ goalId: goal.id, userId: user.id });
+    expect(refreshPlanSuggestion).not.toHaveBeenCalled();
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
@@ -481,7 +476,7 @@ describe(followUpsWorkflow, () => {
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
-  it("waits out a refresh plan conflict and completes the pass's other owed work", async () => {
+  it("ends calendar-only asks and dispatches other owed work", async () => {
     const user = await userFixture();
     const mistake = await mistakeFixture({ cause: null, userId: user.id });
     const sessionId = crypto.randomUUID();
@@ -494,6 +489,7 @@ describe(followUpsWorkflow, () => {
           kind: "refreshStudyDay",
           userId: user.id,
         },
+        { input: { sessionId }, key: sessionId, kind: "prepareSession", userId: user.id },
         {
           input: { cause: CAUSE, mistakeId: mistake.id },
           key: mistake.id,
@@ -503,20 +499,9 @@ describe(followUpsWorkflow, () => {
       ],
     });
 
-    vi.mocked(refreshOwedStudyDay)
-      .mockRejectedValueOnce(new PlanConflictError())
-      .mockResolvedValueOnce();
-
     await expect(followUpsWorkflow({ userId: user.id })).resolves.toBeUndefined();
-    expect(refreshOwedStudyDay).toHaveBeenCalledTimes(2);
-
-    expect(refreshOwedStudyDay).toHaveBeenLastCalledWith({
-      sessionId,
-      timeZone: "UTC",
-      userId: user.id,
-    });
-
-    expect(sleep).toHaveBeenCalledExactlyOnceWith("5s");
+    expect(refreshOwedStudyDay).not.toHaveBeenCalled();
+    expect(sleep).not.toHaveBeenCalled();
     expect(getStartMock()).toHaveBeenCalledOnce();
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });

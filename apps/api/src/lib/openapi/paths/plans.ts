@@ -1,4 +1,3 @@
-import { goalSchema } from "@zoonk/core/goals/goal-view-schema";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
@@ -6,6 +5,7 @@ import { planChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-c
 import { planLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
 import { contentWritingResponse } from "../schemas/content-writing";
+import { goalResponseSchema } from "../schemas/goals";
 import {
   goalPathParamsSchema,
   planChangePathParamsSchema,
@@ -183,11 +183,11 @@ export const planPaths = {
       responses: {
         ...planErrors,
         "200": {
-          content: { "application/json": { schema: goalSchema } },
+          content: { "application/json": { schema: goalResponseSchema } },
           description: "The owner's goal",
         },
         "201": {
-          content: { "application/json": { schema: goalSchema } },
+          content: { "application/json": { schema: goalResponseSchema } },
           description: "The new goal",
         },
         "403": guestRefusalResponse,

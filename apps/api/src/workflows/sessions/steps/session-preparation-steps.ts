@@ -1,8 +1,5 @@
 import { getLessonGenerationStates } from "@zoonk/core/library/generation/lesson-generation-state";
-import {
-  type SessionPreparation,
-  listSessionPreparation,
-} from "@zoonk/core/lookahead/session-preparation";
+import { type GoalPreparation, listGoalPreparation } from "@zoonk/core/lookahead/goal-preparation";
 import {
   type PlanGenerationManifest,
   createPlanGenerationManifest,
@@ -10,12 +7,12 @@ import {
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
 
-export async function listSessionPreparationStep(
-  input: Parameters<typeof listSessionPreparation>[0],
-): Promise<SessionPreparation> {
+export async function listGoalPreparationStep(
+  input: Parameters<typeof listGoalPreparation>[0],
+): Promise<GoalPreparation> {
   "use step";
 
-  return listSessionPreparation(input);
+  return listGoalPreparation(input);
 }
 
 export async function createSessionGenerationManifestStep(input: {

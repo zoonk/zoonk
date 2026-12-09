@@ -72,7 +72,7 @@ async function dispatch(userId: string) {
 describe("a session's owed plan settlement", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("settles a resumed session's new test answers without another rebalance", async () => {
+  it("settles a resumed session's new test answers without rebalancing", async () => {
     const { goal, plan, user } = await shortPlanExamGoalFixture({
       goal: { ...PLAN_SHOWN, timezone: "UTC" },
     });
@@ -108,7 +108,7 @@ describe("a session's owed plan settlement", () => {
     await stopStudySession({ input: {}, sessionId: session.id });
     await dispatchPlanWork();
 
-    expect(rebalancePlan).toHaveBeenCalledOnce();
+    expect(rebalancePlan).not.toHaveBeenCalled();
 
     mockSession(user.id);
     await startStudyBlock({ blockId: block.id, input: {}, sessionId: session.id });
@@ -134,14 +134,14 @@ describe("a session's owed plan settlement", () => {
       }),
     ).resolves.toMatchObject([{ status: "proposed" }]);
 
-    expect(rebalancePlan).toHaveBeenCalledOnce();
+    expect(rebalancePlan).not.toHaveBeenCalled();
 
     await expect(
       prisma.followUp.count({ where: { kind: "settleSessionPlan", userId: user.id } }),
     ).resolves.toBe(0);
   });
 
-  it("retries a failed proposal write in its step, settles the summary and proposes before rebalancing", async () => {
+  it("retries a failed proposal write in its step, settles the summary without rebalancing", async () => {
     const { goal, owed, plan, user } = await endedSession();
 
     const readSummary = async () =>
@@ -163,7 +163,7 @@ describe("a session's owed plan settlement", () => {
 
     await expect(run.returnValue).resolves.toBeUndefined();
     expect(propose).toHaveBeenCalledTimes(2);
-    expect(rebalancePlan).toHaveBeenCalledOnce();
+    expect(rebalancePlan).not.toHaveBeenCalled();
 
     const world = await getWorld();
     const steps = await world.steps.list({ runId: run.runId });

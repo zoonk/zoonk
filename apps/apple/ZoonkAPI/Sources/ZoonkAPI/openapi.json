@@ -4782,7 +4782,7 @@
     },
     "/courses/{courseId}/estimate": {
       "get": {
-        "description": "Plans the published public outline from scratch, at the visitor's pace, without AI or writes. Without a date, returns weeks, end date, the first day's lessons and chapter weeks only when the whole outline fits. With a date, returns fitting original lesson counts by area and chapter, in study order; zero lessons marks a chapter's original lessons left out. Area totals include all public outline lessons, even those the exam planner excludes. Supplementary quick lessons do not increase original lesson counts. Returns null for private, unpublished, missing or outline-free courses, or an undated pace that the planner cannot complete. The calendar starts on the current UTC day; personalized plans can differ with timezone, level, placement and progress.",
+        "description": "Counts the lessons in a published public course and each of its chapters. Returns null when the course is unavailable or has no lessons.",
         "operationId": "estimateCoursePlan",
         "security": [],
         "summary": "Estimate a course plan",
@@ -4801,36 +4801,6 @@
             },
             "required": true,
             "description": "Course ID"
-          },
-          {
-            "in": "query",
-            "name": "dailyMinutes",
-            "schema": {
-              "type": "number"
-            },
-            "required": true
-          },
-          {
-            "in": "query",
-            "name": "studyDays",
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-6](?:,[0-6])*$",
-              "description": "Unique study weekdays separated by commas, Sunday 0 to Saturday 6; for example 1,2,3,4,5"
-            },
-            "required": true,
-            "description": "Unique study weekdays separated by commas, Sunday 0 to Saturday 6; for example 1,2,3,4,5"
-          },
-          {
-            "in": "query",
-            "name": "targetDate",
-            "schema": {
-              "description": "Optional deadline, from tomorrow through calendar day 3650 after today's UTC date, inclusive. An out-of-range date returns 400 VALIDATION_ERROR. Omit it for an undated estimate.",
-              "type": "string",
-              "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-            },
-            "description": "Optional deadline, from tomorrow through calendar day 3650 after today's UTC date, inclusive. An out-of-range date returns 400 VALIDATION_ERROR. Omit it for an undated estimate."
           }
         ],
         "responses": {
@@ -4842,7 +4812,7 @@
                   "nullable": true,
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/CoursePlanEstimate"
+                      "$ref": "#/components/schemas/CoursePathEstimate"
                     }
                   ]
                 }
@@ -18343,7 +18313,7 @@
     },
     "/goals/{goalId}/next-level": {
       "post": {
-        "description": "\"Continue at Beginner\" once every lesson of a learn goal's plan is done: the goal is completed and a goal for the next level of its course takes its place, with the same time, study days and what onboarding understood, so nothing is asked again. It isn't another goal against the plan's limits. Research and the curriculum start right away.",
+        "description": "Creates the next level of a finished learn goal. Repeating the request returns the goal created by the first acceptance.",
         "operationId": "continueGoalAtNextLevel",
         "security": [
           {
@@ -18372,6 +18342,78 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "The next level that was already started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "generationId": {
+                            "type": "string"
+                          },
+                          "goalId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "curriculum",
+                              "explanation",
+                              "__unknown_api_value__"
+                            ],
+                            "description": "curriculum: skill graph, plan and outlines for learn, exam and language goals; explanation: the quick explanation of an explain question"
+                          }
+                        },
+                        "required": [
+                          "generationId",
+                          "goalId",
+                          "kind"
+                        ]
+                      },
+                      "description": "What is being written for each new goal: stream GET /generations/{generationId}/events for live progress"
+                    },
+                    "research": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "goalId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "researchId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "goalId",
+                          "researchId"
+                        ]
+                      },
+                      "description": "Research started for exam and learn goals: poll GET /research/{researchId}"
+                    },
+                    "goal": {
+                      "$ref": "#/components/schemas/Goal"
+                    }
+                  },
+                  "required": [
+                    "generations",
+                    "research",
+                    "goal"
+                  ]
+                }
+              }
+            }
+          },
           "201": {
             "description": "The goal for the next level",
             "content": {
@@ -18485,7 +18527,7 @@
             }
           },
           "422": {
-            "description": "Not a learn goal, its course has no level after the plan's, or the goal was already continued",
+            "description": "The goal has no next level",
             "content": {
               "application/json": {
                 "schema": {
@@ -28771,7 +28813,7 @@
     },
     "/today": {
       "get": {
-        "description": "Today, the screen learners open every day, for a goal (the active goal by default): the goal and its countdown, the status line (plan status and preparation), the saved day or an unopened preview without persisted IDs (status unstarted), the week, the week's checkpoint, and at most one insight. With `timeZone`, the read uses the device's local day without changing the goal or planning. Start follows the device zone and settles the plan. No study session is created or changed: the learner opens the day through POST /v1/goals/{goalId}/study-sessions.",
+        "description": "The open set or next work, the goal's missions, the learner-local week and at most one insight. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
         "operationId": "getToday",
         "security": [
           {
@@ -31772,7 +31814,6 @@
           }
         },
         "required": [
-          "dailyMinutes",
           "goals"
         ],
         "additionalProperties": false
@@ -38167,6 +38208,12 @@
               "before",
               "kind"
             ]
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -40819,6 +40866,13 @@
           },
           "title": {
             "type": "string"
+          },
+          "examDate": {
+            "nullable": true,
+            "description": "The date of the exam. Null for other goals or if its date is unknown",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           }
         },
         "required": [
@@ -41020,6 +41074,46 @@
         },
         "required": [
           "error"
+        ]
+      },
+      "CoursePathEstimate": {
+        "type": "object",
+        "properties": {
+          "chapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoursePathEstimateChapter"
+            }
+          },
+          "lessons": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Distinct lessons in the public course"
+          }
+        },
+        "required": [
+          "chapters",
+          "lessons"
+        ]
+      },
+      "CoursePathEstimateChapter": {
+        "type": "object",
+        "properties": {
+          "chapterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessons": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "chapterId",
+          "lessons"
         ]
       },
       "CountryCatalog": {
@@ -43202,6 +43296,10 @@
               "unchanged",
               "__unknown_api_value__"
             ]
+          },
+          "lessonsKnown": {
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -47243,6 +47341,14 @@
                 "$ref": "#/components/schemas/StudyMissionMoment"
               }
             ]
+          },
+          "week": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyWeekBeat"
+              }
+            ]
           }
         },
         "required": [
@@ -47270,6 +47376,89 @@
           "certificates",
           "reached",
           "missionMoment"
+        ]
+      },
+      "StudyWeekBeat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "days": {
+            "minItems": 7,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyStoryWeekDay"
+            },
+            "description": "The learner-local week that holds `today`, Monday first"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "week",
+              "__unknown_api_value__"
+            ]
+          },
+          "reminder": {
+            "nullable": true,
+            "description": "The daily reminder this learner can be asked about: no channel is on and none was ever offered. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
+            "type": "object",
+            "properties": {
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "push",
+                  "__unknown_api_value__"
+                ]
+              },
+              "time": {
+                "type": "string",
+                "description": "The local time the activity was finished, such as \"19:15\", rounded to a quarter hour"
+              },
+              "timeZone": {
+                "type": "string",
+                "description": "The IANA zone `time` is in"
+              }
+            },
+            "required": [
+              "channel",
+              "time",
+              "timeZone"
+            ]
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The day the activity was finished on"
+          }
+        },
+        "required": [
+          "id",
+          "days",
+          "kind",
+          "reminder",
+          "today"
+        ]
+      },
+      "StudyStoryWeekDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "studied": {
+            "type": "boolean",
+            "description": "Whether the learner finished an activity that day, in any goal"
+          }
+        },
+        "required": [
+          "date",
+          "studied"
         ]
       },
       "LanguageConversationSetup": {
@@ -48357,6 +48546,23 @@
               "total"
             ]
           },
+          "next": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "kind": {
+                "$ref": "#/components/schemas/GoalStopKind"
+              },
+              "title": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "title"
+            ]
+          },
           "nextChangeAt": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -48714,6 +48920,12 @@
           "displayName": {
             "type": "string"
           },
+          "examDate": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -48824,6 +49036,21 @@
           "targetRegion",
           "title"
         ]
+      },
+      "GoalStopKind": {
+        "type": "string",
+        "enum": [
+          "lesson",
+          "practice",
+          "trickster",
+          "call",
+          "mock",
+          "essay",
+          "test",
+          "review",
+          "__unknown_api_value__"
+        ],
+        "description": "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes and the skills due for review"
       },
       "LearnerSummaryWaitingGoal": {
         "type": "object",
@@ -49425,39 +49652,6 @@
           }
         ],
         "type": "object"
-      },
-      "StudyStoryWeekDay": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-          },
-          "studied": {
-            "type": "boolean",
-            "description": "Whether the learner finished an activity that day, in any goal"
-          }
-        },
-        "required": [
-          "date",
-          "studied"
-        ]
-      },
-      "GoalStopKind": {
-        "type": "string",
-        "enum": [
-          "lesson",
-          "practice",
-          "trickster",
-          "call",
-          "mock",
-          "essay",
-          "test",
-          "review",
-          "__unknown_api_value__"
-        ],
-        "description": "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes and the skills due for review"
       },
       "StudyStorySetStop": {
         "type": "object",
@@ -58218,6 +58412,43 @@
       "Plan": {
         "type": "object",
         "properties": {
+          "challengesLeft": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Challenges the goal still needs won once every lesson is done"
+          },
+          "examDate": {
+            "nullable": true,
+            "description": "Null for a goal that isn't an exam",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PathExamDate"
+              }
+            ]
+          },
+          "keepsStudying": {
+            "type": "boolean",
+            "description": "The learner chose to go on with the plan after the exam"
+          },
+          "next": {
+            "nullable": true,
+            "description": "Where a finished goal can go on; null until it's finished",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NextLevelOffer"
+              }
+            ]
+          },
+          "state": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "finished",
+              "paused",
+              "__unknown_api_value__"
+            ]
+          },
           "access": {
             "type": "object",
             "properties": {
@@ -58712,7 +58943,7 @@
             "nullable": true,
             "allOf": [
               {
-                "$ref": "#/components/schemas/PlanNumbers"
+                "$ref": "#/components/schemas/PlanPathNumbers"
               }
             ]
           },
@@ -58729,32 +58960,7 @@
             "description": "Requested lesson replays still pending and their next study day, when one is scheduled.",
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "date": {
-                  "nullable": true,
-                  "type": "string",
-                  "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                },
-                "id": {
-                  "type": "string"
-                },
-                "lessonId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "lessonTitle": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "date",
-                "id",
-                "lessonId",
-                "lessonTitle"
-              ]
+              "$ref": "#/components/schemas/PlanPendingRedosInner"
             }
           },
           "phases": {
@@ -59140,6 +59346,86 @@
           "writtenPractice"
         ]
       },
+      "PathExamDate": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "nullable": true,
+            "description": "Null while it isn't known",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "earlierNotice": {
+            "type": "boolean",
+            "description": "The exam's notice is an earlier edition's, so the plan follows that edition's subjects"
+          },
+          "estimated": {
+            "type": "boolean",
+            "description": "The date is the exam's likely day, not a confirmed one"
+          },
+          "namedMonth": {
+            "type": "boolean",
+            "description": "The date is the first day of a month the learner named, for that month"
+          },
+          "noSitting": {
+            "nullable": true,
+            "description": "An exam held several times a year with no sitting in the month of the learner's date; their date stays until they pick one. Null otherwise",
+            "type": "object",
+            "properties": {
+              "closest": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "Learner-local calendar date"
+                },
+                "description": "The first day of the closest sittings still open for registration, before and after `month`, each to offer with one tap (a setTargetDate change)"
+              },
+              "month": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "The first day of the learner's month"
+              }
+            },
+            "required": [
+              "closest",
+              "month"
+            ]
+          },
+          "noticeDay": {
+            "nullable": true,
+            "description": "The exam day the notice gives when the plan counts down to another, to offer with one tap (a setTargetDate change); null otherwise",
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "Learner-local calendar date"
+              },
+              "estimated": {
+                "type": "boolean",
+                "description": "The likely day, while the edition's notice isn't out"
+              }
+            },
+            "required": [
+              "date",
+              "estimated"
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "earlierNotice",
+          "estimated",
+          "namedMonth",
+          "noSitting",
+          "noticeDay"
+        ]
+      },
       "PlanBases": {
         "type": "object",
         "properties": {
@@ -59200,6 +59486,35 @@
               ]
             },
             "description": "The choices it is open to, the only ones setBaseChoices accepts for it (others are refused with baseChoiceClosed): only deep once its core is studied (studied), and only when it has more than its core; every choice otherwise"
+          },
+          "lessons": {
+            "type": "object",
+            "properties": {
+              "deep": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "essential": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "quick": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "deep",
+              "essential",
+              "quick"
+            ],
+            "description": "How many lessons each way of studying it holds"
           },
           "minutes": {
             "type": "object",
@@ -59424,6 +59739,221 @@
         ],
         "description": "Language goals only, null for others: the level the course goes up to, and the aims above the learner's level to change it to with the plan change `setAim`"
       },
+      "PlanPathNumbers": {
+        "type": "object",
+        "properties": {
+          "afterDeadlineMinutes": {
+            "nullable": true,
+            "description": "Remaining scheduled work on or after targetDate; null without a date.",
+            "type": "number",
+            "minimum": 0
+          },
+          "availableBeforeDeadlineMinutes": {
+            "nullable": true,
+            "description": "Actual allocated minutes from fromDate until targetDate, exclusive: weekday and light-week calendar, first-day rule, exam rest, mock funding and non-mock milestone excess. Null without a date.",
+            "type": "number",
+            "minimum": 0
+          },
+          "beforeDeadlineMinutes": {
+            "nullable": true,
+            "description": "Remaining scheduled work strictly before targetDate; null without a date.",
+            "type": "number",
+            "minimum": 0
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "dailyMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "fromDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "fullCourse": {
+                "type": "boolean"
+              },
+              "ownLevel": {
+                "nullable": true,
+                "description": "Public estimates start from none; actual plans retain the learner's stated level and progress.",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/OwnLevel"
+                  }
+                ]
+              },
+              "paceFactor": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "targetDate": {
+                "nullable": true,
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "weekdayMinutes": {
+                "minItems": 7,
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "description": "Sunday first. Selected study days and distinct weekend time, before light weeks."
+              }
+            },
+            "required": [
+              "dailyMinutes",
+              "fromDate",
+              "fullCourse",
+              "ownLevel",
+              "paceFactor",
+              "targetDate",
+              "weekdayMinutes"
+            ]
+          },
+          "coverage": {
+            "nullable": true,
+            "description": "What the plan covers by the date, the share it saves: each measured skill's lesson time the plan lays out before the deadline, over what its chosen requirement needs. Exam uses questions/points for notice subjects taught by selected graph skills; absent graph subjects and learner-excluded areas are not measured. Goal uses skill weights. Not a share of original published lesson IDs or a claim that every exam subject is represented.",
+            "type": "object",
+            "properties": {
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "selected",
+                  "__unknown_api_value__"
+                ]
+              },
+              "coveredShare": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "measure": {
+                "type": "string",
+                "enum": [
+                  "exam",
+                  "goal",
+                  "__unknown_api_value__"
+                ]
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "selectedCurriculum",
+                  "__unknown_api_value__"
+                ]
+              }
+            },
+            "required": [
+              "basis",
+              "coveredShare",
+              "measure",
+              "scope"
+            ]
+          },
+          "milestoneExtraMinutesBeforeDeadline": {
+            "nullable": true,
+            "description": "The portion of availableBeforeDeadlineMinutes added by actual non-mock milestones exceeding their daily allocation; mocks stay banked.",
+            "type": "number",
+            "minimum": 0
+          },
+          "scheduledMinutes": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Sum of the four rounded workload categories for remaining scheduled work from fromDate, including after-date work."
+          },
+          "studyDaysBeforeDeadline": {
+            "nullable": true,
+            "description": "Days with actual allocated study time before targetDate, including funded events and milestone excess; null without a date.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "workload": {
+            "type": "object",
+            "properties": {
+              "checkpointMinutes": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Actual scheduled non-mock milestones and banked mock minutes, including milestone excess."
+              },
+              "lessonMinutes": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Written lessons in the schedule at its sampled pace, including quick replacements."
+              },
+              "practiceMinutes": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Scheduled practice and review in addition to lessons."
+              },
+              "unwrittenLessonMinutes": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Scheduled curriculum still to be written as the learner approaches it."
+              }
+            },
+            "required": [
+              "checkpointMinutes",
+              "lessonMinutes",
+              "practiceMinutes",
+              "unwrittenLessonMinutes"
+            ]
+          },
+          "known": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons a test or a placement found known"
+          },
+          "studied": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Every lesson in the plan, the known ones included"
+          }
+        }
+      },
+      "PlanPendingRedosInner": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lessonId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessonTitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "id",
+          "lessonId",
+          "lessonTitle"
+        ]
+      },
       "PlanPhase": {
         "type": "object",
         "properties": {
@@ -59440,158 +59970,7 @@
           "chapters": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "chapterId": {
-                  "nullable": true,
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "deeper": {
-                  "type": "boolean",
-                  "description": "Its lessons go deeper into topics of an earlier phase: a plan short on time studies every phase's core first and the rest after it, in a later phase's time, so the same chapter is in both phases, here with the lessons that go deeper"
-                },
-                "far": {
-                  "type": "boolean",
-                  "description": "A `writing` row starting after the two weeks the plan writes ahead: its lessons aren't on the way yet, and `plannedLessons` and `nextDate` hold how many the plan teaches (about that many) and when it starts. False for every other row"
-                },
-                "lessonsDone": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "lessonsTotal": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "nextDate": {
-                  "nullable": true,
-                  "description": "The first day the plan studies it; null once it's done",
-                  "type": "string",
-                  "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                },
-                "plannedLessons": {
-                  "nullable": true,
-                  "description": "A `writing` row's lessons the plan teaches, after its cuts and base choices. Null for every other row, and for one of a plan saved before it stored them (until its next change)",
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "skillId": {
-                  "nullable": true,
-                  "description": "A `far` row's topic to open: its first topic no chapter teaches yet, else its first taught one. Its lesson plan is `GET /goals/{goalId}/skills/{skillId}/outline`: `ready` lists the chapters that teach it, and POST `.../outline/generations` writes an untaught one now. Null for every other row, including one whose lessons are on the way",
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "skills": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "For a row of skills placement tested out before their lessons were written: their names in plan order, to name the row by instead of its course's title. Empty for every other row"
-                },
-                "state": {
-                  "type": "string",
-                  "enum": [
-                    "current",
-                    "done",
-                    "upcoming",
-                    "__unknown_api_value__"
-                  ]
-                },
-                "testedOut": {
-                  "type": "boolean",
-                  "description": "Every lesson in it was tested out (placement or a test-out), so it's done without being studied"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "unitCall": {
-                  "type": "object",
-                  "properties": {
-                    "block": {
-                      "description": "The pending or active study block holding this call today, when accessible",
-                      "type": "object",
-                      "properties": {
-                        "blockId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "sessionId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        }
-                      },
-                      "required": [
-                        "blockId",
-                        "sessionId"
-                      ]
-                    },
-                    "characterName": {
-                      "type": "string"
-                    },
-                    "locked": {
-                      "type": "boolean"
-                    },
-                    "minutes": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "exclusiveMinimum": true,
-                      "maximum": 9007199254740991,
-                      "description": "Minutes the call lasts"
-                    },
-                    "planItemId": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "scenarioTitle": {
-                      "type": "string"
-                    },
-                    "state": {
-                      "type": "string",
-                      "enum": [
-                        "todo",
-                        "done",
-                        "skipped",
-                        "__unknown_api_value__"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "locked",
-                    "minutes",
-                    "planItemId",
-                    "state"
-                  ]
-                },
-                "writing": {
-                  "type": "boolean",
-                  "description": "Skills whose lessons aren't written yet (the plan writes them two weeks ahead), grouped under their course's title (empty for the goal's own course). A `far` row starts after those weeks; any other's lessons are on the way"
-                }
-              },
-              "required": [
-                "chapterId",
-                "deeper",
-                "far",
-                "lessonsDone",
-                "lessonsTotal",
-                "nextDate",
-                "plannedLessons",
-                "skillId",
-                "skills",
-                "state",
-                "testedOut",
-                "title",
-                "writing"
-              ]
+              "$ref": "#/components/schemas/PlanPhaseChaptersInner"
             },
             "description": "Every phase's chapters in plan order. At most one chapter in the plan is `current`: the one holding the next lesson, which can be in a later phase than the current one"
           },
@@ -59630,6 +60009,10 @@
                     "$ref": "#/components/schemas/PlanFinishPrecision"
                   }
                 ]
+              },
+              "startable": {
+                "type": "boolean",
+                "description": "Every lesson of the phase is done and it isn't won yet"
               },
               "state": {
                 "type": "string",
@@ -59697,6 +60080,12 @@
             "items": {
               "type": "string"
             }
+          },
+          "lessonShare": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Its lessons over all of the plan's"
           },
           "lessonsDone": {
             "type": "integer",
@@ -59819,6 +60208,175 @@
           "short",
           "startDate",
           "state"
+        ]
+      },
+      "PlanPhaseChaptersInner": {
+        "type": "object",
+        "properties": {
+          "cells": {
+            "nullable": true,
+            "description": "The current chapter's lessons in order; `next` is the one that comes next. Null for every other chapter",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "done",
+                "known",
+                "next",
+                "todo",
+                "__unknown_api_value__"
+              ]
+            }
+          },
+          "chapterId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "deeper": {
+            "type": "boolean",
+            "description": "Its lessons go deeper into topics of an earlier phase: a plan short on time studies every phase's core first and the rest after it, in a later phase's time, so the same chapter is in both phases, here with the lessons that go deeper"
+          },
+          "far": {
+            "type": "boolean",
+            "description": "A `writing` row starting after the two weeks the plan writes ahead: its lessons aren't on the way yet, and `plannedLessons` and `nextDate` hold how many the plan teaches (about that many) and when it starts. False for every other row"
+          },
+          "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lessonsTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nextDate": {
+            "nullable": true,
+            "description": "The first day the plan studies it; null once it's done",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "plannedLessons": {
+            "nullable": true,
+            "description": "A `writing` row's lessons the plan teaches, after its cuts and base choices. Null for every other row, and for one of a plan saved before it stored them (until its next change)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "skillId": {
+            "nullable": true,
+            "description": "A `far` row's topic to open: its first topic no chapter teaches yet, else its first taught one. Its lesson plan is `GET /goals/{goalId}/skills/{skillId}/outline`: `ready` lists the chapters that teach it, and POST `.../outline/generations` writes an untaught one now. Null for every other row, including one whose lessons are on the way",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For a row of skills placement tested out before their lessons were written: their names in plan order, to name the row by instead of its course's title. Empty for every other row"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "current",
+              "done",
+              "upcoming",
+              "__unknown_api_value__"
+            ]
+          },
+          "testedOut": {
+            "type": "boolean",
+            "description": "Every lesson in it was tested out (placement or a test-out), so it's done without being studied"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unitCall": {
+            "type": "object",
+            "properties": {
+              "block": {
+                "description": "The pending or active study block holding this call today, when accessible",
+                "type": "object",
+                "properties": {
+                  "blockId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "sessionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "blockId",
+                  "sessionId"
+                ]
+              },
+              "characterName": {
+                "type": "string"
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "description": "Minutes the call lasts"
+              },
+              "planItemId": {
+                "nullable": true,
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "scenarioTitle": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "todo",
+                  "done",
+                  "skipped",
+                  "__unknown_api_value__"
+                ]
+              }
+            },
+            "required": [
+              "locked",
+              "minutes",
+              "planItemId",
+              "state"
+            ]
+          },
+          "writing": {
+            "type": "boolean",
+            "description": "Skills whose lessons aren't written yet (the plan writes them two weeks ahead), grouped under their course's title (empty for the goal's own course). A `far` row starts after those weeks; any other's lessons are on the way"
+          }
+        },
+        "required": [
+          "chapterId",
+          "deeper",
+          "far",
+          "lessonsDone",
+          "lessonsTotal",
+          "nextDate",
+          "plannedLessons",
+          "skillId",
+          "skills",
+          "state",
+          "testedOut",
+          "title",
+          "writing"
         ]
       },
       "ShortExamFocus": {
@@ -60341,28 +60899,15 @@
               "language": {
                 "type": "string"
               },
+              "lessons": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "phases": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "hours": {
-                      "type": "number",
-                      "minimum": 0
-                    },
-                    "milestone": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "hours",
-                    "milestone",
-                    "name"
-                  ]
+                  "$ref": "#/components/schemas/PlanLinkOutlinePhasesInner"
                 }
               },
               "skillCount": {
@@ -60423,6 +60968,32 @@
           "dailyTimes",
           "outline",
           "owner"
+        ]
+      },
+      "PlanLinkOutlinePhasesInner": {
+        "type": "object",
+        "properties": {
+          "hours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "lessons": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "milestone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "hours",
+          "milestone",
+          "name"
         ]
       },
       "PlanBasesAdvice": {
@@ -61218,6 +61789,12 @@
               "$ref": "#/components/schemas/GlassesProgress"
             }
           },
+          "goalMissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalMission"
+            }
+          },
           "nextStage": {
             "nullable": true,
             "type": "object",
@@ -61449,6 +62026,107 @@
           "glasses",
           "target"
         ]
+      },
+      "GoalMission": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "object",
+            "properties": {
+              "areaTitle": {
+                "type": "string"
+              },
+              "chapterTitle": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "rematch": {
+                "type": "boolean"
+              },
+              "title": {
+                "description": "For a mission done in the day's blocks: the queue title of its next block still to do, read with the mission, so a chapter's mission names the lesson it still asks.",
+                "type": "string"
+              }
+            }
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "firstStep": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "review",
+              "somethingNew",
+              "finishChapter",
+              "challenge",
+              "weeklyChallenge",
+              "mock",
+              "essay",
+              "practice",
+              "pronunciation",
+              "call",
+              "askBuddy",
+              "weakSpot",
+              "__unknown_api_value__"
+            ]
+          },
+          "opens": {
+            "description": "Where the learner can complete the mission",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GoalMissionOpensStop"
+              },
+              {
+                "$ref": "#/components/schemas/GoalMissionOpensPronunciation"
+              },
+              {
+                "$ref": "#/components/schemas/GoalMissionOpensCall"
+              },
+              {
+                "$ref": "#/components/schemas/GoalMissionOpensBuddy"
+              },
+              {
+                "$ref": "#/components/schemas/GoalMissionOpensAreaPractice"
+              },
+              {
+                "$ref": "#/components/schemas/GoalMissionOpensMockChooser"
+              },
+              {
+                "$ref": "#/components/schemas/GoalMissionOpensUnknown"
+              }
+            ],
+            "type": "object"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "done",
+              "__unknown_api_value__"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "done",
+          "kind",
+          "status",
+          "total"
+        ],
+        "description": "One of the day's missions, as it stands now"
       },
       "BuddyDiet": {
         "type": "object",
@@ -64758,6 +65436,14 @@
           },
           "verdict": {
             "$ref": "#/components/schemas/MockVerdict"
+          },
+          "week": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyWeekBeat"
+              }
+            ]
           }
         },
         "required": [
@@ -70613,6 +71299,26 @@
               "timeLimitMinutes",
               "title"
             ]
+          },
+          "missions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalMission"
+            }
+          },
+          "next": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalNext"
+              }
+            ]
+          },
+          "week": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyWeek"
+              }
+            ]
           }
         },
         "required": [
@@ -70807,6 +71513,61 @@
           "questions",
           "timeLimitMinutes",
           "title"
+        ]
+      },
+      "StudyWeek": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "minItems": 7,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodayWeekDay"
+            },
+            "description": "Monday first"
+          },
+          "daysStudied": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "days",
+          "daysStudied",
+          "today"
+        ],
+        "description": "The learner-local week that holds `today`"
+      },
+      "TodayWeekDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Time spent in activities finished that day"
+          },
+          "studied": {
+            "type": "boolean",
+            "description": "Whether the learner finished an activity that day, in any goal"
+          }
+        },
+        "required": [
+          "date",
+          "seconds",
+          "studied"
         ]
       },
       "WarmUpDeck": {
@@ -71289,7 +72050,6 @@
           }
         },
         "required": [
-          "dailyMinutes",
           "goals"
         ]
       },
@@ -100855,6 +101615,141 @@
               "buddy",
               "lesson",
               "mock",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "GoalMissionOpensStop": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stop"
+            ]
+          },
+          "setId": {
+            "nullable": true,
+            "description": "The stop's set; null for one not opened yet",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "stopKey": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "goalId",
+          "kind",
+          "setId",
+          "stopKey"
+        ]
+      },
+      "GoalMissionOpensPronunciation": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pronunciation"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "GoalMissionOpensCall": {
+        "type": "object",
+        "properties": {
+          "chapterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "call"
+            ]
+          }
+        },
+        "required": [
+          "chapterId",
+          "kind"
+        ]
+      },
+      "GoalMissionOpensBuddy": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "buddy"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "GoalMissionOpensAreaPractice": {
+        "type": "object",
+        "properties": {
+          "areaId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "areaPractice"
+            ]
+          }
+        },
+        "required": [
+          "areaId",
+          "kind"
+        ]
+      },
+      "GoalMissionOpensMockChooser": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mockChooser"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "GoalMissionOpensUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "stop",
+              "pronunciation",
+              "call",
+              "buddy",
+              "areaPractice",
+              "mockChooser",
               "__unknown_api_union_tag__"
             ],
             "type": "string"

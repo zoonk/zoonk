@@ -362,7 +362,7 @@ struct PlanAPI: PlanAPIClient {
   func continueAtNextLevel(token: String, goalId: String) async throws -> Bool {
     try await clients.perform(token: token) { client in
       switch try await client.continueGoalAtNextLevel(path: .init(goalId: goalId)) {
-      case .created: return true
+      case .ok, .created: return true
       case .conflict, .unprocessableContent: return false
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound

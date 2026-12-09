@@ -5,9 +5,11 @@ import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
 import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
 import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { studyBlockOpeningSchema } from "@zoonk/core/sessions/open-block-contract";
+import { goalNextSchema } from "@zoonk/core/sets/set-contract";
+import { startedStopSchema } from "@zoonk/core/sets/stop-action-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -243,6 +245,55 @@ test.describe("Study sessions API", () => {
     await api.dispose();
   });
 
+  test("reads the next set and opens its first stop only once", async () => {
+    const { api, userId } = await createBearerLearner({ baseURL, prefix: "goal-stop" });
+
+    const [goal, { lesson }] = await Promise.all([
+      goalFixture({ timezone: "UTC", userId }),
+      playableLessonFixture({ lesson: { title: "Compare two ratios" } }),
+    ]);
+
+    const plan = await planFixture({ goalId: goal.id, inputsKey: "path:test" });
+
+    await planItemFixture({ lessonId: lesson.id, planId: plan.id, titleSnapshot: lesson.title });
+
+    const path = `/v1/goals/${goal.id}`;
+
+    const next = await readBody({
+      response: await api.get(`${path}/next?timeZone=UTC`),
+      schema: goalNextSchema,
+    });
+
+    expect(next).toMatchObject({
+      nextKey: `lesson:${lesson.id}`,
+      set: { id: null, stops: [{ lessonId: lesson.id, title: "Compare two ratios" }] },
+      status: "set",
+    });
+
+    await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+    const open = async () =>
+      readBody({
+        response: await api.post(`${path}/stops`, {
+          data: { setId: null, stopKey: `lesson:${lesson.id}`, timeZone: "UTC" },
+        }),
+        schema: startedStopSchema,
+      });
+
+    const starts = await Promise.all([open(), open()]);
+
+    expect(starts).toMatchObject([
+      { opening: { kind: "lesson" }, status: "started" },
+      { opening: { kind: "lesson" }, status: "started" },
+    ]);
+
+    expect(starts[0]).toStrictEqual(starts[1]);
+
+    await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(1);
+
+    await api.dispose();
+  });
+
   test("records confused match pairs once after a review board is repaired", async () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "review-match" });
     const [session, skill] = await Promise.all([studySessionFixture({ userId }), skillFixture()]);
@@ -440,7 +491,7 @@ test.describe("Study sessions API", () => {
 
     expect(practiceDone).toMatchObject({
       alternativePosition: null,
-      fullMeal: { paid: true },
+      fullMeal: { bonus: 0, paid: false },
       sessionCompleted: true,
     });
 
@@ -459,7 +510,7 @@ test.describe("Study sessions API", () => {
       schema: studySessionSummaryResponseSchema,
     });
 
-    expect(summary).toMatchObject({ fullMeal: true, status: "completed", tomorrow: null });
+    expect(summary).toMatchObject({ fullMeal: false, status: "completed", tomorrow: null });
     expect(summary.questions).toBeGreaterThan(0);
     expect(summary.week?.days).toHaveLength(7);
 

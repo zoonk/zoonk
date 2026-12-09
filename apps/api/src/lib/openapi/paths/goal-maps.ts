@@ -61,21 +61,21 @@ export const goalMapPaths = {
   "/goals/{goalId}/next-level": {
     post: {
       description:
-        "\"Continue at Beginner\" once every lesson of a learn goal's plan is done: the goal is completed and a goal for the next level of its course takes its place, with the same time, study days and what onboarding understood, so nothing is asked again. It isn't another goal against the plan's limits. Research and the curriculum start right away.",
+        "Creates the next level of a finished learn goal. Repeating the request returns the goal created by the first acceptance.",
       operationId: "continueGoalAtNextLevel",
       requestParams: { path: goalPathParamsSchema },
       responses: {
+        "200": {
+          content: { "application/json": { schema: replacementGoalResponseSchema } },
+          description: "The next level that was already started",
+        },
         "201": {
           content: { "application/json": { schema: replacementGoalResponseSchema } },
           description: "The goal for the next level",
         },
         ...readErrors,
         "409": { ...conflictResponse, description: "The plan still has lessons to do" },
-        "422": {
-          ...unprocessableEntityResponse,
-          description:
-            "Not a learn goal, its course has no level after the plan's, or the goal was already continued",
-        },
+        "422": { ...unprocessableEntityResponse, description: "The goal has no next level" },
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Continue a goal at the next level",
