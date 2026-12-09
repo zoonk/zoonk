@@ -15,6 +15,7 @@ dependencies {
     implementation(project(":feature:player"))
 
     implementation(libs.androidx.compose.material3.adaptive)
+    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
 
     testImplementation(testFixtures(project(":feature:plan")))
 }
