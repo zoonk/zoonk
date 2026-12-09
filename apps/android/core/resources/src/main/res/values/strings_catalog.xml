@@ -47,9 +47,9 @@
         <item quantity="one">Exam around %1$s · about %2$d day left</item>
         <item quantity="other">Exam around %1$s · about %2$d days left</item>
     </plurals>
-    <string name="catalog_plan_line">We build you a study plan for each day. It fits your time and starts from what you already know.</string>
-    <string name="catalog_plan_line_chapter">We build you a study plan for each day. It fits your time and starts at this chapter.</string>
-    <string name="catalog_plan_line_exam">We build you a study plan for each day until your exam. It fits your time and starts from what you already know.</string>
+    <string name="catalog_plan_line">We build you a study plan that starts from what you already know, a few lessons at a time.</string>
+    <string name="catalog_plan_line_chapter">We build you a study plan that starts at this chapter, a few lessons at a time.</string>
+    <string name="catalog_plan_line_exam">We build you a study plan for your exam. It starts from what you already know, a few lessons at a time.</string>
     <string name="catalog_build_plan">Build my plan</string>
     <string name="catalog_continue_plan">Continue your plan</string>
     <string name="catalog_try_lesson">Try a lesson</string>
@@ -62,23 +62,14 @@
     <string name="catalog_quick_question">Quick question</string>
     <string name="catalog_guess_note">Your answer starts the %1$s-minute lesson.</string>
 
-    <string name="catalog_example_plan">How long it takes</string>
-    <plurals name="catalog_plan_weeks">
-        <item quantity="one">~%1$s week</item>
-        <item quantity="other">~%1$s weeks</item>
-    </plurals>
-    <plurals name="catalog_plan_whole_course">
-        <item quantity="one">Studying %1$d minute a day. Your plan skips what you already know, so it can take less.</item>
-        <item quantity="other">Studying %1$d minutes a day. Your plan skips what you already know, so it can take less.</item>
-    </plurals>
-    <string name="catalog_plan_today">Your first day</string>
+    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
+    <string name="catalog_example_plan">A few lessons at a time</string>
+    <string name="catalog_plan_how">You study the next few, then a short practice on them. Your plan skips what you already know.</string>
+    <!-- Heading over the first few lessons a new learner of this course studies. -->
+    <string name="catalog_plan_first_lessons">Your first lessons</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="one">%1$d lesson</item>
         <item quantity="other">%1$d lessons</item>
-    </plurals>
-    <plurals name="catalog_plan_more_lessons">
-        <item quantity="one">+ %1$d more lesson</item>
-        <item quantity="other">+ %1$d more lessons</item>
     </plurals>
 
     <string name="catalog_audience">Who it\'s for</string>

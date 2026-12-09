@@ -39,7 +39,7 @@ class PlanSheetsTest {
     }
 
     private fun focus() {
-        val plan = coveragePlan(areas = "[${area("Algebra", focused = true)},${area("Geometry")}]")
+        val plan = plan(""""areas":[${area("Algebra", focused = true)},${area("Geometry")}]""")
         val page = learnerSummary().let { PlanPageState(it.goals.first(), plan, it) }
         val edits =
             PlanEdits(

@@ -138,8 +138,8 @@ private fun courseBlocks(
             add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started) })
         }
 
-        if (plan?.pace != null) {
-            add(CatalogBlock("plan") { CoursePlanSection(plan, detail.chapters, beside) })
+        if (plan != null && plan.exam == null) {
+            add(CatalogBlock("plan") { CoursePlanSection(detail.chapters, beside) })
         }
 
         if (audience.isNotEmpty() || outcomes.isNotEmpty()) {

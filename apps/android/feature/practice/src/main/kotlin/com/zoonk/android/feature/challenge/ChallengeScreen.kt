@@ -60,7 +60,6 @@ import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.checkpoint.checkpointName
 import com.zoonk.android.feature.conversation.ChecklistRow
 import com.zoonk.android.feature.mock.MockPreparingNote
-import com.zoonk.android.feature.mock.MockScheduleSheet
 import com.zoonk.android.feature.plan.lessonsText
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
@@ -145,10 +144,6 @@ fun ChallengeScreen(
                 app.mocks,
             )
         }
-    var scheduling by rememberSaveable { mutableStateOf(false) }
-    if (scheduling) {
-        MockScheduleSheet(app.mockSchedule, planItemId, navigator) { scheduling = false }
-    }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     if (ui.moved != null) {
         ChallengeMoved(ui, viewModel, navigator)
@@ -195,13 +190,10 @@ fun ChallengeScreen(
                 route.sessionId,
                 blockSkip = skip ?: StudyBlockSkipAction(),
                 onTheme = { app.sounds.play(SoundCue.Theme, view, silent = !soundsOn) },
-            ) {
-                scheduling = true
-            }
+            )
         }
 
         is LoadState.Failed -> {
-            if (scheduling) return
             if (read.error == ApiError.NotFound) {
                 ToToday(navigator)
             } else {
@@ -210,7 +202,6 @@ fun ChallengeScreen(
         }
 
         LoadState.Empty -> {
-            if (scheduling) return
             ToToday(navigator)
         }
 
@@ -236,9 +227,8 @@ internal fun ChallengeView(
     sessionId: String?,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     onTheme: () -> Unit = {},
-    schedule: (() -> Unit)? = null,
 ) {
-    val actions = remember(viewModel, navigator, sessionId, schedule) { ChallengeActions(viewModel, navigator, sessionId, schedule) }
+    val actions = remember(viewModel, navigator, sessionId) { ChallengeActions(viewModel, navigator, sessionId) }
     if (ui.writing) {
         WritingScreen(viewModel, navigator::closeTask, blockSkip)
     } else {
@@ -250,7 +240,6 @@ private class ChallengeActions(
     val viewModel: ChallengeViewModel,
     val navigator: AppNavigator,
     private val sessionId: String?,
-    val schedule: (() -> Unit)?,
 ) {
     fun close() = navigator.closeTask()
 
@@ -396,7 +385,7 @@ private fun IntroScreen(
             aside = beside?.let { TaskAside(title = it.title) { it.content(false) } },
         ) { padding ->
             CenteredColumn(Modifier.padding(padding)) {
-                if (challenge.mock) MockIntro(challenge, ui.starting, actions.schedule) else Intro(challenge, onTheme)
+                if (challenge.mock) MockIntro(challenge) else Intro(challenge, onTheme)
                 if (!taskAsideBeside() && !challenge.isDuel) aside?.content?.invoke(true)
             }
         }

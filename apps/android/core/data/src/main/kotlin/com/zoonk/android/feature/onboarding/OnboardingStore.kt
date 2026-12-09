@@ -11,9 +11,6 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Replacement
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.SignInResult
-import com.zoonk.android.feature.audio.GradeOutcome
-import com.zoonk.android.feature.audio.VoiceRecording
-import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.ui.components.Limit
@@ -25,7 +22,6 @@ import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.CreateUploadRequestFile
 import com.zoonk.api.models.CreateUploadRequestLink
 import com.zoonk.api.models.CreateUploadRequestText
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalCreateInput
 import com.zoonk.api.models.GoalGenerationRun
 import com.zoonk.api.models.GoalUnderstandingInput
@@ -46,10 +42,6 @@ import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
-import com.zoonk.api.models.PlanTimeAdvice
-import com.zoonk.api.models.PlanTimeAdviceInput
-import com.zoonk.api.models.PlanTimeToCover
-import com.zoonk.api.models.PlanTimeToCoverInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.StartLanguageLevelTestOutInput
@@ -57,8 +49,6 @@ import com.zoonk.api.models.TapAnswer
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -191,12 +181,6 @@ class OnboardingStore(
             session?.let { api.onboarding(it, goalId) }
         }
 
-    val revealToday =
-        cache.keyed<String, com.zoonk.api.models.PlanRevealToday>(
-            Audience.SignedIn,
-            setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress),
-        ) { session, goalId -> session?.let { api.revealToday(it, goalId) } }
-
     /** Drafts this process sent from a tap: a draft opened later waits for the learner's own tap. */
     private val sent = mutableSetOf<String>()
 
@@ -302,12 +286,11 @@ class OnboardingStore(
     suspend fun startCourse(
         courseId: String,
         chapterId: String?,
-        dailyMinutes: Int?,
         level: LevelChoice?,
         language: String,
     ): WriteOutcome<CourseStarted> {
         startAsGuest()?.let { return it }
-        val body = courseStartBody(chapterId, dailyMinutes, level, language, TimeZone.getDefault().id)
+        val body = courseStartBody(chapterId, level, language, TimeZone.getDefault().id)
         val started =
             write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) {
                 api.startCourse(it, courseId, body).id.toString()
@@ -354,10 +337,7 @@ class OnboardingStore(
         cache.keyed<String, PlanLink>(Audience.Viewer, setOf(DataDomain.Goals)) { session, planId -> api.planLink(session, planId) }
 
     /** A signed-in learner's own goal from a shared plan; the owner gets their own goal back. */
-    suspend fun startFromPlanLink(
-        planId: String,
-        @Suppress("UNUSED_PARAMETER") dailyMinutes: Int,
-    ): WriteOutcome<String> =
+    suspend fun startFromPlanLink(planId: String): WriteOutcome<String> =
         write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             api
                 .createFromPlanLink(session, planId, PlanLinkStartInput(timeZone = TimeZone.getDefault().id))
@@ -388,21 +368,6 @@ class OnboardingStore(
     val generationRuns =
         cache.keyed<String, GoalGenerationRun>(Audience.SignedIn, setOf(DataDomain.Goals)) { session, goalId ->
             session?.let { api.goalGenerationRun(it, goalId) }
-        }
-
-    private val adviceLane = Mutex()
-    private val coverLane = Mutex()
-
-    /** What a daily time and week would cover: the server plans the goal for it without saving anything, one ask at a time. */
-    val timeAdvice =
-        cache.keyed<AdviceQuery, PlanTimeAdvice>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.LearnerModel)) { session, query ->
-            session?.let { adviceLane.withLock { api.timeAdvice(it, query.goal.id.toString(), query.input) } }
-        }
-
-    /** The time a dated goal needs on the days asked about: the server plans the goal at each daily time, one ask at a time. */
-    val timesToCover =
-        cache.keyed<CoverQuery, PlanTimeToCover>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.LearnerModel)) { session, query ->
-            session?.let { coverLane.withLock { api.timeToCover(it, query.goal.id.toString(), query.input) } }
         }
 
     suspend fun writeGoal(goalId: String) = write { api.writeGoal(it, goalId) }
@@ -833,19 +798,6 @@ private inline fun <reified T> JsonElement.decode(): T? =
         null
     }
 
-/** Keyed by the whole [goal], so an answer that changed it (a new date, level or purpose) reads again. */
-@Serializable
-data class AdviceQuery(
-    val goal: Goal,
-    val input: PlanTimeAdviceInput,
-)
-
-@Serializable
-data class CoverQuery(
-    val goal: Goal,
-    val input: PlanTimeToCoverInput,
-)
-
 data class CourseStarted(
     val goalId: String,
     val inSetup: Boolean,
@@ -854,13 +806,11 @@ data class CourseStarted(
 /** A quick test sends `level: null`, which differs from leaving the level for the setup to ask. */
 internal fun courseStartBody(
     chapterId: String?,
-    dailyMinutes: Int?,
     level: LevelChoice?,
     language: String,
     timeZone: String,
 ) = buildJsonObject {
     chapterId?.let { put("chapterId", it) }
-    dailyMinutes?.let { put("dailyMinutes", it) }
     put("language", language)
     when (level) {
         is LevelChoice.Own -> {

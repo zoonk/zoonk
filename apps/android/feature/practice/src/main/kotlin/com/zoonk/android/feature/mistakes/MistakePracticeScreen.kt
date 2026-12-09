@@ -54,8 +54,10 @@ import com.zoonk.android.feature.questions.MistakeNote
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.session.toView
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryBeat
+import com.zoonk.android.feature.story.StoryNext
 import com.zoonk.android.feature.story.StoryTask
 import com.zoonk.android.feature.story.beats
 import com.zoonk.android.feature.story.shownBeats
@@ -299,12 +301,14 @@ private fun PracticeDone(
                 )
         }
     val again = state.offersAgain && viewModel.practicesAgain
+    val next = remember(summary) { summary?.goalNext?.takeIf { viewModel.leadsOn }?.let { StoryNext(viewModel.goalId, it.toView()) } }
 
     Story(
         beats = beats,
         live = true,
         onClose = viewModel::leave,
         navigate = navigator::open,
+        next = next,
         onDone = viewModel.wayOn(navigator),
         doneBusy = state.again == AgainLoad.Loading,
         doneNote =

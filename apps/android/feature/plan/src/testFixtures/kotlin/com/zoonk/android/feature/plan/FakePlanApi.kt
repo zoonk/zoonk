@@ -11,14 +11,13 @@ import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanBasesAdvice
+import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanChangeDecisionInput
 import com.zoonk.api.models.PlanChangePreview
 import com.zoonk.api.models.PlanChangeResult
-import com.zoonk.api.models.PlanTimeToCover
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineGeneration
-import com.zoonk.api.models.StudyNext
 import com.zoonk.api.models.Syllabus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -67,10 +66,6 @@ class FakePlanApi : PlanApi {
     var repriced: PlanChange? = null
     var shownPlan: Plan = plan()
     var shownSyllabus: Syllabus = syllabus()
-    var timeToCover: PlanTimeToCover = timeToCover()
-    var timeToCoverGate: CompletableDeferred<Unit>? = null
-    var timeToCoverFailure: ApiException? = null
-    var timeToCoverRequests = 0
     var previewGate: CompletableDeferred<Unit>? = null
     var preview = PlanChangePreview(finishDate = null, effect = null, feasibility = null, ready = true, unchanged = true)
 
@@ -86,8 +81,8 @@ class FakePlanApi : PlanApi {
 
     /** Recommendations whose caller stopped waiting for them. */
     var adviceCancelled = 0
-    var studyNext: StudyNext? = null
-    var studyNextReads = 0
+    var certificates: PlanCertificates? = null
+    var endReads = 0
     var continued = 0
     var continueFailure: ApiException? = null
 
@@ -245,16 +240,6 @@ class FakePlanApi : PlanApi {
             ?: planChange(status = status.value)
     }
 
-    override suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): PlanTimeToCover {
-        timeToCoverRequests++
-        timeToCoverGate?.await()
-        timeToCoverFailure?.let { throw it }
-        return timeToCover
-    }
-
     override suspend fun chooseExamOption(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -322,8 +307,8 @@ class FakePlanApi : PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
     ): GoalEnd {
-        studyNextReads++
-        return GoalEnd(studyNext, certificates = null)
+        endReads++
+        return GoalEnd(certificates)
     }
 
     override suspend fun continueAtNextLevel(

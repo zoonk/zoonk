@@ -6,7 +6,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.story.UpNextStory
 import com.zoonk.android.navigation.AppNavigator
 
-/** Up next as a story's last screen, drawn at once from what the finished task's result says comes next. */
+/** Up next as a story's last screen, drawn at once from what the finished task's result says comes next, with the cap that holds it. */
 @Composable
 fun StoryUpNext(
     input: UpNextStory,
@@ -19,8 +19,10 @@ fun StoryUpNext(
     val next = came ?: input.next
     val stop = next.next ?: return
 
+    // The cap the result named holds only the stop it named, not one that came after.
+    val held = input.held?.takeIf { came == null && stop.kind == StopKind.Lesson && stop.status == StopStatus.Todo }
     UpNextScreen(
-        ShownStop(input.goalId, next, stop),
+        ShownStop(input.goalId, next, stop, limit = held),
         viewModel,
         skips,
         navigator,

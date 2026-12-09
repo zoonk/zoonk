@@ -108,7 +108,7 @@ class TutorViewModel internal constructor(
     /** Reads a new goal's words, as the goal box does: the draft it saved opens setup already reading them. */
     private val sendGoal: suspend (goal: String, language: String) -> WriteOutcome<OnboardingDraft> = { _, _ -> WriteOutcome.Obsolete },
     /** Null when the step isn't free to start anymore. */
-    private val openMission: suspend (UUID) -> MutationResult<AppRoute?>,
+    private val openMission: suspend (goalId: UUID, blockId: UUID) -> MutationResult<AppRoute?>,
 ) : ViewModel() {
     /** The conversation's latest scope (the question now checked) is what its next question is about. */
     var scope: TutorScope by mutableStateOf(scope)
@@ -165,7 +165,8 @@ class TutorViewModel internal constructor(
 
         viewModelScope.launch {
             try {
-                when (val result = openMission(blockId)) {
+                val goal = goalId?.let(UUID::fromString)
+                when (val result = goal?.let { openMission(it, blockId) } ?: MutationResult.Done(null)) {
                     is MutationResult.Done -> {
                         val route = result.value
                         if (route == null) {

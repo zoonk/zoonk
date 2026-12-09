@@ -1,92 +1,52 @@
 package com.zoonk.android.feature.plan
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import com.zoonk.android.R
 import com.zoonk.android.feature.goalcontent.WriteNow
 import com.zoonk.android.feature.language.CanDoList
-import com.zoonk.android.feature.language.LevelValue
 import com.zoonk.android.feature.language.SkillLevelsCard
 import com.zoonk.android.feature.speaking.SpeakingMockCard
 import com.zoonk.android.feature.speaking.SpeakingPracticeRow
-import com.zoonk.android.feature.today.WeekDayRing
-import com.zoonk.android.feature.today.weekDayStatus
 import com.zoonk.android.ui.components.DetailRow
-import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ModalBottomSheet
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.WeekDayCell
-import com.zoonk.android.ui.components.WeekDaysRow
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
-import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.format.languageName
-import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.EstimatedScore
 import com.zoonk.api.models.GoalPreparation
 import com.zoonk.api.models.GoalProgressStillNeeded
-import com.zoonk.api.models.LanguageLevelTestPreparingResult
-import com.zoonk.api.models.LanguagePlanLevel
-import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.PreparationComponentsMocks
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
 import kotlin.math.min
-import kotlin.math.roundToInt
 
 @Composable
 internal fun standingTitle(standing: Standing) =
@@ -133,90 +93,6 @@ internal fun DetailsSheetBody(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(28.dp)) {
         Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         content()
-    }
-}
-
-@Composable
-internal fun PaceDetails(
-    page: PlanPageState,
-    pace: Pace,
-    links: PlanLinks,
-    onAdjust: (() -> Unit)?,
-) {
-    val resting = page.isPaused && pace !is Pace.Finished && pace !is Pace.PastDate && pace !is Pace.ChallengesLeft
-    val fix = if (resting) null else paceFix(pace, page.isExam)
-
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = if (resting) stringResource(R.string.plan_pace_value_paused) else paceText(pace),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        if (resting) MetaLine(stringResource(R.string.plan_nothing_planned_until_resume))
-        if (!resting && pace is Pace.OnTrack) MetaLine(dailyTimeWords(page, perDay = true))
-        fix?.let { MetaLine(it.text) }
-        if (fix?.adjust == true && onAdjust != null) {
-            OutlinedButton(
-                onClick = onAdjust,
-                modifier = Modifier.padding(top = 4.dp),
-            ) { Text(stringResource(R.string.plan_adjust_plan)) }
-        }
-        if (fix?.today == true) {
-            OutlinedButton(onClick = links::today, modifier = Modifier.padding(top = 4.dp), trailingIcon = ForwardIcon) {
-                Text(stringResource(R.string.plan_go_to_today))
-            }
-        }
-    }
-
-    PlanWeek(page)
-
-    ListRow(
-        headline = { Text(stringResource(R.string.buddy_page_weekly_summary)) },
-        modifier = Modifier.bleed(LIST_ITEM_INSET),
-        onClick = links::logbook,
-    )
-}
-
-@Composable
-private fun PlanWeek(page: PlanPageState) {
-    val locale = currentLocale()
-    val time = page.plan.weekTime
-    val days = page.plan.week.days
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(
-                text = stringResource(R.string.plan_this_week),
-                modifier = Modifier.weight(1f).alignByBaseline().semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
-            )
-            if (time.targetMinutes > 0) {
-                Text(
-                    text =
-                        stringResource(
-                            R.string.plan_week_time,
-                            formatMinutes(time.studiedMinutes.toInt(), locale),
-                            formatMinutes(time.targetMinutes.roundToInt(), locale),
-                        ),
-                    modifier = Modifier.alignByBaseline(),
-                    style = MaterialTheme.zoonkType.data,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        val names = weekdayNames(locale)
-        val weekDate = page.today.toKotlinLocalDate()
-        WeekDaysRow {
-            days.forEach { day ->
-                val dayOfWeek = day.date.toJavaLocalDate().dayOfWeek
-                val status = weekDayStatus(day.study, weekDate, page.isExam)
-                val spoken = stringResource(R.string.today_week_day, names.full.getValue(dayOfWeek), status)
-                WeekDayCell(
-                    letter = names.narrow.getValue(dayOfWeek),
-                    today = day.study.isToday,
-                    modifier = Modifier.padding(vertical = 4.dp).clearAndSetSemantics { contentDescription = spoken },
-                ) { WeekDayRing(day.study, weekDate) }
-            }
-        }
     }
 }
 

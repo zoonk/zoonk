@@ -30,7 +30,6 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Goal
@@ -55,10 +54,10 @@ internal data class PlanFact(
 internal fun planFacts(goal: Goal): List<PlanFact> {
     val locale = currentLocale()
     val details = goal.details
-    val dateLabel = stringResource(if (goal.kind == Goal.Kind.EXAM) R.string.onboarding_row_exam_date else R.string.onboarding_row_deadline)
+    val dateLabel = stringResource(R.string.onboarding_row_exam_date)
     val today = LocalDate.now(goalZone(goal.timezone))
     val date =
-        goal.targetDate?.toJavaLocalDate()?.let { day ->
+        goal.targetDate?.takeIf { goal.kind == Goal.Kind.EXAM }?.toJavaLocalDate()?.let { day ->
             val days =
                 ChronoUnit.DAYS
                     .between(today, day)
@@ -71,8 +70,8 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
             )
         } ?: PlanFact(
             dateLabel,
-            stringResource(if (goal.kind == Goal.Kind.EXAM) R.string.onboarding_row_to_be_confirmed else R.string.plan_end_none_set),
-        ).takeIf { details.answered("targetDate") }
+            stringResource(R.string.onboarding_row_to_be_confirmed),
+        ).takeIf { goal.kind == Goal.Kind.EXAM && details.answered("targetDate") }
     val resources = LocalResources.current
     val rows = remember(resources, locale, today) { UnderstoodRows(resources, locale, is24Hour = false, today = today) }
     val facts = goal.facts()
@@ -84,14 +83,6 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
         listOfNotNull(
             levelFact(goal),
             audienceFact(goal),
-            if (details.answered("schedule")) {
-                PlanFact(
-                    stringResource(R.string.onboarding_time_a_day),
-                    formatMinutes(goal.dailyMinutes.toInt(), locale),
-                )
-            } else {
-                null
-            },
         )
 }
 

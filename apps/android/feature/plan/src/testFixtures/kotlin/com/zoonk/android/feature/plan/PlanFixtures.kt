@@ -1,12 +1,10 @@
 package com.zoonk.android.feature.plan
 
 import com.zoonk.android.feature.onboarding.DAILY_TIMES
-import com.zoonk.android.feature.onboarding.suggestionFor
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalProgress
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanTimeToCover
 import com.zoonk.api.models.Syllabus
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -28,6 +26,8 @@ fun plan(extra: String = ""): Plan {
                   "targetDateEarlierNotice":false,"targetDateEstimated":false,"targetDateNamedMonth":false,"shape":{"canDiffer":false,"weekdayDays":[1,2,3,4,5],"weekdays":20,"weekend":null,"weekendDays":[]},"weekdayMinutes":[0,20,20,20,20,20,0]},
                  "steering":{"difficultyBias":"standard","lessonsStudied":0,"practiceBias":"balanced","skippedActivities":[]},
                  "tools":[],"languageAim":null,"week":{"days":[],"endDate":"2026-11-01","startDate":"2026-10-26"},
+                 "challengesLeft":0,"examDate":null,"keepsStudying":false,"next":null,"state":null,
+                 "numbers":{"known":0,"studied":0,"total":0},
                  "weekTime":{"studiedMinutes":0,"targetMinutes":100}}
                 """.trimIndent(),
             ).jsonObject
@@ -78,7 +78,12 @@ fun chapter(
     far: Boolean = false,
     nextDate: String? = null,
     skillId: String? = null,
-) = """{"chapterId":${id?.let { "\"$it\"" }},"deeper":false,"far":$far,"lessonsDone":$done,"lessonsTotal":$total,
+    cells: List<String>? = null,
+) = """{"cells":${cells?.joinToString(
+    ",",
+    "[",
+    "]",
+) { "\"$it\"" }},"chapterId":${id?.let { "\"$it\"" }},"deeper":false,"far":$far,"lessonsDone":$done,"lessonsTotal":$total,
     "nextDate":${nextDate?.let { "\"$it\"" }},"skillId":${skillId?.let { "\"$it\"" }},"skills":[],"state":"$state","testedOut":false,
     "title":"$title","writing":$writing}"""
 
@@ -93,8 +98,9 @@ fun phase(
     chapters: List<String> = emptyList(),
     checkpoint: String? = null,
     mocks: String = """{"count":0}""",
+    share: Double = 0.25,
 ) = """{"chapterCount":${chapters.size},"chapters":[${chapters.joinToString(",")}],"checkpoint":$checkpoint,"startDate":"$start",
-    "endDate":"$end","hours":10,"index":$index,"kind":"learn","lessonsDone":$done,"lessonsTotal":$total,"mocks":$mocks,
+    "endDate":"$end","hours":10,"index":$index,"kind":"learn","lessonShare":$share,"lessonsDone":$done,"lessonsTotal":$total,"mocks":$mocks,
     "name":"$name","notPlannedReason":${if (state == "leftOut") "\"time\"" else "null"},"state":"$state"}"""
 
 /** Tomorrow's lesson, finished today: the week shows it on the day it was done. */
@@ -129,7 +135,8 @@ internal fun learnPlan(): Plan =
             6,
             6,
             listOf(chapter(CHAPTER_DONE, "Variables and types", "done", 6, 6)),
-            """{"locked":false,"planItemId":"$CHECKPOINT_ITEM","state":"done","when":"date","date":"2026-10-14"}""",
+            """{"locked":false,"planItemId":"$CHECKPOINT_ITEM","startable":false,"state":"done","when":"date","date":"2026-10-14"}""",
+            share = 0.13,
         )},
           ${phase(
             1,
@@ -141,11 +148,20 @@ internal fun learnPlan(): Plan =
             12,
             listOf(
                 chapter(CHAPTER_DONE, "Lists", "done", 4, 4),
-                chapter(CHAPTER_NEXT, "Dictionaries", "current", 2, 5, nextDate = "2026-10-28"),
+                chapter(
+                    CHAPTER_NEXT,
+                    "Dictionaries",
+                    "current",
+                    2,
+                    5,
+                    nextDate = "2026-10-28",
+                    cells = listOf("done", "done", "next", "todo", "todo"),
+                ),
                 chapter(CHAPTER_LATER, "Sets and tuples", "upcoming", 0, 3, nextDate = "2026-11-03"),
                 chapter(null, "", "upcoming", 0, 0, writing = true),
             ),
-            """{"locked":false,"planItemId":null,"state":"upcoming","when":"date","date":"2026-11-10"}""",
+            """{"locked":false,"planItemId":null,"startable":false,"state":"upcoming","when":"date","date":"2026-11-10"}""",
+            share = 0.26,
         )},
           ${phase(
             2,
@@ -156,10 +172,12 @@ internal fun learnPlan(): Plan =
             0,
             18,
             listOf(chapter(null, "Flask", "upcoming", 0, 0, writing = true, far = true, nextDate = "2026-11-11", skillId = FAR_SKILL)),
+            share = 0.39,
         )},
-          ${phase(3, "Projects", "upcoming", "2026-12-21", "2027-01-31", 0, 10)}
+          ${phase(3, "Projects", "upcoming", "2026-12-21", "2027-01-31", 0, 10, share = 0.22)}
         ],
         "currentPhase":1,
+        "numbers":{"known":0,"studied":13,"total":46},
         "schedule":{"dailyMinutes":20,"dailyTimes":$DAILY_TIMES,"fullCourse":false,"lightWeeks":[],"studyDays":5,"targetDate":"2027-01-31",
           "targetDateEarlierNotice":false,"targetDateEstimated":false,"targetDateNamedMonth":false,"shape":{"canDiffer":true,"weekdayDays":[1,2,3,4,5],"weekdays":20,"weekend":30,"weekendDays":[0,6]},"weekdayMinutes":[30,20,20,20,20,20,30]},
         "status":{"kind":"behind","days":2,"extraMinutesPerDay":10,"lessons":null},
@@ -230,48 +248,9 @@ internal fun planChange(
 
 internal fun effect(fields: String = ""): String = """{"lessonsAdded":0,"lessonsRemoved":0${if (fields.isEmpty()) "" else ",$fields"}}"""
 
-/** A plan whose time a day doesn't cover everything by its date; [extra]'s top-level fields add to it. */
-internal fun coveragePlan(
-    kind: String = "goal",
-    coreFits: Boolean = true,
-    timeCovers: Boolean = false,
-    fullCourse: Boolean = false,
-    areas: String = "[]",
-    suggested: String = "null",
-): Plan =
-    plan(
-        """
-        "areas":$areas,"suggestedTime":$suggested,
-        "feasibility":{"coreFits":$coreFits,"coveredShare":0.6,"deadline":"2027-01-31","deepensMostAsked":false,"fits":false,
-         "measure":"$kind","timeCovers":$timeCovers},
-        "schedule":{"dailyMinutes":20,"dailyTimes":$DAILY_TIMES,"fullCourse":$fullCourse,"lightWeeks":[],"studyDays":5,"targetDate":"2027-01-31",
-         "targetDateEarlierNotice":false,"targetDateEstimated":false,"targetDateNamedMonth":false,"shape":{"canDiffer":false,"weekdayDays":[1,2,3,4,5],"weekdays":20,"weekend":null,"weekendDays":[]},"weekdayMinutes":[0,20,20,20,20,20,0]}
-        """.trimIndent(),
-    )
-
-/** The time a plan suggests while the learner studies less: one that covers everything, and one capped at 4 hours. */
-internal const val SUGGESTED_EVERYTHING = """{"kind":"everything","minutes":105}"""
-internal const val SUGGESTED_FOCUS = """{"kind":"focus","minutes":240}"""
-
 internal fun area(
     name: String,
     focused: Boolean = false,
     partOf: String? = null,
 ) = """{"colorKey":"general","focusPart":null,"focused":$focused,"name":"$name","partOf":${partOf?.let { "\"$it\"" }},"pastBasics":false,
     "reduced":false,"skillCount":4,"skipped":false}"""
-
-internal fun timeToCover(
-    recommended: Long? = 45,
-    focus: Long? = null,
-    fittingDate: String? = null,
-    ready: Boolean = true,
-): PlanTimeToCover =
-    PlanTimeToCover(
-        fittingDate = fittingDate?.let(kotlinx.datetime.LocalDate::parse),
-        most = null,
-        ready = ready,
-        recommendedMinutes = recommended,
-        suggested = suggestionFor(recommended, focus).takeIf { ready },
-        targetDate = kotlinx.datetime.LocalDate.parse("2027-01-31"),
-        targetDateNamedMonth = false,
-    )

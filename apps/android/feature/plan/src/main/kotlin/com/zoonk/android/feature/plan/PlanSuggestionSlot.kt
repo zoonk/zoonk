@@ -35,17 +35,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.Visit
+import com.zoonk.android.feature.session.NextLevel
+import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
-import com.zoonk.android.ui.components.SuggestionContentScope
-import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionFrame
-import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
-import com.zoonk.android.ui.components.SuggestionMark
-import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionResult
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.rememberMoveFocus
@@ -53,12 +50,9 @@ import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.ExamChoice
+import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeResult
-import com.zoonk.api.models.PlanExtraOffer
-import com.zoonk.api.models.PlanFitOffer
-import com.zoonk.api.models.StudyNext
 import kotlinx.coroutines.delay
 
 /** One thing to know or decide about the plan, in the order main's slot gives them. */
@@ -71,29 +65,6 @@ internal sealed interface SlotItem {
         override val key get() = "choice:${choice.group}"
     }
 
-    data class PastDate(
-        val lessons: Int,
-    ) : SlotItem {
-        override val key get() = "pastDate"
-    }
-
-    /** The offer it was shown with, so its answer still shows once the plan it adds to no longer offers it. */
-    data class FitLessons(
-        val offer: PlanFitOffer,
-    ) : SlotItem {
-        override val key get() = "fitLessons"
-    }
-
-    data class ExtraOffer(
-        val offer: PlanExtraOffer,
-    ) : SlotItem {
-        override val key get() = "extraOffer"
-    }
-
-    data object Coverage : SlotItem {
-        override val key = "coverage"
-    }
-
     data object CourseComplete : SlotItem {
         override val key = "courseComplete"
     }
@@ -101,41 +72,20 @@ internal sealed interface SlotItem {
     data object Finished : SlotItem {
         override val key = "finished"
     }
-
-    data object NotEnoughTime : SlotItem {
-        override val key = "tooTight"
-    }
 }
 
-/** [finished] once what to study next is known, [courseComplete] while a finished unit's certificate isn't written. */
+/** Main's `usePlanSuggestions`: a course's certificate before the end, the exam's choices, and a finished goal's way on. */
 internal fun slotItems(
     page: PlanPageState,
-    finished: Boolean,
     courseComplete: Boolean,
 ): List<SlotItem> {
-    val plan = page.plan
-    val pace = plan.status?.pace
-    val pastDate = pace as? Pace.PastDate
-    val open = pastDate == null
-    val time =
-        listOfNotNull(
-            plan.fitOffer?.takeIf { open }?.let(SlotItem::FitLessons),
-            plan.extraOffer?.takeIf { open }?.let(SlotItem::ExtraOffer),
-            SlotItem.Coverage.takeIf { open && plan.suggestedTime != null },
-        )
-
+    val finished = page.plan.state == Plan.State.FINISHED
     return buildList {
         if (!finished && courseComplete) add(SlotItem.CourseComplete)
-        pastDate?.let { add(SlotItem.PastDate(it.lessons)) }
-        plan.examChoices
+        page.plan.examChoices
             .filter { it.subjects.isEmpty() }
             .forEach { add(SlotItem.Choice(it)) }
-        if (finished) {
-            addAll(time)
-            add(SlotItem.Finished)
-        }
-        if (pace is Pace.NeedsAdjusting) add(SlotItem.NotEnoughTime)
-        if (!finished) addAll(time)
+        if (finished) add(SlotItem.Finished)
     }
 }
 
@@ -145,10 +95,6 @@ internal class SlotResult(
     val change: PlanChange?,
 )
 
-internal enum class CoverageIntent { Time, Date }
-
-internal enum class DateSearch { Finding, Building, Failed, NoDate }
-
 /**
  * Main's `PlanSuggestionProvider`, kept above the slot: a resized window swaps its line for its
  * panel, and both show this one state.
@@ -157,7 +103,6 @@ internal enum class DateSearch { Finding, Building, Failed, NoDate }
 internal class SlotState(
     position: Int = 0,
     dismissed: List<String> = emptyList(),
-    intent: CoverageIntent = CoverageIntent.Time,
     private val visit: Visit = Visit(),
 ) {
     private val shownResult = visit.outcome<SlotResult>()
@@ -177,15 +122,6 @@ internal class SlotState(
     var failed: String?
         get() = failure.value
         set(value) = if (value == null) failure.clear() else failure.send(visit.number, value)
-    var intent by mutableStateOf(intent)
-    var dateSearch by mutableStateOf<DateSearch?>(null)
-
-    /** The coverage search the learner waits for; null once they stop. */
-    var asking: CoverageIntent? = null
-
-    /** The date search the learner waits for (0 for none), so one put off or superseded shows nothing. */
-    var waiting = 0
-    var searches = 0
 
     /** The result shows until it's undone. */
     fun answered(edits: PlanEdits): SlotResult? = result?.takeIf { result -> result.change?.let { edits.changes[it.id]?.undone } != true }
@@ -193,23 +129,13 @@ internal class SlotState(
     /** What one item asked, which paging away drops, as main's items keyed by their key do. */
     fun resetItem() {
         failed = null
-        intent = CoverageIntent.Time
-        dateSearch = null
-        asking = null
-        waiting = 0
     }
 }
 
-/** What the slot reads beside the plan: its own preview, and what to study next once the plan has ended. */
+/** What the slot reads beside the plan: a finished goal's start of its next level, and the certificates it earned. */
 internal class SlotHost(
-    val preview: PlanPreviewState = PlanPreviewState.Idle,
-    val requestPreview: (List<PlanOp>) -> Unit = {},
-    val clearPreview: () -> Unit = {},
-    val addFitOffer: (PlanFitOffer) -> Unit = {},
-    val addExtraOffer: (PlanExtraOffer) -> Unit = {},
-    val next: StudyNext? = null,
     val nextLevel: NextLevelStart = NextLevelStart.Idle,
-    val onContinue: () -> Unit = {},
+    val onKeepGoing: (NextLevel) -> Unit = {},
     val certificates: PlanCertificates? = null,
     val claimingCertificate: Boolean = false,
     val claimFailed: Boolean = false,
@@ -269,7 +195,6 @@ internal class Slot(
     }
 
     private fun leave() {
-        host.clearPreview()
         state.resetItem()
     }
 }
@@ -286,7 +211,7 @@ private fun slotItemsLeft(
             ?.unclaimed
             .orEmpty()
             .isNotEmpty()
-    return slotItems(page, finished = host.next != null, courseComplete).filter { it.key !in state.dismissed }
+    return slotItems(page, courseComplete).filter { it.key !in state.dismissed }
 }
 
 /** Whether the slot shows anything, so a page leaves no room for it when it doesn't. */
@@ -307,7 +232,6 @@ internal fun PlanSuggestionSlot(
     page: PlanPageState,
     edits: PlanEdits,
     links: PlanLinks,
-    onAdjust: (PlanSection?) -> Unit,
     layout: SuggestionLayout,
     modifier: Modifier = Modifier,
     host: SlotHost = SlotHost(),
@@ -349,7 +273,7 @@ internal fun PlanSuggestionSlot(
         }
     val suggestion: @Composable () -> Unit = {
         Box(Modifier.focusRequester(focus.suggestion)) {
-            key(item.key) { SlotSuggestion(item, slot, onAdjust) }
+            key(item.key) { SlotSuggestion(item, slot) }
         }
     }
 
@@ -368,10 +292,8 @@ internal fun PlanSuggestionSlot(
 private fun SlotSuggestion(
     item: SlotItem,
     slot: Slot,
-    onAdjust: (PlanSection?) -> Unit,
 ) {
     val layout = slot.layout
-    val links = slot.links
     when (item) {
         is SlotItem.Choice -> {
             val edits = slot.edits
@@ -386,32 +308,16 @@ private fun SlotSuggestion(
             )
         }
 
-        is SlotItem.PastDate -> {
-            PastDateSuggestion(item, slot, onAdjust)
-        }
-
-        is SlotItem.FitLessons -> {
-            FitLessonsSuggestion(item, slot)
-        }
-
-        is SlotItem.ExtraOffer -> {
-            ExtraOfferSuggestion(item, slot)
-        }
-
-        SlotItem.Coverage -> {
-            CoverageSuggestion(slot)
-        }
-
         SlotItem.CourseComplete -> {
             CourseCompleteSuggestion(slot)
         }
 
         SlotItem.Finished -> {
-            slot.host.next?.let { StudyNextSuggestion(it, slot) }
-        }
-
-        SlotItem.NotEnoughTime -> {
-            NotEnoughTimeSuggestion(layout, onAdjust)
+            StudyNextSuggestion(
+                slot.page.plan.next
+                    ?.toNextLevel(),
+                slot,
+            )
         }
     }
 }
@@ -495,67 +401,8 @@ internal class SlotAnswer(
 @Composable
 internal fun Slot.shownAnswer(item: SlotItem): SlotAnswer? {
     val answer = answer(item) ?: return null
-    val text = answer.change?.let { planChangeSentence(it, page.dateKind) } ?: stringResource(R.string.plan_updated_sentence)
+    val text = answer.change?.let { planChangeSentence(it) } ?: stringResource(R.string.plan_updated_sentence)
     return SlotAnswer(text, answer.change, edits) { focus.next = true }
-}
-
-/**
- * Main's `PlanChangeSuggestion`: a change to offer. In the page's column it is one line whose See opens
- * what it changes in a sheet; beside the page, the whole card. Once applied, its answer, with Undo,
- * takes the line's place.
- */
-@Composable
-internal fun PlanChangeSuggestion(
-    item: SlotItem,
-    title: String,
-    slot: Slot,
-    content: @Composable SuggestionContentScope.() -> Unit,
-) {
-    val answer = slot.shownAnswer(item)
-
-    Suggestion(
-        label = stringResource(R.string.plan_suggestion),
-        summary = answer?.text ?: title,
-        layout = slot.layout,
-        answered = answer != null,
-        failed = answer?.failed == true,
-        lineAction = if (answer != null) ({ answer.Undo() }) else ({ SuggestionOpen(stringResource(R.string.plan_see)) }),
-        failure = stringResource(R.string.plan_undo_failed),
-    ) {
-        if (answer != null) {
-            SuggestionHeader(stringResource(R.string.plan_updated))
-            answer.Result()
-            return@Suggestion
-        }
-        SuggestionHeader(title)
-        content()
-        if (slot.state.failed == item.key) SuggestionSaveError()
-    }
-}
-
-@Composable
-private fun NotEnoughTimeSuggestion(
-    layout: SuggestionLayout,
-    onAdjust: (PlanSection?) -> Unit,
-) {
-    val title = stringResource(R.string.plan_fit_time_left)
-
-    Suggestion(
-        label = title,
-        summary = title,
-        layout = layout,
-        mark = SuggestionMark.Symbol(R.drawable.ic_calendar_clock),
-        lineAction = { SuggestionAction(stringResource(R.string.plan_adjust), onClick = { onAdjust(null) }) },
-    ) {
-        SuggestionHeader(title)
-        SuggestionDescription(stringResource(R.string.plan_add_time_or_later_date))
-        SuggestionActions {
-            SuggestionAction(stringResource(R.string.plan_adjust_plan), onClick = {
-                close()
-                onAdjust(null)
-            })
-        }
-    }
 }
 
 private const val RESULT_MILLIS = 8_000L

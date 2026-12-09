@@ -1,11 +1,14 @@
 package com.zoonk.android.feature.onboarding.setup
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,9 +17,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -32,72 +37,72 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
-import com.zoonk.android.data.WritingWaits
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.RevealStructure
-import com.zoonk.android.feature.language.ReadingScriptStore
+import com.zoonk.android.feature.goalcontent.hasSubjectPages
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
-import com.zoonk.android.feature.plan.PlanAudienceLine
-import com.zoonk.android.feature.plan.PlanChoiceLines
-import com.zoonk.android.feature.plan.PlanSection
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.WhileShown
-import com.zoonk.android.feature.plan.rememberGoalPlanEditor
-import com.zoonk.android.feature.session.BlockMark
-import com.zoonk.android.feature.session.DayStep
-import com.zoonk.android.feature.session.DayView
-import com.zoonk.android.feature.session.blockTitle
-import com.zoonk.android.feature.session.toDayView
-import com.zoonk.android.feature.today.DayMinutes
+import com.zoonk.android.feature.session.GoalNextView
+import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.StopRef
+import com.zoonk.android.feature.session.StopStart
+import com.zoonk.android.feature.session.StopStatus
+import com.zoonk.android.feature.session.lineStop
+import com.zoonk.android.feature.session.ref
+import com.zoonk.android.feature.session.setProgressWords
+import com.zoonk.android.feature.today.StopRow
+import com.zoonk.android.feature.today.StopRows
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.characters.ActReaction
-import com.zoonk.android.ui.characters.BuddyAct
-import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.LineStop
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.ListRowChevron
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.NextStopState
+import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.theme.ZoonkMotion
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.Syllabus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.util.UUID
 
-/** Where a reveal leads: Today, and [step] over it when the learner opened one of its steps. */
+/** Where a reveal leads: Today, and [step] over it when Start opened the plan's first stop. */
 internal data class Revealed(
     val step: AppRoute? = null,
 )
 
 /**
- * What the reveal reaches outside its page, from the app's container: Today read again before it's shown, and a step
- * of the revealed day opened. Without [openRow] (a host with no study opener) the day's steps don't open.
+ * What the reveal reaches outside its page, from the app's container: Today read again before it's shown, and the goal's
+ * sets, whose first stop Start opens. Without [stops] the reveal has no first set and Start leads to Today.
  */
 class RevealDoors(
     val prepareToday: suspend () -> Unit = {},
-    val openRow: (suspend (DayView, DayStep, UUID) -> MutationResult<AppRoute?>)? = null,
+    val stops: GoalStopStore? = null,
 )
 
-/** Why Start didn't go on: the plan wasn't marked seen, or its step didn't open. */
+/** Why Start didn't go on: the plan wasn't marked seen, or its first stop didn't open. */
 internal enum class RevealFailure { Save, Open }
 
 /**
- * The reveal's Start, on whichever screen shows it (the setup's last step, or Today): it marks the plan seen, opens the
- * day's step the action names and reads Today again, then leads there, while the visit that asked lasts. It belongs to
- * the screen, not to the reveal on it: Today drops the reveal as soon as the plan is marked seen.
+ * The reveal's Start, on whichever screen shows it (the setup's last step, or Today): it marks the plan seen, starts the
+ * first set's stop and reads Today again, then leads there, while the visit that asked lasts. It belongs to the screen,
+ * not to the reveal on it: Today drops the reveal as soon as the plan is marked seen.
  */
 class RevealViewModel internal constructor(
     private val store: OnboardingStore,
@@ -114,11 +119,10 @@ class RevealViewModel internal constructor(
     internal var starting by mutableStateOf(false)
         private set
 
-    /** [step] is the one the action names; without it (or an opener), the reveal leads to Today. */
+    /** [stop] is the first set's stop Start opens; without it (or the goal's sets), the reveal leads to Today. */
     internal fun start(
         goalId: String,
-        day: DayView?,
-        step: DayStep?,
+        stop: StopRef?,
     ) {
         if (starting) return
         starting = true
@@ -127,8 +131,8 @@ class RevealViewModel internal constructor(
         viewModelScope.launch {
             when (store.markPlanRevealed(goalId)) {
                 is WriteOutcome.Done -> {
-                    // A visit that ended while it marked opens no step and leads nowhere.
-                    if (visit.number == started) open(started, goalId, day, step)
+                    // A visit that ended while it marked opens no stop and leads nowhere.
+                    if (visit.number == started) open(started, stop)
                 }
 
                 WriteOutcome.Obsolete -> {}
@@ -143,21 +147,20 @@ class RevealViewModel internal constructor(
 
     private suspend fun open(
         started: Int,
-        goalId: String,
-        day: DayView?,
-        step: DayStep?,
+        stop: StopRef?,
     ) {
-        val opener = doors.openRow
-        if (day == null || step == null || opener == null) {
+        val stops = doors.stops
+        if (stop == null || stops == null) {
             doors.prepareToday()
             revealed.send(started, Revealed())
             return
         }
-        when (val result = opener(day, step, UUID.fromString(goalId))) {
+        when (val result = stops.start(stop)) {
             is MutationResult.Done -> {
-                result.value?.let {
+                // A stop that changed shows the set it's in now, for the next press.
+                (result.value as? StopStart.Open)?.let {
                     doors.prepareToday()
-                    revealed.send(started, Revealed(it))
+                    revealed.send(started, Revealed(it.route))
                 }
             }
 
@@ -166,31 +169,6 @@ class RevealViewModel internal constructor(
             is MutationResult.Failed -> {
                 failure.send(started, RevealFailure.Open)
             }
-        }
-    }
-
-    /** The reveal's "Use this date": the day the exam's notice gives becomes the goal's date. */
-    internal fun useNoticeDay(
-        goalId: String,
-        plans: PlanStore,
-        date: LocalDate,
-    ) {
-        if (starting) return
-        starting = true
-        failure.clear()
-        val started = visit.number
-        viewModelScope.launch {
-            val result =
-                plans.change(
-                    UUID.fromString(goalId),
-                    listOf(
-                        com.zoonk.android.feature.plan.PlanOp
-                            .TargetDate(date),
-                    ),
-                )
-            val applied = result is MutationResult.Done && result.value.status == com.zoonk.api.models.PlanChangeResult.Status.APPLIED
-            if (!applied && result != MutationResult.Obsolete) failure.send(started, RevealFailure.Save)
-            starting = false
         }
     }
 }
@@ -211,7 +189,7 @@ fun rememberReveal(
     return reveal
 }
 
-/** Where a reveal leads once its page's visit acts on it: Today, and the step it opened over it. */
+/** Where a reveal leads once its page's visit acts on it: Today, and the stop it opened over it. */
 internal fun leadToRevealed(
     navigator: AppNavigator,
     revealed: Revealed,
@@ -221,208 +199,216 @@ internal fun leadToRevealed(
     revealed.step?.let(navigator::open)
 }
 
-/** What the reveal's plan editor saves with, provided where the reveal shows in the app. */
-internal class RevealPlanEditing(
-    val writingWaits: WritingWaits,
-    val readingScripts: ReadingScriptStore?,
+/** The first set with the stop Start opens. */
+internal class FirstSet(
+    val next: GoalNextView.OnSet,
+    val stop: SetStop,
 )
 
-internal val LocalRevealPlanEditing = staticCompositionLocalOf<RevealPlanEditing?> { null }
-
-/** What a reveal shows, read once for its page: the plan, the day the action opens, and what the action says. */
+/** What a reveal shows, read once for its page: the plan, its first set, and what Start does. */
 internal class RevealShown(
     val plan: Plan,
     val goal: Goal,
     val syllabus: Syllabus?,
-    /** The structure waits for the syllabus, so it never shows the path and then swaps to subjects. */
+    /** The path waits for the syllabus, so it never shows the phases and then swaps to subjects. */
     val syllabusRead: Boolean,
-    val day: DayView?,
-    /** The step the action opens: the day's next one that can open. */
-    val step: DayStep?,
-    /** A step of the day is done, so the action goes on rather than starts. */
-    val started: Boolean,
+    val first: FirstSet?,
+    /** The first lessons are still being picked. */
+    val preparing: Boolean,
     val starting: Boolean,
     val failure: RevealFailure?,
     val isGuest: Boolean,
     val onStart: () -> Unit,
-    val onAdjust: () -> Unit,
-    val onChangeChoice: () -> Unit,
-    val onChangeAudience: () -> Unit,
-    val onUseNoticeDay: (LocalDate) -> Unit,
     val onCreateAccount: () -> Unit,
 )
+
+/** Main's `getFirstSet`: the first set with the stop Start opens; null while its lessons are being chosen. */
+internal fun firstSet(next: GoalNextView?): FirstSet? {
+    val set = next as? GoalNextView.OnSet ?: return null
+    val stop = set.set.stops.firstOrNull { it.key == set.nextKey } ?: return null
+    return FirstSet(set, stop)
+}
 
 @Composable
 internal fun rememberRevealShown(
     plan: Plan,
     goal: Goal,
     plans: PlanStore,
-    store: OnboardingStore,
+    stops: GoalStopStore?,
     reveal: RevealViewModel,
     isGuest: Boolean,
     navigator: AppNavigator,
 ): RevealShown {
-    val currentGoal = rememberRevealGoal(goal, store, plans)
-    val todayState by store.revealToday[goal.id.toString()].collectShown()
-    val day = todayState.value?.today?.toDayView()
-    val step = day?.steps?.firstOrNull { it.position == day.nextPosition && it.canOpen }
+    rememberRevealRebuild(goal, plans, stops)
+    // Without the goal's sets (a host with none), Start leads to Today.
+    val resource = stops?.next?.get(goal.id)
+    val nextState = resource?.collectShown()?.value ?: LoadState.Empty
+    val first = firstSet(nextState.value)
+    val preparing = nextState.value is GoalNextView.Preparing
+    // The first set is being chosen, or its first lesson written: read again until it's there.
+    rememberPoll(active = resource != null && (preparing || first?.stop?.writing == true)) { resource?.refreshed() == true }
     val syllabus by plans.syllabus[goal.id].collectShown()
-    val edit =
-        LocalRevealPlanEditing.current?.let {
-            rememberGoalPlanEditor(
-                currentGoal,
-                plan,
-                plans,
-                it.writingWaits,
-                it.readingScripts,
-                navigator,
-            )
-        }
     return RevealShown(
         plan = plan,
-        goal = currentGoal,
+        goal = goal,
         syllabus = syllabus.value,
         syllabusRead = syllabus != LoadState.Idle && syllabus != LoadState.Loading,
-        day = day,
-        step = step,
-        started = day?.steps?.any { it.isFinished } == true,
-        starting = reveal.starting || todayState == LoadState.Idle || todayState == LoadState.Loading,
+        first = first,
+        preparing = preparing,
+        starting = reveal.starting || nextState == LoadState.Idle || nextState == LoadState.Loading,
         failure = reveal.failed,
         isGuest = isGuest,
-        onStart = { reveal.start(goal.id.toString(), day, step) },
-        onAdjust = { edit?.invoke(PlanSection.Time) },
-        onChangeChoice = { edit?.invoke(PlanSection.Choices) },
-        onChangeAudience = { edit?.invoke(PlanSection.Audience) },
-        onUseNoticeDay = { reveal.useNoticeDay(goal.id.toString(), plans, it) },
+        onStart = { reveal.start(goal.id.toString(), first?.let { it.next.ref(goal.id, it.stop) }) },
         onCreateAccount = { navigator.open(AppRoute.Login) },
     )
 }
 
+/** A goal whose lessons are being written for another audience reads its plan and first set again once they're ready. */
 @Composable
-private fun rememberRevealGoal(
+private fun rememberRevealRebuild(
     goal: Goal,
-    store: OnboardingStore,
     plans: PlanStore,
-): Goal {
-    val goalId = goal.id.toString()
-    val onboarding = store.onboardings[goalId]
-    val state by onboarding.collectShown()
-    val current = state.value?.goal ?: goal
-    val preparing = current.audience?.rebuild == GoalAudience.Rebuild.PREPARING
+    stops: GoalStopStore?,
+) {
+    val preparing = goal.audience?.rebuild == GoalAudience.Rebuild.PREPARING
     var followed by remember(goal.id) { mutableStateOf(false) }
 
     WhileShown(preparing, goal.id) {
         followed = true
         while (true) {
             delay(PLAN_REBUILD_REFRESH)
-            onboarding.refresh()
+            plans.plan[goal.id].refresh()
         }
     }
     LaunchedEffect(preparing, goal.id) {
         if (!preparing && followed) {
             plans.plan[goal.id].refresh()
             plans.syllabus[goal.id].refresh()
-            store.revealToday[goalId].refresh()
+            stops?.next?.get(goal.id)?.refresh()
             followed = false
         }
     }
-    return current
 }
 
 /**
- * Main's `RevealPlan`: what the learner chose, to check before starting: the time a day and where the plan ends, which
- * open the plan's editor, an exam's options, and the lines that only show when the plan needs something from them.
+ * Main's `RevealBody`: the plan's first screen. Its first set as a line of stops, "Your plan is ready" with the goal's name
+ * ([goalName], none on Today, whose switcher names it), the set's lessons with the one Start opens highlighted, and what
+ * the rest of the plan holds behind one row ([pathInline]; beside the column, a pane holds it).
  */
 @Composable
-internal fun RevealChoices(shown: RevealShown) {
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        RevealReadoutsButton(shown.plan, shown.goal, shown.onAdjust)
-        PlanChoiceLines(shown.plan.examChoices, onChange = shown.onChangeChoice)
-        PlanAudienceLine(shown.goal.audience, onChange = shown.onChangeAudience)
-        NoticeDayLine(shown.plan, enabled = !shown.starting, onUse = shown.onUseNoticeDay)
-        if (shown.plan.notice == Plan.Notice.USUAL) {
-            Text(
-                stringResource(R.string.onboarding_reveal_usual_structure),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
+internal fun ColumnScope.RevealContent(
+    shown: RevealShown,
+    pathInline: Boolean,
+    goalName: String?,
+) {
+    val first = shown.first
+    Column {
+        if (first != null || shown.preparing) {
+            Box(Modifier.fillMaxWidth().height(LINE_HEIGHT), contentAlignment = Alignment.CenterStart) {
+                if (first != null) FirstSetLine(first) else PreparingLine()
+            }
+        }
+        StepHeading(
+            stringResource(if (shown.preparing) R.string.onboarding_reveal_choosing else R.string.warm_up_plan_ready),
+            description = goalName,
+        )
+    }
+    first?.let { FirstSetRows(it, busy = shown.starting, onStart = shown.onStart) }
+    if (pathInline && shown.syllabusRead) RevealPathRow(shown)
+}
+
+@Composable
+private fun FirstSetLine(first: FirstSet) {
+    val stops = first.next.set.stops
+    StopsLine(
+        stops = stops.map { it.lineStop },
+        next = stops.indexOf(first.stop),
+        label = setProgressWords(stops.map { it.status }),
+        state = if (first.stop.writing) NextStopState.Waiting else NextStopState.Ready,
+        goesOn = true,
+    )
+}
+
+@Composable
+private fun PreparingLine() {
+    StopsLine(
+        stops = PREPARING_STOPS,
+        next = 0,
+        label = stringResource(R.string.onboarding_reveal_getting_ready),
+        state = NextStopState.Waiting,
+        goesOn = true,
+    )
+}
+
+private val PREPARING_STOPS = List(3) { LineStop(LearnKind.Lesson) }
+
+/** The first set's stops: "Start here" over a set nobody touched yet, the stop Start opens as the tile. */
+@Composable
+private fun FirstSetRows(
+    first: FirstSet,
+    busy: Boolean,
+    onStart: () -> Unit,
+) {
+    val stops = first.next.set.stops
+    val untouched = stops.firstOrNull()?.key == first.stop.key
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeader(stringResource(if (untouched) R.string.onboarding_reveal_start_here else R.string.plan_up_next))
+        StopRows(stops, first.stop.key, Modifier.bleed(LIST_ITEM_INSET)) { stop, isNext, divider ->
+            StopRow(
+                if (isNext) stop.copy(summary = null) else stop,
+                isNext,
+                onOpen = if (isNext) onStart else null,
+                busy = isNext && busy,
+                divider = divider,
             )
         }
     }
 }
 
-/** The readouts are the way to change the plan: they open its editor, as main's do. */
+/** Main's `RevealPathRow`: what the plan holds, opened without leaving the screen. */
 @Composable
-private fun RevealReadoutsButton(
-    plan: Plan,
-    goal: Goal,
-    onAdjust: () -> Unit,
-) {
-    val label = stringResource(R.string.plan_adjust_plan)
-    Column(
-        Modifier
-            .bleed(LIST_ITEM_INSET)
-            .clickable(onClickLabel = label, onClick = onAdjust)
-            .padding(horizontal = LIST_ITEM_INSET, vertical = 8.dp),
-    ) {
-        RevealReadouts(plan, goal) { ListRowChevron() }
-    }
-}
-
-/**
- * The reveal's page: the plan's ready moment, what was chosen when it isn't in a pane beside it, the step the action
- * opens at the head of the plan, and what the plan holds.
- */
-@Composable
-internal fun ColumnScope.RevealContent(
-    shown: RevealShown,
-    choicesInline: Boolean,
-    goalName: String?,
-) {
-    BuddyHeading(BuddyExpression.Happy, ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS), reserveBuddySpace = true) {
-        StepHeading(stringResource(R.string.warm_up_plan_ready), description = goalName)
-    }
-    if (choicesInline) RevealChoices(shown)
-    shown.step?.let { RevealFirstStep(it, first = !shown.started, busy = shown.starting, onStart = shown.onStart) }
-    if (shown.syllabusRead) RevealStructure(shown.plan, shown.syllabus)
-}
-
-/**
- * Main's `RevealFirstStep`: what starts now, at the head of the plan, held like Today's next row: its title, "Lesson 1"
- * under it when the plan starts with a lesson, and its minutes. Tapping it does what the action does.
- */
-@Composable
-private fun RevealFirstStep(
-    step: DayStep,
-    first: Boolean,
-    busy: Boolean,
-    onStart: () -> Unit,
-) {
+private fun RevealPathRow(shown: RevealShown) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val count = pathCount(shown)
     ListRow(
-        headline = { Text(blockTitle(step)) },
+        headline = { Text(stringResource(R.string.plan_your_path)) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
-        onClick = onStart,
-        busy = busy,
-        highlighted = true,
-        leading = { BlockMark(step) },
-        supporting =
-            if (first && step.kind == StudyBlock.Kind.LEARN) {
-                { Text(stringResource(R.string.onboarding_reveal_lesson_one)) }
-            } else {
-                null
-            },
-        meta = { DayMinutes(step.estimatedMinutes) },
+        onClick = { open = true },
+        leading = { MarkIcon(R.drawable.ic_map) },
+        meta = count?.let { { Text(it, style = MaterialTheme.zoonkType.data) } },
     )
+    if (open) {
+        TitledSheet(stringResource(R.string.plan_your_path), onDismiss = { open = false }) {
+            RevealStructure(shown.plan, shown.syllabus)
+        }
+    }
 }
 
-/** The action says where it leads: lesson 1, the day's next step, or Today when nothing opens yet. */
+/** An exam's subjects, or the path's chapters. */
+@Composable
+private fun pathCount(shown: RevealShown): String? {
+    val syllabus = shown.syllabus?.takeIf { it.hasSubjectPages }
+    if (syllabus != null) {
+        val subjects = syllabus.subjects.size
+        return pluralStringResource(R.plurals.onboarding_reveal_subjects, subjects, subjects)
+    }
+    val chapters = shown.plan.phases.sumOf { phase -> phase.chapters.count { it.title.isNotEmpty() } }
+    return chapters.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.onboarding_course_chapters, it, it) }
+}
+
+private val LINE_HEIGHT = 160.dp
+
+/** The action says where it leads: the first stop, or on into a set already started. */
 @Composable
 private fun startLabel(shown: RevealShown): String =
     stringResource(
-        when {
-            shown.started -> R.string.onboarding_continue
-            shown.step == null -> R.string.onboarding_reveal_go_to_today
-            shown.step.kind == StudyBlock.Kind.LEARN -> R.string.onboarding_start_lesson_one
-            else -> R.string.onboarding_reveal_start
+        if (shown.first == null ||
+            shown.first.stop.status != StopStatus.Active
+        ) {
+            R.string.onboarding_reveal_start
+        } else {
+            R.string.onboarding_continue
         },
     )
 
@@ -440,7 +426,7 @@ internal fun RevealBar(shown: RevealShown) {
     }
 }
 
-/** Whether the plan didn't save or its step didn't open, over the bar. */
+/** Whether the plan didn't save or its first stop didn't open, over the bar. */
 @Composable
 internal fun RevealFailureLine(failure: RevealFailure) {
     Text(
@@ -450,22 +436,27 @@ internal fun RevealFailureLine(failure: RevealFailure) {
     )
 }
 
-/** Today's reveal Start: Today read again and the day's step opened from the app's container. */
+/** The supporting pane: "Your path", with its own scroll and margins, as the setup's plan-so-far pane has. */
+@Composable
+internal fun RevealPathPane(shown: RevealShown) {
+    if (!shown.syllabusRead) return
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeader(stringResource(R.string.plan_your_path))
+        RevealStructure(shown.plan, shown.syllabus)
+    }
+}
+
+/** Today's reveal Start: Today read again and the first stop started from the app's container. */
 @Composable
 fun rememberTodayReveal(
     app: AppContainer,
     navigator: AppNavigator,
-): RevealViewModel =
-    rememberReveal(
-        app.onboarding,
-        RevealDoors({ app.today.today.refresh() }, { day, step, goalId -> app.studyOpener.openRow(day, step, goalId) }),
-        navigator,
-    )
+): RevealViewModel = rememberReveal(app.onboarding, RevealDoors({ app.today.today.refresh() }, app.goalStops), navigator)
 
 /**
  * Today for a goal whose plan is ready but not seen yet: the reveal itself in Today's [frame], laid out as the setup's
- * at every width, so one press ends it and opens lesson 1. Until the plan is read, or while an exam's documents are still read, [fallback] shows. [reveal] is
- * Today's own ([rememberTodayReveal]).
+ * at every width, so one press ends it and opens the first lesson. Until the plan is read, or while an exam's documents
+ * are still read, [fallback] shows. [reveal] is Today's own ([rememberTodayReveal]).
  */
 @Composable
 fun TodayPlanReveal(
@@ -478,25 +469,23 @@ fun TodayPlanReveal(
     fallback: @Composable () -> Unit,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalRevealPlanEditing provides RevealPlanEditing(app.writingWaits, app.readingScripts)) {
-        TodayPlanReveal(
-            app.plans,
-            app.onboarding,
-            reveal,
-            isGuest = (session as? SessionState.SignedIn)?.isGuest == true,
-            navigator,
-            goal,
-            buddy,
-            frame,
-            fallback,
-        )
-    }
+    TodayPlanReveal(
+        app.plans,
+        app.goalStops,
+        reveal,
+        isGuest = (session as? SessionState.SignedIn)?.isGuest == true,
+        navigator,
+        goal,
+        buddy,
+        frame,
+        fallback,
+    )
 }
 
 @Composable
 fun TodayPlanReveal(
     plans: PlanStore,
-    store: OnboardingStore,
+    stops: GoalStopStore?,
     reveal: RevealViewModel,
     isGuest: Boolean,
     navigator: AppNavigator,
@@ -511,18 +500,18 @@ fun TodayPlanReveal(
         fallback()
         return
     }
-    val shown = rememberRevealShown(plan, goal, plans, store, reveal, isGuest, navigator)
+    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, isGuest, navigator)
     CompositionLocalProvider(LocalSetupBuddy provides buddy) {
         frame(
             shown.failure?.let { { RevealFailureLine(it) } },
             { RevealBar(shown) },
-            { RevealPlanPane { RevealChoices(shown) } },
-        ) { beside -> RevealContent(shown, choicesInline = !beside, goalName = null) }
+            { RevealPathPane(shown) },
+        ) { beside -> RevealContent(shown, pathInline = !beside, goalName = null) }
     }
 }
 
 /**
- * A page that frames the reveal as the setup does: its [note] and [bar] at the bottom, and [aside] (what was chosen) in
+ * A page that frames the reveal as the setup does: its [note] and [bar] at the bottom, and [aside] (what the plan holds) in
  * a supporting pane where the window has room, its content told whether the pane is [beside] it.
  */
 typealias RevealFrame = @Composable (

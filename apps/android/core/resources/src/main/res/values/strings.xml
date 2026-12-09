@@ -56,9 +56,6 @@
     <string name="suggestion_other_options">Other options</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">Pick up to %1$d.</string>
-    <!-- A switch to study a different amount of time a day on weekends. -->
-    <string name="weekend_time_differs">Different time on weekends</string>
-    <string name="weekend_time_label">Weekend time</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
     <string name="exam_choice_left_out">Pick one so your plan includes it.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
@@ -88,9 +85,6 @@
     <string name="web_page_unavailable">No app can open this page.</string>
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">Close sheet</string>
-    <string name="daily_time_suggested">%1$s (suggested)</string>
-    <string name="daily_time_less">Less time</string>
-    <string name="daily_time_more">More time</string>
     <!-- {date} is a month and year, like "May 2026". -->
     <string name="citation_sources_chip">Sources · Checked %1$s</string>
     <!-- {date} is a full date, like "May 5, 2026". -->

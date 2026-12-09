@@ -15,12 +15,6 @@ class PlanOpTest {
             mapOf(
                 PlanOp.Aim("B2") to """{"kind":"setAim","aim":"B2"}""",
                 PlanOp.LanguageFocus("conversation") to """{"kind":"setLanguageFocus","focus":"conversation"}""",
-                PlanOp.DailyMinutes(40) to """{"kind":"setDailyMinutes","minutes":40}""",
-                PlanOp.WeekdayMinutes(listOf(0, 6), 30) to """{"kind":"setWeekdayMinutes","weekdays":[0,6],"minutes":30}""",
-                PlanOp.LightWeek(LocalDate.of(2027, 1, 4)) to """{"kind":"addLightWeek","startDate":"2027-01-04"}""",
-                PlanOp.MoveWeeklyEvent(LocalDate.of(2027, 1, 9), LocalDate.of(2027, 1, 10)) to
-                    """{"kind":"moveWeeklyEvent","from":"2027-01-09","to":"2027-01-10"}""",
-                PlanOp.TargetDate(null) to """{"kind":"setTargetDate","targetDate":null}""",
                 PlanOp.TargetDate(LocalDate.of(2027, 1, 31)) to """{"kind":"setTargetDate","targetDate":"2027-01-31"}""",
                 PlanOp.FocusAreas(listOf("Math")) to """{"kind":"focusAreas","areas":["Math"]}""",
                 PlanOp.FocusAreas(listOf("Science"), listOf(FocusPart("Science", "biology", listOf("s1")))) to
@@ -38,7 +32,6 @@ class PlanOpTest {
                 PlanOp.FullCourse(true) to """{"kind":"setFullCourse","fullCourse":true}""",
                 PlanOp.BaseChoices(listOf(BaseChoice("k1", "quick"))) to
                     """{"kind":"setBaseChoices","choices":[{"skillId":"k1","choice":"quick"}]}""",
-                PlanOp.FitLessons to """{"kind":"fitLessons"}""",
                 PlanOp.Extras(listOf("s1")) to """{"kind":"setExtras","skillIds":["s1"]}""",
             )
 

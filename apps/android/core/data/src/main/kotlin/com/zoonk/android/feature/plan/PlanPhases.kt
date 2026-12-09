@@ -1,164 +1,24 @@
 package com.zoonk.android.feature.plan
 
-import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanFinishPrecision
 import com.zoonk.api.models.PlanPhase
 import com.zoonk.api.models.PlanPhaseChaptersInner
 import com.zoonk.api.models.PlanPhaseCheckpoint
-import com.zoonk.api.models.PlanPhaseShort
-import kotlinx.datetime.toJavaLocalDate
 import java.text.Normalizer
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-/** The phases the roadmap draws: after the exam and left out phases stay off it. */
-val Plan.roadmapPhases: List<PlanPhase>
-    get() = phases.filter { it.kind != PlanPhase.Kind.AFTER_EXAM && it.state != PlanPhase.State.LEFT_OUT }
+/** The phases the path walks through: one whose every subject the learner took out has nothing to walk. */
+val Plan.walkedPhases: List<PlanPhase>
+    get() = phases.filter { it.lessonsTotal > 0 || it.checkpoint != null }
 
-val PlanPhase.start: LocalDate? get() = startDate?.toJavaLocalDate()
-
-val PlanPhase.end: LocalDate? get() = endDate?.toJavaLocalDate()
-
-fun PlanPhase.lessonShare(): Float =
+/** How much of a phase's lessons are studied or known. */
+fun PlanPhase.doneShare(): Float =
     when {
         state == PlanPhase.State.DONE -> 1f
         lessonsTotal > 0 -> min(1f, lessonsDone.toFloat() / lessonsTotal)
         else -> 0f
     }
-
-/** Both its first and last day count: the planner's `endDate` is its last day. */
-private fun PlanPhase.days(): Long? {
-    val start = start ?: return null
-    val end = end ?: return null
-    return max(1, ChronoUnit.DAYS.between(start, end) + 1)
-}
-
-/** Days when it has dates, else hours, so every drawing of the phases shares one scale: time. */
-fun PlanPhase.weight(): Float = days()?.toFloat() ?: max(1.0, hours).toFloat()
-
-/** A day a phase or the goal ends, read aloud as "about" it while it's an [estimate], said by its month and year when [month], by its year when [year]. */
-data class PlanEnd(
-    val date: LocalDate,
-    val estimate: Boolean,
-    val month: Boolean,
-    val year: Boolean = false,
-) : PhaseEnd
-
-/**
- * Main's `PhaseEnd`: a short plan names a phase by its days ("Days 1–3"), every other plan by the day it ends ([PlanEnd]),
- * or "Later" while its work has no place in the plan yet.
- */
-sealed interface PhaseEnd {
-    data class Days(
-        val short: PlanPhaseShort,
-    ) : PhaseEnd
-
-    data object Later : PhaseEnd
-}
-
-/**
- * Main's `getPlanFinish`: the completion day, or the goal's date or estimated end while under way. That end comes from
- * the learner's pace, so a [paused] goal has none; the goal's date, an exam's likely one included, stays.
- */
-fun Plan.finish(
-    goalKind: LearnerSummaryGoal.Kind,
-    paused: Boolean = false,
-): PlanEnd? {
-    val completion = end
-    if (goalKind != LearnerSummaryGoal.Kind.EXAM && completion != null) {
-        return completion.finishedOn?.let { PlanEnd(it.toJavaLocalDate(), estimate = false, month = false) }
-    }
-    schedule.targetDate?.let {
-        return PlanEnd(it.toJavaLocalDate(), schedule.targetDateEstimated, schedule.targetDateNamedMonth)
-    }
-    val end = forecast as? PlanForecast.On ?: return null
-    if (goalKind == LearnerSummaryGoal.Kind.EXAM || paused) return null
-    return finishEnd(end.date)
-}
-
-/** Main's `isNearEstimate`: an estimate within six weeks of [today] is said by its day, a later one by its month. */
-fun isNearEstimate(
-    date: LocalDate,
-    today: LocalDate,
-): Boolean = abs(ChronoUnit.DAYS.between(today, date)) <= NEAR_ESTIMATE_DAYS
-
-/** The plan's finish, said as precisely as core forecasts it: an estimate by its month and year, or its year alone. */
-private fun Plan.finishEnd(date: LocalDate): PlanEnd =
-    PlanEnd(
-        date,
-        estimate = true,
-        month = estimate.precision != PlanFinishPrecision.YEAR,
-        year =
-            estimate.precision == PlanFinishPrecision.YEAR,
-    )
-
-/**
- * Main's `getPhaseEnd`: the one date a phase is named by, wherever it shows: when it ends. A learning phase ends
- * when its lessons and challenge are done, so its end is an estimate while it's ahead, and while it's current with
- * its challenge (which has no booked day) still to come. A phase that ends on its challenge's day is an estimate too,
- * and so is every phase of a plan whose own date is one, since its phases are laid out back from it. A phase behind
- * the learner has none: its check says it.
- */
-fun Plan.phaseEnd(phase: PlanPhase): PhaseEnd? {
-    val short = phase.short
-    if (short != null && shortPlan != null) return PhaseEnd.Days(short)
-    if (phase.state == PlanPhase.State.DONE || phase.state == PlanPhase.State.UNFINISHED || phase.state == PlanPhase.State.LEFT_OUT) {
-        return null
-    }
-    if (phase.later == true) return PhaseEnd.Later
-    val challengeDay = phase.endingChallengeDay()
-    // A phase is behind the learner on its challenge's day, which can come after its last lesson.
-    val lastDay =
-        challengeDay ?: phase.end ?: run {
-            // A last phase without a day of its own ends with the plan.
-            val last = phases.lastOrNull { it.kind != PlanPhase.Kind.AFTER_EXAM }?.index
-            val planEnd = estimate.endDate?.toJavaLocalDate()?.takeIf { phase.index == last } ?: return null
-            return finishEnd(planEnd)
-        }
-    val learns = phase.kind == PlanPhase.Kind.LEARN || phase.kind == PlanPhase.Kind.AFTER_EXAM
-    val estimated =
-        challengeDay != null ||
-            schedule.targetDateEstimated ||
-            (learns && (phase.state == PlanPhase.State.UPCOMING || phase.checkpoint?.state == PlanPhaseCheckpoint.State.UPCOMING))
-    return phaseEstimate(phase, lastDay, estimated)
-}
-
-/**
- * Main's `getPhaseEndPrecision`: only the phase the learner is in is dated by its day; a later one by its month and
- * year, since a day months out claims a precision the plan doesn't have. A phase core dates only by its year, or one
- * ending where a plan dated by its year finishes, says its year.
- */
-private fun Plan.phaseEstimate(
-    phase: PlanPhase,
-    day: LocalDate,
-    estimate: Boolean = true,
-): PlanEnd {
-    val finishYear =
-        schedule.targetDate == null && this.estimate.precision == PlanFinishPrecision.YEAR &&
-            day == this.estimate.endDate?.toJavaLocalDate()
-    val year = finishYear || phase.precision == PlanFinishPrecision.YEAR
-    return PlanEnd(day, estimate, month = !year && phase.state != PlanPhase.State.CURRENT, year = year)
-}
-
-/** When a phase's challenge still ahead comes: "Later" while the phase's work has no place yet, else its day, said as the phase's end is. */
-fun Plan.challengeDay(phase: PlanPhase): PhaseEnd? {
-    val checkpoint = phase.checkpoint ?: return null
-    if (checkpoint.later == true) return PhaseEnd.Later
-    return checkpoint.date?.let { phaseEstimate(phase, it.toJavaLocalDate()) }
-}
-
-/** The day of a challenge still ahead that comes on or after the phase's last lesson. */
-private fun PlanPhase.endingChallengeDay(): LocalDate? {
-    val challengeDay = checkpoint?.takeIf { it.state == PlanPhaseCheckpoint.State.UPCOMING }?.date?.toJavaLocalDate()
-    val end = end ?: return null
-    return challengeDay?.takeUnless { it.isBefore(end) }
-}
-
-private const val NEAR_ESTIMATE_DAYS = 42
 
 fun findOpenPhase(phases: List<PlanPhase>): Long? =
     (
@@ -211,17 +71,10 @@ fun chapterWindow(states: List<PlanPhaseChaptersInner.State>): IntRange {
 private const val SHOWN_CHAPTERS = 4
 
 private val Plan.phasesAhead: List<PlanPhase>
-    get() =
-        phases.filter {
-            it.kind != PlanPhase.Kind.AFTER_EXAM &&
-                (it.state == PlanPhase.State.CURRENT || it.state == PlanPhase.State.UPCOMING)
-        }
+    get() = phases.filter { it.state == PlanPhase.State.CURRENT || it.state == PlanPhase.State.UPCOMING }
 
 val Plan.nextCheckpoint: PlanPhaseCheckpoint?
     get() = phasesAhead.firstNotNullOfOrNull { phase -> phase.checkpoint?.takeIf { it.state == PlanPhaseCheckpoint.State.UPCOMING } }
-
-val Plan.nextMockDate: LocalDate?
-    get() = phasesAhead.firstNotNullOfOrNull { it.mocks.nextDate }?.toJavaLocalDate()
 
 val Plan.nextChapter: PlanPhaseChaptersInner?
     get() = phases.flatMap { it.chapters }.firstOrNull { it.state == PlanPhaseChaptersInner.State.CURRENT }

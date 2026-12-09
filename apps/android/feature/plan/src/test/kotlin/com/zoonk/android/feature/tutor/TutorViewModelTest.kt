@@ -75,7 +75,7 @@ internal abstract class TutorFixture {
         scope: TutorScope = this.scope,
         cache: AppCache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher)),
         saved: SavedStateHandle = SavedStateHandle(),
-        openMission: suspend (UUID) -> MutationResult<AppRoute?> = { MutationResult.Obsolete },
+        openMission: suspend (UUID, UUID) -> MutationResult<AppRoute?> = { _, _ -> MutationResult.Obsolete },
         setHomeCountry: suspend (CountryChoice) -> Boolean = { true },
         sendGoal: suspend (String, String) -> WriteOutcome<OnboardingDraft> = { _, _ -> WriteOutcome.Obsolete },
     ): TutorViewModel =
@@ -105,11 +105,11 @@ internal class TutorViewModelTest : TutorFixture() {
     @Test
     fun aStepLinkOpensOneAtATimeAndSaysWhyWhenItDidnt() =
         runTest(dispatcher) {
-            val asked = mutableListOf<UUID>()
+            val asked = mutableListOf<Pair<UUID, UUID>>()
             var answer = CompletableDeferred<MutationResult<AppRoute?>>()
             val vm =
-                conversation(openMission = {
-                    asked += it
+                conversation(openMission = { goal, block ->
+                    asked += goal to block
                     answer.await()
                 })
             // The conversation's screen opens each route it's owed, then says so, as `TutorThreadView` does.
@@ -124,7 +124,7 @@ internal class TutorViewModelTest : TutorFixture() {
             vm.openBlock("turn-1", BLOCK)
             vm.openBlock("turn-2", BLOCK)
             advanceUntilIdle()
-            assertEquals(listOf(BLOCK), asked)
+            assertEquals(listOf(UUID.fromString(GOAL) to BLOCK), asked)
 
             answer.complete(MutationResult.Done(null))
             advanceUntilIdle()
@@ -168,7 +168,7 @@ internal class TutorViewModelTest : TutorFixture() {
     fun aStepLinkThatOpensWhileTheConversationIsRecreatedLeadsThereOnce() =
         runTest(dispatcher) {
             val answer = CompletableDeferred<MutationResult<AppRoute?>>()
-            val vm = conversation(openMission = { answer.await() })
+            val vm = conversation(openMission = { _, _ -> answer.await() })
 
             // A recreation: no screen acts while the step opens; the next one does, once.
             vm.openBlock("turn-1", BLOCK)
@@ -469,7 +469,13 @@ internal class TutorViewModelTest : TutorFixture() {
             val fresh = store.newConversation(GOAL)
             val asked = BuddyConversation(fresh, "Why osmosis?", Instant.parse("2026-11-26T09:00:00Z"))
             api.conversationPages = mapOf(null to BuddyConversationList(listOf(asked, earlier), currentId = fresh, nextCursor = null))
-            val asking = TutorViewModel(TutorScope.Plan(GOAL, fresh), store, SavedStateHandle(), openMission = { MutationResult.Obsolete })
+            val asking =
+                TutorViewModel(TutorScope.Plan(GOAL, fresh), store, SavedStateHandle(), openMission = {
+                    _,
+                    _,
+                    ->
+                    MutationResult.Obsolete
+                })
             asking.thread.load()
             asking.draft.setTextAndPlaceCursorAtEnd("Why osmosis?")
             asking.send()
@@ -501,9 +507,20 @@ internal class TutorViewModelTest : TutorFixture() {
                     emit(TutorAnswerEvent.Finish)
                 }
             }
-            val asking = TutorViewModel(TutorScope.Plan(GOAL, fresh), store, SavedStateHandle(), openMission = { MutationResult.Obsolete })
+            val asking =
+                TutorViewModel(TutorScope.Plan(GOAL, fresh), store, SavedStateHandle(), openMission = {
+                    _,
+                    _,
+                    ->
+                    MutationResult.Obsolete
+                })
             val other =
-                TutorViewModel(TutorScope.Plan(GOAL, CONVERSATION), store, SavedStateHandle(), openMission = { MutationResult.Obsolete })
+                TutorViewModel(TutorScope.Plan(GOAL, CONVERSATION), store, SavedStateHandle(), openMission = {
+                    _,
+                    _,
+                    ->
+                    MutationResult.Obsolete
+                })
             asking.thread.load()
             api.thread = TutorThread(listOf(turn("old", TutorTurn.Status.Completed, "Yes.")), hasMore = false, nextCursor = null)
             other.thread.load()
@@ -559,7 +576,7 @@ internal class TutorViewModelTest : TutorFixture() {
                     { _, _ -> MutationResult.Done(Unit) },
                     { true },
                 ) { _, _, status -> decision(status) }
-            val vm = TutorViewModel(scope, store, SavedStateHandle()) { MutationResult.Obsolete }
+            val vm = TutorViewModel(scope, store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
 
             vm.ask(TutorSuggestion("Explain it more simply", "simpler"))
             advanceUntilIdle()
@@ -585,7 +602,7 @@ internal class TutorViewModelTest : TutorFixture() {
                     { _, _ -> MutationResult.Done(Unit) },
                     { true },
                 ) { _, _, status -> decision(status) }
-            val vm = TutorViewModel(scope, store, SavedStateHandle()) { MutationResult.Obsolete }
+            val vm = TutorViewModel(scope, store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
 
             vm.ask(TutorSuggestion("Explain it more simply", "simpler"))
             advanceUntilIdle()
@@ -612,7 +629,7 @@ internal class TutorViewModelTest : TutorFixture() {
                     { _, _ -> MutationResult.Done(Unit) },
                     { true },
                 ) { _, _, status -> decision(status) }
-            val vm = TutorViewModel(scope, store, SavedStateHandle()) { MutationResult.Obsolete }
+            val vm = TutorViewModel(scope, store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
 
             vm.ask(TutorSuggestion("Explain it more simply", "simpler"))
             vm.thread.load()

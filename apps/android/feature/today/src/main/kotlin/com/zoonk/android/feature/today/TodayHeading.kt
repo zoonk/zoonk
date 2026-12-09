@@ -54,7 +54,7 @@ internal fun TodayHeading(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PageTitleRow(stringResource(R.string.today_title))
-        model.set?.exam?.takeIf { it.daysLeft >= FIRST_COUNTED_DAY }?.let { exam ->
+        model.read.next.exam?.takeIf { it.daysLeft >= FIRST_COUNTED_DAY }?.let { exam ->
             val words = if (exam.estimated) R.plurals.today_exam_in_days_estimate else R.plurals.today_exam_in_days
             Text(
                 pluralStringResource(words, exam.daysLeft, exam.name, exam.daysLeft),

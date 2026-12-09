@@ -203,5 +203,5 @@ class FarTopicViewModelTest {
     private fun topic(
         skillId: String,
         title: String,
-    ) = FarTopic(UUID.fromString(skillId), title, lessons = 6, nextDate = kotlinx.datetime.LocalDate(2026, 12, 21))
+    ) = FarTopic(UUID.fromString(skillId), title, lessons = 6)
 }

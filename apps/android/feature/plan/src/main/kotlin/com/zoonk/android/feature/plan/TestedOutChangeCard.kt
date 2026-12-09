@@ -21,7 +21,6 @@ fun restoredLessonsLine(lessons: Int): String =
 @Composable
 fun TestedOutChangeCard(
     change: PlanChange,
-    dateKind: GoalDateKind,
     undone: Boolean,
     saving: Boolean,
     failed: Boolean,
@@ -29,7 +28,7 @@ fun TestedOutChangeCard(
     modifier: Modifier = Modifier,
 ) {
     val restored = undone || change.status == PlanChange.Status.UNDONE
-    val title = planChangeSentence(change, dateKind)
+    val title = planChangeSentence(change)
     SuggestionCard(
         label = title,
         modifier = modifier,
@@ -40,7 +39,7 @@ fun TestedOutChangeCard(
                 SuggestionResult(restoredLessonsLine(change.lessonsSkipped.toInt()))
             } else {
                 SuggestionHeader(title)
-                PlanEffectDiff(change.effect, dateKind = dateKind, summary = false)
+                PlanEffectDiff(change.effect, summary = false)
                 if (change.canUndo) {
                     SuggestionActions {
                         SuggestionAction(

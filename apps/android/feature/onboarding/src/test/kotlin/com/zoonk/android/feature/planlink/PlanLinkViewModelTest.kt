@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.planlink
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ApiError
@@ -60,7 +59,7 @@ class PlanLinkViewModelTest {
                 }
             val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
             val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
-            body(PlanLinkViewModel(store, SavedStateHandle()).also { models.put("plan-link", it) })
+            body(PlanLinkViewModel(store).also { models.put("plan-link", it) })
         } finally {
             models.clear()
             Dispatchers.resetMain()

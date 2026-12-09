@@ -47,17 +47,12 @@ internal data class TestRow(
     val qualifying: Boolean,
 )
 
-/**
- * Misses first, so what would eliminate the learner is read before what went fine. The total joins
- * the tests when it has a minimum to judge, or when a missed minimum takes the result's headline,
- * which is where the total showed.
- */
+/** The exam's tests in its order; the total joins them when it has a minimum of its own. */
 internal fun testRows(points: MockPoints): List<TestRow> {
     val parts =
         points.parts.map {
             TestRow(it.name, it.asked, it.earned, it.max, it.met, it.minimum, it.projected, it.short, it.qualifying)
         }
-    val headlineTaken = points.parts.any { it.met == false }
     val together =
         TestRow(
             null,
@@ -69,9 +64,8 @@ internal fun testRows(points: MockPoints): List<TestRow> {
             points.projected,
             points.short,
             qualifying = false,
-        ).takeIf { points.minimum != null || headlineTaken }
-    val rows = parts + listOfNotNull(together)
-    return rows.filter { it.met == false } + rows.filter { it.met != false }
+        ).takeIf { points.minimum != null }
+    return parts + listOfNotNull(together)
 }
 
 internal fun writtenRows(points: MockPoints): List<WrittenPartPoints> =
@@ -90,42 +84,6 @@ internal fun hasTestRows(points: MockPoints?): Boolean =
 internal fun reachedEveryMinimum(points: MockPoints?): Boolean {
     val rows = points?.let(::testRows).orEmpty()
     return rows.any { it.met == true } && rows.none { it.met == false } && points?.written.orEmpty().none { it.minimum != null }
-}
-
-/** What the result leads with when a test's minimum is missed, instead of the score. */
-internal class MissedMinimum(
-    val title: String,
-    val line: String,
-)
-
-@Composable
-internal fun missedMinimum(points: MockPoints?): MissedMinimum? {
-    val first = points?.let(::testRows)?.firstOrNull() ?: return null
-    val minimum = first.minimum?.takeIf { first.met == false } ?: return null
-    val needed = minimumText(minimum)
-    val name = first.name
-    return MissedMinimum(
-        title =
-            name?.let {
-                stringResource(
-                    R.string.mock_result_below_minimum_named,
-                    it,
-                )
-            } ?: stringResource(R.string.mock_result_below_minimum),
-        line =
-            if (minimum.unit == PointsMinimum.Unit.PERCENT) {
-                stringResource(R.string.mock_result_below_minimum_percent, percent(scorePercent(first)), needed)
-            } else {
-                val short = first.short ?: 0.0
-                pointsText(
-                    R.plurals.mock_result_below_minimum_points,
-                    R.string.mock_result_below_minimum_points_decimal,
-                    short,
-                    points(short),
-                    needed,
-                )
-            },
-    )
 }
 
 /** Main's `MockResultPoints`: each test against its minimum, the whole exam's projection and the minimums it couldn't check. */
@@ -156,7 +114,7 @@ internal fun PointsByTest(points: MockPoints) {
 private fun TestRowItem(row: TestRow) {
     val lines =
         listOfNotNull(
-            row.minimum?.let { requirementLine(row, it) },
+            row.minimum?.let { minimumLine(it) },
             stringResource(R.string.mock_result_qualifying).takeIf { row.qualifying },
         )
 
@@ -178,8 +136,8 @@ private fun TestRowItem(row: TestRow) {
             if (lines.isNotEmpty()) {
                 MarkedLine(
                     text = lines.factsLine(),
-                    color = if (row.met == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    icon = row.met?.let { if (it) R.drawable.ic_check else R.drawable.ic_close },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    icon = R.drawable.ic_check.takeIf { row.met == true },
                 )
             }
         }
@@ -214,7 +172,7 @@ private fun WrittenRowItem(part: WrittenPartPoints) {
             } else {
                 Text(
                     listOfNotNull(
-                        part.minimum?.let { requirementLine(it.toPointsMinimum()) },
+                        part.minimum?.let { minimumLine(it.toPointsMinimum()) },
                         stringResource(R.string.mock_result_written_no_estimate),
                     ).factsLine(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -237,44 +195,9 @@ private fun WrittenPartPointsMinimum.toPointsMinimum(): PointsMinimum =
         value = value,
     )
 
+/** Main's `useMinimumLine`: the least a test asks for, said the same way whether or not the mock exam reached it. */
 @Composable
-private fun requirementLine(
-    row: TestRow,
-    minimum: PointsMinimum,
-): String {
-    val needed = minimumText(minimum)
-    val inPercent = minimum.unit == PointsMinimum.Unit.PERCENT
-
-    return when (row.met) {
-        false -> {
-            if (inPercent) {
-                stringResource(R.string.mock_result_below_percent, percent(scorePercent(row)), needed)
-            } else {
-                pluralPoints(R.plurals.mock_result_short_points, R.string.mock_result_short_points_decimal, row.short ?: 0.0, needed)
-            }
-        }
-
-        true -> {
-            if (inPercent) {
-                stringResource(R.string.mock_result_reached_percent, needed)
-            } else {
-                pluralPoints(R.plurals.mock_result_reached_points, R.string.mock_result_reached_points_decimal, minimum.value)
-            }
-        }
-
-        null -> {
-            requirementLine(minimum)
-        }
-    }
-}
-
-@Composable
-private fun requirementLine(minimum: PointsMinimum): String =
-    if (minimum.unit == PointsMinimum.Unit.PERCENT) {
-        stringResource(R.string.mock_result_needs_percent, minimumText(minimum))
-    } else {
-        pluralPoints(R.plurals.mock_result_needs_points, R.string.mock_result_needs_points_decimal, minimum.value)
-    }
+internal fun minimumLine(minimum: PointsMinimum): String = stringResource(R.string.mock_result_minimum, minimumText(minimum))
 
 @Composable
 private fun projectedLine(points: MockPoints): String? {

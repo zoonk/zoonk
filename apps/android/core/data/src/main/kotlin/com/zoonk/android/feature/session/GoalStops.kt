@@ -10,6 +10,7 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.essay.LiveEssayApi
 import com.zoonk.android.feature.essay.startRoute
 import com.zoonk.android.feature.player.LessonWriting
@@ -220,6 +221,25 @@ class GoalStopStore(
             }
         ((result as? MutationResult.Done)?.value as? StopStart.Changed)?.let { show(stop.goalId, it.next) }
         return result
+    }
+
+    /**
+     * A block a buddy answer links, as main's session finds it: the stop of the goal's open set that holds it, started.
+     * Null once no stop holds it, so the link has closed.
+     */
+    suspend fun startBlock(
+        goalId: UUID,
+        blockId: UUID,
+    ): MutationResult<AppRoute?> {
+        val read = next[goalId]
+        read.refresh()
+        val set = read.state.value.value as? GoalNextView.OnSet ?: return MutationResult.Done(null)
+        val stop = set.rows.firstOrNull { it.blockId == blockId } ?: return MutationResult.Done(null)
+        return when (val started = start(set.ref(goalId, stop))) {
+            is MutationResult.Done -> MutationResult.Done((started.value as? StopStart.Open)?.route)
+            is MutationResult.Failed -> started
+            MutationResult.Obsolete -> MutationResult.Obsolete
+        }
     }
 
     suspend fun skip(stop: StopRef): MutationResult<StopSkip> {

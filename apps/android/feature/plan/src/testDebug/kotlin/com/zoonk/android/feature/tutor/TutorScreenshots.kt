@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.tutor
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -519,7 +518,7 @@ class TutorScreenshots {
                 )
             }, { _, _ -> MutationResult.Done(Unit) }, { true }) { _, _, _ -> MutationResult.Obsolete },
             SavedStateHandle(),
-        ) { MutationResult.Obsolete }
+        ) { _, _ -> MutationResult.Obsolete }
     }
 
     private fun offer(json: String) = ApiJson.decodeFromString<TutorToolOffer>(json)

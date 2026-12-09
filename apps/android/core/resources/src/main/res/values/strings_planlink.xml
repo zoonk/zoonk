@@ -4,7 +4,6 @@
     <string name="planlink_eyebrow">Shared plan</string>
     <!-- A shared plan without a subject. -->
     <string name="planlink_study_plan">A study plan</string>
-    <string name="planlink_minutes_label">How much time a day?</string>
     <!-- Starts the learner's own plan from a shared one. -->
     <string name="planlink_start">Start my own plan</string>
     <string name="planlink_make_it_yours">You get your own plan for the same goal. It starts from what you already know.</string>
@@ -12,10 +11,6 @@
     <string name="planlink_signed_out">We build you your own study plan for the same goal, for the time you have each day. Start free, no account needed.</string>
     <string name="planlink_refused">You can\'t start another goal right now. Finish or pause one first.</string>
     <string name="planlink_failed">That didn\'t work. Try again in a moment.</string>
-    <!-- A shared plan's size under an hour, its number big: "45 min of study". -->
-    <string name="planlink_minutes_of_study">%1$s min of study</string>
-    <!-- A shared plan's size in whole hours, its number big: "40 hr of study". -->
-    <string name="planlink_hours_of_study">%1$s hr of study</string>
     <plurals name="planlink_phases">
         <item quantity="one">%d phase</item>
         <item quantity="other">%d phases</item>

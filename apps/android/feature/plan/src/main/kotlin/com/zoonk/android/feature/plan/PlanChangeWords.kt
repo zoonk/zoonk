@@ -5,23 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
-import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.joinSentences
-import com.zoonk.android.ui.format.planWeekday
-import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanEffect
-import com.zoonk.api.models.PlanFinishPrecision
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
-import java.time.YearMonth
-import java.time.temporal.ChronoUnit
-import kotlin.math.abs
 
 /*
  * What a plan change says, as main's `use-change-sentence`, `use-effect-text` and their helpers
@@ -46,10 +38,7 @@ data class ChangeWords(
  * applied it says what it did. What it moves is never said here: that's its effect ([PlanEffectDiff]).
  */
 @Composable
-fun planChangeWords(
-    change: PlanChange,
-    dateKind: GoalDateKind = GoalDateKind.Unknown,
-): ChangeWords {
+fun planChangeWords(change: PlanChange): ChangeWords {
     val ops = change.operations.map { it.op }
     val first = ops.firstOrNull()
 
@@ -62,17 +51,13 @@ fun planChangeWords(
         return ChangeWords(stringResource(R.string.plan_change_focus_test, joinList(first.areas)), null)
     }
 
-    val statements = @Composable { ops.map { operationStatement(it, change.examDocument, dateKind) }.joinSentences() }
+    val statements = @Composable { ops.map { operationStatement(it) }.joinSentences() }
     if (change.status !in NEVER_APPLIED) {
         return ChangeWords(if (ops.isEmpty()) stringResource(R.string.plan_change_changed) else statements(), null)
     }
 
     estimatedDateQuestion(ops)?.let { return ChangeWords(it, change.reason) }
-    if (change.source == PHASE_DATES_SOURCE) {
-        val phaseDates = phaseDatesQuestion(change.effect)
-        return ChangeWords(phaseDates.title, change.reason ?: phaseDates.why)
-    }
-    val own = first?.takeIf { ops.size == 1 }?.let { operationQuestion(it, dateKind) }
+    val own = first?.takeIf { ops.size == 1 }?.let { operationQuestion(it) }
     if (own != null) return ChangeWords(own, change.reason ?: sourceReason(change))
     return ChangeWords(stringResource(R.string.plan_ask_change), change.reason ?: statements().ifEmpty { null }, general = true)
 }
@@ -84,32 +69,17 @@ private fun sourceReason(change: PlanChange): String? =
 
 /** The title alone, where a change shows in one line. */
 @Composable
-fun planChangeSentence(
-    change: PlanChange,
-    dateKind: GoalDateKind = GoalDateKind.Unknown,
-): String = planChangeWords(change, dateKind).title
+fun planChangeSentence(change: PlanChange): String = planChangeWords(change).title
 
-private const val PRACTITIONER = "practitioner"
-
-/**
- * What an applied change did to the learner's days. A switch of whom the lessons are for has none:
- * its new lessons are still being written, and the goal's rebuild says how that goes.
- */
+/** What an applied change says under its sentence; a switch of whom the lessons are for says its rebuild instead. */
 @Composable
-fun planChangeAppliedLine(
-    todaySession: PlanChange.TodaySession?,
-    effect: PlanEffect? = null,
-): String? =
-    if (effect?.audience != null) {
+fun planChangeAppliedLine(effect: PlanEffect?): String? =
+    if (effect?.audience !=
+        null
+    ) {
         null
     } else {
-        stringResource(
-            when (todaySession) {
-                PlanChange.TodaySession.CHANGED -> R.string.plan_change_today_changed
-                PlanChange.TodaySession.UNCHANGED -> R.string.plan_change_today_unchanged
-                else -> R.string.plan_change_from_now_on
-            },
-        )
+        stringResource(R.string.plan_change_from_now_on)
     }
 
 /** Whom lessons are written for, as the catalog names it: one name everywhere. */
@@ -129,84 +99,7 @@ fun planChangeOfficialDateLine(change: PlanChange): String? {
     return stringResource(R.string.plan_change_official_date, longDate(official.date.toJavaLocalDate()))
 }
 
-/** A full-course exam plan may grow past its date, so its count isn't one by the date. */
-fun countsByDate(
-    effect: PlanEffect?,
-    targetDate: LocalDate?,
-): Boolean {
-    targetDate ?: return false
-    val after = effect?.endDateAfter?.toJavaLocalDate() ?: return true
-    return !after.isAfter(targetDate)
-}
-
-/** A plan's end in a change, said as precisely as core dates it: its day, its month or, far off, its year. */
-internal data class EndDate(
-    val date: LocalDate,
-    val precision: EndPrecision,
-)
-
-internal enum class EndPrecision { Day, Month, Year }
-
-/**
- * Main's `useEndMoveText`: the end move worth saying, never a day or less while the change adds or leaves out lessons,
- * since an end a day earlier beside lessons left out reads backwards. Both ends are said by their day only while both
- * are by their month and within six weeks of [today]; an end that reads the same before and after isn't a move.
- */
-internal fun shownEndMove(
-    effect: PlanEffect?,
-    today: LocalDate,
-): Pair<EndDate, EndDate>? {
-    effect ?: return null
-    val after = effect.endDateAfter?.toJavaLocalDate() ?: return null
-    val before = effect.endDateBefore?.toJavaLocalDate() ?: return null
-    if (after == before) return null
-    val lessonsChange = effect.lessonsAdded > 0 || effect.lessonsRemoved > 0
-    val rounding = abs(ChronoUnit.DAYS.between(before, after)) <= 1
-    if (lessonsChange && rounding) return null
-    val byDay =
-        effect.endPrecisionAfter == PlanFinishPrecision.MONTH &&
-            effect.endPrecisionBefore == PlanFinishPrecision.MONTH &&
-            isNearEstimate(after, today) &&
-            isNearEstimate(before, today)
-    val shownBefore = EndDate(before, endPrecision(byDay, effect.endPrecisionBefore))
-    val shownAfter = EndDate(after, endPrecision(byDay, effect.endPrecisionAfter))
-    return if (readsTheSame(shownBefore, shownAfter)) null else shownBefore to shownAfter
-}
-
-private fun endPrecision(
-    byDay: Boolean,
-    precision: PlanFinishPrecision?,
-): EndPrecision =
-    when {
-        byDay -> EndPrecision.Day
-        precision == PlanFinishPrecision.YEAR -> EndPrecision.Year
-        else -> EndPrecision.Month
-    }
-
-private fun readsTheSame(
-    first: EndDate,
-    second: EndDate,
-): Boolean =
-    first.precision == second.precision &&
-        when (first.precision) {
-            EndPrecision.Day -> first.date == second.date
-            EndPrecision.Month -> YearMonth.from(first.date) == YearMonth.from(second.date)
-            EndPrecision.Year -> first.date.year == second.date.year
-        }
-
-/** "May 5, 2027", "May 2027" or "2031": always with its year, since a plan's end can be years away. */
-@Composable
-internal fun endDateText(end: EndDate): String {
-    val locale = currentLocale()
-    return when (end.precision) {
-        EndPrecision.Day -> formatDate(end.date, locale, DateStyle.LongYear)
-        EndPrecision.Month -> formatDate(end.date, locale, DateStyle.Month)
-        EndPrecision.Year -> formatPlanDate(end.date, end.date, locale, year = true)
-    }
-}
-
 private const val NOTICE_CHANGED = "noticeChanged"
-private const val PHASE_DATES_SOURCE = "phaseDates"
 
 /** The plan's own proposal to practice every skill evenly after the learner skipped most of their unit calls. */
 private const val BALANCED_LANGUAGE_SOURCE = "unitCallSkips"
@@ -217,10 +110,6 @@ const val FOCUS_TEST_SOURCE = "focusTest"
 
 @Composable
 internal fun longDate(date: LocalDate): String = formatDate(date, currentLocale(), DateStyle.Long)
-
-/** Sunday is 0, as the API counts weekdays. */
-@Composable
-internal fun weekdayName(weekday: Int): String = weekdayNames(currentLocale()).inSentence.getValue(planWeekday(weekday))
 
 @Composable
 internal fun joinList(items: List<String>): String = ListFormatter.getInstance(currentLocale()).format(items)
@@ -292,12 +181,8 @@ fun noticeDayText(
 
 /** Main's `useOperationQuestion`: a change nobody applied yet is a question; null when the operation has none of its own. */
 @Composable
-private fun operationQuestion(
-    op: PlanOp,
-    dateKind: GoalDateKind,
-): String? {
-    val locale = currentLocale()
-    return when (op) {
+private fun operationQuestion(op: PlanOp): String? =
+    when (op) {
         is PlanOp.AddSkills -> {
             stringResource(R.string.plan_ask_add_topics, shortList(op.names, ListKind.Topics))
         }
@@ -328,33 +213,12 @@ private fun operationQuestion(
             stringResource(if (op.pastBasics) R.string.plan_ask_skip_basics else R.string.plan_ask_from_basics, joinList(op.areas))
         }
 
-        is PlanOp.DailyMinutes -> {
-            stringResource(R.string.plan_ask_daily_time, formatMinutes(op.minutes, locale))
-        }
-
-        is PlanOp.WeekdayMinutes -> {
-            val days = joinList(op.weekdays.map { weekdayName(it) })
-            when {
-                op.minutes != 0 -> stringResource(R.string.plan_ask_days_time, formatMinutes(op.minutes, locale), days)
-                op.weekdays.size == 1 -> stringResource(R.string.plan_ask_rest_day, days)
-                else -> stringResource(R.string.plan_ask_rest_days, days)
-            }
-        }
-
-        is PlanOp.LightWeek -> {
-            stringResource(R.string.plan_ask_light_week, longDate(op.startDate))
-        }
-
-        is PlanOp.MoveWeeklyEvent -> {
-            stringResource(R.string.plan_ask_move_challenge, longDate(op.to))
-        }
-
         is PlanOp.TargetDate -> {
-            op.date?.let { dateQuestion(it, dateKind) } ?: stringResource(R.string.plan_ask_no_end_date)
+            stringResource(R.string.plan_ask_exam_date, longDate(op.date))
         }
 
         is PlanOp.NoticeDate -> {
-            dateQuestion(op.date, dateKind)
+            stringResource(R.string.plan_ask_exam_date, longDate(op.date))
         }
 
         is PlanOp.FullCourse -> {
@@ -399,10 +263,6 @@ private fun operationQuestion(
             stringResource(if (op.focus == CONVERSATION) R.string.plan_ask_conversation_focus else R.string.plan_ask_balanced_focus)
         }
 
-        PlanOp.FitLessons -> {
-            stringResource(R.string.plan_ask_fit_lessons)
-        }
-
         is PlanOp.Extras -> {
             stringResource(if (op.skillIds.isEmpty()) R.string.plan_ask_remove_extras else R.string.plan_extra_offer_title)
         }
@@ -411,21 +271,6 @@ private fun operationQuestion(
             null
         }
     }
-}
-
-@Composable
-private fun dateQuestion(
-    date: LocalDate,
-    dateKind: GoalDateKind,
-): String =
-    stringResource(
-        when (dateKind) {
-            GoalDateKind.Exam -> R.string.plan_ask_exam_date
-            GoalDateKind.Goal -> R.string.plan_ask_end_date
-            GoalDateKind.Unknown -> R.string.plan_ask_date
-        },
-        longDate(date),
-    )
 
 /** A focus names its subjects by the parts the learner sees. */
 @Composable
@@ -439,11 +284,7 @@ private fun focusNames(op: PlanOp.FocusAreas): String =
 
 /** Main's `useOperationStatement`: what an applied operation did. */
 @Composable
-private fun operationStatement(
-    op: PlanOp,
-    document: ExamDocument,
-    dateKind: GoalDateKind,
-): String =
+private fun operationStatement(op: PlanOp): String =
     when (op) {
         is PlanOp.Aim -> {
             stringResource(R.string.plan_change_aim, op.aim)
@@ -457,27 +298,6 @@ private fun operationStatement(
 
         is PlanOp.LanguageFocus -> {
             stringResource(if (op.focus == CONVERSATION) R.string.plan_change_conversation_focus else R.string.plan_change_balanced_focus)
-        }
-
-        is PlanOp.DailyMinutes -> {
-            stringResource(R.string.plan_change_daily_time_changed, formatMinutes(op.minutes, currentLocale()))
-        }
-
-        is PlanOp.WeekdayMinutes -> {
-            val days = joinList(op.weekdays.map { weekdayName(it) }).replaceFirstChar { it.titlecase(currentLocale()) }
-            if (op.minutes == 0) {
-                stringResource(R.string.plan_change_rest_day, days)
-            } else {
-                stringResource(R.string.plan_change_days_time, days, formatMinutes(op.minutes, currentLocale()))
-            }
-        }
-
-        is PlanOp.LightWeek -> {
-            stringResource(R.string.plan_change_light_week, longDate(op.startDate))
-        }
-
-        is PlanOp.MoveWeeklyEvent -> {
-            stringResource(R.string.plan_change_weekly_challenge_moved, longDate(op.to))
         }
 
         is PlanOp.SkipActivities -> {
@@ -515,19 +335,11 @@ private fun operationStatement(
         }
 
         is PlanOp.NoticeDate -> {
-            dateStatement(op.date, dateKind)
+            stringResource(R.string.plan_change_exam_date, longDate(op.date))
         }
 
         is PlanOp.Tools -> {
             toolSentence(op.tools)
-        }
-
-        PlanOp.FitPhaseDates -> {
-            stringResource(R.string.plan_change_phase_dates_moved)
-        }
-
-        PlanOp.FitLessons -> {
-            stringResource(R.string.plan_change_fit_lessons)
         }
 
         is PlanOp.Extras -> {
@@ -539,7 +351,7 @@ private fun operationStatement(
         }
 
         is PlanOp.TargetDate -> {
-            op.date?.let { dateStatement(it, dateKind) } ?: stringResource(R.string.plan_change_no_deadline)
+            stringResource(R.string.plan_change_exam_date, longDate(op.date))
         }
 
         is PlanOp.FullCourse -> {
@@ -596,20 +408,6 @@ private fun operationStatement(
             stringResource(R.string.plan_change_changed)
         }
     }
-
-@Composable
-private fun dateStatement(
-    date: LocalDate,
-    dateKind: GoalDateKind,
-): String =
-    stringResource(
-        when (dateKind) {
-            GoalDateKind.Exam -> R.string.plan_change_exam_date
-            GoalDateKind.Goal -> R.string.plan_change_end_date
-            GoalDateKind.Unknown -> R.string.plan_change_date_moved
-        },
-        longDate(date),
-    )
 
 @Composable
 private fun activityList(activities: List<String>): String =
@@ -679,10 +477,6 @@ fun systemName(system: String): String =
 private fun systemChangeSentence(change: PlanChange): String? {
     val effect = change.effect
     return when (change.kind) {
-        "missedDays" -> {
-            stringResource(R.string.plan_change_missed_days)
-        }
-
         "estimateUpdated" -> {
             if (effect != null &&
                 effect.lessonsAdded != effect.lessonsRemoved
@@ -736,50 +530,6 @@ private fun relearnSentence(effect: PlanEffect?): String {
 
 private const val MAX_NAMED_TOPICS = 3
 private const val MAX_NAMED_SUBJECTS = 3
-
-/** Main's `usePhaseDatesQuestion`: one thing moves, which, and why in the learner's terms; the moved dates are the change's effect. */
-@Composable
-private fun phaseDatesQuestion(effect: PlanEffect?): ChangeWords {
-    val moves = effect?.phaseEnds.orEmpty()
-    val late = moves.filter { it.lessonsFirst == true }
-    val resting = moves.filter { it.restDay == true }
-    val first = late.firstOrNull()
-    val rest = resting.firstOrNull()
-    return when {
-        late.size > 1 -> {
-            ChangeWords(stringResource(R.string.plan_ask_phase_dates_later), stringResource(R.string.plan_why_phase_dates_later))
-        }
-
-        first != null -> {
-            val days = ChronoUnit.DAYS.between(first.before.toJavaLocalDate(), first.after.toJavaLocalDate()).toInt()
-            ChangeWords(
-                pluralStringResource(R.plurals.plan_ask_phase_end_later, days, first.name, days),
-                stringResource(R.string.plan_why_phase_end_later),
-            )
-        }
-
-        resting.size > 1 -> {
-            ChangeWords(stringResource(R.string.plan_ask_phase_dates_off_rest), null)
-        }
-
-        rest != null -> {
-            val day =
-                weekdayName(
-                    rest.before
-                        .toJavaLocalDate()
-                        .dayOfWeek.value % DAYS_PER_WEEK,
-                )
-            ChangeWords(
-                stringResource(R.string.plan_ask_phase_end_off_rest, rest.name, day),
-                stringResource(R.string.plan_why_phase_end_off_rest, day.replaceFirstChar { it.titlecase(currentLocale()) }),
-            )
-        }
-
-        else -> {
-            ChangeWords(stringResource(R.string.plan_ask_phase_dates), null)
-        }
-    }
-}
 
 /**
  * Main's `countLessons` and `useNames`: lessons added and left out. Without a date the plan keeps every

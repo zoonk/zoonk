@@ -4,10 +4,7 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlanChangeOperationsInner
 import com.zoonk.api.models.PlanFocusPart
 import com.zoonk.api.models.PlanOperation
-import com.zoonk.api.models.PlanOperationAddLightWeek
-import com.zoonk.api.models.PlanOperationFitLessons
 import com.zoonk.api.models.PlanOperationFocusAreas
-import com.zoonk.api.models.PlanOperationMoveWeeklyEvent
 import com.zoonk.api.models.PlanOperationOutput
 import com.zoonk.api.models.PlanOperationReduceAreas
 import com.zoonk.api.models.PlanOperationRestoreActivities
@@ -16,14 +13,12 @@ import com.zoonk.api.models.PlanOperationSetAim
 import com.zoonk.api.models.PlanOperationSetAreaStart
 import com.zoonk.api.models.PlanOperationSetBaseChoices
 import com.zoonk.api.models.PlanOperationSetBaseChoicesChoicesInner
-import com.zoonk.api.models.PlanOperationSetDailyMinutes
 import com.zoonk.api.models.PlanOperationSetDifficultyBias
 import com.zoonk.api.models.PlanOperationSetExtras
 import com.zoonk.api.models.PlanOperationSetFullCourse
 import com.zoonk.api.models.PlanOperationSetLanguageFocus
 import com.zoonk.api.models.PlanOperationSetPracticeBias
 import com.zoonk.api.models.PlanOperationSetTargetDate
-import com.zoonk.api.models.PlanOperationSetWeekdayMinutes
 import com.zoonk.api.models.PlanOperationSetWrittenCadence
 import com.zoonk.api.models.PlanOperationSkipActivities
 import com.zoonk.api.models.PlanOperationSkipAreas
@@ -34,7 +29,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import java.time.LocalDate
 
@@ -44,28 +38,9 @@ import java.time.LocalDate
  * [Unknown], which says only that the plan changed.
  */
 sealed interface PlanOp {
-    data class DailyMinutes(
-        val minutes: Int,
-    ) : PlanOp
-
-    /** Sunday is 0. */
-    data class WeekdayMinutes(
-        val weekdays: List<Int>,
-        val minutes: Int,
-    ) : PlanOp
-
-    data class LightWeek(
-        val startDate: LocalDate,
-    ) : PlanOp
-
-    data class MoveWeeklyEvent(
-        val from: LocalDate,
-        val to: LocalDate,
-    ) : PlanOp
-
-    /** Null is no date: study everything at the learner's pace. */
+    /** An exam's date. */
     data class TargetDate(
-        val date: LocalDate?,
+        val date: LocalDate,
     ) : PlanOp
 
     data class FocusAreas(
@@ -121,8 +96,6 @@ sealed interface PlanOp {
         val choices: List<BaseChoice>,
     ) : PlanOp
 
-    data object FitLessons : PlanOp
-
     data class AddSkills(
         val names: List<String>,
     ) : PlanOp
@@ -137,8 +110,6 @@ sealed interface PlanOp {
         val date: LocalDate,
         val estimated: Boolean,
     ) : PlanOp
-
-    data object FitPhaseDates : PlanOp
 
     data class ExamChoice(
         val group: String,
@@ -207,24 +178,8 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
             PlanOp.LanguageFocus(json.string("focus").orEmpty())
         }
 
-        "setDailyMinutes" -> {
-            PlanOp.DailyMinutes(json.int("minutes"))
-        }
-
-        "setWeekdayMinutes" -> {
-            PlanOp.WeekdayMinutes(json.ints("weekdays"), json.int("minutes"))
-        }
-
-        "addLightWeek" -> {
-            PlanOp.LightWeek(json.date("startDate"))
-        }
-
-        "moveWeeklyEvent" -> {
-            PlanOp.MoveWeeklyEvent(json.date("from"), json.date("to"))
-        }
-
         "setTargetDate" -> {
-            PlanOp.TargetDate(json.string("targetDate")?.let(LocalDate::parse))
+            json.string("targetDate")?.let { PlanOp.TargetDate(LocalDate.parse(it)) } ?: PlanOp.Unknown
         }
 
         "focusAreas" -> {
@@ -279,10 +234,6 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
             )
         }
 
-        "fitLessons" -> {
-            PlanOp.FitLessons
-        }
-
         "addSkills" -> {
             PlanOp.AddSkills(json.objects("skills").mapNotNull { it.string("name") })
         }
@@ -297,10 +248,6 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
 
         "setNoticeDate" -> {
             PlanOp.NoticeDate(json.date("targetDate"), json.boolean("estimated"))
-        }
-
-        "fitPhaseDates" -> {
-            PlanOp.FitPhaseDates
         }
 
         "setExamChoice" -> {
@@ -319,41 +266,9 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
 /** The operation as the API takes it in a change or a preview, or null for one only the server makes. */
 fun PlanOp.toOperation(): PlanOperation? =
     when (this) {
-        is PlanOp.DailyMinutes -> {
-            PlanOperation.PlanOperationSetDailyMinutesValue(
-                PlanOperationSetDailyMinutes(PlanOperationSetDailyMinutes.Kind.SET_DAILY_MINUTES, minutes.toLong()),
-            )
-        }
-
-        is PlanOp.WeekdayMinutes -> {
-            PlanOperation.PlanOperationSetWeekdayMinutesValue(
-                PlanOperationSetWeekdayMinutes(
-                    PlanOperationSetWeekdayMinutes.Kind.SET_WEEKDAY_MINUTES,
-                    minutes.toLong(),
-                    weekdays.map(Int::toLong),
-                ),
-            )
-        }
-
-        is PlanOp.LightWeek -> {
-            PlanOperation.PlanOperationAddLightWeekValue(
-                PlanOperationAddLightWeek(PlanOperationAddLightWeek.Kind.ADD_LIGHT_WEEK, startDate.toKotlinLocalDate()),
-            )
-        }
-
-        is PlanOp.MoveWeeklyEvent -> {
-            PlanOperation.PlanOperationMoveWeeklyEventValue(
-                PlanOperationMoveWeeklyEvent(
-                    from = from.toKotlinLocalDate(),
-                    kind = PlanOperationMoveWeeklyEvent.Kind.MOVE_WEEKLY_EVENT,
-                    to = to.toKotlinLocalDate(),
-                ),
-            )
-        }
-
         is PlanOp.TargetDate -> {
             PlanOperation.PlanOperationSetTargetDateValue(
-                PlanOperationSetTargetDate(PlanOperationSetTargetDate.Kind.SET_TARGET_DATE, date?.toKotlinLocalDate()),
+                PlanOperationSetTargetDate(PlanOperationSetTargetDate.Kind.SET_TARGET_DATE, date.toKotlinLocalDate()),
             )
         }
 
@@ -429,10 +344,6 @@ fun PlanOp.toOperation(): PlanOperation? =
             )
         }
 
-        PlanOp.FitLessons -> {
-            PlanOperation.PlanOperationFitLessonsValue(PlanOperationFitLessons(PlanOperationFitLessons.Kind.FIT_LESSONS))
-        }
-
         is PlanOp.AreaStart -> {
             PlanOperation.PlanOperationSetAreaStartValue(
                 PlanOperationSetAreaStart(
@@ -461,7 +372,7 @@ fun PlanOp.toOperation(): PlanOperation? =
             )
         }
 
-        is PlanOp.AddSkills, is PlanOp.Tools, PlanOp.FollowNotice, is PlanOp.NoticeDate, PlanOp.FitPhaseDates, is PlanOp.ExamChoice,
+        is PlanOp.AddSkills, is PlanOp.Tools, PlanOp.FollowNotice, is PlanOp.NoticeDate, is PlanOp.ExamChoice,
         is PlanOp.Audience, PlanOp.Unknown,
         -> {
             null
@@ -478,13 +389,9 @@ private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimiti
 
 private fun JsonObject.boolean(key: String): Boolean = (this[key] as? JsonPrimitive)?.booleanOrNull == true
 
-private fun JsonObject.int(key: String): Int = (this[key] as? JsonPrimitive)?.intOrNull ?: 0
-
 private fun JsonObject.date(key: String): LocalDate = LocalDate.parse(string(key))
 
 private fun JsonObject.strings(key: String): List<String> =
     (this[key] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
-
-private fun JsonObject.ints(key: String): List<Int> = (this[key] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.intOrNull }.orEmpty()
 
 private fun JsonObject.objects(key: String): List<JsonObject> = (this[key] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()

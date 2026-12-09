@@ -55,4 +55,4 @@ fun rememberStoryHost(
 }
 
 private val storySounds =
-    listOf(SoundCue.Done, SoundCue.Mission, SoundCue.Level, SoundCue.Fanfare, SoundCue.Shatter, SoundCue.Encore, SoundCue.Day)
+    listOf(SoundCue.Done, SoundCue.Mission, SoundCue.Level, SoundCue.Fanfare, SoundCue.Shatter, SoundCue.Encore)

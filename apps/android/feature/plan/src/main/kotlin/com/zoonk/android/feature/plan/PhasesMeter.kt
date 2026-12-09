@@ -17,8 +17,8 @@ import com.zoonk.android.R
 import com.zoonk.api.models.PlanPhase
 
 /**
- * Main's `PhasesMeter`: a plan's phases as one meter, a part per phase as wide as the phase is long, filled as far as
- * it's done; the current phase's done share is drawn lighter.
+ * Main's `PhasesMeter`: a plan's phases as one meter, a part per phase as wide as its share of the plan's lessons,
+ * filled as far as it's done; the current phase's done share is drawn lighter.
  */
 @Composable
 internal fun PhasesMeter(
@@ -38,7 +38,7 @@ internal fun PhasesMeter(
         val available = size.width - (phases.size - 1) * gap
         val minimum = minOf(24.dp.toPx(), available / phases.size)
         val radius = CornerRadius(size.height / 2)
-        val widths = weightedWidths(phases.map { it.weight() }, size.width, List(phases.size) { minimum }, gap)
+        val widths = weightedWidths(phases.map { (it.lessonShare ?: 0.0).toFloat() }, size.width, List(phases.size) { minimum }, gap)
         var start = 0f
 
         phases.forEachIndexed { index, phase ->
@@ -46,7 +46,7 @@ internal fun PhasesMeter(
             val left = if (rtl) size.width - start - width else start
             val current = phase.state == PlanPhase.State.CURRENT
             drawRoundRect(track, Offset(left, 0f), Size(width, size.height), radius)
-            val share = phase.lessonShare()
+            val share = phase.doneShare()
             if (share > 0) {
                 val done = (width * share).coerceAtLeast(size.height).coerceAtMost(width)
                 drawRoundRect(

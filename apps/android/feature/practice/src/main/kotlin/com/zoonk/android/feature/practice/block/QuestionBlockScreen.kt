@@ -48,7 +48,6 @@ import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.studyBlockSkip
-import com.zoonk.android.feature.session.toDayStep
 import com.zoonk.android.feature.story.StoryTask
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -308,7 +307,7 @@ internal fun Runner(
     val ask: @Composable () -> Unit = { question?.let { RunAskButton(it, run, blockId, app, navigator) } }
 
     RunFrame(
-        title = blockTitle(detail.block.toDayStep()),
+        title = blockTitle(detail.block),
         question = question,
         place = run.index,
         app = app,

@@ -8,15 +8,12 @@ import com.zoonk.android.feature.plan.varietyNote
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.GoalDraftOutput
-import com.zoonk.api.models.GoalUnderstandingGoalsSchedule
 import com.zoonk.api.models.LanguageAim
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.OnboardingExamDate
@@ -27,7 +24,6 @@ import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TargetCutoff
 import com.zoonk.api.models.UnderstoodGoal
 import kotlinx.datetime.toJavaLocalDate
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -37,7 +33,7 @@ import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-enum class EditorKind { Text, Date, Time, Region, Script, Country, Focus }
+enum class EditorKind { Text, Date, Region, Script, Country, Focus }
 
 enum class EditableField(
     val key: String,
@@ -51,7 +47,6 @@ enum class EditableField(
     TargetCourse("targetCourse", EditorKind.Text),
     TargetPosition("targetPosition", EditorKind.Text),
     TargetScore("targetScore", EditorKind.Text),
-    StudyTime("studyTime", EditorKind.Time),
     TargetRegion("targetRegion", EditorKind.Region),
     ReadingScript("readingScript", EditorKind.Script),
     ContentCountry("contentCountry", EditorKind.Country),
@@ -205,36 +200,6 @@ class UnderstoodRows(
                     null
                 },
             editable = EditableField.LanguageFocus,
-        )
-    }
-
-    /** Whether the learner gave a time a day: otherwise the default isn't shown as theirs. */
-    fun scheduleRow(
-        schedule: GoalUnderstandingGoalsSchedule,
-        minutesSaid: Boolean,
-    ): UnderstoodRow? {
-        val time = schedule.studyTime?.let(::parseTime)
-        val whenStudied = schedule.studyTimeNote ?: time?.let { formatTimeOfDay(it, locale, is24Hour) }
-        val parts =
-            listOfNotNull(
-                whenStudied,
-                if (minutesSaid) {
-                    text(
-                        R.string.onboarding_row_minutes_a_day,
-                        formatMinutes(schedule.dailyMinutes.toInt(), locale),
-                    )
-                } else {
-                    null
-                },
-            )
-        if (parts.isEmpty()) return null
-
-        return UnderstoodRow(
-            id = "schedule",
-            label = text(R.string.onboarding_row_when_you_study),
-            value = parts.factsLine(),
-            editable = EditableField.StudyTime,
-            editDefault = schedule.studyTime.orEmpty(),
         )
     }
 
@@ -422,9 +387,10 @@ class UnderstoodRows(
         draft: GoalDraftOutput,
         examDates: List<OnboardingExamDate>,
     ): UnderstoodRow? {
+        if (draft.kind != GoalDraftOutput.Kind.EXAM) return null
         draft.targetDate?.let { return ownDateRow(draft, examDates, it.toJavaLocalDate()) }
         // A booked exam's day is the learner's own booking, which the date question asks.
-        if (draft.kind != GoalDraftOutput.Kind.EXAM || draft.details.text("examDay") == "booked") return null
+        if (draft.details.text("examDay") == "booked") return null
 
         val first =
             examDates.firstOrNull()
@@ -484,16 +450,7 @@ class UnderstoodRows(
 
         return UnderstoodRow(
             id = "targetDate",
-            label =
-                text(
-                    if (draft.kind ==
-                        GoalDraftOutput.Kind.EXAM
-                    ) {
-                        R.string.onboarding_row_exam_date
-                    } else {
-                        R.string.onboarding_row_deadline
-                    },
-                ),
+            label = text(R.string.onboarding_row_exam_date),
             value = formatDate(targetDate, locale, DateStyle.Short, today),
             note = note,
             source = (official ?: suggested)?.source?.let { RowSource(it.title, it.url) },
@@ -605,10 +562,6 @@ class UnderstoodRows(
 
 /** A language certificate's dates come from its official guide, any other exam's from its notice. */
 private fun isGuide(draft: GoalDraftOutput) = draft.kind == GoalDraftOutput.Kind.EXAM && draft.targetLanguage != null
-
-/** Whether the learner said the schedule's time a day themselves. */
-internal fun minutesSaid(goal: UnderstoodGoal?): Boolean =
-    (goal?.draft?.details?.get("answered") as? JsonArray)?.any { (it as? JsonPrimitive)?.contentOrNull == "schedule" } == true
 
 internal fun Map<String, JsonElement?>?.text(key: String): String? =
     (this?.get(key) as? JsonPrimitive)

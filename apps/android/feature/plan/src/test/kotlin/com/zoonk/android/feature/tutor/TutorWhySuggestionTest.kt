@@ -70,7 +70,8 @@ class TutorWhySuggestionTest {
                 { _, _ -> MutationResult.Done(Unit) },
                 { true },
             ) { _, _, _ -> MutationResult.Obsolete }
-        val vm = TutorViewModel(TutorScope.Step("lesson", "step", stepNumber = 2), store, SavedStateHandle()) { MutationResult.Obsolete }
+        val vm =
+            TutorViewModel(TutorScope.Step("lesson", "step", stepNumber = 2), store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
         val routes = TutorRoutes(createAccount = {}, signIn = {}, subscribe = {}, open = {}, startCall = callStarter { CallStart.Failed })
 
         compose.setContent {

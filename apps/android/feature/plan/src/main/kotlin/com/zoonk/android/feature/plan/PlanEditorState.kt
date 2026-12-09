@@ -28,10 +28,7 @@ internal data class PlanEditorState(
     val audience: GoalAudience?,
 ) {
     val isExam get() = kind == LearnerSummaryGoal.Kind.EXAM
-    val dateKind get() = if (isExam) GoalDateKind.Exam else GoalDateKind.Goal
-    val today get() = plan.today
     val subjectsTakenOut get() = plan.areas.any { it.skipped }
-    val fullCourse get() = fullCourse(plan, kind)
     val editableCountry get() = contentCountry?.takeIf { it.editable && it.kind == GoalContentCountry.Kind.CONTENT }
 }
 

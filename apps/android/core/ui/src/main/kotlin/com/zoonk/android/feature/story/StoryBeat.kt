@@ -163,8 +163,7 @@ val StoryBeat.sound: SoundCue
             is StoryBeat.Done -> SoundCue.Done
             is StoryBeat.DuelOutcome -> if (won) SoundCue.Shatter else SoundCue.Encore
             is StoryBeat.Level, is StoryBeat.Chapter, is StoryBeat.SetDone, is StoryBeat.NextLevel -> SoundCue.Level
-            is StoryBeat.Energy, is StoryBeat.Missions -> SoundCue.Mission
-            is StoryBeat.Week -> SoundCue.Day
+            is StoryBeat.Energy, is StoryBeat.Missions, is StoryBeat.Week -> SoundCue.Mission
             is StoryBeat.Milestone, is StoryBeat.Certificate -> SoundCue.Fanfare
         }
 

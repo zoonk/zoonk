@@ -27,12 +27,13 @@ import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.learnGoalOf
 import com.zoonk.android.feature.onboarding.learnPlanOf
-import com.zoonk.android.feature.onboarding.revealTodayOf
 import com.zoonk.android.feature.onboarding.setup.RevealDoors
 import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
 import com.zoonk.android.feature.onboarding.setup.rememberReveal
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.session.FakeGoalStopApi
+import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
@@ -121,13 +122,16 @@ class TodayRestScreenshots {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         val plans = PlanStore(FakePlanApi().apply { shownPlan = learnPlanOf() }, cache)
-        val store = OnboardingStore(FakeOnboardingApi().apply { revealDay = { revealTodayOf() } }, cache, session) { SignInResult.SignedIn }
+        val store = OnboardingStore(FakeOnboardingApi(), cache, session) { SignInResult.SignedIn }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val stops =
+            GoalStopStore(FakeGoalStopApi(), cache, TodayStore(FakeTodayApi(emptyList()), cache, scope, timeZone = { "UTC" })) { "UTC" }
         render(name) {
             val navigator = rememberAppNavigator()
             TodayPlanReveal(
                 plans,
-                store,
-                rememberReveal(store, RevealDoors(), navigator),
+                stops,
+                rememberReveal(store, RevealDoors(stops = stops), navigator),
                 isGuest = false,
                 navigator,
                 learnGoalOf(),

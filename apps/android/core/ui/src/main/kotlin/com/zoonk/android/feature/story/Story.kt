@@ -60,6 +60,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.CelebrationScope
+import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LocalTaskBarKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Stage
@@ -152,6 +153,8 @@ class UpNextStory(
     val end: StoryEnd,
     /** What the finished task offers beside what's next, such as a chapter's test. */
     val extra: (@Composable () -> Unit)?,
+    /** The lesson-start cap holding the next stop. */
+    val held: Limit.Reached? = null,
 )
 
 /**
@@ -201,7 +204,7 @@ fun Story(
                         if (next.testOutChapterId != null) StoryTestOut(next.testOutChapterId, navigate)
                     }
                 }
-            host.upNext?.let { draw -> @Composable { story: StoryEnd -> draw(UpNextStory(goal, shown, story, offers)) } }
+            host.upNext?.let { draw -> @Composable { story: StoryEnd -> draw(UpNextStory(goal, shown, story, offers, next.held)) } }
         }
     val end = ending ?: upNext ?: fallbackEnding
     val hasEnd = end != null

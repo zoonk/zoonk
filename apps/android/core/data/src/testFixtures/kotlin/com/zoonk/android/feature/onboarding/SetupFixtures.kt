@@ -379,53 +379,6 @@ fun specialtyChoice(subject: String? = null) =
       "subjects":[${subject?.let { "\"$it\"" }.orEmpty()}],"take":1,"required":false}]
     """.trimIndent()
 
-fun revealTodayOf(): com.zoonk.api.models.PlanRevealToday {
-    val today = LocalDate.now().toString()
-    val blocks =
-        listOf(
-            com.zoonk.android.feature.session.fixture(
-                "unstarted-study-day-blocks-inner",
-                "kind" to "learn",
-                "position" to 0,
-                "title" to "Mean, median and mode",
-                "lessonId" to "019a482c-6a00-7000-8000-000000000011",
-                "subject" to "Summarize data with averages and spread",
-                "estimatedMinutes" to 6,
-                "screen" to "lesson",
-            ),
-            com.zoonk.android.feature.session.fixture(
-                "unstarted-study-day-blocks-inner",
-                "kind" to "practice",
-                "position" to 1,
-                "subject" to "Summarize data with averages and spread",
-                "estimatedMinutes" to 4,
-            ),
-            com.zoonk.android.feature.session.fixture(
-                "unstarted-study-day-blocks-inner",
-                "kind" to "review",
-                "position" to 2,
-                "estimatedMinutes" to 5,
-            ),
-        )
-    val todayDay =
-        com.zoonk.android.feature.session.decodeFixture<com.zoonk.api.models.StudyDay>(
-            "unstarted-study-day",
-            "localDate" to today,
-            "blocks" to kotlinx.serialization.json.JsonArray(blocks),
-            "nextPosition" to 0,
-            "state" to "underway",
-            "minutes" to
-                kotlinx.serialization.json.buildJsonObject {
-                    put("dailyGoal", kotlinx.serialization.json.JsonPrimitive(0))
-                    put("done", kotlinx.serialization.json.JsonPrimitive(0))
-                    put("planned", kotlinx.serialization.json.JsonPrimitive(15))
-                    put("left", kotlinx.serialization.json.JsonPrimitive(15))
-                },
-        )
-    return com.zoonk.api.models
-        .PlanRevealToday(today = todayDay)
-}
-
 /** A Statistics plan in three phases of three chapters each, its first phase current. */
 fun learnPlanOf(): Plan =
     planOf(

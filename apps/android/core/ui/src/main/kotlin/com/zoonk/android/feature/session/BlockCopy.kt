@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.session
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,154 +10,131 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.zoonk.android.R
+import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskTitle
-import com.zoonk.android.ui.characters.Trickster
-import com.zoonk.android.ui.components.DoneMark
-import com.zoonk.android.ui.components.KindMark
-import com.zoonk.android.ui.components.LearnKind
-import com.zoonk.android.ui.components.MarkStatus
-import com.zoonk.android.ui.components.StatusMark
-import com.zoonk.android.ui.components.markSize
 import com.zoonk.api.models.StudyBlock
+import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyCheckpointMockUnitCall
 
-/** Main's `getBlockKind`: practice that only fixes mistakes is the notebook's kind. */
-val DayStep.learnKind: LearnKind
-    get() {
-        val checkpoint = checkpointFacts
+/** A checkpoint's facts whichever of its two shapes the API sent (with or without a mock's identity). */
+private class Checkpoint(
+    val weekly: Boolean,
+    val mock: Boolean,
+    val rematch: Boolean,
+    val call: Boolean,
+    val unitCall: StudyCheckpointMockUnitCall?,
+)
 
-        return when {
-            maps != null -> {
-                LearnKind.MindMap
+private val StudyBlock.checkpointFacts: Checkpoint?
+    get() =
+        when (val checkpoint = checkpoint) {
+            is StudyCheckpoint.StudyCheckpointMockValue -> {
+                with(checkpoint.value) { Checkpoint(kind.value == WEEKLY, mock, rematch, call, unitCall) }
             }
 
-            checkpoint?.mock == true -> {
-                LearnKind.Mock
+            is StudyCheckpoint.StudyCheckpointLessonValue -> {
+                with(checkpoint.value) { Checkpoint(kind.value == WEEKLY, mock, rematch, call, unitCall) }
             }
 
-            checkpoint != null -> {
-                if (checkpoint.call) LearnKind.Conversation else LearnKind.Challenge
-            }
-
-            mistakesOnly || fromMistakes -> {
-                LearnKind.Mistakes
-            }
-
-            else -> {
-                when (kind) {
-                    StudyBlock.Kind.CHECKPOINT -> LearnKind.Challenge
-                    StudyBlock.Kind.LEARN -> LearnKind.Lesson
-                    StudyBlock.Kind.PRACTICE, StudyBlock.Kind.UNKNOWN_DEFAULT_OPEN_API -> LearnKind.Practice
-                    StudyBlock.Kind.PRODUCE -> LearnKind.Essay
-                    StudyBlock.Kind.REVIEW -> LearnKind.Review
-                }
+            null -> {
+                null
             }
         }
-    }
 
-/** The short call after a unit, which an older app plays as a weekly call. */
-private val DayStep.unitCall: StudyCheckpointMockUnitCall?
-    get() = checkpointFacts?.unitCall
-
-/** The day's own work on the learner's mistakes: their missed questions, or a pattern in them. */
-private val DayStep.fromMistakes: Boolean
-    get() = screen == StudyBlock.Screen.MISTAKES_PRACTICE || screen == StudyBlock.Screen.PATTERN
+private const val WEEKLY = "weekly"
 
 /**
  * A day's mistakes block whose questions were all fixed elsewhere before it opened: it still opens,
  * says so and completes. A finished one keeps the count it recorded.
  */
-private val DayStep.alreadyFixed: Boolean
-    get() = screen == StudyBlock.Screen.MISTAKES_PRACTICE && !isFinished && questions == 0L
+private val StudyBlock.alreadyFixed: Boolean
+    get() =
+        screen == StudyBlock.Screen.MISTAKES_PRACTICE &&
+            status != StudyBlock.Status.COMPLETED &&
+            status != StudyBlock.Status.SKIPPED &&
+            questions == 0L
 
-private val DayStep.hasCapsules: Boolean
+private val StudyBlock.hasCapsules: Boolean
     get() = kind == StudyBlock.Kind.REVIEW && capsules.isNotEmpty()
 
+/** A block's name, as its own screen heads it. */
 @Composable
-fun blockTitle(step: DayStep): String {
-    val checkpoint = step.checkpointFacts
+fun blockTitle(block: StudyBlock): String {
+    val checkpoint = block.checkpointFacts
+    val unitCall = checkpoint?.unitCall
 
     return when {
-        step.maps != null -> {
+        block.maps != null -> {
             stringResource(R.string.navigation_mind_maps)
         }
 
         checkpoint != null -> {
             when {
-                checkpoint.kind == CheckpointFacts.Kind.Weekly && checkpoint.mock -> stringResource(R.string.session_block_mock_exam)
-                step.unitCall != null -> unitCallName(step.unitCall?.characterName, step.unitCall?.scenarioTitle).title
-                checkpoint.kind == CheckpointFacts.Kind.Weekly && checkpoint.call -> stringResource(R.string.session_block_conversation)
+                checkpoint.weekly && checkpoint.mock -> stringResource(R.string.session_block_mock_exam)
+                unitCall != null -> unitCallName(unitCall.characterName, unitCall.scenarioTitle).title
+                checkpoint.weekly && checkpoint.call -> stringResource(R.string.session_block_conversation)
                 checkpoint.call -> stringResource(R.string.session_block_call)
                 checkpoint.rematch -> stringResource(R.string.session_block_rematch)
                 else -> stringResource(R.string.checkpoint_trickster)
             }
         }
 
-        step.kind == StudyBlock.Kind.REVIEW && !step.hasCapsules -> {
+        block.kind == StudyBlock.Kind.REVIEW && !block.hasCapsules -> {
             stringResource(R.string.session_block_what_you_know)
         }
 
-        step.kind == StudyBlock.Kind.REVIEW -> {
+        block.kind == StudyBlock.Kind.REVIEW -> {
             stringResource(R.string.session_block_review)
         }
 
-        step.kind == StudyBlock.Kind.LEARN -> {
-            step.title ?: stringResource(R.string.session_block_new_lesson)
+        block.kind == StudyBlock.Kind.LEARN -> {
+            block.title ?: stringResource(R.string.session_block_new_lesson)
         }
 
-        step.kind == StudyBlock.Kind.PRODUCE -> {
-            writingTaskTitle(drill = step.drill, task = step.writingTask, fallback = step.title)
+        block.kind == StudyBlock.Kind.PRODUCE -> {
+            writingTaskTitle(
+                drill = block.writingUnit == StudyBlock.WritingUnit.DRILL,
+                task = block.writingTask?.toName(),
+                fallback = block.title,
+            )
         }
 
-        step.alreadyFixed -> {
+        block.alreadyFixed -> {
             stringResource(R.string.mistakes_practice_already_fixed)
         }
 
-        step.screen == StudyBlock.Screen.MISTAKES_PRACTICE -> {
-            pluralStringResource(R.plurals.session_block_fix_mistakes, step.questions.toInt(), step.questions.toInt())
+        block.screen == StudyBlock.Screen.MISTAKES_PRACTICE -> {
+            pluralStringResource(R.plurals.session_block_fix_mistakes, block.questions.toInt(), block.questions.toInt())
         }
 
-        step.screen == StudyBlock.Screen.PATTERN -> {
-            stringResource(R.string.session_block_practice_pattern, step.title.orEmpty())
+        block.screen == StudyBlock.Screen.PATTERN -> {
+            stringResource(R.string.session_block_practice_pattern, block.title.orEmpty())
         }
 
-        step.fullReview -> {
+        block.fullReview -> {
             stringResource(R.string.session_block_review)
         }
 
-        step.mistakesOnly -> {
+        block.mistakesOnly -> {
             stringResource(R.string.session_block_practice_mistakes)
         }
 
         else -> {
-            practiceTitle(step)
+            practiceTitle(block)
         }
     }
 }
 
 /** A subject's practice asks only about it; any other practice mixes topics, so none names it. */
 @Composable
-private fun practiceTitle(step: DayStep): String {
-    val subject = step.title.takeIf { step.kind == StudyBlock.Kind.PRACTICE }
-    val number = step.practiceNumber
+private fun practiceTitle(block: StudyBlock): String {
+    val subject = block.title.takeIf { block.kind == StudyBlock.Kind.PRACTICE }
+    val number = block.practiceNumber
 
     return when {
         subject != null -> stringResource(R.string.session_block_practice_subject, subject)
         number != null -> stringResource(R.string.session_block_practice_number, number)
         else -> stringResource(R.string.session_block_practice)
-    }
-}
-
-/** A call or a mock wears its kind's mark; every other checkpoint is a fight with the Trickster. */
-@Composable
-fun BlockMark(step: DayStep) {
-    val checkpoint = step.checkpointFacts
-
-    when {
-        step.status == StudyBlock.Status.COMPLETED -> DoneMark()
-        step.status == StudyBlock.Status.SKIPPED -> StatusMark(MarkStatus.SkippedBlock)
-        checkpoint != null && !checkpoint.mock && !checkpoint.call -> Trickster(Modifier.size(markSize()))
-        else -> KindMark(step.learnKind)
     }
 }
 
