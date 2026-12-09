@@ -28,7 +28,12 @@ import {
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
+import { studyWeekBeatSchema } from "../schemas/study-week-beat";
 import { AUTHENTICATED_SECURITY } from "../security";
+
+const callCompletionResponseSchema = completedLanguageConversationSchema
+  .extend({ week: studyWeekBeatSchema.nullable().optional() })
+  .meta({ ...completedLanguageConversationSchema.meta() });
 
 const readErrors = {
   "400": validationErrorResponse,
@@ -111,7 +116,7 @@ export const languageConversationPaths = {
       },
       requestParams: { path: languageConversationPathParamsSchema },
       responses: {
-        "200": jsonResponse(completedLanguageConversationSchema, "The finished conversation"),
+        "200": jsonResponse(callCompletionResponseSchema, "The finished conversation"),
         "409": connectionConflictResponse,
         "503": callUnavailableResponse,
         ...readErrors,

@@ -1,9 +1,10 @@
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
-import { goalCreateInputSchema, goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
-import { goalSchema } from "@zoonk/core/goals/goal-view-schema";
+import { goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
 import {
+  goalCreateRequestSchema,
   goalCreateResponseSchema,
   goalListResponseSchema,
+  goalResponseSchema,
   goalUpdateResponseSchema,
 } from "../schemas/goals";
 import { goalPathParamsSchema } from "../schemas/paths";
@@ -45,7 +46,7 @@ export const goalPaths = {
       description: `Creates one goal, or several that share the day's minutes (the first is the main goal and gets twice each other's share), each with an empty plan the planner fills. Each goal counts against the learner's plan (free accounts follow up to ${getFreePlanLimits().activeGoals} active goals at once; guests start one); goals the plan allows are created even when a later one isn't, and 429 means none was (403 \`SIGN_UP_REQUIRED\` for a guest once the day's AI budget all guests share is spent). \`pauseGoalId\` makes room by pausing one of the learner's active goals in the same write, so a refused start pauses nothing. The first new goal becomes the one the tabs show. Research starts for exam and learn goals. A goal from the learner's onboarding card (\`details.onboardingId\`) holds its place on that card (its index among the goals sent, or \`details.onboardingPlace\` for one started later from the card): sending the same card again, after a lost response or from another window, returns the goal already started there with its run, charges nothing and creates nothing, until the learner archives that goal.`,
       operationId: "createGoals",
       requestBody: {
-        content: { "application/json": { schema: goalCreateInputSchema } },
+        content: { "application/json": { schema: goalCreateRequestSchema } },
         required: true,
       },
       responses: {
@@ -75,7 +76,10 @@ export const goalPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...goalErrors,
-        "200": { content: { "application/json": { schema: goalSchema } }, description: "The goal" },
+        "200": {
+          content: { "application/json": { schema: goalResponseSchema } },
+          description: "The goal",
+        },
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get a goal",

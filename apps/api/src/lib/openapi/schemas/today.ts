@@ -4,9 +4,10 @@ import { todayFocusTestSchema } from "@zoonk/core/learner/placement/focus-test-c
 import { mockFundingSchema } from "@zoonk/core/plans/mock-funding-contract";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { lessonGenerationStatusSchema } from "@zoonk/core/sessions/block-view-contract";
-import { todayViewSchema } from "@zoonk/core/view-models/today/today-contract";
+import { todayViewSchema, weekSchema } from "@zoonk/core/view-models/today/today-contract";
 import { TODAY_NOTICE_KINDS } from "@zoonk/core/view-models/today/today-notice";
 import { GoalKind } from "@zoonk/db";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { allowanceResponseSchema } from "./allowance";
@@ -223,7 +224,17 @@ export const todayResponseSchema = z
   })
   .meta({ id: "Today" });
 
-/** Today read from what comes next in the goal, which takes `todayResponseSchema`'s place. */
+const studyWeekSchema = weekSchema
+  .extend({
+    days: weekSchema.shape.days.element
+      .meta({ id: "TodayWeekDay" })
+      .array()
+      .length(DAYS_PER_WEEK)
+      .meta({ ...weekSchema.shape.days.meta() }),
+  })
+  .meta({ ...weekSchema.meta() });
+
+/** Today read from what comes next in the goal. */
 export const todayViewResponseSchema = todayViewSchema
   .extend({
     allowance: allowanceResponseSchema
@@ -240,5 +251,10 @@ export const todayViewResponseSchema = todayViewSchema
         description:
           "The official document or class material research couldn't read, until the learner uploads or dismisses it; null when research needs nothing",
       }),
+    week: studyWeekSchema,
   })
   .meta({ id: "TodayView" });
+
+export const todayOperationResponseSchema = todayResponseSchema
+  .extend(todayViewResponseSchema.pick({ missions: true, next: true, week: true }).partial().shape)
+  .meta({ id: "Today" });

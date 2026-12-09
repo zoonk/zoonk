@@ -15,7 +15,7 @@ import {
   validationErrorResponse,
 } from "../schemas/responses";
 import { suggestedGoalResultSchema } from "../schemas/suggested-goals";
-import { todayResponseSchema } from "../schemas/today";
+import { todayOperationResponseSchema } from "../schemas/today";
 import { AUTHENTICATED_SECURITY } from "../security";
 
 export const todayPaths = {
@@ -50,12 +50,12 @@ export const todayPaths = {
   "/today": {
     get: {
       description:
-        "Today, the screen learners open every day, for a goal (the active goal by default): the goal and its countdown, the status line (plan status and preparation), the saved day or an unopened preview without persisted IDs (status unstarted), the week, the week's checkpoint, and at most one insight. With `timeZone`, the read uses the device's local day without changing the goal or planning. Start follows the device zone and settles the plan. No study session is created or changed: the learner opens the day through POST /v1/goals/{goalId}/study-sessions.",
+        "The open set or next work, the goal's missions, the learner-local week and at most one insight. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
       operationId: "getToday",
       requestParams: { query: todayStudySessionInputSchema, ...studyClientFeaturesParams },
       responses: {
         "200": {
-          content: { "application/json": { schema: todayResponseSchema } },
+          content: { "application/json": { schema: todayOperationResponseSchema } },
           description: "Today",
         },
         "400": validationErrorResponse,
