@@ -5,7 +5,7 @@ import { getCatalogCourseProgress } from "../../../catalog/progress";
 import { listCurrentUserCourses } from "../../../courses/list-current-user-courses";
 import { getReachedCap } from "../../../entitlements/contract";
 import { getAllowance } from "../../../entitlements/get-allowance";
-import { listCurrentUserGoals } from "../../../goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "../../../goals/list-current-user-goals";
 import { isMemoryEnabled } from "../../../memory/_utils/memory-access";
 import { getLearningProfile } from "../../../profile/get-learning-profile";
 import { type Lookup, toPageLink } from "./learner-page-link";
@@ -20,28 +20,25 @@ const SECONDS_PER_MINUTE = 60;
 /** Excludes archived goals and puts the open goal first. */
 export async function lookUpGoals({ goal, scope }: Lookup): Promise<GoalTutorLookUpResult> {
   const what = "goals";
-  const list = await listCurrentUserGoals();
+  const list = await listCurrentUserGoalPaths();
 
   if (!list || list.goals.length === 0) {
     return { status: "notFound", what };
   }
 
   return {
-    dailyMinutes: 0,
     goals: list.goals
       .slice(0, MAX_GOALS)
       .map((view) => ({
-        dailyMinutes: 0,
+        examDate: view.examDate,
         kind: view.kind,
         link: view.isActive ? toPageLink({ page: "plan", scope }) : null,
         open: view.isActive,
         plan: view.plan && {
-          endDate: view.plan.endDate,
           lessonsDone: view.plan.lessonsDone,
           lessonsTotal: view.plan.lessonsTotal,
         },
         status: view.status,
-        targetDate: view.targetDate,
         thisGoal: view.id === goal.id,
         title: view.title,
       })),

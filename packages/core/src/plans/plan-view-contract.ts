@@ -16,13 +16,14 @@ import {
   placementResultSchema,
 } from "../learner/placement/placement-contract";
 import { type OwnLevel } from "../learner/placement/placement-steps";
+import { type DeepenCard } from "./deepen-card-contract";
 import { type DifficultyBias, type PracticeBias } from "./path/plan-state";
 import { type PlanCourseView } from "./plan-course-contract";
 import { type PathChangeView } from "./plan-path-view-contract";
 import { type ToolChoice, type ToolSystem } from "./plan-tools-contract";
 import { type WrittenPractice } from "./written-practice-contract";
 
-export type PlanChangeView = PathChangeView & { examDocument: ExamDocument };
+export type PlanChangeView = PathChangeView & { deepen?: DeepenCard; examDocument: ExamDocument };
 
 export type NoticeDay = { date: string; estimated: boolean };
 

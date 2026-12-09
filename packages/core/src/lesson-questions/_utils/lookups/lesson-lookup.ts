@@ -61,7 +61,6 @@ export async function lookUpLesson({
 
       return {
         canDo: item.lesson.canDo,
-        date: null,
         description: item.lesson.description,
         done,
         ideas: readLessonMapSentences(item.lesson.summary),

@@ -18,7 +18,7 @@ import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { countSkippableItems, getChapterSkills } from "../learner/test-out/_utils/chapter-items";
 import { loadBlockedTestOutChapters } from "../learner/test-out/_utils/offer-eligibility";
-import { getGoalPlan } from "../plans/get-goal-plan";
+import { getGoalPath } from "../plans/get-goal-plan";
 import { getSkillArea } from "../plans/path/graph-areas";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { getSession } from "../users/get-session";
@@ -131,21 +131,15 @@ async function offerChapterTest({
 }
 
 async function offerChooseFocus(goalId: string): Promise<TutorToolResult> {
-  const result = await getGoalPlan(goalId);
+  const result = await getGoalPath(goalId);
 
   if (result.status !== "ready") {
     return { status: "notFound" };
   }
 
-  const { feasibility, areas } = result.plan;
-
-  if (areas.filter((candidate) => !candidate.skipped).length < 2) {
-    return { reason: "oneSubject", status: "unavailable" };
-  }
-
-  return feasibility?.deadline && !feasibility.fits
-    ? { offer: { goalId, kind: "chooseFocus" }, status: "offered" }
-    : { reason: "everythingFits", status: "unavailable" };
+  return result.plan.areas.filter((candidate) => !candidate.skipped).length < 2
+    ? { reason: "oneSubject", status: "unavailable" }
+    : { offer: { goalId, kind: "chooseFocus" }, status: "offered" };
 }
 
 async function offerConversationCall(goal: Goal): Promise<TutorToolResult> {

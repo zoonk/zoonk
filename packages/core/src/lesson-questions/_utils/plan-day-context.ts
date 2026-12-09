@@ -6,8 +6,8 @@ import {
 import { type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { type Goal, type PlanItemKind } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
-import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { toIsoDate } from "../../plans/path/plan-date";
+import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { loadGoalNext } from "../../sets/_utils/load-goal-next";
 import { type GoalStop } from "../../sets/set-contract";
 
@@ -73,22 +73,19 @@ export async function loadPlanDayContext({
   goal: Goal;
   plan: PlanPathView;
   scope: LinkScope;
-}): Promise<Pick<PlanScopeContext, "catchUp" | "challenges" | "today">> {
+}): Promise<Pick<PlanScopeContext, "challenges" | "today">> {
   const now = new Date();
   const next = await loadGoalNext({ goal, now });
   const checkpoint = plan.phases.find((phase) => phase.state === "current")?.checkpoint;
 
   return {
-    catchUp: null,
     challenges:
       checkpoint?.state === "upcoming"
         ? [
             {
-              date: null,
               kind: "challenge",
               link: toChallengeLink({ id: checkpoint.planItemId, kind: "boss" }),
               locked: checkpoint.locked,
-              when: "queued",
             },
           ]
         : [],
@@ -99,7 +96,6 @@ export async function loadPlanDayContext({
             items: [...next.set.stops, ...(next.review ? [next.review] : [])].map((stop) =>
               toPlanStop({ scope, stop }),
             ),
-            source: "plan",
           }
         : null,
   };

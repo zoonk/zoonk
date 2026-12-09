@@ -7,6 +7,7 @@ import { getWritingScope, writingNeedsChoice } from "../../exams/essays/_utils/w
 import { indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
 import { canCalibrateWritingTask } from "../../exams/essays/writing-rubric-policy";
 import { projectWrittenParts } from "../../exams/estimates/written-projection";
+import { FINAL_STRETCH_DAYS } from "../../exams/final-stretch/final-stretch-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readExtraWritingLimit } from "../../learner/facts/extra-writing";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -16,7 +17,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { getWrittenTestAreas } from "../path/graph-areas";
-import { toIsoDate } from "../path/plan-date";
+import { addDays, toIsoDate } from "../path/plan-date";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { keptWritingArea, planWritingScope } from "../path/plan-writing-scope";
 import { type WrittenPractice } from "../written-practice-contract";
@@ -29,7 +30,7 @@ export function getWrittenPracticeView({
   noticeParts = [],
   settings,
 }: {
-  goal: Pick<Goal, "kind">;
+  goal: Pick<Goal, "kind" | "targetDate">;
   graph: PlanGraph;
   noticeParts?: readonly string[];
   settings: PlanSettings;
@@ -38,7 +39,17 @@ export function getWrittenPracticeView({
     keptWritingArea(settings.skippedAreas),
   );
 
-  return goal.kind === "exam" && parts.length > 0 ? { parts } : null;
+  if (goal.kind !== "exam" || parts.length === 0) {
+    return null;
+  }
+
+  return {
+    cadence: settings.writtenCadence,
+    finalWeeksFrom: goal.targetDate
+      ? toIsoDate(addDays(goal.targetDate, -FINAL_STRETCH_DAYS))
+      : null,
+    parts,
+  };
 }
 
 function toHistory(samples: readonly WrittenSample[]) {

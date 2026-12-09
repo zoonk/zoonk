@@ -11,8 +11,8 @@ import { getLibraryCourse } from "../../library/courses/get-library-course";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { getGoalPath } from "../../plans/get-goal-plan";
-import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { toIsoDate } from "../../plans/path/plan-date";
+import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { loadGoalCutoff } from "./goal-cutoff";
 import { loadCountryFacts, toContentCountryName } from "./plan-country-facts";
 import { loadPlanDayContext } from "./plan-day-context";
@@ -41,7 +41,6 @@ function toPhase(plan: PlanPathView): PlanScopeContext["phase"] {
     })),
     chaptersDone: phase.chapters.length - ahead.length,
     chaptersLater: ahead.length - shown.length,
-    endDate: null,
     index: phase.index,
     kind: phase.kind,
     name: phase.name ?? "",
@@ -92,13 +91,10 @@ function toSetup(plan: PlanPathView): NonNullable<PlanScopeContext["setup"]> {
       reduced: area.reduced,
       skipped: area.skipped,
     })),
-    coverage: null,
     difficultyBias: plan.steering.difficultyBias,
-    lightWeeks: [],
     ownLevel: plan.ownLevel,
     practiceBias: plan.steering.practiceBias,
-    weekdayMinutes: [],
-    writtenCadence: null,
+    writtenCadence: plan.writtenPractice?.cadence ?? null,
   };
 }
 
@@ -168,7 +164,6 @@ function toGoalContext({
 
   return {
     cutoff,
-    dailyMinutes: 0,
     kind: goal.kind,
     target: getGoalTarget(goal),
     targetDate: goal.kind === "exam" && goal.targetDate ? toIsoDate(goal.targetDate) : null,
@@ -187,10 +182,8 @@ async function buildPlanBuildingSnapshot(goal: Goal): Promise<PlanScopeContext> 
   ]);
 
   return {
-    catchUp: null,
     challenges: [],
     course: null,
-    estimate: { endDate: null, remainingHours: 0 },
     exam,
     goal: {
       ...toGoalContext({ cutoff, goal }),
@@ -199,11 +192,9 @@ async function buildPlanBuildingSnapshot(goal: Goal): Promise<PlanScopeContext> 
     language: goal.language,
     ...(countries.learnerHomeCountry && { learnerHomeCountry: countries.learnerHomeCountry }),
     mistakes: [],
-    next: [],
     phase: null,
     scope: { kind: "plan" },
     setup: null,
-    status: null,
     today: null,
     version: 1,
   };
@@ -253,19 +244,16 @@ export async function buildPlanContextSnapshot(
   return {
     course,
     ...day,
-    estimate: { endDate: null, remainingHours: 0 },
     exam,
     goal: { ...toGoalContext({ cutoff, goal }), ...(contentCountry && { contentCountry }) },
     language: goal.language,
     ...(countries.learnerHomeCountry && { learnerHomeCountry: countries.learnerHomeCountry }),
     mistakes,
-    next: [],
     phase: toPhase(plan),
     privateContent: ownCourse || exam?.fromMaterial === true,
     scope: { kind: "plan" },
     ...(scope.activeGoal && { selectedGoal: true as const }),
     setup: toSetup(plan),
-    status: null,
     version: 1,
   };
 }

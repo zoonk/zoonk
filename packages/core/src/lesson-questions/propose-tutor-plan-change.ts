@@ -1,15 +1,15 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { toProvenanceData } from "../library/_utils/library-rows";
-import { type UnchangedFocusReason, isPlanReady } from "../plans/_utils/apply-plan-change";
+import { isPlanReady } from "../plans/_utils/apply-plan-change";
 import { type PlanChangeCaution, findChangeCautions } from "../plans/_utils/change-cautions";
 import { type PlannedTopic } from "../plans/_utils/deepen-request";
 import { findOwnedPlan, loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { type PlanContext } from "../plans/_utils/plan-context";
 import { interpretPlanWords } from "../plans/_utils/plan-words";
+import { type PlanOperationError } from "../plans/path/plan-operations";
 import { type PlanOperation } from "../plans/plan-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
-import { type PlanOperationError } from "../plans/path/plan-operations";
 import { proposePathChange } from "../plans/propose-plan-change";
 import { getSession } from "../users/get-session";
 import { findAnsweringQuestion } from "./_utils/answering-question";
@@ -29,10 +29,8 @@ export type TutorPlanChangeResult =
     })
   | (LeftOut & { error: PlanOperationError; status: "invalid" })
   | (LeftOut & {
-      date?: string;
-      minutes?: number;
       plannedTopic?: PlannedTopic;
-      reason: UnchangedFocusReason;
+      reason: "alreadyIn" | "cantMove";
       status: "unchanged";
     })
   | { status: "notFound" | "notReady" | "notUnderstood" | "unauthorized" };
@@ -160,7 +158,6 @@ export async function proposeTutorPlanChange({
   const change = await loadPlanChangeView(proposed.changeId);
 
   const cautions = await findChangeCautions({
-    effect: change.effect,
     goal: proposed.goal,
     operations: proposed.operations,
   });

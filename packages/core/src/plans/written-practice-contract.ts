@@ -10,6 +10,7 @@ import {
   writingUnitSchema,
 } from "../exams/essays/writing-contract";
 import { writtenPartPointsSchema } from "../exams/scoring/written-points-contract";
+import { WRITTEN_CADENCES } from "./path/plan-state";
 
 const writtenSubjectSchema = z.object({
   answers: z.array(
@@ -63,6 +64,19 @@ const writtenSubjectSchema = z.object({
 
 export const writtenPracticeSchema = z
   .object({
+    cadence: z
+      .enum(WRITTEN_CADENCES)
+      .meta({
+        description:
+          "How often the written tests come up: weekly (the default: spaced practice), biweekly (half as often) or finalWeeks (only the final weeks before the exam). Change it with a setWrittenCadence plan operation",
+      }),
+    finalWeeksFrom: z.iso
+      .date()
+      .nullable()
+      .meta({
+        description:
+          "The first day of the final weeks before the exam; null when the exam has no date, so finalWeeks isn't offered",
+      }),
     parts: z
       .array(z.string())
       .meta({ description: "The written tests, as the plan's areas name them" }),

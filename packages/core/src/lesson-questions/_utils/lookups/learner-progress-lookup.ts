@@ -4,8 +4,8 @@ import { type Goal } from "@zoonk/db";
 import { getLanguageProgressView } from "../../../view-models/language/get-language-progress-view";
 import { type LanguageProgressView } from "../../../view-models/language/language-view-contract";
 import {
-  type ProgressView,
-  getProgressView,
+  type PathProgressView,
+  getPathProgressView,
 } from "../../../view-models/progress/get-progress-view";
 import { type Lookup, toPageLink, toPoints } from "./learner-page-link";
 import { matchesArea } from "./lookup-text";
@@ -14,7 +14,7 @@ const MAX_AREAS = 12;
 
 const MAX_AREA_SKILLS = 5;
 
-function toPreparation(preparation: ProgressView["preparation"] | undefined) {
+function toPreparation(preparation: PathProgressView["preparation"] | undefined) {
   if (!preparation) {
     return null;
   }
@@ -28,15 +28,13 @@ function toPreparation(preparation: ProgressView["preparation"] | undefined) {
       scale: estimatedScore.scale,
     },
     percent: toPoints(preparation.value),
-    planStatus: preparation.status?.kind ?? null,
     stage: preparation.stage,
     weakestArea:
       preparation.areas.find((area) => area.areaId === preparation.weakestAreaId)?.title ?? null,
-    weekGain: toPoints(preparation.weekGain),
   };
 }
 
-type StillNeededArea = ProgressView["stillNeeded"]["areas"][number];
+type StillNeededArea = PathProgressView["stillNeeded"]["areas"][number];
 
 function pickAreas({
   area,
@@ -61,13 +59,11 @@ function toStillNeeded(areas: StillNeededArea[]) {
     areas: areas
       .slice(0, MAX_AREAS)
       .map((area) => ({
-        minutes: area.minutes,
         skills: area.left.slice(0, MAX_AREA_SKILLS).map((skill) => skill.name),
         skillsLeft: area.left.length,
         skillsTotal: area.total,
         title: area.title,
       })),
-    minutes: areas.reduce((total, area) => total + area.minutes, 0),
     moreAreas: Math.max(0, areas.length - MAX_AREAS),
     skillsLeft: areas.reduce((total, area) => total + area.left.length, 0),
   };
@@ -93,7 +89,7 @@ function toLanguage(language: LanguageProgressView | null) {
 
 async function loadProgress(goal: Goal) {
   const [standing, language] = await Promise.all([
-    getProgressView({ goalId: goal.id }),
+    getPathProgressView({ goalId: goal.id }),
     goal.kind === "language" ? getLanguageProgressView({ goalId: goal.id }) : null,
   ]);
 
