@@ -45,6 +45,7 @@ describe(repairNegativeMoney, () => {
     ["The $C$-4 bond", "The $C$-4 bond"],
     ["Solve $-3x = 12$, then pay $-5.", "Solve $-3x = 12$, then pay -$5."],
     ["Pay $-5, then solve $-3x = 12$.", "Pay -$5, then solve $-3x = 12$."],
+    ["| a | b |\n| --- | --- |\n| $-40 | $-3x$ |", "| a | b |\n| --- | --- |\n| -$40 | $-3x$ |"],
   ])("keeps the minus inside a formula: %s", (text, fixed) => {
     expect(repairNegativeMoney({ text })).toBe(fixed);
   });
@@ -56,13 +57,5 @@ describe(repairNegativeMoney, () => {
     ["De R$-200 para R$-300 e $-3x = 12$.", "De -R$200 para -R$300 e $-3x = 12$."],
   ])("repairs two signed prices the player would pair as a formula: %s", (text, fixed) => {
     expect(repairNegativeMoney({ text })).toBe(fixed);
-  });
-
-  it("reads each table cell on its own, as the player does", () => {
-    const text = "| Saldo | Conta |\n| --- | --- |\n| $-40 | $-3x$ |";
-
-    expect(repairNegativeMoney({ text })).toBe(
-      "| Saldo | Conta |\n| --- | --- |\n| -$40 | $-3x$ |",
-    );
   });
 });
