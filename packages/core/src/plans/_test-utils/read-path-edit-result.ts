@@ -1,8 +1,7 @@
-import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { loadOwnedPlanContext } from "../_utils/owned-plan";
+import { loadPathEditResult } from "../path/edit-path";
 import { type PathChangeView } from "../plan-path-view-contract";
-import { loadPathEditResult } from "./edit-path";
 
 export async function readPathEditResult({
   goalId,
@@ -11,8 +10,6 @@ export async function readPathEditResult({
   goalId: string;
   changeId: string;
 }): Promise<{ change: PathChangeView; status: "ready" } | { status: "notFound" | "unauthorized" }> {
-  "use cache: private";
-
   const owned = await loadOwnedPlanContext(goalId);
 
   if (owned.status !== "ready") {

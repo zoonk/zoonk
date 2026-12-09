@@ -615,9 +615,11 @@ describe("missions completed outside a study block", () => {
 
     await prisma.goal.update({ data: { timezone: "UTC" }, where: { id: goal.id } });
 
+    const { lesson } = await playableLessonFixture();
+
     const [secondary] = await Promise.all([
       goalFixture({ timezone: TIME_ZONE, userId: user.id }),
-      planFixture({ goalId: goal.id }),
+      planFixture({ goalId: goal.id, items: [{ kind: "lesson", lessonId: lesson.id }] }),
     ]);
 
     await Promise.all([
@@ -629,8 +631,6 @@ describe("missions completed outside a study block", () => {
       }),
       missionDay({ goalId: secondary.id, kind: "askBuddy", userId: user.id }),
     ]);
-
-    const { lesson } = await playableLessonFixture();
 
     await expect(
       createLessonQuestion({

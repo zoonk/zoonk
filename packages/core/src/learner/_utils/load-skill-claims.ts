@@ -11,14 +11,11 @@ import { loadWritingEvidence } from "../written-evidence";
 import { loadAnswerEvents } from "./load-answer-events";
 import {
   type ClaimEvent,
-  type DatedClaim,
   type SkillClaim,
   listAnsweredWrong,
-  listClaimed,
   listKnownSkills,
   listSkippedRechecks,
   listTakenToKnow,
-  readDatedClaims,
   readSkillClaims,
   readSkillConfirmations,
 } from "./skill-claims";
@@ -108,27 +105,6 @@ async function loadPlanEvents({
         skillId,
       }));
     });
-}
-
-/** Includes basics skipped by choice, dated from that choice. */
-export async function loadDatedClaims({
-  goalId,
-  readClaims,
-  skillIds,
-  userId,
-}: {
-  goalId: string;
-  readClaims?: (skillIds: readonly string[]) => Promise<ClaimEvent[]>;
-  skillIds: readonly string[];
-  userId: string;
-}): Promise<Map<string, DatedClaim>> {
-  if (skillIds.length === 0) {
-    return new Map();
-  }
-
-  return readDatedClaims(
-    await (readClaims ? readClaims(skillIds) : loadClaimEvents({ goalId, skillIds, userId })),
-  );
 }
 
 /** Every claim the goal's plan and its history make, for any skill; answers depend on the skills asked. */
@@ -270,16 +246,6 @@ export async function loadSkillEvidence({
 
 /** Compares evidence immediately before answeredAt with evidence including that answer. */
 
-/** Omits skills with no claim. */
-async function loadSkillClaims(input: {
-  goalId: string;
-  skillIds: readonly string[];
-  userId: string;
-}): Promise<Map<string, SkillClaim>> {
-  const dated = await loadDatedClaims(input);
-  return new Map([...dated].map(([skillId, { claim }]) => [skillId, claim]));
-}
-
 /** Returns only skills assumed known without study; missing one brings its lessons back. */
 export async function loadSkillsToRelearn(input: {
   goalId: string;
@@ -294,10 +260,3 @@ export async function loadSkillsToRelearn(input: {
 }
 
 /** Returns claimed skills not yet confirmed by practice. */
-export async function loadSkillsToConfirm(input: {
-  goalId: string;
-  skillIds: readonly string[];
-  userId: string;
-}): Promise<Set<string>> {
-  return listClaimed({ claim: "toConfirm", claims: await loadSkillClaims(input) });
-}

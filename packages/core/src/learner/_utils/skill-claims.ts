@@ -189,7 +189,7 @@ function getAnswerClaim({
   return claim === "toConfirm" ? "confirmed" : claim;
 }
 
-export type DatedClaim = { claim: SkillClaim; since: Date };
+type DatedClaim = { claim: SkillClaim; since: Date };
 
 function readClaimStates(events: readonly ClaimEvent[]) {
   return events
@@ -263,7 +263,7 @@ export function listPassedOverToRelearn(events: readonly ClaimEvent[]): Set<stri
 }
 
 /** Omits skills with no claim. */
-export function readDatedClaims(events: readonly ClaimEvent[]): Map<string, DatedClaim> {
+function readDatedClaims(events: readonly ClaimEvent[]): Map<string, DatedClaim> {
   const states = readClaimStates(events);
 
   return new Map(

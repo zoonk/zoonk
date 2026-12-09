@@ -94,7 +94,7 @@ async function readPathBases({
 }): Promise<PlanPathView["bases"]> {
   const loaded =
     projectedBases === undefined
-      ? await loadPathInputs({ context, now, state: context.state })
+      ? await loadPathInputs({ context, now, state: context.state, wording: "read" })
       : null;
 
   const bases = projectedBases ?? loaded?.bases ?? [];

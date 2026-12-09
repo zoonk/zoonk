@@ -7,7 +7,8 @@ import * as planContext from "../../plans/_utils/plan-context";
 import { loadPlanSnapshot } from "../../plans/_utils/restore-plan";
 import { decidePathChange } from "../../plans/decide-plan-change";
 import { getGoalPath } from "../../plans/get-goal-plan";
-import { parsePlanGraph, parsePlanPhases } from "../../plans/path/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { placementItemBank } from "../_test-utils/placement-tap-items";
@@ -29,18 +30,19 @@ async function readPlanView(goalId: string) {
   return { currentPhase, phases };
 }
 
-async function readSchedule(goalId: string) {
-  const { graph, items, phases } = await prisma.plan.findUniqueOrThrow({
+async function readLessons(goalId: string) {
+  const { graph, items } = await prisma.plan.findUniqueOrThrow({
     include: {
       items: {
         orderBy: { position: "asc" },
-        select: { id: true, phase: true, scheduledFor: true, status: true },
+        select: { lessonId: true, phase: true, skillId: true, status: true },
+        where: { kind: "lesson" },
       },
     },
     where: { goalId },
   });
 
-  return { graph: parsePlanGraph(graph), items, phases: parsePlanPhases(phases) };
+  return { graph: parsePlanGraph(graph), items };
 }
 
 async function finishPart({
@@ -157,10 +159,18 @@ describe("placement Undo restores the plan", () => {
       userId: user.id,
     });
 
-    await prisma.plan.update({ data: { phases: PHASES }, where: { id: plan.id } });
+    const graph = parsePlanGraph(plan.graph);
+    const phases = PHASES.map(({ name }) => ({ milestone: null, name }));
+
+    await prisma.plan.update({
+      data: { graph: { ...graph, phases }, phases },
+      where: { id: plan.id },
+    });
+
+    await refreshGoalPath({ goalId: goal.id });
     mockSession(user.id);
 
-    const [before, shown] = await Promise.all([readSchedule(goal.id), readPlanView(goal.id)]);
+    const [before, shown] = await Promise.all([readLessons(goal.id), readPlanView(goal.id)]);
 
     expect(shown.phases.map(({ name }) => name)).toStrictEqual(PHASES.map(({ name }) => name));
     expect(shown.currentPhase).toBe(0);
@@ -182,7 +192,6 @@ describe("placement Undo restores the plan", () => {
     await refreshTestedOutPlan({ goalId: goal.id, userId: user.id });
 
     await expect(loadPlanSnapshot(finished.completion.changeId)).resolves.toMatchObject({
-      phases: before.phases,
       state: { graph: before.graph },
     });
 
@@ -195,7 +204,7 @@ describe("placement Undo restores the plan", () => {
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
     await expect(readPlanView(goal.id)).resolves.toStrictEqual(shown);
-    await expect(readSchedule(goal.id)).resolves.toStrictEqual(before);
+    await expect(readLessons(goal.id)).resolves.toStrictEqual(before);
   });
 
   it("undoes when the finish's reschedule lands while Undo reads the plan", async () => {
@@ -208,7 +217,7 @@ describe("placement Undo restores the plan", () => {
     });
 
     mockSession(user.id);
-    const before = await readSchedule(goal.id);
+    const before = await readLessons(goal.id);
 
     const finished = await finishPart({
       goalId: goal.id,
@@ -240,6 +249,6 @@ describe("placement Undo restores the plan", () => {
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
     expect(landed.done).toBe(true);
-    await expect(readSchedule(goal.id)).resolves.toStrictEqual(before);
+    await expect(readLessons(goal.id)).resolves.toStrictEqual(before);
   });
 });

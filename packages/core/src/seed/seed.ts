@@ -103,6 +103,7 @@ async function pathSeededLearner({
   return undefined;
 }
 
+/** Seed tooling only; safe to run on an existing database. @internal */
 export async function seedPath() {
   const { learners, now } = await writeSeed(prisma);
 
@@ -117,7 +118,7 @@ export async function seedPath() {
   return { learners };
 }
 
-/** A persona's copy on a path, in a named state when one is asked. */
+/** A persona's copy on a path, in a named state when one is asked. Run seed first: copies reference its shared Library content. @internal */
 export async function seedPathPersonaCopy({
   state,
   ...options

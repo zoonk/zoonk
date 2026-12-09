@@ -3,11 +3,9 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import * as logger from "@zoonk/utils/logger";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
-import { mockSession } from "../../_test-utils/mock-session";
 import { markPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { askForLessons } from "../../lookahead/lessons-ask";
 import * as planToken from "../../plans/_utils/plan-token";
-import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import {
   WAITING_START,
@@ -126,7 +124,7 @@ describe(replanGoalsWaitingOnSkills, () => {
     await expect(listOwed(idle.goal.userId)).resolves.toStrictEqual([]);
   });
 
-  it("leaves a learner still answering onboarding to re-plan with the answer", async () => {
+  it("brings an outlined topic onto the path of a learner still answering onboarding", async () => {
     const skill = await skillFixture();
     const { goal, plan } = await waitingGoal(skill);
 
@@ -136,20 +134,7 @@ describe(replanGoalsWaitingOnSkills, () => {
     });
 
     const lessons = await outlineSkill(skill);
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     await replanWaitingGoal(goal.id);
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
-      before,
-    );
-
-    await expect(plannedLessons(plan.id)).resolves.toStrictEqual([skill.id]);
-
-    mockSession(goal.userId);
-
-    await expect(
-      answerPathOnboardingQuestion({ goalId: goal.id, input: { question: "placement" } }),
-    ).resolves.toMatchObject({ status: "saved" });
 
     await expect(plannedLessons(plan.id)).resolves.toStrictEqual(lessons);
   });

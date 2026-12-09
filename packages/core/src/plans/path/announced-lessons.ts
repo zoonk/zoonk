@@ -67,7 +67,7 @@ function findFormatSkillIds({
   );
 }
 
-export function findAnnouncedSkillIds({
+function findAnnouncedSkillIds({
   announcements,
   skills,
 }: {

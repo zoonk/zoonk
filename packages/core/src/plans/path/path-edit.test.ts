@@ -6,6 +6,7 @@ import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { analytics, session as sessionBoundary } from "../../_test-utils/test-boundaries";
 import { seedPathPersonaCopy } from "../../seed/seed";
 import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-library";
+import { readPathEditResult } from "../_test-utils/read-path-edit-result";
 import { parsePlanChangePayload } from "../_utils/plan-change-payload";
 import { getPathQuote } from "../_utils/plan-change-quote";
 import { createGoalPath } from "../create-goal-plan";
@@ -19,7 +20,6 @@ import { refreshGoalPath } from "../refresh-goal-path";
 import { decidePathChange } from "./decide-path-change";
 import { changeGoalPath, previewPathChange, proposePathChange } from "./edit-path";
 import { getItemKey } from "./path-item";
-import { readPathEditResult } from "./read-path-edit-result";
 
 describe("path content changes", () => {
   it("previews lesson counts without a write, saves a content choice, and undoes it to a path", async () => {

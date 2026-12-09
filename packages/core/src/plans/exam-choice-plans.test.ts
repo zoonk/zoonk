@@ -14,7 +14,7 @@ import {
   SPANISH_HISTORY,
   twoChoiceBlueprintFixture,
 } from "../exams/choices/_test-utils/choice-blueprint";
-import { chooseExamOption } from "../exams/choices/choose-exam-option";
+import { choosePathExamOption } from "../exams/choices/choose-exam-option";
 import { getMock } from "../exams/mocks/get-mock";
 import { startAnytimeMock } from "../exams/mocks/start-anytime-mock";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -101,7 +101,11 @@ async function loadGraphAreas(planId: string) {
 
 function pick({ goalId, subject }: { goalId: string; subject: string }) {
   const group = subject === SPANISH_HISTORY || subject === PHILOSOPHY ? HISTORY : FOREIGN_LANGUAGE;
-  return chooseExamOption({ goalId, input: { group, subjects: [subject], timeZone: TIME_ZONE } });
+
+  return choosePathExamOption({
+    goalId,
+    input: { group, subjects: [subject], timeZone: TIME_ZONE },
+  });
 }
 
 describe("plans of an exam with choices of subject", () => {

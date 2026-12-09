@@ -1,24 +1,25 @@
 import "server-only";
+import { type Wording } from "../../library/exams/words/learner-exam";
 import { withAskedExtras } from "../path/exam-extras";
 import { type PlanState } from "../path/plan-state";
-import { chooseExamOptionSkills } from "./exam-option-skills";
+import { chooseExamOptionSkills, loadExamOptionSource } from "./exam-option-skills";
 import { type PlanContext } from "./plan-context";
 import { resolveMergedSkills } from "./planner-inputs";
 
 export async function loadExtraPlanGraph({
   context,
-  readExamOptionSource,
   state,
+  wording,
 }: {
   context: PlanContext;
-  readExamOptionSource?: Parameters<typeof chooseExamOptionSkills>[0]["readSource"];
   state: PlanState;
+  wording?: Wording;
 }) {
   const chosen = await chooseExamOptionSkills({
     goal: context.goal,
     graph: state.graph,
     picks: state.settings,
-    readSource: readExamOptionSource,
+    readSource: () => loadExamOptionSource(context.goal, wording),
   });
 
   return { resolved: await resolveMergedSkills(withAskedExtras(chosen, state.settings.extras)) };

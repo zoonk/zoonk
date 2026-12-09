@@ -11,6 +11,7 @@ import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../../library/curriculum/prune-plan-notice-graph";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import {
+  type Wording,
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
@@ -124,13 +125,16 @@ function applySharedSizes(graph: PlanGraph, shared: PlanGraph): PlanGraph {
 
 type OptionGoal = Pick<Goal, "examBlueprintId" | "kind" | "language">;
 
-export async function loadExamOptionSource({ examBlueprintId, kind, language }: OptionGoal) {
+export async function loadExamOptionSource(
+  { examBlueprintId, kind, language }: OptionGoal,
+  wording: Wording = "store",
+) {
   if (kind !== "exam" || !examBlueprintId) {
     return null;
   }
 
   const [blueprint, skillGraph] = await Promise.all([
-    loadLearnerBlueprint({ examBlueprintId, language, wording: "store" }),
+    loadLearnerBlueprint({ examBlueprintId, language, wording }),
     findExamSkillGraph({ examBlueprintId, language }),
   ]);
 

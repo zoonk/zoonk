@@ -269,6 +269,7 @@ describe(addExamWords, () => {
       kind: "practice",
       payload: { areas: ["Алгебра"], title: "Часть 1" },
       sessionId: session.id,
+      status: "pending",
     });
 
     await addExamWords({ exam: EGE, examBlueprintId, language: "en", words: EGE_WORDS });

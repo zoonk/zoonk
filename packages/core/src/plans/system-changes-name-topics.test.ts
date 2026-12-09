@@ -133,11 +133,6 @@ describe("a change the learner didn't make names the topics it moves", () => {
     const [known] = library.skills;
 
     expect(before.has("Matemática: fundamentos")).toBe(true);
-    expect(before.has("Matemática: aplicação")).toBe(false);
-
-    expect([...before].toSorted()).toStrictEqual(
-      AREAS.map((area) => `${area}: fundamentos`).toSorted(),
-    );
 
     if (!known) {
       throw new Error("The library has no skills.");

@@ -13,16 +13,18 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { judgeHears } from "../_test-utils/pronunciation-judge";
 import { gradingTranscriptions } from "../_test-utils/transcriptions";
+import { asStoredJson } from "../_utils/stored-json";
 import { trackServerEvent } from "../analytics/server";
 import { findPlayableStepRows } from "../lesson-player/_utils/lesson-rows";
+import { loadPlayableSteps } from "../lesson-player/_utils/load-playable-steps";
 import { gradeSpokenAnswer } from "../library/language/grade-spoken-answer";
-import { loadLessonReplays } from "../mistakes/mistake-replay";
 import { answerStudyQuestion } from "./answer-study-question";
-import { readBlockPayload, toBlockPayload, toStoredSayItLesson } from "./block-payload";
+import { readBlockPayload, toBlockPayload } from "./block-payload";
 import { getStudyBlock } from "./get-study-block";
 import { answerSayItListening } from "./say-it-listening";
 
@@ -87,8 +89,20 @@ async function practiceWithSayIt() {
 
   const itemIds = items.map((item) => item.id);
   const rows = await findPlayableStepRows({ stepIds: [screen.stepId], userId: user.id });
-  const replays = await loadLessonReplays(rows);
-  const replay = replays.get(screen.stepId)?.[0];
+  const [row] = rows;
+  const steps = row ? await loadPlayableSteps({ lesson: row.lesson, rows }) : [];
+  const step = steps.find((candidate) => candidate.id === screen.stepId);
+
+  const replay =
+    row && step
+      ? {
+          language: row.lesson.language,
+          lessonId: row.lessonId,
+          level: row.lesson.level,
+          step,
+          targetLanguage: row.lesson.targetLanguage,
+        }
+      : null;
 
   if (!replay || replay.step.kind !== "spokenAnswer") {
     throw new Error("Expected the stored speaking screen");
@@ -97,7 +111,7 @@ async function practiceWithSayIt() {
   const payload = toBlockPayload({
     itemIds,
     sayIt: {
-      lesson: toStoredSayItLesson({ ...replay, step: replay.step }),
+      lesson: z.json().parse(asStoredJson({ ...replay, step: replay.step })),
       replacesItemIds: itemIds.slice(2),
       skillId: skill.id,
       source: "missed",

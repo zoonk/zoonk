@@ -139,11 +139,12 @@ describe("a class test whose material announces its questions", () => {
     });
 
     const titles = lessons.map((item) => item.titleSnapshot);
-    const skills = new Set(lessons.map((item) => item.skillId));
+    const order = lessons.map((item) => item.skillId);
+    const known = [nucleus?.id, virus?.id].map((id) => order.indexOf(id ?? ""));
 
     expect(titles).toContain(OSMOSIS);
-    expect(skills.has(passive?.id ?? "")).toBe(true);
-    expect(skills.has(nucleus?.id ?? "") || skills.has(virus?.id ?? "")).toBe(false);
+    expect(order.indexOf(passive?.id ?? "")).toBeGreaterThanOrEqual(0);
+    expect(known.every((index) => index > order.indexOf(passive?.id ?? ""))).toBe(true);
   });
 
   it("keeps the table practice the teacher announced through a focus on osmosis", async () => {

@@ -7,10 +7,10 @@ import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { completeMock } from "./_utils/complete-mock";
 import { getAskedItemIds } from "./_utils/mock-sections";
 import { findOwnedMock } from "./_utils/owned-mock";
-import { startMock } from "./start-mock";
 
 async function openOtherBlock(blockId: string) {
   const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });

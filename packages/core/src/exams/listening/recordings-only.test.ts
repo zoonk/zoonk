@@ -64,7 +64,7 @@ async function listeningLearnerFixture(challengesDone = true) {
 
   const fixture = await sessionGoalFixture({
     challengesDone,
-    goal: { ...LISTENING_GOAL, dailyMinutes: 10, examBlueprintId: blueprint.id },
+    goal: { ...LISTENING_GOAL, examBlueprintId: blueprint.id },
     itemsPerSkill: 6,
     lessons: 4,
     userId: user.id,
@@ -87,6 +87,7 @@ async function listeningLearnerFixture(challengesDone = true) {
   ]);
 
   const heardId = heard?.id ?? "";
+  mockSession(user.id);
 
   return {
     ...fixture,

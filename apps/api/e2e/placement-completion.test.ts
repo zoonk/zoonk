@@ -210,11 +210,24 @@ test("language placement keeps the level result while the next test-out is prepa
 
     await expect(finish()).resolves.toStrictEqual(finished);
 
-    await expect(
-      readBody({ response: await apiContext.get(`${goalPath}/plan`), schema: planResponseSchema }),
-    ).resolves.toMatchObject({
-      placementTest: { nextTestOutLevel: "B2", result: { attemptId, nextLesson } },
-    });
+    const placement = async () => {
+      const plan = await readBody({
+        response: await apiContext.get(`${goalPath}/plan`),
+        schema: planResponseSchema,
+      });
+
+      return plan.placementTest;
+    };
+
+    await expect(placement()).resolves.toMatchObject({ result: { attemptId, nextLesson } });
+
+    // The B2 test-out is offered once the start lessons the finish owes put its lessons on the path.
+    await expect
+      .poll(async () => {
+        const read = await placement();
+        return read?.kind === "language" ? read.nextTestOutLevel : null;
+      })
+      .toBe("B2");
 
     const testOutPath = `${path}/test-outs`;
 

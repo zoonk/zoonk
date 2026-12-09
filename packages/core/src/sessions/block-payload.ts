@@ -4,7 +4,6 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { logError } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { asStoredJson } from "../_utils/stored-json";
 import { writingBlockSchema, writingPacingSchema } from "../exams/essays/writing-contract";
 import { type PlayableSpokenAnswerStep } from "../lesson-player/playable-lesson";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
@@ -247,10 +246,6 @@ export function readBlockPayload(
 /** Only core writes a say-it, always from a `SayItLesson`. */
 export function readSayItLesson(sayIt: BlockSayIt): SayItLesson {
   return sayItLessonSchema.parse(sayIt.lesson);
-}
-
-export function toStoredSayItLesson(lesson: SayItLesson): BlockSayIt["lesson"] {
-  return z.json().parse(asStoredJson(lesson));
 }
 
 /** In the order the block asks them: the day's Review leads with the learner's mistakes. */

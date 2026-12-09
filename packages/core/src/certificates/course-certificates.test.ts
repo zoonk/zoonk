@@ -24,7 +24,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
-import { updatePathGoal } from "../goals/update-goal";
 import { testOutKnownPlanItems } from "../learner/_utils/test-out-known-plan-items";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
@@ -460,7 +459,7 @@ describe("level and plan certificates", () => {
       setGraphSkill(fixture, { id: skill.id, lessons: 1, name: skill.name }),
     ]);
 
-    await updatePathGoal({ goalId: fixture.goal.id, input: { details: {} } });
+    await prisma.goal.update({ data: { details: {} }, where: { id: fixture.goal.id } });
 
     await expect(claimCourseCertificate(fixture.goal.id)).resolves.toMatchObject({
       certificates: [

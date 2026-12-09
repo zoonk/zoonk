@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
+import { type Wording } from "../../library/exams/words/learner-exam";
 import { loadDeepeningPlannerLessons } from "../_utils/deepen-planner-lessons";
 import { loadExtraPlanGraph } from "../_utils/extra-plan-graph";
 import { type PlanContext } from "../_utils/plan-context";
@@ -53,20 +54,31 @@ export async function loadPathInputs({
   now,
   relearnSkillIds,
   state,
+  wording,
 }: {
   client?: Pick<TransactionClient, "goalSet" | "lesson">;
   context: PlanContext;
   now: Date;
   relearnSkillIds?: ReadonlySet<string>;
   state: PlanState;
+  /** `read` for a path worked out only to be shown, which may show an exam's official words. */
+  wording?: Wording;
 }) {
   const { goal } = context;
 
-  const [{ resolved }, openSetKeys, quickLessons] = await Promise.all([
-    loadExtraPlanGraph({ context, state }),
+  const [{ resolved: source }, openSetKeys, quickLessons] = await Promise.all([
+    loadExtraPlanGraph({ context, state, wording }),
     loadOpenSetKeys(client, goal.id),
     loadQuickBaseLessons(state.settings),
   ]);
+
+  // An older learn graph can name fewer phases than the stops its plan saved; the stops stay.
+  const resolved =
+    goal.kind === "learn" &&
+    state.graph.phases === context.state.graph.phases &&
+    source.phases.length < context.phases.length
+      ? { ...source, phases: context.phases.map(({ milestone, name }) => ({ milestone, name })) }
+      : source;
 
   const details = getLanguageDetails({ goal, state }) ?? goal.details;
   const languageFocus = state.goal.languageFocus ?? "balanced";

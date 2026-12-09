@@ -24,6 +24,7 @@ import { type OnPathLessonStates } from "./open-lesson-states";
 import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
 import { readDeepeningCard } from "./path-deepening-card";
 import { isPathOperation } from "./path-operations";
+import { asksClosedBaseChoice } from "./plan-bases";
 
 type PathEditInput = {
   goalId: string;
@@ -56,16 +57,18 @@ async function evaluatePathEdit({
     return { error: applied.error, status: "invalid" } as const;
   }
 
+  const now = new Date();
+  const before = await computePath({ context, now });
+
+  if (asksClosedBaseChoice({ bases: before.bases, operations: applied.operations })) {
+    return { error: "baseChoiceClosed", status: "invalid" } as const;
+  }
+
   if (writes) {
     await ensureQuickBaseLessons(applied.state.settings);
   }
 
-  const now = new Date();
-
-  const [before, computed] = await Promise.all([
-    computePath({ context, now }),
-    computePath({ context, now, state: applied.state }),
-  ]);
+  const computed = await computePath({ context, now, state: applied.state });
 
   const effect = getPathEffect({
     built: computed.built,

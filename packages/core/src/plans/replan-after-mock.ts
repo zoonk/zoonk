@@ -52,5 +52,3 @@ export async function catchUpMockReplan({
     await replanPathAfterMock({ goalId, mockId: latest.id, now });
   }
 }
-
-export { replanPathAfterMock } from "./path/replan-path-after-mock";

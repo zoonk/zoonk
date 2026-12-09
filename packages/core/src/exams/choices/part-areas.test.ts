@@ -12,7 +12,7 @@ import {
   MATH,
   choiceBlueprintFixture,
 } from "./_test-utils/choice-blueprint";
-import { chooseExamOption } from "./choose-exam-option";
+import { choosePathExamOption } from "./choose-exam-option";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 const TIME_ZONE = "America/Sao_Paulo";
@@ -39,7 +39,7 @@ async function setup({
   mockSession(user.id);
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-  await chooseExamOption({
+  await choosePathExamOption({
     goalId: goal.id,
     input: { group: FOREIGN, subjects: [ENGLISH], timeZone: TIME_ZONE },
   });

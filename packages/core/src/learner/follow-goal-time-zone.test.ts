@@ -6,8 +6,8 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { markLearnerChanged } from "./_utils/mark-learner-changed";
+import { isTimeZoneUnchanged, moveGoalTimeZoneInTransaction } from "./_utils/move-goal-time-zone";
 import { getAnswerTimeZone } from "./_utils/owned-goal";
-import { isTimeZoneUnchanged, moveGoalTimeZoneInTransaction } from "./follow-goal-time-zone";
 
 const SAO_PAULO = "America/Sao_Paulo";
 

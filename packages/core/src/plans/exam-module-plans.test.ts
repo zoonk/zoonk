@@ -12,7 +12,7 @@ import {
   READING_ES,
   moduleBlueprintFixture,
 } from "../exams/choices/_test-utils/choice-blueprint";
-import { chooseExamOption } from "../exams/choices/choose-exam-option";
+import { choosePathExamOption } from "../exams/choices/choose-exam-option";
 import { loadUnpickedChoices } from "../exams/choices/load-exam-choices";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
@@ -50,7 +50,7 @@ async function loadStudiedAreas(planId: string): Promise<string[]> {
 }
 
 function pickModules({ goalId, subjects }: { goalId: string; subjects: string[] }) {
-  return chooseExamOption({ goalId, input: { group: MODULES, subjects, timeZone: TIME_ZONE } });
+  return choosePathExamOption({ goalId, input: { group: MODULES, subjects, timeZone: TIME_ZONE } });
 }
 
 describe("plans of an exam whose candidates take two of its modules", () => {

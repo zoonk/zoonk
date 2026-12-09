@@ -91,7 +91,14 @@ export async function loadDayActivity({
       }),
     () =>
       client.mockExam.count({
-        where: { finishedAt: { gte: from, lt: to }, goalId, status: "finished", userId },
+        where: {
+          OR: [
+            { finishedAt: { gte: from, lt: to }, status: "finished" },
+            { handInClaimedAt: { gte: from, lt: to }, status: "active" },
+          ],
+          goalId,
+          userId,
+        },
       }),
     () => queryDayProgress(client, { from, goalId, kinds, to, userId }),
   );

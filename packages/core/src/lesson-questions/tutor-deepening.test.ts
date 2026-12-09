@@ -12,8 +12,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { loadLessonSpecInputs } from "../library/curriculum/lesson-spec-inputs";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { parsePlanChangePayload } from "../plans/_utils/plan-change-payload";
-import { changeGoalPath } from "../plans/change-goal-plan";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { decidePathChange } from "../plans/decide-plan-change";
 import { getGoalPath } from "../plans/get-goal-plan";
@@ -426,40 +424,6 @@ describe("deepening the topic in a lesson thread", () => {
       reason: "alreadyIn",
       status: "unchanged",
     });
-  });
-
-  it("clears a waiting card when a plan rebuild finds its anchor unavailable", async () => {
-    const { anchor, goal, thread } = await setup(40);
-    mockDeepening();
-
-    const proposal = await proposeTutorPlanChange(
-      await asking({ goalId: goal.id, request: ASK, threadId: thread.id }),
-    );
-
-    expect(proposal).toMatchObject({ change: { deepen: { topic: TITLE } }, status: "proposed" });
-
-    if (proposal.status !== "proposed") {
-      return;
-    }
-
-    await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: anchor.id } });
-
-    await expect(
-      changeGoalPath({
-        goalId: goal.id,
-        input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }], timeZone: "UTC" },
-      }),
-    ).resolves.toMatchObject({ status: "applied" });
-
-    const waiting = await prisma.planChange.findUniqueOrThrow({
-      where: { id: proposal.change.id },
-    });
-
-    const payload = parsePlanChangePayload(waiting.payload);
-
-    expect(waiting.status).toBe("proposed");
-    expect(payload.effect).toBeNull();
-    expect(payload.deepen).toBeUndefined();
   });
 
   it("queues one lesson on a Library miss only after confirmation", async () => {

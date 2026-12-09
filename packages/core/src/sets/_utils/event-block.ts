@@ -75,7 +75,9 @@ async function planPhaseChallenge({
   goal,
   planItemId,
 }: EventInput): Promise<StopBlockPlan> {
-  const bosses = facts.items.filter((item) => item.kind === "boss");
+  const later = facts.items.slice(facts.items.indexOf(event) + 1);
+  const lastPhase = Math.max(...facts.items.map((item) => item.phase));
+  const final = event.phase === lastPhase && !later.some((item) => item.kind === "boss");
   const isCall = goal.kind === "language";
 
   const [skillIds, last] = await Promise.all([
@@ -93,7 +95,7 @@ async function planPhaseChallenge({
       lessonId: null,
       payload: toBlockPayload({
         checkpoint: {
-          kind: bosses.at(-1)?.key === event.key ? "finalBoss" : "boss",
+          kind: final ? "finalBoss" : "boss",
           mock: false,
           passMark: isCall ? 0 : getPassMark(CHECKPOINT_QUESTIONS),
           phase: event.phase,

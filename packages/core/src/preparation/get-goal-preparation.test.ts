@@ -31,9 +31,9 @@ function mockClock(now = NOW) {
   });
 }
 
-async function setup() {
+async function setup(phases = [2, 2]) {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ itemsPerSkill: 3, phases: [2, 2], userId: user.id });
+  const fixture = await learnerGoalFixture({ itemsPerSkill: 3, phases, userId: user.id });
   mockSession(user.id);
   mockClock();
 
@@ -57,7 +57,7 @@ describe(getPathGoalPreparation, () => {
   });
 
   it("counts a bank item's first answer for mastery only when it was cold", async () => {
-    const { goal, items, user } = await setup();
+    const { goal, items, user } = await setup([4]);
     const [seenInLesson, ...practiceItems] = items;
     const coldItems = practiceItems.slice(0, 6);
 

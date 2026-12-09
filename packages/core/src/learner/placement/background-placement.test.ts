@@ -71,10 +71,13 @@ async function answer(
   });
 }
 
-async function answerAsNurseUpToTheLastScreen(goalId: string) {
+async function answerAsNurseUpToTheLastScreen(goalId: string, kind: "exam" | "learn" = "exam") {
   await answer(goalId, { purpose: "deep", question: "purpose" });
   await answer(goalId, { level: "none", question: "level" });
-  await answer(goalId, { question: "targetDate", targetDate: null });
+
+  if (kind === "exam") {
+    await answer(goalId, { question: "targetDate", targetDate: null });
+  }
 
   await answer(goalId, {
     answer: { declined: false, job: "ICU nurse", status: "work" },
@@ -82,8 +85,8 @@ async function answerAsNurseUpToTheLastScreen(goalId: string) {
   });
 }
 
-async function answerAsNurse(goalId: string) {
-  await answerAsNurseUpToTheLastScreen(goalId);
+async function answerAsNurse(goalId: string, kind: "exam" | "learn" = "exam") {
+  await answerAsNurseUpToTheLastScreen(goalId, kind);
 
   await answer(goalId, {
     answer: { declined: false, studies: [{ field: "health", subject: "Nursing" }] },
@@ -158,7 +161,7 @@ describe("a background in the goal's field", () => {
 
   it("keeps a learn goal at the chosen level without an inline background check", async () => {
     const { goalId } = await startGoal({}, "learn");
-    await answerAsNurse(goalId);
+    await answerAsNurse(goalId, "learn");
 
     const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
 

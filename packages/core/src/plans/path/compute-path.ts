@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { type Wording } from "../../library/exams/words/learner-exam";
 import { type PlanContext } from "../_utils/plan-context";
 import { hashKeyed } from "../_utils/plan-inputs-key";
 import { LEARN_KINDS } from "../path/plan-item-rules";
@@ -77,14 +78,16 @@ export async function computePath({
   now = new Date(),
   relearnSkillIds,
   state = context.state,
+  wording,
 }: {
   client?: Pick<TransactionClient, "goalSet" | "lesson">;
   context: PlanContext;
   now?: Date;
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanState;
+  wording?: Wording;
 }) {
-  const loaded = await loadPathInputs({ client, context, now, relearnSkillIds, state });
+  const loaded = await loadPathInputs({ client, context, now, relearnSkillIds, state, wording });
   const built = buildPath(loaded.input);
   const { settings } = built;
   const saved = { ...state, graph: loaded.fullGraph, settings: built.settings };

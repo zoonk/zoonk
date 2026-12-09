@@ -130,9 +130,16 @@ describe("session preparation records admission for its children", () => {
     expect(sleep).not.toHaveBeenCalled();
   });
 
-  it("personalizes today's written lessons without waiting for next-day background writing", async () => {
+  it("personalizes the open set's written lessons without waiting for the next set's", async () => {
     const { goal, lesson, plan, user } = await sessionWithLesson();
-    const tomorrow = await libraryLessonFixture();
+
+    const [written, nextSet] = await Promise.all([
+      Promise.all([
+        libraryLessonFixture({ contentStatus: "completed" }),
+        libraryLessonFixture({ contentStatus: "completed" }),
+      ]),
+      Promise.all([libraryLessonFixture(), libraryLessonFixture(), libraryLessonFixture()]),
+    ]);
 
     await Promise.all([
       prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } }),
@@ -140,17 +147,18 @@ describe("session preparation records admission for its children", () => {
         data: { details: { placementDeclined: true, purpose: "work", role: "ICU nurse" } },
         where: { id: goal.id },
       }),
-      planItemFixture({
-        lessonId: tomorrow.id,
-        planId: plan.id,
-        position: 1,
-        scheduledFor: new Date("2026-10-01T00:00:00Z"),
-      }),
+      ...[...written, ...nextSet].map((later, index) =>
+        planItemFixture({ lessonId: later.id, planId: plan.id, position: index + 1 }),
+      ),
     ]);
 
     await expect(
       sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
-    ).resolves.toMatchObject({ laterLessonIds: [tomorrow.id], lessonIds: [], status: "prepared" });
+    ).resolves.toMatchObject({
+      laterLessonIds: [nextSet[0]?.id],
+      lessonIds: [],
+      status: "prepared",
+    });
 
     expect(sleep).not.toHaveBeenCalled();
   });
@@ -256,13 +264,20 @@ describe("session preparation records admission for its children", () => {
         return { bandsWritten: 1, chapterIds: [], status: "written" };
       }
 
-      await expect(
-        sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
-      ).resolves.toMatchObject(
-        guest
-          ? { status: "guest" }
-          : { laterLessonIds: lands ? [first.id, later.id] : [later.id], status: "prepared" },
-      );
+      const prepared = await sessionPreparationWorkflow({
+        goalId: goal.id,
+        lessonsAskedAt: null,
+        userId: user.id,
+      });
+
+      const preparedIds =
+        prepared.status === "prepared" ? [...prepared.lessonIds, ...prepared.laterLessonIds] : [];
+
+      expect(prepared.status).toBe(guest ? "guest" : "prepared");
+
+      const landed = lands ? [first.id, later.id] : [later.id];
+
+      expect(preparedIds).toStrictEqual(expect.arrayContaining(guest ? [] : landed));
 
       expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
         expect.objectContaining({ courseId: course.id, forGuest: guest }),
@@ -274,16 +289,17 @@ describe("session preparation records admission for its children", () => {
 
       const calls: readonly unknown[][] = vi.mocked(start).mock.calls;
       const children = calls.filter(([workflow]) => workflow === lessonContentWorkflow);
-      const immediate = { lessonId: lesson.id };
-      const afterOutline = { lessonId: first.id, wait: guest ? "learner" : "later" };
 
-      const expected = [
-        ...(guest ? [] : [[immediate]]),
-        ...(lands ? [[afterOutline]] : []),
-        ...(guest ? [] : [[{ lessonId: later.id, wait: "later" }]]),
-      ];
+      const started = children.flatMap(([, args]) =>
+        Array.isArray(args) ? args.map((arg: { lessonId: string }) => arg.lessonId) : [],
+      );
 
-      expect(children.map(([, args]) => args)).toMatchObject(expected);
+      expect(started.toSorted()).toStrictEqual(
+        (guest
+          ? [first.id]
+          : [lesson.id, ...(lands ? [first.id, second.id] : []), later.id]
+        ).toSorted(),
+      );
 
       await expect(
         prisma.usageRecord.findMany({

@@ -5,7 +5,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { placementItemBank } from "../learner/_test-utils/placement-tap-items";
-import { loadSkillsToConfirm } from "../learner/_utils/load-skill-claims";
+import { loadClaimEvents } from "../learner/_utils/load-skill-claims";
+import { readSkillClaims } from "../learner/_utils/skill-claims";
 import { finishGoalPlacement } from "../learner/placement/finish-goal-placement";
 import { type OwnLevel } from "../learner/placement/placement-steps";
 import { markPlanInputsUntil } from "./_test-utils/mark-plan-inputs";
@@ -104,9 +105,11 @@ describe("a language exam's listening basics at the learner's own level", () => 
 
     const basics = [sounds?.id ?? "", exchanges?.id ?? ""];
 
-    await expect(
-      loadSkillsToConfirm({ goalId: goal.id, skillIds: basics, userId: user.id }),
-    ).resolves.toStrictEqual(new Set(basics));
+    const events = await loadClaimEvents({ goalId: goal.id, skillIds: basics, userId: user.id });
+
+    expect([...readSkillClaims(events)].filter(([, claim]) => claim === "toConfirm")).toStrictEqual(
+      basics.map((skillId) => [skillId, "toConfirm"]),
+    );
   });
 
   it("start past the basics when the learner says they know Listening well", async () => {

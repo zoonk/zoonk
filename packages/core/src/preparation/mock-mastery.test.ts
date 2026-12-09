@@ -9,10 +9,10 @@ import {
   runningMock,
   scheduledMockSetup,
 } from "../exams/mocks/_test-utils/scheduled-mock";
+import { startMock } from "../exams/mocks/_test-utils/start-mock-block";
 import { finishMock } from "../exams/mocks/finish-mock";
 import { getMock } from "../exams/mocks/get-mock";
 import { saveMockAnswer } from "../exams/mocks/save-mock-answer";
-import { startMock } from "../exams/mocks/start-mock";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { SESSION_NOW, SESSION_TODAY } from "../sessions/_test-utils/session-goal";
 import { getPathGoalPreparation } from "./get-goal-preparation";

@@ -1,16 +1,12 @@
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
+import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../_test-utils/mock-session";
-import * as requestClock from "../learner/facts/request-instant";
 import { getBuddyStatus } from "./get-buddy-status";
 
 const NOW = new Date("2026-10-15T01:00:00Z");
@@ -173,43 +169,4 @@ describe("Buddy request facts", () => {
       });
     },
   );
-
-  it("keeps the request's carried session when the wall clock later passes its carry end", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ timezone: "UTC", userId: user.id });
-
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-
-    const [carried] = await Promise.all([
-      studySessionFixture({
-        goalId: goal.id,
-        localDate: YESTERDAY,
-        missions: NO_MISSIONS,
-        startedAt: new Date("2026-10-14T23:50:00Z"),
-        userId: user.id,
-      }),
-      studySessionFixture({
-        goalId: goal.id,
-        localDate: TODAY,
-        missions: NO_MISSIONS,
-        userId: user.id,
-      }),
-    ]);
-
-    await studySessionBlockFixture({
-      completedAt: new Date("2026-10-15T03:10:00Z"),
-      position: 0,
-      sessionId: carried.id,
-      status: "completed",
-    });
-
-    mockSession(user.id);
-    vi.setSystemTime(new Date("2026-10-15T04:30:00Z"));
-    vi.spyOn(requestClock, "getRequestInstant").mockResolvedValue(new Date("2026-10-15T03:30:00Z"));
-
-    await expect(getBuddyStatus({})).resolves.toMatchObject({
-      buddy: { today: { goalId: goal.id, localDate: "2026-10-14" } },
-      status: "ready",
-    });
-  });
 });

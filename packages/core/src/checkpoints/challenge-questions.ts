@@ -90,7 +90,7 @@ export async function loadChallengeContext({ goal, items }: { goal: Goal; items:
   };
 }
 
-export function loadAskedSkillIds({
+function loadAskedSkillIds({
   context,
   item,
 }: {

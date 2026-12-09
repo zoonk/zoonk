@@ -9,10 +9,10 @@ import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { trackServerEvent } from "../../analytics/server";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { answerRight, runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startMock } from "./start-mock";
 import { submitMockSection } from "./submit-mock-section";
 
 describe("mock exams", () => {

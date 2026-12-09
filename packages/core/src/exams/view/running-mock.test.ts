@@ -3,10 +3,10 @@ import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { answerRight, scheduledMockSetup } from "../mocks/_test-utils/scheduled-mock";
+import { startMock } from "../mocks/_test-utils/start-mock-block";
 import { getMockOptions } from "../mocks/get-mock-options";
 import { mockConditionsSchema } from "../mocks/mock-contract";
 import { startAnytimeMock } from "../mocks/start-anytime-mock";
-import { startMock } from "../mocks/start-mock";
 import { getExamView } from "./get-exam-view";
 
 async function examOf(goalId: string) {

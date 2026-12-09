@@ -9,7 +9,7 @@ import { computePath, hasSavedPath } from "./path/compute-path";
 import { type OnPathLessonStates } from "./path/open-lesson-states";
 import { unlessPlanConflict, withPlanRetry } from "./plan-conflict";
 
-export { type OnPathLessonStates, readOpenPathLessonStates } from "./path/open-lesson-states";
+export { type OnPathLessonStates } from "./path/open-lesson-states";
 
 type PathUpdate = {
   change?: PlanChangeRecord;

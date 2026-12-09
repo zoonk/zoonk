@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -7,8 +8,11 @@ import {
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { mockSession } from "../_test-utils/mock-session";
+import { decidePathChange } from "../plans/decide-plan-change";
+import { getGoalPath } from "../plans/get-goal-plan";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
-import { expectSet, startedStop } from "./_test-utils/play-stop";
+import { expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
 import {
   SET_NOW,
   SET_TODAY,
@@ -221,5 +225,145 @@ describe("a plan the previous release laid out on dates", () => {
     expect(plan.items.slice(0, 3).map((item) => item.lessonId)).toStrictEqual(
       lessons.slice(0, 3).map((lesson) => lesson.id),
     );
+  });
+
+  it("keeps its pending time change off the Plan before any write replaces it", async () => {
+    setClock();
+    const { goal } = await datedPlanFixture();
+    const read = await getGoalPath(goal.id);
+
+    expect(read.status === "ready" ? read.plan.changes : null).toStrictEqual([]);
+  });
+
+  it("finishes the lesson the previous release started, and the set goes on to the next", async () => {
+    setClock();
+    const { active, chapters, goal, lessons } = await datedPlanFixture();
+    const lesson = pick(lessons, 0);
+
+    await startedStop({ goalId: goal.id, setId: null, stopKey: `lesson:${lesson.id}` });
+    await playLesson({ lessonId: lesson.id, steps: chapters[0]?.rows[0]?.steps ?? [] });
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: active.id } }),
+    ).resolves.toMatchObject({ status: "completed" });
+
+    const after = await getGoalNext({ goalId: goal.id });
+
+    expect(expectSet(after.status === "ready" ? after.next : undefined).nextKey).toBe(
+      `lesson:${pick(lessons, 1).id}`,
+    );
+  });
+
+  it("undoes a content change the previous release applied from its stored snapshot", async () => {
+    setClock();
+    const { goal, items, lessons, plan } = await datedPlanFixture();
+
+    const current = await prisma.plan.update({
+      data: { settings: { difficultyBias: "harder" } },
+      include: { items: { orderBy: { position: "asc" } } },
+      where: { id: plan.id },
+    });
+
+    const change = await prisma.planChange.create({
+      data: {
+        kind: "edited",
+        payload: {
+          effect: { endDateAfter: null, endDateBefore: null, lessonsAdded: 0, lessonsRemoved: 0 },
+          operations: [{ bias: "harder", kind: "setDifficultyBias" }],
+          source: "learner",
+          todaySession: "unchanged",
+          versionAfter: current.version,
+        },
+        planId: plan.id,
+        reason: "",
+        status: "applied",
+      },
+    });
+
+    await prisma.planChangeSnapshot.create({
+      data: {
+        changeId: change.id,
+        plan: {
+          coveredShare: 0.8,
+          estimateHours: 3,
+          inputsKey: null,
+          items: current.items.map((item) => ({
+            chapterId: item.chapterId,
+            completedAt: null,
+            facts: null,
+            id: item.id,
+            kind: item.kind,
+            lessonId: item.lessonId,
+            lessons: item.lessons,
+            minutes: 4,
+            phase: item.phase,
+            scheduledFor: "2026-09-30",
+            skillId: item.skillId,
+            status: item.status,
+            titleSnapshot: item.titleSnapshot,
+          })),
+          phases: [],
+          sourceSkillIds: [],
+          state: {
+            goal: { dailyMinutes: 30, targetDate: "2026-12-01" },
+            graph: current.graph,
+            settings: { difficultyBias: "standard" },
+          },
+          summary: null,
+          todaySession: null,
+        },
+      },
+    });
+
+    mockSession(goal.userId);
+
+    await expect(
+      decidePathChange({ changeId: change.id, decision: { status: "undone" }, goalId: goal.id }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    const saved = await prisma.plan.findUniqueOrThrow({
+      include: { items: { orderBy: { position: "asc" } } },
+      where: { id: plan.id },
+    });
+
+    expect(saved.inputsKey).toMatch(/^path:/u);
+    expect(saved.settings).toMatchObject({ difficultyBias: "standard" });
+
+    expect(
+      saved.items.flatMap((item) => (item.kind === "lesson" ? [item.lessonId] : [])),
+    ).toStrictEqual(lessons.map((lesson) => lesson.id));
+
+    expect(items).toHaveLength(saved.items.length);
+  });
+
+  it("reads an exam's plan before the exam has words in the learner's language", async () => {
+    setClock();
+    const citation = { passage: "Língua Estrangeira", sourceId: "notice" };
+    const option = { choiceGroup: "Língua Estrangeira", citation, questions: 5, topics: [] };
+
+    const blueprint = await examBlueprintFixture({
+      language: "pt",
+      structure: {
+        formats: [],
+        mock: null,
+        rules: [],
+        subjects: [
+          { ...option, name: "Língua Inglesa", weight: null },
+          { ...option, name: "Língua Espanhola", weight: null },
+        ],
+      },
+    });
+
+    const { goal } = await setGoalFixture({
+      goal: { examBlueprintId: blueprint.id, kind: "exam", language: "en" },
+      inputsKey: null,
+    });
+
+    const read = await getGoalPath(goal.id);
+
+    expect(read.status === "ready" ? read.plan.examChoices[0]?.options : null).toMatchObject([
+      { name: "Língua Inglesa" },
+      { name: "Língua Espanhola" },
+    ]);
   });
 });

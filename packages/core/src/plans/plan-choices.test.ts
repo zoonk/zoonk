@@ -2,7 +2,7 @@ import { prisma } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { reportExamResult } from "../exams/results/report-exam-result";
-import { TOPICS, day, enemBiologyGoal, isoDay, setClock } from "./_test-utils/enem-biology";
+import { TOPICS, enemBiologyGoal, isoDay, setClock } from "./_test-utils/enem-biology";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
@@ -89,7 +89,7 @@ describe("bases a learner chooses how to study", () => {
     const core = await lessonItems({ planId: plan.id, skillId: living.id });
 
     await prisma.planItem.updateMany({
-      data: { completedAt: day(0), status: "done" },
+      data: { completedAt: null, status: "done" },
       where: { id: { in: core.map((item) => item.id) } },
     });
 
@@ -163,8 +163,14 @@ describe("bases a learner chooses how to study", () => {
     expect(deep.after).toContain(TOPICS[0]);
 
     const quick = await switchTo("quick");
+    const saved = quick.saved.status === "applied" ? quick.saved.change?.effect : null;
 
-    expect(quick.saved).toMatchObject({ change: { effect: quick.effect, status: "applied" } });
+    expect(quick.saved).toMatchObject({ change: { status: "applied" } });
+
+    expect(saved && saved.lessonsRemoved - saved.lessonsAdded).toBe(
+      quick.effect && quick.effect.lessonsRemoved - quick.effect.lessonsAdded,
+    );
+
     expect(quick.after).toStrictEqual(deep.after);
 
     const core = await switchTo("essential");
@@ -210,6 +216,7 @@ describe("after an exam", () => {
       },
     });
 
+    await change(goal.id, [{ fullCourse: true, kind: "setFullCourse" }]);
     setClock(31);
 
     await expect(

@@ -18,7 +18,6 @@ import { getStudyBlockStory } from "../../sessions/get-study-block-story";
 import { settleOwedSessionDay } from "../../sessions/settle-owed-session-day";
 import { writeLanguageStepEvidence } from "../levels/record-language-evidence";
 import { dismissMistakePattern } from "./dismiss-mistake-pattern";
-import { findFreshMistakePatternWithDrill } from "./find-fresh-pattern";
 import { checkMistakePattern } from "./find-mistake-pattern";
 import { getMistakePattern } from "./get-mistake-pattern";
 import { practiceMistakePattern } from "./practice-mistake-pattern";
@@ -323,10 +322,6 @@ describe("mistake patterns", () => {
       pattern: { drill: DRILL, practiced: false, title: "since e for" },
       status: "ready",
     });
-
-    await expect(
-      findFreshMistakePatternWithDrill({ goalId: goal.id, language: "en", userId: user.id }),
-    ).resolves.toMatchObject({ id: pattern.id });
 
     const session = await studySessionFixture({
       goalId: goal.id,

@@ -286,6 +286,10 @@ export async function buildSeededSets({
   today: SeededToday | null;
 }) {
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+
+  // The seed writes the persona's sessions again on every run, so its sets are built again too.
+  await prisma.goalSet.deleteMany({ where: { goalId } });
+
   const facts = await loadSetFacts({ goal, now });
 
   if (!facts) {

@@ -133,7 +133,7 @@ async function projectPath({
     return context ? [] : null;
   }
 
-  const { built } = await computePath({ client, context, now });
+  const { built } = await computePath({ client, context, now, wording: "read" });
 
   return built.items.map(({ completedAt: _completedAt, facts: _facts, ...item }) => item);
 }
@@ -144,7 +144,7 @@ export async function loadPlanPathData({ context, now }: { context: PlanContext;
       return { bases: [], graph: context.state.graph, items: [], phases: context.phases };
     }
 
-    const { bases, built } = await computePath({ context, now });
+    const { bases, built } = await computePath({ context, now, wording: "read" });
 
     return { bases, graph: built.graph, items: built.items, phases: built.phases };
   }

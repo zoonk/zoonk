@@ -53,7 +53,7 @@ export async function loadMeasuredSkills({
   ]);
 
   const graph = parsePlanGraph(row?.graph);
-  const { examChoices, examSubjects, fullCourse, skippedAreas } = parsePlanSettings(row?.settings);
+  const { examChoices, examSubjects, skippedAreas } = parsePlanSettings(row?.settings);
   const skipped = new Set(skippedAreas);
 
   const graphSkills = graph.skills.filter(
@@ -104,5 +104,5 @@ export async function loadMeasuredSkills({
     })),
   ];
 
-  return { fullCourse, graph, picks: { examChoices, examSubjects }, plan, skills, survivorOf };
+  return { graph, picks: { examChoices, examSubjects }, plan, skills, survivorOf };
 }

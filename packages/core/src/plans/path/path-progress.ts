@@ -28,7 +28,7 @@ export function isPathFinished({
     lessons.length > 0 &&
     lessons.every((item) => isPathLessonFinished(item)) &&
     items.every(
-      (item) => !isRequiredChallenge(item, phaseChallengesRequired) || item.status === "done",
+      (item) => !isRequiredChallenge(item, phaseChallengesRequired) || isPathLessonFinished(item),
     )
   );
 }
@@ -46,8 +46,7 @@ export function getPathPhaseStates({
     (item) => isPathLesson(item) || isRequiredChallenge(item, phaseChallengesRequired),
   );
 
-  const isPending = (item: Work) =>
-    item.kind === "boss" ? item.status !== "done" : !isPathLessonFinished(item);
+  const isPending = (item: Work) => !isPathLessonFinished(item);
 
   const current = required.find((item) => isPending(item))?.phase ?? null;
   const byPhase = Map.groupBy(required, (item) => item.phase);

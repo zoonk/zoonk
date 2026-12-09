@@ -33866,10 +33866,6 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
-          "examName": {
-            "nullable": true,
-            "type": "string"
-          },
           "fullLength": {
             "type": "boolean",
             "description": "A mock the length of the real exam; a short one is half of it. False outside mocks"
@@ -34043,11 +34039,6 @@
               "additionalProperties": false
             }
           },
-          "startTime": {
-            "nullable": true,
-            "description": "When the real exam starts, \"HH:MM\" in timeZone",
-            "type": "string"
-          },
           "status": {
             "type": "string",
             "enum": [
@@ -34061,10 +34052,6 @@
               "waiting"
             ],
             "description": "upcoming before its preceding lessons finish, while a reached phase challenge with an established offer waits for a day with room, or before a weekly challenge or mock's calendar date; ready or started when offered; tried after a loss today; done once won; plusRequired while locked; waiting when reached but its offer is not yet established, or while its goal is paused. queued is retained for older clients and is never returned"
-          },
-          "timeZone": {
-            "nullable": true,
-            "type": "string"
           },
           "title": {
             "type": "string"
@@ -34119,7 +34106,6 @@
           "blockId",
           "call",
           "estimatedMinutes",
-          "examName",
           "fullLength",
           "goalId",
           "kind",
@@ -34139,9 +34125,7 @@
           "result",
           "reward",
           "sections",
-          "startTime",
           "status",
-          "timeZone",
           "title",
           "topics",
           "written",
@@ -58751,10 +58735,6 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
-          "canMove": {
-            "type": "boolean",
-            "description": "\"Move to Monday\" is possible before it starts"
-          },
           "ceremony": {
             "nullable": true,
             "description": "Once it's over, the one milestone the learner hasn't been shown yet (a belt it crossed, new glasses), until POST /me/milestones/{milestoneId}/views marks it shown; null before it's over and once it's been shown",
@@ -59602,7 +59582,6 @@
           "blockId",
           "brainPower",
           "breakUntil",
-          "canMove",
           "ceremony",
           "certificates",
           "checklist",
@@ -62789,9 +62768,6 @@
           "mistakeFixed": {
             "type": "boolean"
           },
-          "pauseSuggested": {
-            "type": "boolean"
-          },
           "reinforcementLessons": {
             "nullable": true,
             "description": "Actual available reinforcement lessons for the checkpoint's misses, using the same selection as the rematch scheduler; null for other blocks",
@@ -62843,7 +62819,6 @@
           "hyperdrive",
           "isCorrect",
           "mistakeFixed",
-          "pauseSuggested",
           "reinforcementLessons",
           "savedToNotebook",
           "transcript",
