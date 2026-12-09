@@ -19,7 +19,13 @@ const NOW = new Date("2020-09-28T12:00:00Z");
 
 async function setup() {
   const user = await userFixture();
-  const library = await planLibraryFixture({ skills: [{ lessons: 8 }, { lessons: 6 }] });
+
+  const library = await planLibraryFixture({
+    skills: [
+      { area: "Math", lessons: 8 },
+      { area: "Biology", lessons: 6 },
+    ],
+  });
 
   const { goal, plan } = await unplannedGoalFixture({
     details: { level: "intermediate" },
@@ -174,30 +180,6 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
     ).resolves.not.toBeNull();
 
     await expectOwedLessons({ goalId: goal.id, userId: user.id });
-  });
-
-  it("owes no lessons for a change saved while the plan is still in setup", async () => {
-    const user = await userFixture();
-
-    const { goal, plan } = await unplannedGoalFixture({
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-
-    await expect(
-      changeGoalPath({
-        goalId: goal.id,
-        input: { operations: [{ kind: "setDailyMinutes", minutes: 30 }], timeZone: "UTC" },
-      }),
-    ).resolves.toStrictEqual({ change: null, status: "applied" });
-
-    await expect(listOwed(user.id)).resolves.toStrictEqual([]);
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      lessonsAskedAt: null,
-    });
   });
 
   it("owes no lessons for a base choice that leaves the plan as it was", async () => {

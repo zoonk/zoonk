@@ -110,7 +110,7 @@ describe("a new plan's quick lessons, created after it's saved", () => {
 
       await changeGoalPath({
         goalId: goal.id,
-        input: { operations: [{ kind: "setDailyMinutes", minutes: 45 }], timeZone: "UTC" },
+        input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }], timeZone: "UTC" },
       });
     });
 
@@ -118,8 +118,8 @@ describe("a new plan's quick lessons, created after it's saved", () => {
 
     const [quick] = await findQuickLessons(living.id);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      dailyMinutes: 45,
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      settings: { difficultyBias: "harder" },
     });
 
     await expect(skillLessons({ planId: plan.id, skillId: living.id })).resolves.toStrictEqual([

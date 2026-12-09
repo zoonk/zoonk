@@ -163,11 +163,11 @@ describe(runPlanSetupTask, () => {
     const { goal, library, plan } = await routineGoal();
 
     await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).resolves.toStrictEqual({
-      setupTasks: ["placement", "routine"],
+      setupTasks: ["placement"],
       status: "created",
     });
 
-    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement", "routine"]);
+    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement"]);
     await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
     expect(selectRelevantMemoryFacts).not.toHaveBeenCalled();
     expect(fitPlanToRoutineFacts).not.toHaveBeenCalled();
@@ -202,14 +202,14 @@ describe(runPlanSetupTask, () => {
       planItemIds: expect.arrayContaining(testedOut.map((item) => item.id)),
     });
 
-    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["routine"]);
+    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual([]);
   });
 
   it("asks about the notice's day once: a failed ask is retried, and a retry after it asks nothing", async () => {
     const { goal, library, plan } = await examInAnotherMonth();
 
     await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).resolves.toMatchObject({
-      setupTasks: ["placement", "routine", "notice"],
+      setupTasks: ["placement", "notice"],
     });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
@@ -236,6 +236,6 @@ describe(runPlanSetupTask, () => {
       },
     ]);
 
-    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement", "routine"]);
+    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement"]);
   });
 });
