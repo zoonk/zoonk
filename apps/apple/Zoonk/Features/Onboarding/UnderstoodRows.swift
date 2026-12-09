@@ -13,20 +13,14 @@ enum UnderstoodField: String, Equatable, Sendable {
   case readingScript
   case contentCountry
   case languageFocus
-  case studyTime
 
   enum Editor {
     case text
     case date
-    case time
   }
 
   var editor: Editor {
-    switch self {
-    case .targetDate: .date
-    case .studyTime: .time
-    default: .text
-    }
+    self == .targetDate ? .date : .text
   }
 }
 
@@ -265,39 +259,6 @@ enum UnderstoodRows {
       value: country.name,
       badge: badge,
       field: country.editable ? .contentCountry : nil)
-  }
-
-  static func scheduleRow(
-    _ understood: Components.Schemas.GoalUnderstandingGoals
-  ) -> UnderstoodRow? {
-    let schedule = understood.schedule
-    // The card shows the minutes only when the words said them.
-    let minutesSaid =
-      understood.goals.first
-      .flatMap { try? UnderstoodFacts($0.draft.value1) }?.details?.answered?.contains("schedule")
-      ?? false
-    let when = schedule.studyTimeNote ?? schedule.studyTime.flatMap(timeOfDay)
-    let minutes =
-      minutesSaid
-      ? String(
-        localized: LocalizedStringResource(
-          "\(studyDuration(minutes: schedule.dailyMinutes)) a day",
-          table: "Onboarding", comment: "How long the learner studies each day"))
-      : nil
-    let parts = [when, minutes].compactMap(\.self)
-
-    guard !parts.isEmpty else {
-      return nil
-    }
-
-    return UnderstoodRow(
-      id: "schedule",
-      label: LocalizedStringResource(
-        "When you study", table: "Onboarding", comment: "Row with when the learner studies"),
-      value: parts.joinedFacts(),
-      valueFacts: parts,
-      field: .studyTime,
-      editValue: schedule.studyTime ?? "")
   }
 
   /// The material the plan follows, by title; pasted text has none. Material with nothing to read
@@ -565,6 +526,11 @@ enum UnderstoodRows {
     // A language certificate's dates come from its official guide, any other exam's from its notice.
     let isGuide = facts.kind == "exam" && facts.targetLanguage != nil
 
+    // Only an exam's date is a fact about the goal; any other goal has none.
+    guard facts.kind == "exam" else {
+      return nil
+    }
+
     if let targetDate = facts.targetDate, day(targetDate) != nil {
       let official = examDates.first {
         $0.source != nil && !$0.estimated && $0.date == targetDate
@@ -581,10 +547,7 @@ enum UnderstoodRows {
 
       return UnderstoodRow(
         id: "targetDate",
-        label: facts.kind == "exam"
-          ? examDateLabel
-          : LocalizedStringResource(
-            "End date", table: "Onboarding", comment: "Row with the date a goal aims for"),
+        label: examDateLabel,
         value: PlanDate.format(targetDate, .row, today: from),
         note: official.flatMap { daysLeft(until: $0.date, today: from) }
           ?? suggested.map { noticeDayText($0.date, today: from) },
@@ -593,7 +556,7 @@ enum UnderstoodRows {
     }
 
     // A booked exam's day is the learner's own booking, which the date question asks.
-    guard facts.kind == "exam", facts.details?.examDay != "booked" else {
+    guard facts.details?.examDay != "booked" else {
       return nil
     }
 
@@ -799,15 +762,4 @@ enum UnderstoodRows {
     return Calendar.isoLocal.date(
       from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
   }
-
-  private static func timeOfDay(_ value: String) -> String? {
-    let parts = value.split(separator: ":").compactMap { Int($0) }
-
-    guard parts.count >= 2, (0..<24).contains(parts[0]), (0..<60).contains(parts[1]) else {
-      return nil
-    }
-
-    return PlanDate.timeOfDay(minutes: parts[0] * 60 + parts[1])
-  }
-
 }

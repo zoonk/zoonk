@@ -7,7 +7,7 @@ struct MockChooserScreen: View {
     ShownGoalPage { goal in
       MockChooserContent(goalId: goal.id, options: exam.mockOptions(goalId: goal.id))
     }
-    .barTitleAfterHero(String(localized: "An extra mock exam", table: "Mock"))
+    .barTitleAfterHero(String(localized: "Mock exams", table: "Mock"))
   }
 }
 
@@ -85,9 +85,9 @@ private struct MockChooser: View {
   private var isOpen: Bool { view.access == .open }
   private var isWaitingForChoice: Bool { pickedOption.flatMap(pendingChoice) != nil }
   private var severalDays: Bool { view.options.filter { $0.kind == .full }.count > 1 }
-  /// The shortest whole-exam size is picked as the page opens, so Start is never a dead end.
+  /// The exam's real paper, whole, is picked as the page opens, so Start is never a dead end.
   private var pickedOption: MockOption? {
-    let id = picked ?? (view.options.first { $0.kind == .half } ?? view.options.first)?.id
+    let id = picked ?? (view.options.first { $0.kind == .full } ?? view.options.first)?.id
     return view.options.first { $0.id == id }
   }
 
@@ -156,10 +156,7 @@ private struct MockChooser: View {
   @ViewBuilder
   private var intro: some View {
     Section {
-      PageHeader(
-        LocalizedStringResource("An extra mock exam", table: "Mock"),
-        supporting: detail
-      )
+      PageHeader(LocalizedStringResource("Mock exams", table: "Mock"))
     }
 
     if let running = view.running {
@@ -183,10 +180,9 @@ private struct MockChooser: View {
   /// An exam of several tests (an objective one in the morning, a written one in the afternoon).
   private var tests: Int { severalDays ? 0 : MockLabels.examTests(view.options) }
 
-  /// An exam of several tests lists each test and all of them first, then the shorter, objective-only
-  /// options; any other exam lists the exam, then one subject.
+  /// The exam, or each of its tests and all of them, then one subject at a time.
   private func leads(_ option: MockOption) -> Bool {
-    tests > 1 ? option.kind != .half && option.kind != .area : option.kind != .area
+    option.kind != .area
   }
 
   @ViewBuilder
@@ -212,13 +208,7 @@ private struct MockChooser: View {
       Section {
         ForEach(rest) { optionRow($0) }
       } header: {
-        if tests > 1 {
-          SectionTitle(
-            Text(
-              "Shorter, objective questions only", tableName: "Mock"))
-        } else {
-          SectionTitle(Text("One subject", tableName: "Mock", comment: "Mocks of one subject"))
-        }
+        SectionTitle(Text("One subject", tableName: "Mock", comment: "Mocks of one subject"))
       }
     }
   }
@@ -329,10 +319,6 @@ private struct MockChooser: View {
     }
 
     return nil
-  }
-
-  private var detail: Text {
-    Text("Your plan's mock exams stay as they are.", tableName: "Mock")
   }
 
   private var startLabel: Text {

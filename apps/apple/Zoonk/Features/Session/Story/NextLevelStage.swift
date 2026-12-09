@@ -42,27 +42,10 @@ struct NextLevelStage: View {
 
   @ViewBuilder
   private var words: some View {
-    switch offer {
-    case .level(let level):
-      leveled(
-        String(
-          localized: "Go deeper into \(level.title)", table: "Session",
-          comment:
-            "Title of the offer to study the next level of what the learner just finished. The argument is the goal's name, like \"Living on dividends\"."
-        ))
-    case .aim(let aim):
-      leveled(
-        String(
-          localized: "Aim for \(aim.to)", table: "Session",
-          comment:
-            "Title of the offer to go on to a language's next level once the learner finished one. The argument is a level, like B2."
-        ))
-    case .related:
-      StageStartWords(
-        title: LocalizedStringResource(
-          "Related courses", table: "Session",
-          comment:
-            "Title over a few courses the learner could study after finishing their goal."))
+    if offer.isOneStep {
+      leveled(offer.title)
+    } else {
+      StageStartWords(title: offer.title)
     }
   }
 
@@ -79,6 +62,28 @@ struct NextLevelStage: View {
 }
 
 extension NextLevelOffer {
+  /// What the offer is called wherever it shows: the story, Today and the Plan.
+  var title: String {
+    switch self {
+    case .level(let level):
+      String(
+        localized: "Go deeper into \(level.title)", table: "Session",
+        comment:
+          "Title of the offer to study the next level of what the learner just finished. The argument is the goal's name, like \"Living on dividends\"."
+      )
+    case .aim(let aim):
+      String(
+        localized: "Aim for \(aim.to)", table: "Session",
+        comment:
+          "Title of the offer to go on to a language's next level once the learner finished one. The argument is a level, like B2."
+      )
+    case .related:
+      String(
+        localized: "Related courses", table: "Session",
+        comment: "Title over a few courses the learner could study after finishing their goal.")
+    }
+  }
+
   /// Related courses are opened from their rows instead.
   var isOneStep: Bool {
     if case .related = self { false } else { true }

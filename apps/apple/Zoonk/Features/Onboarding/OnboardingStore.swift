@@ -18,7 +18,7 @@ final class OnboardingStore {
   @ObservationIgnored private var drafts: [String: Resource<OnboardingDraft>] = [:]
   @ObservationIgnored private var onboardings: [String: Resource<GoalOnboarding>] = [:]
   @ObservationIgnored private var planLinks: [String: Resource<Components.Schemas.PlanLink>] = [:]
-  @ObservationIgnored private var revealDays: [String: Resource<PlanRevealRead>] = [:]
+  @ObservationIgnored private var revealNexts: [String: Resource<GoalNext>] = [:]
   /// A test's answers, which save even when the learner leaves while one is on its way.
   @ObservationIgnored private let saves: LearnerSaves
 
@@ -105,13 +105,9 @@ final class OnboardingStore {
     goal: Int,
     value: String?
   ) async throws {
-    var edit: [String: Any] = [
-      "field": field.rawValue, "value": value.map { $0 as Any } ?? NSNull(),
+    let edit: [String: Any] = [
+      "field": field.rawValue, "goal": goal, "value": value.map { $0 as Any } ?? NSNull(),
     ]
-
-    if field != .studyTime {
-      edit["goal"] = goal
-    }
 
     let draftEdit = try JSONDecoder().decode(
       Components.Schemas.OnboardingDraftEdit.self,
@@ -203,17 +199,11 @@ final class OnboardingStore {
   func createGoals(
     _ goals: [Components.Schemas.GoalDraftOutput],
     from draftID: String,
-    schedule: Components.Schemas.GoalUnderstandingGoals.SchedulePayload,
     timeZone: String
   ) async throws -> String {
     try await create(
       from: draftID,
-      .init(
-        dailyMinutes: schedule.dailyMinutes,
-        goals: try goals.map { try PracticeJSON.recode($0) },
-        studyDays: schedule.studyDays,
-        studyTime: schedule.studyTime,
-        timeZone: timeZone))
+      .init(goals: try goals.map { try PracticeJSON.recode($0) }, timeZone: timeZone))
   }
 
   /// `pausing` pauses that goal in the same write; a start the server refuses pauses nothing.
@@ -230,7 +220,6 @@ final class OnboardingStore {
     try await create(
       from: draft.id,
       .init(
-        dailyMinutes: Self.explanationMinutes,
         goals: [
           try Self.goalDraft([
             "details": ["onboardingId": draft.id, "question": draft.prompt],
@@ -247,7 +236,6 @@ final class OnboardingStore {
     try await create(
       from: draft.id,
       .init(
-        dailyMinutes: Self.musicianshipMinutes,
         goals: [
           try Self.goalDraft([
             "details": [
@@ -308,23 +296,24 @@ final class OnboardingStore {
     return updated
   }
 
-  /// The reveal's Today: the goal's first day as Today will show it. Reading it writes nothing.
-  func revealToday(goalID: String) -> Resource<PlanRevealRead> {
-    if let resource = revealDays[goalID] {
+  /// What the reveal opens on: the goal's first set, or that its lessons are being chosen. Reading
+  /// it writes nothing.
+  func revealNext(goalID: String) -> Resource<GoalNext> {
+    if let resource = revealNexts[goalID] {
       return resource
     }
 
-    let resource: Resource<PlanRevealRead> = cache.resource(
+    let resource: Resource<GoalNext> = cache.resource(
       audience: .signedIn, domains: [.goals, .learnerModel, .userProgress]
     ) { [api] session in
       guard let session else {
         return nil
       }
 
-      return try await api.revealToday(goalID: goalID, token: session.bearerToken)
+      return try await api.goalNext(goalID: goalID, token: session.bearerToken)
     }
 
-    revealDays[goalID] = resource
+    revealNexts[goalID] = resource
     return resource
   }
 
@@ -463,35 +452,12 @@ final class OnboardingStore {
     return resource
   }
 
-  func startFromPlanLink(id: String, dailyMinutes: Int) async throws -> (
-    goalID: String, isNew: Bool
-  ) {
+  func startFromPlanLink(id: String) async throws -> (goalID: String, isNew: Bool) {
     try await ensureSession()
     return try await cache.onboardingWrite(invalidating: [.goals, .learningProfile]) {
       [api] identity in
-      try await api.startFromPlanLink(
-        id: id, dailyMinutes: dailyMinutes, token: identity.bearerToken)
+      try await api.startFromPlanLink(id: id, token: identity.bearerToken)
     }
-  }
-
-  /// `aim` asks about a language goal's other aim; nil answers for its own.
-  func timeAdvice(
-    goalID: String, week: ScheduleWeek, dailyMinutes: Int, aim: String? = nil
-  ) async throws -> TimeAdvice {
-    guard let token = session.authenticatedSession?.bearerToken else {
-      throw CancellationError()
-    }
-
-    return try await api.timeAdvice(
-      goalID: goalID, week: week, dailyMinutes: dailyMinutes, aim: aim, token: token)
-  }
-
-  func timeToCover(goalID: String, week: ScheduleWeek) async throws -> TimeToCover {
-    guard let token = session.authenticatedSession?.bearerToken else {
-      throw CancellationError()
-    }
-
-    return try await api.timeToCover(goalID: goalID, week: week, token: token)
   }
 
   /// Like `attachFile`, it saves even when the screen that asked goes away first.
@@ -672,10 +638,6 @@ final class OnboardingStore {
 
     return goalID
   }
-
-  private static let explanationMinutes = 5
-
-  private static let musicianshipMinutes = 15
 
   private static func goalDraft(_ json: [String: Any]) throws -> Components.Schemas.GoalDraft {
     try JSONDecoder().decode(

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Up next's line: the set's stops, the one shown large and how it stands. The day's review joins
-/// them only as that stop.
+/// them only as that stop. Each screen gives it its own room.
 struct UpNextLine: View {
   let next: NextSet
   /// Nil for what comes next.
@@ -23,7 +23,6 @@ struct UpNextLine: View {
         comment: "[session-progress] How far the learner is in a few lessons and their practice"),
       arrives: arrives
     )
-    .stageStartRoom()
   }
 }
 

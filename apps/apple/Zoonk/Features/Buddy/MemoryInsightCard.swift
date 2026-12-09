@@ -6,8 +6,6 @@ struct MemoryInsightCard: View {
   @AccessibilityFocusState private var isResultFocused: Bool
   @Environment(BuddyStore.self) private var store
 
-  let today: String
-  let dateKind: GoalDateKind
   let opened: MemoryInsight
   /// Held by Today, so the answer outlives the card when a layout change builds it again.
   @Binding var answer: Bool?
@@ -18,12 +16,10 @@ struct MemoryInsightCard: View {
   var onAnswering: () -> Void = {}
 
   init(
-    insight: MemoryInsight, today: String, dateKind: GoalDateKind, answer: Binding<Bool?>,
+    insight: MemoryInsight, answer: Binding<Bool?>,
     repriced: Binding<MemoryInsight?>,
     saving: VisitRequest<InsightAnswer>, onAnswering: @escaping () -> Void = {}
   ) {
-    self.today = today
-    self.dateKind = dateKind
     opened = insight
     _answer = answer
     _repriced = repriced
@@ -68,7 +64,6 @@ struct MemoryInsightCard: View {
           if let change = insight.planChange, change.status == .proposed {
             PlanEffectDiff(
               effect: try? StudyJSON.recode(change.effect, as: PlanEffect.self),
-              today: today, options: PlanChangeOptions(dateKind: dateKind),
               repriced: repriced != nil)
           }
         } actions: {

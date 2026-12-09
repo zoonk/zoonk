@@ -52,6 +52,7 @@ struct QuestionStep: View {
     case .addressForm, .work, .tools, .studies, .watch, .listen, .play, .read, .activities,
       .conditions, .learningSupport:
       EmptyView()
+    // The path has no time question; the spec lists it until the old flow is gone.
     case .schedule, .placement, .plan:
       EmptyView()
     }
@@ -842,8 +843,8 @@ private struct TextQuestion: View {
   }
 }
 
-/// A date is optional: like main, there's no date until the learner chooses one, and Continue
-/// without one goes on as Skip does.
+/// Main's `DateStep`: asked only for an exam. Its calendar's day to confirm, or the learner's own;
+/// not knowing it yet is the other answer, and Continue without one goes on as that does.
 private struct DateQuestion: View {
   let subject: String
   /// An exam the learner books their own day for: not having booked it yet is the other answer.
@@ -888,12 +889,7 @@ private struct DateQuestion: View {
     } else {
       QuestionForm {
         StepHeader(
-          subject: subject,
-          title: booked
-            ? Text("When is your exam?", tableName: "Onboarding")
-            : Text(
-              "Is there a date you're aiming for?", tableName: "Onboarding",
-              comment: "Onboarding question"),
+          subject: subject, title: Text("When is your exam?", tableName: "Onboarding"),
           description: passedNote.map { Text($0) })
 
         Section {
@@ -934,7 +930,11 @@ private struct DateQuestion: View {
         .locksWhileSaving()
       } buttons: {
         StepButtons(
-          skipLabel: booked ? Text("Not booked yet", tableName: "Onboarding") : nil,
+          skipLabel: booked
+            ? Text("Not booked yet", tableName: "Onboarding")
+            : Text(
+              "I don't know yet", tableName: "Onboarding",
+              comment: "Answers the exam date question: the learner doesn't know the date yet"),
           skipIcon: .skip
         ) {
           let targetDate: Any = if let date { isoDay(date) } else { NSNull() }
@@ -1000,11 +1000,6 @@ private struct DateQuestion: View {
     first: String,
     firstDay: Date
   ) -> some View {
-    let today = PlanDate.today()
-    let second = examDays.days.dropFirst().first.map {
-      PlanDate.format($0, .sentence, today: today, year: .never)
-    }
-    let date = PlanDate.format(first, .sentence, today: today)
     let estimated =
       examDays.estimated
       ? String(
@@ -1017,13 +1012,24 @@ private struct DateQuestion: View {
     QuestionForm {
       StepHeader(
         subject: subject,
-        title: second.map {
-          Text(
-            "Your exam is on \(date) (and \($0))",
-            tableName: "Onboarding",
-            comment: "An exam held over two days")
-        } ?? Text("Your exam is on \(date)", tableName: "Onboarding", comment: "An exam's date"),
+        title: examDays.days.count > 1
+          ? Text(
+            "Are these your exam dates?", tableName: "Onboarding",
+            comment: "Asks the learner to confirm the days of an exam held over several days")
+          : Text(
+            "Is this your exam date?", tableName: "Onboarding",
+            comment: "Asks the learner to confirm the exam's day"),
         description: notes.isEmpty ? nil : Text(notes.joinedSentences()))
+
+      Section {
+        FlowLayout(spacing: 12) {
+          ForEach(examDays.days, id: \.self) { day in
+            DateLeaf(isoDate: day, size: .page, today: PlanDate.today())
+          }
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+      }
     } buttons: {
       StepButtons(
         skipLabel: Text(

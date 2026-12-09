@@ -18,27 +18,29 @@ final class MockPointsTests: XCTestCase {
       parts: parts, unjudged: [])
   }
 
-  func testAMissedMinimumTakesTheHeadlineAndKeepsTheTotalInItsRows() {
+  /// The exam's tests keep their order whatever the mock reached, and the total joins them only
+  /// with a minimum of its own.
+  func testTheTestsKeepTheExamsOrderAndTheTotalOnlyWithItsOwnMinimum() {
     let result = points([test("Math", met: true), test("Writing", met: false)])
 
-    XCTAssertEqual(result.tests.map(\.name), ["Writing", "Math", nil])
-    XCTAssertEqual(result.missedMinimum?.title, "Below the minimum in Writing")
-    XCTAssertFalse(result.reachedEveryMinimum)
-  }
-
-  func testEveryMinimumReachedLeavesTheTotalOutWithoutItsOwnMinimum() {
-    let result = points([test("Math", met: true), test("Writing", met: true)])
-
     XCTAssertEqual(result.tests.map(\.name), ["Math", "Writing"])
-    XCTAssertNil(result.missedMinimum)
-    XCTAssertTrue(result.reachedEveryMinimum)
+    XCTAssertFalse(result.reachedEveryMinimum)
+
+    var withTotal = result
+    withTotal.minimum = PointsMinimum(unit: .points, value: 60)
+    XCTAssertEqual(withTotal.tests.map(\.name), ["Math", "Writing", nil])
   }
 
-  func testUnjudgedMinimumsReachNothing() {
-    let result = points([test("Math", met: nil)])
+  /// A minimum is one neutral line, the same whether or not the mock reached it.
+  func testAMinimumSaysItselfTheSameWhetherReachedOrNot() {
+    XCTAssertEqual(test("Math", met: false).requirement, ["Minimum: 8"])
+    XCTAssertEqual(test("Math", met: true).requirement, ["Minimum: 8"])
+  }
 
-    XCTAssertFalse(result.reachedEveryMinimum)
-    XCTAssertNil(result.missedMinimum)
+  func testEveryMinimumReached() {
+    XCTAssertTrue(
+      points([test("Math", met: true), test("Writing", met: true)]).reachedEveryMinimum)
+    XCTAssertFalse(points([test("Math", met: nil)]).reachedEveryMinimum)
   }
 
   func testAWrittenStandingThisVersionDoesntKnowKeepsTheEstimate() throws {

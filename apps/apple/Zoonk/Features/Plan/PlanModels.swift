@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// Every date is a calendar day.
+/// A plan is an ordered path of lessons: no dates but an exam's, and no time a day.
 struct GoalPlan: Decodable, Equatable, Sendable {
   struct Area: Decodable, Equatable, Identifiable, Sendable {
     /// The part of a focused area the learner named; nil when it's focused whole.
@@ -26,25 +26,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     let title: String
   }
 
-  struct End: Decodable, Equatable, Sendable {
-    let finishedOn: String?
-    let kind: String
-  }
-
-  struct Estimate: Decodable, Equatable, Sendable {
-    /// When the plan ends at this pace; nil while it can't tell.
-    let endDate: String?
-    /// Why a plan without a date has no `endDate`.
-    let finishReason: PlanForecast.Reason?
-    /// When studying everything would end, for an exam plan that stops at the exam.
-    let fullCourseEndDate: String?
-    let precision: PlanForecast.Precision?
-
-    var forecast: PlanForecast? {
-      PlanForecast(date: endDate, precision: precision, reason: finishReason)
-    }
-  }
-
   struct ExamChoice: Decodable, Hashable, Identifiable, Sendable {
     struct Option: Decodable, Equatable, Hashable, Sendable {
       let name: String
@@ -61,40 +42,50 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     var id: String { group }
   }
 
-  struct Feasibility: Decodable, Equatable, Sendable {
-    let coreFits: Bool
-    let coveredShare: Double
-    let deadline: String?
-    let deepensMostAsked: Bool
-    let fits: Bool
-    /// `exam` or `goal`.
-    let measure: String
-    let timeCovers: Bool
-  }
+  /// The exam's day: a fact about the exam, never a deadline.
+  struct ExamDate: Decodable, Equatable, Sendable {
+    /// The exam's day its notice gives, when the learner's date is another.
+    struct NoticeDay: Decodable, Equatable, Sendable {
+      let date: String
+      /// The likely day, while the edition's notice isn't out.
+      let estimated: Bool
+    }
 
-  /// A change the plan offers because it fits the learner's time: more lessons, or the exam's
-  /// optional study.
-  struct Offer: Decodable, Equatable, Sendable {
-    let canApply: Bool
-    let effect: PlanEffect
-    let fits: Bool
-    /// The optional lessons the extra offer adds; nil on the fit offer.
-    let lessons: Int?
-    let operations: [JSONValue]
+    /// Nil while nobody knows it.
+    let date: String?
+    /// The notice is an earlier edition's: the learner's own edition has none out yet.
+    let earlierNotice: Bool
+    /// The exam's likely day, not a confirmed one.
+    let estimated: Bool
+    /// The first day of a month the learner named.
+    let namedMonth: Bool
+    /// The month the learner named has no sitting; the closest ones to switch to.
+    let noSitting: ExamView.NoSitting?
+    let noticeDay: NoticeDay?
   }
 
   struct Bases: Decodable, Equatable, Sendable {
     struct Item: Decodable, Equatable, Identifiable, Sendable {
-      struct Minutes: Decodable, Equatable, Sendable {
+      /// How many lessons each way of studying it holds.
+      struct Lessons: Decodable, Equatable, Sendable {
         let deep: Int
         let essential: Int
         let quick: Int
+
+        func count(_ choice: BaseChoice) -> Int {
+          switch choice {
+          case .deep: deep
+          case .essential: essential
+          case .quick: quick
+          case .skip: 0
+          }
+        }
       }
 
       let area: String?
       let choice: BaseChoice
       let choices: [BaseChoice]
-      let minutes: Minutes
+      let lessons: Lessons
       let name: String
       let skillId: String
       let studied: Bool
@@ -103,6 +94,19 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     }
 
     let items: [Item]
+  }
+
+  /// A change made to the plan, or one it proposes: what it does in lessons and topics.
+  struct Change: Decodable, Equatable, Identifiable, Sendable {
+    let canApply: Bool
+    let canUndo: Bool
+    let effect: PlanEffect?
+    let id: String
+    let kind: String
+    /// Lessons a test or a placement found known.
+    let lessonsKnown: Int
+    let source: String
+    let status: String
   }
 
   struct Steering: Decodable, Equatable, Sendable {
@@ -228,6 +232,9 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
     /// `weekly`, `biweekly` or `finalWeeks`.
     let cadence: String
+    /// The final weeks' first day; nil when the plan has no date or is all final weeks, so
+    /// `finalWeeks` isn't offered.
+    let finalWeeksFrom: String?
     let parts: [String]
     let subjects: [Subject]?
 
@@ -243,124 +250,25 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     case usual
   }
 
+  /// The plan's lessons.
   struct Numbers: Decodable, Equatable, Sendable {
-    struct Context: Decodable, Equatable, Sendable {
-      let targetDate: String?
-    }
+    /// Lessons a test or a placement found known.
+    let known: Int
+    let studied: Int
+    /// Every lesson in the plan, the known ones included.
+    let total: Int
 
-    /// What's scheduled before the goal's date; nil without one.
-    let beforeDeadlineMinutes: Double?
-    let context: Context
-    /// Everything scheduled from today, after the date included.
-    let scheduledMinutes: Double
+    var done: Int { known + studied }
+
+    var share: Double { total > 0 ? min(1, Double(done) / Double(total)) : 0 }
   }
 
-  struct Schedule: Decodable, Equatable, Sendable {
-    struct MockSchedule: Decodable, Equatable, Sendable {
-      let count: Int
-      let everyWeeks: Int?
-      let nextDate: String
-      /// Sunday counted 0.
-      let weekday: Int?
-    }
-
-    /// The exam's day its notice gives, when the plan counts down to another.
-    struct NoticeDay: Decodable, Equatable, Sendable {
-      let date: String
-      /// The likely day, while the edition's notice isn't out.
-      let estimated: Bool
-    }
-
-    let dailyMinutes: Int
-    /// When the plan's mock exams come: on a weekday, or next on a day.
-    let mocks: MockSchedule?
-    /// Core's daily times for the time a day's picker.
-    let dailyTimes: [Int]
-    let fullCourse: Bool
-    /// The month the learner named has no sitting; the closest ones to switch to.
-    let noSitting: ExamView.NoSitting?
-    let noticeDay: NoticeDay?
-    let shape: WeekShape
-    let studyDays: Int
-    let targetDate: String?
-    /// The notice is an earlier edition's: the learner's own edition has none out yet.
-    let targetDateEarlierNotice: Bool
-    let targetDateEstimated: Bool
-    let targetDateNamedMonth: Bool
-    /// Minutes for each weekday, Sunday first; 0 is a rest day.
-    let weekdayMinutes: [Int]
-  }
-
-  /// What a weekend time of its own still needs: a weekend day to use it and a weekday whose time
-  /// it differs from (main's `getMissingDays`).
-  enum WeekendMissingDays: Equatable {
-    case weekend
-    case weekdays
-
-    /// From each weekday's minutes, Sunday first; nil when the week has both.
-    static func of(_ weekdayMinutes: [Int]) -> WeekendMissingDays? {
-      let studied = weekdayMinutes.indices.filter { weekdayMinutes[$0] > 0 }
-      let isWeekend = { (day: Int) in day == 0 || day == 6 }
-
-      if !studied.contains(where: isWeekend) {
-        return .weekend
-      }
-
-      return studied.contains { !isWeekend($0) } ? nil : .weekdays
-    }
-  }
-
-  /// Sunday counted 0.
-  struct WeekShape: Decodable, Equatable, Sendable {
-    let canDiffer: Bool
-    let weekdayDays: [Int]
-    let weekdays: Int
-    /// The weekend's own time, or nil when it takes the weekdays' time.
-    let weekend: Int?
-    let weekendDays: [Int]
-
-    func minutes(for weekday: Int) -> Int {
-      [0, 6].contains(weekday) ? weekend ?? weekdays : weekdays
-    }
-  }
-
-  struct Status: Decodable, Equatable, Sendable {
-    enum Kind: String, Decodable, Sendable {
-      case ahead
-      case behind
-      case challengesLeft
-      case finished
-      case needsAdjusting
-      case onTrack
-      case pastDate
-    }
-
-    let challenges: Int?
-    let days: Int?
-    let extraMinutesPerDay: Int?
-    let kind: Kind
-    let lessons: Int?
-  }
-
-  struct Week: Decodable, Equatable, Sendable {
-    let days: [PlanWeekDay]
-    let startDate: String
-  }
-
-  struct WeekTime: Decodable, Equatable, Sendable {
-    let studiedMinutes: Int
-    let targetMinutes: Double
-  }
-
-  struct FundedMock: Decodable, Equatable, Sendable {
-    let id: String
-    let scheduledFor: String?
-    let minutes: Double?
-    let status: String
+  enum State: String, Decodable, Sendable {
+    case finished
+    case paused
   }
 
   struct PendingRedo: Decodable, Equatable, Identifiable, Sendable {
-    let date: String?
     let id: String
     let lessonTitle: String
   }
@@ -371,30 +279,17 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     let callsRequirePlus: Bool?
   }
 
-  var fundedMocks: [FundedMock]?
-  var pendingRedos: [PendingRedo]?
-  var access: Access?
+  let access: Access?
   let areas: [Area]
   let bases: Bases?
-  var changes: [TodayView.PlanChange]?
+  /// Challenges the goal still needs won once every lesson is done.
+  let challengesLeft: Int
+  let changes: [Change]
   let course: Course?
-
-  var libraryCourse: Course? {
-    guard let course, course.brandSlug != nil, course.planChapterCount > 0 else {
-      return nil
-    }
-
-    return course
-  }
-  /// Set once nothing of the plan is left.
-  let end: End?
-  let estimate: Estimate
   let examChoices: [ExamChoice]
+  /// Nil for a goal that isn't an exam.
+  let examDate: ExamDate?
   let examDocument: ExamDocument
-  /// The exam's optional study, offered only when all of it fits and the fit offer has nothing.
-  let extraOffer: Offer?
-  let feasibility: Feasibility?
-  let fitOffer: Offer?
   /// The exam has an official guide or the learner's material, so optional study is "Not in the
   /// official guide" rather than "Optional".
   let hasNotice: Bool?
@@ -403,41 +298,40 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   /// A learn or language goal's test of what the learner already knows; nil for others.
   var placementTest: PlanPlacementTest?
   let goalId: String
+  /// The learner chose to go on with the plan after the exam.
+  let keepsStudying: Bool
   /// A language goal's level the course goes up to and the aims to change it to; nil for others.
   let languageAim: LanguageAimView?
   /// A language goal's focus (`conversation` or `balanced`), changed with `setLanguageFocus`; nil
   /// for goals that can't have one, which hides the choice.
   var languageFocus: LanguageFocus?
+  /// Where a finished goal goes on; nil until it's finished.
+  let next: NextLevelOffer?
   let notice: Notice?
-  /// Nil until the plan is computed.
-  let numbers: Numbers?
+  let numbers: Numbers
+  let pendingRedos: [PendingRedo]
   let phases: [PlanPhase]
   let planId: String
   let ready: Bool
-  let schedule: Schedule
-  let status: Status?
-  /// The time a day the plan suggests, worked out when it's saved and never more than 4 hours; nil
-  /// unless the goal's own time is below it.
-  let suggestedTime: TimeToCover.Suggested?
+  let state: State?
   let steering: Steering
   let tools: [Tool]
-  let week: Week
-  let weekTime: WeekTime
   let writtenPractice: WrittenPractice?
 
-  var today: String {
-    week.days.first { $0.study.isToday }?.date ?? week.startDate
+  var libraryCourse: Course? {
+    guard let course, course.brandSlug != nil, course.planChapterCount > 0 else {
+      return nil
+    }
+
+    return course
   }
+
+  /// The learner's own day, for the few dates the plan still shows (an exam's).
+  var today: String { PlanDate.today() }
 
   /// What fits is measured over the subjects the plan kept, so "everything" means only those.
   var subjectsTakenOut: Bool {
     areas.contains(where: \.skipped)
-  }
-
-  /// The phases a drawing of the plan counts: studying after an exam comes past its finish, and a
-  /// phase the plan holds nothing of has no days.
-  var roadPhases: [PlanPhase] {
-    phases.filter { $0.kind != .afterExam && $0.state != .leftOut }
   }
 
   /// What the optional study's offer says it is.
@@ -448,12 +342,16 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   var nextChapter: PlanChapter? {
     phases.lazy.flatMap(\.chapters).first { $0.state == .current }
   }
+
+  /// The exam's day passed and the learner hasn't said whether the plan goes on.
+  var isExamOver: Bool {
+    guard state == nil, !keepsStudying, let date = examDate?.date else { return false }
+    return date < today
+  }
 }
 
 struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
   enum Kind: String, Decodable, Sendable {
-    case afterExam
-    case finalStretch
     case foundations
     case gaps
     case learn
@@ -463,8 +361,6 @@ struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
   enum State: String, Decodable, Sendable {
     case current
     case done
-    case leftOut
-    case unfinished
     case upcoming
   }
 
@@ -474,98 +370,37 @@ struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
       case upcoming
     }
 
-    enum When: String, Decodable, Sendable {
-      case date
-      case nextSession
-      case queued
-    }
-
-    let date: String?
-    /// Its phase's work has no day in the plan yet, so neither has it.
-    let later: Bool?
     let locked: Bool
     /// Nil before its plan item exists: it has no page yet.
     let planItemId: String?
+    /// Every lesson of its phase is done and it isn't won yet.
+    let startable: Bool
     let state: State
-    let when: When
   }
 
-  struct Mocks: Decodable, Equatable, Sendable {
-    let count: Int
-    let nextDate: String?
-    var nextPlanItemId: String?
-  }
-
-  /// The phase keeps lessons but its challenge has no room before the plan's date.
-  let notPlannedReason: String?
-  let challengeLeftOut: Bool
   let chapters: [PlanChapter]
   let checkpoint: Checkpoint?
-  let endDate: String?
   let index: Int
   let kind: Kind
-  /// Some of its work has no day in the plan yet: it has no dates, and comes later.
-  let later: Bool?
-  /// The names of its topics the plan's date leaves out while it holds the rest of the phase.
-  var leftOut: [String]?
+  /// Its lessons over all of the plan's: sizes it on the phases meter.
+  let lessonShare: Double
   let lessonsDone: Int
   let lessonsTotal: Int
   /// What the learner can do once the phase is done, as a new plan's path names it.
   let milestone: String?
-  let mocks: Mocks
   /// Exam phases come without a name; see `PlanPhase.title`.
   let name: String?
-  /// Its study time, which sizes it beside the others while it has no dates.
-  var hours: Double?
-  /// How finely its end is known: a phase years away names only its year.
-  let precision: PlanForecast.Precision?
-  let startDate: String?
   let state: State
 
   var id: Int { index }
 
-  enum OutOfPlan: Equatable {
-    case challenge
-    case lessons(Int)
-    case noTimeForChallenge
-    case notInPlan
-    case topics(Int)
-  }
-
-  var leftOutTopics: [String] { leftOut ?? [] }
-
-  var outOfPlan: OutOfPlan? {
-    switch state {
-    case .leftOut:
-      .notInPlan
-    case .unfinished:
-      lessonsTotal > lessonsDone ? .lessons(lessonsTotal - lessonsDone) : .challenge
-    case .current, .done, .upcoming:
-      if challengeLeftOut {
-        .noTimeForChallenge
-      } else if !leftOutTopics.isEmpty {
-        .topics(leftOutTopics.count)
-      } else {
-        nil
-      }
-    }
-  }
-
-  var lessonShare: Double {
+  /// How far its own lessons are done.
+  var doneShare: Double {
     if state == .done {
       return 1
     }
 
     return lessonsTotal > 0 ? min(1, Double(lessonsDone) / Double(lessonsTotal)) : 0
-  }
-
-  /// Main's `orderPhaseEvents`: the Trickster comes before the next mock once it's won, or when
-  /// it's due on an earlier day.
-  var tricksterBeforeMock: Bool {
-    guard let checkpoint, let mockDay = mocks.nextDate else { return false }
-    if checkpoint.state == .done { return true }
-    guard let day = checkpoint.date else { return false }
-    return day < mockDay
   }
 }
 
@@ -576,15 +411,24 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
     case upcoming
   }
 
+  /// A lesson of the current chapter: done, known, the one that comes next, or still to come.
+  enum Cell: String, Decodable, Sendable {
+    case done
+    case known
+    case next
+    case todo
+  }
+
+  /// The current chapter's lessons in order; nil for every other chapter.
+  let cells: [Cell]?
   /// Nil for lessons still being written: they have no page yet.
   let chapterId: String?
   /// Going deeper into an earlier topic.
   let deeper: Bool
-  /// Past the weeks the plan writes ahead: an outline the learner can ask for.
+  /// Not outlined yet, after the sets the plan outlines ahead: an outline the learner can ask for.
   let far: Bool
   let lessonsDone: Int
   let lessonsTotal: Int
-  let nextDate: String?
   let skillId: String?
   /// Skills placement tested out before their lessons were written, named by the row instead of
   /// its course.
@@ -600,7 +444,7 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
 
   var isSkipped: Bool { !skills.isEmpty || testedOut }
 
-  /// Lessons on the way within the weeks the plan writes ahead: no row of their own.
+  /// Lessons on the way within the sets the plan writes ahead: no row of their own.
   var isWritingAhead: Bool { writing && !far && skills.isEmpty }
 }
 
@@ -627,19 +471,6 @@ struct PlanUnitCall: Decodable, Equatable, Sendable {
   let block: Block?
 }
 
-/// The Plan draws a day as Today's week does, from the same study facts.
-struct PlanWeekDay: Decodable, Equatable, Identifiable, Sendable {
-  let date: String
-  let study: StudyWeek.Day
-
-  var id: String { date }
-}
-
-/// The day Today will show, which the reveal's Start opens.
-struct PlanRevealRead: Decodable, Equatable, Sendable {
-  let today: StudyDay
-}
-
 enum BaseChoice: String, Codable, Sendable {
   case deep
   case essential
@@ -647,7 +478,7 @@ enum BaseChoice: String, Codable, Sendable {
   case skip
 }
 
-/// What a finished plan's card offers, from the goal map.
+/// The certificates a finished plan or course level earned, from the goal map.
 struct PlanEnd: Decodable, Equatable, Sendable {
   struct Certificates: Decodable, Equatable, Sendable {
     struct Earned: Decodable, Equatable, Sendable {
@@ -669,24 +500,6 @@ struct PlanEnd: Decodable, Equatable, Sendable {
 
   /// Nil for goals that earn none, and until one is finished.
   let certificates: Certificates?
-  let next: StudyNext?
-}
-
-struct StudyNext: Decodable, Equatable, Sendable {
-  struct NextLevel: Decodable, Equatable, Sendable {
-    let level: String
-    let title: String
-  }
-
-  struct Course: Decodable, Equatable, Identifiable, Sendable {
-    let courseId: String
-    let title: String
-
-    var id: String { courseId }
-  }
-
-  let nextLevel: NextLevel?
-  let related: [Course]
 }
 
 struct LanguageStanding: Decodable, Equatable, Sendable {
@@ -1010,11 +823,6 @@ enum PlanDate {
     return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
   }
 
-  /// Sunday counted 0, as a schedule's `weekdayMinutes`.
-  static func weekday(_ isoDate: String) -> Int? {
-    date(isoDate).map { calendar.component(.weekday, from: $0) - 1 }
-  }
-
   static func days(from start: String, to end: String) -> Int {
     guard let start = date(start), let end = date(end) else {
       return 0
@@ -1089,11 +897,6 @@ enum PlanDate {
     format(isoDate, .sentence, today: today)
   }
 
-  /// "Monday, May 5", with the year when it isn't this year's.
-  static func weekdayDay(_ isoDate: String, today: String) -> String {
-    format(isoDate, .sentence, today: today, weekday: true)
-  }
-
   /// "Nov 3 – 9", with the year when either end isn't in this year.
   static func range(from start: String, to end: String, today: String) -> String {
     guard let first = date(start), let last = date(end), first <= last else {
@@ -1140,32 +943,6 @@ enum PlanDate {
     format(isoDate, month ? .sentenceMonth : .sentence, today: isoDate, year: .always)
   }
 
-  /// Main's `useFormatFinishDate`: when a plan finishes, in a sentence: "May 5, 2027",
-  /// "May 2027" or "2031".
-  static func finishText(_ isoDate: String, grain: DateGrain) -> String {
-    switch grain {
-    case .day: longText(isoDate)
-    case .month: longText(isoDate, month: true)
-    case .year: text(isoDate, today: isoDate, grain: .year)
-    }
-  }
-
-  /// An estimate within six weeks of `today` can name its day; a farther one only its month.
-  static func isNear(_ isoDate: String, to today: String) -> Bool {
-    abs(days(from: today, to: isoDate)) <= 42
-  }
-
-  /// Main's `useGoalDateValues`: a goal's date in a sentence, kept on one line and marked "~" when
-  /// it's estimated.
-  static func goalText(_ isoDate: String, month: Bool, estimated: Bool) -> String {
-    let date = longText(isoDate, month: month).replacingOccurrences(of: " ", with: "\u{00A0}")
-
-    return estimated
-      ? String(
-        localized: "~\(date)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'")
-      : date
-  }
-
   /// A wall-clock time in the app's language, such as "7:30 AM" or "19:05".
   static func timeOfDay(minutes: Int, locale: Locale = .appLanguage) -> String {
     let time = calendar.date(
@@ -1204,11 +981,42 @@ enum PlanDate {
   static func monthAndYear(_ isoDate: String, locale: Locale = .appLanguage) -> (
     text: String, year: Range<String.Index>?
   ) {
+    withYear(isoDate, role: .rowMonth, locale: locale)
+  }
+
+  /// A day and its year, as main's `useDayYearParts` sets them apart: a year written last drops
+  /// what joins it ("Nov 14" "2027"), one written first keeps its own ("2027年" "11月14日").
+  static func dayAndYear(_ isoDate: String, locale: Locale = .appLanguage) -> (
+    text: String, year: Range<String.Index>?
+  ) {
     guard let date = date(isoDate) else {
       return (isoDate, nil)
     }
 
-    let monthStyle = DateRole.rowMonth.style(weekday: false, locale: locale)
+    let dayStyle = DateRole.row.style(weekday: false, locale: locale)
+    let full = date.formatted(dayStyle.year())
+    let year = date.formatted(DateRole.year.style(weekday: false, locale: locale))
+
+    guard let found = full.range(of: year) else {
+      return (full, nil)
+    }
+
+    if found.lowerBound == full.startIndex {
+      return withYear(isoDate, role: .row, locale: locale)
+    }
+
+    let text = "\(date.formatted(dayStyle)) \(year)"
+    return (text, text.range(of: year, options: .backwards))
+  }
+
+  private static func withYear(_ isoDate: String, role: DateRole, locale: Locale) -> (
+    text: String, year: Range<String.Index>?
+  ) {
+    guard let date = date(isoDate) else {
+      return (isoDate, nil)
+    }
+
+    let monthStyle = role.style(weekday: false, locale: locale)
     let text = date.formatted(monthStyle.year())
     let year = date.formatted(DateRole.year.style(weekday: false, locale: locale))
 

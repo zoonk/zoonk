@@ -97,7 +97,7 @@ struct ReadDraftView: View {
         create {
           try await onboarding.createGoals(
             understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft.value1),
-            from: draft.id, schedule: understood.schedule, timeZone: draft.timeZone)
+            from: draft.id, timeZone: draft.timeZone)
         } then: {
           onCreated($0)
         }
@@ -276,7 +276,7 @@ private struct UnderstoodCard: View {
     }
     .sheet(item: $choosingAim) { choice in
       if let languageAim = languageAim(goal: choice.goal) {
-        AimChoicesSheet(languageAim: languageAim, readEnd: { _ in nil }) { aim in
+        AimChoicesSheet(languageAim: languageAim) { aim in
           await save(field: .targetScore, goal: choice.goal, value: aim)
         }
         .zoonkSheet()
@@ -402,15 +402,14 @@ private struct UnderstoodCard: View {
       callsRequirePlus: draft.activeGoalsLeft != nil,
       today: GoalDate.today(now: .now, timeZone: draft.timeZone))
 
-    // The material and the schedule go with the first goal that starts, so they leave when none can.
+    // The material goes with the first goal that starts, so it leaves when none can.
     guard index == 0, !startable.isEmpty else {
       return rows
     }
 
     return rows
       + [
-        UnderstoodRows.materialRow(sources: draft.sources, missing: draft.materialMissing),
-        UnderstoodRows.scheduleRow(understood),
+        UnderstoodRows.materialRow(sources: draft.sources, missing: draft.materialMissing)
       ].compactMap(\.self)
   }
 
@@ -822,10 +821,6 @@ private struct RowEditor: View {
         DatePicker(selection: $date, in: dateRange, displayedComponents: .date) {
           caption
         }
-      case .time:
-        DatePicker(selection: $date, displayedComponents: .hourAndMinute) {
-          caption
-        }
       }
 
       if failed {
@@ -871,13 +866,6 @@ private struct RowEditor: View {
       let range = dateRange
       date = min(
         max(UnderstoodRows.day(value) ?? range.lowerBound, range.lowerBound), range.upperBound)
-    case .time:
-      let parts = value.split(separator: ":").compactMap { Int($0) }
-      date =
-        parts.count >= 2
-        ? Calendar.current.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: .now)
-          ?? .now
-        : .now
     }
   }
 
@@ -888,11 +876,6 @@ private struct RowEditor: View {
         trimmed
       case .date:
         isoDay(date)
-      case .time:
-        date.formatted(
-          .verbatim(
-            "\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits)",
-            timeZone: .current, calendar: .current))
       }
 
     guard !value.isEmpty, !isSaving else {

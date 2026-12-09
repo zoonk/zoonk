@@ -29,7 +29,7 @@ struct PlanStep: View {
     } notice: { holding in
       if let read {
         NoticeReadingView(
-          document: read.examDocument, lastEdition: read.schedule.targetDateEarlierNotice,
+          document: read.examDocument, lastEdition: read.examDate?.earlierNotice ?? false,
           deck: onboarding.waitDeck(for: view), goalID: view.goal.id, next: .reveal,
           holding: holding)
       }
@@ -57,7 +57,7 @@ struct PlanStep: View {
   }
 
   /// Main's plan wait on the reveal: the build, then an exam's notice being read.
-  private static func wait(_ plan: GoalPlan?) -> ScheduleTime.Wait? {
+  private static func wait(_ plan: GoalPlan?) -> PlanWait? {
     guard let plan, plan.ready else {
       return .building
     }
@@ -84,10 +84,16 @@ struct PlanStep: View {
   }
 }
 
+/// What the reveal waits for: the plan's build, then an exam's notice being read.
+enum PlanWait: Equatable {
+  case building
+  case readingNotice
+}
+
 /// The plan's two waits: its build, then, for an exam, its notice being read. Each holds on its own:
 /// playing on the build's doesn't hold the notice's after it.
 struct PlanWaits<Building: View, Notice: View, Ready: View>: View {
-  let wait: ScheduleTime.Wait?
+  let wait: PlanWait?
   @ViewBuilder let building: (WaitHolding?) -> Building
   @ViewBuilder let notice: (WaitHolding?) -> Notice
   @ViewBuilder let ready: () -> Ready
@@ -121,51 +127,27 @@ struct PlanWaits<Building: View, Notice: View, Ready: View>: View {
   }
 }
 
-/// Where the plan's waits lead.
+/// Where the plan's waits lead: the reveal.
 enum PlanNext {
   case reveal
-  case timeQuestion
 
-  /// The wait's title once the plan is ready, while a learner who played stays. Before the time
-  /// question the plan isn't shown yet, so it says what comes first.
-  var readyTitle: LocalizedStringResource {
-    switch self {
-    case .reveal:
-      .planReady
-    case .timeQuestion:
-      LocalizedStringResource("One last question", table: "Onboarding")
-    }
-  }
+  /// The wait's title once the plan is ready, while a learner who played stays.
+  var readyTitle: LocalizedStringResource { .planReady }
 
   /// Under the ready title while a learner who played stays.
   var readyDescription: LocalizedStringResource {
-    switch self {
-    case .reveal:
-      LocalizedStringResource(
-        "See it whenever you're ready.", table: "Onboarding",
-        comment: "Under \"Your plan is ready\" when the plan shows next")
-    case .timeQuestion:
-      LocalizedStringResource("Then you'll see your plan.", table: "Onboarding")
-    }
+    LocalizedStringResource(
+      "See it whenever you're ready.", table: "Onboarding",
+      comment: "Under \"Your plan is ready\" when the plan shows next")
   }
 
   /// The bar's action once the plan is ready, for a learner who stayed.
   func ready(_ holding: WaitHolding) -> WaitReady {
-    switch self {
-    case .reveal:
-      WaitReady(
-        label: Text(
-          "See plan", tableName: "Onboarding",
-          comment: "Leaves the plan's wait, once the plan is ready, for the plan"),
-        action: holding.moveOn)
-    case .timeQuestion:
-      WaitReady(
-        note: readyDescription, noteOnQuizOnly: true,
-        label: Text(
-          "Continue", tableName: "Onboarding",
-          comment: "Leaves the plan's wait, once the plan is ready, for the time question"),
-        action: holding.moveOn)
-    }
+    WaitReady(
+      label: Text(
+        "See plan", tableName: "Onboarding",
+        comment: "Leaves the plan's wait, once the plan is ready, for the plan"),
+      action: holding.moveOn)
   }
 }
 
@@ -396,12 +378,10 @@ private struct RevealNoticeDay: View {
   let plan: GoalPlan
 
   var body: some View {
-    let schedule = plan.schedule
-
-    if plan.notice != .usual {
-      if let noticeDay = schedule.noticeDay {
+    if plan.notice != .usual, let examDate = plan.examDate {
+      if let noticeDay = examDate.noticeDay {
         Section {
-          planNoticeDayText(noticeDay, document: plan.examDocument)
+          planNoticeDayText(noticeDay)
 
           BusyButton(isBusy: isSaving, isRow: true) {
             use(noticeDay.date)
@@ -411,7 +391,7 @@ private struct RevealNoticeDay: View {
 
           failure
         }
-      } else if let noSitting = schedule.noSitting {
+      } else if let noSitting = examDate.noSitting {
         let month = PlanDate.longText(noSitting.month, month: true)
         Section {
           Text(
@@ -453,7 +433,7 @@ private struct RevealNoticeDay: View {
     failed = false
 
     Task {
-      switch await plans.change(goalId: goalID, edits: [.targetDate(date)]) {
+      switch await plans.change(goalId: goalID, edits: [.examDate(date)]) {
       case .done(.applied), .done(.saved), .done(.undone), .done(.unchanged), .obsolete: break
       case .done(.invalid), .failed: failed = true
       }
@@ -580,6 +560,10 @@ struct NoticeReadingView: View {
   }
 }
 
+/// Main's `RevealBody`: the plan's first set as a line of stops, "Your plan is ready" with the
+/// goal's name, the set's lessons with the one Start opens highlighted, and what the rest of the
+/// plan holds behind one row (beside the column on a wide screen). Start reads what's next for the
+/// goal, the way Today's does.
 private struct PlanReveal: View {
   let view: GoalOnboarding
   let plan: GoalPlan
@@ -591,101 +575,92 @@ private struct PlanReveal: View {
   @Environment(PlanStore.self) private var plans
   @Environment(TodayStore.self) private var today
   @Environment(\.revealStart) private var hostedStart
-  @State private var adjusting: AdjustPlanSheet.Section?
   @State private var starting = VisitRequest<RevealStartFailure>()
   @State private var open = Set<String>()
+  @State private var showsPath = false
   @State private var isChangingDate = false
   @State private var dateChangeFailed = false
 
   var body: some View {
     let summaryGoal = learner.summary.value?.goals.first { $0.id == view.goal.id }
-    let goal = view.revealGoal(plan: plan, summaryGoal: summaryGoal)
-    let day = onboarding.revealToday(goalID: goal.id)
+    let goal = view.revealGoal(summaryGoal: summaryGoal)
+    let next = onboarding.revealNext(goalID: goal.id)
     let syllabus = plans.syllabus(goalId: goal.id)
-    let context = PlanContext(goal: goal, plan: plan, adjust: { adjusting = $0 }, show: { _ in })
+    let context = PlanContext(goal: goal, plan: plan, adjust: { _ in }, show: { _ in })
+    let first = RevealFirstSet(next.value)
 
-    // Main's reveal: the title and the plan's structure lead; what the learner chose sits in the
-    // pane beside them, or under the title. Today's reveal is laid out the same.
     OnboardingPaneColumn {
       ZoonkList {
-        planSections(goal: goal, titled: true)
+        RevealStructure(context: context, syllabus: syllabus, open: $open, titled: true)
       }
     } content: { isBeside in
       ZoonkList {
-        RevealHeading(goalName: goal.displayName, placement: placement)
+        Section {
+          VStack(alignment: .leading, spacing: 24) {
+            if let first {
+              UpNextLine(next: first.next, state: first.stop.wait == .writing ? .waiting : .ready)
+                .revealLineRoom()
+            } else if case .preparing = next.value {
+              StopsLine(
+                stops: [.init(.later), .init(.later), .init(.later)], next: 0, state: .waiting,
+                runsOn: true, label: Text(verbatim: "")
+              )
+              .accessibilityHidden(true)
+              .revealLineRoom()
+            }
 
-        if !isBeside {
-          planSections(goal: goal, titled: false)
+            RevealHeading(
+              goalName: goal.displayName, placement: placement, preparing: first == nil)
+          }
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+
+        RevealNoticeDay(
+          isSaving: $isChangingDate, failed: $dateChangeFailed, goalID: goal.id, plan: plan)
+
+        if let first {
+          RevealFirstSetSection(first: first, isBusy: start.isRunning) { begin(first) }
         }
 
-        RevealStructure(
-          context: context, syllabus: syllabus, firstStep: firstStep(day.value?.today),
-          open: $open)
+        if !isBeside {
+          RevealPathRow(context: context, syllabus: syllabus) { showsPath = true }
+        }
+
+        if plan.notice == .usual {
+          Section {
+          } footer: {
+            SectionFooter {
+              Text(
+                "This plan follows the exam's usual structure while we finish reading its official documents. If they change your plan, you'll decide on Today.",
+                tableName: "Onboarding",
+                comment: "Under a plan revealed before its exam's official documents were read")
+            }
+          }
+        }
       }
-      .bottomBar(note: barNote) { action(day: day) }
+      .bottomBar(note: barNote) { action(next: next, first: first) }
     }
-    .loads(day, syllabus, refreshable: false)
+    .loads(next, syllabus, refreshable: false)
     .task(id: summaryGoal?.planRebuild) {
       await learner.followRebuild(goalID: goal.id)
     }
     .onDisappear {
       starting.leave()
     }
-    .sheet(item: $adjusting) { section in
-      AdjustPlanSheet(goal: goal, plan: plan, section: section, store: plans)
-        .zoonkSheet()
-    }
-  }
-
-  /// Main's `RevealPlan`: what the learner chose, to check before starting: the time a day and
-  /// where the plan ends, an exam's options, and the lines that only show when the plan needs
-  /// something from them.
-  @ViewBuilder
-  private func planSections(goal: LearnerGoal, titled: Bool) -> some View {
-    Section {
-      VStack(alignment: .leading, spacing: 20) {
-        RevealReadouts(
-          context: PlanContext(goal: goal, plan: plan, adjust: { adjusting = $0 }, show: { _ in })
-        ) {
-          adjusting = .top
+    .sheet(isPresented: $showsPath) {
+      NavigationStack {
+        ZoonkList {
+          RevealStructure(context: context, syllabus: syllabus, open: $open, titled: false)
         }
-        ForEach(plan.examChoices) { choice in
-          if let line = choice.followingLine {
-            PlanChoiceLine(line: line) { adjusting = .choice(choice.group) }
-          }
-        }
-        PlanAudienceLine(goal: goal) { adjusting = .audience }
+        .navigationTitle(
+          Text("Your path", tableName: "Plan", comment: "Title of the plan's phases")
+        )
+        .toolbarTitleDisplayMode(.inline)
+        .sheetClose { showsPath = false }
       }
-      .listRowBackground(Color.clear)
-    } header: {
-      if titled {
-        SectionTitle(Text("Your plan", tableName: "Onboarding", comment: "Title of a new plan"))
-      }
-    }
-
-    RevealNoticeDay(
-      isSaving: $isChangingDate, failed: $dateChangeFailed, goalID: goal.id, plan: plan)
-
-    if plan.notice == .usual {
-      Section {
-      } footer: {
-        SectionFooter {
-          Text(
-            "This plan follows the exam's usual structure while we finish reading its official documents. If they change your plan, you'll decide on Today.",
-            tableName: "Onboarding",
-            comment: "Under a plan revealed before its exam's official documents were read")
-        }
-      }
-    }
-  }
-
-  private func firstStep(_ day: StudyDay?) -> RevealFirstStep? {
-    guard let day, let step = day.revealStart else {
-      return nil
-    }
-
-    return RevealFirstStep(block: step, isFirst: !day.hasFinishedStep, isBusy: start.isRunning) {
-      begin(on: day)
+      .presentationDetents([.medium, .large])
+      .zoonkSheet()
     }
   }
 
@@ -694,15 +669,22 @@ private struct PlanReveal: View {
     hostedStart ?? starting
   }
 
-  /// Main's `RevealActions`: one way in, pinned under the plan. It waits for the day's read, so it
-  /// never offers Today before it knows lesson 1.
-  private func action(day: Resource<PlanRevealRead>) -> some View {
-    let isReading = day.state == .idle || day.state == .loading
+  /// Main's `RevealActions`: one way in, pinned under the plan. It waits for what's next, so it
+  /// never offers Today before it knows the first lesson.
+  private func action(next: Resource<GoalNext>, first: RevealFirstSet?) -> some View {
+    let isReading = next.state == .idle || next.state == .loading
 
     return BusyButton(isBusy: start.isRunning || isReading) {
-      begin(on: day.value?.today)
+      begin(first)
     } label: {
-      RevealAction(day.value?.today).label
+      if first?.stop.status == .active {
+        Text(
+          "Continue", tableName: "Onboarding",
+          comment: "Opens the plan's next lesson once its first one is under way")
+      } else {
+        Text(
+          "Start", tableName: "Onboarding", comment: "[start-button] Opens the plan's first step")
+      }
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
@@ -737,25 +719,29 @@ private struct PlanReveal: View {
     }
   }
 
-  private func begin(on day: StudyDay?) {
+  private func begin(_ first: RevealFirstSet?) {
     guard !start.isRunning else {
       return
     }
 
+    let request = first.map { StopRequest($0.stop, in: $0.next, goalID: view.goal.id) }
     let starter = RevealStarter(
       router: router,
       markRevealed: { [onboarding, goalID = view.goal.id] in
         try await onboarding.markPlanRevealed(goalID: goalID)
       },
       readToday: { [today] in await today.today.refresh() },
-      open: { [today] in await today.startNext() })
+      open: { [today] in
+        guard let request else { return .done(.today) }
+        return await today.start(request)
+      })
 
-    start.run { await starter.start(on: day) }
+    start.run { await starter.start(opens: request != nil) }
   }
 }
 
 extension GoalOnboarding {
-  func revealGoal(plan: GoalPlan, summaryGoal: LearnerGoal?) -> LearnerGoal {
+  func revealGoal(summaryGoal: LearnerGoal?) -> LearnerGoal {
     let audience = summaryGoal.map(\.audience) ?? GoalAudience(goal.audience)
 
     return LearnerGoal(
@@ -763,8 +749,15 @@ extension GoalOnboarding {
       kind: LearnerGoal.Kind(rawValue: goal.kind.rawValue) ?? .learn,
       language: goal.language,
       status: .active,
-      targetDate: plan.schedule.targetDate,
+      targetDate: summaryGoal?.targetDate,
       displayName: goal.displayName, title: goal.title,
       audience: audience)
+  }
+}
+
+extension View {
+  /// Main's reveal holds its line of stops in a room of its own height, right under the header.
+  fileprivate func revealLineRoom() -> some View {
+    frame(minHeight: 160)
   }
 }

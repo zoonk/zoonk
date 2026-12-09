@@ -612,13 +612,4 @@ enum CheckpointCopy {
       : LocalizedStringResource(
         "Challenge", table: "Practice", comment: "Names a challenge's screen until it loads")
   }
-
-  static func rematchTomorrow(lessons: Int) -> LocalizedStringResource {
-    lessons == 0
-      ? LocalizedStringResource(
-        "Rematch tomorrow.", table: "Practice", comment: "A lost Trickster duel comes back.")
-      : LocalizedStringResource(
-        "Rematch tomorrow, after \(lessons) short lessons.", table: "Practice",
-        locale: .appLanguage, comment: "A lost Trickster duel comes back after short lessons.")
-  }
 }

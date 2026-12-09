@@ -226,6 +226,8 @@ struct StopTile: View {
   var isLocked = false
   var isBusy = false
   var failed = false
+  /// Off on the plan's reveal, as main's: the set's lessons are the screen, not what one says.
+  var showsSummary = true
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
@@ -262,7 +264,7 @@ struct StopTile: View {
           value
         }
 
-        if let summary = stop.summary {
+        if showsSummary, let summary = stop.summary {
           Text(verbatim: summary)
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
@@ -286,7 +288,7 @@ struct StopTile: View {
       Text(
         verbatim: ([stop.spoken(isLocked: isLocked)] + stop.facts).joinedFacts())
     )
-    .accessibilityHint(Text(verbatim: stop.summary ?? ""))
+    .accessibilityHint(Text(verbatim: showsSummary ? stop.summary ?? "" : ""))
     .accessibilityValue(
       Text("Next", tableName: "Today", comment: "[schedule-label] The day's next block"))
   }

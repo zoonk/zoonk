@@ -136,31 +136,28 @@ final class GoalSetupFlowTests: XCTestCase {
     }
   }
 
-  func testADayTooShortBringsTheTimeQuestionBackWithWhatWasSent() async throws {
+  func testARefusedAnswerBringsItsQuestionBack() async throws {
     let server = HeldAnswers()
-    let flow = flow([.schedule], server: server)
-    let schedule: [String: Any] = ["dailyMinutes": 5, "question": "schedule", "studyDays": [1, 3]]
+    let flow = flow([.targetDate], server: server)
+    let date: [String: Any] = ["question": "targetDate", "targetDate": NSNull()]
 
-    flow.answer(schedule, for: flow.answers.current, steps: [.schedule], waits: false)
+    flow.answer(date, for: flow.answers.current, steps: [.targetDate], waits: false)
 
     XCTAssertEqual(flow.answers.current, .plan)
     XCTAssertTrue(flow.answers.waitsForAnswers)
 
     try await waitForTestCondition("The answer never went out") { server.isHolding }
-    server.fail(OnboardingError.dayTooShort(minutes: 10, goals: 2))
-    try await waitForTestCondition("The time question never came back") {
-      flow.answers.current == .schedule
+    server.fail(OnboardingError.refused)
+    try await waitForTestCondition("The date question never came back") {
+      flow.answers.current == .targetDate
     }
 
-    XCTAssertEqual(flow.answers.refusedHere?.refusal, .dayTooShort(minutes: 10, goals: 2))
-    XCTAssertEqual(
-      ScheduleQuestion.Draft(sent: flow.answers.sentHere),
-      ScheduleQuestion.Draft(days: [1, 3], picked: 5, weekendOn: false, weekendPicked: nil))
+    XCTAssertEqual(flow.answers.refusedHere?.refusal, .refused)
   }
 
   func testAGateWaitsForTheAnswersBeforeItThenGoesWhereTheLatestStepsSay() async throws {
     let server = HeldAnswers()
-    let steps: [Step] = [.level, .placement, .schedule]
+    let steps: [Step] = [.level, .placement, .targetDate]
     let flow = flow(steps, server: server)
 
     flow.answer(
@@ -170,13 +167,15 @@ final class GoalSetupFlowTests: XCTestCase {
     XCTAssertTrue(flow.answers.waitsForAnswers)
 
     try await waitForTestCondition("The answer never went out") { server.isHolding }
-    server.reply([.schedule])
-    try await waitForTestCondition("The gate never moved on") { flow.answers.current == .schedule }
+    server.reply([.targetDate])
+    try await waitForTestCondition("The gate never moved on") {
+      flow.answers.current == .targetDate
+    }
   }
 
   func testAnAnswerThatDecidesWhatFollowsWaitsForItsReplyAndHoldsBack() async throws {
     let server = HeldAnswers()
-    let steps: [Step] = [.reason, .level, .schedule]
+    let steps: [Step] = [.reason, .level, .targetDate]
     let flow = flow(steps, server: server)
 
     flow.answer(
@@ -193,14 +192,14 @@ final class GoalSetupFlowTests: XCTestCase {
     XCTAssertEqual(flow.answers.current, .reason)
     XCTAssertEqual(server.sentQuestions, ["reason"])
 
-    server.reply([.target, .level, .schedule], goalID: "exam")
+    server.reply([.target, .level, .targetDate], goalID: "exam")
     try await waitForTestCondition("The answer never moved on") { flow.answers.goalID == "exam" }
     XCTAssertEqual(flow.answers.current, .target)
   }
 
   func testAWaitingAnswerWhoseSaveFailedIsReplacedByTheCorrection() async throws {
     let server = HeldAnswers()
-    let steps: [Step] = [.reason, .level, .schedule]
+    let steps: [Step] = [.reason, .level, .targetDate]
     let flow = flow(steps, server: server)
 
     flow.answer(
@@ -219,7 +218,7 @@ final class GoalSetupFlowTests: XCTestCase {
     }
 
     XCTAssertTrue(flow.answers.isWaiting)
-    server.reply([.level, .schedule])
+    server.reply([.level, .targetDate])
     try await waitForTestCondition("The correction never moved on") {
       flow.answers.current == .level
     }

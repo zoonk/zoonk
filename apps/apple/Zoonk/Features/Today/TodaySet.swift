@@ -176,7 +176,7 @@ struct TodayActions: View {
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       }
-    case .finished(let offer):
+    case .finished(let offer, _):
       if offer?.isOneStep == true {
         button(.keepGoing) {
           Text(

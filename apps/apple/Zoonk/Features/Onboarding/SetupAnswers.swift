@@ -51,7 +51,7 @@ struct SetupAnswers: Equatable, Sendable {
   /// These read the server, so they open on their loading state until every answer before them is
   /// saved.
   static func isGate(_ step: Step) -> Bool {
-    step == .placement || step == .schedule || step == .plan
+    step == .placement || step == .plan
   }
 
   private static func isCovered(_ step: Step, by answers: [QueuedAnswer]) -> Bool {

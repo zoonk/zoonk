@@ -75,7 +75,7 @@ struct StepLoading: View {
 /// The screens Back returns to: placement sits between the questions; the plan isn't one.
 private let stepScreens: Set<Components.Schemas.OnboardingStep> = [
   .contentCountry, .purpose, .role, .reason, .target, .targetDate, .followUps, .examChoice, .level,
-  .schedule, .buddy, .placement, .addressForm, .work, .tools, .studies, .watch, .listen, .play,
+  .buddy, .placement, .addressForm, .work, .tools, .studies, .watch, .listen, .play,
   .read, .activities, .conditions, .learningSupport,
 ]
 
@@ -166,7 +166,6 @@ private struct GoalSteps: View {
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
   @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
   @State private var flow: GoalSetupFlow
-  @State private var scheduleDraft: ScheduleQuestion.Draft?
   @State private var confirmingStartOver = false
   /// Start over's request, cancelled if the screen goes away first, so it never acts after.
   @State private var startingOver = VisitRequest<Bool>()
@@ -278,12 +277,8 @@ private struct GoalSteps: View {
         StepScreen(
           step: step, view: view, note: note,
           isWaiting: flow.answers.isWaiting,
-          // A refused time comes back as sent, over the draft a date change kept.
-          scheduleDraft: ScheduleQuestion.Draft(sent: flow.answers.refusedHere?.answer.answer)
-            ?? scheduleDraft ?? ScheduleQuestion.Draft(sent: flow.answers.sentHere),
           profile: profile,
           onAnswer: { answer($0, for: shown) },
-          onChangeDate: changeDate,
           onPlacementDone: { try await finishPlacement($0, for: shown) },
           onStartLesson: { startLesson($0, for: shown) },
           onPickConditions: { conditionPicks = $0 }
@@ -501,22 +496,9 @@ private struct GoalSteps: View {
   }
 
   private func back() {
-    // What the time question kept for a date change is stale once the learner leaves it by Back.
-    if step == .schedule {
-      scheduleDraft = nil
-    }
-
     startingOver.outcome = nil
     cameBack = true
     flow.back(returns: returns)
-  }
-
-  /// Back returns to the time question, and so does the date's answer, after any question it raises.
-  private func changeDate(_ draft: ScheduleQuestion.Draft) {
-    scheduleDraft = draft
-    startingOver.outcome = nil
-    cameBack = false
-    flow.open(.targetDate)
   }
 
   private func startOver() async -> Bool? {
@@ -601,15 +583,7 @@ struct SetupNote {
   }
 
   private static func words(for refusal: OnboardingError) -> String {
-    guard case .dayTooShort(let minutes, let goals) = refusal else {
-      return notSaved
-    }
-
-    return String(
-      localized:
-        "Choose at least \(planDurationText(minutes: Double(minutes))) a day for your \(goals) goals.",
-      table: "Onboarding",
-      locale: .appLanguage, comment: "The day's time is shorter than the goals typed together need")
+    notSaved
   }
 }
 
@@ -637,10 +611,8 @@ private struct StepScreen: View {
   let note: SetupNote?
   /// An answer that decides what follows is saving: its button spins until it's saved.
   let isWaiting: Bool
-  let scheduleDraft: ScheduleQuestion.Draft?
   let profile: ProfileStepModel?
   let onAnswer: ([String: Any]) -> Void
-  let onChangeDate: (ScheduleQuestion.Draft) -> Void
   let onPlacementDone: (String?) async throws -> Void
   let onStartLesson: ([String: Any]?) -> Void
   let onPickConditions: ([String]) -> Void
@@ -685,11 +657,6 @@ private struct StepScreen: View {
       .questionShown(step, of: view)
     case .plan:
       PlanStep(view: view, placement: .setup)
-    case .schedule:
-      ScheduleQuestion(
-        view: view, draft: scheduleDraft, onAnswer: onAnswer, onChangeDate: onChangeDate
-      )
-      .sendsAnswer(isSaving: isWaiting, note: note)
     default:
       QuestionStep(step: step, view: view, subject: subject, onAnswer: onAnswer)
         .onboardingColumn()
