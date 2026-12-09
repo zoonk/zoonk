@@ -41,11 +41,12 @@ const mockModel = "openai/gpt-6.2-sol";
 
 /**
  * Opus 5.5, the old fallback, can't take today's item schemas: Anthropic refused 5 of 8 cases as
- * too large to compile (9 Dec 2026). Gemini 3.8 Flash wrote valid items on every run, twice per
- * case, scoring 7.96 to Terra's 9.01 with 35% of keys flagged (the key check drops those) at
- * $27/1k, and 7.30 on mocks. Gemini 4 Neon keyed placement items better but cost 13 times as much.
+ * too large to compile (9 Dec 2026). Typed, numeric, essay and spoken items skip the key solve, so
+ * their keys reach learners as written: Gemini 3.8 Flash wrote valid items but 24 of its 58 such
+ * keys were flagged, against 6 of 29 for Gemini 4 Hydrogen (8.81 to Terra's 9.01, $86 against $11
+ * per 1k). Hydrogen is the route off OpenAI.
  */
-const fallbackModels = ["google/gemini-3.8-flash"] as const;
+const fallbackModels = ["google/gemini-4-hydrogen"] as const;
 
 const DEFAULT_COUNT = 4;
 const MAX_COUNT = 10;

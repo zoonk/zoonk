@@ -24,10 +24,11 @@ import taskPrompt from "./write-item-set.prompt.md";
  * support. Gemini 4 Hydrogen scored 8.87 to Terra's 8.62 (18 Nov 2026) but cost $101/1k against
  * $13/1k and wrote one wrong answer key. Opus 5.5, the old fallback, can't take today's schema:
  * Anthropic refused all 8 cases as too large to compile (9 Dec 2026). Gemini 3.8 Flash wrote valid
- * sets on 8 cases × 2 runs, scoring 7.59 with 9 of 43 keys flagged, at $39/1k.
+ * sets on 8 cases × 2 runs, scoring 7.59 with 9 of 43 keys flagged at $39/1k; Gemini 4 Hydrogen
+ * scored 7.94 with 2 of 20 flagged at $157/1k, so fewer items are dropped while OpenAI is down.
  */
 const defaultModel = "openai/gpt-6.1-terra";
-const fallbackModels = ["google/gemini-3.8-flash"] as const;
+const fallbackModels = ["google/gemini-4-hydrogen"] as const;
 
 const DEFAULT_OPTION_COUNT = 4;
 const MIN_QUESTIONS = 2;
