@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
 import androidx.lifecycle.SavedStateViewModelFactory
 import androidx.lifecycle.VIEW_MODEL_STORE_OWNER_KEY
@@ -57,6 +58,8 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.OnboardingDraft
+import com.zoonk.api.models.OnboardingDraftEdit
+import com.zoonk.api.models.OnboardingDraftEditDetails
 import com.zoonk.api.models.OnboardingResume
 import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.CompletableDeferred
@@ -186,6 +189,22 @@ class StartGoalFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
         rule.onNodeWithText("pass the bar exam").assertIsDisplayed()
         assertTrue(api.understandCalls.isEmpty())
+    }
+
+    @Test
+    fun anExamsTargetScoreSavesFromTheCard() {
+        api.draft = understoodDraft(understanding = goalsUnderstanding(details = """{"onboardingId":"$DRAFT_ID","targetScore":"160"}"""))
+        show(AppRoute.StartGoal(draftId = DRAFT_ID))
+
+        val label = appString(R.string.onboarding_row_target_score)
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_edit_fact, label)).performClick()
+        rule.onNodeWithContentDescription(label).performTextReplacement("170")
+        rule.onNodeWithText(appString(R.string.onboarding_save)).performClick()
+        rule.waitForIdle()
+
+        val edit = (api.revisions.single() as OnboardingDraftEdit.OnboardingDraftEditDetailsValue).value
+        assertEquals(OnboardingDraftEditDetails.Field.TARGET_SCORE, edit.field)
+        assertEquals("170", edit.value)
     }
 
     @Test

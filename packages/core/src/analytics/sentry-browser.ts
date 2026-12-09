@@ -1,4 +1,5 @@
 import { afterPageLoad } from "@zoonk/utils/after-page-load";
+import { isValidLocale } from "@zoonk/utils/locale";
 import { createSharedImport } from "@zoonk/utils/shared-import";
 import { type RouterTransitionType } from "next";
 
@@ -76,6 +77,36 @@ export function startSentryAfterPageLoad() {
 
 export function reportError(error: unknown) {
   hold((sdk) => sdk.captureException(error));
+}
+
+const UUID_SEGMENT = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu;
+
+function readScreen(): { route: string; screen: string } {
+  const segments = globalThis.location.pathname.split("/").filter(Boolean);
+  const path = isValidLocale(segments[0] ?? "") ? segments.slice(1) : segments;
+  const route = path.map((segment) => (UUID_SEGMENT.test(segment) ? ":id" : segment));
+
+  return { route: `/${route.join("/")}`, screen: path[0] ?? "home" };
+}
+
+/**
+ * A failure the learner was shown, such as a change that didn't save, which the server may have
+ * refused without throwing. One issue per kind and screen, so a new one reaches us as a new issue.
+ */
+export function reportShownFailure(kind: string) {
+  if (!globalThis.navigator.onLine) {
+    return;
+  }
+
+  const { route, screen } = readScreen();
+
+  hold((sdk) =>
+    sdk.captureMessage(`A learner was shown: ${kind}`, {
+      fingerprint: ["shown-failure", kind, screen],
+      level: "warning",
+      tags: { "failure.route": route },
+    }),
+  );
 }
 
 export function reportRouterTransition(url: string, navigationType: RouterTransitionType) {

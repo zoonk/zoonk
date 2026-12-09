@@ -1,7 +1,7 @@
 import { type ErrorEvent, httpClientIntegration, init } from "@sentry/nextjs";
 import { getSentryDataCollection } from "@zoonk/utils/sentry";
 
-export { captureException, captureRouterTransitionStart } from "@sentry/nextjs";
+export { captureException, captureMessage, captureRouterTransitionStart } from "@sentry/nextjs";
 
 const READ_METHODS = new Set(["GET", "HEAD"]);
 const FIREWALL_DENY_STATUS = 403;

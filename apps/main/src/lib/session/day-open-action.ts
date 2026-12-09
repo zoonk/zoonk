@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
 import {
   type DayTargetStatus,
@@ -28,6 +29,7 @@ export async function openStudyDayAction(input: OpenStudyDayInput): Promise<DayO
   const parsed = dayOpenInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("openStudyDayAction", parsed.error);
     return { status: "failed" };
   }
 

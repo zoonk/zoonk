@@ -2,6 +2,7 @@
 
 import { postAsLearner } from "@/lib/api/learner-api";
 import { refusedLimitSchema } from "@/lib/api/refused-limit";
+import { logRefusedInput } from "@/lib/refused-input";
 import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { z } from "zod";
 
@@ -38,6 +39,7 @@ export async function startLanguageConversationAction(
   const input = languageConversationStartInputSchema.safeParse(request);
 
   if (!input.success) {
+    logRefusedInput("startLanguageConversationAction", input.error);
     return null;
   }
 

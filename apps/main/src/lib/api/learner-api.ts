@@ -11,7 +11,11 @@ export type LearnerApiResponse =
   | { json: unknown; ok: true; status: number }
   | { json: unknown; ok: false; status: number | null };
 
-/** Forwards the learner's cookie and browser, so the API acts as them and counts the work as web. */
+/**
+ * Forwards the learner's cookie and browser, so the API acts as them and counts the work as web.
+ * Refusals aren't logged here: screens answer the expected ones, and the API reports its own
+ * failures and the input it refuses.
+ */
 export async function postAsLearner({
   body,
   locale,
@@ -40,12 +44,9 @@ export async function postAsLearner({
 
     const json: unknown = await response.json().catch(() => null);
 
-    if (!response.ok) {
-      logError("[postAsLearner] The API refused:", { path, status: response.status });
-      return { json, ok: false, status: response.status };
-    }
-
-    return { json, ok: true, status: response.status };
+    return response.ok
+      ? { json, ok: true, status: response.status }
+      : { json, ok: false, status: response.status };
   } catch (error) {
     logError("[postAsLearner] Failed to reach the API:", error);
     return { json: null, ok: false, status: null };

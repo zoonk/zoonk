@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { respondToSuggestedGoal } from "@zoonk/core/goals/suggestions/respond-to-suggested-goal";
 import {
   type SuggestedGoalView,
@@ -18,6 +19,7 @@ export async function answerSuggestedGoalAction(input: {
   const parsed = answerInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("answerSuggestedGoalAction", parsed.error);
     return null;
   }
 

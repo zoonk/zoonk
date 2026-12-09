@@ -2,6 +2,7 @@
 
 import { type CourseStartFailure } from "@/components/public/use-course-start";
 import { startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
+import { logRefusedInput } from "@/lib/refused-input";
 import { planLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { isUuid } from "@zoonk/utils/uuid";
 
@@ -18,6 +19,7 @@ export async function startPlanAction(
   });
 
   if (!input.success || !isUuid(planId)) {
+    logRefusedInput("startPlanAction", input.error);
     return { failure: { status: "failed" } };
   }
 

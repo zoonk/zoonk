@@ -55,6 +55,7 @@ import com.zoonk.android.feature.country.choices
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.lifted
+import com.zoonk.android.feature.onboarding.setup.MAX_ANSWER_LENGTH
 import com.zoonk.android.feature.onboarding.setup.TargetDatePicker
 import com.zoonk.android.feature.onboarding.setup.goalZone
 import com.zoonk.android.feature.onboarding.setup.targetDateBounds
@@ -180,7 +181,8 @@ internal fun ColumnScope.UnderstoodScreen(
                         edits.onRevise(key, draftEdit(field, index, value))
                     }
                 }
-                if (edits.editing == key && row.editable?.kind == EditorKind.Text && row.id != "targetScore") {
+                val aimPicker = row.id == "targetScore" && understood.languageAim != null
+                if (edits.editing == key && row.editable?.kind == EditorKind.Text && !aimPicker) {
                     saveEdit = {
                         editField.text
                             .trim()
@@ -400,7 +402,7 @@ private fun FactRow(
             }
 
             if (editing && editor == EditorKind.Text) {
-                TextEditor(label, editValue, editField, onSubmitEdit)
+                TextEditor(label, editValue, editLimit(row.editable), editField, onSubmitEdit)
             } else if (editing && editor == EditorKind.Script) {
                 ReadingScriptList(
                     row.scriptChoices,
@@ -542,6 +544,7 @@ private fun RowNote(row: UnderstoodRow) {
 private fun TextEditor(
     label: String,
     initial: String,
+    maxLength: Int,
     state: TextFieldState,
     onSubmit: () -> Unit,
 ) {
@@ -550,6 +553,7 @@ private fun TextEditor(
     OutlinedTextField(
         state = state,
         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label },
+        inputTransformation = InputTransformation.fitTo(maxLength),
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         onKeyboardAction = { onSubmit() },
@@ -682,5 +686,8 @@ private fun draftEdit(
         }
     }
 
+private fun editLimit(field: EditableField?): Int = if (field == EditableField.DisplayName) MAX_GOAL_NAME_LENGTH else MAX_ANSWER_LENGTH
+
 private const val MAX_SOURCE_TITLE_LENGTH = 40
+private const val MAX_GOAL_NAME_LENGTH = 120
 private const val DEFAULT_STUDY_HOUR = 19

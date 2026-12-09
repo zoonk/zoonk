@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import {
   type FocusTestSummary,
   focusTestControlsInputSchema,
@@ -18,6 +19,7 @@ export async function updateFocusTestAction(
   const parsed = focusTestControlsInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
+    logRefusedInput("updateFocusTestAction", parsed.error);
     return null;
   }
 

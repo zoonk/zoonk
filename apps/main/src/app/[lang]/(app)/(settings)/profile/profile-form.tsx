@@ -7,7 +7,7 @@ import {
   useUsernameAvailability,
 } from "@zoonk/core/auth/hooks/use-username-availability";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { useChangeSaveErrorMessage } from "@zoonk/learn/_components/save-error";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
@@ -116,7 +116,7 @@ export function ProfileForm({
   const nameHintId = useId();
   const usernameHintId = useId();
 
-  const saveError = useChangeSaveErrorMessage();
+  const saveFailed = useChangeSaveFailed();
 
   const [saved, setSaved] = useState({ name: defaultName, username: defaultUsername });
 
@@ -130,7 +130,7 @@ export function ProfileForm({
     } else if (result.status === "nameTooLong") {
       showErrorToast(t("Use 150 characters or fewer."));
     } else if (result.status === "error") {
-      showErrorToast(saveError);
+      saveFailed();
     }
   };
 

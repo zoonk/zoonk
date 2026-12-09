@@ -16,7 +16,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { ArchiveIcon, PauseIcon, PencilIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { useChangeSaveErrorMessage } from "../_components/save-error";
+import { useChangeSaveFailed } from "../_components/save-error";
 import { RenameGoalDialog } from "./rename-goal-dialog";
 import { useResumeEffectText } from "./resume-effect";
 import { useGoalLimitText } from "./resume-goal-bar";
@@ -38,11 +38,15 @@ export type GoalStatusControl = {
 
 /** Said in a toast: the menu has closed by then. */
 function useStatusError() {
-  const saveError = useChangeSaveErrorMessage();
+  const saveFailed = useChangeSaveFailed();
   const limitText = useGoalLimitText();
 
   return (outcome: GoalStatusOutcome) => {
-    showErrorToast(outcome === "limitReached" ? limitText : saveError);
+    if (outcome === "limitReached") {
+      showErrorToast(limitText);
+    } else {
+      saveFailed();
+    }
   };
 }
 
