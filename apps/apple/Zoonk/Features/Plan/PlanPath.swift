@@ -137,7 +137,7 @@ struct PlanPathRows: View {
   }
 
   @ViewBuilder private var finishRow: some View {
-    let row = PlanMarkedRow(title: Text(context.goal.displayName)) {
+    let row = PlanMarkedRow(title: Text(context.goal.displayName), titleStyle: .sectionTitle) {
       Image(systemName: "flag")
     }
     if context.goal.kind == .exam {
@@ -311,8 +311,6 @@ private struct PlanPhaseRow: View {
 }
 /// A phase's row on the path: its mark, and what the learner can do once it's done (else its name).
 struct PlanPhaseLabel: View {
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   let context: PlanContext
   let phase: PlanPhase
   var description: Text?
@@ -324,10 +322,11 @@ struct PlanPhaseLabel: View {
 
   var body: some View {
     let title = Text(byPlace ? phase.placeName : phase.label)
-      .typeWeight(.medium, legibility: legibilityWeight)
       .foregroundStyle(phase.state == .done ? Color.mutedForeground : Color(.foreground))
 
-    ListRow(title, description: description, stackedLeadingSpacing: 4) {
+    ListRow(
+      title, titleStyle: .sectionTitle, description: description, stackedLeadingSpacing: 4
+    ) {
       if rail != nil {
         PhaseNode(progress: phase.progress)
       } else {
@@ -896,10 +895,11 @@ func planChapterWindow(states: [PlanChapter.State]) -> Range<Int> {
 /// A path row with a mark: the goal's finish, a lesson to redo.
 struct PlanMarkedRow<Mark: View>: View {
   let title: Text
+  var titleStyle = TypeStyle.rowTitle
   @ViewBuilder let mark: Mark
 
   var body: some View {
-    ListRow(title) {
+    ListRow(title, titleStyle: titleStyle) {
       mark
     }
     .accessibilityElement(children: .combine)
