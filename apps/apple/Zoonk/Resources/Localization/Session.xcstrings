@@ -8216,6 +8216,48 @@
           }
         }
       }
+    },
+    "Diamond glasses!" : {
+      "comment" : "Glasses earned"
+    },
+    "Flip-up glasses!" : {
+      "comment" : "Glasses earned"
+    },
+    "For asking your first question." : {
+      "comment" : "What earned the glasses"
+    },
+    "For finishing your first call." : {
+      "comment" : "What earned the glasses"
+    },
+    "For finishing your first mock exam." : {
+      "comment" : "What earned the glasses"
+    },
+    "For finishing your first pronunciation practice." : {
+      "comment" : "What earned the glasses"
+    },
+    "For finishing your first writing task." : {
+      "comment" : "What earned the glasses"
+    },
+    "For getting a past mistake right on a later day." : {
+      "comment" : "What earned the glasses"
+    },
+    "For saving your first mind map." : {
+      "comment" : "What earned the glasses"
+    },
+    "Goggles!" : {
+      "comment" : "Glasses earned"
+    },
+    "Half-moon glasses!" : {
+      "comment" : "Glasses earned"
+    },
+    "Heart glasses!" : {
+      "comment" : "Glasses earned"
+    },
+    "Hexagon glasses!" : {
+      "comment" : "Glasses earned"
+    },
+    "Shutter glasses!" : {
+      "comment" : "Glasses earned"
     }
   },
   "version" : "1.0"

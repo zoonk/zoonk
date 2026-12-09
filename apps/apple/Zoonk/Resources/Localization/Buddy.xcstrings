@@ -4785,6 +4785,48 @@
           }
         }
       }
+    },
+    "Ask your buddy your first question" : {
+      "comment" : "How the diamond glasses are earned"
+    },
+    "Diamond" : {
+      "comment" : "A pair of the buddy's glasses"
+    },
+    "Finish your first call" : {
+      "comment" : "How the heart glasses are earned"
+    },
+    "Finish your first mock exam" : {
+      "comment" : "How the goggles are earned"
+    },
+    "Finish your first pronunciation practice" : {
+      "comment" : "How the shutter glasses are earned"
+    },
+    "Finish your first writing task" : {
+      "comment" : "How the half-moon glasses are earned"
+    },
+    "Flip-up" : {
+      "comment" : "Glasses with tinted lenses that flip up above the clear ones"
+    },
+    "Get a past mistake right on a later day" : {
+      "comment" : "How the flip-up glasses are earned"
+    },
+    "Goggles" : {
+      "comment" : "A pair of the buddy's glasses"
+    },
+    "Half-moon" : {
+      "comment" : "Reading glasses with low half-circle lenses"
+    },
+    "Heart" : {
+      "comment" : "A pair of the buddy's glasses"
+    },
+    "Hexagon" : {
+      "comment" : "A pair of the buddy's glasses"
+    },
+    "Save your first mind map" : {
+      "comment" : "How the hexagon glasses are earned"
+    },
+    "Shutter" : {
+      "comment" : "Glasses with horizontal slats across the lenses (shutter shades)"
     }
   },
   "version" : "1.0"
