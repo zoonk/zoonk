@@ -166,23 +166,6 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   return (
     <>
       <DrawerContent className="flex flex-col gap-5 pt-2">
-        {unchanged && chosen.length > 0 && (
-          <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
-            {t("Nothing changed. Your plan already puts {areas} as early as it can.", {
-              areas: format.list(chosen, { type: "conjunction" }),
-            })}
-          </p>
-        )}
-        {outcome === "refused" && (
-          <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
-            {t({
-              description:
-                "Over the exam's subjects in “Where to focus”, after the learner pressed Save: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds.",
-              message:
-                "Your plan changed while this was open, so nothing was saved. Here it is now.",
-            })}
-          </p>
-        )}
         {plan.focusTest && testHref && <FocusTestLink focusTest={plan.focusTest} href={testHref} />}
         <form
           id={formId}
@@ -224,7 +207,29 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
         </form>
       </DrawerContent>
 
-      <DrawerFooter>
+      <DrawerFooter
+        note={
+          <>
+            {unchanged && chosen.length > 0 && (
+              <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
+                {t("Nothing changed. Your plan already puts {areas} as early as it can.", {
+                  areas: format.list(chosen, { type: "conjunction" }),
+                })}
+              </p>
+            )}
+            {outcome === "refused" && (
+              <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
+                {t({
+                  description:
+                    "Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds.",
+                  message:
+                    "Your plan changed while this was open, so nothing was saved. Here it is now.",
+                })}
+              </p>
+            )}
+          </>
+        }
+      >
         <EnterButton
           busy={isPending}
           disabled={sameAreas(chosen, current) || unchanged}
