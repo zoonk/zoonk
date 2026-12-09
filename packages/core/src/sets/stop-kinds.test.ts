@@ -3,11 +3,13 @@ import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { finishMock } from "../exams/mocks/finish-mock";
 import { readOpenPathLessonStates } from "../plans/path/open-lesson-states";
 import { readBlockPayload } from "../sessions/block-payload";
 import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/play-stop";
 import {
   SET_NOW,
+  SET_TODAY,
   SET_ZONE,
   findOpenSet,
   finishedSets,
@@ -320,6 +322,40 @@ describe("a long task between two sets", () => {
       fullLength: true,
       sections: [{ minutes: 30, name: "Math", questions: 18 }],
     });
+  });
+
+  it("moves on to the next lessons once the mock is finished, and has the path follow its result", async () => {
+    setClock();
+    const { goal, lessons } = await examGoalFixture({ plus: true });
+    const { opening } = await startedStop({ goalId: goal.id, setId: null, stopKey: "mock" });
+    const blockId = opening.kind === "mock" ? opening.blockId : "";
+
+    await expect(finishMock({ blockId, input: { timeZone: SET_ZONE } })).resolves.toStrictEqual({
+      status: "finished",
+    });
+
+    const [mock, plan, sets] = await Promise.all([
+      prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } }),
+      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.goalSet.findMany({
+        include: { stops: true },
+        orderBy: { openedAt: "asc" },
+        where: { goalId: goal.id, kind: "mock" },
+      }),
+    ]);
+
+    expect(mock.status).toBe("finished");
+    expect(sets).toMatchObject([{ finishedAt: expect.any(Date), stops: [{ status: "done" }] }]);
+    expect(plan.settings).toMatchObject({ mockReplan: { mockId: mock.id } });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      nextKey: `lesson:${pick(lessons, 0).id}`,
+      set: { kind: "lessons" },
+    });
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
+    ).resolves.toMatchObject({ finishedOn: SET_TODAY, status: "completed" });
   });
 
   it("gives a learner without mock exams the all-topic test at the same stop", async () => {

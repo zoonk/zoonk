@@ -17,6 +17,7 @@ import { type MissionCompletionSource } from "../missions/settle-missions";
 import { oweDaySettlement } from "../settle-owed-session-day";
 import { getBlockElapsedMs, pausedBlockTiming } from "./block-timing";
 import { getNetScore, getNetScoredItemIds } from "./net-score";
+import { oweFocusTestSettlement } from "./owe-focus-test";
 import { completePlanItem, isPlanItemFinished, moveLostCheckpoint } from "./plan-items";
 import {
   type PreparedBlock,
@@ -197,6 +198,7 @@ export async function settleLockedQuestionBlock(
 
   // After the plan item, so a set this block finishes opens the next one from the path as it is now.
   await oweDaySettlement(tx, { block, source, timeZone, userId });
+  await oweFocusTestSettlement(tx, { payload, session, timeZone });
 
   const finishFacts = await loadFinishFacts(tx, {
     blockId: block.id,
