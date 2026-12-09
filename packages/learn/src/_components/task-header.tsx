@@ -6,6 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
+import { MeterTick } from "@zoonk/ui/components/meter";
 import { ProgressIndicator, ProgressRoot, ProgressTrack } from "@zoonk/ui/components/progress";
 import {
   SidebarToggle,
@@ -206,9 +207,7 @@ export function TaskHeaderTitle({
   );
 }
 
-const PROGRESS_MARK_CLASS = { muted: "bg-muted-foreground", warning: "bg-warning" } as const;
-
-export type TaskProgressMark = { tone: keyof typeof PROGRESS_MARK_CLASS; value: number };
+export type TaskProgressMark = { share: number; tone: "neutral" | "warning" };
 
 export function TaskHeaderProgress({
   label,
@@ -234,14 +233,10 @@ export function TaskHeaderProgress({
           <ProgressIndicator className="bg-success rounded-xs" />
         </ProgressTrack>
         {mark && (
-          <span
-            aria-hidden="true"
-            className={cn(
-              "absolute top-1/2 -ms-px h-2.5 w-0.5 -translate-y-1/2 rounded-full",
-              PROGRESS_MARK_CLASS[mark.tone],
-            )}
+          <MeterTick
+            className={cn(mark.tone === "warning" && "bg-warning")}
             data-slot="task-header-progress-mark"
-            style={{ insetInlineStart: `${Math.min(100, Math.max(0, mark.value))}%` }}
+            share={mark.share}
           />
         )}
       </div>

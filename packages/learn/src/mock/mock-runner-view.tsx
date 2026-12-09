@@ -50,10 +50,7 @@ function RunnerProgress({ question, total }: { question: MockQuestion; total: nu
       <TaskHeaderProgress
         label={t("Questions answered in this section")}
         mark={
-          pace && {
-            tone: pace.verdict === "speedUp" ? "warning" : "muted",
-            value: pace.mark * PERCENT,
-          }
+          pace && { share: pace.mark, tone: pace.verdict === "speedUp" ? "warning" : "neutral" }
         }
         value={counts.total > 0 ? (counts.answered / counts.total) * PERCENT : 0}
       />
