@@ -34,18 +34,20 @@ fun NextLevelOffer(
     offer: NextLevel,
     onCourse: (NextLevelCourse) -> Unit,
 ) {
+    val related = offer is NextLevel.Related
     StageObject {
+        // Related courses aren't a next level, so the line ends on the finish flag.
         StopsLine(
-            stops = FINISHED_PATH,
-            next = FINISHED_PATH.lastIndex,
+            stops = if (related) FINISHED_PATH.dropLast(1) else FINISHED_PATH,
+            next = if (related) -1 else FINISHED_PATH.lastIndex,
             label = null,
-            goesOn = true,
+            goesOn = !related,
         )
     }
     when (offer) {
         is NextLevel.Level -> {
             StageKicker(chip = stringResource(R.string.story_next_level), detail = null)
-            StageTitle(stringResource(R.string.story_next_level_deeper, offer.title))
+            StageTitle(offer.title)
             StageText(stringResource(R.string.story_next_level_line))
         }
 

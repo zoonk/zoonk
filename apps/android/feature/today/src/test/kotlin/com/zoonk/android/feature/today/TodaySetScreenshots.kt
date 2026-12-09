@@ -20,11 +20,11 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.EventTracker
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.session.FakeGoalStopApi
-import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.session.goalNextJson
+import com.zoonk.android.feature.session.todayJson
 import com.zoonk.android.feature.session.todayRead
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
@@ -75,8 +75,8 @@ class TodaySetScreenshots {
             "exam-last-30-days" to State("mock-next", next = "review-next", exam = true),
             "exam-eve" to State("mock-next", next = "first-set", eve = true),
             "exam-over" to State("mock-next", next = "first-set", examOver = true),
-            "preparing" to State("preparing"),
-            "preparing-writing" to State("preparing", next = "preparing-writing"),
+            "preparing" to State("preparing", missions = true),
+            "preparing-writing" to State("preparing", next = "preparing-writing", missions = true),
             "finished-level" to State("finished", next = "finished-level"),
             "finished-aim" to State("finished", next = "finished-aim"),
             "finished-related" to State("finished", next = "finished-related"),
@@ -89,11 +89,14 @@ class TodaySetScreenshots {
         val exam: Boolean = false,
         val eve: Boolean = false,
         val examOver: Boolean = false,
+        /** Core's scenario has none; the day's missions stay on Today while lessons are prepared. */
+        val missions: Boolean = false,
     ) {
         fun read(): TodayRead.Day {
             val overrides =
                 listOfNotNull(
                     next?.let { name -> "next" to goalNextJson(name).let { if (exam) withExam(it) else it } },
+                    ("missions" to todayJson("mid-set").getValue("missions")).takeIf { missions },
                     ("exam" to fixture("exam-moment", "stage" to "dayBefore", "examName" to "CGU")).takeIf { eve },
                     ("notice" to "exam").takeIf { eve },
                 )
@@ -175,9 +178,7 @@ class TodaySetScreenshots {
                             {},
                             examOver = shown.examOver,
                             practice = {
-                                if (shown.read().next is GoalNextView.OnSet) {
-                                    TodayPracticeRows(MistakeListAvailability(ready = 4), null, null, completedLessons = true) {}
-                                }
+                                TodayPracticeRows(MistakeListAvailability(ready = 4), null, null, completedLessons = true) {}
                             },
                         )
                     }

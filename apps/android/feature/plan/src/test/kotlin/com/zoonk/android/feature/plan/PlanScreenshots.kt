@@ -856,7 +856,7 @@ class PlanScreenshots {
         write("$prefix-bases", compose.onRoot().captureRender().asAndroidBitmap())
 
         // The recommendation the sheet's opening asked for comes in the room every row keeps for it.
-        advice = advice.copy(status = BasesAdviceAsk.Status.Answered, recommended = PlanBase.Choice.QUICK)
+        advice = advice.copy(status = BasesAdviceAsk.Status.Answered, recommended = PlanBase.Choice.ESSENTIAL)
         compose.waitForIdle()
         write("$prefix-bases-recommended", compose.onRoot().captureRender().asAndroidBitmap())
 
@@ -1119,6 +1119,8 @@ private val ENEM_NAMES =
         "Lists" to "Cells",
         "Dictionaries" to "Genetics",
         "Sets and tuples" to "Ecology",
+        "Stacks and queues" to "Evolution",
+        "Trees" to "Human body",
         "Web apps" to "Languages",
         "Flask" to "Reading and interpretation",
         "Projects" to "Humanities",

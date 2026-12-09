@@ -60,8 +60,6 @@
     </plurals>
     <!-- A small chip over the title of an offer to go on with a finished subject at a harder level. -->
     <string name="story_next_level">Next level</string>
-    <!-- %1$s is what the learner just finished studying, such as "Living on dividends". -->
-    <string name="story_next_level_deeper">Go deeper into %1$s</string>
     <!-- Offers a learner who finished a language plan the next level up. %1$s is a language level, such as "B2". -->
     <string name="story_next_level_aim">Aim for %1$s</string>
     <string name="story_next_level_line">Starts where you finished.</string>

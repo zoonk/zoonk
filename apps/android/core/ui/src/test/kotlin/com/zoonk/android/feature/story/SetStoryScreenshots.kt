@@ -52,7 +52,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -117,8 +121,10 @@ class SetStoryScreenshots {
                 "week-ask" to { StoryAt("reminder-ask", reminders = FakeReminders().store(CoroutineScope(Dispatchers.Main))) },
                 "set-done" to { StoryAt("set-done") },
                 "set-done-skipped-and-known" to { StoryAt("set-done-skipped-and-known") },
+                "set-done-skipped-then-next" to { StoryAt("set-done-skipped-and-known", patch = "setDone" to NEXT_SET) },
                 "set-done-challenge" to { StoryAt("next-level", back = 1) },
                 "missions" to { StoryAt("all-missions") },
+                "missions-of-the-day" to { StoryAt("all-missions", patch = "missions" to DAY_MISSIONS) },
                 "next-level" to { StoryAt("next-level") },
                 "next-level-aim" to { OfferStage("finished-aim") },
                 "next-level-related" to { OfferStage("finished-related") },
@@ -162,8 +168,11 @@ private fun StoryAt(
     name: String,
     back: Int = 0,
     reminders: StudyReminderStore? = null,
+    patch: Pair<String, JsonObject>? = null,
 ) {
-    val completion = ApiJson.decodeFromJsonElement<StudyBlockCompletion>(scenario("zoonk.completionStories", name))
+    val json = scenario("zoonk.completionStories", name).jsonObject
+    val completion =
+        ApiJson.decodeFromJsonElement<StudyBlockCompletion>(patch?.let { (kind, fields) -> json.withBeat(kind, fields) } ?: json)
     val beats = completion.storyBeats(StoryTask.Learn).dropLast(back).takeLast(1)
     CompositionLocalProvider(LocalStoryHost provides StoryHost(reminders = reminders, keepGoing = { true })) {
         Story(beats, live = true, onClose = {}, navigate = {})
@@ -206,3 +215,28 @@ private fun Rows(name: String) {
 private fun Page(content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxSize()) { content() }
 }
+
+/** The scenario with [fields] over its beat of [kind]. */
+private fun JsonObject.withBeat(
+    kind: String,
+    fields: JsonObject,
+): JsonObject {
+    val story = getValue("story").jsonObject
+    val beats =
+        story.getValue("beats").jsonArray.map { beat ->
+            if (beat.jsonObject["kind"] == JsonPrimitive(kind)) JsonObject(beat.jsonObject + fields) else beat
+        }
+    return JsonObject(this + ("story" to JsonObject(story + ("beats" to JsonArray(beats)))))
+}
+
+/** A set opened after the finished one, starting with a lesson: the line runs on to it. */
+private val NEXT_SET = JsonObject(mapOf("nextKind" to JsonPrimitive("lesson")))
+
+/** The day's three missions, the practice just done among them. */
+private val DAY_MISSIONS =
+    ApiJson
+        .parseToJsonElement(
+            """{"offered":[{"kind":"somethingNew","done":1,"total":1,"status":"done"},""" +
+                """{"kind":"practice","done":1,"total":1,"status":"done"},""" +
+                """{"kind":"review","done":0,"total":1,"status":"todo"}]}""",
+        ).jsonObject

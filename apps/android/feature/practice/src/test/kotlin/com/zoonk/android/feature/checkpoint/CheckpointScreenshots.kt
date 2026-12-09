@@ -590,7 +590,7 @@ class CheckpointScreenshots {
     fun phoneResultLostFresh() =
         showResult(
             "phone-result-lost-fresh",
-            checkpoint(fields = arrayOf("answeredQuestions" to lossAnswers)),
+            checkpoint(fields = arrayOf("answeredQuestions" to lossAnswers, "planItemId" to "0b6f8f62-58a5-4e0e-8f0e-2f7d0ad0c0b2")),
             answers = lossAnswers,
             story =
                 story(

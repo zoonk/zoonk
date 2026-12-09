@@ -381,8 +381,10 @@ internal fun PlanContent(
     focusTest: (@Composable () -> Unit)? = null,
     countryRebuild: CountryRebuild? = null,
 ) {
-    val adjust = onAdjust?.let { { it(null) } }
-    val adjustAudience = onAdjust?.let { { it(PlanSection.Audience) } }
+    // A finished plan has nothing left to adjust: its offer is what comes next.
+    val adjusts = onAdjust?.takeIf { page.plan.state != Plan.State.FINISHED }
+    val adjust = adjusts?.let { { it(null) } }
+    val adjustAudience = adjusts?.let { { it(PlanSection.Audience) } }
     // The app's page margin, which its bottom bar keeps too, so the bar's buttons line up with the page.
     val margin = pageMargin()
     val suggestion =
@@ -443,6 +445,7 @@ internal fun PlanContent(
                                     undone = state?.undone == true,
                                     saving = state?.undoing == true,
                                     failed = state?.undoFailed == true,
+                                    refused = state?.undoRefused == true,
                                     onUndo = { edits.undo(testedOut) },
                                 )
                             }

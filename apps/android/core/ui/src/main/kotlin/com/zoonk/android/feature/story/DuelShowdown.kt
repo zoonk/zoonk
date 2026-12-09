@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageReadout
 import com.zoonk.android.ui.components.StageReadouts
+import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.stageIsShort
 import com.zoonk.android.ui.theme.ZoonkMotion
@@ -85,33 +86,42 @@ internal fun ColumnScope.DuelShowdown(
         },
     )
 
-    StageReadouts(listOf(beat.brainPower > 0, true, beat.badge, rematch != null).count { it }) {
-        if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
-        StageReadout(
+    // A loss draws only what was earned: the right answers are its title, and what it takes to win one plain line.
+    if (!beat.won) StageText(pluralStringResource(R.plurals.checkpoint_right_to_win, beat.passMark, beat.passMark))
+
+    val readouts = listOf(beat.brainPower > 0, beat.won, beat.badge, rematch != null).count { it }
+    if (readouts > 0) {
+        StageReadouts(readouts) {
+            if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
             if (beat.won) {
-                pluralStringResource(R.plurals.checkpoint_right_of, beat.correct, beat.correct, beat.answered)
-            } else {
-                pluralStringResource(R.plurals.checkpoint_right_to_win, beat.passMark, beat.passMark)
-            },
-        ) {
-            // Right ones first, since a duel has no order to show: over the answers of a win, over what it takes to win after a loss.
-            val rest = if (beat.won) AnswerMark.Wrong else AnswerMark.Empty
-            AnswerMarks(
-                List(if (beat.won) beat.answered else beat.passMark) { if (it < beat.correct) AnswerMark.Right else rest },
-                delayMillis = ZoonkMotion.BEAT_MILLIS,
-            )
-        }
-        if (beat.badge) {
-            StageReadout(stringResource(R.string.checkpoint_badge)) {
-                Box(
-                    Modifier.size(44.dp).background(MaterialTheme.zoonk.warning.copy(alpha = BADGE_ALPHA), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    StageIcon(R.drawable.ic_search_check, MaterialTheme.zoonk.warningText)
+                StageReadout(pluralStringResource(R.plurals.checkpoint_right_of, beat.correct, beat.correct, beat.answered)) {
+                    // Right ones first, since a duel has no order to show.
+                    AnswerMarks(
+                        List(beat.answered) {
+                            if (it <
+                                beat.correct
+                            ) {
+                                AnswerMark.Right
+                            } else {
+                                AnswerMark.Wrong
+                            }
+                        },
+                        delayMillis = ZoonkMotion.BEAT_MILLIS,
+                    )
                 }
             }
+            if (beat.badge) {
+                StageReadout(stringResource(R.string.checkpoint_badge)) {
+                    Box(
+                        Modifier.size(44.dp).background(MaterialTheme.zoonk.warning.copy(alpha = BADGE_ALPHA), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        StageIcon(R.drawable.ic_search_check, MaterialTheme.zoonk.warningText)
+                    }
+                }
+            }
+            rematch?.let { Rematch(it) }
         }
-        rematch?.let { Rematch(it) }
     }
 }
 

@@ -203,6 +203,34 @@ class PlanViewModelTest {
         }
 
     @Test
+    fun anUndoThePlanRefusesIsNoFailedSave() =
+        runTest {
+            viewModel.change(PlanPart.Date, listOf(PlanOp.TargetDate(LocalDate.parse("2027-06-12"))))
+            api.decisionFailure = ApiException(ApiError.Unavailable, code = "PLAN_CHANGE_CONFLICT", status = 409)
+
+            viewModel.undo(viewModel.latest.value!!.change)
+
+            val latest = viewModel.latest.value!!
+            assertTrue(latest.undoRefused)
+            assertEquals(false, latest.undoFailed)
+            assertEquals(false, latest.canUndo)
+        }
+
+    @Test
+    fun anUndoThatDidntReachTheServerCanBeTriedAgain() =
+        runTest {
+            viewModel.change(PlanPart.Date, listOf(PlanOp.TargetDate(LocalDate.parse("2027-06-12"))))
+            api.decisionFailure = ApiException(ApiError.Network)
+
+            viewModel.undo(viewModel.latest.value!!.change)
+
+            val latest = viewModel.latest.value!!
+            assertTrue(latest.undoFailed)
+            assertEquals(false, latest.undoRefused)
+            assertTrue(latest.canUndo)
+        }
+
+    @Test
     fun whatAPartAskedForShowsUntilThePlanShownHasIt() =
         runTest {
             val time = moved(45)

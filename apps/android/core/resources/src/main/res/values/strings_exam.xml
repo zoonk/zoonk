@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="exam_final_stretch">The final stretch</string>
-    <string name="exam_final_stretch_detail">From now on, review and mock exams.</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
     <string name="exam_tomorrow">%1$s is tomorrow</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
