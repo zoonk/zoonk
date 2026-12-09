@@ -294,6 +294,27 @@ describe("a lesson withdrawn after its set opened", () => {
       status: "changed",
     });
   });
+
+  it("leaves the path with its stop, so the next set never offers it again", async () => {
+    setClock();
+
+    const { goal, lessons } = await setGoalFixture({ chapters: [{ lessons: 1, title: "One" }] });
+    const lessonId = pick(lessons, 0).id;
+
+    await prisma.lesson.update({
+      data: { contentStatus: "failed", setAsideAt: SET_NOW },
+      where: { id: lessonId },
+    });
+
+    await expect(
+      startStop({
+        goalId: goal.id,
+        setId: null,
+        stopKey: `lesson:${lessonId}`,
+        timeZone: SET_ZONE,
+      }),
+    ).resolves.toMatchObject({ next: { nextKey: "boss:0" }, status: "changed" });
+  });
 });
 
 describe("a finish that leaves a goal with nothing to study or to win", () => {

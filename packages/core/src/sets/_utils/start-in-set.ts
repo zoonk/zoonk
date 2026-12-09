@@ -224,7 +224,8 @@ export async function startDailyReview(
 
 /**
  * Passes over a stop that has nothing to serve, as if it were skipped, so the set moves on. It
- * opens the set first when the goal has none.
+ * opens the set first when the goal has none. A lesson that can't be served leaves the path with
+ * it, so the next set doesn't offer it again.
  */
 export async function passOverStop(
   tx: TransactionClient,
@@ -248,6 +249,13 @@ export async function passOverStop(
     data: { finishedAt: now, status: "skipped" },
     where: { id: stop.id },
   });
+
+  if (stop.kind === "lesson" && stop.planItemId) {
+    await tx.planItem.updateMany({
+      data: { status: "skipped" },
+      where: { id: stop.planItemId, status: "todo" },
+    });
+  }
 
   await owePath(tx, { facts, goal });
   await settleOpenSet(tx, { goalId: goal.id, now });
