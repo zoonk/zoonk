@@ -5,14 +5,8 @@ import SwiftUI
 struct SessionScreen: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppRouter.self) private var router
-  @Environment(PlanStore.self) private var plans
   @Environment(StudySessionStore.self) private var store
   @Environment(TodayStore.self) private var today
-
-  /// An exam goal's questions can skip the Focus test's for today.
-  private var examGoalID: String? {
-    today.view.flatMap { $0.goal.kind == .exam ? $0.goal.id : nil }
-  }
 
   var body: some View {
     let playback = router.playback
@@ -28,16 +22,7 @@ struct SessionScreen: View {
             if let moment {
               store.finished(moment)
             }
-          },
-          skipTestQuestions: examGoalID.map { goalID in
-            SkipTestQuestionsAction(goalID: goalID) {
-              let skipped = await plans.updateFocusTest(
-                goalId: goalID, FocusTestControls(sessionQuestions: .skippedToday))
-
-              if case .done = skipped { return true } else { return false }
-            }
-          },
-          onGone: { playback.leave() }
+          }
         )
         .id(playing)
       } else {

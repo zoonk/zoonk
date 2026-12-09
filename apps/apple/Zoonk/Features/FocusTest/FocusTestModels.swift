@@ -82,8 +82,6 @@ struct FocusTest: Decodable, Equatable, Sendable {
 
   struct Focus: Decodable, Equatable, Sendable {
     enum State: String, Decodable, Sendable {
-      /// The plan isn't shown yet: saving a daily time that's short sets it.
-      case ifTimeShort
       case proposed
       case current
       case handPicked
@@ -107,7 +105,6 @@ struct FocusTest: Decodable, Equatable, Sendable {
 
   let checkpoint: Checkpoint?
   let offer: Offer?
-  let sessionQuestions: FocusTestSessionQuestions
   let sitting: Sitting?
   /// Every subject, in the notice's order.
   let subjects: [Subject]
@@ -116,14 +113,6 @@ struct FocusTest: Decodable, Equatable, Sendable {
 
   /// Up to three subjects the plan should give more time, the most needed first.
   var focusRows: [Row] { checkpoint?.focus?.rows ?? [] }
-}
-
-/// Whether sessions ask a few test questions each.
-enum FocusTestSessionQuestions: String, Codable, Sendable {
-  case off
-  case on
-  case paused
-  case skippedToday
 }
 
 /// The test as the plan's row, the reveal and the switches read it.
@@ -146,7 +135,6 @@ struct FocusTestSummary: Decodable, Equatable, Sendable {
 
   /// `notStarted`: the first sitting; `sitting`: what's left of it; `checked`: a further one.
   let offer: Size?
-  let sessionQuestions: FocusTestSessionQuestions
   var sitting: Sitting?
   let state: State
   /// As the test's own: the row says "where to focus" or "where to start".
@@ -157,13 +145,11 @@ struct FocusTestSummary: Decodable, Equatable, Sendable {
   var notStartedOffer: Size? { state == .notStarted ? offer : nil }
 }
 
-/// The learner's switches on the test.
+/// The learner's answer to the test's suggestion: dismissing it.
 struct FocusTestControls: Encodable, Sendable {
   enum Suggestion: String, Encodable, Sendable {
     case dismissed
   }
 
-  var sessionQuestions: FocusTestSessionQuestions?
-  var suggestion: Suggestion?
-  var timeZone = TimeZone.current.identifier
+  var suggestion: Suggestion
 }

@@ -250,8 +250,6 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   var left: [String]
   var mistakeId: String?
   var options: [String]
-  /// A placement question of the goal's first week: never saved as a mistake.
-  var placement: Bool
   var question: String
   /// A real past exam question, shown with its source before it's answered.
   var quoted: Bool
@@ -273,8 +271,7 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
 
   private enum CodingKeys: String, CodingKey {
     case answered, area, capsuleKey, citation, context, drill, entry, format, image, itemId, key
-    case left, mistakeId, options, placement, question, quoted, right, select, set, skillId, unit,
-      visual
+    case left, mistakeId, options, question, quoted, right, select, set, skillId, unit, visual
   }
 
   init(
@@ -288,7 +285,6 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
     self.select = select
     left = []
     right = []
-    placement = false
     quoted = false
   }
 
@@ -308,7 +304,6 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
     left = try container.decodeIfPresent([String].self, forKey: .left) ?? []
     mistakeId = try container.decodeIfPresent(String.self, forKey: .mistakeId)
     options = (try? container.decodeIfPresent([String].self, forKey: .options)) ?? []
-    placement = try container.decodeIfPresent(Bool.self, forKey: .placement) ?? false
     question = try container.decode(String.self, forKey: .question)
     quoted = try container.decodeIfPresent(Bool.self, forKey: .quoted) ?? false
     right = try container.decodeIfPresent([String].self, forKey: .right) ?? []

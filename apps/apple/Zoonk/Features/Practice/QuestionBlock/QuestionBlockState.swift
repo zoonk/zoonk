@@ -170,7 +170,7 @@ struct QuestionBlockState: Equatable {
         return position == index ? .current : .ahead
       }
 
-      if question.placement || mark.blank {
+      if mark.blank {
         return .read
       }
 

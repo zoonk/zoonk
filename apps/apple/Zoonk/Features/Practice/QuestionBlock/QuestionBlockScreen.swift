@@ -5,9 +5,6 @@ struct QuestionBlockScreen: View {
   let sessionId: String
   let blockId: String
   var onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)?
-  /// `onGone` leaves a block it emptied.
-  var skipTestQuestions: SkipTestQuestionsAction?
-  var onGone: (() -> Void)?
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
@@ -17,15 +14,11 @@ struct QuestionBlockScreen: View {
 
   init(
     sessionId: String, blockId: String,
-    onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)? = nil,
-    skipTestQuestions: SkipTestQuestionsAction? = nil,
-    onGone: (() -> Void)? = nil
+    onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)? = nil
   ) {
     self.sessionId = sessionId
     self.blockId = blockId
     self.onFinished = onFinished
-    self.skipTestQuestions = skipTestQuestions
-    self.onGone = onGone
   }
 
   var body: some View {
@@ -41,7 +34,6 @@ struct QuestionBlockScreen: View {
             run: run, sessionId: sessionId, onFinished: onFinished,
             onRefresh: { Task { await read() } }
           )
-          .environment(\.skipTestQuestionsToday, skipsToday)
         }
       }
       .taskClose {
@@ -63,32 +55,6 @@ struct QuestionBlockScreen: View {
     return run.detail.block.displayTitle
   }
 
-  /// After it, the block as it now stands: one left with no questions is skipped, so gone.
-  private var skipsToday: SkipTestQuestionsAction? {
-    guard let skipTestQuestions else {
-      return nil
-    }
-
-    return SkipTestQuestionsAction(goalID: skipTestQuestions.goalID) {
-      guard await skipTestQuestions() else {
-        return false
-      }
-
-      await read()
-
-      switch load {
-      case .failed(.notFound):
-        onGone?()
-      case .loaded(let run) where run.detail.block.status == .skipped:
-        onGone?()
-      default:
-        break
-      }
-
-      return true
-    }
-  }
-
   /// Reads the block already opened by the learner’s tap.
   private func read() async {
     guard let identity = session.authenticatedSession else { return }
@@ -96,7 +62,6 @@ struct QuestionBlockScreen: View {
     do {
       let detail = try await practice.api.studyBlock(
         token: identity.bearerToken, sessionId: sessionId, blockId: blockId)
-
       guard session.authenticatedSession == identity else { return }
 
       load = .loaded(
@@ -168,7 +133,7 @@ struct QuestionBlockView: View {
         .environment(\.answerArrives, true)
         .answerSounds(
           answer: run.draft,
-          verdict: checked(phase).flatMap { $0.question.placement ? nil : $0.verdict.sound })
+          verdict: checked(phase).flatMap(\.verdict.sound))
       }
     }
     .onChange(of: phase) { _, phase in
@@ -393,7 +358,7 @@ struct QuestionBlockView: View {
         )
         .practiceFocus(.notSure)
       } else if let question,
-        question.placement || question.format == .typed || question.checksEachPair
+        question.format == .typed || question.checksEachPair
           || (run.detail.isNetScored(question) && question.format != .trueFalse)
       {
         QuestionDontKnowButton(

@@ -181,14 +181,6 @@ final class QuestionBlockRunTests: XCTestCase {
 
     XCTAssertEqual(run.state.phase, .finishFailed)
   }
-
-  func testNoBuddyOnAPlacementQuestion() {
-    var placement = makeQuestion("a")
-    placement.placement = true
-    let placed = QuestionBlockRun(
-      detail: makeDetail(questions: [placement]), client: FakeQuestionBlockClient(answers: []))
-    XCTAssertNil(placed.askTarget)
-  }
 }
 
 final class PracticeModelTests: XCTestCase {

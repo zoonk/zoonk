@@ -18,7 +18,8 @@ struct FocusTestScreen: View {
   var body: some View {
     let goal = learner.summary.value?.goals.first { $0.id == goalId }
     let plan = plans.plan(goalId: goalId)
-    let canChangeFocus = goal != nil && plan.value != nil
+    // A goal still being set up has no plan page to choose a focus on yet.
+    let canChangeFocus = goal.map { !$0.isSettingUp } == true && plan.value != nil
 
     NavigationStack {
       Group {

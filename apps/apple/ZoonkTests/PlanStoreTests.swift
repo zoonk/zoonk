@@ -78,7 +78,7 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(calls.undone, ["change-1"])
   }
 
-  func testSavedFocusTestSwitchShowsOnThePlanAtOnce() async throws {
+  func testDismissedFocusTestSuggestionShowsOnThePlanAtOnce() async throws {
     let api = PlanAPIStub()
     let store = makeStore(api: api)
     let plan = store.plan(goalId: "goal")
@@ -86,11 +86,11 @@ final class PlanStoreTests: XCTestCase {
     let saved = try JSONDecoder().decode(
       FocusTestSummary.self,
       from: Data(
-        #"{"offer":null,"sessionQuestions":"paused","state":"sitting","suggestsFocus":false}"#
+        #"{"offer":null,"state":"sitting","suggestsFocus":false}"#
           .utf8))
     await api.setSavedFocusTest(saved)
 
-    _ = await store.updateFocusTest(goalId: "goal", FocusTestControls(sessionQuestions: .paused))
+    _ = await store.updateFocusTest(goalId: "goal", FocusTestControls(suggestion: .dismissed))
 
     XCTAssertEqual(plan.value?.plan.focusTest, saved)
   }
