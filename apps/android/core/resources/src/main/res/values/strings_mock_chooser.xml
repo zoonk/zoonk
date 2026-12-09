@@ -13,7 +13,6 @@
         <item quantity="one">Your exam has %d test</item>
         <item quantity="other">Your exam has %d tests</item>
     </plurals>
-    <string name="mock_chooser_objective_only">Shorter, objective questions only</string>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">Both tests</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
@@ -23,10 +22,7 @@
     </plurals>
     <!-- An option for one exam day, on an exam held over several days. -->
     <string name="mock_chooser_day">Day %1$d</string>
-    <!-- An option for half of one exam day, on an exam held over several days. -->
-    <string name="mock_chooser_half_day">Half of day %1$d</string>
     <string name="mock_chooser_full_exam">The full exam</string>
-    <string name="mock_chooser_half_exam">Half the exam</string>
     <!-- An exam day's option that leaves out tests the learner hasn't picked an option for yet. %1$d is the day's number; %2$s lists the tests, such as "Foreign language". -->
     <string name="mock_chooser_day_without">Day %1$d, without %2$s</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->

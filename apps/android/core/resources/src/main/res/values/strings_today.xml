@@ -52,17 +52,9 @@
     <string name="today_week_title">This week</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s: %2$s</string>
-    <string name="today_week_goal_reached">done</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="today_week_studied">studied</string>
-    <string name="today_week_exam_day">exam day</string>
-    <string name="today_week_deadline">end date</string>
-    <string name="today_week_before_plan">before your plan</string>
-    <string name="today_week_after_date">after your end date</string>
-    <string name="today_week_rest_day">rest day</string>
     <string name="today_week_today">today</string>
-    <string name="today_week_planned">planned</string>
-    <string name="today_week_not_studied">not studied</string>
     <string name="today_practice_anytime">Practice anytime</string>
     <string name="today_mistakes_notebook">Mistakes notebook</string>
     <plurals name="today_mistakes_ready">
@@ -87,14 +79,8 @@
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
     <string name="today_week_loss">%1$s this week</string>
     <string name="today_plan_finished">You finished your plan.</string>
-    <string name="today_week_after_exam">after your exam</string>
     <string name="today_resume">Resume</string>
     <string name="today_unfinished_setup">You didn\'t finish setting this up.</string>
-    <string name="mock_schedule_title">Change mock exam date</string>
-    <string name="mock_schedule_change">Change schedule</string>
-    <string name="mock_schedule_skip">Skip this mock exam</string>
-    <string name="mock_schedule_skipped">Mock exam skipped</string>
-    <string name="mock_schedule_moved">Moved to %1$s</string>
     <string name="study_block_skip_call">Skip this call</string>
     <string name="study_block_skip_challenge">Skip this challenge</string>
     <string name="study_block_skip_lesson">Skip this lesson</string>
@@ -121,10 +107,5 @@
     <plurals name="today_questions_left">
         <item quantity="one">%1$d question left</item>
         <item quantity="other">%1$d questions left</item>
-    </plurals>
-    <!-- What TalkBack hears after the week's rings on the standing row. -->
-    <plurals name="standing_days_studied">
-        <item quantity="one">%1$d day studied this week</item>
-        <item quantity="other">%1$d days studied this week</item>
     </plurals>
 </resources>
