@@ -181,6 +181,20 @@ describe("a set's fight", () => {
     await playBlock({ blockId: block.id, sessionId: block.sessionId });
 
     await expect(findOpenSet(goal.id)).resolves.toMatchObject({ number: 4 });
+
+    const [fight, earned] = await Promise.all([
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.studySessionBlock.aggregate({
+        _sum: { brainPower: true },
+        where: { session: { goalId: goal.id } },
+      }),
+    ]);
+
+    expect(fight.brainPower).toBeGreaterThan(0);
+
+    expect(fight).toMatchObject({
+      payload: { storyFacts: { finishedSet: { brainPower: earned._sum.brainPower } } },
+    });
   });
 
   it("serves a phase's challenge as its plan item, and keeps one that wasn't won for the goal's last set", async () => {

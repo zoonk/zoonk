@@ -133,17 +133,23 @@ async function settleLockedQuestionBlock(
 
   await oweBlockSettlements(tx, { block, payload, session, source, timeZone, userId });
 
-  const finishFacts = await loadFinishFacts(tx, {
-    blockId: block.id,
-    since: lock.completedAt,
-    userId,
-  });
-
   const won = checkpoint !== null && isTricksterDuel(checkpoint) && checkpoint.passed;
   const unrewardedWin = won && payload.planItemId !== null && !planItem?.completed;
   const rewardedCheckpoint = unrewardedWin ? null : checkpoint;
 
   const reward = getBlockBrainPower(prepared, rewardedCheckpoint);
+
+  // Saved before the finished set is read, whose total sums its blocks' rewards.
+  await tx.studySessionBlock.update({
+    data: { brainPower: reward.brainPower },
+    where: { id: block.id },
+  });
+
+  const finishFacts = await loadFinishFacts(tx, {
+    blockId: block.id,
+    since: lock.completedAt,
+    userId,
+  });
 
   const seconds = Math.round(
     getCreditedBlockMinutes({
@@ -219,7 +225,7 @@ async function settleLockedQuestionBlock(
   };
 
   await tx.studySessionBlock.update({
-    data: { brainPower: reward.brainPower, payload: completedPayload },
+    data: { payload: completedPayload },
     where: { id: block.id },
   });
 
