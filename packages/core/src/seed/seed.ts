@@ -10,6 +10,7 @@ import { MIN_DAILY_MINUTES } from "../plans/daily-minutes";
 import { buildSeededDay } from "./build-seeded-day";
 import { buildSeededPast } from "./build-seeded-past";
 import { buildSeededPastMissions } from "./build-seeded-past-missions";
+import { buildSeededSets } from "./build-seeded-sets";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
 import { createSeededUnwrittenLesson } from "./create-seeded-unwritten-lesson";
 import { pathSeededGoal, planSeededGoal } from "./plan-seeded-goal";
@@ -183,11 +184,29 @@ export async function seedPersonaCopy({
   return copy;
 }
 
+/** A learner on a path: its lessons in order, its history as sets, and today's record by its open set. */
+async function pathSeededLearner({
+  goalId,
+  now,
+  past,
+  today,
+}: {
+  goalId: string;
+  now: Date;
+  past: SeededPast;
+  today: SeededToday | null;
+}): Promise<void> {
+  await pathSeededGoal({ goalId, now });
+  await buildSeededPast({ goalId, past });
+  await buildSeededSets({ goalId, now, past, today });
+}
+
 export async function seedPath() {
   const { learners, now } = await writeSeed(prisma);
 
   await Object.values(learners).reduce<Promise<void>>(
-    (previous, { goalId }) => previous.then(() => pathSeededGoal({ goalId, now })),
+    (previous, { goalId, past, today }) =>
+      previous.then(() => pathSeededLearner({ goalId, now, past, today })),
     Promise.resolve(),
   );
 
@@ -197,7 +216,7 @@ export async function seedPath() {
 export async function seedPathPersonaCopy(options: Parameters<typeof writeSeedPersonaCopy>[1]) {
   const copy = await writeSeedPersonaCopy(prisma, options);
 
-  await pathSeededGoal({ goalId: copy.goalId, now: copy.now });
+  await pathSeededLearner(copy);
 
   return copy;
 }
