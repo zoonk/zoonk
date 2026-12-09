@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { applyChangeOperations } from "../_utils/part-areas";
@@ -138,42 +139,69 @@ async function commitPathEdit({
   });
 }
 
+type AppliedEdit =
+  | InvalidEdit
+  | { change: PathChangeView; changeId: string; status: "applied" }
+  | { status: "notFound" | "unchanged" };
+
+export async function applyPathEdit({
+  context,
+  onLessonStates,
+  operations,
+  reason = "",
+}: {
+  context: PlanContext;
+  onLessonStates?: OnPathLessonStates;
+  operations: readonly PlanOperation[];
+  reason?: string;
+}): Promise<AppliedEdit> {
+  const edit = await evaluatePathEdit({ context, operations, writes: true });
+
+  if (edit.status !== "evaluated") {
+    return edit;
+  }
+
+  if (edit.unchanged) {
+    return { status: "unchanged" };
+  }
+
+  const changeId = await commitPathEdit({
+    context,
+    edit,
+    onLessonStates,
+    reason,
+    source: "learner",
+  });
+
+  if (!changeId) {
+    return { status: "unchanged" };
+  }
+
+  const { goal } = context;
+
+  trackPlanEdited({
+    changeKind: edit.operations.map((operation) => operation.kind).join(","),
+    goalId: goal.id,
+    userId: goal.userId,
+  });
+
+  const change = await loadPathEditResult({ changeId, context, readLatest: true });
+  return change ? { change, changeId, status: "applied" } : { status: "notFound" };
+}
+
 export async function changeGoalPath({
   goalId,
   input,
   onLessonStates,
 }: PathEditInput & { onLessonStates?: OnPathLessonStates }): Promise<
-  | InvalidEdit
-  | { changeId: string; status: "applied" }
-  | { status: "notFound" | "unauthorized" | "unchanged" }
+  AppliedEdit | { status: "unauthorized" }
 > {
   return withPlanRetry(async () => {
     const owned = await findOwnedPlan({ goalId, timeZone: input.timeZone });
 
-    if (owned.status !== "ready") {
-      return owned;
-    }
-
-    const { context } = owned;
-    const edit = await evaluatePathEdit({ ...input, context, writes: true });
-
-    if (edit.status !== "evaluated") {
-      return edit;
-    }
-
-    if (edit.unchanged) {
-      return { status: "unchanged" };
-    }
-
-    const changeId = await commitPathEdit({
-      context,
-      edit,
-      onLessonStates,
-      reason: "",
-      source: "learner",
-    });
-
-    return changeId ? { changeId, status: "applied" } : { status: "unchanged" };
+    return owned.status === "ready"
+      ? applyPathEdit({ context: owned.context, onLessonStates, operations: input.operations })
+      : owned;
   });
 }
 

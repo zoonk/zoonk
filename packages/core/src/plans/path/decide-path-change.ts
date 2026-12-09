@@ -1,5 +1,6 @@
 import "server-only";
 import { type PlanChange, prisma } from "@zoonk/db";
+import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
@@ -151,10 +152,12 @@ async function answerPathChange({
   }
 
   if (decision.status === "declined") {
-    await prisma.planChange.updateMany({
+    const { count } = await prisma.planChange.updateMany({
       data: { status: "declined" },
       where: { id: change.id, status: "proposed" },
     });
+
+    return count === 0 ? { status: "gone" as const } : null;
   }
 
   return null;
@@ -188,6 +191,14 @@ export async function decidePathChange({ changeId, decision, goalId, onLessonSta
       revalidatePlanTags(context.goal.userId);
 
       const view = await loadPathEditResult({ changeId, context, readLatest: true });
+
+      if (view && view.status !== change.status) {
+        trackPlanEdited({
+          changeKind: decision.status === "undone" ? `today:undo:${change.kind}` : "today:proposal",
+          goalId,
+          userId: context.goal.userId,
+        });
+      }
 
       return view ? { change: view, status: "updated" as const } : { status: "notFound" as const };
     }),

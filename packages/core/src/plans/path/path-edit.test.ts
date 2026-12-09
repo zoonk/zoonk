@@ -2,6 +2,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
+import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { analytics, session as sessionBoundary } from "../../_test-utils/test-boundaries";
 import { seedPersonaCopy } from "../../seed/seed";
 import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-library";
@@ -15,6 +16,7 @@ import { getSkillArea } from "../planner/graph-areas";
 import { parsePlanGraph } from "../planner/plan-state";
 import { recordTestOutChange } from "../record-test-out-change";
 import { refreshGoalPath } from "../refresh-goal-path";
+import { refreshGoalPlan } from "../refresh-goal-plan";
 import { decidePathChange } from "./decide-path-change";
 import { changeGoalPath, previewPathChange, proposePathChange } from "./edit-path";
 import { getPathQuote } from "./path-change-view";
@@ -23,6 +25,8 @@ import { readPathEditResult } from "./read-path-edit-result";
 
 describe("path content changes", () => {
   it("previews lesson counts without a write, saves a content choice, and undoes it to a path", async () => {
+    const flushDeferred = runDeferredWork();
+
     const { goalId, userId } = await seedPersonaCopy({
       copyKey: "edit-path",
       email: "edit-path@zoonk.test",
@@ -68,6 +72,8 @@ describe("path content changes", () => {
       status: "ready",
     });
 
+    expect(read.result).toStrictEqual({ change: changed.change, status: "ready" });
+
     expect(
       pathChangeViewSchema.safeParse(read.result.status === "ready" && read.result.change).success,
     ).toBe(true);
@@ -89,6 +95,13 @@ describe("path content changes", () => {
 
     expect(undo).toMatchObject({ change: { status: "undone" }, status: "updated" });
 
+    const refresh = await countDatabaseStatements(() =>
+      refreshGoalPlan({ goalId, mode: "forced" }),
+    );
+
+    expect(refresh.result).toStrictEqual({ status: "unchanged" });
+    expect(refresh.writes).toBe(0);
+
     const restored = await prisma.plan.findUniqueOrThrow({
       include: { items: true },
       where: { goalId },
@@ -97,6 +110,24 @@ describe("path content changes", () => {
     expect(restored.inputsKey).toMatch(/^path:/u);
     expect(restored.settings).toMatchObject({ focusAreas: [] });
     expect(restored.items.every((item) => item.scheduledFor === null)).toBe(true);
+
+    await flushDeferred();
+
+    expect(analytics.trackServerEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        distinctId: userId,
+        name: "Plan Edited",
+        properties: { change_kind: "focusAreas" },
+      }),
+    );
+
+    expect(analytics.trackServerEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        distinctId: userId,
+        name: "Plan Edited",
+        properties: { change_kind: expect.stringMatching(/^today:undo:/u) },
+      }),
+    );
 
     await expect(
       changeGoalPath({

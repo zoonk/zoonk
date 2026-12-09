@@ -132,7 +132,7 @@ describe(updateGoal, () => {
     expect(weekend).toBe(0);
   });
 
-  it("saves the resulting local-day plan after a timezone-only edit", async () => {
+  it("saves the learner's time zone and keeps the plan on the undated path", async () => {
     const { goal, plan } = await setup();
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
@@ -144,8 +144,10 @@ describe(updateGoal, () => {
 
     expect(saved.version).toBeGreaterThan(before.version);
 
-    expect(saved.summary).toMatchObject({
-      basis: { layoutStudyDay: "2020-09-29", timeZone: "Pacific/Kiritimati" },
+    expect(saved.inputsKey).toMatch(/^path:/u);
+
+    await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+      timezone: "Pacific/Kiritimati",
     });
   });
 
@@ -155,7 +157,7 @@ describe(updateGoal, () => {
     await updateGoal({ goalId: goal.id, input: { details: { level: "advanced" } } });
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
-    expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
+    expect(saved.inputsKey).toMatch(/^path:/u);
     expect(saved.inputsKey).not.toBe(before.inputsKey);
   });
 

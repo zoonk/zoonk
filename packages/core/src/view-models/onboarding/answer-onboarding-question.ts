@@ -24,7 +24,6 @@ import { loadPlanAtToken } from "../../plans/_utils/plan-token";
 import { settleNewPlan } from "../../plans/_utils/recommended-bases";
 import { unlessPlanConflict } from "../../plans/plan-conflict";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
 import { saveWorkAnswerFromGoals } from "../../profile/questions/infer-work-answer";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
 import { answerProfileOnboardingQuestion } from "./_utils/answer-profile-onboarding-question";
@@ -163,18 +162,16 @@ export async function settleGoalAnswer({
       goalIds
         .filter((id) => id !== goal.id)
         .map(async (id) => {
-          await refreshGoalPlan({ goalId: id, mode: "forced", onConflict: "yield" });
+          await refreshGoalPath({ goalId: id, onConflict: "yield" });
 
           await followSavedPlan(id);
         }),
     );
   } else {
-    await refreshGoalPlan({
+    await refreshGoalPath({
       goalId: goal.id,
       keepsOpenUndo: input.question === "placement",
-      mode: input.question === "targetDate" ? "forced" : "automatic",
       onConflict: "yield",
-      whenSetup: "skip",
     });
   }
 

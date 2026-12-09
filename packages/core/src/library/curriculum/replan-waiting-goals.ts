@@ -5,7 +5,10 @@ import { logError } from "@zoonk/utils/logger";
 import { oweAskedLessons } from "../../follow-ups/owe-asked-lessons";
 import { hasSavedPath } from "../../plans/path/compute-path";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
+import {
+  isGoalPathSetupLeft,
+  isGoalSetupLeft,
+} from "../../view-models/onboarding/onboarding-steps";
 
 export type WaitingGoalsReplan = { failedGoalIds: string[]; goalIds: string[] };
 
@@ -45,27 +48,23 @@ export async function listGoalsWaitingOnSkills({
  */
 export async function replanWaitingGoal(goalId: string): Promise<number | null> {
   const plan = await prisma.plan.findUnique({
-    select: { inputsKey: true, lessonsAskedAt: true },
+    select: { lessonsAskedAt: true },
     where: { goalId },
   });
 
-  if (plan && hasSavedPath(plan.inputsKey)) {
-    await refreshGoalPath({
-      extraWrites: (tx) => oweAskedLessons({ db: tx, goalId }),
-      goalId,
-      keepsOpenUndo: true,
-      onConflict: "throw",
-    });
-  } else {
-    await refreshGoalPlan({
-      extraWrites: (tx) => oweAskedLessons({ db: tx, goalId }),
-      goalId,
-      keepsOpenUndo: true,
-      onConflict: "throw",
-      settleMissedDays: false,
-      whenSetup: "skip",
-    });
-  }
+  await refreshGoalPath({
+    extraWrites: (tx) => oweAskedLessons({ db: tx, goalId }),
+    goalId,
+    keepsOpenUndo: true,
+    onConflict: "throw",
+    selectUpdate: ({ goal, plan: current }) => {
+      const setupLeft = hasSavedPath(current.inputsKey)
+        ? isGoalPathSetupLeft(goal)
+        : isGoalSetupLeft(goal);
+
+      return Promise.resolve(setupLeft ? null : {});
+    },
+  });
 
   return plan?.lessonsAskedAt?.getTime() ?? null;
 }

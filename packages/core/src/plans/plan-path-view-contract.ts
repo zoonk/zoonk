@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { noSittingSchema, noticeDaySchema } from "../exams/notice-date-schemas";
-import { nextLevelOfferSchema } from "../sets/set-contract";
+import { pathNextLevelOfferSchema } from "../goals/next-level-offer-contract";
 import { pathOperationSchema } from "./path-plan-contract";
 import { pathEffectSchema } from "./path/path-effect-contract";
 import { planChangeSchema } from "./plan-change-contract";
@@ -162,6 +162,9 @@ const examDateSchema = z
       }),
     noSitting: noSittingSchema,
     noticeDay: noticeDaySchema,
+    over: z
+      .boolean()
+      .meta({ description: "The learner's local date is past the confirmed exam date" }),
   })
   .meta({ id: "PathExamDate" });
 
@@ -178,7 +181,7 @@ export const planPathFieldsSchema = z.object({
   keepsStudying: z
     .boolean()
     .meta({ description: "The learner chose to go on with the plan after the exam" }),
-  next: nextLevelOfferSchema
+  next: pathNextLevelOfferSchema
     .nullable()
     .meta({ description: "Where a finished goal can go on; null until it's finished" }),
   numbers: z
