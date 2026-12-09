@@ -81,7 +81,10 @@ test.each([
   ["gh issue create --title 'x' --body-file body.md", ""],
   ["gh issue create -R zoonk/zoonk --title 'x'", ""],
   ["gh issue create --repo https://github.com/zoonk/zoonk --title 'x'", ""],
+  ['gh issue create --repo "zoonk/zoonk" --title x', ""],
   ["", "mcp__t3-code__create_issue"],
+  ["", "mcp__t3_code__create_issue"],
+  ["", "mcp__codex_apps__github_create_issue"],
 ])("stops filing from a task's checkout: %s %s", (command, tool) => {
   expect(issueReason({ command, tool }, onTask)).toContain("part of the task");
 });
@@ -92,7 +95,19 @@ test.each([
   ["gh issue create --repo vercel/next.js --title 'x'", "", onTask],
   ["gh issue comment 42 --body 'more'", "", onTask],
   ["git commit -m 'never gh issue create mid-task'", "", onTask],
+  ["gh issue create --help", "", onTask],
+  ['gh issue create -R "vercel/next.js" --title x', "", onTask],
   ["", "mcp__t3-code__create_issue", onMain],
 ])("lets %s %s through", (command, tool, holdsTask) => {
   expect(issueReason({ command, tool }, holdsTask)).toBeNull();
+});
+
+test("lets an issue tool file in another repository", () => {
+  const filing = {
+    command: "",
+    repo: "vercel/next.js",
+    tool: "mcp__codex_apps__github_create_issue",
+  };
+
+  expect(issueReason(filing, onTask)).toBeNull();
 });

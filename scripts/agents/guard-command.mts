@@ -50,10 +50,9 @@ const RULES = [
   },
 ];
 
-const ISSUE_CREATE = /\bgh\s+issue\s+create\b/u;
+const ISSUE_CREATE = /\bgh\s+issue\s+create\b(?![^;&|\n]*\s(?:--help|-h)\b)/u;
 const OTHER_REPO = /(?:--repo|-R)[\s=]+(?!(?:https:\/\/github\.com\/)?zoonk\/zoonk\b)\S/u;
 const OUTSIDE_TASK = /(?:^|[\s;&|(])ZOONK_FIND_OUTSIDE_TASK=1\s/u;
-const CREATE_ISSUE_TOOL = "mcp__t3-code__create_issue";
 
 const IN_TASK_FIND =
   "This checkout holds a task's commits, so check the find against the task first. A find that shares the task's cause, fix or the scope the user asked for, or that its outcome needs (more of the same problem, an eval to build, a comparison to run, drift), is part of the task: do it in this PR, and ask in the handoff for any step that waits on the user, such as a blind read. A bigger job, a fix of its own or a wait on the owner doesn't make it a separate issue (AGENTS.md, Scope and completion). A find outside the task goes to its own thread, which files it; to file one from here (a screen-coverage finding, or one the user asked you to file), run `ZOONK_FIND_OUTSIDE_TASK=1 gh issue create …`.";
@@ -72,17 +71,20 @@ export function blockedReason(command: string): string | null {
 
 /**
  * Filing a zoonk/zoonk issue from a task's checkout is where agents split off work the task
- * covers, so it stops once with the test. `tool` is T3 Code's issue tool, which takes no command.
+ * covers, so it stops once with the test. `tool` is an issue tool (T3 Code's, Codex's GitHub app),
+ * which takes no command; `repo` is the repository it names, if any.
  */
 export function issueReason(
-  { command, tool }: { command: string; tool: string },
+  { command, repo = "", tool }: { command: string; repo?: string; tool: string },
   holdsTask: () => boolean,
 ): string | null {
-  const code = withoutQuotedText(command);
+  const code = withoutQuotedText(
+    command.replaceAll(/'(?<single>[^'\s]*)'|"(?<double>[^"\s]*)"/gu, "$<single>$<double>"),
+  );
 
-  const files =
-    tool === CREATE_ISSUE_TOOL ||
-    (ISSUE_CREATE.test(code) && !OTHER_REPO.test(code) && !OUTSIDE_TASK.test(code));
+  const files = tool.endsWith("create_issue")
+    ? repo === "" || repo.endsWith("zoonk/zoonk")
+    : ISSUE_CREATE.test(code) && !OTHER_REPO.test(code) && !OUTSIDE_TASK.test(code);
 
   return files && holdsTask() ? IN_TASK_FIND : null;
 }
@@ -102,7 +104,7 @@ function holdsTaskCommits(cwd: string): boolean {
   }
 }
 
-type HookInput = { command: string; cwd: string; tool: string };
+type HookInput = { command: string; cwd: string; repo: string; tool: string };
 
 function field(record: object, key: string): string {
   const value: unknown = key in record ? Reflect.get(record, key) : undefined;
@@ -113,14 +115,17 @@ function readInput(): HookInput {
   const input: unknown = JSON.parse(readFileSync(0, "utf8"));
 
   if (typeof input !== "object" || input === null) {
-    return { command: "", cwd: process.cwd(), tool: "" };
+    return { command: "", cwd: process.cwd(), repo: "", tool: "" };
   }
 
   const toolInput: unknown = "tool_input" in input ? input.tool_input : undefined;
+  const args = typeof toolInput === "object" && toolInput !== null ? toolInput : {};
+  const owner = field(args, "owner");
 
   return {
-    command: typeof toolInput === "object" && toolInput !== null ? field(toolInput, "command") : "",
+    command: field(args, "command"),
     cwd: field(input, "cwd") || process.cwd(),
+    repo: [owner, field(args, "repo") || field(args, "repository")].filter(Boolean).join("/"),
     tool: field(input, "tool_name"),
   };
 }

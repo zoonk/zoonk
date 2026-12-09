@@ -65,7 +65,7 @@
         ]
       },
       {
-        "matcher": "mcp__t3-code__create_issue",
+        "matcher": "mcp__.*create_issue",
         "hooks": [
           {
             "type": "command",
