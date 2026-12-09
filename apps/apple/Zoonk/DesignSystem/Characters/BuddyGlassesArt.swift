@@ -31,9 +31,14 @@ enum MonocleChain {
   fileprivate var path: String? {
     switch self {
     case .hanging: "M86.5 69 C 94 80, 88 92, 74 97.5"
-    case .short: "M86.5 69 C 95 76, 92 80, 82 78.5 C 74 77.5, 66 76, 61.5 69"
+    case .short: "M90.5 58 C 97.5 58, 100.5 63, 100.5 70 L 100.5 78"
     case .none: nil
     }
+  }
+
+  /// Where the chain meets the lens: its side when the pair is drawn alone.
+  fileprivate var stud: CGPoint {
+    self == .short ? CGPoint(x: 90.5, y: 58) : CGPoint(x: 87, y: 68)
   }
 }
 
@@ -45,7 +50,7 @@ struct BuddyGlassesArt {
   var ink = glassesInk
   var outlineColor = Color.mutedForeground
   /// The monocle's chain hangs below the face on a whole buddy and is left off a face alone; a pair
-  /// drawn alone keeps a short one inside its own box, so it never reads as a lone circle.
+  /// drawn alone keeps a short one falling from the lens's side, so it reads as a monocle.
   var chain = MonocleChain.hanging
 
   init(glasses: BuddyGlasses, chain: MonocleChain = .hanging) {
@@ -231,7 +236,7 @@ struct BuddyGlassesArt {
     painter.stroke(
       ArtShape.circle(76, 58, 12), .color(Color(art: 0x9c6b12)), width: 0.9, opacity: 0.7)
     highlight(painter, ["M67 51 Q70 46.5 75 45.5"], width: 2.2, opacity: 0.75)
-    painter.fill(ArtShape.circle(87, 68, 1.8), .color(Color(art: 0xf2b53c)))
+    painter.fill(ArtShape.circle(chain.stud.x, chain.stud.y, 1.8), .color(Color(art: 0xf2b53c)))
   }
 
   private func diamond(_ painter: ArtPainter) {
@@ -344,7 +349,7 @@ struct BuddyGlassesArt {
 
 /// One pair alone, drawn as the buddy wears it, for the collection: main's `BuddyGlassesArt`. Every
 /// pair shares one box (x 15 to 105, y 29 to 79 of the face), so pairs side by side share a size;
-/// the monocle's moves to center it over its one lens. Give it a width; its height follows.
+/// the monocle's moves to center its lens and chain. Give it a width; its height follows.
 struct GlassesMark: View {
   let pair: GlassesPair
   var tone = GlassesTone.color
@@ -354,7 +359,7 @@ struct GlassesMark: View {
   static let box = CGRect(x: 15, y: 29, width: 90, height: 50)
 
   private var box: CGRect {
-    Self.box.offsetBy(dx: pair == .monocle ? 15 : 0, dy: 0)
+    Self.box.offsetBy(dx: pair == .monocle ? 20 : 0, dy: 0)
   }
 
   var body: some View {

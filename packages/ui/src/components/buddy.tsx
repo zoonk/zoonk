@@ -190,11 +190,12 @@ export function BuddyFigure({
 
 /**
  * One box for every pair alone, temples included: x 15 to 105 and y 29 to 79 of the face, so pairs
- * side by side share a size. The monocle sits over the right eye, so its box moves to center it.
+ * side by side share a size. The monocle sits over the right eye with its chain beside it, so its box
+ * moves to center them.
  */
 const GLASSES_BOX = { height: 50, width: 90, x: 15, y: 29 } as const;
 
-const GLASSES_SHIFT: Partial<Record<BuddyGlasses, number>> = { monocle: 15 };
+const GLASSES_SHIFT: Partial<Record<BuddyGlasses, number>> = { monocle: 20 };
 
 /**
  * A pair of glasses alone, drawn as the buddy wears it. `outline` is the same frame in the text

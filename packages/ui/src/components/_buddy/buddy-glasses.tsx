@@ -252,14 +252,21 @@ function RetroGlasses({ outline, uid }: FrameProps) {
 }
 
 /**
- * The monocle's chain: `hanging` below the face on a whole buddy, `short` inside the pair's own box
- * when it's drawn alone, so it never reads as a lone circle.
+ * The monocle's chain: `hanging` below the face on a whole buddy, `short` falling from the lens's
+ * side when it's drawn alone, so it reads as a monocle, never a lone circle or a magnifier.
  */
 export type MonocleChain = "hanging" | "short" | "none";
 
 const MONOCLE_CHAIN: Record<Exclude<MonocleChain, "none">, string> = {
   hanging: "M86.5 69 C 94 80, 88 92, 74 97.5",
-  short: "M86.5 69 C 95 76, 92 80, 82 78.5 C 74 77.5, 66 76, 61.5 69",
+  short: "M90.5 58 C 97.5 58, 100.5 63, 100.5 70 L 100.5 78",
+};
+
+/** Where the chain meets the lens. */
+const MONOCLE_STUD: Record<MonocleChain, { cx: number; cy: number }> = {
+  hanging: { cx: 87, cy: 68 },
+  none: { cx: 87, cy: 68 },
+  short: { cx: 90.5, cy: 58 },
 };
 
 function MonocleGlasses({ chain, outline, uid }: FrameProps & { chain: MonocleChain }) {
@@ -300,7 +307,7 @@ function MonocleGlasses({ chain, outline, uid }: FrameProps & { chain: MonocleCh
             strokeWidth=".9"
           />
           <path d="M67 51 Q70 46.5 75 45.5" {...HIGHLIGHT} opacity=".75" strokeWidth="2.2" />
-          <circle cx="87" cy="68" fill="#f2b53c" r="1.8" />
+          <circle {...MONOCLE_STUD[chain]} fill="#f2b53c" r="1.8" />
         </>
       )}
     </g>
