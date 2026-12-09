@@ -23,6 +23,8 @@ function hrefOf(opens: Exclude<CollectionOpens, { kind: "block" }>): string {
       return "/buddy";
     case "call":
       return `/content/units/${opens.chapterId}`;
+    case "examSpeaking":
+      return "/exam?section=speaking";
     case "mindMaps":
       return "/mind-maps";
     case "mistakes":
