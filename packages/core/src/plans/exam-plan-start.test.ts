@@ -1,15 +1,10 @@
 import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonsFixture } from "@zoonk/testing/fixtures/library-lessons";
-import {
-  choiceItemContent,
-  itemFixture,
-  skillPrerequisiteFixture,
-} from "@zoonk/testing/fixtures/skills";
+import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { pickInPlacement } from "../_test-utils/shown-choice";
 import { placementItemBank } from "../learner/_test-utils/placement-tap-items";
 import { answerPlacementQuestion } from "../learner/placement/answer-placement-question";
 import { finishGoalPlacement } from "../learner/placement/finish-goal-placement";

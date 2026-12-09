@@ -1,7 +1,5 @@
 import { prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
-import { listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -11,7 +9,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
-import { getPathGoalPreparation } from "../preparation/get-goal-preparation";
 import {
   SESSION_NOW,
   SESSION_TODAY,
@@ -19,14 +16,9 @@ import {
 } from "../sessions/_test-utils/session-goal";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { toBlockPayload } from "../sessions/block-payload";
-import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import { type StudyAnswerResult } from "../sessions/contract";
 import { finishStudyBlock } from "../sessions/finish-study-block";
-import { getStudyBlockStory } from "../sessions/get-study-block-story";
 import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
-import { getChallenge } from "./get-challenge";
-import { getCheckpoint } from "./get-checkpoint";
-import { startChallenge } from "./start-challenge";
 
 async function setup({ legacy = false }: { legacy?: boolean } = {}) {
   const user = await userFixture();

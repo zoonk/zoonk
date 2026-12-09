@@ -102,6 +102,7 @@ describe("a goal's missions", () => {
     expect(writes).toBe(0);
 
     expect(before).toStrictEqual(["somethingNew: todo", "review: todo", "askBuddy: todo"]);
+
     await expect(
       prisma.studySession.count({ where: { goalId: goal.id, id: { not: earlier.id } } }),
     ).resolves.toBe(0);

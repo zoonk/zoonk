@@ -8,13 +8,7 @@ import { describe, expect, it } from "vitest";
 import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
-import { signedInCourseGoal } from "../_test-utils/course-goal";
 import { getPlanTabPathView } from "./get-plan-view";
-
-async function readStates() {
-  const result = await getPlanTabPathView();
-  return result.status === "ready" ? result.view.plan.phases.map((phase) => phase.state) : [];
-}
 
 describe(getPlanTabPathView, () => {
   it("shows the first active goal when none was picked yet, as Today does", async () => {

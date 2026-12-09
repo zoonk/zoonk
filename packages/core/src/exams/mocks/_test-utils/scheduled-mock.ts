@@ -36,9 +36,11 @@ function mockStructure(
   };
 }
 
+const PAPER_MINUTES = 15;
+
 export async function scheduledMockSetup(
   method: Parameters<typeof mockStructure>[0] = "raw",
-  minutes = 15,
+  minutes = PAPER_MINUTES,
 ) {
   const user = await userFixture();
 

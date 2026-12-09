@@ -165,7 +165,7 @@ describe(updatePathGoal, () => {
   });
 
   it("pauses and resumes, counting the free plan's three active goals", async () => {
-    const { goal, plan, user } = await setup();
+    const { goal, user } = await setup();
 
     await expect(
       updatePathGoal({ goalId: goal.id, input: { status: "paused" } }),

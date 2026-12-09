@@ -55,6 +55,7 @@ describe("test-out block scope across goals", () => {
       sessionId: day.id,
       status: "pending",
     });
+
     const sourcePlan = await loadGoalPlan(sourceGoal.id);
 
     await markPlanItemsTestedOut({

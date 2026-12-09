@@ -1,7 +1,6 @@
 import { type Skill, prisma } from "@zoonk/db";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -18,13 +17,11 @@ import { setPracticeFixture } from "../sessions/_test-utils/set-question-block";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { readBlockPayload } from "../sessions/block-payload";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
-import { finishChallengesFixture } from "./_test-utils/finish-challenges";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { type PlanGraph } from "./path/plan-state";
 
 const TODAY = new Date("2026-10-08T00:00:00Z");
-const STUDY_DAY_SECONDS = 30 * 60;
 
 function day(offset: number): Date {
   return new Date(TODAY.getTime() + offset * MS_PER_DAY);
@@ -199,17 +196,6 @@ async function startPractice(goalId: string) {
   const block = await setPracticeFixture(goalId);
 
   return { blockId: block.id, payload: readBlockPayload(block), sessionId: block.sessionId };
-}
-
-async function loadLessonItems({ planId, skillId }: { planId: string; skillId: string }) {
-  const lessons = await prisma.lessonSkill.findMany({
-    select: { lessonId: true },
-    where: { skillId },
-  });
-
-  return prisma.planItem.findMany({
-    where: { kind: "lesson", lessonId: { in: lessons.map((row) => row.lessonId) }, planId },
-  });
 }
 
 async function readCoverage(goalId: string) {

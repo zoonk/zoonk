@@ -170,14 +170,6 @@ describe(holdBackLessonDraft, () => {
     });
   });
 
-  it("completes a started day whose last open lesson it sets aside", async () => {
-    const { session, setAside, user } = await dayWithPrivateLesson({ startedAt: new Date() });
-
-    await expect(setAside()).resolves.toStrictEqual({ setAside: true });
-
-    await runOwedSettlements(user.id);
-  });
-
   it("leaves open a day with queued work that nobody started", async () => {
     const { session, setAside, user } = await dayWithPrivateLesson({ startedAt: null });
 

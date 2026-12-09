@@ -12,7 +12,7 @@ import {
   SESSION_TODAY,
   sessionGoalFixture,
 } from "../sessions/_test-utils/session-goal";
-import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
+import { toBlockPayload } from "../sessions/block-payload";
 import { startChallenge } from "./start-challenge";
 
 async function challengeSetup({

@@ -1,4 +1,3 @@
-import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";

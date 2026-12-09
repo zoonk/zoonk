@@ -1,11 +1,5 @@
-import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
 import { describe, expect, it } from "vitest";
-import { readBlockPayload } from "../../sessions/block-payload";
 import { PLAN_SHOWN, examTestGoalFixture } from "../_test-utils/exam-test-goal";
 import { getGoalPlacement } from "./get-goal-placement";
 import { updateFocusTest } from "./update-focus-test";
@@ -24,19 +18,6 @@ async function control(goalId: string, input: Parameters<typeof updateFocusTest>
   }
 
   return result.focusTest;
-}
-
-async function readBlocks(sessionId: string) {
-  const blocks = await prisma.studySessionBlock.findMany({
-    orderBy: { position: "asc" },
-    select: { payload: true, status: true },
-    where: { sessionId },
-  });
-
-  return blocks.map((block) => ({
-    placementItemIds: readBlockPayload(block).placementItemIds,
-    status: block.status,
-  }));
 }
 
 describe(updateFocusTest, () => {

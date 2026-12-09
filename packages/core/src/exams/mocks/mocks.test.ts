@@ -28,6 +28,7 @@ describe("mock exams", () => {
   it("runs without feedback and grades once handed in", async () => {
     const flush = runDeferredWork();
     const { blockId, goal } = await scheduledMockSetup();
+
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
 
     const running = await runningMock(blockId);

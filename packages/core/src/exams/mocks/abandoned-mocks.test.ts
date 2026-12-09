@@ -1,7 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getChallenge } from "../../checkpoints/get-challenge";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { answerRight, runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishMock } from "./finish-mock";
@@ -11,8 +10,6 @@ import { mockConditionsSchema } from "./mock-contract";
 import { startAnytimeMock } from "./start-anytime-mock";
 import { startMock } from "./start-mock";
 import { submitMockSection } from "./submit-mock-section";
-
-const UTC = "UTC";
 
 function afterTheClock({ minutes, running }: { minutes: number; running: { minutes: number } }) {
   return new Date(SESSION_NOW.getTime() + (running.minutes + minutes) * MS_PER_MINUTE);

@@ -21,7 +21,6 @@ import { listSkillExtensions, planSkillExtensions } from "./skill-extensions";
 import { tagTeachingChapters } from "./teaching-chapters";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
-const NEXT_WEEK = new Date("2020-10-05T00:00:00Z");
 
 const SKILL_LESSONS = 20;
 const OUTLINED_LESSONS = 5;
@@ -571,7 +570,6 @@ describe("skill extensions", () => {
     });
 
     const items = await planItems(plan.id);
-    const next = items.filter((item) => item.titleSnapshot.startsWith("Entrevistas"));
 
     expect(items.map((item) => item.titleSnapshot)).toStrictEqual([
       ...[1, 2, 3, 4, 5].map((index) => `Candidaturas e entrevistas ${index}`),
