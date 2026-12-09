@@ -7,7 +7,7 @@ import {
 import { isUnusableOutput } from "@zoonk/ai/unusable-output";
 import { prisma } from "@zoonk/db";
 import { SUPPORTED_LOCALES, getContentLocale } from "@zoonk/utils/locale";
-import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import {
   getExamBlueprintCacheTag,
   getGoalsCacheTag,
@@ -207,7 +207,7 @@ async function wordExam(
     where: { examBlueprintId },
   });
 
-  revalidateCacheTags([
+  revalidateCourseContent([
     getExamBlueprintCacheTag(examBlueprintId),
     ...goals
       .filter((goal) => getContentLocale(goal.language) === language)

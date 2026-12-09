@@ -24,7 +24,7 @@ const GROUPS = Object.keys(SHORTCUT_GROUPS).filter(
 
 /** One line per key of the registry, so a key without its line doesn't compile. */
 function useShortcutLines(): Record<ShortcutName, string> {
-  const t = useExtracted();
+  const t = useExtracted("shell");
 
   return {
     audio: t("Play or pause the audio"),
@@ -46,7 +46,7 @@ function useShortcutLines(): Record<ShortcutName, string> {
 }
 
 function useGroupTitles(): Record<ShortcutGroup, string> {
-  const t = useExtracted();
+  const t = useExtracted("shell");
 
   return { anywhere: t("Anywhere"), study: t("While you study") };
 }
@@ -89,7 +89,7 @@ export default function AppKeyboardShortcutsDialog({
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) {
-  const t = useExtracted();
+  const t = useExtracted("shell");
 
   return (
     <Drawer onOpenChange={onOpenChange} open={open}>

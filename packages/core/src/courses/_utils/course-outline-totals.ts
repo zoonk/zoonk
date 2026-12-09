@@ -1,5 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { cacheTag } from "next/cache";
+import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import { ALPHABET_IDENTITY_PREFIX } from "../../library/language/alphabet/alphabet-identity";
 import { LANGUAGE_LESSON_TIME_FACTOR } from "../../library/lessons/lesson-minutes";
 
@@ -7,8 +9,13 @@ type CourseOutlineTotals = { estimatedMinutes: number; lessonCount: number };
 
 const NO_LESSONS: CourseOutlineTotals = { estimatedMinutes: 0, lessonCount: 0 };
 
-/** Shared catalog caches must never count private content. */
+/**
+ * Shared catalog caches must never count private content. Read inside a cached read, which then
+ * expires with each course's curriculum, as when a lesson is split.
+ */
 export async function findOutlineTotals(courseIds: string[]) {
+  cacheTag(...courseIds.map((courseId) => getCourseCurriculumCacheTag(courseId)));
+
   const rows = await prisma.$queryRaw<(CourseOutlineTotals & { courseId: string })[]>`
     SELECT
       cc.course_id AS "courseId",

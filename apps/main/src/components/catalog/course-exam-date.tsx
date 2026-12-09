@@ -1,9 +1,8 @@
 import { getIsoDayFormatter } from "@/lib/public/public-labels";
 import { type CoursePlanExample } from "@zoonk/core/catalog/course-plan-example-contract";
-import { DaysLeft } from "@zoonk/learn/_components/days-left";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { getExtracted, getFormatter } from "next-intl/server";
+import { CourseExamCountdown } from "./course-exam-countdown";
 
 /** The exam's days and the time left, as the facts under the course's title. */
 export async function CourseExamDate({ exam }: { exam: NonNullable<CoursePlanExample["exam"]> }) {
@@ -19,13 +18,12 @@ export async function CourseExamDate({ exam }: { exam: NonNullable<CoursePlanExa
   const dates = format.list(exam.days.map(formatDay), { type: "conjunction" });
 
   return (
-    <p className="text-muted-foreground mt-3 text-sm">
-      <FactSegments
-        extra={<DaysLeft days={exam.daysLeft} estimated={exam.estimated} />}
-        facts={[
-          exam.estimated ? t("Exam around {dates}", { dates }) : t("Exam on {dates}", { dates }),
-        ]}
-      />
-    </p>
+    <CourseExamCountdown
+      dates={exam.estimated ? t("Exam around {dates}", { dates }) : t("Exam on {dates}", { dates })}
+      days={exam.days}
+      daysLeft={exam.daysLeft}
+      estimated={exam.estimated}
+      timeZone={exam.timeZone}
+    />
   );
 }

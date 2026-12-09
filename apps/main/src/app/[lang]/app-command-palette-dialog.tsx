@@ -6,6 +6,7 @@ import {
   UNREAD_LEARNER_PALETTE,
 } from "@/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups";
 import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
+import { InheritedLearnMessages } from "@/i18n/learn-messages/learn-messages";
 import { hasSessionHint } from "@/lib/learner/session-hint";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useListedPlaces } from "@/lib/saved-lessons/saved-lessons-place";
@@ -13,6 +14,7 @@ import {
   type LearnerSummary,
   type LearnerSummaryPlaces,
 } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { Suspense } from "react";
 
 function toLearnerPalette(summary: LearnerSummary, places: LearnerSummaryPlaces): LearnerPalette {
   const active = summary.goals.find((goal) => goal.isActive);
@@ -46,7 +48,7 @@ function ReadyCommandPalette({ summary }: { summary: LearnerSummary }) {
   );
 }
 
-export default function AppCommandPaletteDialog() {
+function Palette() {
   const learner = useLearnerSummary();
 
   if (learner.status === "ready") {
@@ -58,4 +60,14 @@ export default function AppCommandPaletteDialog() {
   }
 
   return <CommandPalette isLoggedIn={false} />;
+}
+
+export default function AppCommandPaletteDialog() {
+  return (
+    <Suspense fallback={null}>
+      <InheritedLearnMessages>
+        <Palette />
+      </InheritedLearnMessages>
+    </Suspense>
+  );
 }

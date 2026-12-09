@@ -93,7 +93,6 @@ msgid "keys, hotkeys, keyboard"
 msgstr "キー, ホットキー, キーボード, ショートカット, ショートカットキー"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
@@ -379,7 +378,6 @@ msgstr "リマインダー"
 
 #. [language-label] Label for choosing the app language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/components/public/footer-languages.tsx
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "言語"
@@ -397,7 +395,6 @@ msgid "We couldn't switch goals. Try again."
 msgstr "目標を切り替えられませんでした。もう一度試してください。"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "60v8Pt"
 msgid "Search or ask"
 msgstr "検索・質問"
@@ -708,7 +705,6 @@ msgstr "うまくいきませんでした。もう一度お試しください。
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
 #: src/app/auth/callback/route.ts
-#: src/components/errors/page-error-message.tsx
 #: src/components/public/course-start-failure.tsx
 msgctxt "FazwRl"
 msgid "Try again"
@@ -878,7 +874,6 @@ msgstr "目標に向けて学ぶことと、その範囲。"
 #: src/components/auth-gate.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/pricing/plus-pricing.tsx
-#: src/components/public/goal-form.tsx
 #: src/components/public/public-start-bar.tsx
 #: src/components/public/public-visitor-actions.tsx
 #: src/components/public/start-plan-link.tsx
@@ -1194,7 +1189,6 @@ msgid "This device already has a passkey for your account."
 msgstr "この端末には、すでにアカウントのパスキーが登録されています。"
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-#: src/app/[lang]/device/cli-login-form.tsx
 #: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
 msgctxt "kaDIbJ"
 msgid "That didn't work. Try again in a moment."
@@ -1972,80 +1966,90 @@ msgid "learn to draw portraits"
 msgstr "人物画を描けるようになる"
 
 #: src/app/[lang]/account-deleted-toast.tsx
-msgctxt "H30ctc"
+msgctxt "shell.H30ctc"
 msgid "Your account was deleted."
 msgstr "アカウントを削除しました。"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "e6UnhT"
+msgctxt "shell.e6UnhT"
 msgid "Play or pause the audio"
 msgstr "音声を再生・一時停止する"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "uY3Caj"
+msgctxt "shell.uY3Caj"
 msgid "Close or leave"
 msgstr "閉じる・終了する"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "GENWbK"
+msgctxt "shell.GENWbK"
 msgid "Continue, Check or Start"
 msgstr "続ける／答え合わせ／始める"
 
 #. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "9-Ddtu"
+msgctxt "shell.9-Ddtu"
 msgid "Next"
 msgstr "次へ"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "fMeAJ8"
+msgctxt "shell.fMeAJ8"
 msgid "Pick an answer"
 msgstr "答えを選ぶ"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "cyR7Kh"
+msgctxt "shell.cyR7Kh"
 msgid "Back"
 msgstr "戻る"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "eUyM74"
+msgctxt "shell.eUyM74"
 msgid "Save a mind map"
 msgstr "マインドマップを保存する"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "odxPY5"
+msgctxt "shell.60v8Pt"
+msgid "Search or ask"
+msgstr "検索・質問"
+
+#: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
+msgctxt "shell.odxPY5"
 msgid "Show this list"
 msgstr "この一覧を表示する"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "KYN6t2"
+msgctxt "shell.KYN6t2"
 msgid "Show or hide the sidebar"
 msgstr "サイドバーの表示を切り替える"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "DOENlK"
+msgctxt "shell.DOENlK"
 msgid "Tap the rhythm in a music question"
 msgstr "音楽の問題でリズムをたたく"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "HmGSbZ"
+msgctxt "shell.HmGSbZ"
 msgid "Mark an answer as not sure in a mock exam"
 msgstr "模試の答えを「自信なし」にする"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "FVLl2T"
+msgctxt "shell.FVLl2T"
 msgid "Anywhere"
 msgstr "どの画面でも"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "ugxven"
+msgctxt "shell.ugxven"
 msgid "While you study"
 msgstr "学習中"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-msgctxt "rbrahO"
+msgctxt "shell.rbrahO"
 msgid "Close"
 msgstr "閉じる"
+
+#: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
+msgctxt "shell.vzYPVX"
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -2075,151 +2079,156 @@ msgid "Conversation"
 msgstr "会話"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "v_s6ET"
+msgctxt "deviceLogin.v_s6ET"
 msgid "Check that it matches the code in your terminal."
 msgstr "ターミナルに表示されたコードと一致しているか確認してください。"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "BuQX_w"
+msgctxt "deviceLogin.BuQX_w"
 msgid "Code from your terminal"
 msgstr "ターミナルに表示されたコード"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "htvX-Z"
+msgctxt "deviceLogin.htvX-Z"
 msgid "Deny"
 msgstr "拒否する"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "WCaf5C"
+msgctxt "deviceLogin.WCaf5C"
 msgid "Approve"
 msgstr "承認する"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "R-mNZZ"
+msgctxt "deviceLogin.R-mNZZ"
 msgid "This code has expired. Run {command} again for a new one."
 msgstr "このコードの有効期限が切れています。{command}をもう一度実行して、新しいコードを取得してください。"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "rl-7PV"
+msgctxt "deviceLogin.kaDIbJ"
+msgid "That didn't work. Try again in a moment."
+msgstr "うまくいきませんでした。少し待ってからもう一度お試しください。"
+
+#: src/app/[lang]/device/cli-login-form.tsx
+msgctxt "deviceLogin.rl-7PV"
 msgid "Too many tries from this network. Wait 30 minutes, then run {command} again."
 msgstr "このネットワークからの試行回数が上限に達しました。30分待ってから、{command}をもう一度実行してください。"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "Wi5pqV"
+msgctxt "deviceLogin.Wi5pqV"
 msgid "This code was already used. Run {command} again for a new one."
 msgstr "このコードは使用済みです。{command}をもう一度実行して、新しいコードを取得してください。"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "t8Dpvt"
+msgctxt "deviceLogin.t8Dpvt"
 msgid "No login is waiting for this code. Check it against your terminal, or run {command} again."
 msgstr "このコードで承認を待っているログインはありません。ターミナルのコードと見比べるか、{command}をもう一度実行してください。"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "4SuH6v"
+msgctxt "deviceLogin.4SuH6v"
 msgid "Go back to your terminal. The CLI is ready to use."
 msgstr "ターミナルに戻ってください。CLIを使えるようになりました。"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "bz2dE8"
+msgctxt "deviceLogin.bz2dE8"
 msgid "You're logged in"
 msgstr "ログインしました"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "NHsIWj"
+msgctxt "deviceLogin.NHsIWj"
 msgid "The CLI got no access. You can close this page."
 msgstr "CLIからのアクセスは許可されませんでした。このページは閉じても大丈夫です。"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "lsi4Oy"
+msgctxt "deviceLogin.lsi4Oy"
 msgid "Login denied"
 msgstr "ログインを拒否しました"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "5hsJWP"
+msgctxt "deviceLogin.5hsJWP"
 msgid "The CLI got no access, because {email} isn't a staff account. Log in with your staff account, then run {command} again."
 msgstr "{email}はスタッフ用アカウントではないため、CLIにアクセス権を付与できませんでした。スタッフ用アカウントでログインしてから、{command}をもう一度実行してください。"
 
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "kGLcEt"
+msgctxt "deviceLogin.kGLcEt"
 msgid "This login needs a Zoonk staff account"
 msgstr "このログインにはZoonkのスタッフアカウントが必要です"
 
 #. The warning above Deny and Approve on the CLI login page: someone may have sent the learner this link to get into their account.
 #: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "WqpdAH"
+msgctxt "deviceLogin.WqpdAH"
 msgid "Didn't start this login? Deny it."
 msgstr "このログインを開始していない場合は、拒否してください。"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "v6Rcfx"
+msgctxt "deviceLogin.v6Rcfx"
 msgid "If you approve"
 msgstr "承認すると"
 
 #. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "ithLYC"
+msgctxt "deviceLogin.ithLYC"
 msgid "Read production data"
 msgstr "本番データを読み取る"
 
 #. At the end of the Read production data row on the CLI login page: the CLI reads it as the person approving.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "mfReKm"
+msgctxt "deviceLogin.mfReKm"
 msgid "as you"
 msgstr "本人として"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "7njD2Z"
+msgctxt "deviceLogin.7njD2Z"
 msgid "The CLI reads production data as {email}, such as accounts, plans and answers."
 msgstr "CLIは{email}のアカウントで、アカウントや学習計画、回答などの本番環境のデータを読み取ります。"
 
 #. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deulsC"
+msgctxt "deviceLogin.deulsC"
 msgid "Propose content fixes"
 msgstr "コンテンツの修正を提案する"
 
 #. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "Ygnj_F"
+msgctxt "deviceLogin.Ygnj_F"
 msgid "you approve"
 msgstr "承認が必要"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "IpYj6L"
+msgctxt "deviceLogin.IpYj6L"
 msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
 msgstr "コース内容の修正を提案できます。修正案は、Adminで人がパスキーを使って承認するまで反映されません。"
 
 #. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "KWweZc"
+msgctxt "deviceLogin.KWweZc"
 msgid "Repair plans"
 msgstr "計画を修復"
 
 #. At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "vA7UyT"
+msgctxt "deviceLogin.vA7UyT"
 msgid "after a release"
 msgstr "リリース後に"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "K3qArd"
+msgctxt "deviceLogin.K3qArd"
 msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
 msgstr "リリースで追加される、学習者の学習計画や進捗の修復処理を実行できます。実行した修復はすべて、許可したユーザーの操作として記録されます。"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "z06lTS"
+msgctxt "deviceLogin.z06lTS"
 msgid "It can't change course content by itself."
 msgstr "コースの内容を独自に変更することはありません。"
 
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "hTEHLL"
+msgctxt "deviceLogin.hTEHLL"
 msgid "Stays logged in"
 msgstr "ログイン状態を維持"
 
 #. At the end of the Stays logged in row on the CLI login page: the login ends after this long without use.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "jgHmoe"
+msgctxt "deviceLogin.jgHmoe"
 msgid "{count, plural, one {# day unused} other {# days unused}}"
 msgstr "{count, plural, other {#日間未使用}}"
 
@@ -2235,8 +2244,7 @@ msgstr "まずZoonkのスタッフアカウントでログインしてくださ�
 
 #: src/app/[lang]/error.tsx
 #: src/components/errors/global-error-content.tsx
-#: src/components/public/not-found-message.tsx
-msgctxt "mShMz9"
+msgctxt "shell.mShMz9"
 msgid "Go to the home page"
 msgstr "ホームに戻る"
 
@@ -2426,7 +2434,6 @@ msgstr "この学習計画"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/subscribe-button.tsx
 #: src/components/public/course-start-failure.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
@@ -2453,7 +2460,6 @@ msgid "Say it again"
 msgstr "もう一度声に出して言う"
 
 #: src/app/[lang]/share-card/route.tsx
-#: src/components/public/goal-form.tsx
 msgctxt "lnZvgd"
 msgid "I want to"
 msgstr "やりたいこと"
@@ -2464,42 +2470,42 @@ msgid "Email reminders"
 msgstr "メールでのリマインダー"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "MXXJ7_"
+msgctxt "unsubscribe.MXXJ7_"
 msgid "Nothing was changed."
 msgstr "何も変更されませんでした。"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "22mt47"
+msgctxt "unsubscribe.22mt47"
 msgid "Email reminders are off"
 msgstr "メールでのリマインダーはオフです"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "hvjqbs"
+msgctxt "unsubscribe.hvjqbs"
 msgid "This link is no longer active"
 msgstr "このリンクはもう使えません"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "DekliR"
+msgctxt "unsubscribe.DekliR"
 msgid "Manage reminders"
 msgstr "リマインダーを管理する"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "DxPDlc"
+msgctxt "unsubscribe.DxPDlc"
 msgid "That didn't save. Try again."
 msgstr "保存できませんでした。もう一度お試しください。"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "Ih9a17"
+msgctxt "unsubscribe.Ih9a17"
 msgid "They can be turned back on in Settings."
 msgstr "設定からオンに戻せます。"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "YvVUvF"
+msgctxt "unsubscribe.YvVUvF"
 msgid "Turn off email reminders"
 msgstr "メールのリマインダーをオフにする"
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "XZ-Fx6"
+msgctxt "unsubscribe.XZ-Fx6"
 msgid "Turn off"
 msgstr "オフにする"
 
@@ -2525,22 +2531,22 @@ msgid "This chapter"
 msgstr "この章"
 
 #: src/app/[lang]/usage-data-notice.tsx
-msgctxt "zNLs8L"
+msgctxt "publicFrame.zNLs8L"
 msgid "Usage data"
 msgstr "利用状況データ"
 
 #: src/app/[lang]/usage-data-notice.tsx
-msgctxt "9LGL8u"
+msgctxt "publicFrame.9LGL8u"
 msgid "Can we use cookies to see how you use Zoonk, so we can improve it? <link>Privacy</link>"
 msgstr "Zoonkの改善のため、クッキーを使って利用状況を調べてもよいですか？<link>プライバシー</link>"
 
 #: src/app/[lang]/usage-data-notice.tsx
-msgctxt "pvtgR2"
+msgctxt "publicFrame.pvtgR2"
 msgid "Decline"
 msgstr "同意しない"
 
 #: src/app/[lang]/usage-data-notice.tsx
-msgctxt "sjzLbX"
+msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "同意する"
 
@@ -2704,14 +2710,19 @@ msgid "Try a lesson · free · {time}"
 msgstr "レッスンを体験する · 無料 · {time}"
 
 #: src/components/errors/page-error-message.tsx
-msgctxt "xUnZ3u"
+msgctxt "shell.xUnZ3u"
 msgid "Check your connection and try again."
 msgstr "インターネット接続を確認して、もう一度試してください。"
 
 #: src/components/errors/page-error-message.tsx
-msgctxt "9nolIL"
+msgctxt "shell.9nolIL"
 msgid "This page didn't load"
 msgstr "このページを読み込めませんでした"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.FazwRl"
+msgid "Try again"
+msgstr "もう一度試す"
 
 #: src/components/learn/detail-skeleton.tsx
 msgctxt "iFsDVR"
@@ -6713,27 +6724,32 @@ msgid "An AI study buddy"
 msgstr "学習の相棒AI"
 
 #: src/components/pricing/subscribe-button.tsx
-msgctxt "iB3ixY"
+msgctxt "pricing.iB3ixY"
 msgid "You already have Plus through the App Store."
 msgstr "App Store経由でPlusに登録済みです。"
 
 #: src/components/pricing/subscribe-button.tsx
-msgctxt "Fwt_t3"
+msgctxt "pricing.Fwt_t3"
 msgid "You already have Plus through Google Play."
 msgstr "Google Play経由でPlusに登録済みです。"
 
 #: src/components/pricing/subscribe-button.tsx
-msgctxt "okYAd9"
+msgctxt "pricing.okYAd9"
 msgid "You already have Plus through the Zoonk website."
 msgstr "Zoonkのウェブサイト経由でPlusに登録済みです。"
 
 #: src/components/pricing/subscribe-button.tsx
-msgctxt "mtWXkr"
+msgctxt "pricing.mtWXkr"
 msgid "You already have Plus."
 msgstr "Plusに登録済みです。"
 
 #: src/components/pricing/subscribe-button.tsx
-msgctxt "qQDa8p"
+msgctxt "pricing.gczcC5"
+msgid "Subscribe"
+msgstr "登録する"
+
+#: src/components/pricing/subscribe-button.tsx
+msgctxt "pricing.qQDa8p"
 msgid "Unable to start checkout. Contact us at hello@zoonk.com"
 msgstr "お支払い手続きを開始できませんでした。hello@zoonk.comまでお問い合わせください"
 
@@ -6741,6 +6757,12 @@ msgstr "お支払い手続きを開始できませんでした。hello@zoonk.com
 msgctxt "6qTSET"
 msgid "We couldn't start this course."
 msgstr "このコースを開始できませんでした。"
+
+#. [language-label] Label for choosing the app language.
+#: src/components/public/footer-languages.tsx
+msgctxt "publicFrame.y1Z3or"
+msgid "Language"
+msgstr "言語"
 
 #: src/components/public/goal-example.ts
 msgctxt "IWESF6"
@@ -6754,7 +6776,17 @@ msgid "become a data analyst by June"
 msgstr "6月までにデータアナリストになる"
 
 #: src/components/public/goal-form.tsx
-msgctxt "3GLH-d"
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "やりたいこと"
+
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "学習計画を作る"
+
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.3GLH-d"
 msgid "Examples"
 msgstr "例"
 
@@ -6772,6 +6804,11 @@ msgstr "{count, plural, other {#レッスン}}・{duration}"
 msgctxt "EdX_cR"
 msgid "The link may be old or mistyped."
 msgstr "リンクが古いか、正しく入力されていない可能性があります。"
+
+#: src/components/public/not-found-message.tsx
+msgctxt "mShMz9"
+msgid "Go to the home page"
+msgstr "ホームに戻る"
 
 #: src/components/public/not-found-message.tsx
 msgctxt "qFSQAX"

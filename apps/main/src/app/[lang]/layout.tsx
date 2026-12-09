@@ -149,7 +149,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             confirmation of a deleted account, shown as the home page loads). */}
         <Toaster />
         <NuqsAdapter>
-          <ClientMessagesProvider scope="site">
+          <ClientMessagesProvider scope="shell">
             <MainFeedbackProvider>
               <MainSpeechProvider>{children}</MainSpeechProvider>
               <AppCommandPaletteSlot />

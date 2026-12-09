@@ -2,24 +2,31 @@ import "server-only";
 import { type Course } from "@zoonk/db";
 import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { logError } from "@zoonk/utils/logger";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag, io } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../cache/tags";
 import { readExamChapterAreas } from "./_utils/exam-chapter-areas";
 import { getCourseExamDays } from "./course-exam-days";
+import { type CourseExamDays } from "./course-exam-days-contract";
 
 type UpcomingExam = { days: string[]; daysLeft: number; estimated: boolean; timeZone: string };
 
-const ISO_HOUR_LENGTH = 13;
+type ExampleCourse = Pick<Course, "format" | "id">;
 
-async function getUpcomingExam(courseId: string): Promise<UpcomingExam | null> {
-  const found = await getCourseExamDays(courseId);
+type CoursePathExample = { chapterAreas: Map<string, string> | null; exam: UpcomingExam | null };
 
+function getUpcomingExam({
+  found,
+  now,
+}: {
+  found: CourseExamDays | null;
+  now: Date;
+}): UpcomingExam | null {
   if (!found) {
     return null;
   }
 
-  const today = getIsoDay({ now: new Date(), timeZone: found.timeZone });
+  const today = getIsoDay({ now, timeZone: found.timeZone });
   const days = found.days.filter((day) => day >= today);
   const [first] = days;
 
@@ -33,44 +40,78 @@ async function getUpcomingExam(courseId: string): Promise<UpcomingExam | null> {
     : null;
 }
 
-type ExampleCourse = Pick<Course, "format" | "id" | "updatedAt">;
-
-type ExampleBasis = {
-  contentRevision: Date;
-  courseId: string;
-  exam: UpcomingExam | null;
-  /** UTC day and hour; the serialized exam also keys its zone and edition days. */
-  hour: string;
-};
-
-async function getCachedExampleBasis(course: ExampleCourse): Promise<ExampleBasis> {
-  "use cache";
-  cacheTag(getCourseCacheTag(course.id), getCourseCurriculumCacheTag(course.id));
-  const exam = course.format === "exam" ? await getUpcomingExam(course.id) : null;
-
-  return {
-    contentRevision: course.updatedAt,
-    courseId: course.id,
-    exam,
-    hour: new Date().toISOString().slice(0, ISO_HOUR_LENGTH),
-  };
-}
-
 export async function getExamChapterAreas(course: ExampleCourse) {
   return course.format === "exam" ? readExamChapterAreas(course.id) : null;
 }
 
-export async function getCoursePathExample(course: ExampleCourse) {
-  try {
-    const [basis, chapterAreas] = await Promise.all([
-      getCachedExampleBasis(course),
-      getExamChapterAreas(course),
-    ]);
+/**
+ * The exam days and chapter areas it reads are cached by the day they were worked out on, so the
+ * clock is read here, outside any of them.
+ */
+async function readCoursePathExample({
+  course,
+  examDays,
+}: {
+  course: ExampleCourse;
+  examDays?: CourseExamDays | null;
+}): Promise<CoursePathExample> {
+  await io();
+  const now = new Date();
+  const isExam = course.format === "exam";
 
-    return { chapterAreas, exam: basis.exam };
+  const [found, chapterAreas] = await Promise.all([
+    isExam && examDays === undefined ? getCourseExamDays(course.id) : (examDays ?? null),
+    getExamChapterAreas(course),
+  ]);
+
+  return { chapterAreas, exam: isExam ? getUpcomingExam({ found, now }) : null };
+}
+
+/** Failures hide the example without caching the failure, so the next request retries. */
+async function withoutFailure(
+  courseId: string,
+  read: () => Promise<CoursePathExample>,
+): Promise<CoursePathExample> {
+  try {
+    return await read();
   } catch (error) {
+    // Next's own signals (a prerender's interrupted request) must keep propagating.
     unstable_rethrow(error);
-    logError("Course path example failed", { courseId: course.id, error });
+    logError("Course path example failed", { courseId, error });
     return { chapterAreas: null, exam: null };
   }
+}
+
+/** Worked out for each request; a caller that already read the course's exam days passes them. */
+export async function getCoursePathExample(
+  course: ExampleCourse,
+  examDays?: CourseExamDays | null,
+): Promise<CoursePathExample> {
+  return withoutFailure(course.id, () =>
+    readCoursePathExample({ course, ...(examDays !== undefined && { examDays }) }),
+  );
+}
+
+async function getCachedPageCoursePathExample(course: ExampleCourse): Promise<CoursePathExample> {
+  "use cache";
+  // An exam's days left count down, so its page is worked out again daily.
+  if (course.format === "exam") {
+    cacheLife("days");
+  } else {
+    cacheLife("catalog");
+  }
+
+  cacheTag(getCourseCacheTag(course.id), getCourseCurriculumCacheTag(course.id));
+
+  return readCoursePathExample({ course });
+}
+
+/**
+ * For a page prerendered as long as its reads: the example is as old as the page (up to a day for an
+ * exam course), so the page counts the days left again in the browser.
+ */
+export async function getPageCoursePathExample(course: ExampleCourse): Promise<CoursePathExample> {
+  return withoutFailure(course.id, () =>
+    getCachedPageCoursePathExample({ format: course.format, id: course.id }),
+  );
 }

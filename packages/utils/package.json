@@ -14,6 +14,7 @@
     "./brain-power": "./src/brain-power.ts",
     "./buddy": "./src/buddy.ts",
     "./calendar-day": "./src/calendar-day.ts",
+    "./catalog-cache-life": "./src/catalog-cache-life.ts",
     "./categories": "./src/categories.ts",
     "./cefr": "./src/cefr.ts",
     "./certificate-links": "./src/certificate-links.ts",

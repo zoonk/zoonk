@@ -234,7 +234,7 @@ export async function saveLessonSpecs({
     throw error;
   }
 
-  await revalidateCourseContent([
+  revalidateCourseContent([
     getLibraryLessonCacheTag(lessonId),
     ...(await getLessonOutlineCacheTags(lessonId)),
     ...(splitChapterId ? await getChapterCacheTags(splitChapterId) : []),

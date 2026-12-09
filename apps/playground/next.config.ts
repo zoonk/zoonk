@@ -1,10 +1,12 @@
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 /** A local tool for developers: it's never deployed, so it has no auth and no image hosts. */
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  cacheLife: appCatalogCacheLife,
   devIndicators: false,
   experimental: {
     agentFeedback: true,

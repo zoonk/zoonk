@@ -6,6 +6,7 @@ import { afterAll, vi } from "vitest";
 
 // Steps run outside a request: Next.js' request-bound helpers have nothing to act on here.
 vi.mock("next/cache", () => ({
+  cacheLife: vi.fn(),
   cacheTag: vi.fn(),
   io: async () => null,
   revalidateTag: vi.fn(),

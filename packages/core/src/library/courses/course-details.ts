@@ -104,7 +104,7 @@ async function saveMissingDetails({
     }),
   ]);
 
-  await revalidateCourseContent([getCourseCacheTag(course.id), COURSE_LIST_CACHE_TAG]);
+  revalidateCourseContent([getCourseCacheTag(course.id), COURSE_LIST_CACHE_TAG]);
 }
 
 /** Internal workflow bridge, not an app authorization boundary. */

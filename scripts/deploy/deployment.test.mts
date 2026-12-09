@@ -194,7 +194,7 @@ describe(deploy, () => {
       expect(call.body).not.toHaveProperty("buildMachine");
     }
 
-    const [api, ...clients] = submissions;
+    const [api, main, admin] = submissions;
 
     expect(api?.body.env).toMatchObject({
       ADMIN_APP_URL: "https://zoonk-admin-pr-42-zoonk.vercel.app",
@@ -202,14 +202,16 @@ describe(deploy, () => {
       NEXT_PUBLIC_API_URL: "",
     });
 
-    for (const call of clients) {
-      expect(call.body.env).toHaveProperty(
+    expect(admin?.body.env).toHaveProperty("MAIN_APP_URL", "https://zoonk-pr-42-zoonk.vercel.app");
+    expect(main?.body.env).not.toHaveProperty("MAIN_APP_URL");
+
+    for (const call of [main, admin]) {
+      expect(call?.body.env).toHaveProperty(
         "NEXT_PUBLIC_API_URL",
         "https://zoonk-api-pr-42-zoonk.vercel.app",
       );
 
-      expect(call.body.env).not.toHaveProperty("MAIN_APP_URL");
-      expect(call.body.env).not.toHaveProperty("ADMIN_APP_URL");
+      expect(call?.body.env).not.toHaveProperty("ADMIN_APP_URL");
     }
 
     expect(
@@ -259,14 +261,15 @@ describe(deploy, () => {
 
       await deploy(target);
 
-      const [api, ...clients] = submissions;
+      const [api, main, admin] = submissions;
 
       expect(api?.body.env).toHaveProperty("MAIN_APP_URL", url);
       expect(api?.body.env).toHaveProperty("ADMIN_APP_URL", adminUrl);
+      expect(admin?.body.env).toHaveProperty("MAIN_APP_URL", url);
+      expect(main?.body.env).not.toHaveProperty("MAIN_APP_URL");
 
-      for (const call of clients) {
-        expect(call.body.env).not.toHaveProperty("MAIN_APP_URL");
-        expect(call.body.env).not.toHaveProperty("ADMIN_APP_URL");
+      for (const call of [main, admin]) {
+        expect(call?.body.env).not.toHaveProperty("ADMIN_APP_URL");
       }
     },
   );
@@ -341,8 +344,10 @@ describe("preview course cache access", () => {
     const secret = z.object({ APP_CACHE_SECRET: z.string().regex(/^[a-f0-9]{64}$/u) }).parse(api);
 
     expect(api).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
+    expect(admin).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
+    expect(main).not.toHaveProperty("MAIN_CACHE_BYPASS_SECRET");
     expect(main).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
-    expect(admin).not.toHaveProperty("APP_CACHE_SECRET");
+    expect(admin).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
 
     await deploy("preview");
 

@@ -1,11 +1,12 @@
 "use client";
 
 import { PendingGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/pending-goal-menu";
+import { InheritedLearnMessages } from "@/i18n/learn-messages/learn-messages";
 import { hasSessionHint } from "@/lib/learner/session-hint";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, Suspense, useEffect } from "react";
 
 /** Public pages are mostly read by visitors, so a learner's menu and what it runs load only for a learner. */
 const goalMenu = createOnDemand(() => import("./public-bar-goal-menu"));
@@ -35,7 +36,21 @@ export function PublicBarStart({ visitor }: { visitor: ReactNode }) {
     return <PendingGoalMenu visitor={visitor} />;
   }
 
-  return <PublicBarGoalMenu />;
+  return (
+    <Suspense fallback={<PendingGoalMenu visitor={visitor} />}>
+      <PublicBarGoalMenu />
+    </Suspense>
+  );
+}
+
+function PublicAccountPlaceholder() {
+  return (
+    <span
+      aria-hidden="true"
+      className="bg-muted signed-in:block hidden size-7 shrink-0 rounded-full"
+      data-slot="public-account-slot"
+    />
+  );
 }
 
 /**
@@ -50,7 +65,13 @@ export function PublicBarAccount({ visitor }: { visitor: ReactNode }) {
   })?.UserAvatarMenu;
 
   if (UserAvatarMenu) {
-    return <UserAvatarMenu includePublicLinks includeSearch />;
+    return (
+      <Suspense fallback={<PublicAccountPlaceholder />}>
+        <InheritedLearnMessages>
+          <UserAvatarMenu includePublicLinks includeSearch />
+        </InheritedLearnMessages>
+      </Suspense>
+    );
   }
 
   const known = learner.status === "visitor";
@@ -59,13 +80,7 @@ export function PublicBarAccount({ visitor }: { visitor: ReactNode }) {
     <>
       <span className={cn("contents", !known && "signed-in:hidden")}>{visitor}</span>
 
-      {!known && (
-        <span
-          aria-hidden="true"
-          className="bg-muted signed-in:block hidden size-7 shrink-0 rounded-full"
-          data-slot="public-account-slot"
-        />
-      )}
+      {!known && <PublicAccountPlaceholder />}
     </>
   );
 }

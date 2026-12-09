@@ -10,6 +10,7 @@ if (process.env.NODE_ENV === "production") {
     dataCollection: getSentryDataCollection(),
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     integrations: [captureConsoleIntegration({ levels: ["error"] })],
+    sendClientReports: false,
     tracesSampleRate: 0.1,
   });
 }

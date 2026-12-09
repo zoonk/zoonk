@@ -28,7 +28,7 @@ export async function getCourseDetail({ courseId }: { courseId: string }) {
   }));
 
   const [examplePlan, editions] = await Promise.all([
-    course.organization ? getCoursePathExample(course) : null,
+    course.organization ? getCoursePathExample(course, exam) : null,
     course.familyId ? listPublishedCourseEditions({ courseId }) : [],
   ]);
 

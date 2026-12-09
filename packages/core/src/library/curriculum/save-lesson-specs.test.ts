@@ -16,6 +16,7 @@ import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { normalizeString } from "@zoonk/utils/string";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
@@ -87,6 +88,7 @@ describe(saveLessonSpecs, () => {
     vi.stubEnv("APP_CACHE_SECRET", "test-secret");
     const fetch = vi.fn().mockResolvedValue(new Response(null));
     vi.stubGlobal("fetch", fetch);
+    const flush = runDeferredWork();
 
     try {
       await saveLessonSpecs({
@@ -97,6 +99,8 @@ describe(saveLessonSpecs, () => {
         specs: [temperatureSpec()],
         workflowRunId,
       });
+
+      await flush();
 
       expect(fetch).toHaveBeenCalledWith(
         expect.any(URL),

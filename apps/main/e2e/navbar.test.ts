@@ -34,3 +34,31 @@ test("a guest can create an account after leaving and returning to the app", asy
 
   await expect(page.getByLabel("Email")).toBeVisible();
 });
+
+test("a guest can open translated feedback from the public shell", async ({ page }) => {
+  const missing: string[] = [];
+
+  page.on("console", (message) => {
+    if (message.text().includes("MISSING_MESSAGE")) {
+      missing.push(message.text());
+    }
+  });
+
+  await ensureGuest(page);
+  await page.addInitScript(() => sessionStorage.setItem("zoonk:account-deleted", "1"));
+  await page.goto("/pt/pricing");
+
+  await expect(page.getByText("Sua conta foi excluída.")).toBeVisible();
+
+  await page.getByRole("button", { name: /Menu do usuário/u }).click();
+  await page.getByRole("menuitem", { name: "Busque ou pergunte…" }).click();
+
+  const palette = page.getByRole("dialog", { name: "Buscar ou perguntar" });
+  await palette.getByRole("combobox").fill("Enviar feedback");
+  await palette.getByRole("option", { name: /^Enviar feedback/u }).click();
+
+  const feedback = page.getByRole("dialog", { name: "Enviar feedback" });
+
+  await expect(feedback.getByText(/A gente responde por e-mail/u)).toBeVisible();
+  expect(missing).toEqual([]);
+});

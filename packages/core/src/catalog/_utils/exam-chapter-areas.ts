@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import {
   getCourseCacheTag,
   getCourseCurriculumCacheTag,
@@ -15,7 +15,7 @@ import { getCourseEstimateAreas } from "./course-estimate-areas";
 
 export async function readExamChapterAreas(courseId: string) {
   "use cache";
-
+  cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
   const course = await prisma.course.findFirst({

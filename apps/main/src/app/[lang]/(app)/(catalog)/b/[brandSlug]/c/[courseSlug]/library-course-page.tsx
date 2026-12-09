@@ -21,7 +21,7 @@ import { getLibraryOutlineStats } from "@/lib/public/library-outline";
 import { getCourseUrl } from "@/lib/public/public-canonical";
 import { getLevelLabels } from "@/lib/public/public-labels";
 import { breadcrumbJsonLd, courseJsonLd } from "@/lib/public/structured-data";
-import { getCoursePathExample } from "@zoonk/core/catalog/course-plan-example";
+import { getPageCoursePathExample } from "@zoonk/core/catalog/course-plan-example";
 import { type CoursePlanExample } from "@zoonk/core/catalog/course-plan-example-contract";
 import { pickTryLesson } from "@zoonk/core/catalog/try-lesson";
 import {
@@ -197,7 +197,7 @@ export async function LibraryCoursePage({
 
   const [tryLesson, examPlan] = await Promise.all([
     pickTryLesson(outline.levels.flatMap((band) => band.chapters)),
-    course.format === "exam" ? getCoursePathExample(course) : null,
+    course.format === "exam" ? getPageCoursePathExample(course) : null,
   ]);
 
   const subject = getSubject(course.categories);
