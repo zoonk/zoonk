@@ -21,7 +21,9 @@ const DOT_CLASS: Record<PhaseStatus, string> = {
 };
 
 /** What a stop that isn't a lesson can wait for before it starts. */
-export type StopWritingKind = Extract<GenerationKind, "challengeQuestions" | "mockPaper">;
+export type StopWritingKind =
+  | Extract<GenerationKind, "challengeQuestions" | "mockPaper">
+  | "writingPrompt";
 
 function useReadyText() {
   const t = useExtracted();
@@ -35,6 +37,8 @@ function useReadyText() {
         return t("Your lesson is ready");
       case "mockPaper":
         return t("Your mock exam is ready");
+      case "writingPrompt":
+        return t("Your question is ready");
       default:
         return kind satisfies never;
     }

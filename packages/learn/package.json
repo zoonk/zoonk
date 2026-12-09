@@ -70,7 +70,6 @@
     "./_components/stage": "./src/_components/stage.tsx",
     "./_components/stage-objects": "./src/_components/stage-objects.tsx",
     "./_components/stage-readouts": "./src/_components/stage-readouts.tsx",
-    "./_components/standing-row": "./src/_components/standing-row.tsx",
     "./_components/status-mark": "./src/_components/status-mark.tsx",
     "./_components/status-region": "./src/_components/status-region.tsx",
     "./_components/step-card": "./src/_components/step-card.tsx",

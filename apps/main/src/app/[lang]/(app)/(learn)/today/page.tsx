@@ -41,12 +41,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
-async function WelcomeBack({ suggestion }: { suggestion: SuggestedGoalView }) {
+async function SuggestedGoalToday({ suggestion }: { suggestion: SuggestedGoalView }) {
   const [t, buddy] = await Promise.all([getExtracted(), getLearnerBuddy()]);
 
   return (
     <Page className="gap-5">
-      <TodayPageHeader art={<TitleBuddy buddy={buddy} />} title={t("Welcome back")} />
+      <TodayPageHeader art={<TitleBuddy buddy={buddy} />} title={t("Today")} />
       <SuggestedGoalClient suggestion={suggestion} />
     </Page>
   );
@@ -140,7 +140,7 @@ async function TodaySessionEnded() {
 
   return (
     <AuthGatePage
-      description={t("Each day's lessons, reviews and practice for your goal.")}
+      description={t("Your next lessons, reviews and practice for your goal.")}
       ended
       next="/today"
       title={t("Today")}
@@ -191,7 +191,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   );
 
   if (result.status === "noGoal" && result.suggestedGoal) {
-    return <WelcomeBack suggestion={result.suggestedGoal} />;
+    return <SuggestedGoalToday suggestion={result.suggestedGoal} />;
   }
 
   if (result.status === "noGoal") {

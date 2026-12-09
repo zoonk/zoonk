@@ -3,8 +3,6 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CircleDashedIcon, CircleMinusIcon, CirclePlusIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useIsoToday } from "../_utils/iso-date";
-import { NearPlanDate } from "../plan/plan-date-text";
 
 type Deepen = NonNullable<PlanChangeView["deepen"]>;
 type Incoming = Deepen["incoming"][number];
@@ -21,10 +19,9 @@ function IncomingRow({
 }: {
   count: number;
   redoHere: boolean;
-  row: Incoming;
+  row: Pick<Incoming, "kind" | "title">;
 }) {
   const t = useExtracted();
-  const today = useIsoToday();
   const Mark = INCOMING_MARKS[row.kind];
 
   const markLabel = { new: t("Lesson to be written"), ready: t("Lesson added"), redo: t("Redo") }[
@@ -43,15 +40,7 @@ function IncomingRow({
         <span className={cn("min-w-0 wrap-break-word", row.kind === "redo" && "font-medium")}>
           {title}
         </span>
-        <span className={FACT_CLASS}>
-          {row.kind === "new" && (
-            <>
-              {t("being prepared")}
-              {" · "}
-            </>
-          )}
-          <NearPlanDate inWords={row.kind === "new"} isoDate={row.day} today={today} />
-        </span>
+        {row.kind === "new" && <span className={FACT_CLASS}>{t("being prepared")}</span>}
       </div>
     </li>
   );
@@ -101,7 +90,7 @@ function titledRows(incoming: Deepen["incoming"]) {
   return incoming
     .filter((row) => row.kind !== "new")
     .map((row) => {
-      const identity = JSON.stringify([row.kind, row.day, row.title]);
+      const identity = JSON.stringify([row.kind, row.title]);
       const occurrence = (occurrences.get(identity) ?? 0) + 1;
       occurrences.set(identity, occurrence);
       return { key: `${identity}:${occurrence}`, row };
@@ -109,10 +98,7 @@ function titledRows(incoming: Deepen["incoming"]) {
 }
 
 export function TutorDeepenRows({ deepen, sameLesson }: { deepen: Deepen; sameLesson: boolean }) {
-  const written = Map.groupBy(
-    deepen.incoming.filter((row) => row.kind === "new"),
-    (row) => row.day,
-  );
+  const unwritten = deepen.incoming.filter((row) => row.kind === "new").length;
 
   return (
     <div className="text-sm">
@@ -125,16 +111,9 @@ export function TutorDeepenRows({ deepen, sameLesson }: { deepen: Deepen; sameLe
             row={row}
           />
         ))}
-        {[...written]
-          .toSorted(([first], [second]) => first.localeCompare(second))
-          .map(([date, rows]) => (
-            <IncomingRow
-              count={rows.length}
-              key={date}
-              redoHere={false}
-              row={{ day: date, kind: "new", title: null }}
-            />
-          ))}
+        {unwritten > 0 && (
+          <IncomingRow count={unwritten} redoHere={false} row={{ kind: "new", title: null }} />
+        )}
       </ul>
       {deepen.donors.length > 0 && (
         <ul className="mt-2 divide-y border-t pt-1">

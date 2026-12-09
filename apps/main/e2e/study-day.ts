@@ -19,7 +19,7 @@ import {
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { pressAnswerKey } from "./answer-key";
 
-export const DAYS_TO_EXAM = 32;
+const DAYS_TO_EXAM = 32;
 const TIME_MACHINE_DAYS_AGO = 4;
 const LESSON_TITLE = "Discounts in your head";
 const LESSON_CAN_DO = "You'll work out a discount in your head";

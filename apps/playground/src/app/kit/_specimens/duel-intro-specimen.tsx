@@ -102,9 +102,7 @@ const ACTIONS: ScreenProps["actions"] = {
     read: async () => ({ generationId: null, namespace: null, status: "none" }),
     written: () => null,
   },
-  move: async () => "failed",
   start: async () => "failed",
-  undoMove: async () => false,
 };
 
 export function DuelIntroSpecimen({ state }: { state: string }) {
@@ -112,13 +110,7 @@ export function DuelIntroSpecimen({ state }: { state: string }) {
 
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <ChallengeScreen
-        actions={ACTIONS}
-        challenge={challenge}
-        hrefs={HREFS}
-        moved={null}
-        soundsEnabled
-      />
+      <ChallengeScreen actions={ACTIONS} challenge={challenge} hrefs={HREFS} soundsEnabled />
     </LearnProvider>
   );
 }

@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
   return {
-    description: t("Your study days, lessons finished and time spent learning."),
+    description: t("The days you studied, lessons finished and time spent learning."),
     title: t("Activity"),
   };
 }

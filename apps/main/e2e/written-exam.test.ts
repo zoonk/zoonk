@@ -81,28 +81,27 @@ test.describe("Written exam practice", () => {
 
     try {
       // The run's model never answers in E2E, so the question stays in writing.
-      await startWrittenQuestion(waiting);
+      await waiting.goto("/today");
+      await waiting.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
 
-      await expect(
-        waiting.getByRole("heading", { level: 1, name: "Writing your question…" }),
-      ).toBeVisible();
+      await expect(waiting).toHaveURL(/\/session\?.*writing=essay/u);
 
-      // The run belongs to the tap, not the address: a reload shows the task and starts nothing.
+      const steps = waiting.getByRole("list", { name: "Writing your question" });
+
+      await expect(steps).toBeVisible();
+
+      // The run belongs to the tap, not the address: a reload follows it and starts nothing.
       const starts: string[] = [];
 
       waiting.on("request", (request) => {
-        if (request.method() === "POST" && request.url().endsWith("/starts")) {
+        if (request.method() === "POST" && request.headers()["next-action"]) {
           starts.push(request.url());
         }
       });
 
       await waiting.reload();
 
-      await expect(
-        waiting.getByRole("heading", { name: "Write the 30-line question" }),
-      ).toBeVisible();
-
-      await expect(waiting.getByRole("button", { exact: true, name: "Write" })).toBeVisible();
+      await expect(steps).toBeVisible();
       expect(starts).toHaveLength(0);
     } finally {
       await waiting.context().close();

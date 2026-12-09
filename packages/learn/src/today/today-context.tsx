@@ -79,13 +79,12 @@ export const NO_TODAY_HOST_NOTICES: TodayHostNotices = {
 };
 
 /** The lessons the plan still has once its exam is over. */
-export type ExamOver = { lessons: number };
 
 type TodayScreenValue = {
   actions: TodayActions;
   buddy: LearnBuddy | null;
   /** The exam's day passed and the learner hasn't said whether they go on. */
-  examOver: ExamOver | null;
+  examOver: boolean;
   notices: TodayHostNotices;
   /** The next lessons are being made ready now; false once that takes too long to wait for. */
   preparing: boolean;

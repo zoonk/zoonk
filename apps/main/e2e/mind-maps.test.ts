@@ -116,10 +116,7 @@ test.describe("Mind maps", () => {
     const savedCount = () => prisma.savedMindMap.count({ where: { userId: user.id } });
 
     try {
-      await page.goto("/mind-maps");
-      const row = page.getByRole("link", { name: new RegExp(second.chapter.title, "u") });
-      await expectHydrated(row);
-
+      // The row's link prefetches as soon as it's on screen, which can be before it hydrates.
       const prefetched = page.waitForResponse(async (response) => {
         const url = new URL(response.url());
 
@@ -134,6 +131,10 @@ test.describe("Mind maps", () => {
         const content = await response.text();
         return content.includes(STRUCTURE.summary);
       });
+
+      await page.goto("/mind-maps");
+      const row = page.getByRole("link", { name: new RegExp(second.chapter.title, "u") });
+      await expectHydrated(row);
 
       await row.hover();
       await prefetched;

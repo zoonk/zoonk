@@ -2,8 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
-import { usePastDateText } from "../plan/plan-status-label";
-import { type ExamOver, useTodayScreen } from "./today-context";
+import { useTodayScreen } from "./today-context";
 
 /** The exam's eve and its day have a notice of their own, which says the day. */
 const LAST_COUNTED_DAY = 2;
@@ -12,7 +11,7 @@ const LAST_COUNTED_DAY = 2;
 function ExamLine() {
   const t = useExtracted();
   const { next } = useTodayScreen().today;
-  const exam = next.status === "set" ? next.exam : null;
+  const exam = next.exam ?? null;
 
   if (!exam || exam.daysLeft < LAST_COUNTED_DAY) {
     return null;
@@ -30,9 +29,12 @@ function ExamLine() {
 }
 
 /** After the exam, why the bar asks to keep studying or archive the goal. */
-function ExamOverLine({ lessons }: ExamOver) {
-  const pastDateText = usePastDateText();
-  return <PageSubtitle>{pastDateText({ isExam: true, lessons }).left}</PageSubtitle>;
+function ExamOverLine() {
+  const t = useExtracted();
+
+  return (
+    <PageSubtitle>{t("Your exam is over. Keep studying, or archive this goal?")}</PageSubtitle>
+  );
 }
 
 export function TodayHeading() {
@@ -43,7 +45,7 @@ export function TodayHeading() {
     <PageHeader>
       <PageHeaderContent className="w-full">
         <PageTitle>{t("Today")}</PageTitle>
-        {examOver ? <ExamOverLine lessons={examOver.lessons} /> : <ExamLine />}
+        {examOver ? <ExamOverLine /> : <ExamLine />}
       </PageHeaderContent>
     </PageHeader>
   );
