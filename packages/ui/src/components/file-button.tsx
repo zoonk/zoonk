@@ -19,7 +19,7 @@ function FileButton({
     <label
       className={cn(
         buttonVariants({ edge, size, variant }),
-        "has-focus-visible:border-ring has-focus-visible:ring-ring/50 cursor-pointer has-focus-visible:ring-[3px]",
+        "has-focus-visible:border-ring has-focus-visible:ring-ring/50 cursor-pointer has-focus-visible:ring-[3px] has-disabled:pointer-events-none has-disabled:opacity-50",
         className,
       )}
       data-slot="file-button"

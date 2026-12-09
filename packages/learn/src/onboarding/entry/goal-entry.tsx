@@ -21,10 +21,13 @@ import { GoalErrorAlert } from "./goal-outcomes";
 
 /** The box's material: chips in it, the paperclip among its controls, and what to say under it. */
 export type GoalEntryMaterial = {
+  /** Its sign-up prompt shows, so the note that no account is needed would contradict it. */
+  asksAccount: boolean;
   chips: React.ReactNode;
   notices: React.ReactNode;
   onDropFiles: (files: File[]) => void;
   onPaste: GoalPasteHandler;
+  onUndo: () => boolean;
   paperclip: React.ReactNode;
 };
 
@@ -79,6 +82,7 @@ export function GoalEntry({
           material={material?.chips}
           onDropFiles={material?.onDropFiles}
           onPaste={material?.onPaste}
+          onUndo={material?.onUndo}
         >
           {material?.paperclip}
           {section && <GoalEntrySubmit busy={sending} disabled={goal.disabled} />}
@@ -87,7 +91,9 @@ export function GoalEntry({
         {material?.notices}
       </div>
 
-      {section && !hasAccount && <FreeStartNote className="min-[72rem]:hidden" />}
+      {section && !hasAccount && !material?.asksAccount && (
+        <FreeStartNote className="min-[72rem]:hidden" />
+      )}
 
       <GoalErrorAlert error={error} signUpHref={signUpHref} />
 

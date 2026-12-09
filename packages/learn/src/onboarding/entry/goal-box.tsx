@@ -88,6 +88,7 @@ export function GoalBox({
   material,
   onDropFiles,
   onPaste,
+  onUndo,
 }: {
   children?: React.ReactNode;
   defaultValue?: string;
@@ -97,6 +98,8 @@ export function GoalBox({
   material?: React.ReactNode;
   onDropFiles?: (files: File[]) => void;
   onPaste?: GoalPasteHandler;
+  /** Undo right after a paste became material; true when it took the undo. */
+  onUndo?: () => boolean;
 }) {
   const t = useExtracted();
   const example = useLocalGoalExample();
@@ -153,6 +156,16 @@ export function GoalBox({
             defaultValue={defaultValue}
             id={inputId}
             maxLength={maxLength}
+            onKeyDown={(event) => {
+              const undo =
+                (event.metaKey || event.ctrlKey) &&
+                !event.shiftKey &&
+                event.key.toLowerCase() === "z";
+
+              if (undo && onUndo?.()) {
+                event.preventDefault();
+              }
+            }}
             onPaste={(event) => {
               if (onPaste?.(toPaste(event.currentTarget, event.clipboardData))) {
                 event.preventDefault();

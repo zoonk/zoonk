@@ -4,6 +4,7 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { type Page, expect, test } from "./fixtures";
 import { waitForStaticPagePrefetch } from "./full-prefetch";
 import { stopRuns } from "./generation-run";
+import { LONG_NOTES, LONG_NOTES_TITLE, pasteInto } from "./paste";
 
 const DRAFT_URL = /\/start\?draft=(?<id>[0-9a-f-]{36})$/u;
 
@@ -34,6 +35,22 @@ test.describe("Home page", () => {
     await expect(
       prisma.onboardingDraft.findUniqueOrThrow({ select: { prompt: true }, where: { id } }),
     ).resolves.toStrictEqual({ prompt: "understand quantum physics" });
+  });
+
+  test("a visitor's long paste opens Start with it whole as material, beside their words", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const field = page.getByRole("textbox", { name: "I want to" });
+
+    await expectHydrated(field);
+    await field.fill("pass my bio exam on May 12");
+    await pasteInto(field, LONG_NOTES);
+
+    await expect(page).toHaveURL(/\/start$/u);
+    await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
+    await expect(field).toHaveValue("pass my bio exam on May 12");
   });
 });
 

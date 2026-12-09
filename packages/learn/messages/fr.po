@@ -224,7 +224,6 @@ msgstr "Étudié"
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/language/unit/practice-conversation.tsx
-#: src/onboarding/entry/attach-notices.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/onboarding/save-plan-note.tsx
@@ -9212,10 +9211,11 @@ msgctxt "42DiXs"
 msgid "We couldn't add that. Try again in a moment."
 msgstr "Nous n’avons pas pu l’ajouter. Réessaie dans un instant."
 
+#. Under the goal box when a visitor without an account adds material. The link opens sign-up.
 #: src/onboarding/entry/attach-notices.tsx
-msgctxt "9tCzsf"
-msgid "Create a free account to add a PDF, a photo of your notes or any text to your goal."
-msgstr "Crée un compte gratuit pour ajouter un PDF, une photo de tes notes ou du texte à ton objectif."
+msgctxt "sZeMHW"
+msgid "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal."
+msgstr "<link>Crée un compte gratuit</link> pour ajouter un PDF, une photo de tes notes ou n’importe quel texte à ton objectif."
 
 #. Beside the cells of uploads a free learner has left, as in “2 uploads left”.
 #: src/onboarding/entry/attach-notices.tsx
@@ -9286,11 +9286,11 @@ msgctxt "2d2ZJ4"
 msgid "Your material"
 msgstr "Tes documents"
 
-#. Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.
+#. Under the learner's material on Start (files, photos, links or pasted texts) when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.
 #: src/onboarding/entry/attached-chips.tsx
-msgctxt "EAbhzH"
-msgid "{count, number} files is the most for one goal. Remove one to add another."
-msgstr "Maximum de {count, number} fichiers par objectif. Supprime-en un pour en ajouter un autre."
+msgctxt "uWk8g9"
+msgid "{count, number} is the most for one goal. Remove one to add another."
+msgstr "Tu peux ajouter au maximum {count, number} éléments à un objectif. Supprime-en un pour en ajouter un autre."
 
 #: src/onboarding/entry/draft-goals.ts
 msgctxt "FMaXag"

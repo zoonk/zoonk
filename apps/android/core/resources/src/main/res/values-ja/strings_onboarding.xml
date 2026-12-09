@@ -140,7 +140,7 @@
   "onboarding_material_gone_state": "f5d37aea2c53c9e0670e460823e1f542d90c3e36aa949273626ef6619fd881d5",
   "onboarding_material_limit": "a824e05bbdc3465313b798d52eaf138c9bd266292d08c85b64ddef12db0158cf",
   "onboarding_material_reading_state": "37e5ea1990a8adede71d59be26e0c1fda257156024c3e27ed024fb63bba005e0",
-  "onboarding_material_sign_up": "424cef4594e325bf3a401f4de56c3fe72ebc06c4676c89cfec827e3fbeeb8823",
+  "onboarding_material_sign_up": "3bc9455af533f5483b540b01a098ba080b1f3f6f92f255cc5d60dd85b30bc748",
   "onboarding_material_unread_one": "a1db888e175f774b4bff431e91da4650ae2a7852b47e137e3c3982e27da93589",
   "onboarding_material_unread_some": "afe299042d8df093790e670eea78c1bd9005291ea3858d338b4ba412f443eb4d",
   "onboarding_material_unreadable_one": "f6a5517fd476ea6a2bae0ce51dca8503bcfb846d28f5b56e015a473e6a564c1a",
@@ -488,7 +488,7 @@
     <string name="onboarding_musicianship_title">%1$sのための音楽の基礎</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">音楽の基礎</string>
-    <string name="onboarding_material_sign_up">無料アカウントを作成すると、PDFやノートの写真、テキストを目標に追加できます。</string>
+    <string name="onboarding_material_sign_up">無料アカウントを作成すると、目標にPDFやノートの写真、テキストを追加できます。</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">ファイルまたは写真を追加</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->

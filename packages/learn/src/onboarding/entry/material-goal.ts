@@ -47,10 +47,7 @@ export function useStartMaterial() {
   const settle = (settled: SettledRead[]) =>
     setAttached((current) => settleReads({ settled, sources: current }));
 
-  /** What can go with words sent from outside the box, such as a picked example: what's already in. */
-  const sendable = attached.filter((item) => !item.held && !item.adding);
-
-  return { attached, markMissing, restore, sendable, setAttached, settle };
+  return { attached, markMissing, restore, setAttached, settle };
 }
 
 export type StartMaterial = ReturnType<typeof useStartMaterial>;

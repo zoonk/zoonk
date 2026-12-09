@@ -247,7 +247,6 @@ async function pasteNotes(page: Page) {
     await open.click();
   }
 
-  await upload.click();
   await page.getByRole("textbox", { name: "Your material" }).fill("My notes");
 }
 

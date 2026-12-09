@@ -61,8 +61,8 @@ export function RequestMaterialBox({
     setSending(false);
     const [source] = ready ?? [];
 
+    // The words stay until the answer lands: the card replaces the box once it's answered.
     if (source) {
-      setWords("");
       onSource(source);
     }
   };
@@ -120,14 +120,13 @@ export function RequestMaterialBox({
         )}
 
         <div className="flex items-center justify-between gap-2">
-          {capped ? (
+          {capped || items.length > 0 ? (
             <span />
           ) : (
             <FileButton
               accept={ACCEPTED_FILES}
               aria-label={t("Add a file or a photo")}
               className="text-muted-foreground"
-              disabled={items.length > 0}
               onChange={(event) => {
                 const files = [...(event.target.files ?? [])];
                 event.target.value = "";

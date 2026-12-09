@@ -49,6 +49,27 @@ export function toPastedMaterial({
   return { kind: "inline" };
 }
 
+/**
+ * At the upload limit a lone link can't be read, so it stays in the words, where the limit already
+ * shows; one the words can't take whole is kept as text instead, never cut.
+ */
+export function withLinksCapped({
+  pasted,
+  selectionLength,
+  wordsLength,
+}: {
+  pasted: PastedMaterial;
+  selectionLength: number;
+  wordsLength: number;
+}): PastedMaterial {
+  if (pasted.kind !== "link") {
+    return pasted;
+  }
+
+  const fits = wordsLength - selectionLength + pasted.url.length <= MAX_GOAL_PROMPT_LENGTH;
+  return fits ? { kind: "inline" } : { kind: "text", text: pasted.url };
+}
+
 /** What a title can hold where it's stored; a longer first line is cut at a word. */
 const MAX_PASTED_TITLE_LENGTH = 120;
 

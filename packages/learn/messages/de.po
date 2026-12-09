@@ -224,7 +224,6 @@ msgstr "Gelernt"
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/language/unit/practice-conversation.tsx
-#: src/onboarding/entry/attach-notices.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/onboarding/save-plan-note.tsx
@@ -9212,10 +9211,11 @@ msgctxt "42DiXs"
 msgid "We couldn't add that. Try again in a moment."
 msgstr "Wir konnten das nicht hinzufügen. Versuch es gleich noch einmal."
 
+#. Under the goal box when a visitor without an account adds material. The link opens sign-up.
 #: src/onboarding/entry/attach-notices.tsx
-msgctxt "9tCzsf"
-msgid "Create a free account to add a PDF, a photo of your notes or any text to your goal."
-msgstr "Leg ein kostenloses Konto an, um deinem Ziel eine PDF-Datei, ein Foto deiner Notizen oder einen beliebigen Text hinzuzufügen."
+msgctxt "sZeMHW"
+msgid "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal."
+msgstr "<link>Erstelle ein kostenloses Konto</link>, um deinem Ziel ein PDF, ein Foto deiner Notizen oder einen beliebigen Text hinzuzufügen."
 
 #. Beside the cells of uploads a free learner has left, as in “2 uploads left”.
 #: src/onboarding/entry/attach-notices.tsx
@@ -9286,11 +9286,11 @@ msgctxt "2d2ZJ4"
 msgid "Your material"
 msgstr "Dein Material"
 
-#. Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.
+#. Under the learner's material on Start (files, photos, links or pasted texts) when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.
 #: src/onboarding/entry/attached-chips.tsx
-msgctxt "EAbhzH"
-msgid "{count, number} files is the most for one goal. Remove one to add another."
-msgstr "Für ein Ziel sind höchstens {count, number} Dateien möglich. Entferne eine, um eine weitere hinzuzufügen."
+msgctxt "uWk8g9"
+msgid "{count, number} is the most for one goal. Remove one to add another."
+msgstr "{count, number} ist das Maximum für ein Ziel. Entferne einen Eintrag, um einen weiteren hinzuzufügen."
 
 #: src/onboarding/entry/draft-goals.ts
 msgctxt "FMaXag"

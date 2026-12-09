@@ -76,6 +76,20 @@ export function AttachFailureNotice({ failure }: { failure: AttachFailure | null
   );
 }
 
+function toSignUpLink({ href, onLeave }: { href: string; onLeave?: () => void }) {
+  return function SignUpLink(chunks: React.ReactNode) {
+    return (
+      <PendingLink
+        className="text-foreground font-medium underline underline-offset-4"
+        href={href}
+        onClick={onLeave}
+      >
+        {chunks}
+      </PendingLink>
+    );
+  };
+}
+
 /** For a guest holding material: an account keeps it, and `onLeave` saves it for their return. */
 export function SignUpPrompt({
   onLeave,
@@ -88,14 +102,13 @@ export function SignUpPrompt({
 
   return (
     <p className="text-muted-foreground text-sm" role="status">
-      {t("Create a free account to add a PDF, a photo of your notes or any text to your goal.")}{" "}
-      <PendingLink
-        className="text-foreground font-medium underline underline-offset-4"
-        href={signUpHref}
-        onClick={onLeave}
-      >
-        {t("Create a free account")}
-      </PendingLink>
+      {t.rich({
+        description:
+          "Under the goal box when a visitor without an account adds material. The link opens sign-up.",
+        message:
+          "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal.",
+        values: { link: toSignUpLink({ href: signUpHref, onLeave }) },
+      })}
     </p>
   );
 }

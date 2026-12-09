@@ -69,7 +69,16 @@ export function useMaterialAdding({
       return null;
     }
 
-    const added = { ...outcome.source, kind: item.kind, preview: item.preview, text: item.text };
+    // A file keeps the name the learner picked it by, so its chip doesn't change as it lands.
+    const title = item.kind === "file" || item.kind === "image" ? item.title : outcome.source.title;
+
+    const added = {
+      ...outcome.source,
+      kind: item.kind,
+      preview: item.preview,
+      text: item.text,
+      title,
+    };
 
     // A file or a link takes one of the learner's uploads; pasted text takes none.
     if (item.kind !== "text") {
@@ -77,7 +86,12 @@ export function useMaterialAdding({
     }
 
     setItems((current) => replaceItem({ id: item.id, item: added, items: current }));
-    onAdded(outcome.source);
+
+    // Held material was announced as it landed in the box.
+    if (!item.held) {
+      onAdded(outcome.source);
+    }
+
     return added;
   };
 

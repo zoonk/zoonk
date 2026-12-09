@@ -97,11 +97,12 @@ export function UploadRequestClient({
 
                 return outcome;
               },
+              // Not linked to the goal until it answers the ask: a removed chip leaves nothing.
               attach: {
-                file: (input) => attachGoalFile({ ...input, goalId }),
-                link: (input) => attachGoalLink({ ...input, goalId }),
+                file: attachGoalFile,
+                link: attachGoalLink,
                 readStatus: readUploadStatus,
-                text: (input) => attachGoalText({ ...input, goalId }),
+                text: attachGoalText,
               },
               dismiss: async () => {
                 const dismissed = await dismissUploadRequestAction(goalId);

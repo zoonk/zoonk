@@ -4656,43 +4656,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leg ein kostenloses Konto an, um deinem Ziel eine PDF-Datei, ein Foto deiner Notizen oder einen beliebigen Text hinzuzufügen."
+            "value" : "Erstelle ein kostenloses Konto, um deinem Ziel ein PDF, ein Foto deiner Notizen oder einen beliebigen Text hinzuzufügen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea una cuenta gratis para agregar un PDF, una foto de tus apuntes o cualquier texto a tu objetivo."
+            "value" : "Crear una cuenta gratis para agregar un PDF, una foto de tus apuntes o cualquier texto a tu objetivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crée un compte gratuit pour ajouter un PDF, une photo de tes notes ou du texte à ton objectif."
+            "value" : "Crée un compte gratuit pour ajouter un PDF, une photo de tes notes ou n’importe quel texte à ton objectif."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea un account gratuito per aggiungere al tuo obiettivo un PDF, una foto dei tuoi appunti o qualsiasi testo."
+            "value" : "Crea un account gratuito per aggiungere un PDF, una foto dei tuoi appunti o qualsiasi testo al tuo obiettivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無料アカウントを作成すると、PDFやノートの写真、テキストを目標に追加できます。"
+            "value" : "無料アカウントを作成すると、目標にPDFやノートの写真、テキストを追加できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PDF나 필기 사진, 텍스트를 목표에 추가하려면 무료 계정을 만드세요."
+            "value" : "목표에 PDF, 노트 사진, 텍스트를 추가하려면 무료 계정 만들기를 선택하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Załóż bezpłatne konto, aby dodać do swojego celu plik PDF, zdjęcie notatek lub dowolny tekst."
+            "value" : "Załóż bezpłatne konto, aby dodać PDF, zdjęcie notatek lub dowolny tekst do celu."
           }
         },
         "pt" : {
@@ -4704,7 +4704,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hedefine bir PDF, notlarının fotoğrafını veya istediğin bir metni eklemek için ücretsiz hesap oluştur."
+            "value" : "Hedefine PDF, notlarının fotoğrafını veya herhangi bir metni eklemek için Ücretsiz hesap oluştur."
           }
         }
       }

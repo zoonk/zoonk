@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPastedTitle, toPastedMaterial } from "./pasted-material";
+import { getPastedTitle, toPastedMaterial, withLinksCapped } from "./pasted-material";
 
 const SHORT = { selectionLength: 0, wordsLength: 0 };
 
@@ -54,6 +54,23 @@ describe(toPastedMaterial, () => {
     expect(
       toPastedMaterial({ pasted: "   ", selectionLength: 0, wordsLength: 1999 }),
     ).toStrictEqual({ kind: "inline" });
+  });
+});
+
+describe(withLinksCapped, () => {
+  const link = { kind: "link", url: "https://openstax.org/books/biology-2e" } as const;
+
+  it("keeps a lone link in the words at the upload limit while they can take it", () => {
+    expect(withLinksCapped({ pasted: link, selectionLength: 0, wordsLength: 10 })).toStrictEqual({
+      kind: "inline",
+    });
+  });
+
+  it("keeps a lone link whole as text when the words can't take it", () => {
+    expect(withLinksCapped({ pasted: link, selectionLength: 0, wordsLength: 1990 })).toStrictEqual({
+      kind: "text",
+      text: link.url,
+    });
   });
 });
 

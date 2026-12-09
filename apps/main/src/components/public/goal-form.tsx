@@ -5,6 +5,7 @@ import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
+import { carryPastedMaterial } from "@zoonk/learn/onboarding/entry/carried-material";
 import {
   GOAL_FIELD_STACKED_CLASS,
   GoalField,
@@ -144,9 +145,28 @@ export function GoalForm({
               aria-describedby={note ? `${exampleId} ${lineId}` : exampleId}
               className="col-start-1 row-start-1 contain-inline-size"
               id={fieldId}
-              maxLength={MAX_GOAL_PROMPT_LENGTH}
+              // Out of the server's HTML, where a browser would cut a paste made before scripts load.
+              maxLength={mounted ? MAX_GOAL_PROMPT_LENGTH : undefined}
               name={GOAL_PARAM}
               onFocus={() => router.prefetch("/start")}
+              onPaste={(event) => {
+                const field = event.currentTarget;
+
+                const carried = carryPastedMaterial({
+                  paste: {
+                    files: [],
+                    selectionLength: field.selectionEnd - field.selectionStart,
+                    text: event.clipboardData.getData("text/plain"),
+                    wordsLength: field.value.length,
+                  },
+                  words: field.value,
+                });
+
+                if (carried) {
+                  event.preventDefault();
+                  router.push("/start");
+                }
+              }}
               onInput={(event) => {
                 const words = event.currentTarget.value;
                 setHasGoal(Boolean(words.trim()));

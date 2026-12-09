@@ -1,6 +1,7 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { useRef } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useDraftGoals } from "./entry/draft-goals";
 import { GoalExamples } from "./entry/goal-examples";
@@ -105,4 +106,22 @@ export function StartRail({
       <OnboardingHowItWorks hasAccount={hasAccount} />
     </>
   );
+}
+
+/**
+ * An example beside the box goes through the box's own send, so material still on its way, or held
+ * on this device, goes with it.
+ */
+export function useExamplesThroughBox(
+  submit: (sent: { attached: StartAttachment[]; typed: string }) => void,
+) {
+  const boxSend = useRef<((words: string) => void) | null>(null);
+
+  return {
+    onSendReady: (send: (words: string) => void) => {
+      boxSend.current = send;
+    },
+    pick: (typed: string) =>
+      boxSend.current ? boxSend.current(typed) : submit({ attached: [], typed }),
+  };
 }

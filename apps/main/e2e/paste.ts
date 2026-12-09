@@ -1,8 +1,10 @@
 import { type Locator } from "@playwright/test";
 
+export const LONG_NOTES_TITLE = "Interphase: G1, S and G2.";
+
 /** A syllabus long enough that a paste of it becomes material instead of words. */
 export const LONG_NOTES = [
-  "Interphase: G1, S and G2.",
+  LONG_NOTES_TITLE,
   ...Array.from(
     { length: 24 },
     (_, index) => `Week ${index + 1}: mitosis, meiosis and the checkpoints that control them.`,

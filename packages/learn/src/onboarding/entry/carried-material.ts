@@ -70,7 +70,13 @@ export function takeCarriedMaterial(): { items: StartAttachment[]; words: string
  * A box with no room for material (the Plan's, the buddy's) carries a long paste or a lone link to
  * Start with its words instead of cutting it. True when it was carried, so the host opens Start.
  */
-function carryPastedMaterial({ paste, words }: { paste: GoalPaste; words: string }): boolean {
+export function carryPastedMaterial({
+  paste,
+  words,
+}: {
+  paste: GoalPaste;
+  words: string;
+}): boolean {
   const pasted = toPastedMaterial({
     pasted: paste.text,
     selectionLength: paste.selectionLength,

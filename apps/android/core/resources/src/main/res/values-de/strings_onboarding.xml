@@ -140,7 +140,7 @@
   "onboarding_material_gone_state": "19eb517c4011ac262d220ca9fea11151f977d0c742fe731915d9f0e496c5bb78",
   "onboarding_material_limit": "5a8876dc5f108a6442750386d9d3576cf764fd3e7934668908316c0bb03901c3",
   "onboarding_material_reading_state": "ea3160eef930fb22edf0fe21df0571d2689e15cea12aa26a49c17569cc1b4746",
-  "onboarding_material_sign_up": "65ada965076f4236be3d784c58acc14152a1a811794f4361b14ab19770106363",
+  "onboarding_material_sign_up": "6bc83d88b3e9c1225644c4ffbf0283a3883b8fc61de5204e34318a969a90fef5",
   "onboarding_material_unread_one": "cd14412cc6928b5f4ad1e2b1927395f8ddd79ea6f234cbf6a59ea69441b732e7",
   "onboarding_material_unread_some": "17042d4b69d76f26940290daf6ec0a69aa96361b4e137fdeca3478504b0b903d",
   "onboarding_material_unreadable_one": "9dcb87dd867c4a825b3e81b5f932e39348bb53f6deaa011b1675f39c5e122b07",
@@ -490,7 +490,7 @@
     <string name="onboarding_musicianship_title">Musikalische Grundlagen für %1$s</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">musikalische Grundlagen</string>
-    <string name="onboarding_material_sign_up">Leg ein kostenloses Konto an, um deinem Ziel eine PDF-Datei, ein Foto deiner Notizen oder einen beliebigen Text hinzuzufügen.</string>
+    <string name="onboarding_material_sign_up">Erstelle ein kostenloses Konto, um deinem Ziel ein PDF, ein Foto deiner Notizen oder einen beliebigen Text hinzuzufügen.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">Datei oder Foto hinzufügen</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->

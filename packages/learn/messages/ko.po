@@ -224,7 +224,6 @@ msgstr "학습한 것"
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/language/unit/practice-conversation.tsx
-#: src/onboarding/entry/attach-notices.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/onboarding/save-plan-note.tsx
@@ -9212,10 +9211,11 @@ msgctxt "42DiXs"
 msgid "We couldn't add that. Try again in a moment."
 msgstr "자료를 추가하지 못했어요. 잠시 후에 다시 시도해 보세요."
 
+#. Under the goal box when a visitor without an account adds material. The link opens sign-up.
 #: src/onboarding/entry/attach-notices.tsx
-msgctxt "9tCzsf"
-msgid "Create a free account to add a PDF, a photo of your notes or any text to your goal."
-msgstr "PDF나 필기 사진, 텍스트를 목표에 추가하려면 무료 계정을 만드세요."
+msgctxt "sZeMHW"
+msgid "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal."
+msgstr "목표에 PDF, 노트 사진, 텍스트를 추가하려면 <link>무료 계정 만들기</link>를 선택하세요."
 
 #. Beside the cells of uploads a free learner has left, as in “2 uploads left”.
 #: src/onboarding/entry/attach-notices.tsx
@@ -9286,11 +9286,11 @@ msgctxt "2d2ZJ4"
 msgid "Your material"
 msgstr "내 자료"
 
-#. Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.
+#. Under the learner's material on Start (files, photos, links or pasted texts) when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.
 #: src/onboarding/entry/attached-chips.tsx
-msgctxt "EAbhzH"
-msgid "{count, number} files is the most for one goal. Remove one to add another."
-msgstr "목표 하나에는 파일을 최대 {count, number}개까지 첨부할 수 있어요. 파일 하나를 삭제하면 다른 파일을 추가할 수 있어요."
+msgctxt "uWk8g9"
+msgid "{count, number} is the most for one goal. Remove one to add another."
+msgstr "목표 하나에 추가할 수 있는 최대 개수는 {count, number}개예요. 하나를 삭제하면 다른 항목을 추가할 수 있어요."
 
 #: src/onboarding/entry/draft-goals.ts
 msgctxt "FMaXag"

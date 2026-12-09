@@ -22,7 +22,12 @@ import {
 } from "./onboarding-actions";
 import { OnboardingFrame } from "./onboarding-frame";
 import { OnboardingRailProvider } from "./onboarding-rail";
-import { MaterialScreen, StartRail, useExplanationStart } from "./start-screens";
+import {
+  MaterialScreen,
+  StartRail,
+  useExamplesThroughBox,
+  useExplanationStart,
+} from "./start-screens";
 import {
   type StartState,
   getBack,
@@ -202,10 +207,10 @@ function GoalStartFlow({
   const onBack = getBack({ editDraft, showEntry, state });
   const bar = { backDisabled: creation.isCreating, onBack };
 
-  const pickExample = (typed: string) => goalSend.submit({ attached: material.sendable, typed });
+  const examples = useExamplesThroughBox(goalSend.submit);
 
   const rail = showsRail({ atGoalLimit, state }) ? (
-    <StartRail hasAccount={canAttach} onPick={state.kind === "entry" ? pickExample : undefined} />
+    <StartRail hasAccount={canAttach} onPick={state.kind === "entry" ? examples.pick : undefined} />
   ) : null;
 
   return (
@@ -220,6 +225,7 @@ function GoalStartFlow({
             error={state.error}
             fromSharedPlan={fromSharedPlan}
             material={material}
+            onSendReady={examples.onSendReady}
             onSubmit={goalSend.submit}
             routes={routes}
           />

@@ -140,7 +140,7 @@
   "onboarding_material_gone_state": "0a51eb60ff51e2e78a5eb361f3a28627621cc6f2945fca8b131923fd09594037",
   "onboarding_material_limit": "93439094fa0937d02f7881c91444efa972470c73c12d473b6118b964a5e57ecf",
   "onboarding_material_reading_state": "031bce8cce86e8b9de03f5d5b29cbf9276be1d8e72d0d776eef1ed1f6ed34bfd",
-  "onboarding_material_sign_up": "904e5cdcd5f9ee5f48e4c8476ab7416c6d565cd6243292a185e68dec61433772",
+  "onboarding_material_sign_up": "25e60fc2cdb4b306766912be2d36aeded62b3f432d9d34d93e1751b9ebf5c35f",
   "onboarding_material_unread_one": "3c9d5624ac006f4195f2a372d22f68156d3997cdbd2ecd39cf17b8834d3fae7b",
   "onboarding_material_unread_some": "efd13946010f4087012178b713ba9c7bf1efa2d7acd7c8bdd8713228ea11d9ea",
   "onboarding_material_unreadable_one": "d8117037b2e5cbd1628fb937506cc1063ab5a54fae9b40593a03430714d5238e",
@@ -490,7 +490,7 @@
     <string name="onboarding_musicianship_title">%1$s için müzik temelleri</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">müzik temelleri</string>
-    <string name="onboarding_material_sign_up">Hedefine bir PDF, notlarının fotoğrafını veya istediğin bir metni eklemek için ücretsiz hesap oluştur.</string>
+    <string name="onboarding_material_sign_up">Hedefine PDF, notlarının fotoğrafını veya herhangi bir metni eklemek için Ücretsiz hesap oluştur.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">Dosya veya fotoğraf ekle</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->

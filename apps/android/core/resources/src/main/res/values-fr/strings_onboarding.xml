@@ -140,7 +140,7 @@
   "onboarding_material_gone_state": "16b40a075af79062d27891122454bf0ecc53034272a74c8ebdf336c00d559446",
   "onboarding_material_limit": "6229bcad31292b4c19264808878954139a41c16fcefe73b407121d1ce45fb565",
   "onboarding_material_reading_state": "f3c1af064089e26d45ebfb75b8161415bfb10398822fa6e666260496e1d24541",
-  "onboarding_material_sign_up": "b06a5a95fc36964f1c4dc784ab8104eca8701e0ea5e1521bb03b7b8f18e7305f",
+  "onboarding_material_sign_up": "29701b4d07ee671c6ab561b2d65cb9b6e1d792ed60c192f89cab268772d4e93f",
   "onboarding_material_unread_one": "e65c391727cc44f6d82d3115847562029b3a353bd578ed161c9497f8471253a9",
   "onboarding_material_unread_some": "4132905838c766450c31ec17a9be504f5a52c8d58f8110801b445ed298d5bbc0",
   "onboarding_material_unreadable_one": "d7853ddd1828b43344bbdc3b94a975558f40605b8ed27019ef8518dcf5ba072c",
@@ -492,7 +492,7 @@
     <string name="onboarding_musicianship_title">Formation musicale pour %1$s</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">formation musicale</string>
-    <string name="onboarding_material_sign_up">Crée un compte gratuit pour ajouter un PDF, une photo de tes notes ou du texte à ton objectif.</string>
+    <string name="onboarding_material_sign_up">Crée un compte gratuit pour ajouter un PDF, une photo de tes notes ou n’importe quel texte à ton objectif.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">Ajouter un fichier ou une photo</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->

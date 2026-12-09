@@ -254,8 +254,8 @@ export function useMaterialFullLine() {
 
   return t({
     description:
-      "Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.",
-    message: "{count, number} files is the most for one goal. Remove one to add another.",
+      "Under the learner's material on Start (files, photos, links or pasted texts) when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.",
+    message: "{count, number} is the most for one goal. Remove one to add another.",
     values: { count: MAX_GOAL_SOURCES },
   });
 }

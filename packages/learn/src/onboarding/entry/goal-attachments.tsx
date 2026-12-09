@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_GOAL_PROMPT_LENGTH, MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
+import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { useExtracted } from "next-intl";
 import { startTransition, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useFocusOnRemovedControl } from "../../_components/suggestion-focus";
@@ -34,6 +34,7 @@ import { Paperclip } from "./paperclip";
 import { PastedTextSheet } from "./pasted-text-sheet";
 import { useAttachMaterial } from "./use-attach-material";
 import { useFollowReading } from "./use-follow-reading";
+import { usePastedText } from "./use-pasted-text";
 
 /** Read by screen readers once material is in; keyed, so a second "Your text" is heard too. */
 function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
@@ -53,12 +54,6 @@ function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
       )}
     </p>
   );
-}
-
-function fitsInWords({ item, words }: { item: StartAttachment | null; words: string }): boolean {
-  const text = item?.text ?? "";
-  const joined = words.trim() ? `${words.trimEnd()}\n${text}` : text;
-  return Boolean(text) && joined.length <= MAX_GOAL_PROMPT_LENGTH;
 }
 
 /**
@@ -112,6 +107,7 @@ function AttachableGoalEntry({
   error,
   fromSharedPlan,
   material: { attached, setAttached, settle },
+  onSendReady,
   onSubmit,
   routes,
 }: {
@@ -121,6 +117,8 @@ function AttachableGoalEntry({
   error: GoalError | null;
   fromSharedPlan: boolean;
   material: Pick<StartMaterial, "attached" | "setAttached" | "settle">;
+  /** Hands its send to words picked outside the box, such as an example beside it. */
+  onSendReady?: (send: (words: string) => void) => void;
   onSubmit: (sent: { attached: StartAttachment[]; typed: string }) => void;
   routes: OnboardingRoutes;
 }) {
@@ -129,10 +127,10 @@ function AttachableGoalEntry({
   // At the upload limit the paperclip leaves the box: the limit shows under it untapped.
   const capped = Boolean(uploads?.limit) && canAttach;
   const [added, setAdded] = useState<AttachedSource | null>(null);
-  const [open, setOpen] = useState<{ fits: boolean; id: string } | null>(null);
   const [heldWords, setHeldWords] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
-  const chips = useRef<HTMLDivElement>(null);
+  // Always drawn, so it hears focus on the chips that come and go inside it.
+  const entry = useRef<HTMLDivElement>(null);
   const paperclip = useRef<HTMLInputElement & HTMLButtonElement>(null);
   const fullLine = useMaterialFullLine();
   const leaves = useLeaves();
@@ -181,25 +179,16 @@ function AttachableGoalEntry({
 
   useTakeCarried({ goal, setItems: setAttached });
 
+  useEffect(() => {
+    onSendReady?.(goal.send);
+  });
+
   // Not the next chip's Remove: a learner still pressing Enter would remove what they added.
-  useFocusOnRemovedControl(chips, () =>
+  useFocusOnRemovedControl(entry, () =>
     paperclip.current && !paperclip.current.disabled ? paperclip.current : goal.field.ref.current,
   );
 
-  const opened = attached.find((item) => item.id === open?.id) ?? null;
-  const readWords = () => goal.field.ref.current?.value ?? "";
-
-  const openText = (id: string) => {
-    const item = attached.find((current) => current.id === id) ?? null;
-    setOpen({ fits: fitsInWords({ item, words: readWords() }), id });
-  };
-
-  const putBack = (item: StartAttachment) => {
-    const words = readWords();
-    setOpen(null);
-    material.putBack(item.id);
-    goal.fill(words.trim() ? `${words.trimEnd()}\n${item.text}` : (item.text ?? ""));
-  };
+  const pasted = usePastedText({ attached, goal, material });
 
   const notices = (
     <>
@@ -215,7 +204,7 @@ function AttachableGoalEntry({
 
       {material.asksAccount && (
         <SignUpPrompt
-          onLeave={() => carryMaterial({ items: attached, words: readWords() })}
+          onLeave={() => carryMaterial({ items: attached, words: pasted.readWords() })}
           signUpHref={routes.signUp}
         />
       )}
@@ -229,7 +218,7 @@ function AttachableGoalEntry({
   );
 
   return (
-    <>
+    <div className="contents" ref={entry}>
       <GoalEntry
         defaultGoal={heldWords ?? defaultGoal}
         error={error}
@@ -237,14 +226,14 @@ function AttachableGoalEntry({
         goal={goal}
         hasAccount={canAttach}
         material={{
+          asksAccount: material.asksAccount,
           chips: attached.length > 0 && (
-            <div ref={chips}>
-              <AttachedChips items={attached} onOpen={openText} onRemove={material.remove} />
-            </div>
+            <AttachedChips items={attached} onOpen={pasted.open} onRemove={material.remove} />
           ),
           notices,
           onDropFiles: material.addFiles,
-          onPaste: material.paste,
+          onPaste: pasted.paste,
+          onUndo: pasted.undo,
           paperclip: !capped && (
             <Paperclip
               canAttach={canAttach}
@@ -260,16 +249,13 @@ function AttachableGoalEntry({
       />
 
       <PastedTextSheet
-        fits={open?.fits ?? false}
-        item={opened}
-        onClose={() => setOpen(null)}
-        onPutBack={putBack}
-        onRemove={(id) => {
-          setOpen(null);
-          material.remove(id);
-        }}
+        fits={pasted.fits}
+        item={pasted.opened}
+        onClose={pasted.close}
+        onPutBack={pasted.putBack}
+        onRemove={pasted.remove}
       />
-    </>
+    </div>
   );
 }
 

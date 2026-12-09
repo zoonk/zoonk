@@ -1,7 +1,7 @@
 "use client";
 
 import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding-actions";
 import { type StartAttachment } from "./material-goal";
 import {
@@ -12,7 +12,7 @@ import {
   toHeldText,
   withoutItem,
 } from "./material-items";
-import { toPastedMaterial } from "./pasted-material";
+import { toPastedMaterial, withLinksCapped } from "./pasted-material";
 import { useMaterialAdding } from "./use-material-adding";
 
 type Items = {
@@ -51,11 +51,17 @@ export function useAttachMaterial({
   const [failure, setFailure] = useState<AttachFailure | null>(null);
   const [asksAccount, setAsksAccount] = useState(false);
   const left = maxSources - items.length;
+  const lastPasted = useRef<StartAttachment | null>(null);
   const adding = useMaterialAdding({ attach, items, language, onAdded, setFailure, setItems });
 
+  /** Held material is in the box as it lands, so it's announced then. */
   const hold = (item: StartAttachment) => {
     setFailure(null);
     setItems((current) => [...current, item]);
+
+    if (item.held) {
+      onAdded(item);
+    }
   };
 
   const addFiles = (files: readonly File[]) => {
@@ -97,26 +103,30 @@ export function useAttachMaterial({
     }
   };
 
-  const addLink = (url: string) => {
+  const addLink = (url: string): StartAttachment => {
     const held = toHeldLink(url);
 
     if (!canAttach) {
       setAsksAccount(true);
       hold(held);
-      return;
+      return held;
     }
 
     const item: StartAttachment = { ...held, adding: true, held: false, readStatus: "reading" };
     hold(item);
     adding.start({ item, run: () => attach.link({ language, url }) });
+    return item;
   };
 
-  const addText = (text: string) => {
-    hold(toHeldText(text));
+  const addText = (text: string): StartAttachment => {
+    const item = toHeldText(text);
+    hold(item);
 
     if (!canAttach) {
       setAsksAccount(true);
     }
+
+    return item;
   };
 
   /** True when the paste became material, so the words keep nothing of it. */
@@ -136,9 +146,14 @@ export function useAttachMaterial({
       return true;
     }
 
-    const pasted = toPastedMaterial({ pasted: text, selectionLength, wordsLength });
+    const found = toPastedMaterial({ pasted: text, selectionLength, wordsLength });
+    const capped = canAttach && linksCapped;
 
-    if (pasted.kind === "inline" || (pasted.kind === "link" && canAttach && linksCapped)) {
+    const pasted = capped
+      ? withLinksCapped({ pasted: found, selectionLength, wordsLength })
+      : found;
+
+    if (pasted.kind === "inline") {
       return false;
     }
 
@@ -152,12 +167,7 @@ export function useAttachMaterial({
       return true;
     }
 
-    if (pasted.kind === "link") {
-      addLink(pasted.url);
-    } else {
-      addText(pasted.text);
-    }
-
+    lastPasted.current = pasted.kind === "link" ? addLink(pasted.url) : addText(pasted.text);
     return true;
   };
 
@@ -165,6 +175,19 @@ export function useAttachMaterial({
     adding.forget(id);
     setFailure(null);
     setItems((current) => withoutItem({ id, items: current }));
+  };
+
+  /** The words a paste that just became a chip would have been, taking the chip away; else null. */
+  const undoPaste = (): string | null => {
+    const item = lastPasted.current;
+    lastPasted.current = null;
+
+    if (!item || !items.some((current) => current.id === item.id)) {
+      return null;
+    }
+
+    remove(item.id);
+    return item.text ?? item.url ?? null;
   };
 
   const putBack = (id: string) => setItems((current) => current.filter((item) => item.id !== id));
@@ -179,5 +202,6 @@ export function useAttachMaterial({
     prepare: adding.prepare,
     putBack,
     remove,
+    undoPaste,
   };
 }
