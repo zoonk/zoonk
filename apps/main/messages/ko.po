@@ -472,6 +472,7 @@ msgstr "코스"
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 #: src/components/catalog/course-plan-window.tsx
+#: src/lib/metadata/course-opengraph-image.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {레슨 #개}}"
@@ -613,6 +614,7 @@ msgstr "코스 목차"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/outline-areas.tsx
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/outline-levels.tsx
 #: src/lib/certificates/certificate-view.ts
+#: src/lib/metadata/course-opengraph-image.tsx
 msgctxt "GG6-cA"
 msgid "{count, plural, one {# chapter} other {# chapters}}"
 msgstr "{count, plural, other {챕터 #개}}"
@@ -879,6 +881,7 @@ msgstr "목표를 이룰 때까지 매일 공부할 내용과 전체 학습 범�
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
+#: src/app/[lang]/share-card/route.tsx
 #: src/components/auth-gate.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/pricing/plus-pricing.tsx
@@ -1954,12 +1957,6 @@ msgctxt "mv7893"
 msgid "Start a lesson"
 msgstr "레슨 시작하기"
 
-#. The landing's headline: the goals people come with, one per line, then a line for any other goal. Each line must fit on one line of a phone at a very large size, so keep every line as short as {exam} and in the same form: {exam} is the first goal, already written for your country, such as “Passar no concurso” or “共通テスト対策”. Keep the language branches as they are: the page suggests a language other than its own. In Brazilian Portuguese: “<line>{exam}.</line> <line>Falar inglês.</line> <line>Mudar de carreira.</line> <more>Ou o que quiser.</more>”
-#: src/app/[lang]/(home)/_components/home-headline.tsx
-msgctxt "dvqrv8"
-msgid "<line>{exam}.</line> <line>{language, select, spanish {Speak Spanish.} other {Speak English.}}</line> <line>Switch careers.</line> <more>Or anything else.</more>"
-msgstr "<line>{exam}.</line> <line>{language, select, spanish {스페인어 말하기.} other {영어 말하기.}}</line> <line>직업 바꾸기.</line> <more>그 밖에 무엇이든.</more>"
-
 #. The home page's description for search results.
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "6iFbt_"
@@ -1974,12 +1971,14 @@ msgstr "Zoonk: 목표를 알려 주면 매일의 계획을 만들어요"
 
 #. The home page's one question. Portuguese says “objetivo” for goal.
 #: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/share-card/route.tsx
 msgctxt "AaFZIp"
 msgid "What's your goal?"
 msgstr "어떤 목표를 이루고 싶나요?"
 
 #. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
 #: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/share-card/route.tsx
 msgctxt "SBEyRG"
 msgid "learn to draw portraits"
 msgstr "인물화를 그리는 법 배우기"
@@ -2475,11 +2474,11 @@ msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "다시 소리 내어 말하기"
 
-#. The home share card's subhead, under a headline listing goals.
 #: src/app/[lang]/share-card/route.tsx
-msgctxt "3v2HCV"
-msgid "Tell Zoonk your goal and when you want to be ready. It builds a plan for each day that fits your time and starts from what you already know."
-msgstr "목표와 준비를 마치고 싶은 시기를 Zoonk에 알려 주세요. 이미 아는 내용을 바탕으로 공부할 수 있는 시간에 맞춰 매일의 계획을 세워 줘요."
+#: src/components/public/goal-form.tsx
+msgctxt "lnZvgd"
+msgid "I want to"
+msgstr "하고 싶은 것"
 
 #: src/app/[lang]/study-reminders/unsubscribe/page.tsx
 msgctxt "QacXkK"
@@ -6873,11 +6872,6 @@ msgstr "11월 수능 준비하기"
 msgctxt "y6HOW4"
 msgid "become a data analyst by June"
 msgstr "6월까지 데이터 분석가 되기"
-
-#: src/components/public/goal-form.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr "하고 싶은 것"
 
 #: src/components/public/goal-form.tsx
 msgctxt "3GLH-d"
