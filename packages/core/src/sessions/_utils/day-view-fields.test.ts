@@ -13,7 +13,6 @@ function examDay(): DayViewFieldsInput {
     dayMinutes: 40,
     examAccess: { includesMockExams: false },
     lessonRoom: true,
-    missions: [],
     outlines: "awaiting",
     session: {
       blocks: [

@@ -18,7 +18,6 @@ import {
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
 import { answerStudyQuestion } from "./answer-study-question";
-import { BRAIN_POWER_BONUS } from "./brain-power";
 import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlock } from "./get-study-block";
 import { startStudyBlock } from "./start-study-block";
@@ -67,7 +66,7 @@ async function playReview({ blockId, sessionId }: { blockId: string; sessionId: 
   expect(answers.at(-1)).toMatchObject({ feedback: { isCorrect: true }, status: "ready" });
 
   await expect(finishStudyBlock({ blockId, input: {}, sessionId })).resolves.toMatchObject({
-    completion: { capsulesOpened: 1, fullMeal: { paid: false }, sessionCompleted: false },
+    completion: { capsulesOpened: 1, sessionCompleted: false },
     status: "ready",
   });
 }
@@ -97,7 +96,7 @@ async function playLesson({
   });
 
   await expect(finishStudyBlock({ blockId, input: {}, sessionId })).resolves.toMatchObject({
-    completion: { brainPower: LESSON_POWER + BRAIN_POWER_BONUS.fullMeal, fullMeal: { paid: true } },
+    completion: { brainPower: LESSON_POWER },
     status: "ready",
   });
 }
@@ -153,7 +152,7 @@ describe("study session blocks", () => {
     vi.useRealTimers();
   });
 
-  it("pays a short day's review and lesson missions once, then finishes its mistake practice", async () => {
+  it("completes a short day's review and lesson missions, then finishes its mistake practice", async () => {
     const flush = runDeferredWork();
     const { lessons, mistake, session, user } = await setup();
     const [mistakes, review, learn] = session.blocks.map((block) => block.id);
@@ -199,12 +198,11 @@ describe("study session blocks", () => {
     ]);
 
     expect(stored.status).toBe("completed");
-    expect(stored.fullMealAt).not.toBeNull();
     expect(fixed.status).toBe("fixed");
 
     const sessionRow = events.find((event) => event.kind === "session");
 
-    expect(sessionRow).toMatchObject({ brainPower: BRAIN_POWER_BONUS.fullMeal });
+    expect(sessionRow).toMatchObject({ brainPower: 0 });
     expect(sessionRow?.endedAt).not.toBeNull();
     expect(events.filter((event) => event.lessonKind === "capsule")).toHaveLength(1);
 
@@ -212,9 +210,7 @@ describe("study session blocks", () => {
 
     expect(blocksPower).toBeGreaterThan(LESSON_POWER);
 
-    expect(Number(progress.totalBrainPower)).toBe(
-      blocksPower - LESSON_POWER + BRAIN_POWER_BONUS.fullMeal + notebookPower,
-    );
+    expect(Number(progress.totalBrainPower)).toBe(blocksPower - LESSON_POWER + notebookPower);
   });
 
   it("settles a block once and says what's missing before it can finish", async () => {

@@ -7,8 +7,8 @@ const NOTHING_YET: MilestoneCounts = {
   bigChallenges: 0,
   bossesWon: 0,
   capsulesOpened: 0,
+  daysStudied: 0,
   finalBossesWon: 0,
-  fullMeals: 0,
 };
 
 describe(getCheckpointReward, () => {

@@ -133,7 +133,7 @@ describe("a day saved with fixMistake and pattern missions, which are no longer 
 
     const block = await studySessionBlockFixture({
       kind: "review",
-      payload: { missionResult: { completed: ["fixMistake", "pattern"], fullMealPaid: false } },
+      payload: { missionResult: { completed: ["fixMistake", "pattern"] } },
       sessionId: session.id,
     });
 
@@ -153,7 +153,7 @@ describe("a day saved with fixMistake and pattern missions, which are no longer 
         timeZone: "UTC",
         userId: user.id,
       }),
-    ).resolves.toMatchObject({ fullMealPaid: true, newlyDone: [{ kind: "review" }] });
+    ).resolves.toMatchObject({ newlyDone: [{ kind: "review" }] });
 
     await expect(readMissions(session.id)).resolves.toStrictEqual([
       expect.objectContaining({ kind: "review", status: "done" }),
@@ -250,10 +250,7 @@ describe("progress of saved plan-anchored missions", () => {
         timeZone: "UTC",
         userId: user.id,
       }),
-    ).resolves.toMatchObject({
-      fullMealPaid: bossWon,
-      newlyDone: bossWon ? [{ kind: "challenge" }] : [],
-    });
+    ).resolves.toMatchObject({ newlyDone: bossWon ? [{ kind: "challenge" }] : [] });
 
     await expect(readMissions(session.id)).resolves.toMatchObject([
       { done: bossWon ? 1 : 0, status: bossWon ? "done" : "todo" },

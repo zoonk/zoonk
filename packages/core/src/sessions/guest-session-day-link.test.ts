@@ -132,7 +132,7 @@ async function waitForBlocked(pid: number) {
 }
 
 describe("session day settlement during guest linking", () => {
-  it("settles the linked account's remaining full meal and session once on a completed question block retry", async () => {
+  it("settles the linked account's remaining missions and session once on a completed question block retry", async () => {
     const [account, guest] = await Promise.all([
       createExistingAccount({ createdAt: new Date("2026-09-01T00:00:00Z") }),
       signInAsGuest(),
@@ -244,52 +244,30 @@ describe("session day settlement during guest linking", () => {
     mockSession(account.userId);
 
     await expect(finish()).resolves.toMatchObject({
-      completion: {
-        blockId: block.id,
-        brainPower: paidBlock.brainPower + BRAIN_POWER_BONUS.fullMeal,
-        fullMeal: { paid: true },
-        sessionCompleted: true,
-      },
+      completion: { blockId: block.id, brainPower: paidBlock.brainPower, sessionCompleted: true },
       status: "ready",
     });
 
     await expect(finish()).resolves.toMatchObject({
-      completion: {
-        blockId: block.id,
-        brainPower: paidBlock.brainPower + BRAIN_POWER_BONUS.fullMeal,
-        fullMeal: { paid: true },
-        milestones: [],
-      },
+      completion: { blockId: block.id, brainPower: paidBlock.brainPower, milestones: [] },
       status: "ready",
     });
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-    ).resolves.toMatchObject({
-      endedAt: expect.any(Date),
-      fullMealAt: expect.any(Date),
-      status: "completed",
-    });
+    ).resolves.toMatchObject({ endedAt: expect.any(Date), status: "completed" });
 
     await expect(
       prisma.learningEvent.findUniqueOrThrow({ where: { id: ledger.id } }),
-    ).resolves.toMatchObject({
-      brainPower: BRAIN_POWER_BONUS.fullMeal,
-      correctAnswers: 1,
-      endedAt: expect.any(Date),
-    });
+    ).resolves.toMatchObject({ brainPower: 0, correctAnswers: 1, endedAt: expect.any(Date) });
 
     await expect(
       prisma.userProgress.findUniqueOrThrow({ where: { userId: account.userId } }),
-    ).resolves.toMatchObject({
-      totalBrainPower: before.totalBrainPower + BigInt(BRAIN_POWER_BONUS.fullMeal),
-    });
+    ).resolves.toMatchObject({ totalBrainPower: before.totalBrainPower });
 
     await expect(
       prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
-    ).resolves.toMatchObject([
-      { brainPowerEarned: paidBlock.brainPower + BRAIN_POWER_BONUS.fullMeal, correctAnswers: 1 },
-    ]);
+    ).resolves.toMatchObject([{ brainPowerEarned: paidBlock.brainPower, correctAnswers: 1 }]);
 
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
@@ -297,15 +275,13 @@ describe("session day settlement during guest linking", () => {
       ...paidBlock,
       payload: {
         ...(paidBlock.payload as object),
-        missionResult: { completed: expect.any(Array), fullMealPaid: true },
+        missionResult: { completed: expect.any(Array) },
       },
     });
 
     const milestones = await prisma.milestone.findMany({ where: { userId: account.userId } });
 
     expect(milestones.map((row) => `${row.kind}:${row.key}`).toSorted()).toStrictEqual([
-      "belt:orange",
-      "buddyStage:young",
       "glasses:aviator",
     ]);
 
@@ -346,7 +322,7 @@ describe("session day settlement during guest linking", () => {
 
       await expect(
         prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-      ).resolves.toMatchObject({ fullMealAt: expect.any(Date), status: "completed" });
+      ).resolves.toMatchObject({ status: "completed" });
 
       // Later learning must not replace the reward interval whose milestone write failed.
       const later = await prisma.userProgress.update({
@@ -368,11 +344,7 @@ describe("session day settlement during guest linking", () => {
       );
 
       expect(retried).toMatchObject({
-        completion: {
-          blockId: block.id,
-          brainPower: paidBlock.brainPower + BRAIN_POWER_BONUS.fullMeal,
-          fullMeal: { paid: true },
-        },
+        completion: { blockId: block.id, brainPower: paidBlock.brainPower },
         status: "ready",
       });
 

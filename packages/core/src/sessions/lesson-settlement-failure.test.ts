@@ -83,7 +83,7 @@ describe("a lesson whose day fails to settle after it finished", () => {
     vi.setSystemTime(NEXT_MORNING);
 
     await expect(complete()).resolves.toMatchObject({
-      completion: { studyBlock: { fullMeal: { paid: true }, sessionCompleted: true } },
+      completion: { studyBlock: { sessionCompleted: true } },
       status: "completed",
     });
 

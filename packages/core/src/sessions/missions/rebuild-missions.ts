@@ -184,7 +184,7 @@ export async function rebuildMissions({
   session: StudySessionRow;
   timeZone: string;
 }) {
-  if (!facts || session.startedAt || session.fullMealAt) {
+  if (!facts || session.startedAt) {
     return null;
   }
 

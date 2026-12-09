@@ -109,7 +109,9 @@ describe(finishMistakePractice, () => {
         brainPower: 2,
         correct: 1,
         queue: null,
-        story: { beats: [{ correct: 1, kind: "done", mistakesFixed: 1, total: 2 }] },
+        story: {
+          beats: [{ correct: 1, kind: "done", mistakesFixed: 1, total: 2 }, { kind: "week" }],
+        },
         total: 2,
       },
       status: "ready",

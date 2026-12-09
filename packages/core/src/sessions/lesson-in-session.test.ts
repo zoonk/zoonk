@@ -105,9 +105,8 @@ describe("a lesson played as a session block", () => {
         brainPower: 2 + 10,
         studyBlock: {
           blockId: block?.id,
-          brainPower: 2 + 10 + 50,
+          brainPower: 2 + 10,
           completedMissions: ["somethingNew"],
-          fullMeal: { bonus: 50, paid: true },
           sessionBar: { completed: 1, total: 1 },
           sessionCompleted: true,
         },

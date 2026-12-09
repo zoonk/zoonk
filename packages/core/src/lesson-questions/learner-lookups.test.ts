@@ -21,7 +21,6 @@ import { getUsageRule } from "../entitlements/limits";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { toIsoDate } from "../plans/planner/plan-calendar";
-import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";
@@ -146,7 +145,6 @@ describe("the learner's data the buddy looks up", () => {
     const asked = await answering(goal.id);
 
     await expect(lookUp(asked, { what: "missions" })).resolves.toStrictEqual({
-      bonus: { brainPower: BRAIN_POWER_BONUS.fullMeal, earned: false },
       brainPower: { today: 20, total: 1234 },
       date: toIsoDate(toUTCMidnight(new Date())),
       missions: [

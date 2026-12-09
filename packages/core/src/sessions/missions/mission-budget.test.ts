@@ -109,10 +109,10 @@ describe("daily missions fit the learner's planned time", () => {
 
     await expect(
       settleMissions({ sessionId: session.id, timeZone: "UTC", userId: session.userId }),
-    ).resolves.toMatchObject({ fullMealPaid: true });
+    ).resolves.toMatchObject({ newlyDone: [{ kind: "review" }, { kind: "somethingNew" }] });
 
     await expect(
       settleMissions({ sessionId: session.id, timeZone: "UTC", userId: session.userId }),
-    ).resolves.toMatchObject({ fullMealPaid: false });
+    ).resolves.toMatchObject({ newlyDone: [] });
   });
 });

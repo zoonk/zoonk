@@ -4,7 +4,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
-import { getMissionBonus } from "../missions";
 import { oweDaySettlement } from "../settle-owed-session-day";
 import { doneBeat } from "../story-facts";
 import { pausedBlockTiming, readFocusedBlockSeconds } from "./block-timing";
@@ -139,7 +138,7 @@ export async function finishNeutralMoment({
       completedMissions: settled.missionResult.completed,
       correct: 0,
       finishedChapter: null,
-      fullMeal: { bonus: getMissionBonus(settled.missions), paid: false },
+      fullMeal: { bonus: 0, paid: false },
       milestones: [],
       missions: settled.missions,
       netScore: null,

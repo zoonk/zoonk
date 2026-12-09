@@ -1,10 +1,9 @@
 import { type Goal, type StudyFreshStart } from "@zoonk/db";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { addDays } from "../../plans/planner/plan-calendar";
-import { BRAIN_POWER_BONUS, getHyperdriveLevel, scoreAnswers } from "../brain-power";
+import { getHyperdriveLevel, scoreAnswers } from "../brain-power";
 import { getNextBlock } from "../day-blocks";
 import { getExtraTime } from "../extra-time";
-import { type Mission, getMissionBonus, isFullMeal } from "../missions";
 import { shouldSuggestPause } from "../pause-suggestion";
 import { getSessionMinutes } from "../session-minutes";
 import { type DayBlockInput } from "./day-block-view";
@@ -23,7 +22,6 @@ export type DayViewFieldsInput = {
   examAccess: ExamPrepAccess;
   lessonPlaceholder?: StudySessionView["lessonPlaceholder"];
   lessonRoom?: boolean;
-  missions: readonly Pick<Mission, "status">[];
   outlines?: DayOutlines;
   /** Positions of the day's mocks whose questions aren't ready yet. */
   preparing?: ReadonlySet<number>;
@@ -53,7 +51,6 @@ export function toDayViewFields({
   examAccess,
   lessonPlaceholder = null,
   lessonRoom = false,
-  missions,
   outlines = null,
   preparing = NO_POSITIONS,
   session,
@@ -66,10 +63,9 @@ export function toDayViewFields({
 > {
   const streak = scoreAnswers({ answers }).streak;
   const lessons = getDayLessons({ blocks: session.blocks, dayMinutes, lessonRoom, outlines });
-  const blocksPower = session.blocks.reduce((sum, block) => sum + block.brainPower, 0);
 
   return {
-    brainPower: blocksPower + (session.fullMealAt === null ? 0 : BRAIN_POWER_BONUS.fullMeal),
+    brainPower: session.blocks.reduce((sum, block) => sum + block.brainPower, 0),
     catchUp: null,
     current,
     dayEndsAt:
@@ -80,11 +76,7 @@ export function toDayViewFields({
     examTomorrow: isExamTomorrow({ day: session.localDate, goal: session.goal }),
     extraTime: getExtraTime({ blocks: session.blocks, current }),
     freshStart: session.freshStart,
-    fullMeal: {
-      bonus: getMissionBonus(missions),
-      earned: session.fullMealAt !== null,
-      ready: isFullMeal(missions),
-    },
+    fullMeal: { bonus: 0, earned: false, ready: false },
     goalId: session.goalId,
     held: null,
     hyperdrive: { level: getHyperdriveLevel(streak), streak },

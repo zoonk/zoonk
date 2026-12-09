@@ -22,10 +22,7 @@ type WeekNumbers = {
 
 export type LearnerLookUpFound =
   | {
-      /** Finishing every mission included. */
       brainPower: { today: number; total: number };
-      /** What finishing every mission adds once, and whether today earned it. */
-      bonus: { brainPower: number; earned: boolean };
       /** The day Today shows: today, or the day before while they're still in its session. */
       date: string;
       missions: {
@@ -163,7 +160,7 @@ export const LEARNER_LOOKUP_USES: Record<LearnerLookUp, string> = {
   goals:
     "every goal they have (not archived): its title, kind and status, the one the app has open (`open`) and the one this conversation is about (`thisGoal`), its daily minutes and date, and its plan's lessons done of the total and end date. For their other goals or how they compare.",
   missions:
-    "today's missions as Today shows them (done of total, status, each linked while still to do), the Brain Power they earned today and in all, and the bonus for finishing every mission. For what's left of today's missions or their Brain Power.",
+    "today's missions as Today shows them (done of total, status, each linked while still to do), and the Brain Power they earned today and in all. For what's left of today's missions or their Brain Power.",
   progress:
     "their progress toward this goal as the Plan shows it: their preparation (a percent from 0 to 100 with its stage, its gain this week, the plan's pace, the weakest area, and an estimated score range only after mocks), what's still needed by area (skills left and the plan's minutes for them; `area` for one), open mistakes, and for a language goal their level by skill, the target and the \"I can\" checks. Say preparation, never a pass or a result. For how ready they are or what's left.",
   weekly:

@@ -60,7 +60,6 @@ export async function lookUpMissions({ goal, scope }: Lookup): Promise<GoalTutor
   const { missions } = day.view;
 
   return {
-    bonus: { brainPower: day.view.fullMeal.bonus, earned: day.view.fullMeal.earned },
     brainPower: { today: day.view.brainPower, total: Number(progress?.totalBrainPower ?? 0) },
     date: toIsoDate(day.session.localDate),
     missions: missions

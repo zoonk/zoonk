@@ -84,16 +84,10 @@ async function settleOpenDay({
   const zone = getAnswerTimeZone({ goal: session.goal, timeZone });
 
   // As on a day's open, missions settle only while their day is current: later activity would
-  // count toward them, and the full meal pays once for the day it's paid in.
+  // count toward them.
   const current = isCurrentSession({ now: new Date(), session, timeZone: zone });
 
-  const settled = await settleSessionDay({
-    ...owed,
-    rewardMissions: rewardMissions && current,
-    timeZone: zone,
-  });
-
-  return settled.fullMealReward;
+  await settleSessionDay({ ...owed, rewardMissions: rewardMissions && current, timeZone: zone });
 }
 
 /** Internal, for the follow-up a finished block owes; usually its request already settled the day. */
@@ -116,10 +110,12 @@ export async function settleOwedSessionDay(owed: OwedDay & { userId: string }): 
   }
 
   // Completion settles the day's missions first, so a completed day owes only its milestones.
-  const fullMealReward =
-    session.status === "completed"
-      ? readFullMealReward(session.startSnapshot)
-      : await settleOpenDay({ ...owed, session });
+  if (session.status !== "completed") {
+    await settleOpenDay({ ...owed, session });
+  }
+
+  // The previous release paid a day's missions and may have queued the milestones that crossed.
+  const fullMealReward = readFullMealReward(session.startSnapshot);
 
   const block = session.blocks.find((row) => row.id === owed.blockId);
   const payload = block ? readBlockPayload(block) : null;

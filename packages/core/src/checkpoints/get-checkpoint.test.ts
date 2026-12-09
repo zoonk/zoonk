@@ -105,12 +105,12 @@ describe(getCheckpoint, () => {
       throw new Error("Expected the finished duel");
     }
 
-    const { brainPower, fullMeal } = finished.completion;
+    const { brainPower } = finished.completion;
 
     await expect(getCheckpoint(block.id)).resolves.toMatchObject({
       checkpoint: {
         result: { correct: 6, passed: true, total: 6 },
-        reward: { brainPower: brainPower - (fullMeal.paid ? fullMeal.bonus : 0), glasses: null },
+        reward: { brainPower, glasses: null },
         status: "completed",
       },
       status: "ready",

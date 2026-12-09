@@ -14,7 +14,7 @@ import {
 } from "../sessions/completion-queue-contract";
 import { type CompletionStory } from "../sessions/completion-story-contract";
 import { finishStudyBlockFor } from "../sessions/finish-study-block";
-import { loadMissionMomentFacts } from "../sessions/missions/mission-moment";
+import { loadMissionMoment } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
 import { getSession } from "../users/get-session";
@@ -183,32 +183,26 @@ async function loadCompletionScope({ heldScope, input, sweep, userId }: Practice
 }
 
 async function buildPracticeStory({
-  missionFacts,
+  missionMoment,
   scope,
   settled,
   userId,
 }: {
-  missionFacts: Awaited<ReturnType<typeof loadMissionMomentFacts>>;
+  missionMoment: Awaited<ReturnType<typeof loadMissionMoment>>;
   scope: Extract<Awaited<ReturnType<typeof loadCompletionScope>>, { status: "ready" }>;
   settled: Awaited<ReturnType<typeof settlePracticeRun>>;
   userId: string;
 }): Promise<CompletionStory> {
   const { answers } = scope;
   const { completedAt, runId, storyProgress } = settled;
-  const missionMoment = missionFacts?.moment ?? null;
   const completionId = runId ?? scope.practiceId;
   const opening = getPracticeStoryOpening({ answers, completionId, settled });
 
   const earnedStory = await assembleStory(prisma, {
-    bonusReward: missionFacts?.fullMealReward,
     completionId,
     facts: { opening },
     missions: missionMoment
-      ? {
-          bonus: { amount: missionMoment.fullMeal.bonus, paid: missionMoment.fullMeal.paid },
-          completed: missionMoment.completed,
-          offered: missionMoment.missions,
-        }
+      ? { completed: missionMoment.completed, offered: missionMoment.missions }
       : undefined,
     progress: storyProgress,
     userId,
@@ -313,17 +307,15 @@ export async function settleMistakePractice(
     });
   }
 
-  const [hasMorePractice, missionFacts] = await Promise.all([
+  const [hasMorePractice, missionMoment] = await Promise.all([
     hasPracticeRemaining({ goal, input, timeZone, userId }),
-    source ? loadMissionMomentFacts({ source, timeZone, userId }) : null,
+    source ? loadMissionMoment({ source, timeZone, userId }) : null,
   ]);
 
   const story =
-    completion?.story ?? (await buildPracticeStory({ missionFacts, scope, settled, userId }));
+    completion?.story ?? (await buildPracticeStory({ missionMoment, scope, settled, userId }));
 
   const queue = completion ? studyCompletionQueueSchema.parse(completion) : null;
-
-  const missionMoment = missionFacts?.moment ?? null;
 
   return {
     result: { ...result, ...celebration, hasMorePractice, missionMoment, queue, story },

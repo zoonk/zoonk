@@ -85,7 +85,6 @@ export async function loadUnstartedDayView({
     dayMinutes,
     examAccess,
     ...reservation,
-    missions,
     outlines: unwrittenRoom ? (day.plan.outlines ?? "idle") : null,
     preparing: day.preparing,
     session: {

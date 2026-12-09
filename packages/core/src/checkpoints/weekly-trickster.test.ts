@@ -128,6 +128,7 @@ describe("the weekly Trickster", () => {
         story: {
           beats: [
             { brainPower: 2, kind: "duelOutcome", outcome: "lost", passMark: 4 },
+            { kind: "week" },
             { key: "aviator", kind: "milestone", milestoneKind: "glasses" },
           ],
         },

@@ -1,20 +1,14 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
-import { awardMilestones } from "../../milestones/award-milestones";
-import { GLASSES_TARGETS } from "../../milestones/milestone-rules";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
-import { addSessionBrainPower } from "../_utils/session-ledger";
-import { applySessionProgress } from "../_utils/session-progress";
-import { type SessionSnapshot, readFullMealReward } from "../_utils/session-snapshot";
 import { STUDY_SESSION_INCLUDE, type StudySessionRow } from "../_utils/study-session-access";
-import { BRAIN_POWER_BONUS } from "../brain-power";
-import { type Mission, isFullMeal } from "../missions";
+import { type Mission } from "../missions";
 import {
   type BlockMissionResult,
   keepBlockMissionResult,
@@ -29,11 +23,12 @@ import {
 import { getDayMissions } from "./get-day-missions";
 import { findSourceLink, isLinkedSourceMission } from "./linked-call-mission";
 
-export type MissionCompletionSource = NonNullable<SessionSnapshot["fullMealSource"]>;
+export type MissionCompletionSource = { id: string; kind: string };
 
 const ACTIVITY_MISSIONS: Readonly<Record<string, MissionKind>> = {
   buddyQuestion: "askBuddy",
   conversation: "call",
+  mockExam: "mock",
   pronunciationRound: "pronunciation",
 };
 
@@ -44,15 +39,13 @@ function isCompletedBy({ kind, source }: { kind: MissionKind; source: MissionCom
 type MissionSettlement = {
   /** What the finished block did to the missions (kept by its first finish); null without one. */
   blockResult: BlockMissionResult | null;
-  fullMealPaid: boolean;
-  fullMealReward: ReturnType<typeof readFullMealReward>;
   missions: Mission[];
   newlyClaimed: MissionPick[];
   newlyDone: MissionPick[];
   session: StudySessionRow;
 };
 
-/** No changed mission or reward means the owning transaction must roll back its early marks. */
+/** No changed mission means the owning transaction must roll back its early marks. */
 class MissionsUnchangedError extends Error {
   override name = "MissionsUnchangedError";
   readonly settlement: MissionSettlement;
@@ -91,61 +84,7 @@ function getNewlyDone({
   );
 }
 
-/** The once-only reward and its recoverable evidence share the mission's owning transaction. */
-async function payFullMeal(
-  tx: TransactionClient,
-  {
-    lock,
-    session,
-    source,
-    userId,
-  }: {
-    lock: Awaited<ReturnType<typeof getCompletionEnergyContext>>;
-    session: StudySessionRow;
-    source: MissionCompletionSource | undefined;
-    userId: string;
-  },
-) {
-  const saved = session.startSnapshot;
-
-  const snapshot =
-    saved !== null && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
-
-  const { brainPower: reward } = await applySessionProgress(tx, {
-    completion: false,
-    delta: {
-      brainPower: BRAIN_POWER_BONUS.fullMeal,
-      correctAnswers: 0,
-      energyDelta: 0,
-      incorrectAnswers: 0,
-      seconds: 0,
-    },
-    lock,
-    userId,
-  });
-
-  await tx.studySession.update({
-    data: {
-      fullMealAt: lock.completedAt,
-      startSnapshot: {
-        ...snapshot,
-        fullMealReward: reward,
-        ...(source && { fullMealSource: source }),
-      },
-    },
-    where: { id: session.id },
-  });
-
-  await addSessionBrainPower(tx, {
-    brainPower: BRAIN_POWER_BONUS.fullMeal,
-    sessionId: session.id,
-    userId,
-  });
-
-  return reward;
-}
-
-/** Progress and reward evidence commit together under the learner lock, once per local session day. */
+/** A mission's progress and what finished it commit together, under the learner's lock. */
 export async function settleMissions({
   blockId,
   revalidation = "now",
@@ -161,6 +100,7 @@ export async function settleMissions({
    */
   blockId?: string;
   revalidation?: "now" | "skip";
+  /** The goal's record of the day the activity was finished on. */
   sessionId: string;
   timeZone: string;
   trackAnalytics?: boolean;
@@ -185,13 +125,11 @@ export async function settleMissions({
         timeZone,
       });
 
-      const kept = readBlockMissionResult({ blockId, blocks: session.blocks });
+      const kept = await readBlockMissionResult(tx, { blockId, userId });
 
       if (kept) {
         throw new MissionsUnchangedError({
           blockResult: kept,
-          fullMealPaid: false,
-          fullMealReward: readFullMealReward(session.startSnapshot),
           missions,
           newlyClaimed: [],
           newlyDone: [],
@@ -233,47 +171,19 @@ export async function settleMissions({
         });
       }
 
-      const fullMealDue = isFullMeal(missions) && session.fullMealAt === null;
-
-      const completedMeals =
-        fullMealDue && blockId
-          ? await tx.studySession.count({
-              take: GLASSES_TARGETS.fullMeals,
-              where: { fullMealAt: { not: null }, userId },
-            })
-          : null;
-
       const settled = {
-        blockResult: await keepBlockMissionResult(tx, {
-          blockId,
-          fullMealPaid: fullMealDue,
-          glasses: completedMeals === GLASSES_TARGETS.fullMeals - 1 ? ["catEye"] : [],
-          missions,
-          newlyDone,
-        }),
+        blockResult: await keepBlockMissionResult(tx, { blockId, missions, newlyDone }),
         missions,
         newlyClaimed: claimed,
         newlyDone,
         session,
       };
 
-      if (!fullMealDue) {
-        const result = {
-          ...settled,
-          fullMealPaid: false,
-          fullMealReward: readFullMealReward(session.startSnapshot),
-        };
-
-        if (!blockId && newlyDone.length === 0 && claimed.length === 0) {
-          throw new MissionsUnchangedError(result);
-        }
-
-        return result;
+      if (!blockId && newlyDone.length === 0 && claimed.length === 0) {
+        throw new MissionsUnchangedError(settled);
       }
 
-      const reward = await payFullMeal(tx, { lock, session, source, userId });
-
-      return { ...settled, fullMealPaid: true, fullMealReward: reward };
+      return settled;
     }),
   );
 
@@ -284,10 +194,7 @@ export async function settleMissions({
       trackLearnerEvents({
         events: settled.newlyDone.map((pick) => ({
           name: "Mission Completed" as const,
-          properties: {
-            full_meal: isFullMeal(settled.missions),
-            mission: pick.kind === "somethingNew" ? "new" : pick.kind,
-          },
+          properties: { mission: pick.kind === "somethingNew" ? "new" : pick.kind },
         })),
         goalId: settled.session.goalId,
         userId,
@@ -295,15 +202,8 @@ export async function settleMissions({
     );
   }
 
-  if (
-    revalidation === "now" &&
-    (settled.newlyDone.length > 0 || settled.newlyClaimed.length > 0 || settled.fullMealPaid)
-  ) {
+  if (revalidation === "now" && (settled.newlyDone.length > 0 || settled.newlyClaimed.length > 0)) {
     revalidateCacheTags([getUserProgressCacheTag(userId)]);
-  }
-
-  if (source && settled.fullMealReward) {
-    await awardMilestones({ brainPower: settled.fullMealReward, userId });
   }
 
   return settled;
