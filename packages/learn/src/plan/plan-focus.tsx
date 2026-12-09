@@ -135,23 +135,33 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   const { change, isPending } = usePlanChange();
   const areas = listFocusChoices(plan.areas);
   const current = areas.filter((area) => area.focused).map((area) => area.name);
-  const [chosen, setChosen] = useState<string[]>(current);
-  const [outcome, setOutcome] = useState<PlanChangeOutcome | null>(null);
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const [outcome, setOutcome] = useState<PlanChangeOutcome | "refused" | null>(null);
+  const chosen = picked ?? current;
 
   const save = () =>
-    change([{ areas: chosen, kind: "focusAreas" }], (saved) => {
-      if ((saved?.status === "applied" && saved.change) || saved?.status === "unchanged") {
-        setOutcome(saved);
-      } else if (saved) {
-        onSaved();
-      }
-    });
+    change(
+      [{ areas: chosen, kind: "focusAreas" }],
+      (saved) => {
+        if ((saved?.status === "applied" && saved.change) || saved?.status === "unchanged") {
+          setOutcome(saved);
+        } else if (saved) {
+          onSaved();
+        }
+      },
+      {
+        onRefused: () => {
+          setPicked(null);
+          setOutcome("refused");
+        },
+      },
+    );
 
-  if (outcome?.status === "applied" && outcome.change) {
+  if (outcome !== "refused" && outcome?.status === "applied" && outcome.change) {
     return <PlanChangeApplied change={outcome.change} icon={CrosshairIcon} onDone={onSaved} />;
   }
 
-  const unchanged = outcome?.status === "unchanged";
+  const unchanged = outcome !== "refused" && outcome?.status === "unchanged";
 
   return (
     <>
@@ -160,6 +170,16 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
           <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
             {t("Nothing changed. Your plan already puts {areas} as early as it can.", {
               areas: format.list(chosen, { type: "conjunction" }),
+            })}
+          </p>
+        )}
+        {outcome === "refused" && (
+          <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
+            {t({
+              description:
+                "Over the exam's subjects in “Where to focus”, after the learner pressed Save: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds.",
+              message:
+                "Your plan changed while this was open, so nothing was saved. Here it is now.",
             })}
           </p>
         )}
@@ -192,7 +212,7 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
                 onCheckedChange={(checked) => {
                   setOutcome(null);
 
-                  setChosen(
+                  setPicked(
                     checked ? [...chosen, area.name] : chosen.filter((name) => name !== area.name),
                   );
                 }}
