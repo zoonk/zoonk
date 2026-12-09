@@ -101,6 +101,7 @@ async function loadGraphAreas(planId: string) {
 
 function pick({ goalId, subject }: { goalId: string; subject: string }) {
   const group = subject === SPANISH_HISTORY || subject === PHILOSOPHY ? HISTORY : FOREIGN_LANGUAGE;
+
   return choosePathExamOption({
     goalId,
     input: { group, subjects: [subject], timeZone: TIME_ZONE },
