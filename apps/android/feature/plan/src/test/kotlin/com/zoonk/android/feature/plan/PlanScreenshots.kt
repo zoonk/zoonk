@@ -1109,19 +1109,6 @@ class PlanScreenshots {
     }
 }
 
-private const val NOT_STARTED =
-    """{"state":"notStarted","offer":{"minutes":6,"questions":6},"sessionQuestions":"off","suggestsFocus":true}"""
-private const val SITTING =
-    """{"state":"sitting","offer":{"minutes":3,"questions":3},"sitting":{"answered":2,"questions":6},"sessionQuestions":"off","suggestsFocus":true}"""
-private const val CHECKED =
-    """{"state":"checked","offer":{"minutes":6,"questions":6},"sessionQuestions":"on","suggestsFocus":true}"""
-
-private val PAUSED = CHECKED.replace(""""sessionQuestions":"on"""", """"sessionQuestions":"paused"""")
-
-private fun focusTest(json: String) = ApiJson.decodeFromString<com.zoonk.api.models.FocusTestSummary>(json)
-
-private fun com.zoonk.api.models.Plan.withFocusTest(json: String) = copy(focusTest = focusTest(json))
-
 /** The learn plan's phases and chapters named as an ENEM plan's, so an exam's renders read as that exam. */
 private val ENEM_NAMES =
     mapOf(

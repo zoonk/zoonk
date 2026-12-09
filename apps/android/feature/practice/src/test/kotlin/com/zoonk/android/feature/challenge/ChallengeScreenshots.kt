@@ -216,7 +216,7 @@ class ChallengeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneWeekly() = show("phone-weekly", "kind" to "weekly", "startTime" to "09:00", "canMove" to true, "passMark" to null)
+    fun phoneWeekly() = show("phone-weekly", "kind" to "weekly", "passMark" to null)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -253,7 +253,7 @@ class ChallengeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneMockToday() = show("phone-mock-today", *mock, "date" to "2026-10-29", "status" to "ready")
+    fun phoneMockToday() = show("phone-mock-today", *mock, "status" to "ready")
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -306,22 +306,7 @@ class ChallengeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneUpcoming() = show("phone-upcoming", "status" to "upcoming", "date" to "2026-11-04")
-
-    /** A phase duel whose lessons before it aren't done: no day yet, so its line is locked. */
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneUpcomingAfterLessons() = show("phone-upcoming-after-lessons", "status" to "upcoming", "date" to null)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun phoneUpcomingAfterLessonsDark() =
-        show("phone-upcoming-after-lessons-dark-more-contrast", "status" to "upcoming", "date" to null, dark = true)
-
-    /** Today's duel, waiting on today's lessons. */
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneWaitsOnLessons() = show("phone-waits-on-lessons", "status" to "ready", "waitReason" to "lessons")
+    fun phoneUpcoming() = show("phone-upcoming", "status" to "upcoming")
 
     private val noTopics = "topics" to JsonArray(emptyList())
 
@@ -329,21 +314,17 @@ class ChallengeScreenshots {
         arrayOf(
             "mock" to true,
             "number" to 3,
-            "examName" to "ENEM",
             "minutes" to 300,
             "questions" to 90,
             "netScored" to false,
             "sections" to sections,
             "topics" to JsonArray(emptyList()),
             "passMark" to null,
-            "date" to "2026-11-01",
-            "startTime" to "13:30",
             "status" to "upcoming",
-            "canMove" to true,
         )
 
     /** Today's mock, still being prepared. */
-    private val mockToday = mock + arrayOf("access" to "preparing", "date" to "2026-10-29", "status" to "ready")
+    private val mockToday = mock + arrayOf("access" to "preparing", "status" to "ready")
 
     @Test
     @Config(qualifiers = BOOK)

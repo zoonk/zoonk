@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -63,21 +64,22 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.catalog.CatalogQuery
 import com.zoonk.android.feature.exam.ExamStore
 import com.zoonk.android.feature.feedback.rememberSendFeedback
-import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.feature.session.StopStart
-import com.zoonk.android.feature.session.ref
-import com.zoonk.android.feature.today.TodayRead
-import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.characters.Buddy
+import com.zoonk.android.ui.characters.BuddyCrop
+import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -164,7 +166,7 @@ internal fun SearchPanel(
     val text = rememberTextFieldState()
     val scope = rememberCoroutineScope()
     val switching = viewModel(key = "search-goal-switch") { SearchGoalSwitch(app.scope, app::switchGoal) }
-    val search = viewModel { SearchViewModel(app.today, app.goalStops) }
+    val search = viewModel { SearchViewModel(app.goalStops) }
     val expanded = state.currentValue == SearchBarValue.Expanded
     val sendFeedback = rememberSendFeedback(app, "command-palette")
 
@@ -202,8 +204,8 @@ internal fun SearchPanel(
                 sendFeedback.open()
             }
 
-            SearchAction.Continue -> {
-                search.continueToday()
+            is SearchAction.Continue -> {
+                search.continueStop(action.stop)
             }
         }
     }
@@ -323,7 +325,6 @@ internal sealed interface Continued {
 }
 
 class SearchViewModel(
-    private val today: TodayStore,
     private val stops: GoalStopStore,
 ) : ViewModel() {
     private var opening = false
@@ -333,26 +334,14 @@ class SearchViewModel(
 
     internal val continued = visit.outcome<Continued>()
 
-    /**
-     * Opens today's next step as Today's Start does. With no day read to start from, it leads to
-     * Today, which shows where the day stands; the same when the day changed meanwhile.
-     */
-    internal fun continueToday() {
+    /** Opens the goal's next stop as a tap on Today does; a stop that changed meanwhile leads to Today, which shows what's next. */
+    internal fun continueStop(stop: StopRef) {
         if (opening) return
-        val read = today.today.state.value.value as? TodayRead.Day
-        val next = read?.next as? GoalNextView.OnSet
-        val stop = next?.next
         val started = visit.number
-
-        if (stop == null) {
-            continued.send(started, Continued.Open(null))
-            return
-        }
-
         opening = true
         viewModelScope.launch {
             try {
-                when (val result = stops.start(next.ref(read.today.goal.id, stop))) {
+                when (val result = stops.start(stop)) {
                     is MutationResult.Done -> continued.send(started, Continued.Open((result.value as? StopStart.Open)?.route))
                     is MutationResult.Failed -> continued.send(started, Continued.Failed)
                     MutationResult.Obsolete -> Unit
@@ -468,12 +457,21 @@ private fun SearchResults(
                         highlighted = item == highlighted,
                         // The search view is on the tint a highlighted row has elsewhere.
                         highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        leading = { MarkIcon(item.icon) },
+                        leading = {
+                            val face = item.face
+                            if (face ==
+                                null
+                            ) {
+                                MarkIcon(item.icon)
+                            } else {
+                                Buddy(face.look(), Modifier.size(FACE_SIZE * glyphScale()), crop = BuddyCrop.Face)
+                            }
+                        },
                         supporting =
                             item.detail?.let { detail ->
                                 { Text(detail.replaceFirstChar { it.titlecase(locale) }, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                             },
-                        meta = item.count?.let { count -> { Text(formatNumber(count.toDouble(), locale)) } },
+                        meta = (item.meta ?: item.count?.let { formatNumber(it.toDouble(), locale) })?.let { meta -> { Text(meta) } },
                         chevron = false,
                     )
                 }
@@ -481,6 +479,9 @@ private fun SearchResults(
         }
     }
 }
+
+/** The buddy's face as large as a row's symbol, as main's palette draws it. */
+private val FACE_SIZE = 24.dp
 
 private const val QUERY_SETTLE_MS = 250L
 private const val MIN_SERVER_QUERY = 2

@@ -8,7 +8,7 @@
 
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Beat the Trickster</string>
-    <string name="challenge_weekly_detail">Questions on what you studied this week.</string>
+    <string name="challenge_weekly_detail">Questions on what you studied.</string>
     <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="challenge_questions">
         <item quantity="one">%d question</item>
@@ -31,7 +31,7 @@
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Brain Power</string>
 
-    <string name="challenge_topics_weekly">This week\'s topics</string>
+    <string name="challenge_topics_weekly">Topics</string>
     <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_asked">What it asked</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
@@ -80,6 +80,5 @@
     <string name="challenge_see_result">See result</string>
     <string name="challenge_opens_after_lessons">Opens when you finish the lessons before it</string>
     <string name="challenge_not_ready">This challenge isn\'t ready yet.</string>
-    <string name="challenge_next_session">In your next session</string>
 
 </resources>

@@ -182,7 +182,7 @@ fun focusOfferOf(
 
 /** Suggested focus rows, the most needed first. */
 fun focusOf(
-    state: String = "ifTimeShort",
+    state: String = "suggested",
     proposal: String? = null,
 ) = """
     {"state":"$state","proposal":${proposal ?: "null"},"rows":[
@@ -201,11 +201,10 @@ fun focusTestOf(
     sitting: String? = null,
     offer: String? = focusOfferOf(),
     checkpoint: String? = null,
-    sessionQuestions: String = "off",
     suggestsFocus: Boolean = true,
 ) = """
     {"suggestsFocus":$suggestsFocus,"subjects":[${focusSubjects(asked).joinToString(",")}],
-     "sitting":${sitting ?: "null"},"offer":${offer ?: "null"},"checkpoint":${checkpoint ?: "null"},"sessionQuestions":"$sessionQuestions"}
+     "sitting":${sitting ?: "null"},"offer":${offer ?: "null"},"checkpoint":${checkpoint ?: "null"}}
     """.trimIndent()
 
 fun phaseOf(

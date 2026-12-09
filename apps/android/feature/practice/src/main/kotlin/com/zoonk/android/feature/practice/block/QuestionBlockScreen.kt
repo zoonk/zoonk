@@ -101,7 +101,7 @@ fun QuestionBlock(
     val viewModel =
         viewModel(
             key = "block:$blockId:${runAccount(app)}",
-        ) { QuestionBlockViewModel(key, app.questionBlocks, app.focusTests, app.todayChoices, app.sessions) }
+        ) { QuestionBlockViewModel(key, app.questionBlocks, app.todayChoices, app.sessions) }
     val skip = studyBlockSkip(app, navigator) { it.blockId == key.blockId }
     CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
         QuestionBlockContent(viewModel, app, navigator, onClose, onLeave, finished)

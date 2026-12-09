@@ -34,7 +34,7 @@ class SetStoryBeatsTest {
         val beat = beats("set-done-skipped-and-known").last() as StoryBeat.SetDone
         assertEquals(listOf(StopStatus.Done, StopStatus.Known, StopStatus.Done, StopStatus.Skipped), beat.stops.map { it.status })
         assertEquals(2, beat.lessonsDone)
-        assertNull(beat.nextKind)
+        assertEquals(StopKind.Lesson, beat.nextKind)
         assertEquals(StopKind.Lesson, (beats("set-done").last() as StoryBeat.SetDone).nextKind)
     }
 

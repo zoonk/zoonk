@@ -370,7 +370,7 @@ class AppContainer private constructor(
     val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)
     val testOuts = TestOutStore(LiveTestOutApi(api, baseMaps), cache, drafts, timeZone)
-    val focusTests = FocusTestStore(LiveFocusTestApi(api), cache, learnerSummary.summary, timeZone)
+    val focusTests = FocusTestStore(LiveFocusTestApi(api), cache)
     val essays = EssayStore(LiveEssayApi(api), cache, drafts, timeZone)
 
     val buddy = BuddyStore(LiveBuddyApi(api), cache, timeZone, learnerSummary.summary, scope, isForeground)

@@ -108,7 +108,7 @@ internal fun PlanSummary(
 }
 
 @Composable
-fun planReadoutStyle() = MaterialTheme.typography.displaySmall
+fun planReadoutStyle() = MaterialTheme.typography.displayLarge
 
 @Composable
 private fun StandingReadout(

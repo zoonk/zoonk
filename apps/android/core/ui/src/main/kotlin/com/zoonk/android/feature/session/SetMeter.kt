@@ -24,12 +24,14 @@ fun SetMeter(
     if (stops.size < 2) return
 
     val done = MaterialTheme.colorScheme.tertiary
+    // The set's own place: while the day's Review comes next, the stop that follows it.
+    val place = (set.stops.firstOrNull { it.key == nextKey } ?: set.stops.firstOrNull { it.isOpen })?.key
     MeterParts(
         stops.map { stop ->
             MeterPart(
                 when {
                     stop.isOver -> MeterPart.Fill.Solid(done)
-                    stop.key == nextKey || stop.status == StopStatus.Active -> MeterPart.Fill.Place(stop.answeredShare)
+                    stop.key == place -> MeterPart.Fill.Place(stop.answeredShare)
                     else -> MeterPart.Fill.Track
                 },
             )
@@ -51,3 +53,5 @@ fun setProgressWords(stops: List<StopStatus>): String {
         formatNumber(counted.size.toDouble(), locale),
     )
 }
+
+private val SetStop.isOpen: Boolean get() = status == StopStatus.Active || status == StopStatus.Todo

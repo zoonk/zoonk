@@ -3,7 +3,6 @@ package com.zoonk.android.feature.today
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.focustest.FocusTestStore
@@ -61,8 +60,6 @@ class TodayVisitFailureTest {
                     error("Not used")
                 },
                 cache = cache,
-                summary = cache.resource(Audience.SignedIn, emptySet()) { null },
-                timeZone = { "UTC" },
             )
         return todayViewModel(cache, TodayStore(todayApi, cache, backgroundScope, { "UTC" }), focusTests = focusTests)
     }

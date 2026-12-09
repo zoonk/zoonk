@@ -677,16 +677,7 @@ private fun ChallengeFooter(
         }
 
         Challenge.Status.TRIED -> {
-            val lessons = challenge.reinforcementLessons.toInt()
-            StatusLine(
-                R.drawable.ic_replay,
-                if (lessons == 0) {
-                    stringResource(R.string.checkpoint_retry_tomorrow)
-                } else {
-                    pluralStringResource(R.plurals.checkpoint_retry_after_lessons, lessons, lessons)
-                },
-            )
-            SeeResult(challenge, actions)
+            StartActions(challenge, ui, actions)
         }
 
         Challenge.Status.DONE -> {
@@ -695,8 +686,11 @@ private fun ChallengeFooter(
 
         Challenge.Status.WAITING -> {
             val empty = challenge.questions == 0L && challenge.call == null && !challenge.mock
-            val line = if (empty) R.string.challenge_not_ready else R.string.challenge_next_session
-            StatusLine(R.drawable.ic_calendar_clock, stringResource(line))
+            if (empty) {
+                StatusLine(R.drawable.ic_calendar_clock, stringResource(R.string.challenge_not_ready))
+            } else {
+                StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
+            }
         }
 
         Challenge.Status.QUEUED, Challenge.Status.UPCOMING -> {

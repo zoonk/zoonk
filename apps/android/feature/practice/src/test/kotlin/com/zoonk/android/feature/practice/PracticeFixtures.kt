@@ -14,7 +14,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.feature.audio.VoiceRecording
-import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.mistakes.noChoices
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.practice.block.BlockKey
@@ -121,7 +120,7 @@ internal fun studyFeedback(
                 JsonPrimitive(it),
             )
         } ?: "null"},
-        |"hyperdrive":{"level":1,"streak":$streak},"isCorrect":$isCorrect,"mistakeFixed":false,"pauseSuggested":false,"reinforcementLessons":null,
+        |"hyperdrive":{"level":1,"streak":$streak},"isCorrect":$isCorrect,"mistakeFixed":false,"reinforcementLessons":null,
         |"savedToNotebook":${!isCorrect},"transcript":null,"trap":null,"workedSteps":[]}
         """.trimMargin(),
     )
@@ -174,7 +173,6 @@ internal fun practiceViewModel(
         QuestionBlockStore(api, cache) {
             "UTC"
         },
-        unusedFocusTests(cache),
         noChoices(),
         FakeSession(null),
     )
