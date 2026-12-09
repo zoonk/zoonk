@@ -1,0 +1,123 @@
+import XCTest
+
+@testable import Zoonk
+
+final class GoalPlanTests: XCTestCase {
+  /// A path-only response leaves out the old timing fields: the plan reads its lesson counts.
+  func testAPathOnlyPlanReadsItsLessonCounts() throws {
+    let plan = try goalPlanFixture(known: 3, studied: 9, total: 48)
+
+    XCTAssertEqual(plan.numbers.done, 12)
+    XCTAssertEqual(plan.numbers.share, 0.25, accuracy: 0.0001)
+    XCTAssertNil(plan.examDate)
+    XCTAssertNil(plan.state)
+  }
+
+  /// A conversation-focused plan's focus, its calls' access and a unit's call read from the plan,
+  /// and a plan without them still reads.
+  func testAUnitCallAndTheFocusReadFromThePlan() throws {
+    let chapter = """
+      { "cells": null, "chapterId": "unit", "deeper": false, "far": false, "lessonsDone": 4,
+        "lessonsTotal": 4, "skillId": null, "skills": [], "state": "done", "testedOut": false,
+        "title": "Ordering food", "writing": false,
+        "unitCall": { "minutes": 2, "state": "todo", "locked": false, "planItemId": null,
+          "characterName": "Ana", "scenarioTitle": "Booking a table",
+          "block": { "blockId": "block", "sessionId": "session" } } }
+      """
+
+    let plain = try goalPlanFixture(phases: [phaseFixture(chapters: [chapter])])
+    let call = try XCTUnwrap(plain.phases.first?.chapters.first?.unitCall)
+    XCTAssertEqual(call.block, PlanUnitCall.Block(blockId: "block", sessionId: "session"))
+    XCTAssertEqual(call.state, .todo)
+    XCTAssertNil(plain.languageFocus)
+    XCTAssertNil(plain.access?.callsRequirePlus)
+
+    let focused = try goalPlanFixture(
+      phases: [phaseFixture(chapters: [chapter])], languageFocus: "conversation")
+    XCTAssertEqual(focused.languageFocus, .conversation)
+    XCTAssertEqual(focused.access?.callsRequirePlus, true)
+  }
+
+  /// The exam's day passing asks whether the plan goes on, until the learner says it does.
+  func testAnExamIsOverOnceItsDayPassesUntilTheLearnerKeepsStudying() throws {
+    let past = #"{"date": "2020-01-10", "earlierNotice": false, "estimated": false, "namedMonth": false, "noSitting": null, "noticeDay": null}"#
+    let ahead = past.replacingOccurrences(of: "2020-01-10", with: "2999-01-10")
+
+    XCTAssertTrue(try goalPlanFixture(examDate: past).isExamOver)
+    XCTAssertFalse(try goalPlanFixture(examDate: past, keepsStudying: true).isExamOver)
+    XCTAssertFalse(try goalPlanFixture(examDate: past, state: "finished").isExamOver)
+    XCTAssertFalse(try goalPlanFixture(examDate: ahead).isExamOver)
+  }
+
+  /// A finished plan offers its next level after an exam choice still open; a course complete
+  /// before the plan is offered only while the plan isn't finished.
+  func testTheSuggestionsAreTheExamsChoicesACertificateAndTheNextLevel() throws {
+    let choice = #"{"group": "Foreign language", "options": [{"name": "English", "shortName": null}], "subjects": [], "take": 1}"#
+    let finished = try goalPlanFixture(state: "finished", examChoices: [choice])
+    let open = try goalPlanFixture(examChoices: [choice])
+
+    XCTAssertEqual(
+      PlanSlotItem.items(plan: finished, courseComplete: true),
+      [.choice(finished.examChoices[0]), .finished])
+    XCTAssertEqual(
+      PlanSlotItem.items(plan: open, courseComplete: true),
+      [.courseComplete, .choice(open.examChoices[0])])
+    XCTAssertEqual(PlanSlotItem.items(plan: try goalPlanFixture(), courseComplete: false), [])
+  }
+
+  /// An exam's date saves as the plan change core reads for it.
+  func testAnExamDateSavesAsTheTargetDateChange() throws {
+    let json = try JSONEncoder().encode(PlanEdit.examDate("2027-11-14"))
+    let object = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [String: String])
+
+    XCTAssertEqual(object, ["kind": "setTargetDate", "targetDate": "2027-11-14"])
+  }
+
+  /// A day's year stands apart, so the readout draws it small.
+  func testADaysYearIsSetApart() throws {
+    let parts = PlanDate.dayAndYear("2027-11-14", locale: Locale(identifier: "en_US"))
+    let year = try XCTUnwrap(parts.year)
+
+    XCTAssertEqual(parts.text[year].trimmingCharacters(in: .whitespaces), "2027")
+    XCTAssertTrue(parts.text.hasPrefix("Nov 14"))
+  }
+}
+
+/// A phase of a path, with these chapters.
+func phaseFixture(
+  index: Int = 0, state: String = "current", chapters: [String] = [],
+  checkpoint: String? = nil, lessonShare: Double = 1
+) -> String {
+  """
+  { "chapters": [\(chapters.joined(separator: ","))], "checkpoint": \(checkpoint ?? "null"),
+    "index": \(index), "kind": "learn", "lessonShare": \(lessonShare), "lessonsDone": 0,
+    "lessonsTotal": 10, "milestone": null, "name": "Phase", "state": "\(state)" }
+  """
+}
+
+/// A plan as a path, with these fields and nothing else to say.
+func goalPlanFixture(
+  phases: [String] = [], examDate: String? = nil, state: String? = nil,
+  keepsStudying: Bool = false, examChoices: [String] = [], known: Int = 0, studied: Int = 0,
+  total: Int = 10, languageFocus: String? = nil, planId: String = "plan"
+) throws -> GoalPlan {
+  let json = """
+    {
+      "access": { "mocksRequirePlus": false\(languageFocus == nil ? "" : #", "callsRequirePlus": true"#) },
+      "languageFocus": \(languageFocus.map { "\"\($0)\"" } ?? "null"),
+      "areas": [], "bases": null, "challengesLeft": 0, "changes": [], "course": null,
+      "examChoices": [\(examChoices.joined(separator: ","))], "examDate": \(examDate ?? "null"),
+      "examDocument": "notice", "goalId": "goal", "keepsStudying": \(keepsStudying),
+      "next": null, "notice": null,
+      "numbers": { "known": \(known), "studied": \(studied), "total": \(total) },
+      "pendingRedos": [], "phases": [\(phases.joined(separator: ","))], "planId": "\(planId)",
+      "ready": true, "state": \(state.map { "\"\($0)\"" } ?? "null"),
+      "steering": {
+        "difficultyBias": "standard", "lessonsStudied": \(studied), "practiceBias": "balanced",
+        "skippedActivities": []
+      },
+      "tools": [], "writtenPractice": null
+    }
+    """
+  return try JSONDecoder().decode(GoalPlan.self, from: Data(json.utf8))
+}

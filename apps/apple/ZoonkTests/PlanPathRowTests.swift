@@ -47,8 +47,8 @@ final class PlanPathRowTests: XCTestCase {
 
   private func chapter(writing: Bool) -> PlanChapter {
     PlanChapter(
-      chapterId: nil, deeper: false, far: false, lessonsDone: 0, lessonsTotal: 1,
-      nextDate: nil, skillId: "reading", skills: [], state: .upcoming, testedOut: false,
-      title: "Reading", writing: writing)
+      cells: nil, chapterId: nil, deeper: false, far: false, lessonsDone: 0, lessonsTotal: 1,
+      skillId: "reading", skills: [], state: .upcoming, testedOut: false, title: "Reading",
+      writing: writing)
   }
 }

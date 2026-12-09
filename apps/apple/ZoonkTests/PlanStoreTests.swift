@@ -67,14 +67,14 @@ final class PlanStoreTests: XCTestCase {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
 
-    let applied = await editor.change([.dailyMinutes(20)], sentence: "Daily time changed.")
+    let applied = await editor.change([.difficultyBias("easier")], sentence: "Daily time changed.")
     XCTAssertTrue(applied)
     XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Daily time changed."))
 
     await editor.undo()
     XCTAssertEqual(editor.latest, .undone)
     let calls = await api.calls
-    XCTAssertEqual(calls.changes, [[.dailyMinutes(20)]])
+    XCTAssertEqual(calls.changes, [[.difficultyBias("easier")]])
     XCTAssertEqual(calls.undone, ["change-1"])
   }
 
@@ -98,10 +98,10 @@ final class PlanStoreTests: XCTestCase {
   func testFailedChangeKeepsTheLatestAndFlagsIt() async {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
-    await editor.change([.dailyMinutes(20)], sentence: "Daily time changed.")
+    await editor.change([.difficultyBias("easier")], sentence: "Daily time changed.")
 
     await api.setChangeError(APIError.network)
-    await editor.change([.dailyMinutes(30)], sentence: "Other")
+    await editor.change([.difficultyBias("harder")], sentence: "Other")
 
     XCTAssertTrue(editor.failed)
     XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Daily time changed."))
@@ -114,19 +114,11 @@ final class PlanStoreTests: XCTestCase {
     await plan.load()
 
     await api.setChangeError(APIError.network)
-    await PlanEditor(goalId: "goal", store: store).change([.dailyMinutes(20)], sentence: "")
+    await PlanEditor(goalId: "goal", store: store).change([.difficultyBias("easier")], sentence: "")
     await plan.load()
 
     let calls = await api.calls
     XCTAssertEqual(calls.changed, 1)
-  }
-
-  func testClearingTheDateSendsAnExplicitNull() throws {
-    let json = try JSONEncoder().encode(PlanEdit.targetDate(nil))
-    let object = try JSONSerialization.jsonObject(with: json) as? [String: Any]
-
-    XCTAssertEqual(object?["kind"] as? String, "setTargetDate")
-    XCTAssertTrue(object?["targetDate"] is NSNull)
   }
 
   func testAFocusChangeSendsItsFocus() throws {
@@ -140,7 +132,7 @@ final class PlanStoreTests: XCTestCase {
   func testUndoThePlanMovedPastFlagsIt() async {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
-    await editor.change([.dailyMinutes(20)], sentence: "Daily time changed.")
+    await editor.change([.difficultyBias("easier")], sentence: "Daily time changed.")
 
     await api.setUndoes(false)
     await editor.undo()
@@ -156,7 +148,7 @@ final class PlanStoreTests: XCTestCase {
     let editor = PlanEditor(goalId: "goal", store: store)
 
     await api.setChangeError(APIError.unauthorized)
-    await editor.change([.dailyMinutes(20)], sentence: "")
+    await editor.change([.difficultyBias("easier")], sentence: "")
 
     XCTAssertFalse(editor.failed)
     XCTAssertNil(editor.latest)
@@ -171,17 +163,17 @@ final class PlanStoreTests: XCTestCase {
     await plan.load()
     let editor = PlanEditor(goalId: "goal", store: store)
 
-    editor.run { await editor.change([.dailyMinutes(20)], sentence: "") }
+    editor.run { await editor.change([.difficultyBias("easier")], sentence: "") }
     try await api.waitForHeldCall()
     editor.cancel()
     await api.releaseHeldCall()
     // The next change waits for it to save.
-    _ = await store.change(goalId: "goal", edits: [.dailyMinutes(30)])
+    _ = await store.change(goalId: "goal", edits: [.difficultyBias("harder")])
     await api.setChanged(true)
     await plan.load()
 
     let calls = await api.calls
-    XCTAssertEqual(calls.changes, [[.dailyMinutes(20)], [.dailyMinutes(30)]])
+    XCTAssertEqual(calls.changes, [[.difficultyBias("easier")], [.difficultyBias("harder")]])
     XCTAssertEqual(plan.value?.plan.planId, "plan-2", "the plan reads what the change made")
     XCTAssertNil(editor.latest, "a closed sheet shows nothing of it")
   }
@@ -191,47 +183,18 @@ final class PlanStoreTests: XCTestCase {
     await api.hold(.change)
     let store = makeStore(api: api)
 
-    let first = Task { await store.change(goalId: "goal", edits: [.dailyMinutes(20)]) }
+    let first = Task { await store.change(goalId: "goal", edits: [.difficultyBias("easier")]) }
     try await api.waitForHeldCall()
     // Released once the second change is made and waiting.
     Task { await api.releaseHeldCall() }
-    let second = await store.change(goalId: "goal", edits: [.dailyMinutes(30)])
+    let second = await store.change(goalId: "goal", edits: [.difficultyBias("harder")])
     let firstSaved = await first.value
 
     let calls = await api.calls
-    XCTAssertEqual(calls.changes, [[.dailyMinutes(20)], [.dailyMinutes(30)]])
+    XCTAssertEqual(calls.changes, [[.difficultyBias("easier")], [.difficultyBias("harder")]])
     guard case .done = firstSaved, case .done = second else {
       return XCTFail("both changes save")
     }
-  }
-
-  func testAFitOfferWhoseNumbersHoldIsAppliedOnceChecked() async throws {
-    let api = PlanAPIStub()
-    let offer = try fitOffer()
-    await api.setPreview(preview(effect: offer.effect))
-    var applied: [[PlanEdit]] = []
-
-    let check = await makeStore(api: api).addOffer(offer, goalId: "goal") { applied.append($0) }
-
-    XCTAssertEqual(check, .applied)
-    XCTAssertEqual(applied.count, 1)
-  }
-
-  func testAnOfferThePlanNoLongerTakesReadsThePlanAgainSoItLeaves() async throws {
-    let api = PlanAPIStub()
-    let store = makeStore(api: api)
-    let plan = store.plan(goalId: "goal")
-    await plan.load()
-    var applied: [[PlanEdit]] = []
-
-    let check = await store.addOffer(try fitOffer(), goalId: "goal") { applied.append($0) }
-    await api.setChanged(true)
-    await plan.load()
-
-    XCTAssertEqual(check, .refused)
-    XCTAssertEqual(applied, [])
-    let calls = await api.calls
-    XCTAssertEqual(calls.plan, 2)
   }
 
   func testARefusedChangeReadsThePlanAgain() async {
@@ -241,30 +204,12 @@ final class PlanStoreTests: XCTestCase {
     await plan.load()
     await api.setChangeOutcome(.invalid)
 
-    await PlanEditor(goalId: "goal", store: store).change([.dailyMinutes(20)], sentence: "")
+    await PlanEditor(goalId: "goal", store: store).change([.difficultyBias("easier")], sentence: "")
     await api.setChanged(true)
     await plan.load()
 
     let calls = await api.calls
     XCTAssertEqual(calls.plan, 2)
-  }
-
-  func testAFitOfferPutOffWhileItsCheckWaitsChangesNothing() async throws {
-    let api = PlanAPIStub()
-    let offer = try fitOffer()
-    await api.setPreview(preview(effect: offer.effect))
-    await api.hold(.preview)
-    let store = makeStore(api: api)
-    var applied: [[PlanEdit]] = []
-
-    let check = Task { await store.addOffer(offer, goalId: "goal") { applied.append($0) } }
-    try await api.waitForHeldCall()
-    check.cancel()
-    await api.releaseHeldCall()
-
-    let answer = await check.value
-    XCTAssertNil(answer)
-    XCTAssertEqual(applied, [], "the learner put the offer off")
   }
 
   func testAnArchiveTheLearnerLeftWhileItSavedSavesAndLeavesNothing() async throws {
@@ -284,32 +229,12 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertFalse(left, "what the learner opened since stays open")
   }
 
-  func testAPlanChangeHidesTheEarlierTimeToCoverAndAsksAgain() async {
-    let api = PlanAPIStub()
-    let store = makeStore(api: api)
-    let editor = PlanEditor(goalId: "goal", store: store)
-    let time = store.timeToCover(goalId: "goal")
-
-    await time.load()
-    _ = await editor.change([.dailyMinutes(60)], sentence: "")
-
-    XCTAssertNil(time.freshValue, "it described the time before the change")
-
-    await time.load()
-
-    let calls = await api.calls
-    XCTAssertEqual(calls.timeToCover, 2)
-    XCTAssertEqual(time.freshValue?.targetDate, "2027-11-14")
-  }
-
   func testAChangedPlanFromTheServerHidesItsEarlierAnswersWithoutAsking() async {
     let api = PlanAPIStub()
     let store = makeStore(api: api)
     let plan = store.plan(goalId: "goal")
-    let time = store.timeToCover(goalId: "goal")
     let advice = store.basesAdvice(goalId: "goal")
     await plan.load()
-    await time.load()
     await advice.load()
 
     await api.setChanged(true)
@@ -317,10 +242,8 @@ final class PlanStoreTests: XCTestCase {
 
     let calls = await api.calls
     XCTAssertEqual(plan.value?.plan.planId, "plan-2")
-    XCTAssertNil(time.freshValue, "it described the plan before another device changed it")
-    XCTAssertNil(PlanBasesView.recommended(advice))
-    XCTAssertEqual(calls.timeToCover, 1, "nobody is looking at it, so nothing asks yet")
-    XCTAssertEqual(calls.advice, 1)
+    XCTAssertNil(PlanBasesView.recommended(advice), "it described the plan before it changed")
+    XCTAssertEqual(calls.advice, 1, "nobody is looking at it, so nothing asks yet")
   }
 
   func testAChangedPlanWithThePrerequisitesSheetOpenAsksNothingUntilItsNextOpening() async throws {
@@ -354,83 +277,32 @@ final class PlanStoreTests: XCTestCase {
     let api = PlanAPIStub()
     let store = makeStore(api: api)
     let plan = store.plan(goalId: "goal")
-    let time = store.timeToCover(goalId: "goal")
+    let advice = store.basesAdvice(goalId: "goal")
     await api.setPlanId("plan-1")
     await plan.load()
-    await time.load()
+    await advice.load()
 
     await api.setChanged(true)
     await plan.refresh()
 
     let calls = await api.calls
     XCTAssertEqual(calls.plan, 2, "the server said it changed, so it's read again")
-    XCTAssertEqual(time.freshValue?.targetDate, "2027-11-14")
-  }
-
-  func testANewDaysPlanHidesYesterdaysAdviceAndTheNextOpeningAsks() async {
-    let api = PlanAPIStub()
-    let clock = TestClock(now: Date(timeIntervalSince1970: 1_800_000_000))
-    let store = makeStore(api: api, clock: clock)
-    let plan = store.plan(goalId: "goal")
-    let advice = store.basesAdvice(goalId: "goal")
-    await api.setPlanId("plan-1")
-    await plan.load()
-    await advice.load()
-
-    clock.now = clock.now.addingTimeInterval(86_400)
-    await api.setToday("2027-01-05")
-    await api.setAdvised(.quick)
-    await plan.refresh()
-
-    XCTAssertNil(PlanBasesView.recommended(advice), "it was worked out for yesterday's days left")
-
-    await advice.load()
-
-    let calls = await api.calls
-    XCTAssertEqual(calls.advice, 2)
-    XCTAssertEqual(PlanBasesView.recommended(advice), .quick)
-  }
-
-  func testAdviceAskedBeforeANewDayNeverMarksYesterdaysOption() async throws {
-    let api = PlanAPIStub()
-    let clock = TestClock(now: Date(timeIntervalSince1970: 1_800_000_000))
-    let store = makeStore(api: api, clock: clock)
-    let plan = store.plan(goalId: "goal")
-    let advice = store.basesAdvice(goalId: "goal")
-    await api.setPlanId("plan-1")
-    await plan.load()
-    await api.hold(.advice)
-    let asking = Task { await advice.load() }
-    try await api.waitForHeldCall()
-
-    clock.now = clock.now.addingTimeInterval(86_400)
-    await api.setToday("2027-01-05")
-    await api.setAdvised(.quick)
-    await plan.refresh()
-    await api.releaseHeldCall()
-    await asking.value
-
-    XCTAssertEqual(PlanBasesView.recommended(advice), .quick)
+    XCTAssertEqual(PlanBasesView.recommended(advice), .essential)
   }
 
   func testAnAnswerNotReadyYetLetsTheNextOpeningAsk() async {
     let api = PlanAPIStub()
     let store = makeStore(api: api)
     let advice = store.basesAdvice(goalId: "goal")
-    let time = store.timeToCover(goalId: "goal")
     await api.setAnswersReady(false)
     await advice.load()
-    await time.load()
 
     await api.setAnswersReady(true)
     await advice.load()
-    await time.load()
 
     let calls = await api.calls
     XCTAssertEqual(calls.advice, 2)
-    XCTAssertEqual(calls.timeToCover, 2)
     XCTAssertEqual(PlanBasesView.recommended(advice), .essential)
-    XCTAssertEqual(time.freshValue?.targetDate, "2027-11-14")
   }
 
   func testSuggestionStateBelongsToTheSessionThatMadeIt() {
@@ -438,28 +310,12 @@ final class PlanStoreTests: XCTestCase {
     let earlier = PlanStore.SuggestionKey(
       owner: AuthenticatedSession(bearerToken: "earlier-session"), goalId: "goal")
 
-    store.setSuggestionState(earlier) { $0.dismissed.insert(.tooTight) }
+    store.setSuggestionState(earlier) { $0.dismissed.insert(.finished) }
 
     XCTAssertEqual(store.suggestionState(goalId: "goal").dismissed, [])
 
-    store.setSuggestionState(store.suggestionKey(goalId: "goal")) { $0.dismissed.insert(.tooTight) }
-    XCTAssertEqual(store.suggestionState(goalId: "goal").dismissed, [.tooTight])
-  }
-
-  /// A fixed clock and zone: a real one in the minute after midnight puts a plan's read on the day before.
-  private func fitOffer() throws -> GoalPlan.Offer {
-    try JSONDecoder().decode(
-      GoalPlan.Offer.self,
-      from: Data(
-        #"""
-        {"canApply":true,"effect":{"lessonsAdded":6,"lessonsRemoved":0},"fits":true,
-         "operations":[{"kind":"addLessons","count":6}]}
-        """#.utf8))
-  }
-
-  private func preview(effect: PlanEffect) -> PlanChangePreview {
-    PlanChangePreview(
-      effect: effect, feasibility: nil, finishDate: nil, ready: true, unchanged: false)
+    store.setSuggestionState(store.suggestionKey(goalId: "goal")) { $0.dismissed.insert(.finished) }
+    XCTAssertEqual(store.suggestionState(goalId: "goal").dismissed, [.finished])
   }
 
   private func makeStore(
@@ -473,77 +329,6 @@ final class PlanStoreTests: XCTestCase {
       cache: AppCache(session: .preview(account: .planTestAccount)),
       calendar: calendar,
       now: { clock.now })
-  }
-}
-
-@MainActor
-final class PlanReadsOnScreenTests: XCTestCase {
-  func testTheTimeSectionAsksOnceAcrossAReopen() async throws {
-    let api = PlanAPIStub()
-    let screen = try Screen(api: api)
-    try show(screen.view { $0.timeSection })
-    try await waitForTestCondition("Time-to-cover did not finish") {
-      screen.store.timeToCover(goalId: "goal").freshState != .loading
-        && screen.store.timeToCover(goalId: "goal").value != nil
-    }
-
-    try await screen.reopen()
-
-    let calls = await api.calls
-    XCTAssertEqual(calls.timeToCover, 1)
-  }
-}
-
-@MainActor
-@Observable
-private final class Screen {
-  var isOpen = true
-  var appeared = false
-  let store: PlanStore
-  let editor: PlanEditor
-  let plan: GoalPlan
-  let goal = LearnerGoal(
-    id: "goal", kind: .learn, language: "en", status: .active,
-    targetDate: "2027-06-01", displayName: "Investing", title: "Investing")
-
-  init(api: PlanAPIStub) throws {
-    store = PlanStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
-    editor = PlanEditor(goalId: "goal", store: store)
-    plan = try .stub(planId: "plan-1", targetDate: "2027-06-01")
-  }
-
-  var timeSection: some View {
-    List {
-      PlanTimeSection(editor: editor, goal: goal, plan: plan, weekendOn: false)
-    }
-  }
-
-  func view<Content: View>(_ content: @escaping (Screen) -> Content) -> some View {
-    Opened(screen: self, content: content)
-      .environment(store)
-      .environment(store.cache.session)
-  }
-
-  /// Closes it, then opens it again, each long enough for its reads to land.
-  func reopen() async throws {
-    isOpen = false
-    try await waitForTestCondition("The editor did not close") { !appeared }
-    isOpen = true
-    try await waitForTestCondition("The editor did not reopen") { appeared }
-  }
-
-}
-
-private struct Opened<Content: View>: View {
-  let screen: Screen
-  let content: (Screen) -> Content
-
-  var body: some View {
-    if screen.isOpen {
-      content(screen)
-        .onAppear { screen.appeared = true }
-        .onDisappear { screen.appeared = false }
-    }
   }
 }
 
@@ -564,17 +349,14 @@ actor PlanAPIStub: PlanAPIClient {
     var changes: [[PlanEdit]] = []
     var plan = 0
     var statuses: [GoalStatusChange] = []
-    var timeToCover = 0
     var undone: [String] = []
   }
 
   private(set) var calls = Calls()
   private(set) var lastSince: Date?
   private var planId: String?
-  private var today = "2027-01-04"
   private var advised = BaseChoice.essential
   private var answersReady = true
-  private var suggested: TimeToCover.Suggested?
   private var statusFails = false
   private var changed = false
   private var changeError: Error?
@@ -584,8 +366,7 @@ actor PlanAPIStub: PlanAPIClient {
   private var previewed: PlanChangePreview?
   private var holds: HeldCall?
   private var shownPlan: GoalPlan?
-  private var fittingDate: String?
-  private var end = PlanEnd(certificates: nil, next: nil)
+  private var end = PlanEnd(certificates: nil)
   private var heldCall: TestContinuation<Void>?
 
   private var heldKind: HeldCall?
@@ -604,14 +385,10 @@ actor PlanAPIStub: PlanAPIClient {
   /// Every read answers this plan instead of the stub's.
   func setPlan(_ plan: GoalPlan) { shownPlan = plan }
   func setPlanEnd(_ end: PlanEnd) { self.end = end }
-  /// The later end date the time to cover finds for a passed one.
-  func setFittingDate(_ date: String) { fittingDate = date }
   /// Every read answers the same plan, as a read after progress that changed nothing it plans does.
   func setPlanId(_ id: String) { planId = id }
-  func setToday(_ day: String) { today = day }
   func setAdvised(_ choice: BaseChoice) { advised = choice }
   func setAnswersReady(_ ready: Bool) { answersReady = ready }
-  func setSuggested(_ suggested: TimeToCover.Suggested) { self.suggested = suggested }
   func setStatusFails(_ fails: Bool) { statusFails = fails }
   func setChanged(_ changed: Bool) { self.changed = changed }
   func setChangeError(_ error: Error) { changeError = error }
@@ -662,7 +439,7 @@ actor PlanAPIStub: PlanAPIClient {
 
   func plan(token: String, goalId: String) async throws -> GoalPlan {
     calls.plan += 1
-    return try shownPlan ?? .stub(planId: planId ?? "plan-\(calls.plan)", today: today)
+    return try shownPlan ?? .stub(planId: planId ?? "plan-\(calls.plan)")
   }
 
   func planChanged(token: String, goalId: String, since: Date) async throws -> Bool {
@@ -762,12 +539,6 @@ actor PlanAPIStub: PlanAPIClient {
     token: String, goalId: String, tools: [String], choice: ToolChoice, system: String?,
     whileWriting: @escaping @MainActor () -> Void
   ) async throws -> PlanChangeOutcome { .unchanged(nil) }
-  func timeToCover(token: String, goalId: String) async throws -> TimeToCover {
-    calls.timeToCover += 1
-    return TimeToCover(
-      fittingDate: fittingDate, pastDate: false, readingNotice: false, ready: answersReady,
-      suggested: suggested, targetDate: "2027-11-14", targetDateNamedMonth: false)
-  }
   func basesAdvice(token: String, goalId: String) async throws -> PlanBasesAdvice {
     calls.advice += 1
     // Worked out when asked, for the plan of that moment.
@@ -800,50 +571,12 @@ actor PlanAPIStub: PlanAPIClient {
 
 extension AppliedPlanChange {
   fileprivate static let stub = AppliedPlanChange(
-    canUndo: true, effect: nil, id: "change-1", status: "applied", todaySession: "unchanged")
+    canUndo: true, effect: nil, id: "change-1", status: "applied")
 }
 
 extension GoalPlan {
-  static func stub(
-    planId: String, targetDate: String? = nil, today: String = "2027-01-04"
-  ) throws -> GoalPlan {
-    let date = targetDate.map { "\"\($0)\"" } ?? "null"
-    let feasibility =
-      targetDate.map {
-        """
-        {"coreFits": false, "coveredShare": 0.6, "deadline": "\($0)", "deepensMostAsked": false,
-         "fits": false, "measure": "goal", "timeCovers": false}
-        """
-      } ?? "null"
-    let json = """
-      {
-        "access": { "mocksRequirePlus": false },
-        "areas": [], "bases": null, "course": null, "end": null,
-        "estimate": { "endDate": null, "fullCourseEndDate": null },
-        "examChoices": [], "examDocument": "notice", "feasibility": \(feasibility), "fitOffer": null,
-        "goalId": "goal",
-        "phases": [], "planId": "\(planId)", "ready": true,
-        "schedule": {
-          "dailyMinutes": 30, "dailyTimes": [15, 30, 45], "fullCourse": false, "studyDays": 7,
-          "targetDate": \(date),
-          "targetDateEarlierNotice": false, "targetDateEstimated": false,
-          "targetDateNamedMonth": false,
-          "shape": {
-            "canDiffer": true, "weekdayDays": [1, 2, 3, 4, 5], "weekdays": 30, "weekend": null,
-            "weekendDays": [0, 6]
-          },
-          "weekdayMinutes": [30, 30, 30, 30, 30, 30, 30]
-        },
-        "status": { "kind": "onTrack" },
-        "steering": {
-          "difficultyBias": "standard", "lessonsStudied": 0, "practiceBias": "balanced",
-          "skippedActivities": []
-        },
-        "tools": [], "week": { "days": [], "startDate": "\(today)" },
-        "weekTime": { "studiedMinutes": 0, "targetMinutes": 210 }, "writtenPractice": null
-      }
-      """
-    return try JSONDecoder().decode(GoalPlan.self, from: Data(json.utf8))
+  static func stub(planId: String) throws -> GoalPlan {
+    try goalPlanFixture(planId: planId)
   }
 }
 

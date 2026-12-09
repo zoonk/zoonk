@@ -51,13 +51,13 @@ final class SetupAnswersTests: XCTestCase {
   }
 
   func testShowsTheNextQuestionAtOnceAndKeepsTheAnswerOnItsWay() throws {
-    let steps: [Step] = [.level, .studies, .watch, .schedule]
+    let steps: [Step] = [.level, .studies, .watch, .followUps]
     let state = answered(start(steps), try level, steps: steps)
 
     XCTAssertEqual(state.current, .studies)
     XCTAssertEqual(state.history, [.level])
     XCTAssertEqual(state.queue.answers.map(\.step), [.level])
-    XCTAssertEqual(state.stepsAhead(steps), [.studies, .watch, .schedule])
+    XCTAssertEqual(state.stepsAhead(steps), [.studies, .watch, .followUps])
   }
 
   func testSendsOneAnswerAtATimeInTheOrderTheyWereGiven() throws {
@@ -92,7 +92,7 @@ final class SetupAnswersTests: XCTestCase {
   }
 
   func testSkipsEveryQuestionAboutTheLearnerWithSkipAll() throws {
-    let steps: [Step] = [.studies, .watch, .listen, .buddy, .schedule]
+    let steps: [Step] = [.studies, .watch, .listen, .buddy, .followUps]
     var state = start(steps)
     state.answer(try skip, for: .studies, skipsProfile: true, steps: steps)
 
@@ -100,31 +100,31 @@ final class SetupAnswersTests: XCTestCase {
   }
 
   func testAsksTheRoleAWorkPurposeAddsAtTheFirstMoveAfterItsReplyListsIt() throws {
-    let steps: [Step] = [.purpose, .level, .targetDate, .schedule]
+    let steps: [Step] = [.purpose, .level, .targetDate, .followUps]
     let onLevel = answered(
       start(steps), try input(["purpose": "work", "question": "purpose"]), steps: steps)
-    let replied: [Step] = [.level, .role, .targetDate, .schedule]
+    let replied: [Step] = [.level, .role, .targetDate, .followUps]
     let saved = try savingNext(onLevel, steps: replied)
 
     XCTAssertEqual(answered(saved, try level, steps: replied).current, .role)
   }
 
   func testKeepsAGateWaitingWhileAnswersBeforeItAreOnTheirWayThenOpensWhereTheStepsSay() throws {
-    let steps: [Step] = [.level, .placement, .schedule]
+    let steps: [Step] = [.level, .placement, .followUps]
     let onPlacement = answered(
       start(steps), try input(["level": "none", "question": "level"]), steps: steps)
 
     XCTAssertEqual(onPlacement.current, .placement)
     XCTAssertTrue(onPlacement.waitsForAnswers)
 
-    let saved = try savingNext(onPlacement, steps: [.schedule])
+    let saved = try savingNext(onPlacement, steps: [.followUps])
 
-    XCTAssertEqual(saved.current, .schedule)
+    XCTAssertEqual(saved.current, .followUps)
     XCTAssertFalse(saved.waitsForAnswers)
   }
 
   func testKeepsAnAnswerThatDecidesWhatFollowsOnItsScreenUntilItsSaved() throws {
-    let steps: [Step] = [.reason, .level, .schedule]
+    let steps: [Step] = [.reason, .level, .followUps]
     let reason = try input(["question": "reason", "reason": "certificate"])
     let waiting = answered(start(steps), reason, steps: steps, waits: true)
 
@@ -132,7 +132,7 @@ final class SetupAnswersTests: XCTestCase {
     XCTAssertTrue(waiting.isWaiting)
     XCTAssertEqual(answered(waiting, try level, steps: steps), waiting)
 
-    let saved = try savingNext(waiting, steps: [.level, .schedule])
+    let saved = try savingNext(waiting, steps: [.level, .followUps])
 
     XCTAssertEqual(saved.current, .level)
     XCTAssertEqual(saved.history, [.reason])
@@ -140,10 +140,10 @@ final class SetupAnswersTests: XCTestCase {
   }
 
   func testGoesOnAtTheOtherGoalWhenTheAnswerMovedTheGoal() throws {
-    let steps: [Step] = [.reason, .level, .schedule]
+    let steps: [Step] = [.reason, .level, .followUps]
     let reason = try input(["question": "reason", "reason": "certificate"])
     let waiting = answered(start(steps), reason, steps: steps, waits: true)
-    let moved = try savingNext(waiting, steps: [.target, .level, .schedule], goalID: "exam")
+    let moved = try savingNext(waiting, steps: [.target, .level, .followUps], goalID: "exam")
 
     XCTAssertEqual(moved.current, .target)
     XCTAssertEqual(moved.history, [])
@@ -151,7 +151,7 @@ final class SetupAnswersTests: XCTestCase {
   }
 
   func testLetsTheLearnerGoBackFromAFailedWaitingAnswerAndAnswerThere() throws {
-    let steps: [Step] = [.level, .examChoice, .schedule]
+    let steps: [Step] = [.level, .examChoice, .followUps]
     let choice = try input(["choices": NSNull(), "question": "examChoice"])
     let onChoice = answered(start(steps), try level, steps: steps)
     var (failed, _) = try sendingNext(answered(onChoice, choice, steps: steps, waits: true))
@@ -163,7 +163,7 @@ final class SetupAnswersTests: XCTestCase {
 
     XCTAssertEqual(failed.current, .level)
     XCTAssertFalse(failed.isWaiting)
-    XCTAssertEqual(corrected.current, .schedule)
+    XCTAssertEqual(corrected.current, .followUps)
     XCTAssertEqual(corrected.queue.answers.map(\.step), [.examChoice, .level])
   }
 
@@ -208,60 +208,60 @@ final class SetupAnswersTests: XCTestCase {
   func testBringsARefusedAnswersQuestionBackAndHoldsTheAnswersAfterItUntilItsAnsweredAgain()
     throws
   {
-    let schedule = try input(["dailyMinutes": 5, "question": "schedule"])
-    var (refused, id) = try sendingNext(answered(start([.schedule]), schedule, steps: [.schedule]))
-    refused.refuse(id, because: .dayTooShort(minutes: 10, goals: 2))
+    let followUps = try input(["answers": ["Five"], "question": "followUps"])
+    var (refused, id) = try sendingNext(answered(start([.followUps]), followUps, steps: [.followUps]))
+    refused.refuse(id, because: .refused)
 
-    XCTAssertEqual(refused.current, .schedule)
-    XCTAssertEqual(refused.refusedHere?.refusal, .dayTooShort(minutes: 10, goals: 2))
-    XCTAssertEqual(refused.sentHere, schedule)
+    XCTAssertEqual(refused.current, .followUps)
+    XCTAssertEqual(refused.refusedHere?.refusal, .refused)
+    XCTAssertEqual(refused.sentHere, followUps)
 
     let fixed = answered(
-      refused, try input(["dailyMinutes": 20, "question": "schedule"]), steps: [.schedule])
+      refused, try input(["answers": ["Twenty"], "question": "followUps"]), steps: [.followUps])
 
     XCTAssertEqual(fixed.current, .plan)
     XCTAssertNil(fixed.queue.refused)
   }
 
-  func testSendsAPurposeTheLearnerWentBackToPastARefusedTime() throws {
+  func testSendsAPurposeTheLearnerWentBackToPastARefusedAnswer() throws {
     let work = try input(["purpose": "work", "question": "purpose"])
-    let onSchedule = try savingNext(
-      answered(start([.purpose, .schedule]), work, steps: [.purpose, .schedule], waits: true),
-      steps: [.schedule])
-    let schedule = try input(["dailyMinutes": 5, "question": "schedule"])
-    var (refused, id) = try sendingNext(answered(onSchedule, schedule, steps: [.schedule]))
-    refused.refuse(id, because: .dayTooShort(minutes: 10, goals: 2))
+    let onFollowUps = try savingNext(
+      answered(start([.purpose, .followUps]), work, steps: [.purpose, .followUps], waits: true),
+      steps: [.followUps])
+    let followUps = try input(["answers": ["Five"], "question": "followUps"])
+    var (refused, id) = try sendingNext(answered(onFollowUps, followUps, steps: [.followUps]))
+    refused.refuse(id, because: .refused)
 
     refused.back()
     let overview = try input(["purpose": "overview", "question": "purpose"])
-    let purposeAgain = answered(refused, overview, steps: [.schedule], waits: true)
+    let purposeAgain = answered(refused, overview, steps: [.followUps], waits: true)
 
     XCTAssertEqual(purposeAgain.current, .purpose)
     XCTAssertEqual(purposeAgain.answerToSend?.answer, overview)
-    XCTAssertEqual(try savingNext(purposeAgain, steps: [.schedule]).current, .schedule)
+    XCTAssertEqual(try savingNext(purposeAgain, steps: [.followUps]).current, .followUps)
   }
 
-  func testShowsARefusedTimeQuestionAgainWhileAnAnswerAfterItWaits() throws {
-    let schedule = try input(["dailyMinutes": 5, "question": "schedule"])
+  func testShowsARefusedQuestionAgainWhileAnAnswerAfterItWaits() throws {
+    let followUps = try input(["answers": ["Five"], "question": "followUps"])
     var behind = answered(
-      start([.schedule, .targetDate]), schedule, steps: [.schedule, .targetDate])
+      start([.followUps, .targetDate]), followUps, steps: [.followUps, .targetDate])
     behind.answer(
       try input(["question": "targetDate", "targetDate": NSNull()]), for: .targetDate,
-      steps: [.schedule, .targetDate])
+      steps: [.followUps, .targetDate])
     var (refused, id) = try sendingNext(behind)
-    refused.refuse(id, because: .dayTooShort(minutes: 10, goals: 2))
+    refused.refuse(id, because: .refused)
 
-    XCTAssertEqual(refused.current, .schedule)
+    XCTAssertEqual(refused.current, .followUps)
     XCTAssertEqual(refused.queue.answers.count, 1)
     XCTAssertFalse(refused.waitsForAnswers)
   }
 
   func testAsksARefusedQuestionAgainAfterBackAndSendsNothingAfterItUntilItsAnswered() throws {
-    let steps: [Step] = [.purpose, .level, .buddy, .schedule]
+    let steps: [Step] = [.purpose, .level, .buddy, .followUps]
     let overview = try input(["purpose": "overview", "question": "purpose"])
     var onBuddy = answered(start(steps), overview, steps: steps)
     onBuddy.answer(try level, for: .level, steps: steps)
-    let savedPurpose = try savingNext(onBuddy, steps: [.level, .buddy, .schedule])
+    let savedPurpose = try savingNext(onBuddy, steps: [.level, .buddy, .followUps])
     var (refused, id) = try sendingNext(savedPurpose)
     refused.refuse(id, because: .refused)
 
@@ -269,12 +269,12 @@ final class SetupAnswersTests: XCTestCase {
 
     var purposeAgain = refused
     purposeAgain.back()
-    purposeAgain.answer(overview, for: .purpose, steps: [.level, .buddy, .schedule])
+    purposeAgain.answer(overview, for: .purpose, steps: [.level, .buddy, .followUps])
 
     XCTAssertEqual(purposeAgain.current, .level)
     XCTAssertNil(purposeAgain.answerToSend)
 
-    let levelAgain = answered(purposeAgain, try level, steps: [.level, .buddy, .schedule])
+    let levelAgain = answered(purposeAgain, try level, steps: [.level, .buddy, .followUps])
 
     XCTAssertEqual(levelAgain.current, .buddy)
     XCTAssertEqual(levelAgain.answerToSend?.step, .level)
@@ -308,14 +308,14 @@ final class SetupAnswersTests: XCTestCase {
   }
 
   func testReturnsToTheTimeQuestionAfterADateOpenedFromItWithoutAddingToBack() throws {
-    var onSchedule = SetupAnswers(
-      goalID: "goal", steps: [.schedule], history: [.targetDate, .level])
-    onSchedule.open(.targetDate)
+    var onFollowUps = SetupAnswers(
+      goalID: "goal", steps: [.followUps], history: [.targetDate, .level])
+    onFollowUps.open(.targetDate)
     let answered = answered(
-      onSchedule, try input(["question": "targetDate", "targetDate": NSNull()]),
-      steps: [.schedule])
+      onFollowUps, try input(["question": "targetDate", "targetDate": NSNull()]),
+      steps: [.followUps])
 
-    XCTAssertEqual(answered.current, .schedule)
+    XCTAssertEqual(answered.current, .followUps)
     XCTAssertEqual(answered.history, [.targetDate, .level])
   }
 

@@ -12,13 +12,12 @@ final class OnboardingStoreTests: XCTestCase {
     onboarding.goal.audience = try PracticeJSON.recode(
       GoalAudience(built: .practitioner, choice: nil, rebuild: .none, switching: nil),
       as: Components.Schemas.Goal.AudiencePayload.self)
-    let plan = try GoalPlan.stub(planId: "plan")
-    var summaryGoal = onboarding.revealGoal(plan: plan, summaryGoal: nil)
+    var summaryGoal = onboarding.revealGoal(summaryGoal: nil)
     XCTAssertEqual(summaryGoal.audience?.shown, .practitioner)
 
     summaryGoal.audience = GoalAudience(
       built: .practitioner, choice: .general, rebuild: .preparing, switching: .general)
-    let audience = onboarding.revealGoal(plan: plan, summaryGoal: summaryGoal).audience
+    let audience = onboarding.revealGoal(summaryGoal: summaryGoal).audience
 
     XCTAssertEqual(audience?.shown, .general)
     XCTAssertEqual(audience?.rebuild, .preparing)

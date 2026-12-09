@@ -3,54 +3,10 @@ import XCTest
 
 @testable import Zoonk
 
-/// PR comment 33: "Add to plan" waiting for its numbers belongs to the suggestion's opening. Put
-/// off or paged past, the answer arrives and nothing is added; shown through a resize, it adds once.
+/// PR comment 34: a finished plan's claim waiting for its answer belongs to the suggestion's
+/// opening, so closing it drops what the claim would open.
 @MainActor
 final class PlanSlotOpeningTests: XCTestCase {
-  func testNotNowDropsAnAddStillWaiting() async throws {
-    let api = try await waitingAdd()
-    let window = try await showPlan(api: api, width: .wide)
-
-    try await activate(Self.add, in: window)
-    try await api.waitForHeldCall()
-    try await activate(String(localized: "Not now", table: "Plan"), in: window)
-    try await answer(api)
-
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes, [], "Put off, the offer adds nothing")
-  }
-
-  func testAnAddStartedAsSoonAsItsSuggestionAppearsAppliesOnce() async throws {
-    let api = try await waitingAdd(tooTight: true)
-    let window = try await showPlan(api: api, width: .wide)
-    try await startNextAdd(api, in: window)
-
-    try await answer(api, adds: true)
-
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes.count, 1, "The newly shown suggestion keeps its preview")
-  }
-
-  /// The suggestion stays shown while the window turns wide: the answer adds the lessons, once.
-  func testAnAddStillShownThroughAResizeAddsOnce() async throws {
-    let api = try await waitingAdd()
-    let window = try await showPlan(api: api, width: .narrow)
-
-    // In the column a change to the plan is one line; "See" opens the whole card in its sheet.
-    try await activate(String(localized: "See", table: "Plan"), in: window)
-    try await activate(Self.add, in: window)
-    try await api.waitForHeldCall()
-    window.frame = Width.wide.frame
-    try await waitForLayout(in: window)
-    try await answer(api, adds: true)
-
-    try await waitForTestCondition("The change never applied") {
-      await api.calls.changes.count == 1
-    }
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes.count, 1, "The offer adds once")
-  }
-
   /// PR comment 34: "Get your certificate" in the finished plan's sheet, the sheet closed before the
   /// claim answers. Nothing opens then, nor when another of the Plan's sheets closes later.
   func testClosingTheSheetDropsAClaimStillWaiting() async throws {
@@ -62,7 +18,7 @@ final class PlanSlotOpeningTests: XCTestCase {
       id: "goal", kind: .learn, language: "en", status: .active,
       targetDate: nil, displayName: "Finance", title: "Finance")
     let context = PlanContext(
-      goal: goal, plan: try goalPlanFixture(end: "finished"), adjust: { _ in }, show: { _ in },
+      goal: goal, plan: try goalPlanFixture(state: "finished"), adjust: { _ in }, show: { _ in },
       claimCertificate: {
         // A sent claim can answer independently of the canceled opening; its landing must reject it.
         let result = await Task { await certificates.claim(goalID: goal.id) }.value
@@ -77,7 +33,7 @@ final class PlanSlotOpeningTests: XCTestCase {
         .appDependencies(dependencies)
         .environment(router)
         .zoonkStyles())
-    window.frame = Width.narrow.frame
+    window.frame = CGRect(x: 0, y: 0, width: 420, height: 912)
 
     try await activate(String(localized: "View", table: "Plan"), in: window)
     try await activate(Self.claim, in: window)
@@ -98,258 +54,20 @@ final class PlanSlotOpeningTests: XCTestCase {
     XCTAssertNil(router.sheet, "Nor when a later sheet closes")
   }
 
-  // MARK: Each field of the opening
-
-  /// The fit offer is in the opening: another offer for the same suggestion ends what the old one
-  /// asked.
-  func testAnotherOfferEndsAnAddWaiting() async throws {
-    let api = try await waitingAdd()
-    let window = try await showPlan(api: api, width: .wide)
-
-    try await activate(Self.add, in: window)
-    try await api.waitForHeldCall()
-    try await readAgain(api, plan: goalPlanFixture(fitOffer: Self.offer(lessons: 4)))
-    try await answer(api)
-
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes, [], "The old offer adds nothing")
-  }
-
-  /// In the opening: the Plan's editor. The learner changes the plan by hand, so an add must not
-  /// land under the editor.
-  func testOpeningThePlansEditorEndsAnAddWaiting() async throws {
-    let api = try await waitingAdd()
-    let window = try await showPlan(api: api, width: .wide)
-
-    try await activate(Self.add, in: window)
-    try await api.waitForHeldCall()
-    try await activate(String(localized: "Adjust plan", table: "Plan"), in: window)
-    try await answer(api)
-
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes, [], "Under the editor, the offer adds nothing")
-  }
-
-  /// The past date's found date is in its opening's schedule: another number of study days ends it,
-  /// and nothing applies.
-  func testAScheduleChangeEndsAFoundDate() async throws {
-    let api = try await pastDate()
-    let window = try await showPlan(api: api, width: .wide)
-
-    try await activate(String(localized: "Find a date", table: "Plan"), in: window)
-    try await waitForTestCondition("Expected state did not arrive") {
-      shows(Self.changePlan, in: window)
-    }
-    XCTAssertTrue(shows(Self.changePlan, in: window), "The date found: \(spoken(in: window))")
-
-    try await readAgain(api, plan: goalPlanFixture(status: "pastDate", studyDays: 5))
-    XCTAssertFalse(shows(Self.changePlan, in: window), "Gone: \(spoken(in: window))")
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes, [])
-  }
-
-  /// Coverage's "what changes" is in its opening's schedule too, even when the line it shows
-  /// doesn't change: other study days end it.
-  func testAScheduleChangeEndsCoveragesPreview() async throws {
-    let api = try await coverage()
-    let window = try await showPlan(api: api, width: .wide)
-
-    try await previewCoverage(in: window)
-    try await waitForTestCondition("Expected state did not arrive") {
-      shows(Self.changePlan, in: window)
-    }
-    XCTAssertTrue(shows(Self.changePlan, in: window), "What changes: \(spoken(in: window))")
-
-    try await readAgain(
-      api,
-      plan: goalPlanFixture(
-        targetDate: "2027-06-01", feasibility: Self.short, studyDays: 5,
-        suggested: Self.suggested))
-    try await waitForTestCondition("The old coverage preview disappears") {
-      !shows(Self.changePlan, in: window)
-    }
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes, [])
-  }
-
-  func testANewDayEndsAFoundDate() async throws {
-    try await foundDateEnds(today: "2027-01-05")
-  }
-
-  func testALessonFinishedElsewhereEndsAFoundDate() async throws {
-    try await foundDateEnds(lessonsStudied: 1)
-  }
-
-  private func foundDateEnds(today: String = "2027-01-04", lessonsStudied: Int = 0) async throws {
-    let api = try await pastDate()
-    let window = try await showPlan(api: api, width: .wide)
-    try await activate(String(localized: "Find a date", table: "Plan"), in: window)
-    try await waitForTestCondition("Expected state did not arrive") {
-      shows(Self.changePlan, in: window)
-    }
-    XCTAssertTrue(shows(Self.changePlan, in: window), "The date found")
-
-    try await readAgain(
-      api, plan: goalPlanFixture(status: "pastDate", today: today, lessonsStudied: lessonsStudied))
-    XCTAssertFalse(shows(Self.changePlan, in: window), "The old date cannot be applied")
-    XCTAssertTrue(shows(String(localized: "Find a date", table: "Plan"), in: window))
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes, [])
-  }
-
-  /// The card shows in place, as main's, so its one button finds the time and previews it.
-  private func previewCoverage(in window: UIWindow) async throws {
-    try await activate(String(localized: "See what changes", table: "Plan"), in: window)
-  }
-
-  private static let changePlan = String(localized: "Change my plan", table: "Plan")
-  /// A date the plan's time doesn't cover.
-  private static let short = """
-    {"coreFits": false, "coveredShare": 0.6, "deadline": "2027-06-01", "deepensMostAsked": false,
-     "fits": false, "measure": "goal", "timeCovers": false}
-    """
-
-  /// The plan suggests an hour a day, more than its 30 minutes.
-  private static let suggested = #"{"kind": "everything", "minutes": 60}"#
-
-  /// A plan whose date passed; a later one fits.
-  private func pastDate() async throws -> PlanAPIStub {
-    let api = PlanAPIStub()
-    await api.setPlan(try goalPlanFixture(status: "pastDate"))
-    await api.setFittingDate("2027-12-01")
-    await api.setPreview(try Self.preview(lessons: 2))
-    return api
-  }
-
-  /// A plan whose time a day doesn't cover its date; 60 minutes would.
-  private func coverage() async throws -> PlanAPIStub {
-    let api = PlanAPIStub()
-    await api.setPlan(
-      try goalPlanFixture(
-        targetDate: "2027-06-01", feasibility: Self.short, suggested: Self.suggested))
-    await api.setPreview(try Self.preview(lessons: 2))
-    return api
-  }
-
-  private func shows(_ line: String, in window: UIWindow) -> Bool {
-    spoken(in: window).contains(line)
-  }
-
-  private func startNextAdd(_ api: PlanAPIStub, in window: UIWindow) async throws {
-    try await activate(Self.more, in: window)
-    try await activate(Self.add, in: window)
-    try await api.waitForHeldCall()
-  }
-
   private static let claim = String(localized: "Get your certificate", table: "Plan")
-  private static let add = String(localized: "Add to plan", table: "Plan")
-  /// The pager, with one other suggestion.
-  private static let more = String(localized: "\(1) more", table: "Plan")
-
-  private enum Width {
-    case narrow
-    case wide
-
-    var frame: CGRect {
-      switch self {
-      case .narrow: CGRect(x: 0, y: 0, width: 420, height: 912)
-      case .wide: CGRect(x: 0, y: 0, width: 1376, height: 1032)
-      }
-    }
-  }
-
-  private static let offer = """
-    {"canApply":false,"effect":{"lessonsAdded":6,"lessonsRemoved":0},"fits":true,
-     "operations":[{"kind":"addLessons","count":6}]}
-    """
-
-  /// The store the shown Plan reads.
-  private var plans: PlanStore!
-
-  /// A plan offering 6 more lessons, whose check today finds the same 6 once it's let through.
-  private func waitingAdd(tooTight: Bool = false) async throws -> PlanAPIStub {
-    let offer = Self.offer
-    let api = PlanAPIStub()
-    await api.setPlan(
-      try goalPlanFixture(status: tooTight ? "needsAdjusting" : "onTrack", fitOffer: offer))
-    await api.setPreview(
-      PlanChangePreview(
-        effect: try JSONDecoder().decode(GoalPlan.Offer.self, from: Data(offer.utf8)).effect,
-        feasibility: nil, finishDate: nil, ready: true, unchanged: false))
-    await api.hold(.preview)
-    return api
-  }
-
-  /// The plan read again as `plan`.
-  private func readAgain(_ api: PlanAPIStub, plan: GoalPlan) async throws {
-    await api.setPlan(plan)
-    await api.setChanged(true)
-    await plans.plan(goalId: "goal").refresh()
-  }
-
-  private static func offer(lessons: Int) -> String {
-    """
-    {"canApply":false,"effect":{"lessonsAdded":\(lessons),"lessonsRemoved":0},"fits":true,
-     "operations":[{"kind":"addLessons","count":\(lessons)}]}
-    """
-  }
-
-  private static func preview(lessons: Int) throws -> PlanChangePreview {
-    PlanChangePreview(
-      effect: try JSONDecoder().decode(
-        GoalPlan.Offer.self, from: Data(offer(lessons: lessons).utf8)
-      ).effect,
-      feasibility: nil, finishDate: nil, ready: true, unchanged: false)
-  }
 
   /// A finished plan whose certificate the learner hasn't claimed yet.
   private func finishedPlan() async throws -> PlanAPIStub {
     let api = PlanAPIStub()
-    await api.setPlan(try goalPlanFixture(end: "finished"))
+    await api.setPlan(try goalPlanFixture(state: "finished"))
     await api.setPlanEnd(
       try JSONDecoder().decode(
         PlanEnd.self,
         from: Data(
           #"""
-          {"certificates": {"earned": [], "unclaimed": [{"courseLevel": null}]}, "next": null}
+          {"certificates": {"earned": [], "unclaimed": [{"courseLevel": null}]}}
           """#.utf8)))
     return api
-  }
-
-  /// The held check answers, and the Plan settles.
-  private func answer(_ api: PlanAPIStub, adds: Bool = false) async throws {
-    await api.releaseHeldCall()
-    if adds {
-      try await waitForTestCondition("The offer did not apply") {
-        await api.calls.changes.count == 1
-      }
-    } else {
-      // A discarded offer must not write after its held preview answers.
-      let discardedOfferWindow: Duration = .milliseconds(200)
-      try await Task.sleep(for: discardedOfferWindow)
-    }
-  }
-
-  private func showPlan(api: PlanAPIStub, width: Width) async throws -> UIWindow {
-    try await readsWhatVoiceOverReads()
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport()),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(), learnerSummaryAPI: OneLearnGoal())
-    await dependencies.learnerSummaryStore.summary.load()
-    plans = PlanStore(api: api, cache: dependencies.cache)
-    let window = try show(
-      NavigationStack {
-        PlanScreen()
-      }
-      .environment(plans)
-      .appDependencies(dependencies)
-      .environment(AppRouter())
-      .zoonkStyles())
-    window.frame = width.frame
-    try await waitForLayout(in: window)
-    return window
   }
 
 }
@@ -366,7 +84,7 @@ private struct ClaimOpening: View {
     } label: {
       Text("View", tableName: "Plan")
     }
-    .planSheets($sheet, context: context, syllabus: nil, slotAnswer: $answer)
+    .planSheets($sheet, context: context, slotAnswer: $answer)
     .onChange(of: sheet) { old, new in
       if old?.isSuggestion == true && new?.isSuggestion != true {
         context.slotChecks.leave()
@@ -411,48 +129,4 @@ private actor HeldClaims: CertificatesAPIClient {
   func list(token: String) async throws -> [OwnedCertificate] { [] }
   func markShown(token: String, code: String) async throws {}
   func upNext(token: String) async throws -> [CertificateUpNext] { [] }
-}
-
-/// One goal, "goal", whose Plan shows.
-private struct OneLearnGoal: LearnerSummaryAPIClient {
-  func getSummary(token: String) async throws -> LearnerSummary {
-    LearnerSummary(
-      activeGoalID: "goal",
-      analytics: LearnerAnalytics(
-        disabled: false, goalKind: nil, plan: "free", planPhase: nil, usageDataSharing: nil,
-        username: nil),
-      buddy: BuddyLook(), buddyName: nil,
-      goals: [
-        LearnerGoal(
-          id: "goal", kind: .learn, language: "en", status: .active,
-          targetDate: nil, displayName: "Finance", title: "Finance")
-      ],
-      identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
-      level: nil, nextChangeAt: .distantFuture,
-      places: LearnerPlaces(
-        certificates: false, completedLessons: false, exam: false, mindMaps: false,
-        readyMistakes: 0, savedLessons: false, speaking: false),
-      readAt: .now, tier: .free, timeZone: "America/Sao_Paulo")
-  }
-
-  func switchGoal(token: String, goalID: String) async throws {}
-
-  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
-    -> Bool
-  {
-    true
-  }
-
-  func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
-    true
-  }
-
-  func setContentCountry(token: String, goalID: String, country: String?) async throws
-    -> ContentCountryChange
-  {
-    .notOffered
-  }
-
-  func retryRebuild(token: String, goalID: String) async throws {}
-  func setAudience(token: String, goalID: String, audience: String) async throws {}
 }
