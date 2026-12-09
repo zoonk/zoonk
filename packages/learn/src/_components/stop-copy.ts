@@ -5,9 +5,11 @@ import { useExtracted } from "next-intl";
 
 type NamedStop = Pick<GoalStop, "kind" | "number" | "title">;
 
-/** What a stop is called wherever it's drawn: its own title, else what the learner does in it. */
+/**
+ * What a stop is called wherever it's drawn: its own title, else what the learner does in it. Its
+ * words are in `stepKinds`, which every page carries, since search names the next stop anywhere.
+ */
 export function useStopTitle() {
-  const t = useExtracted();
   // Elsewhere "Practice" and "Review" name actions; here they name a step.
   const tStop = useExtracted("stepKinds");
 
@@ -18,7 +20,7 @@ export function useStopTitle() {
 
     switch (kind) {
       case "lesson":
-        return t("New lesson");
+        return tStop("New lesson");
       case "practice":
         return tStop({
           description: "[noun] Names the practice kind of study step.",
@@ -30,18 +32,20 @@ export function useStopTitle() {
           message: "Review",
         });
       case "trickster":
-        return t("The Trickster");
+        return tStop("The Trickster");
       case "call":
-        return t({
+        return tStop({
           description: "The name of a study step: a live voice call in the language being learned.",
           message: "Call",
         });
       case "mock":
-        return number ? t("Mock exam {number}", { number: String(number) }) : t("Mock exam");
+        return number
+          ? tStop("Mock exam {number}", { number: String(number) })
+          : tStop("Mock exam");
       case "essay":
         return tStop("Writing");
       case "test":
-        return t({
+        return tStop({
           description:
             "The name of a study step: a long test with questions on every topic of the learner's exam.",
           message: "Test on every topic",
