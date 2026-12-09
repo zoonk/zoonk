@@ -42,7 +42,11 @@ async function loadSkillIds({ area, goal }: { area: string | null; goal: Goal })
   ]);
 
   return getMistakeSkillIds(
-    areaSkillIds ? plan.skills.filter((skill) => areaSkillIds.has(skill.id)) : plan.skills,
+    areaSkillIds
+      ? plan.skills.filter((skill) =>
+          [skill.id, ...skill.memberSkillIds].some((id) => areaSkillIds.has(id)),
+        )
+      : plan.skills,
   );
 }
 

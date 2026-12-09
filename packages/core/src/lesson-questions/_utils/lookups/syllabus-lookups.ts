@@ -207,7 +207,11 @@ export async function lookUpSubjectProgress({
     return { areas: syllabus.subjects.map((subject) => subject.name), status: "notFound", what };
   }
 
-  const members = new Map(plan.skills.map((skill) => [skill.id, skill.memberSkillIds]));
+  const members = new Map(
+    plan.skills.flatMap((skill) =>
+      [skill.id, ...skill.memberSkillIds].map((id) => [id, skill.memberSkillIds] as const),
+    ),
+  );
 
   const bySubject = picked.map((subject) => ({
     skillIds: getSubjectSkillIds({ input, members, subject }),

@@ -226,6 +226,13 @@ async function loadPlan(input: PlanRead): Promise<GoalPlan> {
 
   const graph = parsePlanGraph(plan.graph);
   const names = new Map(graph.skills.map((skill) => [skill.skillId, skill.name]));
+
+  // A planned skill merged since keeps the answers and mistakes recorded on it with its survivor.
+  const merged = Map.groupBy(
+    graph.skills.map(({ skillId }) => skillId).filter((skillId) => survivorOf(skillId) !== skillId),
+    (skillId) => survivorOf(skillId),
+  );
+
   const sections = new Map(graph.skills.map((skill) => [skill.skillId, skill.area]));
 
   const removed = listRemovedSkillIds({
@@ -267,7 +274,10 @@ async function loadPlan(input: PlanRead): Promise<GoalPlan> {
       band: bandOf.get(entry.skillId) ?? null,
       foundation: foundations.has(entry.skillId),
       id: entry.skillId,
-      memberSkillIds: toMemberSkillIds(entry.skillId, membersOf),
+      memberSkillIds: unique([
+        ...toMemberSkillIds(entry.skillId, membersOf),
+        ...(merged.get(entry.skillId) ?? []),
+      ]),
       order,
       phase: entry.phase,
       prerequisiteIds: prerequisites.get(entry.skillId) ?? [],
