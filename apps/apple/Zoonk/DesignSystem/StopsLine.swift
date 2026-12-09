@@ -73,7 +73,7 @@ struct StopsLine: View {
     }
     // Room for the next stop's halo, which reaches past its mark.
     .padding(.horizontal, next == nil ? 0 : 8)
-    .frame(maxWidth: .infinity)
+    .frame(maxWidth: .infinity, alignment: next == nil ? .center : .leading)
     .layoutBlock(.graphic)
     .task {
       guard plays, !filled else { return }
@@ -108,7 +108,7 @@ struct StopsLine: View {
         LinearGradient(
           colors: [.surface3, .surface3.opacity(0)], startPoint: .leading, endPoint: .trailing
         )
-        .frame(minWidth: 16, maxWidth: stops.count == 1 ? .infinity : 40)
+        .frame(minWidth: 16, maxWidth: 40)
         .frame(height: 2)
         // Clear of the next stop's halo.
         .padding(.leading, next == stops.count - 1 ? 8 : 0)
