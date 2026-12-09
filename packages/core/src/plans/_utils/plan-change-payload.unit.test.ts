@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { planChangeInputSchema } from "../plan-contract";
+import { pathChangeInputSchema } from "../path-plan-contract";
 import { parsePlanChangePayload, toPlanChangePayload } from "./plan-change-payload";
 
 function acceptsPartName(name: string): boolean {
-  return planChangeInputSchema.safeParse({
+  return pathChangeInputSchema.safeParse({
     operations: [
       {
         areas: ["Natural sciences"],
@@ -39,29 +39,12 @@ describe(parsePlanChangePayload, () => {
     expect(acceptsPartName("x".repeat(81))).toBe(false);
   });
 
-  it("reads a falling-behind change saved with the time and date a search found, keeping its facts", () => {
-    const saved = {
-      behind: {
-        canFocus: true,
-        coveredAfter: 0.8,
-        coveredBefore: 0.9,
-        currentMinutes: 25,
-        dailyMinutes: 45,
-        fittingDate: "2026-12-01",
-        fullDepth: true,
-        maximumShare: null,
-        measure: "goal",
-      },
-      days: 3,
-      source: "system",
-    };
+  it("keeps a mixed old proposal's operations so the retired one can invalidate it", () => {
+    const operations = [
+      { areas: ["Math"], kind: "focusAreas" },
+      { kind: "setDailyMinutes", minutes: 30 },
+    ];
 
-    expect(parsePlanChangePayload(saved).behind).toStrictEqual({
-      canFocus: true,
-      coveredAfter: 0.8,
-      coveredBefore: 0.9,
-      currentMinutes: 25,
-      measure: "goal",
-    });
+    expect(parsePlanChangePayload({ operations }).operations).toStrictEqual(operations);
   });
 });

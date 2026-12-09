@@ -1,7 +1,7 @@
 import { type EntitlementTier } from "../../entitlements/contract";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
-import { getItemKey } from "../../plans/planner/plan-items";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
+import { getItemKey } from "../../plans/path/plan-items";
 import { type SessionPlanItem } from "../_utils/session-plan-item";
 import { sumBlockMinutes } from "../block-minutes";
 import { isMapReview, isRemedialPractice } from "../block-payload";

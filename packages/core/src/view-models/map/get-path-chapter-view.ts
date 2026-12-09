@@ -27,7 +27,7 @@ import {
   isPathLesson,
   isPathLessonFinished,
 } from "../../plans/path/path-progress";
-import { parsePlanPhases } from "../../plans/planner/plan-state";
+import { parsePlanPhases } from "../../plans/path/plan-state";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import {
   buildChapterLessons,

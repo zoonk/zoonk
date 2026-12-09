@@ -7,7 +7,7 @@ import { getExamPrepAccess as getTierExamPrep } from "../../entitlements/limits"
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { loadStudyWeek } from "../../progress/_utils/load-study-week";
 import { getDayMissions } from "../missions/get-day-missions";
 import { type DayProgressReader } from "../missions/mission-day-views";

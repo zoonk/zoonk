@@ -20,7 +20,7 @@ import { getPlacementQuickFormat } from "../../learner/placement/placement-quick
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { getAreaShares } from "../../plans/_utils/exam-subject-shares";
-import { type PlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { type PlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { type loadLivingPlanSignals } from "./living-plan-session";
 
 export type SessionDayContext = {

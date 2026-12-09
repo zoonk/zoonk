@@ -1,6 +1,6 @@
 import { type ClaimEvent } from "../../learner/_utils/skill-claims";
+import { type PassedOver } from "../path/graph-areas";
 import { type PlanOperation } from "../plan-contract";
-import { type PassedOver } from "../planner/graph-areas";
 
 function makesChoice({ operation, passed }: { operation: PlanOperation; passed: PassedOver }) {
   if (operation.kind === "setBaseChoices") {

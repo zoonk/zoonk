@@ -13,7 +13,7 @@ import { replanWaitingGoal } from "../../library/curriculum/replan-waiting-goals
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { decidePlanChange } from "../../plans/decide-plan-change";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { openStudyDay } from "../../sessions/open-study-day";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import {

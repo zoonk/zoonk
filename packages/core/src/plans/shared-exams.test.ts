@@ -6,7 +6,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 
 type GoalAttrs = Partial<
   Pick<Goal, "examBlueprintId" | "kind" | "status" | "targetLanguage" | "title">
@@ -52,7 +52,7 @@ async function taughtSkill() {
 }
 
 async function readSharing(goalId: string) {
-  const result = await getSyllabusView({ goalId });
+  const result = await getPathSyllabusView({ goalId });
 
   if (result.status !== "ready") {
     throw new Error(`Expected the syllabus, got ${result.status}`);

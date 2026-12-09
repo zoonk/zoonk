@@ -17,7 +17,7 @@ import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { getGoalPlan } from "../../plans/get-goal-plan";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { openTodayView } from "../../sessions/_test-utils/open-today-view";
 import { listListeningParts } from "../listening/listening-parts";
 import { CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";

@@ -6,8 +6,8 @@ import {
   getLessonSkillRows,
   toIdKey,
 } from "../../../library/_utils/shared-rows";
-import { getSkillArea } from "../../../plans/planner/graph-areas";
-import { type PlanGraph } from "../../../plans/planner/plan-state";
+import { getSkillArea } from "../../../plans/path/graph-areas";
+import { type PlanGraph } from "../../../plans/path/plan-state";
 import { type AreaCourse, type SyllabusItem } from "./syllabus-input";
 
 export async function loadAreaCourses(

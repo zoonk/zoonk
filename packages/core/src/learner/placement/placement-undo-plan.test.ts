@@ -8,7 +8,7 @@ import { loadPlanSnapshot } from "../../plans/_utils/restore-plan";
 import { loadTodayPlanChange } from "../../plans/_utils/today-plan-change";
 import { decidePlanChange } from "../../plans/decide-plan-change";
 import { getGoalPlan } from "../../plans/get-goal-plan";
-import { parsePlanGraph, parsePlanPhases } from "../../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanPhases } from "../../plans/path/plan-state";
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { placementItemBank } from "../_test-utils/placement-tap-items";

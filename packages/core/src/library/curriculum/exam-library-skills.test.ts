@@ -19,7 +19,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { createGoalPlan } from "../../plans/create-goal-plan";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { findExamLibrary } from "./exam-library-skills";
 import {
   type GoalSkillGraph,

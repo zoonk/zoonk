@@ -19,9 +19,9 @@ import {
 import { getGoalPlan } from "../../../plans/get-goal-plan";
 import { findPlanTimeToCover } from "../../../plans/get-time-advice";
 import { type PlanPhaseView, type PlanView } from "../../../plans/plan-view-contract";
-import { addDays, fromIsoDate, toIsoDate } from "../../../plans/planner/plan-calendar";
-import { isWritingItem } from "../../../plans/planner/plan-item-rules";
-import { parsePlanGraph } from "../../../plans/planner/plan-state";
+import { addDays, fromIsoDate, toIsoDate } from "../../../plans/path/plan-date";
+import { isWritingItem } from "../../../plans/path/plan-item-rules";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import {
   type LinkScope,
   loadCatchUp,

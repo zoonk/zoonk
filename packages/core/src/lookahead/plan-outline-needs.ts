@@ -8,10 +8,10 @@ import {
 } from "../library/curriculum/curriculum-scope";
 import { type LearnerExamBlueprint, toLearnerExamGoal } from "../library/exams/words/learner-exam";
 import { goalUsesTools } from "../plans/_utils/plan-tools";
-import { joinOptionSkills } from "../plans/planner/option-skills";
-import { isStandIn } from "../plans/planner/plan-item-rules";
-import { type ExistingPlanItem } from "../plans/planner/plan-items";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { joinOptionSkills } from "../plans/path/option-skills";
+import { isStandIn } from "../plans/path/plan-item-rules";
+import { type ExistingPlanItem } from "../plans/path/plan-items";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { type OutlineWindow, getOutlineWindow } from "./outline-window";
 import { PLAN_COURSE_SCOPE_SELECT, toPlanCourseScope } from "./plan-course-scope";
 

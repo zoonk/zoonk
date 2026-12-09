@@ -16,7 +16,7 @@ import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { readActiveSubscription } from "../../../learner/facts/subscription";
 import { readLearnerExamBlueprint } from "../../../library/exams/read-exam-blueprint";
 import { getWeeklyActivity } from "../../../plans/_utils/selected-item-contract";
-import { getStartOfWeek } from "../../../plans/planner/plan-calendar";
+import { getStartOfWeek } from "../../../plans/path/plan-date";
 import { type SelectedDayPlan } from "../../../sessions/_utils/selected-day-plan";
 import { type SessionPlanItem } from "../../../sessions/_utils/session-plan-item";
 import { type DayView } from "../../../sessions/day-view";

@@ -1,7 +1,5 @@
-import { withinLessonScope } from "../../../plans/_utils/plan-end";
 import { type SharedExams } from "../../../plans/_utils/shared-exams";
 import { countItemLessons } from "../../../plans/_utils/stand-in-lessons";
-import { findUpNextItem } from "../../../plans/_utils/up-next-item";
 import { getSubjectMastery, getSubjectPreparation } from "../../../preparation/section-preparation";
 import {
   type NotPlannedReason,
@@ -10,14 +8,8 @@ import {
 } from "../syllabus-contract";
 import { getDisplayWeights } from "./display-weights";
 import { listHeldSkillIds, listLeftOutSkills } from "./left-out-skills";
-import { countDeferredLessons, getSubjectProgress } from "./subject-progress";
-import {
-  chapterKeyOf,
-  getEarliestTodoDate,
-  getItemAreas,
-  listSubjectChapters,
-  withoutKey,
-} from "./syllabus-chapters";
+import { getSubjectProgress } from "./subject-progress";
+import { chapterKeyOf, getItemAreas, listSubjectChapters, withoutKey } from "./syllabus-chapters";
 import {
   type SyllabusInput,
   type SyllabusItem,
@@ -54,12 +46,10 @@ function getSharedWith({
 function sumPlannedLessons({
   itemArea,
   items,
-  skills,
   subjects,
 }: {
   itemArea: (item: SyllabusItem) => string | null;
   items: readonly SyllabusItem[];
-  skills: SyllabusInput["skills"];
   subjects: readonly SyllabusSubject[];
 }): SyllabusView["lessons"] {
   const planned = new Set(
@@ -68,14 +58,13 @@ function sumPlannedLessons({
 
   const { lessonsDone, lessonsKnown, lessonsTotal } = getSubjectProgress(
     items.filter((item) => planned.has(itemArea(item) ?? "")),
-    skills,
   );
 
   return { done: lessonsDone + lessonsKnown, known: lessonsKnown, total: lessonsTotal };
 }
 
 /** Why a subject can be out of the plan while the exam still tests it, so the goal counts it. */
-const COUNTED_OUT = new Set<NotPlannedReason>(["pastBasics", "skippedBase", "time"]);
+const COUNTED_OUT = new Set<NotPlannedReason>(["pastBasics", "skippedBase"]);
 
 /** Excluded subjects show preparation only while their weighted sections still contribute to the goal. */
 function measureSubject({
@@ -157,18 +146,15 @@ export function buildSyllabus(
 ): Omit<SyllabusView, "examDocument" | "goal" | "knownTopicsReturn" | "sharedExams"> {
   const {
     areaCourses,
-    deadline = true,
     knownSkillIds,
     notice,
-    ordered,
     sections = null,
     shared,
     skills,
     skippedAreas,
-    todayBlocks = [],
   } = input;
 
-  const items = withinLessonScope({ deadline, items: input.items });
+  const { items } = input;
 
   const ordinary = skills.filter((skill) => !skill.extra);
   const extraIds = new Set(skills.filter((skill) => skill.extra).map((skill) => skill.skillId));
@@ -183,7 +169,7 @@ export function buildSyllabus(
   const mapped = kind === "notice" && ordinary.some((skill) => skill.topics.length > 0);
   const itemArea = getItemAreas({ items, skills });
   const skillNames = new Map(skills.map((skill) => [skill.skillId, skill.name]));
-  const next = findUpNextItem({ items, todayBlocks });
+  const next = items.find((item) => item.status === "todo");
   const nextKey = next ? chapterKeyOf(next) : null;
   const keys = toKeys(drafts.map((draft) => draft.name));
 
@@ -192,8 +178,6 @@ export function buildSyllabus(
       chapterTitles: input.chapterTitles,
       lessonsOf: countItemLessons,
       nextKey,
-      ordered,
-      outlinedUntil: input.outlinedUntil,
       skillNames,
       taughtSkillIds: input.taughtSkillIds ?? new Set(),
     },
@@ -229,7 +213,6 @@ export function buildSyllabus(
         items: { all: items, own },
         knownSkillIds,
         mapped: subjectMapped,
-        ordered,
         pastBasicsSkillIds: input.pastBasicsSkillIds,
         skills: { all: skills, own: ownSkills },
         skipped,
@@ -243,10 +226,9 @@ export function buildSyllabus(
     const topics = withHeadingStatuses(built);
 
     const notPlannedReason = getNotPlannedReason({
-      hasItems: own.length + countDeferredLessons(ownSkills) > 0,
+      hasItems: own.length > 0,
       hasSkills: ownSkills.length > 0,
       known: ownSkills.every((skill) => knownSkillIds.has(skill.skillId)),
-      ordered,
       skipped,
     });
 
@@ -270,7 +252,7 @@ export function buildSyllabus(
         skills: ownSkills,
         subject: { extra, notPlannedReason, topics },
       }),
-      ...getSubjectProgress(own, ownSkills),
+      ...getSubjectProgress(own),
       ...measureSubject({
         areas: draft.areas,
         notPlannedReason,
@@ -278,7 +260,6 @@ export function buildSyllabus(
       }),
       matrix: [...(draft.matrix ?? [])],
       name: draft.name,
-      nextDate: getEarliestTodoDate(own),
       notPlannedReason,
       questions: countQuestions({ draft, part: writtenPart, practice: input.writtenPractice }),
       share: draft.share,
@@ -305,7 +286,6 @@ export function buildSyllabus(
     lessons: sumPlannedLessons({
       itemArea,
       items: items.filter((item) => !extraIds.has(item.skillId ?? "")),
-      skills: ordinary,
       subjects,
     }),
     noticeUrl: fromNotice?.url ?? null,

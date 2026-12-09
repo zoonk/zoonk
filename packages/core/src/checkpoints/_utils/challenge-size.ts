@@ -10,7 +10,7 @@ import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conv
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
 import { WEEKLY_CHECKPOINT_MINUTES } from "../../plans/planner/plan-days";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { countAskableQuestions } from "../../sessions/_utils/askable-questions";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type ChallengeSection, type ChallengeView } from "../challenge-contract";

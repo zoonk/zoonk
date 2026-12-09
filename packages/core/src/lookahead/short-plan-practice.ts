@@ -5,9 +5,9 @@ import { toListeningExam } from "../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../exams/listening/listening-skills";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { toLearnerExamGoal } from "../library/exams/words/learner-exam";
-import { addDays, daysBetween, fromIsoDate, getPlanCalendar } from "../plans/planner/plan-calendar";
+import { addDays, daysBetween, fromIsoDate, getPlanCalendar } from "../plans/path/plan-date";
 import { getExamDayRules, getPlannedMinutes } from "../plans/planner/plan-days";
-import { parsePlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
 import { isShortExam } from "../plans/planner/short-exam-plan";
 import { PRACTICE_MINUTES_PER_QUESTION } from "../sessions/block-minutes";
 

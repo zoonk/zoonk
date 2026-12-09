@@ -27,23 +27,16 @@ async function finishedChallengeFixture({
   });
 }
 
-/** A plan keeps the phase ends it shows only once the learner has taken one of its challenges. */
 export async function takenChallengeFixture({ date, planId }: { date: Date; planId: string }) {
   const item = await planItemFixture({
     completedAt: date,
     kind: "checkpoint",
     planId,
     position: -1,
-    scheduledFor: date,
     status: "done",
     titleSnapshot: "Weekly challenge",
   });
 
   await finishedChallengeFixture({ correctAnswers: 8, date, planItemId: item.id });
   return item;
-}
-
-/** A lost phase challenge stays to do in the plan; only its attempt says it was taken. */
-export function lostChallengeFixture({ date, planItemId }: { date: Date; planItemId: string }) {
-  return finishedChallengeFixture({ correctAnswers: 2, date, planItemId });
 }

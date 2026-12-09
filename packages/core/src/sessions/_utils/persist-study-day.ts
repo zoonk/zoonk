@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { markLearnerChanged, markPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { PlanConflictError } from "../../plans/plan-conflict";
-import { getItemKey } from "../../plans/planner/plan-items";
+import { getItemKey } from "../../plans/path/plan-items";
 import { oweMockCatchUp } from "../../plans/replan-after-mock";
 import { type PlannedStudyDay, getPlanAllocationBlocks } from "./plan-study-day";
 import { prepareSelectedPlanSave, saveSelectedPlan } from "./save-selected-plan";

@@ -1,8 +1,7 @@
 import "server-only";
 import { type GoalKind } from "@zoonk/db";
-import { getGoalPath, getGoalPlan } from "../../plans/get-goal-plan";
+import { getGoalPath } from "../../plans/get-goal-plan";
 import { type PlanPathView } from "../../plans/plan-path-view-contract";
-import { type PlanView } from "../../plans/plan-view-contract";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { isGoalPathSetupLeft } from "../onboarding/onboarding-steps";
 
@@ -11,7 +10,7 @@ type PlanTabView<Plan> = {
   plan: Plan;
 };
 
-export type PlanTabViewResult<Plan = PlanView> =
+export type PlanTabViewResult<Plan = PlanPathView> =
   | { status: "noGoal" | "notFound" | "preparing" | "unauthorized" }
   | { status: "ready"; view: PlanTabView<Plan> };
 
@@ -51,12 +50,6 @@ async function readPlanTab<Plan>({
       plan: result.plan,
     },
   };
-}
-
-export async function getPlanTabView(input: TabInput = {}): Promise<PlanTabViewResult> {
-  "use cache: private";
-
-  return readPlanTab({ input, read: getGoalPlan });
 }
 
 export async function getPlanTabPathView(

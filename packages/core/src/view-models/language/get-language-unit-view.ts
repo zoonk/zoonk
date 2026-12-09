@@ -25,7 +25,7 @@ import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
 import { mistakeLearnerText } from "../../mistakes/_utils/mistake-script";
 import { hasGoalPlanDeadline } from "../../plans/_utils/plan-end";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { getSession } from "../../users/get-session";
 import { buildPlanLessonRows } from "../_utils/plan-lesson-rows";
 import { readLessonSkills } from "./_utils/lesson-skills";

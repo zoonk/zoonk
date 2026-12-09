@@ -3,7 +3,7 @@ import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-loo
 import { type GoalTutorPage, type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { getWeeklyRecap } from "../../../milestones/get-weekly-recap";
 import { type WeekNumbers } from "../../../milestones/weekly-recap";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../../plans/path/plan-date";
 import { getUserProgress } from "../../../progress/progress-metrics";
 import { type Mission } from "../../../sessions/missions";
 import { type LinkScope, type SavedDay, loadSavedDay, toBlockLink } from "../plan-day-context";

@@ -4,7 +4,7 @@ import { type Goal, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { listFinishedLessonIds } from "../../../catalog/_utils/finished-lessons";
 import { readLessonMapSentences } from "../../../library/lessons/lesson-map";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../../plans/path/plan-date";
 import { matchesQuery } from "./lookup-text";
 
 const MAX_LESSONS = 3;

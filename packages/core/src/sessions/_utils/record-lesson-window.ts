@@ -13,7 +13,7 @@ import { recordLanguageLessonWindow } from "../../language/levels/record-languag
 import { getStepLanguageSkill } from "../../language/levels/skill-level-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { getRunStudySessionId } from "../../lesson-player/_utils/lesson-runs";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { offerAudienceFromWindow } from "./audience-window-offer";
 import {
   type ClosedLivingPlanWindow,

@@ -7,7 +7,7 @@ import { getCallTimeLeft } from "../../../entitlements/_utils/evaluate-usage";
 import { countUsage, getUsageCounts } from "../../../entitlements/_utils/usage-counts";
 import { readUsageTotals } from "../../../learner/facts/usage-totals";
 import { readUnitCallFact } from "../../../plans/_utils/unit-call-fact";
-import { getItemKey } from "../../../plans/planner/plan-items";
+import { getItemKey } from "../../../plans/path/plan-items";
 import { type SessionDayContext } from "../../../sessions/_utils/session-placement";
 import { type SessionPlanItem } from "../../../sessions/_utils/session-plan-item";
 import { readBlockPayload } from "../../../sessions/block-payload";

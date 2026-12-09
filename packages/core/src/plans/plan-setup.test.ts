@@ -13,8 +13,8 @@ import { placementItemBank } from "../learner/_test-utils/placement-tap-items";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { announceTestedOutItems } from "./announce-tested-out-items";
-import { createGoalPlan } from "./create-goal-plan";
-import { fitPlanToRoutine, runPlanSetupTask, selectRoutineMemory } from "./plan-setup";
+import { createGoalPath } from "./create-goal-plan";
+import { runPlanSetupTask } from "./plan-setup";
 import type * as NoticeDay from "../exams/_utils/notice-day";
 import type * as Announcement from "./announce-tested-out-items";
 
@@ -36,39 +36,12 @@ const TODAY = "2020-09-28";
 
 const dropped = () => new Error("Connection terminated unexpectedly");
 
-function mockFit(data: Awaited<ReturnType<typeof fitPlanToRoutineFacts>>["data"]) {
-  vi.mocked(fitPlanToRoutineFacts).mockResolvedValue({
-    data,
-    provenance: {
-      generatedAt: NOW.toISOString(),
-      latencyMs: 1,
-      model: "google/gemini-3.5-flash-lite",
-      promptVersion: "test",
-      provider: "google",
-      requestedModel: "google/gemini-3.5-flash-lite",
-      runId: "run-routine",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-}
-
-function mockLightWeek() {
-  mockFit({
-    operations: [{ kind: "addLightWeek", startDate: "2020-10-05" }],
-    reason: "The week of October 5 is lighter, since you travel then.",
-  });
-}
-
 async function routineGoal({ notes = 0 }: { notes?: number } = {}) {
   const user = await userFixture();
 
   const [library, unplanned] = await Promise.all([
     planLibraryFixture({ skills: [{ lessons: 4 }, { lessons: 3 }] }),
     unplannedGoalFixture({
-      dailyMinutes: 20,
       details: { answered: [] },
       settings: { startDate: TODAY },
       userId: user.id,
@@ -93,7 +66,6 @@ async function placedGoal() {
   const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 1 }] });
 
   const unplanned = await unplannedGoalFixture({
-    dailyMinutes: 12,
     details: { answered: ["level", "placement"], level: "intermediate" },
     settings: { startDate: TODAY },
     userId: user.id,
@@ -190,74 +162,20 @@ describe(runPlanSetupTask, () => {
   it("leaves a new plan's whole setup owed for the goal's run, with no model call", async () => {
     const { goal, library, plan } = await routineGoal();
 
-    await expect(createGoalPlan({ goalId: goal.id, graph: library.graph })).resolves.toStrictEqual({
-      setupTasks: ["placement", "routine"],
+    await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).resolves.toStrictEqual({
+      setupTasks: ["placement"],
       status: "created",
     });
 
-    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement", "routine"]);
+    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement"]);
     await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
     expect(selectRelevantMemoryFacts).not.toHaveBeenCalled();
     expect(fitPlanToRoutineFacts).not.toHaveBeenCalled();
   });
 
-  it("fits a new plan to the routine once: a failed fit throws for its retry, and a retry after the fit changes nothing", async () => {
-    const { goal, library, plan } = await routineGoal();
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    const memory = await selectRoutineMemory(goal.id);
-
-    expect(memory).toStrictEqual(["Travels the week of October 5"]);
-
-    vi.mocked(fitPlanToRoutineFacts).mockRejectedValueOnce(new Error("The provider is overloaded"));
-
-    await expect(fitPlanToRoutine({ goalId: goal.id, memory: memory ?? [] })).rejects.toThrow(
-      "The provider is overloaded",
-    );
-
-    await expect(readSetupTasks(plan.id)).resolves.toContain("routine");
-
-    mockLightWeek();
-    await fitPlanToRoutine({ goalId: goal.id, memory: memory ?? [] });
-    await fitPlanToRoutine({ goalId: goal.id, memory: memory ?? [] });
-
-    const changes = await prisma.planChange.findMany({ where: { planId: plan.id } });
-
-    expect(changes).toMatchObject([
-      { reason: "The week of October 5 is lighter, since you travel then.", status: "applied" },
-    ]);
-
-    expect(fitPlanToRoutineFacts).toHaveBeenCalledTimes(2);
-    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement"]);
-    await expect(selectRoutineMemory(goal.id)).resolves.toBeNull();
-  });
-
-  it("selects from a large memory, throwing for its retry instead of falling back", async () => {
-    const { goal, library, plan } = await routineGoal({ notes: 10 });
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    vi.mocked(selectRelevantMemoryFacts).mockRejectedValueOnce(new Error("Gateway down"));
-
-    await expect(selectRoutineMemory(goal.id)).rejects.toThrow("Gateway down");
-
-    vi.mocked(selectRelevantMemoryFacts).mockImplementationOnce(async ({ facts }) =>
-      facts.filter((fact) => fact.statement.startsWith("Travels")),
-    );
-
-    const memory = await selectRoutineMemory(goal.id);
-
-    expect(memory).toStrictEqual(["Travels the week of October 5"]);
-
-    mockLightWeek();
-    await fitPlanToRoutine({ goalId: goal.id, memory: memory ?? [] });
-
-    expect(fitPlanToRoutineFacts).toHaveBeenCalledWith(expect.objectContaining({ memory }));
-    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement"]);
-  });
-
   it("tests out what placement settled once: a failed announcement is retried with what the failed attempt tested out", async () => {
     const { goal, library, plan } = await placedGoal();
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     vi.mocked(announceTestedOutItems).mockRejectedValueOnce(dropped());
 
@@ -284,14 +202,14 @@ describe(runPlanSetupTask, () => {
       planItemIds: expect.arrayContaining(testedOut.map((item) => item.id)),
     });
 
-    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["routine"]);
+    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual([]);
   });
 
   it("asks about the notice's day once: a failed ask is retried, and a retry after it asks nothing", async () => {
     const { goal, library, plan } = await examInAnotherMonth();
 
-    await expect(createGoalPlan({ goalId: goal.id, graph: library.graph })).resolves.toMatchObject({
-      setupTasks: ["placement", "routine", "notice"],
+    await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).resolves.toMatchObject({
+      setupTasks: ["placement", "notice"],
     });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
@@ -318,6 +236,6 @@ describe(runPlanSetupTask, () => {
       },
     ]);
 
-    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement", "routine"]);
+    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement"]);
   });
 });

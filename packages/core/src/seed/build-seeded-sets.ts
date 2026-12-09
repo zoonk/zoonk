@@ -5,7 +5,7 @@ import { loadNewDayMissions } from "../sets/_utils/day-record";
 import { type SetFacts, loadSetFacts } from "../sets/_utils/set-facts";
 import { loadSetTitle } from "../sets/_utils/set-title";
 import { planStopBlock } from "../sets/_utils/stop-blocks";
-import { loadRightAnswers } from "./build-seeded-day";
+import { loadRightAnswers } from "./load-right-answers";
 import {
   type SeededSet,
   type SeededStop,

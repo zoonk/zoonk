@@ -1,21 +1,17 @@
 import "server-only";
 import { type Goal, type PlanItem, prisma } from "@zoonk/db";
-import { recordFollowUps } from "../follow-ups/owe-follow-ups";
-import { commitPlan } from "../plans/_utils/commit-plan";
 import { parsePlanChangePayload, toPlanChangePayload } from "../plans/_utils/plan-change-payload";
 import { loadPlanContext } from "../plans/_utils/plan-context";
 import { loadGoalPlannerLessons } from "../plans/_utils/planner-lessons";
-import { computePlan } from "../plans/_utils/replan";
 import { countLessons } from "../plans/_utils/stand-in-lessons";
 import { commitPath } from "../plans/path/commit-path";
 import { computePath } from "../plans/path/compute-path";
-import { applyPlanOperations } from "../plans/planner/plan-operations";
-import { type PlanGraph, parsePlanGraph } from "../plans/planner/plan-state";
+import { type PlanGraph, parsePlanGraph } from "../plans/path/plan-state";
 import {
   type PlannerLesson,
   assignLessonSkills,
   getStandInLessons,
-} from "../plans/planner/plan-units";
+} from "../plans/path/plan-units";
 
 type SeededPlan = { graph: PlanGraph; id: string; items: PlanItem[] };
 
@@ -105,7 +101,6 @@ async function addTestedOutStandIns({
       phase: skill.phase,
       planId: plan.id,
       position: lastPosition + 1 + index,
-      scheduledFor: testOut.scheduledFor,
       skillId: skill.skillId,
       status: "testedOut" as const,
       titleSnapshot: skill.name,
@@ -140,51 +135,6 @@ async function prepareHistory(goal: Goal): Promise<void> {
 
   const items = await writeLessonSkills({ lessons, plan: seeded });
   await addTestedOutStandIns({ items, lessons, plan: seeded });
-}
-
-/** Preserves persona history and this week's work; never calls a model. */
-export async function planSeededGoal({
-  goalId,
-  now,
-  todayMinutes,
-}: {
-  goalId: string;
-  now: Date;
-  todayMinutes?: number;
-}) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-
-  await prepareHistory(goal);
-
-  const context = await loadPlanContext({ goal, now });
-
-  if (!context) {
-    throw new Error(`The seeded goal ${goalId} has no plan.`);
-  }
-
-  const schedule = applyPlanOperations({
-    goalKind: goal.kind,
-    operations:
-      todayMinutes === undefined
-        ? []
-        : [
-            {
-              kind: "setWeekdayMinutes",
-              minutes: todayMinutes,
-              weekdays: [context.today.getUTCDay()],
-            },
-          ],
-    state: context.state,
-    today: context.today,
-  });
-
-  if ("error" in schedule) {
-    throw new Error(`The persona's schedule could not be set: ${schedule.error}`);
-  }
-
-  const computed = await computePlan({ context, mode: "automatic", now, state: schedule.state });
-
-  await commitPlan({ change: null, computed, context, owe: recordFollowUps, revalidation: "skip" });
 }
 
 export async function pathSeededGoal({ goalId, now }: { goalId: string; now: Date }) {

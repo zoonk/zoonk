@@ -33,7 +33,7 @@ import {
 } from "../library/items/item-writing-skill";
 import { loadUsedSituations } from "../library/items/used-situations";
 import { loadSkillPrerequisites } from "../library/skills/skill-prerequisites";
-import { parsePlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
 import { type PlacementChoice, type PlacementItemExam, getPickingExam } from "./item-exam";
 
 export type PlacementItemSkill = ItemWritingSkill & {

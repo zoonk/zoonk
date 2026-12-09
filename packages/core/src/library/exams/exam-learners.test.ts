@@ -14,7 +14,7 @@ import {
   SPECIALTY,
   specialtyBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import {
   countActiveSourceGoals,
   linkGoalToExamBlueprint,

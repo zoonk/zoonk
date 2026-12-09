@@ -9,17 +9,18 @@ import { getTargetDateBounds } from "../../plans/target-date-range";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { getOnboardingDraft } from "./get-onboarding-draft";
 
-function learnGoal({ targetDate, title }: { targetDate: string; title: string }) {
+function examGoal({ targetDate, title }: { targetDate: string; title: string }) {
   return {
     draft: {
       details: { purpose: "overview" },
-      kind: "learn",
+      kind: "exam",
       language: "en",
       prompt: title,
       targetDate,
       title,
     },
     examDates: [],
+    subjectIsDiscipline: false,
   };
 }
 
@@ -117,10 +118,10 @@ describe(getOnboardingDraft, () => {
       timeZone,
       understanding: {
         goals: [
-          learnGoal({ targetDate: today, title: "Learn chess" }),
-          learnGoal({ targetDate: tomorrow, title: "Learn Go" }),
-          learnGoal({ targetDate: max, title: "Learn bridge" }),
-          learnGoal({ targetDate: pastMax, title: "Learn poker" }),
+          examGoal({ targetDate: today, title: "Learn chess" }),
+          examGoal({ targetDate: tomorrow, title: "Learn Go" }),
+          examGoal({ targetDate: max, title: "Learn bridge" }),
+          examGoal({ targetDate: pastMax, title: "Learn poker" }),
         ],
         schedule: { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null },
         status: "goals",

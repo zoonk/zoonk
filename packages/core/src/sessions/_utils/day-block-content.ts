@@ -1,6 +1,6 @@
 import { type StudySessionBlock } from "@zoonk/db";
-import { type PlanState } from "../../plans/planner/plan-state";
-import { planWritingScope } from "../../plans/planner/plan-writing-scope";
+import { type PlanState } from "../../plans/path/plan-state";
+import { planWritingScope } from "../../plans/path/plan-writing-scope";
 import {
   getBlockItemIds,
   hasWritingProgress,

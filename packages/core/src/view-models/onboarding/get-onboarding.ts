@@ -17,8 +17,8 @@ import { readRecentCountries } from "../../learner/facts/recent-countries";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { readWarmUpState } from "../../library/warm-ups/claim-warm-up";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { type NoSitting } from "../../plans/plan-view-contract";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { findLearningProfileView } from "../../profile/_utils/learning-profile-view";
 import {
   getStateProfileSteps,
@@ -32,8 +32,6 @@ import {
   readOnboardingPlacement,
   readQuickTestMinutes,
 } from "./_utils/onboarding-placement";
-import { toOnboardingRoutine } from "./_utils/onboarding-routine";
-import { type PathOnboardingView, toPathOnboardingView } from "./_utils/path-onboarding-view";
 import {
   type OnboardingDateProblem,
   type OnboardingLibraryCourse,
@@ -42,14 +40,13 @@ import {
 } from "./onboarding-contract";
 import {
   getFollowUpQuestions,
-  getOnboardingSteps,
   getPathOnboardingSteps,
   getStepsThatDecideWhatFollows,
   isBookedExam,
   isPlanRevealOwed,
 } from "./onboarding-steps";
 
-export { type PathOnboardingView } from "./_utils/path-onboarding-view";
+export type PathOnboardingView = OnboardingView;
 
 export type OnboardingResult =
   | { onboarding: OnboardingView; status: "ready" }
@@ -120,7 +117,6 @@ function chooseOnboardingSteps({
   earlierGoals,
   goal,
   notice,
-  ordered,
   profile,
   profileState,
   view,
@@ -131,7 +127,6 @@ function chooseOnboardingSteps({
   earlierGoals: number;
   goal: Pick<Goal, "details" | "kind" | "language" | "planRevealedAt" | "replacesGoalId">;
   notice: Awaited<ReturnType<typeof findExamNotice>>;
-  ordered: boolean;
   profile: Awaited<ReturnType<typeof findLearningProfileView>>;
   profileState: Awaited<ReturnType<typeof readProfileQuestionState>>;
   view: GoalView;
@@ -139,14 +134,14 @@ function chooseOnboardingSteps({
   const stepOptions = {
     goal: {
       dateProblem: dateProblem?.kind ?? null,
-      daysUnknown: notice.daysUnknown || (ordered && notice.fromMaterial),
+      daysUnknown: notice.daysUnknown || notice.fromMaterial,
       details,
       hasUnpickedChoice: notice.hasUnpickedChoice,
       hasUnpickedRequiredChoice: notice.hasUnpickedRequiredChoice,
       kind: goal.kind,
       planRevealed: goal.planRevealedAt !== null,
       replacesGoalId: goal.replacesGoalId,
-      targetDate: view.targetDate,
+      targetDate: view.examDate,
     },
     profile: { hasBuddy: profile.buddy.picked, hasEarlierGoals: earlierGoals > 0 },
     profileSteps: getStateProfileSteps({ goal, state: profileState }),
@@ -155,20 +150,16 @@ function chooseOnboardingSteps({
   const publicDate =
     notice.fromMaterial || bookedExam ? null : (notice.examDays?.days[0] ?? notice.examDate);
 
-  return ordered
-    ? getPathOnboardingSteps({ ...stepOptions, publicDate })
-    : getOnboardingSteps(stepOptions);
+  return getPathOnboardingSteps({ ...stepOptions, publicDate });
 }
 
 /** Requires ownership; uncached so every answer immediately changes the remaining screens. */
-async function readOnboarding({
+export async function getPathOnboarding({
   goalId,
   locale = "en",
-  ordered = false,
 }: {
   goalId: string;
   locale?: SupportedLocale;
-  ordered?: boolean;
 }): Promise<OnboardingResult> {
   const owned = await findOwnedGoal(goalId);
 
@@ -225,7 +216,6 @@ async function readOnboarding({
     earlierGoals,
     goal,
     notice,
-    ordered,
     profile,
     profileState,
     view,
@@ -251,19 +241,6 @@ async function readOnboarding({
 
   const steps = plannedSteps.filter((step) => step !== "placement" || placement !== null);
 
-  const routine = toOnboardingRoutine({
-    bookedExam,
-    courseStart,
-    details,
-    goal,
-    goalDate: view.targetDate,
-    goalIds,
-    notice,
-    ordered,
-    profileState,
-    today,
-  });
-
   return {
     onboarding: {
       bookedExam,
@@ -271,7 +248,7 @@ async function readOnboarding({
         defaultCountry: goal.kind === "exam" ? null : view.languageCountry,
         suggested: view.suggested,
       },
-      dateProblem: ordered && dateProblem?.kind !== "noSitting" ? null : dateProblem,
+      dateProblem: dateProblem?.kind === "noSitting" ? dateProblem : null,
       decidesWhatFollows: getStepsThatDecideWhatFollows(goal.kind),
       examChoices: notice.choices,
       examDays: bookedExam ? null : notice.examDays,
@@ -295,29 +272,8 @@ async function readOnboarding({
       profile: toProfileQuestionsView({ locale, state: profileState }),
       quickTestMinutes: readQuickTestMinutes({ kind: goal.kind, placement }),
       steps,
-      ...routine,
       warmUp,
     },
     status: "ready",
   };
-}
-
-type OnboardingRequest = Omit<Parameters<typeof readOnboarding>[0], "ordered">;
-
-export function getOnboarding(input: OnboardingRequest): Promise<OnboardingResult> {
-  return readOnboarding(input);
-}
-
-export async function getPathOnboarding(
-  input: OnboardingRequest,
-): Promise<
-  { onboarding: PathOnboardingView; status: "ready" } | { status: "notFound" | "unauthorized" }
-> {
-  const result = await readOnboarding({ ...input, ordered: true });
-
-  if (result.status !== "ready") {
-    return result;
-  }
-
-  return { onboarding: toPathOnboardingView(result.onboarding), status: "ready" };
 }

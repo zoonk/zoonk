@@ -1,4 +1,4 @@
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { getBlockWait } from "../block-wait";
 import { isSameDayWork, resolveDayBlock, toDayBlockRef } from "../day-block";
 import { type DayTargetStatus, type OpenDayTarget } from "../open-day-contract";

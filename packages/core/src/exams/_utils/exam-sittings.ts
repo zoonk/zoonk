@@ -1,4 +1,4 @@
-import { addDays, daysBetween, fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
+import { addDays, daysBetween, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 
 const SITTING_GAP_DAYS = 14;
 

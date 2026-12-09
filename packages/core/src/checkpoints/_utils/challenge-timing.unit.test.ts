@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { addDays, toIsoDate } from "../../plans/planner/plan-calendar";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { addDays, toIsoDate } from "../../plans/path/plan-date";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { toBlockPayload } from "../../sessions/block-payload";
 import { getChallengeTimings } from "./challenge-timing";
 

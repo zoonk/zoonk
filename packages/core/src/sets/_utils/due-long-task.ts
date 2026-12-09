@@ -1,5 +1,5 @@
 import { FINAL_STRETCH_DAYS } from "../../exams/final-stretch/final-stretch-rules";
-import { type WrittenCadence } from "../../plans/planner/plan-state";
+import { type WrittenCadence } from "../../plans/path/plan-state";
 
 /** So close to the exam, a full paper would take the place of rest. */
 const NO_MOCK_DAYS = 3;

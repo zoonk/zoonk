@@ -3,7 +3,7 @@ import "server-only";
 import { readTodayPlanSession } from "../../learner/facts/today-plan-session";
 import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
 import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { previewTodayBlocks } from "../../sessions/_utils/read-study-day";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
 import { readBlockPayload } from "../../sessions/block-payload";

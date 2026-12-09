@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { findMockToFollow } from "../plans/_utils/mock-misses";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { seedPersonaCopy } from "../seed/seed";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { toDayBlockRef } from "./day-block";

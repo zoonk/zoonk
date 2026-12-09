@@ -5,6 +5,7 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
+import { acceptAudience, findAudienceOperation } from "../_utils/audience-change";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
 import { getPathQuote } from "../_utils/plan-change-quote";
@@ -94,7 +95,7 @@ async function acceptChange({
         throw new PlanConflictError();
       }
 
-      await savePlanSnapshot({ changeId: change.id, context, tx, withDay: false });
+      await savePlanSnapshot({ changeId: change.id, context, tx });
 
       await replaceWaitingProposals({
         applied: true,
@@ -175,19 +176,19 @@ async function answerPathChange({
   }
 
   if (decision.status === "applied") {
-    return acceptChange({ change, context, onLessonStates, quote: decision.quote });
+    const audience = findAudienceOperation(payload.operations);
+
+    return audience
+      ? acceptAudience({ audience: audience.audience, change, context })
+      : acceptChange({ change, context, onLessonStates, quote: decision.quote });
   }
 
-  if (decision.status === "declined") {
-    const { count } = await prisma.planChange.updateMany({
-      data: { status: "declined" },
-      where: { id: change.id, status: "proposed" },
-    });
+  const { count } = await prisma.planChange.updateMany({
+    data: { status: "declined" },
+    where: { id: change.id, status: "proposed" },
+  });
 
-    return count === 0 ? { status: "gone" as const } : null;
-  }
-
-  return null;
+  return count === 0 ? { status: "gone" as const } : null;
 }
 
 export async function decidePathChange({ changeId, decision, goalId, onLessonStates }: Input) {

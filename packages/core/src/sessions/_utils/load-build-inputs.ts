@@ -5,8 +5,8 @@ import {
   type AlphabetIntro,
   loadAlphabetIntro,
 } from "../../library/language/alphabet/alphabet-intro";
-import { getItemKey } from "../../plans/planner/plan-items";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { getItemKey } from "../../plans/path/plan-items";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { type PlannedLesson, type SessionBuildInput, buildSessionBlocks } from "../session-builder";
 import { listDayCheckpoints, loadDayBosses, loadDayWeeklyActivities } from "./day-checkpoints";
 import { pickDayLessons } from "./day-lessons";

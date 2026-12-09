@@ -7,7 +7,6 @@ import { type pathOnboardingDraftViewSchema } from "../onboarding-view-schemas";
 export type PathOnboardingDraftView = z.infer<typeof pathOnboardingDraftViewSchema>;
 
 export function toPathGoalDraft({
-  dailyMinutes: _dailyMinutes,
   details,
   targetDate,
   ...draft

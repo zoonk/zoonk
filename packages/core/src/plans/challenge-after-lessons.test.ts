@@ -6,13 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { takenChallengeFixture } from "./_test-utils/taken-challenge";
-import { createGoalPlan } from "./create-goal-plan";
-import { refreshGoalPlan } from "./refresh-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 /** A Sunday in 2020, before the learning events other tests write, which estimates read. */
 const SUNDAY = new Date("2020-09-27T12:00:00Z");
 
-async function setup({ dailyMinutes, lessons }: { dailyMinutes: number; lessons: number[] }) {
+async function setup({ lessons }: { lessons: number[] }) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
@@ -21,7 +21,6 @@ async function setup({ dailyMinutes, lessons }: { dailyMinutes: number; lessons:
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes,
     settings: { startDate: "2020-09-27" },
     targetDate: new Date("2020-12-31T00:00:00Z"),
     timezone: "UTC",
@@ -29,7 +28,7 @@ async function setup({ dailyMinutes, lessons }: { dailyMinutes: number; lessons:
   });
 
   await takenChallengeFixture({ date: new Date("2020-09-20T00:00:00Z"), planId: plan.id });
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   return { goal, library, plan };
@@ -37,7 +36,7 @@ async function setup({ dailyMinutes, lessons }: { dailyMinutes: number; lessons:
 
 async function comeBack({ days, goalId }: { days: number; goalId: string }) {
   vi.setSystemTime(new Date(SUNDAY.getTime() + days * MS_PER_DAY));
-  await refreshGoalPlan({ goalId });
+  await refreshGoalPath({ goalId });
 }
 
 async function studyToday({
@@ -138,7 +137,7 @@ describe("a phase's challenge after missed days", () => {
   });
 
   it("comes after the lessons it tests, moving the later phase ends it would pass", async () => {
-    const { goal, library, plan } = await setup({ dailyMinutes: 24, lessons: [3, 3, 3, 3, 3] });
+    const { goal, library, plan } = await setup({ lessons: [3, 3, 3, 3, 3] });
 
     await comeBack({ days: 2, goalId: goal.id });
 
@@ -167,7 +166,7 @@ describe("a phase's challenge after missed days", () => {
   ])(
     "comes the day after its own lessons, before the next phase's that came due ($away days away, studied: $studied)",
     async ({ away, studied }) => {
-      const { goal, library, plan } = await setup({ dailyMinutes: 12, lessons: [8, 8, 8, 8] });
+      const { goal, library, plan } = await setup({ lessons: [8, 8, 8, 8] });
 
       if (studied) {
         await studyToday({ goal, planId: plan.id });
@@ -186,7 +185,7 @@ describe("a phase's challenge after missed days", () => {
   );
 
   it("leaves no empty week for a learner who studies every day after two weeks away", async () => {
-    const { goal, library, plan } = await setup({ dailyMinutes: 12, lessons: [8, 8, 8, 8] });
+    const { goal, library, plan } = await setup({ lessons: [8, 8, 8, 8] });
 
     await studyToday({ goal, planId: plan.id });
     await comeBack({ days: 14, goalId: goal.id });

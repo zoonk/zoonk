@@ -8,7 +8,7 @@ import {
   getLearnerModelCacheTag,
   getUserProgressCacheTag,
 } from "../../cache/tags";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { dropSessionTestQuestions } from "../../sessions/_utils/drop-test-questions";
 import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { writeLearnerChange } from "../_utils/write-learner-change";

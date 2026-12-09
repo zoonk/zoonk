@@ -4,7 +4,7 @@ import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { decidePathChange } from "../../plans/decide-plan-change";
 import { getGoalPlan } from "../../plans/get-goal-plan";
 import { getPlanTimeAdvice } from "../../plans/get-time-advice";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";

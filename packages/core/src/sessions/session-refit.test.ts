@@ -12,7 +12,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { runOwedSettlements } from "./_test-utils/owed-settlements";
 import { completeLessonPlanItems } from "./_utils/plan-items";
 import { refitSessionLessons } from "./_utils/refit-session-lessons";

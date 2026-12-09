@@ -12,19 +12,19 @@ import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
 import { loadPlacementPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut, markSkillsKnown } from "../learner/_utils/known-skills";
-import { getGoalPreparation } from "../preparation/get-goal-preparation";
+import { getPathGoalPreparation } from "../preparation/get-goal-preparation";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { readBlockPayload } from "../sessions/block-payload";
 import { startStudyBlock } from "../sessions/start-study-block";
-import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { finishChallengesFixture } from "./_test-utils/finish-challenges";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { loadPlanChangeView } from "./_utils/owned-plan";
 import { parsePlanChangePayload } from "./_utils/plan-change-payload";
-import { createGoalPlan } from "./create-goal-plan";
-import { type PlanGraph } from "./planner/plan-state";
+import { createGoalPath } from "./create-goal-plan";
+import { type PlanGraph } from "./path/plan-state";
 
 const TODAY = new Date("2026-10-08T00:00:00Z");
 const STUDY_DAY_SECONDS = 30 * 60;
@@ -85,7 +85,7 @@ type Shape = {
 
 async function setup(
   shape: Shape,
-  { dailyMinutes = 30, testOut = true }: { dailyMinutes?: number; testOut?: boolean } = {},
+  { testOut = true }: { dailyMinutes?: number; testOut?: boolean } = {},
 ) {
   const user = await userFixture();
 
@@ -109,7 +109,7 @@ async function setup(
 
   const { goal, plan } = await unplannedGoalFixture({
     createdAt: TODAY,
-    dailyMinutes,
+
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
     kind: "exam",
@@ -172,7 +172,7 @@ async function setup(
 
   mockSession(user.id);
 
-  await createGoalPlan({
+  await createGoalPath({
     goalId: goal.id,
     graph: withTopics({ graph: library.graph, topics: shape.topics }),
   });
@@ -229,7 +229,7 @@ async function loadLessonItems({ planId, skillId }: { planId: string; skillId: s
 }
 
 async function readCoverage(goalId: string) {
-  const result = await getGoalPreparation(goalId);
+  const result = await getPathGoalPreparation(goalId);
 
   if (result.status !== "ready") {
     throw new Error(`Expected preparation, got ${result.status}`);
@@ -483,7 +483,7 @@ describe("a known topic Pedro's time left without lessons", () => {
   it("brings its lessons into the plan when practice misses it", async () => {
     const { goal, itemsOf, ordinary, plan } = await setup(
       { ...PEDRO, blueprint: PUBLIC_EXAM.blueprint },
-      { dailyMinutes: 10, testOut: false },
+      { testOut: false },
     );
 
     await expect(loadLessonItems({ planId: plan.id, skillId: ordinary.id })).resolves.toStrictEqual(
@@ -609,7 +609,7 @@ describe("a free learner's known topic on an older exam goal", () => {
 
     expect(itemsOf(ordinary).some((item) => asked.has(item.id))).toBe(true);
 
-    await expect(getSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
+    await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
       syllabus: { knownTopicsReturn: "practice" },
     });
   });

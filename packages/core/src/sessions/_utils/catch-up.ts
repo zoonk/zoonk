@@ -2,9 +2,9 @@ import { type PlanItem, type StudyFreshStart, type TransactionClient, prisma } f
 import "server-only";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
+import { parsePlanSettings } from "../../plans/path/plan-state";
+import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { readBlockPayload } from "../block-payload";
 import { type PlannedLesson } from "../session-builder";
 import { type DayBlockInput } from "./day-block-view";

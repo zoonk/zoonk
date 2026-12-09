@@ -1,8 +1,8 @@
 import { isPhaseChallenge } from "../../checkpoints/_utils/challenge-reach";
 import { getProduceMinutes } from "../../exams/essays/produce-block";
 import { listLessonRedoDates } from "../../plans/_utils/lesson-redos";
-import { type ExistingPlanItem } from "../../plans/planner/plan-items";
-import { type LessonRedo } from "../../plans/planner/plan-state";
+import { type ExistingPlanItem } from "../../plans/path/plan-items";
+import { type LessonRedo } from "../../plans/path/plan-state";
 import { type LessonCapacityShape, getLessonCapacity } from "../../plans/planner/schedule-units";
 import { type PlannedBlock, type SessionBuildInput } from "../session-builder";
 

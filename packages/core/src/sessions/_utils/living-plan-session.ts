@@ -2,7 +2,7 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type GoalPlan, getSkillOwners } from "../../learner/_utils/goal-skill-graph";
-import { fromIsoDate } from "../../plans/planner/plan-calendar";
+import { fromIsoDate } from "../../plans/path/plan-date";
 import { type ClosedLivingPlanWindow, readLivingPlanWindow } from "./living-plan-window";
 
 type SessionSignals = {

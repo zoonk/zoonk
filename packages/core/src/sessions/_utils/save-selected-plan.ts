@@ -12,7 +12,7 @@ import { type PlanChangeRecord } from "../../plans/_utils/replan";
 import { getSettledPlanChange } from "../../plans/_utils/settled-change";
 import { type PlanWrite, saveProposalPreviews, writePlan } from "../../plans/_utils/write-plan";
 import { PHASE_DATES_SOURCE } from "../../plans/plan-change-contract";
-import { type PlanState } from "../../plans/planner/plan-state";
+import { type PlanState } from "../../plans/path/plan-state";
 import { type SelectedDayPlan } from "./selected-day-plan";
 
 function getSelectedPlanChange(selection: SelectedDayPlan): PlanChangeRecord | null {

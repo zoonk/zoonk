@@ -5,9 +5,9 @@ import { loadDatedClaims } from "../../learner/_utils/load-skill-claims";
 import { type ClaimEvent } from "../../learner/_utils/skill-claims";
 import { loadCourseStarts, priorityCourseStarts } from "../../plans/_utils/course-starts";
 import { loadExamFacts } from "../../plans/_utils/planner-exam-facts";
-import { findAnnouncedSkillIds } from "../../plans/planner/announced-lessons";
-import { type PlanGraph } from "../../plans/planner/plan-state";
-import { findFrequentSkillIds } from "../../plans/planner/topic-weights";
+import { findAnnouncedSkillIds } from "../../plans/path/announced-lessons";
+import { type PlanGraph } from "../../plans/path/plan-state";
+import { findFrequentSkillIds } from "../../plans/path/topic-weights";
 import { readBlockPayload } from "../block-payload";
 
 /** first must receive questions even on short days; last is optional. Rotate claims by lastAsked rather than studying order. */

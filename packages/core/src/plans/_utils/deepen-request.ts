@@ -1,10 +1,9 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { listFinishedLessonIds } from "../../catalog/_utils/finished-lessons";
+import { getSkillArea } from "../path/graph-areas";
+import { type PlanGraphSkill } from "../path/plan-state";
 import { type DeepenTopicOperation } from "../plan-contract";
-import { getSkillArea } from "../planner/graph-areas";
-import { addDays, toIsoDate } from "../planner/plan-calendar";
-import { type PlanGraphSkill } from "../planner/plan-state";
 import {
   type DeepenLesson,
   findDeepenLessons,
@@ -84,13 +83,11 @@ export async function prepareDeepening({
   count,
   lesson,
   objective,
-  payFrom,
 }: {
   context: PlanContext;
   count?: number;
   lesson: PlanEditLesson;
   objective: string;
-  payFrom?: string[];
 }): Promise<DeepenTopicOperation> {
   const { anchor, finished, skill } = lesson;
   const selected = context.state.settings.deepenings ?? [];
@@ -117,20 +114,14 @@ export async function prepareDeepening({
     kind: "deepenTopic",
     lessonIds: ready.map(({ id }) => id),
     objective,
-    ...(payFrom?.length && { payFrom }),
-    redo: finished
-      ? {
-          from: toIsoDate(addDays(context.today, 1)),
-          minutes: Math.max(1, anchor.estimatedMinutes),
-        }
-      : null,
+    redo: finished ? { minutes: Math.max(1, anchor.estimatedMinutes) } : null,
     requestId: randomUUID(),
     skillId: skill.skillId,
     write: ready.length === 0 ? 1 : 0,
   };
 }
 
-export type PlannedTopic = { date: string | null; title: string };
+export type PlannedTopic = { title: string };
 
 export async function matchPlannedTopic({
   context,
@@ -178,18 +169,5 @@ export async function matchPlannedTopic({
     }
   }
 
-  const [upcoming] = matches
-    .filter(
-      (item) => item.status === "todo" && item.scheduledFor && item.scheduledFor >= context.today,
-    )
-    .toSorted((a, b) => Number(a.scheduledFor) - Number(b.scheduledFor));
-
-  return direct.size > 0 || matches.length > 0
-    ? {
-        plannedTopic: {
-          date: upcoming?.scheduledFor ? toIsoDate(upcoming.scheduledFor) : null,
-          title: objective,
-        },
-      }
-    : undefined;
+  return direct.size > 0 || matches.length > 0 ? { plannedTopic: { title: objective } } : undefined;
 }

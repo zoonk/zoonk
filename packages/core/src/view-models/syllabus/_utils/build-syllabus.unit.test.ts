@@ -18,14 +18,11 @@ function lesson(
     kind: "lesson",
     lessonId: `lesson-${attrs.skillId}-${attrs.chapterId}`,
     phase: 0,
-    scheduledFor: null,
     status: "todo",
     titleSnapshot: "A lesson",
     ...attrs,
   };
 }
-
-const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 const notice: SyllabusInput["notice"] = {
   courseWeights: null,
@@ -82,15 +79,10 @@ function oldGraphInput(): SyllabusInput {
       ["ch-process", "Espécies de proposições"],
     ]),
     items: [
-      lesson({
-        chapterId: "ch-ortho",
-        scheduledFor: day("2026-10-06"),
-        skillId: "s-ortho",
-        status: "done",
-      }),
-      lesson({ chapterId: "ch-const", scheduledFor: day("2026-10-06"), skillId: "s-const" }),
-      lesson({ chapterId: "ch-ortho", scheduledFor: day("2026-10-07"), skillId: "s-ortho" }),
-      lesson({ chapterId: "ch-process", scheduledFor: day("2026-10-20"), skillId: "s-process" }),
+      lesson({ chapterId: "ch-ortho", skillId: "s-ortho", status: "done" }),
+      lesson({ chapterId: "ch-const", skillId: "s-const" }),
+      lesson({ chapterId: "ch-ortho", skillId: "s-ortho" }),
+      lesson({ chapterId: "ch-process", skillId: "s-process" }),
       lesson({
         chapterId: null,
         lessonId: null,
@@ -186,7 +178,6 @@ describe(buildSyllabus, () => {
       imageUrl: null,
       lessonsDone: 1,
       lessonsTotal: 2,
-      nextDate: "2026-10-07",
       notPlannedReason: null,
       share: 0.5,
       shortName: PT,
@@ -199,7 +190,6 @@ describe(buildSyllabus, () => {
         frequency: null,
         heading: null,
         name,
-        nextDate: null,
         notPlannedReason: null,
         status: null,
       })),
@@ -212,7 +202,6 @@ describe(buildSyllabus, () => {
         known: false,
         lessonsDone: 1,
         lessonsTotal: 2,
-        nextDate: "2026-10-07",
         plannedLessons: null,
         position: 1,
         skillId: null,
@@ -231,14 +220,13 @@ describe(buildSyllabus, () => {
     expect(syllabus.subjects[3]?.chapters).toStrictEqual([
       {
         chapterId: null,
-        far: false,
+        far: true,
         known: false,
         lessonsDone: 0,
         lessonsTotal: 1,
-        nextDate: null,
         plannedLessons: null,
         position: 1,
-        skillId: null,
+        skillId: "s-strategy",
         state: "upcoming",
         title: "Gerenciar o tempo da prova",
         writing: true,
@@ -253,20 +241,11 @@ describe(buildSyllabus, () => {
       ...input,
       items: [
         lesson({ chapterId: "ch-ortho", skillId: "s-ortho", status: "done" }),
-        lesson({
-          chapterId: "ch-cohesion",
-          scheduledFor: day("2026-10-08"),
-          skillId: "s-cohesion",
-          status: "done",
-        }),
-        lesson({
-          chapterId: "ch-cohesion",
-          scheduledFor: day("2026-10-09"),
-          skillId: "s-cohesion",
-        }),
-        lesson({ chapterId: "ch-const", scheduledFor: day("2026-10-10"), skillId: "s-const" }),
-        lesson({ chapterId: "ch-rules", scheduledFor: day("2026-10-12"), skillId: "s-rules" }),
-        lesson({ chapterId: "ch-house", scheduledFor: day("2026-10-15"), skillId: "s-house" }),
+        lesson({ chapterId: "ch-cohesion", skillId: "s-cohesion", status: "done" }),
+        lesson({ chapterId: "ch-cohesion", skillId: "s-cohesion" }),
+        lesson({ chapterId: "ch-const", skillId: "s-const" }),
+        lesson({ chapterId: "ch-rules", skillId: "s-rules" }),
+        lesson({ chapterId: "ch-house", skillId: "s-house" }),
       ],
       knownSkillIds: new Set(),
       pastBasicsSkillIds: new Set(),
@@ -308,16 +287,11 @@ describe(buildSyllabus, () => {
     expect(portuguese?.topicsStudied).toBe(1);
 
     expect(
-      portuguese?.topics.map((topic) => [
-        topic.name,
-        topic.status,
-        topic.notPlannedReason,
-        topic.nextDate,
-      ]),
+      portuguese?.topics.map((topic) => [topic.name, topic.status, topic.notPlannedReason]),
     ).toStrictEqual([
-      ["Ortografia", "studied", null, null],
-      ["Coesão textual", "inProgress", null, "2026-10-09"],
-      ["Tempos verbais", "notPlanned", "time", null],
+      ["Ortografia", "studied", null],
+      ["Coesão textual", "inProgress", null],
+      ["Tempos verbais", "notPlanned", "missing"],
     ]);
 
     expect(portuguese?.topics[1]?.chapters.map((chapter) => chapter.chapterId)).toStrictEqual([
@@ -357,83 +331,12 @@ describe(buildSyllabus, () => {
     ]);
   });
 
-  it("never counts lessons set aside as studied or known", () => {
-    const skills = [
-      { area: PT, name: "Aplicar a ortografia", skillId: "s-ortho", topics: ["Ortografia"] },
-      { area: PT, name: "Analisar a coesão", skillId: "s-cohesion", topics: ["Coesão textual"] },
-      { area: PT, name: "Usar tempos verbais", skillId: "s-verbs", topics: ["Tempos verbais"] },
-      { area: PT, name: "Usar a crase", skillId: "s-crase", topics: ["Crase"] },
-    ];
-
-    const items = [
-      lesson({ chapterId: "ch-ortho", lessonId: "ortho-1", skillId: "s-ortho", status: "done" }),
-      lesson({ chapterId: "ch-ortho", lessonId: "ortho-2", skillId: "s-ortho", status: "skipped" }),
-      lesson({ chapterId: "ch-cohesion", skillId: "s-cohesion", status: "skipped" }),
-      lesson({ chapterId: "ch-verbs", skillId: "s-verbs", status: "testedOut" }),
-      lesson({ chapterId: "ch-crase", lessonId: "crase-1", skillId: "s-crase", status: "skipped" }),
-      lesson({ chapterId: "ch-crase", lessonId: "crase-2", skillId: "s-crase", status: "todo" }),
-    ];
-
-    const withCrase = notice && {
-      ...notice,
-      subjects: notice.subjects.map((subject) =>
-        subject.name === PT ? { ...subject, topics: [...subject.topics, "Crase"] } : subject,
-      ),
-    };
-
-    const [portuguese] = buildSyllabus({
-      ...oldGraphInput(),
-      items,
-      notice: withCrase,
-      skills,
-    }).subjects;
-
-    expect(
-      portuguese?.topics.map((topic) => [
-        topic.name,
-        topic.status,
-        topic.notPlannedReason,
-        topic.chapters.map((chapter) => chapter.chapterId),
-      ]),
-    ).toStrictEqual([
-      ["Ortografia", "inProgress", "time", ["ch-ortho"]],
-      ["Coesão textual", "notPlanned", "time", []],
-      ["Tempos verbais", "known", null, ["ch-verbs"]],
-      ["Crase", "toStudy", null, ["ch-crase"]],
-    ]);
-
-    expect(
-      portuguese?.chapters.map(({ chapterId, lessonsDone, lessonsTotal, state }) => [
-        chapterId,
-        lessonsDone,
-        lessonsTotal,
-        state,
-      ]),
-    ).toStrictEqual([
-      ["ch-verbs", 1, 1, "done"],
-      ["ch-ortho", 1, 2, "upcoming"],
-      ["ch-cohesion", 0, 1, "upcoming"],
-      ["ch-crase", 0, 2, "current"],
-    ]);
-
-    expect(portuguese).toMatchObject({ lessonsDone: 1, lessonsKnown: 1, topicsStudied: 0 });
-
-    const [takenOut] = buildSyllabus({
-      ...oldGraphInput(),
-      items: items.filter((item) => item.skillId === "s-cohesion"),
-      skills,
-      skippedAreas: [PT],
-    }).subjects;
-
-    expect(takenOut?.topics[1]).toMatchObject({ chapters: [], status: "notPlanned" });
-  });
-
   it("shows what the learner studied of a subject they took out, with the note that they took it out", () => {
     const syllabus = buildSyllabus({
       ...oldGraphInput(),
       items: [
         lesson({ chapterId: "ch-ortho", skillId: "s-ortho", status: "done" }),
-        lesson({ chapterId: "ch-const", scheduledFor: day("2026-10-10"), skillId: "s-const" }),
+        lesson({ chapterId: "ch-const", skillId: "s-const" }),
       ],
       knownSkillIds: new Set(),
       pastBasicsSkillIds: new Set(),
@@ -480,18 +383,12 @@ describe(buildSyllabus, () => {
       ...input,
       items: [
         ...input.items,
-        lesson({
-          chapterId: null,
-          lessonId: null,
-          lessons: 4,
-          scheduledFor: day("2026-10-09"),
-          skillId: "s-ortho",
-        }),
+        lesson({ chapterId: null, lessonId: null, lessons: 4, skillId: "s-ortho" }),
       ],
       taughtSkillIds: new Set(["s-ortho"]),
     };
 
-    const syllabus = buildSyllabus({ ...withStandIn, outlinedUntil: "2026-10-08" });
+    const syllabus = buildSyllabus({ ...withStandIn });
 
     expect(syllabus.subjects[0]?.chapters).toStrictEqual([
       {
@@ -500,7 +397,6 @@ describe(buildSyllabus, () => {
         known: false,
         lessonsDone: 1,
         lessonsTotal: 2,
-        nextDate: "2026-10-07",
         plannedLessons: null,
         position: 1,
         skillId: null,
@@ -514,7 +410,6 @@ describe(buildSyllabus, () => {
         known: false,
         lessonsDone: 0,
         lessonsTotal: 4,
-        nextDate: "2026-10-09",
         plannedLessons: 4,
         position: 2,
         skillId: "s-ortho",
@@ -524,26 +419,13 @@ describe(buildSyllabus, () => {
       },
     ]);
 
-    const untaught = buildSyllabus({
-      ...withStandIn,
-      outlinedUntil: "2026-10-08",
-      taughtSkillIds: new Set(),
-    });
+    const untaught = buildSyllabus({ ...withStandIn, taughtSkillIds: new Set() });
 
     expect(untaught.subjects[0]?.chapters[1]).toMatchObject({ far: true, skillId: "s-ortho" });
-
-    const near = buildSyllabus({ ...withStandIn, outlinedUntil: "2026-10-09" });
-
-    expect(near.subjects[0]?.chapters[1]).toMatchObject({
-      far: false,
-      skillId: null,
-      writing: true,
-    });
 
     const unsized = buildSyllabus({
       ...withStandIn,
       items: withStandIn.items.map((item) => (item.lessonId ? item : { ...item, lessons: null })),
-      outlinedUntil: "2026-10-08",
     });
 
     expect(unsized.subjects[0]?.chapters[1]).toMatchObject({
@@ -707,7 +589,7 @@ describe(buildSyllabus, () => {
       [PT, "plan", []],
     ]);
 
-    expect(syllabus.subjects[1]?.notPlannedReason).toBe("time");
+    expect(syllabus.subjects[1]?.notPlannedReason).toBe("missing");
   });
 
   it("names what a module out of the plan covers by its skills, in the graph's order, only when it has no chapters", () => {
@@ -736,117 +618,10 @@ describe(buildSyllabus, () => {
       syllabus.subjects.map((subject) => [subject.name, subject.notPlannedReason, subject.covers]),
     ).toStrictEqual([
       ["Orçamento", null, []],
-      ["Investimentos", "time", ["Comparar riscos", "Ler um extrato"]],
+      ["Investimentos", "missing", ["Comparar riscos", "Ler um extrato"]],
       ["Impostos", "skipped", ["Declarar impostos"]],
       ["Comunicação", "skipped", []],
     ]);
-  });
-
-  it("names the skills of a module in the plan that its date leaves out, never ones known, past or chosen away", () => {
-    const syllabus = buildSyllabus({
-      areaCourses: new Map(),
-      chapterTitles: new Map(),
-      items: [lesson({ chapterId: "ch-64", skillId: "s-64" })],
-      knownSkillIds: new Set(["s-known"]),
-      notice: null,
-      pastBasicsSkillIds: new Set(["s-basics"]),
-      skills: [
-        { area: "Long surahs", name: "Memorize Surahs 64–66", skillId: "s-64", topics: [] },
-        { area: "Long surahs", name: "Memorize Surahs 56–58", skillId: "s-56", topics: [] },
-        { area: "Long surahs", name: "Memorize Al-Waqi'ah", skillId: "s-known", topics: [] },
-        { area: "Long surahs", name: "Recite with tajwid", skillId: "s-basics", topics: [] },
-        { area: "Long surahs", name: "Review by ear", skillId: "s-base", topics: [] },
-        { area: "Long surahs", name: "Memorize Al-Hadid", skillId: "s-57", topics: [] },
-        { area: "Al-Baqarah", name: "Memorize Al-Baqarah", skillId: "s-2", topics: [] },
-      ],
-      skippedAreas: [],
-      skippedBaseIds: new Set(["s-base"]),
-    });
-
-    expect(
-      syllabus.subjects.map((subject) => [subject.name, subject.leftOut, subject.covers]),
-    ).toStrictEqual([
-      ["Long surahs", ["Memorize Surahs 56–58", "Memorize Al-Hadid"], []],
-      ["Al-Baqarah", [], ["Memorize Al-Baqarah"]],
-    ]);
-  });
-
-  it("leaves out none of a module's skills an undated plan owes for later", () => {
-    const syllabus = buildSyllabus({
-      areaCourses: new Map(),
-      chapterTitles: new Map(),
-      items: [lesson({ chapterId: "ch-64", skillId: "s-64" })],
-      knownSkillIds: new Set(),
-      notice: null,
-      pastBasicsSkillIds: new Set(),
-      skills: [
-        { area: "Long surahs", name: "Memorize Surahs 64–66", skillId: "s-64", topics: [] },
-        {
-          area: "Long surahs",
-          deferredLessons: 3,
-          name: "Memorize Surahs 56–58",
-          skillId: "s-56",
-          topics: [],
-        },
-      ],
-      skippedAreas: [],
-    });
-
-    expect(syllabus.subjects.map((subject) => subject.leftOut)).toStrictEqual([[]]);
-  });
-
-  it("names what an exam subject's date leaves out only when it lists no topics", () => {
-    const input = oldGraphInput();
-
-    const syllabus = buildSyllabus({
-      ...input,
-      notice: input.notice && {
-        ...input.notice,
-        subjects: input.notice.subjects.map((subject) => ({ ...subject, topics: [] })),
-      },
-      skills: [
-        ...input.skills,
-        { area: PT, name: "Reconhecer tempos verbais", skillId: "s-verbs", topics: [] },
-      ],
-    });
-
-    const withTopics = buildSyllabus({
-      ...input,
-      skills: [
-        ...input.skills,
-        {
-          area: PT,
-          name: "Reconhecer tempos verbais",
-          skillId: "s-verbs",
-          topics: ["Tempos verbais"],
-        },
-      ],
-    });
-
-    expect(syllabus.subjects[0]?.leftOut).toStrictEqual(["Reconhecer tempos verbais"]);
-    expect(withTopics.subjects[0]?.leftOut).toStrictEqual([]);
-  });
-
-  it("names a skill whose every lesson was set aside as left out", () => {
-    const input = oldGraphInput();
-
-    const syllabus = buildSyllabus({
-      ...input,
-      items: [
-        ...input.items,
-        lesson({ chapterId: "ch-verbs", skillId: "s-verbs", status: "skipped" }),
-      ],
-      notice: input.notice && {
-        ...input.notice,
-        subjects: input.notice.subjects.map((subject) => ({ ...subject, topics: [] })),
-      },
-      skills: [
-        ...input.skills,
-        { area: PT, name: "Reconhecer tempos verbais", skillId: "s-verbs", topics: [] },
-      ],
-    });
-
-    expect(syllabus.subjects[0]?.leftOut).toStrictEqual(["Reconhecer tempos verbais"]);
   });
 
   it("names a subject by the notice's short name before its areas' and courses' names", () => {
@@ -991,7 +766,7 @@ describe(buildSyllabus, () => {
       ["Membrana plasmática", "toStudy", null],
       ["Organelas", "known", null],
       ["Teoria celular", "known", null],
-      ["Vírus", "notPlanned", "time"],
+      ["Vírus", "notPlanned", "missing"],
     ]);
 
     expect(subject).toMatchObject({ topicsKnown: 2, topicsStudied: 0 });
@@ -1075,55 +850,6 @@ describe(buildSyllabus, () => {
       ["pesquisa-com-usuarios", 1, 5],
       ["prototipacao-e-testes-de-usabilidade", 0, 9],
     ]);
-  });
-
-  it("sizes a subject by the lessons the plan teaches, never moving what the learner did", () => {
-    const skills = [
-      { area: "Matemática", name: "Usar porcentagens", skillId: "s-pct", topics: [] },
-      { area: "Matemática", name: "Ler gráficos", skillId: "s-chart", topics: [] },
-    ];
-
-    const progress = (items: SyllabusItem[], deadline?: boolean) =>
-      buildSyllabus({
-        areaCourses: new Map(),
-        chapterTitles: new Map(),
-        deadline,
-        items,
-        knownSkillIds: new Set(),
-        notice: null,
-        pastBasicsSkillIds: new Set(),
-        skills,
-        skippedAreas: [],
-      }).subjects.map((subject) => [subject.lessonsDone, subject.lessonsTotal]);
-
-    const done = lesson({
-      chapterId: "ch-pct",
-      lessonId: "pct-1",
-      skillId: "s-pct",
-      status: "done",
-    });
-
-    const pct = (index: number) =>
-      lesson({ chapterId: "ch-pct", lessonId: `pct-${index}`, skillId: "s-pct" });
-
-    expect(
-      progress([
-        done,
-        ...[2, 3, 4, 5, 6].map((index) => pct(index)),
-        lesson({ chapterId: null, lessonId: null, lessons: 4, skillId: "s-chart" }),
-      ]),
-    ).toStrictEqual([[1, 10]]);
-
-    const cut = [
-      done,
-      pct(2),
-      { ...pct(3), status: "skipped" as const },
-      lesson({ chapterId: null, lessonId: null, lessons: 2, skillId: "s-chart" }),
-    ];
-
-    expect(progress(cut)).toStrictEqual([[1, 5]]);
-
-    expect(progress(cut, false)).toStrictEqual([[1, 4]]);
   });
 
   it("counts a tested-out lesson that stands for two skills once", () => {
@@ -1495,67 +1221,6 @@ describe("a chapter that teaches skills of two subjects", () => {
 describe("an exam subject out of the plan", () => {
   const ethics = lesson({ chapterId: "ch-ethics", skillId: "s-ethics" });
   const lawDone = lesson({ chapterId: "ch-law", skillId: "s-law", status: "done" });
-
-  it("shows its preparation while the goal counts it: left out for time", () => {
-    expect(readLaw({ items: [ethics], lawWeight: 0.3 })).toStrictEqual({
-      mastery: { answered: 8, correct: 6 },
-      preparation: 0.4,
-      reason: "time",
-    });
-  });
-
-  it("shows none when its sections weigh nothing in the goal", () => {
-    expect(readLaw({ items: [ethics], lawWeight: 0 })).toStrictEqual({
-      mastery: null,
-      preparation: null,
-      reason: "time",
-    });
-  });
-
-  it("reads its preparation and mastery only from the sections the goal counts", () => {
-    const languages = "Linguagens, Códigos e suas Tecnologias";
-    const english = "Língua Inglesa";
-
-    const syllabus = buildSyllabus({
-      areaCourses: new Map(),
-      chapterTitles: new Map(),
-      items: [lesson({ chapterId: "ch-math", skillId: "s-math" })],
-      knownSkillIds: new Set(),
-      notice: {
-        courseWeights: null,
-        fromMaterial: false,
-        passMarks: null,
-        questionsSource: null,
-        subjects: [
-          noticeSubjectOf(languages, null, 0.5),
-          noticeSubjectOf(english, languages, 0),
-          noticeSubjectOf("Matemática", null, 0.5),
-        ],
-        url: null,
-      },
-      pastBasicsSkillIds: new Set(),
-      sections: [
-        { mastery: null, preparation: 0.2, section: "Linguagens", weight: 0.5 },
-        { mastery: { answered: 8, correct: 6 }, preparation: 0.6, section: english, weight: 0 },
-        { mastery: null, preparation: 0.1, section: "Matemática", weight: 0.5 },
-      ],
-      skills: [
-        { area: "Linguagens", name: "Interpretar textos", skillId: "s-texts", topics: [] },
-        { area: english, name: "Ler textos em inglês", skillId: "s-english", topics: [] },
-        { area: "Matemática", name: "Usar proporções", skillId: "s-math", topics: [] },
-      ],
-      skippedAreas: [],
-    });
-
-    const left = syllabus.subjects.find((subject) => subject.name === languages);
-
-    expect(left).toMatchObject({
-      areas: ["Linguagens", english],
-      mastery: null,
-      notPlannedReason: "time",
-      preparation: 0.2,
-    });
-  });
 
   it("shows none once the learner took it out, whatever they studied of it", () => {
     expect(

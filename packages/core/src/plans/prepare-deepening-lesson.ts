@@ -9,8 +9,8 @@ import { type PlanContext } from "./_utils/plan-context";
 import { writePlanMetadata } from "./_utils/plan-metadata-write";
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { revalidatePlanTags } from "./_utils/replan";
-import { type PlanDeepening } from "./planner/deepening-settings";
-import { DEFAULT_LESSON_MINUTES } from "./planner/plan-units";
+import { type PlanDeepening } from "./path/deepening-settings";
+import { DEFAULT_LESSON_MINUTES } from "./path/plan-units";
 
 async function findOrCreateLesson({
   context,

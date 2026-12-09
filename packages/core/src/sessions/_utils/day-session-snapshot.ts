@@ -7,7 +7,7 @@ import {
   type TransactionClient,
 } from "@zoonk/db";
 import { z } from "zod";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { sumBlockMinutes } from "../block-minutes";
 import {
   getBlockItemIds,

@@ -3,7 +3,7 @@ import { type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readSelectedItemFacts } from "../plans/_utils/selected-item-contract";
-import { addDays, toIsoDate } from "../plans/planner/plan-calendar";
+import { addDays, toIsoDate } from "../plans/path/plan-date";
 import { isAllocatedOn } from "../sessions/_utils/day-lessons";
 
 /** A long stand-in is due on the last day it spans, so its `facts.days` say which days it takes. */

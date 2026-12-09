@@ -14,7 +14,7 @@ import { readTodayLearnBlocks } from "../../learner/facts/today-learn-blocks";
 import { findPlanPhase } from "../../plans/_utils/phase-states";
 import { isPlanFinished } from "../../plans/_utils/plan-end";
 import { type TodayLearnBlock } from "../../plans/_utils/up-next-item";
-import { parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanPhases, parsePlanSettings } from "../../plans/path/plan-state";
 import { type MapArea, type MapPhase } from "../map/map-contract";
 import { type MapItem, type MapNode, buildGoalMapAreas } from "./goal-map-areas";
 

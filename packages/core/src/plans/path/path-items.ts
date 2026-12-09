@@ -11,7 +11,7 @@ import { type BuiltPathItem } from "./build-path";
 import { computePath, hasSavedPath } from "./compute-path";
 import { type PathItem, type PathItemKind, getItemKey } from "./path-item";
 
-export { type PathItem, getItemKey } from "./path-item";
+export { type PathItem } from "./path-item";
 
 type SavedItem = Pick<
   PlanItem,
@@ -53,7 +53,7 @@ function getPathStatus({
   return item.status === "skipped" && isLesson && !isWithdrawn ? "todo" : item.status;
 }
 
-export function toPathItems({
+function toPathItems({
   items,
   withdrawnLessonIds,
 }: {

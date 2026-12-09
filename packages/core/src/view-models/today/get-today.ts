@@ -27,7 +27,7 @@ import { getCurrentMemoryInsight } from "../../memory/insights/get-current-memor
 import { type MemoryInsightView } from "../../memory/memory-contract";
 import { readPathItems } from "../../plans/path/path-items";
 import { isPathLesson, isPathLessonFinished } from "../../plans/path/path-progress";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { getGoalPreparation } from "../../preparation/get-goal-preparation";
 import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { type TodayStudySessionInput } from "../../sessions/contract";

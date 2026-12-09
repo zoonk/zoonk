@@ -7,11 +7,11 @@ import { getGoalNext } from "../sets/get-goal-next";
 import { startStop } from "../sets/start-stop";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { finishSeededLessonWriting } from "./finish-seeded-lesson-writing";
-import { seedPathPersonaCopy, seedPersonaCopy } from "./seed";
+import { seedPathPersonaCopy } from "./seed";
 
 describe("a persona's copy in a named scenario state", () => {
   it("puts a private lesson with nothing written yet in the learner's plan, for a real writing run to start", async () => {
-    const { goalId, opening, userId } = await seedPersonaCopy({
+    const { goalId, opening, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID(),
       email: `lesson-${crypto.randomUUID()}@zoonk.test`,
       persona: "stocks",
@@ -63,7 +63,7 @@ describe("a persona's copy in a named scenario state", () => {
     const drawable = { examBlueprintId, mockOnly: true, retiredAt: null };
     const before = await prisma.item.count({ where: drawable });
 
-    const { goalId, opening, userId } = await seedPersonaCopy({
+    const { goalId, opening, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),
       email: `mock-${crypto.randomUUID()}@zoonk.test`,
       persona: "exam",
@@ -93,7 +93,7 @@ describe("a persona's copy in a named scenario state", () => {
   });
 
   it("asks one narrow question, its day's next lesson saying what it settles in it", async () => {
-    const { goalId, userId } = await seedPersonaCopy({
+    const { goalId, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),
       email: `narrow-${crypto.randomUUID()}@zoonk.test`,
       persona: "stocks",

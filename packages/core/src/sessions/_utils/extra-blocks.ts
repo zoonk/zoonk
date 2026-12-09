@@ -9,8 +9,8 @@ import { getPracticePicks } from "../../library/exams/practice-picks";
 import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
-import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../block-minutes";
 import {
   getBlockItemIds,

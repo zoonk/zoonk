@@ -1,5 +1,5 @@
 import { type Goal } from "@zoonk/db";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import {
   type FocusTestSummary,
   type SessionQuestions,

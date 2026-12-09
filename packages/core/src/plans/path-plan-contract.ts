@@ -1,19 +1,16 @@
 import { z } from "zod";
+import { answerTimeZoneSchema } from "../learner/contract";
 import {
   MAX_OPERATIONS,
+  MAX_PART_NAME_LENGTH,
   contentOperationSchemas,
   extraOperationSchemas,
-  planChangeInputSchema,
 } from "./plan-contract";
 
 const examDateOperationSchema = z.strictObject({
   kind: z.literal("setTargetDate"),
   targetDate: z.iso.date().meta({ description: "The new date of the exam" }),
 });
-
-const pathLearnerOperationSchema = z
-  .discriminatedUnion("kind", [...contentOperationSchemas, examDateOperationSchema])
-  .meta({ id: "PathPlanOperation" });
 
 export const pathOperationSchema = z
   .discriminatedUnion("kind", [
@@ -23,8 +20,26 @@ export const pathOperationSchema = z
   ])
   .meta({ id: "PathPlanOperationOutput" });
 
-export const pathChangeInputSchema = planChangeInputSchema
-  .safeExtend({ operations: z.array(pathLearnerOperationSchema).min(1).max(MAX_OPERATIONS) })
-  .meta({ id: "PathPlanChangeInput" });
+const pathLearnerOperationSchema = z
+  .discriminatedUnion("kind", [...contentOperationSchemas, examDateOperationSchema])
+  .meta({ id: "PathPlanOperation" });
 
-export type PathChangeInput = z.infer<typeof pathChangeInputSchema>;
+export const pathChangeInputSchema = z
+  .strictObject({
+    operations: z.array(pathLearnerOperationSchema).min(1).max(MAX_OPERATIONS),
+
+    timeZone: answerTimeZoneSchema,
+  })
+  .refine(
+    ({ operations }) =>
+      operations.every(
+        (operation) =>
+          operation.kind !== "focusAreas" ||
+          !operation.parts?.some(({ name }) => name.length > MAX_PART_NAME_LENGTH),
+      ),
+    {
+      error: `A part name must be at most ${MAX_PART_NAME_LENGTH} characters`,
+      path: ["operations"],
+    },
+  )
+  .meta({ id: "PathPlanChangeInput" });

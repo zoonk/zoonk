@@ -7,9 +7,10 @@ import {
   getLearnerModelCacheTag,
   getLearningProfileCacheTag,
 } from "../cache/tags";
+import { type AllowanceLimit } from "../entitlements/contract";
 import { findOwnedGoal, getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { fromIsoDate, toIsoDate } from "../plans/planner/plan-calendar";
+import { fromIsoDate, toIsoDate } from "../plans/path/plan-date";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { assertTargetDates } from "../plans/target-date-range";
 import { saveMetadataInTransaction, validateRegionAndCountry } from "./_utils/goal-metadata";
@@ -19,14 +20,23 @@ import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { trackGoalReached } from "./_utils/track-goal-reached";
 import { type GoalPathView } from "./goal-contract";
 import { type PathGoalUpdateInput, pathGoalUpdateInputSchema } from "./goal-path-contract";
-import { type GoalUpdateResult } from "./update-goal";
 
 export type PathGoalUpdateResult =
-  | Exclude<GoalUpdateResult, { status: "updated" }>
+  | { error: "notExam"; status: "invalid" }
+  | { limit: AllowanceLimit; status: "limitReached" }
+  | { status: "countryNotOffered" | "notFound" | "regionNotOffered" | "unauthorized" }
   | { goal: GoalPathView; status: "updated" };
 
-async function savePathGoalMetadata({ goal, input }: { goal: Goal; input: PathGoalUpdateInput }) {
-  return writeLearnerChange({ planInputs: true, userId: goal.userId }, async (tx) => {
+async function savePathGoalMetadata({
+  goal,
+  input,
+  planInputs,
+}: {
+  goal: Goal;
+  input: PathGoalUpdateInput;
+  planInputs: boolean;
+}) {
+  return writeLearnerChange({ planInputs, userId: goal.userId }, async (tx) => {
     const current = await tx.goal.findFirstOrThrow({ where: { id: goal.id, userId: goal.userId } });
 
     const today = getDateInTimeZone({
@@ -83,13 +93,23 @@ export async function updatePathGoal({
     return { status: invalid };
   }
 
-  const saved = await savePathGoalMetadata({ goal, input: parsed.data }).catch(refuseOverLimit);
+  const planInputs =
+    input.contentCountry !== undefined ||
+    input.details !== undefined ||
+    input.status !== undefined ||
+    input.targetDate !== undefined ||
+    input.targetRegion !== undefined ||
+    input.timeZone !== undefined;
+
+  const saved = await savePathGoalMetadata({ goal, input: parsed.data, planInputs }).catch(
+    refuseOverLimit,
+  );
 
   if ("status" in saved) {
     return saved;
   }
 
-  if (saved.goal.status === "active") {
+  if (saved.goal.status === "active" && planInputs) {
     await refreshGoalPath({ goalId, keepsOpenUndo: true, onConflict: "yield" });
   }
 

@@ -10,14 +10,13 @@ import { mockSession } from "../_test-utils/mock-session";
 import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
-import * as replan from "./_utils/commit-plan";
-import { parsePlanChangePayload, toPlanChangePayload } from "./_utils/plan-change-payload";
+import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import * as planContext from "./_utils/plan-context";
-import { bringBackMissedLessons } from "./bring-back-missed-lessons";
-import { changeGoalPlan } from "./change-goal-plan";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
-import { refreshGoalPlan } from "./refresh-goal-plan";
+import { changeGoalPath } from "./change-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
+import * as replan from "./path/commit-path";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 /** A Sunday in 2020, before the learning events other tests write, which estimates read. */
 const SUNDAY = new Date("2020-09-27T12:00:00Z");
@@ -32,20 +31,19 @@ async function setup({ refresh = true }: { refresh?: boolean } = {}) {
     skills: [
       { lessons: 4, phase: 0 },
       { lessons: 0, phase: 0, size: 10 },
-      { lessons: 6, phase: 1 },
-      { lessons: 0, phase: 1, size: 5 },
+      { area: "Projects", lessons: 6, phase: 1 },
+      { area: "Projects", lessons: 0, phase: 1, size: 5 },
     ],
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     settings: { startDate: "2020-09-27" },
     targetDate: TIGHT,
     timezone: "UTC",
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   const outline = async ({ count, minutes, skill }: Record<string, number>) => {
@@ -72,16 +70,16 @@ async function setup({ refresh = true }: { refresh?: boolean } = {}) {
   await outline({ count: 5, minutes: 8, skill: 3 });
 
   if (refresh) {
-    await refreshGoalPlan({ goalId: goal.id });
+    await refreshGoalPath({ goalId: goal.id });
   }
 
   return { goal, library, plan };
 }
 
 function markAfterPlanWrite(planId: string) {
-  const commit = replan.commitPlan;
+  const commit = replan.commitPath;
 
-  return vi.spyOn(replan, "commitPlan").mockImplementationOnce(async (input) => {
+  return vi.spyOn(replan, "commitPath").mockImplementationOnce(async (input) => {
     const changeId = await commit(input);
     await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
     return changeId;
@@ -111,9 +109,9 @@ describe("a plan write when another write lands right after it commits", () => {
     const before = await readPlan(plan.id);
     const marked = markAfterPlanWrite(plan.id);
 
-    const result = await changeGoalPlan({
+    const result = await changeGoalPath({
       goalId: goal.id,
-      input: { operations: [{ areas: ["Projects"], kind: "reduceAreas" }], timeZone: "UTC" },
+      input: { operations: [{ areas: ["Projects"], kind: "skipAreas" }], timeZone: "UTC" },
     });
 
     expect(marked).toHaveBeenCalledOnce();
@@ -131,10 +129,10 @@ describe("a plan write when another write lands right after it commits", () => {
     expect(result).toMatchObject({ change: { canUndo: true, id: change?.id }, status: "applied" });
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: change?.id ?? "",
+        decision: { status: "undone", timeZone: "UTC" },
         goalId: goal.id,
-        input: { status: "undone", timeZone: "UTC" },
       }),
     ).resolves.toMatchObject({ change: { id: change?.id, status: "undone" }, status: "updated" });
 
@@ -148,7 +146,7 @@ describe("a plan write when another write lands right after it commits", () => {
       data: {
         kind: "edited",
         payload: toPlanChangePayload({
-          operations: [{ areas: ["Projects"], kind: "reduceAreas" }],
+          operations: [{ areas: ["Projects"], kind: "skipAreas" }],
           source: "buddy",
         }),
         planId: plan.id,
@@ -159,13 +157,15 @@ describe("a plan write when another write lands right after it commits", () => {
 
     const marked = markAfterPlanWrite(plan.id);
 
-    const result = await decidePlanChange({
+    const result = await decidePathChange({
       changeId: proposal.id,
+      decision: { quote: await seenQuote(proposal.id), status: "applied", timeZone: "UTC" },
       goalId: goal.id,
-      input: { quote: await seenQuote(proposal.id), status: "applied", timeZone: "UTC" },
     });
 
-    expect(marked).toHaveBeenCalledWith(expect.objectContaining({ restorable: proposal.id }));
+    expect(marked).toHaveBeenCalledWith(
+      expect.objectContaining({ extraWrites: expect.any(Function) }),
+    );
 
     expect(result).toMatchObject({
       change: { canUndo: true, id: proposal.id, status: "applied" },
@@ -173,46 +173,12 @@ describe("a plan write when another write lands right after it commits", () => {
     });
   });
 
-  it("brings missed lessons back once", async () => {
-    const { goal, library, plan } = await setup();
-    const skillId = library.graph.skills[0]?.skillId ?? "";
-
-    await prisma.planItem.updateMany({
-      data: { completedAt: SUNDAY, status: "testedOut" },
-      where: { kind: "lesson", planId: plan.id, skillId },
-    });
-
-    const marked = markAfterPlanWrite(plan.id);
-
-    await bringBackMissedLessons({
-      goalId: goal.id,
-      now: SUNDAY,
-      skillIds: [skillId],
-      timeZone: "UTC",
-    });
-
-    expect(marked).toHaveBeenCalledOnce();
-
-    const relearned = await prisma.planChange.findMany({
-      where: { kind: "relearn", planId: plan.id, status: "applied" },
-    });
-
-    expect(relearned).toHaveLength(1);
-    expect(parsePlanChangePayload(relearned[0]?.payload).carriedItemIds).toHaveLength(4);
-
-    await expect(
-      prisma.planItem.count({
-        where: { kind: "lesson", planId: plan.id, skillId, status: "todo" },
-      }),
-    ).resolves.toBe(4);
-  });
-
   it("refreshes the plan once", async () => {
     const { goal, plan } = await setup({ refresh: false });
     const marked = markAfterPlanWrite(plan.id);
     const loads = vi.spyOn(planContext, "loadPlanContext");
 
-    await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
       status: "refreshed",
     });
 

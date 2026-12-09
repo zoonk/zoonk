@@ -12,7 +12,7 @@ import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { getGoalPlan } from "../plans/get-goal-plan";
-import { getItemKey } from "../plans/planner/plan-items";
+import { getItemKey } from "../plans/path/plan-items";
 import { sessionGoalFixture } from "./_test-utils/session-goal";
 import { planStudyDay } from "./_utils/plan-study-day";
 import { selectDayPlan } from "./_utils/selected-day-plan";

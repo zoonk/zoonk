@@ -6,7 +6,7 @@ import {
   loadLessonReviewSkillIds,
 } from "../../learner/_utils/lesson-plan-skills";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { readBlockPayload } from "../block-payload";
 import { capReviewDay, getCapsuleOpening } from "../capsules";
 import { isExamTomorrow } from "./exam-tomorrow";

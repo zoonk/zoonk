@@ -3,7 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type ExamAreaColor } from "../../../exams/exam-area-colors";
 import { loadPlanChangeView } from "../../../plans/_utils/owned-plan";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../../plans/path/plan-date";
 import { type GoalPlan } from "../../_utils/goal-skill-graph";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { type FocusRow, type FocusTestView } from "../focus-test-contract";

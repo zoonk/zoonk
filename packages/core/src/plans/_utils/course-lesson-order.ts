@@ -3,7 +3,7 @@ import {
   type CourseOutlineChapter,
   getCoursePlanOutline,
 } from "../../goals/_utils/course-plan-graph";
-import { type PlannerLesson } from "../planner/plan-units";
+import { type PlannerLesson } from "../path/plan-units";
 
 export function withCourseLessonOrder({
   chapters,

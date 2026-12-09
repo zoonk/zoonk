@@ -14,7 +14,7 @@ import {
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { loadLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { getPlanState } from "../../../plans/_utils/plan-context";
-import { type PlanState } from "../../../plans/planner/plan-state";
+import { type PlanState } from "../../../plans/path/plan-state";
 import { settleAnsweredActivity } from "../../../stats/_utils/settle-answered-activity";
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
 import { loadPlacementPlan } from "../../_utils/goal-skill-graph";

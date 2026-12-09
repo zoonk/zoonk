@@ -10,7 +10,7 @@ import { getChapterAreaFromEvidence } from "../../goals/_utils/chapter-area-evid
 import { loadCourseExam } from "../../goals/_utils/course-exam";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { readLearnerExamStructure } from "../../library/exams/words/learner-exam";
-import { joinOptionSkills } from "../../plans/planner/option-skills";
+import { joinOptionSkills } from "../../plans/path/option-skills";
 import { getCourseEstimateAreas } from "./course-estimate-areas";
 
 export async function readExamChapterAreas(courseId: string) {

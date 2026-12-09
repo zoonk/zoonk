@@ -1,8 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
-import { addDays, daysBetween, fromIsoDate, toIsoDate } from "../../../plans/planner/plan-calendar";
-import { parsePlanSettings } from "../../../plans/planner/plan-state";
+import { addDays, daysBetween, fromIsoDate, toIsoDate } from "../../../plans/path/plan-date";
+import { parsePlanSettings } from "../../../plans/path/plan-state";
 import { loadCatchUpItems } from "../../../sessions/_utils/catch-up";
 import { getGoalDayMinutes } from "../../../sessions/_utils/day-minutes";
 

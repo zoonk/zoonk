@@ -1,8 +1,8 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
-import { getFocusTargets } from "../../plans/planner/focus-targets";
-import { getSkillArea } from "../../plans/planner/graph-areas";
-import { type PlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { getFocusTargets } from "../../plans/path/focus-targets";
+import { getSkillArea } from "../../plans/path/graph-areas";
+import { type PlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 
 function getFocusedSkillIds({
   graph,

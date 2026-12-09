@@ -1,6 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { WRITTEN_CADENCES } from "../plans/planner/plan-state";
+import { WRITTEN_CADENCES } from "../plans/path/plan-state";
 import { practiceCallSchema } from "../view-models/language/language-view-contract";
 
 const tutorOfferAccessSchema = z

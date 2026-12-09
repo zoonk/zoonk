@@ -1,236 +1,218 @@
 import { prisma } from "@zoonk/db";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isJsonObject } from "@zoonk/utils/json";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import {
-  outlineSkill,
-  plannedLessons,
-  waitingGoal,
-} from "../library/curriculum/_test-utils/waiting-goals";
-import { replanWaitingGoal } from "../library/curriculum/replan-waiting-goals";
-import {
-  mockDecision,
-  mockSearchTerms,
-  uniqueWord,
-} from "../library/identity/_test-utils/identity-mocks";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
-import { changeGoalPlan } from "./change-goal-plan";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
-import { proposePlanChange } from "./propose-plan-change";
-
-/** A Monday in 2020, before the learning events other tests write, which estimates read. */
-const NOW = new Date("2020-09-28T12:00:00Z");
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
+import { getGoalPath } from "./get-goal-plan";
+import { proposePathChange } from "./propose-plan-change";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 async function setup() {
-  const user = await userFixture();
+  const [user, library] = await Promise.all([
+    userFixture(),
+    planLibraryFixture({
+      skills: [
+        { area: "Math", lessons: 2 },
+        { area: "Biology", lessons: 0, size: 2 },
+      ],
+    }),
+  ]);
 
-  const library = await planLibraryFixture({
-    phases: ["Basics"],
-    skills: [
-      { area: "Math", lessons: 8 },
-      { area: "Biology", lessons: 6 },
-    ],
-  });
-
-  const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
-    settings: { startDate: "2020-09-28" },
-    userId: user.id,
-  });
-
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  const { goal, plan } = await unplannedGoalFixture({ userId: user.id });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
-  return { goal, plan };
+  return { goal, library, plan };
 }
 
-async function readPlan(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({
-    include: { goal: true, items: { orderBy: { position: "asc" } } },
-    where: { id: planId },
-  });
-
-  return {
-    dailyMinutes: plan.goal.dailyMinutes,
-    items: plan.items.map((item) => [item.kind, item.skillId, item.scheduledFor?.toISOString()]),
-  };
-}
-
-async function decide(goalId: string, changeId: string, status: "applied" | "undone") {
-  return decidePlanChange({
-    changeId,
+async function proposeSkipBiology(goalId: string) {
+  const proposal = await proposePathChange({
     goalId,
-    input: { quote: await seenQuote(changeId), status },
+    operations: [{ areas: ["Biology"], kind: "skipAreas" }],
+    reason: "Focus on math.",
+    source: "memory",
+  });
+
+  if (proposal.status !== "proposed") {
+    throw new Error(`Expected a content proposal, got ${proposal.status}`);
+  }
+
+  return proposal.changeId;
+}
+
+async function apply(goalId: string, changeId: string) {
+  return decidePathChange({
+    changeId,
+    decision: { quote: await seenQuote(changeId), status: "applied" },
+    goalId,
   });
 }
 
-describe("undoing an applied suggestion", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(NOW);
-  });
+function undo(goalId: string, changeId: string) {
+  return decidePathChange({ changeId, decision: { status: "undone" }, goalId });
+}
 
-  afterEach(() => {
-    vi.useRealTimers();
+function learnedPath(planId: string) {
+  return prisma.planItem.findMany({
+    orderBy: { position: "asc" },
+    select: { lessonId: true, skillId: true, status: true },
+    where: { kind: "lesson", planId },
   });
+}
 
-  it("puts the plan back and the suggestion back to waiting, ready to apply again", async () => {
+describe("undoing an applied content suggestion", () => {
+  it("restores the lesson order and lets the learner apply the suggestion again", async () => {
     const { goal, plan } = await setup();
-    const before = await readPlan(plan.id);
+    const before = await learnedPath(plan.id);
+    const changeId = await proposeSkipBiology(goal.id);
 
-    const proposal = await proposePlanChange({
-      goalId: goal.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 30 }],
-      reason: "Longer days, so the plan ends sooner.",
-      source: "memory",
-    });
-
-    const changeId = "changeId" in proposal ? proposal.changeId : "";
-
-    expect(proposal).toMatchObject({ status: "proposed" });
-
-    await expect(decide(goal.id, changeId, "applied")).resolves.toMatchObject({
+    await expect(apply(goal.id, changeId)).resolves.toMatchObject({
       change: { canUndo: true, status: "applied" },
       status: "updated",
     });
 
-    await expect(readPlan(plan.id)).resolves.toMatchObject({ dailyMinutes: 30 });
+    await expect(learnedPath(plan.id)).resolves.toHaveLength(before.length - 1);
 
-    await expect(decide(goal.id, changeId, "undone")).resolves.toMatchObject({
+    await expect(undo(goal.id, changeId)).resolves.toMatchObject({
       change: { canUndo: false, status: "proposed" },
       status: "updated",
     });
 
-    await expect(readPlan(plan.id)).resolves.toStrictEqual(before);
+    await expect(learnedPath(plan.id)).resolves.toStrictEqual(before);
 
-    await expect(decide(goal.id, changeId, "applied")).resolves.toMatchObject({
+    await expect(apply(goal.id, changeId)).resolves.toMatchObject({
       change: { status: "applied" },
       status: "updated",
     });
+  });
 
-    await expect(decide(goal.id, changeId, "undone")).resolves.toMatchObject({
+  it("still undoes the suggestion after the lessons the plan waited for are written", async () => {
+    const { goal, library, plan } = await setup();
+    const changeId = await proposeSkipBiology(goal.id);
+
+    await expect(apply(goal.id, changeId)).resolves.toMatchObject({
+      change: { status: "applied" },
+    });
+
+    const skillId = library.skills[0]!.id;
+    const lesson = await libraryLessonFixture();
+    await lessonSkillFixture({ lessonId: lesson.id, skillId });
+    await refreshGoalPath({ goalId: goal.id, keepsOpenUndo: true });
+
+    await expect(undo(goal.id, changeId)).resolves.toMatchObject({
       change: { status: "proposed" },
       status: "updated",
     });
 
-    await expect(readPlan(plan.id)).resolves.toStrictEqual(before);
+    await expect(learnedPath(plan.id)).resolves.toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ lessonId: lesson.id }),
+        expect.objectContaining({ skillId: library.skills[1]!.id }),
+      ]),
+    );
   });
 
-  it("applies a suggestion no bigger than a lesson at once, and Undo puts the plan back", async () => {
+  it("restores content from a dated snapshot and hides a proposal with a retired operation", async () => {
     const { goal, plan } = await setup();
+    const before = await learnedPath(plan.id);
+    const changeId = await proposeSkipBiology(goal.id);
 
-    const older = await proposePlanChange({
-      goalId: goal.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 30 }],
-      reason: "Longer days, so the plan ends sooner.",
-      source: "memory",
+    await expect(apply(goal.id, changeId)).resolves.toMatchObject({
+      change: { status: "applied" },
     });
 
-    await decide(goal.id, "changeId" in older ? older.changeId : "", "applied");
-    const before = await readPlan(plan.id);
+    const [stored, { version }] = await Promise.all([
+      prisma.planChangeSnapshot.findUniqueOrThrow({ where: { changeId } }),
+      prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
+    ]);
 
-    const hour = await proposePlanChange({
-      goalId: goal.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 60 }],
-      reason: "An hour a day, to finish sooner.",
-      source: "memory",
-    });
+    const snapshot = stored.plan;
 
-    expect(hour).toMatchObject({ status: "applied" });
-    await expect(readPlan(plan.id)).resolves.toMatchObject({ dailyMinutes: 60 });
+    if (
+      !isJsonObject(snapshot) ||
+      !Array.isArray(snapshot.items) ||
+      !isJsonObject(snapshot.state) ||
+      !isJsonObject(snapshot.state.goal) ||
+      !isJsonObject(snapshot.state.settings)
+    ) {
+      throw new Error("Expected a saved plan snapshot.");
+    }
 
-    await expect(
-      decide(goal.id, "changeId" in hour ? hour.changeId : "", "undone"),
-    ).resolves.toMatchObject({ status: "updated" });
-
-    await expect(readPlan(plan.id)).resolves.toStrictEqual(before);
-  });
-
-  it("lets a newer suggestion about the same thing win over the one it gives back", async () => {
-    const { goal, plan } = await setup();
-    const before = await readPlan(plan.id);
-
-    const older = await proposePlanChange({
-      goalId: goal.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 30 }],
-      reason: "Longer days, so the plan ends sooner.",
-      source: "memory",
-    });
-
-    const olderId = "changeId" in older ? older.changeId : "";
-    await decide(goal.id, olderId, "applied");
-
-    const newer = await proposePlanChange({
-      goalId: goal.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 5 }],
-      reason: "Five minutes a day, to keep each day light.",
-      source: "memory",
-    });
-
-    expect(newer).toMatchObject({ status: "proposed" });
-
-    await expect(decide(goal.id, olderId, "undone")).resolves.toMatchObject({
-      change: { status: "replaced" },
-      status: "updated",
-    });
-
-    await expect(readPlan(plan.id)).resolves.toStrictEqual(before);
-
-    await expect(
-      prisma.planChange.findMany({
-        select: { id: true },
-        where: { planId: plan.id, status: "proposed" },
+    await Promise.all([
+      prisma.planChangeSnapshot.update({
+        data: {
+          plan: {
+            ...snapshot,
+            inputsKey: "old-layout",
+            items: snapshot.items
+              .filter(isJsonObject)
+              .map((item) => ({ ...item, minutes: 4, scheduledFor: "2020-09-29" })),
+            state: {
+              ...snapshot.state,
+              goal: { ...snapshot.state.goal, dailyMinutes: 12 },
+              settings: { ...snapshot.state.settings, weekdayMinutes: [12, 12, 12, 12, 12, 0, 0] },
+            },
+          },
+        },
+        where: { changeId },
       }),
-    ).resolves.toStrictEqual([{ id: "changeId" in newer ? newer.changeId : "" }]);
-  });
+      prisma.plan.update({ data: { inputsKey: "old-layout" }, where: { id: plan.id } }),
+      prisma.planChange.update({
+        data: {
+          payload: {
+            fromProposal: true,
+            operations: [
+              { areas: ["Biology"], kind: "skipAreas" },
+              { kind: "setDailyMinutes", minutes: 12 },
+            ],
+            source: "memory",
+            versionAfter: version,
+          },
+        },
+        where: { id: changeId },
+      }),
+    ]);
 
-  it("still undoes a suggestion after the lessons the plan waited for are written, and keeps them", async () => {
-    mockSearchTerms([uniqueWord()]);
-    mockDecision(null);
-
-    const skill = await skillFixture();
-    const { goal, plan } = await waitingGoal(skill);
-    mockSession(goal.userId);
-    const before = await readPlan(plan.id);
-
-    const applied = await proposePlanChange({
-      goalId: goal.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 30 }],
-      reason: "Longer days, so the plan ends sooner.",
-      source: "memory",
+    const retired = await prisma.planChange.create({
+      data: {
+        kind: "edited",
+        payload: {
+          operations: [
+            { areas: ["Math"], kind: "focusAreas" },
+            { kind: "setDailyMinutes", minutes: 30 },
+          ],
+        },
+        planId: plan.id,
+        reason: "",
+        status: "proposed",
+      },
     });
 
-    expect(applied).toMatchObject({ status: "applied" });
+    const view = await getGoalPath(goal.id);
 
-    const changeId = "changeId" in applied ? applied.changeId : "";
-    const lessonIds = await outlineSkill(skill);
-    await replanWaitingGoal(goal.id);
+    const changes = view.status === "ready" ? view.plan.changes : [];
 
-    await expect(decide(goal.id, changeId, "undone")).resolves.toMatchObject({
+    expect(changes).not.toContainEqual(expect.objectContaining({ id: retired.id }));
+    expect(changes).toContainEqual(expect.objectContaining({ canUndo: true, id: changeId }));
+
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toMatchObject({
+      status: "refreshed",
+    });
+
+    await expect(undo(goal.id, changeId)).resolves.toMatchObject({
       change: { status: "undone" },
       status: "updated",
     });
 
-    await expect(readPlan(plan.id)).resolves.toMatchObject({ dailyMinutes: before.dailyMinutes });
-    await expect(plannedLessons(plan.id)).resolves.toStrictEqual(lessonIds);
-  });
+    await expect(learnedPath(plan.id)).resolves.toStrictEqual(before);
 
-  it("leaves a change the learner made themselves undone", async () => {
-    const { goal } = await setup();
-
-    const applied = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ kind: "setDailyMinutes", minutes: 30 }] },
-    });
-
-    const changeId = applied.status === "applied" ? (applied.change?.id ?? "") : "";
-
-    await expect(decide(goal.id, changeId, "undone")).resolves.toMatchObject({
-      change: { status: "undone" },
-      status: "updated",
-    });
+    await expect(
+      prisma.planChange.findUnique({ where: { id: retired.id } }),
+    ).resolves.toMatchObject({ status: "replaced" });
   });
 });

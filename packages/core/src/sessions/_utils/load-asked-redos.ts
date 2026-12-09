@@ -1,7 +1,7 @@
 import "server-only";
 import { isLessonRedoDue, readLessonRedos } from "../../plans/_utils/lesson-redos";
 import { loadLessonRedoLessons } from "../../plans/_utils/load-lesson-redo-lessons";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { type SavedRedoCalendar, listSavedRedoDays } from "../../plans/planner/saved-redo-days";
 import { toMinutes } from "../block-minutes";
 import { toBlockPayload } from "../block-payload";

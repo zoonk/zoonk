@@ -15,14 +15,11 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 
 const NUMBERS_TODAY = "2020-09-28";
 export const NUMBERS_NOW = new Date(`${NUMBERS_TODAY}T12:00:00Z`);
-const STUDY_WEEK_DAYS = 5;
 const ORIGINAL_LESSONS_PER_CHAPTER = 4;
 const AUTHORED_LESSON_MINUTES = 5;
 const QUESTION_SUBJECTS = 4;
 const QUESTIONS_PER_SUBJECT = 45;
 const UNWRITTEN_LESSONS = 300;
-
-export const NUMBERS_DAYS = Array.from({ length: STUDY_WEEK_DAYS }, (_, index) => index + 1);
 
 export async function estimateNumbersFixture({
   includeUnwritten = true,

@@ -27,7 +27,7 @@ import { completeLibraryLesson } from "../../lesson-player/complete-library-less
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { createLessonQuestion } from "../../lesson-questions/create-lesson-question";
 import * as planning from "../../plans/_utils/replan";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { getTodayView } from "../../view-models/today/get-today-view";
 import { SESSION_NOW, SESSION_TODAY, sessionGoalFixture } from "../_test-utils/session-goal";
 import { saveDayBeforeActivity } from "../ensure-study-session";

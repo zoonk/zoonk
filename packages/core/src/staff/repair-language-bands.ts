@@ -5,7 +5,7 @@ import { getGoalsCacheTag } from "../cache/tags";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { loadMissingGraphBands } from "../language/aims/stored-graph-bands";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { getGoalRepairActor } from "./_utils/goal-repair-actor";
 
 export type LanguageBandsRepairResult =

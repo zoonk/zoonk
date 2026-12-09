@@ -7,7 +7,7 @@ import {
   type ExamEdition,
   examEditionSchema,
 } from "../../library/exams/blueprint-contract";
-import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
+import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { type ExamDay } from "../view/exam-view-contract";
 import {

@@ -3,7 +3,7 @@ import { type Goal, type StudySessionBlock, prisma } from "@zoonk/db";
 import { loadScheduledAnswersForRefresh } from "../../learner/facts/scheduled-answers";
 import { loadPlanAtToken } from "../../plans/_utils/plan-token";
 import { PlanConflictError, withPlanRetry } from "../../plans/plan-conflict";
-import { getItemKey } from "../../plans/planner/plan-items";
+import { getItemKey } from "../../plans/path/plan-items";
 import { readBlockPayload } from "../block-payload";
 import { loadRebuildMissionFacts, rebuildMissions } from "../missions/rebuild-missions";
 import { getKeptBlocks, hasSameBlocks, hasSameContent } from "./day-block-content";

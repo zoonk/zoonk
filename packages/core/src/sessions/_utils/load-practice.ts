@@ -10,7 +10,7 @@ import { getFieldRank, getItemAudienceFilter } from "../../library/items/item-fi
 import { listItemSetsForSkills } from "../../library/items/item-sets";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { type AreaShare } from "../../plans/_utils/exam-subject-shares";
-import { type DifficultyBias } from "../../plans/planner/plan-state";
+import { type DifficultyBias } from "../../plans/path/plan-state";
 import { PRACTICE_MINUTES_PER_QUESTION } from "../block-minutes";
 import { type PracticeItem } from "../session-builder";
 import { mixCourseStartPractice } from "./course-start-practice";

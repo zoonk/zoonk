@@ -5,12 +5,11 @@ import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/b
 import { type UsageDecision } from "../../entitlements/contract";
 import { getCertificateLanguage } from "../../exams/language-exam";
 import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCountryExamId } from "../../library/exams/exam-country";
 import { linkGoalSources } from "../../library/sources/link-goal-sources";
 import { findOwnSources } from "../../library/sources/own-sources";
-import { fromIsoDate } from "../../plans/planner/plan-calendar";
+import { fromIsoDate } from "../../plans/path/plan-date";
 import { type CourseStart } from "../course-start-details";
 import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
@@ -19,7 +18,7 @@ import { getCourseGoalIds } from "./find-course-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
-import { newPathSettings, newPlanSettings } from "./new-plan-settings";
+import { newPathSettings } from "./new-plan-settings";
 
 export type CourseGoalOrigin = {
   audience?: Goal["audience"];
@@ -45,10 +44,10 @@ function toCardColumns(card?: CardPlace) {
 type GoalRecord = {
   card?: CardPlace;
   courseStart?: CourseGoalOrigin;
-  dailyMinutes?: number;
+
   draft: GoalDraft;
   id: string;
-  input: Pick<GoalCreateInput, "studyDays" | "studyTime" | "timeZone">;
+  input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
   testedLanguage: string | null;
   userId: string;
@@ -67,7 +66,7 @@ export async function insertGoalWithPlan(
   {
     card,
     courseStart,
-    dailyMinutes,
+
     draft,
     id,
     input,
@@ -82,7 +81,6 @@ export async function insertGoalWithPlan(
     replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
   },
 ): Promise<void> {
-  const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
   const { examSubjects, ...details } = draft.details ?? {};
   const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
 
@@ -112,7 +110,7 @@ export async function insertGoalWithPlan(
       audience: courseStart ? courseStart.audience : audience,
       audienceChoice,
       contentCountry: country.contentCountry,
-      dailyMinutes,
+
       details: {
         ...withoutCoreDetails(details),
         ...getCountryDetails(country, details),
@@ -131,9 +129,9 @@ export async function insertGoalWithPlan(
       prompt: draft.prompt,
       replacesGoalId,
       sourceCourseId: courseStart?.sourceCourseId,
-      ...(dailyMinutes !== undefined && { studyTime: input.studyTime }),
+
       subjectIsDiscipline,
-      targetDate: draft.targetDate ? fromIsoDate(draft.targetDate) : null,
+      targetDate: draft.kind === "exam" && draft.targetDate ? fromIsoDate(draft.targetDate) : null,
       targetLanguage:
         (examBlueprintId ? testedLanguage : null) ??
         draft.targetLanguage ??
@@ -148,19 +146,7 @@ export async function insertGoalWithPlan(
   await saveDraftReadingScript(tx, { draft, userId });
 
   await tx.plan.create({
-    data: {
-      goalId: id,
-      settings:
-        dailyMinutes === undefined
-          ? newPathSettings({ examSubjects, kind: draft.kind })
-          : newPlanSettings({
-              dailyMinutes,
-              examSubjects,
-              kind: draft.kind,
-              studyDays: input.studyDays,
-              timeZone,
-            }),
-    },
+    data: { goalId: id, settings: newPathSettings({ examSubjects, kind: draft.kind }) },
   });
 }
 

@@ -5,7 +5,7 @@ import { examEditionSchema } from "../../library/exams/blueprint-contract";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { NOTICE_SOURCE } from "../../plans/plan-change-contract";
 import { type NoSitting, type NoticeDay } from "../../plans/plan-view-contract";
-import { addDays, fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
+import { addDays, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { readOfferedNoticeDay } from "../kept-month";
 import { getExamEditionDays, readExamMonth, readExamYear } from "./exam-edition-days";

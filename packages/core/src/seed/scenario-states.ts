@@ -3,7 +3,7 @@ import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/
 import { buildPedroNarrowGoal } from "@zoonk/db/prisma/seed/learners/personas/pedro-narrow";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getUsageRule } from "../entitlements/limits";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contract";
 import { getAnsweredQuestions } from "../view-models/onboarding/onboarding-steps";
 

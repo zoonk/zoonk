@@ -12,7 +12,7 @@ import { completeLibraryLesson } from "../../lesson-player/complete-library-less
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { changeGoalPlan } from "../../plans/change-goal-plan";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 
 const TIME_ZONE = "UTC";
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readExtraWritingLimit } from "../../learner/facts/extra-writing";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { readBlockPayload } from "../block-payload";
 import { type StudyBlockView } from "./session-view";
 import { type StudySessionRow } from "./study-session-access";

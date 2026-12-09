@@ -1,5 +1,5 @@
 import { type GoalSetStop } from "@zoonk/db";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { readReviewKeyDate } from "../set-contract";
 import { type PlannedStop, planNextSet } from "./planned-set";
 import { type SetFacts } from "./set-facts";

@@ -10,7 +10,7 @@ import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-
 import { courseGoalFixture } from "../view-models/_test-utils/course-goal";
 import { continueGoalAtNextLevel } from "./continue-goal-at-next-level";
 import { startGoalAudienceBuild } from "./goal-audience-wait";
-import { startCourseGoal } from "./start-course-goal";
+import { startCoursePath } from "./start-course-goal";
 
 const SAVED_PATH = { inputsKey: "path:saved" };
 
@@ -310,7 +310,7 @@ describe(continueGoalAtNextLevel, () => {
       });
 
       await expect(
-        startCourseGoal({ courseId: source?.id ?? fixture.course.id, input: { language: "pt" } }),
+        startCoursePath({ courseId: source?.id ?? fixture.course.id, input: { language: "pt" } }),
       ).resolves.toMatchObject({ goal: { id: row.id }, status: "existing" });
     },
   );

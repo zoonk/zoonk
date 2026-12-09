@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { enemBiologyGoal, setClock } from "./_test-utils/enem-biology";
 import * as quickBases from "./_utils/quick-bases";
-import { changeGoalPlan } from "./change-goal-plan";
-import { createGoalPlan } from "./create-goal-plan";
-import { parsePlanSettings } from "./planner/plan-state";
-import { refreshGoalPlan } from "./refresh-goal-plan";
+import { changeGoalPath } from "./change-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { parsePlanSettings } from "./path/plan-state";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 async function setup() {
   const built = await enemBiologyGoal({ days: 30 });
@@ -49,7 +49,7 @@ describe("a new plan's quick lessons, created after it's saved", () => {
       new Error("The run stopped"),
     );
 
-    await expect(createGoalPlan(input)).rejects.toThrow("The run stopped");
+    await expect(createGoalPath(input)).rejects.toThrow("The run stopped");
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
@@ -61,7 +61,7 @@ describe("a new plan's quick lessons, created after it's saved", () => {
       null,
     ]);
 
-    await expect(createGoalPlan(input)).resolves.toStrictEqual({
+    await expect(createGoalPath(input)).resolves.toStrictEqual({
       setupTasks: saved.setupTasks,
       status: "created",
     });
@@ -73,7 +73,7 @@ describe("a new plan's quick lessons, created after it's saved", () => {
       quick?.id,
     ]);
 
-    await expect(createGoalPlan(input)).resolves.toMatchObject({ status: "unchanged" });
+    await expect(createGoalPath(input)).resolves.toMatchObject({ status: "unchanged" });
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
       version: placed.version,
@@ -88,7 +88,7 @@ describe("a new plan's quick lessons, created after it's saved", () => {
       await Promise.all([ensure(settings), ensure(settings)]);
     });
 
-    await expect(createGoalPlan({ goalId: goal.id, graph })).resolves.toMatchObject({
+    await expect(createGoalPath({ goalId: goal.id, graph })).resolves.toMatchObject({
       status: "created",
     });
 
@@ -108,25 +108,25 @@ describe("a new plan's quick lessons, created after it's saved", () => {
     vi.spyOn(quickBases, "ensureQuickBaseLessons").mockImplementationOnce(async (settings) => {
       await ensure(settings);
 
-      await changeGoalPlan({
+      await changeGoalPath({
         goalId: goal.id,
-        input: { operations: [{ kind: "setDailyMinutes", minutes: 45 }], timeZone: "UTC" },
+        input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }], timeZone: "UTC" },
       });
     });
 
-    await createGoalPlan({ goalId: goal.id, graph });
+    await createGoalPath({ goalId: goal.id, graph });
 
     const [quick] = await findQuickLessons(living.id);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      dailyMinutes: 45,
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      settings: { difficultyBias: "harder" },
     });
 
     await expect(skillLessons({ planId: plan.id, skillId: living.id })).resolves.toStrictEqual([
       quick?.id,
     ]);
 
-    await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
       status: "unchanged",
     });
   });

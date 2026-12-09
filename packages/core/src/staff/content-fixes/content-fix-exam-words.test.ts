@@ -5,7 +5,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { EGE_ROW, EGE_WORDS } from "../../library/exams/words/_test-utils/ege-exam";
-import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import {
   approve,
   proposeFix,

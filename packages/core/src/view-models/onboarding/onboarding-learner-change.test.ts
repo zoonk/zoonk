@@ -17,7 +17,7 @@ import {
   recordUnderstandingRun,
 } from "./goal-understanding-run";
 import { prepareGoalUnderstandingRun } from "./prepare-goal-understanding-run";
-import { reviseOnboardingDraft } from "./revise-onboarding-draft";
+import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
 import { startGoalUnderstanding } from "./start-goal-understanding";
 
 async function setup() {
@@ -63,9 +63,9 @@ describe("onboarding writes", () => {
               understanding: { route: "unsafe" },
             });
           case "revise":
-            return reviseOnboardingDraft({
+            return revisePathOnboardingDraft({
               draftId: draft.id,
-              edit: { field: "studyTime", value: "20:00" },
+              edit: { field: "displayName", goal: 0, value: "Physics" },
             });
           default:
             throw new Error("Unexpected onboarding writer");
@@ -117,8 +117,11 @@ describe("onboarding writes", () => {
     const pid = await holder.pid;
 
     const edits = Promise.all([
-      reviseOnboardingDraft({ draftId: draft.id, edit: { field: "studyTime", value: "20:00" } }),
-      reviseOnboardingDraft({
+      revisePathOnboardingDraft({
+        draftId: draft.id,
+        edit: { field: "displayName", goal: 0, value: "Physics" },
+      }),
+      revisePathOnboardingDraft({
         draftId: draft.id,
         edit: { field: "title", goal: 0, value: "Physics at work" },
       }),
@@ -136,10 +139,7 @@ describe("onboarding writes", () => {
     await expect(
       prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
     ).resolves.toMatchObject({
-      understanding: {
-        goals: [{ draft: { title: "Physics at work" } }],
-        schedule: { studyTime: "20:00" },
-      },
+      understanding: { goals: [{ draft: { displayName: "Physics", title: "Physics at work" } }] },
     });
   });
 

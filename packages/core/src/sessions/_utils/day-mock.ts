@@ -1,6 +1,6 @@
 import { type Goal, type PlanItem } from "@zoonk/db";
-import { daysBetween, fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { daysBetween, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { canShareMockDay } from "../../plans/planner/short-exam-plan";
 import { getGoalDayMinutes } from "./day-minutes";
 

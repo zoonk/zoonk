@@ -7,10 +7,10 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockAccountSession } from "../../_test-utils/mock-session";
 import { pathGoalCreateInputSchema } from "../../goals/goal-path-contract";
-import { updateGoal } from "../../goals/update-goal";
+import { updatePathGoal } from "../../goals/update-goal";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
 import { parseStoredUnderstanding } from "./_utils/onboarding-draft";
-import { createOnboardingGoals, createPathOnboardingGoals } from "./create-onboarding-goals";
+import { createPathOnboardingGoals } from "./create-onboarding-goals";
 import { getPathOnboarding } from "./get-onboarding";
 import { type OnboardingDraftView } from "./onboarding-contract";
 import { startGoalUnderstanding } from "./start-goal-understanding";
@@ -94,7 +94,7 @@ function confirm(draft: OnboardingDraftView) {
     .slice(0, draft.activeGoalsLeft ?? undefined)
     .map((goal) => goal.draft);
 
-  return createOnboardingGoals({ dailyMinutes: understanding.schedule.dailyMinutes, goals });
+  return createPathOnboardingGoals({ goals });
 }
 
 async function readWaitingGoals() {
@@ -153,7 +153,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
       },
     ]);
 
-    await updateGoal({ goalId: followed?.id ?? "", input: { status: "paused" } });
+    await updatePathGoal({ goalId: followed?.id ?? "", input: { status: "paused" } });
     const [waiting] = await readWaitingGoals();
 
     expect(waiting?.locked).toBe(false);
@@ -216,8 +216,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     const draft = await readCard(user.id, [{ ...STATISTICS, targetDate: yesterday }]);
     const understanding = draft.understanding?.status === "goals" ? draft.understanding : null;
 
-    await createOnboardingGoals({
-      dailyMinutes: 30,
+    await createPathOnboardingGoals({
       goals: understanding?.goals.slice(0, 1).map((goal) => goal.draft) ?? [],
     });
 
@@ -238,7 +237,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
 
     await expect(readWaitingGoals()).resolves.toHaveLength(1);
 
-    await updateGoal({ goalId, input: { status: "archived" } });
+    await updatePathGoal({ goalId, input: { status: "archived" } });
 
     await expect(readWaitingGoals()).resolves.toStrictEqual([]);
   });

@@ -82,7 +82,6 @@ export async function savePathItems({
         lessons = value.lessons,
         phase = value.phase,
         position = value.position,
-        scheduled_for = NULL,
         skill_id = value.skill_id,
         status = value.status::"PlanItemStatus",
         title_snapshot = value.title_snapshot,

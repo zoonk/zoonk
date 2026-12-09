@@ -9,9 +9,9 @@ import {
   readLearnerExamContent,
 } from "../../../library/exams/words/learner-exam";
 import { type listWrittenTasks } from "../../../library/exams/written-tasks";
-import { daysBetween, fromIsoDate } from "../../../plans/planner/plan-calendar";
-import { type PlanGraph, parsePlanSettings } from "../../../plans/planner/plan-state";
-import { planWritingScope } from "../../../plans/planner/plan-writing-scope";
+import { daysBetween, fromIsoDate } from "../../../plans/path/plan-date";
+import { type PlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
+import { planWritingScope } from "../../../plans/path/plan-writing-scope";
 import { getDaysBetweenEssays, isWrittenDay } from "../../../plans/planner/written-cadence";
 import { type ExamPicks, readExamPicks } from "../../choices/exam-choices";
 import { type PlannedProduce } from "../produce-block";

@@ -22,7 +22,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
-import { addDays } from "../plans/planner/plan-calendar";
+import { addDays } from "../plans/path/plan-date";
 import {
   getGoalPreparationAccess,
   getSessionPreparationAccess,

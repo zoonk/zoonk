@@ -1,7 +1,7 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import { isPlusOnlyMockDay } from "../../checkpoints/_utils/load-weekly-challenge";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { readBlockPayload } from "../block-payload";
 import { type SessionPlanItem } from "./session-plan-item";
 

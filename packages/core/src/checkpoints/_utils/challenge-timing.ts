@@ -1,8 +1,8 @@
 import { type Goal, type StudySessionBlock } from "@zoonk/db";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { readSelectedItemFacts } from "../../plans/_utils/selected-item-contract";
-import { addDays, daysBetween, toIsoDate } from "../../plans/planner/plan-calendar";
-import { type PlanSettings } from "../../plans/planner/plan-state";
+import { addDays, daysBetween, toIsoDate } from "../../plans/path/plan-date";
+import { type PlanSettings } from "../../plans/path/plan-state";
 import { getGoalDayMinutes } from "../../sessions/_utils/day-minutes";
 import { isMockOnlyDay } from "../../sessions/_utils/day-mock";
 import { fundLeadingChallenges } from "../../sessions/_utils/day-stretch";

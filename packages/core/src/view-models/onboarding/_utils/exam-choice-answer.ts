@@ -6,8 +6,8 @@ import {
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../../library/exams/words/learner-exam";
-import { type PlanOperation } from "../../../plans/plan-contract";
-import { type PlanState } from "../../../plans/planner/plan-state";
+import { type PathOperation } from "../../../plans/path/path-operations";
+import { type PlanState } from "../../../plans/path/plan-state";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
 
 async function findNamedChoiceOperations({
@@ -18,7 +18,7 @@ async function findNamedChoiceOperations({
   goal: Goal;
   state: PlanState;
   tx: TransactionClient;
-}): Promise<PlanOperation[]> {
+}): Promise<PathOperation[]> {
   const blueprint =
     goal.kind === "exam" && goal.examBlueprintId
       ? await loadLearnerBlueprint(
@@ -52,7 +52,7 @@ export async function getExamChoiceOperations({
   input: OnboardingAnswerInput;
   state: PlanState;
   tx: TransactionClient;
-}): Promise<PlanOperation[] | null> {
+}): Promise<PathOperation[] | null> {
   if (input.question !== "examChoice") {
     return findNamedChoiceOperations({ goal, state, tx });
   }

@@ -12,7 +12,7 @@ import {
 } from "../../learner/placement/placement-quick-format";
 import "server-only";
 import { type WritingSupplyInput } from "../../library/items/writing-prompt-pool";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { toListeningExam } from "../listening/listening-exam";
 import { type PartsToPrepare } from "../listening/prepare-listening-part";
 import { listAheadOptions } from "./_utils/ahead-options";

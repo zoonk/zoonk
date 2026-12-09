@@ -1,7 +1,7 @@
 import "server-only";
 import { type StudySession } from "@zoonk/db";
 import { getBlockFinishDay } from "../../learner/_utils/activity-day";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalNext, type GoalStop, getReviewKey } from "../set-contract";
 import { type DailyReview, buildDailyReview, getReviewMinutes } from "./daily-review";

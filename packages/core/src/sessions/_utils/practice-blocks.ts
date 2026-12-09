@@ -1,7 +1,7 @@
 import { type Goal } from "@zoonk/db";
 import { getLanguageName } from "@zoonk/utils/languages";
-import { getSkillArea } from "../../plans/planner/graph-areas";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { getSkillArea } from "../../plans/path/graph-areas";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { MIN_BLOCK_MINUTES, PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../block-minutes";
 import { toBlockPayload } from "../block-payload";
 import { isFullReview } from "../full-review";

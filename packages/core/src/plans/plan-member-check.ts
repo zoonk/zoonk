@@ -13,9 +13,9 @@ import {
 import { type MemberPlacement, placeUncoveredOf } from "../library/curriculum/place-list-members";
 import { resolveScopeSkills } from "../library/curriculum/resolve-lesson-skills";
 import { type PlanContext } from "./_utils/plan-context";
+import { type PlanGraph, planGraphSchema } from "./path/plan-state";
 import { type AddedSkill } from "./plan-contract";
-import { type PlanGraph, planGraphSchema } from "./planner/plan-state";
-import { proposePlanChange } from "./propose-plan-change";
+import { proposePathChange } from "./propose-plan-change";
 
 const OWED_PLANS_PER_SWEEP = 200;
 
@@ -290,8 +290,7 @@ export async function offerMemberSkills({
     return;
   }
 
-  const result = await proposePlanChange({
-    approval: "always",
+  const result = await proposePathChange({
     goalId: claimed.goalId,
     isDue: (context) => hasClaimedGraph({ claimed, context }),
     operations: [{ kind: "addSkills", skills }],

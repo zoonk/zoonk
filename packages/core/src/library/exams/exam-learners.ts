@@ -16,7 +16,7 @@ import {
 } from "../../learner/placement/_utils/test-sitting";
 import { getPlanState } from "../../plans/_utils/plan-context";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
-import { applyPlanOperations } from "../../plans/planner/plan-operations";
+import { applyPlanOperations } from "../../plans/path/plan-operations";
 import { isExamCountryOwed } from "../../view-models/onboarding/onboarding-steps";
 import { getReferenceSyllabusNeed } from "../curriculum/goal-curriculum-inputs";
 import { toExamIdentity, toSharedContext } from "../curriculum/shared-graph-prompt";

@@ -19,8 +19,8 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { countSkippableItems, getChapterSkills } from "../learner/test-out/_utils/chapter-items";
 import { loadBlockedTestOutChapters } from "../learner/test-out/_utils/offer-eligibility";
 import { getGoalPlan } from "../plans/get-goal-plan";
-import { getSkillArea } from "../plans/planner/graph-areas";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { getSkillArea } from "../plans/path/graph-areas";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { getSession } from "../users/get-session";
 import { findAnsweringQuestion } from "./_utils/answering-question";
 import {

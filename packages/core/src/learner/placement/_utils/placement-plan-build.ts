@@ -5,7 +5,7 @@ import { getListeningSkillIds } from "../../../exams/listening/listening-skills"
 import { awaitsExamBlueprint } from "../../../library/exams/notice-formats";
 import { toLearnerExamGoal } from "../../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../../library/skills/skill-prerequisites";
-import { parsePlanGraph } from "../../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { pickPlacementItemSkillIds } from "../placement-item-picks";
 import { type OwnLevel } from "../placement-steps";
 import { type PlacementAttempt } from "./placement-attempt-record";

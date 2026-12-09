@@ -9,7 +9,7 @@ import { type PlanContext } from "../plans/_utils/plan-context";
 import { interpretPlanWords } from "../plans/_utils/plan-words";
 import { type PlanOperation } from "../plans/plan-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
-import { type PlanOperationError } from "../plans/planner/plan-operations";
+import { type PlanOperationError } from "../plans/path/plan-operations";
 import { proposePathChange } from "../plans/propose-plan-change";
 import { getSession } from "../users/get-session";
 import { findAnsweringQuestion } from "./_utils/answering-question";

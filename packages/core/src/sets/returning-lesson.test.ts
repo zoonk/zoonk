@@ -7,7 +7,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { readBlockPayload } from "../sessions/block-payload";
 import { expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
 import { SET_NOW, SET_ZONE, finishedSets, pick, setGoalFixture } from "./_test-utils/set-goal";

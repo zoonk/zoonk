@@ -1,6 +1,6 @@
 import "server-only";
 import { readDayProgress } from "../learner/facts/day-progress";
-import { toIsoDate } from "../plans/planner/plan-calendar";
+import { toIsoDate } from "../plans/path/plan-date";
 import { getProgressSession } from "./_utils/progress-cache";
 import { getRequestProgressDateContext } from "./get-request-date-context";
 import { isLearningDay } from "./progress-metrics";

@@ -9,8 +9,7 @@ import {
 } from "../_utils/relearn-plan";
 import { type PlanChangeRecord } from "../_utils/replan";
 import { countLessons } from "../_utils/stand-in-lessons";
-import { type PlanState } from "../planner/plan-state";
-import { type OnPathLessonStates, refreshGoalPath } from "../refresh-goal-path";
+import { type PlanState } from "../path/plan-state";
 
 export async function selectPathRelearning({
   context,
@@ -35,7 +34,6 @@ export async function selectPathRelearning({
   const change: PlanChangeRecord = {
     kind: "relearn",
     payload: toPlanChangePayload({
-      carriedItemIds: [...ids],
       pathEffect: {
         lessonsAdded: countLessons(items.filter((item) => ids.has(item.id))),
         lessonsRemoved: 0,
@@ -49,27 +47,4 @@ export async function selectPathRelearning({
   };
 
   return { change, items, relearnSkillIds, state };
-}
-
-export async function bringBackPathLessons({
-  goalId,
-  now,
-  onLessonStates,
-  skillIds,
-}: {
-  goalId: string;
-  now: Date;
-  onLessonStates?: OnPathLessonStates;
-  skillIds: readonly string[];
-}) {
-  if (skillIds.length === 0) {
-    return;
-  }
-
-  await refreshGoalPath({
-    goalId,
-    now,
-    onLessonStates,
-    selectUpdate: (context) => selectPathRelearning({ context, skillIds }),
-  });
 }

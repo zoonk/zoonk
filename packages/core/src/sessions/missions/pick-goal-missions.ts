@@ -1,5 +1,5 @@
 import { type PathItem } from "../../plans/path/path-items";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { type GoalNext, type GoalStop, type StopKind } from "../../sets/set-contract";
 import {
   FIRST_STEP_KINDS,

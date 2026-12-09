@@ -2,7 +2,7 @@ import "server-only";
 import { type PastQuestion, type PastQuestionFormat } from "@zoonk/ai/tasks/items/past-questions";
 import { type Source, prisma, sql } from "@zoonk/db";
 import { formatExamName } from "../../exams/exam-name";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { getExamChoiceFormat } from "../exams/exam-choice-format";

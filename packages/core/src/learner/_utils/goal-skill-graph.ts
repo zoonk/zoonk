@@ -3,8 +3,8 @@ import { type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
-import { getFoundationSkillIds, getSkillArea } from "../../plans/planner/graph-areas";
-import { parsePlanGraph, parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
+import { getFoundationSkillIds, getSkillArea } from "../../plans/path/graph-areas";
+import { parsePlanGraph, parsePlanPhases, parsePlanSettings } from "../../plans/path/plan-state";
 import { type PlacementSkill } from "../placement/placement-graph";
 import {
   type ItemSkillRows,

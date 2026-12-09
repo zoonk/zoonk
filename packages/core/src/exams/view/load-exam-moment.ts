@@ -9,8 +9,8 @@ import {
   getDayBeforePlan,
   loadShortPlanDay,
 } from "../../plans/_utils/load-short-plan-day";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { parsePlanPhases } from "../../plans/planner/plan-state";
+import { toIsoDate } from "../../plans/path/plan-date";
+import { parsePlanPhases } from "../../plans/path/plan-state";
 import { getExamCalendar, toStageDates } from "../_utils/exam-calendar";
 import { getExamName } from "../exam-name";
 import {

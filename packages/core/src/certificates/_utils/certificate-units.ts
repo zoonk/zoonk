@@ -3,8 +3,8 @@ import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { type PlanScope, isHalfStudied, measureStudied } from "../../plans/_utils/half-studied";
 import { areLessonsFinished, isTodo } from "../../plans/_utils/plan-end";
 import { getWorkProgress } from "../../plans/_utils/work-progress";
-import { LEARN_KINDS, isStandIn } from "../../plans/planner/plan-item-rules";
-import { type PlanPhase } from "../../plans/planner/plan-state";
+import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
+import { type PlanPhase } from "../../plans/path/plan-state";
 
 const LEVEL_ORDER = Object.values(COURSE_LEVELS);
 

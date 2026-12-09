@@ -15,20 +15,14 @@ import {
   moveLanguageGoalToExam,
 } from "../../exams/move-language-goal";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
-import { toGoalPathView } from "../../goals/_utils/goal-view";
 import { type GoalPathView, type GoalView } from "../../goals/goal-contract";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { settleExamBackgroundPlacement } from "../../learner/placement/background-placement";
-import { followPlanToday } from "../../plans/_utils/follow-plan-today";
-import { loadPlanAtToken } from "../../plans/_utils/plan-token";
-import { settleNewPlan } from "../../plans/_utils/recommended-bases";
-import { unlessPlanConflict } from "../../plans/plan-conflict";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { saveWorkAnswerFromGoals } from "../../profile/questions/infer-work-answer";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
 import { answerProfileOnboardingQuestion } from "./_utils/answer-profile-onboarding-question";
 import { type GoalAnswerInput } from "./_utils/onboarding-answer-details";
-import { findOnboardingGoalIds } from "./_utils/onboarding-goals";
 import { readOnboardingPlacementEvent } from "./_utils/onboarding-placement-event";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 import { type OnboardingAnswerInput } from "./onboarding-contract";
@@ -43,7 +37,6 @@ import { type PathOnboardingAnswerInput } from "./path-onboarding-contract";
  */
 export type OnboardingAnswerResult =
   | { movedTo: { created: boolean; goal: GoalView } | null; status: "saved" }
-  | { goals: number; minutes: number; status: "dayTooShort" }
   | { status: "invalid" }
   | { status: "memoryOff" }
   | { status: "consentRequired" }
@@ -71,16 +64,6 @@ async function saveProfileAnswer(input: OnboardingAnswerInput): Promise<"invalid
   return result.status === "updated" ? "saved" : "invalid";
 }
 
-async function followSavedPlan(goalId: string): Promise<void> {
-  await unlessPlanConflict(async () => {
-    const context = await loadPlanAtToken(goalId);
-
-    if (context) {
-      await followPlanToday({ context });
-    }
-  });
-}
-
 function trackAnswer({
   goal,
   input,
@@ -92,11 +75,7 @@ function trackAnswer({
   input: OnboardingAnswerInput;
   changed: boolean;
 }): void {
-  if (
-    changed &&
-    previousGoal &&
-    (input.question === "placement" || input.question === "schedule")
-  ) {
+  if (changed && previousGoal && input.question === "placement") {
     after(async () => {
       const event = await readOnboardingPlacementEvent({ goal: previousGoal, input });
 
@@ -152,87 +131,27 @@ export async function settleGoalAnswer({
     getLearnerModelCacheTag(goal.userId),
   ]);
 
-  // Schedule is last: personalization can read every answer before the first lessons.
-  if (input.question === "schedule") {
-    await settleNewPlan({ goalId: goal.id });
-
-    const goalIds = await findOnboardingGoalIds(goal);
-
-    await Promise.all(
-      goalIds
-        .filter((id) => id !== goal.id)
-        .map(async (id) => {
-          await refreshGoalPath({ goalId: id, onConflict: "yield" });
-
-          await followSavedPlan(id);
-        }),
-    );
-  } else {
-    await refreshGoalPath({
-      goalId: goal.id,
-      keepsOpenUndo: input.question === "placement",
-      onConflict: "yield",
-    });
-  }
-
-  if (input.question === "schedule" || input.question === "targetDate") {
-    await followSavedPlan(goal.id);
-  }
-
-  // The time a day re-plans the first days, so their lessons start being written before Today needs them.
-  if (input.question === "schedule") {
-    await oweGoalLessons({
-      also: [{ input: { goalId: goal.id }, kind: "rememberOnboarding" }],
-      goalId: goal.id,
-      userId: goal.userId,
-    });
-  }
+  await refreshGoalPath({
+    extraWrites: (tx) => oweGoalLessons({ db: tx, goalId: goal.id, userId: goal.userId }),
+    goalId: goal.id,
+    keepsOpenUndo: input.question === "placement",
+    onConflict: "yield",
+  });
 }
 
 /** Requires an owned goal; remembers skipped answers too, and schedule answers settle its plan and shared time. A language goal whose reason is a certificate it knows moves to an exam goal for it. */
 function isPathAnswer({ goal, input }: { goal: Goal; input: OnboardingAnswerInput }) {
-  return input.question !== "schedule" && (input.question !== "targetDate" || goal.kind === "exam");
-}
-
-async function settleSavedOnboardingAnswer({
-  goal,
-  input,
-  ordered,
-}: {
-  goal: Goal;
-  input: GoalAnswerInput;
-  ordered: boolean;
-}) {
-  const goalId = goal.id;
-
-  if (ordered) {
-    revalidateCacheTags([
-      getGoalsCacheTag(goal.userId),
-      getLearningProfileCacheTag(goal.userId),
-      getLearnerModelCacheTag(goal.userId),
-    ]);
-
-    await refreshGoalPath({
-      extraWrites: (tx) => oweGoalLessons({ db: tx, goalId, userId: goal.userId }),
-      goalId,
-      keepsOpenUndo: input.question === "placement",
-      onConflict: "yield",
-    });
-  } else {
-    await settleGoalAnswer({ goal, input });
-  }
+  return input.question !== "targetDate" || goal.kind === "exam";
 }
 
 async function saveOnboardingQuestion({
   goalId,
   input,
   locale = "en",
-  ordered = false,
 }: {
   locale?: SupportedLocale;
   goalId: string;
   input: OnboardingAnswerInput;
-  ordered?: boolean;
 }): Promise<OnboardingAnswerResult> {
   const owned = await findOwnedGoal(goalId);
 
@@ -242,7 +161,7 @@ async function saveOnboardingQuestion({
 
   const { goal } = owned;
 
-  if (ordered && !isPathAnswer({ goal, input })) {
+  if (!isPathAnswer({ goal, input })) {
     return { status: "invalid" };
   }
 
@@ -266,10 +185,6 @@ async function saveOnboardingQuestion({
 
   const saved = await saveAnswerInputs({ goal, input });
 
-  if (saved.status === "dayTooShort") {
-    return saved;
-  }
-
   if (saved.status !== "saved") {
     return { status: saved.status };
   }
@@ -281,7 +196,7 @@ async function saveOnboardingQuestion({
     previousGoal: saved.previousGoal,
   });
 
-  await settleSavedOnboardingAnswer({ goal, input, ordered });
+  await settleGoalAnswer({ goal, input });
 
   if (input.question === "role" || input.question === "purpose") {
     await saveWorkAnswerFromGoals({ goalIds: [goalId], userId: goal.userId });
@@ -301,10 +216,6 @@ async function saveOnboardingQuestion({
 
 type AnswerRequest = Omit<Parameters<typeof saveOnboardingQuestion>[0], "ordered">;
 
-export function answerOnboardingQuestion(request: AnswerRequest): Promise<OnboardingAnswerResult> {
-  return saveOnboardingQuestion(request);
-}
-
 export type { PathOnboardingAnswerInput } from "./path-onboarding-contract";
 
 export async function answerPathOnboardingQuestion({
@@ -314,18 +225,14 @@ export async function answerPathOnboardingQuestion({
   | Exclude<OnboardingAnswerResult, { status: "saved" | "dayTooShort" }>
   | { movedTo: { created: boolean; goal: GoalPathView } | null; status: "saved" }
 > {
-  const saved = await saveOnboardingQuestion({ ...request, input, ordered: true });
-
-  if (saved.status === "dayTooShort") {
-    return { status: "invalid" };
-  }
+  const saved = await saveOnboardingQuestion({ ...request, input });
 
   if (saved.status !== "saved") {
     return saved;
   }
 
   return {
-    movedTo: saved.movedTo ? { ...saved.movedTo, goal: toGoalPathView(saved.movedTo.goal) } : null,
+    movedTo: saved.movedTo ? { ...saved.movedTo, goal: saved.movedTo.goal } : null,
     status: "saved",
   };
 }

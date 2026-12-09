@@ -13,8 +13,8 @@ import {
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
+import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { type PlanToolView } from "../plan-view-contract";
-import { type PlanGraph, type PlanSettings } from "../planner/plan-state";
 import { type PlanReadItem } from "./plan-read-projection";
 
 type ToolItem = Pick<PlanReadItem, "chapterId" | "phase" | "status">;

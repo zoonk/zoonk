@@ -5,7 +5,7 @@ import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "../../checkpoints/check
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { type WritingSupplyInput } from "../../library/items/writing-prompt-pool";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
+import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
 import { planEssay } from "./essay-block";

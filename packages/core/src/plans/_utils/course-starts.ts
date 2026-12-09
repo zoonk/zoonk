@@ -52,25 +52,11 @@ export async function priorityCourseStarts(
 
   const next = await tx.planItem.findFirst({
     orderBy: { position: "asc" },
-    select: { id: true, scheduledFor: true },
+    select: { lesson: { select: { skills: { select: { skillId: true } } } }, skillId: true },
     where: { kind: "lesson", plan: { goalId }, status: "todo" },
   });
 
-  if (!next) {
-    return [];
-  }
-
-  const lessons = await tx.planItem.findMany({
-    select: { lesson: { select: { skills: { select: { skillId: true } } } }, skillId: true },
-    where: {
-      kind: "lesson",
-      plan: { goalId },
-      status: "todo",
-      ...(next.scheduledFor ? { scheduledFor: next.scheduledFor } : { id: next.id }),
-    },
-  });
-
-  const skillIds = lessons.flatMap((row) => [
+  const skillIds = (next ? [next] : []).flatMap((row) => [
     ...(row.skillId ? [row.skillId] : []),
     ...(row.lesson?.skills.map((skill) => skill.skillId) ?? []),
   ]);

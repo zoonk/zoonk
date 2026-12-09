@@ -15,7 +15,7 @@ import { saveMockAnswer } from "../exams/mocks/save-mock-answer";
 import { startMock } from "../exams/mocks/start-mock";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { SESSION_NOW, SESSION_TODAY } from "../sessions/_test-utils/session-goal";
-import { getGoalPreparation } from "./get-goal-preparation";
+import { getPathGoalPreparation } from "./get-goal-preparation";
 
 describe("mock answers in preparation's mastery evidence", () => {
   beforeEach(() => {
@@ -81,7 +81,7 @@ describe("mock answers in preparation's mastery evidence", () => {
     const tested = await itemFixture({ skillId: skills[0]?.id ?? "" });
     await attemptFixture({ itemId: tested.id, skillId: tested.skillId, userId: user.id });
 
-    const result = await getGoalPreparation(goal.id);
+    const result = await getPathGoalPreparation(goal.id);
 
     expect(result.status === "ready" && result.preparation.components.mastery).toMatchObject({
       answered: 7,
@@ -104,7 +104,7 @@ describe("mock answers in preparation's mastery evidence", () => {
 
     await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
 
-    const blank = await getGoalPreparation(goal.id);
+    const blank = await getPathGoalPreparation(goal.id);
 
     expect(blank.status === "ready" && blank.preparation.components.mastery).toMatchObject({
       answered: 0,
@@ -139,7 +139,7 @@ describe("mock answers in preparation's mastery evidence", () => {
       timeZone: "UTC",
     });
 
-    const answered = await getGoalPreparation(goal.id);
+    const answered = await getPathGoalPreparation(goal.id);
 
     expect(answered.status === "ready" && answered.preparation.components.mastery).toMatchObject({
       answered: 5,

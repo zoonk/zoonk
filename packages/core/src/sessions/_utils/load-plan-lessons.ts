@@ -1,8 +1,8 @@
 import "server-only";
 import { type Lesson, prisma } from "@zoonk/db";
 import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-identity";
-import { getItemKey } from "../../plans/planner/plan-items";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
+import { getItemKey } from "../../plans/path/plan-items";
+import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { type PlannedLesson } from "../session-builder";
 import { getLessonLookahead } from "./day-lessons";
 import { type SessionPlanItem } from "./session-plan-item";

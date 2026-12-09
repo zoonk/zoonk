@@ -6,7 +6,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
-import { parsePlanGraph, parsePlanPhases } from "../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanPhases } from "../plans/path/plan-state";
 import { loadSessionBosses } from "./_utils/load-boss";
 import { requestChallengeQuestions } from "./challenge-questions";
 

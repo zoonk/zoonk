@@ -1,8 +1,8 @@
 import { type Goal, type PlanItem } from "@zoonk/db";
 import { readSelectedItemFacts } from "../../plans/_utils/selected-item-contract";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { LEARN_KINDS, hasUnwrittenSkill, isStandIn } from "../../plans/planner/plan-item-rules";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { toIsoDate } from "../../plans/path/plan-date";
+import { LEARN_KINDS, hasUnwrittenSkill, isStandIn } from "../../plans/path/plan-item-rules";
+import { type PlanGraph } from "../../plans/path/plan-state";
 
 const LESSON_LOOKAHEAD = 8;
 

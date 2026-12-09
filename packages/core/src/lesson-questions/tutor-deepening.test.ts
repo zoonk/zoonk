@@ -17,7 +17,7 @@ import { changeGoalPlan } from "../plans/change-goal-plan";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { decidePathChange, decidePlanChange } from "../plans/decide-plan-change";
 import { getGoalPath } from "../plans/get-goal-plan";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { prepareDeepeningLesson } from "../plans/prepare-deepening-lesson";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
 

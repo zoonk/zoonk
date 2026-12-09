@@ -1,5 +1,5 @@
 import { type PlanItem } from "@zoonk/db";
-import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 
 type OrderedItem = Pick<PlanItem, "chapterId" | "kind" | "position" | "skillId" | "status"> & {
   id: string | null;

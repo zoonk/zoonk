@@ -7,7 +7,7 @@ import {
 } from "../../checkpoints/_utils/challenge-reach";
 import { getExamPrepAccess as getTierExamPrep } from "../../entitlements/limits";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
-import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { sumBlockMinutes } from "../block-minutes";
 import { readBlockPayload } from "../block-payload";
 import { isOutsidePlanLesson } from "../day-block";

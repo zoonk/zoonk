@@ -10,7 +10,7 @@ import { loadPlanContext } from "../plans/_utils/plan-context";
 import { changeGoalPlan } from "../plans/change-goal-plan";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { decidePlanChange } from "../plans/decide-plan-change";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { seedPersonaCopy } from "../seed/seed";
 import { getTodayStudySession } from "./_test-utils/open-today";
 

@@ -7,7 +7,7 @@ import {
   readLearnerExamContent,
 } from "../../../library/exams/words/learner-exam";
 import { countLessons } from "../../../plans/_utils/stand-in-lessons";
-import { parsePlanGraph, parsePlanSettings } from "../../../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
 import { findSkippableItems, getAcedSkillIds } from "../mock-adapt-rules";
 import { type MockPurpose, type MockResult } from "../mock-contract";
 import { type MockAdaptView } from "../mock-view-contract";

@@ -15,19 +15,13 @@ import { type WrittenSample, readWrittenSamples } from "../../learner/facts/writ
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { getWrittenTestAreas } from "../planner/graph-areas";
-import { fromIsoDate, toIsoDate } from "../planner/plan-calendar";
-import { type PlanGraph, type PlanSettings } from "../planner/plan-state";
-import { keptWritingArea, planWritingScope } from "../planner/plan-writing-scope";
-import { isShortExam } from "../planner/short-exam-plan";
-import { getEffectiveCadence, getFinalWeeksStart } from "../planner/written-cadence";
+import { getWrittenTestAreas } from "../path/graph-areas";
+import { toIsoDate } from "../path/plan-date";
+import { type PlanGraph, type PlanSettings } from "../path/plan-state";
+import { keptWritingArea, planWritingScope } from "../path/plan-writing-scope";
 import { type WrittenPractice } from "../written-practice-contract";
 import { getWrittenPartShare } from "./written-part-share";
 import { getWrittenTrendShares } from "./written-trend-shares";
-
-function getPlanStart({ createdAt, settings }: { createdAt: Date; settings: PlanSettings }) {
-  return settings.startDate ? fromIsoDate(settings.startDate) : fromIsoDate(toIsoDate(createdAt));
-}
 
 export function getWrittenPracticeView({
   goal,
@@ -35,7 +29,7 @@ export function getWrittenPracticeView({
   noticeParts = [],
   settings,
 }: {
-  goal: Pick<Goal, "createdAt" | "kind" | "targetDate">;
+  goal: Pick<Goal, "kind">;
   graph: PlanGraph;
   noticeParts?: readonly string[];
   settings: PlanSettings;
@@ -44,28 +38,7 @@ export function getWrittenPracticeView({
     keptWritingArea(settings.skippedAreas),
   );
 
-  const { targetDate } = goal;
-  const planStart = getPlanStart({ createdAt: goal.createdAt, settings });
-
-  if (
-    goal.kind !== "exam" ||
-    parts.length === 0 ||
-    (noticeParts.length === 0 && targetDate && isShortExam({ planStart, targetDate }))
-  ) {
-    return null;
-  }
-
-  const schedule = { cadence: settings.writtenCadence, planStart, targetDate };
-
-  const hasFinalWeeks =
-    targetDate !== null &&
-    getEffectiveCadence({ ...schedule, cadence: "finalWeeks" }) === "finalWeeks";
-
-  return {
-    cadence: getEffectiveCadence(schedule),
-    finalWeeksFrom: hasFinalWeeks ? toIsoDate(getFinalWeeksStart({ planStart, targetDate })) : null,
-    parts,
-  };
+  return goal.kind === "exam" && parts.length > 0 ? { parts } : null;
 }
 
 function toHistory(samples: readonly WrittenSample[]) {

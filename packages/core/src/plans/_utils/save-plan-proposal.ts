@@ -2,10 +2,11 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import {
   getProposedAreas,
-  loadFocusProposalFacts,
+  loadFocusOwnership,
 } from "../../learner/placement/_utils/focus-proposal-facts";
 import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
+import { isSameFocus } from "../../learner/placement/focus-test-summary";
 import { BALANCED_LANGUAGE_SOURCE } from "../plan-change-contract";
 import { type PlanOperation } from "../plan-contract";
 import { isBalancedLanguageDue } from "./balanced-language-due";
@@ -58,6 +59,49 @@ async function loadProposalAnswer({
     : null;
 }
 
+async function isPathFocusDue({
+  context,
+  payload,
+  tx,
+}: {
+  context: PlanContext;
+  payload: StoredPlanChangePayload;
+  tx: TransactionClient;
+}) {
+  const goal = await tx.goal.findUniqueOrThrow({ where: { id: context.goal.id } });
+  const areas = getProposedAreas(payload);
+  const { focusAreas } = context.state.settings;
+
+  if (!goal.planRevealedAt || areas.length === 0 || isSameFocus(focusAreas, areas)) {
+    return false;
+  }
+
+  const { handPicked } = await loadFocusOwnership({
+    focusAreas,
+    planId: context.plan.id,
+    record: readFocusTestRecord(goal),
+    tx,
+  });
+
+  if (handPicked) {
+    return false;
+  }
+
+  const previous = await tx.planChange.findMany({
+    select: { payload: true, status: true },
+    where: {
+      payload: { equals: FOCUS_TEST_SOURCE, path: ["source"] },
+      planId: context.plan.id,
+      status: { in: ["proposed", "declined", "undone"] },
+    },
+  });
+
+  return !previous.some(
+    (change) =>
+      change.status === "proposed" || isSameFocus(getProposedAreas(change.payload), areas),
+  );
+}
+
 export async function savePlanProposal({
   answer,
   context,
@@ -84,22 +128,8 @@ export async function savePlanProposal({
         return null;
       }
 
-      if (source === FOCUS_TEST_SOURCE) {
-        const goal = await tx.goal.findUniqueOrThrow({ where: { id: context.goal.id } });
-        const areas = getProposedAreas(payload);
-
-        const { due } = await loadFocusProposalFacts({
-          asks: goal.targetDate !== null && areas.length > 0,
-          goal,
-          plan: { ...context.plan, focusAreas: context.state.settings.focusAreas },
-          record: readFocusTestRecord(goal),
-          suggested: areas,
-          tx,
-        });
-
-        if (!due) {
-          return null;
-        }
+      if (source === FOCUS_TEST_SOURCE && !(await isPathFocusDue({ context, payload, tx }))) {
+        return null;
       }
 
       if (

@@ -16,9 +16,9 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { CGU } from "../../exams/mocks/_test-utils/cgu-written";
 import { placementItemBank } from "../../learner/_test-utils/placement-tap-items";
 import { EGE_ROW, EGE_WORDS } from "../../library/exams/words/_test-utils/ege-exam";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
-import { getGoalPreparation } from "../../preparation/get-goal-preparation";
-import { getSyllabusView } from "./get-syllabus-view";
+import { parsePlanGraph } from "../../plans/path/plan-state";
+import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
+import { getPathSyllabusView } from "./get-syllabus-view";
 
 const citation = { passage: "Conteúdo programático", sourceId: "notice" };
 
@@ -135,6 +135,7 @@ async function signedInExamLearner({
         graphSkill(principles, "Direito Constitucional", lawCourse.id, "Princípios fundamentais"),
       ],
     },
+    inputsKey: "path:fixture",
   });
 
   await Promise.all([
@@ -182,7 +183,7 @@ function oneLessonSkill(skill: { id: string; name: string }, area: string) {
 }
 
 async function readTopicStatus(name: string) {
-  const result = await getSyllabusView();
+  const result = await getPathSyllabusView();
   const syllabus = result.status === "ready" ? result.syllabus : null;
 
   return syllabus?.subjects
@@ -190,7 +191,7 @@ async function readTopicStatus(name: string) {
     .find((topic) => topic.name === name)?.status;
 }
 
-describe(getSyllabusView, () => {
+describe(getPathSyllabusView, () => {
   it("links a syllabus subject to the written section named by its notice group", async () => {
     const [user, blueprint, writing] = await Promise.all([
       userFixture(),
@@ -212,11 +213,12 @@ describe(getSyllabusView, () => {
           { area: "Writing", lessons: 1, name: writing.name, phase: 0, skillId: writing.id },
         ],
       },
+      inputsKey: "path:fixture",
     });
 
     mockSession(user.id);
 
-    const result = await getSyllabusView({ goalId: goal.id });
+    const result = await getPathSyllabusView({ goalId: goal.id });
     const syllabus = result.status === "ready" ? result.syllabus : null;
 
     expect(syllabus?.writtenPractice?.subjects).toStrictEqual(
@@ -274,11 +276,12 @@ describe(getSyllabusView, () => {
     await planFixture({
       goalId: goal.id,
       graph: { phases: [{ name: "Basics" }], skills: [oneLessonSkill(algebra, "Algebra")] },
+      inputsKey: "path:fixture",
     });
 
     mockSession(user.id);
 
-    const result = await getSyllabusView({ goalId: goal.id });
+    const result = await getPathSyllabusView({ goalId: goal.id });
     const syllabus = result.status === "ready" ? result.syllabus : null;
 
     expect(syllabus?.courseWeights).toMatchObject({
@@ -292,27 +295,27 @@ describe(getSyllabusView, () => {
 
     mockSession(null);
 
-    await expect(getSyllabusView()).resolves.toStrictEqual({ status: "unauthorized" });
+    await expect(getPathSyllabusView()).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();
     mockSession(other.id);
 
-    await expect(getSyllabusView({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",
     });
 
-    await expect(getSyllabusView()).resolves.toStrictEqual({ status: "noGoal" });
+    await expect(getPathSyllabusView()).resolves.toStrictEqual({ status: "noGoal" });
 
     const withoutPlan = await goalFixture({ userId: other.id });
 
-    await expect(getSyllabusView({ goalId: withoutPlan.id })).resolves.toStrictEqual({
+    await expect(getPathSyllabusView({ goalId: withoutPlan.id })).resolves.toStrictEqual({
       status: "notFound",
     });
   });
 
   it("lists the notice's subjects and topics in its words, matched to the plan's areas", async () => {
     const { goal, lawChapter, portugueseChapter } = await signedInExamLearner({ topics: false });
-    const result = await getSyllabusView();
+    const result = await getPathSyllabusView();
     const syllabus = result.status === "ready" ? result.syllabus : null;
 
     expect(syllabus).toMatchObject({
@@ -366,7 +369,6 @@ describe(getSyllabusView, () => {
         known: false,
         lessonsDone: 1,
         lessonsTotal: 2,
-        nextDate: "2026-10-07",
         plannedLessons: null,
         position: 1,
         skillId: null,
@@ -377,13 +379,13 @@ describe(getSyllabusView, () => {
     ]);
 
     expect(syllabus?.subjects[1]?.chapters).toMatchObject([
-      { chapterId: lawChapter.id, nextDate: "2026-10-06", state: "current" },
+      { chapterId: lawChapter.id, state: "current" },
     ]);
   });
 
   it("weighs a test that only has to be passed by what passing it takes, never as nothing to study", async () => {
     await signedInExamLearner({ mock: QUALIFYING_P2, topics: false });
-    const result = await getSyllabusView();
+    const result = await getPathSyllabusView();
     const subjects = result.status === "ready" ? result.syllabus.subjects : [];
     const [portuguese, law] = subjects;
 
@@ -436,11 +438,12 @@ describe(getSyllabusView, () => {
           skillId: skill.id,
         })),
       },
+      inputsKey: "path:fixture",
     });
 
     mockSession(user.id);
 
-    const result = await getSyllabusView({ goalId: goal.id });
+    const result = await getPathSyllabusView({ goalId: goal.id });
     const syllabus = result.status === "ready" ? result.syllabus : null;
 
     expect(syllabus).toMatchObject({ fromMaterial: true, kind: "notice", topicCount: 0 });
@@ -449,7 +452,7 @@ describe(getSyllabusView, () => {
 
   it("ticks each topic once the plan's skills say which topics they teach", async () => {
     await signedInExamLearner({ topics: true });
-    const result = await getSyllabusView();
+    const result = await getPathSyllabusView();
     const syllabus = result.status === "ready" ? result.syllabus : null;
 
     expect(syllabus?.topicsMapped).toBe(true);
@@ -457,12 +460,12 @@ describe(getSyllabusView, () => {
 
     expect(
       syllabus?.subjects.flatMap((subject) =>
-        subject.topics.map((topic) => [topic.name, topic.status, topic.nextDate]),
+        subject.topics.map((topic) => [topic.name, topic.status]),
       ),
     ).toStrictEqual([
-      ["Ortografia", "studied", null],
-      ["Coesão textual", "toStudy", "2026-10-07"],
-      ["Princípios fundamentais", "toStudy", "2026-10-06"],
+      ["Ortografia", "studied"],
+      ["Coesão textual", "toStudy"],
+      ["Princípios fundamentais", "toStudy"],
     ]);
   });
 
@@ -490,6 +493,7 @@ describe(getSyllabusView, () => {
           skillId: skill.id,
         })),
       },
+      inputsKey: "path:fixture",
     });
 
     await Promise.all([
@@ -508,7 +512,7 @@ describe(getSyllabusView, () => {
 
     mockSession(user.id);
 
-    const result = await getSyllabusView({ goalId: goal.id });
+    const result = await getPathSyllabusView({ goalId: goal.id });
     const subjects = result.status === "ready" ? result.syllabus.subjects : [];
 
     expect(
@@ -569,7 +573,7 @@ describe(getSyllabusView, () => {
       where: { id: goal.examBlueprintId ?? "" },
     });
 
-    const result = await getSyllabusView();
+    const result = await getPathSyllabusView();
     const subjects = result.status === "ready" ? result.syllabus.subjects : [];
 
     expect(
@@ -659,8 +663,8 @@ describe(getSyllabusView, () => {
     ]);
 
     const [result, goalPreparation] = await Promise.all([
-      getSyllabusView(),
-      getGoalPreparation(goal.id),
+      getPathSyllabusView(),
+      getPathGoalPreparation(goal.id),
     ]);
 
     const subjects = result.status === "ready" ? result.syllabus.subjects : [];
@@ -723,8 +727,8 @@ describe(getSyllabusView, () => {
     ]);
 
     const [result, goalPreparation] = await Promise.all([
-      getSyllabusView(),
-      getGoalPreparation(goal.id),
+      getPathSyllabusView(),
+      getPathGoalPreparation(goal.id),
     ]);
 
     const subjects = result.status === "ready" ? result.syllabus.subjects : [];
@@ -751,7 +755,11 @@ describe(getSyllabusView, () => {
       ),
     );
 
-    const [after, goalAfter] = await Promise.all([getSyllabusView(), getGoalPreparation(goal.id)]);
+    const [after, goalAfter] = await Promise.all([
+      getPathSyllabusView(),
+      getPathGoalPreparation(goal.id),
+    ]);
+
     const subjectsAfter = after.status === "ready" ? after.syllabus.subjects : [];
     const valueAfter = goalAfter.status === "ready" ? goalAfter.preparation : null;
     const sharesAfter = subjectsAfter.map((subject) => subject.preparation ?? -1);
@@ -767,7 +775,7 @@ describe(getSyllabusView, () => {
     expect(valueAfter?.value).toBeLessThanOrEqual(Math.max(...sharesAfter) + 1e-9);
   });
 
-  it("gives a subject the plan left out its preparation while the goal counts it", async () => {
+  it("shows a subject missing from the saved path and removes it from preparation when skipped", async () => {
     const { goal, lawChapter, skills, user } = await signedInExamLearner({ topics: false });
     const { orthography } = skills;
 
@@ -799,8 +807,8 @@ describe(getSyllabusView, () => {
 
     const read = async () => {
       const [result, goalPreparation] = await Promise.all([
-        getSyllabusView(),
-        getGoalPreparation(goal.id),
+        getPathSyllabusView(),
+        getPathGoalPreparation(goal.id),
       ]);
 
       return {
@@ -812,11 +820,11 @@ describe(getSyllabusView, () => {
     const { subjects, value } = await read();
     const [portuguese, law] = subjects;
 
-    expect(law?.notPlannedReason).toBe("time");
-    expect(law?.preparation).toBe(0);
+    expect(law?.notPlannedReason).toBe("missing");
+    expect(law?.preparation).toBeNull();
     expect(law?.mastery).toBeNull();
     expect(portuguese?.preparation).toBeGreaterThan(value ?? 1);
-    expect(value).toBeGreaterThanOrEqual(law?.preparation ?? 1);
+    expect(value).toBeGreaterThanOrEqual(0);
 
     await prisma.plan.update({
       data: { settings: { skippedAreas: ["Direito Constitucional"] } },
@@ -851,6 +859,7 @@ describe(getSyllabusView, () => {
           oneLessonSkill(third, "Investir"),
         ],
       },
+      inputsKey: "path:fixture",
     });
 
     const [ahead] = await Promise.all([
@@ -862,7 +871,7 @@ describe(getSyllabusView, () => {
 
     mockSession(user.id);
 
-    const midway = await getSyllabusView();
+    const midway = await getPathSyllabusView();
     const syllabus = midway.status === "ready" ? midway.syllabus : null;
 
     expect(syllabus?.subjects.map((subject) => subject.preparation)).toStrictEqual([null, null]);
@@ -870,7 +879,7 @@ describe(getSyllabusView, () => {
 
     await prisma.planItem.update({ data: { status: "done" }, where: { id: ahead.id } });
 
-    const finished = await getSyllabusView();
+    const finished = await getPathSyllabusView();
 
     expect(finished.status === "ready" && finished.syllabus.lessons).toStrictEqual({
       done: 3,

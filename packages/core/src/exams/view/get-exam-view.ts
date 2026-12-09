@@ -17,8 +17,8 @@ import {
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
 import { getDayBeforePlan, loadShortPlanDay } from "../../plans/_utils/load-short-plan-day";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
+import { toIsoDate } from "../../plans/path/plan-date";
+import { parsePlanPhases, parsePlanSettings } from "../../plans/path/plan-state";
 import { getExamPrepAccess } from "../../sessions/_utils/exam-access";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
 import { getExamCalendar, toExamDates, toStageDates } from "../_utils/exam-calendar";

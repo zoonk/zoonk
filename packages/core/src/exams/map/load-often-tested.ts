@@ -3,7 +3,7 @@ import "server-only";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { getOftenTestedSkillIds } from "./often-tested";
 
 export async function loadOftenTestedSkillIds(

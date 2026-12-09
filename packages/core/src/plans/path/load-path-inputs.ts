@@ -4,17 +4,16 @@ import { getSpeakingLevel } from "../../language/conversations/_utils/conversati
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
 import { loadDeepeningPlannerLessons } from "../_utils/deepen-planner-lessons";
 import { loadExtraPlanGraph } from "../_utils/extra-plan-graph";
-import { type PlanContext, getStateTargetDate } from "../_utils/plan-context";
+import { type PlanContext } from "../_utils/plan-context";
 import { getLanguageDetails } from "../_utils/plan-unchanged";
 import { loadPlannerInputs } from "../_utils/planner-inputs";
 import { loadQuickBaseLessons } from "../_utils/quick-bases";
 import { shapePlannerInputs } from "../_utils/replan-input";
-import { withoutPlannedLessons } from "../planner/core-first";
-import { readCourseWeights } from "../planner/course-weights";
-import { weighGraphForExam } from "../planner/exam-weights";
-import { findPathBases } from "../planner/plan-bases";
-import { type PlanState } from "../planner/plan-state";
-import { reopenWrittenTestOuts } from "../planner/written-test-outs";
+import { readCourseWeights } from "../path/course-weights";
+import { weighGraphForExam } from "../path/exam-weights";
+import { findPathBases } from "../path/plan-bases";
+import { type PlanState } from "../path/plan-state";
+import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 
 export async function loadOpenSetKeys(
@@ -64,7 +63,7 @@ export async function loadPathInputs({
   const { goal } = context;
 
   const [{ resolved }, openSetKeys, quickLessons] = await Promise.all([
-    loadExtraPlanGraph({ context, now, state }),
+    loadExtraPlanGraph({ context, state }),
     loadOpenSetKeys(client, goal.id),
     loadQuickBaseLessons(state.settings),
   ]);
@@ -82,9 +81,6 @@ export async function loadPathInputs({
       languageFocus,
       mockReplan: state.settings.mockReplan,
       now,
-      path: true,
-      skippedAreas: state.settings.skippedAreas,
-      targetDate: goal.kind === "exam" ? getStateTargetDate(state) : null,
       userId: goal.userId,
     }),
     goal.kind === "language" && targetLanguage && languageFocus === "conversation"
@@ -158,11 +154,5 @@ export async function loadPathInputs({
     unitCallMinutes,
   };
 
-  return {
-    bases,
-    examSubjects: loaded.examSubjects,
-    fullGraph: withoutPlannedLessons(fullGraph),
-    input,
-    reopenedItemIds,
-  };
+  return { bases, examSubjects: loaded.examSubjects, fullGraph, input, reopenedItemIds };
 }

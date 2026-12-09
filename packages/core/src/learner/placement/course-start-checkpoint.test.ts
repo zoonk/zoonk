@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { decidePlanChange } from "../../plans/decide-plan-change";
 import { getGoalPlan } from "../../plans/get-goal-plan";
-import { PHASE_WORK_KINDS } from "../../plans/planner/plan-item-rules";
+import { PHASE_WORK_KINDS } from "../../plans/path/plan-item-rules";
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
 import { seedPersonaCopy } from "../../seed/seed";
 import { openStudyDay } from "../../sessions/open-study-day";

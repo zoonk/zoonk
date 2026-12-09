@@ -8,7 +8,7 @@ import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-
 import { filterMistakesWithPracticeMaterial } from "../mistakes/mistake-practice-eligibility";
 import { readMistakeSnapshot } from "../mistakes/mistake-snapshot";
 import { getBlockElapsedMs } from "../sessions/_utils/block-timing";
-import { seedPathPersonaCopy, seedPersonaCopy } from "./seed";
+import { seedPathPersonaCopy } from "./seed";
 
 // Maya's day then has no review, so her second block is a lesson nobody has written yet.
 const IN_MAYAS_STUDY_HOUR = new Date("2026-10-16T11:13:38Z");
@@ -26,7 +26,7 @@ describe("a persona's copy, opened later", () => {
   it.each(SEED_PERSONA_NAMES)(
     "%s: finished lessons replay, open mistakes can be practiced, and the open block’s clock is stopped",
     async (persona) => {
-      const copy = await seedPersonaCopy({
+      const copy = await seedPathPersonaCopy({
         copyKey: `later-${persona}`,
         email: `seed-later-${persona}@zoonk.test`,
         persona,

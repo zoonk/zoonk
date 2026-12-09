@@ -6,7 +6,7 @@ import { readTestOutChange } from "../../../plans/_utils/read-test-out-change";
 import { countLessons } from "../../../plans/_utils/stand-in-lessons";
 import { placementPartReceipt } from "../../../plans/_utils/test-out-receipt";
 import { isWorkFinished } from "../../../plans/_utils/work-progress";
-import { parsePlanPhases } from "../../../plans/planner/plan-state";
+import { parsePlanPhases } from "../../../plans/path/plan-state";
 import { type PlacementRecord } from "./placement-attempt-record";
 
 export function readPlacementChange({

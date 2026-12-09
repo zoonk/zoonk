@@ -18,14 +18,14 @@ import {
 } from "../../library/exams/words/learner-exam";
 import { hasSavedPath } from "../../plans/path/compute-path";
 import { type PathItem, loadPathItems } from "../../plans/path/path-items";
-import { getStartOfWeek } from "../../plans/planner/plan-calendar";
+import { getStartOfWeek } from "../../plans/path/plan-date";
 import {
   type PlanGraph,
   type PlanSettings,
   parsePlanGraph,
   parsePlanPhases,
   parsePlanSettings,
-} from "../../plans/planner/plan-state";
+} from "../../plans/path/plan-state";
 import { isLearnItem } from "./cut-set";
 import { type LongTaskFacts } from "./planned-set";
 

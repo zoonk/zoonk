@@ -1,12 +1,12 @@
 import { type PlanItem } from "@zoonk/db";
 import { readUnitCallFact } from "../_utils/unit-call-fact";
-import { getKeptBaseChoices, withBaseChoices } from "../planner/chosen-bases";
-import { type PlanBase } from "../planner/plan-bases";
-import { LEARN_KINDS } from "../planner/plan-item-rules";
-import { type ExistingPlanItem, getUnitCallKey } from "../planner/plan-items";
-import { type PlanGraph } from "../planner/plan-state";
-import { type QueueUnit, getBossKey } from "../planner/plan-units";
-import { withoutRepeatedTitles } from "../planner/repeated-titles";
+import { getKeptBaseChoices, withBaseChoices } from "../path/chosen-bases";
+import { type PlanBase } from "../path/plan-bases";
+import { LEARN_KINDS } from "../path/plan-item-rules";
+import { type ExistingPlanItem, getUnitCallKey } from "../path/plan-items";
+import { type PlanGraph } from "../path/plan-state";
+import { type QueueUnit, getBossKey } from "../path/plan-units";
+import { withoutRepeatedTitles } from "../path/repeated-titles";
 import { type PathItem, getItemKey } from "./path-item";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
@@ -198,7 +198,6 @@ function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): 
       lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)),
       ...(isExam && { startLessonId: null }),
     },
-    paceFactor: 1,
     preserveCourseOrder: !isExam,
   });
 

@@ -1,6 +1,6 @@
 import { type MasteryState } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { buildStillNeeded } from "./still-needed";
+import { buildPathStillNeeded } from "./still-needed";
 
 function skill(skillId: string, areaId: string, state: MasteryState) {
   return { areaId, areaTitle: `Area ${areaId}`, name: `Skill ${skillId}`, skillId, state };
@@ -14,13 +14,12 @@ const skills = [
   skill("b2", "b", "learning"),
 ];
 
-describe(buildStillNeeded, () => {
+describe(buildPathStillNeeded, () => {
   it("lists every skill below Solid by area in plan order, keeping areas already there", () => {
-    const needed = buildStillNeeded({
+    const needed = buildPathStillNeeded({
       goalKind: "learn",
       skills: [...skills, skill("c1", "c", "solid")],
       weights: new Map(),
-      work: [],
     });
 
     expect(needed.rule).toBe("solid");
@@ -39,7 +38,7 @@ describe(buildStillNeeded, () => {
   });
 
   it("asks exam goals for Solid only on skills weighted 4 or more, and Learning for the rest", () => {
-    const needed = buildStillNeeded({
+    const needed = buildPathStillNeeded({
       goalKind: "exam",
       skills: [...skills, skill("b3", "b", "learning")],
       weights: new Map([
@@ -48,7 +47,6 @@ describe(buildStillNeeded, () => {
         ["a3", 5],
         ["b3", 3],
       ]),
-      work: [],
     });
 
     expect(needed.rule).toBe("examWeighted");
@@ -59,42 +57,25 @@ describe(buildStillNeeded, () => {
     ]);
   });
 
-  it("gives each needed skill its share of the plan's remaining time", () => {
-    const needed = buildStillNeeded({
-      goalKind: "learn",
-      skills,
-      weights: new Map(),
-      work: [
-        { minutes: 30, skillIds: ["a1", "a3"] },
-        { minutes: 12, skillIds: ["a2"] },
-        { minutes: 20, skillIds: ["b1", "b2"] },
-      ],
-    });
-
-    expect(needed.areas.map((area) => area.minutes)).toStrictEqual([27, 10]);
-    expect(needed.minutes).toBe(37);
-  });
-
   it("puts skills outside a plan area in one row and is empty without skills", () => {
-    const outside = buildStillNeeded({
+    const outside = buildPathStillNeeded({
       goalKind: "learn",
       skills: [{ ...skill("x", "x", "new"), areaId: null, areaTitle: null }],
       weights: new Map(),
-      work: [],
     });
 
     expect(outside.areas).toStrictEqual([
       {
         areaId: "other",
         left: [{ name: "Skill x", skillId: "x" }],
-        minutes: 0,
+
         title: "",
         total: 1,
       },
     ]);
 
     expect(
-      buildStillNeeded({ goalKind: "learn", skills: [], weights: new Map(), work: [] }),
-    ).toStrictEqual({ areas: [], left: 0, minutes: 0, rule: "solid" });
+      buildPathStillNeeded({ goalKind: "learn", skills: [], weights: new Map() }),
+    ).toStrictEqual({ areas: [], left: 0, rule: "solid" });
   });
 });
