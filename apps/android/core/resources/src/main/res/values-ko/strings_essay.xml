@@ -84,7 +84,6 @@
   "essay_see_comments": "739d08692678a7e674f1cc69a5ac108a93b45a4d396db9cfb5c4e2b44fd1c1ce",
   "essay_send_failed": "0a398e9aaef27bcfcffcbc8deb71532e325af4b7c7b281ef081894c4fe75e584",
   "essay_short_exercise": "bcee57e87a75643679ce1a2d8007daf6ca2d71fcbe900fbb92e041668a7c37fb",
-  "essay_short_exercise_detail": "6aac2472fc734984098d4fbd946a2475109fb7c9428cc9ee6ee1aef8e1a6d6ec",
   "essay_short_text": "6544402ce591456df09e1bb389eceb89105d6490a5e724edd89d16d1527aa2f8",
   "essay_short_title": "d629a14b346852929669a0b28693dede77a18722c52828915fe4ff161828a076",
   "essay_skip_rewrite": "87e827e59ec06c6b4e759ac2dc521a832e41c48471fa8fcb19db092fc55475ff",
@@ -128,8 +127,6 @@
     <string name="essay_writing_practice">쓰기 연습</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">짧은 글쓰기 연습</string>
-    <!-- Under a short writing exercise after a lesson: what it's for. -->
-    <string name="essay_short_exercise_detail">방금 배운 내용 활용하기</string>
     <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_write_lines_question">%1$d줄 문제 쓰기</string>
     <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->

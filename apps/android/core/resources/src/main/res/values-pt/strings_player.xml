@@ -98,7 +98,6 @@
   "player_lesson_ready": "fabfaa5934fc98685e64c6bffb34256085a24767d4fb0a50fce41041baecd62f",
   "player_listen": "55366525747555dbe28edbbf4c740748fd29815e1a225256313115f12c1869ff",
   "player_next_lesson": "7bd9f0b726aa2ab49cfdc4a88c62413f30f4973f992cc7a798f4b160a34f1a5d",
-  "player_next_step_failed": "e6b609dbe3e32858be629ff40693c4da63d821b13202642fcc7d41011c48a4bf",
   "player_not_found_description": "8e0515d12a4f6420af8c796af70257eed3fa5bba511ccd6b0b852f2e89f2872a",
   "player_not_found_title": "c410d66a0be15e537d42313d897cb93d2c39c15298abdd7000ce2ac07faeb091",
   "player_not_written_title": "b1c736a98859df0ae2123e040ae7038284d25b4c494b87de4205065f0dd76c9b",
@@ -150,7 +149,6 @@
   "player_start_this_challenge": "4c6eaa77539fd0614b7688dbc2a916fd9a252243d3d0d567c6f2f95c0fc16888",
   "player_start_this_lesson": "d04f0090955ec91efb8cc9b4a6d069ec188822e5cd762225d9fcafd177e5ddfb",
   "player_stated": "970c23d7ae7e7841c54ac78875cc58861e1e6b66e3e77d27a771dc17f194e378",
-  "player_stop_failed": "dd8e6004caf4379a44737eb9b07cfb52ec5efb5bb30b0a88679f11b2b48a14c2",
   "player_summary": "8c917b55399d58967f9c33f04e6f370ab7dfdbcd8bc39498f3f16bbe32772397",
   "player_summary_ideas": "27a581be85731a25c33baaf1a4b47842ea091e4e8dc819ba886ac2bbdb1c69cc",
   "player_time_studied": "90900aa4993095195ff3b1a35f6be396b52cbdb430c9a7a6ca5f2ed99c096b62",
@@ -410,8 +408,6 @@ Marks the learner's answer as wrong. -->
     <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
     <string name="player_time_studied">%1$s de estudo</string>
     <string name="player_next_lesson">Próxima aula</string>
-    <string name="player_next_step_failed">A gente não conseguiu abrir o próximo passo. Tente de novo.</string>
-    <string name="player_stop_failed">Não conseguimos parar a sessão. Tente de novo.</string>
     <string name="player_back_to_chapter">Voltar ao capítulo</string>
     <string name="player_back_to_unit">Voltar à unidade</string>
     <string name="player_part_of">Faz parte de</string>

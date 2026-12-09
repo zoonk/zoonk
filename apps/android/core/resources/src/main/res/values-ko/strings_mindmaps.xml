@@ -12,7 +12,6 @@
   "mindmaps_chapter_map": "0a753ebf5f719fddae2b9c455595b253d20274b2d26a0351e40aaf63a396e36a",
   "mindmaps_chapter_number": "2c1f1d51fb44844abd6c1929f9d3de3d0c4adc686b4e8d6c1bbd3a8b4ae1cf8d",
   "mindmaps_chapters_with_no_map": "b834020d4b9f081e35cfa1065329c6ee547d189e3271720d4590b10f911188ba",
-  "mindmaps_count": "6bf612d8910ba2561d52c2352a8742384a76dea8ac66af95cfcb68c001e2fa4e",
   "mindmaps_create": "6baf318ab485765ffcc73d97ae957b469f353903a0b83e3b544631c789cf82d8",
   "mindmaps_create_all": "1f9b9464d49d3c6e6b9a0aa4822c20828b07c4de2d2d8359b2a2da3431dd55ff",
   "mindmaps_create_spoken": "c642b459c7b94fcc16a1c8ff69bb388cc5a6cb9874db97e0d0a342aaafd5695d",
@@ -49,7 +48,6 @@
   "mindmaps_remove_map_failed": "1fee5b127d17042442187e6dd0368c4d2f6af03479ddafbc6a7eac4e185408ca",
   "mindmaps_remove_spoken": "f5b3ab142863422f8fd552e2c406094aa87bd87ed9bf47b6482d64a116f5b022",
   "mindmaps_review_empty": "65c45635855707556a9731947b78598631d6352073f9b638e37a09f8468586b9",
-  "mindmaps_review_offer": "8301dad6729f050181884470a8b0310910662cbedbd33f7137fa4526c1d8478c",
   "mindmaps_review_progress": "df89c3c066c0334423a4819b6ccf52f3edfcdc102b31173d6c7ee83b74649219",
   "mindmaps_row_description_finish": "0897dc2d122fba2df44ca5dc966adef4f68b54d8d80e393deb5c124900534cf3",
   "mindmaps_row_title": "ea5cdbe5619dc623adc6a0a0ebd68f71a88c59d770b1733e5dd5257ea47599ba",
@@ -86,12 +84,6 @@
 }
 -->
 <resources>
-    <plurals name="mindmaps_count">
-        <item quantity="other">마인드맵 %d개</item>
-    </plurals>
-    <plurals name="mindmaps_review_offer">
-        <item quantity="other">마인드맵 %d개 복습하기</item>
-    </plurals>
     <string name="mindmaps_review_progress">전체 %2$d개 맵 중 %1$d번째</string>
     <string name="mindmaps_review_empty">여기에는 아직 학습할 마인드맵이 없어요.</string>
     <string name="mindmaps_finish_review">복습 마치기</string>
