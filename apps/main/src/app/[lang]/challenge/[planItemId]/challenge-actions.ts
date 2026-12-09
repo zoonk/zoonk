@@ -41,7 +41,7 @@ export async function startChallengeAction(
     return result.status;
   }
 
-  if (result.status === "earlierFirst" || result.status === "needsChoice") {
+  if (result.status === "needsChoice") {
     return result;
   }
 

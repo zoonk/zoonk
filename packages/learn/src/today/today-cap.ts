@@ -1,5 +1,5 @@
 import { type Allowance, getReachedCap } from "@zoonk/core/entitlements/contract";
-import { type HeldStart } from "@zoonk/core/sessions/completion-queue-contract";
+import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { findShownAllowance } from "../_components/allowance-item";
 

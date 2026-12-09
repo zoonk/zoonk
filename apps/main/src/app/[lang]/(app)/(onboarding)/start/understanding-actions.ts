@@ -9,9 +9,9 @@ import {
   type OnboardingDraftView,
   goalUnderstandingInputSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { onboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { onboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
-import { reviseOnboardingDraft } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
+import { revisePathOnboardingDraft } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
 import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
 import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
@@ -152,14 +152,14 @@ export async function reviseUnderstandingAction(
   draftId: string,
   edit: unknown,
 ): Promise<OnboardingDraftView | null> {
-  const parsed = onboardingDraftEditSchema.safeParse(edit);
+  const parsed = pathOnboardingDraftEditSchema.safeParse(edit);
 
   if (!parsed.success || !isUuid(draftId)) {
     return null;
   }
 
   const { data: result, error } = await safeAsync(() =>
-    reviseOnboardingDraft({ draftId, edit: parsed.data }),
+    revisePathOnboardingDraft({ draftId, edit: parsed.data }),
   );
 
   if (error) {

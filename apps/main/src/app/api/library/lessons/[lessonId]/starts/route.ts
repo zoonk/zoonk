@@ -10,9 +10,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const lessonIdSchema = uuidSchema();
 
-const startSchema = libraryLessonStartInputSchema
-  .omit({ opening: true })
-  .extend({ stop: stopLessonOpeningSchema.optional() });
+const startSchema = libraryLessonStartInputSchema.extend({
+  stop: stopLessonOpeningSchema.optional(),
+});
 
 /**
  * A plain HTTP request, not a Server Action: an action's React Flight response could replace a

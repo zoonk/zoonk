@@ -3,7 +3,7 @@ import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
 import { FOCUS_TEST_GOAL_PARAM } from "@/lib/focus-test/focus-test-href";
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { getGoalSubject } from "@zoonk/learn/onboarding/goal-subject";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
@@ -34,7 +34,11 @@ function findGoal({
 }
 
 async function FocusTestContent({ searchParams }: Props) {
-  const [locale, query, list] = await Promise.all([lang(), searchParams, listCurrentUserGoals()]);
+  const [locale, query, list] = await Promise.all([
+    lang(),
+    searchParams,
+    listCurrentUserGoalPaths(),
+  ]);
   const param = query[FOCUS_TEST_GOAL_PARAM];
   const named = typeof param === "string" && isUuid(param) ? param : null;
   const goal = findGoal({ goals: list?.goals ?? [], named });

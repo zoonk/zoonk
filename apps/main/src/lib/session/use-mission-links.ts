@@ -5,30 +5,24 @@ import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type MissionLinks, type MissionStop } from "@zoonk/learn/missions/mission-links";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useMemo } from "react";
-import { openStudyBlockAction, saveMissionDayAction } from "./study-session-actions";
+import { openBlockStopAction } from "./study-session-actions";
 import { answerHere, openingHere } from "./tap-answer";
 import { useGoToStudyDestination } from "./use-study-navigation";
 
 /**
- * Opens one of today's blocks from a link in a buddy's answer. Resolves like
- * `useGoToStudyDestination`, except that `changed`, a block that isn't free to start anymore, is
- * left to the caller.
+ * Opens the stop that holds a block, from a link in a buddy's answer. Resolves like
+ * `useGoToStudyDestination`.
  */
 export function useOpenMissionBlock() {
   const router = useRouter();
   const go = useGoToStudyDestination();
 
   return useCallback(
-    async (blockId: string): Promise<boolean | "changed"> => {
+    async (blockId: string): Promise<boolean> => {
       const here = openingHere();
 
       const opened = await answerHere(
-        noteAppWrite(
-          openStudyBlockAction({
-            target: { blockId, kind: "mission" },
-            timeZone: getLocalTimeZone(),
-          }),
-        ),
+        noteAppWrite(openBlockStopAction({ blockId, timeZone: getLocalTimeZone() })),
         here,
       );
 
@@ -43,7 +37,7 @@ export function useOpenMissionBlock() {
         return false;
       }
 
-      return opened.answer.kind === "changed" ? "changed" : go(opened.answer, { here });
+      return go(opened.answer, { here });
     },
     [go, router],
   );
@@ -64,10 +58,6 @@ export function useMissionLinks({
         call: (chapterId) => `/content/units/${chapterId}`,
         mockChooser: "/mock/new",
         pronunciation: `/pronunciation?goal=${goalId}`,
-      },
-      // Fired with the tap, never awaited: the page opens at once (see `saveMissionDayAction`).
-      openPage: () => {
-        saveMissionDayAction({ goalId, timeZone: getLocalTimeZone() }).catch(() => null);
       },
       openStop,
     }),

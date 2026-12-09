@@ -16,7 +16,6 @@ type Moment = Pick<
   | "day"
   | "examName"
   | "mocksTaken"
-  | "prepared"
   | "resultReported"
   | "sessionsDone"
   | "stage"
@@ -54,7 +53,7 @@ export function useExamMomentCopy(moment: Moment): MomentCopy | null {
       return {
         body: work,
         icon: CalendarHeartIcon,
-        lead: moment.prepared ? t("You've prepared for this.") : null,
+        lead: null,
         title: t("{exam} is today", { exam: moment.examName }),
       };
     case "afterExam":

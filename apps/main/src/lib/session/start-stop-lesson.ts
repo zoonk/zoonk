@@ -16,7 +16,7 @@ export async function startStopLesson({
 }: {
   lessonId: string;
   stop: StartStopInput;
-}): Promise<LibraryLessonStartOutcome> {
+}): Promise<LibraryLessonStartOutcome | { opening: { kind: "today" }; status: "opened" }> {
   const started = await startStop(stop);
 
   if (started.status === "lessonRefused") {

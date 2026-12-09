@@ -129,17 +129,6 @@ function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } 
   switch (challenge.status) {
     case "ready":
     case "started":
-      if (challenge.waitReason) {
-        return {
-          actions: null,
-          line: (
-            <StatusLine icon={<CalendarClockIcon className="size-4" />}>
-              {t("After the lessons before it")}
-            </StatusLine>
-          ),
-        };
-      }
-
       if (isPreparing({ challenge, start })) {
         return { actions: <KeepStudyingLink />, line: null };
       }
@@ -177,7 +166,6 @@ function isPreparing({ challenge, start }: ScreenState) {
   return (
     start.problem !== "plusRequired" &&
     (challenge.status === "ready" || challenge.status === "started") &&
-    !challenge.waitReason &&
     (challenge.access === "preparing" || start.problem === "preparing")
   );
 }
@@ -207,7 +195,7 @@ export function useChallengeFooterNote(): React.ReactNode {
   const { challenge } = useChallengeScreen();
   const preparing = usePreparingNote();
   const startProblem = useStartProblem();
-  const startShows = challenge.status === "ready" && challenge.waitReason === null;
+  const startShows = challenge.status === "ready";
   const start = startShows && !preparing ? startProblem : null;
 
   return (

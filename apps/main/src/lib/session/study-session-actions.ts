@@ -1,20 +1,16 @@
 "use server";
 
+import { readBlockStop } from "@/lib/session/read-stop-skip";
+import { startStopAction } from "@/lib/session/stop-actions";
 import { respondToMemoryInsight } from "@zoonk/core/memory/insights/respond-to-memory-insight";
 import {
   type MemoryInsightAnswerInput,
   type MemoryInsightView,
   memoryInsightAnswerSchema,
 } from "@zoonk/core/memory/memory-contract";
+import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
 import { serializeStudyBlockCompletion } from "@zoonk/core/sessions/completion-contract";
 import { finishStudyBlock } from "@zoonk/core/sessions/finish-study-block";
-import { openStudyBlock } from "@zoonk/core/sessions/open-block";
-import {
-  type OpenStudyBlockInput,
-  type StudyBlockOpening,
-  openStudyBlockInputSchema,
-} from "@zoonk/core/sessions/open-block-contract";
-import { saveDayForMission } from "@zoonk/core/sessions/save-day-for-mission";
 import { type StudyFinishOutcome } from "@zoonk/learn/session/session-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
@@ -28,52 +24,43 @@ const blockInputSchema = z.object({
   timeZone: z.string().refine(isValidTimeZone),
 });
 
-const missionDayInputSchema = z.object({
-  goalId: uuidSchema(),
-  timeZone: z.string().refine(isValidTimeZone),
-});
+const blockStopInputSchema = blockInputSchema.omit({ sessionId: true });
 
 type BlockInput = z.infer<typeof blockInputSchema>;
 
-export async function openStudyBlockAction(
-  input: OpenStudyBlockInput,
-): Promise<StudyBlockOpening | null> {
-  const parsed = openStudyBlockInputSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return null;
-  }
-
-  const { data: result, error } = await safeAsync(() =>
-    openStudyBlock({ ...parsed.data, showsMapReview: true }),
-  );
-
-  if (error) {
-    logError("[openStudyBlockAction] Failed to open a block:", error);
-    return null;
-  }
-
-  return result.status === "ready" ? result.opening : null;
-}
-
 /**
- * The tap never waits for it: a navigation takes over from a Server Action still on its way, whose
- * request still runs, and the activity saves the day itself when this didn't get through.
+ * Opens the stop that holds a block a buddy answer links, as a tap on that stop does. Null once no
+ * stop of the open goal's set holds it, or when it didn't start.
  */
-export async function saveMissionDayAction(
-  input: z.infer<typeof missionDayInputSchema>,
-): Promise<void> {
-  const parsed = missionDayInputSchema.safeParse(input);
+export async function openBlockStopAction(input: {
+  blockId: string;
+  timeZone: string;
+}): Promise<StudyBlockOpening | null> {
+  const parsed = blockStopInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    return;
+    return null;
   }
 
-  const { error } = await safeAsync(() => saveDayForMission(parsed.data));
+  const { data: started, error } = await safeAsync(async () => {
+    const shown = await readBlockStop(parsed.data.blockId);
+
+    return shown
+      ? startStopAction({
+          goalId: shown.goalId,
+          setId: shown.setId,
+          stopKey: shown.stop.key,
+          timeZone: parsed.data.timeZone,
+        })
+      : null;
+  });
 
   if (error) {
-    logError("[saveMissionDayAction] Failed to save the mission's day:", error);
+    logError("[openBlockStopAction] Failed to open a block:", error);
+    return null;
   }
+
+  return started?.status === "started" ? started.opening : null;
 }
 
 export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFinishOutcome> {

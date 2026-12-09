@@ -1,7 +1,6 @@
 import { type Page, type Route } from "@playwright/test";
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
-import { getPlanChangeQuote } from "@zoonk/core/plans/_utils/plan-change-quote";
-import { anyPlanOperationSchema } from "@zoonk/core/plans/plan-contract";
+import { pathOperationSchema } from "@zoonk/core/plans/path-plan-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
@@ -73,7 +72,7 @@ export async function stubBuddy({ answers, page }: { answers: BuddyAnswer[]; pag
   return asked;
 }
 
-const proposalPayloadSchema = z.object({ operations: z.array(anyPlanOperationSchema) });
+const proposalPayloadSchema = z.object({ operations: z.array(pathOperationSchema) });
 
 export function toProposal(change: {
   createdAt: Date;
@@ -83,25 +82,21 @@ export function toProposal(change: {
   const { operations } = proposalPayloadSchema.parse(change.payload);
 
   return {
-    behind: null,
     canApply: true,
     canUndo: false,
     createdAt: change.createdAt.toISOString(),
-    days: null,
     effect: null,
     examDocument: "notice",
     id: change.id,
     kind: "edited",
-    lessonsSkipped: 0,
+    lessonsKnown: 0,
     officialDate: null,
     operations,
-    quote: getPlanChangeQuote(null),
+    quote: null,
     // A change read from the learner's words is said from what it does, never the model's words.
     reason: null,
-    seen: false,
     source: "planEdit",
     status: "proposed",
-    todaySession: null,
   };
 }
 

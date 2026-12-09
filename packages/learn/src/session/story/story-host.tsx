@@ -1,6 +1,6 @@
 "use client";
 
-import { type HeldStart } from "@zoonk/core/sessions/completion-queue-contract";
+import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { preloadSounds } from "@zoonk/ui/lib/sounds";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
 import { type ReactNode, createContext, use, useEffect } from "react";

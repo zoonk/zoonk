@@ -1,5 +1,5 @@
 import { type ExamDocument } from "@zoonk/core/exams/exam-document";
-import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PathOperation } from "@zoonk/core/plans/path-plan-contract";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted } from "next-intl";
 import { type ChangeEffect } from "../plan-diff/change-names";
@@ -12,7 +12,7 @@ export type SystemChange = Pick<PathChangeView, "kind" | "lessonsKnown"> & {
 export type PlanChangeContent = SystemChange &
   Pick<PathChangeView, "reason" | "source" | "status"> & {
     examDocument: ExamDocument;
-    operations: readonly PlanOperation[];
+    operations: readonly PathOperation[];
   };
 
 /** A change the plan made by itself says why in one sentence; what moved is the change's effect. */

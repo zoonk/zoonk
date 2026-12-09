@@ -45,8 +45,6 @@ type GoalPaletteItem = PaletteRow & { goalId: string; kind: "goal" };
 
 type ExplanationPaletteItem = PaletteRow & { goalId: string; kind: "explanation" };
 
-type ContinuePaletteItem = PaletteRow & { kind: "continue"; sessionId: string };
-
 type AskPaletteItem = PaletteRow & { kind: "ask"; question: string };
 
 type StartGoalPaletteItem = PaletteRow & { kind: "startGoal"; prompt: string };
@@ -64,7 +62,6 @@ type MockPaletteItem = PaletteRow & { blockId: string; kind: "mockResult" };
 export type PaletteItem =
   | AskPaletteItem
   | ChapterPaletteItem
-  | ContinuePaletteItem
   | CoursePaletteItem
   | ExplanationPaletteItem
   | ExternalPaletteItem
@@ -169,26 +166,6 @@ export function createExplanationPaletteItem({
     kind: "explanation",
     label: title,
     searchValue: title,
-  };
-}
-
-export function createContinuePaletteItem({
-  label,
-  meta,
-  sessionId,
-}: {
-  label: string;
-  meta: string;
-  sessionId: string;
-}): ContinuePaletteItem {
-  return {
-    icon: PlayIcon,
-    id: "continue",
-    kind: "continue",
-    label,
-    meta,
-    searchValue: label,
-    sessionId,
   };
 }
 

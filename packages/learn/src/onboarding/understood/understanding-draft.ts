@@ -29,7 +29,7 @@ export function toUnderstandingDraft({
 
 /** Only an exam has a date; time said for the goal isn't part of it. */
 function toGoalInput({
-  draft: { dailyMinutes: _dailyMinutes, targetDate, ...goal },
+  draft: { targetDate, ...goal },
 }: UnderstoodGoalView): PathGoalCreateInput["goals"][number] {
   return goal.kind === "exam" ? { ...goal, targetDate } : goal;
 }

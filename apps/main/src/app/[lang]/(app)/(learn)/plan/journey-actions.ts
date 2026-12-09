@@ -5,11 +5,11 @@ import { choosePathExamOption } from "@zoonk/core/exams/choices/choose-exam-opti
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { changeGoalPath } from "@zoonk/core/plans/change-goal-plan";
 import { decidePathChange } from "@zoonk/core/plans/decide-plan-change";
+import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
-import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
 import {
   type PlanChangeAnswer,
-  planChangeDecisionInputSchema,
+  pathChangeDecisionInputSchema,
 } from "@zoonk/core/plans/plan-decision-contract";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
@@ -26,7 +26,7 @@ export async function changePlanAction(
   goalId: string,
   operations: unknown,
 ): Promise<PlanChangeReply | null> {
-  const input = planChangeInputSchema.safeParse({ operations });
+  const input = pathChangeInputSchema.safeParse({ operations });
 
   if (!input.success) {
     return null;
@@ -49,7 +49,7 @@ export async function previewPlanChangeAction(
   goalId: string,
   operations: unknown,
 ): Promise<PathChangePreview | null> {
-  const input = planChangeInputSchema.safeParse({ operations });
+  const input = pathChangeInputSchema.safeParse({ operations });
 
   if (!input.success) {
     return null;
@@ -60,7 +60,7 @@ export async function previewPlanChangeAction(
 }
 
 async function answerPlanChange(goalId: string, { changeId, quote, status }: PlanChangeAnswer) {
-  const input = planChangeDecisionInputSchema.safeParse({ quote: quote ?? null, status });
+  const input = pathChangeDecisionInputSchema.safeParse({ quote: quote ?? null, status });
   return input.success ? decidePathChange({ changeId, decision: input.data, goalId }) : null;
 }
 

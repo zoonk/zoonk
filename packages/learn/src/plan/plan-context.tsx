@@ -1,7 +1,7 @@
 "use client";
 
-import { type PlanBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
-import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract";
+import { type PathBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
 import { type PathChangeView, type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type ToolChoice, type ToolSystem } from "@zoonk/core/plans/plan-tools-contract";
@@ -36,10 +36,10 @@ export type PathChangePreview = {
 
 /** Each action resolves to what it did, or null when it didn't work. */
 export type PlanActions = {
-  change: (operations: LearnerPlanOperation[]) => Promise<PlanChangeReply | null>;
+  change: (operations: PathLearnerOperation[]) => Promise<PlanChangeReply | null>;
   /** Nothing is saved. */
-  preview: (operations: LearnerPlanOperation[]) => Promise<PathChangePreview | null>;
-  adviseOnBases: () => Promise<PlanBasesAdvice | null>;
+  preview: (operations: PathLearnerOperation[]) => Promise<PathChangePreview | null>;
+  adviseOnBases: () => Promise<PathBasesAdvice | null>;
   decide: (answer: PlanChangeAnswer) => Promise<PlanDecideReply>;
   /** The change it made: null when the pick changed nothing or the plan isn't built yet. */
   chooseExamOption: (input: {

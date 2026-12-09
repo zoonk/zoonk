@@ -156,8 +156,8 @@ describe("the prerequisites recommendation", () => {
     await atViewport(PHONE, async () => {
       const adviseOnBases = vi
         .fn<PlanActions["adviseOnBases"]>()
-        .mockResolvedValueOnce({ daysLeft: null, ready: true, recommended: "essential" })
-        .mockResolvedValueOnce({ daysLeft: null, ready: true, recommended: "quick" });
+        .mockResolvedValueOnce({ ready: true, recommended: "essential" })
+        .mockResolvedValueOnce({ ready: true, recommended: null });
 
       const held = renderPlan(<BasesSheetHost />, { adviseOnBases });
       await page.getByRole("button", { name: "Open prerequisites" }).click();
@@ -171,8 +171,8 @@ describe("the prerequisites recommendation", () => {
 
       await reopenBases();
 
-      await expect.element(recommended("One short lesson each")).toBeVisible();
-      expect(adviseOnBases).toHaveBeenCalledTimes(2);
+      await expect.poll(() => adviseOnBases.mock.calls.length).toBe(2);
+      await expect.element(recommended("First lessons only")).not.toBeInTheDocument();
 
       held.screen.unmount();
     });

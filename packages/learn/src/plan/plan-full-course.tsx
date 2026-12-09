@@ -1,6 +1,6 @@
 "use client";
 
-import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract";
 import { FootprintsIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SwitchSettingRow } from "../_components/setting-rows";
@@ -9,7 +9,7 @@ import { usePlanChange } from "./use-plan-change";
 import { useTappedChoice } from "./use-tapped-choice";
 
 /** The one change that keeps an exam's plan going after the exam. */
-export const STUDY_AFTER_EXAM: LearnerPlanOperation[] = [
+export const STUDY_AFTER_EXAM: PathLearnerOperation[] = [
   { fullCourse: true, kind: "setFullCourse" },
 ];
 

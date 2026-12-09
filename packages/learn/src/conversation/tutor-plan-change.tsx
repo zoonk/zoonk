@@ -2,7 +2,7 @@
 
 import {
   type PlanChangeAnswer,
-  type PlanChangeDecisionInput,
+  type PlanChangeDecision,
 } from "@zoonk/core/plans/plan-decision-contract";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
@@ -20,7 +20,7 @@ import { useAppliedLine, useChangeWords, useOfficialDateLine } from "../plan/use
 import { TutorDeepenRows } from "./tutor-deepen-rows";
 import { TUTOR_CARD_WIDTH_CLASS } from "./tutor-offer-card";
 
-type Decision = Extract<PlanChangeDecisionInput["status"], "applied" | "declined" | "undone">;
+type Decision = Extract<PlanChangeDecision["status"], "applied" | "declined" | "undone">;
 
 /** Resolves to the change as it stands now, or null when it wasn't saved. */
 export type DecideTutorPlanChange = (answer: PlanChangeAnswer) => Promise<PathChangeView | null>;
@@ -180,7 +180,7 @@ export function TutorPlanChange({
 }) {
   const titleId = useId();
   const cardRef = useRef<HTMLElement>(null);
-  const words = useChangeWords()({ ...change, lessonsKnown: change.lessonsSkipped });
+  const words = useChangeWords()(change);
   const officialDate = useOfficialDateLine()(change);
   const statusLine = useStatusLine(change);
 

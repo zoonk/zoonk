@@ -24,7 +24,6 @@ const LEVEL: StoryBeat = {
 const ENERGY: StoryBeat = { id: "energy", kind: "energy", reached: 80 };
 
 const MISSION: StoryBeat = {
-  bonus: { amount: 0, paid: false },
   completed: ["somethingNew"],
   id: "missions",
   kind: "missions",

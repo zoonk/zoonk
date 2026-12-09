@@ -30,7 +30,6 @@ function toLearnerPalette(summary: LearnerSummary, places: LearnerSummaryPlaces)
       .map(({ id, kind, title, displayName }) => ({ displayName, id, kind, title })),
     onSwitchGoal: switchGoal,
     places,
-    today: summary.today,
   };
 }
 

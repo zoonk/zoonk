@@ -1,4 +1,4 @@
-import { parsePlanGraph } from "../../../packages/core/src/plans/planner/plan-state.ts";
+import { parsePlanGraph } from "../../../packages/core/src/plans/path/plan-state.ts";
 import { prisma } from "../../../packages/db/src/index.ts";
 import {
   choiceItemContent,

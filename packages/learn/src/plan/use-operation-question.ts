@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PathOperation } from "@zoonk/core/plans/path-plan-contract";
 import { useExtracted } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useAudienceSwitchWords } from "./audience-words";
@@ -12,7 +12,7 @@ function useAreaQuestion() {
   const areaNames = useAreaNames();
   const shortList = useShortList();
 
-  return function areaQuestion(operation: PlanOperation): string | null {
+  return function areaQuestion(operation: PathOperation): string | null {
     if (operation.kind === "addSkills") {
       return t({
         description:
@@ -58,7 +58,7 @@ function useDateQuestion() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
 
-  return function dateQuestion(operation: PlanOperation): string | null {
+  return function dateQuestion(operation: PathOperation): string | null {
     if (operation.kind === "setTargetDate" || operation.kind === "setNoticeDate") {
       return (
         operation.targetDate &&
@@ -79,7 +79,7 @@ function useDateQuestion() {
 function useDifficultyQuestion() {
   const t = useExtracted();
 
-  return function difficultyQuestion(operation: PlanOperation): string | null {
+  return function difficultyQuestion(operation: PathOperation): string | null {
     if (operation.kind === "setPracticeBias") {
       return operation.bias === "morePractice" ? t("More practice?") : t("More explanation?");
     }
@@ -101,7 +101,7 @@ function useLessonsQuestion() {
   const activityNames = useActivityNames();
   const audienceWords = useAudienceSwitchWords();
 
-  return function lessonsQuestion(operation: PlanOperation): string | null {
+  return function lessonsQuestion(operation: PathOperation): string | null {
     if (operation.kind === "skipActivities" || operation.kind === "restoreActivities") {
       const activities = activityNames(operation);
 
@@ -153,7 +153,7 @@ export function useOperationQuestion() {
   const difficultyQuestion = useDifficultyQuestion();
   const lessonsQuestion = useLessonsQuestion();
 
-  return function operationQuestion(operation: PlanOperation): string | null {
+  return function operationQuestion(operation: PathOperation): string | null {
     return (
       areaQuestion(operation) ??
       dateQuestion(operation) ??

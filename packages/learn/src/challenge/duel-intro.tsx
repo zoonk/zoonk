@@ -22,7 +22,7 @@ import { TopicRows, useTopicsTitle } from "./challenge-topics";
 function useThemeSound(soundsEnabled: boolean) {
   const { challenge } = useChallengeScreen();
   const arrives = useCelebration();
-  const startable = challenge.status === "ready" && challenge.waitReason === null;
+  const startable = challenge.status === "ready";
 
   useEffect(() => {
     if (arrives && startable) {

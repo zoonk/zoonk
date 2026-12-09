@@ -205,12 +205,6 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
           showErrorToast(switchFailed);
         }
       });
-
-      return;
-    }
-
-    if (item.kind === "continue") {
-      router.push(SESSION_PATH);
     }
   }
 

@@ -1,10 +1,10 @@
 "use client";
 
-import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PathOperation } from "@zoonk/core/plans/path-plan-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useSystemName } from "./use-system-name";
 
-type ToolChoiceOperation = Extract<PlanOperation, { kind: "setTools" }>["tools"];
+type ToolChoiceOperation = Extract<PathOperation, { kind: "setTools" }>["tools"];
 
 export function useToolSentence() {
   const t = useExtracted();

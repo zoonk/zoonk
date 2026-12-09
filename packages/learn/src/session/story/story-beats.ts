@@ -65,7 +65,6 @@ function getLegacyMissions({ id, missions }: Pick<EarnedResult, "id" | "missions
 
   return [
     {
-      bonus: { amount: 0, paid: false },
       completed: missions.completed,
       id: `missions:${id}`,
       kind: "missions",

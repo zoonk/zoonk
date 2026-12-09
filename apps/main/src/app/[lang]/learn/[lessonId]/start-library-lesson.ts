@@ -6,7 +6,7 @@ import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
 import {
   type StudyBlockOpening,
   studyBlockOpeningSchema,
-} from "@zoonk/core/sessions/open-block-contract";
+} from "@zoonk/core/sessions/block-opening-contract";
 import { type LessonStartOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { getNumber, getString, isJsonObject } from "@zoonk/utils/json";

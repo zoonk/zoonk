@@ -9,7 +9,6 @@ import {
 
 const CHANGED = new Set<StartLanguageConversationResult["status"]>([
   "blockFinished",
-  "earlierFirst",
   "notFound",
   "notLanguage",
   "preparing",

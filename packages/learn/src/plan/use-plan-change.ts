@@ -1,6 +1,6 @@
 "use client";
 
-import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
@@ -26,7 +26,7 @@ export function usePlanChange() {
    * learner closed doesn't close the one they opened since.
    */
   const change = (
-    operations: LearnerPlanOperation[],
+    operations: PathLearnerOperation[],
     answer?: PlanChangeAnswer,
   ): Promise<PlanChangeOutcome | null> => {
     keepFocus();

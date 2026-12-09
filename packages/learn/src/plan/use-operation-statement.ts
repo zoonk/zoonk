@@ -1,7 +1,7 @@
 "use client";
 
 import { type ExamDocument } from "@zoonk/core/exams/exam-document";
-import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PathOperation } from "@zoonk/core/plans/path-plan-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
@@ -45,7 +45,7 @@ function useAreaStatement() {
   const areaNames = useAreaNames();
   const shortList = useShortList();
 
-  return function areaStatement(operation: PlanOperation): string | null {
+  return function areaStatement(operation: PathOperation): string | null {
     if (operation.kind === "addSkills") {
       return t(
         "{count, plural, one {{topics} added to your plan.} other {{topics} added to your plan.}}",
@@ -100,7 +100,7 @@ function useAreaStatement() {
   };
 }
 
-type BaseChoices = Extract<PlanOperation, { kind: "setBaseChoices" }>["choices"];
+type BaseChoices = Extract<PathOperation, { kind: "setBaseChoices" }>["choices"];
 
 function useBaseChoicesStatement() {
   const t = useExtracted();
@@ -136,7 +136,7 @@ function useDateStatement() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
 
-  return function dateStatement(operation: PlanOperation): string | null {
+  return function dateStatement(operation: PathOperation): string | null {
     if (operation.kind === "setTargetDate" || operation.kind === "setNoticeDate") {
       return (
         operation.targetDate &&
@@ -160,7 +160,7 @@ function useLessonsStatement() {
   const difficultySentence = useDifficultySentence();
   const audienceWords = useAudienceSwitchWords();
 
-  return function lessonsStatement(operation: PlanOperation): string | null {
+  return function lessonsStatement(operation: PathOperation): string | null {
     if (operation.kind === "skipActivities" || operation.kind === "restoreActivities") {
       const activities = activityNames(operation);
 
@@ -190,7 +190,7 @@ function useSettingStatement() {
   const writtenCadence = useWrittenCadenceWords();
   const toolSentence = useToolSentence();
 
-  return function settingStatement(operation: PlanOperation): string | null {
+  return function settingStatement(operation: PathOperation): string | null {
     if (operation.kind === "setBaseChoices") {
       return baseChoicesStatement(operation.choices);
     }
@@ -241,7 +241,7 @@ export function useOperationStatement() {
     operation,
   }: {
     document: ExamDocument;
-    operation: PlanOperation;
+    operation: PathOperation;
   }): string {
     return (
       areaStatement(operation) ??

@@ -11,7 +11,6 @@ import {
   type PaletteGroup,
   type PaletteItem,
   createAskPaletteItem,
-  createContinuePaletteItem,
   createExplanationPaletteItem,
   createGoalPaletteItem,
   createNavigationPaletteItem,
@@ -27,7 +26,6 @@ export type LearnerPalette = {
   /** Resolves to whether the goal is now the active one. */
   onSwitchGoal: (goalId: string) => Promise<boolean>;
   places: LearnerSummary["places"];
-  today: LearnerSummary["today"];
 };
 
 /** For a browser whose session hint says it holds a session, before its learner is read: never a visitor's way in. */
@@ -47,29 +45,10 @@ export const UNREAD_LEARNER_PALETTE: LearnerPalette = {
     savedLessons: false,
     speaking: false,
   },
-  today: null,
 };
 
 function isPaletteItem(item: PaletteItem | false | null): item is PaletteItem {
   return Boolean(item);
-}
-
-function useContinueItem(today: LearnerSummary["today"]): PaletteItem | null {
-  const t = useExtracted();
-  const formatDuration = useFormatDuration();
-  const next = today?.next;
-
-  if (!next) {
-    return null;
-  }
-
-  const minutes = formatDuration(next.minutes);
-
-  return createContinuePaletteItem({
-    label: t("Continue"),
-    meta: next.title ? `${next.title} · ${minutes}` : minutes,
-    sessionId: next.sessionId,
-  });
 }
 
 /** The sidebar's statistics pages, which a phone has no room for: search finds each page by name. */
@@ -114,7 +93,6 @@ export function useLearnerPaletteGroups({
   searching: boolean;
 }): PaletteGroup[] | null {
   const t = useExtracted();
-  const continueItem = useContinueItem(learner?.today ?? null);
   const buddy = useBuddyName(learner?.buddy ?? null);
   const statsPages = useStatsPaletteItems({ searching });
   const lessonLists = useLessonListItems(learner);
@@ -129,7 +107,6 @@ export function useLearnerPaletteGroups({
   const activeGoalId = learner.activeGoalId ?? learner.goals[0]?.id;
 
   const actions = [
-    continueItem,
     places.exam &&
       createNavigationPaletteItem({
         chip: t({

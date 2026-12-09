@@ -116,10 +116,7 @@ function ChallengeVisit({
       }
 
       // None of these is worth retrying: the intro, read again, says where it stands.
-      if (
-        started === "notToday" ||
-        (started && typeof started === "object" && "status" in started)
-      ) {
+      if (started === "notToday") {
         startRereading(() => router.refresh());
         return started;
       }

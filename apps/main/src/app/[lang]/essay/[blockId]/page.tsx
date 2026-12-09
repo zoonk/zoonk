@@ -5,7 +5,7 @@ import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { readBlockSkip } from "@/lib/session/read-stop-skip";
 import { getEssay } from "@zoonk/core/exams/essays/get-essay";
-import { getSessionPageView } from "@zoonk/core/sessions/get-session-page-view";
+import { getOwnStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -45,22 +45,17 @@ function EssaySkeleton() {
 }
 
 /**
- * A writing block before its question is admitted, read from the learner's own day: the page shows
- * what the server says, never what an address claims. An owned block the day no longer lists was
- * dropped by a re-read of the exam's notice.
+ * A writing block before its question is admitted, read from the learner's own block: the page
+ * shows what the server says, never what an address claims.
  */
 async function getUnadmittedWriting(blockId: string) {
-  const day = await getSessionPageView({ blockId, showsMapReview: true });
+  const owned = await getOwnStudyBlock(blockId);
 
-  if (day.status !== "ready") {
+  if (owned.status !== "ready") {
     return null;
   }
 
-  const block = day.session.blocks.find(({ id }) => id === blockId);
-
-  if (!block) {
-    return { initial: { status: "taskRemoved" } as const, task: null };
-  }
+  const { block } = owned.detail;
 
   if (!block.writingUnit) {
     return null;

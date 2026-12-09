@@ -1,8 +1,8 @@
 "use server";
 
 import { addAreaPracticeBlock } from "@zoonk/core/sessions/add-area-practice-block";
+import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
 import { areaPracticeInputSchema } from "@zoonk/core/sessions/contract";
-import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
 import { type AreaPracticeOutcome } from "@zoonk/learn/chapter/chapter-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";

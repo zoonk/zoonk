@@ -5,7 +5,7 @@ import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
 import {
@@ -85,7 +85,7 @@ async function ExplanationContinue({ explanation }: { explanation: Explanation }
 }
 
 async function loadOpenExplanation(): Promise<Explanation | null> {
-  const list = await listCurrentUserGoals();
+  const list = await listCurrentUserGoalPaths();
 
   const explanation = list?.goals.findLast(
     (goal) => goal.kind === "explain" && goal.status !== "completed" && goal.status !== "archived",
@@ -159,7 +159,7 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
     return null;
   }
 
-  const list = await listCurrentUserGoals();
+  const list = await listCurrentUserGoalPaths();
   const goal = list?.goals.find((candidate) => candidate.id === goalId);
 
   return goal?.status === "active" && !goal.isActive

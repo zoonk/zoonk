@@ -1,6 +1,5 @@
 "use client";
 
-import { OUTLINE_STALE_AFTER_MS } from "@zoonk/core/lookahead/outline-ahead";
 import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
 import { type GoalNext } from "@zoonk/core/sets/set-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
@@ -34,8 +33,11 @@ export type { TodayHostNotices } from "./today-context";
 
 const WRITING_REFRESH_MS = 5000;
 
+/** An ask for lessons this long without a change has nobody writing it. */
+const WRITING_STALE_AFTER_MS = 900_000;
+
 /** Outlasts a learner's ask for lessons' outlines, so a screen left open reads Today again once it lapses. */
-const WRITING_WAIT_MS = OUTLINE_STALE_AFTER_MS + WRITING_REFRESH_MS;
+const WRITING_WAIT_MS = WRITING_STALE_AFTER_MS + WRITING_REFRESH_MS;
 const NO_MISTAKES: MistakeAvailability = { ready: 0 };
 
 const NOTICE_CLASS = "max-[72rem]:-mt-4";

@@ -1,7 +1,7 @@
 "use client";
 
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
-import { type HeldStart } from "@zoonk/core/sessions/completion-queue-contract";
+import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { type LessonLimit } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { type NextStopState } from "../_components/stops-line";

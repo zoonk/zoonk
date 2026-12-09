@@ -1,13 +1,12 @@
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
+import { type studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
 import { type QuestionAnswer, type StudyAnswerResult } from "@zoonk/core/sessions/contract";
 import { type StudyBlockResult } from "@zoonk/core/sessions/get-study-block";
-import { type StudySessionResult } from "@zoonk/core/sessions/get-study-session";
 import { type ReactNode } from "react";
+import { type z } from "zod";
 
-type StudySession = Extract<StudySessionResult, { status: "ready" }>["session"];
-
-export type StudyBlock = StudySession["blocks"][number];
+export type StudyBlock = z.infer<typeof studyBlockSchema>;
 
 /** Never carries the answers. */
 export type StudyBlockDetail = Extract<StudyBlockResult, { status: "ready" }>["detail"];

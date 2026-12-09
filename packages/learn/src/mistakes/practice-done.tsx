@@ -81,9 +81,8 @@ function toUnsavedDone(score: { answered: number; correct: number; fixed: number
 
 /**
  * A finished practice of mistakes tells its story like any task: Done with the mistakes it fixed,
- * then what it earned. One of the day's stops ends on Up next, from the queue its finish carried.
- * Anywhere else the way forward leads on the last screen: Done back where the run came from, with
- * Practice again beside it only while it can still fix something today.
+ * then what it earned. The way forward leads on the last screen: Done back where the run came
+ * from, with Practice again beside it only while it can still fix something today.
  */
 export function PracticeDone({
   again,
@@ -107,22 +106,6 @@ export function PracticeDone({
   const { track } = useLearnAnalytics();
 
   const beats = summary ? getShownBeats(summary.story.beats) : [toUnsavedDone(score)];
-
-  if (summary?.queue) {
-    return (
-      <SessionStory
-        beats={beats}
-        buddy={buddy ?? null}
-        exitHref={backHref}
-        lastActions={
-          <TaskMainLink data-slot="question-main-action" href={doneHref}>
-            {t("Continue")}
-          </TaskMainLink>
-        }
-        moment={summary.queue}
-      />
-    );
-  }
 
   return (
     <Story

@@ -44,7 +44,6 @@ export function summaryOf(userId: string, activeGoalId: string | null = null): L
     readAt: now,
     tier: "free",
     timeZone: null,
-    today: null,
     waitingGoals: [],
   };
 }

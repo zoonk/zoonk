@@ -19,7 +19,6 @@ type BlockCopyInput = Pick<
   | "maps"
   | "mistakesOnly"
   | "patternId"
-  | "practiceNumber"
   | "questions"
   | "reinforcement"
   | "returning"
@@ -27,7 +26,6 @@ type BlockCopyInput = Pick<
   | "status"
   | "title"
   | "topics"
-  | "weakest"
   | "writingAvailability"
   | "writingTask"
   | "writingUnit"
@@ -142,15 +140,6 @@ export function useBlockTitle() {
           'A block practising one subject the learner chose. {subject} names it, like "Percentages".',
         message: "Practice: {subject}",
         values: { subject: block.title },
-      });
-    }
-
-    if (block.practiceNumber) {
-      return t({
-        description:
-          '[block-label] One of the day\'s practice blocks, numbered in the order the day lists them, like "Practice 2".',
-        message: "Practice {number, number}",
-        values: { number: block.practiceNumber },
       });
     }
 

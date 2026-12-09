@@ -3,7 +3,7 @@
 import { postAsLearner } from "@/lib/api/learner-api";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
-import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
+import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
 import { type GoalNext, goalNextSchema } from "@zoonk/core/sets/set-contract";
 import { skipStop } from "@zoonk/core/sets/skip-stop";
 import {

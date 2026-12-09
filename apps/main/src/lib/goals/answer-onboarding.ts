@@ -14,15 +14,9 @@ import { sendFromBrowser } from "../api/browser-api";
 /** Past this, a stalled connection says it didn't save instead of spinning: the API answers in about 3 s at worst. */
 const ANSWER_DEADLINE_MS = 15_000;
 
-const stepsSchema = onboardingViewSchema.shape.steps.element.exclude(["schedule"]).array();
-
-const pathOnboardingViewSchema = onboardingViewSchema
-  .omit({ recommendedMinutes: true, startsOnRecommended: true, timeChoices: true })
-  .extend({
-    decidesWhatFollows: stepsSchema,
-    goal: pathGoalSchema,
-    steps: stepsSchema,
-  }) satisfies z.ZodType<PathOnboardingView>;
+const pathOnboardingViewSchema = onboardingViewSchema.extend({
+  goal: pathGoalSchema,
+}) satisfies z.ZodType<PathOnboardingView>;
 
 const BAD_REQUEST = 400;
 const UNAUTHORIZED = 401;

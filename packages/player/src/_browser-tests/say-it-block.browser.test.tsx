@@ -15,7 +15,6 @@ const RIGHT: StudyAnswerOutcome = {
     hyperdrive: { level: 0, streak: 1 },
     isCorrect: true,
     mistakeFixed: false,
-    pauseSuggested: false,
     reinforcementLessons: null,
     savedToNotebook: false,
     transcript: null,
