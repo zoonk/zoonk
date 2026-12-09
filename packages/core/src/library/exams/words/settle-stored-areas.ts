@@ -39,6 +39,45 @@ export function storedSkills(graph: Record<string, unknown>) {
   });
 }
 
+function mostCommon(names: readonly string[]): string | undefined {
+  const counts = Map.groupBy(names, (name) => name);
+  return [...counts].toSorted(([, a], [, b]) => b.length - a.length)[0]?.[0];
+}
+
+/**
+ * The areas a settle left without a skill, each by the area that now holds most of its skills, so
+ * what a plan's settings say about an area follows its skills.
+ */
+export function listSettledAreaNames({
+  after,
+  before,
+}: {
+  after: unknown;
+  before: unknown;
+}): Map<string, string> {
+  if (!isJsonObject(after) || !isJsonObject(before)) {
+    return new Map();
+  }
+
+  const areaOf = new Map(storedSkills(after).map((skill) => [skill.key, skill.area]));
+  const kept = new Set(areaOf.values());
+
+  const moves = Map.groupBy(
+    storedSkills(before).flatMap(({ area, key }) => {
+      const next = areaOf.get(key);
+      return area && next && !kept.has(area) ? [{ area, next }] : [];
+    }),
+    (move) => move.area,
+  );
+
+  return new Map(
+    [...moves].flatMap(([area, list]) => {
+      const next = mostCommon(list.map((move) => move.next));
+      return next ? [[area, next] as const] : [];
+    }),
+  );
+}
+
 export async function settleStoredAreas(
   tx: TransactionClient,
   {
