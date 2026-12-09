@@ -7,9 +7,9 @@ import { getBlockElapsedMs } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import { answerRight, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { mockConditionsSchema } from "./mock-contract";
-import { startMock } from "./_test-utils/start-mock-block";
 
 describe("starting a mock linked to a study block", () => {
   beforeEach(() => {

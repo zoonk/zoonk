@@ -11,9 +11,9 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
 import { answerRight, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
-import { startMock } from "./_test-utils/start-mock-block";
 
 async function setDayMissions({
   planItemId,

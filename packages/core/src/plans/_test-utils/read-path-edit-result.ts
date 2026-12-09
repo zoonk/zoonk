@@ -1,7 +1,7 @@
 import { isUuid } from "@zoonk/utils/uuid";
 import { loadOwnedPlanContext } from "../_utils/owned-plan";
-import { type PathChangeView } from "../plan-path-view-contract";
 import { loadPathEditResult } from "../path/edit-path";
+import { type PathChangeView } from "../plan-path-view-contract";
 
 export async function readPathEditResult({
   goalId,

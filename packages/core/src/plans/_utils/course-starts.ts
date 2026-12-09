@@ -40,4 +40,3 @@ export async function loadCourseStarts(goalId: string, tx: TransactionClient = p
   const { starts } = await loadCourseStartFacts(goalId, tx);
   return starts;
 }
-
