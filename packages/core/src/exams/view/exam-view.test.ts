@@ -244,9 +244,11 @@ describe("exam screen", () => {
       }),
     ]);
 
-    await expect(getExamView({ goalId: goal.id })).resolves.toMatchObject({
-      exam: { nextMock: { date: "2026-10-05", planItemId: upcoming.id } },
-    });
+    const result = await getExamView({ goalId: goal.id });
+
+    expect(result).toMatchObject({ exam: { nextMock: { planItemId: upcoming.id } } });
+    expect(result).not.toHaveProperty("exam.nextMock.date");
+    expect(result).not.toHaveProperty("exam.remainingPlannedMocks");
   });
 
   it("is only for exam goals", async () => {

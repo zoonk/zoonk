@@ -3,7 +3,6 @@ import "server-only";
 import { WEEKLY_CHALLENGE_KINDS } from "../../../checkpoints/_utils/load-weekly-challenge";
 import { loadMockCard } from "../../../checkpoints/_utils/mock-card";
 import { type LearnerExamBlueprint } from "../../../library/exams/words/learner-exam";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type ExamNextMock } from "../exam-view-contract";
 
 export async function loadNextMock({
@@ -32,7 +31,6 @@ export async function loadNextMock({
   const card = await loadMockCard({ blueprint, date: item.scheduledFor ?? today, goal, today });
 
   return {
-    date: item.scheduledFor ? toIsoDate(item.scheduledFor) : null,
     fullLength: card.conditions.fullLength,
     planItemId: item.id,
     questions: card.conditions.questions,

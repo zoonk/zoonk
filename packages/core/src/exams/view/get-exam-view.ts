@@ -41,7 +41,6 @@ import { loadSkillAreas } from "../mocks/_utils/mock-candidates";
 import { toExamResultView } from "../results/exam-result-contract";
 import { getExamScale } from "../scoring/exam-scales";
 import { getMockScoring, getWrongPenalty } from "../scoring/mock-scoring";
-import { countRemainingMocks } from "./_utils/count-remaining-mocks";
 import { getExamFormat } from "./_utils/exam-format";
 import { loadExamHistory } from "./_utils/exam-history";
 import { listExamTools } from "./_utils/exam-tools";
@@ -249,17 +248,6 @@ export async function getExamView({
 
   const mockStops = pickExamMocks({ next: nextMock, running });
 
-  const remainingPlannedMocks = countRemainingMocks({
-    excludedIds: new Set([
-      mockStops.nextMock?.planItemId,
-      ...running.map((entry) => entry.planItemId),
-    ]),
-    firstExamDay: toExamDates(calendar)[0],
-    includesMockExams,
-    plan,
-    today,
-  });
-
   const finalStretchStart = getFinalStretchStart(parsePlanPhases(plan?.phases));
 
   return {
@@ -291,7 +279,6 @@ export async function getExamView({
       noticeDay: noticeDates.day,
       passMarks: getPassMarks({ language: goal.language, structure }),
       prepared: history.prepared,
-      remainingPlannedMocks,
       result: result ? toExamResultView(result) : null,
       scoring: {
         method: getMockScoring({ blueprint, goal, structure }),
