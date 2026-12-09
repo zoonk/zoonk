@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
@@ -85,5 +85,5 @@ export async function recordChoiceOptions({
     await requireExamWording(tx, examBlueprintId, { deferred, published: true });
   });
 
-  revalidateCacheTags([getExamBlueprintCacheTag(examBlueprintId)]);
+  await revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);
 }

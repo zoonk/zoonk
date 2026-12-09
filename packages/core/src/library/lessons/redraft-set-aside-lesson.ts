@@ -2,7 +2,7 @@ import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
@@ -79,6 +79,6 @@ export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
   });
 
   if (released) {
-    revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+    await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 }

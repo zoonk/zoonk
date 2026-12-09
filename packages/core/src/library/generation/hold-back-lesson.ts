@@ -2,7 +2,7 @@ import "server-only";
 import { type StudySessionStatus, type TransactionClient, prisma } from "@zoonk/db";
 import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { safeAsync } from "@zoonk/utils/error";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { toPlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { getSeenChange } from "../../plans/planner/plan-effect";
@@ -240,7 +240,7 @@ export async function holdBackLessonDraft({
 
   const userIds = heldBack.setAside ? await refreshPlansWithoutLesson(heldBack.planIds) : [];
 
-  revalidateCacheTags([
+  await revalidateCourseContent([
     getLibraryLessonCacheTag(lessonId),
     ...userIds.map((userId) => getGoalsCacheTag(userId)),
   ]);

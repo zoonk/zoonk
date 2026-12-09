@@ -2,7 +2,7 @@ import "server-only";
 import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { DbNull, type StepKind, type TransactionClient } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { type LibraryProvenance } from "../../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../../_utils/plan-input-write";
@@ -117,7 +117,7 @@ async function publishVersion(
   }
 
   if (version !== null) {
-    revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+    await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return version;

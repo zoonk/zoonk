@@ -1,10 +1,35 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import { mockAdminSession } from "../_test-utils/mock-session";
+import { withApproval } from "../_test-utils/staff-approval";
+import { renameCourseForAdmin } from "../courses/rename-course";
 import { attachChapterToCourse } from "../library/chapters/attach-course-chapter";
 import { claimLibraryGeneration } from "../library/claims/generation-claim";
+import { completeLessonContent } from "../library/generation/lesson-generation-state";
+import { revalidateCacheTags } from "./revalidate-cache-tags";
 import { collectCourseContentTags, notifyCourseContent } from "./revalidate-course-content";
+import {
+  COURSE_LIST_CACHE_TAG,
+  getCourseCacheTag,
+  getCourseRouteCacheTag,
+  getExamBlueprintCacheTag,
+  getLibraryLessonCacheTag,
+  getWarmUpCacheTag,
+} from "./tags";
+
+function sentTags(fetch: ReturnType<typeof vi.fn>): unknown[] {
+  return fetch.mock.calls.map((call): unknown => {
+    const init: RequestInit = call[1];
+    return typeof init.body === "string" ? JSON.parse(init.body) : null;
+  });
+}
 
 describe("course cache notifications", () => {
   afterEach(() => {
@@ -36,6 +61,90 @@ describe("course cache notifications", () => {
         method: "POST",
       }),
     );
+  });
+
+  it("tells Main about a course Admin renamed, once the new title is saved", async () => {
+    vi.stubEnv("ZOONK_APP", "admin");
+    vi.stubEnv("APP_CACHE_SECRET", "test-secret");
+
+    const [organization, admin] = await Promise.all([
+      organizationFixture({ kind: "brand" }),
+      userFixture({ role: "admin" }),
+    ]);
+
+    const course = await courseFixture({ isPublished: true, organizationId: organization.id });
+    const titles: string[] = [];
+
+    const fetch = vi.fn().mockImplementation(async () => {
+      const stored = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+      titles.push(stored.title);
+      return new Response(null, { status: 200 });
+    });
+
+    mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
+    vi.stubGlobal("fetch", fetch);
+
+    await expect(
+      withApproval(key, (approval) =>
+        renameCourseForAdmin({ approval, courseId: course.id, slug: "renamed", title: "Renamed" }),
+      ),
+    ).resolves.toMatchObject({ status: "renamed" });
+
+    expect(titles).toStrictEqual(["Renamed"]);
+
+    expect(sentTags(fetch)).toStrictEqual([
+      {
+        tags: [
+          getCourseCacheTag(course.id),
+          COURSE_LIST_CACHE_TAG,
+          getCourseRouteCacheTag({ brandSlug: organization.slug, courseSlug: course.slug }),
+          getCourseRouteCacheTag({ brandSlug: organization.slug, courseSlug: "renamed" }),
+        ],
+      },
+    ]);
+  });
+
+  it("tells Main again when a lesson's ready step retries after a failed notice", async () => {
+    vi.stubEnv("ZOONK_APP", "api");
+    vi.stubEnv("APP_CACHE_SECRET", "test-secret");
+    const workflowRunId = randomUUID();
+
+    const lesson = await libraryLessonFixture({
+      contentRunId: workflowRunId,
+      contentStatus: "running",
+    });
+
+    const statuses: string[] = [];
+
+    const fetch = vi.fn().mockImplementation(async () => {
+      const stored = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+      statuses.push(stored.contentStatus);
+      return new Response(null, { status: statuses.length === 1 ? 503 : 200 });
+    });
+
+    vi.stubGlobal("fetch", fetch);
+
+    await expect(completeLessonContent({ lessonId: lesson.id, workflowRunId })).rejects.toThrow(
+      "Main cache notification returned 503",
+    );
+
+    await expect(completeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toBe(true);
+
+    expect(statuses).toStrictEqual(["completed", "completed"]);
+
+    expect(sentTags(fetch)).toStrictEqual([
+      { tags: [getLibraryLessonCacheTag(lesson.id)] },
+      { tags: [getLibraryLessonCacheTag(lesson.id)] },
+    ]);
+  });
+
+  it.each([
+    getLibraryLessonCacheTag("lesson"),
+    getExamBlueprintCacheTag("blueprint"),
+    getWarmUpCacheTag("warm-up"),
+  ])("refuses to expire %s in only the writing app's cache", (tag) => {
+    expect(() => revalidateCacheTags(["goals:learner", tag])).toThrow("revalidateCourseContent");
   });
 
   it.each(["main"])("does not send from %s", async (app) => {

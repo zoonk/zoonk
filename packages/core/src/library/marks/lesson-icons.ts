@@ -4,7 +4,7 @@ import { type CallWait } from "@zoonk/ai/provider-options";
 import { matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { type IconRow, findIconsByName, searchIconCandidates } from "../icons/lesson-icon-library";
 import { readSavedLessonMap } from "../lessons/lesson-map";
@@ -179,5 +179,5 @@ export async function linkLessonIcons({
       : [];
 
   await prisma.$transaction([...stepUpdates, ...mapUpdate]);
-  revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+  await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
 }

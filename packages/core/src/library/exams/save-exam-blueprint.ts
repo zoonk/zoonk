@@ -2,7 +2,7 @@ import "server-only";
 import { type ExamBlueprint, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { compareBoards } from "@zoonk/utils/exam-boards";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { refreshBlueprintWritingSkills } from "../../learner/writing-skills";
 import {
@@ -342,7 +342,7 @@ export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<S
 
   await keepNoticeUntilExam({ blueprint: saved.blueprint, sourceId: input.sourceId });
 
-  revalidateCacheTags([getExamBlueprintCacheTag(saved.blueprint.id)]);
+  await revalidateCourseContent([getExamBlueprintCacheTag(saved.blueprint.id)]);
 
   return saved;
 }

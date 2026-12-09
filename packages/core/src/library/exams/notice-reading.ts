@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { type ReadingProblem, examEditionSchema, examStructureSchema } from "./blueprint-contract";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
@@ -71,7 +71,7 @@ export async function setAsideNoticeReading({
     WHERE id = ${blueprint.id}::uuid AND edition IS NOT NULL
   `;
 
-  revalidateCacheTags([getExamBlueprintCacheTag(blueprint.id)]);
+  await revalidateCourseContent([getExamBlueprintCacheTag(blueprint.id)]);
 
   return blueprint.id;
 }

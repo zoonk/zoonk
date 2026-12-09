@@ -1,6 +1,6 @@
 import "server-only";
 import { type Lesson, prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { parseHeldBackDrafts } from "./held-back-drafts";
@@ -91,7 +91,19 @@ export async function isLessonSavedByRun({
   return saved > 0;
 }
 
-/** Internal workflow bridge: true once the run's lesson is ready, also when it already was. */
+async function isCompletedByRun(lessonId: string, workflowRunId: string): Promise<boolean> {
+  const lesson = await prisma.lesson.findUnique({
+    select: { contentRunId: true, contentStatus: true },
+    where: { id: lessonId },
+  });
+
+  return lesson?.contentStatus === "completed" && lesson.contentRunId === workflowRunId;
+}
+
+/**
+ * Internal workflow bridge: true once the run's lesson is ready, also when it already was. A retry
+ * after a failed notice expires the lesson again, so Main still hears it's ready.
+ */
 export async function completeLessonContent({
   lessonId,
   workflowRunId,
@@ -104,17 +116,13 @@ export async function completeLessonContent({
     where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
   });
 
-  if (count > 0) {
-    revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
-    return true;
+  const completed = count > 0 || (await isCompletedByRun(lessonId, workflowRunId));
+
+  if (completed) {
+    await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    select: { contentRunId: true, contentStatus: true },
-    where: { id: lessonId },
-  });
-
-  return lesson?.contentStatus === "completed" && lesson.contentRunId === workflowRunId;
+  return completed;
 }
 
 export async function releaseStaleLessonClaims({
@@ -144,7 +152,7 @@ export async function releaseStaleLessonClaims({
   const released = content.count + spec.count > 0;
 
   if (released) {
-    revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+    await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return released;

@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { citeScreens } from "../lessons/_utils/checked-version";
 import { loadPublishedLessonInputs } from "../lessons/_utils/lesson-writing-inputs";
@@ -42,7 +42,7 @@ export async function citePublishedLesson({
   const count = updates.reduce((total, update) => total + update.count, 0);
 
   if (count > 0) {
-    revalidateCacheTags([getLibraryLessonCacheTag(context.lessonId)]);
+    await revalidateCourseContent([getLibraryLessonCacheTag(context.lessonId)]);
   }
 
   return count;

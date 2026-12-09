@@ -34,6 +34,8 @@ describe("course cache notifications", () => {
             "catalog-courses",
             "library-chapter:abc",
             "library-lesson:abc",
+            "exam-blueprint:abc",
+            "warm-up:abc",
           ],
         }),
         headers: { "x-app-cache-secret": "expected" },
@@ -44,6 +46,8 @@ describe("course cache notifications", () => {
     expect(response.status).toBe(200);
     expect(revalidateTag).toHaveBeenCalledWith("course-curriculum:abc", { expire: 0 });
     expect(revalidateTag).toHaveBeenCalledWith("library-lesson:abc", { expire: 0 });
+    expect(revalidateTag).toHaveBeenCalledWith("exam-blueprint:abc", { expire: 0 });
+    expect(revalidateTag).toHaveBeenCalledWith("warm-up:abc", { expire: 0 });
   });
 
   it.each(["user-progress:abc"])("rejects %s", async (tag) => {

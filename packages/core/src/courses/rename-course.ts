@@ -4,7 +4,7 @@ import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
-import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
@@ -74,7 +74,7 @@ export async function renameCourseForAdmin({
 
   const brandSlug = course.organization?.slug;
 
-  revalidateCacheTags([
+  await revalidateCourseContent([
     getCourseCacheTag(courseId),
     COURSE_LIST_CACHE_TAG,
     ...(brandSlug

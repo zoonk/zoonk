@@ -4,7 +4,7 @@ import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
-import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import {
   getExamBlueprintCacheTag,
   getGoalsCacheTag,
@@ -160,7 +160,7 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
     }
   });
 
-  revalidateCacheTags([
+  await revalidateCourseContent([
     getGoalsCacheTag(userId),
     getLearnerModelCacheTag(userId),
     getExamBlueprintCacheTag(target.examBlueprintId),

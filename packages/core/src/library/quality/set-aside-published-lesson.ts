@@ -1,7 +1,7 @@
 import "server-only";
 import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { safeAsync } from "@zoonk/utils/error";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import {
@@ -81,7 +81,7 @@ export async function setAsidePublishedLesson({
 
   const userIds = await refreshPlansWithoutLesson(heldBack.planIds);
 
-  revalidateCacheTags([
+  await revalidateCourseContent([
     getLibraryLessonCacheTag(lessonId),
     ...userIds.map((userId) => getGoalsCacheTag(userId)),
   ]);

@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { toPreparedSteps } from "../lessons/lesson-versions";
 import {
@@ -126,7 +126,7 @@ async function updatePictureScreens({
     },
   });
 
-  revalidateCacheTags([getLibraryLessonCacheTag(step.lessonId)]);
+  await revalidateCourseContent([getLibraryLessonCacheTag(step.lessonId)]);
 }
 
 function linkStepImage({ mediaAssetId, step }: { mediaAssetId: string; step: StepForImage }) {
@@ -283,7 +283,7 @@ export async function createStepOptionPicture({
     return { status: "failed" };
   }
 
-  revalidateCacheTags([getLibraryLessonCacheTag(lesson.id)]);
+  await revalidateCourseContent([getLibraryLessonCacheTag(lesson.id)]);
 
   return toOutcome(picture);
 }

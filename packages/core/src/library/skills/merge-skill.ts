@@ -9,7 +9,7 @@ import {
 } from "@zoonk/db";
 import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { isUuid } from "@zoonk/utils/uuid";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import {
   getLearnerModelCacheTag,
   getLibraryLessonCacheTag,
@@ -267,7 +267,7 @@ export async function mergeSkillForAdmin({
 
   const { lessonIds, userIds } = await mergeInto(pair);
 
-  revalidateCacheTags([
+  await revalidateCourseContent([
     getSkillCacheTag(duplicate.id),
     getSkillCacheTag(pair.survivor.id),
     ...userIds.map((userId) => getLearnerModelCacheTag(userId)),

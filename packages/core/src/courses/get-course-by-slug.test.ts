@@ -10,7 +10,7 @@ import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-a
 import { type CachedRead, compileCachedModule } from "../_test-utils/compiled-cache";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { withApproval } from "../_test-utils/staff-approval";
-import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../cache/revalidate-course-content";
 import * as courseTags from "../cache/tags";
 import { getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
 import { finishCourseOutline } from "../library/curriculum/course-outline-state";
@@ -273,7 +273,7 @@ describe("the complete course route cache", () => {
     expect(encoded?.title).toBe(first?.title);
     expect(encoded?.categories).toStrictEqual(first?.categories);
 
-    revalidateCacheTags([getCourseCacheTag(course.id)]);
+    await revalidateCourseContent([getCourseCacheTag(course.id)]);
 
     const edited = await platform.getCourse(params);
 
@@ -285,7 +285,7 @@ describe("the complete course route cache", () => {
       where: { id: course.id },
     });
 
-    revalidateCacheTags([getCourseRouteCacheTag(params)]);
+    await revalidateCourseContent([getCourseRouteCacheTag(params)]);
 
     await expect(platform.getCourse(params)).resolves.toBeNull();
 
@@ -324,7 +324,7 @@ describe("the complete course route cache", () => {
       where: { id: course.id },
     });
 
-    revalidateCacheTags([getCourseCacheTag(course.id)]);
+    await revalidateCourseContent([getCourseCacheTag(course.id)]);
 
     await expect(platform.getCourse(params)).resolves.toMatchObject({
       title: "Changed in this app",
