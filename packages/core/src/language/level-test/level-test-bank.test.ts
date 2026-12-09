@@ -21,6 +21,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { tapInLevelTest } from "../../_test-utils/shown-choice";
 import { voiceClipLikeWorkflow, voicedClip } from "../../audio/_test-utils/clip-voice";
 import { requestSpeechClip } from "../../audio/request-speech-clip";
+import { storeSharedSpeechClip } from "../../audio/shared-speech-clips";
 import { getSpeechClipKey } from "../../audio/speech-clip-key";
 import { answerLanguageLevelTest } from "./answer-language-level-test";
 import {
@@ -38,7 +39,6 @@ import {
   listLevelTestPassagesToVoice,
   listOwedLevelTestAudio,
   settleLevelTestAudio,
-  storeLevelTestPassage,
 } from "./prepare-level-test-audio";
 import {
   claimLevelTestBank,
@@ -179,7 +179,7 @@ async function voicePassage({ language, text }: { language: string; text: string
     text,
   });
 
-  await storeLevelTestPassage({ candidate, language, text });
+  await storeSharedSpeechClip({ candidate, language, text });
 }
 
 function voiceBank(pair: Pair) {

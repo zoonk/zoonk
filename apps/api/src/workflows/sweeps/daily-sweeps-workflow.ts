@@ -25,6 +25,8 @@ import {
 import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
 import { listSilentAudioStep } from "../language/steps/silent-audio-steps";
+import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
+import { listLessonsOwingClipsStep } from "../lessons/steps/lesson-clips-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { checkOwedPlanMembers } from "../plans/member-check-workflow";
@@ -62,6 +64,7 @@ type SweepCounts = {
   freshnessChecks: number;
   guestsDeleted: number;
   itemsRecalibrated: number;
+  lessonClips: number;
   levelTestAudio: number;
   levelTestBankChecks: number;
   levelTestQuestionsRemoved: number;
@@ -171,6 +174,19 @@ async function voiceSilentAudio(): Promise<number> {
   return items.length;
 }
 
+/** A screen whose lines a publish couldn't voice, or one a staff fix wrote, gets another try each day. */
+async function voiceOwedLessonClips(): Promise<number> {
+  const lessonIds = await listLessonsOwingClipsStep();
+
+  await Promise.all(
+    lessonIds.map((lessonId) =>
+      startOnce(lessonClipsWorkflow, [{ lessonId }], getLessonClipsToken(lessonId)),
+    ),
+  );
+
+  return lessonIds.length;
+}
+
 /** Also tags the content written before skills had levels. */
 async function tagOwedSkillLevels(): Promise<number> {
   const skillIds = await listOwedSkillLevelsStep();
@@ -244,6 +260,7 @@ async function sweep(): Promise<SweepCounts> {
     spokenTakesCounted,
     spokenTakesDeleted,
     silentAudio,
+    lessonClips,
   ] = await Promise.allSettled([
     checkFreshness(),
     deleteGuests(),
@@ -268,6 +285,7 @@ async function sweep(): Promise<SweepCounts> {
     countAbandonedSpokenTakes(),
     deleteExpiredSpokenTakes(),
     voiceSilentAudio(),
+    voiceOwedLessonClips(),
     writeOwedGoalConnections(),
     startOwedMindMapRedraws(),
     startExamNoticeRepairs(),
@@ -284,6 +302,7 @@ async function sweep(): Promise<SweepCounts> {
     freshnessChecks: countOf(checks),
     guestsDeleted: countOf(guests),
     itemsRecalibrated: countOf(items),
+    lessonClips: countOf(lessonClips),
     levelTestAudio: countOf(levelTestAudio),
     levelTestBankChecks: countOf(levelTestBanks),
     levelTestQuestionsRemoved: countOf(levelTestAnswers),

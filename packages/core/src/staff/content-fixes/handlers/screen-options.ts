@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { owedClipsData } from "../../../library/lessons/screen-clips";
 import { type Json, type Resolution, refuse, toJson } from "../_utils/resolved-change";
 import { bankedCheckRef, screenSelect, syncStepCheckQuestion } from "./check-question";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
@@ -143,7 +144,10 @@ function optionsHandler<ModelName extends Model>(model: ModelName) {
         model === "Step"
           ? {
               model: "Step" as const,
-              row: await tx.step.update({ data: { content }, where: { id: stored.id } }),
+              row: await tx.step.update({
+                data: { content, ...owedClipsData(content) },
+                where: { id: stored.id },
+              }),
             }
           : {
               model: "StepVariant" as const,

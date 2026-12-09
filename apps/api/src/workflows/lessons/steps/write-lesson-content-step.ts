@@ -36,7 +36,7 @@ export type LessonWriteOutcome =
   | {
       check: LessonCheckPlan | null;
       imageScope: ImageScope;
-      owesSentenceOrders: boolean;
+      isLanguage: boolean;
       status: "published";
     }
   | { redraft: boolean; status: "heldBack" }
@@ -165,7 +165,7 @@ export async function writeLessonContentStep(input: WriteInput): Promise<LessonW
     return {
       check: null,
       imageScope: getPublishedImageScope(lesson),
-      owesSentenceOrders: Boolean(lesson.targetLanguage),
+      isLanguage: Boolean(lesson.targetLanguage),
       status: "published",
     };
   }
@@ -210,7 +210,7 @@ export async function checkLessonContentStep({
   "use step";
 
   if (await isLessonSavedByRun(input)) {
-    return { check: null, imageScope, owesSentenceOrders: false, status: "published" };
+    return { check: null, imageScope, isLanguage: false, status: "published" };
   }
 
   const checked = await checkLessonContent({ ...input, draft });
@@ -222,7 +222,7 @@ export async function checkLessonContentStep({
   if (checked.status === "published") {
     await using stream = createStepStream<LessonStreamStep>();
     await stream.status({ entityId: input.lessonId, status: "completed", step: "writeLesson" });
-    return { check: checked.check, imageScope, owesSentenceOrders: false, status: "published" };
+    return { check: checked.check, imageScope, isLanguage: false, status: "published" };
   }
 
   return checked.status === "heldBack"
