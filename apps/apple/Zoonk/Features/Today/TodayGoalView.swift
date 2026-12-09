@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct TodayGoalView: View {
-  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.isCoveredByTask) private var isCovered
   @Environment(\.lessonPlayer) private var lessonPlayer
   @Environment(AppRouter.self) private var router
@@ -153,16 +152,8 @@ struct TodayGoalView: View {
   @ViewBuilder
   private var rest: some View {
     UnfinishedGoalSection()
-
-    if horizontalSizeClass == .regular {
-      BlockGridSection {
-        status(leadsNotice: true)
-        TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
-      }
-    } else {
-      status(leadsNotice: true)
-      TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
-    }
+    status(leadsNotice: true)
+    TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
   }
 
   /// Beside the set, the notice leads it instead; under it, a notice that is a row leads these rows,
