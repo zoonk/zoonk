@@ -1,10 +1,12 @@
 "use client";
 
+import { reportShownFailure } from "@zoonk/core/analytics/sentry-browser";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useEffect } from "react";
 import { useSentenceSpace } from "../_utils/locale";
 import { SENTENCE_WITH_ACTION_CLASS } from "../_utils/sentence-action";
 import { useContentFeedback } from "../feedback/feedback-context";
@@ -54,6 +56,10 @@ export function AnswersSaveError({
   const t = useExtracted();
   const space = useSentenceSpace();
 
+  useEffect(() => {
+    reportShownFailure("answers that didn't go through");
+  }, []);
+
   return (
     <div className="flex flex-col items-start gap-1">
       <p className={cn("text-destructive-text text-sm", SENTENCE_WITH_ACTION_CLASS)} role="alert">
@@ -73,6 +79,8 @@ export function AnswersSaveError({
   );
 }
 
+const CHANGE_NOT_SAVED = "a change that didn't save";
+
 export function useChangeSaveErrorMessage(): string {
   const t = useExtracted();
   return t("That didn't save. Try again.");
@@ -81,7 +89,11 @@ export function useChangeSaveErrorMessage(): string {
 /** A change that didn't save says so in the shared toast, so nothing under its control moves. */
 export function useChangeSaveFailed(): () => void {
   const message = useChangeSaveErrorMessage();
-  return () => showErrorToast(message);
+
+  return () => {
+    reportShownFailure(CHANGE_NOT_SAVED);
+    showErrorToast(message);
+  };
 }
 
 export function ChangeSaveError({
@@ -92,6 +104,10 @@ export function ChangeSaveError({
   className?: string;
 }) {
   const message = useChangeSaveErrorMessage();
+
+  useEffect(() => {
+    reportShownFailure(CHANGE_NOT_SAVED);
+  }, []);
 
   return (
     <p className={cn("text-destructive-text text-sm", className)} role="alert">
