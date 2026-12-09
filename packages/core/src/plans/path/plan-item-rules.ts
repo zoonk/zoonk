@@ -14,10 +14,6 @@ export function isWritingItem(item: LessonIdentity & Pick<PlanItem, "chapterId">
   return isUnwrittenLesson(item) && item.chapterId === null;
 }
 
-export function isStandInUnit(item: LessonIdentity & Pick<PlanItem, "skillId">): boolean {
-  return isUnwrittenLesson(item) && item.skillId !== null;
-}
-
 export function hasUnwrittenSkill(item: Omit<StandInIdentity, "kind">): boolean {
   return item.lessonId === null && item.chapterId === null && item.skillId !== null;
 }
