@@ -21,7 +21,6 @@ import { ImageResponse } from "next/og";
  */
 export const maxDuration = 10;
 
-/** The first examples fade out, the last one running off the card's bottom edge. */
 const EXAMPLE_FADES = [{ opacity: 0.8 }, { opacity: 0.5 }, { opacity: 0.24 }];
 
 export function generateStaticParams() {
@@ -121,7 +120,6 @@ function GoalField({ action, example, lead }: { action: string; example: string;
   );
 }
 
-/** The landing's start screen: its question, the goal box with its placeholder typed in, and its first examples. */
 export async function GET(_request: Request, { params }: RouteContext<"/[lang]/share-card">) {
   const { lang } = await params;
   const locale = isValidLocale(lang) ? lang : DEFAULT_LOCALE;
@@ -186,8 +184,8 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: 28,
-          marginTop: 44,
+          gap: 24,
+          marginTop: 40,
           paddingLeft: 42,
         }}
       >
@@ -199,7 +197,9 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
               display: "flex",
               fontSize: 32,
               gap: 22,
+              height: 40,
               letterSpacing: "-0.015em",
+              lineHeight: 1,
               opacity: example.opacity,
               whiteSpace: "nowrap",
             }}

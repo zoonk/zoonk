@@ -15,7 +15,7 @@ import { SUBJECT_COLORS } from "./paper-palette";
 type CourseRoute = { brandSlug: string; courseSlug: string };
 type Course = NonNullable<Awaited<ReturnType<typeof getCourse>>>;
 
-/** The subject as the course page's label names it, in the course's language. */
+/** The subject as the course page's label names it, in the course's language, unless the title already says it. */
 async function getSubjectChip({
   course,
   locale,
@@ -31,8 +31,9 @@ async function getSubjectChip({
 
   const names = await getCategoryNames(locale);
   const label = names[subject];
+  const repeatsTitle = label?.toLocaleLowerCase(locale) === course.title.toLocaleLowerCase(locale);
 
-  return label ? { label, ...SUBJECT_COLORS[subject] } : null;
+  return label && !repeatsTitle ? { label, ...SUBJECT_COLORS[subject] } : null;
 }
 
 /** The course outline's own count line, read as anyone sees the course. */
@@ -44,14 +45,23 @@ async function getFacts({ course, locale }: { course: Course; locale: string }) 
 
   const stats = outline ? getLibraryOutlineStats(outline) : null;
 
-  if (!stats || stats.lessonCount === 0) {
+  if (!stats || stats.chapterCount === 0) {
     return null;
   }
 
-  return [
-    t("{count, plural, one {# chapter} other {# chapters}}", { count: stats.chapterCount }),
-    t("{count, plural, one {# lesson} other {# lessons}}", { count: stats.lessonCount }),
-  ].join(" · ");
+  const chapters = t("{count, plural, one {# chapter} other {# chapters}}", {
+    count: stats.chapterCount,
+  });
+
+  if (stats.lessonCount === 0) {
+    return chapters;
+  }
+
+  const lessons = t("{count, plural, one {# lesson} other {# lessons}}", {
+    count: stats.lessonCount,
+  });
+
+  return `${chapters} · ${lessons}`;
 }
 
 /**

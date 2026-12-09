@@ -17,6 +17,9 @@ const MAX_TITLE_LENGTH = 76;
 const ART_SIZE = 420;
 const CARD_INSET = 64;
 const ART_GAP = 56;
+
+/** The tile stands on the baseline of the text column's last line. */
+const ART_BOTTOM = 64;
 const TITLE_WIDTH = SHARE_CARD_SIZE.width - CARD_INSET * 2 - ART_GAP - ART_SIZE;
 
 /**
@@ -25,7 +28,8 @@ const TITLE_WIDTH = SHARE_CARD_SIZE.width - CARD_INSET * 2 - ART_GAP - ART_SIZE;
  */
 const TITLE_STEPS = [
   { lines: 1, size: 104 },
-  { lines: 3, size: 84 },
+  { lines: 2, size: 84 },
+  { lines: 2, size: 72 },
 ] as const;
 
 const SMALLEST_TITLE_SIZE = 62;
@@ -72,6 +76,15 @@ function getEmWidth(text: string): number {
   return Array.from(graphemes, ({ segment }) =>
     WIDE_CHARACTER.test(segment) ? WIDE_EM : NARROW_EM,
   ).reduce((sum, width) => sum + width, 0);
+}
+
+/** A wide script fills the title's lines with fewer characters, so it's cut sooner. */
+function getMaxTitleLength(title: string): number {
+  const ems = getEmWidth(title);
+
+  return ems > 0
+    ? Math.floor((MAX_TITLE_LENGTH * NARROW_EM * title.length) / ems)
+    : MAX_TITLE_LENGTH;
 }
 
 function getLongestWordEms({ language, title }: { language: string; title: string }): number {
@@ -209,7 +222,6 @@ function SubjectChip({ subject }: { subject: CatalogSubjectChip }) {
   );
 }
 
-/** The course's art fills its tile edge to edge, so the art's own background is the tile's. */
 function ArtTile({ imageSrc }: { imageSrc: string }) {
   return (
     <div
@@ -240,7 +252,7 @@ function CatalogOpenGraphImage({
 }: CatalogOpenGraphImageParams & { imageSrc: string }) {
   const safeTitle = truncateCatalogImageText({
     language,
-    maxLength: MAX_TITLE_LENGTH,
+    maxLength: getMaxTitleLength(title),
     text: title,
   });
 
@@ -299,10 +311,10 @@ function CatalogOpenGraphImage({
 
       <div
         style={{
-          alignItems: "center",
+          alignItems: "flex-end",
           display: "flex",
           flexShrink: 0,
-          padding: `0 ${CARD_INSET}px 0 ${ART_GAP}px`,
+          padding: `0 ${CARD_INSET}px ${ART_BOTTOM}px ${ART_GAP}px`,
         }}
       >
         <ArtTile imageSrc={imageSrc} />
