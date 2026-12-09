@@ -174,7 +174,7 @@ describe("pr:media check", () => {
 
     assert.ok(
       lines.includes(
-        "Findings: 1 fixed, 1 filed in an issue, 1 by an exception the PR's owner recorded; pnpm pr:media closed prints the PR's list of those not fixed",
+        "Findings: 1 fixed, 1 filed in an issue, 1 by an exception the PR's owner recorded",
       ),
     );
   });

@@ -1,7 +1,7 @@
 import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
-import { EGE_PHYSICS, EGE_PHYSICS_WRITTEN_MOCK } from "@zoonk/core/seed/ege-physics-exam";
+import { EGE_PHYSICS } from "@zoonk/core/seed/ege-physics-exam";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -39,12 +39,48 @@ const EN: Record<string, string> = {
   Электродинамика: "Electrodynamics",
 };
 
+const citation = { passage: "", sourceId: "notice" };
+
+const WRITTEN_MOCK = {
+  adaptive: false,
+  citations: [],
+  order: null,
+  scoring: {
+    description: "",
+    method: "raw",
+    parts: [
+      { citation, maxPoints: 23, minimum: null, name: "Часть 1", qualifying: false, questions: 20 },
+      {
+        citation,
+        maxPoints: 22,
+        minimum: null,
+        name: "Часть 2",
+        qualifying: false,
+        questions: null,
+      },
+    ],
+  },
+  sections: [
+    { day: null, kind: "objective", minutes: 120, name: "Часть 1", questions: 20 },
+    {
+      day: null,
+      kind: "written",
+      minutes: 115,
+      name: "Часть 2",
+      questions: null,
+      tasks: [{ count: 6, description: "Задача с развёрнутым ответом", key: "long", points: 3 }],
+    },
+  ],
+  timeLimitMinutes: 235,
+  totalQuestions: 26,
+};
+
 async function existingLearner({ edges, written = false }: { edges: boolean; written?: boolean }) {
   const user = await userFixture();
 
   const exam = await examBlueprintFixture(
     written
-      ? { ...EGE_PHYSICS, structure: { ...EGE_PHYSICS.structure, mock: EGE_PHYSICS_WRITTEN_MOCK } }
+      ? { ...EGE_PHYSICS, structure: { ...EGE_PHYSICS.structure, mock: WRITTEN_MOCK } }
       : EGE_PHYSICS,
   );
 

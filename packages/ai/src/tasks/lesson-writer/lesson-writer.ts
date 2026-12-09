@@ -10,7 +10,7 @@ import {
   type ServiceTier,
   buildProviderOptions,
 } from "../../provider-options";
-import { readsNoviceRules } from "../_utils/novice-rules";
+import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import typedQuestionRules from "../items/item-rules/typed-question.prompt.md";
@@ -97,16 +97,14 @@ export type WriteLessonDraftParams = LessonWritingContext & {
 export const FIND_ERROR_TEMPLATE = "findError";
 
 function buildSystemPrompt(params: WriteLessonDraftParams): string {
-  const novice = readsNoviceRules(params);
-
   const rules = selectPromptVariants({
     template: systemPrompt,
     variants: {
+      ...getNoviceVariants(params),
       data: Boolean(params.data?.length),
       exams: (params.exams?.length ?? 0) > 0,
       material: Boolean(params.material),
       noData: !params.data?.length,
-      novice,
       practitioner: Boolean(params.practitioner),
       setup: Boolean(params.setup),
       shortAnswers: Boolean(params.shortAnswers),

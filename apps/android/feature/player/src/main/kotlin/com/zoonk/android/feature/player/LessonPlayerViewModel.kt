@@ -311,7 +311,6 @@ class LessonPlayerViewModel(
      */
     val lessonSaved: Boolean? get() = runSaved?.invoke()
     private var exampleLinesWrite: Job? = null
-    private var writingExampleLines by mutableStateOf(false)
     private var sceneRecorded = false
     private var answerRecorded = false
 
@@ -383,7 +382,6 @@ class LessonPlayerViewModel(
         resending = null
         hasUnsent = false
         exampleLinesWrite = null
-        writingExampleLines = false
         heldTake = null
         disputes = PendingTakeDisputes()
         mutableEnding.value = LessonEnding(inSession = studySessionId != null)
@@ -392,6 +390,7 @@ class LessonPlayerViewModel(
         // Written content is usable while admission runs; server work still waits for its run.
         openedAt = now()
         showLesson(lesson)
+        readExampleLines()
         work.launch {
             reading.join()
             leaveOutUnanswerable(opening = true)
@@ -898,8 +897,7 @@ class LessonPlayerViewModel(
         work.launch { held.dispute.sendRecording(takes) }
     }
 
-    /** Null while the lesson's example lines are being written, so a screen reads its line once they're in. */
-    fun exampleLine(stepId: String): Resource<String>? = store.exampleLine(stepId).takeUnless { writingExampleLines }
+    fun exampleLine(stepId: String): Resource<String> = store.exampleLine(stepId)
 
     /**
      * Main's: the learner's first move writes the lesson's example lines, never its opening, and a
@@ -907,26 +905,29 @@ class LessonPlayerViewModel(
      * response can be lost or built from memory that changed meanwhile.
      */
     private fun writeExampleLines() {
-        val slots =
-            lesson
-                ?.steps
-                .orEmpty()
-                .filter { it.hasExampleLineSlot }
-                .map(LessonStep::id)
-        val first = slots.firstOrNull() ?: return
+        val first = exampleLines().firstOrNull()?.first ?: return
 
         if (exampleLinesWrite != null) return
 
-        writingExampleLines = true
         exampleLinesWrite =
             work.launch {
                 cache.mutate(invalidating = setOf(DataDomain.Allowance)) { session ->
                     if (session == owner) store.api.writeExampleLines(session, first)
                 }
-                slots.forEach { store.exampleLine(it).invalidate() }
-                writingExampleLines = false
+                exampleLines().forEach { (_, line) -> line.invalidate() }
+                readExampleLines()
             }
     }
+
+    /** Before its screen shows, so the screen already has the line it stays on. */
+    private fun readExampleLines() = exampleLines().forEach { (_, line) -> work.launch { line.load() } }
+
+    private fun exampleLines(): List<Pair<String, Resource<String>>> =
+        lesson
+            ?.steps
+            .orEmpty()
+            .filter { it.hasExampleLineSlot }
+            .map { it.id to store.exampleLine(it.id) }
 
     /** Why the typed answer in view misses: it may run AI, so only on the learner's tap. */
     fun explainAnswer() {

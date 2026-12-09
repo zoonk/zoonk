@@ -5,7 +5,7 @@ import { type listWrittenTasks } from "../../library/exams/written-tasks";
 import { getAreasOf, getSkillArea } from "./graph-areas";
 import { type PlanGraph } from "./plan-state";
 
-type Task = Pick<ReturnType<typeof listWrittenTasks>[number], "section" | "subjects">;
+type Task = Pick<ReturnType<typeof listWrittenTasks>[number], "paper" | "section" | "subjects">;
 
 export function keptWritingArea(skippedAreas: readonly string[]) {
   const skipped = new Set(skippedAreas.map((area) => normalizeString(area)));
@@ -34,7 +34,7 @@ export function planWritingScope({
       return true;
     }
 
-    if (!keepsArea(task.section)) {
+    if (!keepsArea(task.section) || !keepsArea(task.paper)) {
       return false;
     }
 
@@ -42,7 +42,7 @@ export function planWritingScope({
       task.subjects ??
       (structure?.subjects ?? []).flatMap(({ group, name, partOf }) =>
         [group, partOf].some(
-          (label) => label && normalizeString(label) === normalizeString(task.section),
+          (label) => label && normalizeString(label) === normalizeString(task.paper),
         )
           ? [name]
           : [],

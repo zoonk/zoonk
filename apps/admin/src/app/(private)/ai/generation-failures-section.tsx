@@ -1,7 +1,8 @@
+import { AdminNameCell } from "@/components/admin-name-cell";
 import { AdminToolbar } from "@/components/admin-page";
 import { AdminSectionEmpty } from "@/components/admin-section";
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
-import { AdminTableRow, AdminTableRowLink } from "@/components/admin-table-row";
+import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminTabs } from "@/components/admin-tabs";
 import { StateMark } from "@/components/state-mark";
 import {
@@ -16,25 +17,17 @@ import { sumOf } from "@zoonk/utils/number";
 import { generationWorkflowLabels, getGenerationFailureHref } from "./_utils/ai-labels";
 
 const columns: AdminTableColumn[] = [
-  { label: "What was being written" },
-  { label: "Kind", size: "wide" },
-  { label: "State", size: "wide" },
-  { align: "right", label: "Updated", size: "text" },
+  { label: "What was being written", twoLines: true },
+  { label: "State", phone: "fact", size: "wide" },
+  { align: "right", label: "Updated", phone: "hide", size: "text" },
 ];
 
-function FailureLabel({ failure }: { failure: GenerationFailure }) {
-  const href = getGenerationFailureHref(failure);
-  const label = failure.label || "Untitled";
-
-  if (!href) {
-    return label;
+function failureTitle(failure: GenerationFailure): string {
+  if (failure.workflow === "lessonQuestion") {
+    return `Answer to “${failure.label}”`;
   }
 
-  return (
-    <AdminTableRowLink href={href} prefetch>
-      {label}
-    </AdminTableRowLink>
-  );
+  return failure.label || "Untitled";
 }
 
 function FailureState({ failure, now }: { failure: GenerationFailure; now: number }) {
@@ -76,7 +69,7 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
         <AdminTabs
           label="Kind"
           options={[
-            { count: all, href: "/ai?tab=failed", isActive: !current, label: "All" },
+            { href: "/ai?tab=failed", isActive: !current, label: "All" },
             ...kinds.map((row) => ({
               count: row.failed + row.stuck,
               href: `/ai?tab=failed&kind=${row.workflow}`,
@@ -91,10 +84,11 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
         <AdminTableColumns columns={columns} emptyLabel="" isEmpty={false}>
           {rows.map((failure) => (
             <AdminTableRow key={`${failure.workflow}|${failure.id}`}>
-              <TableCell className="text-foreground font-medium">
-                <FailureLabel failure={failure} />
-              </TableCell>
-              <TableCell>{generationWorkflowLabels[failure.workflow]}</TableCell>
+              <AdminNameCell
+                href={getGenerationFailureHref(failure)}
+                note={generationWorkflowLabels[failure.workflow]}
+                title={failureTitle(failure)}
+              />
               <TableCell>
                 <FailureState failure={failure} now={now} />
               </TableCell>

@@ -1,5 +1,3 @@
-import { resolve } from "node:path";
-import { literal } from "./device-section.mts";
 import { buildHas, historyOf } from "./fix-shown.mts";
 import { findManifests } from "./locate.mts";
 import {
@@ -12,7 +10,6 @@ import {
   isRecorded,
   isScanFault,
   isSketch,
-  pathWithin,
   readManifest,
   readOf,
   writeManifest,
@@ -165,58 +162,4 @@ export async function resolveFinding({
       ),
     ),
   );
-}
-
-function closedHow(finding: Finding): string | undefined {
-  if (finding.state === "issue") {
-    return `Filed in #${finding.issue}`;
-  }
-
-  if (finding.state === "not-a-fault") {
-    return `Not a fault: ${literal(finding.reason)}`;
-  }
-
-  return finding.state === "exception"
-    ? `Exception granted by ${literal(finding.grantedBy)}`
-    : undefined;
-}
-
-/**
- * The PR body's list of every finding under `root` that closed without a fix, once each with the
- * pictures that show it, so the user accepts or overrules each one.
- */
-export async function closedSection(root: string): Promise<string> {
-  const folders = await findManifests(root);
-
-  const shown = await Promise.all(
-    folders.map(async (folder) =>
-      ((await readManifest(folder)) ?? []).flatMap((item) =>
-        (heldBy(item)?.findings ?? []).map((finding) => ({
-          finding,
-          picture: pathWithin(root, resolve(folder, item.file)),
-        })),
-      ),
-    ),
-  );
-
-  const rows = [...Map.groupBy(shown.flat(), ({ finding }) => finding.id).values()].flatMap(
-    (list) => {
-      const finding = list[0]?.finding;
-      const how = finding && closedHow(finding);
-      const pictures = list.map(({ picture }) => literal(picture)).join(", ");
-      return finding && how ? [`| ${literal(finding.text)} | ${pictures} | ${how} |`] : [];
-    },
-  );
-
-  if (rows.length === 0) {
-    return "No finding closed without a fix.";
-  }
-
-  return [
-    "## Findings closed without a fix",
-    "",
-    "| Finding | Pictures | Closed |",
-    "| --- | --- | --- |",
-    ...rows,
-  ].join("\n");
 }

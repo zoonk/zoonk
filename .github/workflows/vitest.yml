@@ -35,7 +35,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     name: vitest (${{ matrix.clock && format('{0} at {1} UTC', matrix.part, matrix.clock) || matrix.part }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     # Runners of about the same length, each well under six minutes. Each has 4 vCPUs, which two
     # suites at once keep busy; more at once only slowed every test down. The API's workflow runs
@@ -86,26 +86,16 @@ jobs:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     steps:
-      # Postgres pulls and starts while the code checks out and installs; a service container would
-      # hold the job before its first step. It lives in memory and skips flushing its files. Its exit
-      # status goes to `db.exit` once the pull and start end, for the wait (`wait-for-postgres`).
-      - name: Start Postgres
-        run: |
-          {
-            status=0
-            docker run --detach --name db --publish 5432:5432 --tmpfs /var/lib/postgresql \
-              --env POSTGRES_PASSWORD=postgres --env POSTGRES_DB=zoonk_test \
-              --env POSTGRES_INITDB_ARGS=--no-sync \
-              postgres:18-alpine -c max_connections=200 \
-              || status=$?
-            echo "$status" > "$RUNNER_TEMP/db.exit"
-          } > "$RUNNER_TEMP/db.log" 2>&1 &
-
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.ref || github.sha }}
           fetch-depth: ${{ matrix.clock && 2 || 1 }}
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_test
 
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
@@ -147,6 +137,11 @@ jobs:
           else
             pnpm turbo run ${{ matrix.task }} ${{ matrix.filter }} --concurrency=2 ${{ matrix.args }}
           fi
+
+      # The root suite (deployment, worktree setup and other scripts) needs Postgres for its database tests.
+      - name: Run the root suite
+        if: matrix.part == 'the rest'
+        run: pnpm test:deploy
 
       # The first parent is the main commit the runner actually merged into, even if main has advanced.
       - name: Run affected tests at ${{ matrix.clock }} UTC

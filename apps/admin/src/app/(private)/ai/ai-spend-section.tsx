@@ -283,9 +283,11 @@ export function AiSpendSection({ by, days, showAll }: View) {
         />
       </AdminToolbar>
 
-      <SpendTiles days={days} />
-      <DailySpend days={days} />
-      <WhereItWent by={by} days={days} showAll={showAll} />
+      <div className="flex flex-col gap-10">
+        <SpendTiles days={days} />
+        <DailySpend days={days} />
+        <WhereItWent by={by} days={days} showAll={showAll} />
+      </div>
     </>
   );
 }

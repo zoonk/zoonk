@@ -125,8 +125,8 @@ function toTeachingContent(
       return {
         content: {
           ...imageField(screen, allowImage),
-          ...(screen.exampleLineIdea?.trim()
-            ? { exampleLineSlot: { idea: screen.exampleLineIdea.trim() } }
+          ...(screen.everydayExample?.trim()
+            ? { exampleLineSlot: { line: screen.everydayExample.trim() } }
             : {}),
           ...exploreField(screen.explore),
           text: screen.text.trim(),

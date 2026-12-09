@@ -67,6 +67,7 @@
   "player_done": "77c71e67d8ce266b33a1d0fd7bdd80437205c9804bb282d237171b8fbb1125e2",
   "player_drawing_picture": "3e0f196a982c1d6ee2b2c1f71a773cc7c95fe481aaf930a0fd476c5253fd1abb",
   "player_enter_hint": "9342536f0d87d8fa17faf16d03183fb6031d2ac2b625889d9ae5bdeb86387655",
+  "player_everyday_example": "9d3f969a79f60072ba5fca721c48cfa6aa453a46a74c2dfcfa7953db68eb86ca",
   "player_example": "92df9757460ea9cd363b9037ea6d31f8a36d6810856139c4f8de8a1f86a6a3d3",
   "player_explain_answer": "4d5bff2faf0494c7d5eb63774ca267af56ba02d2bb761294f4069c10b03abf4f",
   "player_explain_answer_failed": "96cb315160d2571217c30b6ae61aedfbc2a142ce6b6f2358a00e364eece9b15a",
@@ -270,6 +271,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_worked_example_steps">Adımlar</string>
     <string name="player_worked_example_result">Sonuç</string>
     <string name="player_your_example">Hayatından bir örnek</string>
+    <string name="player_everyday_example">Günlük hayattan örnek</string>
     <string name="player_summary">Özet</string>
     <plurals name="player_summary_ideas">
         <item quantity="one">Bu dersten aklında kalacak %1$s bilgi</item>

@@ -4,10 +4,6 @@ import { type Sides, pairItems } from "./media.mts";
 
 const BYTES_PER_PIXEL = 4;
 
-/**
- * Chromium can redraw the same SVG with anti-aliasing a level off from one paint to the next; no
- * eye or reader sees a channel move this little, so a retake keeps its read.
- */
 const UNSEEN_LEVELS = 2;
 
 type Box = { height: number; width: number; x: number; y: number };

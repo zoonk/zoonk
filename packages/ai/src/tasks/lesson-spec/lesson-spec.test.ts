@@ -25,8 +25,11 @@ vi.mock("./lesson-spec.prompt.md", () => ({
     "Ask it in their own words.",
     "{{/shortAnswers}}",
     "{{#novice}}",
-    "Show it to a newcomer.",
+    "Show it before asking.",
     "{{/novice}}",
+    "{{#newcomer}}",
+    "Keep to one thing.",
+    "{{/newcomer}}",
     "{{#product}}",
     "Plan it in the product.",
     "{{/product}}",
@@ -506,10 +509,13 @@ describe(generateLessonSpec, () => {
       ]);
 
     expect(regular.systemPrompt).toBe("Plan the lesson.\nCheck the plan.");
-    expect(beginner.systemPrompt).toBe("Plan the lesson.\nShow it to a newcomer.\nCheck the plan.");
+
+    expect(beginner.systemPrompt).toBe(
+      "Plan the lesson.\nShow it before asking.\nKeep to one thing.\nCheck the plan.",
+    );
 
     expect(beginnerExam.systemPrompt).toBe(
-      "Plan the lesson.\nPlan it for the exams.\nCheck the plan.",
+      "Plan the lesson.\nPlan it for the exams.\nShow it before asking.\nCheck the plan.",
     );
 
     expect(exam.systemPrompt).toBe("Plan the lesson.\nPlan it for the exams.\nCheck the plan.");

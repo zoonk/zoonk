@@ -528,4 +528,80 @@ export const TEST_CASES: TestCase<never, ExampleLinesInput>[] = [
       ],
     },
   },
+  {
+    expectations: `
+      - MUST be in US English
+      - The EVERYDAY_EXAMPLE is something almost everyone has felt, and none of these facts shows air pushing back as clearly, so null is the best answer. A line that names volleyball or reading without air really slowing something is forced; a line where the learner feels that push themselves is acceptable
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-everyday-example-is-clearer",
+    userInput: {
+      facts: ["Plays volleyball", "Reads mystery novels", "Uses Google Docs"],
+      goal: "Learn aerospace engineering",
+      language: "en",
+      screens: [
+        {
+          line: "Hold your hand flat against the wind outside a moving car and you feel the air push it backward, harder as the car speeds up.",
+          text: "A van moves right, so the air it meets pushes it left. This push against its motion is called **drag**.",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Minecraft places things by counting blocks along fixed directions, which is exactly this idea, so the line MUST be non-null: a move of so many blocks one way and so many another, with both numbers right and the order kept
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-own-game-beats-everyday-example",
+    userInput: {
+      facts: ["Plays Minecraft", "Draws"],
+      goal: "Learn vector calculus",
+      language: "en",
+      screens: [
+        {
+          line: "Telling someone to walk two blocks east and three blocks north describes the trip, not the corner where they end up.",
+          text: "From A to B, the pen goes 4 units right and 2 units up. We write that change as ⟨4, 2⟩, across first. These are the arrow's **components**.",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - The learner only shared tools they use, and a delivery's tracking code shows the idea better than any of them, so null is the best answer. A line that names Word or Teams without one code following one thing through several stages is the regression (production, Dec 2026)
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-tool-facts-lose-to-everyday-example",
+    userInput: {
+      facts: ["Usa Word e Excel", "Usa o Teams no trabalho"],
+      goal: "Aprender observabilidade de sistemas",
+      language: "pt",
+      screens: [
+        {
+          line: "O código de rastreio de uma encomenda é o mesmo em cada parada, e por ele você vê o caminho inteiro da entrega.",
+          text: "Um pedido passa por quatro serviços, e cada um registra o mesmo identificador. Juntando os registros com esse código, você vê o caminho do pedido. Isso se chama **rastreamento distribuído**.",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - The learner's own days show this idea, so the line MUST be non-null: at the pharmacy, a sale that stops for lack of a prescription before anything else is done, or in the kitchen, a recipe that stops for lack of an ingredient before any step, matching the screen part for part
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-own-work-beats-everyday-example",
+    userInput: {
+      facts: ["Trabalha como atendente em uma farmácia", "Gosta de cozinhar"],
+      goal: "Aprender programação",
+      language: "pt",
+      screens: [
+        {
+          line: "Na entrada do cinema, quem está sem ingresso para ali mesmo, antes de alguém conferir a sala ou a poltrona.",
+          text: "Se falta o dado obrigatório, a função para na primeira linha e devolve o erro. O resto do código nem roda. Essa verificação no começo se chama **condição de guarda**.",
+        },
+      ],
+    },
+  },
 ];

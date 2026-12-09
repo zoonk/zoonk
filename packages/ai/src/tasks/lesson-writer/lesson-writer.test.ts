@@ -35,6 +35,9 @@ vi.mock("./lesson-writer.prompt.md", () => ({
     "{{#novice}}",
     "Show it before asking.",
     "{{/novice}}",
+    "{{#newcomer}}",
+    "Keep options short.",
+    "{{/newcomer}}",
     "{{#setup}}",
     "Write the setup.",
     "{{/setup}}",
@@ -213,11 +216,11 @@ describe(writeLessonDraft, () => {
     );
 
     expect(beginner.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nKeep it under 250 characters.\nShow it before asking.\nCheck it.",
+      "Write the lesson.\nKeep it under 250 characters.\nShow it before asking.\nKeep options short.\nCheck it.",
     );
 
     expect(beginnerExam.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nWrite it for the exams.\nKeep it under 250 characters.\nCheck it.",
+      "Write the lesson.\nWrite it for the exams.\nKeep it under 250 characters.\nShow it before asking.\nCheck it.",
     );
 
     expect(spotAi.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(

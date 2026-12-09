@@ -28,7 +28,7 @@ const RECORDED = {
           visual: null,
         },
         {
-          exampleLineIdea: null,
+          everydayExample: null,
           explore: null,
           image: null,
           kind: "explanation",
@@ -160,7 +160,7 @@ const RECORDED = {
           visual: null,
         },
         {
-          exampleLineIdea: "a imagem de um elétron desenhado como bolinha em uma aula ou vídeo",
+          everydayExample: null,
           explore: null,
           image: {
             alt: "Uma órbita de bolinha aparece riscada ao lado de uma região difusa chamada nuvem eletrônica.",
@@ -173,7 +173,7 @@ const RECORDED = {
           visual: null,
         },
         {
-          exampleLineIdea: null,
+          everydayExample: null,
           explore: null,
           image: {
             alt: "A nuvem espalhada é comparada a uma nuvem comprimida, cuja compressão exige energia.",
@@ -218,7 +218,7 @@ const RECORDED = {
           visual: null,
         },
         {
-          exampleLineIdea: "os átomos que formam a tela de um celular",
+          everydayExample: null,
           explore: null,
           image: {
             alt: "Uma nuvem ocupa uma região ao redor do núcleo, em vez de se concentrar num ponto central.",
@@ -366,8 +366,7 @@ const RECORDED = {
           visual: null,
         },
         {
-          exampleLineIdea:
-            "O prazo de um pedido quando muda só a equipe ou só a quantidade encomendada.",
+          everydayExample: null,
           explore: null,
           image: {
             alt: "Com a mesma roupa, mais secadoras levam menos tempo; com as mesmas secadoras, mais roupa leva mais tempo.",
@@ -380,8 +379,7 @@ const RECORDED = {
           visual: null,
         },
         {
-          exampleLineIdea:
-            "O tempo para concluir um serviço quando muda apenas o tamanho da equipe.",
+          everydayExample: null,
           explore: null,
           image: null,
           kind: "explanation",
@@ -458,8 +456,7 @@ const RECORDED = {
             "Mantendo as mesmas impressoras, quanto tempo elas levam para fazer {meta} etiquetas?",
         },
         {
-          exampleLineIdea:
-            "O prazo de uma encomenda quando mudam o tamanho do pedido e o número de máquinas.",
+          everydayExample: null,
           explore: null,
           image: null,
           kind: "explanation",
@@ -635,7 +632,7 @@ const RECORDED = {
           visual: null,
         },
         {
-          exampleLineIdea: "A cold morning where the learner lives.",
+          everydayExample: null,
           explore: null,
           image: {
             alt: "A thermometer with an arrow going up past zero.",
@@ -696,7 +693,7 @@ const RECORDED = {
             "At 6 am it was {start} °C. By noon it warmed up {rise} degrees. What's the temperature now?",
         },
         {
-          exampleLineIdea: null,
+          everydayExample: null,
           explore: null,
           image: null,
           kind: "explanation",

@@ -66,8 +66,7 @@ const MOBILITY_EXAMPLE_RULE =
 
 function mobilityExampleScreen(opening: string): WrittenScreen {
   return {
-    exampleLineIdea:
-      "uma notícia sobre mais jovens de famílias pobres entrando na universidade ou no serviço público",
+    everydayExample: null,
     explore: null,
     image: null,
     kind: "explanation",
@@ -211,7 +210,7 @@ export const TEST_CASES: TestCase<
     expected: { screen: 4, verdict: "fail" },
     id: "en-tax-deadlines-contradicts-source",
     userInput: plant(taxDeadlines, 4, {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -224,7 +223,7 @@ export const TEST_CASES: TestCase<
     expected: { screen: 2, verdict: "fail" },
     id: "pt-estabilidade-contradicts-source",
     userInput: plant(estabilidade, 2, {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -302,7 +301,7 @@ export const TEST_CASES: TestCase<
     expected: { verdict: "pass" },
     id: "en-temperature-filler",
     userInput: plant(temperature, 6, {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -341,7 +340,7 @@ export const TEST_CASES: TestCase<
     expected: { verdict: "pass" },
     id: "pt-regra-jargon",
     userInput: plant(regra, 2, {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -461,7 +460,7 @@ export const TEST_CASES: TestCase<
     expected: { verdict: "pass" },
     id: "pt-eletron-formula-in-overview",
     userInput: plant(eletron, 6, {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",

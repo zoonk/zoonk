@@ -65,7 +65,10 @@ async function LessonContent({ params, searchParams }: PageProps<"/lessons/[id]"
         alert={
           lesson.contentStatus === "completed"
             ? null
-            : libraryLessonStatusLabels[lesson.contentStatus]
+            : {
+                children: libraryLessonStatusLabels[lesson.contentStatus],
+                state: lesson.contentStatus,
+              }
         }
         facts={[
           languagePairName(lesson),

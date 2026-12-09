@@ -2,9 +2,47 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { formatExamName } from "../../../exams/exam-name";
 import { type ExamText, mapWritingSheet } from "./exam-text";
 import { type ExamWords } from "./exam-words";
+import { listSharedPapers, toWrittenPartText } from "./written-part-word";
 
 /** An exam's names as plans stored them, by the name each now has. */
 type Names = ReadonlyMap<string, string>;
+
+/**
+ * Before it had a wording of its own, a written part was stored under its paper's name, which the
+ * paper's objective questions keep: `written` renames it only where a record means that part, and
+ * `areas` where a name is a plan's group, which a paper's is only for its written part.
+ */
+function writtenPartRenames({
+  after,
+  before,
+  exam,
+  names,
+}: {
+  after: ExamWords;
+  before: ExamWords;
+  exam: ExamText;
+  names: Names;
+}): { areas: Names; written: Names } {
+  const written = new Map(
+    listSharedPapers(exam.structure).flatMap((paper) => {
+      const text = toWrittenPartText(paper);
+      const next = after[text];
+      const prior = before[text] ?? before[paper] ?? paper;
+
+      return next && next !== prior ? [[prior, next] as const] : [];
+    }),
+  );
+
+  const otherNames = new Set(
+    exam.structure.subjects
+      .flatMap(({ choiceGroup, name, shortName }) => [choiceGroup, name, shortName])
+      .flatMap((text) => (text ? [before[text] ?? text] : [])),
+  );
+
+  const groups = [...written].filter(([prior]) => !otherNames.has(prior));
+  return { areas: new Map([...names, ...groups]), written };
+}
+
 export function examRenames({
   exam,
   before,
@@ -66,10 +104,12 @@ export function examRenames({
   );
 
   topics.set("", unambiguous);
-  return { names, result, topics };
+  return { ...writtenPartRenames({ after, before, exam, names }), names, result, topics };
 }
 
 export type ExamRenames = ReturnType<typeof examRenames>;
+
+export type PartNames = Pick<ExamRenames, "names" | "written">;
 
 type Json = Record<string, unknown>;
 
@@ -118,12 +158,12 @@ function renameRecord(value: unknown, change: (record: Json) => Json): unknown {
   return isJsonObject(value) ? change(value) : value;
 }
 
-function renameSkill(skill: Json, { names, topics }: Pick<ExamRenames, "names" | "topics">): Json {
+function renameSkill(skill: Json, { areas, topics }: Pick<ExamRenames, "areas" | "topics">): Json {
   const subject = skill.subject ?? skill.area;
   const scoped = topics.get(typeof subject === "string" ? subject : "") ?? topics.get("");
 
   const named = renameKeys({
-    change: (value) => renameText(value, names),
+    change: (value) => renameText(value, areas),
     keys: ["area", "subject"],
     record: skill,
   });
@@ -154,7 +194,7 @@ function renameSkill(skill: Json, { names, topics }: Pick<ExamRenames, "names" |
  */
 export function renameGraphNames(
   graph: unknown,
-  names: Pick<ExamRenames, "names" | "topics">,
+  names: Pick<ExamRenames, "areas" | "topics">,
 ): unknown {
   return isJsonObject(graph)
     ? renameKeys({
@@ -250,11 +290,15 @@ function renameCriteria(record: Json, key: string, names: Names): Json {
   });
 }
 
-function renameWritingPlacement(writing: Json, names: Names): Json {
+function renameWritingPlacement(writing: Json, { names, written }: PartNames): Json {
   const named = renameKeys({
     change: (value) => renameText(value, names),
-    keys: ["part", "subject"],
-    record: writing,
+    keys: ["subject"],
+    record: renameKeys({
+      change: (part) => renameText(part, new Map([...names, ...written])),
+      keys: ["part"],
+      record: writing,
+    }),
   });
 
   return renameKeys({
@@ -267,7 +311,7 @@ function renameWritingPlacement(writing: Json, names: Names): Json {
   });
 }
 
-export function renameWritingNames(content: unknown, names: Names): unknown {
+export function renameWritingNames(content: unknown, { names, written }: PartNames): unknown {
   return renameRecord(content, (item) => {
     const withRubric = renameKeys({
       change: (rubric) =>
@@ -291,7 +335,11 @@ export function renameWritingNames(content: unknown, names: Names): unknown {
                 mapWritingSheet(sheet, ({ text }) => names.get(text) ?? text),
               ),
             keys: ["grading"],
-            record: renameCriteria(renameWritingPlacement(writing, names), "name", names),
+            record: renameCriteria(
+              renameWritingPlacement(writing, { names, written }),
+              "name",
+              names,
+            ),
           }),
         ),
       keys: ["writing"],

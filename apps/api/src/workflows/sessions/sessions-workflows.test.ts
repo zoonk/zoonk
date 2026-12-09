@@ -140,7 +140,7 @@ async function nurseWithWrittenLessons() {
 
   vi.mocked(generateStepVariant).mockResolvedValue(
     taskResult({
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation" as const,

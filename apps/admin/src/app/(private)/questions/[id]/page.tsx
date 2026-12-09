@@ -77,7 +77,11 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
   return (
     <>
       <AdminDetailHeader
-        alert={question.status === "failed" ? UNANSWERED_LABELS.failed : null}
+        alert={
+          question.status === "failed"
+            ? { children: UNANSWERED_LABELS.failed, state: "failed" }
+            : null
+        }
         facts={[
           question.status !== "completed" &&
             question.status !== "failed" &&

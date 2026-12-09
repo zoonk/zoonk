@@ -32,11 +32,11 @@ struct LessonTodayChoices: Sendable {
 }
 
 extension LessonStep {
-  var hasExampleLineSlot: Bool {
+  var exampleLineSlot: ExplanationContent.ExampleLineSlot? {
     if case .explanation(let content) = content {
-      return content.exampleLineSlot != nil
+      return content.exampleLineSlot
     }
 
-    return false
+    return nil
   }
 }

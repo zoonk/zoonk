@@ -184,6 +184,11 @@ export function ScreenWords({
         </>
       ) : null}
       <ContentWords content={content} />
+      {isJsonObject(fields.exampleLineSlot) && (
+        <ContentAnswer label="Everyday example">
+          {textOf(fields.exampleLineSlot.line)}
+        </ContentAnswer>
+      )}
       {kind === "matchColumns" && <MatchPairs lang={lang} pairs={jsonObjects(fields.pairs)} />}
       {kind === "activity" && isJsonObject(fields.check) && (
         <ActivityCheckWords check={fields.check} />

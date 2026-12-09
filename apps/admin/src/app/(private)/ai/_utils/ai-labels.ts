@@ -18,9 +18,9 @@ export const provenanceTableLabels: Record<ProvenanceTable, string> = {
 export const generationWorkflowLabels: Record<GenerationWorkflow, string> = {
   chapterOutline: "Chapter outline",
   courseOutline: "Course outline",
-  lessonContent: "Lesson content",
+  lessonContent: "Lesson screens",
   lessonQuestion: "Buddy answer",
-  lessonSpec: "Lesson spec",
+  lessonSpec: "Lesson plan",
 };
 
 type FailureHrefBuilder = (failure: GenerationFailure) => string | null;

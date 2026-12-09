@@ -67,6 +67,7 @@
   "player_done": "dd75c3eaeb57e39ab159d43a3f2d5c28d5a0a78d42d24e651f5acdb981731a41",
   "player_drawing_picture": "bee2ef7b8b13f5299486bf4790562b0b9b4030f92c09927a6ff7b05ae3022a25",
   "player_enter_hint": "b69085f0f988908d8a951b29c01874a0c7e67e95924f2641838ffb69356d625e",
+  "player_everyday_example": "8f4ebe8e3f73cf64c4cea61663ad7a01b81f30569c3c16c36ad9364f397c8cb2",
   "player_example": "12060d1fa4b3b067a213ada421295c08bbc2fae2f86491d4aab814b106fed59e",
   "player_explain_answer": "add1bd5fe3a8e4034db55862250922ca1a5534476b6aa9a77fa842568160e68a",
   "player_explain_answer_failed": "b7d6522938daca2324e43445e24545c782cdea4b8260ca06d344e67292e9edf5",
@@ -272,6 +273,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_worked_example_steps">Kroki</string>
     <string name="player_worked_example_result">Wynik</string>
     <string name="player_your_example">Twój przykład</string>
+    <string name="player_everyday_example">Przykład z życia codziennego</string>
     <string name="player_summary">Podsumowanie</string>
     <plurals name="player_summary_ideas">
         <item quantity="one">%1$s zagadnienie do zapamiętania z tej lekcji</item>

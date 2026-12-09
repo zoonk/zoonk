@@ -8,7 +8,7 @@ type StepVariantInput = Omit<
 
 const SHARED_EXPECTATIONS = `
   - The output is the same kind of screen as the original, with every field the original fills
-  - \`image\` stays null, and \`exampleLineIdea\`, \`visual\` and \`explore\` may stay null when the original has none
+  - \`image\` stays null, and \`everydayExample\`, \`visual\` and \`explore\` may stay null when the original has none
   - Don't evaluate JSON formatting
 `;
 

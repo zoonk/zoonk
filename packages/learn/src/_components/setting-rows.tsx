@@ -75,6 +75,7 @@ export function SwitchSettingRow({
   leading?: React.ReactNode;
   onCheckedChange: (checked: boolean) => void;
 }) {
+  const switchId = useId();
   const labelId = useId();
   const descriptionId = useId();
 
@@ -82,13 +83,18 @@ export function SwitchSettingRow({
     <SettingRow
       description={description}
       descriptionId={descriptionId}
-      label={<span id={labelId}>{label}</span>}
+      label={
+        <label className="cursor-pointer" htmlFor={switchId} id={labelId}>
+          {label}
+        </label>
+      }
       leading={leading && <ListRowIcon>{leading}</ListRowIcon>}
     >
       <Switch
         aria-describedby={description ? descriptionId : undefined}
         aria-labelledby={labelId}
         checked={checked}
+        id={switchId}
         onCheckedChange={onCheckedChange}
       />
     </SettingRow>

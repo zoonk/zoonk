@@ -67,6 +67,7 @@
   "player_done": "e76e5df4a6bf6339f52cb97327388c81e24553666420b95a9e8331746d3bc4bd",
   "player_drawing_picture": "cd7311395bd38a4906423bd5f159e5e96ec83e397a634d63aab61e76d86d5f14",
   "player_enter_hint": "282fe54894c9f7c4ca759d39c417325b6b71f80ec3ddd0afbe6ee7c32688587b",
+  "player_everyday_example": "ce04611d811351a380f5d16cd0c2007cad7142d55e8f11be91daad32ea1595b9",
   "player_example": "a796ac1588621ad573b72c770599838c9916c41677c7795b6fb8041a8798a16c",
   "player_explain_answer": "9574839cae8e2df993728c936164c15e4a3e2edc5f9dab3cde73412ae740b500",
   "player_explain_answer_failed": "786d36e5348fab3488cce0d1ffd8cc3594fdb6f407839aa8d4e50f2c6f0aac70",
@@ -271,6 +272,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_worked_example_steps">Passaggi</string>
     <string name="player_worked_example_result">Risultato</string>
     <string name="player_your_example">Il tuo esempio</string>
+    <string name="player_everyday_example">Esempio quotidiano</string>
     <string name="player_summary">Riepilogo</string>
     <plurals name="player_summary_ideas">
         <item quantity="one">%1$s concetto da ricordare di questa lezione</item>

@@ -3,6 +3,7 @@ import SwiftUI
 struct MemoryView: View {
   /// A fact the learner gave in About you is changed there, on its question.
   let editProfile: (ProfileQuestion) -> Void
+  let openAboutYou: () -> Void
 
   @Environment(SettingsStore.self) private var settings
   @State private var editing: MemoryFact?
@@ -18,24 +19,17 @@ struct MemoryView: View {
 
       if let memory = settings.memory.value {
         Section {
-          // Main's `MemoryIntro`: the page's one line, with memory's switch at its end.
-          HStack(alignment: .top, spacing: 16) {
-            Text(
-              "What Zoonk remembers to give you examples and plans that fit your life.",
-              tableName: "Settings"
-            )
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Toggle(isOn: enabledBinding(memory.enabled)) {
-              Text(
-                "Use memory", tableName: "Settings", comment: "Switch that turns memory on or off")
-            }
-            .labelsHidden()
-            .tint(Color(.foreground))
-          }
-          .listRowBackground(Color.clear)
+          SettingToggle(
+            isOn: enabledBinding(memory.enabled),
+            title: Text(
+              "Remember things about you", tableName: "Settings",
+              comment: "Switch that turns memory on or off"),
+            description: Text(
+              "Makes lessons and plans fit your life. When off, your notes stay here, unused.",
+              tableName: "Settings",
+              comment:
+                "Under memory's switch: what it gives, and what turning it off does to the notes listed"
+            ))
         } footer: {
           SectionFooter {
             if let deleted = changes.deletedFact {
@@ -54,17 +48,11 @@ struct MemoryView: View {
           SettingsSaveError()
         }
 
-        if memory.facts.isEmpty {
+        if memory.facts.isEmpty && memory.enabled {
           Section {
-            if memory.enabled {
-              Text(
-                "Nothing yet. As you study and chat, short notes that help Zoonk teach you show up here.",
-                tableName: "Settings", comment: "Memory page without facts while memory is on")
-            } else {
-              Text(
-                "Nothing here. Zoonk keeps no notes about you while memory is off.",
-                tableName: "Settings", comment: "Memory page without facts while memory is off")
-            }
+            Text(
+              "Nothing yet. What you share shows up here as you study and chat.",
+              tableName: "Settings", comment: "Memory page without facts while memory is on")
           }
           .foregroundStyle(.mutedForeground)
         }
@@ -75,23 +63,15 @@ struct MemoryView: View {
           if !facts.isEmpty {
             Section {
               ForEach(facts) { fact in
-                MemoryFactRow(fact: fact, edit: { edit(fact) }) {
+                MemoryFactRow(
+                  fact: fact, isUsed: memory.enabled,
+                  edit: { edit(fact, memoryEnabled: memory.enabled) }
+                ) {
                   changes.delete(id: fact.id, settings: settings)
                 }
               }
             } header: {
               SectionTitle(category.name)
-            }
-          }
-        }
-
-        if !memory.facts.isEmpty {
-          Section {
-          } footer: {
-            SectionFooter {
-              Text(
-                "Zoonk doesn't keep health, religion or other sensitive details unless you ask it to.",
-                tableName: "Settings")
             }
           }
         }
@@ -156,9 +136,14 @@ struct MemoryView: View {
       })
   }
 
-  private func edit(_ fact: MemoryFact) {
+  private func edit(_ fact: MemoryFact, memoryEnabled: Bool) {
     if let question = fact.profileQuestion {
-      editProfile(question)
+      // Off, a question about the learner's life can't be saved: About you says it needs Memory.
+      if memoryEnabled || !question.isBiography {
+        editProfile(question)
+      } else {
+        openAboutYou()
+      }
     } else {
       statement = fact.statement
       editing = fact
@@ -290,20 +275,22 @@ final class MemoryChanges {
 
 private struct MemoryFactRow: View {
   let fact: MemoryFact
+  /// Off, the note stays but goes unused, so it's drawn muted.
+  let isUsed: Bool
   let edit: () -> Void
   let delete: () -> Void
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Image(systemName: fact.source == .noticed ? "eye" : "bubble.left")
-        .typeStyle(.small)
+    // The list's shared row: its mark and its menu sit on the note's line, as main's do.
+    RowLayout(valuePart: .declared) {
+      RowSymbol(fact.source == .noticed ? "eye" : "bubble.left")
         .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
-
+    } words: {
       Text(fact.statement)
         .typeStyle(.body)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
+        .foregroundStyle(isUsed ? Color(.foreground) : Color(.mutedForeground))
+        .layoutPart(.label, text: Text(fact.statement))
+    } value: {
       Menu {
         Section {
           sourceLine
@@ -329,12 +316,13 @@ private struct MemoryFactRow: View {
           Text("Options for “\(fact.statement)”", tableName: "Settings")
         } icon: {
           Image(systemName: "ellipsis")
+            .foregroundStyle(.mutedForeground)
         }
         .labelStyle(.iconOnly)
       }
       .buttonStyle(.ghost.icon.endsRow)
       .controlSize(.small)
-      .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+      .layoutPart(.end, words: false)
     }
     .swipeActions {
       Button(role: .destructive, action: delete) {

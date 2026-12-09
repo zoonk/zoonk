@@ -24,6 +24,8 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Memory
+import com.zoonk.api.models.MemoryCategory
+import com.zoonk.api.models.MemoryFact
 import kotlinx.coroutines.launch
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -34,6 +36,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.UUID
+import kotlin.time.Instant
 
 /** Review screenshots of the settings hub beside one of its pages, written only with `-Pzoonk.shots=<folder>`. No goldens. */
 @RunWith(AndroidJUnit4::class)
@@ -56,7 +60,7 @@ class SettingsScreenshots {
             shadowOf(Looper.getMainLooper()).idle()
             app.sessions.state.value is SessionState.SignedIn
         }
-        app.memory.memory.replace(Memory(enabled = true, facts = emptyList()))
+        app.memory.memory.replace(Memory(enabled = true, facts = FACTS))
         compose.setContent {
             ZoonkTheme { MemoryScreen(app, rememberAppNavigator()) }
         }
@@ -84,3 +88,29 @@ class SettingsScreenshots {
         writeRender(file, compose.onRoot().captureRender().asAndroidBitmap())
     }
 }
+
+private val SAVED = Instant.parse("2026-11-02T10:00:00Z")
+
+private fun fact(
+    statement: String,
+    category: MemoryCategory,
+    origin: MemoryFact.Origin = MemoryFact.Origin.SAID,
+) = MemoryFact(
+    category = category,
+    confidence = null,
+    createdAt = SAVED,
+    expiresAt = null,
+    id = UUID.nameUUIDFromBytes(statement.toByteArray()),
+    origin = origin,
+    sensitive = false,
+    source = null,
+    statement = statement,
+    updatedAt = SAVED,
+)
+
+private val FACTS =
+    listOf(
+        fact("Wants to study medicine at UFMG", MemoryCategory.GOALS),
+        fact("Studies at night, after school", MemoryCategory.ROUTINE),
+        fact("Does better in humanities than in natural sciences", MemoryCategory.LEARNING, MemoryFact.Origin.NOTICED),
+    )

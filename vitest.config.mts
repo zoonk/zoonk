@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
+import { DATABASE_TEST_TIMEOUT_MS } from "./packages/db/src/test-environment.ts";
 
 export default defineConfig({
   assetsInclude: ["**/*.md"],
@@ -12,6 +13,7 @@ export default defineConfig({
   test: {
     environment: "node",
     globalSetup: ["./scripts/test-temp-folder.mts"],
+    hookTimeout: DATABASE_TEST_TIMEOUT_MS,
     include: [
       "apps/apple/scripts/*.test.mts",
       "scripts/agents/*.test.mts",
@@ -27,5 +29,6 @@ export default defineConfig({
       "scripts/verify/*.test.mts",
       "scripts/worktree/*.test.mts",
     ],
+    testTimeout: DATABASE_TEST_TIMEOUT_MS,
   },
 });

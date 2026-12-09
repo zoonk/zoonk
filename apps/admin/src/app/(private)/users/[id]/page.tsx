@@ -156,7 +156,7 @@ async function UserHeader({ userId }: { userId: string }) {
 
   return (
     <AdminDetailHeader
-      alert={user.banned ? "Banned" : null}
+      alert={user.banned ? { state: "banned" } : null}
       facts={[
         name !== user.email && user.email,
         user.role === "admin" && "Admin",

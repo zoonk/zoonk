@@ -7403,9 +7403,14 @@ msgid "From a call"
 msgstr "De una llamada"
 
 #: src/memory/memory-screen.tsx
-msgctxt "KTQxC5"
-msgid "What Zoonk remembers to give you examples and plans that fit your life."
-msgstr "Lo que Zoonk recuerda para darte ejemplos y planes adaptados a tu vida."
+msgctxt "aS4Jx2"
+msgid "Remember things about you"
+msgstr "Recordar cosas sobre ti"
+
+#: src/memory/memory-screen.tsx
+msgctxt "zZ7gc2"
+msgid "Makes lessons and plans fit your life. When off, your notes stay here, unused."
+msgstr "Hace que las lecciones y los planes se adapten a tu vida. Si está desactivado, tus notas se quedan aquí sin usarse."
 
 #: src/memory/memory-screen.tsx
 msgctxt "QQtAa-"
@@ -7425,19 +7430,9 @@ msgid "Couldn't undo. It changed since."
 msgstr "No pudimos deshacerlo. Volvió a cambiar."
 
 #: src/memory/memory-screen.tsx
-msgctxt "z7tQIR"
-msgid "Use memory"
-msgstr "Usar la memoria"
-
-#: src/memory/memory-screen.tsx
 msgctxt "PulZNg"
 msgid "Nothing yet. What you share shows up here as you study and chat."
 msgstr "Aún no hay nada. Lo que compartes aparecerá aquí mientras estudias y conversas."
-
-#: src/memory/memory-screen.tsx
-msgctxt "GUOjcs"
-msgid "Zoonk doesn't keep health, religion or other sensitive details unless you ask it to."
-msgstr "Zoonk no guarda datos sobre tu salud, religión u otros temas sensibles a menos que se lo pidas."
 
 #: src/memory/memory-updated.tsx
 msgctxt "0U54N2"

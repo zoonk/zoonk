@@ -12,7 +12,7 @@ import { formatLocalContext } from "../_utils/language-context";
 import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
-import { readsNoviceRules } from "../_utils/novice-rules";
+import { getNoviceVariants } from "../_utils/novice-rules";
 import { type PromptProduct, formatProduct } from "../_utils/product";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
@@ -155,18 +155,16 @@ function buildSystemPrompt(params: LessonSpecParams): string {
 }
 
 function selectSystemPrompt(params: LessonSpecParams): string {
-  const novice = readsNoviceRules(params);
-
   const prompt = selectPromptVariants({
-    template: systemPrompt,
+    template: params.secondTake ? `${systemPrompt}\n${secondTakePrompt}` : systemPrompt,
     variants: {
+      ...getNoviceVariants(params),
       data: Boolean(params.data?.length),
       deepening: Boolean(params.deepening),
       exams: (params.exams?.length ?? 0) > 0,
       languageCourse: Boolean(params.targetLanguage),
       material: Boolean(params.material),
       noData: !params.data?.length,
-      novice,
       practitioner: Boolean(params.practitioner),
       private: Boolean(params.isPrivate || params.material),
       product: Boolean(params.product),
@@ -178,7 +176,7 @@ function selectSystemPrompt(params: LessonSpecParams): string {
 
   if (params.secondTake) {
     const screens = `${SECOND_TAKE_SCREENS.min} to ${SECOND_TAKE_SCREENS.max}`;
-    return `${prompt}\n${secondTakePrompt.replaceAll("{{SECOND_TAKE_SCREENS}}", screens)}`;
+    return prompt.replaceAll("{{SECOND_TAKE_SCREENS}}", screens);
   }
 
   return params.quick ? `${prompt}\n${quickLessonPrompt}` : prompt;

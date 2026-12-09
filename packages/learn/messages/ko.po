@@ -7403,9 +7403,14 @@ msgid "From a call"
 msgstr "대화에서"
 
 #: src/memory/memory-screen.tsx
-msgctxt "KTQxC5"
-msgid "What Zoonk remembers to give you examples and plans that fit your life."
-msgstr "내 생활에 맞는 예시와 계획을 제공하기 위해 Zoonk가 기억하는 내용이에요."
+msgctxt "aS4Jx2"
+msgid "Remember things about you"
+msgstr "나에 관한 내용 기억하기"
+
+#: src/memory/memory-screen.tsx
+msgctxt "zZ7gc2"
+msgid "Makes lessons and plans fit your life. When off, your notes stay here, unused."
+msgstr "레슨과 계획을 생활에 맞게 조정해요. 끄면 메모는 여기에 남아 있고 사용되지 않아요."
 
 #: src/memory/memory-screen.tsx
 msgctxt "QQtAa-"
@@ -7425,19 +7430,9 @@ msgid "Couldn't undo. It changed since."
 msgstr "되돌리지 못했어요. 그사이에 내용이 바뀌었어요."
 
 #: src/memory/memory-screen.tsx
-msgctxt "z7tQIR"
-msgid "Use memory"
-msgstr "메모리 사용"
-
-#: src/memory/memory-screen.tsx
 msgctxt "PulZNg"
 msgid "Nothing yet. What you share shows up here as you study and chat."
 msgstr "아직 아무것도 없어요. 공부하고 대화하면서 알려 주신 내용이 여기에 표시돼요."
-
-#: src/memory/memory-screen.tsx
-msgctxt "GUOjcs"
-msgid "Zoonk doesn't keep health, religion or other sensitive details unless you ask it to."
-msgstr "따로 요청하지 않으면 Zoonk는 건강, 종교 같은 민감한 정보를 저장하지 않아요."
 
 #: src/memory/memory-updated.tsx
 msgctxt "0U54N2"

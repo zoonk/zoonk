@@ -247,8 +247,9 @@ function rejectFor(fixes: readonly BatchFix[]) {
     return;
   }
 
-  if (fixes.length === 1) {
-    return { fixId: only.id };
+  // One waiting fix is rejected on its own row, so the bar only approves it.
+  if (waiting.length === 1) {
+    return;
   }
 
   return {
@@ -298,7 +299,7 @@ async function BatchContent({ params }: Pick<Props, "params">) {
           to approve, whoever approved fixes that didn't apply finishes them here. */}
       <AdminDetailBody
         bar={
-          waiting.length > 0 || mine.length > 0 ? (
+          approvable.length > 0 || waiting.length > 1 || mine.length > 0 ? (
             <ReviewBar
               approveLabel={approveLabel({ approvable, fixes })}
               batchId={batchId}

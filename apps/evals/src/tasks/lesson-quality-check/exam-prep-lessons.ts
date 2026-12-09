@@ -60,7 +60,7 @@ const lesson: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: "A defesa de direitos humanos de moradores da cidade do aluno.",
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -69,8 +69,7 @@ const lesson: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea:
-        "Uma cobrança por providências diante de atrasos no fórum da cidade do aluno.",
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -119,7 +118,7 @@ const lesson: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: "A seleção de profissionais que vão exercer a advocacia.",
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",

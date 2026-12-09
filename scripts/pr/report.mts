@@ -140,9 +140,7 @@ function findingsLine(findings: Finding[] = []): string | false {
     return count > 0 ? [`${count} ${label}`] : [];
   });
 
-  const unfixed = states.some((state) => !["fixed", "open"].includes(state));
-  const list = unfixed ? "; pnpm pr:media closed prints the PR's list of those not fixed" : "";
-  return counts.length > 0 && `Findings: ${counts.join(", ")}${list}`;
+  return counts.length > 0 && `Findings: ${counts.join(", ")}`;
 }
 
 function kindOf(kind: Kind) {

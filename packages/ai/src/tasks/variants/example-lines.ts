@@ -31,7 +31,8 @@ const schema = z.object({
   lines: z.array(z.object({ line: z.string().nullable(), screen: z.number().int() })),
 });
 
-type ExampleLineScreen = { text: string; idea: string };
+/** `line` is the everyday example a personal one would replace; older lessons have only an `idea`. */
+type ExampleLineScreen = { text: string; idea?: string; line?: string };
 
 export type GenerateExampleLinesParams = {
   language: string;
@@ -57,7 +58,10 @@ export type GenerateExampleLinesParams = {
 
 function formatScreens(screens: readonly ExampleLineScreen[]): string {
   return screens
-    .map((screen, index) => `${index + 1}.\nTEXT: ${screen.text}\nIDEA: ${screen.idea}`)
+    .map(({ idea, line, text }, index) => {
+      const example = line ? `EVERYDAY_EXAMPLE: ${line}` : `IDEA: ${idea}`;
+      return `${index + 1}.\nTEXT: ${text}\n${example}`;
+    })
     .join("\n\n");
 }
 

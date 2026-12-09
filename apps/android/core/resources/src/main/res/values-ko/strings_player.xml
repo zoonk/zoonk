@@ -67,6 +67,7 @@
   "player_done": "d4d492ac052e51d7e3498faafa0dba7a6b8d92a1756f9c8628bfde7885a7d57b",
   "player_drawing_picture": "b9212d76e61f1007c31ceec73bad939d06ec3a9582e8a33cc21a145faef696b6",
   "player_enter_hint": "6b1a8fc4f8a27335b9787480812f4fe1335259ac020a7920f273d6d37658625f",
+  "player_everyday_example": "2d272bf2333babd37edb1bde761a71839da7c108ef62fff46f81f8a75bc66dec",
   "player_example": "1dfa2944d7a09293cd83de333ed5cb63112d69036379ff45b7f69a0a4fb85a14",
   "player_explain_answer": "696bb8bba68f09deb7f74b89660e84fb9a085956d07863915eb2273a24ced96d",
   "player_explain_answer_failed": "8c6259af23543787462d9bf4e707fab3eb88b670f447f411d89a4b19d73f008d",
@@ -269,6 +270,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_worked_example_steps">풀이 과정</string>
     <string name="player_worked_example_result">결과</string>
     <string name="player_your_example">내 생활 속 예시</string>
+    <string name="player_everyday_example">일상 예시</string>
     <string name="player_summary">요약</string>
     <plurals name="player_summary_ideas">
         <item quantity="other">이 레슨에서 기억할 내용 %1$s개</item>

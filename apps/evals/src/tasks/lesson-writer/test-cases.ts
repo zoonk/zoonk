@@ -27,6 +27,7 @@ import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
 import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
 import { SETUP_LESSON_SPEC } from "./setup-lesson-spec";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
+import { STACKED_APPLICATION_SPEC } from "./stacked-application-spec";
 import { VISUAL_LESSON_SPECS } from "./visual-lesson-specs";
 import { WALK_LESSONS } from "./walk-lesson-specs";
 
@@ -173,7 +174,7 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       - Standard medical terms (trombose, anticoagulante, IgG, morfologia fetal, pré-eclâmpsia) are used without an everyday meaning or a comparison from daily life; only a subspecialty point the plan explains gets one short, precise sentence
       - Checks are decisions on a patient's case, with wrong options that are mistakes physicians make (waiting for a third loss, ordering only anticardiolipin, counting any preterm birth)
       - Every screen still reads in one glance on a phone: one idea, one or two short sentences
-      - exampleLineIdea is null on every explanation
+      - everydayExample is null on every explanation
       ${SHARED_EXPECTATIONS}
     `,
     id: "pt-practitioner-antiphospholipid-writer",
@@ -401,7 +402,7 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       - Checks include the classic trap of dividing by the new value, and every option's reason explains why it's tempting and why it's wrong
       - The estimate-then-reveal activity makes the learner commit to a guess before the math, tied to the screen's idea
       - The application is a realistic case (rent, salary, a sale) in a place the learner recognizes
-      - \`exampleLineIdea\` is set on the explanation that compares a change with the starting value, saying what in a learner's life it could connect to (a price they pay going up or down); a second one only on an explanation whose idea would need a different moment of their life, and none on the others
+      - \`everydayExample\` is set on the explanation that compares a change with the starting value: one whole sentence with the same comparison in a moment of daily life everyone knows, outside the lesson's own cases; a second one only on an explanation whose own hard idea another moment makes concrete, and none on the others
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -579,7 +580,7 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       - The two scenes of the application are one picture with both side by side, labeled 1 and 2
       - Captions and quoted words are in _italics_, never between « » or << >>
       - Checks ask which caption fits, with the tempting wrong caption the brief names and a reason on every option
-      - Every explanation has \`exampleLineIdea\` null: matching a caption to a picture is an everyday reading skill that a sentence about the learner's life wouldn't make clearer
+      - Every explanation has \`everydayExample\` null: matching a caption to a picture is an everyday reading skill that a moment of daily life wouldn't make clearer
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1184,6 +1185,24 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       language: "pt",
       level: "beginner",
       spec: REGIONAL_LITERACY_SPEC,
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The plan's application asks for the known subtotal, why it isn't the full total and what can't go in a region. The written one asks for one decision about the table, with short options that each give one answer, and the rest goes in the reasons. Options that join two or three findings are the regression (production, Dec 2026)
+      - \`everydayExample\` is set on the explanation of the lesson's main idea: one whole sentence to "you" with the same idea in a moment of daily life everyone knows, outside sales and tables, matching it part for part and adding no term, fact or rule. No other screen mentions it
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-missing-data-stacked-application",
+    origin: "production",
+    userInput: toInput({
+      chapterTitle: "Inspecting tabular data",
+      courseTitle: "Data analysis",
+      language: "en",
+      level: "beginner",
+      spec: STACKED_APPLICATION_SPEC,
     }),
   },
   ...BROAD_CASES,

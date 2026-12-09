@@ -5,7 +5,7 @@ import { schemaInPrompt } from "../../_utils/schema-in-prompt";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
-import { readsNoviceRules } from "../_utils/novice-rules";
+import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getScreenCharacterTarget } from "../_utils/screen-length";
 import { type PublishedLessonScreen } from "../lesson-spec/lesson-activity-plan";
@@ -51,7 +51,7 @@ function buildSystemPrompt(params: WriteLessonActivitiesParams): string {
   const rules = selectPromptVariants({
     template: rulesTemplate,
     variants: {
-      novice: readsNoviceRules(params),
+      ...getNoviceVariants(params),
       practitioner: Boolean(params.practitioner),
       spotAiMistake: params.indexes.some(
         (index) => params.spec.screens[index]?.activityTemplate === FIND_ERROR_TEMPLATE,

@@ -53,18 +53,48 @@ class ExampleLineFlowTest {
 
         rule.onNodeWithText("Idea discount").assertIsDisplayed()
         assertEquals(listOf("discount"), api.lineWrites)
-        assertEquals(emptyList<String>(), api.lineReads)
         rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertDoesNotExist()
 
         writing.complete(Unit)
         rule.waitUntil { rule.onAllNodesWithText(shownDiscount).fetchSemanticsNodes().isNotEmpty() }
-        assertEquals(listOf("discount"), api.lineReads)
         harness.tap(appString(R.string.player_action_continue))
 
         rule.onNodeWithText("Idea interest").assertIsDisplayed()
-        rule.waitUntil { "interest" in api.lineReads }
         rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertDoesNotExist()
         assertEquals(listOf("discount"), api.lineWrites)
+    }
+
+    @Test
+    fun keepsTheEverydayExampleOnScreenAndShowsTheLearnersOwnOnTheNext() {
+        val writing = CompletableDeferred<Unit>()
+        val slice = "Cut a pizza in four, and a 25% discount is one slice you keep."
+        val bike = "Renting a bike for longer costs more, even though it's one bike."
+        val guitar = "Your guitar paid in ten installments costs more than paid at once."
+
+        harness.play(
+            listOf(
+                explanationStep("intro"),
+                explanationStep("discount", everydayExample = slice),
+                explanationStep("interest", everydayExample = bike),
+                summaryStep("end"),
+            ),
+        ) {
+            linesToWrite = mapOf("discount" to discount, "interest" to guitar)
+            linesGate = writing
+        }
+
+        harness.tap(appString(R.string.player_action_continue))
+        rule.onNodeWithText(slice).assertIsDisplayed()
+
+        val readsBeforeTheWrite = api.lineReads.size
+        writing.complete(Unit)
+        rule.waitUntil { api.lineReads.size == readsBeforeTheWrite + 2 }
+        rule.waitForIdle()
+        rule.onNodeWithText(slice).assertIsDisplayed()
+        harness.tap(appString(R.string.player_action_continue))
+
+        rule.onNodeWithText(guitar).assertIsDisplayed()
+        rule.onNodeWithText(bike).assertDoesNotExist()
     }
 
     @Test

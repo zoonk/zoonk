@@ -11,6 +11,7 @@
     ".": {
       "entry": [
         "scripts/agents/guard-command.mts",
+        "scripts/agents/guard-delegation.mts",
         "scripts/worktree/claude-create.mts",
         "scripts/verify/scenarios/seed.mts"
       ],

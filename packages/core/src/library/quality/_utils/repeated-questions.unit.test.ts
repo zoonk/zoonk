@@ -43,7 +43,7 @@ function mathCheck(question: string): WrittenScreen {
 
 function explanation(text: string): WrittenScreen {
   return {
-    exampleLineIdea: null,
+    everydayExample: null,
     explore: null,
     image: null,
     kind: "explanation",

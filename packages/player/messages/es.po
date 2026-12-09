@@ -3557,6 +3557,11 @@ msgctxt "ziwOEf"
 msgid "Your example"
 msgstr "Tu ejemplo"
 
+#: src/lesson/steps/example-line.tsx
+msgctxt "gybrDm"
+msgid "Everyday example"
+msgstr "Ejemplo cotidiano"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "AlhfZ4"

@@ -46,7 +46,7 @@ export default async function RemindersPage() {
   const t = await getExtracted();
 
   return (
-    <Page>
+    <Page measure="column">
       <SectionPageHeader title={t("Reminders")} />
 
       <Suspense fallback={<RemindersSkeleton />}>
