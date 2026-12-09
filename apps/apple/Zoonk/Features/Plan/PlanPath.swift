@@ -397,12 +397,8 @@ struct PlanChapterRow: View {
     }
   }
 
-  var titleColor: Color {
-    chapter.writing ? .mutedForeground : Color(.foreground)
-  }
-
   private var content: some View {
-    ListRow(title.foregroundStyle(titleColor)) {
+    ListRow(title) {
       PlanChapterMark(chapter: chapter, status: mark, isNode: isNode)
     } trailing: {
       if let cells = chapter.cells, !cells.isEmpty {
@@ -485,8 +481,8 @@ struct PlanChapterRow: View {
 }
 
 /// Main's `ChapterRowMark`: what a chapter's row says by its mark, where it once said it in a line:
-/// being written (a spinner), more on an earlier topic (the review mark), part done (a ring).
-private struct PlanChapterMark: View {
+/// more on an earlier topic (the review mark), part done (a ring).
+struct PlanChapterMark: View {
   let chapter: PlanChapter
   let status: StatusMark.Status
   var isNode = false
@@ -494,21 +490,18 @@ private struct PlanChapterMark: View {
   @ScaledMetric(relativeTo: .body) private var ring = 14.0
 
   static func isPlain(_ chapter: PlanChapter, status: StatusMark.Status) -> Bool {
-    status == .todo && !chapter.writing && !chapter.deeper && chapter.lessonsDone == 0
+    status == .todo && !chapter.deeper && chapter.lessonsDone == 0
   }
 
   var body: some View {
     if isNode {
       ChapterNode()
-    } else if chapter.writing && chapter.state != .current {
-      ProgressView()
-        .controlSize(.mini)
-        .markColumn()
-        .accessibilityHidden(true)
     } else if chapter.deeper && chapter.state == .upcoming {
       KindMark(kind: .review)
         .accessibilityHidden(true)
-    } else if status == .todo && chapter.lessonsDone > 0 && chapter.lessonsTotal > 0 {
+    } else if status == .todo && !chapter.writing && chapter.lessonsDone > 0
+      && chapter.lessonsTotal > 0
+    {
       GoalRing(share: Double(chapter.lessonsDone) / Double(chapter.lessonsTotal), size: ring) {}
         .markColumn()
         .accessibilityHidden(true)
