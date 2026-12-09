@@ -28,6 +28,8 @@ import com.zoonk.android.feature.warmup.WaitQuizState
 import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.rememberWaitQuiz
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.bleed
 
 internal val LocalSetupWarmUp = compositionLocalOf<WarmUpStore?> { null }
 internal val LocalSetupWait = compositionLocalOf { SetupWaitContext() }
@@ -174,6 +176,7 @@ private fun FirstLessonRow(lesson: GenerationFirstLesson) {
     val settled = lesson.ready || lesson.done
     com.zoonk.android.ui.components.ListRow(
         headline = { Text(stringResource(R.string.warm_up_first_lesson)) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
         leading = {
             if (settled) {
                 com.zoonk.android.ui.components
