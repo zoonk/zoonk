@@ -18,8 +18,9 @@ import { StepOpenFailed } from "./step-open-failed";
 import { isLongStop, useQuestionCount, useStopLine, useStopTitle } from "./stop-copy";
 import { TITLE_ROW_CLASS } from "./title-row";
 
+/** 44px inside the hairline under it, where the row's press area ends. */
 const ROW_CLASS = cn(
-  "group/stop relative isolate flex min-h-11 items-center gap-3 border-b py-2.75 last:border-b-0 has-[+[data-current=tile]]:border-b-0",
+  "group/stop relative isolate flex items-center gap-3 border-b py-3 last:border-b-0 has-[+[data-current=tile]]:border-b-0",
   "before:-inset-x-bleed before:pointer-events-none before:absolute before:inset-y-0.5 before:-z-10 before:rounded-lg before:transition-colors",
 );
 
@@ -272,7 +273,7 @@ function StopLine({
         </Open>
         <StopValue isTile={isTile} locked={locked} stop={stop} />
       </span>
-      {end && <span className="relative z-1 -my-2.75 flex shrink-0 items-center">{end}</span>}
+      {end && <span className="relative z-1 -my-3 flex shrink-0 items-center">{end}</span>}
     </>
   );
 }
