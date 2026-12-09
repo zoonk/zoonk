@@ -4,11 +4,18 @@ import XCTest
 
 final class MockPaceTests: XCTestCase {
   private let pace = MockPace(essaySeconds: 0, questionSeconds: 200, startedAt: .now)
+  private let essayPace = MockPace(essaySeconds: 3600, questionSeconds: 180, startedAt: .now)
 
   private func read(minutes: Double, answered: Int, wasSpeedUp: Bool = false) -> MockPaceReading? {
     MockPaceReading.read(
-      answered: answered, answeredEssays: 0, total: 45, pace: pace, elapsed: minutes * 60,
-      wasSpeedUp: wasSpeedUp)
+      answered: answered, answeredQuestions: answered, total: 45, essaySecondsSpent: [],
+      pace: pace, elapsed: minutes * 60, left: (150 - minutes) * 60, wasSpeedUp: wasSpeedUp)
+  }
+
+  private func essay(minutes: Double, spent: Double) -> MockPaceReading? {
+    MockPaceReading.read(
+      answered: 1, answeredQuestions: 0, total: 91, essaySecondsSpent: [spent], pace: essayPace,
+      elapsed: minutes * 60, left: (330 - minutes) * 60, wasSpeedUp: false)
   }
 
   func testSaysNothingBeforeTwoQuestionsTimeHasPassed() {
@@ -35,18 +42,14 @@ final class MockPaceTests: XCTestCase {
     XCTAssertTrue(reading.speedUp)
   }
 
-  func testCountsAnAnsweredEssayAsItsShareOfTheClock() throws {
-    let mixed = MockPace(essaySeconds: 3600, questionSeconds: 180, startedAt: .now)
+  func testWarnsInTheLastMinutesEvenWhenFewerThanTwoQuestionsBehind() {
+    XCTAssertEqual(read(minutes: 149, answered: 44)?.speedUp, true)
+  }
 
-    let written = try XCTUnwrap(
-      MockPaceReading.read(
-        answered: 1, answeredEssays: 1, total: 91, pace: mixed, elapsed: 3600, wasSpeedUp: false))
-    XCTAssertEqual(written.mark, 1.0 / 91, accuracy: 0.0001)
-    XCTAssertFalse(written.speedUp)
-
-    let blank = MockPaceReading.read(
-      answered: 0, answeredEssays: 0, total: 91, pace: mixed, elapsed: 3600, wasSpeedUp: false)
-    XCTAssertEqual(blank?.speedUp, true)
+  func testCreditsAnEssayByTheTimeSpentOnItUpToItsShare() {
+    XCTAssertEqual(essay(minutes: 30, spent: 1800)?.speedUp, false)
+    XCTAssertEqual(essay(minutes: 30, spent: 1)?.speedUp, true)
+    XCTAssertEqual(essay(minutes: 90, spent: 5400)?.speedUp, true)
   }
 
   func testSaysNothingOnceEveryQuestionIsAnswered() {

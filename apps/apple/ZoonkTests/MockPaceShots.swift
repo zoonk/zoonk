@@ -29,18 +29,26 @@ final class MockPaceShots: XCTestCase {
           clients: APIClientFactory(
             baseURL: URL(string: "https://api.zoonk.test")!,
             transport: PacedTransport(answered: answered, paced: paced))),
-        cache: AppCache(session: .preview()))
+        cache: AppCache(session: .preview(account: .paceShotsLearner)))
+      let run = MockRun(store: store, blockId: PacedTransport.blockId)
+      await run.mock.load()
+      let view = try XCTUnwrap(run.view)
+      let current = try XCTUnwrap(view.current)
+      run.adopt(view)
       let window = try show(
-        MockScreen(blockId: PacedTransport.blockId)
-          .environment(store)
-          .appDependencies(.hosted())
-          .environment(AppRouter())
-          .zoonkStyles())
+        NavigationStack {
+          MockRunnerView(run: run, view: view, current: current)
+        }
+        .environment(store)
+        .appDependencies(.hosted())
+        .environment(AppRouter())
+        .zoonkStyles())
       window.overrideUserInterfaceStyle = dark ? .dark : .light
       try await waitForLayout(in: window)
       try await Task.sleep(for: .seconds(2))
       try writeRender(scenario: name, named: name, in: folder)
       window.isHidden = true
+      run.queue.stop()
     }
   }
 }
@@ -108,4 +116,13 @@ private struct PacedTransport: ClientTransport {
       }
       """
   }
+}
+
+extension CurrentAccount {
+  fileprivate static let paceShotsLearner = CurrentAccount(
+    account: AccountAccess(
+      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
+    user: AccountUser(
+      email: "learner@zoonk.test", id: "pace-shots-learner", image: nil, name: "Learner",
+      username: "learner"))
 }

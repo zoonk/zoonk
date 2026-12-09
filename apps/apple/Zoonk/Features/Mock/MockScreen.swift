@@ -160,8 +160,10 @@ struct MockClock: View {
       .accessibilityHidden(true)
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(Text("Time left", tableName: "Mock", comment: "The mock's clock"))
-    .accessibilityValue(paceLine.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
+    .accessibilityLabel(
+      paceLine.map { Text("Time left", tableName: "Mock") + Text(verbatim: ", \($0)") }
+        ?? Text("Time left", tableName: "Mock", comment: "The mock's clock")
+    )
     .announcesStatus(paceLine)
   }
 }

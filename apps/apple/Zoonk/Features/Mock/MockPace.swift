@@ -13,28 +13,39 @@ struct MockPaceReading: Equatable {
   var mark: Double
   var speedUp: Bool
 
-  /// Two questions' time behind says "speed up"; it holds until the learner is within one.
-  private static let speedUpBehind = 2.0
-  private static let backOnPaceBehind = 1.0
+  /// "Speed up" comes two questions' time behind and holds until the learner is within one, but
+  /// never lets them fall behind by more than a share of the time left, so the last minutes still
+  /// warn.
+  private struct Rule {
+    var questions: Double
+    var shareOfLeft: Double
+  }
 
-  /// Nil until two questions' time has passed, and once every question is answered.
+  private static let speedUpRule = Rule(questions: 2, shareOfLeft: 0.1)
+  private static let backOnPaceRule = Rule(questions: 1, shareOfLeft: 0.05)
+
+  /// Nil until two questions' time has passed, and once every question is answered. `answered` and
+  /// `total` count as the answered bar does; an essay is credited by the time spent on it, up to
+  /// its share of the clock.
   static func read(
-    answered: Int, answeredEssays: Int, total: Int, pace: MockPace, elapsed: TimeInterval,
-    wasSpeedUp: Bool
+    answered: Int, answeredQuestions: Int, total: Int, essaySecondsSpent: [Double],
+    pace: MockPace, elapsed: TimeInterval, left: TimeInterval, wasSpeedUp: Bool
   ) -> MockPaceReading? {
-    let answeredQuestions = answered - answeredEssays
-
-    guard answered < total, elapsed >= speedUpBehind * pace.questionSeconds else {
+    guard answered < total, elapsed >= speedUpRule.questions * pace.questionSeconds else {
       return nil
     }
 
-    let done =
-      Double(answeredQuestions) * pace.questionSeconds + Double(answeredEssays) * pace.essaySeconds
-    let behind = (elapsed - done) / pace.questionSeconds
+    let essays = essaySecondsSpent.reduce(0) { $0 + min($1, pace.essaySeconds) }
+    let behind = elapsed - Double(answeredQuestions) * pace.questionSeconds - essays
+
+    func allowance(_ rule: Rule) -> Double {
+      min(rule.questions * pace.questionSeconds, rule.shareOfLeft * left)
+    }
 
     return MockPaceReading(
-      mark: min(1, max(0, (Double(answered) + behind) / Double(total))),
-      speedUp: behind >= speedUpBehind || (wasSpeedUp && behind > backOnPaceBehind))
+      mark: min(1, max(0, (Double(answered) + behind / pace.questionSeconds) / Double(total))),
+      speedUp: behind >= allowance(speedUpRule)
+        || (wasSpeedUp && behind > allowance(backOnPaceRule)))
   }
 }
 
@@ -48,8 +59,14 @@ extension MockRun {
     let counts = MockSectionCounts(run: self)
 
     return MockPaceReading.read(
-      answered: counts.answered, answeredEssays: counts.essays - counts.blankEssays,
-      total: counts.total, pace: pace, elapsed: now.timeIntervalSince(pace.startedAt),
-      wasSpeedUp: previous?.speedUp == true)
+      answered: counts.answered,
+      answeredQuestions: counts.answered - counts.essays
+        + counts.blankEssays,
+      total: counts.total,
+      essaySecondsSpent: questions.filter { $0.format == .essay }.map {
+        Double(drafts[$0.itemId]?.durationMs ?? 0) / 1000
+      },
+      pace: pace, elapsed: now.timeIntervalSince(pace.startedAt),
+      left: current.deadline.timeIntervalSince(now), wasSpeedUp: previous?.speedUp == true)
   }
 }
