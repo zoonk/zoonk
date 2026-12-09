@@ -2,15 +2,16 @@ import { instant } from "@next/playwright";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { expect, test } from "./fixtures";
 import { waitForFullPrefetch } from "./full-prefetch";
-import { createStudyDay, openAs } from "./study-day";
+import { openAs } from "./study-day";
+import { createStudySet } from "./study-set";
 
 /**
  * Under `instant()` nothing the server reads at tap time arrives, so a read that drops out of the
- * tab's prefetch leaves Today without the day.
+ * tab's prefetch leaves Today without the set.
  */
 test.describe("Today's instant tab", () => {
-  test("a tap on Today shows the learner's day from its prefetch", async ({ browser }) => {
-    const { user } = await createStudyDay();
+  test("a tap on Today shows the learner's set from its prefetch", async ({ browser }) => {
+    const { lesson, user } = await createStudySet();
     const page = await openAs(browser, user);
     const prefetched = waitForFullPrefetch(page, "/today");
 
@@ -27,7 +28,7 @@ test.describe("Today's instant tab", () => {
     await instant(page, async () => {
       await today.click();
 
-      await expect(page.getByRole("button", { name: /^Start/u })).toBeVisible();
+      await expect(page.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
     });
 
     await expect(page).toHaveURL(/\/today$/u);
@@ -35,10 +36,10 @@ test.describe("Today's instant tab", () => {
 });
 
 test.describe("a written lesson's combined start", () => {
-  test("paints from its link while start is held, then replaces an alternative opening", async ({
+  test("paints from its link while start is held, then goes back to Today when its stop is over", async ({
     browser,
   }) => {
-    const { lesson, session, user } = await createStudyDay({ reviewDone: true });
+    const { lesson, user } = await createStudySet();
     const page = await openAs(browser, user);
     const sent: string[] = [];
     const release = Promise.withResolvers<null>();
@@ -47,13 +48,7 @@ test.describe("a written lesson's combined start", () => {
       sent.push(route.request().postData() ?? "");
       await release.promise;
 
-      await route.fulfill({
-        contentType: "application/json",
-        json: {
-          opening: { blockId: null, kind: "session", sessionId: session.id },
-          status: "opened",
-        },
-      });
+      await route.fulfill({ json: { opening: { kind: "today" }, status: "opened" } });
     });
 
     const prefetched = waitForFullPrefetch(page, `/learn/${lesson.id}`);
@@ -69,13 +64,9 @@ test.describe("a written lesson's combined start", () => {
     });
 
     await expect.poll(() => sent.length).toBe(1);
-    expect(JSON.parse(sent[0] ?? "{}")).toMatchObject({ opening: { target: { kind: "block" } } });
+    expect(JSON.parse(sent[0] ?? "{}")).toMatchObject({ stop: { stopKey: expect.any(String) } });
 
     release.resolve(null);
-
-    await expect(page).toHaveURL(/\/session\?session=/u);
-
-    await page.goBack();
 
     await expect(page).toHaveURL(/\/today$/u);
 

@@ -1,41 +1,45 @@
 "use client";
 
-import { type StudyBlockSkip } from "@/lib/session/study-block-skip";
-import { useSetStudyBlockSkipped } from "@/lib/session/use-study-block-skip";
-import {
-  type SkipNoun,
-  StudyBlockSkipContext,
-  getSkipNoun,
-  getSkipNounOfKind,
-} from "@zoonk/learn/session/study-block-skip-menu";
-import { type ReactNode } from "react";
+import { useRouter } from "@/i18n/navigation";
+import { type ShownStop } from "@/lib/session/read-stop-skip";
+import { useSkipStop } from "@/lib/session/use-stop-taps";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { StudyBlockSkipContext, getSkipNoun } from "@zoonk/learn/session/study-block-skip-menu";
+import { safeAsync } from "@zoonk/utils/error";
+import { type ReactNode, useCallback } from "react";
 
-/**
- * The skip names the task from its kind, or from `block` when the page holds the whole block, or as
- * `noun` says when the page knows what the task is, such as a challenge that is a call.
- */
+/** A task's own way to skip its stop, in its menu; it goes back to Today, or tells the set it ended. */
 export function TaskStudyBlockSkip({
-  block,
   children,
-  noun,
-  offer,
+  offer = null,
 }: {
-  block?: Parameters<typeof getSkipNoun>[0];
   children: ReactNode;
-  noun?: SkipNoun;
-  offer?: StudyBlockSkip | null;
+  offer?: ShownStop | null;
 }) {
-  const setSkipped = useSetStudyBlockSkipped("task");
+  const router = useRouter();
+  const saveFailed = useChangeSaveFailed();
+  const toToday = useCallback(() => router.replace("/today"), [router]);
+  const skipStop = useSkipStop({ onNext: toToday, surface: "task" });
 
   return (
     <StudyBlockSkipContext
       value={
-        offer?.skip === "offer"
-          ? {
-              noun: noun ?? (block ? getSkipNoun(block) : getSkipNounOfKind(offer.kind)),
-              skip: (before) => setSkipped(offer, before),
+        offer && {
+          noun: getSkipNoun(offer.stop),
+          skip: async (beforeSkip) => {
+            const { data: ready } = beforeSkip ? await safeAsync(beforeSkip) : { data: true };
+
+            if (!ready) {
+              return;
             }
-          : null
+
+            const { data: skipped } = await safeAsync(() => skipStop(offer));
+
+            if (!skipped) {
+              saveFailed();
+            }
+          },
+        }
       }
     >
       {children}

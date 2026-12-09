@@ -6,7 +6,7 @@ import {
   type LessonNotWritten,
   LessonNotWrittenNotice,
 } from "../_components/lesson-not-written-notice";
-import { FollowedRun } from "../generation/generation-follower";
+import { FollowedRun, type FollowedRunProps } from "../generation/generation-follower";
 import { type LessonKind } from "../generation/generation-kinds";
 import { type GenerationRun, UNNAMED_RUN, toAwaitedRun } from "../generation/generation-run";
 import { GenerationFailureNotice } from "../generation/generation-wait";
@@ -14,8 +14,8 @@ import { useReportStopped } from "../generation/use-report-stopped";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { WaitContent } from "../wait/wait-screen";
-import { type NextStopLesson, type NextStopTap } from "./next-stop-screen";
-import { WritingSteps } from "./next-stop-steps";
+import { type NextStopLesson } from "./next-stop-screen";
+import { type StopWritingKind, WritingSteps } from "./next-stop-steps";
 
 /** A run is followed inside a render callback, so the report is a component of its own. */
 function ReportStopped(props: { onStopped: () => void; run: GenerationRun }) {
@@ -34,7 +34,7 @@ function useHeldRunId({ generationId, held }: { generationId: string | null; hel
   return held ? followed : generationId;
 }
 
-/** The lesson's writing as Up next shows it: its steps on one line, over the wait's quiz when it has one. */
+/** The stop's writing as Up next shows it: its steps on one line, over the wait's quiz when it has one. */
 export function Waiting({
   barHasMainAction,
   failed,
@@ -44,16 +44,18 @@ export function Waiting({
   onInterrupted,
   onReady,
   onRunStopped,
+  readRun,
   start,
 }: {
   barHasMainAction: boolean;
   failed: boolean;
   generationId: string | null;
-  kind: LessonKind;
+  kind: LessonKind | StopWritingKind;
   lesson: NextStopLesson;
   onInterrupted: () => void;
   onReady: () => void;
   onRunStopped: () => void;
+  readRun?: FollowedRunProps["readGenerationId"];
   start: () => Promise<boolean>;
 }) {
   const held = lesson === "ready";
@@ -93,7 +95,7 @@ export function Waiting({
     );
   };
 
-  if (!runId) {
+  if (!runId && !readRun) {
     return content(UNNAMED_RUN);
   }
 
@@ -104,6 +106,7 @@ export function Waiting({
       kind={kind}
       onInterrupted={onInterrupted}
       onReady={onReady}
+      readGenerationId={readRun}
       restart={async () => ((await start()) ? undefined : null)}
     >
       {content}
@@ -128,17 +131,6 @@ export function NotWritten({
       routes={routes}
     />
   );
-}
-
-/** A tap draws its step opening, but only a lesson that really got written while they waited says so. */
-export function getDrawnLesson({
-  lesson,
-  tap,
-}: {
-  lesson: NextStopLesson;
-  tap: NextStopTap | null;
-}): NextStopLesson {
-  return tap ? "ready" : lesson;
 }
 
 /**

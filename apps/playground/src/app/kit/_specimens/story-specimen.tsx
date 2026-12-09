@@ -80,8 +80,8 @@ const HOST: StoryHost = {
   markCertificateShown: ignore,
   markMilestoneShown: ignore,
   reminder: { claim: succeed, signUpHref: null, turnOn: succeed },
-  renderGoalNext: ({ hosted, moment: result, next, story }) => (
-    <Next availability={result.held} hosted={hosted} next={next} story={story} />
+  renderUpNext: ({ availability, hosted, next, story }) => (
+    <Next availability={availability} hosted={hosted} next={next} story={story} />
   ),
   soundsEnabled: true,
   wearGlasses: succeed,

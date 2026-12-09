@@ -92,6 +92,7 @@ export const instant = {
         session: null,
         skill: null,
         status: null,
+        stop: null,
         stripe_checkout: null,
         task: null,
         token: null,

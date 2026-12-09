@@ -72,10 +72,6 @@ export function WeekDayLetterSkeleton() {
   return <span className={DAY_LETTER_CLASS}>{"\u00A0"}</span>;
 }
 
-export function isMissed(day: WeekDay, localDate: Date): boolean {
-  return day.kind === "study" && !day.studied && !day.isToday && day.date < localDate;
-}
-
 /** What a day says to a screen reader, on Today's week and the plan's alike. */
 export function useWeekDayStatus({ examGoal, localDate }: { examGoal: boolean; localDate: Date }) {
   const t = useExtracted();

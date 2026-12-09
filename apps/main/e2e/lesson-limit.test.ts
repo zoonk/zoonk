@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { prisma } from "@zoonk/db";
 import { type Page, expect, test } from "./fixtures";
-import { answerRight, createStudyDay, openAs, pressThrough, pressUntil } from "./study-day";
+import { openAs } from "./study-day";
+import { createStudySet, findTodayStart } from "./study-set";
 
 async function useUpFreeLessons(userId: string) {
   await prisma.usageRecord.createMany({
@@ -24,58 +25,28 @@ async function expectUsedUp(page: Page) {
 }
 
 test.describe("A free learner out of lessons", () => {
-  test("reads it on the day's lesson before any tap, in the session and at the end of a block's story", async ({
+  test("reads it on the next lesson before any tap, and Start on Today leads there", async ({
     browser,
   }) => {
-    const { session, user } = await createStudyDay({ reviewDone: true });
+    const { goal, user } = await createStudySet();
     await useUpFreeLessons(user.id);
-
-    const lesson = await prisma.studySessionBlock.findFirstOrThrow({
-      where: { kind: "learn", sessionId: session.id },
-    });
-
     const page = await openAs(browser, user);
 
-    await page.goto(`/session?block=${lesson.id}`);
-    await expectUsedUp(page);
-
-    await expect(page).toHaveURL(`/session?block=${lesson.id}`);
-
-    // The day goes on past the lesson it can't open, to its practice.
     await page.goto("/session");
-
-    await pressUntil(
-      () => page.keyboard.press("Enter"),
-      page.getByRole("main").getByRole("button", { exact: true, name: "Start" }),
-      { visible: false },
-    );
-
-    await answerRight(page, /^Practice one/u);
-    await answerRight(page, /^Practice two/u);
-
-    await expect(page.getByRole("heading", { level: 1, name: "Practice complete" })).toBeVisible();
-
-    await pressThrough(
-      page,
-      () => page.getByRole("button", { name: /^Continue/u }).click({ timeout: 1000 }),
-      page.getByRole("button", { name: /^More options for/u }),
-    );
-
     await expectUsedUp(page);
 
-    await page.getByRole("button", { name: /^More options for/u }).click();
-    await page.getByRole("menuitem", { name: "Stop for today" }).click();
+    await page.goto("/today");
+    await findTodayStart(page).click();
 
-    await expect(page.getByRole("heading", { level: 1, name: "Done for now" })).toBeVisible();
+    await expect(page).toHaveURL((url) => url.pathname === "/session");
 
-    await page.getByRole("button", { name: /^Continue/u }).click();
     await expectUsedUp(page);
-
-    await expect(page).toHaveURL(`/session?block=${lesson.id}`);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: lesson.id } }),
-    ).resolves.toMatchObject({ startedAt: null, status: "pending" });
+      prisma.studySessionBlock.count({
+        where: { session: { goalId: goal.id }, startedAt: { not: null } },
+      }),
+    ).resolves.toBe(0);
 
     await page.context().close();
   });

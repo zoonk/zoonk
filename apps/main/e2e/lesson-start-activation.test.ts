@@ -1,15 +1,15 @@
 import { expect, test } from "./fixtures";
-import { createStudyDay } from "./study-day";
+import { createStudySet } from "./study-set";
 
 // A trace's DOM snapshots read each page load's title through an evaluate sent as a user gesture,
 // which activates the page before the learner acts, and Playwright declined to change that
 // (microsoft/playwright#44119). Without them the trace still records actions and screenshots.
 test.use({ trace: { mode: "on-first-retry", snapshots: false } });
 
-test("a reload sends no start until the first action, then sends the URL's exact opening", async ({
+test("a reload sends no start until the first action, then sends the stop its address names", async ({
   browser,
 }) => {
-  const { lesson, session, user } = await createStudyDay({ reviewDone: true });
+  const { lesson, user } = await createStudySet();
 
   const context = await browser.newContext({
     hasTouch: true,
@@ -43,7 +43,7 @@ test("a reload sends no start until the first action, then sends the URL's exact
           hyperdrive: { knownStepIds: [], streak: 0 },
           replay: false,
           runId: "289775ed-1f10-4589-9c4d-e429b219deaa",
-          sessionId: session.id,
+          sessionId: null,
           startedAt: new Date().toISOString(),
         },
         status: "started",
@@ -106,7 +106,7 @@ test("a reload sends no start until the first action, then sends the URL's exact
   await choice.click();
 
   await expect.poll(() => sent.length).toBe(1);
-  expect(sent[0]).toMatchObject({ opening: { target: { kind: "block" } } });
+  expect(sent[0]).toMatchObject({ stop: { stopKey: expect.any(String) } });
 
   await page.context().close();
 });

@@ -3,13 +3,12 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
-import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
+import { readBlockSkip } from "@/lib/session/read-stop-skip";
 import { getEssay } from "@zoonk/core/exams/essays/get-essay";
 import { getSessionPageView } from "@zoonk/core/sessions/get-session-page-view";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -57,11 +56,10 @@ async function getUnadmittedWriting(blockId: string) {
     return null;
   }
 
-  const sessionId = day.session.id;
   const block = day.session.blocks.find(({ id }) => id === blockId);
 
   if (!block) {
-    return { initial: { status: "taskRemoved" } as const, sessionId, task: null };
+    return { initial: { status: "taskRemoved" } as const, task: null };
   }
 
   if (!block.writingUnit) {
@@ -80,16 +78,13 @@ async function getUnadmittedWriting(blockId: string) {
       ? ({ status: "limitReached", task } as const)
       : ({ status: "unasked" } as const);
 
-  return { initial, sessionId, task };
+  return { initial, task };
 }
 
 async function EssayContent({ params }: Pick<Props, "params">) {
   const { blockId } = await params;
 
-  const [result, skip] = await Promise.all([
-    getEssay({ blockId }),
-    readStudyBlockSkip(isUuid(blockId) ? blockId : null, (block) => block.kind === "produce"),
-  ]);
+  const [result, skip] = await Promise.all([getEssay({ blockId }), readBlockSkip(blockId)]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={`/essay/${blockId}`} />;
