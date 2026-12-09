@@ -70,14 +70,21 @@ export function isVisiblePathChange(change: PlanChangeRow, context: PlanContext)
 
 export async function readPathChangeViews(context: PlanContext): Promise<PathChangeView[]> {
   const rows = await prisma.planChange.findMany({
-    include: { snapshot: { select: { changeId: true } } },
+    include: { plan: { select: { version: true } }, snapshot: { select: { changeId: true } } },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     where: { planId: context.plan.id, status: { in: ["applied", "proposed"] } },
   });
 
+  // Undo compares with the version read beside the changes: a write can land after the plan's read.
   return rows
     .filter((change) => isVisiblePathChange(change, context))
-    .map((change) => toPathChangeView({ change, context, hasSnapshot: change.snapshot !== null }))
+    .map((change) =>
+      toPathChangeView({
+        change,
+        context: { ...context, plan: { ...context.plan, version: change.plan.version } },
+        hasSnapshot: change.snapshot !== null,
+      }),
+    )
     .toSorted((a, b) => Number(b.status === "proposed") - Number(a.status === "proposed"))
     .slice(0, VISIBLE_CHANGES);
 }
