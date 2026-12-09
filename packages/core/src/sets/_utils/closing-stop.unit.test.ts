@@ -25,15 +25,21 @@ function closing({
   lessons = 6,
   number,
   phaseChallengesRequired = true,
+  studied = 0,
   studiedSets,
 }: {
   boss?: PathItem;
   lessons?: number;
   number: number;
   phaseChallengesRequired?: boolean;
+  /** Lessons the learner studied before the goal had any set, as on a plan laid out on dates. */
+  studied?: number;
   studiedSets?: number;
 }) {
   const items = [
+    ...Array.from({ length: studied }, (_, index) =>
+      item({ key: `lesson:studied-${index}`, status: "done" }),
+    ),
     ...Array.from({ length: lessons }, (_, index) => item({ key: `lesson:${index}` })),
     boss,
     item({ key: "lesson:later", phase: 1 }),
@@ -65,6 +71,11 @@ describe(getClosingStop, () => {
     [6, "trickster"],
   ])("closes set %i with %s", (number, kind) => {
     expect(closing({ number })).toBe(kind);
+  });
+
+  it("closes the first set of a goal that was already studied like any other set", () => {
+    expect(closing({ number: 1, studied: 2 })).toBe("practice");
+    expect(closing({ lessons: 2, number: 1, studied: 4 })).toBe("phaseEvent");
   });
 
   it("closes the set that holds its phase's last lessons with the phase's challenge", () => {

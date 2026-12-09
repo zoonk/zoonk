@@ -58,8 +58,8 @@ function findEvent({ cut, items }: { cut: SetCut; items: readonly PathItem[] }):
 }
 
 /**
- * What closes a set of lessons. A goal's first set closes with nothing, so a new learner meets
- * only lessons. `number` counts the goal's lesson sets from 1, and `studiedSets` the ones before
+ * What closes a set of lessons. The first set of a goal nobody has studied closes with nothing, so
+ * a new learner meets only lessons. `number` counts the goal's lesson sets from 1, and `studiedSets` the ones before
  * this one in which the learner studied a lesson: a set they skipped whole brings no fight closer.
  */
 export function getClosingStop({
@@ -76,7 +76,11 @@ export function getClosingStop({
   phaseChallengesRequired: boolean;
   studiedSets?: number;
 }): ClosingStop | null {
-  if (number <= 1) {
+  // A goal that already has studied lessons, such as one whose plan was laid out on dates before,
+  // isn't meeting its first lessons: its first set closes like any other.
+  const isNew = !items.some((item) => isLearnItem(item) && item.status === "done");
+
+  if (number <= 1 && isNew) {
     return null;
   }
 
