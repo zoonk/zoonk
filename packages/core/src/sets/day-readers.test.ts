@@ -1,12 +1,16 @@
 import { prisma } from "@zoonk/db";
+import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
 import { createLessonQuestion } from "../lesson-questions/create-lesson-question";
+import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
+import { finishMistakePractice } from "../mistakes/finish-mistake-practice";
 import { claimStudyReminder, readStudyReminderDelivery } from "../reminders/send-study-reminders";
 import { loadGoalMissions } from "../sessions/missions/goal-missions";
 import { playLesson, startedStop } from "./_test-utils/play-stop";
-import { SET_NOW, SET_TODAY, pick, setGoalFixture } from "./_test-utils/set-goal";
+import { SET_NOW, SET_TODAY, SET_ZONE, pick, setGoalFixture } from "./_test-utils/set-goal";
 import { loadGoalNext } from "./_utils/load-goal-next";
 
 const REMINDER_ENDS = new Date(SET_NOW.getTime() + 3 * MS_PER_HOUR);
@@ -118,5 +122,59 @@ describe("a study reminder for a goal on a path", () => {
     await expect(claimStudyReminder({ now: new Date(), userId: user.id })).resolves.toMatchObject({
       status: "skipped",
     });
+  });
+});
+
+describe("a notebook run's Up next", () => {
+  it("is what comes next in the run's goal, or the learner's open goal, once the run has ended", async () => {
+    setClock();
+    const { goal, lessons, skills, user } = await setGoalFixture();
+    const item = await prisma.item.findFirstOrThrow({ where: { skillId: pick(skills, 0).id } });
+
+    const mistake = await mistakeFixture({
+      createdAt: new Date(SET_NOW.getTime() - MS_PER_DAY),
+      itemId: item.id,
+      skillId: item.skillId,
+      userId: user.id,
+    });
+
+    const answered = await answerMistakePractice({
+      input: {
+        answer: await pickInMistake({ mistakeId: mistake.id }),
+        attemptId: crypto.randomUUID(),
+        durationMs: 4000,
+        itemId: item.id,
+        run: { answerIds: [], goalId: goal.id },
+        showing: await mistakeShowing(mistake.id),
+        timeZone: SET_ZONE,
+      },
+      mistakeId: mistake.id,
+    });
+
+    if (answered.status !== "ready") {
+      throw new Error(`Expected an answer, got ${answered.status}`);
+    }
+
+    const run = { answerIds: [answered.feedback.answerId], timeZone: SET_ZONE };
+    const next = { nextKey: `lesson:${pick(lessons, 0).id}`, status: "set" };
+
+    await expect(finishMistakePractice({ ...run, goalId: goal.id })).resolves.toMatchObject({
+      result: { goalNext: null },
+      status: "ready",
+    });
+
+    await expect(
+      finishMistakePractice({ ...run, ended: true, goalId: goal.id }),
+    ).resolves.toMatchObject({ result: { goalNext: next } });
+
+    await expect(finishMistakePractice({ ...run, ended: true })).resolves.toMatchObject({
+      result: { goalNext: next },
+    });
+
+    await prisma.goal.update({ data: { status: "paused" }, where: { id: goal.id } });
+
+    await expect(
+      finishMistakePractice({ ...run, ended: true, goalId: goal.id }),
+    ).resolves.toMatchObject({ result: { goalNext: null } });
   });
 });
