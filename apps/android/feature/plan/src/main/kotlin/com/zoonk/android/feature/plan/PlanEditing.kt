@@ -27,6 +27,7 @@ internal fun planEdits(
     val latest by viewModel.latest.collectAsStateWithLifecycle()
     val changes by viewModel.changes.collectAsStateWithLifecycle()
     val sheetAnswers by viewModel.sheetAnswers.collectAsStateWithLifecycle()
+    val sheetRefusals by viewModel.sheetRefusals.collectAsStateWithLifecycle()
     val basesAdvice by viewModel.basesAdvice.collectAsStateWithLifecycle()
     return PlanEdits(
         pending = pending,
@@ -50,6 +51,7 @@ internal fun planEdits(
         basesAdvice = basesAdvice,
         askBasesAdvice = viewModel::askBasesAdvice,
         sheetAnswers = sheetAnswers,
+        sheetRefusals = sheetRefusals,
         outcomes = viewModel.outcomes,
     )
 }

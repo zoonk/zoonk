@@ -130,6 +130,7 @@ internal data class PlanEdits(
     val basesAdvice: BasesAdviceAsk? = null,
     val askBasesAdvice: (Plan) -> Unit = {},
     val sheetAnswers: Map<UUID, PathChangeResult?> = emptyMap(),
+    val sheetRefusals: Set<UUID> = emptySet(),
     /** What the saves asked from here lead to, which the screen acts on. */
     val outcomes: PlanOutcomes = PlanOutcomes(),
 ) {
@@ -149,6 +150,9 @@ internal data class PlanEdits(
      * and removing a focus that moves no lesson saves only the focus.
      */
     fun sheetKept(opening: UUID) = sheetAnswer(opening)?.let { it.status == PathChangeResult.Status.APPLIED && it.change == null } == true
+
+    /** Whether the plan refused [opening]'s save because it changed while the sheet was open; the plan shown is the new one. */
+    fun sheetRefused(opening: UUID) = opening in sheetRefusals
 
     /** Whether [opening]'s save didn't, and [part] hasn't saved again since. */
     fun sheetFailed(

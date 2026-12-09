@@ -99,6 +99,7 @@ class PlanViewModel(
     private val trackedChanges = MutableStateFlow(emptyMap<UUID, EditorChange>())
     private val editorChangeIds = MutableStateFlow(emptySet<UUID>())
     private val sheetAnswersState = MutableStateFlow(emptyMap<UUID, PathChangeResult?>())
+    private val sheetRefusalsState = MutableStateFlow(emptySet<UUID>())
     private val previewState = MutableStateFlow<PlanPreviewState>(PlanPreviewState.Idle)
     private val renameDialog = MutableStateFlow<RenameDialog?>(null)
 
@@ -142,6 +143,9 @@ class PlanViewModel(
      * that opening finds it, after turning the device too, and an earlier opening's never reaches it.
      */
     val sheetAnswers: StateFlow<Map<UUID, PathChangeResult?>> = sheetAnswersState.asStateFlow()
+
+    /** Sheet openings whose save the plan refused because it changed while they were open; the plan shown is read again first. */
+    val sheetRefusals: StateFlow<Set<UUID>> = sheetRefusalsState.asStateFlow()
 
     /** The change this opening of the editor made last, which it shows with Undo; answers can arrive out of order. */
     val latest: StateFlow<EditorChange?> =
@@ -404,15 +408,20 @@ class PlanViewModel(
                 return@launch
             }
             val saved = (result as? MutationResult.Done)?.value
+            val refused = result is MutationResult.Failed && result.code == PLAN_CHANGE_INVALID
             // The recommendation was the plan's before this change, even when the plan can't be read again.
             if (saved != null) dropBasesAdvice()
             val shown = if (saved != null) store.awaitWritesShown(goalId) else null
+            if (refused) store.readAgain(goalId)
             val sameOpening = opening == openings
             if (saved != null && shown == PlanShown.Current) {
                 if (saved.status == PathChangeResult.Status.APPLIED) saved.change?.let { report(it.asPlanChange(), editor = sameOpening) }
                 answer(asker, started, opened, saved)
             } else if (result is MutationResult.Failed || shown == PlanShown.Stale) {
                 if (sameOpening) markFailed(part, opened)
+                if (refused && sameOpening && started == visit.number && asker is PlanAsker.Sheet) {
+                    sheetRefusalsState.update { it + asker.opening }
+                }
                 answer(asker, started, opened, null)
             }
             askedOperations.update { it - part }
@@ -553,12 +562,14 @@ class PlanViewModel(
         openings++
         editorChangeIds.value = emptySet()
         sheetAnswersState.value = emptyMap()
+        sheetRefusalsState.value = emptySet()
         outcomes.failedParts.clear()
     }
 
     private companion object {
         const val TOO_MANY_REQUESTS = 429
         const val UNPROCESSABLE = 422
+        const val PLAN_CHANGE_INVALID = "PLAN_CHANGE_INVALID"
     }
 }
 

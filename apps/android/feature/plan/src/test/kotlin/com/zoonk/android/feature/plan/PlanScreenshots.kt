@@ -884,6 +884,57 @@ class PlanScreenshots {
         write("$prefix-tool", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
+    /** Where to focus: a save the plan refused because its subjects were renamed while the sheet was open, then the plan as it is now. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun focusSheetRefused() = captureFocusRefused("plan-focus-sheet-refused")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun focusSheetRefusedDarkMoreContrast() =
+        captureFocusRefused("plan-focus-sheet-refused-dark-more-contrast", dark = true, moreContrast = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1800dp-xhdpi")
+    fun focusSheetRefusedAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureFocusRefused("plan-focus-sheet-refused-font200")
+    }
+
+    private fun captureFocusRefused(
+        name: String,
+        dark: Boolean = false,
+        moreContrast: Boolean = false,
+    ) {
+        val summary = learnerSummary(kind = "exam", title = "ENEM")
+
+        fun page(names: List<String>) =
+            PlanPageState(
+                summary.goals.first(),
+                plan(""""areas":[${names.mapIndexed { index, it -> area(it, focused = index == 1) }.joinToString(",")}]"""),
+                summary,
+            ).editorState()
+        var shown by mutableStateOf(page(listOf("Linguagens", "Matemática", "Natureza", "Humanas")))
+        var asker: PlanAsker? = null
+        var edits by mutableStateOf(PlanEdits(change = { _, _, asked -> asker = asked }))
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Column(Modifier.padding(top = 24.dp)) {
+                        ChooseFocusBody(shown, edits, onFocusTest = {}, onDone = {})
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("Natureza").tapForRender()
+        compose.onNodeWithText(appString(R.string.plan_save)).tapForRender()
+        val opening = (asker as PlanAsker.Sheet).opening
+        shown = page(listOf("Linguagens e Códigos", "Matemática e suas Tecnologias", "Ciências da Natureza", "Ciências Humanas"))
+        edits = edits.copy(failed = setOf(PlanPart.Focus), sheetAnswers = mapOf(opening to null), sheetRefusals = setOf(opening))
+        compose.waitForIdle()
+        write(name, compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
     private fun capture(
         name: String,
         dark: Boolean = false,
