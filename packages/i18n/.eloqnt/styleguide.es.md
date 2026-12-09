@@ -20,7 +20,6 @@
 - “check” (an answer): “comprobar”
 - “guess” (a pick that doesn't count): “suposición”, never “respuesta”
 - “write” (Zoonk generating content): “preparar”; learner writing: “escribir”
-- “learning” (study days): “estudio”
 - “Brain Power”: “Poder Mental”
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “PM”
 - “score”, including an exam's: “puntaje”, not “puntuación” or “nota”; the admission cut-off: “puntaje mínimo”
@@ -68,7 +67,6 @@
 - “the Trickster”: “el Tramposo”
 - “Broken” / “Held” (shield): “Roto” / “Resistió”
 - “Phase challenge”: “Desafío de la fase”, not “reto”, “control”, or “examen”
-- “Weekly challenge”: “Desafío semanal”
 - “Mock exam”, including speaking mocks: “Simulacro”; standalone title: “Simulacro de examen”
 - A mock exam's “Not sure” (the button and the mark it leaves on an answer): “Tengo dudas”
 - “Logbook”: “Bitácora”

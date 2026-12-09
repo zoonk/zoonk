@@ -56,7 +56,7 @@
 - “tap” (a beat the learner taps in a rhythm activity): “vuruş”; the verb: “dokun”
 - “prerequisite”: “ön bilgi”, not “ön koşul”
 - “musicianship”: “müzik temelleri”
-- “study time”, the daily amount: “çalışma süresi”; the time of day the learner studies: “çalışma saati”
+- “study time”, the time spent studying: “çalışma süresi”; the time of day the learner studies: “çalışma saati”
 - “You've reached today's study time”: “Bugünkü çalışma süreni doldurdun”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus’ı koru”
 
@@ -78,7 +78,6 @@
 - “the Trickster”: “Hilebaz”
 - “Broken” / “Held” (shield): “Kırıldı” / “Dayandı”
 - “Phase challenge”: “Aşama meydan okuması”
-- “Weekly challenge”: “Haftalık meydan okuma”
 - “Mock exam”, including speaking mocks: “deneme sınavı”, never just “deneme”, which is a try
 - The placement test, whatever the English calls it (“level test”, “placement”, an exam's “diagnostic”): “seviye tespit testi”, never “seviye belirleme” or a bare “seviye testi”
 - “Logbook”: “Çalışma günlüğü”

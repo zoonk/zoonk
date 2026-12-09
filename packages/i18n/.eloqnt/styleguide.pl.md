@@ -56,7 +56,7 @@
 - “tap” (a beat the learner taps in a rhythm activity): “uderzenie”; the verb: “stuknij”; a “beat” of the bar: “miara”; tempo: “BPM”
 - “prerequisite”: “podstawy”, not “wymagania wstępne”
 - “musicianship”: “podstawy muzyki”
-- “study time”, the daily amount: “czas nauki”; the time of day the learner studies: “godzina nauki”
+- “study time”, the time spent studying: “czas nauki”; the time of day the learner studies: “godzina nauki”
 - “You've reached today's study time”: “Twój czas nauki na dziś się skończył”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Zachowaj Plus”
 
@@ -76,7 +76,6 @@
 - “the Trickster”: “Spryciarz”
 - “Broken” / “Held” (shield): “Rozbita” / “Wytrzymała”
 - “Phase challenge”: “Wyzwanie etapu”
-- “Weekly challenge”: “Wyzwanie tygodnia”
 - “Mock exam”, including speaking mocks: “egzamin próbny”
 - “Logbook”: “Dziennik nauki”
 - “Fading” (needs review): “Do powtórki”

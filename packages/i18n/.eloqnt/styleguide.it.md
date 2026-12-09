@@ -46,7 +46,7 @@
 - Speaking criteria “Fluency” / “Accuracy” / “Interaction” / “Range of language”: “Fluidità” / “Correttezza” / “Interazione” / “Ricchezza linguistica”
 - “tap” (a beat the learner taps in a rhythm activity): “colpo”; the verb: “tocca”
 - “musicianship”: “formazione musicale”
-- “study time”, the daily amount: “tempo di studio”; the time of day the learner studies: “orario di studio”
+- “study time”, the time spent studying: “tempo di studio”; the time of day the learner studies: “orario di studio”
 - “You've reached today's study time”: “Hai esaurito il tempo di studio di oggi”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Mantieni Plus”
 
@@ -66,7 +66,6 @@
 - “the Trickster”: “il Briccone”
 - “Broken” / “Held” (shield): “Rotto” / “Ha retto”
 - “Phase challenge”: “Sfida della fase”
-- “Weekly challenge”: “Sfida settimanale”
 - “Mock exam”, including speaking mocks: “Simulazione”; standalone title: “Simulazione d’esame”
 - “Logbook”: “Diario di bordo”
 - “Fading” (needs review): “Da ripassare”
