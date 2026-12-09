@@ -17,6 +17,7 @@ import { getLanguageDetails } from "../_utils/plan-unchanged";
 import { type PlanChangeRecord, revalidatePlanTags } from "../_utils/replan";
 import { keepGoalConnections } from "../goal-connections";
 import { PlanConflictError } from "../plan-conflict";
+import { applyStartsToNewLessons } from "./apply-starts-to-new-lessons";
 import { type ComputedPath } from "./compute-path";
 import { loadOpenSetKeys } from "./load-path-inputs";
 import { type OnPathLessonStates, readOpenPathLessonStates } from "./open-lesson-states";
@@ -191,6 +192,11 @@ export async function commitPath({
     await writePathMetadata({ computed, context: { ...context, plan }, tx });
     await savePathItems({ context, items: computed.built.items, openKeys: held, tx });
     await maintainChanges({ context, keepsOpenUndo, tx });
+
+    if (context.goal.kind === "learn") {
+      await applyStartsToNewLessons({ context, items: computed.built.items, tx });
+    }
+
     await extraWrites?.(tx);
 
     if (held.length > 0) {

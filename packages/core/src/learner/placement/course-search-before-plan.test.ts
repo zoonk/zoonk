@@ -49,7 +49,7 @@ describe("a course start before lessons are laid out", () => {
       prisma.planItem.findMany({
         orderBy: { position: "asc" },
         select: { skillId: true, status: true },
-        where: { planId: plan.id },
+        where: { kind: "lesson", planId: plan.id },
       });
 
     const applied = await statuses();
