@@ -21,7 +21,7 @@ function usePhaseState() {
  * A phase with a milestone is named by what the learner can do once it's done, wherever it's
  * shown, so a screen never shows a phase under two names.
  */
-export function usePhaseRowName() {
+function usePhaseRowName() {
   const phaseName = usePhaseName();
 
   return (phase: Pick<PathPhaseView, "index" | "kind" | "milestone" | "name">): string =>

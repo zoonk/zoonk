@@ -5,7 +5,7 @@ import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { toTopicWords } from "../syllabus/topic-number";
 
-export type PathEffect = NonNullable<PathChangeView["effect"]>;
+type PathEffect = NonNullable<PathChangeView["effect"]>;
 
 export type AudienceMove = NonNullable<NonNullable<PlanChangeView["effect"]>["audience"]>;
 

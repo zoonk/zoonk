@@ -10,11 +10,11 @@ import {
   isoDateToUtc,
 } from "@zoonk/utils/date-format";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
-import { useExtracted, useFormatter } from "next-intl";
+import { useFormatter } from "next-intl";
 import { useLearnerClock } from "./learner-clock";
 import { getMomentDateOptions, getMomentDays } from "./moment-date";
 
-export function getTodayInZone({ now, timeZone }: { now: Date; timeZone: string | null }): string {
+function getTodayInZone({ now, timeZone }: { now: Date; timeZone: string | null }): string {
   const zone = timeZone && isValidTimeZone(timeZone) ? timeZone : "UTC";
 
   return getDateInTimeZone({ date: now, timeZone: zone })
@@ -31,10 +31,6 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((isoDateToUtc(to).getTime() - isoDateToUtc(from).getTime()) / MS_PER_DAY);
 }
 
-export function isNearEstimate({ date, today }: { date: string; today: string }): boolean {
-  return Math.abs(daysBetween(today, date)) <= NEAR_ESTIMATE_DAYS;
-}
-
 /** A day the server sends as UTC midnight, as its calendar day. */
 export function toIsoDay(date: Date): string {
   return date.toISOString().slice(0, "YYYY-MM-DD".length);
@@ -43,7 +39,6 @@ export function toIsoDay(date: Date): string {
 type DateOptions = Omit<DateFormat, "role">;
 
 const REFERENCE_SUNDAY = Date.parse("2023-01-01T00:00:00Z");
-const NEAR_ESTIMATE_DAYS = 42;
 
 /** Today as a calendar day on the learner's clock. */
 export function useIsoToday(): string {
@@ -108,35 +103,4 @@ export function useFormatMomentTime() {
 
   return (moment: Date | string): string =>
     format.dateTime(new Date(moment), { hour: "numeric", minute: "2-digit", timeZone });
-}
-
-/**
- * Messages `select` on `dateKind`, since a month and a day take different words around them. The
- * date keeps its words on one line, so a sentence never breaks between a day and its year.
- */
-/** An estimated date (an exam's likely day) is marked "~", as the plan marks it. */
-export function useGoalDateValues() {
-  const t = useExtracted();
-  const formatDate = useFormatIsoDate();
-
-  return ({
-    estimated = false,
-    isoDate,
-    namedMonth,
-  }: {
-    estimated?: boolean;
-    isoDate: string;
-    namedMonth: boolean;
-  }): { date: string; dateKind: "day" | "month" } => {
-    const date = (
-      namedMonth
-        ? formatDate(isoDate, "sentenceMonth", { year: "always" })
-        : formatDate(isoDate, "sentence")
-    ).replaceAll(" ", "\u00A0");
-
-    return {
-      date: estimated ? t("~{date}", { date }) : date,
-      dateKind: namedMonth ? "month" : "day",
-    };
-  };
 }

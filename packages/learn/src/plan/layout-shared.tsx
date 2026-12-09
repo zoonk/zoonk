@@ -33,9 +33,7 @@ export function LayoutSharedProvider({ children }: { children: React.ReactNode }
   const setValue = (key: string, value: unknown) =>
     setValues((current) => ({ ...current, [key]: value }));
 
-  return (
-    <SharedContext value={{ addBusy, busy, setValue, values }}>{children}</SharedContext>
-  );
+  return <SharedContext value={{ addBusy, busy, setValue, values }}>{children}</SharedContext>;
 }
 
 export function RequestScope({ children, name }: { children: React.ReactNode; name: string }) {

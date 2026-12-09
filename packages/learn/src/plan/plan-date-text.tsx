@@ -30,7 +30,7 @@ export function useFormatPlanDate() {
  * `inWords`, inside a phrase such as "Next Dec 13", it takes the words' face, so the phrase reads in
  * one.
  */
-export function PlanDateText({
+function PlanDateText({
   className,
   estimate = false,
   inWords = false,

@@ -26,7 +26,7 @@ import { type PlanAudience, usePlanScreen } from "./plan-context";
 import { RebuildRetryButton, useRebuildWords } from "./plan-rebuild-notice";
 
 /** The section's title, which Plan's row also opens it by. */
-export function useAudienceSectionTitle(): string {
+function useAudienceSectionTitle(): string {
   const t = useExtracted();
 
   return t({

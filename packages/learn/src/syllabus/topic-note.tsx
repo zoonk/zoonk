@@ -42,13 +42,7 @@ export function useNotPlannedReason({ isModule }: { isModule: boolean }) {
   };
 }
 
-export function ReasonText({
-  isModule,
-  reason,
-}: {
-  isModule: boolean;
-  reason: NotPlannedReason | null;
-}) {
+function ReasonText({ isModule, reason }: { isModule: boolean; reason: NotPlannedReason | null }) {
   const reasonText = useNotPlannedReason({ isModule });
   const text = reasonText(reason);
   return text ? <span className="text-muted-foreground text-xs">{text}</span> : null;

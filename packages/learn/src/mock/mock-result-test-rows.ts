@@ -1,7 +1,7 @@
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 
 export type MockPoints = NonNullable<MockResult["points"]>;
-export type Tally = Omit<MockPoints, "parts" | "unjudged">;
+type Tally = Omit<MockPoints, "parts" | "unjudged">;
 export type TestRow = Tally & { name: string | null; qualifying: boolean };
 export type WrittenPart = NonNullable<MockPoints["written"]>[number];
 

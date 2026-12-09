@@ -35,7 +35,7 @@ function getChapterKey(chapter: PathChapterView): string {
 }
 
 /** Core leaves the title empty for lessons being written in the goal's own course. */
-export function useChapterTitle() {
+function useChapterTitle() {
   const t = useExtracted();
 
   return (chapter: PathChapterView): string => {
