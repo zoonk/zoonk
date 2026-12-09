@@ -1959,65 +1959,6 @@
         }
       }
     },
-    "I want to study less this week" : {
-      "comment" : "A question to the buddy, sent with one tap",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ich möchte diese Woche weniger lernen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quiero estudiar menos esta semana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je veux étudier moins cette semaine"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voglio studiare meno questa settimana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今週は学習量を減らしたいです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 주에는 공부를 덜 하고 싶어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chcę się mniej uczyć w tym tygodniu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quero estudar menos esta semana"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu hafta daha az çalışmak istiyorum"
-          }
-        }
-      }
-    },
     "Keep it" : {
       "comment" : "Keeps a lesson an insight already added",
       "localizations" : {
