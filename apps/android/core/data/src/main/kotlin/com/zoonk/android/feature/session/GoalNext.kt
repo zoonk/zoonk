@@ -9,6 +9,7 @@ import com.zoonk.api.models.GoalStop
 import com.zoonk.api.models.GoalStopKind
 import com.zoonk.api.models.NextLevelCourse
 import com.zoonk.api.models.NextLevelOffer
+import com.zoonk.api.models.PathNextLevelOffer
 import java.util.UUID
 
 enum class StopKind { Lesson, Practice, Trickster, Call, Mock, Essay, Test, Review }
@@ -223,6 +224,26 @@ fun NextLevelOffer.toNextLevel(): NextLevel? =
         }
 
         is NextLevelOffer.NextLevelOfferUnknownValue -> {
+            null
+        }
+    }
+
+/** The Plan's own copy of a finished goal's offer, read the same way. */
+fun PathNextLevelOffer.toNextLevel(): NextLevel? =
+    when (this) {
+        is PathNextLevelOffer.NextLevelOfferLevelValue -> {
+            NextLevel.Level(value.goalId, value.title, value.startedGoalId)
+        }
+
+        is PathNextLevelOffer.PathNextLevelAimValue -> {
+            NextLevel.Aim(value.goalId, value.from.value, value.to.value)
+        }
+
+        is PathNextLevelOffer.NextLevelOfferRelatedValue -> {
+            NextLevel.Related(value.goalId, value.courses).takeIf { it.courses.isNotEmpty() }
+        }
+
+        is PathNextLevelOffer.PathNextLevelOfferUnknownValue -> {
             null
         }
     }
