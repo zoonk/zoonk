@@ -10,6 +10,8 @@ struct UpNextScreen: View {
   let read: NextSet
   var stopKey: String?
   var story: StoryEnd?
+  /// The cap the task's completion said holds the next stop.
+  var held: HelpLimit?
   var testOutChapterID: String?
   var offer: (() -> AnyView)?
   var onLeave: (() -> Void)?
@@ -356,7 +358,9 @@ struct UpNextScreen: View {
         nil
       }
 
-    guard let limit = refused ?? stop.hold(today.view?.allowance), !limit.isOpen(at: .now),
+    let told = stop.key == read.nextKey ? held : nil
+
+    guard let limit = refused ?? told ?? stop.hold(today.view?.allowance), !limit.isOpen(at: .now),
       !limit.needsAccount
     else { return nil }
 

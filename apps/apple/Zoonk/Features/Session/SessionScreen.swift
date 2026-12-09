@@ -174,8 +174,8 @@ struct SessionStory: View {
         { end in
           AnyView(
             UpNextScreen(
-              goalID: goalID, read: next, story: end, testOutChapterID: story.testOutChapterID,
-              offer: offer, onLeave: onLeave))
+              goalID: goalID, read: next, story: end, held: story.held,
+              testOutChapterID: story.testOutChapterID, offer: offer, onLeave: onLeave))
         }
       },
       lastDetail: upNext == nil ? { AnyView(lastDetail) } : nil,
