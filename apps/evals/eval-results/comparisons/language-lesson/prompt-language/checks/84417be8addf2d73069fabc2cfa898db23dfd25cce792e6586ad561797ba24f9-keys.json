@@ -1,12 +1,3 @@
-{
-  "caseId": "en-de-a2-viewing",
-  "costUsd": 0.042232,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [
-    "{\"itemLocator\":\"sentences[3]\",\"keyedAnswer\":\"Is the appointment on Friday?\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"The appointment in this call is an apartment viewing, so “Is the viewing on Friday?” is also a natural translation of “Ist der Termin am Freitag?” The distractor “viewing” should not be marked wrong in this context.\"}"
-  ],
-  "run": 2,
-  "side": "incumbent",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e5bca910ae0ed64f3e6f568302d5b2fcb0a0096a8d197f97616dcf0afee12b04
+size 537

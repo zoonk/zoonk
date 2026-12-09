@@ -1,12 +1,3 @@
-{
-  "caseId": "en-pt-b1",
-  "costUsd": 0.022600000000000002,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [
-    "{\"itemLocator\":\"confirmations[0]\",\"keyedAnswer\":\"[2, 3]\",\"kind\":\"wrongKey\",\"workedAnswer\":\"Only option 2 is supported. The writer says tutorials help a lot at first but does not compare their usefulness across stages. Option 3 adds that comparison with “primarily.”\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:84411067834c94f969b6fb548ba1925aa6fc2bd42c5b513344e58578854bfb12
+size 467

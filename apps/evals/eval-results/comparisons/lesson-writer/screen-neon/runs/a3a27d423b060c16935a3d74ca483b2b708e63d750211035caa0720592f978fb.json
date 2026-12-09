@@ -1,13 +1,3 @@
-{
-  "caseId": "en-ux-goals-spot-ai",
-  "challenger": {
-    "costUsd": 0.213981,
-    "durationMs": 94387.32870800002,
-    "hash": "123cc0b41183bfae844acbf741794b6c6a4ee8c98b29c063898e30031e2af748",
-    "systemPromptHash": "7af788e42e07b0a8b99eb39a8b408104140f5722fc061afb9cdbf452a60418da",
-    "userPromptHash": "0015d45ed4b57b6605604a9bdd00dd5f36a5c0c155a0b9e8b43aed6f31fcc515"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:4fefe8fb832cbb1948e7b31e4bdf38f45ac5222f6a9eae35bb6fd030e239e550
+size 435

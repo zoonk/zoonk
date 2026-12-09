@@ -1,11 +1,3 @@
-{
-  "costUsd": 0.041704,
-  "keyFlaws": [
-    {
-      "itemLocator": "questions[5]",
-      "keyedAnswer": "R$ 1.800,00",
-      "kind": "factualError",
-      "workedAnswer": "The keyed total is correct: R$ 1.500,00 in rent plus R$ 300,00 in condo fees equals R$ 1.800,00 per month. The factual error is in the listing: “perto do metrô” means “near the subway,” but Curitiba has no operating subway system."
-    }
-  ]
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:781426c7e8c63be3e7235499de24e43d7a45f5cbb61d8f008451708f2c54480b
+size 426

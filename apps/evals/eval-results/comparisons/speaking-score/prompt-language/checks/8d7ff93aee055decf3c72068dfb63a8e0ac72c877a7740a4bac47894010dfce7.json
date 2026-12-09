@@ -1,13 +1,3 @@
-{
-  "caseId": "en-en-b2-candidate",
-  "costUsd": 0,
-  "criteria": [
-    "evidence"
-  ],
-  "name": "code checks",
-  "passed": 5,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:bb9e99c437a4c6d235f5b7a8b595dc84ce59b673c6426ece4ba9daeb5f53610e
+size 196

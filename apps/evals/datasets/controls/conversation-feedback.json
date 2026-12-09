@@ -4,17 +4,10 @@
       "input": {
         "learnerLanguage": "pt",
         "level": "A2",
-        "objectivesMet": [
-          "Ask about the rent",
-          "Book a viewing"
-        ],
+        "objectivesMet": ["Ask about the rent", "Book a viewing"],
         "scenario": {
           "characterName": "Sarah",
-          "objectives": [
-            "Ask about the rent",
-            "Ask what's included",
-            "Book a viewing"
-          ],
+          "objectives": ["Ask about the rent", "Ask what's included", "Book a viewing"],
           "situation": "Você viu um anúncio de apartamento na Queen Street e liga para a proprietária, Sarah, para perguntar o aluguel e marcar uma visita.",
           "title": "Ligar para marcar uma visita"
         },
@@ -32,38 +25,17 @@
             "speaker": "character",
             "text": "Yes, it's still available. It's a one-bedroom on the second floor."
           },
-          {
-            "speaker": "learner",
-            "text": "How much is the rent?"
-          },
-          {
-            "speaker": "character",
-            "text": "It's twelve hundred dollars a month."
-          },
-          {
-            "speaker": "learner",
-            "text": "Is include the water and the light?"
-          },
-          {
-            "speaker": "character",
-            "text": "Water is included, but electricity isn't."
-          },
-          {
-            "speaker": "learner",
-            "text": "Ok. I can visit the apartment in Saturday?"
-          },
+          { "speaker": "learner", "text": "How much is the rent?" },
+          { "speaker": "character", "text": "It's twelve hundred dollars a month." },
+          { "speaker": "learner", "text": "Is include the water and the light?" },
+          { "speaker": "character", "text": "Water is included, but electricity isn't." },
+          { "speaker": "learner", "text": "Ok. I can visit the apartment in Saturday?" },
           {
             "speaker": "character",
             "text": "Saturday morning is taken, but I can do Saturday at 2 p.m."
           },
-          {
-            "speaker": "learner",
-            "text": "Yes, Saturday at two is perfect. Thank you very much."
-          },
-          {
-            "speaker": "character",
-            "text": "Great, see you then!"
-          }
+          { "speaker": "learner", "text": "Yes, Saturday at two is perfect. Thank you very much." },
+          { "speaker": "character", "text": "Great, see you then!" }
         ]
       },
       "expectations": "A2 Brazilian learner who reached two objectives with typical mistakes: dropping the subject (\"Is available?\", \"Is include the water\"), \"in Saturday\" for \"on Saturday\" and \"in the internet\". The fix should be one of these, most usefully the missing subject or \"Does it include...\", with a \"why\" that mentions Portuguese dropping the subject when relevant. \"Went well\" can quote \"How much is the rent?\" or \"Saturday at two is perfect\". Pronunciation words must be ones the learner said whose usual slip for Brazilians can change the word or make it hard to understand, like \"rent\" (a first \"r\" that can sound like \"h\"), presented as often hard for Brazilians; not accent-only sounds like the \"th\" in \"Thank you\". In Brazilian Portuguese.",

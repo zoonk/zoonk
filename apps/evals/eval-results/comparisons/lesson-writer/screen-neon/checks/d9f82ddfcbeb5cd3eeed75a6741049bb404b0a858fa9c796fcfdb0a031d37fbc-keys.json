@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-glicolise-from-slides",
-  "costUsd": 0.028464,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ca07d6ea059743697480606b50a30b3f955a0d68f3182575974281e105f5b1a0
+size 174

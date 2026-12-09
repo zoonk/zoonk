@@ -1,13 +1,3 @@
-{
-  "caseId": "en-pea-crosses-chance",
-  "challenger": {
-    "costUsd": 0.06031375,
-    "durationMs": 32676.346708000005,
-    "hash": "87a1b556957427b1268ecc45f534035cc084aadec60fbbc88b40b8117d05da03",
-    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
-    "userPromptHash": "ea255be13abe26d6f3d44751a5e8dbac31e541cca27513e6ca670ce9ef3571e8"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a5060893e7f40db1777f4353c03196a0c234ce000008455f2ef62ed12df15471
+size 440

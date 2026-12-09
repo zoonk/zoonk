@@ -1,13 +1,3 @@
-{
-  "caseId": "en-es-dele-a1-introduction",
-  "challenger": {
-    "costUsd": 0.003914000000000001,
-    "durationMs": 5897.812542,
-    "hash": "8ed2eb8b0ba8d16566edce99c7bdf97ce7d6347985a2512598156cab7008ff37",
-    "systemPromptHash": "3d8e9864af45fa3e165e2b7a58c1d005778d42802d2d24dac5645f39e8cc2e1b",
-    "userPromptHash": "e2bcf4bb288c686f665d5604627413edc4f780ab5a971cafe1ec28b72151741e"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:6cc450101897b9056052a09f7e3fbdf1adbde74d1841e0571f8b6a1481c72180
+size 448

@@ -1,10 +1,3 @@
-{
-  "caseId": "en-pt-a1-restaurant",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:9077c8a150731b95e6c73d59ca2055838b371cbcc48532c24c4b2100fe5c2054
+size 161

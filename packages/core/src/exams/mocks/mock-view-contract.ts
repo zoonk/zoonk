@@ -41,12 +41,15 @@ export type MockDraft = {
   revision?: string;
 };
 
+export type MockSectionPace = { essaySeconds: number; questionSeconds: number; startedAt: string };
+
 export type MockCurrentSection = {
   changedItemIds: string[];
   changesLeft: number | null;
   deadline: string;
   drafts: MockDraft[];
   kind: "listening" | "speaking" | null;
+  pace: MockSectionPace | null;
   plays: { played: number; setId: string }[];
   questionTotal: number;
   questions: MockQuestion[];

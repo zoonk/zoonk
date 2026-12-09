@@ -12,6 +12,7 @@ import { type MockDraft, type MockQuestion } from "@zoonk/core/exams/mocks/mock-
 import { settleWithin } from "@zoonk/utils/timeout";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { type DraftSaveStatus, createDraftSaveQueue } from "./draft-save-queue";
+import { type MockShownQuestion } from "./mock-pace";
 import {
   type PendingMockDraft,
   clearHandedInMockDrafts,
@@ -121,6 +122,19 @@ function useQueueLifecycle({
   }, [queue]);
 }
 
+/** The ref answers the handlers at once; the state lets the screen draw the time on screen so far. */
+function useShownQuestion() {
+  const shown = useRef<MockShownQuestion | null>(null);
+  const [shownQuestion, setShownQuestion] = useState<MockShownQuestion | null>(null);
+
+  function setShown(next: MockShownQuestion | null) {
+    shown.current = next;
+    setShownQuestion(next);
+  }
+
+  return [shown, shownQuestion, setShown] as const;
+}
+
 export function useMockDrafts({
   onEnter,
   save,
@@ -139,7 +153,7 @@ export function useMockDrafts({
   const [saveStatus, setSaveStatus] = useState<DraftSaveStatus>("saved");
   // Read by the first question's visit, which runs right after the restore and before it renders.
   const latestDrafts = useRef(drafts);
-  const shown = useRef<{ at: number; itemId: string } | null>(null);
+  const [shown, shownQuestion, setShown] = useShownQuestion();
   const unsavedText = useRef<PendingMockDraft | null>(null);
   const textTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -207,7 +221,7 @@ export function useMockDrafts({
     const draft = latestDrafts.current[itemId] ?? emptyDraft(itemId);
     const before = shown.current;
     const now = Date.now();
-    shown.current = { at: now, itemId };
+    setShown({ at: now, itemId });
 
     return addQuestionTime({
       deadline,
@@ -250,11 +264,11 @@ export function useMockDrafts({
           persist(nextEdit(withTimeSpent(itemId)));
         }
 
-        shown.current = null;
+        setShown(null);
       }
     },
     reset: (next: MockView) => {
-      shown.current = null;
+      setShown(null);
       clearHandedInMockDrafts({ blockId, next, previous: view });
       queue.forgetRefusals();
       enter(next);
@@ -263,8 +277,9 @@ export function useMockDrafts({
     saveStatus,
     savedDrafts,
     show: (itemId: string) => {
-      shown.current = { at: Date.now(), itemId };
+      setShown({ at: Date.now(), itemId });
     },
+    shown: shownQuestion,
     toggleUnsure: (itemId: string) => {
       unsavedText.current = null;
       const draft = withTimeSpent(itemId);

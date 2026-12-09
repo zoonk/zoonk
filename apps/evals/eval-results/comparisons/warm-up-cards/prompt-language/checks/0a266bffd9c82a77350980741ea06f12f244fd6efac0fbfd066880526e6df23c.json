@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-enem",
-  "costUsd": 0,
-  "criteria": [
-    "format"
-  ],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2241d8eaae5fbbcbfd59edc8e49c10652025e4827a13e7fd12da54dededde1d2
+size 211

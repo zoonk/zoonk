@@ -1,12 +1,3 @@
-{
-  "wentWell": [
-    "Yes."
-  ],
-  "improve": {
-    "said": "apartment... price?",
-    "better": "How much is the rent?",
-    "why": "Em português, costumamos juntar palavras soltas para fazer uma pergunta, mas em inglês é melhor usar uma estrutura completa como \"How much is the rent?\" para soar mais natural."
-  },
-  "pronunciation": [],
-  "encouragement": "Você completou a ligação e respondeu quando a proprietária falou."
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ab87752c640564219b21856e1ad473a27db757ee14826f3ab9df45b05998fd50
+size 438

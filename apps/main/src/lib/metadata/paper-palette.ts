@@ -3,9 +3,9 @@ import { type CourseCategory } from "@zoonk/utils/categories";
 /**
  * The light theme's tokens in `packages/ui/src/styles/globals.css`, in sRGB because Satori and Pango
  * read no `oklch()`: `edge` is `--border`, `hairline` is `--input` and `paper` is `--card`; only
- * `shadow` is the share pictures' own. A certificate is always light.
+ * `shadow` is the share pictures' own. Certificates and share cards are always light.
  */
-export const CERTIFICATE_COLORS = {
+export const PAPER_COLORS = {
   edge: "rgba(0, 0, 0, 0.07)",
   faint: "#6e6e76",
   ground: "#f7f7f6",

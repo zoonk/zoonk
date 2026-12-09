@@ -70,9 +70,7 @@ async function getLibraryCourseMetadata({
           "Learn {course} online in short lessons, with a study plan for each day that starts from what you already know. Start free.",
           { course: course.title },
         ),
-    openGraph: {
-      images: [getCourseShareCardImage({ alt: "Zoonk course preview", course, params })],
-    },
+    openGraph: { images: [getCourseShareCardImage({ course, params })] },
     robots: { follow: true, index: route.isListed && contentLocale === locale },
     title:
       course.format === "exam"

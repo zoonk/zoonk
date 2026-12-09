@@ -5,10 +5,7 @@
         "learnerLanguage": "pt",
         "spokenSeconds": 200,
         "turns": [
-          {
-            "speaker": "character",
-            "text": "Bitte stellen Sie jetzt Ihr Thema vor."
-          },
+          { "speaker": "character", "text": "Bitte stellen Sie jetzt Ihr Thema vor." },
           {
             "speaker": "learner",
             "text": "Mein Thema ist: Soziale Medien für Jugendliche. Zuerst erzähle ich von meinen Erfahrungen, dann spreche ich über die Situation in meinem Heimatland, und am Ende sage ich meine Meinung."
@@ -87,10 +84,7 @@
         "level": "B1",
         "task": {
           "brief": "A presentation on a topic chosen from two, structured by five slides: introduce the topic and the structure, the candidate's own experience, the situation in their home country, pros and cons with their opinion, then close and thank the listeners. The examiner does not interrupt.",
-          "minutes": {
-            "max": 4,
-            "min": 3
-          },
+          "minutes": { "max": 4, "min": 3 },
           "name": "Teil 2: Ein Thema präsentieren",
           "role": "examiner"
         },

@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-en-b1-interview-opening",
-  "costUsd": 0.034208,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [
-    "{\"itemLocator\":\"sentences[1]\",\"keyedAnswer\":\"It's great to meet you\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"The distractor “meeting” allows “It's great meeting you.” Both sentences express pleasure at meeting the interviewer and fit “É um prazer conhecer você.”\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f592dc9c93c0fb4171e29f68e9f5a7089701ec552cb5b7dd4c0403c909e14d50
+size 481

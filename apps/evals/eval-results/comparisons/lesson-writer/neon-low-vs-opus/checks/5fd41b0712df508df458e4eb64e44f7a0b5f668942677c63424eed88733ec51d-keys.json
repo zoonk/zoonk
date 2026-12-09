@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-regra-de-tres-intermediate",
-  "costUsd": 0.049656,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [
-    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"horas * etiquetasB / etiquetasA (5 horas with the default values)\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"The allowed range includes horas = 1. If the printers make 80 labels in 1 hour, 200 labels take 1 × 200/80 = 2.5 hours. The distractor etiquetasB / etiquetasA also gives 2.5, so that numerical answer cannot be marked wrong in this variant.\"}"
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1bda028791376cb08f904a7c6d2669c81c3c948496bc20b6f441476d736f82d5
+size 595

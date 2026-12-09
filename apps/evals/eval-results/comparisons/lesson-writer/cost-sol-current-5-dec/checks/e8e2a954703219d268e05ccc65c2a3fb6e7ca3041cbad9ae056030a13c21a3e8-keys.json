@@ -1,10 +1,3 @@
-{
-  "caseId": "en-python-range-beginner",
-  "costUsd": 0.049352,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b0b58ebfff484df832f0c6a427bd0846f234b0932c44f5391ad88115283fac4d
+size 174

@@ -4,7 +4,7 @@ import { getSectionName, listWrittenTasks } from "../../library/exams/written-ta
 import { namesMatch } from "../_utils/name-match";
 import { type MockSectionPlan } from "./mock-plan";
 
-const PRACTICE_MINUTES_PER_ANSWER = 60;
+export const PRACTICE_MINUTES_PER_ANSWER = 60;
 
 type MockWrittenTask = ReturnType<typeof listWrittenTasks>[number];
 

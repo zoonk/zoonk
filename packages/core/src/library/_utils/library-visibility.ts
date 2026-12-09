@@ -33,6 +33,10 @@ export async function canViewLibraryRow(row: VisibleRow): Promise<boolean> {
   return isVisibleTo({ row, viewerId: await getViewerId() });
 }
 
+export function filterPublicLibraryRows<T extends VisibleRow>(rows: readonly T[]): Promise<T[]> {
+  return Promise.resolve(rows.filter((row) => row.visibility === "public"));
+}
+
 /** Apply after the shared cache: cached rows are not filtered for a particular viewer. */
 export async function filterVisibleLibraryRows<T extends VisibleRow>(
   rows: readonly T[],

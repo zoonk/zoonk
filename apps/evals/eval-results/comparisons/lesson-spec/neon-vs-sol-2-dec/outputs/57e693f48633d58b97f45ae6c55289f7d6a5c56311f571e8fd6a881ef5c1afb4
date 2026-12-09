@@ -1,14 +1,3 @@
-
-      - MUST be in US English
-      - Advanced lesson: deriving the energy levels of a particle in a one-dimensional infinite well from the time-independent Schrödinger equation (boundary conditions, sine solutions, quantized wave numbers, E_n proportional to n squared over L squared)
-      - The derivation is one idea that may not split; up to 6 minutes is allowed for one skill at the advanced level
-      - Notation is expected here but should follow a picture of standing waves on a string; a worked derivation with a check after the boundary conditions
-      - An activity such as a slider graph (energy against n or L) or a visual of the first standing waves fits
-      - The time-dependent equation, tunneling and the harmonic oscillator belong to other lessons
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:57e693f48633d58b97f45ae6c55289f7d6a5c56311f571e8fd6a881ef5c1afb4
+size 1252

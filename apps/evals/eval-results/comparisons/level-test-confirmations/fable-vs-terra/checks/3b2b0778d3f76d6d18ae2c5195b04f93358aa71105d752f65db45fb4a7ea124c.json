@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-en-a1-retake",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 2,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b878be4a2dd841e9c461d52588c44bf7956662b4dde1031779a7a15c03a38723
+size 183

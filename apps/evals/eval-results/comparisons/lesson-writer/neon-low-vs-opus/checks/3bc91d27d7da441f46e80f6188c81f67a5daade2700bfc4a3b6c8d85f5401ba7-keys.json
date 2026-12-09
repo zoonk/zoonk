@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-demanda-ovos-deslocamento",
-  "costUsd": 0.047976,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5ef6e53b2479b7497582c1f77afe695795866e0b51c359e589b237baa0256012
+size 178

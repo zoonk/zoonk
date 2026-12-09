@@ -23,16 +23,14 @@ export function getShareCardImage({
 
 /** Its chapters and lessons show the course's card, under the course's own language: one card per course. */
 export function getCourseShareCardImage({
-  alt,
   course,
   params,
 }: {
-  alt: string;
-  course: { language: string };
+  course: { language: string; title: string };
   params: { brandSlug: string; courseSlug: string };
 }) {
   return getShareCardImage({
-    alt,
+    alt: course.title,
     href: `${getCourseHref(params)}/share-card`,
     locale: getSupportedLocaleFromLanguage(course.language),
   });

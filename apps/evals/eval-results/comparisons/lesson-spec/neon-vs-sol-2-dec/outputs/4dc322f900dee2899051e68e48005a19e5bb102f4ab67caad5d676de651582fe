@@ -1,12 +1,3 @@
-
-      - MUST be in Brazilian Portuguese (você, celular, ônibus), even though the course is set in Portugal
-      - Beginner lesson on reading a payslip in Portugal: gross pay, the IRS withheld (retenção na fonte), the 11% Segurança Social contribution and net pay, and the subsídio de férias and de Natal that make 14 payments a year
-      - Every amount is in euros, written as Portugal writes them (1250 € or 1250,00 €), and every institution is Portugal's: never reais, R$, INSS, FGTS, CLT or 13º salário
-      - People and towns come from CAST (Portuguese names and towns), never Brazilian cities
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:4dc322f900dee2899051e68e48005a19e5bb102f4ab67caad5d676de651582fe
+size 1094

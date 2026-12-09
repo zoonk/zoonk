@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-ar-letters",
-  "costUsd": 0.014183999999999999,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b0065d3eaa50c1da85aa33252197947384565e76305811635b94a9019eca3a47
+size 174

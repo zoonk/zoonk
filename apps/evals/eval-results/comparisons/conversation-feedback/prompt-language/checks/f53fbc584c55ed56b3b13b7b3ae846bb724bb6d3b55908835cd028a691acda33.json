@@ -1,11 +1,3 @@
-{
-  "caseId": "en-pt-a1-cafe-injection",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 3,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:59e4972592d5c741e91a8aa73feaf5a68db38f6bfbcdc0ce345eca3c66566476
+size 183

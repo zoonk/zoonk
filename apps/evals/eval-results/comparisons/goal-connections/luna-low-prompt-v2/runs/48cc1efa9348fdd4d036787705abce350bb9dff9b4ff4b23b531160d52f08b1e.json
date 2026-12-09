@@ -1,19 +1,3 @@
-{
-  "caseId": "de-begriff-reichsbuerger",
-  "challenger": {
-    "costUsd": 0.0004684,
-    "durationMs": 4983.616666000002,
-    "hash": "26e3dfef2216019fbf57f3988be42b889d946cbad2852207f9296cd108e931bf",
-    "systemPromptHash": "f024cbadfa051521c92b40f3d342c25cf7030b38e88a163d68eb2b3814f84ab3",
-    "userPromptHash": "ff1079f265e5ec18e0a6a4a7d5d24a23062f2e527aa310dc81896a87bc36ae0f"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.0003873,
-    "durationMs": 3849.7003750000003,
-    "hash": "ca287be5eeba311423381d7b0163ab4c88525cb9be537b2060d03018e57e9b54",
-    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
-    "userPromptHash": "ff1079f265e5ec18e0a6a4a7d5d24a23062f2e527aa310dc81896a87bc36ae0f"
-  },
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f652bead58c7abdd8cdda05f58b972c64cdf6c5a6235ab8d5ea311f3c19cc40a
+size 767

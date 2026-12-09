@@ -1,1 +1,3 @@
-{"accents":["American English"],"count":3,"exam":null,"formats":["multipleChoice"],"language":"en","level":null,"plays":1,"scriptLanguage":"en","skills":[{"description":"Follow steps and examples in a short computing lecture","name":"Understand a technical explanation"}],"task":"A two-minute lecture demonstrating the ls -la command and how to tell whether half of the files in a directory are hidden, followed by multiple-choice questions."}
+version https://git-lfs.github.com/spec/v1
+oid sha256:84a0ab7c4d63e9c0e90fae7e662e77748c972a6c9825657b67d7abf2f9178994
+size 443

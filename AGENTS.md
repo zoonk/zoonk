@@ -28,7 +28,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 
 ## Agent orchestration
 
-- A big new feature or a structural change (its UX or UI, a new architecture, the data model) is debated first by two models from different families, then built in the same task ([design debate](.agents/guides/design-debate.md)). A big task, or one that spans code, design, UX and accessibility, goes to specialized subagents ([orchestration](.agents/guides/orchestration.md)).
+- A big new feature or a structural change (its UX or UI, a new architecture, the data model) is debated first by two models from different families, then built in the same task ([design debate](.agents/guides/design-debate.md)). Hand part of a task to a subagent only when a fresh start pays for itself, and split by what each part needs to know (a screen, a package, a platform) rather than by role ([orchestration](.agents/guides/orchestration.md)).
 - Before you hand back, commit and stop the servers you started ([handing back](.agents/guides/shared-machine.md#worktrees-branches-and-handing-back)).
 
 ## Architecture shared by all workspaces
@@ -94,6 +94,7 @@ When you're:
 ## Maintaining these instructions
 
 - **When an agent repeats a mistake, first make a tool catch it:** a lint rule, a script check, a hook, a better default or a clearer error message, with the fix in its message. Write prose only when no tool can, and remove something in the same change.
+- **Say a rule once, plainly, with its reason.** Current models follow instructions closely, so capitals, "be careful" or "double-check" lines, scripted steps and required hand-offs make them over-apply a rule and spend turns on it. When an agent's work looks rushed, raise its reasoning effort ([models](.agents/guides/models.md)) instead of adding emphasis, and when a new model generation becomes the default, re-test the rules written for older ones and drop what it no longer needs ([testing an instruction change](.agents/guides/instruction-changes.md)).
 - **Keep only what the code can't show:** Zoonk-specific rules, product decisions and gotchas, never advice a strong model follows unprompted, history or the example that prompted a rule. This file holds principles, rules every task needs and the index; a procedure or one area's rules go in the file the index points at.
 - **One home per rule, one subject per file;** link instead of restating. A skill's description says when to use it, and its `SKILL.md` holds only what every task that opens it needs.
 - Write for any contributor on any OS and harness: no personal names, paths or memory. Name the outcome and prefer the harness's tool for it when it has one, such as T3 Code's pull request, CI and device tools.

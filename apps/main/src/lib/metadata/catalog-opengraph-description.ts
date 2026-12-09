@@ -1,5 +1,3 @@
-const MAX_DESCRIPTION_LENGTH = 180;
-
 export function truncateCatalogImageText({
   language,
   maxLength,
@@ -21,18 +19,4 @@ export function truncateCatalogImageText({
   const prefix = value.slice(0, wordStart || limit).replace(/[\s\p{P}]+$/u, "");
 
   return `${prefix}…`;
-}
-
-export function getCatalogImageDescription({
-  description,
-  language,
-}: {
-  description?: string | null;
-  language: string;
-}): string {
-  return truncateCatalogImageText({
-    language,
-    maxLength: MAX_DESCRIPTION_LENGTH,
-    text: description ?? "",
-  });
 }

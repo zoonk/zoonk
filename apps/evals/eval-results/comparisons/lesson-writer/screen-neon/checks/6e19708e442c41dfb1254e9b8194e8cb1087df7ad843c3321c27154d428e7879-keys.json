@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-demanda-ovos-deslocamento",
-  "costUsd": 0.059064,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"A oferta sobe e vai para a direita, fazendo o preço cair porque ficou mais barato produzir pão.\",\"kind\":\"factualError\",\"workedAnswer\":\"The selected answer is correct: cheaper wheat lets bakeries offer more bread at each price, lowering the equilibrium price with demand unchanged. The second option’s feedback is too broad, however: supply can also shift left if some bakeries exit the market, even if production costs and conditions at the remaining bakeries stay the same.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:19880d2da593936b300fb38cb0a01bb1fce8dd6a384b86ef6c7ad9050de5741b
+size 727
