@@ -179,5 +179,5 @@ export async function linkLessonIcons({
       : [];
 
   await prisma.$transaction([...stepUpdates, ...mapUpdate]);
-  await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
 }

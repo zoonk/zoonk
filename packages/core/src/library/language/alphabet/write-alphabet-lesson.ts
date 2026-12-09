@@ -167,7 +167,7 @@ export async function publishAlphabetLesson({
     throw error;
   }
 
-  await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   return true;
 }
 

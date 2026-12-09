@@ -136,9 +136,11 @@ async function checkDraft({
   input: WriteInput;
   stage: Extract<LessonWriteStage, { status: "drafted" }>;
 }): Promise<LessonWriteOutcome> {
-  const checked = await deliverCourseContent(
-    checkLessonContentStep({ draft: stage.draft, imageScope: stage.imageScope, input }),
-  );
+  const checked = await checkLessonContentStep({
+    draft: stage.draft,
+    imageScope: stage.imageScope,
+    input,
+  });
 
   return checked.status === "needsFix"
     ? checkDraft({ input, stage: { ...stage, draft: await fixLessonContentStep(checked) } })
@@ -175,7 +177,7 @@ async function reviewLanguageDraft({
 }
 
 async function writeLesson(input: WriteInput): Promise<LessonWriteOutcome> {
-  const stage = await deliverCourseContent(writeLessonContentStep(input));
+  const stage = await writeLessonContentStep(input);
 
   if (stage.status === "challengeDraft") {
     return writeChallengeDraft({ input, stage });

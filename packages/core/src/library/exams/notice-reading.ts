@@ -71,7 +71,7 @@ export async function setAsideNoticeReading({
     WHERE id = ${blueprint.id}::uuid AND edition IS NOT NULL
   `;
 
-  await revalidateCourseContent([getExamBlueprintCacheTag(blueprint.id)]);
+  revalidateCourseContent([getExamBlueprintCacheTag(blueprint.id)]);
 
   return blueprint.id;
 }

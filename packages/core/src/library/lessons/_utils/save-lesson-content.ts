@@ -117,7 +117,7 @@ async function publishVersion(
   }
 
   if (version !== null) {
-    await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return version;

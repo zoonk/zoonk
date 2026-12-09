@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -7,12 +6,13 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { withApproval } from "../_test-utils/staff-approval";
 import { renameCourseForAdmin } from "../courses/rename-course";
 import { attachChapterToCourse } from "../library/chapters/attach-course-chapter";
 import { claimLibraryGeneration } from "../library/claims/generation-claim";
-import { completeLessonContent } from "../library/generation/lesson-generation-state";
+import { pullLessonForFix } from "../library/quality/pull-lesson-for-fix";
 import { revalidateCacheTags } from "./revalidate-cache-tags";
 import { collectCourseContentTags, notifyCourseContent } from "./revalidate-course-content";
 import {
@@ -39,11 +39,12 @@ describe("course cache notifications", () => {
     vi.useRealTimers();
   });
 
-  it("awaits Main's course invalidation after a direct API outline write", async () => {
+  it("tells Main about a direct API outline write once the response is sent", async () => {
     vi.stubEnv("ZOONK_APP", "api");
     vi.stubEnv("APP_CACHE_SECRET", "test-secret");
     const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
     vi.stubGlobal("fetch", fetch);
+    const flush = runDeferredWork();
     const [course, chapter] = await Promise.all([courseFixture(), libraryChapterFixture()]);
 
     await attachChapterToCourse({
@@ -52,6 +53,10 @@ describe("course cache notifications", () => {
       level: "beginner",
       position: 0,
     });
+
+    expect(fetch).not.toHaveBeenCalled();
+
+    await flush();
 
     expect(fetch).toHaveBeenCalledWith(
       expect.any(URL),
@@ -84,12 +89,15 @@ describe("course cache notifications", () => {
     mockAdminSession(admin.id);
     const key = await passkeyFixture(admin.id);
     vi.stubGlobal("fetch", fetch);
+    const flush = runDeferredWork();
 
     await expect(
       withApproval(key, (approval) =>
         renameCourseForAdmin({ approval, courseId: course.id, slug: "renamed", title: "Renamed" }),
       ),
     ).resolves.toMatchObject({ status: "renamed" });
+
+    await flush();
 
     expect(titles).toStrictEqual(["Renamed"]);
 
@@ -105,38 +113,21 @@ describe("course cache notifications", () => {
     ]);
   });
 
-  it("tells Main again when a lesson's ready step retries after a failed notice", async () => {
+  it("pulls a lesson for its fix while Main is unreachable, and tries the notice afterwards", async () => {
     vi.stubEnv("ZOONK_APP", "api");
     vi.stubEnv("APP_CACHE_SECRET", "test-secret");
-    const workflowRunId = randomUUID();
-
-    const lesson = await libraryLessonFixture({
-      contentRunId: workflowRunId,
-      contentStatus: "running",
-    });
-
-    const statuses: string[] = [];
-
-    const fetch = vi.fn().mockImplementation(async () => {
-      const stored = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
-      statuses.push(stored.contentStatus);
-      return new Response(null, { status: statuses.length === 1 ? 503 : 200 });
-    });
-
+    const fetch = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
     vi.stubGlobal("fetch", fetch);
+    const flush = runDeferredWork();
+    const lesson = await libraryLessonFixture({ contentStatus: "completed" });
 
-    await expect(completeLessonContent({ lessonId: lesson.id, workflowRunId })).rejects.toThrow(
-      "Main cache notification returned 503",
-    );
+    await expect(pullLessonForFix(lesson.id)).resolves.toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
 
-    await expect(completeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toBe(true);
+    await expect(flush()).rejects.toThrow("fetch failed");
+    expect(sentTags(fetch)).toStrictEqual([{ tags: [getLibraryLessonCacheTag(lesson.id)] }]);
 
-    expect(statuses).toStrictEqual(["completed", "completed"]);
-
-    expect(sentTags(fetch)).toStrictEqual([
-      { tags: [getLibraryLessonCacheTag(lesson.id)] },
-      { tags: [getLibraryLessonCacheTag(lesson.id)] },
-    ]);
+    await expect(pullLessonForFix(lesson.id)).resolves.toBe(false);
   });
 
   it.each([

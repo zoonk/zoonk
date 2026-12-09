@@ -53,7 +53,7 @@ export async function attachChapterToCourse({
     return { ...attached, kept };
   });
 
-  await revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
+  revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
 
   return placement;
 }

@@ -12,7 +12,7 @@ export function revalidateCacheTags(tags: readonly string[]): void {
 
   if (content) {
     throw new Error(
-      `${content} is course content: await revalidateCourseContent after the write commits so Main's copy expires too`,
+      `${content} is course content: call revalidateCourseContent after the write commits so Main's copy expires too`,
     );
   }
 

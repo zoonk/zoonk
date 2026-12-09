@@ -110,7 +110,7 @@ async function publishSteps({
   }
 
   if (saved) {
-    await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return saved;

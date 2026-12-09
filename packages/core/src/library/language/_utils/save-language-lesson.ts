@@ -143,7 +143,7 @@ export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promis
   }
 
   if (saved) {
-    await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return saved;

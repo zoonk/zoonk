@@ -42,7 +42,7 @@ export async function citePublishedLesson({
   const count = updates.reduce((total, update) => total + update.count, 0);
 
   if (count > 0) {
-    await revalidateCourseContent([getLibraryLessonCacheTag(context.lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(context.lessonId)]);
   }
 
   return count;

@@ -81,7 +81,7 @@ export async function setAsidePublishedLesson({
 
   const userIds = await refreshPlansWithoutLesson(heldBack.planIds);
 
-  await revalidateCourseContent([
+  revalidateCourseContent([
     getLibraryLessonCacheTag(lessonId),
     ...userIds.map((userId) => getGoalsCacheTag(userId)),
   ]);

@@ -3,7 +3,6 @@ import { type IconClaim } from "@zoonk/core/library/icons/lesson-icon-library";
 import { type PickedIcon } from "@zoonk/core/library/marks/lesson-icons";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { deliverCourseContent } from "../_shared/course-content-notification";
 import { waitForRunToken } from "../_shared/run-token";
 import {
   claimLessonIconsStep,
@@ -64,9 +63,11 @@ export async function lessonMarksWorkflow({
   const learner = { distinctId: analytics?.distinctId, goalId: analytics?.goalId };
   await waitForRunToken(`lesson-marks:${lessonId}`);
 
-  const tagged = await deliverCourseContent(
-    tagLessonMarksStep({ analytics: { ...learner, traceId: workflowRunId }, lessonId, wait }),
-  );
+  const tagged = await tagLessonMarksStep({
+    analytics: { ...learner, traceId: workflowRunId },
+    lessonId,
+    wait,
+  });
 
   if (!tagged || tagged.requests.length === 0) {
     return { drawn: 0, failed: 0, icons: 0 };

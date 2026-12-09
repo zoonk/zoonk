@@ -179,7 +179,7 @@ async function saveMarks({
     ...mapUpdate,
   ]);
 
-  await revalidateCourseContent([getLibraryLessonCacheTag(lesson.id)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lesson.id)]);
 }
 
 function withIdeaMarks({

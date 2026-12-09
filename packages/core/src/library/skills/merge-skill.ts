@@ -267,7 +267,7 @@ export async function mergeSkillForAdmin({
 
   const { lessonIds, userIds } = await mergeInto(pair);
 
-  await revalidateCourseContent([
+  revalidateCourseContent([
     getSkillCacheTag(duplicate.id),
     getSkillCacheTag(pair.survivor.id),
     ...userIds.map((userId) => getLearnerModelCacheTag(userId)),

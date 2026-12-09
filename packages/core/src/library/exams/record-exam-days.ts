@@ -273,6 +273,6 @@ export async function recordExamDays({
     return applied.change;
   });
 
-  await revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);
+  revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);
   return change;
 }

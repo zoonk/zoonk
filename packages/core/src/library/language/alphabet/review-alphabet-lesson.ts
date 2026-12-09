@@ -257,6 +257,6 @@ export async function publishAlphabetFix({
     throw error;
   }
 
-  await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   return version;
 }

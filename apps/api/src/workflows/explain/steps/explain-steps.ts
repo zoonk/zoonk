@@ -4,10 +4,6 @@ import {
   type QuickExplanation,
   generateQuickExplanation,
 } from "@zoonk/ai/tasks/explain/quick-explanation";
-import {
-  type CourseContentWrite,
-  collectCourseContentTags,
-} from "@zoonk/core/cache/revalidate-course-content";
 import { findOrCreateGoalCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
 import { type ExplainGoal, loadExplainGoal } from "@zoonk/core/library/explanations/explain-goal";
 import {
@@ -180,7 +176,7 @@ export async function saveExplanationStep({
   skill: QuestionSkill;
   steps: ExplanationStep[];
   workflowRunId: string;
-}): Promise<CourseContentWrite<SavedExplanation & { skillId: string }>> {
+}): Promise<SavedExplanation & { skillId: string }> {
   "use step";
 
   const scope = { language: goal.language, ownerId };
@@ -196,9 +192,14 @@ export async function saveExplanationStep({
           scope,
         });
 
-  const { tags, value: saved } = await collectCourseContentTags(() =>
-    saveExplanationLesson({ explanation, provenance, scope, skillId, steps, workflowRunId }),
-  );
+  const saved = await saveExplanationLesson({
+    explanation,
+    provenance,
+    scope,
+    skillId,
+    steps,
+    workflowRunId,
+  });
 
   await linkExplanationToGoal({
     courseId: null,
@@ -211,7 +212,7 @@ export async function saveExplanationStep({
   await using stream = createStepStream<ExplanationStreamStep>();
   await stream.status({ entityId: goal.id, status: "completed", step: "writeExplanation" });
 
-  return { tags, value: { ...saved, skillId } };
+  return { ...saved, skillId };
 }
 
 export async function findGoFurtherCourseStep({

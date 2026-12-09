@@ -207,7 +207,7 @@ async function wordExam(
     where: { examBlueprintId },
   });
 
-  await revalidateCourseContent([
+  revalidateCourseContent([
     getExamBlueprintCacheTag(examBlueprintId),
     ...goals
       .filter((goal) => getContentLocale(goal.language) === language)

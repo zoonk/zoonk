@@ -46,7 +46,7 @@ export async function pullLessonForFix(lessonId: string): Promise<boolean> {
   }
 
   if (pulled) {
-    await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return pulled;

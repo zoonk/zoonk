@@ -86,5 +86,5 @@ export async function recordTopicFrequency({
     await requireExamWording(tx, examBlueprintId, { deferred, published: true });
   });
 
-  await revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);
+  revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);
 }

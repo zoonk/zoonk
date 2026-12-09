@@ -240,7 +240,7 @@ export async function holdBackLessonDraft({
 
   const userIds = heldBack.setAside ? await refreshPlansWithoutLesson(heldBack.planIds) : [];
 
-  await revalidateCourseContent([
+  revalidateCourseContent([
     getLibraryLessonCacheTag(lessonId),
     ...userIds.map((userId) => getGoalsCacheTag(userId)),
   ]);

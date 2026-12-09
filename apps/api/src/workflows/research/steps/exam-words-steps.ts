@@ -1,10 +1,6 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { isUnusableOutput } from "@zoonk/ai/unusable-output";
 import {
-  type CourseContentWrite,
-  collectCourseContentTags,
-} from "@zoonk/core/cache/revalidate-course-content";
-import {
   attemptExamWording,
   listExamWordLanguages,
   listOwedExamWords,
@@ -12,7 +8,6 @@ import {
 import { type ExamText } from "@zoonk/core/library/exams/words/exam-text";
 import { finishFailedExamWording } from "@zoonk/core/library/exams/words/exam-wording-claim";
 import { oweStoredExamPlacements } from "@zoonk/core/library/exams/words/owe-stored-exam-placements";
-import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 
 type ForExam = {
@@ -25,24 +20,19 @@ type ForExam = {
 
 type ForGoal = { goalId: string; userId?: string };
 
-async function wordExamStep(
-  input: ForExam | ForGoal,
-  owner: string,
-): Promise<CourseContentWrite<boolean>> {
+async function wordExamStep(input: ForExam | ForGoal, owner: string) {
   "use step";
 
   if ("wait" in input) {
     const { wait, ...exam } = input;
 
-    return collectCourseContentTags(() =>
-      attemptExamWording(
-        { ...exam, partNamesCanWait: wait === "learner", serviceTier: chooseServiceTier({ wait }) },
-        owner,
-      ),
+    return attemptExamWording(
+      { ...exam, partNamesCanWait: wait === "learner", serviceTier: chooseServiceTier({ wait }) },
+      owner,
     );
   }
 
-  return collectCourseContentTags(() => attemptExamWording(input, owner));
+  return attemptExamWording(input, owner);
 }
 
 async function finishFailedExamWordingStep(owner: string, unusable: boolean) {
@@ -54,7 +44,7 @@ export async function ensureExamWords(input: ForExam | ForGoal) {
   const owner = crypto.randomUUID();
 
   try {
-    return await deliverCourseContent(wordExamStep(input, owner));
+    return await wordExamStep(input, owner);
   } catch (error) {
     if (await finishFailedExamWordingStep(owner, isUnusableOutput(error))) {
       return false;

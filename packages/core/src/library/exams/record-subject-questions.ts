@@ -97,5 +97,5 @@ export async function recordSubjectQuestions({
     await requireExamWording(tx, examBlueprintId, { deferred, published: true });
   });
 
-  await revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);
+  revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);
 }

@@ -79,6 +79,6 @@ export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
   });
 
   if (released) {
-    await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 }

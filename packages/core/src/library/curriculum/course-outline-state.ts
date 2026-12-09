@@ -133,7 +133,7 @@ async function startLegacyCourseOver(courseId: string): Promise<void> {
   });
 
   if (cleared) {
-    await revalidateCourseContent(await getListedCourseTags(courseId));
+    revalidateCourseContent(await getListedCourseTags(courseId));
   }
 }
 
@@ -173,10 +173,7 @@ export async function claimCourseOutline({
     return "running";
   }
 
-  await revalidateCourseContent([
-    getCourseCacheTag(courseId),
-    getCourseCurriculumCacheTag(courseId),
-  ]);
+  revalidateCourseContent([getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId)]);
 
   return "claimed";
 }
@@ -250,7 +247,7 @@ export async function finishCourseOutline({
   });
 
   if (count > 0) {
-    await revalidateCourseContent(await getListedCourseTags(courseId));
+    revalidateCourseContent(await getListedCourseTags(courseId));
   }
 
   if (

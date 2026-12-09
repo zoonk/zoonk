@@ -273,7 +273,7 @@ describe("the complete course route cache", () => {
     expect(encoded?.title).toBe(first?.title);
     expect(encoded?.categories).toStrictEqual(first?.categories);
 
-    await revalidateCourseContent([getCourseCacheTag(course.id)]);
+    revalidateCourseContent([getCourseCacheTag(course.id)]);
 
     const edited = await platform.getCourse(params);
 
@@ -285,7 +285,7 @@ describe("the complete course route cache", () => {
       where: { id: course.id },
     });
 
-    await revalidateCourseContent([getCourseRouteCacheTag(params)]);
+    revalidateCourseContent([getCourseRouteCacheTag(params)]);
 
     await expect(platform.getCourse(params)).resolves.toBeNull();
 
@@ -324,7 +324,7 @@ describe("the complete course route cache", () => {
       where: { id: course.id },
     });
 
-    await revalidateCourseContent([getCourseCacheTag(course.id)]);
+    revalidateCourseContent([getCourseCacheTag(course.id)]);
 
     await expect(platform.getCourse(params)).resolves.toMatchObject({
       title: "Changed in this app",

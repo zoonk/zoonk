@@ -458,8 +458,10 @@ describe(lessonContentWorkflow, () => {
     await expect(
       writeLessonContentStep({ lessonId: lesson.id, workflowRunId: "test-run-id" }),
     ).resolves.toStrictEqual({
-      tags: [],
-      value: { check: null, imageScope: "shared", isLanguage: false, status: "published" },
+      check: null,
+      imageScope: "shared",
+      isLanguage: false,
+      status: "published",
     });
 
     expect(writeLessonDraft).not.toHaveBeenCalled();

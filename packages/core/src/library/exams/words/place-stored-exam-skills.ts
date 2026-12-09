@@ -160,7 +160,7 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
     }
   });
 
-  await revalidateCourseContent([
+  revalidateCourseContent([
     getGoalsCacheTag(userId),
     getLearnerModelCacheTag(userId),
     getExamBlueprintCacheTag(target.examBlueprintId),

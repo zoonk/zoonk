@@ -342,7 +342,7 @@ export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<S
 
   await keepNoticeUntilExam({ blueprint: saved.blueprint, sourceId: input.sourceId });
 
-  await revalidateCourseContent([getExamBlueprintCacheTag(saved.blueprint.id)]);
+  revalidateCourseContent([getExamBlueprintCacheTag(saved.blueprint.id)]);
 
   return saved;
 }

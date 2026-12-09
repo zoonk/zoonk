@@ -2,10 +2,6 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import {
-  type CourseContentWrite,
-  collectCourseContentTags,
-} from "@zoonk/core/cache/revalidate-course-content";
-import {
   type IconClaim,
   claimLessonIcons,
   drawLessonIcon,
@@ -26,10 +22,10 @@ export async function tagLessonMarksStep(input: {
   analytics?: AiGenerationContext;
   lessonId: string;
   wait?: CallWait;
-}): Promise<CourseContentWrite<TaggedLesson | null>> {
+}): Promise<TaggedLesson | null> {
   "use step";
 
-  return collectCourseContentTags(() => tagLessonMarks(input));
+  return tagLessonMarks(input);
 }
 
 export async function pickLessonIconsStep(input: {

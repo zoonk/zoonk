@@ -126,7 +126,7 @@ async function updatePictureScreens({
     },
   });
 
-  await revalidateCourseContent([getLibraryLessonCacheTag(step.lessonId)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(step.lessonId)]);
 }
 
 function linkStepImage({ mediaAssetId, step }: { mediaAssetId: string; step: StepForImage }) {
@@ -283,7 +283,7 @@ export async function createStepOptionPicture({
     return { status: "failed" };
   }
 
-  await revalidateCourseContent([getLibraryLessonCacheTag(lesson.id)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lesson.id)]);
 
   return toOutcome(picture);
 }

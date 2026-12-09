@@ -218,7 +218,7 @@ export async function replaceImageAsset({
     prisma.item.updateMany({ data: { updatedAt: now }, where: { mediaAssetId: assetId } }),
   ]);
 
-  await revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
+  revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
 }
 
 /**
@@ -257,5 +257,5 @@ export async function removeImageAsset({ assetId }: { assetId: string }): Promis
     await tx.mediaAsset.deleteMany({ where: { id: assetId } });
   });
 
-  await revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
+  revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
 }

@@ -133,7 +133,7 @@ async function writeOrders({
     throw error;
   }
 
-  await revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   return true;
 }
 

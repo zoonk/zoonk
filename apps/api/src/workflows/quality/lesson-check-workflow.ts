@@ -9,7 +9,6 @@ import {
 } from "@zoonk/core/library/quality/published-lesson-check";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { deliverCourseContent } from "../_shared/course-content-notification";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
 import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
@@ -165,9 +164,7 @@ export async function lessonCheckWorkflow({
   // Citations are extra: the version goes without them once their step gives up, and a fix
   // doesn't wait for them before its marks and pictures start.
   const [cited, status] = await Promise.all([
-    plan.cite
-      ? deliverCourseContent(citePublishedLessonStep({ ...context, plan })).catch(() => 0)
-      : 0,
+    plan.cite ? citePublishedLessonStep({ ...context, plan }).catch(() => 0) : 0,
     checkAndSettle({ context, plan }),
   ]);
 

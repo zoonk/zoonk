@@ -2,6 +2,7 @@ import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { COURSE_CACHE_SECRET_HEADER, isCourseContentTag } from "./course-content-tags";
 
 const NOTIFICATION_TIMEOUT_MS = 30_000;
@@ -19,8 +20,12 @@ export async function collectCourseContentTags<T>(
   return { tags: [...tags], value };
 }
 
-/** Call after the write commits: Main would keep content it re-read before then for days. */
-export async function revalidateCourseContent(tags: readonly string[]): Promise<void> {
+/**
+ * Call after the write commits: Main would keep content it re-read before then for days. Main's
+ * notice goes out once the response is sent, so a slow or unreachable Main never delays or fails
+ * the write; a lost notice lasts until the day-long read expires.
+ */
+export function revalidateCourseContent(tags: readonly string[]): void {
   const unique = [...new Set(tags)];
 
   unique.forEach((tag) => {
@@ -44,7 +49,7 @@ export async function revalidateCourseContent(tags: readonly string[]): Promise<
     return;
   }
 
-  await notifyCourseContent(contentTags);
+  after(() => notifyCourseContent(contentTags));
 }
 
 export async function notifyCourseContent(tags: readonly string[]): Promise<void> {

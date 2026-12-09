@@ -74,7 +74,7 @@ export async function renameCourseForAdmin({
 
   const brandSlug = course.organization?.slug;
 
-  await revalidateCourseContent([
+  revalidateCourseContent([
     getCourseCacheTag(courseId),
     COURSE_LIST_CACHE_TAG,
     ...(brandSlug

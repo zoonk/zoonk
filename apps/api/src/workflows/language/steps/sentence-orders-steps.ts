@@ -1,8 +1,4 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import {
-  type CourseContentWrite,
-  collectCourseContentTags,
-} from "@zoonk/core/cache/revalidate-course-content";
 import { saveLessonTileWords } from "@zoonk/core/library/language/lesson-tile-words";
 import { type SilentRow } from "@zoonk/core/library/language/silent-audio";
 import {
@@ -35,19 +31,15 @@ export async function writeSentenceOrdersStep({
   candidates,
   lessonId,
   wait,
-}: OrdersStepInput & { candidates: SentenceOrderCandidates }): Promise<
-  CourseContentWrite<OwedSentenceOrdersStatus>
-> {
+}: OrdersStepInput & { candidates: SentenceOrderCandidates }): Promise<OwedSentenceOrdersStatus> {
   "use step";
 
-  return collectCourseContentTags(() =>
-    writeCheckedSentenceOrders({
-      analytics,
-      candidates,
-      lessonId,
-      serviceTier: chooseServiceTier({ wait }),
-    }),
-  );
+  return writeCheckedSentenceOrders({
+    analytics,
+    candidates,
+    lessonId,
+    serviceTier: chooseServiceTier({ wait }),
+  });
 }
 
 export async function saveLessonTileWordsStep({
