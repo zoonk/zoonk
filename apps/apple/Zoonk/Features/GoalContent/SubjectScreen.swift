@@ -696,6 +696,7 @@ private struct SubjectTopicsSheet: View {
         headings.append(topic.heading)
       }
     }
+    let showFrequency = setsApart(subject.topics.map { $0.frequency == "high" })
 
     NavigationStack {
       ZoonkList {
@@ -703,7 +704,7 @@ private struct SubjectTopicsSheet: View {
           Section {
             ForEach(subject.topics.filter { $0.heading == heading }) { topic in
               SubjectTopicRow(
-                goal: goal, topic: topic,
+                goal: goal, topic: topic, showFrequency: showFrequency,
                 isExpanded: Binding {
                   open.contains(topic.id)
                 } set: { isOpen in
@@ -743,6 +744,8 @@ private struct SubjectTopicsSheet: View {
 struct SubjectTopicRow: View {
   let goal: LearnerGoal
   let topic: SyllabusSubject.Topic
+  /// Whether "Asked a lot" sets any of the subject's topics apart (`setsApart`).
+  let showFrequency: Bool
   @Binding var isExpanded: Bool
   /// A new plan's subjects only say what's there: none of a topic's chapters opens.
   var opens = true
@@ -792,7 +795,7 @@ struct SubjectTopicRow: View {
           Text(topic.name)
             .foregroundStyle(topic.notPlannedReason == nil ? Color(.foreground) : .mutedForeground)
 
-          if topic.frequency == "high" {
+          if showFrequency, topic.frequency == "high" {
             FrequencyChip()
           }
         }
