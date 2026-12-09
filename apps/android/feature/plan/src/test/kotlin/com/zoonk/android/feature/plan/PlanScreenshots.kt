@@ -1323,6 +1323,7 @@ class PlanScreenshots {
         compose.onNodeWithText(appString(R.string.plan_trickster_not_in_plan)).assertExists()
         if (outsideReason == "known") {
             compose.onNode(hasContentDescription(appString(R.string.plan_skipped_known), substring = true)).assertExists()
+            compose.onNodeWithText(appString(R.string.plan_skipped_known)).assertDoesNotExist()
         }
     }
 
