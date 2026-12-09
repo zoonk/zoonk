@@ -78,7 +78,7 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
       temperature,
       withScreens(temperature, {
         1: {
-          exampleLineIdea: null,
+          everydayExample: null,
           explore: null,
           image: {
             alt: "A thermometer with an arrow going up past zero.",
@@ -121,7 +121,7 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
       temperature,
       withScreens(temperature, {
         1: {
-          exampleLineIdea: null,
+          everydayExample: null,
           explore: null,
           image: {
             alt: "A thermometer with an arrow going up past zero.",

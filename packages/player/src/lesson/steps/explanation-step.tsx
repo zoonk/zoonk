@@ -58,7 +58,9 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
           <ActivityExplore content={explored} labelId={ideaId} />
         </>
       )}
-      {content.exampleLineSlot && <ExampleLine key={step.id} stepId={step.id} />}
+      {content.exampleLineSlot && (
+        <ExampleLine key={step.id} everyday={content.exampleLineSlot.line} stepId={step.id} />
+      )}
       <ExplainingScreenHelp step={step} />
     </PlayerReadScene>
   );

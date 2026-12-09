@@ -92,6 +92,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_worked_example_steps">Steps</string>
     <string name="player_worked_example_result">Result</string>
     <string name="player_your_example">Your example</string>
+    <string name="player_everyday_example">Everyday example</string>
     <string name="player_summary">Summary</string>
     <plurals name="player_summary_ideas">
         <item quantity="one">%1$s idea to take from this lesson</item>

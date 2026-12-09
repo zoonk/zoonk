@@ -15,6 +15,7 @@ import {
   type LessonPlayerRoutes,
   type PlayableLibraryLesson,
 } from "./lesson-player-types";
+import { type ExampleLines } from "./use-example-lines";
 
 export type LessonPlayerActions = {
   check: () => void;
@@ -90,7 +91,7 @@ type LessonPlayerConfig = {
   adapters: LessonPlayerAdapters;
   buddy?: LearnBuddy | null;
   challengeTeam: ChallengeTeam | null;
-  exampleLinesWriting: Promise<unknown> | null;
+  exampleLines: ExampleLines;
   lesson: Pick<
     PlayableLibraryLesson,
     "estimatedMinutes" | "id" | "language" | "summary" | "targetLanguage" | "title"

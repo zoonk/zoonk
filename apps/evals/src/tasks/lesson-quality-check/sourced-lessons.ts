@@ -21,7 +21,7 @@ const taxDeadlines: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -30,7 +30,7 @@ const taxDeadlines: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -130,7 +130,7 @@ const estabilidade: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -172,7 +172,7 @@ const estabilidade: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",

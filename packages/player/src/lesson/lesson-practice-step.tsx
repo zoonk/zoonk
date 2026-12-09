@@ -30,6 +30,7 @@ import {
   type PlayableLibraryStep,
 } from "./lesson-player-types";
 import { LessonStepView } from "./steps/lesson-step-view";
+import { NO_EXAMPLE_LINES } from "./use-example-lines";
 import { useIsQuietListening } from "./use-today-choice";
 
 type Props = Parameters<LessonPracticeRenderer>[0] & Pick<LessonPlayerAdapters, "runCode">;
@@ -268,7 +269,7 @@ export function LessonPracticeStep(props: Props) {
         adapters: { ...NO_ADAPTERS, runCode, spokenTakes },
         canRecordSpokenAnswer: Boolean(onRecord),
         challengeTeam: null,
-        exampleLinesWriting: null,
+        exampleLines: NO_EXAMPLE_LINES,
         lesson: {
           estimatedMinutes: 0,
           id: lesson.lessonId,

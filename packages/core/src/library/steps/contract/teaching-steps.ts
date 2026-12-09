@@ -45,9 +45,19 @@ export const hookContentSchema = z.discriminatedUnion("variant", [
     .strict(),
 ]);
 
+/**
+ * Where an explanation shows its idea in daily life. `line` is the shared sentence every learner
+ * reads unless one from their own life is ready. Lessons written before it have only `idea`, a hint
+ * for the personal line that no learner reads.
+ */
+const exampleLineSlotSchema = z
+  .object({ idea: explanationSchema.optional(), line: explanationSchema.optional() })
+  .strict()
+  .refine((slot) => Boolean(slot.idea ?? slot.line), { error: "Needs a line or an idea" });
+
 export const explanationContentSchema = z
   .object({
-    exampleLineSlot: z.object({ idea: explanationSchema }).strict().optional(),
+    exampleLineSlot: exampleLineSlotSchema.optional(),
     explore: exploreActivitySchema.optional(),
     image: stepImageRequestSchema.optional(),
     text: richTextSchema,

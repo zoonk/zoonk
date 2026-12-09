@@ -67,6 +67,7 @@
   "player_done": "cb7f69657399660da0c86aba0cc00f3949e2c7869b0cb25c7a59769611f297af",
   "player_drawing_picture": "90f7c7d66c1ff5e61595c164b38b603c9220684add66268b58abd858af15b897",
   "player_enter_hint": "b24027399f9a335fa847429a35696af6a4f30ac77f29a70569c63126f1ca5f17",
+  "player_everyday_example": "db360380bd0f9e2141cd5a29e54d57d9ff0f6572dd3b1b15f222d227254115ab",
   "player_example": "48a894481d1fef6a9edd2703df397cb42039c3dd522ecff959f42b5f9e55d410",
   "player_explain_answer": "8feeec474b21c2f48ff384c4ec122b83ea45bb243243b3ba7fa389d11a670ceb",
   "player_explain_answer_failed": "b7cc15536427c429b200bc8244cd9a065b622e15db06c0b487d1294ba628fe77",
@@ -272,6 +273,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_worked_example_steps">Schritte</string>
     <string name="player_worked_example_result">Ergebnis</string>
     <string name="player_your_example">Dein Beispiel</string>
+    <string name="player_everyday_example">Alltagsbeispiel</string>
     <string name="player_summary">Zusammenfassung</string>
     <plurals name="player_summary_ideas">
         <item quantity="one">%1$s wichtiger Inhalt aus dieser Lektion</item>

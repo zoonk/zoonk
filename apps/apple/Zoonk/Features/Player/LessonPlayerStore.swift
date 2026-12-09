@@ -177,6 +177,7 @@ final class LessonPlayerStore {
   private(set) var openedAt = Date.now
   /// The lesson's example lines are written once, after the learner's first action.
   private var exampleLinesWriting: Task<Void, Never>?
+  private var exampleLinesWritten = false
   /// Device-graded answers the server hasn't taken yet, oldest first: the lesson can't finish
   /// without them.
   private(set) var held: [HeldAnswer] = []
@@ -620,7 +621,8 @@ final class LessonPlayerStore {
 
   /// The learner's first action writes the example lines, never the lesson's opening.
   private func writeExampleLinesOnce() {
-    guard exampleLinesWriting == nil, let first = lesson?.steps.first(where: \.hasExampleLineSlot)
+    guard exampleLinesWriting == nil,
+      let first = lesson?.steps.first(where: { $0.exampleLineSlot != nil })
     else {
       return
     }
@@ -628,18 +630,23 @@ final class LessonPlayerStore {
     let api = api
     exampleLinesWriting = Task {
       _ = await write { token in try await api.requestExampleLines(stepId: first.id, token: token) }
+      await loadExampleLines(afterWrite: true)
     }
   }
 
-  func loadExampleLine(stepId: String) async {
-    guard exampleLines[stepId] == nil, let identity else {
-      return
-    }
+  /// Read as the lesson opens, so a screen already has its line when it shows, and again once the
+  /// lesson's write settles, which wins: what the learner shared can change while it's open.
+  func loadExampleLines(afterWrite: Bool = false) async {
+    guard let identity, let lesson else { return }
+    exampleLinesWritten = exampleLinesWritten || afterWrite
 
-    await exampleLinesWriting?.value
-    let line = await api.getExampleLine(stepId: stepId, token: identity.bearerToken)
-    guard isCurrent(identity), let line else { return }
-    exampleLines[stepId] = line
+    for step in lesson.steps where step.exampleLineSlot != nil {
+      let line = await api.getExampleLine(stepId: step.id, token: identity.bearerToken)
+      guard isCurrent(identity), !Task.isCancelled, afterWrite == exampleLinesWritten else {
+        return
+      }
+      exampleLines[step.id] = line
+    }
   }
 
   /// A screen this build can't play is passed with Continue and sent with the lesson's completion.

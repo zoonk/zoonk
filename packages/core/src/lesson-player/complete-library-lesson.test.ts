@@ -673,7 +673,7 @@ describe(completeLibraryLesson, () => {
 
   it('sends "Lesson Completed" once per closed run, telling a first finish from a replay', async () => {
     const flush = runDeferredWork();
-    const { lesson, runId, steps } = await playLesson();
+    const { lesson, runId, steps } = await playLesson({ checkOption: "path" });
 
     await Promise.all([
       complete({ lessonId: lesson.id, runId }),
@@ -705,11 +705,18 @@ describe(completeLibraryLesson, () => {
 
     expect(completions).toStrictEqual([
       expect.objectContaining({
+        correct: 1,
         first_completion: true,
         lessonKind: "library",
         lesson_id: lesson.id,
+        questions: 2,
       }),
-      expect.objectContaining({ first_completion: false, lesson_id: lesson.id }),
+      expect.objectContaining({
+        correct: 2,
+        first_completion: false,
+        lesson_id: lesson.id,
+        questions: 2,
+      }),
     ]);
   });
 

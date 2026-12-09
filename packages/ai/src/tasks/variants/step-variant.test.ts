@@ -21,7 +21,7 @@ const screen = {
 } as const;
 
 const written = {
-  exampleLineIdea: null,
+  everydayExample: null,
   explore: null,
   image: null,
   kind: "explanation",

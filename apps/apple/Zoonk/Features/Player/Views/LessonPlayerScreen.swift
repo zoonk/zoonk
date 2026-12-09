@@ -244,6 +244,9 @@ private struct LessonPlayerContent: View {
     .task(id: store.openedAt) {
       await store.followLatePictures()
     }
+    .task(id: store.openedAt) {
+      await store.loadExampleLines()
+    }
     // A visitor who starts the lesson as a guest gets the session first and the summary after it.
     .onChange(of: learnerSummary?.summary.value?.identity.isAnonymous, initial: true) {
       _, isAnonymous in

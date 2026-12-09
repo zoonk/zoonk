@@ -42,8 +42,8 @@ const explanationScreen = z.object({
   kind: z.literal("explanation"),
   title: z.string(),
   text: z.string(),
-  /** What a one-sentence example from the learner's own life should connect to. */
-  exampleLineIdea: z.string().nullable(),
+  /** The idea in a moment of daily life, shown to every learner without one from their own life. */
+  everydayExample: z.string().nullable(),
   image: imageRequestSchema,
   visual,
   /** `content` is `{ fields, data }` as JSON text, which code validates like an activity's. */

@@ -100,7 +100,7 @@ interface StepActions {
         recording: VoiceRecording,
     ): GradeOutcome<Unit>
 
-    /** The learner's own example on an explanation screen; null while the lesson's examples are being written. */
+    /** The learner's own example on an explanation screen; null where the host has none. */
     fun exampleLine(stepId: String): Resource<String>?
 }
 

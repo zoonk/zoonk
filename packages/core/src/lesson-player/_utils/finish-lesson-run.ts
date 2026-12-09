@@ -312,12 +312,7 @@ export function announceFinishedRun({
 
   scheduleLessonCanDos({ goals: finished.languageGoals, lessonId, userId });
 
-  trackLessonCompleted({
-    isFirstCompletion: finished.completion.isFirstCompletion,
-    lessonId,
-    run,
-    seconds: finished.completion.seconds,
-  });
+  trackLessonCompleted({ completion: finished.completion, lessonId, run });
 
   if (finished.completedBlock) {
     trackBlockCompleted({

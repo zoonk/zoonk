@@ -67,6 +67,7 @@
   "player_done": "697efb2878041c16960287cced06fe0a85e4be34e0ba3a19ff5a34df02a57dd6",
   "player_drawing_picture": "683f4921bd17f0dfc72b519de50b30ca69caba42ae6ed9b9df366ccf4e63929a",
   "player_enter_hint": "b24b318a5bc6902ff891b1324d9da77b3c070b291ff1f42f76ffff5d6d046a2b",
+  "player_everyday_example": "cba1da61006fc8da0a39ce58bb585bb9dc2bf9267438021b588dde4c433aec2b",
   "player_example": "08028c0372b2ebce9683bb0a20aad5c3d0da642e34e3f6a09def3c0f9a24cf37",
   "player_explain_answer": "82ae2dd957f9a26490278c6a69c8fa543d7f02099248f4b129dc20f7ce9bce2d",
   "player_explain_answer_failed": "54456e645332d65b883665b28b69b1a85363e1a2505e4d44151ec577d3404184",
@@ -271,6 +272,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_worked_example_steps">手順</string>
     <string name="player_worked_example_result">結果</string>
     <string name="player_your_example">身近な例</string>
+    <string name="player_everyday_example">日常の例</string>
     <string name="player_summary">まとめ</string>
     <plurals name="player_summary_ideas">
         <item quantity="other">このレッスンで覚えておきたい%1$s個のポイント</item>

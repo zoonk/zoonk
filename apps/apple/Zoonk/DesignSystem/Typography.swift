@@ -58,7 +58,7 @@ extension TypeStyle {
   /// A lesson's running text.
   static let lessonText = TypeStyle(
     size: 18, relativeTo: .body, weight: .regular, lineHeight: 1.625)
-  /// Main's `LessonContext`: the table, code or words a check asks about, over its question.
+  /// Main's `LessonContext`, the table, code or words a check asks about, and its `ExampleLine`.
   static let lessonContext = TypeStyle(
     size: 16, relativeTo: .callout, weight: .regular, lineHeight: 1.625)
   /// Main's `text-lead`, in the secondary color.

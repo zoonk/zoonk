@@ -12,7 +12,7 @@
       "kind": "explanation",
       "title": "Cells on watch",
       "text": "Some cells in your skin help defend you. They are **immune cells**. Like watchguards, they look for signs of trouble rather than a germ’s name.",
-      "exampleLineIdea": "a scrape that puts watchguard cells near injured skin cells",
+      "everydayExample": null,
       "image": {
         "prompt": "Simple skin cutaway with one watchguard-like immune cell beside several ordinary skin cells. Label the cells “immune cell” and “skin cells.” Show the immune cell watching its surroundings, with no uniform or human face.",
         "alt": "An immune cell sits beside ordinary skin cells and watches for signs of trouble."
@@ -22,7 +22,7 @@
       "kind": "explanation",
       "title": "Spot the shared mark",
       "text": "Two different bacteria can carry the same kind of mark on their outer surfaces. Bacteria are one kind of **microbe**, or tiny germ. A watchguard can spot that shared mark like a familiar uniform, without reading a name tag.",
-      "exampleLineIdea": "recognizing the same team uniform on different players",
+      "everydayExample": "At a game, you can tell who plays for your team by the shirt, even when you don't know a single name.",
       "image": {
         "prompt": "Two clearly different-looking bacteria, each with the same small outer-surface feature highlighted in yellow. Label the highlighted feature on each “shared mark.” Show no names for the bacteria.",
         "alt": "Two different bacteria have the same highlighted mark on their outer surfaces."
@@ -55,7 +55,7 @@
       "kind": "explanation",
       "title": "Damage is a clue",
       "text": "A cell hurt by a splinter can give off a sign of damage, even if no germ entered. A watchguard can notice it like a smoke alarm sensing smoke: it detects trouble without knowing the exact cause.",
-      "exampleLineIdea": "a splinter that hurts skin even when no germ enters",
+      "everydayExample": null,
       "image": {
         "prompt": "Simple diagram: an injured skin cell on the left and a microbe on the right. Each sends a different visible sign toward the same watchguard immune cell in the center. Label the signs “damage sign” and “microbe sign.”",
         "alt": "An injured cell and a microbe send different signs toward the same watchguard cell."
@@ -65,7 +65,7 @@
       "kind": "explanation",
       "title": "Send a warning",
       "text": "When a watchguard notices a sign, it can warn nearby cells. This quick, broad response is part of **innate defense**—your body’s first watch, not a germ ID check. The warning flags possible trouble; it does not prove a germ is there.",
-      "exampleLineIdea": "nearby skin cells receiving a warning after a scrape",
+      "everydayExample": null,
       "image": {
         "prompt": "Simple skin cutaway showing one watchguard immune cell sending a visible signal toward several neighboring cells. Label the signal “warning.” Do not show a named germ or imply the signal identifies one.",
         "alt": "A watchguard immune cell sends a warning signal to nearby cells."

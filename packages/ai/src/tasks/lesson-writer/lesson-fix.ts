@@ -5,7 +5,7 @@ import { schemaInPrompt } from "../../_utils/schema-in-prompt";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
-import { readsNoviceRules } from "../_utils/novice-rules";
+import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import {
@@ -97,14 +97,12 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
     useFallback,
   });
 
-  const novice = readsNoviceRules(params);
-
   const rules = selectPromptVariants({
     template: fixPrompt,
     variants: {
+      ...getNoviceVariants(params),
       data: Boolean(params.data?.length),
       noData: !params.data?.length,
-      novice,
       practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),
       usedSituations: Boolean(params.usedSituations?.length),

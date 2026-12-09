@@ -116,7 +116,13 @@ type LearningEvents = {
   /** The learner opened Explain under a checked answer. `verdict` is the check's, such as `incorrect`. */
   "Answer Explained": { lesson_id: string; step_kind: string; verdict: string };
   /** Every closed run, replays included; the first finish of a lesson has `first_completion`. */
-  "Lesson Completed": LessonEventProperties & { first_completion: boolean; seconds: number };
+  "Lesson Completed": LessonEventProperties & {
+    /** Questions right on the first answer, out of `questions`. Lessons aim for about nine in ten. */
+    correct: number;
+    first_completion: boolean;
+    questions: number;
+    seconds: number;
+  };
   /** A new run: resuming one started in the last half hour doesn't send it again. */
   "Lesson Started": LessonEventProperties & { stepCount: number };
   "Mistake Fixed": { cause: MistakeCause | null; skill_id: string | null };
