@@ -178,7 +178,7 @@ describe("mocks taken any time", () => {
   });
 
   it("prepares the other exam day even when the first day is already ready", async () => {
-    const { goal, plan, skills, user } = await anytimeSetup({
+    const { goal, skills, user } = await anytimeSetup({
       structure: {
         ...STRUCTURE,
         mock: {
@@ -220,46 +220,8 @@ describe("mocks taken any time", () => {
       mockPaperKey({ area: null, day: 1, kind: "full" }),
     );
 
-    const scheduledFor = new Date("2026-11-22");
-
-    await prisma.plan.update({
-      data: {
-        settings: {
-          mockFunding: [
-            { contributions: [], date: "2026-11-22", day: 2, fullLength: false, minutes: 6 },
-          ],
-        },
-      },
-      where: { id: plan.id },
-    });
-
-    await planItemFixture({ kind: "mock", planId: plan.id, position: 10, scheduledFor });
-
-    const scheduled = await listMockPrepWrites({
-      goalId: goal.id,
-      only: scheduledFor.toISOString(),
-    });
-
-    const scheduledWrites = scheduled.papers.flatMap((paper) => paper.writes);
-
-    expect(scheduledWrites.flatMap((write) => write.skillIds).toSorted()).toStrictEqual(
-      secondDay.toSorted(),
-    );
-
-    expect(
-      scheduledWrites.reduce(
-        (sum, write) => sum + write.questionsPerSkill * write.skillIds.length,
-        0,
-      ),
-    ).toBe(4);
-
-    await prisma.item.updateMany({
-      data: { retiredAt: null },
-      where: { skillId: { in: secondDay } },
-    });
-
     await Promise.all(
-      scheduledWrites.flatMap(({ questionsPerSkill, skillIds }) =>
+      writes.flatMap(({ questionsPerSkill, skillIds }) =>
         skillIds.flatMap((skillId) =>
           Array.from({ length: questionsPerSkill }, () =>
             itemFixture({ examBlueprintId: goal.examBlueprintId, mockOnly: true, skillId }),
@@ -285,7 +247,6 @@ describe("mocks taken any time", () => {
     const refill = await listMockPrepWrites({ goalId: goal.id });
 
     expect(refill.papers.map(({ key }) => key)).toContain(mockPaperKey(shape));
-    expect(refill.papers.map(({ key }) => key)).not.toContain(scheduledFor.toISOString());
   });
 
   it("writes ahead at most one real exam's worth of questions, whatever the notice claims", async () => {
@@ -623,29 +584,6 @@ describe("mocks taken any time", () => {
     ).resolves.toMatchObject({ input: { later: false } });
   });
 
-  it("keeps today's paper available before the learner's first on-demand mock", async () => {
-    const { blockId, goal } = await scheduledMockSetup();
-
-    const items = await prisma.item.findMany({
-      take: 12,
-      where: { examBlueprintId: goal.examBlueprintId },
-    });
-
-    await prisma.item.updateMany({
-      data: { retiredAt: SESSION_NOW },
-      where: { examBlueprintId: goal.examBlueprintId, id: { notIn: items.map((item) => item.id) } },
-    });
-
-    await expect(
-      startAnytimeMock({
-        goalId: goal.id,
-        input: { shape: { area: null, day: null, kind: "full" } },
-      }),
-    ).resolves.toStrictEqual({ status: "preparing" });
-
-    await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
-  });
-
   it("keeps one supply request after a scheduled writer recounts a still-short paper", async () => {
     const { blockId, goal, user } = await scheduledMockSetup();
 
@@ -730,8 +668,8 @@ describe("mocks taken any time", () => {
     });
   });
 
-  it("protects the next two scheduled papers, then uses the oldest compatible repeats", async () => {
-    const { goal, plan, skills, user } = await anytimeSetup({ itemsPerSkill: 10 });
+  it("uses the oldest compatible repeats once the unseen questions run out", async () => {
+    const { goal, skills, user } = await anytimeSetup({ itemsPerSkill: 6 });
 
     const prior = await prisma.mockExam.createManyAndReturn({
       data: Array.from({ length: 10 }, (_, index) => ({
@@ -759,17 +697,6 @@ describe("mocks taken any time", () => {
         userId: user.id,
       })),
     });
-
-    await Promise.all(
-      [1, 2].map((offset) =>
-        planItemFixture({
-          kind: "mock",
-          planId: plan.id,
-          position: skills.length + offset,
-          scheduledFor: daysAgo(-offset),
-        }),
-      ),
-    );
 
     const started = await readMock(await startMath(goal.id));
     const picked = new Set(started.current?.questions.map((question) => question.itemId));

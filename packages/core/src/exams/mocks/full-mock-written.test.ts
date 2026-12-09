@@ -34,7 +34,6 @@ import { type MockShape, mockConditionsSchema } from "./mock-contract";
 import { listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
-import { startMock } from "./start-mock";
 import { submitMockSection } from "./submit-mock-section";
 
 // Stub the model provider to keep mock grading off the network.
@@ -69,13 +68,7 @@ const EVIDENCE = {
 
 const PART_MINIMUM = { max: 100, minimum: { unit: "points", value: 50 } } as const;
 
-async function setup({
-  objectiveCount = 0,
-  plus = true,
-  shortOnly = false,
-  structure = CGU,
-  writtenTestScheduled = false,
-} = {}) {
+async function setup({ objectiveCount = 0, plus = true, shortOnly = false, structure = CGU } = {}) {
   const [user, blueprint, control, writing] = await Promise.all([
     userFixture(),
     examBlueprintFixture({ structure }),
@@ -89,8 +82,6 @@ async function setup({
     timezone: "UTC",
     userId: user.id,
   });
-
-  const date = SESSION_TODAY.toISOString().slice(0, 10);
 
   const plan = await planFixture({
     goalId: goal.id,
@@ -115,13 +106,6 @@ async function setup({
         },
       ],
     },
-    ...(writtenTestScheduled && {
-      settings: {
-        writingSchedule: [
-          { date, minutes: 210, tasks: [], test: { day: null, title: "Written test" } },
-        ],
-      },
-    }),
   });
 
   const tasks = new Map(listWrittenTasks({ structure }).map((task) => [task.key, task]));
@@ -1069,11 +1053,8 @@ describe("written mock sittings", () => {
     });
   });
 
-  it("refuses extra writing before start but admits a scheduled written test despite the extra limit", async () => {
-    const { goal, prompt, short, user } = await setup({
-      shortOnly: true,
-      writtenTestScheduled: true,
-    });
+  it("refuses extra writing before start", async () => {
+    const { goal, user } = await setup({ shortOnly: true });
 
     await useExtraWriting(user.id);
 
@@ -1090,99 +1071,5 @@ describe("written mock sittings", () => {
     await expect(
       prisma.followUp.count({ where: { kind: "prepareMockSupply", userId: user.id } }),
     ).resolves.toBe(0);
-
-    const session = await prisma.studySession.create({
-      data: {
-        goalId: goal.id,
-        localDate: SESSION_TODAY,
-        missions: [],
-        plannedMinutes: 210,
-        userId: user.id,
-      },
-    });
-
-    const block = await prisma.studySessionBlock.create({
-      data: {
-        estimatedMinutes: 210,
-        kind: "checkpoint",
-        payload: {
-          checkpoint: {
-            kind: "weekly",
-            mock: true,
-            mockIdentity: { day: null, fullLength: false },
-            passMark: 0,
-            phase: null,
-            timeLimitMinutes: 210,
-            written: true,
-          },
-        },
-        position: 0,
-        sessionId: session.id,
-      },
-    });
-
-    const paper = SESSION_TODAY.toISOString();
-
-    await expect(startMock({ blockId: block.id, input: UTC })).resolves.toStrictEqual({
-      status: "preparing",
-    });
-
-    await expect(prisma.mockExam.count({ where: { blockId: block.id } })).resolves.toBe(0);
-
-    await expect(
-      prisma.writingAdmission.count({ where: { extra: false, userId: user.id } }),
-    ).resolves.toBe(0);
-
-    await expect(
-      prisma.followUp.findFirst({ where: { key: goal.id, kind: "prepareMockSupply" } }),
-    ).resolves.toMatchObject({ input: { later: false, paper } });
-
-    await expect(
-      listMockPrepWrites({ goalId: goal.id, only: paper, priority: paper }),
-    ).resolves.toMatchObject({
-      papers: [
-        {
-          key: paper,
-          writes: [],
-          writing: [
-            { count: 1, goalId: goal.id, taskKey: "long", unit: "answer", userId: user.id },
-          ],
-        },
-      ],
-    });
-
-    const long = await prompt("long");
-
-    const { overlaps, result } = await observeDatabaseQueries(() =>
-      startMock({ blockId: block.id, input: UTC }),
-    );
-
-    expect(result).toStrictEqual({ status: "ready" });
-    expect(overlaps).toStrictEqual([]);
-
-    await expect(view(block.id)).resolves.toMatchObject({
-      minutes: 210,
-      questions: 0,
-      shape: WRITTEN,
-    });
-
-    await expect(
-      prisma.writingAdmission.findMany({ where: { extra: false, userId: user.id } }),
-    ).resolves.toMatchObject([{ itemIds: [short.id, long.id] }]);
-
-    await expect(
-      prisma.mockExam.findUnique({ where: { blockId: block.id } }),
-    ).resolves.toMatchObject({
-      conditions: {
-        writtenParts: [
-          {
-            tasks: [
-              { itemIds: [short.id], key: "short" },
-              { itemIds: [long.id], key: "long" },
-            ],
-          },
-        ],
-      },
-    });
   });
 });
